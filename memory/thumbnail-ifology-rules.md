@@ -31,3 +31,6 @@ with tools/thumb_bubble.py (and tools/thumb_mark.py for a red circle + arrow). K
 black-head style. Prompts: YouTube_uzun_videolar/mafia_baby/gemini_thumbnail/ (A KEEP TALKING..., B I CALLED THEM.,
 C KISS IT.).
 Gemini refusal "interests of third-party content providers" (2026-11-28) = prompt named "like the top What If channels"/FBI/mafia. Never reference other channels/styles or real agencies; say "my own original characters", "police", "crime family".
+
+**Meme spellings are deliberate (2026-11-29):** the owner chose "DIHSIPLINE" (+ rose emoji) for the discipline thumbnail —
+an internet meme spelling, not a typo. Don't "correct" odd spellings/emoji in the owner's thumbnails; ask if unsure.
