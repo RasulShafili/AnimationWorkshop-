@@ -31,3 +31,4 @@
 - [Teaser hook + voice CTA](teaser-hook-and-voice-cta.md) — teasers open cold on the climax and end with a spoken 'watch the full video on our channel', no silent end
 - [Discipline long video status](discipline-longform-status.md) — finished 2026-11-28, teasers ready, nothing posted
 - [Owner error list (discipline)](owner-error-list-discipline.md) — 8 recurring error classes I miss: furniture/legs, sitting+lying, no run cycle, popping crowds, fake exercises, empty sets, raspy kid voice, logic
+- [Block World project](blockworld-project.md) — next long video: own block world, style B2, Steve/Alex look declined; Part 2 planned
