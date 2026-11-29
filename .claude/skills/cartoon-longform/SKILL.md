@@ -425,3 +425,16 @@ Root causes (all in shared code, so one fix repaired many shots):
 7. Sets in depth order: glass, barriers, curtains, building rows (gap= for plazas); no props floating (bars on stands, benches with legs).
 8. Child voice: clean child ref + rubberband pitch after; one ref per character.
 QA = motion strips (8 frames at 0.1–0.4 s) at 960 px for every action beat + the full sheets; I missed all of these with stills alone.
+
+## Reference style "Infinite IQ" — the HOUSE STYLE since 2026-11-29 (owner: "artıq belə edəcəyik")
+Study: `refs_watch/INFINITE_IQ_STYLE.md`. Engine: `longform25/aura` (rlib/sets/props/core/shlib, shots in sh_a/b/c).
+- Flat 2D side view, no 3D turning: black round heads + big white eyes + warm rim crescent, capsule torsos, stick limbs.
+  Emotion = eyes (+ small mouth when talking). Lip-sync from `out/env.json` (RMS per frame of the speaker's line).
+- Sets are drawn once at 2400×1350, desaturated (.72) and blurred (6 px) = depth of field; cast + props stay sharp.
+  Vignette + slow dust/bokeh on every frame. Muted palettes; every set full of props.
+- ~10 cuts/min: a shot starts at a WORD (`@S(line, "word")`), one idea per shot; inserts (phone UI, TV news, split screen,
+  test paper) on a dark backdrop for internet/news beats.
+- Graphics: glass stat panels with counters, check-tags ("SLOW MOTION ✓"), big outlined words, red dashed callouts,
+  name cards on first close-ups; captions 2–4 words, one lime keyword.
+- Proportions: legs are .375 h → seats/mattress tops .2 h above the floor line, tables .34–.42 h. Hands use IK targets.
+- QA: `show.py stills` (2 frames per shot) + `strips.py` for every action; check camera stays inside the set.

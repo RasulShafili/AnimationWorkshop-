@@ -13,7 +13,7 @@ not the topic.
 **Why:** our thumbnails were calm video stills; CTR decides whether a long video gets shown at all.
 **How to apply:** build a separate thumbnail scene (Blender toon, dramatic pose, neon dark backdrop, glow) and add the
 giant outlined text in post (PIL); make 2–3 variants for YouTube "Test & compare". Our own characters only (never
-their black-head design). Extends [[thumbnail-matches-title]].
+their black-head design — EXCEPT since 2026-11-29 the owner adopted the black-head Infinite-IQ look as our house style, see [[infinite-iq-reference-style]]). Extends [[thumbnail-matches-title]].
 
 2026-11-20 workflow that WORKED (owner chose the free path): I write a prompt + give a reference render of our hero
 (gemini_prompt/PROMPT.txt + leo_reference.jpg); the owner generates it in the Gemini app (free), drops it in
