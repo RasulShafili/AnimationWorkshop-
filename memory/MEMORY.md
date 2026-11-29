@@ -32,3 +32,4 @@
 - [Discipline long video status](discipline-longform-status.md) — finished 2026-11-28, teasers ready, nothing posted
 - [Owner error list (discipline)](owner-error-list-discipline.md) — 8 recurring error classes I miss: furniture/legs, sitting+lying, no run cycle, popping crowds, fake exercises, empty sets, raspy kid voice, logic
 - [Block World project](blockworld-project.md) — next long video: own block world, style B2, Steve/Alex look declined; Part 2 planned
+- [Infinite-IQ reference style](infinite-iq-reference-style.md) — owner 2026-11-29: our long videos should look like youtu.be/_4UaoCZFXsQ (black heads, white eyes, rim light, blurred muted sets, glass stat panels)
