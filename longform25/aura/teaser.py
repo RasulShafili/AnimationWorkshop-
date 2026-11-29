@@ -6,7 +6,7 @@ D = "/home/rasul/Desktop/Animations/longform25/aura"; O = f"{D}/out"; G = json.l
 A = lambda i, d=0: LN[i]["t0"] + d; B = lambda i, d=0: LN[i]["t1"] + d
 FONT = "/home/rasul/.local/share/fonts/MontserratXB.ttf"
 T = {"duel": dict(segs=[(A("c06_n6", -.2), B("c06_kai2", .4)), (A("c06_kai1", -.2), B("c06_kai1", .3)), (A("c06_n2", -.2), B("c06_n5", .5))], hook="AURA DUEL:\nWHO WINS?", cta="duel"),
-     "birth": dict(segs=[(A("c01_n3", -.2), B("c01_doc1", .4)), (A("c01_n1", -.3), B("c01_n2", .2)), (A("c01_n4", -.2), B("c01_n4", .3)), (A("c02_n1", -.2), B("c02_mom1", .4))], hook="BORN WITH\nINFINITE AURA", cta="spoon"),
+     "birth": dict(segs=[(A("c01_n3", -.2), B("c01_doc1", .4)), (A("c01_n1", -.3), B("c01_n2", .2)), (A("c01_n4", -.2), B("c01_n4", .3)), (A("c02_n1", -.2), B("c02_n1", .6))], hook="BORN WITH\nINFINITE AURA", cta="spoon"),
      "stage": dict(segs=[(A("c10_n5", -.2), B("c10_n5", .3)), (A("c10_n2", -.2), B("c10_n4", .8)), (A("c10_n6", -.1), B("c10_max1", .8))], hook="HE GAVE UP\nINFINITE AURA", cta="stage"),}
 for n in sys.argv[1:] or list(T):
     t = T[n]; cta = f"{D}/vo/cta/{t['cta']}.wav"
