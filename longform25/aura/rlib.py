@@ -80,12 +80,15 @@ def pose(**k): return k
 
 
 def ik(sh, tgt, up, lo, side, bend=1):
-    """two-bone IK: angles (a1, a2) in the _arm convention so the hand reaches tgt (elbow bends down/outward)"""
+    """two-bone IK: angles (a1, a2) in the _arm convention so the hand reaches tgt; of the two elbow solutions the LOWER
+    one is used (elbows hang down, like real arms), bend=-1 picks the higher one"""
     dx, dy = tgt[0] - sh[0], tgt[1] - sh[1]; d = clamp(math.hypot(dx, dy), abs(up - lo) + 1e-3, up + lo - 1e-3)
     base = math.atan2(dx, dy)                               # angle from straight down, + toward +x
     k = math.acos(clamp((up * up + d * d - lo * lo) / (2 * up * d), -1, 1))
-    ang1 = base + k * bend * (1 if dx * side >= 0 else -1) * side
-    ex, ey = sh[0] + math.sin(ang1) * up, sh[1] + math.cos(ang1) * up
+    cands = []
+    for a1 in (base + k, base - k):
+        ex, ey = sh[0] + math.sin(a1) * up, sh[1] + math.cos(a1) * up; cands.append((ey, a1, ex))
+    cands.sort(reverse=bend > 0); ey, ang1, ex = cands[0]
     ang2 = math.atan2(tgt[0] - ex, tgt[1] - ey)
     return ang1 * side, (ang2 - ang1) * side
 

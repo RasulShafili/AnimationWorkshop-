@@ -207,9 +207,9 @@ def c11_practice(F):
 def c11_full(F):
     c = F.set("gym", (1200, 650, 1.1))
     crowd_row(F, [250 + k * 210 for k in range(10)], 1090, seed=61, h=330, expr="happy", look=(0, -.5))
-    c.save(); hd = draw_char(c, KAI, 1700, 930, 280, dict(face=0, expr="smug", mouth="line", la=POCKET, ra=POCKET, noshadow=1), F.t); c.restore()
+    c.save(); hd = draw_char(c, KAI, 1700, 775, 250, dict(face=0, expr="smug", mouth="line", la=POCKET, ra=POCKET, noshadow=1), F.t); c.restore()
     if F.t > tw_("c11_n1b", "kai"):
-        c = F.screen(); x_, y_ = F.cam.z * (1700 - F.cam.cx) + W / 2, F.cam.z * (930 - .9 * 280 - F.cam.cy) + H / 2
+        c = F.screen(); x_, y_ = F.cam.z * (1700 - F.cam.cx) + W / 2, F.cam.z * (775 - .9 * 250 - F.cam.cy) + H / 2
         callout(c, (x_, y_), [(x_ + 160, y_ - 120, "NOT CARING")], fade_in(F.t, tw_("c11_n1b", "pretending")))
 
 

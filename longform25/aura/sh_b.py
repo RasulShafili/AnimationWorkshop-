@@ -38,12 +38,14 @@ def c05_comments(F):
     c = F.dark((.05, .05, .09)); c.restore(); c.save()
     cm = ["aura", "AURA", "aura +∞", "the aura is crazy", "aura", "AURAAAA", "aura.", "+1000 aura", "aura", "unreal aura"]
     def fn(c_, x, y, w, h):
-        c_.rectangle(x, y, w, h); fill(c_, C("101014")); font(c_, 34); text(c_, "Comments  52K", x + 24, y + 90, (1, 1, 1))
+        c_.rectangle(x, y, w, h); fill(c_, C("101014"))
         off = F.u * 160
         for k, s_ in enumerate(cm * 2):
-            yy = y + 160 + k * 92 - off
-            if yy < y + 110 or yy > y + h: continue
+            yy = y + 190 + k * 92 - off
+            if yy < y + 100 or yy > y + h: continue
             c_.new_path(); c_.arc(x + 50, yy, 24, 0, 7); fill(c_, C(EXTRA_COLS[k % 12])); font(c_, 30); text(c_, s_, x + 92, yy + 10, (.95, .95, 1))
+        c_.rectangle(x, y, w, 130); fill(c_, C("101014")); line(c_, [(x, y + 130), (x + w, y + 130)], (1, 1, 1, .15), 2)
+        font(c_, 34); text(c_, "Comments  52K", x + 24, y + 100, (1, 1, 1))
     phone_screen(c, F.t, fn)
     big_word(c, 1480, 520, "AURA.", "c6ff4a", fade_in(F.t, tw_("c05_n1", "aura")), size=110)
 
@@ -58,10 +60,10 @@ def c05_world(F):
         br = .5 + .5 * math.sin(F.t * 2.5)
         draw_char(c_, extra(61), 1200, 1120, None, dict(face=0, expr="smug" if br > .5 else "neutral", la=(.3 + .5 * br, .2), ra=(.3 + .5 * br, .2), mouth="o" if br > .6 else None), F.t)
     jp = F.t > tw_("c05_n2", "japan") - .2
-    mini_scene(c, 60, 140, 880, 495, "street", brazil, (1200, 880, 1.6))
-    if jp: mini_scene(c, 980, 140, 880, 495, "school_gate", japan, (1200, 880, 1.6))
-    for x, lb, on in ((500, "BRAZIL", True), (1420, "JAPAN", jp)):
-        if on: tag(c, x, 700, lb, "ffd24a", 1, size=40)
+    mini_scene(c, 40, 170, 900, 506, "street", brazil, (1200, 880, 1.6))
+    if jp: mini_scene(c, 980, 170, 900, 506, "school_gate", japan, (1200, 880, 1.6))
+    for x, lb, on in ((490, "BRAZIL", True), (1430, "JAPAN", jp)):
+        if on: tag(c, x, 750, lb, "ffd24a", 1, size=44)
     F.capy = 960
 
 
@@ -91,9 +93,9 @@ def c05_calls(F):
     phone_screen(c, F.t, fn, cx=W / 2 - 300)
     if F.t > tw_("c05_n2b", "she") - .1:
         g = Ch("GRANDMA", 330, "8a6ab0", "6a4a90", "3a3a48", "6a4a3a", "bun", "d8d8d8", extra={"glasses": 1, "cardigan": 1})
-        c.save(); c.translate(1150, 60); c.scale(1.0, 1.0)
+        c.save(); c.translate(1000, -560); c.scale(1.6, 1.6)
         draw_char(c, g, 300, 1000, None, dict(face=-1, expr="raised", ra_to=(250, 760), la=DOWN, hold={"ra": lambda c_, hp, a_: phone_hand(c_, hp, 1.4)}), F.t); c.restore()
-        callout(c, (1440, 640), [(1560, 300, "AURA = VITAMIN?")], fade_in(F.t, tw_("c05_n2b", "vitamin") - .4))
+        callout(c, (1480, 560), [(1600, 250, "AURA = VITAMIN?")], fade_in(F.t, tw_("c05_n2b", "vitamin") - .4))
 
 
 @S("c05_n3")
@@ -370,14 +372,15 @@ def c08_reverse(F):
     F.ch(KAI, 1050, 1150, dict(face=-1, expr="shock", look=(-1, .4)))
     c = F.screen(); c.set_source_rgba(0, 0, 0, 1 - flick); c.paint()
     if F.t > tw_("c08_n5", "somebody"):
-        c.save(); F.cam.apply(c); hd = draw_char(c, extra(77), 1480, 1000, 300, dict(face=-1, expr="sad", mouth="frown", la_to=(1440, 1000 - .7 * 300)), F.t); tears(c, hd["head"], hd["R"], F.t); c.restore()
+        c.save(); F.cam.apply(c); hd = draw_char(c, extra(77), 1330, 925, 250, dict(face=-1, expr="sad", mouth="frown", la_to=(1300, 925 - .72 * 250)), F.t); tears(c, hd["head"], hd["R"], F.t); c.restore()
 
 
 @S("c08_n6")
 def c08_zero(F):
     c = F.set("gym", cu(1100, 1150, 2.2, 365))
     hd = F.ch(KAI, 1100, 1150, dict(face=0, expr="shock", noshades=1, la=(.3, .2), ra=(.3, .2)))
-    v = counter_val(F.t, F.t - F.u + .2, tw_("c08_n6", "million", end=True), 7000, -1_000_000)
+    z = tw_("c08_n6", "zero")
+    v = counter_val(F.t, F.t - F.u + .2, z, 7000, 0) if F.t < z + .1 else counter_val(F.t, tw_("c08_n6", "negative"), tw_("c08_n6", "million", end=True), 0, -1_000_000)
     c = F.screen(); panel(c, 1340, 40, [("KAI AURA", v, "ff5a5a" if F.t > tw_("c08_n6", "zero") else "ffd24a")], w=520)
     callout(c, (960, 320), [(700, 160, "ERROR"), (1180, 140, "?!")], fade_in(F.t, tw_("c08_n6", "negative")))
 

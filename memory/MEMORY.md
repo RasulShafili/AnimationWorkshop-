@@ -33,4 +33,4 @@
 - [Owner error list (discipline)](owner-error-list-discipline.md) — 8 recurring error classes I miss: furniture/legs, sitting+lying, no run cycle, popping crowds, fake exercises, empty sets, raspy kid voice, logic
 - [Block World project](blockworld-project.md) — next long video: own block world, style B2, Steve/Alex look declined; Part 2 planned
 - [Infinite-IQ reference style](infinite-iq-reference-style.md) — owner 2026-11-29: our long videos should look like youtu.be/_4UaoCZFXsQ (black heads, white eyes, rim light, blurred muted sets, glass stat panels)
-- [Aura long video](aura-longform-project.md) — 2026-11-29 next long video "Unlimited Aura" in reference style; script ready, awaiting approval; Block World on hold
+- [Aura long video](aura-longform-project.md) — "Unlimited Aura" (reference style) finished 2026-11-29, package in YouTube_uzun_videolar/aura, awaiting owner review, nothing posted

@@ -117,6 +117,7 @@ def load_shots(mods=("sh_a", "sh_b", "sh_c")):
 
 def _job(args):
     a, b = args; os.makedirs(f"{O}/frames", exist_ok=True)
+    if not SHOTS: load_shots()                             # python 3.14 workers start fresh (forkserver), register shots again
     for i in range(a, b):
         p = f"{O}/frames/{i:05d}.jpg"
         if os.path.exists(p) and os.path.getsize(p) > 5000 and "force" not in sys.argv: continue

@@ -19,3 +19,7 @@
 - Camera must be clamped to the set (black bar at the hallway edge in the first stills).
 - Hands on objects: use IK targets (`ra_to=(x, y)`) — fixed angles left the toothbrush at the chest and the book floating.
 - Students "moving aside" must take real steps (walk_pose while they move), never slide.
+- Python 3.14 multiprocessing starts workers fresh (forkserver): register shots inside the worker (`_job` calls load_shots).
+- `show.py render A B` takes SECONDS; passing 9999 rendered 300k frames — use `show.py render force` for a full redo.
+- IK picks the lower elbow (natural arms); the first version chose the outward one and Max stood like a T.
+- Counters must hit their spoken number on the word (Kai's counter crosses zero exactly on "zero").
