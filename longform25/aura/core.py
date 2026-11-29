@@ -76,6 +76,7 @@ class F:
 
     def ch(s, ch, x, y, p=None, h=None, aura=None, alpha=1.):
         p = dict(p or {}); m = s.talking(ch)
+        if ch is MAX: p.setdefault("chad", AURA(s.t))            # sigma look fades with the aura
         if m: p["mouth"] = m
         if aura is None: aura = AURA(s.t) if ch is MAX else 0
         if aura > 0: aura_fx(s.c, x, y + p.get("bob", 0), h or ch.h, s.t, aura)

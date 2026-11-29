@@ -51,7 +51,7 @@ class Ch:
         s.hair, s.hair_col, s.rim, s.sleeves, s.kind, s.extra = hair, C(hair_col), C(rim), sleeves, kind, extra or {}
 
 
-MAX = Ch("MAX", 360, "3b6fd6", "2c55a8", "2c3550", "f2f2f2", "messy", "4a2e1e", kind="boy", extra={"hoodie": 1})
+MAX = Ch("MAX", 360, "3b6fd6", "2c55a8", "2c3550", "f2f2f2", "messy", "4a2e1e", kind="boy", extra={"hoodie": 1, "chad": 1})
 JAY = Ch("JAY", 350, "f08a2c", "c86a1a", "3a3a44", "d8382e", "spiky", "6a3a1c", kind="boy", extra={"cap": "c8302a", "hoodie": 1})
 LILY = Ch("LILY", 345, "9b5bd4", "7a3fb0", "2b2440", "f07aa8", "pony", "5a2e1a", sleeves="short", kind="girl", extra={"skirt": "4a3a7a", "clip": "ffd34a"})
 KAI = Ch("KAI", 365, "23242a", "3a3c46", "1c1c22", "f4f4f4", "quiff", "1a1a22", kind="boy", extra={"jacket": 1, "shades": 1})
@@ -121,7 +121,7 @@ def ik(sh, tgt, up, lo, side, bend=1):
     return ang1 * side, (ang2 - ang1) * side
 
 
-def _arm(c, ch, sh, a, side, s, sleeve_col):
+def _arm(c, ch, sh, a, side, s, sleeve_col, thick=1.):
     up, lo = .175 * s, .16 * s
     if isinstance(a, tuple) and len(a) == 3 and a[0] == "to": a = ik(sh, (a[1], a[2]), up, lo, side)
     a1, a2 = a
@@ -129,7 +129,7 @@ def _arm(c, ch, sh, a, side, s, sleeve_col):
     e = (sh[0] + math.sin(ang1) * up, sh[1] + math.cos(ang1) * up)
     hnd = (e[0] + math.sin(ang2) * lo, e[1] + math.cos(ang2) * lo)
     if ch.sleeves == "long":
-        line(c, [sh, e, hnd], sleeve_col, .05 * s)
+        line(c, [sh, e, hnd], sleeve_col, .05 * s * thick)
         line(c, [mix(e, hnd, .82), hnd], INK, .03 * s)
     else:
         line(c, [sh, e, hnd], INK, .03 * s)
@@ -227,6 +227,10 @@ def _face(c, ch, hx, hy, R, p, t):
                 line(c, [(x - sd * R * .22, ey - R * .45), (x + sd * R * .12, ey - R * .3)], W_, R * .07)
             if expr == "raised" and sd == 1:
                 line(c, [(x - R * .18, ey - R * .46), (x + R * .18, ey - R * .5)], W_, R * .06)
+    kc = p.get("chad", 0.) if ch.extra.get("chad") else 0.
+    if kc > .05 and expr not in ("angry", "determined", "sad", "worried", "shock", "happy") and not (ch.extra.get("shades") and not p.get("noshades")):
+        for sd in (-1, 1):                                  # heavy low 'sigma' brows
+            bx = ex + sd * sp; line(c, [(bx - sd * R * .26, ey - R * .21), (bx + sd * R * .22, ey - R * .27)], (1, 1, 1, kc), R * .11)
     m = p.get("mouth", {"happy": "smile", "shock": "o"}.get(expr))
     mx, my = ex, hy + R * .48
     if p.get("talk") and t is not None:
@@ -279,6 +283,8 @@ def draw_char(c, ch, x, y, h=None, p=None, t=None, light=1, alpha=1.):
     c.save(); c.translate(*hip); c.rotate(lean); c.translate(-hip[0], -hip[1])
     tw = .145 * s; tt = tor_bot[1] - tor_top_d
     sh_y = tt + .065 * s
+    kc = p.get("chad", 0.) if ch.extra.get("chad") else 0.        # 'sigma' build: V torso, wide shoulders, thick arms, square jaw
+    swid = tw * .5 * (1 + (.8 if f == 0 else .3) * kc); thick = 1 + .35 * kc
     back_arm = "la" if f >= 0 else "ra"
     # back arm (far side when facing sideways)
     arms = {"la": p.get("la", (.12, .08)), "ra": p.get("ra", (.12, .08))}
@@ -287,7 +293,7 @@ def draw_char(c, ch, x, y, h=None, p=None, t=None, light=1, alpha=1.):
     sleeve = ch.top2 if ch.extra.get("jacket") or ch.extra.get("cardigan") else mix(ch.top, (0, 0, 0), .12)
     held = {}
     if f != 0:
-        held[back_arm] = _arm(c, ch, (x - f * tw * .15, sh_y), arms[back_arm], f, s, mix(sleeve, (0, 0, 0), .2))
+        held[back_arm] = _arm(c, ch, (x - f * tw * .15, sh_y), arms[back_arm], f, s, mix(sleeve, (0, 0, 0), .2), thick)
     # hood behind neck
     if ch.extra.get("hoodie"):
         ell(c, x - f * tw * .2, tt + .01 * s, tw * .62, .045 * s); fill(c, ch.top2)
@@ -296,8 +302,18 @@ def draw_char(c, ch, x, y, h=None, p=None, t=None, light=1, alpha=1.):
         c.new_path(); c.move_to(x - tw * .5, tor_bot[1] - .1 * s); c.line_to(x - tw * .95, tor_bot[1] + .035 * s)
         c.line_to(x + tw * .95, tor_bot[1] + .035 * s); c.line_to(x + tw * .5, tor_bot[1] - .1 * s); c.close_path(); fill(c, C(ch.extra["skirt"]))
     r = tw / 2
-    c.new_path(); c.arc(x, tt + r, r, math.pi, 0); c.arc(x, tor_bot[1] - r, r, 0, math.pi); c.close_path(); fill(c, ch.top)
-    c.save(); c.new_path(); c.arc(x, tt + r, r, math.pi, 0); c.arc(x, tor_bot[1] - r, r, 0, math.pi); c.close_path(); c.clip()
+    def body_path():
+        c.new_path()
+        if kc <= 0: c.arc(x, tt + r, r, math.pi, 0); c.arc(x, tor_bot[1] - r, r, 0, math.pi); c.close_path(); return
+        rt = swid; rw = r * .94; xo = f * r * .1
+        c.move_to(x + xo - rt, tt + rt * .6); c.curve_to(x + xo - rt, tt + rt * .1, x + xo - rt * .72, tt, x + xo - rt * .38, tt)
+        c.line_to(x + xo + rt * .38, tt); c.curve_to(x + xo + rt * .72, tt, x + xo + rt, tt + rt * .1, x + xo + rt, tt + rt * .6)
+        c.line_to(x + rw, tor_bot[1] - rw); c.arc(x, tor_bot[1] - rw, rw, 0, math.pi); c.close_path()
+    body_path(); fill(c, ch.top)
+    if kc > 0:                                              # chest + abs hints
+        line(c, [(x - swid * .55, tt + .1 * s), (x - swid * .08, tt + .125 * s)], (0, 0, 0, .14 * kc), .008 * s)
+        line(c, [(x + swid * .55, tt + .1 * s), (x + swid * .08, tt + .125 * s)], (0, 0, 0, .14 * kc), .008 * s)
+    c.save(); body_path(); c.clip()
     if ch.extra.get("jacket"):
         c.new_path(); c.move_to(x - r * .25, tt); c.line_to(x + r * .25, tt); c.line_to(x + r * .18, tor_bot[1]); c.line_to(x - r * .18, tor_bot[1]); c.close_path(); fill(c, C("d8d8dc"))
         line(c, [(x - r * .3, tt), (x - r * .05, tt + .12 * s)], ch.top2, .02 * s); line(c, [(x + r * .3, tt), (x + r * .05, tt + .12 * s)], ch.top2, .02 * s)
@@ -319,10 +335,19 @@ def draw_char(c, ch, x, y, h=None, p=None, t=None, light=1, alpha=1.):
     # neck + head
     head_tilt = p.get("tilt", 0.)
     hx, hy = x + f * .01 * s, tt - .02 * s - R
-    line(c, [(x, tt + .01 * s), (x, hy + R * .8)], INK, .03 * s)
+    line(c, [(x, tt + .01 * s), (x, hy + R * .8)], INK, .03 * s * (1 + .8 * kc))
     c.save(); c.translate(hx, hy + R); c.rotate(head_tilt); c.translate(-hx, -(hy + R))
     _hair_back(c, ch, hx, hy, R, f)
     c.new_path(); c.arc(hx, hy, R, 0, 7); fill(c, INK)
+    if kc > 0:                                              # square 'chad' jawline: wide jaw corners, flat wide chin
+        jx = f * R * .18
+        def jaw():
+            c.new_path(); c.move_to(hx - R * .99, hy - R * .15)
+            c.line_to(hx - R * (1.0 - .18 * (f > 0)) + jx * .2, hy + R * (.45 + .2 * kc)); c.line_to(hx - R * (.5 - .1 * (f > 0)) + jx, hy + R * (1.0 + .2 * kc))
+            c.line_to(hx + R * (.5 - .1 * (f < 0)) + jx, hy + R * (1.0 + .2 * kc)); c.line_to(hx + R * (1.0 - .18 * (f < 0)) + jx * .2, hy + R * (.45 + .2 * kc)); c.line_to(hx + R * .99, hy - R * .15); c.close_path()
+        jaw(); fill(c, INK)
+        line(c, [(hx + light * R * (1.0 - .18 * (light * f < 0)) + jx * .2, hy + R * (.45 + .2 * kc)), (hx + light * R * .5 + jx, hy + R * (1.0 + .2 * kc))], (*ch.rim, .9 * kc), R * .07)
+        line(c, [(hx + light * R * .99, hy - R * .15), (hx + light * R * (1.0 - .18 * (light * f < 0)) + jx * .2, hy + R * (.45 + .2 * kc))], (*ch.rim, .9 * kc), R * .07)
     # warm rim light crescent
     c.save(); c.new_path(); c.arc(hx, hy, R, 0, 7); c.clip()
     c.new_path(); c.arc(hx, hy, R, 0, 7); c.arc_negative(hx - light * R * .16, hy - R * .02, R * .97, 7, 0); fill(c, ch.rim, .95)
@@ -339,7 +364,8 @@ def draw_char(c, ch, x, y, h=None, p=None, t=None, light=1, alpha=1.):
     for k in ("la", "ra"):
         if k in held: continue
         side = (-1 if k == "la" else 1) if f == 0 else f
-        held[k] = _arm(c, ch, (x + ((-1 if k == "la" else 1) * tw * .32 if f == 0 else f * tw * .1), sh_y), arms[k], side, s, sleeve)
+        sx = (-1 if k == "la" else 1) * (tw * .32 + (swid - tw * .5) * .9) if f == 0 else f * tw * .1
+        held[k] = _arm(c, ch, (x + sx, sh_y), arms[k], side, s, sleeve, thick)
     c.restore()
     if f == 0: _leg(c, ch, (hip[0] + hsp, hip[1]), (rl[0] + .03, rl[1]), 1, s, ch.pants, ts)
     else: _leg(c, ch, (hip[0] + hsp * .3 * f, hip[1]), rl, f, s, ch.pants)
