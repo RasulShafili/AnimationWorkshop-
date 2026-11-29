@@ -34,12 +34,26 @@ def c01_logo(F):
     big_word(c, W / 2, H / 2 - 40, "∞", "b8a8ff", a, size=200, rot=0)
 
 
+@S("c01_n1", "you")
+def c01_glow(F):
+    c = F.set("hospital", (1150, 780, 2.2), (1150, 770, 2.5))
+    held_baby(F, DOCTOR, 1050, 1120, 390, 1, dict(expr="smug"), s=130, hp=dict(expr="shock"))
+    c = F.screen(); tag(c, W / 2 + 300, 260, "AURA: ∞", "c6ff4a", fade_in(F.t, tw_("c01_n1", "aura")), size=44)
+
+
 @S("c01_n2")
 def c01_lights(F):
     c = F.set("hospital", (1150, 640, 1.6), (1150, 640, 1.75))
     for x in (900, 1400):                                     # surgical lamps blazing
         c.new_path(); ell(c, x, 330, 160, 40); fill(c, C("e8ecef")); glow(c, x, 360, 420, "ffffff", .5)
     c = F.screen(); c.set_source_rgba(1, 1, 1, .5 * (1 - ramp(F.u, 0, 1.2))); c.paint()
+
+
+@S("c01_n2", "every")
+def c01_cry(F):
+    c = F.set("nursery", (1200, 860, 1.4))
+    for k, x in enumerate((700, 1000, 1300, 1600)):
+        draw_baby(c, x, 920, 110, dict(expr="sad", mouth="open" if int(F.t * 6 + k) % 2 else "o"), F.t, blanket=["f0a8c8", "a8e0a8", "f0d070", "8ab4ee"][k]); crib(c, x, 1120, 220)
 
 
 @S("c01_n2", "you")

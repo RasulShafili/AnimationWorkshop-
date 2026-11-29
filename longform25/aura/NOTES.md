@@ -23,3 +23,7 @@
 - `show.py render A B` takes SECONDS; passing 9999 rendered 300k frames — use `show.py render force` for a full redo.
 - IK picks the lower elbow (natural arms); the first version chose the outward one and Max stood like a T.
 - Counters must hit their spoken number on the word (Kai's counter crosses zero exactly on "zero").
+- BUG found 2026-11-29 (v3 QA): "worried/sad" brows had the OUTER end raised (= angry) and "angry" had the inner end raised (= worried);
+  mom looked furious while asking "are you happy?". Fixed in rlib._face — check brows on a face sheet after any face change.
+- Hook: never hold a dark logo for the whole first line; show the hero + the power within ~1 s.
+- Max's 'sigma' look (owner reference: chad line-art) = rlib CHAD_POLY head morph + pompadour + thick neck + V torso; level = AURA(t).

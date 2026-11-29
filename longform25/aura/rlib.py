@@ -150,6 +150,46 @@ def _leg(c, ch, hip, l, f, s, col, ts=1.):
     return ft
 
 
+CHAD_POLY = [(-.93, -.62), (-.7, -1.06), (.7, -1.06), (.93, -.62), (1.0, .18), (.86, .74), (.46, 1.2), (-.46, 1.2), (-.86, .74), (-1.0, .18)]
+
+
+def _ray_poly(th, poly):
+    dx, dy = math.cos(th), math.sin(th); best = 1.
+    for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+        ex, ey = bx - ax, by - ay; den = dx * ey - dy * ex
+        if abs(den) < 1e-9: continue
+        t = (ax * ey - ay * ex) / den; u = (ax * dy - ay * dx) / den
+        if t > 0 and 0 <= u <= 1: best = t
+    return best
+
+
+def head_path(c, hx, hy, R, kc, f=0, sx=0.):
+    """round head (kc=0) morphing into the reference 'chad' head: flat cheeks, angled jaw, wide flat chin (kc=1)"""
+    c.new_path()
+    for k in range(48):
+        th = k / 48 * 2 * math.pi; rr = lerp(1., _ray_poly(th, CHAD_POLY), kc)
+        px, py = math.cos(th) * rr, math.sin(th) * rr
+        if f and py > .2: px += f * .1 * kc * (py - .2)               # chin a bit forward in profile
+        (c.line_to if k else c.move_to)(hx + sx + px * R, hy + py * R)
+    c.close_path()
+
+
+def _pompadour(c, hx, hy, R, f, col, a=1.):
+    """swept-back volume hair of the reference (height at the front, side part); mirrored by facing"""
+    d = f or 1; hi = mix(col, (1, 1, 1), .25)
+    P = lambda x, y: (hx + x * d * R, hy + y * R)
+    c.push_group(); c.new_path(); c.move_to(*P(-.98, -.42))
+    c.curve_to(*P(-1.1, -1.0), *P(-.75, -1.5), *P(-.15, -1.62))
+    c.curve_to(*P(.35, -1.72), *P(.95, -1.62), *P(1.1, -1.25))
+    c.curve_to(*P(1.12, -.95), *P(1.04, -.7), *P(.97, -.52))
+    c.curve_to(*P(.75, -.8), *P(.35, -.9), *P(-.05, -.88))
+    c.curve_to(*P(-.45, -.86), *P(-.8, -.7), *P(-.98, -.42)); c.close_path(); fill(c, col)
+    for k in range(3):                                      # smooth swept strands
+        c.new_path(); c.move_to(*P(-.7 + k * .15, -.95 - k * .12)); c.curve_to(*P(-.3 + k * .1, -1.45 - k * .03), *P(.4, -1.6 + k * .06), *P(.92 - k * .04, -1.3 + k * .12))
+        c.set_source_rgba(*hi, 1); c.set_line_width(R * (.06 - k * .012)); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    c.pop_group_to_source(); c.paint_with_alpha(a)
+
+
 def _hair_back(c, ch, hx, hy, R, f):
     col = ch.hair_col
     if ch.hair == "pony":
@@ -222,9 +262,9 @@ def _face(c, ch, hx, hy, R, p, t):
                 c.new_path(); c.rectangle(x - rx - 2, ey - ry - 2, 2 * rx + 4, ry * (.95 if expr == "smug" else 1.1)); fill(c, INK)
                 line(c, [(x - rx, ey - ry * .05), (x + rx, ey - ry * .05)], W_, R * .04)
             if expr in ("sad", "worried"):
-                line(c, [(x - sd * R * .2, ey - R * .32), (x + sd * R * .16, ey - R * .44)], W_, R * .06)
+                line(c, [(x - sd * R * .2, ey - R * .46), (x + sd * R * .18, ey - R * .32)], W_, R * .06)   # inner end raised = worried (was reversed = angry)
             if expr in ("angry", "determined"):
-                line(c, [(x - sd * R * .22, ey - R * .45), (x + sd * R * .12, ey - R * .3)], W_, R * .07)
+                line(c, [(x - sd * R * .22, ey - R * .28), (x + sd * R * .16, ey - R * .46)], W_, R * .07)   # inner end low = angry
             if expr == "raised" and sd == 1:
                 line(c, [(x - R * .18, ey - R * .46), (x + R * .18, ey - R * .5)], W_, R * .06)
     kc = p.get("chad", 0.) if ch.extra.get("chad") else 0.
@@ -335,28 +375,29 @@ def draw_char(c, ch, x, y, h=None, p=None, t=None, light=1, alpha=1.):
     # neck + head
     head_tilt = p.get("tilt", 0.)
     hx, hy = x + f * .01 * s, tt - .02 * s - R
-    line(c, [(x, tt + .01 * s), (x, hy + R * .8)], INK, .03 * s * (1 + .8 * kc))
+    if kc > 0:                                              # thick neck with trapezius slopes
+        nw = R * (.22 + .22 * kc); c.new_path(); c.move_to(x - nw, hy + R * .8); c.line_to(x + nw, hy + R * .8)
+        c.line_to(x + nw * (1 + .35 * kc), tt + .02 * s); c.line_to(x - nw * (1 + .35 * kc), tt + .02 * s); c.close_path(); fill(c, INK)
+    else: line(c, [(x, tt + .01 * s), (x, hy + R * .8)], INK, .03 * s)
     c.save(); c.translate(hx, hy + R); c.rotate(head_tilt); c.translate(-hx, -(hy + R))
     _hair_back(c, ch, hx, hy, R, f)
-    c.new_path(); c.arc(hx, hy, R, 0, 7); fill(c, INK)
-    if kc > 0:                                              # square 'chad' jawline: wide jaw corners, flat wide chin
-        jx = f * R * .18
-        def jaw():
-            c.new_path(); c.move_to(hx - R * .99, hy - R * .15)
-            c.line_to(hx - R * (1.0 - .18 * (f > 0)) + jx * .2, hy + R * (.45 + .2 * kc)); c.line_to(hx - R * (.5 - .1 * (f > 0)) + jx, hy + R * (1.0 + .2 * kc))
-            c.line_to(hx + R * (.5 - .1 * (f < 0)) + jx, hy + R * (1.0 + .2 * kc)); c.line_to(hx + R * (1.0 - .18 * (f < 0)) + jx * .2, hy + R * (.45 + .2 * kc)); c.line_to(hx + R * .99, hy - R * .15); c.close_path()
-        jaw(); fill(c, INK)
-        line(c, [(hx + light * R * (1.0 - .18 * (light * f < 0)) + jx * .2, hy + R * (.45 + .2 * kc)), (hx + light * R * .5 + jx, hy + R * (1.0 + .2 * kc))], (*ch.rim, .9 * kc), R * .07)
-        line(c, [(hx + light * R * .99, hy - R * .15), (hx + light * R * (1.0 - .18 * (light * f < 0)) + jx * .2, hy + R * (.45 + .2 * kc))], (*ch.rim, .9 * kc), R * .07)
-    # warm rim light crescent
-    c.save(); c.new_path(); c.arc(hx, hy, R, 0, 7); c.clip()
-    c.new_path(); c.arc(hx, hy, R, 0, 7); c.arc_negative(hx - light * R * .16, hy - R * .02, R * .97, 7, 0); fill(c, ch.rim, .95)
-    c.restore()
+    if kc > 0:
+        head_path(c, hx, hy, R, kc, f); fill(c, ch.rim, .95)              # rim colour first, then the head shifted away from the light
+        c.save(); head_path(c, hx, hy, R, kc, f); c.clip(); head_path(c, hx, hy, R, kc, f, sx=-light * R * .13); fill(c, INK); c.restore()
+    else:
+        c.new_path(); c.arc(hx, hy, R, 0, 7); fill(c, INK)
+        # warm rim light crescent
+        c.save(); c.new_path(); c.arc(hx, hy, R, 0, 7); c.clip()
+        c.new_path(); c.arc(hx, hy, R, 0, 7); c.arc_negative(hx - light * R * .16, hy - R * .02, R * .97, 7, 0); fill(c, ch.rim, .95)
+        c.restore()
     if ch.extra.get("cap"):
         c.new_path(); c.arc(hx, hy - R * .05, R * 1.04, math.pi * 1.02, math.pi * 1.98); c.close_path(); fill(c, C(ch.extra["cap"]))
         c.new_path(); rrect(c, hx - f * R * .2 - R * .85 if f <= 0 else hx + R * .2, hy - R * .22, R * .8 if f else R * 1.2, R * .16, R * .08)
         if f == 0: c.new_path(); rrect(c, hx - R * .5, hy - R * .25, R * 1.0, R * .12, R * .06)
         fill(c, mix(C(ch.extra["cap"]), (0, 0, 0), .25))
+    elif kc > 0:
+        if kc < 1: c.push_group(); _hair_front(c, ch, hx, hy, R, f); c.pop_group_to_source(); c.paint_with_alpha(1 - kc)
+        _pompadour(c, hx, hy, R, f, ch.hair_col, kc)
     else: _hair_front(c, ch, hx, hy, R, f)
     _face(c, ch, hx, hy, R, p, t)
     c.restore()

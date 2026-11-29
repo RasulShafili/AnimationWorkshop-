@@ -2,7 +2,7 @@
    python3 timeline.py [fake]"""
 import sys, os, json, subprocess, numpy as np
 from lines import L
-D = os.path.dirname(os.path.abspath(__file__)); O = f"{D}/out"; FAKE = "fake" in sys.argv; LEAD, GAP, CGAP = .4, .38, .75
+D = os.path.dirname(os.path.abspath(__file__)); O = f"{D}/out"; FAKE = "fake" in sys.argv; LEAD, GAP, CGAP = .4, .45, .85
 EXTRA = {"c01_n4": 2.4, "c01_n3": .4, "c02_n1": .4, "c03_n1": .6, "c05_n3": .5, "c06_n4": 1.2, "c06_n5": .8, "c06_n6": .6, "c08_n4": 1.2, "c09_n2": 1.0, "c10_n4": 1.0, "c10_n5": 1.2, "c10_max1": 1.2, "c11_n3": 1.0}   # silent action beats after a line
 os.makedirs(O, exist_ok=True)
 def dur(i):
