@@ -1,0 +1,95 @@
+"""What If You Had Unlimited Aura? — reference style (refs_watch/INFINITE_IQ_STYLE.md). Second person; a joke or reaction
+every ~10 s; aura points as on-screen counters. Cast: YOU (Max), JAY (best friend), LILY (crush), KAI (rival), MOM, PRINCIPAL.
+L = [(chapter, id, speaker, text)]"""
+L = [
+# c01 cold open
+("c01", "c01_n1", "N", "What if one morning you woke up, and every single thing you did was the coolest thing anyone had ever seen?"),
+("c01", "c01_n2", "N", "You yawn. Somewhere, a crowd gasps. You scratch your head, and the wind starts blowing. Indoors. With every window closed."),
+("c01", "c01_n3", "N", "Above your head, a number nobody else can see. Aura. Infinity."),
+# c02 the first morning
+("c02", "c02_n1", "N", "Seven a.m. Your alarm goes off. You turn it off without looking, and somehow it looks like a movie poster."),
+("c02", "c02_n2", "N", "You put on yesterday's hoodie. It fits like it was made for you by a fashion designer who cried while sewing it."),
+("c02", "c02_n3", "N", "You brush your teeth. A little bird lands on the windowsill just to watch."),
+("c02", "c02_mom1", "MOM", "Why is there slow motion in my kitchen?"),
+("c02", "c02_n0", "N", "Your little sister looks up from her cereal. She drops her spoon. The spoon does not even make a sound. It is too shy."),
+("c02", "c02_n4", "N", "You drop your spoon. Plus one thousand aura. You catch your spoon before it hits the floor. Plus ten thousand aura. You did not even try."),
+# c03 the walk to school
+("c03", "c03_n1", "N", "You walk to school. A dog stops chasing a cat to look at you. The cat stops running to look at you. They look at each other. They become friends."),
+("c03", "c03_n2", "N", "Every car you pass slows down. A man on a bike forgets how bikes work and gently falls into a bush."),
+("c03", "c03_n3", "N", "Your best friend Jay is waiting at the gate like every day. He takes one look at you and his backpack falls off his shoulder."),
+("c03", "c03_jay1", "JAY", "Bro, why do you have background music?"),
+("c03", "c03_max1", "MAX", "What music?"),
+("c03", "c03_n4", "N", "There is a violin. You do not know where the violin is. Nobody knows where the violin is."),
+# c04 school
+("c04", "c04_n1", "N", "In the hallway, people move to the sides like you are a river. Two kids walk into a locker on purpose, just to be seen near you."),
+("c04", "c04_n2", "N", "In math class, the teacher asks a question. You don't know the answer. You say I don't know. The whole class nods slowly, like you said something deep."),
+("c04", "c04_n3", "N", "The teacher writes it on the board. I don't know. Underlined. Twice."),
+("c04", "c04_n4", "N", "At lunch, the cafeteria lady gives you a second dessert. Then a third. Then she gives you the recipe, and her car keys."),
+("c04", "c04_n5", "N", "And then there is Lily. You have liked Lily since the fourth grade. She has never once looked at you."),
+("c04", "c04_n6", "N", "Today she looks at you. She opens her mouth to say hi. And faints."),
+("c04", "c04_jay2", "JAY", "Minus five hundred aura. For her, not you. You're still at infinity."),
+# c05 the internet
+("c05", "c05_n1", "N", "By three p.m., somebody has filmed you tying your shoe. By four, it has ten million views. The comments are all the same word. Aura."),
+("c05", "c05_n2", "N", "By the evening, kids in Brazil are copying the way you tie your shoe. Kids in Japan are copying the way you breathe."),
+("c05", "c05_lily1", "LILY", "Sorry I fainted. It was like looking straight at the sun, but the sun had a hoodie."),
+("c05", "c05_n2b", "N", "Your phone has nine hundred missed calls. Three of them are from your grandma. She wants to know if aura is a type of vitamin."),
+("c05", "c05_n3", "N", "A news channel calls it the aura epidemic. Scientists are not sure what aura is. They are sure you have all of it."),
+# c06 escalation
+("c06", "c06_n1", "N", "Week two. Your aura starts doing things by itself. Flowers turn to face you instead of the sun."),
+("c06", "c06_n2", "N", "You sneeze, and a window cracks. You laugh, and every phone in the room starts recording."),
+("c06", "c06_n3", "N", "The principal stops you in the hallway. You think you are in trouble. He asks you to sign his tie."),
+("c06", "c06_pr1", "PRINCIPAL", "For my son. He's forty. He's a big fan."),
+("c06", "c06_n3b", "N", "At home, your mom tries to tell you to clean your room. She opens her mouth, looks at you, and cleans it herself. Then she thanks you for the opportunity."),
+("c06", "c06_n4", "N", "Brands send you boxes of free shoes. A football team offers you a contract, and you have never touched a football."),
+("c06", "c06_n5", "N", "You touch a football. It goes into the goal from the parking lot. The goalkeeper retires that night."),
+# c07 the rival
+("c07", "c07_n1", "N", "Not everyone is happy. Kai is the coolest kid in the whole school. Or he was. Until Monday."),
+("c07", "c07_n2", "N", "Kai has a leather jacket, sunglasses he wears indoors, and a slow walk he practiced for three years in front of a mirror."),
+("c07", "c07_kai1", "KAI", "You think you're the main character? Aura duel. Friday. Whole school watching."),
+("c07", "c07_n3", "N", "An aura duel. Nobody knows the rules. Everybody is coming."),
+# c08 the duel
+("c08", "c08_n1", "N", "Friday. The gym is packed. Kai walks in with smoke. Real smoke. He brought a smoke machine from home."),
+("c08", "c08_n2", "N", "He takes off his sunglasses slowly. The crowd goes, oh. Plus two thousand aura."),
+("c08", "c08_n3", "N", "He does a backflip. He lands it. Plus five thousand. People are standing on the bleachers."),
+("c08", "c08_n3b", "N", "The whole school turns to look at you. Jay whispers from the front row. Bro, do something. Anything. Please."),
+("c08", "c08_n4", "N", "Your turn. You do not know what to do. So you just walk to the middle of the gym, and you sit down, and you tie your shoe."),
+("c08", "c08_n5", "N", "The smoke from Kai's machine turns around and goes back into the machine. The lights flicker. Somebody in the back starts crying."),
+("c08", "c08_n6", "N", "Kai's aura counter hits zero. Then it goes negative. Minus one million."),
+("c08", "c08_kai2", "KAI", "That's not fair. You didn't even do anything."),
+("c08", "c08_n7", "N", "And he is right. You did not do anything. That is when you start to understand the problem."),
+# c09 the problem
+("c09", "c09_n1", "N", "Nobody talks to you normally anymore. They talk to you like you are a trailer for a movie."),
+("c09", "c09_n2", "N", "You tell a bad joke. Everyone laughs. You tell no joke. Everyone laughs harder."),
+("c09", "c09_n3", "N", "You fail a test. The teacher gives you an A plus and a hug and apologizes to you for the test."),
+("c09", "c09_n4", "N", "And Jay. Jay stops sitting next to you at lunch. Fans take his seat every day, and he lets them."),
+("c09", "c09_jay3", "JAY", "It's fine. You're a main character now. I'm just an extra."),
+("c09", "c09_max1", "MAX", "You're not an extra. You're my best friend."),
+("c09", "c09_n4b", "N", "But he does not hear it. Forty people are screaming your name between you and him."),
+("c09", "c09_n5", "N", "You call him that night. It goes to voicemail. For the first time in your whole life, unlimited aura feels like zero."),
+# c10 trying to lose it
+("c10", "c10_n1", "N", "So you try to lose it. You trip on purpose in front of everyone. You fall in slow motion. Somebody makes it a meme. Plus fifty thousand."),
+("c10", "c10_n2", "N", "You wear socks with sandals. By the weekend, socks with sandals are sold out in four countries."),
+("c10", "c10_n3", "N", "You eat soup with a fork. Fork soup becomes a restaurant. The restaurant gets a star."),
+("c10", "c10_n3b", "N", "You go to bed at eight p.m. on a Saturday, the least cool thing a person can do. The next day, bedtime at eight is a trend called the sigma sleep."),
+("c10", "c10_n4", "N", "Nothing works. The counter does not even flicker. Infinity is very hard to subtract from."),
+# c11 the talent show
+("c11", "c11_n1", "N", "Then you find out about the school talent show. Jay signed up months ago. He wants to sing. Jay cannot sing."),
+("c11", "c11_n1b", "N", "The gym is full. Not for the talent show. Everyone heard you might be there. Kai is in the back row, wearing sunglasses, pretending not to care."),
+("c11", "c11_n2", "N", "He goes on stage. His voice cracks on the first note. Somebody laughs. Then somebody else. Phones come out. Not to film him. To film you, in the front row."),
+("c11", "c11_n3", "N", "Jay freezes. He looks at the crowd. He looks at you. He is about to walk off the stage forever."),
+("c11", "c11_n4", "N", "And you stand up. You walk onto the stage. You stand next to your best friend, and you sing with him."),
+("c11", "c11_n5", "N", "You sing badly. Really badly. The worst you have ever sung. Your voice cracks so hard a dog outside answers."),
+# c12 the aura breaks
+("c12", "c12_n1", "N", "And for the first time, the counter above your head moves. Down. Minus one thousand. Minus a million. Faster and faster, until it hits a number you have not seen in weeks."),
+("c12", "c12_n2", "N", "Zero. No wind. No violin. No slow motion. Just two guys in hoodies, singing terribly, on a small stage."),
+("c12", "c12_n3", "N", "And the room does something it has never done for you before. It laughs with you. Not at you. With you. Lily is laughing so hard she has to sit on the floor."),
+("c12", "c12_jay4", "JAY", "You gave it up? For this?"),
+("c12", "c12_max2", "MAX", "For you, man."),
+# c13 after + CTA
+("c13", "c13_n1", "N", "The next morning your alarm goes off. You turn it off. It just looks like a guy turning off an alarm. It is the best morning of your life."),
+("c13", "c13_n2", "N", "At the gate, Jay is waiting. Lily walks up and says hi, and this time she stays standing."),
+("c13", "c13_lily2", "LILY", "That was the worst singing I have ever heard. Can you do it again on Friday?"),
+("c13", "c13_n3", "N", "Kai nods at you in the hallway. He is still wearing sunglasses indoors. Some things never change."),
+("c13", "c13_n4", "N", "And then, behind you, very quietly, you hear a violin. You turn around. Your little sister is tying her shoe."),
+("c13", "c13_n5", "N", "If you had unlimited aura for one day, what is the first thing you would do with it? Tell me in the comments. And subscribe, so you don't miss what happens next."),
+]

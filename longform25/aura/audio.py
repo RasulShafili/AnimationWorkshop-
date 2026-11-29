@@ -122,67 +122,54 @@ def meow(t0, g_=.04): n = int(.45 * SR); s = np.arange(n) / SR; m.place(t0, np.s
 def bell(t0, g_=.05): [m.chime(t0 + .18 * k, 96, g_) for k in range(2)]
 def engine(a, b, g_=.04, down=True): n = int((b - a) * SR); s = np.arange(n) / SR; f = (90 - 50 * s / (b - a)) if down else 70 + 0 * s; m.place(a, np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .3 * np.minimum(1, s / .3) * np.minimum(1, (b - a - s) / .4), g_, -.3, .2)
 def steps(a, b, g_=.06, step=.42): run_steps(a, b, g_, step)
-# c01
+# c01 birth
 m.chime(.3, 84, .04); m.chime(.7, 91, .03)
-laugh(W("c01_n2", "crowd"), W("c01_n2", "gasps", d=.8), .05); m.whoosh(W("c01_n2", "wind", d=-.2), 2.4, .08, 200, 3000); leaves(W("c01_n2", "wind"), .08, 2.0)
-m.chime(W("c01_n3", "aura"), 88, .05); m.chime(W("c01_n3", "infinity"), 95, .05); m.whoosh(W("c01_n3", "infinity", d=.8), .6, .12); m.hit(W("c01_n3", "infinity", d=1.0), .2)
-# c02
-ring(A("c02_n1"), W("c02_n1", "off", 2), .035); click(W("c02_n1", "off", 2), .2); m.hit(W("c02_n1", "and", d=.2), .15)
-m.whoosh(A("c02_n2", .1), .6, .08); typing(W("c02_n2", "made"), B("c02_n2"), .03)
-[click(A("c02_n3", .1 + .09 * k), .03) for k in range(14)]; m.chime(W("c02_n3", "bird"), 98, .02); m.chime(W("c02_n3", "lands"), 101, .02)
-m.whoosh(A("c02_mom1", -.3), 1.6, .05, 100, 800)
-m.whoosh(W("c02_n4", "drop"), .4, .06); m.whoosh(W("c02_n4", "catch"), .3, .08); ding(W("c02_n4", "plus"), .04); ding(W("c02_n4", "plus", 2), .05, 91)
-# c03
-steps(A("c03_n1"), W("c03_n1", "a")); bark(W("c03_n1", "dog"), .05); meow(W("c03_n1", "cat", 1, .3), .04); m.chime(W("c03_n1", "friends"), 93, .03)
-engine(A("c03_n2"), W("c03_n2", "a"), .035); bell(W("c03_n2", "bike"), .04); leaves(W("c03_n2", "bush", d=-.2), .12, 1.2); m.thump(W("c03_n2", "bush"), .15)
-m.thump(W("c03_n3", "falls", d=.3), .2)
-violin(W("c03_n3", "he"), B("c03_n4", .6), .03)
-# c04
-m.thump(W("c04_n1", "locker"), .3); click(W("c04_n1", "locker", d=.05), .2); m.thump(W("c04_n1", "locker", d=.12), .25)
-[click(W("c04_n3", "i", d=.08 * k), .02) for k in range(10)]; swish(W("c04_n3", "underlined"), .05, .4); swish(W("c04_n3", "twice"), .05, .4)
-clink(W("c04_n4", "second"), .04); clink(W("c04_n4", "third"), .04); kaching(W("c04_n4", "keys"), .04)
-m.thump(W("c04_n6", "faints", d=.5), .22); m.whoosh(W("c04_n6", "faints"), .5, .05)
-# c05
-click(A("c05_n1", .2), .08); [notif(W("c05_n1", "four", d=.35 * k), .03) for k in range(5)]; [notif(W("c05_n1", "comments", d=.4 * k), .02) for k in range(4)]
-m.whoosh(A("c05_n2"), .5, .06); m.whoosh(W("c05_n2", "japan", d=-.2), .5, .06)
-[m.place(A("c05_n2b", .3 * k), bp(m.noise(int(.2 * SR)), 100, 300), .05) for k in range(5)]
-m.hit(A("c05_n3", -.1), .12); ding(A("c05_n3", .1), .04, 79)
-# c06
-glass(W("c06_n2", "cracks"), .1); [click(W("c06_n2", "recording", d=.1 * k), .06) for k in range(6)]
-swish(W("c06_n3b", "cleans"), .05, .5); swish(W("c06_n3b", "cleans", d=.6), .05, .5); swish(W("c06_n3b", "herself"), .05, .5)
-[m.thump(A("c06_n4", .12 * k), .06, 110) for k in range(10)]; whistle(W("c06_n4", "football"), .04)
-m.thump(W("c06_n5", "goes", d=-.4), .25, 80); m.whoosh(W("c06_n5", "goes", d=-.3), 1.4, .06); laugh(W("c06_n5", "goal"), W("c06_n5", "lot", d=1.0), .05)
-# c07
-steps(W("c07_n2", "and"), B("c07_n2"), .04, .7); m.hit(W("c07_kai1", "aura"), .2); rumble(W("c07_kai1", "aura"), B("c07_kai1", .5), .06)
-# c08
-crowd(A("c08_n1"), B("c08_n7", .5), .018, False); hiss(W("c08_n1", "smoke"), B("c08_n1", .5), .04)
-click(W("c08_n2", "sunglasses"), .08); laugh(W("c08_n2", "oh", d=-.1), W("c08_n2", "plus", d=.6), .06)
-m.whoosh(A("c08_n3", .1), .9, .08); m.thump(A("c08_n3", 1.1), .3); laugh(A("c08_n3", 1.2), B("c08_n3", .4), .07)
-steps(A("c08_n4"), W("c08_n4", "sit"), .05, .5)
-hiss(A("c08_n5"), W("c08_n5", "lights"), .05, rev=True); [buzz(W("c08_n5", "lights", d=.15 * k), W("c08_n5", "lights", d=.15 * k + .08), .03) for k in range(6)]; cry(W("c08_n5", "crying"), B("c08_n5", .8), .02)
-drain(A("c08_n6", .2), B("c08_n6"), .04)
-# c09
-m.hit(A("c09_n1", .3), .18); rumble(A("c09_n1", .3), A("c09_n1", 2.5), .08, 30, 90)
-laugh(W("c09_n2", "everyone"), W("c09_n2", "you", 2), .05); laugh(W("c09_n2", "everyone", 2), B("c09_n2", .8), .08)
-stamp(W("c09_n3", "gives", d=.2), .2)
-ring(W("c09_n5", "call"), W("c09_n5", "voicemail", d=-.1), .03); ding(W("c09_n5", "voicemail"), .03, 72)
-# c10
-m.whoosh(W("c10_n1", "trip"), 2.0, .05, 100, 900); m.thump(W("c10_n1", "trip", d=2.3), .25); notif(W("c10_n1", "somebody"), .05); ding(W("c10_n1", "plus"), .04)
-[stamp(A("c10_n2", 2.2 + .35 * k), .16) for k in range(4)] if False else None
-[stamp(W("c10_n2", "by", d=.3 + .35 * k), .16) for k in range(4)]
-clink(A("c10_n3", .5), .03); ding(W("c10_n3", "star"), .05, 91)
-# c11
-offkey(W("c11_n1", "he"), B("c11_n1"), .025, 2)
-crowd(A("c11_n1b"), B("c11_n2", .5), .02)
-offkey(A("c11_n2"), W("c11_n2", "somebody"), .03, 3); laugh(W("c11_n2", "somebody"), W("c11_n2", "phones", d=.5), .05); [click(W("c11_n2", "phones", d=.15 * k), .04) for k in range(5)]
-heart(A("c11_n3"), .3); heart(A("c11_n3", .8), .3); heart(A("c11_n3", 1.6), .3)
-steps(W("c11_n4", "walk"), W("c11_n4", "stand", 2), .06, .42)
-offkey(W("c11_n4", "sing"), B("c11_n5", 1.2), .03, 4); offkey(W("c11_n4", "sing", d=.2), B("c11_n5", 1.2), .025, 5); howl(W("c11_n5", "dog", d=.3), .05)
-# c12
-offkey(A("c12_n1"), A("c12_n2"), .025, 6); offkey(A("c12_n1", .2), A("c12_n2"), .02, 7); drain(W("c12_n1", "minus"), W("c12_n2", "zero"), .05)
-offkey(W("c12_n2", "just"), B("c12_n3"), .02, 8); laugh(W("c12_n3", "laughs"), B("c12_n3", .8), .07); m.thump(W("c12_max2", "man", end=True, d=.3) if False else B("c12_max2", .3), .2, 90)
-# c13
-ring(A("c13_n1", .2), W("c13_n1", "off"), .03); click(W("c13_n1", "off"), .12); violin(W("c13_n4", "hear"), B("c13_n4", 1.2), .03)
+m.whoosh(A("c01_n2", .1), 1.2, .05, 200, 4000); m.thump(W("c01_n3", "drops", d=.5), .2); click(W("c01_n3", "phone"), .08)
+[m.chime(W("c01_n3", "monitor", d=.45 * k), 96 + (k % 4) * 2, .025) for k in range(10)]
+m.thump(W("c01_n4", "faints", d=.5), .3); m.chime(W("c01_n4", "aura"), 88, .05); m.chime(W("c01_n4", "infinity"), 95, .05); m.whoosh(W("c01_n4", "infinity", d=.8), .6, .12); m.hit(W("c01_n4", "infinity", d=1.0), .2)
+# c02 baby
+cry(A("c02_n1"), W("c02_n1", "second"), .03); m.chime(W("c02_n1", "stop"), 91, .03)
+notif(W("c02_n2", "films"), .04); [notif(W("c02_n2", "views", d=.3 * k), .025) for k in range(3)]
+m.chime(W("c02_mom1", "nod"), 86, .04)
+m.whoosh(W("c02_n3", "drop"), .4, .06); clink(W("c02_n3", "drop", d=.45), .05)
+m.whoosh(W("c02_n3b", "nice"), 1.5, .05, 300, 2500); m.chime(W("c02_n3b", "nice"), 93, .04)
+m.whoosh(W("c02_n4", "sneeze"), 1.8, .07, 200, 2500)
+# c03 steps, haircut, playground
+m.whoosh(W("c03_n1", "slow"), 2.0, .04, 100, 900); bark(W("c03_n1", "dog", d=.3), .04)
+click(W("c03_n2b", "cuts"), .06); kaching(W("c03_n2b", "money"), .04)
+m.whoosh(W("c03_n3", "three"), .5, .06); [m.thump(W("c03_n3", "three", d=.5 + .1 * k), .1) for k in range(3)]
+[m.chime(W("c03_n4", "pigeon", d=.4 * k), 98 + k % 3, .012) for k in range(10)]
+# c04 kindergarten
+crowd(A("c04_n1"), B("c04_n1"), .015, True); [click(W("c04_n2", "blue", d=.15 * k), .03) for k in range(6)]; ding(W("c04_n4", "best"), .04)
+# c05 school years
+click(W("c05_n1", "takes"), .15); m.hit(W("c05_n1", "takes", d=.05), .06)
+laugh(W("c05_n2b", "crowd"), B("c05_n2b", .4), .06); notes_ = None
+laugh(W("c05_n3", "win"), B("c05_n3", .6), .07); m.chime(W("c05_n3b", "thank"), 98, .03)
+[notif(W("c05_n4", "by", d=.35 * k), .03) for k in range(5)]; m.hit(A("c05_news1", -.1), .12); ding(A("c05_news1", .1), .04, 79)
+# c06 the duel
+steps(W("c06_n1", "slow"), B("c06_n1"), .04, .7); m.hit(W("c06_kai1", "aura"), .2); rumble(W("c06_kai1", "aura"), B("c06_kai1", .5), .06)
+crowd(A("c06_n2"), B("c06_kai2", .5), .018, False); hiss(W("c06_n2", "smoke"), B("c06_n2", .5), .04)
+click(W("c06_n3", "sunglasses"), .08); m.whoosh(W("c06_n3", "backflip"), .9, .08); m.thump(W("c06_n3", "lands"), .3); laugh(W("c06_n3", "lands"), B("c06_n3", .4), .07)
+steps(A("c06_n4"), W("c06_n4", "sit"), .05, .5)
+hiss(A("c06_n5"), W("c06_n5", "lights"), .05, rev=True); [buzz(W("c06_n5", "lights", d=.15 * k), W("c06_n5", "lights", d=.15 * k + .08), .03) for k in range(6)]; cry(W("c06_n5", "crying"), B("c06_n5", .8), .02)
+drain(A("c06_n6", .2), B("c06_n6"), .04)
+# c07 offers
+kaching(W("c07_n1", "million"), .05); m.thump(W("c07_n2", "goes", d=-.4), .25, 80); m.whoosh(W("c07_n2", "goes", d=-.3), 1.4, .06); laugh(W("c07_n2", "goal"), B("c07_n2", 1.0), .05)
+engine(W("c07_n3", "black"), W("c07_n3", "men"), .03); steps(W("c07_n4", "then"), B("c07_n4", 1.5), .07, .3)
+# c08 the cost
+laugh(W("c08_n2", "everyone"), W("c08_n2", "you", 2), .05); laugh(W("c08_n2", "everyone", 2), W("c08_n2", "you", 3), .08); stamp(W("c08_n2", "gives", d=.2), .2)
+crowd(A("c08_n2b"), B("c08_n2b", .5), .03, True); ring(W("c08_n4", "call"), W("c08_n4", "voicemail", d=-.1), .03); ding(W("c08_n4", "voicemail"), .03, 72)
+# c09 mom
+clink(W("c09_n1", "tea"), .03)
+# c10 talent show
+offkey(W("c10_n1", "sing"), B("c10_n1"), .02, 2); crowd(A("c10_n2"), B("c10_n2", .5), .02)
+offkey(A("c10_n2"), W("c10_n2", "somebody"), .03, 3); laugh(W("c10_n2", "somebody"), W("c10_n2", "phones", d=.5), .05); [click(W("c10_n2", "phones", d=.15 * k), .04) for k in range(5)]
+heart(A("c10_n3"), .3); heart(A("c10_n3", .8), .3); heart(A("c10_n3", 1.6), .3)
+steps(W("c10_n4", "walk"), W("c10_n4", "stand", 2), .06, .42)
+offkey(W("c10_n4", "sing"), B("c10_n5"), .03, 4); offkey(W("c10_n4", "sing", d=.2), B("c10_n5"), .025, 5); howl(W("c10_n4", "dog", d=.3), .05)
+drain(W("c10_n5", "down"), W("c10_n5", "zero"), .05); laugh(W("c10_n6", "laughs"), B("c10_n6", .8), .07); m.thump(B("c10_max1", .3), .2, 90)
+# c11 ending
+violin(A("c11_n1"), B("c11_n2", .5), .025, step=.7); cry(W("c11_n3", "baby"), W("c11_n3", "doctor"), .02); m.thump(W("c11_n3", "drops", d=.5), .2); m.chime(W("c11_n3", "drops", d=.6), 95, .05)
 # ---------------------------------------------------------------- score (original, quiet plucked line + pad; mood per chapter)
 def pad(ch, a, b, gg): n = int((b - a) * SR); s = np.arange(n) / SR; m._mus(a, lp(sum(np.sin(2 * np.pi * hz(q) * s) for q in ch), 1100) * np.minimum(1, s) * np.minimum(1, b - a - s), gg)
 MOODS = {"play": ([64, 67, 71, 72, 71, 67, 69, 71, 64, 67, 72, 74, 72, 71, 69, 67], [[52, 59, 64], [48, 55, 60], [45, 52, 57], [47, 54, 59]], .30),
@@ -190,7 +177,7 @@ MOODS = {"play": ([64, 67, 71, 72, 71, 67, 69, 71, 64, 67, 72, 74, 72, 71, 69, 6
          "calm": ([67, 71, 74, 71, 66, 69, 72, 69, 64, 67, 71, 76, 74, 71, 67, 66], [[43, 50, 55], [42, 49, 54], [40, 47, 52], [47, 54, 59]], .46),
          "warm": ([72, 76, 79, 77, 76, 72, 74, 76, 77, 74, 72, 69, 71, 72, 74, 76], [[48, 55, 60], [53, 60, 65], [50, 57, 62], [43, 50, 55]], .42)}
 CH = sorted({l["ch"] for l in G["lines"]}); c0 = lambda c: min(l["t0"] for l in G["lines"] if l["ch"] == c) - .3; c1 = lambda c: max(l["t1"] for l in G["lines"] if l["ch"] == c) + .5
-for cid, mood in [("c01", "tense"), ("c02", "play"), ("c03", "play"), ("c04", "play"), ("c05", "play"), ("c06", "play"), ("c07", "tense"), ("c08", "tense"), ("c09", "calm"), ("c10", "play"), ("c11", "tense"), ("c12", "warm"), ("c13", "warm")]:
+for cid, mood in [("c01", "tense"), ("c02", "play"), ("c03", "play"), ("c04", "warm"), ("c05", "play"), ("c06", "tense"), ("c07", "play"), ("c08", "calm"), ("c09", "calm"), ("c10", "tense"), ("c11", "warm")]:
     a = c0(cid) + .2; b = c1(cid) - .2; mel, chs, step = MOODS[mood]; k = 0; q = a
     while q < b - .3:
         if k % 2 == 0 or mood == "play": m._mus(q, pluck(hz(mel[k % 16])), .022, .2 * (-1) ** k)

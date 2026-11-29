@@ -34,3 +34,5 @@
 - [Block World project](blockworld-project.md) — next long video: own block world, style B2, Steve/Alex look declined; Part 2 planned
 - [Infinite-IQ reference style](infinite-iq-reference-style.md) — owner 2026-11-29: our long videos should look like youtu.be/_4UaoCZFXsQ (black heads, white eyes, rim light, blurred muted sets, glass stat panels)
 - [Aura long video](aura-longform-project.md) — "Unlimited Aura" (reference style) finished 2026-11-29, package in YouTube_uzun_videolar/aura, awaiting owner review, nothing posted
+- [Escalate every beat](escalate-every-beat.md) — owner: aura v1 boring; exaggerate start→end, world keeps transforming (house→city→world→space→planet), new big image every ~10 s
+- [Owner error list (aura v1)](owner-error-list-aura.md) — sitting w/o chairs, plates floating, too much blur, quilt not covering; use sit_side/on_table/in_bed/MID helpers

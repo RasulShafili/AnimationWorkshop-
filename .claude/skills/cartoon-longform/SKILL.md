@@ -438,3 +438,7 @@ Study: `refs_watch/INFINITE_IQ_STYLE.md`. Engine: `longform25/aura` (rlib/sets/p
   name cards on first close-ups; captions 2–4 words, one lime keyword.
 - Proportions: legs are .375 h → seats/mattress tops .2 h above the floor line, tables .34–.42 h. Hands use IK targets.
 - QA: `show.py stills` (2 frames per shot) + `strips.py` for every action; check camera stays inside the set.
+- Owner review of aura v1 (2026-11-29): "boring" (small school-only stakes) + contact errors. Use `shlib.sit_side / table_between /
+  front_table / on_table / in_bed`; blur only far walls (bake blur 3) and draw near furniture sharp via `sets.MID`.
+  Story: life ladder like the reference (born with it → baby → kid → school → viral → rival → offers → cost → family talk → friend
+  payoff), exaggerated in measure — no aliens/space.

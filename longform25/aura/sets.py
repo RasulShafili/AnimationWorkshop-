@@ -204,15 +204,6 @@ def _bedroom(c, w, h, night):
     c.rectangle(2055, 750, 30, 12); fill(c, C("2a2a30"))
     glow(c, 2070, 670, 220, "7aa0ff", .25 if night else .08)
     c.new_path(); c.move_to(1750, FLOOR); c.line_to(1770, 700); c.line_to(1830, 700); c.line_to(1850, FLOOR); fill(c, C("3a3a44")) if False else None
-    # bed (low, cast-scaled: mattress top = seat height ≈ .2 h above the floor line) with pillow at the right end, nightstand, alarm, lamp
-    c.new_path(); rrect(c, 1040, 870, 40, FLOOR - 870, 10); fill(c, C("7a5236"))             # headboard
-    c.rectangle(150, 1045, 900, 30); fill(c, C("8a5e3e"))
-    c.new_path(); rrect(c, 150, 1000, 900, 55, 22); fill(c, C("e8e8f0"))                      # mattress
-    c.new_path(); rrect(c, 825, 955, 200, 60, 28); fill(c, C("f4f4fa"))                       # pillow
-    c.rectangle(1080, 1000, 170, 80); fill(c, C("7a5a3a")); c.rectangle(1095, 1035, 140, 7); fill(c, C("5a4028"))
-    c.new_path(); rrect(c, 1110, 952, 100, 48, 12); fill(c, C("2a2a30"))
-    line(c, [(1225, 1000), (1225, 890)], C("4a4a50"), 6); c.new_path(); c.move_to(1185, 890); c.line_to(1265, 890); c.line_to(1245, 830); c.line_to(1205, 830); fill(c, C("f0d8a0"))
-    if night: glow(c, 1225, 880, 260, "ffcf80", .35)
     # rug + floor
     _wood_floor(c, w, h, FLOOR, C("7a5a42"))
     c.save(); c.translate(1500, FLOOR + 120); c.scale(1, .2); c.new_path(); c.arc(0, 0, 520, 0, 7); c.restore(); fill(c, C("b85a5a") if not night else C("6a3a4a"))
@@ -370,3 +361,167 @@ def bathroom(c, w, h):
 
 SETS.update({"bathroom": bathroom, "bedroom": bedroom, "bedroom_night": bedroom_night, "street": street, "school_gate": school_gate, "classroom": classroom,
              "cafeteria": cafeteria, "stage": stage, "field": field})
+
+
+# ------------------------------------------------------------------ v3 life-story sets
+def hospital(c, w, h):
+    c.rectangle(0, 0, w, FLOOR); fill(c, C("4f7c78"))
+    c.rectangle(0, 640, w, FLOOR - 640); fill(c, C("467270"))
+    line(c, [(0, 640), (w, 640)], C("6a9894"), 10)
+    c.rectangle(1300, 200, 520, 380); fill(c, C("dfe8ea")); c.rectangle(1316, 216, 488, 348); fill(c, C("9ab8c8"))        # window with blinds
+    for y in range(230, 560, 26): line(c, [(1316, y), (1804, y)], C("dfe8ea"), 6)
+    _clock(c, 1000, 220, 46, (3, 7))
+    c.new_path(); rrect(c, 700, 300, 210, 150, 8); fill(c, C("f2f4f2")); font(c, 20)
+    for k in range(4): line(c, [(720, 330 + k * 28), (880 - k * 20, 330 + k * 28)], C("8a9a9a"), 4)          # care-team board
+    c.rectangle(2000, 520, 330, 560); fill(c, C("dde4e4")); c.rectangle(2020, 540, 290, 240); fill(c, C("c8d4d4"))
+    for k in range(3): c.rectangle(2030, 800 + k * 80, 270, 60); fill(c, C("c8d4d4")); c.rectangle(2150, 822 + k * 80, 30, 8); fill(c, C("8a9494"))
+    c.new_path(); rrect(c, 2040, 470, 90, 70, 6); fill(c, C("e8c040")); c.rectangle(2150, 480, 60, 60); fill(c, C("c84a4a"))  # sharps box, glove box
+    line(c, [(260, 1080), (260, 420)], C("b8bcc4"), 8); line(c, [(200, 420), (320, 420)], C("b8bcc4"), 6)               # IV stand
+    c.new_path(); rrect(c, 222, 430, 46, 80, 14); fill(c, (.85, .92, 1, .9)); line(c, [(245, 510), (300, 760)], C("c8d8e8"), 3)
+    c.new_path(); rrect(c, 120, 520, 200, 150, 12); fill(c, C("2a2e36")); c.rectangle(135, 535, 170, 110); fill(c, C("0f1a1a"))   # monitor
+    pts = [(140 + k * 8, 590 - (40 if k % 9 == 4 else 0) + (25 if k % 9 == 5 else 0)) for k in range(20)]; line(c, pts, C("5aff8a"), 3)
+    font(c, 28); text(c, "98", 250, 570, C("5aff8a")); text(c, "120", 240, 630, C("ffd24a"))
+    c.rectangle(0, 900, w, 22); fill(c, C("8a6a4a"))                                                               # wall rail
+    c.rectangle(0, FLOOR, w, h - FLOOR); fill(c, C("b8c4c4"))
+    for x in range(0, w, 120): line(c, [(x, FLOOR), (x - 60, h)], C("a8b4b4"), 3)
+    g = cairo.LinearGradient(1300, 200, 1600, 1350); g.add_color_stop_rgba(0, 1, 1, .95, .18); g.add_color_stop_rgba(1, 1, 1, .95, 0)
+    c.new_path(); c.move_to(1300, 200); c.line_to(1820, 200); c.line_to(2100, 1350); c.line_to(1200, 1350); c.close_path(); c.set_source(g); c.fill()
+
+
+def hospital_bed(c, x0, x1, y, col="dce6f0"):
+    """sharp hospital bed (side view), mattress top at y - .2 h of a 385 adult ≈ y - 120"""
+    top = y - 130
+    c.new_path(); rrect(c, x0 - 40, top - 120, 30, 170, 10); fill(c, C("c8ccd4")); c.new_path(); rrect(c, x1 + 10, top - 60, 30, 110, 10); fill(c, C("c8ccd4"))
+    c.new_path(); rrect(c, x0, top, x1 - x0, 46, 18); fill(c, C(col))
+    c.rectangle(x0 + 20, top + 46, x1 - x0 - 40, 26); fill(c, C("9aa0aa"))
+    for wx in (x0 + 40, x1 - 40): line(c, [(wx, top + 72), (wx, y - 18)], C("8a8e96"), 8); c.new_path(); c.arc(wx, y - 12, 14, 0, 7); fill(c, C("2a2a30"))
+    c.rectangle(x0 + 100, top - 40, 260, 10); fill(c, C("b8bcc4")); line(c, [(x0 + 110, top - 40), (x0 + 110, top)], C("b8bcc4"), 6); line(c, [(x0 + 350, top - 40), (x0 + 350, top)], C("b8bcc4"), 6)
+
+
+def nursery(c, w, h):
+    c.rectangle(0, 0, w, FLOOR); fill(c, C("e6d2d8"))
+    for y in range(0, FLOOR, 90):
+        for x in range(45 if (y // 90) % 2 else 0, w, 90): c.new_path(); c.arc(x, y, 6, 0, 7); fill(c, C("f0e0e4"))
+    c.rectangle(0, 620, w, 20); fill(c, C("c8a8b4"))
+    for k, (x, col) in enumerate(((300, "ffd24a"), (700, "8ac0ee"), (1700, "a0d8a0"), (2100, "f0a0c0"))):
+        c.new_path(); c.arc(x, 300, 60, 0, 7); fill(c, C(col)); line(c, [(x, 240), (x, 120)], C("b0a0a8"), 3)        # hanging mobiles
+    c.rectangle(1020, 180, 360, 280); fill(c, C("f4f0f0")); c.rectangle(1036, 196, 328, 248); fill(c, C("b8d0e0"))
+    _wood_floor(c, w, h, FLOOR, C("c8a07a"))
+
+
+def crib(c, x, y, w=230, col="f4f0ea"):
+    """front-view hospital crib (clear plastic bassinet on a cart); baby drawn inside before calling with front=True"""
+    c.new_path(); rrect(c, x - w / 2, y - 210, w, 110, 18); fill(c, (.85, .92, .96, .55))
+    c.new_path(); rrect(c, x - w / 2, y - 210, w, 110, 18); c.set_source_rgba(1, 1, 1, .8); c.set_line_width(4); c.stroke()
+    c.rectangle(x - w / 2 + 10, y - 100, w - 20, 16); fill(c, C("b8bcc4"))
+    for lx in (x - w / 2 + 24, x + w / 2 - 24): line(c, [(lx, y - 90), (lx, y - 12)], C("a8acb4"), 6); c.new_path(); c.arc(lx, y - 8, 9, 0, 7); fill(c, C("3a3a40"))
+    c.rectangle(x - 50, y - 140, 100, 26); fill(c, C("f4f4f4")); c.rectangle(x - 46, y - 136, 30, 18); fill(c, C("8ab4ee"))
+
+
+def living_room(c, w, h):
+    c.rectangle(0, 0, w, FLOOR); fill(c, C("6a5a7a"))
+    for x in range(0, w, 70): c.rectangle(x, 0, 2, FLOOR); fill(c, (1, 1, 1, .05))
+    _window(c, 1450, 230, 480, 380, curtain="c86a4a")
+    for k, (x, y, ww, hh) in enumerate(((300, 260, 160, 120), (500, 300, 110, 140), (650, 250, 140, 110))): _frame_pic(c, x, y, ww, hh, k)
+    c.rectangle(250, 520, 520, 18); fill(c, C("8a6a4a")); [c.rectangle(270 + k * 34, 440 + (k % 3) * 12, 28, 80 - (k % 3) * 12) or fill(c, C(EXTRA_COLS[k])) for k in range(9)]
+    _plant(c, 2120, 1080, 1.3, "d8c8b8"); _plant(c, 160, 1080, 1.1, "6a8ac8")
+    line(c, [(2200, 1080), (2200, 640)], C("3a3a40"), 6); c.new_path(); c.move_to(2150, 640); c.line_to(2250, 640); c.line_to(2225, 570); c.line_to(2175, 570); fill(c, C("f0d8a0"))
+    _wood_floor(c, w, h, FLOOR, C("8a6a4a"))
+    c.save(); c.translate(1150, FLOOR + 130); c.scale(1, .2); c.new_path(); c.arc(0, 0, 560, 0, 7); c.restore(); fill(c, C("c8b098"))
+
+
+def playground(c, w, h):
+    g = cairo.LinearGradient(0, 0, 0, 700); g.add_color_stop_rgb(0, *C("9ec8e0")); g.add_color_stop_rgb(1, *C("eee4c8")); c.rectangle(0, 0, w, 900); c.set_source(g); c.fill()
+    for x, y in ((300, 160), (1100, 110), (1900, 190)):
+        for dx, dy, r_ in ((0, 0, 50), (55, -20, 60), (115, 0, 48)): c.new_path(); c.arc(x + dx, y + dy, r_, 0, 7); fill(c, C("f6f4ee"))
+    for k in range(9): c.new_path(); c.arc(80 + k * 290, 720, 160, 0, 7); fill(c, C("6a9a5a") if k % 2 else C("5a8a4a"))
+    c.rectangle(0, 800, w, h); fill(c, C("8ab868"))
+    for x in range(0, w, 140): line(c, [(x, 800), (x - 40, h)], (1, 1, 1, .06), 30)
+    line(c, [(420, 1080), (520, 560), (620, 1080)], C("c84a3a"), 16); line(c, [(980, 1080), (880, 560), (780, 1080)], C("c84a3a"), 16); line(c, [(500, 570), (900, 570)], C("c84a3a"), 18)   # swings
+    for sx in (620, 780):
+        line(c, [(sx, 570), (sx, 900)], C("6a6a70"), 4); line(c, [(sx + 60, 570), (sx + 60, 900)], C("6a6a70"), 4); c.rectangle(sx - 6, 900, 72, 14); fill(c, C("3a3a40"))
+    c.new_path(); c.move_to(1500, 1080); c.line_to(1500, 600); c.line_to(1620, 600); c.line_to(1620, 1080); fill(c, C("e8c040"))                       # slide tower + slide
+    c.new_path(); c.move_to(1620, 620); c.line_to(1700, 620); c.curve_to(1800, 800, 1900, 1000, 2000, 1060); c.line_to(1930, 1080); c.curve_to(1840, 1000, 1760, 820, 1620, 690); fill(c, C("4a9ae0"))
+    c.rectangle(1480, 580, 160, 26); fill(c, C("c84a3a"))
+    c.new_path(); rrect(c, 1000, 1000, 420, 90, 14); fill(c, C("b88a5a")); c.new_path(); rrect(c, 1014, 1004, 392, 70, 10); fill(c, C("ead2a0"))  # sandbox
+    c.new_path(); c.arc(1150, 1010, 22, math.pi, 0); fill(c, C("d8b880")); c.rectangle(1260, 990, 30, 22); fill(c, C("e84a4a"))
+    c.rectangle(2120, 940, 220, 16); fill(c, C("8a6a4a")); c.rectangle(2120, 900, 220, 14); fill(c, C("8a6a4a")); line(c, [(2140, 956), (2140, 1080)], C("5a5a60"), 8); line(c, [(2320, 956), (2320, 1080)], C("5a5a60"), 8)   # bench
+
+
+def kindergarten(c, w, h):
+    c.rectangle(0, 0, w, FLOOR); fill(c, C("f0d8a8"))
+    c.rectangle(0, 700, w, FLOOR - 700); fill(c, C("e0c090"))
+    for k, ch_ in enumerate("ABCDEFGHIJKLM"):
+        x = 120 + k * 170; c.new_path(); rrect(c, x, 130, 130, 130, 14); fill(c, C(EXTRA_COLS[k % 12])); font(c, 80); text(c, ch_, x + 38, 226, (1, 1, 1))
+    _window(c, 900, 340, 460, 300, houses=False, frame="f4f4f4", curtain="e86a8a")
+    for k, (x, col) in enumerate(((200, "e86a4a"), (420, "4a9ae0"), (1600, "6ac06a"), (1820, "f0c040"))):
+        c.new_path(); rrect(c, x, 360, 170, 220, 8); fill(c, C("f8f4ea"))
+        c.new_path(); c.arc(x + 85, 440, 40, 0, 7); fill(c, C(col)); line(c, [(x + 30, 530), (x + 140, 520)], C(col), 8)            # kids' drawings
+    c.rectangle(2050, 620, 300, 460); fill(c, C("c8905a")); [c.rectangle(2070, 650 + k * 140, 260, 10) or fill(c, C("a8703a")) for k in range(3)]  # toy shelf
+    for k in range(9): c.new_path(); c.arc(2100 + (k % 4) * 60, 700 + (k // 4) * 140, 22, 0, 7); fill(c, C(EXTRA_COLS[k]))
+    c.rectangle(0, FLOOR, w, h - FLOOR); fill(c, C("7ab0c8"))
+    for x in range(0, w, 160):
+        for y in range(FLOOR, h, 80): c.rectangle(x + 2, y + 2, 156, 76); c.set_source_rgba(1, 1, 1, .08 if (x // 160 + y // 80) % 2 else 0); c.fill()
+
+
+def barbershop(c, w, h):
+    c.rectangle(0, 0, w, FLOOR); fill(c, C("3e5a6a"))
+    for y in range(0, FLOOR, 60): line(c, [(0, y), (w, y)], (1, 1, 1, .04), 2)
+    for k in range(3):
+        x = 300 + k * 700; c.new_path(); rrect(c, x, 220, 420, 460, 20); fill(c, C("c8a060")); c.new_path(); rrect(c, x + 16, 236, 388, 428, 14); fill(c, C("a8c4d0"))
+        line(c, [(x + 60, 300), (x + 140, 380)], (1, 1, 1, .6), 10); c.rectangle(x - 20, 690, 460, 30); fill(c, C("e8e4dc"))
+        for j in range(4): c.new_path(); rrect(c, x + 20 + j * 70, 640, 40, 50, 8); fill(c, C(EXTRA_COLS[j + k]))
+    for x in (160, 2240):
+        c.new_path(); rrect(c, x - 30, 200, 60, 300, 30); fill(c, C("f4f4f4"))
+        c.save(); c.new_path(); rrect(c, x - 30, 200, 60, 300, 30); c.clip()
+        for k in range(10): line(c, [(x - 60, 200 + k * 40), (x + 60, 250 + k * 40)], C("d83a3a") if k % 2 else C("3a5ad8"), 14)
+        c.restore()
+    c.rectangle(0, FLOOR, w, h - FLOOR); fill(c, C("e8e4dc"))
+    for x in range(0, w, 100):
+        for y in range(FLOOR, h, 100): c.rectangle(x, y, 50, 50); fill(c, C("2a2a30")); c.rectangle(x + 50, y + 50, 50, 50); fill(c, C("2a2a30"))
+
+
+def barber_chair(c, x, y):
+    c.new_path(); rrect(c, x - 70, y - 150, 140, 40, 12); fill(c, C("c83a3a")); c.new_path(); rrect(c, x - 70, y - 310, 30, 170, 10); fill(c, C("c83a3a"))
+    line(c, [(x, y - 110), (x, y - 20)], C("b8bcc4"), 16); c.new_path(); ell(c, x, y - 12, 80, 14); fill(c, C("9aa0a8"))
+    c.new_path(); rrect(c, x + 40, y - 120, 80, 14, 6); fill(c, C("9aa0a8"))
+
+
+def _night(draw):
+    def f(c, w, h):
+        draw(c, w, h); c.rectangle(0, 0, w, h); c.set_source_rgba(.04, .06, .18, .5); c.fill()
+        for k in range(5): glow(c, 200 + k * 520, 300, 260, "ffcf80", .12)
+    f.__name__ = draw.__name__ + "_night"; return f
+
+
+street_night = _night(street); kitchen_night = _night(kitchen)
+SETS.update({"hospital": hospital, "nursery": nursery, "living_room": living_room, "playground": playground, "kindergarten": kindergarten,
+             "barbershop": barbershop, "street_night": street_night, "kitchen_night": kitchen_night})
+
+
+def bedroom_mid(c, night=False):
+    """sharp furniture next to the cast (owner: 'not everything blurred'): bed, nightstand, lamp"""
+    # bed (low, cast-scaled: mattress top = seat height ≈ .2 h above the floor line) with pillow at the right end, nightstand, alarm, lamp
+    c.new_path(); rrect(c, 1040, 870, 40, FLOOR - 870, 10); fill(c, C("7a5236"))             # headboard
+    c.rectangle(150, 1045, 900, 30); fill(c, C("8a5e3e"))
+    c.new_path(); rrect(c, 150, 1000, 900, 55, 22); fill(c, C("e8e8f0"))                      # mattress
+    c.new_path(); rrect(c, 825, 955, 200, 60, 28); fill(c, C("f4f4fa"))                       # pillow
+    c.rectangle(1080, 1000, 170, 80); fill(c, C("7a5a3a")); c.rectangle(1095, 1035, 140, 7); fill(c, C("5a4028"))
+    c.new_path(); rrect(c, 1110, 952, 100, 48, 12); fill(c, C("2a2a30"))
+    line(c, [(1225, 1000), (1225, 890)], C("4a4a50"), 6); c.new_path(); c.move_to(1185, 890); c.line_to(1265, 890); c.line_to(1245, 830); c.line_to(1205, 830); fill(c, C("f0d8a0"))
+    if night: glow(c, 1225, 880, 260, "ffcf80", .35)
+
+
+def bedroom_night_mid(c): bedroom_mid(c, True)
+
+
+def living_room_mid(c):
+    """sharp sofa + TV unit"""
+    c.new_path(); rrect(c, 820, 760, 620, 240, 40); fill(c, C("4a7a8a")); c.new_path(); rrect(c, 800, 690, 660, 120, 50); fill(c, C("5a8a9a"))   # sofa
+    for k in range(3): c.new_path(); rrect(c, 850 + k * 190, 800, 180, 100, 24); fill(c, C("6a9aaa"))
+    c.new_path(); rrect(c, 880, 730, 90, 80, 20); fill(c, C("f0c040")); c.rectangle(820, 1000, 30, 80); fill(c, C("3a2a20")); c.rectangle(1410, 1000, 30, 80); fill(c, C("3a2a20"))
+    c.rectangle(1600, 760, 380, 30); fill(c, C("5a4030")); c.rectangle(1620, 790, 340, 290); fill(c, C("6a5040"))                   # TV unit + TV
+    c.new_path(); rrect(c, 1620, 520, 340, 210, 8); fill(c, C("1a1c22")); c.rectangle(1770, 730, 40, 30); fill(c, C("2a2a30"))
+
+
+MID = {"bedroom": bedroom_mid, "bedroom_night": bedroom_night_mid, "living_room": living_room_mid}

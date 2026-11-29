@@ -4,7 +4,7 @@ Inside a shot function f(F): F.u = seconds into the shot, F.D = shot length, F.t
 import os, sys, json, math, bisect
 from multiprocessing import Pool
 from rlib import *
-from sets import SETS
+from sets import SETS, MID
 D = os.path.dirname(os.path.abspath(__file__)); O = f"{D}/out"; FPS = 30
 G = json.load(open(f"{O}/global.json")); WORDS = json.load(open(f"{O}/words.json"))
 ENV = json.load(open(f"{O}/env.json")) if os.path.exists(f"{O}/env.json") else {}
@@ -58,7 +58,9 @@ class F:
     def set(s, name, a=(1200, 700, 1.), b=None, e=ease, light=1):
         """background set + camera from a to b over the shot (cx, cy, zoom)"""
         b = b or a; q = e(s.p); s.cam = Cam(*(lerp(a[i], b[i], q) for i in range(3))); s.light = light
-        s.sf, s.c = frame_start(bake(SETS[name]), s.cam); return s.c
+        s.sf, s.c = frame_start(bake(SETS[name]), s.cam)
+        if name in MID: MID[name](s.c)                       # near furniture stays sharp
+        return s.c
 
     def dark(s, col=(.04, .05, .1)):
         s.sf = surf(W, H); s.c = cairo.Context(s.sf); s.c.set_source_rgb(*col); s.c.paint(); s.c.save(); s.cam = Cam(W / 2, H / 2, 1); return s.c
@@ -86,7 +88,9 @@ class F:
 
 def AURA(t):
     """Max's aura strength over the film: full until the talent show, drains in c12 (to zero on the word 'Zero')"""
-    a = wt("c12_n1", 6); z = wt("c12_n2", 0)
+    import re as _re
+    ws = [_re.sub(r"[^a-z]", "", x[2].lower()) for x in _wi["c10_n5"]]
+    a = wt("c10_n5", ws.index("down")); z = wt("c10_n5", ws.index("zero"))
     if t < a: return 1.
     if t < z: return 1 - (t - a) / (z - a)
     return 0.

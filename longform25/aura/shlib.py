@@ -96,3 +96,58 @@ def tw_(lid, word, n=1, end=False): return wt(lid, wi(lid, word, n), end)
 def lt(F_, lid, word, n=1):
     """shot-local time of a word"""
     return tw_(lid, word, n) - (F_.t - F_.u)
+
+
+# ---------------------------------------------------------------- owner fixes 2026-11-29: beds, chairs, tables, things ON tables
+def in_bed(F_, ch, xh, y, h=HT, p=None, col="3a5aa8"):
+    """lying on the back, head on the pillow at xh, body line y; quilt covers the WHOLE body from the feet to the neck"""
+    lying_head_right(F_, ch, xh, y, p, h)
+    x0 = xh - .9 * h - 20; x1 = xh - .15 * h
+    quilt(F_.c, x0, x1, y - .11 * h, y + .2 * h, col)
+
+
+TABLE_K = .32       # table top height as a share of the sitter's height (seat .2 h → elbows over the top)
+
+
+def table_top_y(yf, h=HT): return yf - TABLE_K * h - 14
+
+
+def chair_for(F_, x, yf, face, h=HT, col="5a6a8a"):
+    chair_side(F_.c, x - face * 10, yf, face, seat=.2 * h, col=col)
+
+
+def sit_side(F_, ch, x, yf, face, h=None, p=None, hands_on=None, chair=True, col="5a6a8a"):
+    """side-view sitter on a chair; hands_on = x of the table edge → both hands rest on the table top"""
+    h = h or ch.h; p = dict(p or {}); p.update(face=face, sit=1)
+    if chair: chair_for(F_, x, yf, face, h, col)
+    if hands_on is not None:
+        ty = table_top_y(yf, h) + 2
+        p.setdefault("la_to", (hands_on + face * 30, ty)); p.setdefault("ra_to", (hands_on + face * 55, ty))
+    return F_.ch(ch, x, yf, p, h)
+
+
+def table_between(F_, x0, x1, yf, h=HT, col="a8805a"):
+    table_side(F_.c, x0, x1, yf, TABLE_K * h, col)
+
+
+def on_table(c, x, yf, kind, h=HT, t=0.):
+    """props standing exactly on the table top"""
+    ty = table_top_y(yf, h)
+    if kind == "cup":
+        c.new_path(); rrect(c, x - 22, ty - 46, 44, 46, 8); fill(c, C("f4f0ea")); c.new_path(); c.arc(x + 26, ty - 26, 11, -1.4, 1.4); c.set_source_rgb(*C("f4f0ea")); c.set_line_width(6); c.stroke()
+        for j in range(2): line(c, [(x - 6 + j * 12, ty - 52), (x - 2 + j * 12, ty - 80 - 8 * math.sin(t * 2 + j))], (1, 1, 1, .4), 3)
+    elif kind == "plate":
+        c.new_path(); ell(c, x, ty - 6, 70, 12); fill(c, C("f4f4f4")); c.new_path(); ell(c, x, ty - 9, 46, 7); fill(c, C("e0e0e6"))
+    elif kind == "bowl":
+        c.new_path(); c.move_to(x - 52, ty - 34); c.curve_to(x - 48, ty, x + 48, ty, x + 52, ty - 34); c.close_path(); fill(c, C("e8e0d0")); c.new_path(); ell(c, x, ty - 34, 52, 9); fill(c, C("d8803a"))
+    elif kind == "tray":
+        c.new_path(); rrect(c, x - 90, ty - 10, 180, 12, 4); fill(c, C("c8ccd4"))
+
+
+def front_table(F_, x0, x1, yf, h=HT, col="b08a5a"):
+    """long table seen from the FRONT: top strip + front skirt; people sitting behind it are hidden below the waist"""
+    top = yf - TABLE_K * h; c = F_.c
+    c.new_path(); rrect(c, x0, top - 18, x1 - x0, 22, 6); fill(c, mix(C(col), (1, 1, 1), .12))
+    c.rectangle(x0 + 10, top + 4, x1 - x0 - 20, TABLE_K * h * .55); fill(c, C(col))
+    for lx in (x0 + 20, x1 - 36): c.rectangle(lx, top + 4, 16, TABLE_K * h - 4); fill(c, mix(C(col), (0, 0, 0), .3))
+    return top - 18

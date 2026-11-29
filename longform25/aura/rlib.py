@@ -45,7 +45,8 @@ def ell(c, x, y, rx, ry, rot=0.):
 
 # ---------------------------------------------------------------- characters
 class Ch:
-    def __init__(s, name, h, top, top2, pants, shoes, hair, hair_col, rim="f2a15e", sleeves="long", kind="boy", extra=None):
+    def __init__(s, name, h, top, top2, pants, shoes, hair, hair_col, rim="f2a15e", sleeves="long", kind="boy", extra=None, headk=1.0):
+        s.headk = headk
         s.name, s.h, s.top, s.top2, s.pants, s.shoes = name, h, C(top), C(top2), C(pants), C(shoes)
         s.hair, s.hair_col, s.rim, s.sleeves, s.kind, s.extra = hair, C(hair_col), C(rim), sleeves, kind, extra or {}
 
@@ -57,6 +58,33 @@ KAI = Ch("KAI", 365, "23242a", "3a3c46", "1c1c22", "f4f4f4", "quiff", "1a1a22", 
 MOM = Ch("MOM", 385, "c25a7a", "9c4560", "2e3048", "6a4a3a", "bun", "6a3a22", kind="woman", extra={"cardigan": 1})
 PRINCIPAL = Ch("PRINCIPAL", 395, "e8e4dc", "c8c2b8", "3a3e4e", "2a1e18", "bald", "000000", kind="man", extra={"tie": "b02a3a", "glasses": 1})
 SIS = Ch("SIS", 255, "f2c94c", "d8a838", "5a7ad0", "e85a7a", "pigtails", "5a2e1a", sleeves="short", kind="girl")
+# younger Maxes / kid Jay (bigger heads), adults for the life story
+MAX_TOD = Ch("MAX", 165, "7aa8f0", "5a88d0", "7aa8f0", "f2f2f2", "messy", "4a2e1e", sleeves="short", kind="boy", headk=1.6)
+MAX_KID = Ch("MAX", 225, "3b6fd6", "2c55a8", "2c3550", "f2f2f2", "messy", "4a2e1e", sleeves="short", kind="boy", headk=1.32)
+MAX_10 = Ch("MAX", 290, "3b6fd6", "2c55a8", "2c3550", "f2f2f2", "messy", "4a2e1e", kind="boy", extra={"hoodie": 1}, headk=1.14)
+JAY_KID = Ch("JAY", 220, "f08a2c", "c86a1a", "3a3a44", "d8382e", "spiky", "6a3a1c", sleeves="short", kind="boy", extra={"cap": "c8302a"}, headk=1.32)
+DAD = Ch("DAD", 395, "4a8a6a", "3a6a52", "2a2e3a", "3a2a20", "short", "2a1c14", kind="man", extra={"glasses": 1})
+DOCTOR = Ch("DOCTOR", 390, "5ab8a8", "3a9888", "5ab8a8", "f4f4f4", "bald", "000000", kind="man", extra={"cap": "5ab8a8"})
+NURSE = Ch("NURSE", 370, "e88ab0", "c86a90", "e88ab0", "f4f4f4", "bun", "3a2416", kind="woman")
+GRANDMA = Ch("GRANDMA", 340, "8a6ab0", "6a4a90", "3a3a48", "6a4a3a", "bun", "d8d8d8", kind="woman", extra={"glasses": 1, "cardigan": 1})
+
+
+def draw_baby(c, x, y, s=120, p=None, t=None, blanket="8ab4ee"):
+    """swaddled baby (reference style): blanket capsule + black round head with a curl; x, y = centre of the bundle"""
+    p = p or {}; R = s * .3; hx, hy = x, y - s * .42
+    c.new_path(); rrect(c, x - s * .32, y - s * .5, s * .64, s * 1.0, s * .3); fill(c, C(blanket))
+    c.new_path(); c.arc(hx, hy, R * 1.25, math.pi, 0); fill(c, mix(C(blanket), (1, 1, 1), .25))       # hood
+    line(c, [(x - s * .3, y - s * .05), (x + s * .3, y + s * .25)], mix(C(blanket), (1, 1, 1), .5), s * .03)
+    for k in range(5): c.new_path(); c.arc(x - s * .15 + k * s * .08, y + s * .1 + (k % 2) * s * .1, s * .015, 0, 7); fill(c, (1, 1, 1, .7))
+    c.new_path(); c.arc(hx, hy, R, 0, 7); fill(c, INK)
+    c.save(); c.new_path(); c.arc(hx, hy, R, 0, 7); c.clip(); c.new_path(); c.arc(hx, hy, R, 0, 7); c.arc_negative(hx - R * .16, hy - R * .02, R * .97, 7, 0); fill(c, C("f2a15e"), .9); c.restore()
+    line(c, [(hx, hy - R), (hx + R * .2, hy - R * 1.25), (hx + R * .05, hy - R * 1.35)], INK, s * .03)
+    ch = Ch("BABY", s, "000000", "000000", "000000", "000000", "bald", "000000")
+    _face(c, ch, hx, hy, R, dict(face=0, **p), t)
+    if p.get("blush", 1):
+        for sd in (-1, 1): c.new_path(); c.arc(hx + sd * R * .55, hy + R * .3, R * .12, 0, 7); fill(c, (1, .45, .5, .5))
+
+
 EXTRA_COLS = ["5a9e6a", "d8a04a", "6a7ad8", "c86a6a", "4ab0b0", "a06ad0", "e0c060", "7a8a9a", "d07aa0", "4a7a5a", "b0704a", "6aa0d0"]
 EXTRA_HAIR = ["messy", "spiky", "pony", "bun", "short", "pigtails", "quiff", "short"]
 
@@ -225,7 +253,7 @@ def draw_char(c, ch, x, y, h=None, p=None, t=None, light=1, alpha=1.):
     if rot:                                                # whole-body rotation (faint, lie down, backflip): (angle, (px, py))
         c.save(); c.translate(*rot[1]); c.rotate(rot[0]); c.translate(-rot[1][0], -rot[1][1])
     y = y + p.get("bob", 0)
-    R = .118 * s
+    R = .118 * s * getattr(ch, "headk", 1.)
     lean = p.get("lean", 0.)
     mode = "sit" if p.get("sit") else "kneel" if p.get("kneel") else "floor" if p.get("floor") else None
     drop = {"sit": .17, "kneel": .19, "floor": .35}.get(mode, 0) * s
@@ -494,7 +522,7 @@ def from_pil(im):
     buf = np.ndarray((h, st // 4, 4), np.uint8, sf.get_data()); buf[:, :w] = b; sf.mark_dirty(); return sf
 
 
-def bake(draw_fn, w=2400, h=1350, blur=6, sat=.72, bright=.9, cache={}):
+def bake(draw_fn, w=2400, h=1350, blur=3, sat=.78, bright=.92, cache={}):
     """draw a set at world size, mute + blur it (depth of field). Returns a cairo surface."""
     key = (draw_fn.__name__, w, h, blur, sat, bright)
     if key in cache: return cache[key]

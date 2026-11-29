@@ -9,3 +9,5 @@ Owner 2026-11-29 picked "unlimited aura (sigma, cool things kids hype)" as the f
 Cast: Max (you), Jay (best friend), Lily (crush), Kai (rival, sunglasses indoors), Mom, Principal, little sister.
 Plot: wakes with aura ∞ → school chaos → viral → aura duel vs Kai → friendship breaks → gives aura up singing badly with Jay at the talent show → sister inherits it.
 Status 2026-11-29 16:55: FINISHED first version (8:14, −14 LUFS, 118 shots) in ~/Desktop/YouTube_uzun_videolar/aura/ with 3 teasers (duel/spoon/stage) + captions, SRT, title/description, Gemini thumbnail prompts. Waiting for owner review; nothing posted. Block World ([[blockworld-project]]) is on hold.
+
+2026-11-29 evening: owner rejected v1 as boring + many errors → v3 'What If You Were BORN With Unlimited Aura?' (lines.py, 65 lines, birth→baby→kindergarten (Jay+pickle)→school→viral→Kai duel→offers→cost→mom 'are you happy?'→talent show→sister born). v1/v2 scripts kept as lines_v1.py / lines_v2_space.py.
