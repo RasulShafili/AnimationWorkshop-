@@ -25,7 +25,15 @@ def pan(c, x, y, ang=0., s=1.):
 def i01_armies(F):
     c = F.dark((.05, .05, .08))
     def scr(c_, x, y, w, h):
-        mini_scene(c_, x, y, w, h, "city_ship", lambda cc: None, (1200, 600, 1.15 + .05 * F.p))
+        def ships(cc):
+            saucer(cc, 1200 + 40 * math.sin(F.t * .5), 360 + 10 * math.sin(F.t), 1250, F.t, beam=.5)
+            saucer(cc, 520, 300 + 8 * math.sin(F.t * 1.3), 520, F.t + 1, beam=.4)
+            saucer(cc, 1880, 330 + 8 * math.sin(F.t * 1.1), 600, F.t + 2, beam=.4)
+            for k in range(3):                                    # jets fly in and get nowhere
+                q = (F.u * .35 + k * .33) % 1; jx, jy = lerp(300, 2100, q), 640 - 60 * k
+                cc.save(); cc.translate(jx, jy); cc.new_path(); cc.move_to(40, 0); cc.line_to(-30, -10); cc.line_to(-40, 0); cc.line_to(-30, 10); cc.close_path(); fill(cc, C("2a2e38"))
+                cc.new_path(); cc.move_to(0, 0); cc.line_to(-25, -26); cc.line_to(-14, 0); fill(cc, C("2a2e38")); line(cc, [(-40, 0), (-160, 0)], (1, 1, 1, .35), 4); cc.restore()
+        mini_scene(c_, x, y, w, h, "city_ship", ships, (1200, 560, 1.15 + .05 * F.p))
         news_tv(c_, w, h, x, y, F.t, "EVERY ARMY HAS LOST", "Day 3 of the invasion  ·  ships over 195 capitals")
     tv_frame(c, scr)
     n = counter_val(F.t, tw_("c01_n1", "every", 2) + .3, tw_("c01_n1", "lost") + .2, 0, 195)
@@ -35,7 +43,7 @@ def i01_armies(F):
 @S("c01_n3", "three", name="i01_flash")
 def i01_flash(F):
     c = F.set("classroom", cu(1300, 1150, 2.1, 345), cu(1300, 1150, 2.2, 345))
-    F.ch(NORA, 1300, 1150, dict(face=-1, expr="angry", look=(-1, 0), la=CROSS, ra=CROSS))
+    F.ch(NORA, 1300, 1150, dict(face=0, expr="angry", look=(-.7, 0), la=CROSS, ra=CROSS))
     c = F.screen(); c.set_source_rgba(.55, .42, .25, .28); c.paint()           # sepia = flashback
     tag(c, 330, 140, "3 DAYS AGO", "ffd24a", 1, size=40)
     big_word(c, 1450, 300, "HATED YOU", "ff5a5a", fade_in(F.u, .4), size=80)

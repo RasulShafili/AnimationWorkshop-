@@ -454,3 +454,19 @@ Study: `refs_watch/INFINITE_IQ_STYLE.md`. Engine: `longform25/aura` (rlib/sets/p
 - Density: the first iq_alien cut had 60 shots in 9 min. Inserts in `sh_d.py` (news TV, phone, drone cam, radar, planets, POV) at a word,
   and re-enter the main shot with `S(line, word, name="x2")(fn)` → 84 shots, ~9.3 cuts/min. List shots > 9 s and split each one.
 - `crop.py name frac x0 y0 x1 y1` = a full-res crop for checking hands/props; 960 px stills hide hand errors.
+
+### iq_alien owner review (2026-12-03), 10 errors
+- **Key objects must be sharp and in the foreground.** A ship drawn only as part of a blurred set reads as "nothing there".
+  Use `cast.saucer()` (full saucer: dome, pilot, rim lights) drawn after `F.set`. Inside a TV or phone, draw it in
+  `mini_scene`'s `draw_cast`.
+- **Never use CROSS or HIPS arms with face=±1.** The side view sends the hands to the wrong side of the body. For
+  crossed arms use `face=0` plus `look`.
+- **"Holding X" means both hands are ON the object** (handlebar grips, vacuum wand, gun grip, mic). `machine()`
+  returns the grip points; feed them to `ra_to`/`la_to`.
+- **Flying birds need flapping wings** (`fbird`). The standing `bird` slid across the sky reads as frozen.
+- **Collisions:** the targets must be visible BEFORE the hit (17 drones hover first), then flash and break into falling metal.
+- **Props named in the narration must be detailed:** microwave keypad, bike spokes and chain, hearing aid; the karaoke
+  machine has speakers, a lyrics screen and VU bars; the beam gun has an engine block, coils and a magnet. The alien
+  computer is a staff-line circuit board plus a hologram of melody commands.
+- **Lose the hat, swap the rig:** if a prop leaves the head (helmet pulled off), switch to the capless Ch (`GENERAL_NOCAP`).
+- Spend longer on every scene: give it 2–3 beats inside (e.g. jets → missiles → birds, each with a tag).

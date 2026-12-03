@@ -60,11 +60,17 @@ def c06_badge(F):
 @S("c07_n1")
 def c07_translator(F):
     c = F.set("bunker", (1200, 860, 1.5))
-    c.new_path(); rrect(c, 1080, 900, 220, 150, 14); fill(c, C("d83a8a")); c.new_path(); c.arc(1190, 975, 50, 0, 7); fill(c, C("2a2a30"))
-    for k in range(6): c.new_path(); c.arc(1110 + k * 32, 1060, 7, 0, 7); fill(c, C(["ffd24a", "8af0e8"][k % 2]))
-    notes(c, 1190, 860, F.t, 4, (.6, 1, .9), 100)
-    F.ch(ELI, 1450, 1130, dict(face=-1, expr="happy", la_to=(1300, 960)))
-    c = F.screen(); bubble(c, 1100, 400, "\"HELLO, EARTH.\"", 36); tag(c, 1450, 220, "KARAOKE TRANSLATOR ✓", "c6ff4a", fade_in(F.u, .5))
+    on = ramp(F.u, .6, 1.2)
+    sock = karaoke(c, 1080, 1130, F.t, on)
+    drone(c, 1420, 880 + 10 * math.sin(F.t * 2), .8, F.t, angry=0)                    # a captured drone, now friendly, "sings" in
+    notes(c, 1340, 820, F.t, 5, (.6, 1, .9), 120, seed=3)
+    hand = (1560, 900)
+    c.new_path(); c.move_to(*sock); c.curve_to(sock[0] - 40, 1180, hand[0] - 200, 1180, hand[0], hand[1] + 10); c.set_source_rgb(*C("2a2a30")); c.set_line_width(5); c.stroke()
+    F.ch(ELI, 1640, 1130, dict(face=-1, expr="happy", ra_to=hand, la=DOWN))
+    mic(c, hand, -.5)
+    c = F.screen(); tag(c, 1450, 220, "KARAOKE TRANSLATOR ✓", "c6ff4a", fade_in(F.u, .5))
+    tag(c, 330, 220, "ALIEN ♪♫ → ENGLISH", "8af0e8", fade_in(F.u, 1.0), size=34)
+    if F.u > 1.4: bubble(c, 820, 330, "\"HELLO, EARTH.\"", 40)
 
 
 @S("c07_n2")
@@ -83,13 +89,21 @@ def c07_coat(F):
 def c07_beam(F):
     c = F.set("field", (1200, 760, 1.1))
     t2 = tw_("c07_n3", "second")
-    F.ch(ELI, 600, 1050, dict(face=1, expr="determined", ra_to=(680, 900), la_to=(660, 910), hold={"ra": lambda c_, hp, a_: (c_.new_path(), rrect(c_, hp[0] - 10, hp[1] - 30, 90, 40, 10), fill(c_, C("6a9a6a")))}))
+    F.ch(ELI, 600, 1050, dict(face=1, expr="determined", ra_to=(668, 905), la_to=(720, 880)))
     if F.t < t2:
-        q = ramp(F.u, .5, 2.5); jx = lerp(1900, 1000, q); car(c, jx, 1090, .8, -1, "5a6a44", F.t, 0); tractor(c, 770, 880, jx, 1020, F.t, .8)
+        q = ramp(F.u, .5, 2.5); jx = lerp(1900, 1000, q); tgt = (jx - 60, 1000)
     else:
-        q = ramp(F.t, t2 + .6, t2 + 1.6)
-        F.ch(GENERAL, 1500, 1060, dict(face=-1, expr="shock" if q > .3 else "neutral"))
-        hx, hy = lerp(1500, 800, q), lerp(1060 - 400, 870, q); c.new_path(); c.arc(hx, hy, 50, math.pi, 0); fill(c, C("3a4a2a")); tractor(c, 770, 880, hx, hy, F.t, .8)
+        q = ramp(F.t, t2 + .6, t2 + 1.6); tgt = (lerp(1500, 930, q), lerp(1060 - 384, 880, q))
+    ang = math.atan2(tgt[1] - 890, tgt[0] - 668) * .35
+    mz = beam_gun(c, (668, 905), ang, .9, F.t)
+    if F.t < t2:
+        car(c, jx, 1090, .8, -1, "5a6a44", F.t, 0); tractor(c, mz[0], mz[1], *tgt, F.t, .8)
+    else:
+        F.ch(GENERAL_NOCAP if F.t > t2 + .6 else GENERAL, 1500, 1060, dict(face=-1, expr="shock" if q > .3 else "neutral", **({"look": (-1, -.3)} if q > .3 else {})))
+        if F.t > t2 + .6:
+            hx, hy = tgt; c.save(); c.translate(hx, hy); c.rotate(-2 * q); c.new_path(); c.arc(0, 0, 44, math.pi * 1.02, math.pi * 1.98); c.close_path(); fill(c, C("3a4a2a"))
+            c.new_path(); c.move_to(-46, 0); c.line_to(-70, 4); c.line_to(-40, 8); fill(c, mix(C("3a4a2a"), (0, 0, 0), .25)); c.restore()
+            tractor(c, mz[0], mz[1], hx, hy, F.t, .8)
         if F.t > tw_("c07_n3", "nora"): F.ch(NORA, 300, 1050, dict(face=1, expr="happy", mouth="grin"))
     c = F.screen(); tag(c, 500, 200, "TRACTOR BEAM ✓", "c6ff4a", fade_in(F.u, .4))
 
@@ -111,18 +125,24 @@ def c07_attack(F):
 @S("c07_n5")
 def c07_hammer(F):
     c = F.set("roof", (1200, 700, 1.0))
-    sw = ramp(F.u, 0, 1.2); ang = -1.2 + 2.6 * sw
+    sw = ramp(F.u, .9, 2.0); ang = -1.2 + 2.4 * sw
     cx, cy = 1230 + math.sin(ang) * 520, 800 - math.cos(ang) * 520
+    hit_u = .9 + 1.1 * .85
+    r = random.Random(4); swarm = [(1560 + (k % 6) * 105 + r.uniform(-20, 20), 230 + (k // 6) * 120 + r.uniform(-20, 20)) for k in range(17)]
+    for k, (x, y) in enumerate(swarm):                                    # the other 17, closing in
+        if F.u < hit_u: drone(c, x - 40 * ramp(F.u, 0, hit_u) + 10 * math.sin(F.t * 2 + k), y + 8 * math.cos(F.t * 3 + k), .55, F.t + k, angry=1)
     for k in range(3): drone(c, cx + (k - 1) * 70, cy + (k - 1) * 20, .8, F.t, angry=1, broken=1)
     tractor(c, 1250, 790, cx, cy, F.t, .9)
-    r = random.Random(4)
-    for k in range(14):
-        if sw > .5:
-            q = ramp(F.u, .6, 2.5); x = 300 + k * 140 + r.uniform(-40, 40); y = 200 + q * 900 + r.uniform(0, 200)
-            c.save(); c.translate(x, y); c.rotate(F.t * 5 + k); c.rectangle(-18, -8, 36, 16); fill(c, C("6a6e80")); c.restore()
+    if F.u >= hit_u:
+        fx = pulse(F.u, hit_u + .1, .5)
+        for k, (x, y) in enumerate(swarm):
+            if fx > 0: glow(c, x, y, 140, "ffb04a", .9 * fx); c.new_path(); c.arc(x, y, 50 * fx, 0, 7); fill(c, (1, .95, .7, .8 * fx))
+            for j in range(3):                                           # every drone breaks into falling metal
+                q = clamp((F.u - hit_u) / 2.2); px = x + (j - 1) * 50 * q * 3 + r.uniform(-20, 20); py = y + 1100 * q * q + 200 * q * (j - 1) * -.3
+                c.save(); c.translate(px, py); c.rotate(F.t * 6 + k + j); c.rectangle(-16, -7, 32, 14); fill(c, C("6a6e80") if j else C("3a3e50")); c.restore()
     F.ch(ELI, 1200, 960, dict(face=0, expr="determined" if F.t < tw_("c07_n5", "notice") else "neutral", ra_to=(1260, 800), la_to=(1220, 810)))
     if F.t > tw_("c07_n5", "nora"): F.ch(NORA, 1950, 960, dict(face=-1, expr="happy", la=CROSS, ra=CROSS, tilt=.08))
-    c = F.screen(); panel(c, 1360, 40, [("DRONES", "0" if sw > .6 else "17", "c6ff4a" if sw > .6 else "ff5a5a")], w=440)
+    c = F.screen(); panel(c, 1360, 40, [("DRONES", "0" if F.u >= hit_u else "20" if F.u < .9 else "17", "c6ff4a" if F.u >= hit_u else "ff5a5a")], w=440)
     if F.t > tw_("c07_n5", "cool"): tag(c, 1550, 330, "NORA: \"KIND OF COOL\"", "ff8ac0", fade_in(F.t, tw_("c07_n5", "cool")))
 
 

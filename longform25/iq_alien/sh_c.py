@@ -47,7 +47,7 @@ def c10_general(F):
 @S("c10_n4")
 def c10_roof(F):
     c = F.set("roof", (1250, 820, 1.35))
-    machine(c, 1000, 950, 1.1, F.t, on=.3)
+    machine(c, 940, 950, 1.1, F.t, on=.3)
     F.ch(NORA, 1450, 960, dict(face=-1, expr="worried", tilt=.04 * math.sin(F.t * 30), la_to=(1410, 760), hold={"la": lambda c_, hp, a_: violin(c_, hp, ang=1.2)}))
     hand = ramp(F.t, tw_("c10_n4", "hand"), tw_("c10_n4", "hand") + .5)
     F.ch(ELI, 1200, 960, dict(face=1, expr="determined", ra_to=(1260 + 60 * hand, 830)))
@@ -65,8 +65,8 @@ def c10_eli(F):
 def c11_play(F):
     c = F.set("roof", (1300, 600, 1.0))
     on = ramp(F.u, .3, 1.5)
-    machine(c, 1000, 950, 1.1, F.t, on=on)
-    beam_up(c, 1033, 730, 1500, 230, 20, 160, on)
+    machine(c, 940, 950, 1.1, F.t, on=on)
+    beam_up(c, 984, 708, 1500, 230, 20, 160, on)
     play_violin(F, NORA, 1450, 960, -1, expr="determined", t=F.t)
     F.ch(ELI, 1200, 960, dict(face=1, expr="neutral", look=(0, -1)))
     notes(c, 1250, 600, F.t, 8, (.6, 1, .9), 300, seed=6)
@@ -85,8 +85,8 @@ def c11_song(F):
 @S("c11_n3")
 def c11_wait(F):
     c = F.set("roof", (1300, 600, 1.0))
-    machine(c, 1000, 950, 1.1, F.t, on=1.)
-    beam_up(c, 1033, 730, 1500, 230, 20, 160, .6)
+    machine(c, 940, 950, 1.1, F.t, on=1.)
+    beam_up(c, 984, 708, 1500, 230, 20, 160, .6)
     F.ch(NORA, 1450, 960, dict(face=-1, expr="worried", look=(0, -1)))
     F.ch(ELI, 1200, 960, dict(face=1, expr="worried", look=(0, -1)))
     left = "1:00" if F.t < tw_("c11_n3", "ten") else "0:00"

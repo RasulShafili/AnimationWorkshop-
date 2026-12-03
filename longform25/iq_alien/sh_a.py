@@ -35,8 +35,8 @@ def c01_city(F):
 @S("c01_n2")
 def c01_roof(F):
     c = F.set("roof", (1150, 860, 1.3), (1150, 860, 1.4))
-    machine(c, 980, 950, 1.1, F.t, on=.3)
-    F.ch(ELI, 1200, 960, dict(face=-1, expr="determined", la_to=(1100, 830)))
+    g1, g2 = machine(c, 980, 960, 1.1, F.t, on=.3)
+    F.ch(ELI, 1290, 960, dict(face=-1, expr="determined", lean=-.06, ra_to=g1, la_to=g2))
     c = F.screen()
     for k, (x, t_) in enumerate(((420, "MICROWAVE ✓"), (420, "BICYCLE ✓"), (420, "GRANDMA'S HEARING AID ✓"))):
         if F.t > tw_("c01_n2", ["microwave", "bicycle", "hearing"][k]): tag(c, x + 60 * k, 260 + k * 70, t_, "c6ff4a", fade_in(F.t, tw_("c01_n2", ["microwave", "bicycle", "hearing"][k])))
@@ -139,11 +139,30 @@ def c03_shadows(F):
 
 @S("c03_n3")
 def c03_birds(F):
-    c = F.set("city_ship", (1200, 500, 1.15))
-    turn = ramp(F.t, tw_("c03_n3", "turns"), tw_("c03_n3", "turns") + 1.5)
-    sky_ship(F, 1200 + 500 * turn, 240 - 60 * turn, 2400)
-    q = ramp(F.u, 0, 2.5)
-    for k in range(18): bird(c, lerp(-200, 900, q) + (k % 6) * 60 - (k // 6) * 40, 650 - q * 220 + (k // 6) * 40 + (k % 6) * 8, .7, 1, F.t + k)
+    c = F.set("city_ship", (1200, 600, 1.0), (1250, 560, 1.08))
+    tT, tJ, tM, tB = tw_("c03_n3", "turns"), tw_("c03_n3", "jets"), tw_("c03_n3", "missiles"), tw_("c03_n3", "birds", 2)
+    turn = ramp(F.t, tT, tT + 1.6); flee = ramp(F.t, tB, tB + 2.5)
+    sx = 1450 + 350 * turn + 900 * flee; sy = 330 - 70 * turn - 200 * flee; sw = 1000 - 300 * turn - 250 * flee
+    tilt = .22 * turn * (1 - .5 * flee) + .05 * math.sin(F.t * 1.3)
+    for tk, (hx, hy) in ((tJ + .6, (-.35, .02)), (tM + .7, (.3, .05))):          # jets + missiles just flash on its shield
+        if F.t > tk - .9:
+            q = ramp(F.t, tk - .9, tk); mx, my = lerp(-100, sx + hx * sw, q), lerp(700, sy + hy * sw, q)
+            if q < 1: line(c, [(mx - 120, my + 50), (mx, my)], (1, 1, 1, .5), 5); c.new_path(); c.arc(mx, my, 9, 0, 7); fill(c, C("ffd24a"))
+    saucer(c, sx, sy, sw, F.t, tilt=tilt)
+    for tk in (tJ + .6, tM + .7):
+        a = pulse(F.t, tk + .15, .4)
+        if a > 0:
+            c.new_path(); ell(c, sx, sy - sw * .08, sw * .62, sw * .3); c.set_source_rgba(.6, .95, 1, .5 * a); c.set_line_width(10); c.stroke()
+            glow(c, sx + (-.35 if tk < tM else .3) * sw, sy, 160, "ffd24a", .9 * a)
+    r = random.Random(7)
+    lead = lerp(-300, sx - sw * .55, ease(clamp(F.u / 5.5)))                    # the flock keeps coming at the ship
+    for k in range(22):
+        ox, oy, ph = -(k // 2) * 55 - r.uniform(0, 40), (k % 2 * 2 - 1) * (k // 2) * 22 + r.uniform(-15, 15), r.uniform(0, 6)
+        bx = lead + ox + 14 * math.sin(F.t * 2 + ph); by = lerp(820, sy + 40, ease(clamp(F.u / 5.5))) + oy + 10 * math.sin(F.t * 3 + ph)
+        fbird(c, bx, by, .9 + .2 * (k % 3), 1, F.t + ph)
+    c = F.screen()
+    for k, (tk, lab, col) in enumerate(((tJ, "JETS: IGNORED", "ff5a5a"), (tM, "MISSILES: IGNORED", "ff5a5a"), (tB, "BIRDS: RUN AWAY!", "c6ff4a"))):
+        if F.t > tk: tag(c, 330, 200 + k * 70, lab, col, fade_in(F.t, tk))
 
 
 @S("c03_n4")
@@ -193,16 +212,18 @@ def c04_drones(F):
 def c04_nora(F):
     c = F.set("garage", (1700, 860, 1.6))
     pj = Ch("NORA", 345, "e8b8d8", "c898b8", "e8b8d8", "f4f4f4", "pony", "1e1410", kind="girl")
-    F.ch(pj, 1900, 1130, dict(face=-1, expr="angry", ra_to=(1780, 900), hold={"ra": lambda c_, hp, a_: line(c_, [(hp[0] + 6, hp[1] + 2), (hp[0] - 34, hp[1] - 6)], C("3a3a40"), 16)}))
+    F.ch(pj, 1900, 1130, dict(face=-1, expr="angry", ra_to=(1790, 905), la=DOWN))
+    torch(c, (1790, 905), math.pi + .03)
     F.ch(ELI, 1450, 1130, dict(face=1, expr="shock", la=(2.6, .2)))
-    flashlight(c, 1742, 893, 1460, 900, 110, .9)
+    flashlight(c, 1738, 900, 1460, 900, 110, .9)
 
 
 @S("c04_n4")
 def c04_suspicious(F):
     c = F.set("garage", cu(1900, 1130, 2.1, 345))
     pj = Ch("NORA", 345, "e8b8d8", "c898b8", "e8b8d8", "f4f4f4", "pony", "1e1410", kind="girl")
-    F.ch(pj, 1900, 1130, dict(face=-1, expr="raised", la=CROSS, ra=CROSS))
+    F.ch(pj, 1900, 1130, dict(face=0, expr="raised", look=(-.6, 0), la=HIPS, ra_to=(1960, 1000)))
+    torch(c, (1960, 1000), 1.75); flashlight(c, 1955, 1060, 1930, 1135, 40, .5)
     c = F.screen(); tag(c, 600, 300, "IMPRESSED: NO", "ff5a5a", fade_in(F.t, tw_("c04_n4", "impressed")))
     tag(c, 600, 380, "SUSPICIOUS: YES", "ffd24a", fade_in(F.t, tw_("c04_n4", "suspicious")))
 
@@ -211,22 +232,30 @@ def c04_suspicious(F):
 @S("c05_n1")
 def c05_vacuum(F):
     c = F.set("garage", (1300, 820, 1.4))
-    q = ramp(F.t, tw_("c05_n1", "catch"), tw_("c05_n1", "catch") + .8)
-    dx, dy = lerp(1700, 1460, q), lerp(600, 880, q)
-    drone(c, dx, dy, .7, F.t, angry=1)
-    F.ch(ELI, 1150, 1130, dict(face=1, expr="determined", ra_to=(1300, 960), la_to=(1260, 980)))
-    line(c, [(1300, 960), (1420, 900)], C("c84a3a"), 18); c.new_path(); ell(c, 1440, 890, 40, 26, -.5); fill(c, C("3a3a40"))
-    if q < 1: tractor(c, 1440, 890, dx, dy, F.t, .4)
+    tc = tw_("c05_n1", "catch"); q = ramp(F.t, tc + .3, tc + 1.6)
+    wob = (1 - q) * 40 * math.sin(F.t * 9)
+    pre = ramp(F.u, 0, tc - (F.t - F.u))                                   # lost drone zig-zags in the garage first
+    gx, gy = 1290, 960; nz = (1470 - 30 * q, 820 + 20 * q)
+    dx = lerp(lerp(1900, 1650, pre) + 120 * math.sin(F.t * 2.2) * (1 - q), nz[0] + 60, q) + wob
+    dy = lerp(560 + 60 * math.sin(F.t * 3), nz[1] - 30, q)
+    if F.t < tc: F.ch(ELI, 1150, 1130, dict(face=1, expr="shock", look=(1, -1), ra_to=(gx - 30, gy + 80), la_to=(gx - 50, gy + 90)))
+    vacuum(c, 1000, 1130, (gx, gy) if F.t >= tc else (gx - 40, gy + 90), nz if F.t >= tc else (1400, 1110), F.t, on=1. if F.t >= tc else 0)
+    if F.t >= tc: F.ch(ELI, 1150, 1130, dict(face=1, expr="determined", lean=-.05 * q, ra_to=(gx, gy), la_to=(gx - 60, gy + 30)))
+    drone(c, dx, dy, .75 * (1 - .25 * q), F.t, angry=1)
+    if q >= 1: c.new_path(); c.arc(nz[0] + 40, nz[1] - 30, 10, 0, 7); fill(c, C("ff4a4a"))
+    c = F.screen()
+    if F.t > tw_("c05_n1", "angry"): tag(c, 1500, 260, "DRONE MOOD: FURIOUS", "ff5a5a", fade_in(F.t, tw_("c05_n1", "angry")))
 
 
 @S("c05_n2")
 def c05_open(F):
-    c = F.set("garage", (1250, 820, 1.9))
-    c.new_path(); rrect(c, 1080, 800, 300, 60, 10); fill(c, C("3a3e50"))
-    for k in range(6): line(c, [(1100 + k * 45, 830), (1110 + k * 45, 800 - 20 * (k % 2))], C(["c84a3a", "4ab0d0", "e8c040"][k % 3]), 5)
-    notes(c, 1230, 760, F.t, 6, (.6, 1, .9), 180, seed=4)
-    F.ch(ELI, 1500, 1130, dict(face=-1, expr="raised", la_to=(1370, 840)))
-    c = F.screen(); tag(c, W / 2, 220, "LANGUAGE: MUSIC ♪", "c6ff4a", fade_in(F.t, tw_("c05_n2", "music")), size=40)
+    c = F.set("garage", (1270, 760, 1.75), (1270, 750, 1.9))
+    alien_board(c, 1160, 925, F.t, ramp(F.t, tw_("c05_n2", "open"), tw_("c05_n2", "open") + .8), ramp(F.t, tw_("c05_n2", "music"), tw_("c05_n2", "music") + 1))
+    F.ch(ELI, 1470, 1130, dict(face=-1, expr="raised" if F.t < tw_("c05_n2", "music") else "happy", lean=-.08, la_to=(1350, 900), ra_to=(1390, 935),
+                               hold={"la": lambda c_, hp, a_: line(c_, [hp, (hp[0] - 45, hp[1] + 4)], C("e8c040"), 7)}))
+    c = F.screen()
+    for k, (w_, lab, col) in enumerate((("words", "WORDS: NONE", "ff5a5a"), ("numbers", "NUMBERS: NONE", "ff5a5a"), ("music", "LANGUAGE: MUSIC ♪", "c6ff4a"))):
+        if F.t > tw_("c05_n2", w_): tag(c, 1560, 200 + 70 * k, lab, col, fade_in(F.t, tw_("c05_n2", w_)), size=34)
 
 
 @S("c05_n3")
