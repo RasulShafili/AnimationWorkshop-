@@ -9,3 +9,6 @@ Bottlenecks measured on iq_alien: Chatterbox voice ~2 min per line (59 lines ≈
 QA + fixes several hours, render ~20–40 min. Owner reviews have found 25–50 errors when work was rushed ([[owner-error-list-discipline]]).
 **How to apply:** build a reusable pipeline (shot templates, a scene library, voice queue running in the background, automatic QA) before
 promising volume; never trade away the QA checklist for speed. Related: [[iq-alien-project]], [[longform-performance]].
+**2026-12-03 pipeline built (on [[frozen-project]]):** longform25/pipeline/newfilm.sh + voices.py (background voice queue with Whisper auto-retake) +
+qa.py (auto sheets + flags) + per-project tpl.py templates. Measured on frozen: script 15 min, sets+props ~1 h, 121 shots ~2.5 h incl. 3 QA passes,
+voices ~1.7 h in parallel. Next speed-ups: reuse fsets/fcast libraries, faster TTS (Kokoro for narrator?) — ask the owner before trading voice quality.

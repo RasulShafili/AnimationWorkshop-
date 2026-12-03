@@ -470,3 +470,25 @@ Study: `refs_watch/INFINITE_IQ_STYLE.md`. Engine: `longform25/aura` (rlib/sets/p
   computer is a staff-line circuit board plus a hologram of melody commands.
 - **Lose the hat, swap the rig:** if a prop leaves the head (helmet pulled off), switch to the capless Ch (`GENERAL_NOCAP`).
 - Spend longer on every scene: give it 2–3 beats inside (e.g. jets → missiles → birds, each with a tag).
+
+## Pipeline for 2–3 long videos a day (built 2026-12-03 on "frozen") — USE THIS ORDER
+1. `longform25/pipeline/newfilm.sh <last_project> <new>` copies the engine (rlib/core/show/shlib/tpl/props/cast/sets/timeline/audio/assemble/strips/crop/package/thumb/teaser).
+2. Write `lines.py` (L + `VOICES = {speaker: dict(ref=, exag=, fx=None|"kid"|"old"|"robot", tempo=)}`), refs in `vo/refs/` (new voice = Kokoro line as ref).
+3. Start voices at once in the background: `python3 pipeline/voices.py <new> all` → Chatterbox → trim/fx → `vo16/` → Whisper check → auto re-take of bad
+   lines (split by sentence, new seed, 2 rounds) → `vo/check.txt`. ~100 s per line on this CPU; don't run renders in parallel (it slows to ~2×).
+4. `python3 timeline.py fake`, then write project sets (`fsets.py`, registered by `import fsets` at the end of sets.py) and sharp story props/cast (`fcast.py`).
+5. Shots in sh_a/b/c with the templates in `tpl.py`: `walker` (no foot slide), `stamp` (top-left story stamp, y 140), `ticks` (tags on words), `year_counter`,
+   `phone_chat`, `news`, `split`, `flash`, `shake`, `tint`. Name shots with a chapter prefix (a01_, b05_, c09_) so QA can filter.
+6. `python3 pipeline/qa.py <new> [names | 'b*' | 10-25] --sp 1` → out/qa/sheet_NN.jpg (2×2 at 960 px, 2 frames per shot, labelled) + report.txt with
+   LONG (>9 s), STATIC, FLAT, DARK, EDGE flags and cuts/min. 120 shots take ~45 s. Read every sheet; combine 8 sheets into one 1920×2160 image to read faster.
+7. After voices: `timeline.py` (real), re-run qa.py on everything, render, audio.py (cues `W(line, word)` — validate the words exist), assemble, package.
+Errors the first QA pass of frozen caught (check these first next time): text label/stamp cut by the top edge; held prop drawn at a fixed point instead of
+the hand (use a `hold` fn); device screens at the base of props sit under the captions (put them on a side console); characters stand with hands in
+the air near a console (give a console prop + IK to its keys); a moving thing uses `F.u * speed` on a long shot and leaves the frame (use `F.p`);
+a burger/prop over the face; a hologram/big figure cut by the top; insert text overlapping a head.
+Real-voice pass on frozen (2026-12-03): voices 62 lines took ~1 h 50 min; 59/62 passed Whisper. The 3 left were (a) robot-FX lines — Whisper mishears
+the FX, so transcribe the RAW take (vo/<id>.wav / vo/alt/) and accept a clean one; slow words/s is fine for a robot; (b) a short question Chatterbox
+rushed (5.6 w/s) → `LINE_TEMPO = {id: .86}` in lines.py (voices.py post honours it). Real timing then broke only 3 of 121 shots, all `F.u`-driven
+motion on shots that got longer (camera rise, drone drift) → after `timeline.py` grep `F.u \*` in camera/position maths and switch to `F.p`.
+Python 3.14 defaults multiprocessing to forkserver, which loses the @S shot registry (ConnectionResetError, not RAM): core.py/qa.py use
+`get_context("fork").Pool`. Overview trick: 8 shots × 2 frames at 480 px per 1920×1080 image → 121 shots read in 16 images.
