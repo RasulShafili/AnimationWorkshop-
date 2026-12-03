@@ -12,3 +12,4 @@ Status 2026-11-29 16:55: FINISHED first version (8:14, −14 LUFS, 118 shots) in
 
 2026-11-29 evening: owner rejected v1 as boring + many errors → v3 'What If You Were BORN With Unlimited Aura?' (lines.py, 65 lines, birth→baby→kindergarten (Jay+pickle)→school→viral→Kai duel→offers→cost→mom 'are you happy?'→talent show→sister born). v1/v2 scripts kept as lines_v1.py / lines_v2_space.py.
 2026-11-29 20:45: v3 FINISHED — ~/Desktop/YouTube_uzun_videolar/aura/what_if_born_with_unlimited_aura.mp4 (8:03, −14.5 LUFS), teasers birth/duel/stage + captions, SRT, title/description; v1 moved to aura/v1_old. Nothing posted.
+Thumbnails 2026-11-29 22:10 (owner's Gemini results from prompt C_AGE0_AGE15): thumbnail_AGE0_AGE15_chadbaby / _smugbaby_1280x720.jpg in the aura folder; split layout AGE 0 baby | AGE 15 sigma Max.

@@ -36,3 +36,5 @@
 - [Aura long video](aura-longform-project.md) — "Unlimited Aura" (reference style) finished 2026-11-29, package in YouTube_uzun_videolar/aura, awaiting owner review, nothing posted
 - [Escalate every beat](escalate-every-beat.md) — owner: aura v1 boring; exaggerate start→end, world keeps transforming (house→city→world→space→planet), new big image every ~10 s
 - [Owner error list (aura v1)](owner-error-list-aura.md) — sitting w/o chairs, plates floating, too much blur, quilt not covering; use sit_side/on_table/in_bed/MID helpers
+- [IQ alien invasion video](iq-alien-project.md) — 2026-11-30 next long video; action + inventions, girl only quietly likes hero (no romance); longform25/iq_alien
+- [Posting cadence goal](posting-cadence-goal.md) — owner wants 2–3 long videos/day (2026-12-03); needs pipeline/templates first, keep QA

@@ -442,3 +442,15 @@ Study: `refs_watch/INFINITE_IQ_STYLE.md`. Engine: `longform25/aura` (rlib/sets/p
   front_table / on_table / in_bed`; blur only far walls (bake blur 3) and draw near furniture sharp via `sets.MID`.
   Story: life ladder like the reference (born with it → baby → kid → school → viral → rival → offers → cost → family talk → friend
   payoff), exaggerated in measure — no aliens/space.
+
+### iq_alien QA lessons (2026-12-03) — check these too
+- Re-run `show.py stills` after `timeline.py` with REAL voices; scenes staged on the fake timeline drift.
+- Instruments: violin body under the chin, neck pointing FORWARD to the left hand (rotate by `face`, not `-face`), bow hand on the far side, bow crossing the strings (`sh_a.play_violin`).
+- Front-view students: `shlib.sit_desk` (chair_front → sitter → desk_front); never seat anyone with no chair.
+- Torches and other horizontal light beams: `cast.flashlight` (beam_up is only for vertical beams and turns into a thin line sideways).
+- Carried props go at chest height between both IK hands, bobbing with the run cycle; never roll them along the floor.
+- Countdown panels count DOWN ("TIME LEFT 1:00 → 0:00"); a panel row's label must say what the number is ("NORA'S TEST TIME").
+- Nobody stands on water: the ocean set has a pier in `MID["ocean"]`.
+- Density: the first iq_alien cut had 60 shots in 9 min. Inserts in `sh_d.py` (news TV, phone, drone cam, radar, planets, POV) at a word,
+  and re-enter the main shot with `S(line, word, name="x2")(fn)` → 84 shots, ~9.3 cuts/min. List shots > 9 s and split each one.
+- `crop.py name frac x0 y0 x1 y1` = a full-res crop for checking hands/props; 960 px stills hide hand errors.
