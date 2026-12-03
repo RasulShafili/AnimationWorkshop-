@@ -12,3 +12,4 @@ Owner rule 2026-11-30: "tam sevgi yox, maraqlı aksiyonlu; qız sadəcə ana kar
 Engine copied from [[aura-longform-project]]; style [[infinite-iq-reference-style]].
 
 **Status 2026-12-03:** all 59 voices done, real timeline 9:05. QA fixed violin/chairs/torch/carry/timer/pier/framing; added sh_d.py (24 inserts → 84 shots). Full draft (out/draft.mp4, 960 px) rendered for owner review; nothing posted.
+**Final 2026-12-03:** owner listed 10 errors, all fixed. 1080p final + srt + title/desc + 2 thumbnails + Gemini prompt are in YouTube_uzun_videolar/iq_alien. Owner said: no teasers for this one. Nothing posted.
