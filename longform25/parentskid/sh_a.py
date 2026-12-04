@@ -4,15 +4,33 @@ from fcast import *
 YF = 1120
 
 
-def ride(F_, ch, x, y, s=1., f=1, expr="happy", look=None, lean=.25, tilt=0., ra=(1.3, -.1), la=(1.3, -.1), speed=1., p_extra=None):
-    """bike + rider drawn with F.ch (so the mouth talks). Pedals turn with film time × speed."""
-    ped = F_.t * 9 * speed
-    bike(F_.c, x, y, s, f, None, F_.t, tilt, ped)
-    p = dict(face=f, sit=1, ll=(1.2, 1.4 + .3 * math.sin(ped)), rl=(1.2, 1.4 - .3 * math.sin(ped)), ra=ra, la=la, lean=lean * f, expr=expr, noshadow=1)
+def leg_ik(hip, ft, th, sh_, f):
+    """(a1, kb) for _leg so the foot lands on ft; knee bends forward (toward facing f)"""
+    d = f or 1; dx, dy = (ft[0] - hip[0]) * d, ft[1] - hip[1]
+    L = clamp(math.hypot(dx, dy), abs(th - sh_) + 1e-3, th + sh_ - 1e-3)
+    base = math.atan2(dx, dy); k = math.acos(clamp((th * th + L * L - sh_ * sh_) / (2 * th * L), -1, 1))
+    a1 = base + k                                           # knee in front of the hip-foot line
+    kx, ky = math.sin(a1) * th, math.cos(a1) * th
+    a2 = math.atan2(dx - kx, dy - ky); return a1, a1 - a2
+
+
+def ride(F_, ch, x, y, s=1., f=1, expr="happy", look=None, lean=.3, tilt=0., ra=None, la=None, speed=1., p_extra=None):
+    """bike + rider ON it (owner 2026-12-04: riders sat inside the bike): hips on the saddle, hands on the bar, feet on the pedals.
+    ra/la given = that hand leaves the bar (wave/shout)."""
+    ped = F_.t * 9 * speed; c = F_.c; h = 300 * s
+    bike(c, x, y, s, f, None, F_.t, tilt, ped)
+    c.save(); c.translate(x, y); c.rotate(tilt * f); c.translate(-x, -y)
+    L = lambda lx, ly: (x + f * lx * s, y + ly * s)                       # bike-local → world
+    hip = L(-25, -140); ry = hip[1] + .2 * h                               # draw_char sit: hip = y - .2 h
+    th, sh_ = .19 * h, .185 * h; cx, cy = L(-10, -50)
+    feet = [(cx + f * math.cos(ped + k * math.pi) * 22 * s, cy + math.sin(ped + k * math.pi) * 22 * s) for k in (0, 1)]
+    p = dict(face=f, sit=1, ll=leg_ik(hip, feet[1], th, sh_, f), rl=leg_ik(hip, feet[0], th, sh_, f), lean=lean * f, expr=expr, noshadow=1,
+             la_to=L(34, -150), ra_to=L(30, -152))
+    if ra: p.pop("ra_to"); p["ra"] = ra
+    if la: p.pop("la_to"); p["la"] = la
     if look: p["look"] = look
     if p_extra: p.update(p_extra)
-    F_.c.save(); F_.c.translate(x, y); F_.c.rotate(tilt * f); F_.c.translate(-x, -y)
-    r = F_.ch(ch, x - 20 * f * s, y - 20 * s, p, 300 * s); F_.c.restore(); return r
+    r = F_.ch(ch, hip[0], ry, p, h); c.restore(); return r
 
 
 def road_y(x): return 1000 + (x / 2400) * 100 - 60 * math.sin(x / 2400 * math.pi)     # hill_night road surface (approx)
@@ -23,10 +41,12 @@ def road_y(x): return 1000 + (x / 2400) * 100 - 60 * math.sin(x / 2400 * math.pi
 def a01_dam(F):
     c = F.set("dam_night", (1200, 700, 1.0), (1200, 680, 1.08)); shake(F, 6)
     pts = [(1180, 260), (1230, 420), (1170, 560), (1260, 720), (1210, 900), (1290, 1120)]
-    n = 2 + int(4 * ramp(F.u, .2, 2.2)); line(c, pts[:n], C("0a0c10"), 18)
-    for k in range(n - 1):
-        x, y = pts[k + 1]; q = ramp(F.u, .4 + .3 * k, 1.4 + .3 * k)
-        for j in range(5): line(c, [(x, y), (x + 70 * q + j * 10, y + 50 * q + j * 22)], (.85, .9, .95, .6 * q), 6)
+    n = 2 + int(4 * ramp(F.u, .2, 2.2)); line(c, pts[:n], C("0a0c10"), 18); line(c, [(x + 6, y) for x, y in pts[:n]], (.5, .55, .6, .6), 4)
+    for k in range(1, n):                                          # side cracks branch off as it grows
+        x, y = pts[k]; line(c, [(x, y), (x - 60 - 20 * k, y + 30), (x - 110 - 20 * k, y + 20)], C("0a0c10"), 6)
+    jets(c, pts[1:n], F.t, .5 + .5 * ramp(F.u, .4, 2.0))
+    mist(c, 1230, 1150, 900, 140, F.t, .3)
+    c.rectangle(0, 1150, W * 2, 300); c.set_source_rgba(.1, .16, .22, .6); c.fill()
     c = F.screen(); stamp(c, "1996 - MIDNIGHT", fade_in(F.u, .2)); rain_fx(c, F.t)
 
 
@@ -51,10 +71,11 @@ def a01_danny_scream(F):
 def a01_dam_behind(F):
     c = F.set("dam_night", (1200, 760, 1.25), (1220, 760, 1.32)); shake(F, 10)
     pts = [(1180, 260), (1230, 420), (1170, 560), (1260, 720), (1210, 900), (1290, 1120)]
-    line(c, pts, C("0a0c10"), 22)
-    for k in range(5):
-        x, y = pts[k + 1]
-        for j in range(6): line(c, [(x, y), (x + 120 + j * 12, y + 70 + j * 28 + 10 * math.sin(F.t * 9 + j))], (.85, .9, .95, .7), 7)
+    line(c, pts, C("0a0c10"), 24); line(c, [(x + 7, y) for x, y in pts], (.5, .55, .6, .6), 4)
+    for k in range(1, 6):
+        x, y = pts[k]; line(c, [(x, y), (x + 90 + 20 * k, y - 20), (x + 150, y + 15)], C("0a0c10"), 7); line(c, [(x, y), (x - 80, y + 35)], C("0a0c10"), 6)
+    jets(c, pts[1:], F.t, 1.2); mist(c, 1250, 1130, 1000, 160, F.t, .4)
+    concrete_chunks(c, 1240, 700, F.t, F.t - F.u + .4, 6, 4)
     c = F.screen(); rain_fx(c, F.t); tag(c, 300, 260, "THE OLD DAM", "ff5a5a", fade_in(F.u, .2), size=40)
 
 
@@ -77,7 +98,7 @@ def a01_father(F):
 @S("c01_danny1")
 def a01_danny1(F):
     c = F.set("hill_night", cu(1150, 1040, 2.6, 300), cu(1160, 1040, 2.7, 300))
-    ride(F, DANNY, 1150, 1040, 1.0, -1, "determined", look=(-1, 0), ra=(2.0, .4))
+    ride(F, DANNY, 1150, 1040, 1.0, 1, "determined", look=(-1, 0), la=(-1.6, .6))
     c = F.screen(); rain_fx(c, F.t)
     name_card(c, 80, 60, "DANNY, 14", "your dad. the craziest kid in town.", "ff6a4a", fade_in(F.u, .1) * (1 - ramp(F.u, 2.6, 3.0)))
 

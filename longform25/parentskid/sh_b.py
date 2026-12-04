@@ -3,7 +3,16 @@ from tpl import *
 from fcast import *
 from sh_a import ride, YF
 
-SLOPE = .335; SLANG = math.atan(SLOPE)                     # deadmans road
+SLOPE = .335; SLANG = math.atan(SLOPE)
+
+def quarry_water(F_):
+    """sharp animated green water at the bottom of the quarry (right of the ledge)"""
+    water_surface(F_.c, 1010, 1470, 1200, 1350, F_.t, "4ab0a0", "174e52", reflect=[(1240, 420, 120, "a88a68"), (1240, 160, 80, "e8e8d0")], seed=3, speed=.6)
+
+
+def river_water(F_, y0=840):
+    water_surface(F_.c, 0, 2400, y0, 1350, F_.t, "6aa8c0", "234e66", reflect=[(80 + k * 250, 200, 220, "4a7a44") for k in range(10)], seed=5)
+                     # deadmans road
 
 
 def road_dm(x): return 610 + x * SLOPE                   # a point ON the Dead Man's Hill road (lane centre)
@@ -157,7 +166,7 @@ def b05_rosa1(F):
 # ================================================================ c06 the quarry
 @S("c06_n1")
 def b06_bikes(F):
-    dx = 1100 * F.p; c = F.set("river", (500 + dx, 700, 1.3))
+    dx = 1100 * F.p; c = F.set("river", (500 + dx, 700, 1.3)); river_water(F)
     ride(F, DANNY, 700 + dx, 820, .9, 1, "happy")
     ride(F, SAM, 400 + dx, 820, .9, 1, "worried")
     c = F.screen(); stamp(c, "AFTER SCHOOL", fade_in(F.u, .2), "ffd24a")
@@ -166,6 +175,7 @@ def b06_bikes(F):
 @S("c06_n1", "drop")
 def b06_quarry(F):
     c = F.set("quarry", (1100, 760, 1.0), (1100, 760, 1.05))
+    quarry_water(F)
     F.ch(DANNY, 850, 1080, dict(face=1, expr="happy", la=HIPS), h=190)
     F.ch(SAM, 680, 1080, dict(face=1, expr="shock", look=(1, .6)), h=190)
     c = F.screen(); tag(c, 1450, 600, "15 METERS", "ffd24a", fade_in(F.t, tw_("c06_n1", "fifteen")), size=50)
@@ -181,7 +191,9 @@ def b06_sign(F):
 
 @S("c06_n2")
 def b06_jump(F):
-    c = F.set("quarry", (1000, 900, 1.5), (1050, 1000, 1.5))
+    c = F.set("quarry", (1000, 900, 1.5), (1050, 1000, 1.5)); quarry_water(F)
+    tl = next((k / 100 * 1.2 + .1 for k in range(101) if 1080 - 160 * math.sin(math.pi * min(k / 100, .5)) + 2700 * max(0, k / 100 - .4) ** 2 > 1200), 9)
+    splash(c, 950 + 250 * min(1, (tl - .1) / 1.2), 1210, F.u, tl, 1.1)
     q = ramp(F.u, .1, 1.3); x = 950 + 250 * q; y = 1080 - 160 * math.sin(math.pi * min(q, .5) * 1.0) + 900 * max(0, q - .4) ** 2 * 3
     if y < 1600: F.ch(DANNY, x, y, dict(face=1, expr="happy", la=(2.8, .4), ra=(2.8, -.4), mouth="grin", ll=(.2, .8), noshadow=1))
     F.ch(SAM, 760, 1080, dict(face=1, expr="shock", la=(2.0, .5), look=(1, .5)))
@@ -190,6 +202,8 @@ def b06_jump(F):
 @S("c06_n2", "then")
 def b06_bottom(F):
     c = F.set("quarry_low", (1200, 760, 1.0), (1200, 740, 1.08))
+    water_surface(c, 0, 2400, 965, 1350, F.t, "4ab0a0", "174e52", reflect=[(700, 900, 260, "b89a78"), (1800, 900, 200, "dce8ec")], seed=6, speed=.6)
+    splash(c, 1500, 1040, F.u, .05, 1.0)
     hx = 1500; hy = 1030 + 8 * math.sin(F.t * 3)
     c.save(); c.rectangle(0, 0, W * 2, 1040); c.clip(); F.ch(DANNY, hx, hy + 250, dict(face=-1, expr="happy", la=WAVE, mouth="grin", noshadow=1)); c.restore()
     for k in range(3): c.new_path(); ell(c, hx, 1045, 90 + k * 40 + 20 * math.sin(F.t * 2 + k), 12); c.set_source_rgba(1, 1, 1, .5 - k * .15); c.set_line_width(3); c.stroke()
@@ -220,12 +234,14 @@ def b06_weather(F):
 @S("c06_danny3")
 def b06_danny3(F):
     c = F.set("quarry", cu(800, 1080, 2.4, 355), cu(800, 1080, 2.55, 355))
+    quarry_water(F)
     F.ch(DANNY, 800, 1080, dict(face=1, expr="happy", la=HIPS, ra=(1.4, .2)))
 
 
 @S("c06_danny3", "seven")
 def b06_scars(F):
     c = F.set("quarry", (780, 860, 2.8), (780, 860, 2.9))
+    quarry_water(F)
     F.ch(DANNY, 800, 1080, dict(face=1, expr="happy", ra=(1.6, .1), la=HIPS))
     c = F.screen(); [tag(c, 120, 260 + k * 74, lb, "ff8a5a", fade_in(F.t, tw_("c06_danny3", "seven") + k * .25), size=32) for k, lb in enumerate(("ARM - 1993", "LEG - 1994", "CHIN - 1995", "HOSPITAL x7"))]
 
@@ -250,11 +266,12 @@ def b07_tower(F):
 
 @S("c07_n1", "building")
 def b07_raft(F):
-    c = F.set("river", (1200, 820, 1.3), (1250, 840, 1.35))
+    c = F.set("river", (1200, 820, 1.3), (1250, 840, 1.35)); river_water(F)
     sink = ramp(F.t, tw_("c07_n1", "sinking"), tw_("c07_n1", "sinking") + 1.4)
     rx = 900 + 200 * F.u; ry = 990
     for k, ch in enumerate((DANNY, SAM)): F.ch(ch, rx - 90 + k * 160, ry - 40 + sink * 120, dict(face=1 - 2 * k, expr="happy" if sink < .3 else "shock", la=(2.6, .3) if sink > .3 else DOWN, noshadow=1), h=280)
     raft(c, rx, ry, 1.0, sink)
+    splash(c, rx, ry + 20, F.t, tw_("c07_n1", "sinking") + .5, .8)
     c.rectangle(0, ry + 30 + sink * 40, W * 2, 600); c.set_source_rgba(.3, .55, .7, .55); c.fill()
     c = F.screen(); tag(c, 300, 230, "ADVENTURE #3", "c6ff4a", fade_in(F.u, .2), size=40)
 

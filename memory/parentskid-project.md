@@ -11,3 +11,5 @@ Hill Kids race vs Brock, war tunnel) + Rosa = most popular girl (fan club, schoo
 radio + fireworks evacuation → everyone saved → closed-loop tape → 2026 uncle Mike alive → cliffhanger mom's 1981 tape. No romance.
 Owner approved 2026-12-04 and asked for a LITTLE romance near the end (hug after the flood, Rosa moves her desk, Danny turns red at 'who is your mom?', no kiss) → 68 lines.
 Status 2026-12-04 15:55: FINISHED, 8:58 (147 shots, 68 voices all passed Whisper first try), −14.4 LUFS. Package in YouTube_uzun_videolar/parentskid (mp4, SRT, title/desc/13 chapters, thumbs A 'MY DAD?!' + B 'SAME GUY?!', Gemini prompt + cast sheet). Nothing posted; asked owner for the Gemini thumbnail. Teasers not made yet.
+
+v2 2026-12-04 16:30 after owner review ([[owner-error-list-parentskid]]): riders on the saddle (leg IK), heads look where arms point, detailed water/dam/flood; whole film re-rendered, package replaced. Nothing posted.

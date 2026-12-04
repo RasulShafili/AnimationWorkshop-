@@ -3,6 +3,27 @@ from tpl import *
 from fcast import *
 from sh_a import ride, YF
 from sh_b import fanclub
+from fcast import _blob
+
+def lake(F_):
+    """valley_lake foreground: sharp flooded valley — moving water, roofs + debris floating, then the hill redrawn on top"""
+    c = F_.c; t = F_.t
+    water_surface(c, 0, 2400, 735, 1010, t, "8ab4bc", "4a7a88", reflect=[(300 + k * 400, 260, 120, "f0c8a0") for k in range(6)], seed=8, speed=.5)
+    for k, x in enumerate((300, 650, 1050, 1450, 1850, 2150)):
+        yb = 840 + (k % 2) * 30 + 3 * math.sin(t * 1.5 + k)
+        c.new_path(); c.move_to(x - 90, yb); c.line_to(x, yb - 70); c.line_to(x + 90, yb); fill(c, C(["8a4a3a", "4a5a6a", "6a4a3a"][k % 3]))
+        line(c, [(x - 90, yb), (x + 90, yb)], (1, 1, 1, .5), 3)
+    r = random.Random(4)
+    for k in range(10 if F_.cam.z < 1.5 else 0):
+        x = (r.uniform(0, 2400) + t * 18) % 2400; y = r.uniform(780, 960) + 3 * math.sin(t * 2 + k)
+        c.save(); c.translate(x, y); c.rotate(r.uniform(-.4, .4)); kind = k % 3
+        if kind == 0: c.new_path(); rrect(c, -40, -6, 80, 12, 3); fill(c, C("8a6440"))
+        elif kind == 1: c.new_path(); rrect(c, -14, -18, 28, 30, 6); fill(c, C("c8502a"))
+        else: c.new_path(); c.arc(0, 0, 12, math.pi, 0); fill(c, C("e8e4dc"))
+        c.restore()
+    c.new_path(); c.move_to(0, 1000); c.curve_to(800, 960, 1600, 1020, 2400, 990); c.line_to(2400, 1350); c.line_to(0, 1350); fill(c, C("6a9a52"))
+    for k in range(60): gx = (k * 41) % 2400; gy = 1000 + (k * 37) % 300; line(c, [(gx, gy), (gx + 4, gy - 16)], C("5a8a44"), 4)
+
 
 
 def blush(c, head, R, a=1.):
@@ -111,6 +132,7 @@ def c09_crack(F):
         for j in range(3):
             yy = y + ((F.t * 300 + j * 70 + k * 40) % 220); c.new_path(); ell(c, x + 8, yy, 6, 10); fill(c, (.6, .8, .95, .8))
         line(c, [(x + 4, y), (x + 40 + 10 * math.sin(F.t * 12 + k), y + 20)], (.8, .9, 1, .7), 4)
+    jets(c, pts[2:-2], F.t, .45); mist(c, 1260, 1080, 700, 120, F.t, .25)
     c = F.screen(); tag(c, 300, 230, "AS LONG AS A BUS", "ff5a5a", fade_in(F.t, tw_("c09_n3", "bus.")), size=40)
     ticks(c, F, "c09_n3", [("dripping.", "DRIPPING"), ("hissing.", "HISSING"), ("growing.", "GROWING")], x=1500, y=300, col="ff5a5a")
 
@@ -161,6 +183,7 @@ def c10_mike(F):
 @S("c10_n1", "after")
 def c10_never(F):
     c = F.set("quarry", (900, 900, 1.8), (900, 900, 1.9))
+    from sh_b import quarry_water; quarry_water(F)
     F.ch(DANNY, 900, 1080, dict(face=1, expr="sad", look=(1, .6)))
     tint(F, (.2, .25, .4), .35)
     c = F.screen(); tag(c, 1350, 260, "NEVER JUMPED AGAIN", "9ae8ff", fade_in(F.t, tw_("c10_n1", "never", 2)), size=40)
@@ -295,14 +318,30 @@ def c11_lights(F):
 
 @S("c11_n4")
 def c11_break(F):
-    c = F.set("dam_night", (1200, 700, 1.0), (1200, 700, 1.12)); shake(F, 16, .3)
-    q = ramp(F.u, .3, 2.0)
-    c.new_path(); c.move_to(1100, 250); c.line_to(1350, 250); c.line_to(1350 + 200 * q, 1150); c.line_to(1100 - 200 * q, 1150); c.close_path()
-    g = cairo.LinearGradient(0, 250, 0, 1150); g.add_color_stop_rgba(0, .55, .5, .4, q); g.add_color_stop_rgba(1, .9, .9, .88, q); c.set_source(g); c.fill()
-    for k in range(30):
-        r = random.Random(k); x = 1225 + r.uniform(-300, 300) * q; y = 1150 - r.uniform(0, 300) * q - 40 * math.sin(F.t * 7 + k)
-        c.new_path(); c.arc(x, y, r.uniform(12, 30) * q, 0, 7); fill(c, (.95, .95, .92, .8 * q))
+    c = F.set("dam_night", (1200, 700, 1.0), (1200, 700, 1.12)); shake(F, 18, .3)
+    t0 = F.t - F.u + .3; q = ramp(F.u, .3, 2.0); fl = pulse(F.u, .3, .25)
+    pts = [(1180, 260), (1230, 420), (1170, 560), (1260, 720), (1210, 900)]
+    if q < .2: jets(c, pts, F.t, 1.4)
+    # the breach: torn edges + a torrent with streaks pouring through
+    w0 = 130 + 260 * q
+    c.new_path(); c.move_to(1225 - w0, 230); c.line_to(1225 + w0, 230); c.line_to(1225 + w0 * 1.5, 1150); c.line_to(1225 - w0 * 1.5, 1150); c.close_path()
+    g = cairo.LinearGradient(0, 230, 0, 1150); g.add_color_stop_rgba(0, .42, .36, .26, q); g.add_color_stop_rgba(.6, .62, .55, .42, q); g.add_color_stop_rgba(1, .92, .92, .9, q); c.set_source(g); c.fill()
+    r = random.Random(5)
+    for k in range(int(50 * q)):
+        xx = 1225 + r.uniform(-1, 1) * w0 * 1.2; yy = (r.uniform(230, 1150) + F.t * 900) % 920 + 230; line(c, [(xx, yy), (xx, yy + r.uniform(40, 120))], (.95, .95, .9, .5), r.uniform(3, 7))
+    for sd in (-1, 1):                                            # jagged broken concrete edges
+        c.new_path(); c.move_to(1225 + sd * w0, 230)
+        for k in range(10): c.line_to(1225 + sd * (w0 + (14 if k % 2 else -10)), 230 + k * 92)
+        c.set_source_rgb(*C("5a6068")); c.set_line_width(16); c.stroke()
+    concrete_chunks(c, 1225, 600, F.t, t0, 18, 9)
+    for k in range(int(70 * q)):                                  # spray at the foot of the torrent
+        ph = (k * .618 + F.t * 1.1) % 1; a_ = r.uniform(-3, -.1); sp = r.uniform(150, 520)
+        _x = 1225 + math.cos(a_) * sp * ph; _y = 1150 + math.sin(a_) * sp * ph * 1.3 + 400 * ph * ph
+        c.new_path(); c.arc(_x, _y, r.uniform(5, 16) * (1 - ph * .5), 0, 7); c.set_source_rgba(.96, .96, .94, .8 * (1 - ph)); c.fill()
+    mist(c, 1225, 1080, 1600, 260, F.t, .5 * q + .1)
+    flood_wave(c, 1225 + 1100 * q, 1340, 260 * q + 20, F.t, 1, 1400)
     c = F.screen(); rain_fx(c, F.t); stamp(c, "12:00 AM", 1, "ff5a5a")
+    if fl > 0: c.rectangle(0, 0, W, H); c.set_source_rgba(.85, .9, 1, .6 * fl); c.fill()
     if F.t > tw_("c11_n4", "ten"): big_word(c, 1500, 300, "10 METERS", "ff5a5a", fade_in(F.t, tw_("c11_n4", "ten")), size=80)
 
 
@@ -351,6 +390,7 @@ def c11_truck(F):
 @S("c11_n6")
 def c11_lake(F):
     c = F.set("valley_lake", (1200, 700, 1.0), (1200, 720, 1.06))
+    lake(F)
     for k, x in enumerate(range(200, 2300, 150)): F.ch(extra(260 + k, 300), x, 1160 + (k % 2) * 20, dict(face=0, expr="sad" if k % 3 else "neutral"), h=300)
     c = F.screen(); stamp(c, "SUNDAY MORNING", fade_in(F.u, .2), "ffd24a")
 
@@ -358,6 +398,7 @@ def c11_lake(F):
 @S("c11_n6", "eleven")
 def c11_home(F):
     c = F.set("valley_lake", (1200, 900, 1.6), (1200, 900, 1.7))
+    lake(F)
     F.ch(MIKE, 1050, 1160, dict(face=1, expr="happy", ra_to=(1210, 1000)))
     F.ch(DANNY, 1300, 1160, dict(face=-1, expr="happy", mouth="grin", la=(2.6, .3)))
     for k, x in enumerate((650, 800, 1600, 1750)): F.ch(extra(280 + k, 330), x, 1160, dict(face=0, expr="happy", la=(2.6, .3) if k % 2 else DOWN))
@@ -368,6 +409,7 @@ def c11_home(F):
 @S("c11_n7")
 def c11_run(F):
     c = F.set("valley_lake", (1200, 900, 1.4), (1250, 900, 1.45))
+    lake(F)
     walker(F, ROSA, 600, 1150, 1160, run=True, expr="worried", t1=F.D * .8)
     F.ch(DANNY, 1400, 1160, dict(face=-1, expr="shock"))
     for k, x in enumerate((350, 900, 1750, 1950)): F.ch(extra(300 + k, 320), x, 1160, dict(face=0, expr="happy"))
@@ -376,6 +418,7 @@ def c11_run(F):
 @S("c11_n7", "hugs")
 def c11_hug(F):
     c = F.set("valley_lake", cu(1250, 1160, 2.2, 350), cu(1250, 1160, 2.35, 350))
+    lake(F)
     wob = -.12 * pulse(F.u, .4, .5)
     F.ch(DANNY, 1300, 1160, dict(face=-1, expr="shock", lean=wob, la=(.3, .2)))
     F.ch(ROSA, 1205, 1160, dict(face=1, expr="happy", lean=.15, la_to=(1330, 960), ra_to=(1340, 990)))
@@ -385,6 +428,7 @@ def c11_hug(F):
 @S("c11_n7", "for")
 def c11_speechless(F):
     c = F.set("valley_lake", cu(1200, 1160, 2.6, 345), cu(1200, 1160, 2.8, 345))
+    lake(F)
     F.ch(ROSA, 1200, 1160, dict(face=1, expr="raised", mouth="line", look=(1, .2)))
     c = F.screen(); big_word(c, 1500, 300, "...", "ff7ac8", fade_in(F.t, tw_("c11_n7", "nothing")), size=120)
 

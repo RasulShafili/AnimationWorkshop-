@@ -234,8 +234,15 @@ def _hair_front(c, ch, hx, hy, R, f):
 
 
 def _face(c, ch, hx, hy, R, p, t):
-    f = p.get("face", 0); expr = p.get("expr", "neutral"); lk = p.get("look", (f * .6, 0))
-    ex = hx + R * .26 * f; ey = hy - R * .02 + R * .1 * lk[1] * .3
+    f = p.get("face", 0); expr = p.get("expr", "neutral"); lk = p.get("look", (f * 1.0, 0))
+    if f == 0 and "look" not in p:                             # owner 2026-12-04: head must look where the arm points
+        tgt = None
+        for k_, sd in (("ra", 1), ("la", -1)):
+            if p.get(k_ + "_to"): tgt = (1 if p[k_ + "_to"][0] > hx else -1); break
+            a_ = p.get(k_)
+            if a_ and .9 < a_[0] < 2.3: tgt = sd; break
+        if tgt: lk = (tgt * .9, 0)
+    ex = hx + R * .34 * f + R * .08 * lk[0] * (f == 0); ey = hy - R * .02 + R * .1 * lk[1] * .3
     blink = p.get("blink", 0)
     if blink == 0 and t is not None:                      # automatic blink every ~3.7 s per character
         ph = (t + hash(ch.name) % 37 * .1) % 3.7; blink = 1 if ph < .11 else 0

@@ -506,3 +506,6 @@ Owner review of parentskid (2026-12-04, "əladır" but fix these from now on):
 - **Bike riders sat INSIDE the bike** (`ride()` in parentskid/sh_a.py): hips must sit on the saddle top, hands on the bar, feet on the pedals, torso leaning over the frame.
 - **Head and arms faced different sides** in many shots (face 0/-1 with an arm reaching right). Facing, eye-line and the active arm point at the same target — check on every sheet.
 - **Water, dam break, flood were too plain.** Big beats need layered detail: foam crest, spray, floating debris, splashes, reflections, light rays, 2–3 depth layers.
+- Fixed in the engine (parentskid tpl.py, copied by newfilm.sh): `ride()` + `leg_ik()` (hips on the saddle, hands on the bar, feet on turning pedals),
+  `flood_wave` (back body, streaks, debris, foam crest, spray, mist), `water_surface` (reflections, ripples, sparkles, foam line), `splash`, `mist`, `jets`,
+  `concrete_chunks`. rlib `_face`: side heads turn harder, and a front-facing head auto-looks toward a pointing arm.
