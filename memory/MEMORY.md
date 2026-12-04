@@ -41,4 +41,4 @@
 - [Frozen 1000 years video](frozen-project.md) — finished 2026-12-03 (8:04), package in YouTube_uzun_videolar/frozen, nothing posted; first film on the new pipeline
 - [Parents-kids long video](parentskid-project.md) — finished 2026-12-04 (8:58), package in YouTube_uzun_videolar/parentskid, nothing posted
 - [Owner error list (parentskid)](owner-error-list-parentskid.md) — riders sit inside bikes, head vs arms face different sides, water/dam/flood not detailed
-- [Reaction 10x long video](reaction-project.md) — started 2026-12-04, longform25/reaction, script v1 (71 lines) awaiting approval
+- [Reaction 10x long video](reaction-project.md) — started 2026-12-04, longform25/reaction, finished 2026-12-04 (8:41), package in YouTube_uzun_videolar/reaction, nothing posted, awaiting owner review
