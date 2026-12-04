@@ -502,3 +502,7 @@ Lessons from "parentskid" (2026-12-04), the 2nd film on the pipeline — check t
 - `pipeline/overview.py <proj>/out/qa a b prefix` packs qa frames into 8-shot pages — read every page.
 - Kokoro refs need the Kokoro venv: `tools/kokoro/.venv/bin/python tools/kokoro/say.py <voice> out.wav "text"`.
 - Voices run ~2.6 min/line when QA renders run in parallel (68 lines ≈ 3 h) — keep parallel renders small (`--sp 3`, `nice`).
+Owner review of parentskid (2026-12-04, "əladır" but fix these from now on):
+- **Bike riders sat INSIDE the bike** (`ride()` in parentskid/sh_a.py): hips must sit on the saddle top, hands on the bar, feet on the pedals, torso leaning over the frame.
+- **Head and arms faced different sides** in many shots (face 0/-1 with an arm reaching right). Facing, eye-line and the active arm point at the same target — check on every sheet.
+- **Water, dam break, flood were too plain.** Big beats need layered detail: foam crest, spray, floating debris, splashes, reflections, light rays, 2–3 depth layers.
