@@ -509,3 +509,17 @@ Owner review of parentskid (2026-12-04, "əladır" but fix these from now on):
 - Fixed in the engine (parentskid tpl.py, copied by newfilm.sh): `ride()` + `leg_ik()` (hips on the saddle, hands on the bar, feet on turning pedals),
   `flood_wave` (back body, streaks, debris, foam crest, spray, mist), `water_surface` (reflections, ripples, sparkles, foam line), `splash`, `mist`, `jets`,
   `concrete_chunks`. rlib `_face`: side heads turn harder, and a front-facing head auto-looks toward a pointing arm.
+Lessons from "reaction" (2026-12-04), 3rd film on the pipeline — first-pass QA errors and their fixes (check these while writing shots):
+- **Contact must be computed, not guessed.** Arm reach is only .335 h; a hand target farther away is silently clamped and the hands never meet.
+  For grabs/catches, draw the grabber first, take `r["hands"]["ra"]` and hang/place the other character FROM that point (reaction `sh_c._omar_at`).
+  For a fixed meeting point, solve it once with a throwaway `draw_char` on a 10x10 surface (reaction `_geo()`).
+- **Straight arms up only reach the head top.** Hanging by two hands at different heights → bent arms that look like "hands on the head".
+  Hang by ONE hand with the arm angled up-left (body 75 px to the side so the arm clears the face); the free arm claws up-right.
+- **Face-0 arms going straight up cross the face.** Angle them outward.
+- **Ladders:** hands on the rails ABOVE the head (y ≈ feet − 1.02 h), never at chest height next to the face; the ladder must run past the hands
+  and be bolted to a column; climbing = hands alternate high, feet on rungs via `leg_ik`.
+- **Rain overlays only where it rains:** "slow world" = `time_tint`; frozen rain beads only in rain scenes (gym/batting cage/sunny street got beads at first).
+- **Use the set's own furniture:** bedroom bed = `in_bed(F, ch, 930, 985)`; the hospital bed's tall end must be at the head (mirror it).
+- **Prop placement:** boards/posters stand ON the table top (`YF − .34·360`), lab panels need a stand, phone at the ear = `ra_to` head height + hold.
+- **Anchors:** `@S(line, word)` picks the FIRST occurrence — check the word isn't earlier in the line ("you", "the", "tyler's" ≠ "tyler").
+- Coaster: one track geometry (`rcast._coaster_local`, `track_at(d)`) shared by wide shots, bolt insert and close-ups; close-up rail `lift_rail` uses the same 49° slope.

@@ -34,3 +34,7 @@ Gemini refusal "interests of third-party content providers" (2026-11-28) = promp
 
 **Meme spellings are deliberate (2026-11-29):** the owner chose "DIHSIPLINE" (+ rose emoji) for the discipline thumbnail —
 an internet meme spelling, not a typo. Don't "correct" odd spellings/emoji in the owner's thumbnails; ask if unsure.
+
+**2026-12-04 owner style ref for Gemini thumbs** (copy in YouTube_uzun_videolar/parentskid/style_reference.png): glossy soft 3D render, round matte-black heads,
+big glossy white eyes, orange rim light, thick tactile fabrics (knit/fleece/denim), warm window light + bokeh, white pill speech bubble with black outline at top.
+Parentskid layout the owner asked for: hero in the center, split screen, dad (chad face) big on the left with a simple blurred background, mom as the popular girl on the right.
