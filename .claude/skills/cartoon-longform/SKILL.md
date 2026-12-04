@@ -492,3 +492,13 @@ rushed (5.6 w/s) → `LINE_TEMPO = {id: .86}` in lines.py (voices.py post honour
 motion on shots that got longer (camera rise, drone drift) → after `timeline.py` grep `F.u \*` in camera/position maths and switch to `F.p`.
 Python 3.14 defaults multiprocessing to forkserver, which loses the @S shot registry (ConnectionResetError, not RAM): core.py/qa.py use
 `get_context("fork").Pool`. Overview trick: 8 shots × 2 frames at 480 px per 1920×1080 image → 121 shots read in 16 images.
+Lessons from "parentskid" (2026-12-04), the 2nd film on the pipeline — check these while writing shots, they were the first-pass QA errors:
+- **Cam clamps to the 2400x1350 set.** A tracking shot that moves riders/walkers by `speed * F.u` runs out of set and the cast leaves the frame.
+  Move by `dist * F.p` with dist ≤ ~1300 at zoom 1.3–1.6, and put the camera on the same `dx`.
+- **Sets are baked with blur.** Any close-up on text or pictures that live in a set (signs, wall photos, posters) must be redrawn sharp in the shot.
+- **Set geometry must match the story:** water BELOW a cliff ledge (quarry first had the water at ledge height), a stand/mic touches the floor, crowds on a slope need the camera high enough for their heads.
+- Text/tags never over faces: put ticks on the empty side of a close-up; big words at y ≤ 250 when heads are high in frame; keep the caption band (y ~1012) free.
+- Props held at chest height, never above the head (cassette); hands-on-map shots put the map below the chin.
+- `pipeline/overview.py <proj>/out/qa a b prefix` packs qa frames into 8-shot pages — read every page.
+- Kokoro refs need the Kokoro venv: `tools/kokoro/.venv/bin/python tools/kokoro/say.py <voice> out.wav "text"`.
+- Voices run ~2.6 min/line when QA renders run in parallel (68 lines ≈ 3 h) — keep parallel renders small (`--sp 3`, `nice`).
