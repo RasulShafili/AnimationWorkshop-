@@ -10,4 +10,4 @@ Script v2: lines.py (64 lines, 1,627 words, 13 chapters): strict accountant dad 
 Hill Kids race vs Brock, war tunnel) + Rosa = most popular girl (fan club, school radio) → crack in the dam = this Saturday, brother Mike died that night →
 radio + fireworks evacuation → everyone saved → closed-loop tape → 2026 uncle Mike alive → cliffhanger mom's 1981 tape. No romance.
 Owner approved 2026-12-04 and asked for a LITTLE romance near the end (hug after the flood, Rosa moves her desk, Danny turns red at 'who is your mom?', no kiss) → 68 lines.
-Status 2026-12-04 13:10: sets (fsets.py, 21 new), cast (fcast.py), 147 shots (sh_a/b/c) written + first QA pass fixed; audio cues, thumbs A/B, Gemini prompt, package.py ready. Voices running in background (vo/run.log). Next: timeline.py real → re-QA → render → audio → assemble → package.
+Status 2026-12-04 15:55: FINISHED, 8:58 (147 shots, 68 voices all passed Whisper first try), −14.4 LUFS. Package in YouTube_uzun_videolar/parentskid (mp4, SRT, title/desc/13 chapters, thumbs A 'MY DAD?!' + B 'SAME GUY?!', Gemini prompt + cast sheet). Nothing posted; asked owner for the Gemini thumbnail. Teasers not made yet.

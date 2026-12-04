@@ -39,4 +39,4 @@
 - [IQ alien invasion video](iq-alien-project.md) — 2026-11-30 next long video; action + inventions, girl only quietly likes hero (no romance); longform25/iq_alien
 - [Posting cadence goal](posting-cadence-goal.md) — owner wants 2–3 long videos/day (2026-12-03); needs pipeline/templates first, keep QA
 - [Frozen 1000 years video](frozen-project.md) — finished 2026-12-03 (8:04), package in YouTube_uzun_videolar/frozen, nothing posted; first film on the new pipeline
-- [Parents-kids long video](parentskid-project.md) — 2026-12-04 long video, you join parents' 1996 class; shots built, voices running, then render + package
+- [Parents-kids long video](parentskid-project.md) — finished 2026-12-04 (8:58), package in YouTube_uzun_videolar/parentskid, nothing posted
