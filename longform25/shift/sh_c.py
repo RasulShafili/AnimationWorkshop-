@@ -341,7 +341,9 @@ def c29_broken(F):
 def c30_land(F):
     """dawn in the park: the eagle lands heavily on the grass; Maya runs across to it"""
     c = F.set("field", (1200, 800, 1.2), (1250, 800, 1.25))
-    q = ease(clamp(F.u / 1.2)); wing_bird(c, lerp(900, 1000, q), lerp(700, 1040, q), 1.6, 1, F.t, col="6a4a30", kind="eagle", flap=1 - q * .8, talons=1, tuck=ease(clamp(q * 1.3 - .3)))
+    q = ease(clamp(F.u / 1.2))
+    if q < 1: wing_bird(c, lerp(900, 1000, q), lerp(700, 1074, q), 1.6, 1, F.t, col="6a4a30", kind="eagle", flap=1 - q * .8, talons=1)
+    else: eagle_standing(c, 1000, 1180, 1.6, F.t)
     walker(F, MAYA, 1900, 1350, 1180, run=True, expr="happy", t0=.4)
 
 
@@ -350,7 +352,7 @@ def c31_who(F):
     """close: the eagle's head tilts, staring at Maya like a stranger — its lime eyes dim to plain bird eyes"""
     c = F.set("field", (1150, 960, 2.0), (1160, 950, 2.2))
     dim = clamp(F.u / 1.5)
-    wing_bird(c, 1000, 1180 - 106, 1.6, 1, F.t, col="6a4a30", kind="eagle", flap=0, tuck=1, talons=1, eye="finn" if dim < .7 else None, look=(.6, 0))
+    eagle_standing(c, 1000, 1180, 1.6, F.t, eye="finn" if dim < .7 else None, look=(.6, 0))
     F.ch(MAYA, 1350, 1180, dict(face=-1, expr="worried", la=(.5, 1.3), ra=DOWN))
     c = F.screen()
     if F.u > 1.0: big_word(c, 1300, 260, "WHO ARE YOU?", "ffffff", fade_in(F.u, 1.0), size=80)
@@ -361,7 +363,9 @@ def c31_who(F):
 def c32_fly_off(F):
     """the eagle spreads its wings and lifts off the grass, Maya reaching after it"""
     c = F.set("field", (1150, 720, 1.2), (1150, 640, 1.25))
-    up = 260 * ease(clamp((F.u - .6) / 2.4)); wing_bird(c, 1000, 1074 - up, 1.6, 1, F.t, col="6a4a30", kind="eagle", flap=1.2, eye=None)
+    up = 260 * ease(clamp((F.u - .6) / 2.4))
+    if F.u < .6: eagle_standing(c, 1000, 1180, 1.6, F.t, eye=None, flap=.8 * F.u)
+    else: wing_bird(c, 1000, 1074 - up, 1.6, 1, F.t, col="6a4a30", kind="eagle", flap=1.2, eye=None)
     F.ch(MAYA, 1400, 1180, dict(face=-1, expr="shock", la=(1.9, .3), ra=DOWN))
     c = F.screen()
     if F.t > tw_("c08_n3", "home."): ltag(c, 80, 220, "THE SKY FEELS LIKE HOME", "8ad8ff", fade_in(F.t, tw_("c08_n3", "home.")))
@@ -393,7 +397,7 @@ def c35_feathers(F):
     """the eagle drops to the grass — feathers burst away — Finn on his knees, shaking"""
     c = F.set("field", (1150, 840, 1.6))
     q = morph_q(F.u, .2, .8)
-    morph(c, q, 1100, 1180, 320, lambda c_: wing_bird(c_, 1100, 1180 - 92, 1.4, 1, F.t, col="6a4a30", kind="eagle", flap=0, tuck=1, talons=1),
+    morph(c, q, 1100, 1180, 320, lambda c_: eagle_standing(c_, 1100, 1180, 1.4, F.t),
           lambda c_: F.ch(FINN, 1100, 1180, dict(face=1, kneel=1, expr="sad", la=(.4, .4), ra=(.4, .4), bob=3 * math.sin(F.t * 30))), t=F.t)
     r = random.Random(4)
     for k in range(16):

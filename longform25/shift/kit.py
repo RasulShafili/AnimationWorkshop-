@@ -502,3 +502,16 @@ def snake_wrap(c, x, ytop, ybot, t, q=1., col="5a7a3a", eye="crane", w=26):
     line(c, [(x + 50, top), (x + 70, top - 30), (hx, hy)], g, w)
     c.new_path(); ell(c, hx + 18, hy, 34, 20, -.2); fill(c, g); _eye(c, hx + 24, hy - 8, 6, eye)
     line(c, [(hx + 48, hy + 4), (hx + 66, hy + 8 + 4 * math.sin(t * 20))], C("e83a3a"), 3)
+
+
+def eagle_standing(c, x, yf, s, t, eye="finn", look=(0, 0), col="6a4a30", flap=0., ang=-.7):
+    """a LANDED eagle: body tilted upright, wings folded, two straight yellow legs down to the ground at yf"""
+    lift = 82 * s; cy = yf - lift
+    bx, by = -math.sin(ang) * 30 * s * -1, 0                                      # belly point (local 0, +30s) rotated about the body centre
+    bx = -30 * s * math.sin(ang); by = 30 * s * math.cos(ang)
+    for k in (-1, 1):
+        lx = x + bx + k * 12 * s
+        line(c, [(lx, cy + by), (lx, yf - 6 * s)], C("f0b040"), 7 * s)
+        for d in (-1, 0, 1): line(c, [(lx, yf - 6 * s), (lx + 14 * s * d + 8 * s, yf)], INK, 3.5 * s)
+    c.save(); c.translate(x, cy); c.rotate(ang); c.translate(-x, -cy)
+    wing_bird(c, x, cy, s, 1, t, col=col, kind="eagle", flap=flap, tuck=1, eye=eye, look=look); c.restore()

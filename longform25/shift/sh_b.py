@@ -434,7 +434,7 @@ def b38_bar(F):
     c.new_path(); rrect(c, 1320, YF - 70, 520, 70, 14); fill(c, C("3a5ab0"))
     for x in (1300, 1640): line(c, [(x, YF), (x, YF - 380)], C("c8ccd4"), 10)
     line(c, [(1300, YF - 300), (1640, YF - 300)], C("e8c040"), 8)
-    q = clamp((F.u - .4) / 1.4); x = lerp(900, 1650, q); y = YF - 640 * math.sin(q * math.pi) - (70 * q if q > .8 else 0)
+    q = clamp((F.u - .4) / 1.4); x = lerp(900, 1650, q); y = YF - 430 * math.sin(q * math.pi) - (70 * q if q > .8 else 0)
     if F.u < .4: x, y = 900, YF
     tuck = math.sin(q * math.pi)
     F.ch(FINN, x, y, dict(face=1, expr="happy", la=(2.6, .3), ra=(2.6, .3), noshadow=1, ll=(.9, 2.4), rl=(.9, 2.4)))
