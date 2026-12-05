@@ -528,3 +528,14 @@ Owner review of "reaction" (2026-12-05, "əladır" + 6 small errors) — check t
 - Props named in the narration get real detail (the stroller first came out as a plain blob). If a line says "last/first/next car", show the whole row.
 - Keep counts in sync with the story (a rider who fell out is gone from every later shot). Beds: pillow under the head, sheet fold at the NECK end
   (`props.quilt` + `shlib.in_bed` in reaction); a light block at the feet reads as a pillow and the head looks like it's at the feet.
+
+### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+- **Animals**: `shift/beasts.py` has a generic `quad()` (bean body, tapered 2-joint legs, distance-phased gallop) plus species dicts (cheetah, elephant, horse, wolf, bear, lion, rhino, skunk, dog, `CAT(col)`), `wing_bird()` (eagle/condor/hawk/falcon/pigeon; rounded primaries, `tuck=1` + `talons=1` = standing/landed bird), `morph()` swirl. Reuse it.
+- Every morph/animal shot gets a big strip (`strips2.py`, 8 frames at 960 px). Check: legs on the ground (rotate to slopes), a bird that has landed has FOLDED wings, sleeping animals have closed eyes (`eye="shut"`), a snake that "wraps" really coils round the leg (`snake_wrap`), a held animal is level in the holder's hands.
+- An animal or object sitting ON a hand: draw it at `r["hands"]["ra"]` (the `draw_char` result), never at guessed coordinates.
+- People in a building window: clip them to the window rect (only head and arms above the sill).
+- A front-view sit (`face=0, sit=1`) reads as STANDING. On a bed use a side-view sit at the bed end (shins dangle) or legs straight along the mattress (`ll=rl=(1.5, 0)`); next to a bed, stand and lean on it.
+- A rider on a big bird: draw the rider AFTER the near wing and at a fixed local height (~92 units), so the bird reads "car-sized".
+- A water/lake set needs a BEACH band where the cast stands; only wading shots put water over the legs.
+- `counter_val()` returns a STRING (compare `== "9"`). `mini_scene` passes a cairo Context to `draw_cast`: use `draw_char(c_, ...)`, not `F.ch`.
+- The voices pipeline now keeps 0.15 s of lead-in (`start_silence=0.15`): at 0.05 s the first plosive ("But") got clipped. Whisper "MISSING" on a first word = check the trim.

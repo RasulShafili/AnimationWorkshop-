@@ -36,7 +36,7 @@ def post(ids=None):
         src = f"{VO}/{i}.wav"
         if not os.path.exists(src): continue
         v = V(i); tm = getattr(M, "LINE_TEMPO", {}).get(i, v["tempo"]); tp = f",atempo={tm}" if tm != 1 else ""   # LINE_TEMPO = {id: .86} in lines.py for one rushed line
-        af = (FX[v["fx"]] + "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,"
+        af = (FX[v["fx"]] + "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,"
               "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse" + tp)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af", af, "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", f"{V16}/{i}.wav"], check=True)
 
