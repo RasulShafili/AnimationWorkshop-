@@ -43,3 +43,4 @@
 - [Owner error list (parentskid)](owner-error-list-parentskid.md) — riders sit inside bikes, head vs arms face different sides, water/dam/flood not detailed
 - [Reaction 10x long video](reaction-project.md) — started 2026-12-04, longform25/reaction, finished 2026-12-04 (8:41), owner liked it; v2 with 6 fixes 2026-12-05, package in YouTube_uzun_videolar/reaction, nothing posted
 - [Owner error list (reaction)](owner-error-list-reaction.md) — cracks outside phone, rescuer not touching, plain stroller, show whole train for "last car", rider count after a fall, pillow/fold at the right end
+- [Stats long video](stats-project.md) — finished 2026-12-05 (8:38), package in YouTube_uzun_videolar/stats, nothing posted
