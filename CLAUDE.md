@@ -24,7 +24,7 @@ Every video needs a new setting, palette and transition (`memory/vary-each-video
 `topic-research` (pick a topic; run `outliers.py` first: Shorts that beat their channel's median many times),
 `tools/captions` (word-by-word burned-in captions for every narrated line), `cartoon-longform` (8-min 16:9 animated
 stories: recipe, shot design, engine, QA, upload), `sim-video` (real physics particle simulations), `publish` (Buffer
-posting, checks, long-form uploads), `reel-qc` (check every render), `kokoro-voice`, `real-sfx`, plus Remotion and three.js
+posting, checks, long-form uploads), `reel-qc` (check every render), `kokoro-voice`, `real-sfx`, plus Remotion and three.js (three.js skills parked in `skills-off/` to save tokens; `git mv` them back into `.claude/skills` for a three.js job)
 references. Run `reel-qc` and look at the contact sheet before showing or publishing anything.
 
 ## Token budget (owner's weekly limit, 2026-12-06)
