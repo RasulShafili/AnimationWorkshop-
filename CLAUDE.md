@@ -27,6 +27,16 @@ stories: recipe, shot design, engine, QA, upload), `sim-video` (real physics par
 posting, checks, long-form uploads), `reel-qc` (check every render), `kokoro-voice`, `real-sfx`, plus Remotion and three.js
 references. Run `reel-qc` and look at the contact sheet before showing or publishing anything.
 
+## Token budget (owner's weekly limit, 2026-12-06)
+Every call re-sends the whole session, so a big context is the main cost (past sessions hit 500–620K tokens).
+- One session per phase (script → build → QA/fixes → package). Before ending a phase, write the state into the
+  project's `NOTES.md`, then the owner runs `/clear` and the next phase starts by reading `NOTES.md`.
+- Frame checks: one contact sheet (grid of frames, ≤1600 px wide) instead of many single frames; re-check only the
+  shots that changed. Bulk frame QA (more than ~6 images) goes to a subagent that returns a text list of errors, so the
+  images never enter the main session. QA standards stay the same.
+- Quiet tool output: `| tail -20` on renders/installs, `ffmpeg -v error`, `grep`/`sed -n` a range instead of whole files.
+- No long recaps in replies; the owner reads results, not summaries of what was done.
+
 ## Setup on a new machine
 Large and private files are not in the repo (see `.gitignore`):
 - `node_modules`: projects share one install through symlinks. Run `npm install` in

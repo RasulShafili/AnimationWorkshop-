@@ -46,3 +46,5 @@
 - [Stats long video](stats-project.md) — finished 2026-12-05 (8:38), package in YouTube_uzun_videolar/stats, nothing posted
 - [Shapeshift long video](shift-project.md) — longform25/shift, finished 2026-12-06 (10:15), package in YouTube_uzun_videolar/shift, nothing posted; owner: motion every second, 30 s hook, NO errors in morphs/animals
 - [No Shorts](no-shorts.md) — since 2026-12-06 no Shorts/teasers are posted; long-video package without teasers
+- [Thumbnail = prompt only](thumbnail-prompt-only.md) — give the owner a clickbait Gemini prompt; don't render thumbnail images
+- [Token budget](token-budget.md) — weekly limit: session per phase + NOTES.md handoff, contact sheets, QA images in subagent; three.js skills moved to skills-off
