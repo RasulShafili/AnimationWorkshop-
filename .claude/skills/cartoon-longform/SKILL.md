@@ -130,6 +130,7 @@ banner). Part 2 script: `longform/hearing-100x-part2/SCRIPT.md`. Copy the projec
   prepare `~/Desktop/YouTube_uzun_videolar/<name>/` (mp4, thumbnail.png, title_and_description.txt, subtitles_en.srt) and walk the
   owner through YouTube Studio: subtitles (With timing), end screen (right side), schedule ~23:00 Baku
   (= 14:00 ET), no Premiere on a small channel.
+- **Owner 2026-12-06: we no longer post Shorts — skip the teaser step entirely (package = video, text, subtitles, thumbnails).** Old rule kept for reference:
 - Next day: a **vertical teaser Short** from the climax (blurred-fill 9:16 + hook top + "FULL STORY ON THE CHANNEL"),
   posted to all 3 platforms via `share_video.py`; the owner sets "Related video" to the long video in Studio.
   **Owner rule 2026-11-26:** the teaser must grab the viewer in second 1 and must never end on a silent card.

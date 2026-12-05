@@ -1,6 +1,6 @@
 ---
 name: publish
-description: Post finished videos to YouTube/Instagram/TikTok (whatif.lab_daily) through Buffer, check that each post really went out, and handle long-form YouTube uploads and teasers. Use whenever the owner says "paylaş" or asks about posting times/status.
+description: Post finished videos to YouTube/Instagram/TikTok (whatif.lab_daily) through Buffer, check that each post really went out, and handle long-form YouTube uploads (no Shorts/teasers since 2026-12-06). Use whenever the owner says "paylaş" or asks about posting times/status.
 ---
 
 # Publishing

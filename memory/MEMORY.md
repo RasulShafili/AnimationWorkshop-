@@ -28,7 +28,7 @@
 - [2.5D engine](two-point-five-d-engine.md) — owner rejected real 3D (motion errors); 3D-looking sets + 2D stick cast that turns, lots of movement; longform25; motion_check before showing
 - [Desktop layout](desktop-layout.md) — Desktop sorted by category 2026-11-25; new deliverables go into YouTube_uzun_videolar/, YouTube_shorts/ etc., not the root
 - [Detail + realism QA](detail-and-realism-qa.md) — owner found 25 errors after my 'fixed': check realism, floating parts, double-drawn limbs, wheel direction, empty backgrounds
-- [Teaser hook + voice CTA](teaser-hook-and-voice-cta.md) — teasers open cold on the climax and end with a spoken 'watch the full video on our channel', no silent end
+- [Teaser hook + voice CTA](teaser-hook-and-voice-cta.md) — (obsolete since 2026-12-06: no Shorts) teasers opened cold on the climax + spoken CTA
 - [Discipline long video status](discipline-longform-status.md) — finished 2026-11-28, teasers ready, nothing posted
 - [Owner error list (discipline)](owner-error-list-discipline.md) — 8 recurring error classes I miss: furniture/legs, sitting+lying, no run cycle, popping crowds, fake exercises, empty sets, raspy kid voice, logic
 - [Block World project](blockworld-project.md) — next long video: own block world, style B2, Steve/Alex look declined; Part 2 planned
@@ -45,3 +45,4 @@
 - [Owner error list (reaction)](owner-error-list-reaction.md) — cracks outside phone, rescuer not touching, plain stroller, show whole train for "last car", rider count after a fall, pillow/fold at the right end
 - [Stats long video](stats-project.md) — finished 2026-12-05 (8:38), package in YouTube_uzun_videolar/stats, nothing posted
 - [Shapeshift long video](shift-project.md) — longform25/shift, all chapters built 2026-12-06 (10:15), render + package in progress; owner: motion every second, 30 s hook, NO errors in morphs/animals
+- [No Shorts](no-shorts.md) — since 2026-12-06 no Shorts/teasers are posted; long-video package without teasers

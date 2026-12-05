@@ -13,4 +13,4 @@ forest_edge/forest/forest_fire, camp_lake (beach band 950+). Props in kit: glass
 truck_ladder, cruise_ship, rocks, cctv, vault_door, tree_trunk, cardboard_drawing, tent, steam, rain_band, air_box, snake_wrap, kangaroo_legs, monkey_arm, big_fist.
 QA fixes worth remembering: chameleon placed on r["hands"], sleeping cat eye="shut", landed eagle tuck=1, kid on Tank's shoulders drawn behind his head,
 sign held ABOVE heads, Mimic's box on the floor (desk is taken by the monitor), the reptile house's baked 5th tank relabelled GECKO (the sharp glass box is Mimic's).
-Audio: cues for c02–c14 in audio.py, -14.4 LUFS. Teasers: bus / fire / fake (vo/cta). Thumbs A (ANYTHING?!) / B (BUS vs ME) + gemini_thumb_prompt.txt.
+Audio: cues for c02–c14 in audio.py, -14.4 LUFS. Thumbs A (ANYTHING?!) / B (BUS vs ME) + gemini_thumb_prompt.txt.

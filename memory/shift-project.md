@@ -16,4 +16,4 @@ Related: [[stats-project]], [[escalate-every-beat]], [[posting-cadence-goal]].
 2026-12-05 evening: v2 approved ("başla"). Owner added: "no errors in transformations and animals" → every morph/animal shot gets strips2.py (8 frames, 960 px) before showing.
 c01 cold open built (21 shots, beasts.py/kit.py/zsets.py/sh_a.py); preview with real voices: Desktop/YouTube_uzun_videolar/shift/ONIZLEME_ilk_56san.mp4. Voices ~4 min/line (86 lines).
 
-2026-12-06: all voices done (10:15); all 14 chapters built (169 shots) and frame-checked (animals: snake coils the leg, landed eagle folds wings, sleeping cat eyes shut); audio cues done (-14.4 LUFS); full render started; package = 3 teasers (bus/fire/fake) + thumbs A/B + Gemini prompt in YouTube_uzun_videolar/shift.
+2026-12-06: all voices done (10:15); all 14 chapters built (169 shots) and frame-checked (animals: snake coils the leg, landed eagle folds wings, sleeping cat eyes shut); audio cues done (-14.4 LUFS); full render started; package = thumbs A/B (no teasers: owner stopped Shorts) + Gemini prompt in YouTube_uzun_videolar/shift.

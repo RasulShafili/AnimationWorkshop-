@@ -26,8 +26,6 @@ desc = ("A 200-year-old chameleon licks your finger at the zoo. That night you t
 TAGS = "what if, shapeshift, shapeshifter, turn into any animal, superpower, what if animation, animated story, chameleon, story animation, kids hero"
 open(f"{OUT}/title_and_description.txt", "w").write(f"TITLE:\n{TITLE}\n\nDESCRIPTION:\n{desc}\n\nTAGS:\n{TAGS}\n")
 shutil.copy(f"{D}/out/final.mp4", f"{OUT}/what_if_you_could_shapeshift.mp4")
-for n in ("bus", "fire", "fake"):
-    if os.path.exists(f"{D}/out/teaser_{n}.mp4"): shutil.copy(f"{D}/out/teaser_{n}.mp4", f"{OUT}/teaser_{n}_1080x1920.mp4")
 for v in "AB": shutil.copy(f"{D}/out/thumb_{v}.jpg", f"{OUT}/thumbnail_{v}_1280x720.jpg")
 shutil.copy(f"{D}/gemini_thumb_prompt.txt", OUT)
 print("\n".join(chap)); print(OUT)
