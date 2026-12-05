@@ -115,7 +115,7 @@ def quilt(c, x0, x1, ytop, ybot, col="5a7ad0"):
     c.new_path(); c.move_to(x0, ybot); c.curve_to(x0 - 10, ytop + 30, x0 + 40, ytop, x0 + 120, ytop)
     c.curve_to((x0 + x1) / 2, ytop - 18, x1 - 60, ytop + 8, x1, ytop + 20); c.line_to(x1 + 10, ybot); c.close_path(); fill(c, C(col))
     for k in range(3): line(c, [(x0 + 150 + k * 170, ytop + 10), (x0 + 120 + k * 170, ybot - 8)], (*mix(C(col), (0, 0, 0), .2), .6), 4)
-    c.new_path(); rrect(c, x0 - 4, ytop - 6, 70, ybot - ytop + 10, 20); fill(c, mix(C(col), (1, 1, 1), .35))
+    c.new_path(); rrect(c, x1 - 70, ytop + 4, 80, ybot - ytop - 4, 14); fill(c, mix(C(col), (1, 1, 1), .35))      # sheet folded back at the NECK end (owner: a fold at the feet read as a pillow)
 
 
 def phone_hand(c, hand, s=1., scr="9ad0ff", ang=0., rec=False):

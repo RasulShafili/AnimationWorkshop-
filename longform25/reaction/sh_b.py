@@ -274,9 +274,10 @@ def g03_falling(F):
 def g04_pull(F):
     c = F.set("city_street", (1200, 800, 1.5), (1180, 800, 1.6))
     q = ramp(F.u, 0, .8); crash = F.u > 1.0
-    ox = 1330 - 130 * q; mx = 1080 - 130 * q
-    F.ch(MAX, mx, SW, dict(face=1, expr="determined", lean=-.12 * q, ra_to=(ox - 45, SW - 225), la_to=(ox - 50, SW - 175)))
-    r = F.ch(OLDMAN, ox, SW, dict(face=-1, expr="shock", rot=(-.08 * q, (ox, SW)), la=DOWN, ra=DOWN))
+    ox = 1330 - 130 * q; mx = ox - 128                        # Max stays within arm's reach the whole time
+    r = F.ch(OLDMAN, ox, SW, dict(face=-1, expr="shock", rot=(-.06 * q, (ox, SW)), la=(.5, .3), ra=(.4, .3)))
+    up_arm = (ox - 8, SW - .6 * 372)                           # owner: Max must really HOLD the man — both hands on his upper arm
+    F.ch(MAX, mx, SW, dict(face=1, expr="determined", lean=-.14 * q, ra_to=up_arm, la_to=(up_arm[0] - 6, up_arm[1] + 30)))
     if not crash: flower_pot(c, 1330, lerp(700, SW - 30, clamp((F.u - .2) / .8)), .55, .8)
     else: flower_pot(c, 1330, SW, .7, broken=clamp((F.u - 1.0) / .3))
     c = F.screen(); time_tint(c, .4 * (1 - crash))

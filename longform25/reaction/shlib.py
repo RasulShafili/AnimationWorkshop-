@@ -101,8 +101,10 @@ def lt(F_, lid, word, n=1):
 # ---------------------------------------------------------------- owner fixes 2026-11-29: beds, chairs, tables, things ON tables
 def in_bed(F_, ch, xh, y, h=HT, p=None, col="3a5aa8"):
     """lying on the back, head on the pillow at xh, body line y; quilt covers the WHOLE body from the feet to the neck"""
+    c = F_.c; c.new_path(); rrect(c, xh - .2 * h, y - .2 * h, .45 * h, .16 * h, .07 * h); fill(c, C("f6f6fa"))      # pillow under the head
+    c.new_path(); rrect(c, xh - .2 * h, y - .2 * h, .45 * h, .05 * h, .025 * h); fill(c, (0, 0, 0), .05)
     lying_head_right(F_, ch, xh, y, p, h)
-    x0 = xh - .9 * h - 20; x1 = xh - .15 * h
+    x0 = xh - 1.08 * h - 30; x1 = xh - .12 * h
     quilt(F_.c, x0, x1, y - .11 * h, y + .2 * h, col)
 
 

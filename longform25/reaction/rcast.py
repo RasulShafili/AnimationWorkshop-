@@ -142,11 +142,12 @@ def fly(c, x, y, t, slow=0., s=1.):
 def cracked_phone(c, x, y, s=1., ang=0.):
     c.save(); c.translate(x, y); c.rotate(ang); c.scale(s, s); c.new_path(); rrect(c, -60, -110, 120, 220, 16); fill(c, C("15151a"))
     c.rectangle(-50, -98, 100, 196); fill(c, C("3a5a8a"))
+    c.save(); c.rectangle(-50, -98, 100, 196); c.clip()                                  # owner: cracks went outside the phone
     r = random.Random(2); cx, cy = 18, -40
     for k in range(9):
         a = k * .7 + r.uniform(-.2, .2); L_ = r.uniform(60, 140); line(c, [(cx, cy), (cx + math.cos(a) * L_, cy + math.sin(a) * L_)], (1, 1, 1, .85), 2)
     for rr in (18, 40): c.new_path(); c.arc(cx, cy, rr, 0, 7); c.set_source_rgba(1, 1, 1, .5); c.set_line_width(1.5); c.stroke()
-    c.restore()
+    c.restore(); c.restore()
 
 
 # ------------------------------------------------------------------ c05 dodgeball
@@ -243,22 +244,44 @@ def flower_head(c, x, y, s, col):
 
 
 def stroller(c, x, y, s=1., f=1, t=0., v=0., baby=True, happy=False):
-    """pram, wheels on y; handle grip returned (world)"""
+    """detailed pram (owner 2026-12-05: 'not detailed'): spoked wheels with tyres + hubs, chassis frame, suspension springs,
+    deep bassinet with stitching and trim, folding hood with ribs, padded handle with foam grip, blanket, shopping basket, brake pedal.
+    Wheels on y; returns the handle grip (world)."""
     c.save(); c.translate(x, y); c.scale(f * s, s)
-    line(c, [(-70, -60), (-110, -200), (-140, -205)], C("3a3e48"), 8)                # handle
-    c.new_path(); c.move_to(-80, -150); c.curve_to(-80, -60, 90, -60, 90, -150); c.close_path(); fill(c, C("3a8ad0"))   # basket
-    c.new_path(); c.move_to(-80, -150); c.curve_to(-60, -240, 70, -250, 90, -150); c.line_to(40, -150); c.curve_to(30, -200, -30, -200, -40, -150); c.close_path(); fill(c, C("2a6ab0"))  # hood
-    if baby:
-        c.new_path(); c.arc(0, -165, 26, 0, 7); fill(c, INK)
-        if happy: c.new_path(); c.arc(-8, -168, 6, math.pi * 1.1, math.pi * 1.9); c.set_source_rgb(1, 1, 1); c.set_line_width(3); c.stroke(); c.new_path(); c.arc(8, -168, 6, math.pi * 1.1, math.pi * 1.9); c.stroke(); c.new_path(); c.arc(0, -156, 8, .3, math.pi - .3); c.stroke()
+    FR, BODY, DARK, TRIM = C("3a3e48"), C("3a8ad0"), C("2a6ab0"), C("f0f2f6")
+    a = t * v / 26
+    def wheel(wx, r):
+        c.new_path(); c.arc(wx, -r, r, 0, 7); fill(c, C("1e1e24")); c.new_path(); c.arc(wx, -r, r * .78, 0, 7); fill(c, C("c8ccd4"))
+        for k in range(12): ang = a + k * math.pi / 6; line(c, [(wx, -r), (wx + math.cos(ang) * r * .76, -r + math.sin(ang) * r * .76)], C("8a8e98"), 1.6)
+        c.new_path(); c.arc(wx, -r, r * .2, 0, 7); fill(c, C("5a5e68")); c.new_path(); c.arc(wx, -r, r * .08, 0, 7); fill(c, C("d8dce4"))
+    wheel(-62, 30); wheel(70, 24)                                                    # big rear, small front
+    line(c, [(-62, -30), (-30, -78), (40, -78), (70, -24)], FR, 7)                   # chassis
+    line(c, [(-30, -78), (-90, -175), (-118, -205)], FR, 7)                          # handle bar frame
+    c.new_path(); rrect(c, -150, -214, 50, 18, 9); fill(c, C("1e1e24"))              # foam grip
+    for sx in (-20, 30):                                                             # suspension springs
+        for k in range(5): line(c, [(sx - 6, -80 - k * 5), (sx + 6, -83 - k * 5)], C("9aa0aa"), 2)
+    c.new_path(); c.move_to(-34, -74); c.line_to(44, -74); c.line_to(36, -52); c.line_to(-26, -52); c.close_path(); fill(c, C("2a2e36"), .8)   # basket
+    for k in range(5): line(c, [(-28 + k * 16, -74), (-22 + k * 14, -52)], C("5a5e68"), 1.5)
+    line(c, [(-62, -30), (-80, -18)], FR, 5); c.new_path(); rrect(c, -92, -22, 18, 8, 3); fill(c, C("e84a3a"))                   # brake pedal
+    c.new_path(); c.move_to(-82, -150); c.curve_to(-84, -78, 92, -78, 92, -150); c.close_path(); fill(c, BODY)                   # bassinet
+    c.new_path(); c.move_to(-82, -150); c.curve_to(-84, -78, 92, -78, 92, -150); c.set_source_rgb(*TRIM); c.set_line_width(4); c.stroke()
+    c.save(); c.set_dash([6, 5]); c.new_path(); c.move_to(-72, -142); c.curve_to(-72, -90, 82, -90, 82, -142); c.set_source_rgba(1, 1, 1, .6); c.set_line_width(2); c.stroke(); c.restore()
+    c.new_path(); rrect(c, -86, -158, 182, 14, 7); fill(c, TRIM)                     # rim
+    if baby:                                                                         # baby + blanket
+        c.new_path(); c.arc(-2, -172, 24, 0, 7); fill(c, INK)
+        if happy:
+            c.set_source_rgb(1, 1, 1); c.set_line_width(3)
+            for ex in (-9, 7): c.new_path(); c.arc(ex, -175, 6, math.pi * 1.1, math.pi * 1.9); c.stroke()
+            c.new_path(); c.arc(-1, -164, 8, .3, math.pi - .3); c.stroke()
         else:
-            for ex in (-8, 8): c.new_path(); ell(c, ex, -168, 5, 6); fill(c, (1, 1, 1))
-    line(c, [(-50, -70), (-55, -26)], C("3a3e48"), 5); line(c, [(60, -70), (65, -26)], C("3a3e48"), 5)
-    for wx in (-55, 65):
-        c.new_path(); c.arc(wx, -24, 24, 0, 7); c.set_source_rgb(*C("2a2a30")); c.set_line_width(6); c.stroke()
-        a = t * v / 24
-        for k in range(4): line(c, [(wx, -24), (wx + math.cos(a + k * 1.57) * 22, -24 + math.sin(a + k * 1.57) * 22)], C("8a8a94"), 2)
-    c.restore(); return (x + f * (-140) * s, y - 205 * s)
+            for ex in (-9, 7): c.new_path(); ell(c, ex, -175, 5, 6); fill(c, (1, 1, 1))
+        c.new_path(); rrect(c, 16, -170, 70, 18, 8); fill(c, C("f4b8c8"))
+        for k in range(3): c.new_path(); c.arc(28 + k * 20, -161, 3, 0, 7); fill(c, (1, 1, 1))
+    c.new_path(); c.move_to(-86, -150); c.curve_to(-70, -250, 60, -262, 96, -150); c.line_to(54, -150); c.curve_to(40, -214, -26, -214, -40, -150); c.close_path(); fill(c, DARK)   # hood
+    for k in range(3): c.new_path(); c.arc(5, -150, 58 + k * 14, math.pi * 1.06, math.pi * 1.94); c.set_source_rgba(1, 1, 1, .25); c.set_line_width(2); c.stroke()
+    c.new_path(); c.move_to(-86, -150); c.curve_to(-70, -250, 60, -262, 96, -150); c.set_source_rgb(*TRIM); c.set_line_width(3); c.stroke()
+    c.new_path(); c.arc(-40, -150, 7, 0, 7); fill(c, FR)                             # hood hinge
+    c.restore(); return (x + f * (-125) * s, y - 205 * s)
 
 
 # ------------------------------------------------------------------ c08 reaction light board, racing sim
@@ -330,7 +353,7 @@ def track_at(d):
     return (lerp(a[0], b[0], q), lerp(a[1], b[1], q)), math.atan2(b[1] - a[1], b[0] - a[0])
 
 
-def coaster(c, x0, yf, s=1., t=0., bolt=0., broken=False, train=None, last_off=None, red=0.):
+def coaster(c, x0, yf, s=1., t=0., bolt=0., broken=False, train=None, last_off=None, red=0., last_riders=2):
     """whole Sky Loop: lattice supports, rails, chain on the lift hill, the loose bolt (bolt 0..1 shake), train cars.
     train = distance of the FIRST car; last_off = (x, y, ang) local pose of the detached last car (None = attached)."""
     c.save(); c.translate(x0, yf); c.scale(s, s)
@@ -357,7 +380,7 @@ def coaster(c, x0, yf, s=1., t=0., bolt=0., broken=False, train=None, last_off=N
                 car_x, car_y, ang = last_off
             else:
                 (car_x, car_y), ang = track_at(train - k * 110)
-            coaster_car(c, car_x, car_y, ang, k, s=1.)
+            coaster_car(c, car_x, car_y, ang, k, s=1., riders=last_riders if k == 3 else 2)
     c.restore()
 
 

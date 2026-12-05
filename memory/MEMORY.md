@@ -41,4 +41,5 @@
 - [Frozen 1000 years video](frozen-project.md) — finished 2026-12-03 (8:04), package in YouTube_uzun_videolar/frozen, nothing posted; first film on the new pipeline
 - [Parents-kids long video](parentskid-project.md) — finished 2026-12-04 (8:58), package in YouTube_uzun_videolar/parentskid, nothing posted
 - [Owner error list (parentskid)](owner-error-list-parentskid.md) — riders sit inside bikes, head vs arms face different sides, water/dam/flood not detailed
-- [Reaction 10x long video](reaction-project.md) — started 2026-12-04, longform25/reaction, finished 2026-12-04 (8:41), package in YouTube_uzun_videolar/reaction, nothing posted, awaiting owner review
+- [Reaction 10x long video](reaction-project.md) — started 2026-12-04, longform25/reaction, finished 2026-12-04 (8:41), owner liked it; v2 with 6 fixes 2026-12-05, package in YouTube_uzun_videolar/reaction, nothing posted
+- [Owner error list (reaction)](owner-error-list-reaction.md) — cracks outside phone, rescuer not touching, plain stroller, show whole train for "last car", rider count after a fall, pillow/fold at the right end

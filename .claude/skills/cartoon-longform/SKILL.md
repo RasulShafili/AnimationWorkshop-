@@ -523,3 +523,8 @@ Lessons from "reaction" (2026-12-04), 3rd film on the pipeline — first-pass QA
 - **Prop placement:** boards/posters stand ON the table top (`YF − .34·360`), lab panels need a stand, phone at the ear = `ra_to` head height + hold.
 - **Anchors:** `@S(line, word)` picks the FIRST occurrence — check the word isn't earlier in the line ("you", "the", "tyler's" ≠ "tyler").
 - Coaster: one track geometry (`rcast._coaster_local`, `track_at(d)`) shared by wide shots, bolt insert and close-ups; close-up rail `lift_rail` uses the same 49° slope.
+Owner review of "reaction" (2026-12-05, "əladır" + 6 small errors) — check these too:
+- Screen effects (cracks, glare) are clipped to the screen rectangle. A rescue/pull = both hands ON the other body (arm point, within .335 h reach).
+- Props named in the narration get real detail (the stroller first came out as a plain blob). If a line says "last/first/next car", show the whole row.
+- Keep counts in sync with the story (a rider who fell out is gone from every later shot). Beds: pillow under the head, sheet fold at the NECK end
+  (`props.quilt` + `shlib.in_bed` in reaction); a light block at the feet reads as a pillow and the head looks like it's at the feet.

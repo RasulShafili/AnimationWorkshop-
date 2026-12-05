@@ -18,12 +18,12 @@ def booth_hut(c, x=150, y=1050):
     font(c, 22); text(c, "CONTROL", x - tw(c, "CONTROL") / 2, y - 20, (1, 1, 1))
 
 
-def park_coaster(F_, train=None, last_off=None, bolt=0., red=0., crowd=True):
+def park_coaster(F_, train=None, last_off=None, bolt=0., red=0., crowd=True, last_riders=2):
     c = F_.c
     if crowd:
         r = random.Random(4)
         for k in range(26): x = 400 + k * 75 + r.uniform(-20, 20); draw_char(c, extra(200 + k, 110), x, 1150 + (k % 3) * 18, 110, dict(face=r.choice((-1, 0, 1)), expr="happy"), F_.t)
-    coaster(c, CX0, CY0, CS, F_.t, bolt=bolt, train=train, last_off=last_off, red=red)
+    coaster(c, CX0, CY0, CS, F_.t, bolt=bolt, train=train, last_off=last_off, red=red, last_riders=last_riders)
     booth_hut(c)
 
 
@@ -185,13 +185,20 @@ def j02_loop(F):
 
 @S("c10_n1", "omar")
 def j03_last_car(F):
-    c = F.set("park_queue", (1750, 760, 1.6))
-    sit_side(F, LENA, 1650, 960, 1, chair=False, p=dict(expr="happy", look=(1, -.2)))
-    sit_side(F, OMAR, 1820, 960, 1, chair=False, p=dict(expr="sad", look=(1, .2)))
-    car_big(c, 1740, 1010, 1., "4ac88a")
-    lap_bar(c, 1655, 840); lap_bar(c, 1825, 840)
-    c = F.screen(); tag(c, 600, 240, "LAST CAR", "4ad8a0", fade_in(F.u, .3), 40)
-    tag_at(F, "c10_n1", "look", 600, 320, "WON'T LOOK AT YOU", "ff8a5a", 34)
+    c = F.set("park_queue", (1500, 800, 1.2), (1560, 800, 1.3))
+    line(c, [(1000, 1012), (2400, 1012)], C("8a96a8"), 10); line(c, [(1000, 1022), (2400, 1022)], C("5a6474"), 6)    # station rails
+    riders = [(extra(160), extra(161)), (extra(162), TYLER), (extra(163), extra(164)), (LENA, OMAR)]
+    cols = ["e84a3a", "f0c040", "3a8ad0", "4ac88a"]
+    for k in range(4):                                       # car 1 (front) on the right … car 4 (LAST) on the left
+        cx = 2150 - k * 300
+        for j, ch in enumerate(riders[k]):
+            ex = dict(expr="sad", look=(1, .2)) if ch is OMAR else dict(expr="happy", look=(1, -.2))
+            sit_side(F, ch, cx - 60 + j * 110, 960, 1, chair=False, h=int(ch.h * .72), p=ex)
+        car_big(c, cx, 1010, .66, cols[k]); lap_bar(c, cx - 58, 900, .7); lap_bar(c, cx + 52, 900, .7)
+        if k < 3: line(c, [(cx - 145, 990), (cx - 155, 990)], C("3a3e48"), 8)       # couplings
+    c = F.screen(); tag(c, 520, 240, "LAST CAR", "4ad8a0", fade_in(F.u, .3), 40)
+    callout(c, (560, 270), [(760, 380, "OMAR + LENA")], fade_in(F.u, .5))
+    tag_at(F, "c10_n1", "look", 520, 320, "WON'T LOOK AT YOU", "ff8a5a", 34)
 
 
 @S("c10_n2")
@@ -415,7 +422,7 @@ def k06_thrown(F):
 @S("c11_n3", "now")
 def k07_twenty(F):
     c = F.set("park", (700, 760, 1.15))
-    (x, y), a = track_at(CAR_BACK_D); park_coaster(F, train=LIFT_END + 10, last_off=(x, y, a))
+    (x, y), a = track_at(CAR_BACK_D); park_coaster(F, train=LIFT_END + 10, last_off=(x, y, a), last_riders=1)
     (hx, hy), _ = cpt(CAR_BACK_D + 120); draw_char(c, OMAR, hx + 8, hy + 82, 70, dict(face=0, expr="shock", la_to=(hx - 4, hy + 12), ra_to=(hx + 18, hy + 6), noshadow=1), F.t)
     line(c, [(hx + 120, hy), (hx + 120, CY0)], (1, 1, 1, .7), 3); c.save(); c.set_dash([10, 8]); c.restore()
     c = F.screen(); big_word(c, 1300, 420, "20 METERS", "ff5a5a", fade_in(F.u, .3), 90)
@@ -499,7 +506,7 @@ def k15_weight(F):
 @S("c11_n7", "below")
 def k16_firetruck(F):
     c = F.set("park", (700, 760, 1.15))
-    (x, y), a = track_at(CAR_BACK_D); park_coaster(F, train=LIFT_END + 10, last_off=(x, y, a))
+    (x, y), a = track_at(CAR_BACK_D); park_coaster(F, train=LIFT_END + 10, last_off=(x, y, a), last_riders=1)
     (hx, hy), _ = cpt(CAR_BACK_D + 120)
     draw_char(c, OMAR, hx + 8, hy + 90, 70, dict(face=0, expr="shock", la=(2.7, .1), ra_to=(hx - 10, hy + 20), noshadow=1), F.t)
     fire_truck(c, 1050, 1300, .55, -1, F.t, ramp(F.u, 0, F.D) * .55)
