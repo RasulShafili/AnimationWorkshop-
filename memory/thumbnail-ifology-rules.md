@@ -38,3 +38,13 @@ an internet meme spelling, not a typo. Don't "correct" odd spellings/emoji in th
 **2026-12-04 owner style ref for Gemini thumbs** (copy in YouTube_uzun_videolar/parentskid/style_reference.png): glossy soft 3D render, round matte-black heads,
 big glossy white eyes, orange rim light, thick tactile fabrics (knit/fleece/denim), warm window light + bokeh, white pill speech bubble with black outline at top.
 Parentskid layout the owner asked for: hero in the center, split screen, dad (chad face) big on the left with a simple blurred background, mom as the popular girl on the right.
+
+**2026-12-06 HOUSE THUMBNAIL STYLE (owner: "all our thumbnails must be in this design/texture — this is what gets views"):**
+reference = ~/Desktop/Animations/refs_watch/THUMBNAIL_STYLE_REF.png ("NET WORTH: $4B" — hero eating noodles, friends pointing and laughing).
+Every Gemini thumbnail prompt must ask for this exact look: glossy soft 3D (Pixar-like) render; round smooth matte-black
+heads with big glossy white eyes and expressive white mouths; hero in the center, big, calm/smug face; 3–4 side
+characters around him reacting (pointing, laughing, hand over mouth); thick tactile clothes (fleece hoodies, knit, patched
+fabric), bright saturated colours per character (blue, green, red, purple, orange); bright warm room with big windows,
+soft bokeh background; a real-looking prop in the foreground (food, object of the story); white rounded pill speech
+bubble with thick black outline at top center, 2–4 bold black words with a green/coloured highlight on the key word.
+Attach THUMBNAIL_STYLE_REF.png to Gemini as the style reference each time.

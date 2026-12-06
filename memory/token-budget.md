@@ -14,4 +14,4 @@ Owner asked 2026-12-06 to cut token use without losing quality. Measured: video 
 **Why:** every call re-sends the whole context; images and logs stay in it forever.
 **How to apply:** one session per phase with state saved in NOTES.md, frames as one contact sheet, bulk frame QA in a
 subagent that returns text, tail/grep tool output, short replies. 65 global three.js skills were moved to
-~/.claude/skills-off (move back if a three.js job comes). Related: [[keep-skills-updated]], [[detail-and-realism-qa]].
+~/.claude/skills-off and Animations three.js skills to Animations/skills-off/ (git mv back if a three.js job comes). Related: [[keep-skills-updated]], [[detail-and-realism-qa]].

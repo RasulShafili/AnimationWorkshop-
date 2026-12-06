@@ -21,7 +21,7 @@
 - [3D toon Blender pipeline](toon3d-blender-pipeline.md) — lib3d.py + skill toon3d-blender; toon look = Ifology technique + our own characters, never pale, simple animation
 - [Friendly faces, detailed sets](toon-friendly-detailed-sets.md) — 3D toon: never creepy faces; backgrounds simple but full of props (DOF hides low detail)
 - [Science = 2D graphics](science-as-2d-graphics.md) — 3D long-form: fact lines cut to 2D motion graphics (counters/bars), not 3D signs
-- [Thumbnail = crowded chaos + bubble](thumbnail-ifology-rules.md) — Gemini-made, ultra-detailed crowded scene, comic effects, speech bubble or giant 2-word text; never simple/empty
+- [Thumbnail = house style](thumbnail-ifology-rules.md) — since 2026-12-06 EVERY thumbnail prompt copies refs_watch/THUMBNAIL_STYLE_REF.png: glossy 3D black heads, laughing friends, warm room, white pill bubble
 - [Readable characters](readable-characters.md) — boy/girl + who-is-who must read at a glance; name cards on first close-up; redesign cast next
 - [Ricks Clips reference](ricksclips-reference.md) — 476M-view Shorts formula: mocked expert → disaster payoff, 65 s; notes in refs_watch
 - [Səhm Köməkçisi project](sehm-komekci-project.md) — ~/sehm-komekci stock helper app; install stopped, code untested (2026-11-24)
@@ -47,4 +47,4 @@
 - [Shapeshift long video](shift-project.md) — longform25/shift, finished 2026-12-06 (10:15), package in YouTube_uzun_videolar/shift, nothing posted; owner: motion every second, 30 s hook, NO errors in morphs/animals
 - [No Shorts](no-shorts.md) — since 2026-12-06 no Shorts/teasers are posted; long-video package without teasers
 - [Thumbnail = prompt only](thumbnail-prompt-only.md) — give the owner a clickbait Gemini prompt; don't render thumbnail images
-- [Token budget](token-budget.md) — weekly limit: session per phase + NOTES.md handoff, contact sheets, QA images in subagent; three.js skills moved to skills-off
+- [Token budget](token-budget.md) — weekly limit: session per phase + NOTES.md handoff, contact sheets, QA images in subagent; three.js skills parked (global: ~/.claude/skills-off, Animations: skills-off/)
