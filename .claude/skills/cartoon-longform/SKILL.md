@@ -148,6 +148,7 @@ amplitude; more varied body shapes per character.
 ## 9. Lessons 2026-11-14 (after hearing-100x got 21 views in 36 h)
 - Pick the topic with `outliers.py "<queries>" --long --kw any` (scans /videos tabs): winners are mind/perception
   powers with social/emotional stakes. Details: `longform/never-forget/NOTES.md`.
+- **Thumbnails: follow the `thumbnail-style` skill (house style + outlier-thumbnail scan + Gemini prompt template).** Older notes below.
 - **Thumbnail must ANSWER the title** (owner, 2026-11-15: "tumbnail mənasızdır, adı ilə uyğun gəlmir"). never-forget
   thumbnail A "SHE FORGOT ME." on a dark background got **0.6% CTR** while the video held 43% retention. Rule: title
   = the question, thumbnail = the answer/proof ("What If You Could Never Forget Anything?" → "I REMEMBER EVERY
