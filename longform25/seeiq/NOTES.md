@@ -21,3 +21,16 @@ Next phase (after /clear): owner OK on script → `python3 pipeline/voices.py se
 - Voices: `pipeline/voices.py seeiq all` running (slow while QA renders run: ~5 min/line).
 STATUS end of session 2: voices 19/62 done, still running in the background (`vo/queue.log`).
 Next: finish voices → `timeline.py` (real) → `pipeline/qa.py seeiq` all → grep `F.u *` motion → render → audio.py → assemble → package.
+
+## Finish phase (2026-12-06, session 3) — STATUS: FINISHED, nothing posted
+- Voices 62/62 passed Whisper; real `timeline.py`: 533.8 s (8:54), 142 shots, 16 cuts/min, no shot > 9 s (e13_win is 0.64 s, kept).
+- Anchors/cue words all resolve (word indices from lines.py); `F.u *` grep: nothing leaves frame.
+- Real-timeline QA (subagent over 18 overview pages) → fixed: a02/a03 the red-78 "man" was a ponytailed extra (now extra(47)); a04 green-145 girl
+  ended on top of the queue (queue moved right); g08 brain graphic covered the baked "SCAN: LEO" label (smaller, reframed); h04 stacked walker tags
+  (6 walkers, seed 57); j13 "THE SYSTEM IS BROKEN" callout over Vance's arm (moved up-left); k09 Poppy's 140 tag missing under the helmet.
+- Final: out/final.mp4 1920x1080, 8:54, AAC audio (mean −17.7 dB). Package: ~/Desktop/YouTube_uzun_videolar/seeiq (mp4, title_and_description.txt
+  with 11 chapters + tags, subtitles_en.srt, gemini_thumb_prompt.txt with variants A "HE CHEATED." / B "I SEE IT ALL." / C "IT'S FALLING!",
+  style_reference.png). No teasers, no thumbnail render (owner makes it in Gemini).
+- Leftovers (minor, not fixed): stage chapter shows Dex at red 72 although Leo saw 81 earlier (script logic: the glasses update once a year —
+  approved script, not explained on screen); small tags cut at the frame sides on walkers entering/leaving (0, 33, 77, 121, 128, 131);
+  g08 "THAT NIGHT" stamp touches the brain graphic for 1.5 s; caption band crossed by a hand/prop in 22, 79, 92; earlier leftovers f01/f17/j12/f16/k03.

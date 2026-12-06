@@ -552,3 +552,10 @@ Owner review of "reaction" (2026-12-05, "əladır" + 6 small errors) — check t
 - Front-view `sit=1` still reads as standing on benches/sofas: use side-view sit (face ±1) on a drawn seat.
 - POV lens masks: build them with push_group + OPERATOR_CLEAR, not FILL_RULE_EVEN_ODD with rrect (the right lens came out black).
 - Bulk frame QA via one subagent over overview pages, then SendMessage it for re-checks: 3 rounds caught ~70 errors without images in the main context.
+- Real-voice pass (seeiq, 2026-12-06): anchors are word indices from lines.py, so `timeline.py` (real) broke nothing; 0 shots > 9 s, one 0.64 s cut kept.
+  QA subagent on the real timeline still found: two walkers ending at the same x (queue end point = first person in line → bodies and tags merge;
+  end walkers ≥ 120 px from the queue), a ponytailed extra used for "a man" (`extra(i)` is a girl when `EXTRA_HAIR[i % 8]` is pony/bun/pigtails),
+  a drawn graphic covering a label baked into the set screen (move/shrink the graphic, reframe so it isn't cut), a callout over Vance's arm in a
+  `cuq` close-up (callouts go at y ≈ 380, beside the head, above the shoulders), a character's tag lost when a helmet/prop is drawn after her
+  (`tag_over` last), and pedestrians whose tags stack (fewer walkers, other seed). The yearly-frozen-glasses logic (stage shows Dex 72 though
+  Leo saw 81) is in the approved script — leave script logic alone, note it.

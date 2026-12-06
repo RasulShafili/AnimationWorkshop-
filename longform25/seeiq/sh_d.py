@@ -172,7 +172,7 @@ def j13_vance_shake(F):
     c = F.set("tower_stage", cuq(1300, z=2.3, h=402))
     rv = F.ch(VANCE, 1300, YF, dict(face=0, expr="worried", bob=3 * math.sin(F.t * 40), la=(1.2, .8), ra=(1.2, .8))); score_glasses(c, rv); tag_over(F, rv, 300, flick=1)
     sweat(c, rv["head"][0] + 50, rv["head"][1] - 40, F.t)
-    c = F.screen(); tag(c, 470, 720, "\"THE SYSTEM IS BROKEN\"", "ff7a7a", pop(F, "c10_n6", "broken.", .1), 52)
+    c = F.screen(); tag(c, 440, 380, "\"THE SYSTEM IS BROKEN\"", "ff7a7a", pop(F, "c10_n6", "broken.", .1), 52)
 
 
 @S("c10_n6", "with")
@@ -315,7 +315,7 @@ def k09_poppy_helmet(F):
     tint(F, (0, 0, .08), .3)
     r = F.ch(POPPY, 1300, YF, dict(face=0, expr="shock" if F.u > lt(F, "c11_n3", "sparks.") else "happy", la=(2.2, .7), ra=(2.2, .7)))
     sp = 1. if F.u > lt(F, "c11_n3", "sparks.") else 0
-    helmet(c, *r["head"], r["R"], F.t, 1, spark=sp, broken=1)
+    helmet(c, *r["head"], r["R"], F.t, 1, spark=sp, broken=1); tag_over(F, r, 140)
     if sp: shake(F, 4)
 
 

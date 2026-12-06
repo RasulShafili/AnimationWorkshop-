@@ -36,7 +36,7 @@ def a02_green_red(F):
     """two strangers side by side: a smiling green 142 / a slumped red 78"""
     c = F.set("city_street", (1200, 900, 1.9))
     r1 = F.ch(extra(41), 1010, YF, dict(face=1, expr="smug", la=HIPS, ra=DOWN)); tag_over(F, r1, 142, pop(F, "c01_n1", "Green"))
-    r2 = F.ch(extra(42), 1390, YF, dict(face=-1, expr="sad", lean=.08, la=DOWN, ra=DOWN)); tag_over(F, r2, 78, pop(F, "c01_n1", "Red"))
+    r2 = F.ch(extra(47), 1390, YF, dict(face=-1, expr="sad", lean=.08, la=DOWN, ra=DOWN)); tag_over(F, r2, 78, pop(F, "c01_n1", "Red"))
     c = F.screen()
     tag(c, 760, 560, "SMART", GREEN, pop(F, "c01_n1", "smart"), 40)
     tag(c, 1180, 560, "DONE", RED, pop(F, "c01_n1", "done"), 40)
@@ -50,7 +50,7 @@ def a03_interview(F):
     table_between(F, 1180, 1560, YF)
     sit_side(F, extra(55), 1640, YF, -1, p=dict(expr="bored", ra=(1.55, 0), la=DOWN))
     tag_over(F, geo(extra(55), 1640, YF, dict(sit=1, face=-1)), 131)
-    rr, x = wk(F, extra(42), 1050, 520, .6, F.D, v=78, expr="sad")
+    rr, x = wk(F, extra(47), 1050, 520, .6, F.D, v=78, expr="sad")
     paper(F.c, x + 60, YF - 200, "CV", .3, .2)
     c = F.screen(); stamp(c, "JOB INTERVIEW", fade_in(F.u, .2), "ff5a5a")
 
@@ -59,8 +59,8 @@ def a03_interview(F):
 def a04_bank(F):
     """bank queue of yellows and reds; a green 145 girl walks straight past them to window 1"""
     c = F.set("bank", (1200, 840, 1.25))
-    crowd_tags(F, [700, 820, 940, 1060, 1180], YF, seed=21, faces=[-1], expr="bored", vals=[96, 84, 103, 71, 99])
-    wk(F, extra(61), 2050, 620, 0, F.D * .9, v=145, expr="smug")
+    crowd_tags(F, [860, 980, 1100, 1220, 1340], YF, seed=21, faces=[-1], expr="bored", vals=[96, 84, 103, 71, 99])
+    wk(F, extra(61), 2050, 640, 0, F.D * .9, v=145, expr="smug")
     c.new_path(); rrect(c, 480, 560, 180, 50, 8); fill(c, C("2a4a3a")); font(c, 24); text(c, "WINDOW 1", 570 - tw(c, "WINDOW 1") / 2, 594, C("f4e8c8"))
     c = F.screen(); tag(c, 1460, 230, "145+  SKIP THE LINE", GREEN, fade_in(F.u, .6), 34)
 

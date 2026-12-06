@@ -94,12 +94,12 @@ def g07_no(F):
 @S("c07_n2", "That")
 def g08_lab(F):
     """Vance's lab at night: the broken helmet under a lamp, Leo's brain scan on the big screen; Vance types"""
-    c = F.set("vance_lab", (1000, 780, 1.25), (1050, 760, 1.35))
+    c = F.set("vance_lab", (1000, 760, 1.15), (1040, 750, 1.22))
     for sd in (-1, 1):
-        c.new_path(); ell(c, 650 + sd * 70, 470, 80, 105); c.set_source_rgba(1, .55, .7, .9); c.set_line_width(6); c.stroke()
-        for j in range(3): c.new_path(); c.arc(650 + sd * 70, 430 + j * 40, 34, 3.4 if sd < 0 else 5.4, 5.6 if sd < 0 else 7.6); c.stroke()
-    line(c, [(650, 560), (660, 600)], (1, .55, .7, .9), 10)
-    glow(c, 690, 450, 60, "ff6a8a", .6 + .3 * math.sin(F.t * 4))
+        c.new_path(); ell(c, 650 + sd * 58, 462, 64, 84); c.set_source_rgba(1, .55, .7, .9); c.set_line_width(6); c.stroke()
+        for j in range(3): c.new_path(); c.arc(650 + sd * 58, 430 + j * 32, 27, 3.4 if sd < 0 else 5.4, 5.6 if sd < 0 else 7.6); c.stroke()
+    line(c, [(650, 544), (654, 562)], (1, .55, .7, .9), 9)
+    glow(c, 680, 455, 50, "ff6a8a", .6 + .3 * math.sin(F.t * 4))
     c.new_path(); rrect(c, 820, YF - 240, 760, 24, 6); fill(c, C("3a4258")); c.rectangle(850, YF - 216, 20, 216); fill(c, C("2a3048")); c.rectangle(1530, YF - 216, 20, 216); fill(c, C("2a3048"))
     helmet(c, 1000, YF - 290, 50, F.t, .6, broken=1); glow(c, 1000, YF - 330, 160, "fff0c0", .25)
     laptop(c, 1300, YF - 240, 1.0, F.t)
@@ -204,7 +204,7 @@ def h03_dating(F):
 def h04_hats(F):
     """street: people pull beanies down over their heads — the numbers float above the hats anyway"""
     c = F.set("city_street", (1200, 860, 1.4))
-    pedestrians(F, 1110, 8, seed=52, hats=1.)
+    pedestrians(F, 1110, 6, seed=57, hats=1., span=(-100, 2500))
     c = F.screen(); tag(c, W / 2, 230, "IT DOESN'T WORK", RED, pop(F, "c08_n1", "doesn't"), 40)
 
 
