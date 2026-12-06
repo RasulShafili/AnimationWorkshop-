@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""shift: voice + place beds from each shot's set, SFX cued from script words, quiet ORIGINAL plucked score + Max's 'violin' aura theme, −14 LUFS → out/audio.wav"""
+"""seeiq: voice + place beds from each shot's set, SFX cued from script words, quiet ORIGINAL plucked score + Max's 'violin' aura theme, −14 LUFS → out/audio.wav"""
 import sys, os, json, numpy as np
 D = "/home/rasul/Desktop/Animations/longform25/seeiq"
 sys.path.insert(0, "/home/rasul/Desktop/Animations/longform/ai-takeover/tools"); sys.path.insert(0, D)
@@ -36,7 +36,7 @@ KIND = {"bedroom": "room", "bedroom_night": "night", "bathroom": "room", "kitche
         "hill_road": None, "street_rain": None, "busstop_storm": None, "batting_cage": "night", "city_street": "out", "tv_studio": "room", "esports": "crowd",
         "park": "crowd", "park_queue": "crowd", "subway": "hall", "bridge": "crowd", "gym_empty": "hall", "village": "out", "noodle_shop": "room", "desert": "out",
         "india_street": "out", "airport": "hall", "sky_high": "out", "booth": "room", "living_room": "room", "kitchen_night": "room", "hospital": "room", "hill_city": "out", "reptile_house": "hall", "gym_class": "hall", "old_town": "out", "sea_day": "out", "harbor": "out",
-        "factory_in": "hall", "crane_lab": "hall", "forest_edge": "out", "forest": "out", "forest_fire": None, "camp_lake": "night", "street_night": "night"}
+        "factory_in": "hall", "crane_lab": "hall", "museum": "hall", "plaza": "crowd", "bank": "hall", "control_room": "room", "basement": "room", "contest_hall": "crowd", "vance_lab": "room", "tower_stage": "crowd", "tower_ext": "night", "broadcast": "room", "mirror_bath": "room", "car_night": "night", "stadium_dark": "crowd", "stadium_lit": "crowd", "city_dark": None, "city_lit": "night", "forest_edge": "out", "forest": "out", "forest_fire": None, "camp_lake": "night", "street_night": "night"}
 def curve(kind):
     tt, v = [0.0], [0.0]
     for a, b, s in SH:
@@ -158,104 +158,76 @@ def alarm(a, b, g_=.03): n = int((b - a) * SR); s = np.arange(n) / SR; m.place(a
 def zap(t0, g_=.15, d=1.0): n = int(d * SR); s = np.arange(n) / SR; m.place(t0, (bp(m.noise(n), 2000, 9000) * (np.sin(2 * np.pi * 60 * s) > 0)) * np.exp(-s * 2.5), g_, 0, .3)
 def levelup(t0, g_=.05): [m.chime(t0 + .09 * k, 84 + iv, g_) for k, iv in enumerate((0, 4, 7, 12, 16))]
 def snap(t0, g_=.35): n = int(.6 * SR); s = np.arange(n) / SR; m.place(t0, np.sin(2 * np.pi * np.cumsum(1800 * np.exp(-s * 6)) / SR) * np.exp(-s * 5), g_ * .5, 0, .3); click(t0, .4); m.thump(t0, g_, 80)
-# c01 cold open — runaway bus
-engine(0, W("c01_n1", "bottom"), .07, True); brake(0, .05, 2.2); rumble(0, W("c01_n1", "bottom"), .12, 25, 160, .05)
-[squeal(W("c01_n1", "brakes.", 1, .8 * k), .03, .7) for k in range(3)]; [click(W("c01_n1", "brakes.", 1, .12 * k), .08) for k in range(6)]
-m.hit(W("c01_n1", "screaming."), .08); bark(W("c01_n1", "dog."), .05); bark(W("c01_n1", "dog.", 1, .35), .04)
-m.chime(W("c01_n2", "lamp"), 84, .02); pop(W("c01_n2", "you."), .05, True)
-m.whoosh(W("c01_n3", "dive."), 1.0, .12); zap(W("c01_n3", "wings"), .06, .8); m.chime(W("c01_n3", "legs,"), 91, .03); m.thump(W("c01_n3", "ground"), .25, 70)
-run_steps(W("c01_n3", "ground"), W("c01_n4", "ten"), .07, .13); m.whoosh(W("c01_n3", "pass"), .8, .12); engine(W("c01_n3", "seventy"), W("c01_n4", "ten"), .05, True)
-skate(W("c01_n4", "stop,"), W("c01_n4", "stop,", 1, .7), .08); zap(W("c01_n4", "grow."), .08, 1.6); [m.thump(W("c01_n4", w), .35, 45) for w in ("bigger.", "heavier.", "tons.")]
-rumble(W("c01_n4", "grow."), W("c01_n4", "elephant."), .1, 20, 120, .3); horn(W("c01_n4", "elephant.", 1, .3), .08, .5)
-engine(W("c01_n4", "elephant.", 1, -1.5), W("c01_n5", "slams"), .08, True); squeal(W("c01_n5", "bus", 1, -.6), .06, 1.0)
-crunch(W("c01_n5", "slams"), .7); m.hit(W("c01_n5", "slams"), .5); m.thump(W("c01_n5", "slams"), .9, 40); glass(W("c01_n5", "slams", 1, .1), .12)
-rumble(W("c01_n5", "slide"), W("c01_n5", "stops,"), .22, 25, 300, .05); [crunch(W("c01_n5", "back,", k + 1), .2) for k in range(3)]
-m.thump(W("c01_n5", "stops,"), .4, 50); heart(W("c01_n5", "step"), .3)
-crowd(W("c01_n6", "fifty"), B("c01_n6", .5), .05); [click(W("c01_n6", "phones", 1, .15 * k), .07) for k in range(10)]
-zap(W("c01_n6", "fly,"), .05, .6); buzz(W("c01_n6", "fly,", 1, .5), W("c01_n6", "gone.", 1, .8), .03); m.whoosh(W("c01_n6", "gone."), .6, .06)
-m.hit(A("c01_n7"), .12); rumble(A("c01_n7"), B("c01_n7"), .06, 30, 160, .5); crowd(W("c01_n7", "save"), W("c01_n7", "friend"), .03)
-hiss(W("c01_n7", "monster."), W("c01_n7", "monster.", 1, 1.0), .06, True); thunder(W("c01_n7", "erase"), .25); rain(W("c01_n7", "erase"), B("c01_n7", .6), .05)
-m.whoosh(A("c01_n8"), 1.0, .1); run_steps(A("c01_n8", .3), W("c01_n8", "tag."), .05, .2); crunch(W("c01_n8", "tag."), .12); m.hit(W("c01_n8", "how"), .2)
-# c02 zoo + first shift
-steps(A("c02_n1"), W("c02_n1", "smallest"), .04, .3); m.thump(W("c02_n1", "smallest", 1, .4), .12, 90); click(W("c02_n1", "smallest", 1, .9), .06)
-drip(A("c02_n2"), B("c02_n4"), .015); steps(A("c02_n2"), W("c02_n2", "last"), .03, .45); creak(W("c02_keeper1", "mimic."), .03)
-creak(A("c02_n3"), .04, .6); swish(W("c02_n3", "climbs"), .04); pop(W("c02_n3", "licks"), .08, True); zap(W("c02_n3", "licks", 1, .2), .04, .6)
-m.chime(W("c02_n3", "changes"), 84, .03); m.chime(W("c02_n3", "your", 2), 88, .03); m.hit(W("c02_n4", "smiling."), .08)
-heart(W("c02_n5", "tingling."), .15); heart(W("c02_n5", "tingling.", 1, .9), .12); zap(W("c02_n5", "clench"), .05, .8)
-zap(A("c02_n6", .4), .08, 2.0); swish(W("c02_n6", "pajamas"), .06); meow(W("c02_n6", "cat."), .03)
-# c03 chaos at home
-hiss(A("c03_n1"), A("c03_n1", .9), .05); m.whoosh(W("c03_n1", "window."), .5, .06); meow(W("c03_n1", "meow."), .05)
-zap(W("c03_n2", "back."), .05, .5); [zap(W("c03_n2", w), .06, .4) for w in ("dog.", "parrot.", "goldfish,")]; bark(W("c03_n2", "dog.", 1, .3), .05)
-m.whoosh(W("c03_n2", "parrot.", 1, .2), .5, .05); [m.thump(W("c03_n2", "goldfish,", 1, .3 + .35 * k), .1, 120) for k in range(6)]
-[m.thump(A("c03_n3", .3 + .55 * k), .08, 120) for k in range(5)]; zap(W("c03_n3", "back,"), .06, .5); splash(W("c03_n3", "back,", 1, .1), .15)
-steps(A("c03_n4", .6), W("c03_n4", "panic,"), .05, .45); creak(W("c03_n4", "comes"), .05, .8); zap(W("c03_n4", "lamp."), .07, .5)
-m.chime(W("c03_mom1", "two"), 76, .02); pop(W("c03_lily1", "dessert."), .06, True)
-# c04 Tank, skunk, gym
-steps(A("c04_n1"), W("c04_n1", "biggest"), .04, .4); swish(W("c04_n1", "lunch"), .05); m.thump(W("c04_tank1", "trash"), .15, 80)
-zap(W("c04_n2", "grabs", 1, .9), .07, .5); hiss(W("c04_n2", "skunk."), B("c04_n2", .4), .04); gurgle(W("c04_n3", "smells"), W("c04_n3", "smells", 1, 1.4), .05)
-run_steps(A("c04_n3", .3), W("c04_n3", "home"), .05, .25); m.chime(W("c04_n3", "week."), 70, .02)
-[click(W("c04_n4", "rope", 1, .25 * k), .07) for k in range(6)]; boing(W("c04_n4", "jump"), .1); m.thump(W("c04_n4", "legs."), .15, 70); whistle(W("c04_n4", "notices."), .03)
-# c05 Maya, horse, eagle, rules
-m.thump(W("c05_maya1", "finn."), .08, 90); zap(W("c05_n2", "horse."), .07, .8); horn(W("c05_n2", "horse.", 1, .9), .0)
-run_steps(A("c05_n3"), W("c05_n3", "bigger."), .12, .2); zap(W("c05_n3", "legs"), .07, 1.0); m.whoosh(W("c05_n3", "eagle"), 1.2, .1)
-wind(W("c05_n3", "fly"), B("c05_maya2"), .05); laugh(A("c05_maya2"), A("c05_maya2", 1.0), .03)
-typing(A("c05_n4", .5), W("c05_n4", "rule"), .03) if "typing" in dir() else None; [m.thump(W("c05_n4", w), .06, 120) for w in ("one.", "two.")]
-stamp(A("c05_n5", .3), .25); stamp(A("c05_n5", .9), .25)
-# c06 hero montage
-crackle = lambda a, b, g_: [m.place(a + rr.random() * (b - a), bp(m.noise(int(.03 * SR)), 1500, 6000) * np.exp(-np.arange(int(.03 * SR)) / SR * 90), g_, rr.random() - .5, .2) for _ in range(int((b - a) * 40))]
-crackle(W("c06_n1", "apartment"), B("c06_n2"), .05); rumble(W("c06_n1", "apartment"), B("c06_n2"), .06, 25, 140, .5); siren(W("c06_n1", "fire."), B("c06_n2"), .02)
-cry(A("c06_n2"), W("c06_n2", "ladder"), .03); clank(W("c06_n2", "ladder"), .08); m.whoosh(W("c06_n2", "condor"), 1.2, .12); [m.whoosh(W("c06_n2", "carry", 1, .9 * k), .8, .06) for k in range(3)]
-gurgle(A("c06_n3"), W("c06_n3", "boat,"), .08); zap(W("c06_n3", "boat,"), .06, .5); engine(W("c06_n3", "motor"), B("c06_n3"), .06, False)
-m.chime(A("c06_news1"), 84, .03); m.chime(A("c06_news1", .15), 88, .03); crowd(W("c06_news1", "shifter."), B("c06_news1"), .02)
-wind(A("c06_n4"), W("c06_n4", "whale."), .04); splash(W("c06_n4", "whale."), .2, 1.2); horn(W("c06_n4", "whale.", 1, .8), .05, .9); crowd(W("c06_n4", "cheering"), W("c06_n4", "shirt"), .06, True)
-notif(A("c06_crane1"), .05); m.hit(W("c06_n5", "no."), .2)
-# c07 the trap
-notif(A("c07_n1"), .06); notif(A("c07_n1", .8), .05); m.whoosh(W("c07_n1", "fly"), .8, .07); door_bang(W("c07_n1", "slam"))
-m.thump(W("c07_n2", "steel"), .7, 40); clank(W("c07_n2", "steel", 1, .05), .2); crunch(W("c07_n2", "steel"), .3); steps(W("c07_n2", "crane"), B("c07_n2"), .05, .5)
-[clank(W("c07_crane2", w), .05) for w in ("bars.", "fit.")]; zap(W("c07_n3", "melts"), .06, .8); splash(W("c07_n3", "splashes"), .15); drain(W("c07_n3", "pours"), B("c07_n3", .5), .06)
-splash(A("c07_n4", .1), .2); m.hit(W("c07_n4", "tail."), .12); laugh(A("c07_crane3"), B("c07_crane3"), .02)
-# c08 too long an eagle
-wind(A("c08_n1"), B("c08_n1"), .05); [m.chime(W("c08_n1", "hours", 1, .6 * k), 70, .015) for k in range(6)]; stamp(W("c08_n1", "broken."), .3)
-m.thump(W("c08_n2", "land,"), .15, 70); run_steps(W("c08_n2", "maya"), W("c08_n2", "you", 2), .05, .3); m.hit(W("c08_n2", "name."), .1)
-m.whoosh(W("c08_n3", "wings"), 1.0, .08); whistle(W("c08_n3", "whistle."), .07); whistle(W("c08_n3", "whistle.", 1, .7), .05)
-zap(A("c08_n4"), .05, .8); swish(A("c08_n4", .3), .05); heart(W("c08_n4", "shaking."), .2); heart(W("c08_n4", "remember."), .15)
-drip(A("c08_n5"), B("c08_n5"), .03); m.chime(W("c08_n5", "color."), 66, .02)
-# c09 framed
-[notif(A("c09_n1", .18 * k), .04) for k in range(14)]; m.hit(W("c09_n1", "finn."), .15)
-m.chime(A("c09_news2"), 84, .03); radiohiss(A("c09_news2"), B("c09_news2"), .01) if "radiohiss" in dir() else None
-crunch(W("c09_news2", "bear"), .3); m.thump(W("c09_news2", "vault."), .4, 50); alarm(W("c09_news2", "vault."), B("c09_news2"), .02) if "alarm" in dir() else None
-m.hit(W("c09_n2", "wearing"), .2); siren(A("c09_n3"), W("c09_n3", "crying."), .04); cry(W("c09_n3", "crying."), W("c09_n3", "screen"), .03)
-m.thump(W("c09_maya4", "find"), .12, 90); creak(A("c09_n4", .5), .05); swish(W("c09_n4", "pulls"), .06); steps(W("c09_n4", "forest."), B("c09_n4", .4), .05, .45)
-# c10 the duel
-leaves(A("c10_n1"), .05, 2); zap(W("c10_n1", "grizzly"), .06, .7); howl(W("c10_n1", "bear."), .03, 1.2); rumble(W("c10_n1", "bear."), B("c10_n1"), .1, 25, 120, .3)
-zap(W("c10_n2", "wolf."), .05, .4); howl(W("c10_n2", "wolf.", 1, .3), .04, .8); zap(W("c10_n2", "lion."), .05, .4); m.hit(W("c10_n2", "lion.", 1, .4), .15)
-zap(W("c10_n2", "rhino,"), .06, .4); run_steps(W("c10_n2", "rhino,"), W("c10_n2", "knock"), .15, .2); [snap(W("c10_n2", "trees.", 1, -.6 + .35 * k), .25) for k in range(3)]
-zap(W("c10_n2", "snake"), .05, .4); hiss(W("c10_n2", "wraps"), B("c10_n2"), .04)
-zap(W("c10_n3", "hawk"), .05, .4); m.whoosh(W("c10_n3", "sky."), 1.0, .1); m.whoosh(W("c10_n3", "faster"), .6, .12)
-[snap(W("c10_n3", "crash", 1, .12 * k), .15) for k in range(3)]; m.thump(W("c10_n3", "trees,"), .5, 50); heart(W("c10_n3", "bleeding,"), .25)
-steps(A("c10_crane4"), A("c10_crane4", 1.4), .05, .5); rumble(W("c10_crane4", "watch,"), B("c10_crane4"), .05, 30, 120, .5)
-crackle(W("c10_n4", "fire."), B("c10_n6"), .07); m.hit(W("c10_n4", "fire."), .4); rumble(W("c10_n4", "fire."), B("c10_n6"), .12, 20, 200, .4)
-laugh(A("c10_n5"), W("c10_n5", "roar"), .04); hiss(W("c10_n5", "roar"), W("c10_n5", "roar", 1, 1.5), .08); m.thump(W("c10_n5", "hunger."), .3, 40)
-wind(A("c10_n6"), W("c10_n6", "lily"), .06); crickets_end = W("c10_n6", "lily")
-# c11 fire vs rain
-ring(A("c11_lily2", -.3), A("c11_lily2"), .03); crackle(A("c11_n1"), B("c11_n1"), .04); crowd(A("c11_n1"), W("c11_n1", "road"), .04)
-[m.thump(W("c11_n1", w), .1, 80) for w in ("road", "planes", "ten")]; heart(W("c11_maya5", "no."), .2); heart(W("c11_finn1", "promise"), .2)
-run_steps(A("c11_n2"), W("c11_n2", "jump."), .1, .26); m.whoosh(W("c11_n2", "jump."), 1.0, .14); zap(W("c11_n2", "eagle,"), .06, .5); wind(W("c11_n2", "growing,"), B("c11_n3"), .08)
-rumble(A("c11_n3"), B("c11_n3"), .1, 18, 100, .5); thunder(A("c11_n4"), .45); rain(W("c11_n4", "rain"), B("c11_n5"), .1)
-hiss(W("c11_n4", "hisses."), W("c11_n4", "screams."), .08, True); m.hit(W("c11_n4", "screams."), .15); thunder(W("c11_n4", "kids", 1, .5), .2)
-crowd(W("c11_n4", "kids"), W("c11_n4", "hisses."), .05, True); hiss(W("c11_n5", "flames"), W("c11_n5", "man."), .05); splash(W("c11_n5", "mud,"), .15)
-rain(A("c11_n5", 1), B("c12_n3"), .05); wind(A("c11_n6"), B("c11_n6"), .07)
-# c12 the way back
-crowd(A("c12_lily3"), B("c12_lily3"), .02); whistle(W("c12_n2", "whistles"), .08); whistle(W("c12_n2", "whistles", 1, .6), .06)
-m.chime(W("c12_n2", "me."), 84, .04); m.chime(W("c12_n2", "finn."), 91, .05); wind(A("c12_n3"), W("c12_n3", "falls"), .08)
-m.whoosh(W("c12_n3", "falls"), .7, .12); splash(W("c12_n3", "splash."), .5, 1.5); m.thump(W("c12_n3", "splash."), .3, 60); crowd(W("c12_n3", "splash.", 1, .5), B("c12_maya6"), .05, True)
-# c13 home
-siren(A("c13_n1"), W("c13_n1", "filmed"), .02); m.chime(W("c13_n1", "filmed"), 84, .03); boing(W("c13_n1", "pancake."), .1)
-m.chime(W("c13_n2", "own."), 79, .03); creak(W("c13_n3", "tonight,"), .03)
-# c14 sting + CTA
-m.chime(A("c14_n1"), 88, .02); laugh(A("c14_n1", 1.5), B("c14_n1"), .02); pop(W("c14_lily4", "licked"), .06, True)
-swish(A("c14_n2", .1), .06); zap(W("c14_n2", "sneezes."), .07, .5); meow(W("c14_n2", "cats"), .05); meow(W("c14_n2", "bed.", 1, .2), .04)
-pop(W("c14_n3", "subscribe,"), .1, True); notif(W("c14_n3", "two."), .04)
+# ================= seeiq cues (words checked by shlib.wi)
+def tagpop(t0, g_=.035): m.chime(t0, 96, g_); click(t0, .04)
+def flicker(a, b, g_=.03): [click(a + .09 * k, g_ * 2) for k in range(int((b - a) / .09))]
+def countup(a, b, n=8, g_=.03, base=84): [m.chime(a + (b - a) * k / n, base + k, g_) for k in range(n)]
+def countdown(a, b, n=6, g_=.03, base=92): [m.chime(a + (b - a) * k / n, base - k, g_) for k in range(n)]
+# c01 the divided world
+crowd(0, W("c01_n1", "Green"), .03); popin(W("c01_n1", "glowing"), 8, .025, .07)
+tagpop(W("c01_n1", "Green")); m.thump(W("c01_n1", "Red"), .15, 60)
+stamp(W("c01_n2", "pushed"), .15); kaching(W("c01_n2", "skips"), .04); m.thump(W("c01_n2", "Under"), .2, 70)
+crowd(A("c01_n3"), B("c01_vance1", .5), .04, True); m.whoosh(W("c01_n3", "Three"), .8, .06); tagpop(W("c01_n3", "Three"), .05)
+crowd(B("c01_vance1"), B("c01_vance1", 1.2), .06, True)
+heart(W("c01_n4", "question"), .3); m.whoosh(A("c01_n5"), .6, .05); m.hit(W("c01_n5", "lie."), .15)
+m.whoosh(A("c01_n6"), 1.2, .1); tape(A("c01_n6", .1), .06)
+# c02 museum
+laugh(W("c02_n1", "everybody"), B("c02_n1"), .04); steps(A("c02_n2"), W("c02_n2", "shiny"), .04)
+buzz(W("c02_n2", "shiny"), B("c02_vance1"), .015); crowd(A("c02_vance1"), B("c02_vance1"), .015)
+swish(W("c02_n3", "pushes"), .08); m.thump(W("c02_n3", "drops"), .25, 90); buzz(W("c02_n3", "hums."), W("c02_n3", "explodes"), .04)
+zap(W("c02_n3", "sparks."), .1, 1.0); glass(W("c02_n3", "explodes"), .2); m.hit(W("c02_n3", "explodes"), .4); m.thump(W("c02_n3", "explodes"), .6, 45)
+[glass(W("c02_n3", "explodes", 1, .15 * k), .08) for k in range(1, 5)]
+click(W("c02_n4", "writes"), .06); clank(W("c02_n4", "case."), .1); click(W("c02_n4", "case.", 1, .2), .2)
+# c03 home
+tagpop(W("c03_n1", "ninety-eight.")); tagpop(W("c03_n1", "one-twenty-four.")); m.chime(W("c03_n1", "freeze."), 72, .03)
+tagpop(W("c03_n2", "one-forty."), .05); clink(W("c03_n2", "cereal"), .03)
+bark(W("c03_n3", "dog"), .05); tagpop(W("c03_n3", "twelve.")); tagpop(W("c03_n3", "two.")); run_steps(W("c03_n3", "run"), W("c03_n3", "mirror"), .05, .2)
+heart(W("c03_n3", "question"), .35)
+# c04 school truths
+crowd(A("c04_n1"), W("c04_n1", "math"), .025); tagpop(W("c04_n1", "seventy-two.")); swish(W("c04_n1", "sleeve."), .05, .4)
+tagpop(W("c04_n2", "one-eighty-one."), .05); levelup(W("c04_n2", "blazing"), .03); laugh(W("c04_n2", "laughed"), W("c04_n2", "Above"), .03)
+clank(W("c04_n3", "boiler"), .06); hiss(W("c04_n3", "boiler"), B("c04_gus1"), .015); tagpop(W("c04_n3", "Two"), .05); levelup(W("c04_n3", "highest"), .04)
+# c05 the team + contest
+crowd(A("c05_n1"), W("c05_n1", "fixes"), .02); tick(W("c05_n1", "fixes"), W("c05_n1", "smile."), .03, .25); ding(W("c05_n1", "smile."), .03)
+clank(W("c05_n3", "motors"), .06); typing(W("c05_n3", "code."), W("c05_n3", "Poppy"), .04); ding(W("c05_n3", "miss."), .04)
+crowd(A("c05_n4"), B("c05_n4"), .04, True); splash(W("c05_n4", "wet."), .1); crunch(W("c05_n4", "wet.", 1, .5), .3); m.thump(W("c05_n4", "wet.", 1, .6), .4, 60)
+boing(W("c05_n4", "feet."), .06); crowd(W("c05_n4", "win,"), W("c05_n4", "microphone"), .09, True); levelup(W("c05_n4", "win,"), .05)
+click(W("c05_n5", "notes."), .05)
+# c06 blackout
+thunder(W("c06_n1", "storm"), .3); rain(A("c06_n1"), B("c06_n1"), .04); m.hit(W("c06_n1", "black."), .3); hiss(W("c06_n1", "black."), W("c06_n1", "Hospitals"), .05, True)
+alarm(W("c06_n1", "Hospitals"), W("c06_n1", "traffic"), .02); horn(W("c06_n1", "traffic"), .08); horn(W("c06_n1", "dead,"), .06)
+crowd(W("c06_n1", "forty"), B("c06_n1"), .04); alarm(A("c06_n2"), B("c06_mayor1"), .015)
+tagpop(W("c06_n2", "eighty-five.")); tagpop(W("c06_n2", "one-fifty-two."))
+m.thump(A("c06_leo1"), .2, 80); door_bang(A("c06_leo1", -.3))
+engine(W("c06_n3", "generator."), W("c06_n3", "lights"), .05, False); [m.thump(W("c06_n3", "Block", 1, .35 * k), .15, 70) for k in range(5)]
+crowd(W("c06_n3", "cheers."), B("c06_n3", 1.0), .1, True); m.chime(A("c06_news1"), 84, .04); m.chime(A("c06_news1", .15), 88, .04)
+# c07 Vance + glasses
+engine(A("c07_n1"), W("c07_n1", "Inside"), .03, False); m.thump(W("c07_n1", "Inside"), .15, 60)
+zap(W("c07_vance2", "something"), .05, 1.2); kaching(W("c07_n2", "million"), .05); m.thump(W("c07_n2", "no."), .2, 70)
+typing(W("c07_n2", "computer."), B("c07_n2"), .04); crowd(A("c07_n3"), W("c07_n3", "ScoreGlasses."), .03); [click(W("c07_n3", "glasses.", 1, .2 * k), .08) for k in range(6)]
+m.whoosh(W("c07_n3", "ScoreGlasses."), .8, .07); popin(W("c07_n3", "number"), 7, .025, .06); kaching(W("c07_n3", "Ninety"), .05); [notif(W("c07_n3", "sell", 1, .15 * k), .03) for k in range(6)]
+# c08 the world divided
+stamp(W("c08_n1", "greens."), .2); m.thump(W("c08_n1", "Schools"), .12, 70); notif(W("c08_n1", "Dating"), .04); m.thump(W("c08_n1", "doesn't"), .15, 60)
+steps(A("c08_n2"), W("c08_n2", "Twenty"), .05, .55); click(W("c08_n2", "sits"), .1); rain(A("c08_n3"), B("c08_n3"), .05)
+# c09 the numbers move
+flicker(W("c09_n2", "flickers."), W("c09_n2", "seventy-five."), .03); levelup(W("c09_n2", "seventy-five."), .05); levelup(W("c09_n2", "eighty-one."), .05)
+ding(A("c09_nia2"), .04); countup(W("c09_nia2", "twenty"), W("c09_nia2", "points."), 6, .025)
+countup(W("c09_n3", "one-forty"), W("c09_n3", "one-forty-six."), 6, .02); flicker(W("c09_n3", "flickers"), B("c09_n3"), .03)
+m.thump(W("c09_n4", "Forever."), .35, 55); clank(W("c09_n4", "Forever."), .12)
+# c10 World Score Day
+crowd(A("c10_n1"), W("c10_n1", "plan,"), .05, True); steps(W("c10_n1", "plan,"), B("c10_n1"), .05, .4)
+steps(A("c10_n2"), W("c10_n2", "Ten"), .04, .5); zap(W("c10_n2", "spliced"), .06, .6); typing(A("c10_n3"), W("c10_n3", "For"), .05); levelup(W("c10_n3", "live."), .04)
+crowd(A("c10_vance3"), B("c10_n4"), .03); steps(W("c10_n4", "Dex"), W("c10_n4", "smiles,"), .05, .35)
+heart(A("c10_n5"), .25); [click(W("c10_n5", "works,", 1, .25 * k), .06) for k in range(8)]
+countup(W("c10_n5", "Seventy-two."), W("c10_n5", "Ninety-four."), 10, .035); crowd(W("c10_n5", "Two"), B("c10_n5"), .07, True)
+flicker(A("c10_n6"), W("c10_n6", "with"), .02); countdown(W("c10_n6", "Two-eighty."), W("c10_n6", "Two-forty."), 6, .04); crowd(W("c10_n6", "Live."), B("c10_n6"), .07)
+crunch(W("c10_n7", "rips"), .15); run_steps(W("c10_n7", "runs."), W("c10_n7", "all"), .07, .16); crowd(W("c10_n7", "all"), B("c10_n7"), .05, True)
+# c11 ending
+clank(A("c11_n1", .3), .05); crowd(W("c11_n1", "dad"), W("c11_n1", "Gus"), .04, True)
+m.chime(W("c11_n2", "understand"), 84, .04); m.chime(W("c11_n2", "understand", 1, .2), 88, .04)
+buzz(W("c11_n3", "hums."), W("c11_n3", "sparks."), .04); zap(W("c11_n3", "sparks."), .1, 1.0); tick(W("c11_poppy2", "clock"), B("c11_poppy2", 1.0), .05, .5)
+m.hit(B("c11_poppy2", .3), .2)
+
 # ---------------------------------------------------------------- score (original, quiet plucked line + pad; mood per chapter)
 def pad(ch, a, b, gg): n = int((b - a) * SR); s = np.arange(n) / SR; m._mus(a, lp(sum(np.sin(2 * np.pi * hz(q) * s) for q in ch), 1100) * np.minimum(1, s) * np.minimum(1, b - a - s), gg)
 MOODS = {"play": ([64, 67, 71, 72, 71, 67, 69, 71, 64, 67, 72, 74, 72, 71, 69, 67], [[52, 59, 64], [48, 55, 60], [45, 52, 57], [47, 54, 59]], .30),
@@ -263,7 +235,7 @@ MOODS = {"play": ([64, 67, 71, 72, 71, 67, 69, 71, 64, 67, 72, 74, 72, 71, 69, 6
          "calm": ([67, 71, 74, 71, 66, 69, 72, 69, 64, 67, 71, 76, 74, 71, 67, 66], [[43, 50, 55], [42, 49, 54], [40, 47, 52], [47, 54, 59]], .46),
          "warm": ([72, 76, 79, 77, 76, 72, 74, 76, 77, 74, 72, 69, 71, 72, 74, 76], [[48, 55, 60], [53, 60, 65], [50, 57, 62], [43, 50, 55]], .42)}
 CH = sorted({l["ch"] for l in G["lines"]}); c0 = lambda c: min(l["t0"] for l in G["lines"] if l["ch"] == c) - .3; c1 = lambda c: max(l["t1"] for l in G["lines"] if l["ch"] == c) + .5
-MOOD = {"c01": "tense", "c02": "calm", "c03": "play", "c04": "play", "c05": "warm", "c06": "play", "c07": "tense", "c08": "calm", "c09": "tense", "c10": "tense", "c11": "tense", "c12": "warm", "c13": "warm", "c14": "tense"}
+MOOD = {"c01": "tense", "c02": "calm", "c03": "play", "c04": "play", "c05": "warm", "c06": "tense", "c07": "tense", "c08": "calm", "c09": "warm", "c10": "tense", "c11": "warm"}
 for cid, mood in [(c, MOOD[c]) for c in CH if c in MOOD]:
     a = c0(cid) + .2; b = c1(cid) - .2; mel, chs, step = MOODS[mood]; k = 0; q = a
     while q < b - .3:

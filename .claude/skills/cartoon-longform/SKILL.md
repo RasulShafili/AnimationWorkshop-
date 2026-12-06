@@ -541,3 +541,14 @@ Owner review of "reaction" (2026-12-05, "əladır" + 6 small errors) — check t
 - A water/lake set needs a BEACH band where the cast stands; only wading shots put water over the legs.
 - `counter_val()` returns a STRING (compare `== "9"`). `mini_scene` passes a cairo Context to `draw_cast`: use `draw_char(c_, ...)`, not `F.ch`.
 - The voices pipeline now keeps 0.15 s of lead-in (`start_silence=0.15`): at 0.05 s the first plosive ("But") got clipped. Whisper "MISSING" on a first word = check the trim.
+
+### seeiq build lessons (2026-12-06)
+- `newfilm.sh` must copy the shared libs too (fsets/rsets/zsets/ssets/fcast/rcast/rshlib/slib/beasts/strips2): sets.py imports them. Fixed in the script.
+- Number tags above heads: draw them AFTER every big screen/prop in the shot (a big_screen drawn after walkers hid Dex's tag); use `cuq()` framing
+  (cy = yf − .8 h) for close-ups so the tag isn't cut; keep labels/callouts away from the tag row (y of tag ≈ head top − 60).
+- Very short shots (< 1 s between two adjacent words): time effects with `F.D`, not fixed seconds, or the change never shows (blackout stayed lit).
+- Arm reach is .335 h: a hand target 170 px away from a 378-px adult's shoulder is clamped → hands miss the motor/board. Put the prop within reach.
+- `crowd_row`/`crowd_tags` "cheer" raises one arm; for clapping write la_to/ra_to meeting at chest.
+- Front-view `sit=1` still reads as standing on benches/sofas: use side-view sit (face ±1) on a drawn seat.
+- POV lens masks: build them with push_group + OPERATOR_CLEAR, not FILL_RULE_EVEN_ODD with rrect (the right lens came out black).
+- Bulk frame QA via one subagent over overview pages, then SendMessage it for re-checks: 3 rounds caught ~70 errors without images in the main context.
