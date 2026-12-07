@@ -49,4 +49,5 @@
 - [Thumbnail = prompt only](thumbnail-prompt-only.md) — give the owner a clickbait Gemini prompt; don't render thumbnail images
 - [Token budget](token-budget.md) — weekly limit: session per phase + NOTES.md handoff, contact sheets, QA images in subagent; three.js skills parked (global: ~/.claude/skills-off, Animations: skills-off/)
 - [See-IQ long video](seeiq-project.md) — "See Everyone's IQ" finished 2026-12-06 (8:54), package in YouTube_uzun_videolar/seeiq, nothing posted
-- [Timecoin long video](timecoin-project.md) — "What If Time Became Money?" finished 2026-12-07 (7:57), package in YouTube_uzun_videolar/timecoin, nothing posted
+- [Timecoin long video](timecoin-project.md) — "What If Time Became Money?" finished 2026-12-07 (7:57), POSTED by owner 2026-12-07
+- [Done topics](done-topics.md) — ls ~/Desktop/YouTube_uzun_videolar titles before proposing ideas; 'hear thoughts' already made

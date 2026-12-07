@@ -47,3 +47,4 @@ gates, wind on the roof, crack + burst at the hourglass) → render → assemble
 - Next: last re-QA → force re-render → assemble final → package.
 - 09:10 FINISHED: second re-QA fixes (Milo-23 closer framing, laces gag replaces shoe-tying insert, rule card bigger), forced full
   re-render, audio re-mixed, out/final.mp4 7:57 1080p. Package → ~/Desktop/YouTube_uzun_videolar/timecoin. Nothing posted. Awaiting owner review.
+- 2026-12-07: owner posted the video.
