@@ -36,11 +36,16 @@ def e02_world(F):
     c = F.dark((.05, .05, .08)); cols = [("e8a8c8", "TOKYO"), ("e8c890", "CAIRO"), ("8ad8a0", "BRAZIL")]
     for k, (bg, nm) in enumerate(cols):
         x0 = k * W / 3; c.save(); c.rectangle(x0 + 4, 0, W / 3 - 8, H); c.clip(); c.set_source_rgb(*C(bg)); c.paint()
+        sk = mix(C(bg), (0, 0, 0), .18); r_ = random.Random(k)
+        for j in range(7): bw = r_.uniform(60, 110); bh = r_.uniform(200, 460); c.rectangle(x0 + j * 95, 860 - bh, bw, bh); c.set_source_rgb(*sk); c.fill()   # skyline
+        if k == 0: line(c, [(x0 + 470, 860), (x0 + 520, 300), (x0 + 570, 860)], C("d83a2a"), 14); line(c, [(x0 + 490, 600), (x0 + 550, 600)], C("d83a2a"), 10)   # red lattice tower
+        if k == 1: c.new_path(); c.move_to(x0 + 330, 860); c.line_to(x0 + 480, 560); c.line_to(x0 + 630, 860); c.close_path(); c.set_source_rgb(*C("c8a060")); c.fill()   # pyramid
+        if k == 2: line(c, [(x0 + 520, 860), (x0 + 530, 520)], C("6a4a2a"), 14); [line(c, [(x0 + 530, 520), (x0 + 530 + 110 * math.cos(a_), 520 + 60 * math.sin(a_) + 40)], C("2a8a4a"), 18) for a_ in (3.4, 4.1, 5.3, 6.0)]   # palm
         c.rectangle(x0, 860, W / 3, 220); c.set_source_rgb(*mix(C(bg), (0, 0, 0), .3)); c.fill()
         tap_gate(c, x0 + W / 6 + 90, 980, .9, F.t, lit=ramp(F.u, k * .5 + .4, k * .5 + .8))
         t0 = tw_("c10_n1", ["Tokyo", "Cairo", "Brazil"][k]) - (F.t - F.u)
         draw_char(c, extra(600 + k), x0 + W / 6 - 80, 980, 330, dict(face=1, expr="neutral", la_to=(x0 + W / 6 + 70, 980 - 300 * .9 + 30 * (1 - ramp(F.u, t0, t0 + .6)))), F.t)
-        tag(c, x0 + 60, 120, nm, GOLD, 1, 32); c.restore()
+        tag(c, x0 + W / 6, 120, nm, GOLD, 1, 32); c.restore()
 
 
 @S("c10_n1", "Eight")
@@ -49,6 +54,7 @@ def e03_hands(F):
     c = F.set("plaza", (1200, 760, 1.0))
     for k, y in enumerate((980, 1060, 1140)):
         crowd_row(F, list(range(100 + k * 60, 2350, 120)), y, seed=80 + k, faces=[0], expr="neutral", cheer=1., h=300 + 20 * k)
+    for gx in (520, 1200, 1880): tap_gate(F.c, gx, 1190, 1.1, F.t, lit=1.)
 
 
 @S("c10_n2")
@@ -64,19 +70,22 @@ def e04_slam(F):
 @S("c10_n2", "June")
 def e05_enter(F):
     """vault: June smashes ENTER"""
-    c = F.set("vault", (1900, 780, 2.2))
-    F.ch(JUNE, 1720, YF, dict(face=1, kneel=1, expr="determined", la_to=(1850, 960), ra_to=(1880, 1050 - 50 * (1 - ramp(F.u, .2, .4)))))
-    laptop(F.c, 1900, 1090, 1.2, F.t * 3)
-    c = F.screen(); big_word(c, 1300, 300, "ENTER", "7affb0", pop(F, "c10_n2", "enter"), size=90)
+    c = F.set("vault", (1900, 800, 1.6))
+    table_between(F, 1830, 2160, YF, col="5a5e66")                                                   # steel desk by the wall port
+    c.new_path(); rrect(c, 2180, 900, 70, 90, 8); fill(c, C("d8d8dc")); c.new_path(); rrect(c, 2200, 925, 30, 40, 4); fill(c, C("2a2a2e"))   # wall port
+    ty = table_top_y(YF); c.new_path(); c.move_to(2080, ty - 6); c.curve_to(2150, ty + 20, 2210, ty - 10, 2215, 990); c.set_source_rgb(*C("1a1a1e")); c.set_line_width(9); c.stroke()  # cable
+    laptop(F.c, 1990, ty, 1.1, F.t * 3)
+    F.ch(JUNE, 1760, YF, dict(face=1, expr="determined", la_to=(1945, ty - 4), ra_to=(1980, ty - 6 - 50 * (1 - ramp(F.u, .2, .4)))))
+    c = F.screen(); big_word(c, 760, 300, "ENTER", "7affb0", pop(F, "c10_n2", "enter"), size=90)
 
 
 @S("c10_n2", "shakes")
 def e06_shake(F):
     """the whole tower shakes — wide on the glass tower, camera shaking"""
     sx = math.sin(F.t * 60) * 12 * (1 - F.p * .5)
-    c = F.set("limo_street", (1200 + sx, 600, .9))
-    g = cairo.LinearGradient(900, 0, 1500, 0); g.add_color_stop_rgb(0, *C("c8a24a")); g.add_color_stop_rgb(.5, *C("fff0b0")); g.add_color_stop_rgb(1, *C("a8822a"))
-    c.new_path(); c.move_to(980, 1090); c.line_to(1040, -400); c.line_to(1360, -400); c.line_to(1420, 1090); c.close_path(); c.set_source(g); c.fill()
+    c = F.set("limo_street", (1200 + sx, 560 + sx * .5, .82))
+    c.save(); c.translate(1200, 1090); c.rotate(.006 * math.sin(F.t * 40)); c.translate(-1200, -1090); glass_tower(c, F.t, top=20); c.restore()
+    c.new_path(); c.arc(1200, -100, 160 + 40 * math.sin(F.t * 9), 0, 7); c.set_source_rgba(1, .85, .4, .35); c.fill(); glow(c, 1200, 0, 420, GOLD, .5)   # gold storm over the roof
     for k in range(6): debris(c, 1100 + k * 40, 200 + k * 120, F.t, F.t - F.u + .1 * k, n=6, seed=k)
 
 
@@ -92,7 +101,8 @@ def e07_light_rises(F):
 @S("c10_n3", "burns")
 def e08_ring_spins(F):
     """insert: his ring spins, years dropping 50 → 40 → 30"""
-    v = lerp(57, 22, ramp(F.u, .3, F.D)); wrist_insert(F, v, sleeve="2a2e3a", drain=1.)
+    ks = [lt(F, "c10_n3", w_) for w_ in ("Fifty", "Forty", "Thirty")]
+    v = float(np.interp(F.u, [0, ks[0], ks[1], ks[2], F.D], [57, 50, 40, 30, 28])); wrist_insert(F, v, sleeve="2a2e3a", drain=1., label="LEFT WRIST")
 
 
 @S("c10_n3", "hair")
@@ -102,17 +112,19 @@ def e09_ages(F):
     master_gate(c, 1500, 1060, 1., F.t, 1.); gold_up(F, 1500, .8)
     q = ramp(F.u, .1, F.D - .5)
     hold = dict(face=1, la_to=(1418, RY - 282), ra_to=(1440, RY - 278))
-    morph(F, MILO_SUIT, MILO_OLD, 1310, RY, q, p=dict(hold, expr="worried"), pb=dict(hold, expr="angry", lean=.15))
+    morph(F, MILO_SUIT, MILO_OLD, 1310, RY, q, p=dict(hold, expr="worried"), pb=dict(hold, expr="angry", lean=.28))
     c = F.screen(); ring_readout(c, 600, 230, f"{int(lerp(30, 6, q))} Y LEFT", 1, .9, col="ff7a7a")
 
 
 @S("c10_june3")
 def e10_june_shouts(F):
     """June at the laptop, the diagram on screen flipping, she yells into a radio"""
-    c = F.set("vault", (1850, 760, 2.0))
-    F.ch(JUNE, 1720, YF, dict(face=1, kneel=1, expr="determined", ra_to=(1700, 840), la_to=(1860, 960)))
-    laptop(F.c, 1900, 1090, 1.2, F.t * 5)
-    c = F.c; c.new_path(); rrect(c, 1690, 800, 26, 60, 6); fill(c, C("2a2a30"))
+    c = F.set("vault", (1880, 790, 1.6), (1870, 770, 1.85))
+    table_between(F, 1830, 2160, YF, col="5a5e66")                                                   # steel desk by the wall port
+    c.new_path(); rrect(c, 2180, 900, 70, 90, 8); fill(c, C("d8d8dc")); c.new_path(); rrect(c, 2200, 925, 30, 40, 4); fill(c, C("2a2a2e"))   # wall port
+    ty = table_top_y(YF); c.new_path(); c.move_to(2080, ty - 6); c.curve_to(2150, ty + 20, 2210, ty - 10, 2215, 990); c.set_source_rgb(*C("1a1a1e")); c.set_line_width(9); c.stroke()  # cable
+    laptop(F.c, 1990, ty, 1.1, F.t * 5)
+    F.ch(JUNE, 1760, YF, dict(face=1, expr="determined", mouth="o", la_to=(1945, ty - 4), ra_to=(1980, ty - 6)))
 
 
 @S("c10_june3", "turning", 2)
@@ -120,7 +132,7 @@ def e11_old_milo(F):
     """close: old Milo grits his teeth, gold light running up his arms"""
     c = F.set("tower_roof", cuq(1330, 2.0, 372, RY))
     gold_up(F, 1500, .8)
-    gate_hold(F, MILO_OLD, 1., dict(expr="angry", lean=.15))
+    gate_hold(F, MILO_OLD, 1., dict(expr="angry", lean=.28))
 
 
 @S("c10_n4")
@@ -136,10 +148,10 @@ def e12_reverse(F):
 @S("c10_n4", "hourglass")
 def e13_crack(F):
     """vault: the hourglass cracks — then bursts"""
-    c = F.set("vault", (1200, 600, 1.0))
-    hourglass(c, 1200, 540, 760, 860, F.t, .75 * (1 - ramp(F.u, .8, 1.6)), 2., ramp(F.u, 0, .8), ramp(F.u, .7, 1.4))
-    F.ch(JUNE, 520, YF, dict(face=1, expr="shock", la=(2.4, .6), ra=(2.4, .6)))
-    F.ch(AMIR_DELIV, 360, YF, dict(face=1, expr="shock"))
+    c = F.set("vault", (1100, 680, 1.0))
+    hourglass(c, 1250, 640, 620, 700, F.t, .75 * (1 - ramp(F.u, .8, 1.6)), 2., ramp(F.u, 0, .8), ramp(F.u, .7, 1.4))
+    F.ch(JUNE, 640, YF, dict(face=1, expr="shock", la=(2.4, .6), ra=(2.4, .6)))
+    F.ch(AMIR_DELIV, 470, YF, dict(face=1, expr="shock"))
 
 
 @S("c10_n4", "across")
@@ -168,11 +180,12 @@ def e16_amir_back(F):
 @S("c10_n5", "Grandparents")
 def e17_grandparents(F):
     """old couple on a bench in the street: gold lands on their wrists, they straighten up and laugh"""
-    c = F.set("dust_street", (1200, 780, 1.6))
-    c.new_path(); rrect(c, 950, 1000, 500, 24, 6); fill(c, C("8a5a3a")); c.rectangle(970, 1024, 20, 96); fill(c, C("4a3a2a")); c.rectangle(1410, 1024, 20, 96); fill(c, C("4a3a2a"))
-    for k, x in enumerate((1080, 1320)):
-        r = F.ch(extra(220 + k, 330), x, YF, dict(face=1 if k == 0 else -1, sit=1, expr="happy" if F.u > 1.2 else "sad", age=1 - .6 * ramp(F.u, .6, 1.6)))
-        transfer(F.c, (x + 300 * (1 if k else -1), 300), wrist_pt(r), ramp(F.u, 0, .8), F.t, n=10, w=.5)
+    c = F.set("dust_street", (1200, 830, 1.45))
+    by = YF - .2 * 330; c.new_path(); rrect(c, 900, by - 120, 600, 22, 6); fill(c, C("7a4a2a"))                          # backrest
+    c.new_path(); rrect(c, 900, by, 600, 24, 6); fill(c, C("8a5a3a")); c.rectangle(920, by + 24, 20, YF - by - 24); fill(c, C("4a3a2a")); c.rectangle(1460, by + 24, 20, YF - by - 24); fill(c, C("4a3a2a"))
+    for k, x in enumerate((1060, 1340)):
+        ch = old_x(220 + k, 330); r = sit_side(F, ch, x, YF, 1 if k == 0 else -1, h=330, chair=False, p=dict(expr="happy" if F.u > 1.2 else "sad", age=1 - .6 * ramp(F.u, .6, 1.6)))
+        wx, wy = wrist_pt(r); transfer(F.c, (wx + (-700 if k == 0 else 700), wy - 60), (wx, wy), ramp(F.u, 0, .8), F.t, n=10, w=.5)
 
 
 @S("c10_n5", "middle")
@@ -187,7 +200,7 @@ def e18_hale_ages(F):
 @S("c10_hale5")
 def e19_hale_kneels(F):
     """old Hale on his knees, clutching at gold sparks that slip through his fingers"""
-    c = F.set("tower_roof", cuq(1750, 2.2, 370, RY))
+    c = F.set("tower_roof", (1750, RY - 230, 1.75), (1740, RY - 240, 2.0))
     F.ch(HALE_OLD, 1750, RY, dict(face=-1, kneel=1, expr="sad", la=(1.8, .6), ra=(1.6, .8)))
     r = random.Random(int(F.t * 10))
     for j in range(12):
@@ -198,16 +211,21 @@ def e19_hale_kneels(F):
 @S("c11_n1")
 def f01_lying(F):
     """the roof after: Milo (23 again) lying on his back, breathing, the sky calm"""
-    c = F.set("tower_roof", (1300, 860, 1.6))
-    lying_head_right(F, MILO_SUIT, 1450, RY - 10, dict(expr="tired", blink=0), 395)
+    c = F.set("tower_roof", (1300, 860, 1.5), (1330, 870, 1.65))
+    master_gate(c, 1950, 1060, 1., F.t, 0.)                                                    # the gate, dark now
+    for vx in (700, 880): c.new_path(); rrect(c, vx - 60, RY - 110, 120, 110, 8); fill(c, C("6a6c74")); [line(c, [(vx - 44, RY - 90 + j * 22), (vx + 44, RY - 90 + j * 22)], C("3a3c44"), 5) for j in range(4)]   # vents
+    for j in range(14): u = (F.t * .2 + j / 14) % 1; c.new_path(); c.arc(1000 + j * 70, RY - 60 - u * 500, 5, 0, 7); c.set_source_rgba(1, .86, .45, (1 - u) * .7); c.fill()   # last sparks drifting up
+    lying_head_right(F, MILO_SUIT, 1450, RY - 10, dict(expr="tired", blink=0), 405)
 
 
 @S("c11_n1", "hands")
 def f02_hands(F):
     """POV: his hands above his face — young again, the ring steady"""
     c = F.dark(C("8ab4e0")); _clouds_simple(c, F.t)
-    big_hand(c, 760, 760, 2.2); big_hand(c, 1200, 760, 2.2)
-    glow(c, 760, 900, 120, GOLD, .5)
+    big_hand(c, 600, 540, 1.7)                                                      # his LEFT hand (screen-left), thumb inward
+    c.save(); c.translate(1320, 540); c.scale(-1, 1); big_hand(c, 0, 0, 1.7); c.restore()   # right hand, mirrored
+    wy = 540 + 200 * 1.7; c.new_path(); ell(c, 600, wy, 205, 42); c.set_source_rgb(*C(GOLD)); c.set_line_width(22); c.stroke()   # the ring on the left wrist
+    glow(c, 600, wy, 260, GOLD, .55)
 
 
 def _clouds_simple(c, t):
@@ -231,9 +249,12 @@ def f04_rose_watch(F):
 @S("c11_n2")
 def f05_bus_share(F):
     """bus stop: a kid taps an old woman's wrist, sharing a minute"""
-    c = F.set("limo_street", (1450, 800, 1.5))
+    c = F.set("limo_street", (1450, 800, 1.4), (1470, 800, 1.6))
+    c.new_path(); rrect(c, 1640, 560, 520, 24, 6); fill(c, C("3a6a9a")); c.rectangle(1660, 584, 14, YF - 584); fill(c, C("6a6c74")); c.rectangle(2130, 584, 14, YF - 584); fill(c, C("6a6c74"))   # shelter
+    c.rectangle(1680, 600, 440, 380); fill(c, (.75, .85, .95, .25)); c.new_path(); rrect(c, 1720, YF - 90, 380, 20, 6); fill(c, C("8a5a3a"))   # glass + bench
+    c.rectangle(1240, 520, 12, YF - 520); fill(c, C("6a6c74")); c.new_path(); c.arc(1246, 520, 50, 0, 7); fill(c, C("2a6ad8")); font(c, 38); text(c, "BUS", 1246 - tw(c, "BUS") / 2, 534, (1, 1, 1))   # bus stop sign
     r1 = F.ch(extra(700, 290), 1350, YF, dict(face=1, expr="happy", la_to=(1450, 880)))
-    r2 = F.ch(extra(701, 330), 1560, YF, dict(face=-1, expr="happy", age=.8, la_to=(1470, 885)))
+    r2 = F.ch(old_x(701, 330), 1560, YF, dict(face=-1, expr="happy", la_to=(1470, 885)))
     transfer(F.c, (1440, 870), (1480, 870), 1., F.t, n=6, w=.4)
 
 
@@ -252,16 +273,17 @@ def f07_five_years(F):
     """Milo's street: old neighbours get a gold glow from a city truck, cheering"""
     c = F.set("dust_street", (1200, 790, 1.3))
     for k, x in enumerate((800, 1050, 1300, 1550)):
-        r = F.ch(extra(201 + k, 330), x, YF, dict(face=0, expr="happy", la=(2.4, .4), ra=(2.4, .4), age=.9 - .4 * ramp(F.u, .5, 1.5)))
+        r = F.ch(old_x(201 + k, 330), x, YF, dict(face=0, expr="happy", la=(2.4, .4), ra=(2.4, .4), age=.9 - .4 * ramp(F.u, .5, 1.5)))
     c = F.screen(); price_tag(c, 1000, 230, "+5 YEARS FROM THE CITY", fade_in(F.u, .3), 1.1)
 
 
 @S("c11_rose3")
 def f08_shoes(F):
     """Rose kneels to tie the shoe of 23-year-old Milo, teasing; he laughs"""
-    c = F.set("grandma_flat", (1300, 790, 1.8))
-    F.ch(MILO23, 1420, YF, dict(face=-1, expr="happy"))
-    F.ch(ROSE_YOUNG, 1220, YF, dict(face=1, kneel=1, expr="happy", la_to=(1390, YF - 10), ra_to=(1410, YF - 14)), 365)
+    c = F.set("grandma_flat", (1320, 800, 1.6), (1330, 810, 1.75))
+    F.ch(MILO23, 1440, YF, dict(face=-1, expr="raised", look=(-.4, .9)))                                  # looks down at his own feet, sheepish
+    for k, dx in enumerate((-30, 10)): c_ = F.c; c_.new_path(); c_.move_to(1410 + dx, YF - 14); c_.curve_to(1380 + dx, YF + 4, 1330 + dx - 30 * k, YF - 2, 1290 + dx - 40 * k, YF - 4); c_.set_source_rgb(1, 1, 1); c_.set_line_width(6); c_.stroke()   # untied laces on the floor
+    F.ch(ROSE_YOUNG, 1170, YF, dict(face=1, expr="happy", ra_to=(1300, 920), la=HIPS), 365)                  # points at the laces, teasing
 
 
 @S("c11_rose3", "dancing")
@@ -285,25 +307,38 @@ def f10_night_hospital(F):
 @S("c11_n3", "baby")
 def f11_nursery(F):
     """the nursery: a nurse lifts a newborn's tiny wrist"""
-    c = F.set("nursery", (1200, 760, 1.7))
-    r = F.ch(Ch("NURSE", 370, "e88ab0", "c86a90", "e88ab0", "f4f4f4", "bun", "3a2416", kind="woman"), 1050, YF, dict(face=1, expr="happy", la_to=(1230, 860), ra_to=(1250, 880)))
-    draw_baby(F.c, 1240, 880, 130, {}, F.t)
+    c = F.set("nursery", (1200, 800, 1.6))
+    for k, (sx_, sy_) in enumerate(((760, 420), (1500, 380), (1620, 520))): c.new_path(); c.arc(sx_, sy_, 22, 0, 7); fill(c, C(["f2c230", "8ab4ee", "f07aa8"][k]))   # wall decals
+    cx_ = 1330; c.new_path(); rrect(c, cx_ - 170, 900, 340, 30, 8); fill(c, C("f4f0ea")); [c.rectangle(cx_ - 175 + j * 50, 930, 12, YF - 930) or fill(c, C("e8e0d4")) for j in range(8)]   # crib base + legs
+    r = F.ch(Ch("NURSE", 370, "e88ab0", "c86a90", "e88ab0", "f4f4f4", "bun", "3a2416", kind="woman"), 1070, YF, dict(face=1, expr="happy", la_to=(1250, 870), ra_to=(1290, 876)))
+    draw_baby(F.c, 1300, 870, 130, {}, F.t)
+    for j in range(8): F.c.rectangle(cx_ - 175 + j * 50, 760, 10, 150); fill(F.c, C("f4f0ea"))
+    F.c.new_path(); rrect(F.c, cx_ - 180, 752, 360, 16, 6); fill(F.c, C("f4f0ea"))                                             # crib rail (in front)
 
 
 @S("c11_n3", "drops")
 def f12_chart_drop(F):
     """the clipboard falls out of her hand"""
     c = F.set("nursery", cuq(1050, 2.2, 370))
-    F.ch(Ch("NURSE", 370, "e88ab0", "c86a90", "e88ab0", "f4f4f4", "bun", "3a2416", kind="woman"), 1050, YF, dict(face=1, expr="shock", mouth="o"))
-    y = falling(F.u, .1, 860); F.c.save(); F.c.translate(1150, min(y, 1080)); F.c.rotate(F.u * 3); F.c.new_path(); rrect(F.c, -40, -55, 80, 110, 6); fill(F.c, C("b8865a")); F.c.restore()
+    r = F.ch(Ch("NURSE", 370, "e88ab0", "c86a90", "e88ab0", "f4f4f4", "bun", "3a2416", kind="woman"), 1050, YF, dict(face=1, expr="shock", mouth="o", ra=(1.1, .9)))
+    hx, hy = r["hands"]["ra"]; d = max(0., F.u - .35); y = min(hy + 20 + .5 * 2200 * d * d, 1080)
+    F.c.save(); F.c.translate(hx + 20 + 60 * d, y); F.c.rotate(d * 4); F.c.new_path(); rrect(F.c, -40, -55, 80, 110, 6); fill(F.c, C("b8865a")); F.c.rectangle(-30, -40, 60, 80); fill(F.c, C("f4f4f4")); F.c.restore()
 
 
 @S("c11_n4")
 def f13_infinity(F):
     """insert: the baby's tiny wrist — the ring shows ∞ instead of years"""
     c = F.dark((.08, .06, .04)); glow(c, 960, 560, 700, "ffe8b0", .3)
-    c.save(); c.translate(960, 640); c.new_path(); rrect(c, -900, -70, 1000, 140, 60); fill(c, C("f4f0ea")); c.new_path(); c.arc(140, 0, 90, 0, 7); fill(c, (.07, .07, .09))
-    c.new_path(); rrect(c, -500, -60, 600, 120, 50); fill(c, (.07, .07, .09)); c.new_path(); ell(c, -60, 0, 24, 64); c.set_source_rgb(*C(GOLD)); c.set_line_width(12); c.stroke(); c.restore()
+    c.save(); c.translate(960, 660)
+    c.new_path(); c.move_to(-1000, -260); c.curve_to(-700, -300, -520, -200, -480, -60); c.curve_to(-460, 60, -520, 200, -560, 300); c.line_to(-1000, 300); c.close_path(); fill(c, C("8ab4ee"))   # blanket
+    for j in range(5): line(c, [(-980, -200 + j * 100), (-560, -170 + j * 100)], (1, 1, 1, .18), 6)
+    ink = (.07, .07, .09)
+    c.new_path(); c.move_to(-520, -88); c.curve_to(-380, -104, -250, -96, -150, -84); c.curve_to(-90, -78, -60, -70, -30, -66)
+    c.line_to(-30, 66); c.curve_to(-60, 70, -90, 78, -150, 84); c.curve_to(-250, 96, -380, 104, -520, 88); c.close_path(); fill(c, ink)   # smooth chubby forearm
+    c.new_path(); c.arc(70, -6, 96, 0, 7); fill(c, ink)                                                                       # little fist
+    for j in range(4): c.new_path(); c.arc(150, -62 + j * 40, 26, 0, 7); fill(c, ink)                                       # curled fingers
+    c.new_path(); c.arc(40, -90, 34, 0, 7); fill(c, ink)                                                                      # thumb
+    c.new_path(); ell(c, -20, 0, 26, 78); c.set_source_rgb(*C(GOLD)); c.set_line_width(14); c.stroke(); c.restore()             # ring on the wrist
     a = ramp(F.u, .6, 1.4); c.save(); c.translate(900, 340); c.scale(1.6, 1.6)
     c.new_path(); c.move_to(0, 0); c.curve_to(40, -50, 100, -50, 100, 0); c.curve_to(100, 50, 40, 50, 0, 0); c.curve_to(-40, -50, -100, -50, -100, 0); c.curve_to(-100, 50, -40, 50, 0, 0)
     c.set_source_rgba(1, .86, .4, a); c.set_line_width(14); c.stroke(); c.restore(); glow(c, 900, 340, 260, GOLD, .5 * a)
@@ -319,8 +354,8 @@ def f14_word(F):
 @S("c11_n5")
 def f15_question(F):
     """end: Milo (23) on the roof at sunset looking at his wrist; the question card"""
-    c = F.set("tower_dusk", (1200, 760, 1.4))
-    F.ch(MILO23, 1100, RY, dict(face=1, expr="neutral", la=(1.6, 1.3), look=(1, .5)))
+    c = F.set("tower_dusk", (1180, 760, 1.35), (1150, 750, 1.55))
+    F.ch(MILO23, 1100, RY, dict(face=-1, expr="neutral", la=(1.6, 1.3), look=(-1, .5)))      # facing left → his LEFT (ringed) wrist is the near arm
     c = F.screen(); ui_card(c, 1100, 220, 720, 240, "1a1410", fade_in(F.u, .4))
     font(c, 40); text(c, "WOULD YOU SELL", 1140, 300, C(GOLD2)); text(c, "ONE YEAR?", 1140, 360, C(GOLD2)); font(c, 30); text(c, "TELL ME IN THE COMMENTS", 1140, 420, (1, 1, 1))
 

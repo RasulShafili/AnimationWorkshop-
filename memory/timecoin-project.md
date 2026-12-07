@@ -1,12 +1,13 @@
 ---
 name: timecoin-project
-description: "What If Time Became Money?" long video started 2026-12-07 in longform25/timecoin; script approved, 135 shots built
+description: "What If Time Became Money?" long video — finished 2026-12-07 (7:57), package in YouTube_uzun_videolar/timecoin, nothing posted
 metadata:
   type: project
 ---
-2026-12-07 owner asked for a "different idea"; picked #3 of 5 (time = currency). Script v1 (56 lines, 1,447 words) in
-Animations/longform25/timecoin/lines.py; state in NOTES.md there. Core rules: gold wrist ring = years left, body looks 80 − years, kids richest,
-villain Hale's Minute Bank, climax reverses the Tap Gates. Ideas not picked (keep for later): lies shrink you, death timers, everyone asleep but you, pets talk 1 day.
-Related: [[seeiq-project]], [[escalate-every-beat]].
-
-2026-12-07 build: script approved ("ok başla"); engine + kit/tsets + 135 shots (sh_a–sh_d) on the fake timeline, self-QA done; voices running. Next: real timeline → QA → audio → render → package (see NOTES.md).
+Owner picked idea #3 (time = currency) on 2026-12-07; code in Animations/longform25/timecoin (lines.py, sh_a–sh_d, NOTES.md, out/qa/FIXLIST.md).
+Finished 2026-12-07 09:10: 138 shots, 7:57 1080p, package (mp4, srt, title/description/chapters, Gemini thumb prompt) in
+~/Desktop/YouTube_uzun_videolar/timecoin. Nothing posted; awaiting owner review.
+Engine lessons from this film: ring must be on the character's LEFT wrist (front view = viewer's right arm); dark beards are invisible on black
+heads (use brown stubble); kneel pose detaches the shoe (avoid, stand at a desk); clamp tags inside the frame.
+Ideas not picked (keep for later): lies shrink you, death timers, everyone asleep but you, pets talk 1 day.
+Related: [[seeiq-project]], [[escalate-every-beat]], [[detail-and-realism-qa]].

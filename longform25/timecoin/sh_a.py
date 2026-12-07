@@ -70,8 +70,8 @@ def a05_girl_sells(F):
     c = F.set("bank_lobby", (1240, 800, 1.55))
     clerk(F, 1460, -1, 93, "smug")
     tap_gate(F.c, 1250, YF, .75, F.t, lit=ramp(F.u, .6, 1.0))
-    r = F.ch(GIRL9, 1080, YF, dict(face=1, expr="happy", la_to=(1225, 860)))
-    phone_box(F.c, 1250 + 60 * (1 - ramp(F.u, 1.5, 2.3)), YF - 300 - 38, .38)
+    r = F.ch(GIRL9, 1080, YF, dict(face=1, expr="happy", la_to=(1225, 860), ra=(.9, .9) if F.u > 1.5 else (.12, .08)))
+    if F.u > 1.5: hx, hy = r["hands"]["ra"]; phone_box(F.c, hx, hy + 20, .38)
     transfer(F.c, wrist_pt(r), (1250, YF - 259), ramp(F.u, .6, 1.4), F.t, w=.7)
     c = F.screen(); price_tag(c, 1320, 200, "PHONE = 30 YEARS", fade_in(F.u, .3), 1.2)
 
@@ -103,7 +103,7 @@ def a07b_scream(F):
 @S("c01_n3")
 def a08_old_buys(F):
     """across the street (bank lobby): an old man in a gold suit leans on a cane at the counter, gold flows INTO him"""
-    c = F.set("bank_lobby", (1640, 780, 1.55))
+    c = F.set("bank_lobby", (1600, 780, 1.45), (1660, 780, 1.62))
     clerk(F, 1980, -1, 95, "happy", dict(la=(1.6, .1)))
     tap_gate(F.c, 1790, YF, .8, F.t, lit=ramp(F.u, .5, .9))
     r = F.ch(HALE_OLD, 1580, YF, dict(face=1, expr="smug", lean=.12, la_to=(1765, 840), ra_to=(1640, 950)))
@@ -125,14 +125,14 @@ def a09_old_young(F):
 def a10_hale_out(F):
     """he struts out of the bank, 25, laughing, guards hold the doors"""
     c = F.set("bank_lobby", (1200, 790, 1.35), (1000, 790, 1.35))
-    for x in (520, 760): F.ch(GUARD, x, YF, dict(face=1))
-    go(F, HALE, 1700, 900, 0, F.D, expr="happy", mouth="grin")
+    for x in (640, 860): F.ch(GUARD, x, YF, dict(face=1))
+    go(F, HALE, 1700, 1080, 0, F.D, expr="happy", mouth="grin")
 
 
 @S("c01_hale1")
 def a11_hale_line(F):
     """medium on Hale, arms open like a showman; name card"""
-    c = F.set("bank_lobby", med(1200, z=1.9), med(1200, z=2.05))
+    c = F.set("bank_lobby", med(1200, z=1.7), med(1200, z=1.82))
     F.ch(HALE, 1200, YF, dict(face=0, expr="smug", la=(2.0, .4), ra=(2.0, .4)))
     c = F.screen(); name_card(c, 90, 150, "MISTER HALE", "OWNER OF THE MINUTE BANK", GOLD, fade_in(F.u, .4))
 
@@ -143,7 +143,7 @@ def a12_roof(F):
     """wind on the tower roof: a young man in a teal hoodie stands by the master gate, the city far below"""
     c = F.set("tower_roof", (1200, 700, 1.0), (1300, 720, 1.12))
     master_gate(c, 1500, 1060, 1., F.t, .3)
-    F.ch(MILO23, 1150, 1090, dict(face=1, expr="determined", look=(1, .2)))
+    F.ch(MILO23, 1150, 1090, dict(face=-1, expr="determined", look=(-1, .3)))
 
 
 @S("c01_n4", "Ten")
@@ -172,7 +172,7 @@ def a15_thirteen(F):
 @S("c01_n4", "minute")
 def a16_hands_up(F):
     """close: he raises both hands over the gold plates, wind in his hood"""
-    c = F.set("tower_roof", cuq(1300, 2.2, 395, 1090))
+    c = F.set("tower_roof", cuq(1300, 2.0, 395, 1090), cuq(1300, 2.35, 395, 1090))
     master_gate(c, 1500, 1060, 1., F.t, .4)
     F.ch(MILO23, 1250, 1090, dict(face=1, expr="determined", la=(1.4, .3), ra=(1.5, .2)))
 
@@ -200,11 +200,16 @@ def a18_rewind(F):
 def b01_bedroom(F):
     """Milo (13) sits up in bed, reaches to the desk for a 5-dollar bill"""
     RING[0] = 0.
-    c = F.set("bedroom", (1200, 760, 1.3))
+    c = F.set("bedroom", (1150, 760, 1.25), (1250, 760, 1.42))
     c.new_path(); rrect(c, 1500, 820, 420, 26, 6); fill(c, C("8a6a4a")); c.rectangle(1520, 846, 20, 230); fill(c, C("6a4a2a")); c.rectangle(1880, 846, 20, 230); fill(c, C("6a4a2a"))
-    c.new_path(); rrect(c, 820, 1000, 600, 60, 10); fill(c, C("6a4a8a")); c.new_path(); rrect(c, 830, 970, 580, 50, 14); fill(c, C("e8e4f0"))   # bed edge + mattress
-    c.rectangle(830, 1060, 30, 73); fill(c, C("4a3a2a")); c.rectangle(1380, 1060, 30, 73); fill(c, C("4a3a2a"))
-    F.ch(MILO, 1300, 1133, dict(face=1, sit=1, expr="tired", ra_to=(1560, 800), ll=(1.5, 1.5), rl=(1.5, 1.5)))
+    st = YF - .2 * MILO.h                                                   # mattress top = seat height of sit_side
+    c.new_path(); rrect(c, 640, 760, 40, YF - 760, 8); fill(c, C("6a4a8a"))                             # headboard
+    c.new_path(); rrect(c, 650, st + 34, 720, YF - st - 40, 8); fill(c, C("6a4a8a"))                     # bed frame
+    c.new_path(); rrect(c, 660, st, 700, 46, 14); fill(c, C("e8e4f0"))                                  # mattress
+    c.new_path(); rrect(c, 690, st - 46, 170, 54, 22); fill(c, C("f6f6fa"))                             # pillow
+    c.new_path(); c.move_to(880, st + 2); c.curve_to(980, st - 60, 1080, st - 30, 1180, st - 10); c.line_to(1190, st + 46); c.line_to(880, st + 46); c.close_path(); fill(c, C("3a5aa8"))  # quilt thrown back
+    for lx in (660, 1340): c.rectangle(lx, YF - 12, 24, 12); fill(c, C("4a3a2a"))
+    sit_side(F, MILO, 1300, YF, 1, chair=False, p=dict(expr="tired", ra_to=(1560, 800)))
     money_dust(F.c, 1600, 790, F.t, 1e9, .5)
     c = F.screen(); stamp(c, "3 WEEKS AGO · 7:12 AM", fade_in(F.u, .2), GOLD)
 
@@ -213,8 +218,9 @@ def b01_bedroom(F):
 def b02_dust_hand(F):
     """insert: the bill crumbles into grey dust between his fingers"""
     RING[0] = 0.
-    c = F.dark((.12, .1, .09)); big_hand(c, 860, 760, 1.6)
-    money_dust(c, 1000, 520, F.t, F.t - F.u + .2, 2.2, seed=3)
+    c = F.dark((.42, .34, .26)); glow(c, 900, 600, 700, "ffe0b0", .45)                      # warm morning light so the black hand reads
+    big_hand(c, 860, 760, 1.6)
+    money_dust(c, 860, 690, F.t, F.t - F.u + .2, 2.2, seed=3)                                    # the bill lies on the palm
 
 
 @S("c02_n2")
@@ -265,8 +271,8 @@ def b06_rings_appear(F):
 @S("c02_n3")
 def b07_milo_looks(F):
     """Milo in the kitchen doorway lifts his wrist to his face"""
-    c = F.set("kitchen", cuq(1200, 2.2))
-    F.ch(MILO, 1200, YF, dict(face=0, expr="shock", la=(2.3, 1.6)))
+    c = F.set("kitchen", cuq(1200, 1.9), cuq(1200, 2.2))
+    F.ch(MILO, 1200, YF, dict(face=0, expr="shock", ra=(1.5, 1.9)))
 
 
 @S("c02_n3", "last")
@@ -295,8 +301,8 @@ def b10_beep(F):
 def b11_realize(F):
     """split: an old man counts his tiny ring (2 Y) vs a kid with a huge one (70 Y)"""
     c = F.set("limo_street", (1200, 780, 1.45))
-    r1 = F.ch(extra(140), 900, YF, dict(face=1, expr="worried", lean=.1, la=(2.0, 1.3)))
-    r2 = F.ch(AMIR, 1500, YF, dict(face=-1, expr="happy", la=(2.0, 1.3)))
+    r1 = F.ch(old_x(140), 900, YF, dict(face=1, expr="worried", lean=.1, la=(1.3, 1.1)))
+    r2 = F.ch(AMIR, 1500, YF, dict(face=-1, expr="happy", la=(1.3, 1.1)))
     c = F.screen(); ring_readout(c, 620, 330, "2 Y", pop(F, "c03_n2", "money"), .9, col="ff7a7a"); ring_readout(c, 1300, 330, "70 Y", pop(F, "c03_n2", "richest"), .9)
 
 
@@ -311,7 +317,7 @@ def b12_kids_rich(F):
 @S("c03_amir1")
 def b13_amir(F):
     """Amir grabs Milo's shoulders, shouting; name card"""
-    c = F.set("school_front", (1200, 760, 1.9))
+    c = F.set("school_front", (1200, 760, 1.75), (1220, 760, 1.95))
     F.ch(MILO, 1350, YF, dict(face=-1, expr="raised"))
     F.ch(AMIR, 1080, YF, dict(face=1, expr="happy", la_to=(1300, 830), ra_to=(1320, 840)))
     c = F.screen(); name_card(c, 90, 150, "AMIR", "BEST FRIEND · 70 YEARS", "e8702a", fade_in(F.u, .3))
@@ -348,9 +354,9 @@ def b16_limo(F):
 @S("c03_n3", "Grown")
 def b17_adults_beg(F):
     """adults queue at the school gate holding out their wrists to kids"""
-    c = F.set("school_front", (1200, 800, 1.45))
-    crowd_row(F, [700, 860, 1020], YF, seed=41, faces=[1], expr="worried")
-    r = F.ch(extra(160), 1200, YF, dict(face=1, expr="worried", la=(1.5, 0.1)))
+    c = F.set("school_front", (1150, 800, 1.4), (1230, 800, 1.6))
+    for k, x in enumerate((700, 860, 1020)): F.ch(old_x(161 + k, 400), x, YF, dict(face=1, expr="worried", lean=.06))
+    r = F.ch(old_x(160, 405), 1200, YF, dict(face=1, expr="worried", la=(1.5, 0.1)))
     F.ch(MILO, 1470, YF, dict(face=-1, expr="raised"))
     c = F.screen(); price_tag(c, 1000, 260, "1 MINUTE FOR THE BUS?", fade_in(F.u, .3))
 

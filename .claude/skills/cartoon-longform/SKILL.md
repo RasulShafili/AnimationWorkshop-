@@ -559,3 +559,12 @@ Owner review of "reaction" (2026-12-05, "əladır" + 6 small errors) — check t
   `cuq` close-up (callouts go at y ≈ 380, beside the head, above the shoulders), a character's tag lost when a helmet/prop is drawn after her
   (`tag_over` last), and pedestrians whose tags stack (fewer walkers, other seed). The yearly-frozen-glasses logic (stage shows Dex 72 though
   Leo saw 81) is in the approved script — leave script logic alone, note it.
+
+## Lessons from timecoin (2026-12-07)
+- Wrist props (rings, watches) on the character's LEFT wrist: in FRONT view that is the arm on the viewer's RIGHT (rlib front-arm loop
+  puts RG on "ra" when face == 0); in profile the left arm is the far arm, so turn the character (face=-1) when the ring must show.
+- Black heads hide dark facial hair: age a teen with BROWN stubble (beard "8a5a34", beard_k .45) + headk .8 + taller h; check at 640 px.
+- `kneel=1` can detach the shoe from the leg in close framing → stand the character at a desk/table instead.
+- tag()/ring_readout now clamp themselves inside the frame; never place pills at x < 150 by hand.
+- Elderly extras: kit.old_x(i, h) (grey/white hair, age .85, kind man/woman). "Old people" lines must show them.
+- QA loop that worked: 3 subagents on 640-px sheets → FIXLIST.md → fix → re-QA ONLY the changed shots (2 rounds) → force re-render.

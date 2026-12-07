@@ -29,3 +29,21 @@ STATUS end of session: voices 12/56 (background `pipeline/voices.py timecoin all
 Next phase: wait for voices → redo c01_n4/c01_n5 → `python3 timeline.py` (real) → `python3 pipeline/qa.py timecoin` (subagent QA,
 strict 640 px) → fixes → audio.py cues for timecoin (rewrite from seeiq: whooshes on transfers, shimmer on morphs, beeps → soft chime on
 gates, wind on the roof, crack + burst at the hourglass) → render → assemble → package (title/description/chapters, srt, Gemini thumb prompt).
+
+## Session 2 (2026-12-07 ~01:00)
+- audio.py cues REWRITTEN for timecoin (flow/shimmer/gate/dust atoms; KIND beds for tsets; MOOD map). All W() words validated vs lines.py.
+  Not yet run (needs real timeline + vo16).
+- 01:40 owner said stop for today. voices.py killed at 52/56. MISSING: c11_rose3 c11_n3 c11_n4 c11_n5 → tomorrow:
+  `cd longform25 && python3 pipeline/voices.py timecoin all` (skips existing? check) or run just those 4; then delete+redo c01_n4/c01_n5 (old text).
+  Then real timeline → QA → audio.py → render → package.
+
+## Session 3 (2026-12-07 morning)
+- Voices 56/56 OK (c01_n4/n5 redone with new text, 3 bad takes auto-redone). Real timeline: 477.0 s = 7:57.
+- Full QA by 3 subagents → out/qa/FIXLIST.md; ~90 fixes in sh_a–sh_d + kit/rlib/tsets:
+  ring now on the character's LEFT wrist in front view (rlib front arm loop), tag()/ring_readout clamp inside frame,
+  old_x() elderly extras, glass_tower() helper, MILO23/MILO_SUIT/AMIR15 brown stubble (dark beard was invisible on black heads),
+  June no longer kneels (detached-shoe bug) → stands at a steel desk; new shots c13b, c24b, c27b (138 shots).
+- audio.py run: out/audio.wav −14.4 LUFS. package.py + gemini_thumb_prompt.txt written for timecoin.
+- Next: last re-QA → force re-render → assemble final → package.
+- 09:10 FINISHED: second re-QA fixes (Milo-23 closer framing, laces gag replaces shoe-tying insert, rule card bigger), forced full
+  re-render, audio re-mixed, out/final.mp4 7:57 1080p. Package → ~/Desktop/YouTube_uzun_videolar/timecoin. Nothing posted. Awaiting owner review.

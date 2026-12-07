@@ -1,3 +1,4 @@
+import cairo
 """timecoin: cast (with age variants), wrist-ring inserts, time transfer, Tap Gates, money dust, hourglass vault.
 RULES: gold ring on the LEFT wrist = years left; body looks (80 − years). Pay = touch wrists / tap a gate. Kids richest.
 Every cast member draws a ring automatically (rlib RING[0]); shots before the rings appear set RING[0] = 0."""
@@ -9,11 +10,11 @@ GOLD, GOLD2, DUSTC = "ffc84a", "ffe08a", "9a9a9a"
 
 # ---------------------------------------------------------------- cast (light-skinned hero + mixed cast; skin is the house black head)
 MILO = Ch("MILO", 350, "1ea0a0", "168080", "2c3550", "f2f2f2", "messy", "7a4a24", kind="boy", extra={"hoodie": 1})
-MILO23 = Ch("MILO", 395, "1ea0a0", "168080", "2c3550", "f2f2f2", "messy", "6a4024", kind="man", extra={"hoodie": 1, "beard": None})
-MILO_SUIT = Ch("MILO", 395, "2a2e3a", "1e222c", "2a2e3a", "1a1a1a", "messy", "6a4024", kind="man", extra={"jacket": 1, "tie": "1ea0a0"})
-MILO_OLD = Ch("MILO", 372, "2a2e3a", "1e222c", "2a2e3a", "1a1a1a", "messy", "d8d8d8", kind="man", extra={"jacket": 1, "tie": "1ea0a0", "age": 1.})
+MILO23 = Ch("MILO", 405, "1ea0a0", "168080", "2c3550", "f2f2f2", "messy", "6a4024", kind="man", sleeves="short", extra={"hoodie": 1, "beard": "8a5a34", "beard_k": .45}, headk=.8)   # 23: taller, smaller head ratio, stubble, outgrown sleeves
+MILO_SUIT = Ch("MILO", 405, "2a2e3a", "1e222c", "2a2e3a", "1a1a1a", "messy", "6a4024", kind="man", sleeves="short", extra={"jacket": 1, "tie": "1ea0a0", "beard": "8a5a34", "beard_k": .45}, headk=.8)   # suit 3 sizes too small: bare forearms
+MILO_OLD = Ch("MILO", 365, "2a2e3a", "1e222c", "2a2e3a", "1a1a1a", "messy", "e4e4e4", kind="man", sleeves="short", extra={"jacket": 1, "tie": "1ea0a0", "age": 1., "beard": "e4e4e4", "beard_k": .45}, headk=.92)   # ~74: white hair + beard, shrunk
 AMIR = Ch("AMIR", 345, "e8702a", "c85a1a", "3a3a44", "f4f4f4", "short", "1e1410", kind="boy", extra={"cap": "2a4ab0", "hoodie": 1})
-AMIR15 = Ch("AMIR", 375, "e8702a", "c85a1a", "3a3a44", "f4f4f4", "short", "1e1410", kind="boy", extra={"cap": "2a4ab0", "hoodie": 1, "beard": "1e1410", "beard_k": .35})
+AMIR15 = Ch("AMIR", 380, "e8702a", "c85a1a", "3a3a44", "f4f4f4", "short", "1e1410", kind="boy", extra={"cap": "2a4ab0", "hoodie": 1, "beard": "6a4a34", "beard_k": .5}, headk=.95)
 AMIR_DELIV = Ch("AMIR", 345, "d83a2a", "b02a20", "3a3a44", "f4f4f4", "short", "1e1410", kind="boy", extra={"cap": "d83a2a"})
 JUNE = Ch("JUNE", 340, "7a5ad8", "5a3ab0", "2b2440", "f4f4f4", "pony", "a8582a", kind="girl", extra={"skirt": "3a3a6a", "glasses": 1, "cardigan": 1})
 ROSE = Ch("ROSE", 340, "8a6ab0", "6a4a90", "3a3a48", "6a4a3a", "bun", "e0e0e4", kind="woman", extra={"glasses": 1, "cardigan": 1, "age": 1.})
@@ -22,7 +23,7 @@ MOM = Ch("MOM", 385, "c25a7a", "9c4560", "2e3048", "6a4a3a", "bun", "6a3a22", ki
 HALE_OLD = Ch("HALE", 370, "d8a630", "b08420", "2a2a30", "1a1a1a", "bald", "e8e8e8", kind="man", extra={"jacket": 1, "tie": "1a1a1a", "age": 1., "beard": "e8e8e8", "beard_k": .5})
 HALE = Ch("HALE", 405, "d8a630", "b08420", "2a2a30", "1a1a1a", "quiff", "2a1c14", kind="man", extra={"jacket": 1, "tie": "1a1a1a"})
 NEWS = Ch("NEWS", 380, "2a4ab0", "1e3a90", "2a2a34", "2a2a2e", "bun", "3a2416", kind="woman", extra={"cardigan": 1})
-DOCTOR = Ch("DOCTOR", 390, "5ab8a8", "3a9888", "5ab8a8", "f4f4f4", "short", "2a1c14", kind="man", extra={"glasses": 1})
+DOCTOR = Ch("DOCTOR", 390, "f4f4f6", "d8dce4", "3a4a6a", "2a2a2e", "short", "2a1c14", kind="man", extra={"glasses": 1, "jacket": 1, "tie": "3a6ad8"})   # white coat (QA: teal = Milo)
 GUARD = Ch("GUARD", 400, "2a2a30", "1e1e24", "2a2a30", "1a1a1a", "short", "1a1a1a", kind="man", extra={"cap": "1e1e24"})
 GIRL9 = Ch("GIRL9", 270, "f07aa8", "d85a8a", "5a4a8a", "f4f4f4", "pigtails", "3a2416", sleeves="short", kind="girl", headk=1.2)
 GIRL39 = Ch("GIRL9", 372, "f07aa8", "d85a8a", "5a4a8a", "f4f4f4", "pony", "3a2416", kind="woman", extra={"age": .25})
@@ -30,6 +31,31 @@ CARBOY = Ch("CARBOY", 345, "3a8ad8", "2a6ab0", "2c3550", "f4f4f4", "spiky", "e8c
 CARBOY_OLD = Ch("CARBOY", 380, "3a8ad8", "2a6ab0", "2c3550", "f4f4f4", "short", "c8c8cc", kind="man", extra={"jacket": 1, "age": .75})
 YF = 1120
 NUM = {}
+
+
+def glass_tower(c, t=0., x0=980, x1=1420, top=60, base=1090, inset=50):
+    """the Minute Bank: gold-glass tower with floors, mullions, reflections, crown + antenna, logo, lit entrance"""
+    tx0, tx1 = x0 + inset, x1 - inset
+    g = cairo.LinearGradient(x0, 0, x1, 0); g.add_color_stop_rgb(0, *C("a8822a")); g.add_color_stop_rgb(.45, *C("fff0b0")); g.add_color_stop_rgb(1, *C("8a6a1e"))
+    c.new_path(); c.move_to(x0, base); c.line_to(tx0, top); c.line_to(tx1, top); c.line_to(x1, base); c.close_path(); c.set_source(g); c.fill_preserve(); c.save(); c.clip()
+    for y in range(int(top) + 40, int(base), 44): line(c, [(x0 - 10, y), (x1 + 10, y)], (.35, .25, .05, .45), 3)          # floors
+    for k in range(1, 9): xa = lerp(x0, x1, k / 9); xb = lerp(tx0, tx1, k / 9); line(c, [(xa, base), (xb, top)], (.3, .2, .05, .4), 3)   # mullions
+    for k in range(3):                                                                                                   # sky reflections sliding
+        o = ((t * 40 + k * 300) % 1400) - 300; c.new_path(); c.move_to(x0 + o, base); c.line_to(x0 + o + 120, base); c.line_to(x0 + o - 260, top); c.line_to(x0 + o - 380, top); c.close_path(); c.set_source_rgba(1, 1, 1, .16); c.fill()
+    for k in range(40):                                                                                                  # a few lit windows
+        r_ = random.Random(k); y = r_.randrange(int(top) + 60, int(base) - 120, 44); xa = lerp(lerp(x0, tx0, (base - y) / (base - top)), lerp(x1, tx1, (base - y) / (base - top)), r_.random())
+        c.rectangle(xa, y + 6, 22, 30); c.set_source_rgba(1, .97, .8, .55); c.fill()
+    c.restore()
+    c.rectangle(tx0 + 30, top - 60, tx1 - tx0 - 60, 62); fill(c, C("8a6a1e")); c.rectangle(tx0 + 70, top - 110, tx1 - tx0 - 140, 52); fill(c, C("c8a24a"))   # crown
+    line(c, [((tx0 + tx1) / 2, top - 110), ((tx0 + tx1) / 2, top - 260)], C("8a8c94"), 8); c.new_path(); c.arc((tx0 + tx1) / 2, top - 262, 10, 0, 7); fill(c, (1, .3, .25) if int(t * 2) % 2 else (.5, .1, .1))
+    c.new_path(); rrect(c, (x0 + x1) / 2 - 120, base - 150, 240, 150, 10); fill(c, C("2a1e0a")); c.new_path(); rrect(c, (x0 + x1) / 2 - 104, base - 136, 208, 136, 6); fill(c, (1, .93, .7, .85))   # lit doors
+    c.new_path(); rrect(c, (x0 + x1) / 2 - 190, base - 200, 380, 46, 8); fill(c, C("1a140a")); font(c, 30); text(c, "MINUTE BANK", (x0 + x1) / 2 - tw(c, "MINUTE BANK") / 2, base - 166, C(GOLD))
+
+
+def old_x(i, h=None):
+    """elderly extra: grey/white hair, wrinkles, a little shorter (QA: 'old people look young')"""
+    e = extra(i, h); e.h *= .95; e.hair_col = C(["c8c8c8", "e8e8e8", "a8a8a8"][i % 3]); e.hair = "bald" if i % 4 == 0 else e.hair
+    e.extra = {**e.extra, "age": .85}; e.kind = {"boy": "man", "girl": "woman"}.get(e.kind, e.kind); return e
 
 
 def morph(F_, a, b, x, y, q, p=None, pb=None, h=None, hb=None, fx=True):
@@ -56,7 +82,7 @@ def fmt_years(v):
 def ring_readout(c, x, y, txt, a=1., s=1., col=GOLD, sec=None):
     """floating gold digits over a wrist (screen space); sec = running seconds shown small"""
     if a <= 0: return
-    font(c, 54 * s); w = tw(c, txt) + 50 * s; c.push_group()
+    font(c, 54 * s); w = tw(c, txt) + 50 * s; x = min(max(x, w / 2 + 50), 1920 - w / 2 - 50); c.push_group()
     c.new_path(); rrect(c, x - w / 2, y - 62 * s, w, 84 * s, 42 * s); c.set_source_rgba(.06, .05, .02, .78); c.fill_preserve()
     c.set_source_rgb(*C(col)); c.set_line_width(4 * s); c.stroke(); glow(c, x, y - 20 * s, w * .6, col, .25)
     text(c, txt, x - w / 2 + 25 * s, y, mix(C(col), (1, 1, 1), .35))

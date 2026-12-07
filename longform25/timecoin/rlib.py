@@ -456,7 +456,7 @@ def draw_char(c, ch, x, y, h=None, p=None, t=None, light=1, alpha=1.):
         if k in held: continue
         side = (-1 if k == "la" else 1) if f == 0 else f
         sx = (-1 if k == "la" else 1) * (tw * .32 + (swid - tw * .5) * .9) if f == 0 else f * tw * .1
-        held[k] = _arm(c, ch, (x + sx, sh_y), arms[k], side, s, sleeve, thick, RG if k == "la" else 0, t)
+        held[k] = _arm(c, ch, (x + sx, sh_y), arms[k], side, s, sleeve, thick, RG if k == ("ra" if f == 0 else "la") else 0, t)   # front view: screen-right arm = character's LEFT wrist
     c.restore()
     if f == 0: _leg(c, ch, (hip[0] + hsp, hip[1]), (rl[0] + .03, rl[1]), 1, s, ch.pants, ts)
     else: _leg(c, ch, (hip[0] + hsp * .3 * f, hip[1]), rl, f, s, ch.pants)
@@ -588,6 +588,7 @@ def tag(c, x, y, label, col="c6ff4a", a=1., size=30):
     """small dark pill with a neon border ("SIGMA ✓")"""
     if a <= 0: return
     font(c, size); wd = tw(c, label); w, h = wd + 34, size * 1.55
+    x = min(max(x, w / 2 + 50), 1920 - w / 2 - 50)                 # keep the pill inside the frame (QA 2026-12-07: clipped tags)
     c.push_group(); rrect(c, x - w / 2, y - h / 2, w, h, h / 2.6); c.set_source_rgba(.06, .07, .1, .88); c.fill_preserve()
     c.set_source_rgb(*C(col)); c.set_line_width(2.5); c.stroke()
     text(c, label, x - wd / 2, y + size * .36, C(col))

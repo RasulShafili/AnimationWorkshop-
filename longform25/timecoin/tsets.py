@@ -182,6 +182,8 @@ def june_room(c, w, h):
 def school_front(c, w, h):
     """school entrance at morning: limos at the kerb, adults queueing at the gate"""
     _grad(c, 0, 0, w, 900, "8ac0e8", "e8f2f8")
+    c.rectangle(0, 880, w, 220); fill(c, C("8a8478"))                                                   # schoolyard pavement up to the kerb
+    for x in range(0, w, 160): line(c, [(x, 880), (x - 40, 1090)], C("7a7468"), 3)
     c.rectangle(300, 220, 1800, 760); fill(c, C("c86a4a"))
     for x in range(360, 2060, 180):
         for y in (300, 560): c.new_path(); rrect(c, x, y, 120, 150, 6); fill(c, C("cfe4f0")); line(c, [(x + 60, y), (x + 60, y + 150)], C("f4f4f4"), 5)
