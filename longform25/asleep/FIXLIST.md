@@ -1,0 +1,61 @@
+# FIXLIST — real-timeline QA round 1 (2026-12-07 ~18:40)
+## 000–054
+- 002 a03_chef: head hidden behind cake, torso through tabletop → chef beside table, bent, face in bottom tier
+- 003 a04_stadium: stands empty squares → populated stands, seated slumped fans
+- 008 a09_run_wide: Leo overlaps a sleeper at 85%; lying sleeper bottom-left in caption band; sleepers stiff upright → clear path, raise, slump/sit
+- 019 b03, 035 b19, 036 b20: headphone band drawn across face when "down" → band around neck behind head, cups at collar
+- 036 b20_knees: leg flat, foot floating → proper half-kneel
+- 027 b11_mom_fridge: no fridge → add fridge, lean her on it
+- 028 b12_ivy_potato: plate floats past table end; head faces away → plate on table, face-down into it
+- 030 b14_shout, 044 c03_sundae: Leo one eye line + cup over eye → two open eyes, cup on side
+- 031 b15_pickle_barks: tag over dog head; no bark → tag above, open mouth, bark marks
+- 044 c03_sundae: sundae floats, no glass; owner face "8" mark → glass on counter, clean closed-eye face
+- 045 c04_note: note covers owner face → beside head
+- 051 c10_anchor: anchor unreadable (no head/body), Zs from map → draw head+arms on desk, Zs from him
+- 052 c11_map, 053 c12_ticker: ticker in caption band → raise to ~y 900
+- minor: 000/032 sleepers upright → mix poses; 033 mailman needs grass strip; 048 ball cut by right edge at 85%
+## 110–164
+- 110 d32_trail: only one guard → 2–3 guards with orange earplugs
+- 113 d35_room: BROADCASTING unreadable, Leo tiny at edge → one big screen
+- 123 d45_face_desk: Crane hidden behind desk, legs under legless desk → head+arms on desk top, desk legs
+- 127 d49_asleep: Leo face-down without headphones, no pointing hand → headphones, arm pointing
+- 132 e05_feet_wall: Nora floats, feet 100 px off wall, hands off cable → feet on wall, hands on cable
+- 134 e07_still_asleep: upright sleepers, one cut by left edge → sit/lie, in frame
+- 135 e08_normal: pink figure half cut at left, standing asleep → remove/seat
+- 137 e10_water: earcup under chin; water mixed with Zs → cup on ear, hide Zs, solid stream
+- 141 e14_plug_in: cable into checklist panel, no phone → machine port, phone in hand
+- 142 e15_send: black pole under SEND → finger/hand
+- 143 e16_ring: RIIIING behind caption → above y 950
+- 144 e17_dad_jumps: floating seat-back, head not near ceiling → seat base, head hits ceiling
+- 145 e18_fuel_light: no yoke → add yoke gripped
+- 149 e22_crane_cuffs: no desk → face-down on desk then lift, police each side
+- 150 e23_men_cuffed: 7th man cut at edge, no cuffs, no police, gold sticks through truck → 6 men, cuffs, 1–2 police, open truck
+- 152 e25_call: no tears, Pickle cut right → tears, Pickle in frame
+- 154 e27_medal: medal covers Pickle face → hang from collar
+- 156/158 e29/e31: no police car, invisible seat, no cuffs → car interior + window frame, cuffs
+- 159 e32_again: AGAIN under caption → move up
+- 161 e34_voice: headband floats above hair, table no legs → fix headphones, table legs
+- 164 e37_end: TEST TWO?/SUBSCRIBE on caption → raise above y 930
+- minor 162: lone "T" off-centre while typing
+## 055–109: pending
+## 055–109
+- 058 c17_screen: Dad in plain dark box, head upright, Zs cut, MUTED in caption band → cockpit (windows, yoke, lights), chin on chest, breathing bob, badge up
+- 060 c19_alone: Pickle cut by bottom edge at 15% → move up/in frame
+- 063 c22_walk_home: upright sleepers; Leo+bike overlap sleeping girl; red prop cut bottom-right; "a car is moving" no car → seat/lay sleepers, space Leo
+- 064 c23_headlights: Zs over Leo; Leo clips green car; should be headlight beams sweeping in; tag repeats caption → beams, Zs on driver, clear Leo
+- 067 c26_men_out: men walk through truck → step out from behind, stand in front
+- 068 c27_plug_close: earplug on cheek = third eye → 3/4 head, plug on ear at side
+- 069 c28_into_bank: 4 men bunched at 85% → single file spaced
+- 070 c29_gold: earplugs on face; gold over SECURE floating; legs over wheel → bars in open rear doors / hands
+- 079 d01_run, 080 d02_market: Pickle floats at waist; chaser through fruit seller; no jump → Pickle on ground/under arm, jump arc, route around
+- 081 d03_grab: hand = detached purple bar; headphones fly off at 85%; Pickle vanishes → Nora arm+hand on hood, headphones stay, Pickle in shot
+- 084 d06_aids: dark unreadable → clear pocket close-up, readable hearing aids
+- 086 d08_types, 090 d12_deal: phone at ear but she types; bubble near Leo; static → typing phone held out, bubble tail to her phone, motion
+- 089 d11, 091 d13, 107 d29: no hill/river; tower = white skyscraper vs grey needle w/ red lights in 109 → consistent grey needle on hill across river
+- 092 d14_bridge: guard legs overlap wheels; odd cargo boxes → guards beside trucks, normal trucks
+- 094 d16_ladder: headphones float off head → keep on
+- 095 d17_train: no sleeping driver → driver in cab window with Zs
+- 096 d18_zoo_gate: keeper standing asleep; gate not open → seat keeper, swung-open gates
+- 103 d25_truck: lion not licking window → face+tongue on window
+- 104 d26_fish: lion through truck at 15%; Leo missing from truck → lion outside, Leo inside
+- 105 d27_look_fish: box at mouth = beak; dark empty bg → box at chest, brighten

@@ -43,7 +43,10 @@ def headphones(c, r, f=0, col="f4f4f6", down=0.):
     else:
         c.new_path(); c.arc(hx - f * R * .05, hy - R * .1 + dy, R * 1.06, math.pi * 1.1, math.pi * 1.9); c.set_source_rgb(*C("d8d8de")); c.set_line_width(R * .16); c.stroke()
         ex = hx - f * R * .42
-        c.new_path(); ell(c, ex, hy + R * .1 + dy, R * .3, R * .38); fill(c, C(col)); c.new_path(); ell(c, ex - f * R * .04, hy + R * .1 + dy, R * .17, R * .24); fill(c, C("c8ccd4"))
+        # side cup: DARK shell + white rim + yellow dot (a white cup read as a big white eye)
+        c.new_path(); rrect(c, ex - R * .27, hy - R * .22 + dy, R * .54, R * .66, R * .22); fill(c, C("9a9ea8"))
+        c.new_path(); rrect(c, ex - R * .19, hy - R * .12 + dy, R * .38, R * .46, R * .15); fill(c, C("5a5e68"))
+        c.new_path(); c.rectangle(ex - R * .05, hy - R * .04 + dy, R * .1, R * .3); fill(c, C("f2c230"))
     c.restore()
 
 

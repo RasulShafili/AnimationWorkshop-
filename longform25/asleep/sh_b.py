@@ -1,6 +1,46 @@
 """asleep c04–c06: the fun hour (highway bike, ice cream, World Cup goal) → the news map → Dad's plane (video call, sound OFF) →
 the heist on Main Street (armored truck, orange earplugs, Victor Crane) → Pickle sneezes. Night everywhere."""
 from kit import *
+import copy
+
+OWNER_NG = copy.copy(OWNER); OWNER_NG.extra = {k: v for k, v in OWNER.extra.items() if k != "glasses"}   # glasses read as an "8" on a sleeping face
+
+
+def _rot(px, py, cx, cy, a):
+    sn, co = math.sin(a), math.cos(a); dx, dy = px - cx, py - cy
+    return cx + dx * co - dy * sn, cy + dx * sn + dy * co
+
+
+def headpos(r):
+    """real head centre (draw_char returns it before the torso lean)"""
+    return _rot(*r["head"], *r["hip"], r["lean"])
+
+
+def plug(c, r, f=0, a=1.):
+    """orange foam earplug IN the ear: on the side edge of the head (profile = back edge), never on the face"""
+    hx, hy = headpos(r); R = r["R"]
+    for sd in ((-1, 1) if f == 0 else (-f,)):
+        x = hx + sd * R * .96; y = hy + R * .12
+        c.new_path(); ell(c, x, y, R * .19, R * .23); fill(c, C("1a1a1e"), a)
+        c.new_path(); ell(c, x + sd * R * .02, y, R * .14, R * .18); fill(c, C(ORANGE), a)
+        c.new_path(); ell(c, x + sd * R * .05, y - R * .07, R * .04, R * .05); fill(c, (1, 1, 1), .6 * a)
+        glow(c, x, y, R * .55, ORANGE, .22 * a)
+
+
+def go(F_, ch, x0, x1, t0=0., t1=None, plugs=True, **p):
+    r, x = any_go(F_, ch, x0, x1, t0, t1, plugs=False, **p)
+    if plugs: plug(F_.c, r, 1 if x1 >= x0 else -1)
+    return r, x
+
+
+def man(F_, ch, x, y=YF, p=None, h=None):
+    p = dict(p or {}); r = crane_man(F_, ch, x, y, p, h, plugs=0); plug(F_.c, r, p.get("face", 0)); return r
+
+
+def owner_asleep(F_, x=1760, y=1080):
+    """ice cream man asleep behind his counter: bent forward, forearms on the counter top, head down on them (profile, eyes shut)"""
+    br = .02 * math.sin(F_.t * 1.6)
+    return F_.ch(OWNER_NG, x, y, dict(face=-1, blink=1, expr="tired", mouth="small", lean=-.7 + br * .5, tilt=.3 + br, la=(2.0, .3), ra=(2.2, .2)))
 
 
 def night(F_, a=.22): tint(F_, (.05, .08, .2), a)
@@ -71,29 +111,51 @@ def c02_highway(F):
 
 @S("c04_n1", "sundae")
 def c03_sundae(F):
-    """ice cream shop: Leo stacks a sundae taller than his head; the owner snores face-down on the counter"""
-    c = F.set("icecream_shop", (1300, 700, 1.5), (1320, 680, 1.6))
-    sleeper(F, OWNER, 1750, YF, "stand", -1, p=dict(lean=-.35, tilt=-.9, la=(1.4, .3), ra=(1.3, .4)))
-    c.new_path(); rrect(c, 1450, 860, 900, 220, 10); fill(c, C("f4f4f8")); c.rectangle(1450, 860, 900, 20); fill(c, C("d86a9a"))   # counter front
-    hgt = lerp(60, 520, ramp(F.u, 0, F.D * .8)); bx = 1180
-    c.new_path(); c.move_to(bx - 80, 860); c.line_to(bx + 80, 860); c.line_to(bx + 50, 800); c.line_to(bx - 50, 800); fill(c, C("c8e4f4"), .8)
+    """ice cream shop: Leo stacks a sundae taller than his head in a glass on the counter; the owner snores face-down on the counter"""
+    c = F.set("icecream_shop", (1300, 700, 1.5), (1330, 690, 1.55))
+    r = owner_asleep(F)
+    counter(c, 1090, 2400)
+    hx, hy = headpos(r); zz(c, hx + 40, hy - 70, F.t, 1.1)
+    hgt = lerp(60, 270, ramp(F.u, 0, F.D * .8)); sundae(c, 1270, 860, hgt)
+    leo(F, 1010, YF, dict(face=0, expr="neutral", mouth="grin", look=(.9, -.5), ra=(2.3, .5)))
+
+
+def counter(c, x0, x1, top=860):
+    c.new_path(); rrect(c, x0, top, x1 - x0, 1100 - top + 120, 10); fill(c, C("f4f4f8"))
+    for k in range(int((x1 - x0) / 90)): c.rectangle(x0 + 30 + k * 90, top + 50, 40, 400); fill(c, C("f8d8e4"), .6)
+    c.rectangle(x0 - 10, top - 4, x1 - x0 + 20, 22); fill(c, C("d86a9a"))
+
+
+def sundae(c, bx, top, hgt):
+    """tall sundae in a footed glass standing on the counter top (y = top)"""
+    c.new_path(); ell(c, bx, top - 6, 60, 10); fill(c, C("c8e4f4"), .9)                 # foot
+    c.rectangle(bx - 9, top - 60, 18, 56); fill(c, C("c8e4f4"), .9)                       # stem
+    c.new_path(); c.move_to(bx - 85, top - 150); c.line_to(bx + 85, top - 150); c.curve_to(bx + 80, top - 70, bx + 30, top - 58, bx, top - 58)
+    c.curve_to(bx - 30, top - 58, bx - 80, top - 70, bx - 85, top - 150); fill(c, C("dceefa"), .85)                       # bowl
+    c.save(); c.new_path(); c.move_to(bx - 85, top - 150); c.line_to(bx + 85, top - 150); c.curve_to(bx + 80, top - 70, bx + 30, top - 58, bx, top - 58)
+    c.curve_to(bx - 30, top - 58, bx - 80, top - 70, bx - 85, top - 150); c.clip(); c.rectangle(bx - 90, top - 120, 180, 70); fill(c, C("7a4a30"), .7); c.restore()
     cols = ["f8f0d8", "7a4a30", "9ae8c8", "e86a8a", "f8b840", "c8a0e8", "f4e070"]
-    for k in range(int(hgt / 70) + 1):
-        y = 800 - k * 70; c.new_path(); c.arc(bx + 6 * math.sin(k * 1.3), y - 30, 62, 0, 7); fill(c, C(cols[k % 7]))
-    c.new_path(); c.arc(bx, 800 - hgt - 40, 16, 0, 7); fill(c, C("e83a3a"))
-    leo(F, 940, YF, dict(face=1, expr="happy", ra=(2.2, .8)))
+    n = int(hgt / 66) + 1
+    for k in range(n):
+        y = top - 160 - k * 66; c.new_path(); c.arc(bx + 6 * math.sin(k * 1.3), y, 64, 0, 7); fill(c, C(cols[k % 7]))
+        c.new_path(); c.arc(bx + 6 * math.sin(k * 1.3) - 20, y - 22, 14, 0, 7); fill(c, (1, 1, 1), .35)
+    yt = top - 160 - (n - 1) * 66
+    c.new_path(); c.move_to(bx - 50, yt - 40); c.curve_to(bx - 20, yt - 90, bx + 20, yt - 90, bx + 50, yt - 40); fill(c, (1, 1, 1))    # cream
+    c.new_path(); c.arc(bx, yt - 92, 16, 0, 7); fill(c, C("e83a3a")); line(c, [(bx, yt - 106), (bx + 10, yt - 130)], C("3a8a3a"), 3)
+    line(c, [(bx - 82, top - 150), (bx - 60, top - 70)], (1, 1, 1, .6), 4)                # glass shine
 
 
 @S("c04_n1", "note.")
 def c04_note(F):
-    """close: a sticky note on the snoring owner's bald head: SORRY. I OWE YOU $12 — LEO"""
-    c = F.set("icecream_shop", (1700, 700, 2.6))
-    r = sleeper(F, OWNER, 1750, YF, "stand", -1, p=dict(lean=-.35, tilt=-.9, la=(1.4, .3), ra=(1.3, .4)))
-    c.new_path(); rrect(c, 1450, 860, 900, 220, 10); fill(c, C("f4f4f8"))
-    hx, hy = r["head"]; R = r["R"]; q = ramp(F.u, .2, .6)
-    c.save(); c.translate(hx, hy - R * .9 - 200 * (1 - q)); c.rotate(-.12)
-    c.new_path(); rrect(c, -110, -80, 220, 160, 6); fill(c, C("fff27a"))
-    font(c, 26); text(c, "SORRY.", -90, -36, INK); font(c, 22); text(c, "I OWE YOU $12", -90, 4, INK); text(c, "— LEO", -90, 46, C("c83a2a")); c.restore()
+    """close: a sticky note on the back of the snoring owner's bald head: SORRY. I OWE YOU $12 — LEO (face stays clear)"""
+    c = F.set("icecream_shop", (1720, 700, 2.6))
+    r = owner_asleep(F)
+    counter(c, 1090, 2400)
+    hx, hy = headpos(r); R = r["R"]; q = ramp(F.u, .2, .6)
+    zz(c, hx - 30, hy - 120, F.t, 1.0)
+    c.save(); c.translate(hx + R * .45 + 95, hy - R * .75 - 42 - 160 * (1 - q)); c.rotate(.22)
+    c.new_path(); rrect(c, -95, -66, 190, 132, 6); fill(c, C("fff27a")); c.rectangle(-95, -66, 190, 22); fill(c, C("f4e060"))
+    font(c, 24); text(c, "SORRY.", -78, -16, INK); font(c, 19); text(c, "I OWE YOU $12", -78, 16, INK); text(c, "— LEO", -78, 48, C("c83a2a")); c.restore()
 
 
 # ================================================================ c04_n2 the World Cup goal
@@ -122,8 +184,8 @@ def c07_goal(F):
     sleeper(F, extra(47, 400), 1840, YF + 40, "slump", 1)
     k = ramp(F.u, .2, .45)
     leo(F, 1150, YF + 40, dict(face=1, expr="determined", rl=(-.9 * pulse(F.u, .3, .3) + .2, .3), la=(1.0, .4), ra=(-.5, .4)), 380)
-    bx = lerp(1260, 2200, ramp(F.u, .4, 1.0)); by = YF + 20 - 180 * math.sin(math.pi * ramp(F.u, .4, 1.0))
-    football(c, min(bx, 2240), by, 28, F.t * 12)
+    q = ramp(F.u, .4, 1.0); bx = lerp(1260, 2060, q); by = YF - 60 * q - 200 * math.sin(math.pi * q * .8)
+    football(c, bx, by, 28, F.t * 12 * (1 - q))
 
 
 # ================================================================ c04_leo4 GOAL — silence
@@ -157,23 +219,31 @@ def _news_on_screen(c, x, y, w, h, t):
 
 @S("c04_n3", "anchor")
 def c10_anchor(F):
-    """TV studio: the news anchor asleep face-down on his desk, papers everywhere, ON AIR light still on"""
+    """TV studio: the news anchor asleep face-down on his desk (head on his folded arms), papers everywhere, Zs rising from him"""
     c = F.set("tv_studio", (1200, 760, 1.5), (1200, 760, 1.6))
     world_map(c, 800, 380, 800, 380, F.t)
-    q = dict(face=0, sit=1, blink=1, expr="tired", lean=0, tilt=.7, la=(.6, 1.6), ra=(.6, 1.6))
-    r = F.ch(NEWSM, 1200, YF, q)
-    c.new_path(); rrect(c, 850, 860, 700, 240, 12); fill(c, C("2a3a6a")); c.rectangle(850, 860, 700, 20); fill(c, C("4a5a9a"))
-    for k in range(4): c.save(); c.translate(1000 + k * 120, 856); c.rotate(.2 * (k - 1.5)); c.rectangle(-50, -6, 100, 10); fill(c, C("f4f4f4")); c.restore()
-    zz(c, r["head"][0] + 50, r["head"][1] - 80, F.t, 1.1)
+    top = 860; br = .02 * math.sin(F.t * 1.6)
+    q = dict(face=0, blink=1, expr="tired", mouth="small", tilt=.55 + br, la=(.3, .2), ra=(.3, .2))
+    g = geo(NEWSM, 1200, YF, q); dy = (top - 22) - (g["head"][1] + g["R"] * .75)      # chin just above the forearms
+    c.save(); c.rectangle(0, 0, 2400, top + 2); c.clip(); r = F.ch(NEWSM, 1200, YF + dy, q); c.restore()
+    c.new_path(); ell(c, 1200, top - 30, 125, 58); fill(c, NEWSM.top); c.new_path(); ell(c, 1200, top - 62, 30, 22); fill(c, C("d8d8dc"))   # slumped shoulders
+    c.new_path(); rrect(c, 850, top, 700, 240, 12); fill(c, C("2a3a6a")); c.rectangle(850, top, 700, 20); fill(c, C("4a5a9a"))
+    for k in range(4): c.save(); c.translate(960 + k * 160 + (40 if k > 1 else 0), top - 4); c.rotate(.15 * (k - 1.5)); c.rectangle(-50, -6, 100, 10); fill(c, C("f4f4f4")); c.restore()
+    for sd in (-1, 1):                                                                  # folded forearms lying on the desk top
+        c.new_path(); rrect(c, 1200 + (-175 if sd < 0 else 0), top - 38, 175, 38, 19); fill(c, mix(NEWSM.top, (0, 0, 0), .15) if sd < 0 else NEWSM.top)
+        c.new_path(); c.arc(1200 + sd * 178, top - 19, 19, 0, 7); fill(c, INK)
+    hx, hy = r["head"]; R = r["R"]
+    c.save(); c.new_path(); c.arc(hx, hy - R * .1, R * 1.6, 0, 7); c.clip(); F.ch(NEWSM, 1200, YF + dy, q); c.restore()   # head back over the arms
+    zz(c, hx + R * .9, hy - R * .6, F.t, .9)
 
 
 @S("c04_n3", "map.")
 def c11_map(F):
     """full-screen live map: cities switch to ASLEEP one by one"""
     c = F.dark((.03, .04, .08))
-    world_map(c, 160, 140, 1600, 800, F.t, asleep=1.)
-    c.new_path(); rrect(c, 160, 960, 1600, 70, 10); fill(c, C("d83a3a"))
-    font(c, 40); text(c, "LIVE  ·  EVERY CITY ON EARTH WENT QUIET AT 7:02 PM", 190, 1010, (1, 1, 1))
+    world_map(c, 200, 70, 1520, 760, F.t, asleep=1.)
+    c.new_path(); rrect(c, 200, 850, 1520, 72, 10); fill(c, C("d83a3a"))
+    font(c, 40); text(c, "LIVE  ·  EVERY CITY ON EARTH WENT QUIET AT 7:02 PM", 230, 900, (1, 1, 1))
 
 
 # ================================================================ c05_n1 planes — Dad
@@ -181,14 +251,14 @@ def c11_map(F):
 def c12_ticker(F):
     """the red ticker: PLANES IN THE AIR 9,000 · EVERY PILOT ASLEEP; little plane icons fill the map"""
     c = F.dark((.03, .04, .08))
-    world_map(c, 160, 80, 1600, 760, F.t, label=False)
+    world_map(c, 200, 40, 1520, 720, F.t, label=False)
     r = random.Random(3); n = int(ramp(F.u, .3, 2.5) * 60)
     for k in range(n):
-        px, py = 200 + r.uniform(0, 1500), 120 + r.uniform(0, 680)
+        px, py = 240 + r.uniform(0, 1440), 70 + r.uniform(0, 660)
         c.save(); c.translate(px, py); c.rotate(r.uniform(0, 6.3)); c.new_path(); c.move_to(0, -14); c.line_to(5, 10); c.line_to(-5, 10); fill(c, C("ffcc3a")); c.restore()
-    c.new_path(); rrect(c, 0, 880, W, 110, 0); fill(c, C("d83a3a"))
-    font(c, 54); text(c, f"PLANES IN THE AIR: {int(9000 * ramp(F.u, .3, 2.5)):,}", 80, 955, (1, 1, 1))
-    if F.u > lt(F, "c05_n1", "every"): text(c, "· EVERY PILOT ASLEEP", 1020, 955, C("fff27a"))
+    c.new_path(); rrect(c, 0, 790, W, 104, 0); fill(c, C("d83a3a"))
+    font(c, 54); text(c, f"PLANES IN THE AIR: {int(9000 * ramp(F.u, .3, 2.5)):,}", 80, 862, (1, 1, 1))
+    if F.u > lt(F, "c05_n1", "every"): text(c, "· EVERY PILOT ASLEEP", 1020, 862, C("fff27a"))
 
 
 @S("c05_n1", "stomach")
@@ -228,17 +298,37 @@ def c16_call(F):
 
 @S("c05_n3", "video")
 def c17_screen(F):
-    """the phone screen: video call, MUTED icon — Dad asleep in the cockpit, head on his chest"""
+    """the phone screen: video call, MUTED badge up top — Dad asleep in the cockpit, chin on his chest, breathing"""
     c = F.dark((.03, .03, .05))
-    c.new_path(); rrect(c, 640, 40, 640, 1000, 60); fill(c, C("111318"))
-    c.save(); c.new_path(); rrect(c, 670, 110, 580, 820, 30); c.clip()
-    c.rectangle(670, 110, 580, 820); fill(c, C("1a1e28"))
-    g = geo(DAD, 960, 1140, dict(face=0, sit=1, blink=1, expr="tired", tilt=.55), 900)
-    draw_char(c, DAD, 960, 1140, 900, dict(face=0, sit=1, blink=1, expr="tired", tilt=.55 + .02 * math.sin(F.t * 1.6)), F.t)
-    zz(c, g["head"][0] + 120, g["head"][1] - 160, F.t, 2)
-    c.restore()
-    c.new_path(); c.arc(960, 990, 40, 0, 7); fill(c, C("d83a3a")); font(c, 26); text(c, "MUTED", 920, 1060, (1, 1, 1, .8))
-    font(c, 30); text(c, "DAD", 930, 160, (1, 1, 1))
+    c.new_path(); rrect(c, 640, 30, 640, 960, 60); fill(c, C("111318"))
+    X, Y, Wd, Hd = 670, 100, 580, 820
+
+    def cast(c_):
+        br = math.sin(F.t * 1.6); rr = random.Random(2)
+        for px, pw in ((560, 300), (900, 330)):                                           # windscreen panes: night sky over the sea
+            c_.save(); c_.new_path(); rrect(c_, px, 478, pw, 84, 18); c_.clip()
+            g = cairo.LinearGradient(0, 478, 0, 562); g.add_color_stop_rgb(0, *C("0a1030")); g.add_color_stop_rgb(.7, *C("2a3a6a")); g.add_color_stop_rgb(.71, *C("1a2a48")); g.add_color_stop_rgb(1, *C("0a1424"))
+            c_.set_source(g); c_.paint()
+            for _ in range(25): c_.new_path(); c_.arc(px + rr.uniform(0, pw), 482 + rr.uniform(0, 50), rr.uniform(1, 3), 0, 7); fill(c_, (1, 1, 1), rr.uniform(.4, .9))
+            c_.restore(); c_.new_path(); rrect(c_, px, 478, pw, 84, 18); c_.set_source_rgb(*C("3a3e48")); c_.set_line_width(14); c_.stroke()
+        c_.new_path(); c_.arc(1120, 500, 14, 0, 7); fill(c_, C("f4f0d8"))
+        plane_seat(c_, 760, 1330, 640, "3a3e48")
+        r = draw_char(c_, DAD, 760, 1330 + 3 * br, 640, dict(face=1, sit=1, blink=1, expr="tired", mouth="small", tilt=.95 + .03 * br,
+                                                              la=(.55, .9), ra=(.45, 1.0), noshadow=1), F.t)
+        yk = (1010, 1040)                                                                 # control yoke in front of him
+        line(c_, [(yk[0] + 120, 1400), (yk[0] + 40, yk[1] + 20)], C("3a3e48"), 26)
+        c_.new_path(); rrect(c_, yk[0] - 20, yk[1] - 10, 90, 34, 14); fill(c_, C("2a2e38"))
+        for sd in (-1, 1): c_.new_path(); rrect(c_, yk[0] - 26 + (0 if sd < 0 else 80), yk[1] - 60, 26, 90, 12); fill(c_, C("2a2e38"))
+        for k in range(6):                                                                # blinking panel lights
+            on = (int(F.t * 2 + k * .7) % 2) == 0
+            c_.new_path(); c_.arc(1120 + k * 40, 600 + (k % 2) * 30, 9, 0, 7); fill(c_, C(["e84a3a", "4ae88a", "e8c040"][k % 3]), 1 if on else .25)
+        zz(c_, r["head"][0] + 90, r["head"][1] - 60, F.t, 1.6)
+    mini_scene(c, X, Y, Wd, Hd, "cockpit", cast, (880, lerp(830, 815, F.p), lerp(3.05, 3.3, F.p)))
+    c.new_path(); rrect(c, X, Y, Wd, 76, 0); fill(c, (0, 0, 0), .45)
+    font(c, 30); text(c, "DAD", X + 26, Y + 50, (1, 1, 1)); font(c, 20); text(c, "VIDEO  " + f"{int(F.u) // 60:02d}:{int(F.u) % 60:02d}", X + 110, Y + 48, (1, 1, 1, .7))
+    c.new_path(); rrect(c, X + Wd - 190, Y + 18, 170, 42, 21); fill(c, C("d83a3a"))
+    line(c, [(X + Wd - 168, Y + 30), (X + Wd - 150, Y + 48)], (1, 1, 1), 4); line(c, [(X + Wd - 168, Y + 48), (X + Wd - 150, Y + 30)], (1, 1, 1), 4)
+    font(c, 24); text(c, "MUTED", X + Wd - 134, Y + 48, (1, 1, 1))
 
 
 # ================================================================ c05_leo5 wake up, Dad
@@ -254,10 +344,10 @@ def c18_shout_phone(F):
 @S("c05_n4")
 def c19_alone(F):
     """huge pull-out: Leo alone in the middle of the stadium, 90,000 asleep around him"""
-    z = lerp(2.2, 1.0, ease(F.p)); c = F.set("stadium_lit", (1200, lerp(YF - 200, 700, ease(F.p)), z))
+    z = lerp(2.2, 1.0, ease(F.p)); c = F.set("stadium_lit", (1200, lerp(YF - 110, 780, ease(F.p)), z))
     sleeping_stands(F, 560, 2, 9, 200)
-    leo(F, 1200, YF + 80, dict(face=0, expr="sad"), 330)
-    pickle(c, 1320, YF + 80, .5, -1, F.t)
+    leo(F, 1200, YF + 40, dict(face=0, expr="sad"), 330)
+    pickle(c, 1300, YF + 40, .42, -1, F.t)
 
 
 @S("c05_n4", "battery")
@@ -288,23 +378,40 @@ def _stars_s(c, t):
 
 
 # ================================================================ c06_n1 a car is moving
+def beams(c, ox, t, a=1., L=1300):
+    """two headlight cones from a car off-screen right, sweeping slowly"""
+    sw = .10 * math.sin(t * 2.2)
+    for k, oy in enumerate((1010, 1050)):
+        an = math.pi + (-.10 + k * .06) + sw; hw = .16
+        p1 = (ox + L * math.cos(an - hw), oy + L * math.sin(an - hw)); p2 = (ox + L * math.cos(an + hw), oy + L * math.sin(an + hw))
+        g = cairo.LinearGradient(ox, oy, ox - L, oy); g.add_color_stop_rgba(0, 1, .96, .78, .45 * a); g.add_color_stop_rgba(1, 1, .96, .78, 0)
+        c.new_path(); c.move_to(ox, oy); c.line_to(*p1); c.line_to(*p2); c.close_path(); c.set_source(g); c.fill()
+        glow(c, ox, oy, 90, "fff4c8", .8 * a)
+
+
 @S("c06_n1")
 def c22_walk_home(F):
-    """Main Street: Leo pushes his bike home through the sleeping crowd"""
-    c = F.set("main_street", (900, 780, 1.3), (1000, 780, 1.35))
-    sleep_crowd(F, [500, 1500, 1800], YF, seed=41, h=330, kinds=["stand", "lean", "slump"])
-    x = lerp(300, 900, F.p); bike(c, x + 90, YF, 1.17, 1, None, F.t, 0, F.t * 4)
-    leo_go(F, 300, 900, 0, F.D, expr="sad")
+    """Main Street: Leo pushes his bike home past sleepers slumped on the bank steps and lying on the sidewalk; at the end headlights sweep in"""
+    c = F.set("main_street", (900, 780, 1.3), (1060, 780, 1.35))
+    sleeper(F, extra(411, 330), 1270, 1020, "slump", -1, 330, seed=1)                  # sitting asleep on the bank steps
+    sleeper(F, extra(413, 330), 1530, 1020, "slump", -1, 330, seed=3, z=False)              # second sleeper on the steps
+    x = lerp(280, 820, F.p); bike(c, x + 90, YF, 1.17, 1, None, F.t, 0, F.t * 4)
+    leo_go(F, 280, 820, 0, F.D, expr="sad")
+    q = ramp(F.p, .6, 1.)
+    if q > 0:                                                                             # "a car is moving": its nose rolls in from the right, lamps on
+        from props import car
+        cx = lerp(1990, 1800, q); car(c, cx, YF + 20, 1.2, -1, "8a2a2a", F.t, 40)
+        beams(c, cx - 250, F.t, 1.7 * q, 1100)
 
 
 @S("c06_n1", "moving.")
 def c23_headlights(F):
-    """headlights sweep across the sleepers; Leo ducks behind a parked car"""
+    """headlight beams sweep in from the right across the sleepers; Leo ducks behind a parked car (car between him and the light)"""
     c = F.set("main_street", (1200, 800, 1.3))
-    car_sleeper(c, 900, YF + 10, 1.2, 1, "4ab06a", F.t)
-    leo(F, 1100, YF, dict(face=1, kneel=1, expr="shock"))
-    glow(c, 2400 - 600 * F.p, 1000, 500, "fff4c8", .4)
-    c = F.screen(); stamp(c, "A CAR IS MOVING", fade_in(F.u, .2), "ffcc3a", 160)
+    sleeper(F, extra(415, 330), 1560, 1020, "slump", -1, 330, seed=2, z=False)
+    car_sleeper(c, 1150, YF + 10, 1.2, 1, "4ab06a", F.t)
+    beams(c, 2150 - 260 * ease(F.p), F.t)                                                # the moving car's lamps, beams sweeping
+    leo(F, 720, YF, dict(face=1, kneel=1, expr="shock", look=(1, -.2)))
 
 
 @S("c06_n1", "armored")
@@ -326,40 +433,43 @@ def c25_truck_bank(F):
 # ================================================================ c06_n2 six men, orange earplugs, gold
 @S("c06_n2")
 def c26_men_out(F):
-    """six men in black jump out of the truck"""
-    c = F.set("main_street", (1250, 780, 1.25))
-    armored_truck(c, 1500, YF + 40, .95, -1, F.t, doors=1)
-    for k in range(6):
-        t0 = .2 + k * .25; x0 = 1900; x1 = 700 + k * 150
-        any_go(F, MEN[k % 2], x0, x1, t0, t0 + 1.4, plugs=True) if F.u > t0 else None
+    """six men in black step out from behind the armored truck (rear doors open) and line up in front of it"""
+    c = F.set("main_street", (1300, 780, 1.25))
+    for k in range(6):                                                                    # walk on the far side of the truck, then step out past its nose
+        t0 = .2 + k * .25; x1 = 640 + k * 130
+        if F.u > t0: go(F, MEN[k % 2], 2150, x1, t0, t0 + 1.4, y=YF)
+    armored_truck(c, 1750, YF + 40, .95, -1, F.t, doors=1)
 
 
 @S("c06_n2", "orange")
 def c27_plug_close(F):
-    """close on a man's ear: bright orange earplug, glowing"""
+    """close on a man's head in profile: bright orange earplug pushed into his ear on the side of the head"""
     c = F.set("main_street", (1200, YF - 330, 3.2))
-    crane_man(F, MAN1, 1200, YF, dict(face=-1, expr="smug"))
-    c = F.screen(); tag(c, 1150, 300, "EARPLUGS", ORANGE, fade_in(F.u, .3))
+    man(F, MAN1, 1200, YF, dict(face=1, expr="smug", look=(1, 0)))
+    c = F.screen(); tag(c, 700, 300, "EARPLUGS", ORANGE, fade_in(F.u, .3))
 
 
 @S("c06_n2", "walk")
 def c28_into_bank(F):
-    """the men stroll up the bank steps like they own it, past a sleeping guard"""
+    """the men stroll up to the bank door in single file, spaced out, past a sleeping guard"""
     c = F.set("main_street", (1150, 780, 1.25), (1150, 760, 1.3))
-    sleeper(F, GUARD, 950, YF - 60, "slump", 1)
-    for k in range(4): any_go(F, MEN[k % 2], 1600 + k * 120, 1150 + k * 30, 0, F.D, y=YF - 70 + k * 10, plugs=True)
+    sleeper(F, GUARD, 850, YF - 60, "slump", 1)
+    for k in range(4): go(F, MEN[k % 2], 1700 + k * 200, 1180 + k * 170, 0, F.D, y=YF - 70)
 
 
 @S("c06_n2", "gold")
 def c29_gold(F):
-    """a chain of men carrying gold bars down the steps into the truck"""
+    """men carry gold bars in both hands from the bank to the open rear doors of the truck, where more bars are stacked"""
     c = F.set("main_street", (1350, 780, 1.25))
-    armored_truck(c, 1800, YF + 40, .95, -1, F.t, doors=1)
-    gold_bars(c, 2000, YF - 60, 6, 1.2)
+    tx = 1930; armored_truck(c, tx, YF + 40, .95, 1, F.t, doors=1)
+    rx = tx - 340 * .95                                                                   # rear opening (cut-away): dark cargo hold with stacked bars
+    c.rectangle(rx + 4, YF + 40 - 312, 118, 220); fill(c, C("1a1e1a")); c.rectangle(rx + 4, YF + 40 - 96, 118, 8); fill(c, C("3a3e3a"))
+    gold_bars(c, rx + 63, YF + 40 - 96, 6, .62); gold_bars(c, rx + 63, YF + 40 - 140, 3, .62)
     for k in range(3):
-        x = lerp(1150, 1650, ((F.u * .4 + k / 3) % 1)); f = 1
-        r = any_go(F, MEN[k % 2], x, x, 0, 0, plugs=True, la=(1.2, .9), ra=(1.2, .9))[0]
-        hx, hy = r["hands"]["ra"]; gold_bars(c, hx + 10, hy + 10, 2, 1.)
+        x0 = 880 + k * 175
+        r = go(F, MEN[k % 2], x0, x0 + 120, 0, F.D, la=(1.15, .95), ra=(1.25, .85))[0]
+        (ax, ay), (bx_, by_) = r["hands"]["la"], r["hands"]["ra"]
+        gold_bars(c, (ax + bx_) / 2 + 30, max(ay, by_) + 16, 2, .9)
 
 
 # ================================================================ c06_n3 Victor Crane
@@ -369,14 +479,14 @@ def c30_black_car(F):
     c = F.set("main_street", (900, 780, 1.4))
     from props import car
     car(c, 700, YF + 10, 1.3, 1, "1a1a20", F.t, 0)
-    any_go(F, CRANE, 800, 1050, .6, F.D, plugs=True, expr="smug")
+    go(F, CRANE, 800, 1050, .6, F.D, expr="smug")
 
 
 @S("c06_n3", "victor")
 def c31_crane_card(F):
     """close: Crane smiles at the bank, adjusting his cuffs; name card"""
     c = F.set("main_street", (1150, YF - 300, 2.4), (1150, YF - 300, 2.55))
-    crane_man(F, CRANE, 1150, YF, dict(face=0, expr="smug", la=(1.1, 1.8), ra=(.9, 1.7)))
+    man(F, CRANE, 1150, YF, dict(face=0, expr="smug", la=(1.1, 1.8), ra=(.9, 1.7)))
     c = F.screen(); name_card(c, 1300, 640, "VICTOR CRANE", "OWNER, CRANE TELECOM", ORANGE, fade_in(F.u, .2))
 
 
@@ -397,8 +507,8 @@ def c32_towers(F):
 def c33_speech(F):
     """Crane spreads his arms to his men on the bank steps"""
     c = F.set("main_street", (1150, 760, 1.3), (1150, 740, 1.42))
-    crane_man(F, CRANE, 1150, YF - 60, dict(face=0, expr="smug", la=(2.3, .3), ra=(2.3, .3)))
-    for k, x in enumerate((700, 860, 1440, 1600)): crane_man(F, MEN[k % 2], x, YF + 10, dict(face=1 if x < 1150 else -1, expr="smug"))
+    man(F, CRANE, 1150, YF - 60, dict(face=0, expr="smug", la=(2.3, .3), ra=(2.3, .3)))
+    for k, x in enumerate((700, 860, 1440, 1600)): man(F, MEN[k % 2], x, YF + 10, dict(face=1 if x < 1150 else -1, expr="smug"))
 
 
 @S("c06_crane1", "banks")
@@ -441,6 +551,6 @@ def c37_get_him(F):
     c = F.set("main_street", (1250, 780, 1.25), (1250, 760, 1.32))
     gt = F.u > lt(F, "c06_crane2", "get"); q = dict(face=-1, expr="angry" if gt else "smug")
     if gt: q["ra"] = (1.6, .1)
-    crane_man(F, CRANE, 1400, YF - 60, q)
-    for k, x in enumerate((1700, 1850, 2000)): crane_man(F, MEN[k % 2], x, YF + 10, dict(face=-1, expr="angry"))
+    man(F, CRANE, 1400, YF - 60, q)
+    for k, x in enumerate((1700, 1850, 2000)): man(F, MEN[k % 2], x, YF + 10, dict(face=-1, expr="angry"))
     leo(F, 780, YF, dict(face=1, expr="shock")); pickle(c, 640, YF, .6, 1, F.t)

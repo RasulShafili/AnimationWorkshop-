@@ -51,3 +51,4 @@
 - [See-IQ long video](seeiq-project.md) — "See Everyone's IQ" finished 2026-12-06 (8:54), package in YouTube_uzun_videolar/seeiq, nothing posted
 - [Timecoin long video](timecoin-project.md) — "What If Time Became Money?" finished 2026-12-07 (7:57), POSTED by owner 2026-12-07
 - [Done topics](done-topics.md) — ls ~/Desktop/YouTube_uzun_videolar titles before proposing ideas; 'hear thoughts' already made
+- [Asleep long video](asleep-project.md) — "Everyone Fell Asleep Except You" built 2026-12-07 (9:15), package in YouTube_uzun_videolar/asleep, nothing posted

@@ -568,3 +568,13 @@ Owner review of "reaction" (2026-12-05, "əladır" + 6 small errors) — check t
 - tag()/ring_readout now clamp themselves inside the frame; never place pills at x < 150 by hand.
 - Elderly extras: kit.old_x(i, h) (grey/white hair, age .85, kind man/woman). "Old people" lines must show them.
 - QA loop that worked: 3 subagents on 640-px sheets → FIXLIST.md → fix → re-QA ONLY the changed shots (2 rounds) → force re-render.
+
+## Lessons from asleep (2026-12-07)
+- Parallel fixing worked: after QA, one fix subagent PER shot file (sh_a/b/c/d), each forbidden to edit shared libs (local helpers only),
+  each verifying its own fNNN frames; then one fresh QA subagent over all overview pages; then SendMessage the round-2 list back to the
+  same fixers (they keep context). ~75 fixes in ~1 h.
+- Recurring first-pass errors: **sleepers standing upright with closed eyes** (sit/slump/lie them on benches, kerbs, steps, against poles),
+  a carried dog floating at the hip (belly on the near hand), face-down sleepers hovering above the counter/desk, a pulled-down headphone band
+  crossing the face (band behind the head, cups at the collar), tickers/badges in the caption band, earplugs on the cheek (must sit at the ear).
+- **Side-view headphone cups must not be white** — a white/light disc on a black head reads as a third eye. Use a grey shell + dark pad (kit.headphones).
+- A place named in the line must be visible (stairs for "downstairs", the car for "a car is moving", the tower's top for "red lights on top").
