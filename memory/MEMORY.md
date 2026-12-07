@@ -52,3 +52,4 @@
 - [Timecoin long video](timecoin-project.md) — "What If Time Became Money?" finished 2026-12-07 (7:57), POSTED by owner 2026-12-07
 - [Done topics](done-topics.md) — ls ~/Desktop/YouTube_uzun_videolar titles before proposing ideas; 'hear thoughts' already made
 - [Asleep long video](asleep-project.md) — "Everyone Fell Asleep Except You" built 2026-12-07 (9:15), package in YouTube_uzun_videolar/asleep, nothing posted
+- [Strength long video](strength-project.md) — "Strength Doubled Every Day" finished 2026-12-08 (8:58), package in YouTube_uzun_videolar/strength, nothing posted

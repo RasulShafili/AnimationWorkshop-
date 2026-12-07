@@ -16,20 +16,20 @@ YF = 1120
 
 # ---------------------------------------------------------------- cast (black heads = house style; mixed cast)
 OWEN = Ch("OWEN", 350, "d83a3a", "b02a2a", "2c3550", "f2f2f2", "messy", "6a4024", kind="boy", extra={"hoodie": 1})
-TESS = Ch("TESS", 340, "3a9a5a", "2a7a44", "2b2440", "f4f4f4", "pony", "1e1410", kind="girl", extra={"jacket": 1, "glasses": 1})
+TESS = Ch("TESS", 340, "3a9a5a", "2a7a44", "2b2440", "f4f4f4", "braids", "1e1410", kind="girl", extra={"jacket": 1, "glasses": 1})
 MIA = Ch("MIA", 235, "f2c94c", "d8a838", "f2c94c", "e85a7a", "pigtails", "6a4024", sleeves="short", kind="girl", headk=1.32, extra={"skirt": "f2c94c"})
 MOM = Ch("MOM", 385, "6ab8c8", "4a98a8", "6ab8c8", "f4f4f4", "bun", "6a3a22", kind="woman")
 DAD = Ch("DAD", 400, "f08a2c", "d06a1a", "2e3240", "3a2a20", "short", "4a2e1e", kind="man", extra={"cap": "f2b020", "beard": "4a2e1e", "beard_k": .5})
 DAD_HOME = Ch("DAD", 400, "4a7a9a", "3a6a8a", "2e3240", "3a2a20", "short", "4a2e1e", kind="man", extra={"beard": "4a2e1e", "beard_k": .5})
-DANTE = Ch("DANTE", 400, "23242a", "1a1a20", "3a3a44", "f4f4f4", "short", "1a1a1a", sleeves="short", kind="boy")
-HALE = Ch("HALE", 405, "5a6a3a", "4a5a2a", "4a5a2a", "1a1a1a", "short", "a8a8a8", kind="man", extra={"cap": "4a5a2a", "beard": "e8e8e8", "beard_k": 1.})
+DANTE = Ch("DANTE", 440, "4a4e5a", "3a3e48", "2a2a34", "f4f4f4", "buzz", "5a5a64", sleeves="short", kind="boy")
+HALE = Ch("HALE", 405, "8a7a52", "6e6040", "6e6040", "1a1a1a", "short", "a8a8a8", kind="man", extra={"officer": "6e6040", "mous": "d8d8d8", "medals": 1, "tie": "3a3a2a"})
 SOLDIER = Ch("SOLDIER", 400, "6a7a48", "5a6a3a", "5a6a3a", "2a2a20", "short", "1a1a1a", kind="man", extra={"cap": "5a6a3a"})
 COACH = Ch("COACH", 395, "2a4ab0", "1e3a90", "2a2a34", "f4f4f4", "bald", "1a1a1a", kind="man", extra={"cap": "d83a3a"})
 REPORTER = Ch("REPORTER", 380, "c84a6a", "a83a5a", "2a2a34", "2a2a2e", "bun", "3a2416", kind="woman", extra={"jacket": 1})
 NEWSM = Ch("NEWS", 395, "2a4ab0", "1e3a90", "2a2a34", "2a2a2e", "short", "2a1c14", kind="man", extra={"jacket": 1, "tie": "d83a3a"})
 SAILOR = Ch("SAILOR", 395, "f4f4f6", "d8dce4", "1e2a48", "1a1a1a", "short", "1e1410", kind="man", extra={"cap": "f4f4f6"})
 ENGR = Ch("ENGR", 395, "f08a2c", "d06a1a", "2e3240", "3a2a20", "short", "1e1410", kind="woman", extra={"cap": "f2b020"})
-AGENT = Ch("AGENT", 400, "2a2a30", "1e1e24", "2a2a30", "1a1a1a", "quiff", "3a2416", kind="man", extra={"jacket": 1, "tie": "c8a030"})
+AGENT = Ch("AGENT", 400, "2a4a8a", "1e3a70", "2a2a34", "1a1a1a", "quiff", "3a2416", kind="man", extra={"jacket": 1, "tie": "c8a030"})
 OWEN_DIM = .0
 
 

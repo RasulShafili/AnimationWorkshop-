@@ -15,3 +15,6 @@ Owner asked 2026-12-06 to cut token use without losing quality. Measured: video 
 **How to apply:** one session per phase with state saved in NOTES.md, frames as one contact sheet, bulk frame QA in a
 subagent that returns text, tail/grep tool output, short replies. 65 global three.js skills were moved to
 ~/.claude/skills-off and Animations three.js skills to Animations/skills-off/ (git mv back if a three.js job comes). Related: [[keep-skills-updated]], [[detail-and-realism-qa]].
+
+2026-12-08 (strength QA): owner said again "too many tokens" after 1 QA subagent + 4 fixer subagents × 2 rounds (~1M subagent tokens).
+Next time: ONE fixer subagent for all files (not 4), QA only HIGH items in round 2, verify fixes myself on one small sheet, no 3rd round.

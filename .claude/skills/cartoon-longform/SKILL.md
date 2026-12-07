@@ -588,3 +588,11 @@ Owner review of "reaction" (2026-12-05, "əladır" + 6 small errors) — check t
 - Night over a day set needs tint ≥ .6 navy (base_ext at .4 read as dusk). Use one dam_tint(F) by story time for night → dawn → morning.
 - People on a baked sofa: the MID sofa seat is too high for the cast — stand them in front instead.
 - QA loop: one subagent, SendMessage per batch (3 batches + a re-check) — the re-check still found 15 unfixed items, so always verify fixes on a small 85 % sheet yourself.
+
+## Lessons from strength (2026-12-08)
+- `newfilm.sh` copies package.py from the previous film unchanged: its OUT folder, TITLE and mp4 name still point at the OLD film, so running it
+  overwrites that film's finished package. Edit package.py (OUT, TITLE, desc, TAGS, CH chapters, mp4 name) right after newfilm.sh.
+- `qa.py` deletes all sheet_* files on start: parallel fixer agents must use their own sheet script/folder, never qa.py at the same time.
+- `@S`/`lt` word match ignores case: "And" also matches "and" — count every occurrence when picking n=.
+- Arm targets (la_to/ra_to) are computed before the torso lean: on a leaning figure pre-rotate the targets around the hip or the hands miss.
+- Token cost: 4 fixers × 2 rounds + QA ≈ 1M subagent tokens — owner said too much. Use ONE fixer for all files, round 2 = HIGH items only, verify myself on one sheet.

@@ -29,3 +29,12 @@ Next: voices done → read vo/check.txt → `python3 timeline.py` (real) → ful
   out/ov/real_N.jpg → audio.py, and writes AFTER_VOICES_DONE in vo/queue.log.
   NEXT SESSION: check vo/check.txt (bad takes) → QA subagent over out/ov/real_*.jpg (real timing: caption vs picture, LONG/STATIC in out/qa/report.txt)
   → fixes → `python3 show.py render force` → assemble.py → package.py → ~/Desktop/YouTube_uzun_videolar/strength.
+- 2026-12-08 QA phase: voices 63/63 ok (vo/check.txt clean), real timeline 8:58 (538 s, 143 shots), audio.wav written,
+  overview pages out/ov/real_0..17.jpg. Real-timeline QA subagent launched → fix list next, then render force → assemble → package.
+- QA round 1 (real timeline) → out/FIXLIST.md (53 items). Cast fixed by me: rlib.py got hair "braids"/"buzz", extras "officer" (peaked cap),
+  "mous", "medals", thicker glasses; skit.py: TESS braids, DANTE 430 px charcoal buzz, HALE tan officer uniform, AGENT navy suit (backup rlib.py.bak_qa3).
+  4 fix subagents running (one per sh_a..d, shared libs forbidden). Next: fresh QA over changed shots → render force → assemble → package.
+- QA round 2 sent to the 4 fixers (8 items + k10_family). Owner: too many tokens → after this: one small sheet check by me, then render force → assemble → package. No more QA rounds.
+- Round 2 fixes done + my sheet out/r3.jpg OK. out/finish.sh = audio → render force → assemble final → package (running).
+- 2026-12-08 FINISHED: final.mp4 8:58 1080p (mean -17.7 dB), package → ~/Desktop/YouTube_uzun_videolar/strength (mp4, srt, title/desc/tags, Gemini thumb prompt A/B/C). Nothing posted.
+  GOTCHA: package.py was still the asleep copy → overwrote the asleep package (restored by re-running asleep/package.py). After newfilm.sh ALWAYS edit package.py OUT/TITLE/filename first.

@@ -215,6 +215,10 @@ def _hair_back(c, ch, hx, hy, R, f):
     if ch.hair == "pigtails":
         for sd in (-1, 1): ell(c, hx + sd * R * 1.08, hy + R * .15, R * .32, R * .48, sd * .3); fill(c, col)
     if ch.hair == "bun": c.new_path(); c.arc(hx - f * R * .1, hy - R * 1.12, R * .42, 0, 7); fill(c, col)
+    if ch.hair == "braids":                                 # strength: Tess — two plaits hanging to the shoulders
+        for sd in ((-1, 1) if f == 0 else (-f,)):
+            for k in range(4): ell(c, hx + sd * R * (1.0 - k * .03), hy + R * (.1 + k * .32), R * .2, R * .2, 0); fill(c, col)
+            c.new_path(); c.arc(hx + sd * R * .92, hy + R * 1.38, R * .09, 0, 7); fill(c, C("e85a7a"))
 
 
 def _hair_front(c, ch, hx, hy, R, f):
@@ -234,7 +238,7 @@ def _hair_front(c, ch, hx, hy, R, f):
             c.new_path(); c.move_to(hx + math.cos(a) * R * .92, hy + math.sin(a) * R * .92)
             c.line_to(hx + math.cos(b) * R * 1.42, hy + math.sin(b) * R * 1.42); c.line_to(hx + math.cos(d) * R * .92, hy + math.sin(d) * R * .92); c.close_path(); fill(c, col)
         cap(-.45)
-    elif h == "pony" or h == "pigtails":
+    elif h in ("pony", "pigtails", "braids"):
         cap(-.32, -f * R * .3)
         if ch.extra.get("clip"): c.new_path(); rrect(c, hx + R * .35, hy - R * .72, R * .32, R * .14, R * .06); fill(c, C(ch.extra["clip"]))
     elif h == "quiff":
@@ -246,6 +250,7 @@ def _hair_front(c, ch, hx, hy, R, f):
     elif h == "bald":
         for sd in (-1, 1): ell(c, hx + sd * R * .9, hy - R * .05, R * .14, R * .3); fill(c, C("b8b4ac"))
     elif h == "short": cap(-.5)
+    elif h == "buzz": cap(-.62)
 
 
 def _face(c, ch, hx, hy, R, p, t):
@@ -322,6 +327,9 @@ def _face(c, ch, hx, hy, R, p, t):
         c.save(); c.new_path(); c.arc(ex, hy + R * .05, R * .82, .25, math.pi - .25); c.arc_negative(ex, hy + R * .1, R * .55, math.pi - .5, .5); c.close_path()
         c.set_source_rgba(*bcol, .9 * k_); c.fill(); c.restore()
         c.new_path(); ell(c, mx, my - R * .14, R * .22, R * .07); c.set_source_rgba(*bcol, k_); c.fill()
+    if ch.extra.get("mous"):                                 # strength: General Hale's grey moustache
+        mc = C(ch.extra["mous"])
+        for sd in (-1, 1): c.new_path(); ell(c, mx + sd * R * .15, my - R * .2, R * .19, R * .08, sd * .25); fill(c, mc)
     if ch.extra.get("bandaid"):                              # parentskid: Danny's band-aid across the nose
         c.save(); c.translate(ex, ey + R * .24); c.rotate(-.35); c.new_path(); rrect(c, -R * .26, -R * .07, R * .52, R * .14, R * .06); fill(c, C("e8b888"))
         c.new_path(); rrect(c, -R * .08, -R * .07, R * .16, R * .14, R * .03); fill(c, C("d8a070")); c.restore()
@@ -329,8 +337,8 @@ def _face(c, ch, hx, hy, R, p, t):
         c.new_path(); c.arc(hx, hy, R * 1.12, math.pi * 1.05, math.pi * 1.95); c.set_source_rgb(*C("3a3a44")); c.set_line_width(R * .1); c.stroke()
         for sd in ((-1, 1) if f == 0 else (-f,)): c.new_path(); ell(c, hx + sd * R * 1.0, hy + R * .05, R * .2, R * .28); fill(c, C("e8a030"))
     if ch.extra.get("glasses"):
-        for sd in (-1, 1): c.new_path(); c.arc(ex + sd * sp, ey, R * .27, 0, 7); c.set_source_rgb(.72, .72, .78); c.set_line_width(R * .045); c.stroke()
-        line(c, [(ex - sp + R * .27, ey), (ex + sp - R * .27, ey)], (.72, .72, .78), R * .045)
+        for sd in (-1, 1): c.new_path(); c.arc(ex + sd * sp, ey, R * .28, 0, 7); c.set_source_rgb(.86, .86, .92); c.set_line_width(R * .07); c.stroke()
+        line(c, [(ex - sp + R * .28, ey), (ex + sp - R * .28, ey)], (.86, .86, .92), R * .07)
 
 
 def draw_char(c, ch, x, y, h=None, p=None, t=None, light=1, alpha=1.):
@@ -407,6 +415,13 @@ def draw_char(c, ch, x, y, h=None, p=None, t=None, light=1, alpha=1.):
         for k in range(4): c.new_path(); c.arc(x + r * .2, tt + .07 * s + k * .06 * s, .009 * s, 0, 7); fill(c, C("f0e0d0"))
     if ch.extra.get("tie"):
         c.new_path(); c.move_to(x - .012 * s, tt + .01 * s); c.line_to(x + .012 * s, tt + .01 * s); c.line_to(x + .02 * s, tt + .2 * s); c.line_to(x, tt + .23 * s); c.line_to(x - .02 * s, tt + .2 * s); c.close_path(); fill(c, C(ch.extra["tie"]))
+    if ch.extra.get("medals"):                               # strength: Hale's ribbon bars + star shoulder boards
+        cols = ("d83a3a", "3a6ad8", "f2c94c", "3a9a5a", "f4f4f4", "c84a9a")
+        for k in range(6):
+            c.new_path(); c.rectangle(x - r * .62 + (k % 3) * r * .17, tt + .06 * s + (k // 3) * .024 * s, r * .15, .02 * s); fill(c, C(cols[k]))
+        for sd in (-1, 1):
+            c.new_path(); rrect(c, x + sd * r * .55 - r * .22, tt - .005 * s, r * .44, .03 * s, .01 * s); fill(c, C("2a2e22"))
+            c.new_path(); c.arc(x + sd * r * .55, tt + .01 * s, .009 * s, 0, 7); fill(c, C("f2c94c"))
     if ch.extra.get("hoodie"):
         c.new_path(); rrect(c, x - r * .7, tor_bot[1] - .13 * s, r * 1.4, .07 * s, .02 * s); fill(c, ch.top2)
         for sd in (-.3, .3): line(c, [(x + sd * r, tt + .02 * s), (x + sd * r * 1.1, tt + .1 * s)], C("e8e8f0"), .008 * s)
@@ -434,7 +449,13 @@ def draw_char(c, ch, x, y, h=None, p=None, t=None, light=1, alpha=1.):
         c.save(); c.new_path(); c.arc(hx, hy, R, 0, 7); c.clip()
         c.new_path(); c.arc(hx, hy, R, 0, 7); c.arc_negative(hx - light * R * .16, hy - R * .02, R * .97, 7, 0); fill(c, ch.rim, .95)
         c.restore()
-    if ch.extra.get("cap"):
+    if ch.extra.get("officer"):                              # strength: peaked officer cap (wide crown, gold band, badge, black visor)
+        oc = C(ch.extra["officer"])
+        c.new_path(); c.move_to(hx - R * .95, hy - R * .55); c.curve_to(hx - R * 1.35, hy - R * 1.2, hx + R * 1.35, hy - R * 1.2, hx + R * .95, hy - R * .55); c.close_path(); fill(c, oc)
+        c.new_path(); c.rectangle(hx - R * .95, hy - R * .7, R * 1.9, R * .17); fill(c, C("d8b040"))
+        c.new_path(); c.arc(hx + f * R * .3, hy - R * .9, R * .16, 0, 7); fill(c, C("f2d060"))
+        c.new_path(); ell(c, hx + f * R * .45, hy - R * .5, R * .85 if f else R * .9, R * .13); fill(c, C("141414"))
+    elif ch.extra.get("cap"):
         c.new_path(); c.arc(hx, hy - R * .05, R * 1.04, math.pi * 1.02, math.pi * 1.98); c.close_path(); fill(c, C(ch.extra["cap"]))
         c.new_path(); rrect(c, hx - f * R * .2 - R * .85 if f <= 0 else hx + R * .2, hy - R * .22, R * .8 if f else R * 1.2, R * .16, R * .08)
         if f == 0: c.new_path(); rrect(c, hx - R * .5, hy - R * .25, R * 1.0, R * .12, R * .06)

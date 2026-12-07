@@ -1,7 +1,7 @@
-"""upload package → ~/Desktop/YouTube_uzun_videolar/asleep"""
+"""upload package → ~/Desktop/YouTube_uzun_videolar/strength"""
 import os, shutil, re, json
 from lines import L
-D = "/home/rasul/Desktop/Animations/longform25/strength"; OUT = "/home/rasul/Desktop/YouTube_uzun_videolar/asleep"; os.makedirs(OUT, exist_ok=True)
+D = "/home/rasul/Desktop/Animations/longform25/strength"; OUT = "/home/rasul/Desktop/YouTube_uzun_videolar/strength"; os.makedirs(OUT, exist_ok=True)
 G = json.load(open(f"{D}/out/global.json")); TEXT = {i: t for c, i, w, t in L}; LN = {l["id"]: l for l in G["lines"]}
 def ts(t): ms = int(round(t * 1000)); return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 srt = []
@@ -11,26 +11,26 @@ for l in G["lines"]:
     n = sum(map(len, J)); a = l["t0"]
     for p in J: b = a + (l["t1"] - l["t0"]) * len(p) / n; srt.append((a, b, p)); a = b
 open(f"{OUT}/subtitles_en.srt", "w").write("\n".join(f"{k}\n{ts(a)} --> {ts(b)}\n{p}\n" for k, (a, b, p) in enumerate(srt, 1)))
-CH = [("c01_n1", "Eight billion people asleep"), ("c02_n1", "7:02 PM: the hum"), ("c03_n1", "The whole street is asleep"),
-      ("c04_n1", "The best night of my life"), ("c05_n1", "Dad is on a plane"), ("c06_n1", "A car is moving"),
-      ("c07_n1", "Nora"), ("c08_n1", "The fire truck"), ("c09_n1", "The tower and the lion"),
-      ("c10_n1", "Nora alone"), ("c11_n1", "Eight billion phones"), ("c12_n1", "Test one complete")]
+CH = [("c01_n1", "The dam is cracking"), ("c02_n1", "The birthday wish"), ("c03_n1", "Day 2: too strong for a toothbrush"),
+      ("c04_n1", "Day 5: dodgeball through the wall"), ("c05_n1", "Day 7: the car"), ("c06_n1", "Day 10: I can't hug my sister"),
+      ("c07_n1", "Day 13: the army arrives"), ("c08_n1", "Day 16: the stuck cargo ship"), ("c09_n1", "Day 20: the desert bunker"),
+      ("c10_n1", "Day 25: the earthquake"), ("c11_n1", "Holding the dam"), ("c12_n1", "Day 30: one last wish")]
 chap = []
 for k, (lid, name) in enumerate(CH):
     o = 0 if k == 0 else LN[lid]["t0"] - .4; chap.append(f"{int(o // 60)}:{int(o % 60):02d} {name}")
-TITLE = "What If Everyone Fell Asleep Except You?"
-desc = ("At 7:02 PM a strange hum goes around the planet, and eight billion people fall asleep at the same second. Taxi drivers at green lights. "
-        "A chef face-down in a cake. Ninety thousand football fans in the stands. Everyone... except you, because you had your headphones on.\n\n"
-        "For one hour it's the best night of your life: the highway is yours, the ice cream shop is yours, the toy store is yours. "
-        "Then the news map shows nine thousand planes in the air with every pilot asleep. And one of them is your dad's.\n\n"
-        "A stolen armored truck, a girl who can feel sound, a fire truck nobody can drive, a hungry lion and a giant grey tower with red lights. "
-        "You have less than two hours of fuel to wake up the whole world.\n\n"
-        "If the whole world fell asleep and only you were awake, what would you do first? Tell me in the comments!\n\nChapters:\n" + "\n".join(chap) +
+TITLE = "What If Your Strength Doubled Every Day?"
+desc = ("On your thirteenth birthday you make a wish: to be the strongest kid in the world. At midnight your strength doubles. "
+        "And the next midnight it doubles again. Every single night.\n\n"
+        "Day one, you open the jar nobody can open. Day five, a dodgeball goes through the gym wall. Day seven, you lift a car off a kid with one hand "
+        "and the video goes viral. But by day ten you can't hold a pencil, you can't use a phone, and you can't hug your little sister.\n\n"
+        "Then the army arrives. A stuck cargo ship, a sneeze that blows out every window on your street, a desert bunker and a general who wants a weapon. "
+        "And on day twenty five, an earthquake cracks the dam above your hometown.\n\n"
+        "If your strength doubled every day, what is the first thing you would lift? Tell me in the comments!\n\nChapters:\n" + "\n".join(chap) +
         "\n\nOriginal animated story. All characters, music and sound effects are original.\n\n"
-        "#whatif #animation #story #asleep #headphones")
-TAGS = "what if, what if everyone fell asleep, everyone fell asleep except you, only one awake, what if animation, animated story, last person awake, story animation, what if scenario, world asleep"
+        "#whatif #animation #story #superpower #strength")
+TAGS = "what if, what if your strength doubled every day, strength doubles every day, super strength, what if animation, animated story, strongest kid in the world, story animation, what if scenario, superpower story"
 open(f"{OUT}/title_and_description.txt", "w").write(f"TITLE:\n{TITLE}\n\nDESCRIPTION:\n{desc}\n\nTAGS:\n{TAGS}\n")
-shutil.copy(f"{D}/out/final.mp4", f"{OUT}/what_if_everyone_fell_asleep_except_you.mp4")
+shutil.copy(f"{D}/out/final.mp4", f"{OUT}/what_if_your_strength_doubled_every_day.mp4")
 shutil.copy(f"{D}/gemini_thumb_prompt.txt", OUT)
 shutil.copy("/home/rasul/Desktop/Animations/refs_watch/THUMBNAIL_STYLE_REF.png", f"{OUT}/style_reference.png")
 print("\n".join(chap)); print(OUT)
