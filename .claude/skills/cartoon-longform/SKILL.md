@@ -578,3 +578,13 @@ Owner review of "reaction" (2026-12-05, "əladır" + 6 small errors) — check t
   crossing the face (band behind the head, cups at the collar), tickers/badges in the caption band, earplugs on the cheek (must sit at the ear).
 - **Side-view headphone cups must not be white** — a white/light disc on a black head reads as a third eye. Use a grey shell + dark pad (kit.headphones).
 - A place named in the line must be visible (stairs for "downstairs", the car for "a car is moving", the tower's top for "red lights on top").
+
+## Lessons from strength (2026-12-07)
+- `from skit import *` never exports `_names` (_clock, _window, _blob): import them from sets/fcast in every sh file.
+- Overhead lifts: straight arms only reach the head top, so an overhead car/slab needs its underside ~10–15 px ABOVE the hands' y or it sits on the head; use face=0 for overhead lifts (side-view arms cross the face).
+- A prop at "chest height" for a 350-px kid = YF − ~200; jars/eggs drawn higher cover the face (3 shots had it). Cakes on a table hide a standing kid's face: put the cake beside him, scale ≤ .6.
+- Car scale next to a 350-px kid ≈ 2.0 (car() is 420 px long at s=1). Wheels at ±130·s; pin a lying character's shin at the wheel x.
+- `egg()` in rcast is a FRIED egg — draw a whole egg as an ellipse.
+- Night over a day set needs tint ≥ .6 navy (base_ext at .4 read as dusk). Use one dam_tint(F) by story time for night → dawn → morning.
+- People on a baked sofa: the MID sofa seat is too high for the cast — stand them in front instead.
+- QA loop: one subagent, SendMessage per batch (3 batches + a re-check) — the re-check still found 15 unfixed items, so always verify fixes on a small 85 % sheet yourself.

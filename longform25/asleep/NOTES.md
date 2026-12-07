@@ -34,3 +34,4 @@ c09_n2 c10_n3 c12_n1) → `python3 timeline.py` (real) → `python3 ../pipeline/
   → assemble.py final → package.py → copy to ~/Desktop/YouTube_uzun_videolar/asleep. OWNER ASKED: shut the PC down when everything is finished.
 - ~18:55 round-1 + round-2 fixes done (167 shots; sh_a/b/c/d edited, kit.headphones side cup → grey). Final render chain `out/finish.sh`
   (render force → audio → assemble final → package → ~/Desktop/YouTube_uzun_videolar/asleep). Then spot-check final.mp4, run tools/sync_github.sh, shut down (owner asked).
+- 19:10 DONE: final.mp4 9:15 1080p -14.3 LUFS, package in ~/Desktop/YouTube_uzun_videolar/asleep, GitHub synced, PC shut down (owner asked).

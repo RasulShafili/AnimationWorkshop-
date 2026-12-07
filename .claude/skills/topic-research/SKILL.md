@@ -33,3 +33,8 @@ Andromeda 4.4×, hantavirus 4.1×, "black hole star" 3.4×, "can Earth run out o
 ## Long-form scan (2026-11-25)
 `python3 long_outliers.py out.json` searches 12 what-if queries, scans the top 70 channels' /videos tab and prints title-filtered outliers
 (views ÷ channel median); then check upload date + subscribers of the hits with yt-dlp: a young video on a tiny channel is the real signal.
+
+## Long-form scan 2026-12-07 (young hits on small channels)
+Speak Every Language 172k/2 d (7.7k subs) · Muscles Double Every Day 1.34M/6 d (8k subs, 3 min) · Breathe Underwater
+Forever 228k/3 d (391 subs; 3rd hit for this topic) · Second Heart 701k/13 d (7.7k subs) · Woke Up Inside a Sperm Whale
+74k/2 d (1.3k subs) · Random Animal Power 204k/16 d (4.8k subs). Infinite-IQ-in-X and crush titles are still everywhere.
