@@ -1,112 +1,122 @@
 ---
 name: story-longform
-description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…" emotional story videos in the IFNation look (black ball heads, white eyes, pink cheeks, hero in a yellow hoodie, bright clean 2D vector sets, speech bubbles, no captions). Use for every new long video, script, storyboard or engine change. Builds on the longform25 pipeline from cartoon-longform (engine, voices, QA) but replaces its "Infinite IQ" look and its 8-minute story recipe.
+description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (glossy black ball heads, white eyes, pink cheeks, hoodie cast, hero in one fixed hoodie colour, bright clean 2D vector sets, speech bubbles, pink power-disc effect, no captions). Use for every new long video, script, storyboard, thumbnail prompt or engine change. Engine module longform25/ifn/ifnlib.py; pipeline, voices and QA from cartoon-longform.
 ---
 
-# Story long-form (IFNation format) — the house format
+# Story long-form (IFNation craft) — the house format
 
-Reference channel: **IFNation** (@IFNation-f4z). Studied 2026-12-08 from
-`eLrSzj40jZo` (Million-Dollar Version, 20:16, 483K), `0rHYKfTOsbQ` (Reborn as Your Rival's Baby, 18:31, 110K),
-`l0Gt0eASF6s` (Stuck in the Year Your Parents Met, 19:11, 705K). Their top: Infinite IQ in a Doomsday Bunker 2.7M,
-Crush's Little Brother 1.9M, Infinite Aura 1.5M, Card Never Declined 1.0M.
-Raw notes, sheets, Gemini reports and transcripts: `refs_watch/ifnation/`, `refs_watch/eLrSzj40jZo/`.
-We copy the CRAFT, never their characters, names, plots or titles.
-
-Engine, voices, timeline, QA tools and every physical-logic rule still come from `cartoon-longform`
-(sections "Pipeline for 2–3 long videos a day" onward, and all owner error lists). This skill overrides only look,
-length, story and shot language.
+Reference channel **IFNation** (@IFNation-f4z, 66 videos; top: Infinite IQ in a Doomsday Bunker 2.7M, Crush's Little
+Brother 1.9M, Infinite Aura 1.5M, Card Never Declined 1.0M). Studied 2026-12-08:
+- `refs_watch/ifnation/MOTION_STUDY_eLr.md` — frame-measured motion, camera, effect, grade rules (read before animating)
+- `refs_watch/ifnation/VISUAL_STUDY_2videos.md` — shot stats, shot mix, sets, graphics, ageing, emotional/climax recipes
+- `refs_watch/ifnation/STORY_STUDY.md` — script patterns over 9 transcripts (read before writing)
+- `refs_watch/ifnation/*_story.md`, `*_anim.md`, `audio/` — Gemini reports, separated music stems, loudness
+- `refs_watch/ifnation/meas/` — HD frames + measurements; `thumbs_grid.png` — 20 thumbnails
+We copy the CRAFT, never their characters, names, plots, titles or the yellow hero.
+`cartoon-longform` still owns the pipeline (newfilm, voices, timeline, render, assemble) and every owner error list.
 
 ## 1. Numbers
-| | IFNation | plan for us |
-|---|---|---|
-| length | 18:30–20:16 (older ones 11–13 min) | 18–20 min (start with 12–14 min while the pipeline scales) |
-| words | ~3,800 at ~163 wpm | 14 min ≈ 2,300 words; 19 min ≈ 3,100 |
-| shots | ~340, avg 3.6 s, median 3.2 s, ~17 cuts/min | one shot per sentence; ≤ 5 s unless an emotional dialogue |
-| longest shots | 10–17 s, only on the quiet emotional dialogue | same |
+- Length 18:30–20:16 (their older videos 11–13 min). Narration 156–163 wpm → 19 min ≈ 3,000–3,100 words of VO.
+  Start ours at 12–14 min (≈ 2,000–2,300 words) until the pipeline is fast; then 18 min.
+- ~320–340 shots, **median 3.2 s**, 57–61 % of shots 2–4 s. Cuts/min: ~20 in the first 3 min, 14–16 after,
+  6–12 in emotional scenes (4–8 s shots), back to ~18 in the climax. All hard cuts.
+- Speech bubbles ≈ 1 per minute. Subscribe pop-up at ~2:15 and on the last shot.
 
-## 2. Look (verified on frames, not just Gemini)
-- **Characters:** solid black ball head, big white oval eyes with black pupils, **two soft pink blush dots** under the
-  eyes, small mouth only when talking/laughing/crying. Hoodie torso with hood + two drawstrings, dark stick limbs with
-  round black hands, chunky white sneakers. Who-is-who = hoodie colour + one hair/hat shape (bun, curly top, bear-ear
-  buns, braids, beanie, cap). Brown-skinned heads exist too (dark brown ball) → mixed cast.
-- **The hero always wears a YELLOW hoodie** in every film = brand. Pick our own fixed hero colour once and keep it.
-- **Emotion = eyes:** happy ^^ closed arcs, worried slanted lids, tears = blue drops + wet eye shine, shock = tiny pupils.
-- **Sets:** bright, clean flat vector with soft gradients (school, kitchen, bedroom, street, gym, stadium, town square),
-  full of props but simple shapes. Blur is used **only** for depth: far background in close-ups, and blurred
-  foreground heads/shoulders (over-the-shoulder frames). Wide shots are mostly sharp. Soft vignette, sun glare/bloom.
-- **Mood by palette:** day = sky blue + warm cream; night = deep navy with a single warm pool of light; sad = desaturated
-  blue-grey; festive = navy + many coloured light dots; climax = stadium lights.
-- **No burned captions, no stat panels, no check-tags.** Text appears only inside the world: speech bubbles, TV news
-  chyron ("LIVE  THE KID WHO KNOWS"), giant LIVE scoreboard ("$206,000,000"), phone screen ("1,181,310 views"),
-  notebook page ("THE PLAN"), signs on props (T-shirt "WORLD'S PROUDEST GRANDPA").
-- Subscribe pop-up (bell, "SUBSCRIBED") around 2:15 and over the last shot.
+## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+- Height H = feet → head top. **Head diameter .30 H**, hoodie .34 H (hem at .36 H above floor), legs to ankle,
+  sneakers ~.05 H tall × .12 H wide. Shoulders = hoodie edge; sleeves hang OUTSIDE the body to the hem.
+- Head = glossy black ball (#1b1820 centre → darker edge), thin grey ring outline, oval specular highlight top side.
+  Brown-skinned heads = dark brown ball (#3a2a24). Same head on every character incl. crowds.
+- Face drawn in WHITE on the ball: two white oval eyes with big black pupils + catch-light, white arc brows,
+  white smile line; soft pink blush under the eyes; mouth = red oval only when talking/shocked/crying.
+  Turning = eyes slide toward the facing side (to ~.6 R) and squash; near eye a bit bigger. No 3D head turn.
+- Hoodie: hood collar ring around the neck, two white drawstrings with metal tips, kangaroo pocket, hem band,
+  slight horizontal shading; every shape outlined in a darker tone of its own colour (~.0045 H).
+  Hands = small glossy black balls. Navy tube trousers (#2b2b41). Chunky white sneakers with a sole line.
+- Who-is-who = hoodie colour + ONE hair/hat silhouette (bun, bear-ear buns, curly ring, braids, beanie, cap, long).
+  **Hero: one saturated hoodie colour nobody else wears, same in every film** (IFNation = yellow, bald) — ours must differ.
+- Ageing: head stays the same size, the body grows (baby .25 of adult height, toddler .35, 7–9 y .55, 12 y .7);
+  outfit colour stays (onesie → hoodie).
+- Sitting (front view): upper body drops .127 H, thighs become knee ellipses in front of the hem, hands in the lap
+  (`LAP` pose). Seat furniture must be in the SHARP mid layer at hip height.
 
-## 3. Motion (checked at 8 fps on 0:09–0:12 and 0:49–0:52)
-- Real pose animation, not sliding cut-outs: climb = arms up → grab → hop → legs kicking from the window, ~8 poses/1.5 s
-  with smooth tweening. Background characters mostly hold an idle pose (cheap) while 1–2 characters act.
-- Camera follows moving objects (van pulls away, camera pans with it). Slow push-ins on realisations. Static wides for
-  crowds.
-- **Dialogue = white speech bubble whose text types on word by word in sync with the voice**, plus a small opening mouth.
-  Short lines only ("Why are there stars in my car?", "Not yet.", "I said not yet").
-- Head turns are shown by moving both eyes to one side of the ball (no 3D turn needed).
-- Lots of shot variety: overhead (pencil on test paper), feet close-up (shoe sole flapping), low angle up from the
-  ground, POV from a lying body, hand inserts, tunnel silhouette at the end.
+## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+- Animate on 1s with eased curves; poses hold 1–3 s, life comes from blinks (every ~3–8 s, 5-frame blink),
+  pupil darts, mouth flaps and the camera. No breathing loop.
+- **Camera always moves** (≥ 85 % of shots): push-in 2–4 %/s eased (`push_cam`), or lateral drift ~2 % frame width/s;
+  pull-out only for reveals; pans 120 px/s, follow 450–500 px/s with 3+ parallax planes (0 / .3 / .65 / 1.0,
+  blurred foreground 1.3–1.7). Shake only on impacts (8 frames).
+- Walk: 14 frames/stride, legs ±25°, arms ±20° opposite, bob 2 px; lock walker, move the world (no foot slide).
+- Jump/fall/land and prop-drop timings: MOTION_STUDY §6–7.
+- Mouth: one oval opening/closing every ~4 frames while the voice RMS is above threshold.
 
-## 4. Story recipe (all three videos follow it)
-1. **Cold open 0:00–0:50:** a specific, embarrassing everyday moment in second person ("Mom's minivan rolls up sounding
-   like a blender full of spoons… you climb in through the front window"). A named friend laughs.
-2. **The wish/premise lands at 0:25–0:55** with a quick magical change, then the line "You can … / You've been … , and
-   you remember everything." Then **"At first, it's amazing."**
-3. **Small-scale fun (to ~5:00):** 8–10 mini episodes, each 15–30 s: tiny problem → power → concrete funny result →
-   deadpan punchline ("You still get a C-minus." "His mom drives him to three Walmarts.").
-4. **"Then it gets bigger." (~5:00–8:30):** town scale, newspaper nickname, strangers ask for help, money, TV trucks.
-5. **Plant the heart object early** (a one-eared bunny, a song, a recipe) with a refusal line ("Not yet.") — pay it off
-   at the climax and at the end.
-6. **Turn (~8:30):** the same thing that made it amazing brings theft, envy, danger. One real fact here, spoken in one
-   sentence ("In 2019 the same thing happened to a gold toilet at a palace in England.").
-7. **Cost (~10–15 min):** family hurt, best friend blamed and loyal, a rich villain offers walls, hero chooses money/fame
-   and drifts from friends. Quiet scenes with long shots and few words.
-8. **Public climax (~16–18 min):** a huge live event (stadium, broadcast) with a counter; it turns to chaos; the heart
-   object is lost; the best friend saves the hero with an **empty hand**.
-9. **Walk-out + rebuild (18–19:30):** everything is put back small and handmade; callbacks to every motif.
-10. **Mirror ending:** replay the cold open beat for beat with one changed detail, final line shows growth, then the
-    question CTA: "So would you want to … ?"
+## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+Frames 0–4: white dot + thin pink ring pulse. 5–16: disc grows with acceleration, hot-pink rim #FF3C8C + translucent
+gold band #E8B84A, the NEW version is revealed inside the disc. 17–27: rim fades. Long objects: a pink band runs along
+them; small objects: pulse + ✦ sparkles ~1 s; big reveals: bloom. Pair with a shimmer SFX. Make our own variant
+(colour/shape) but keep the timing and the "wipe-in reveal" idea.
 
-**Writing rules:** second person present tense; short declarative sentences; numbers and brand-like specifics
-("41 times", "three Walmarts", "Route 9 pawn shop", "$80"); 1 new event every 20–40 s; dialogue sparse and short;
-2–3 real facts per film, sourced in the description under "Is any of this real?"; recurring triplets
-("Four pallets, a blue tarp, and a ladder with one rung missing"). Kid/teen hero, family + 1 best friend + 1 crush/
-classmate + 1 adult villain. Titles: "What If You …?" with a relatable social hook (reborn as X's baby, crush, boss,
-parents, money).
+## 5. Sets, light, graphics
+- Bright, clean flat vector with soft gradients and 10–20 props per master set; 4–6 master sets per film, each shot
+  from 3–6 angles with day/night/season variants. Thin darker-tone outlines on furniture too.
+- Blur only for depth: mid-shot background σ 0–3 px, emotional close-up background σ 8–15, blurred FOREGROUND objects
+  / over-the-shoulder heads σ 15–20 (≥ 25 % of frame).
+- Grades: day bright warm (vignette .85), night navy with one warm light pool (vignette .35–.45), sad/sterile
+  desaturated, climax navy + gold with bloom on lights. `grade_night()` in `ifn/test_night.py` is the night recipe.
+- **No captions, no stat panels, no tags.** All text lives in the world: speech bubbles, news lower-third (LIVE badge,
+  white bar, bold caps), TV bezel, phone/flip-phone chat, video player with view count, newspaper, graph-paper plan,
+  spiral notebook, wall calendar with red X's, LED countdown, giant LIVE scoreboard counter, signs/T-shirts.
+- Speech bubble (`ifnlib.bubble`): white rounded box, 2.5 px dark outline, tail to the mouth, Nunito Heavy ~30–36 px,
+  sized for the full text, pops 0.87→1.03→1.00 over 6 frames, words appear at the voice word times, leaves at the cut.
+- Time jumps: never title cards — calendar insert, same set in a new season/decoration from the same angle, a yearly
+  event wide that escalates, a bigger body.
+- Shot mix per scene: wide 25 %, medium 40 %, close-up 12 %, insert 10–15 % (paper, screen, hand with hero sleeve),
+  OTS with blurred foreground head 10 %, aerial/Dutch ≤ 3 % (big moments).
 
-**All three climaxes are a live public event** (stadium broadcast, New Year's Eve live TV, national-news light show).
-Other hooks seen: "You wake up to a scream…" (cold open in the strange situation, premise named at 0:30);
-open loops (why/how/will it hold?) raised in the first minute; sensory contrast ugly → luxurious.
+## 6. Story — follow `refs_watch/ifnation/STORY_STUDY.md` §10 "SCRIPT RECIPE v1" (word targets + 20-item checklist)
+Beat map (average % of runtime over 9 videos; 12-min and 19-min videos hit the SAME percentages):
+premise line 3.5 % (≤ 0:35) · "At first, it's amazing." within 6 s of it · "Then it gets bigger." 18–26 % ·
+cliffhanger line ≤ 30 s before the turn · **turn 40 %** (harm the hero caused, to a stranger first) ·
+cost in two waves (friend, then family; the hero lies/hides/turns villain) · **low point 70 %** (alone, holiday nobody
+celebrates) · **climax 75 %** (public live event, numbered crowd, countdown/broadcast) · hero's decisive line 87 %
+(≤ 5 words, gives something up; friend/sibling completes the act) · resolution "Now…" montage · mirror 98–100 % ·
+last line "So would you want …?" and nothing after it.
+Rules that never change: second person present; the power is never explained; hero = kid 10–13 in his own life with a
+named younger sibling and best friend in the first 2 min; heart object planted before 25 %, paid off after 85 %; the
+best friend refuses the power once; 8+ jokes with a separate short button sentence in the first 25 %; a time cut every
+30–70 s; sentences ~8 words; dialogue 7–12 % of words, hero ≤ 5-word lines until the climax; 3–6 real facts, 1–2
+sentences each, used in the plot at once and sourced in the description ("Is any of this real?").
+Longer videos stretch only the middle (second cost wave, hiding/cruel stretch, 8–12 callbacks).
+Topic/title: "What If You Were…" (median 411K) beats "What If You Could…" (131K); best families: "Reborn as…" (~580K),
+Charisma/Aura (~418K), well-known memes/wishes (Infinite IQ, aura, crush, card never declined); a kid + sibling/best
+friend heart + real danger by the middle. Weak: adult hero, petty stakes (Rival's Baby 110K).
+Premise ideas not done by them or us: STORY_STUDY §10 (priority: Grandma Woke Up 12, Dog Talks Only to You,
+Invisible to Your Own Family, Pause Everyone Except Your Best Friend). Check `done-topics` first.
 
-## 5. Audio (Gemini listened, 0:00–1:30 checked in detail; Gemini is unreliable on visuals, OK on audio)
-- **Narrator:** one adult male, calm, deadpan, observational, slightly warm; ~163 wpm. Our pick: Chatterbox with a
-  calm male ref (or Kokoro `am_fenrir` as ref), no hype.
-- **Character lines are separate voices** (kid, mom, friend, villain), short, inside speech bubbles.
-- **Music:** light playful instrumental (soft percussion + strings / piano), clearly under the voice, runs almost
-  continuously; swells on warm moments (violin solo), **drops out for tense beats** (break-in, crowd crush), sad =
-  slow piano. Original/royalty-free only.
-- **SFX: sparse but literal, one per visible action** — van clunk, door squeak, body thump, pencil snap, engine purr,
-  whoosh when the ceiling turns to stars, **shimmer/twinkle on every use of the power**, crowd murmur/chant, door slam.
-  Use `real-sfx` (CC0 Freesound).
+## 7. Audio (measured on separated stems, `refs_watch/ifnation/audio/`)
+- Mix integrated ≈ −14 LUFS. **Voice ≈ −13.9 LUFS constant**; music+SFX bed −26 (light scenes) / −29 (climax) /
+  −30 (ending) / **−33 (tense)** LUFS → bed sits 12–19 dB under the voice and ducks ~7 dB under speech.
+- Narration is nearly continuous: only ~3 % pauses, gaps ≤ 0.8 s.
+- Narrator: one calm, warm, deadpan adult male. Character lines = separate voices (kids, mom, villain).
+- Music: light, bouncy cartoon underscore ~120–125 BPM (D minor / F major region in the opening): pizzicato strings,
+  marimba/glockenspiel, piano, ukulele/acoustic guitar, soft drums/claps, low brass/tuba accents on jokes;
+  quieter and sparser for tension; continuous otherwise. Ours must be original/royalty-free.
+- SFX one per visible action (clunk, squeak, thump, snap, purr, whoosh, chime/ding on the power, crowd chant) —
+  `real-sfx`.
 
-## 5b. Gemini watching (key in `.secrets/gemini_key` + `~/.config/watch/.env`)
-`WATCH_GEMINI_MODEL=gemini-2.5-flash python3 ~/.claude/skills/watch/scripts/watch.py URL --engine gemini --start 0:00 --end 1:30 --question "..."`
-(3.7-flash often 503; 2.5-pro gone; try `gemini-3.8-flash` first). Short ranges give literal, accurate answers; whole
-20-min videos give generic and partly invented visuals (it claimed "no speech bubbles"). Verify visuals with our own
-frames: `ffmpeg -ss T -t 3 -i v.mp4 -vf "fps=8,scale=400:-1,tile=6x4" -frames:v 1 out.png`.
+## 8. Thumbnails (differ from the video art)
+Glossy 3D-rendered black heads with a **hot-pink/magenta rim glow**, smug half-lidded hero eyes, hero hoodie colour,
+one shocked/crying reaction character, dark night setting with bokeh, a pink glow line linking the power to its object,
+top text = short quote or number in white with ONE yellow keyword ("i was joking..", "$500 → $1M", "∞ IQ").
+Feed this to `thumbnail-style` (Gemini prompt only).
 
-## 6. How to build it with our engine (longform25 pipeline)
-- Start from the newest film with `pipeline/newfilm.sh`, then restyle in the copied `rlib`/`sets`:
-  pink blush dots, hoodie torso (hood + drawstrings), brighter unsaturated-free palettes (drop the .72 desaturation
-  and the 6 px set blur on wides; keep blur 2–3 px only for close-up backgrounds), white sneakers.
-- New templates: `bubble(text, speaker, line)` with word-by-word type-on from the Whisper word times; `fg_blur_heads`
-  (over-the-shoulder foreground); `scoreboard`, `news_chyron`, `phone_views`, `notebook_page`.
-- Remove from the house style: burned captions, glass stat panels, check-tags, outlined big words, story stamps.
-- Script: write in chapters of ~2 min (10 chapters), each chapter its own NOTES.md checkpoint (token budget).
-- QA: all cartoon-longform owner error lists still apply; add "bubble text matches the spoken words" and
-  "hero hoodie colour constant".
+## 9. Engine: `longform25/ifn/ifnlib.py`
+`Ch(name, top, pants, shoes, hair, hair_col, head, laces)`, `draw_char(c, ch, x, y_feet, H, pose)` with pose keys
+`face` (−1..1), `look` (pupil offset), `emo` (neutral/smile/happy/sad/cry/shock/angry), `mouth` (0..1), `blink`,
+`la/ra` (upper, lower rad from straight down; − = screen left), `ll/rl`, `lean`, `sit`, `bob`; `LAP` pose.
+`bubble()`, `power_disc()`, `sparkles()`, `vignette()`, `push_cam()`.
+Calibration renders: `ifn/test_clip.py` (5 s motion test: push cam, blink, mouth, bubble on word cues, power disc) →
+`out/test_clip.mp4`; `ifn/test_track.py` → `out/compare_track.png` (vs reference frame), `ifn/test_night.py` →
+`out/compare_night.png`, `out/power_strip.png`. Re-run both after any change to ifnlib and compare.
+Next to build (as needed per film): walk cycle with world scroll, side-view pose set, crowd layers, the in-world
+graphics library (§5), ageing sizes, blink/mouth drivers from env.json, parallax camera.
