@@ -120,3 +120,11 @@ Calibration renders: `ifn/test_clip.py` (5 s motion test: push cam, blink, mouth
 `out/compare_night.png`, `out/power_strip.png`. Re-run both after any change to ifnlib and compare.
 Next to build (as needed per film): walk cycle with world scroll, side-view pose set, crowd layers, the in-world
 graphics library (§5), ageing sizes, blink/mouth drivers from env.json, parallax camera.
+
+## 10. Lean film engine (first used on grandma, 2026-12-08)
+`longform25/grandma/gcore.py` + `gprops.py`: reuse the 71 rlib sets via `bake(SETS[n], blur=1.2, sat=1.05, bright=1.03)` (bright clean look),
+draw ifnlib characters on top; one `X(line, word, set, cam_a, cam_b, cast, fx, grade, post)` line per shot (194 shots ≈ 3 files).
+Auto: blink, mouth from env.json, speech bubble for dialogue, chair under every `sit` pose, walk cycle `walk: Hz`.
+Pitfalls: ifnlib arms — raising/pointing OUT is la upper NEGATIVE, ra upper POSITIVE (wrong sign crosses arms over the face);
+close-up framing cy = yf − .8 H standing / − .68 H seated; "beanie" covers the eyes in close-ups; night grade must stay readable.
+Copy gcore/gprops to the next film and keep improving them.

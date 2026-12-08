@@ -54,3 +54,4 @@
 - [Asleep long video](asleep-project.md) — "Everyone Fell Asleep Except You" built 2026-12-07 (9:15), package in YouTube_uzun_videolar/asleep, nothing posted
 - [Strength long video](strength-project.md) — "Strength Doubled Every Day" finished 2026-12-08 (8:58), package in YouTube_uzun_videolar/strength, nothing posted
 - [IFNation house format](ifnation-house-format.md) — since 2026-12-08 every long video = IFNation craft, skill story-longform; old Reel skills parked
+- [Grandma long video](grandma-project.md) — first IFNation film, 194 shots built (gcore engine), voices generating; next: real timeline → render → audio, blue hoodie hero
