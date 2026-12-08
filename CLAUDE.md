@@ -11,19 +11,18 @@ The owner writes in Azerbaijani; answer in Azerbaijani. Everything on screen in 
 - Each project has a `NOTES.md` with its facts, design choices and the bugs found while making it.
 
 ## Current formats
-1. **2D pixel, main format** (`memory/pixel-calm-music-format.md`): about 18 s, 270x480 canvas scaled 4x, a surprising
-   shareable fact, "send this to X" ending, calm original music-box melody under the sound effects, no voice.
-   Templates: `output/work/cat-no-sweet`, `output/work/dog-red-ball`.
-2. **3D "what if"** (`memory/whatif-3d-format.md`, `memory/lowpoly-premium-style.md`): 30–35 s, smooth low-poly, never
-   pixelated, Kokoro `am_fenrir` narration. Templates: `lowpoly/oxygen-doubled`, `lowpoly/testosterone-x2`.
-   People are rigged CC0 models from `assets/characters`, never built from primitives.
+**Since 2026-12-08 the only format is the long YouTube story video in the IFNation style** — skill `story-longform`
+(18–20 min "What If You…?", black-ball-head cast, hero in one fixed hoodie colour, bright clean 2D sets, speech bubbles,
+no captions), built on the longform25 pipeline documented in `cartoon-longform`. No Shorts (`memory/no-shorts.md`).
+The old Reel formats (2D pixel, 3D low-poly, sim, story-Shorts, Blender toon) are parked: their skills are in
+`skills-off/`, their projects stay as they are.
 
 Every video needs a new setting, palette and transition (`memory/vary-each-video.md`).
 
 ## Skills (in `.claude/skills`)
 `topic-research` (pick a topic; run `outliers.py` first: Shorts that beat their channel's median many times),
-`tools/captions` (word-by-word burned-in captions for every narrated line), `cartoon-longform` (8-min 16:9 animated
-stories: recipe, shot design, engine, QA, upload), `sim-video` (real physics particle simulations), `publish` (Buffer
+`tools/captions` (word-by-word burned-in captions for every narrated line), `story-longform` (house format: look, story recipe, shot language), `cartoon-longform` (engine, pipeline, QA, owner
+error lists), `publish` (Buffer
 posting, checks, long-form uploads), `reel-qc` (check every render), `kokoro-voice`, `real-sfx`, plus Remotion and three.js (three.js skills parked in `skills-off/` to save tokens; `git mv` them back into `.claude/skills` for a three.js job)
 references. Run `reel-qc` and look at the contact sheet before showing or publishing anything.
 

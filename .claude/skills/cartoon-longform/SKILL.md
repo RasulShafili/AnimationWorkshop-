@@ -3,6 +3,9 @@ name: cartoon-longform
 description: Make a long (6–10 min) 16:9 YouTube "what if" story in cinematic 2D cartoon style with our own engine (Remotion + SVG). Use for any long-form/animated-story request, a Part 2/3 of a series, or when improving the 2D engine. Covers story recipe, shot design learned from the Ifverse reference channel, the engine API, audio, QA and upload.
 ---
 
+> **2026-12-08: the house LOOK, length and story recipe are now in `story-longform` (IFNation format).** Use this file for
+> the engine, pipeline, voices, QA and every owner error list; ignore its "Infinite IQ" look section for new films.
+
 # Cinematic 2D long-form — how we make it
 
 Reference project (complete, working): `longform/hearing-100x/` (script, engine, 8 chapters, audio, QA, thumbnail,

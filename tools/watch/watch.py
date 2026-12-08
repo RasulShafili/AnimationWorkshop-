@@ -53,7 +53,8 @@ def parse_vtt(path):
 
 def whisper_cues(mp4):
     code = ("import sys,json;from faster_whisper import WhisperModel;m=WhisperModel('small.en',device='cpu',compute_type='int8');"
-            "segs,_=m.transcribe(sys.argv[1]);print(json.dumps([(s.start,s.end,s.text.strip()) for s in segs]))")
+            "import subprocess,numpy as np;raw=subprocess.run(['ffmpeg','-v','error','-i',sys.argv[1],'-ac','1','-ar','16000','-f','s16le','-'],capture_output=True).stdout;"
+            "segs,_=m.transcribe(np.frombuffer(raw,np.int16).astype(np.float32)/32768);print(json.dumps([(s.start,s.end,s.text.strip()) for s in segs]))")
     r = run([WHISPER_PY, "-c", code, mp4])
     return [tuple(x) for x in json.loads(r.stdout or "[]")]
 

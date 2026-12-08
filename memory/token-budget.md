@@ -18,3 +18,7 @@ subagent that returns text, tail/grep tool output, short replies. 65 global thre
 
 2026-12-08 (strength QA): owner said again "too many tokens" after 1 QA subagent + 4 fixer subagents × 2 rounds (~1M subagent tokens).
 Next time: ONE fixer subagent for all files (not 4), QA only HIGH items in round 2, verify fixes myself on one small sheet, no 3rd round.
+
+2026-12-08 owner: "40% of my WEEKLY limit went in 20 minutes" (strength QA: 1 QA agent + 4 parallel fixers × 2 rounds ≈ 1.3M tokens).
+RULE NOW: never launch parallel subagents. At most ONE subagent per phase, and ask the owner before launching it.
+Fix small lists myself in the main session (grep the shot, edit, one small sheet). Tell the owner the expected cost before any big step.

@@ -32,7 +32,7 @@
 - [Discipline long video status](discipline-longform-status.md) — finished 2026-11-28, teasers ready, nothing posted
 - [Owner error list (discipline)](owner-error-list-discipline.md) — 8 recurring error classes I miss: furniture/legs, sitting+lying, no run cycle, popping crowds, fake exercises, empty sets, raspy kid voice, logic
 - [Block World project](blockworld-project.md) — next long video: own block world, style B2, Steve/Alex look declined; Part 2 planned
-- [Infinite-IQ reference style](infinite-iq-reference-style.md) — owner 2026-11-29: our long videos should look like youtu.be/_4UaoCZFXsQ (black heads, white eyes, rim light, blurred muted sets, glass stat panels)
+- [Infinite-IQ reference style](infinite-iq-reference-style.md) — (look superseded 2026-12-08 by IFNation) owner 2026-11-29: our long videos should look like youtu.be/_4UaoCZFXsQ (black heads, white eyes, rim light, blurred muted sets, glass stat panels)
 - [Aura long video](aura-longform-project.md) — "Unlimited Aura" (reference style) finished 2026-11-29, package in YouTube_uzun_videolar/aura, awaiting owner review, nothing posted
 - [Escalate every beat](escalate-every-beat.md) — owner: aura v1 boring; exaggerate start→end, world keeps transforming (house→city→world→space→planet), new big image every ~10 s
 - [Owner error list (aura v1)](owner-error-list-aura.md) — sitting w/o chairs, plates floating, too much blur, quilt not covering; use sit_side/on_table/in_bed/MID helpers
@@ -53,3 +53,4 @@
 - [Done topics](done-topics.md) — ls ~/Desktop/YouTube_uzun_videolar titles before proposing ideas; 'hear thoughts' already made
 - [Asleep long video](asleep-project.md) — "Everyone Fell Asleep Except You" built 2026-12-07 (9:15), package in YouTube_uzun_videolar/asleep, nothing posted
 - [Strength long video](strength-project.md) — "Strength Doubled Every Day" finished 2026-12-08 (8:58), package in YouTube_uzun_videolar/strength, nothing posted
+- [IFNation house format](ifnation-house-format.md) — since 2026-12-08 every long video = IFNation craft, skill story-longform; old Reel skills parked
