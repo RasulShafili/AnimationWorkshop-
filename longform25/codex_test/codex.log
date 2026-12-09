@@ -1,0 +1,981 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a25ac2-cce8-73f0-8d30-864d67006072
+--------
+user
+Read AGENTS.md first. Test task, work ONLY inside longform25/codex_test/.
+Write longform25/codex_test/test_shot.py that uses longform25/ifn/ifnlib.py (import it via sys.path; read its API and longform25/ifn/test_clip.py as an example) to render a 4-second 1920x1080 24 fps shot:
+- a bright, clean kitchen set drawn with simple flat vector shapes (counter, fridge, window, table with 2 chairs, a few props; at least 10 props, no empty background);
+- the hero (BLUE hoodie, short hair) standing left, talking; a best friend (orange hoodie, curly hair, medium brown skin) sitting on one of the chairs at right, listening;
+- the hero's speech bubble 'Wait. Grandma is twelve?!' with words appearing one by one over the first 2 s;
+- automatic blinks, the hero's mouth moving while the bubble text appears, slow push-in camera 3 %/s.
+Save frames, encode longform25/codex_test/out/test_shot.mp4 with ffmpeg (-v error), and make longform25/codex_test/out/sheet.jpg: a 3x2 grid of 6 frames, max 1600 px wide.
+Look at the sheet yourself and fix anything wrong (floating parts, arms crossing the face, sitter without a chair, wrong scale). Then report as AGENTS.md says.
+codex
+I’ll read AGENTS.md first, then check the IFNation drawing API and render the shot inside `longform25/codex_test/`. I’ll inspect the contact sheet before handing it over.
+exec
+/bin/bash -lc 'cat AGENTS.md' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# AGENTS.md — rules for Codex in this workspace
+
+You are a helper. Claude Code is the lead on every video: it writes the story, decides the look and checks your
+work before the owner sees it. Do only the task you are given, and stay inside the folder it names.
+
+## Channel and format
+- Channel `whatif.lab_daily`. Everything shown on screen is in English.
+- The only format is a long 16:9 YouTube story video, "What If You…?", in the IFNation look. The full spec is in
+  `.claude/skills/story-longform/SKILL.md`. Pipeline, QA and the owner's error lists are in
+  `.claude/skills/cartoon-longform/SKILL.md`. Read the parts that matter for your task.
+- Drawing engine: `longform25/ifn/ifnlib.py` (characters, bubbles, power disc). Lean film engine: copy
+  `longform25/grandma/gcore.py` + `gprops.py`.
+
+## Look rules you must keep
+- Characters: glossy black ball head, face drawn in white, pink blush, hoodie, navy trousers, white sneakers.
+  The hero always wears the BLUE hoodie, and nobody else wears blue. Skin tones are mixed, never near-black.
+- ifnlib arm signs: to raise or point an arm outward, `la` upper is NEGATIVE and `ra` upper is POSITIVE.
+- Anyone who is sitting needs a real chair or bed under them. Nothing floats. No limbs drawn twice.
+  Real-world scale. No empty backgrounds.
+- No captions, stat panels or title cards. All text lives inside the world (speech bubbles, screens, paper, signs).
+- The camera always moves slightly (push-in 2–4 %/s or a lateral drift).
+
+## Working rules
+- Never edit another film's folder, `memory/`, `.claude/`, or files you were not told to change.
+- Never publish, post, push to git or delete renders.
+- Keep command output short (`| tail -20`, `ffmpeg -v error`).
+- When you finish, report in plain text: the files you changed or created, the commands you ran, what you checked
+  yourself, and anything you are unsure about. Do not claim something works unless you ran it.
+
+exec
+/bin/bash -lc "ls -la longform25/codex_test
+rg -n '"'^#|''^def |''^class '"' .claude/skills/{story-longform,cartoon-longform}/SKILL.md longform25/ifn/ifnlib.py
+cat longform25/ifn/test_clip.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 16
+drwxrwxr-x  2 rasul rasul 4096 Dec  9 16:24 .
+drwxrwxr-x 26 rasul rasul 4096 Dec  9 16:24 ..
+-rw-rw-r--  1 rasul rasul 4142 Dec  9 16:24 codex.log
+-rw-rw-r--  1 rasul rasul    0 Dec  9 16:24 report.txt
+.claude/skills/story-longform/SKILL.md:6:# Story long-form (IFNation craft) — the house format
+.claude/skills/story-longform/SKILL.md:18:## 1. Numbers
+.claude/skills/story-longform/SKILL.md:25:## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+.claude/skills/story-longform/SKILL.md:43:## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+.claude/skills/story-longform/SKILL.md:53:## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+.claude/skills/story-longform/SKILL.md:59:## 5. Sets, light, graphics
+.claude/skills/story-longform/SKILL.md:76:## 6. Story — follow `refs_watch/ifnation/STORY_STUDY.md` §10 "SCRIPT RECIPE v1" (word targets + 20-item checklist)
+.claude/skills/story-longform/SKILL.md:96:## 7. Audio (measured on separated stems, `refs_watch/ifnation/audio/`)
+.claude/skills/story-longform/SKILL.md:107:## 8. Thumbnails (differ from the video art)
+.claude/skills/story-longform/SKILL.md:113:## 9. Engine: `longform25/ifn/ifnlib.py`
+.claude/skills/story-longform/SKILL.md:124:## 10. Lean film engine (first used on grandma, 2026-12-08)
+.claude/skills/cartoon-longform/SKILL.md:9:# Cinematic 2D long-form — how we make it
+.claude/skills/cartoon-longform/SKILL.md:14:## 0. Rules that never change
+.claude/skills/cartoon-longform/SKILL.md:22:## 1. Story recipe (from the 4.7M-view reference + our own Part 1)
+.claude/skills/cartoon-longform/SKILL.md:33:## 2. Shot design (what the reference does better — follow it)
+.claude/skills/cartoon-longform/SKILL.md:44:## 3. Animation rules (each one is a bug we actually shipped once)
+.claude/skills/cartoon-longform/SKILL.md:57:## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+.claude/skills/cartoon-longform/SKILL.md:90:## 4. Engine API (src/engine, src/chars) — see longform/hearing-100x
+.claude/skills/cartoon-longform/SKILL.md:102:## 5. Audio
+.claude/skills/cartoon-longform/SKILL.md:111:## 6. Render, assemble, QA
+.claude/skills/cartoon-longform/SKILL.md:131:## 7. Publishing
+.claude/skills/cartoon-longform/SKILL.md:146:## 8. Engine backlog (do these to close the gap with the reference)
+.claude/skills/cartoon-longform/SKILL.md:151:## 9. Lessons 2026-11-14 (after hearing-100x got 21 views in 36 h)
+.claude/skills/cartoon-longform/SKILL.md:175:## 10. Lessons 2026-11-15 (zombie-us)
+.claude/skills/cartoon-longform/SKILL.md:195:## 11. Lessons 2026-11-16 (ice-age)
+.claude/skills/cartoon-longform/SKILL.md:212:## 12. Robots — skeleton rig (learned 2026-11-17, for an "AI turns against us" story)
+.claude/skills/cartoon-longform/SKILL.md:236:## 13. Lessons 2026-11-17 (ai-takeover)
+.claude/skills/cartoon-longform/SKILL.md:247:## 14. Physical-logic checklist (owner 2026-11-17: "every scene has errors; fix them yourself")
+.claude/skills/cartoon-longform/SKILL.md:263:## 15. Watching reference videos (2026-11-18)
+.claude/skills/cartoon-longform/SKILL.md:273:## 9. The 2.5D engine (2026-11-25, owner: "never seen such a beautiful video") — DEFAULT for new long videos
+.claude/skills/cartoon-longform/SKILL.md:282:### 2.5D lessons from rain_365 (2026-11-25)
+.claude/skills/cartoon-longform/SKILL.md:292:### 2.5D lessons from adults_gone (2026-11-26)
+.claude/skills/cartoon-longform/SKILL.md:306:### Owner's 25-screenshot review of adults_gone (2026-11-26 evening) — rules for every new film
+.claude/skills/cartoon-longform/SKILL.md:337:### 2.5D lessons from mafia_baby (2026-11-27, built unattended start to finish)
+.claude/skills/cartoon-longform/SKILL.md:362:### Owner review of mafia_baby (2026-11-27): "the same errors again, position and placement in almost every scene"
+.claude/skills/cartoon-longform/SKILL.md:388:### Owner review #2 of mafia_baby (2026-11-27 night): 28 timestamps, "details extremely low, many errors"
+.claude/skills/cartoon-longform/SKILL.md:410:## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+.claude/skills/cartoon-longform/SKILL.md:423:## Owner's 50-error list (discipline, 2026-11-28) — check these BEFORE saying "done"
+.claude/skills/cartoon-longform/SKILL.md:434:## Reference style "Infinite IQ" — the HOUSE STYLE since 2026-11-29 (owner: "artıq belə edəcəyik")
+.claude/skills/cartoon-longform/SKILL.md:451:### iq_alien QA lessons (2026-12-03) — check these too
+.claude/skills/cartoon-longform/SKILL.md:463:### iq_alien owner review (2026-12-03), 10 errors
+.claude/skills/cartoon-longform/SKILL.md:479:## Pipeline for 2–3 long videos a day (built 2026-12-03 on "frozen") — USE THIS ORDER
+.claude/skills/cartoon-longform/SKILL.md:537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+.claude/skills/cartoon-longform/SKILL.md:548:### seeiq build lessons (2026-12-06)
+.claude/skills/cartoon-longform/SKILL.md:566:## Lessons from timecoin (2026-12-07)
+.claude/skills/cartoon-longform/SKILL.md:575:## Lessons from asleep (2026-12-07)
+.claude/skills/cartoon-longform/SKILL.md:585:## Lessons from strength (2026-12-07)
+.claude/skills/cartoon-longform/SKILL.md:595:## Lessons from strength (2026-12-08)
+longform25/ifn/ifnlib.py:16:def C(h, a=None):
+longform25/ifn/ifnlib.py:21:def mix(a, b, t): return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))
+longform25/ifn/ifnlib.py:22:def dark(col, t=.25): return mix(col, (0, 0, 0), t)
+longform25/ifn/ifnlib.py:23:def clamp(x, a=0., b=1.): return max(a, min(b, x))
+longform25/ifn/ifnlib.py:24:def ease(t): t = clamp(t); return t * t * (3 - 2 * t)
+longform25/ifn/ifnlib.py:27:def rrect(c, x, y, w, h, r):
+longform25/ifn/ifnlib.py:33:def fill_line(c, col, lw, line_col=None, a=1.):
+longform25/ifn/ifnlib.py:38:def ell(c, x, y, rx, ry, rot=0.):
+longform25/ifn/ifnlib.py:42:def tube(c, p0, p1, w, col, lw):
+longform25/ifn/ifnlib.py:49:def glossy_ball(c, x, y, r, base=(.105, .094, .125), rim=True, shine_dir=1, lw=None):
+longform25/ifn/ifnlib.py:62:class Ch:
+longform25/ifn/ifnlib.py:71:def _hair(c, ch, hx, hy, R, f, front):
+longform25/ifn/ifnlib.py:99:def _face(c, ch, hx, hy, R, p, t):
+longform25/ifn/ifnlib.py:155:def _arm(c, ch, sh, ang, Hs, lw, front):
+longform25/ifn/ifnlib.py:167:def _leg(c, ch, hip, ang, Hs, lw, side, sit=False):
+longform25/ifn/ifnlib.py:192:def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+longform25/ifn/ifnlib.py:259:# ---------- speech bubble (MOTION_STUDY rule 8) ----------
+longform25/ifn/ifnlib.py:260:def bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+longform25/ifn/ifnlib.py:290:# ---------- upgrade / power effect (MOTION_STUDY rule 12) ----------
+longform25/ifn/ifnlib.py:294:def power_disc(c, x, y, k, new_draw=None, old_draw=None, max_r=600, s=1.):
+longform25/ifn/ifnlib.py:315:def sparkles(c, x, y, k, n=7, spread=120, seed=3):
+longform25/ifn/ifnlib.py:327:# ---------- frame helpers ----------
+longform25/ifn/ifnlib.py:328:def surf(w, h): return cairo.ImageSurface(cairo.FORMAT_ARGB32, int(w), int(h))
+longform25/ifn/ifnlib.py:331:def to_pil(sf):
+longform25/ifn/ifnlib.py:336:def from_pil(im):
+longform25/ifn/ifnlib.py:342:def vignette(im, corner=.85):
+longform25/ifn/ifnlib.py:350:def push_cam(k, n, rate=.03, fps=30, cx=W / 2, cy=H / 2):
+"""Motion calibration clip (5 s, 1920x1080, 30 fps): push-in camera, blinks, talking mouth, bubble with words on cue,
+then the power disc turns a cardboard box into a gold chest. → out/test_clip.mp4 + out/clip_strip.png"""
+import os, sys, math, cairo, subprocess
+from PIL import Image, ImageFilter
+sys.path.insert(0, os.path.dirname(__file__))
+from ifnlib import *
+from test_track import track_set
+
+OUT = os.path.join(os.path.dirname(__file__), "out"); FPS = 30; N = 150
+HERO = Ch("HERO", "e7bc27", laces="d9a441")
+FRIEND = Ch("FRIEND", "c85047", hair="beanie", hair_col="3a4f8a")
+WORDS = [(.4, "Wait,"), (.75, "what"), (1.0, "is"), (1.15, "in"), (1.3, "the"), (1.5, "box?")]   # word start times (s)
+BG = None
+
+
+def box_old(c): rrect(c, 905, 850, 150, 110, 6); fill_line(c, C("b88a5a"), 3); c.new_path(); c.move_to(905, 880); c.line_to(1055, 880); c.set_source_rgb(*C("9a6e44")); c.set_line_width(3); c.stroke()
+
+
+def box_new(c):
+    rrect(c, 895, 840, 170, 125, 14); fill_line(c, C("e8b84a"), 3, C("a8781a"))
+    rrect(c, 895, 840, 170, 38, 14); fill_line(c, C("f2cf6a"), 3, C("a8781a"))
+    for j in range(4): c.new_path(); c.arc(925 + j * 37, 915, 10, 0, 7); c.set_source_rgb(.55, .85, 1); c.fill_preserve(); c.set_source_rgb(1, 1, 1); c.set_line_width(2); c.stroke()
+
+
+def frame(k):
+    t = k / FPS
+    sf = from_pil(BG); c = cairo.Context(sf)
+    z, cx, cy = push_cam(k, N, rate=.035, cx=960, cy=620)
+    c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-cx, -cy)
+    # mouth: talking 0.4–1.9 s, 4-frame open/close period
+    talk = .4 <= t <= 1.9; mo = (.5 + .5 * math.sin(k * 2 * math.pi / 4)) if talk else 0.
+    blink_hero = 1. if k in (52, 53, 54) else .5 if k in (51, 55) else 0.
+    blink_fr = 1. if k in (97, 98, 99) else .5 if k in (96, 100) else 0.
+    fired = 60
+    look_box = k > fired - 8
+    draw_char(c, FRIEND, 560, 980, 640, {"face": .7, "look": (.9, .6 if look_box else 0), "mouth": mo, "blink": blink_fr,
+                                        "emo": "shock" if k > fired + 14 else "neutral", "ra": (.5, .3) if k < fired else (-.2, -.1)})
+    draw_char(c, HERO, 1400, 985, 650, {"face": -.6, "look": (-.8, .5 if look_box else 0), "blink": blink_hero,
+                                       "emo": "smile" if k > fired + 20 else "neutral",
+                                       "la": (-.9 + .9 * ease((k - fired + 10) / 8), -.3) if fired - 10 <= k < fired + 6 else (-.05, 0)})
+    if k < fired: box_old(c)
+    else: power_disc(c, 980, 905, k - fired, box_new, box_old, s=.55)
+    if fired + 4 <= k < fired + 40: sparkles(c, 980, 880, k - fired, spread=110)
+    if 12 <= k < fired - 6:                                                    # bubble during the line, leaves at the "cut"
+        shown = sum(1 for ws, _ in WORDS if t >= ws)
+        bubble(c, " ".join(w for _, w in WORDS), shown, 700, 290, (600, 395), k - 12, size=40)
+    return vignette(to_pil(sf).convert("RGB"), .85)
+
+
+def main():
+    global BG
+    bg = surf(W, H); track_set(cairo.Context(bg)); BG = to_pil(bg).convert("RGB").filter(ImageFilter.GaussianBlur(2.2))
+    os.makedirs(os.path.join(OUT, "clip"), exist_ok=True)
+    for k in range(N): frame(k).save(os.path.join(OUT, "clip", f"{k:04d}.png"))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(OUT, "clip", "%04d.png"),
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", os.path.join(OUT, "test_clip.mp4")], check=True)
+    ks = [0, 20, 40, 55, 62, 66, 72, 100]
+    st = Image.new("RGB", (480 * 4, 270 * 2))
+    for i, k in enumerate(ks): st.paste(Image.open(os.path.join(OUT, "clip", f"{k:04d}.png")).resize((480, 270)), ((i % 4) * 480, (i // 4) * 270))
+    st.save(os.path.join(OUT, "clip_strip.png"))
+
+
+if __name__ == "__main__": main()
+
+codex
+I’m using the workspace’s story-longform and cartoon-longform guidance for the character staging, camera move, and visual checks.
+exec
+/bin/bash -lc "sed -n '18,75p;113,145p' .claude/skills/story-longform/SKILL.md
+sed -n '33,56p;247,262p;410,433p' .claude/skills/cartoon-longform/SKILL.md
+sed -n '1,290p;350,357p' longform25/ifn/ifnlib.py
+ls -l longform25/codex_test/report.txt
+python -c 'import cairo, PIL'" in /home/rasul/Desktop/Animations
+ exited 127 in 0ms:
+## 1. Numbers
+- Length 18:30–20:16 (their older videos 11–13 min). Narration 156–163 wpm → 19 min ≈ 3,000–3,100 words of VO.
+  Start ours at 12–14 min (≈ 2,000–2,300 words) until the pipeline is fast; then 18 min.
+- ~320–340 shots, **median 3.2 s**, 57–61 % of shots 2–4 s. Cuts/min: ~20 in the first 3 min, 14–16 after,
+  6–12 in emotional scenes (4–8 s shots), back to ~18 in the climax. All hard cuts.
+- Speech bubbles ≈ 1 per minute. Subscribe pop-up at ~2:15 and on the last shot.
+
+## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+- Height H = feet → head top. **Head diameter .30 H**, hoodie .34 H (hem at .36 H above floor), legs to ankle,
+  sneakers ~.05 H tall × .12 H wide. Shoulders = hoodie edge; sleeves hang OUTSIDE the body to the hem.
+- Head = glossy black ball (#1b1820 centre → darker edge), thin grey ring outline, oval specular highlight top side.
+  Brown-skinned heads = dark brown ball (#3a2a24). Same head on every character incl. crowds.
+- Face drawn in WHITE on the ball: two white oval eyes with big black pupils + catch-light, white arc brows,
+  white smile line; soft pink blush under the eyes; mouth = red oval only when talking/shocked/crying.
+  Turning = eyes slide toward the facing side (to ~.6 R) and squash; near eye a bit bigger. No 3D head turn.
+- Hoodie: hood collar ring around the neck, two white drawstrings with metal tips, kangaroo pocket, hem band,
+  slight horizontal shading; every shape outlined in a darker tone of its own colour (~.0045 H).
+  Hands = small glossy black balls. Navy tube trousers (#2b2b41). Chunky white sneakers with a sole line.
+- Who-is-who = hoodie colour + ONE hair/hat silhouette (bun, bear-ear buns, curly ring, braids, beanie, cap, long).
+  **Hero: one saturated hoodie colour nobody else wears, same in every film** (IFNation = yellow, bald) — ours must differ.
+- Ageing: head stays the same size, the body grows (baby .25 of adult height, toddler .35, 7–9 y .55, 12 y .7);
+  outfit colour stays (onesie → hoodie).
+- Sitting (front view): upper body drops .127 H, thighs become knee ellipses in front of the hem, hands in the lap
+  (`LAP` pose). Seat furniture must be in the SHARP mid layer at hip height.
+
+## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+- Animate on 1s with eased curves; poses hold 1–3 s, life comes from blinks (every ~3–8 s, 5-frame blink),
+  pupil darts, mouth flaps and the camera. No breathing loop.
+- **Camera always moves** (≥ 85 % of shots): push-in 2–4 %/s eased (`push_cam`), or lateral drift ~2 % frame width/s;
+  pull-out only for reveals; pans 120 px/s, follow 450–500 px/s with 3+ parallax planes (0 / .3 / .65 / 1.0,
+  blurred foreground 1.3–1.7). Shake only on impacts (8 frames).
+- Walk: 14 frames/stride, legs ±25°, arms ±20° opposite, bob 2 px; lock walker, move the world (no foot slide).
+- Jump/fall/land and prop-drop timings: MOTION_STUDY §6–7.
+- Mouth: one oval opening/closing every ~4 frames while the voice RMS is above threshold.
+
+## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+Frames 0–4: white dot + thin pink ring pulse. 5–16: disc grows with acceleration, hot-pink rim #FF3C8C + translucent
+gold band #E8B84A, the NEW version is revealed inside the disc. 17–27: rim fades. Long objects: a pink band runs along
+them; small objects: pulse + ✦ sparkles ~1 s; big reveals: bloom. Pair with a shimmer SFX. Make our own variant
+(colour/shape) but keep the timing and the "wipe-in reveal" idea.
+
+## 5. Sets, light, graphics
+- Bright, clean flat vector with soft gradients and 10–20 props per master set; 4–6 master sets per film, each shot
+  from 3–6 angles with day/night/season variants. Thin darker-tone outlines on furniture too.
+- Blur only for depth: mid-shot background σ 0–3 px, emotional close-up background σ 8–15, blurred FOREGROUND objects
+  / over-the-shoulder heads σ 15–20 (≥ 25 % of frame).
+- Grades: day bright warm (vignette .85), night navy with one warm light pool (vignette .35–.45), sad/sterile
+  desaturated, climax navy + gold with bloom on lights. `grade_night()` in `ifn/test_night.py` is the night recipe.
+- **No captions, no stat panels, no tags.** All text lives in the world: speech bubbles, news lower-third (LIVE badge,
+  white bar, bold caps), TV bezel, phone/flip-phone chat, video player with view count, newspaper, graph-paper plan,
+  spiral notebook, wall calendar with red X's, LED countdown, giant LIVE scoreboard counter, signs/T-shirts.
+- Speech bubble (`ifnlib.bubble`): white rounded box, 2.5 px dark outline, tail to the mouth, Nunito Heavy ~30–36 px,
+  sized for the full text, pops 0.87→1.03→1.00 over 6 frames, words appear at the voice word times, leaves at the cut.
+- Time jumps: never title cards — calendar insert, same set in a new season/decoration from the same angle, a yearly
+  event wide that escalates, a bigger body.
+- Shot mix per scene: wide 25 %, medium 40 %, close-up 12 %, insert 10–15 % (paper, screen, hand with hero sleeve),
+  OTS with blurred foreground head 10 %, aerial/Dutch ≤ 3 % (big moments).
+
+## 9. Engine: `longform25/ifn/ifnlib.py`
+`Ch(name, top, pants, shoes, hair, hair_col, head, laces)`, `draw_char(c, ch, x, y_feet, H, pose)` with pose keys
+`face` (−1..1), `look` (pupil offset), `emo` (neutral/smile/happy/sad/cry/shock/angry), `mouth` (0..1), `blink`,
+`la/ra` (upper, lower rad from straight down; − = screen left), `ll/rl`, `lean`, `sit`, `bob`; `LAP` pose.
+`bubble()`, `power_disc()`, `sparkles()`, `vignette()`, `push_cam()`.
+Calibration renders: `ifn/test_clip.py` (5 s motion test: push cam, blink, mouth, bubble on word cues, power disc) →
+`out/test_clip.mp4`; `ifn/test_track.py` → `out/compare_track.png` (vs reference frame), `ifn/test_night.py` →
+`out/compare_night.png`, `out/power_strip.png`. Re-run both after any change to ifnlib and compare.
+Next to build (as needed per film): walk cycle with world scroll, side-view pose set, crowd layers, the in-world
+graphics library (§5), ageing sizes, blink/mouth drivers from env.json, parallax camera.
+
+## 10. Lean film engine (first used on grandma, 2026-12-08)
+`longform25/grandma/gcore.py` + `gprops.py`: reuse the 71 rlib sets via `bake(SETS[n], blur=1.2, sat=1.05, bright=1.03)` (bright clean look),
+draw ifnlib characters on top; one `X(line, word, set, cam_a, cam_b, cast, fx, grade, post)` line per shot (194 shots ≈ 3 files).
+Auto: blink, mouth from env.json, speech bubble for dialogue, chair under every `sit` pose, walk cycle `walk: Hz`.
+Pitfalls: ifnlib arms — raising/pointing OUT is la upper NEGATIVE, ra upper POSITIVE (wrong sign crosses arms over the face);
+close-up framing cy = yf − .8 H standing / − .68 H seated; "beanie" covers the eyes in close-ups; night grade must stay readable.
+Copy gcore/gprops to the next film and keep improving them.
+## 2. Shot design (what the reference does better — follow it)
+- **~40% of shots are inserts/close-ups**, not full bodies: hands holding a phone/watch/paper (POV), objects,
+  screens, maps, graphs, CCTV, typed text, data-viz made of icons. Full-body walking shots are rare and small in frame.
+- Prefer **waist-up / over-the-shoulder two-shots** for dialogue; silhouettes in doorways; one subject per shot.
+- **Cut every 2–4 s**; never hold a static shot >5 s (the 13 s ear shot in Part 1 was a mistake). Slow push-ins.
+- **Diegetic text**: numbers and labels live on screens/phones/boards in the scene; overlays only for fact cards.
+- **Lighting:** one strong source per shot (window, lamp, screen, siren), deep shadows, rim light on the character,
+  calm/desaturated background, **one accent colour per character** (hero = mustard + orange headphones).
+- Transitions: match cuts, split screen (two panels with a divider) for "meanwhile", CCTV/static filter, whoosh dips.
+- Composition: rule of thirds, negative space, blurred foreground layer (depth 1.3, blur 6–8) for depth.
+
+## 3. Animation rules (each one is a bug we actually shipped once)
+- **Contact:** every character stands on a floor/roof/snow or sits on a visible chair/bench/bed. Seated root:
+  hips are 168·scale above the root → chair seat at rootY − 168·scale. Never "sit in the air".
+- **No limb across the face.** Hands-to-ears/phone: back arm `aL [-160,-40]` behind the head, front arm down
+  `aR [25,40]`. Arms on a table: `aR [62,28] aL [52,34]`, not raised.
+- **Faces stay upright when lying** (`headSpin: 90` with `rot: ±90`).
+- Characters **look at what they react to** (facing + `look`), e.g. a TV on their left → `facing: -1`.
+- **Idle life (todo in engine):** blink every 2–5 s, breathing bob, small head turns; speaking = mouth cycle + head nods.
+- Props must not overlap people (helicopters land away from the crowd, draw vehicles before characters).
+- Close-up cameras are computed, not guessed (depth-1 layer):
+  `cam.x = subjectX − 960`, `cam.y = (rootY − 362·scale) − 540` (head centre), zoom 1.8–2.4.
+  For Layers with depth d the screen offset is `world − cam·d` — background layers need larger cam values.
+
+## 14. Physical-logic checklist (owner 2026-11-17: "every scene has errors; fix them yourself")
+Run this on an ACTION contact sheet (frames picked at the key moment of every fight/vehicle/prop beat) before
+showing anything — not only the line-by-line sheet.
+- **Real scale: 1 m = 240 px at s = 1.** Pickup `Pickup` draws ×PK (1.8) → 4.5 m × 1.9 m; people in the bed stand on
+  `BED_Y`, the cab window is `CAB_CLIP` (a person at s 0.95 inside, head centre ~CAB). Humvee ×1.6. Zombie-project
+  hatchbacks are ~0.82 real → in their highway use the same outer scale as the lane. Facade windows 200 px = 1.7 m
+  → people s 0.5 on the balcony floor. Background depth: scale vehicles with the people at that depth.
+- **Weapons (Rig2):** `AIM` (IK-solved: rifle level at the shoulder, both hands on it, `muzzle(x,y,s·look.scale,facing)`
+  gives the flash point), `PORT` (carry diagonally, −45° so it never crosses the face), `COVER` (duck, hands on head).
+  `ik(sx,sy,tx,ty)` solves any reach. Never `hold: "rifle"` with free arm angles.
+- **Robots aim:** `robotAim(x,y,s·look.scale,facing,tx,ty)` → straight gun arm at the target + `tip`; nets, darts and
+  laser dots start at `tip`. A "miss" = the target ducks and the shot passes just over into something right behind.
+- **Mirrored groups** (`scale(-1 1)`): `facing` flips, text flips (Pickup `mirrored`), world x = groupX − localX.
+- **Gauges/insert graphics:** needles tapered, shorter than the label radius, readout in its own box.
+- Shot order in a chapter file may differ from time order — the Player sorts by start frame.
+
+## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+- `motion_all.py` after every timing change; real snaps found: 180° flips on pass-by (use `ss()` on yaw), sit↔stand swaps
+  (use `dlib.blendp(ch, fa, fb, a)`), pose changes at an inner cut of a shared camera.
+- Shots sharing one camera path: use `gshot(t, cuts, D, groups=(("a","b"),))` so `u` doesn't restart (camera jumps back).
+  Never group shots between which a character teleports — keep a real cut there.
+- One story for every clock/counter on screen (studio clocks, "DAY n", push-up counter hits 100 on the word "hundred").
+- Held things: arms into a close-up run past the frame edge; food goes to the mouth (head joint); props never cover faces;
+  guitars need `nv=` (body facing the player's front) or they look like spears.
+- `who()` shadows sit at feet height (stages). Full-screen phones are raised 75 px / ×0.86 so captions miss the buttons.
+- Keep the caption zone (bottom centre, y≈820–1000 at 1080p; lower in 9:16 teasers) free of labels and small characters.
+- Camera paths that move with chapter time leave the set; use time within the shot.
+- When adding `# comment` to a one-liner, check nothing follows it — it silently deleted draw calls three times.
+
+## Owner's 50-error list (discipline, 2026-11-28) — check these BEFORE saying "done"
+1. Furniture geometry: legs under the top (use `table()`), sitters behind tables drawn body → table → arms.
+2. Furniture sized to the cast (legs ~0.55 m): seat ≈ .34–.36, table ≈ .60. Feet on the floor, knees bent; 3/4 camera for seated shots.
+3. Lying in bed/sofa/MRI: head on the pillow/armrest, soft quilt, head-first into a scanner whose bore shows on the near face.
+4. Running = real run cycle; never write moving paths relative to t without the world-phase fix; camera x from time-in-shot.
+5. Exercises must be physically right (plank push-up, bar never leaves the hands).
+6. No popping: never cull extras, fixed seat charts, no duplicate people in one frame, street span wide enough.
+7. Sets in depth order: glass, barriers, curtains, building rows (gap= for plazas); no props floating (bars on stands, benches with legs).
+8. Child voice: clean child ref + rubberband pitch after; one ref per character.
+QA = motion strips (8 frames at 0.1–0.4 s) at 960 px for every action beat + the full sheets; I missed all of these with stills alone.
+
+"""IFN-style 2D library (story-longform skill, studied from IFNation 2026-12-08).
+Measured reference (refs_watch/ifnation/meas, MOTION_STUDY_eLr.md, VISUAL_STUDY_2videos.md):
+  head diameter .30 H, hoodie .34 H, legs .24 H, sneakers .08 H; glossy black ball head with grey rim ring and an oval
+  specular; white eyes/brows/smile drawn ON the black ball; hoodie with hood collar, drawstrings, kangaroo pocket,
+  sleeve-tube arms with glossy black ball hands; navy tube legs; chunky white sneakers. Every shape has a thin outline
+  in a darker tone of its own colour.
+World units = px of a 1920x1080 frame. draw_char(c, ch, x, y_feet, H, pose)."""
+import cairo, math, random
+import numpy as np
+from PIL import Image, ImageFilter, ImageEnhance
+
+W, H = 1920, 1080
+FONT = "Nunito Heavy"   # static wght-900 instance made from Nunito[wght].ttf (~/.local/share/fonts)
+
+
+def C(h, a=None):
+    h = h.lstrip("#"); r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    return (r, g, b) if a is None else (r, g, b, a)
+
+
+def mix(a, b, t): return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))
+def dark(col, t=.25): return mix(col, (0, 0, 0), t)
+def clamp(x, a=0., b=1.): return max(a, min(b, x))
+def ease(t): t = clamp(t); return t * t * (3 - 2 * t)
+
+
+def rrect(c, x, y, w, h, r):
+    r = min(r, w / 2, h / 2); c.new_path()
+    c.arc(x + w - r, y + r, r, -math.pi / 2, 0); c.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    c.arc(x + r, y + h - r, r, math.pi / 2, math.pi); c.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); c.close_path()
+
+
+def fill_line(c, col, lw, line_col=None, a=1.):
+    c.set_source_rgba(*col[:3], a); c.fill_preserve()
+    c.set_source_rgba(*(line_col or dark(col, .35))[:3], a); c.set_line_width(lw); c.stroke()
+
+
+def ell(c, x, y, rx, ry, rot=0.):
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(max(rx, .01), max(ry, .01)); c.new_path(); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+
+
+def tube(c, p0, p1, w, col, lw):
+    """limb segment with rounded ends and an outline"""
+    c.new_path(); c.move_to(*p0); c.line_to(*p1); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_source_rgb(*dark(col, .35)); c.set_line_width(w + 2 * lw); c.stroke()
+    c.new_path(); c.move_to(*p0); c.line_to(*p1); c.set_source_rgb(*col); c.set_line_width(w); c.stroke()
+
+
+def glossy_ball(c, x, y, r, base=(.105, .094, .125), rim=True, shine_dir=1, lw=None):
+    """black ball with radial shading, grey outline ring and an oval specular (head and hands)"""
+    g = cairo.RadialGradient(x - .25 * r * shine_dir, y - .3 * r, .1 * r, x, y, r)
+    g.add_color_stop_rgb(0, *mix(base, (1, 1, 1), .07)); g.add_color_stop_rgb(.75, *base); g.add_color_stop_rgb(1, *dark(base, .35))
+    c.new_path(); c.arc(x, y, r, 0, 2 * math.pi); c.set_source(g); c.fill()
+    if rim:
+        c.new_path(); c.arc(x, y, r, 0, 2 * math.pi); c.set_source_rgba(.42, .40, .46, .95); c.set_line_width(lw or max(1.5, r * .035)); c.stroke()
+    # specular: small bright oval + soft halo, upper side
+    sx, sy = x + .45 * r * shine_dir, y - .55 * r
+    ell(c, sx, sy, .2 * r, .11 * r, .5 * shine_dir); c.set_source_rgba(1, 1, 1, .13); c.fill()
+    ell(c, sx, sy, .085 * r, .05 * r, .5 * shine_dir); c.set_source_rgba(1, 1, 1, .85); c.fill()
+
+
+class Ch:
+    def __init__(s, name, top, pants="2b2b41", shoes="ece9ea", hair=None, hair_col="5a3a24", head="1b1820", kind="kid",
+                 laces=None, extra=None):
+        s.name, s.top, s.pants, s.shoes = name, C(top), C(pants), C(shoes)
+        s.hair, s.hair_col, s.head, s.kind = hair, C(hair_col), C(head), kind
+        s.laces = C(laces) if laces else None
+        s.extra = extra or {}
+
+
+def _hair(c, ch, hx, hy, R, f, front):
+    """hair/hat shapes sit ON the ball (bun, buns, curly, beanie, cap, braids); front=False draws the parts behind the head"""
+    k = ch.hair; col = ch.hair_col; lw = R * .03
+    if not k: return
+    if k == "beanie" and front:
+        c.new_path(); c.arc(hx, hy - .05 * R, R * 1.0, math.pi * 1.05, math.pi * 1.95); c.close_path(); fill_line(c, col, lw)
+        rrect(c, hx - R * .98, hy - .32 * R, R * 1.96, R * .22, R * .1); fill_line(c, dark(col, .1), lw)
+    if k == "cap" and front:
+        c.new_path(); c.arc(hx, hy - .1 * R, R * .98, math.pi * 1.08, math.pi * 1.92); c.close_path(); fill_line(c, col, lw)
+        ell(c, hx + f * R * .75, hy - .32 * R, R * .55, R * .12, .1 * f); fill_line(c, dark(col, .1), lw)
+    if k in ("bun", "buns") and not front:
+        pts = [(0, -1.08)] if k == "bun" else [(-.62, -.86), (.62, -.86)]
+        for px, py in pts:
+            c.new_path(); c.arc(hx + px * R, hy + py * R, R * (.32 if k == "bun" else .26), 0, 7); fill_line(c, col, lw)
+    if k in ("bun", "buns", "long") and front:
+        c.new_path(); c.arc(hx, hy, R * 1.0, math.pi * 1.1, math.pi * 1.9); c.arc_negative(hx, hy + .05 * R, R * .9, math.pi * 1.85, math.pi * 1.15)
+        c.close_path(); fill_line(c, col, lw)
+    if k == "long" and not front:
+        rrect(c, hx - R * 1.05, hy - R * .2, R * 2.1, R * 1.75, R * .5); fill_line(c, col, lw)
+    if k == "curly" and front:
+        for i in range(9):
+            a = math.pi * (1.08 + .84 * i / 8); c.new_path(); c.arc(hx + math.cos(a) * R * .92, hy + math.sin(a) * R * .92, R * .2, 0, 7); fill_line(c, col, lw * .7)
+    if k == "braids" and not front:
+        for sgn in (-1, 1):
+            for j in range(4):
+                c.new_path(); c.arc(hx + sgn * R * 1.02, hy + R * (-.1 + j * .28), R * .14, 0, 7); fill_line(c, col, lw * .7)
+
+
+def _face(c, ch, hx, hy, R, p, t):
+    """eyes, brows, mouth in WHITE on the black ball; face = -1..1 slides the features toward the facing side"""
+    f = p.get("face", 0.)                      # 0 = front, ±1 = 3/4 toward that side
+    emo = p.get("emo", "neutral")
+    cx = hx + f * R * .62; cy = hy - .04 * R
+    sq = 1 - .25 * abs(f)                      # eyes squash a little when turned
+    er = R * .215                              # eye radius
+    gap = R * .44 * sq
+    blink = p.get("blink", 0.)
+    look = p.get("look", (f * .5, 0))          # pupil offset in eye radii
+    for k, sgn in enumerate((-1, 1)):
+        ex = cx + sgn * gap / 2; ey = cy
+        near = 1 + .12 * f * sgn                # near eye slightly bigger (perspective)
+        rx, ry = er * sq * near, er * 1.1 * near
+        if emo == "happy":                     # ^ arcs
+            c.new_path(); c.arc(ex, ey + ry * .3, rx * .9, math.pi * 1.15, math.pi * 1.85)
+            c.set_source_rgb(1, 1, 1); c.set_line_width(R * .07); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke(); continue
+        open_ = 1 - blink
+        if open_ < .15:
+            c.new_path(); c.move_to(ex - rx, ey); c.line_to(ex + rx, ey); c.set_source_rgb(1, 1, 1); c.set_line_width(R * .05); c.stroke(); continue
+        ell(c, ex, ey, rx, ry * open_); c.set_source_rgb(.97, .97, .98); c.fill()
+        pr = rx * (.38 if emo == "shock" else .58)
+        px = ex + look[0] * (rx - pr) * .9; py = ey + look[1] * (ry - pr) * .9 + (.25 * ry if emo == "sad" else 0)
+        c.save(); ell(c, ex, ey, rx, ry * open_); c.clip()
+        c.new_path(); c.arc(px, py, pr, 0, 7); c.set_source_rgb(.06, .05, .08); c.fill()
+        c.new_path(); c.arc(px - pr * .35, py - pr * .4, pr * .28, 0, 7); c.set_source_rgb(1, 1, 1); c.fill()
+        if emo == "sad":                       # droopy lid
+            c.new_path(); c.move_to(ex - rx * 1.2, ey - ry * (.2 + .5 * sgn)); c.line_to(ex + rx * 1.2, ey - ry * (.2 - .5 * sgn))
+            c.line_to(ex + rx * 1.2, ey - ry * 1.3); c.line_to(ex - rx * 1.2, ey - ry * 1.3); c.close_path(); c.set_source_rgb(*ch.head); c.fill()
+        c.restore()
+        # brow: small white arc above
+        bry = ey - ry * 1.35; tilt = {"sad": -.35 * sgn, "angry": .4 * sgn, "shock": 0}.get(emo, 0)
+        c.new_path(); c.move_to(ex - rx * .7, bry + tilt * rx * .5); c.curve_to(ex - rx * .2, bry - rx * .25, ex + rx * .2, bry - rx * .25, ex + rx * .7, bry - tilt * rx * .5)
+        c.set_source_rgba(1, 1, 1, .95); c.set_line_width(R * .045); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+        # blush: soft pink dot under each eye
+        g = cairo.RadialGradient(ex + sgn * rx * .2, ey + ry * 1.45, 0, ex + sgn * rx * .2, ey + ry * 1.45, rx * .75)
+        g.add_color_stop_rgba(0, .95, .45, .55, .55); g.add_color_stop_rgba(1, .95, .45, .55, 0)
+        c.new_path(); c.arc(ex + sgn * rx * .2, ey + ry * 1.45, rx * .75, 0, 7); c.set_source(g); c.fill()
+        if emo == "cry":
+            c.new_path(); c.move_to(ex, ey + ry * .9); c.curve_to(ex - rx * .3, ey + ry * 2, ex + rx * .3, ey + ry * 2.6, ex, ey + ry * 3.2)
+            c.set_source_rgba(.55, .8, 1, .9); c.set_line_width(R * .07); c.stroke()
+    # mouth
+    mo = p.get("mouth", 0.)                    # 0 closed .. 1 open (talking)
+    mx, my = cx + f * R * .05, cy + R * .45
+    if mo > .05 or emo in ("shock", "cry"):
+        o = max(mo, .7 if emo in ("shock", "cry") else 0)
+        ell(c, mx, my, R * .1, R * .04 + R * .12 * o); c.set_source_rgb(.78, .2, .28); c.fill()
+    elif emo in ("happy", "smile", "neutral"):
+        w = R * (.2 if emo == "neutral" else .26)
+        c.new_path(); c.move_to(mx - w, my - R * .03); c.curve_to(mx - w * .4, my + R * (.08 if emo == "neutral" else .14), mx + w * .4, my + R * (.08 if emo == "neutral" else .14), mx + w, my - R * .03)
+        c.set_source_rgb(1, 1, 1); c.set_line_width(R * .05); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    elif emo == "sad":
+        c.new_path(); c.move_to(mx - R * .15, my + R * .06); c.curve_to(mx - R * .05, my - R * .04, mx + R * .05, my - R * .04, mx + R * .15, my + R * .06)
+        c.set_source_rgb(1, 1, 1); c.set_line_width(R * .045); c.stroke()
+
+
+def _arm(c, ch, sh, ang, Hs, lw, front):
+    """sleeve tube from the shoulder; ang = (upper, lower) radians from straight down (+ = toward screen right)"""
+    up, lo = ang; L1, L2 = .16 * Hs, .15 * Hs
+    el = (sh[0] + math.sin(up) * L1, sh[1] + math.cos(up) * L1)
+    wr = (el[0] + math.sin(up + lo) * L2, el[1] + math.cos(up + lo) * L2)
+    col = ch.top if front else dark(ch.top, .12)
+    tube(c, sh, el, .062 * Hs, col, lw); tube(c, el, wr, .058 * Hs, col, lw)
+    c.new_path(); c.arc(*wr, .03 * Hs, 0, 7); c.set_source_rgb(*dark(ch.top, .45)); c.fill()   # cuff shadow
+    glossy_ball(c, wr[0] + math.sin(up + lo) * .012 * Hs, wr[1] + math.cos(up + lo) * .012 * Hs, .037 * Hs, rim=False)
+    return wr
+
+
+def _leg(c, ch, hip, ang, Hs, lw, side, sit=False):
+    """tube leg + sneaker; ang = (thigh, shin) radians from straight down; sit = front-view seated (thigh foreshortened)"""
+    th, sh_ = ang; L1, L2 = (.035 if sit else .162) * Hs, .162 * Hs
+    kn = (hip[0] + math.sin(th) * L1, hip[1] + math.cos(th) * L1)
+    an = (kn[0] + math.sin(th + sh_) * L2, kn[1] + math.cos(th + sh_) * L2)
+    tube(c, kn, an, .05 * Hs, ch.pants, lw)
+    if sit:                                            # thigh points at the camera: show it as a knee ellipse
+        ell(c, kn[0], kn[1] - .01 * Hs, .04 * Hs, .036 * Hs); fill_line(c, mix(ch.pants, (1, 1, 1), .06), lw)
+    else: tube(c, hip, kn, .052 * Hs, ch.pants, lw)
+    # sneaker: rounded slab, toe toward `side`
+    sw, shh = .12 * Hs, .052 * Hs
+    x0 = an[0] - sw / 2 + side * sw * .22
+    rrect(c, x0, an[1] - shh * .45, sw, shh, shh * .5); fill_line(c, ch.shoes, lw, C("a9a6ab"))
+    c.new_path(); c.move_to(x0 + sw * .1, an[1] + shh * .3); c.line_to(x0 + sw * .9, an[1] + shh * .3)
+    c.set_source_rgba(.72, .70, .74, 1); c.set_line_width(lw); c.stroke()
+    if ch.laces:
+        for j in range(3):
+            c.new_path(); c.move_to(an[0] - sw * .18, an[1] - shh * .18 + j * shh * .16); c.line_to(an[0] + sw * .18, an[1] - shh * .18 + j * shh * .16)
+            c.set_source_rgb(*ch.laces); c.set_line_width(lw * 1.2); c.stroke()
+    return an
+
+
+LAP = {"la": (.0, .5), "ra": (.0, -.5)}              # seated hands resting in the lap
+
+
+def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+    """x, y = point between the feet on the floor; Hs = full height (feet → head top) in px"""
+    p = p or {}; lw = max(1.2, Hs * .0045)
+    y = y + p.get("bob", 0.)
+    D = .30 * Hs * p.get("headk", 1.); R = D / 2
+    sit = p.get("sit", False); drop = .127 * Hs if sit else 0.               # front-view sitting: upper body drops onto the seat
+    feet = y; y = y + drop; hip_y = y - .36 * Hs; top_y = y - Hs + D - .015 * Hs   # measured: hem at .36 H above the floor
+    f = p.get("face", 0.)
+    # contact shadow
+    c.save(); c.translate(x, feet + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
+    g.add_color_stop_rgba(0, 0, 0, 0, .28); g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .2 * Hs, 0, 7); c.fill(); c.restore()
+    hx, hy = x + p.get("hx", 0.), y - Hs + R
+    _hair(c, ch, hx, hy, R, f, front=False)
+    # legs
+    hipsp = .052 * Hs
+    legs = lambda: (_leg(c, ch, (x - hipsp, hip_y), p.get("ll", (0, 0)), Hs, lw, -1 if f <= 0 else 1, sit),
+                    _leg(c, ch, (x + hipsp, hip_y), p.get("rl", (0, 0)), Hs, lw, 1 if f >= 0 else -1, sit))
+    if not sit: legs()
+    lean = p.get("lean", 0.)
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+    # far arm (behind body) when turned
+    tw_top, tw_bot = .2 * Hs, .215 * Hs
+    shL = (x - tw_top * .5, top_y + .05 * Hs); shR = (x + tw_top * .5, top_y + .05 * Hs)
+    la = p.get("la", (-.05, .0)); ra = p.get("ra", (.05, .0))   # (upper, lower) rad from straight down; − = screen left
+    arms_behind = []
+    if f > .3: arms_behind = ["l"]
+    if f < -.3: arms_behind = ["r"]
+    hands = {}
+    if "l" in arms_behind: hands["l"] = _arm(c, ch, shL, la, Hs, lw, False)
+    if "r" in arms_behind: hands["r"] = _arm(c, ch, shR, ra, Hs, lw, False)
+    # hoodie body
+    bot = hip_y + .02 * Hs
+    c.new_path(); c.move_to(x - tw_top / 2, top_y + .05 * Hs)
+    c.curve_to(x - tw_top / 2, top_y, x - tw_top * .3, top_y - .005 * Hs, x, top_y - .005 * Hs)
+    c.curve_to(x + tw_top * .3, top_y - .005 * Hs, x + tw_top / 2, top_y, x + tw_top / 2, top_y + .05 * Hs)
+    c.line_to(x + tw_bot / 2, bot - .02 * Hs); c.curve_to(x + tw_bot / 2, bot, x + tw_bot / 2 - .02 * Hs, bot, x + tw_bot / 2 - .03 * Hs, bot)
+    c.line_to(x - tw_bot / 2 + .03 * Hs, bot); c.curve_to(x - tw_bot / 2 + .02 * Hs, bot, x - tw_bot / 2, bot, x - tw_bot / 2, bot - .02 * Hs)
+    c.close_path()
+    g = cairo.LinearGradient(x - tw_bot / 2, 0, x + tw_bot / 2, 0)
+    g.add_color_stop_rgb(0, *dark(ch.top, .1)); g.add_color_stop_rgb(.35, *ch.top); g.add_color_stop_rgb(1, *dark(ch.top, .06))
+    c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(ch.top, .35)); c.set_line_width(lw); c.stroke()
+    # hem band + pocket
+    c.new_path(); c.move_to(x - tw_bot / 2 + lw, bot - .025 * Hs); c.line_to(x + tw_bot / 2 - lw, bot - .025 * Hs)
+    c.set_source_rgba(*dark(ch.top, .3), .7); c.set_line_width(lw); c.stroke()
+    pk_t, pk_b = bot - .12 * Hs, bot - .04 * Hs
+    c.new_path(); c.move_to(x - tw_bot * .26, pk_t); c.line_to(x + tw_bot * .26, pk_t); c.line_to(x + tw_bot * .34, pk_b); c.line_to(x - tw_bot * .34, pk_b); c.close_path()
+    c.set_source_rgb(*dark(ch.top, .07)); c.fill_preserve(); c.set_source_rgba(*dark(ch.top, .3), .8); c.set_line_width(lw * .8); c.stroke()
+    if sit: legs()
+    # head
+    glossy_ball(c, hx, hy, R, ch.head, shine_dir=1 if f >= 0 else -1)
+    # hood collar ring around the neck (in front of the head bottom)
+    c.new_path(); c.arc(hx, hy + R * .02, R * .98, math.pi * .22, math.pi * .78); c.arc_negative(hx, hy + R * .15, R * .78, math.pi * .72, math.pi * .28); c.close_path()
+    fill_line(c, dark(ch.top, .08), lw)
+    # drawstrings
+    for sgn in (-1, 1):
+        sx = x + sgn * .03 * Hs + f * .01 * Hs; sy = hy + R * .93
+        c.new_path(); c.move_to(sx, sy); c.line_to(sx + sgn * .002 * Hs, sy + .07 * Hs); c.set_source_rgb(.96, .96, .97); c.set_line_width(lw * 1.3); c.stroke()
+        rrect(c, sx - .005 * Hs, sy + .068 * Hs, .01 * Hs, .016 * Hs, .003 * Hs); fill_line(c, C("c9c9cf"), lw * .6, C("8a8a90"))
+    _hair(c, ch, hx, hy, R, f, front=True)
+    _face(c, ch, hx, hy, R, p, t)
+    # near arms
+    if "l" not in arms_behind: hands["l"] = _arm(c, ch, shL, la, Hs, lw, True)
+    if "r" not in arms_behind: hands["r"] = _arm(c, ch, shR, ra, Hs, lw, True)
+    c.restore()
+    return {"head": (hx, hy, R), "hands": hands}
+
+
+# ---------- speech bubble (MOTION_STUDY rule 8) ----------
+def bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+    """bubble sized for the full text; pops 0.87→1.03→1.00 over 6 frames (t_in = frames since shot start);
+    words_shown = how many words of text_full are visible (from voice word times)."""
+    c.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+    words = text_full.split(); lines, cur = [], []
+    for w_ in words:
+        test = " ".join(cur + [w_])
+        if cur and c.text_extents(test).x_advance > maxw: lines.append(cur); cur = [w_]
+        else: cur.append(w_)
+    lines.append(cur)
+    lh = size * 1.22; bw = max(c.text_extents(" ".join(l)).x_advance for l in lines) + size * 1.3; bh = lh * len(lines) + size * .75
+    k = [0.87, .93, .99, 1.03, 1.01, 1.0][min(int(t_in), 5)]
+    c.save(); c.translate(x, y); c.scale(k, k); c.translate(-x, -y)
+    bx, by = x - bw / 2, y - bh / 2
+    # tail
+    tx, ty = tail_to; ax = clamp(tx, bx + 30, bx + bw - 30)
+    c.new_path(); c.move_to(ax - 18, by + bh - 2); c.line_to(tx, ty); c.line_to(ax + 10, by + bh - 2); c.close_path()
+    c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.set_source_rgb(.1, .1, .12); c.set_line_width(2.5); c.stroke()
+    rrect(c, bx, by, bw, bh, 14); c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.set_source_rgb(.1, .1, .12); c.set_line_width(2.5); c.stroke()
+    c.new_path(); c.move_to(ax - 16, by + bh - 1.5); c.line_to(ax + 8, by + bh - 1.5); c.set_source_rgb(1, 1, 1); c.set_line_width(4); c.stroke()
+    n = 0
+    for i, l in enumerate(lines):
+        lw_ = c.text_extents(" ".join(l)).x_advance; xx = x - lw_ / 2; yy = by + size * .38 + lh * (i + .78)
+        for w_ in l:
+            if n < words_shown:
+                c.move_to(xx, yy); c.set_source_rgb(.08, .08, .1); c.show_text(w_)
+            xx += c.text_extents(w_ + " ").x_advance; n += 1
+    c.restore()
+
+
+# ---------- upgrade / power effect (MOTION_STUDY rule 12) ----------
+def push_cam(k, n, rate=.03, fps=30, cx=W / 2, cy=H / 2):
+    """default camera: push-in rate (scale/s) eased over the shot; returns (zoom, cx, cy) for frame k of n"""
+    z = 1 + rate * (n / fps) * ease(k / max(1, n - 1)); return z, cx, cy
+-rw-rw-r-- 1 rasul rasul 0 Dec  9 16:24 longform25/codex_test/report.txt
+/bin/bash: line 5: python: command not found
+
+exec
+/bin/bash -lc "python3 -c 'import cairo, PIL, numpy' && ffmpeg -version | head -1" in /home/rasul/Desktop/Animations
+ succeeded in 98ms:
+ffmpeg version N-47683-g0e8eb07980-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2018 the FFmpeg developers
+
+exec
+/bin/bash -lc "cat > longform25/codex_test/test_shot.py <<'PY'
+\"\"\"Render the four-second kitchen dialogue shot and its contact sheet.\"\"\"
+import math
+from pathlib import Path
+import subprocess
+import sys
+
+import cairo
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(HERE.parent / \"ifn\"))
+
+from ifnlib import C, Ch, H, LAP, W, bubble, draw_char, ease, ell, fill_line, rrect, surf
+
+FPS = 24
+FRAME_COUNT = 4 * FPS
+OUT = HERE / \"out\"
+FRAMES = OUT / \"frames\"
+LINE = \"Wait. Grandma is twelve?"'!"
+WORD_FRAMES = (0, 12, 25, 38)
+HERO = Ch("Hero", "286ce1", hair_col="382820")
+FRIEND = Ch("Best friend", "e87937", hair="curly", hair_col="392620", head="9e6449")
+
+
+def rect(c, x, y, w, h, color, radius=0, edge=None):
+    if radius:
+        rrect(c, x, y, w, h, radius)
+    else:
+        c.rectangle(x, y, w, h)
+    if edge:
+        fill_line(c, C(color), 2, C(edge))
+    else:
+        c.set_source_rgb(*C(color))
+        c.fill()
+
+
+def oval(c, x, y, rx, ry, color, angle=0):
+    ell(c, x, y, rx, ry, angle)
+    c.set_source_rgb(*C(color))
+    c.fill()
+
+
+def polygon(c, points, color):
+    c.move_to(*points[0])
+    for point in points[1:]:
+        c.line_to(*point)
+    c.close_path()
+    c.set_source_rgb(*C(color))
+    c.fill()
+
+
+def stroke(c, points, color, width):
+    c.move_to(*points[0])
+    for point in points[1:]:
+        c.line_to(*point)
+    c.set_source_rgb(*C(color))
+    c.set_line_width(width)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.stroke()
+
+
+def mug(c, x, y, color):
+    ell(c, x + 18, y - 26, 10, 9)
+    c.set_source_rgb(*C(color))
+    c.set_line_width(5)
+    c.stroke()
+    rect(c, x - 18, y - 39, 38, 39, color, 7)
+    oval(c, x + 1, y - 37, 16, 3, "fbebd5")
+
+
+def plant(c, x, y):
+    for dx, dy, angle in [(-23, -55, .8), (0, -68, 0), (23, -54, -.8)]:
+        stroke(c, [(x, y - 18), (x + dx, y + dy)], "6e8c52", 3)
+        oval(c, x + dx, y + dy, 9, 19, "809d62", angle)
+    polygon(c, [(x - 23, y - 31), (x + 23, y - 31),
+                (x + 17, y), (x - 17, y)], "c97559")
+    rect(c, x - 26, y - 36, 52, 10, "dc9171", 4)
+
+
+def kitchen(c):
+    rect(c, 0, 0, W, H, "f6eddd")
+    rect(c, 0, 473, W, 258, "f8f6e9")
+    for y in range(479, 732, 44):
+        stroke(c, [(0, y), (W, y)], "e9e4d6", 2)
+        offset = ((y - 479) // 44 % 2) * 55
+        for x in range(offset, W, 110):
+            stroke(c, [(x, y), (x, min(y + 44, 731))], "e9e4d6", 2)
+
+    rect(c, 0, 758, W, 322, "ecd0aa")
+    for y in (793, 840, 901, 976, 1060):
+        stroke(c, [(0, y), (W, y)], "dfbc94", 2)
+    for x in range(-400, 2401, 250):
+        stroke(c, [(960 + (x - 960) * .48, 758), (x, H)], "dfbc94", 2)
+    rect(c, 0, 731, W, 27, "decbb1")
+    rect(c, 0, 731, W, 5, "fff5e2")
+
+    # Window with a garden view, sill and plant.
+    rect(c, 738, 135, 544, 325, "e1ccb3", 10)
+    rect(c, 751, 145, 518, 298, "fffaf1", 8, "cbbba7")
+    rect(c, 767, 161, 486, 267, "cde7e4")
+    c.save()
+    c.rectangle(767, 161, 486, 267)
+    c.clip()
+    for x, y in [(846, 216), (1105, 205)]:
+        oval(c, x, y, 53, 12, "f3f7ec")
+        oval(c, x - 12, y - 7, 26, 15, "f3f7ec")
+    oval(c, 885, 455, 215, 111, "b7cd9b")
+    oval(c, 1154, 455, 223, 132, "a9c58f")
+    c.restore()
+    rect(c, 997, 158, 12, 275, "fffaf1")
+    rect(c, 765, 289, 490, 12, "fffaf1")
+    rect(c, 733, 433, 553, 17, "fffaf1", 5, "cbbba7")
+    plant(c, 1207, 432)
+
+    # Base cabinets, worktop, and sink.
+    rect(c, 348, 515, 1550, 226, "8a9f79")
+    rect(c, 348, 713, 1550, 29, "788c69")
+    for x in range(361, 1870, 151):
+        rect(c, x, 527, 139, 172, "aebd98", 6, "899e77")
+        rect(c, x + 42, 542, 55, 5, "63765c", 2)
+        rect(c, x + 10, 560, 119, 128, "b9c7a6", 4, "9caf8c")
+    rect(c, 329, 494, 1589, 29, "e4c39e", 6, "bca285")
+    rect(c, 329, 494, 1589, 10, "f6dec0", 4)
+    oval(c, 1068, 496, 97, 8, "a18975")
+    oval(c, 1068, 494, 84, 5, "748783")
+    c.move_to(1102, 493)
+    c.line_to(1102, 456)
+    c.curve_to(1102, 431, 1068, 431, 1068, 450)
+    c.line_to(1068, 454)
+    c.set_source_rgb(*C("82948e"))
+    c.set_line_width(8)
+    c.stroke()
+
+    # Fridge, handles, magnets and a note.
+    rect(c, 142, 188, 265, 565, "cabcae", 18)
+    rect(c, 130, 176, 261, 559, "f1f2e9", 16, "a5aea2")
+    rect(c, 139, 184, 239, 149, "fafaf0", 12)
+    rect(c, 139, 347, 239, 380, "fafaf0", 12)
+    rect(c, 131, 335, 259, 9, "a5aea2")
+    rect(c, 151, 266, 11, 54, "89998c", 5)
+    rect(c, 151, 363, 11, 84, "89998c", 5)
+    rect(c, 231, 399, 72, 91, "f3d591", 3)
+    oval(c, 266, 399, 9, 9, "c26554")
+    oval(c, 315, 460, 8, 8, "81a179")
+    for y in (424, 437, 450):
+        stroke(c, [(244, y), (288, y)], "c7a76d", 2)
+
+    # Open shelves and counter props.
+    for y in (248, 363):
+        for x in (1438, 1728):
+            rect(c, x, y, 10, 25, "b49171", 2)
+        rect(c, 1397, y - 6, 383, 13, "cda783", 4)
+    for x, w, height, color in [(1430, 43, 65, "e1ae79"),
+                                 (1489, 55, 46, "a6bb8f"),
+                                 (1557, 44, 55, "d69474")]:
+        rect(c, x, 242 - height, w, height, color, 8)
+        rect(c, x - 2, 236 - height, w + 4, 10, "a77e61", 4)
+        rect(c, x + 8, 225 - height / 2, w - 16, 11, "f6e7d0", 3)
+    for y in (350, 344, 338):
+        oval(c, 1484, y, 47, 6, "c3cdc1")
+        oval(c, 1484, y - 2, 44, 4, "f4f3df")
+    mug(c, 1605, 357, "ce886d")
+    mug(c, 1671, 357, "9ea980")
+
+    rect(c, 443, 411, 83, 83, "cda27a", 10, "ad8260")
+    oval(c, 485, 423, 5, 5, "8e6b52")
+    mug(c, 422, 493, "a8b57f")
+    rect(c, 1474, 440, 100, 54, "c3c8b9", 7, "8d9b89")
+    rect(c, 1486, 445, 64, 4, "737e72", 2)
+    oval(c, 1559, 474, 5, 5, "bf7657")
+    for x, y in [(1637, 469), (1667, 468), (1650, 460)]:
+        oval(c, x, y, 14, 13, "dc9c47")
+    polygon(c, [(1612, 474), (1689, 474), (1670, 494), (1632, 494)], "c67559")
+    plant(c, 1800, 494)
+
+
+def chair(c, x, seat_y, floor_y):
+    oval(c, x, floor_y - 1, 91, 9, "dbc09e")
+    for side in (-1, 1):
+        stroke(c, [(x + side * 75, seat_y - 171),
+                   (x + side * 66, seat_y + 6),
+                   (x + side * 79, floor_y - 5)], "997457", 15)
+    rect(c, x - 88, seat_y - 170, 176, 49, "ca9e75", 11, "a57c5b")
+    for dx in (-43, 0, 43):
+        stroke(c, [(x + dx, seat_y - 123), (x + dx, seat_y)], "b48964", 10)
+    rect(c, x - 95, seat_y, 190, 24, "bb8d64", 8, "946e53")
+    rect(c, x - 92, seat_y + 1, 184, 10, "e0b58b", 5)
+
+
+def dining_area(c):
+    chair(c, 1033, 767, 884)
+    chair(c, 1410, 810, 936)
+    oval(c, 1033, 930, 223, 15, "dec19d")
+    for x, y, length in [(866, 748, 183), (1176, 748, 183),
+                         (915, 729, 140), (1134, 729, 140)]:
+        stroke(c, [(x, y), (x, y + length)], "a67957", 19)
+    rect(c, 839, 713, 369, 53, "b98a62", 9, "9e7556")
+    polygon(c, [(839, 721), (875, 681), (1172, 681), (1208, 721)], "e5ba8e")
+    rect(c, 839, 720, 369, 16, "d1a073", 5)
+    oval(c, 978, 701, 47, 12, "c99e78")
+    oval(c, 978, 698, 45, 10, "f6f0dc")
+    oval(c, 978, 698, 26, 6, "e7dfc8")
+    mug(c, 1104, 706, "a76a53")
+
+
+def blink(frame, center):
+    return ease(1 - abs(frame - center) / 3)
+
+
+def short_hair(c, head):
+    """A fitted sweep across the crown, above the face."""
+    x, y, radius = head
+    c.save()
+    c.translate(x, y)
+    c.scale(radius, radius)
+    c.move_to(-.91, -.45)
+    c.curve_to(-.78, -.88, -.39, -1.08, -.04, -1.03)
+    c.curve_to(.25, -1.13, .72, -.91, .90, -.50)
+    c.curve_to(.66, -.57, .46, -.67, .33, -.81)
+    c.curve_to(.09, -.57, -.49, -.48, -.91, -.45)
+    c.close_path()
+    fill_line(c, HERO.hair_col, .025, C("2e211d"))
+    c.restore()
+
+
+def frame(index):
+    t = index / FPS
+    surface = surf(W, H)
+    c = cairo.Context(surface)
+    zoom = 1 + .03 * t
+    c.translate(W / 2, H / 2)
+    c.scale(zoom, zoom)
+    c.translate(-W / 2, -H / 2)
+    kitchen(c)
+    dining_area(c)
+
+    emphasis = ease((t - .26) / .49) * ease((2.48 - t) / .52)
+    mouth = (.5 + .5 * math.cos(index * math.tau / 5)) if t < 2 else 0
+    hero = draw_char(c, HERO, 625, 941, 556, {
+        "face": .61, "look": (.8, .23), "mouth": mouth,
+        "blink": blink(index, 30), "la": (-.13, .08),
+        "ra": (.12 + .63 * emphasis, .91 * emphasis),
+    }, t)
+    short_hair(c, hero["head"])
+    draw_char(c, FRIEND, 1410, 940, 558, {
+        **LAP, "sit": True, "face": -.56, "look": (-.9, -.52),
+        "blink": blink(index, 63),
+    }, t)
+
+    hx, hy, radius = hero["head"]
+    shown = sum(index >= start for start in WORD_FRAMES)
+    bubble(c, LINE, shown, 928, 350, (hx + radius * 1.05, hy + radius * .34),
+           index, size=39, maxw=570)
+    return surface
+
+
+def main():
+    FRAMES.mkdir(parents=True, exist_ok=True)
+    samples = (0, 12, 27, 43, 63, 95)
+    tile_w, tile_h = 528, 297
+    sheet = Image.new("RGB", (3 * tile_w, 2 * tile_h))
+    for index in range(FRAME_COUNT):
+        path = FRAMES / f"{index:04d}.png"
+        frame(index).write_to_png(str(path))
+        if index in samples:
+            slot = samples.index(index)
+            with Image.open(path) as source:
+                tile = source.resize((tile_w, tile_h), Image.Resampling.LANCZOS)
+                sheet.paste(tile, (slot % 3 * tile_w, slot // 3 * tile_h))
+
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-y", "-framerate", str(FPS),
+        "-i", str(FRAMES / "%04d.png"), "-frames:v", str(FRAME_COUNT),
+        "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart", str(OUT / "test_shot.mp4"),
+    ], check=True)
+    sheet.save(OUT / "sheet.jpg", quality=94, subsampling=0)
+
+
+if __name__ == "__main__":
+    main()
+PY
+python3 longform25/codex_test/test_shot.py' in /home/rasul/Desktop/Animations
+ succeeded in 8518ms:
+codex
+The first sheet shows the friend supported by the chair and the hero’s gesture clear of the face. I’ll adjust the bubble tail so it points more clearly toward the hero and include both blinks in the final sheet.
+exec
+/bin/bash -lc "sed -i 's/shown, 928, 350/shown, 995, 368/; s/(0, 12, 27, 43, 63, 95)/(0, 12, 30, 43, 63, 95)/' longform25/codex_test/test_shot.py
+python3 longform25/codex_test/test_shot.py" in /home/rasul/Desktop/Animations
+ succeeded in 7945ms:
+exec
+/bin/bash -lc "ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames,duration -of default=nw=1 longform25/codex_test/out/test_shot.mp4 &&
+ffmpeg -v error -i longform25/codex_test/out/test_shot.mp4 -f null - &&
+python3 -c 'from pathlib import Path; from PIL import Image; p=Path(\"longform25/codex_test/out\"); print(\"PNG frames\", len(list((p/\"frames\").glob(\"*.png\")))); print(\"JPEG size\", Image.open(p/\"sheet.jpg\").size)'" in /home/rasul/Desktop/Animations
+ succeeded in 237ms:
+width=1920
+height=1080
+r_frame_rate=24/1
+duration=4.000000
+nb_frames=96
+PNG frames 96
+JPEG size (1584, 594)
+
+codex
+Rendered [test_shot.mp4](/home/rasul/Desktop/Animations/longform25/codex_test/out/test_shot.mp4) and verified it decodes cleanly. It runs 4.000 seconds at 1920×1080 and 24 fps.
+
+Created [test_shot.py](/home/rasul/Desktop/Animations/longform25/codex_test/test_shot.py), 96 PNGs in `out/frames/`, the MP4, and a 3×2 [contact sheet](/home/rasul/Desktop/Animations/longform25/codex_test/out/sheet.jpg) at 1584×594. The clip is silent, with mouth animation timed to the word reveals.
+
+I inspected the sheet, adjusted the bubble tail toward the hero, and rendered again. The final sheet shows all four word-reveal stages, both blinks, and the camera push-in. I checked that the friend sits on a visible chair, both characters’ feet meet the floor, the furniture is in scale, and the hero’s gesture clears the face.
+
+I ran `python3 longform25/codex_test/test_shot.py` twice. The script encoded with `ffmpeg -v error`. I used `ffprobe` to verify the video format and frame count, FFmpeg to decode the full clip, and Pillow to check the sheet dimensions. Visual review covered the six sampled frames.
+tokens used
+73.369
+Rendered [test_shot.mp4](/home/rasul/Desktop/Animations/longform25/codex_test/out/test_shot.mp4) and verified it decodes cleanly. It runs 4.000 seconds at 1920×1080 and 24 fps.
+
+Created [test_shot.py](/home/rasul/Desktop/Animations/longform25/codex_test/test_shot.py), 96 PNGs in `out/frames/`, the MP4, and a 3×2 [contact sheet](/home/rasul/Desktop/Animations/longform25/codex_test/out/sheet.jpg) at 1584×594. The clip is silent, with mouth animation timed to the word reveals.
+
+I inspected the sheet, adjusted the bubble tail toward the hero, and rendered again. The final sheet shows all four word-reveal stages, both blinks, and the camera push-in. I checked that the friend sits on a visible chair, both characters’ feet meet the floor, the furniture is in scale, and the hero’s gesture clears the face.
+
+I ran `python3 longform25/codex_test/test_shot.py` twice. The script encoded with `ffmpeg -v error`. I used `ffprobe` to verify the video format and frame count, FFmpeg to decode the full clip, and Pillow to check the sheet dimensions. Visual review covered the six sampled frames.

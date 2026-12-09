@@ -55,3 +55,4 @@
 - [Strength long video](strength-project.md) — "Strength Doubled Every Day" finished 2026-12-08 (8:58), package in YouTube_uzun_videolar/strength, nothing posted
 - [IFNation house format](ifnation-house-format.md) — since 2026-12-08 every long video = IFNation craft, skill story-longform; old Reel skills parked
 - [Grandma long video](grandma-project.md) — first IFNation film FINISHED 2026-12-09 (11:32), package in YouTube_uzun_videolar/grandma, nothing posted
+- [Codex helper](codex-helper.md) — owner's Codex = my assistant: codex exec for code/render tasks, I keep story + final QA; rules in Animations/AGENTS.md
