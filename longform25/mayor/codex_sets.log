@@ -1,0 +1,1894 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a25c7c-6cbb-79b2-87e4-3fea657d3cf1
+--------
+user
+Film folder: longform25/mayor ("What If You Were Elected Mayor at 12?", IFNation house look). Read ../../AGENTS.md and the
+docstring of lines.py first (cast, places, rules). Style rules: ../../.claude/skills/story-longform/SKILL.md §5 (bright clean flat
+vector, soft gradients, thin darker-tone outlines, 10–20 props per master set, real-world scale vs ifnlib characters).
+
+TASK: write a NEW isets.py for this film (the old invisible one is isets_invisible_ref.py — reuse its helpers like box/oval/
+gradient/halo/chair/finish, copy them in, but draw NEW sets with a NEW palette: civic navy + brick red + cream + sky blue + grass green;
+not the invisible palette). gcore.py imports isets and calls isets.chair(...) — keep a chair() function with the same signature.
+sets.py line ~667 imports isets — make it register the new sets the same way the old one did. Delete nothing else.
+
+Master sets (1920x1080 base like the old ones, each registered by name):
+ 1 gym_night: school gym on election night — bleachers, basketball hoop, bunting, a big results screen (editable text lines
+   via a parameter, e.g. "GRIMSBY 312" / "OWEN 9,406"), nacho table, balloons.
+ 2 office: City Hall mayor office — big wooden desk with a paper stack + pen, red spinning office chair, US-style flag (no
+   real country flag needed: a plain blue/gold Pinewood town flag), bookshelf, big window showing the town and the river + levee wall
+   in the distance, framed portrait of Grimsby; variant office_night (rain on window, lamp pool) and office_slide (window shows
+   a huge water slide on the roof edge).
+ 3 cityhall_steps: City Hall exterior (columns, clock, steps, town square, fountain, trees), day; a podium + crowd layer option.
+ 4 home_kitchen: family kitchen + dinner table for 4 (day + night variants), a fridge, a sink with dishes. KITCHEN seat
+   positions exported like the old KITCHEN_SEAT.
+ 5 owen_room: kid bedroom with bed + pillow (spot for the cereal-box crown), desk, posters, window (night).
+ 6 cafeteria: school cafeteria (long tables, pizza trays, windows to a playground).
+ 7 bus_stop_rain: Elm Street bus stop sign "7", bench, shelter, rain streaks, puddles, a small bridge in the back; grey desaturated.
+ 8 studio: talk-show set — host desk, guest couch, city skyline backdrop, studio lights, audience risers edge.
+ 9 river_park_day: river park — stone levee wall along the river (with a visible crack option), the giant water slide (tube
+   ramps from a building roof down to a splash pool), a stage with a big LED countdown screen (editable text), tents, flags.
+10 river_park_storm: same place at night in a heavy storm, navy grade + warm stage lights, high brown river right at the wall top,
+   crowd layer (detailed front rows + thousands of simple distant figures, seeded, extras in neutral greys/browns only),
+   option to remove the slide (it washed away), option of a sandbag line along the wall.
+Reserved hoodie colours for the family: BLUE Owen, ORANGE Kai, PINK Rosie, RED Mom, GREEN Dad — no extra/crowd wears these.
+Also add a cereal-box crown prop function crown(c, x, y, scale, state) with states "new" (MAYOR OWEN pink glitter),
+"crushed" (bent, text reads "MAYOR OW"), "taped" (tape strips, text "OWEN").
+
+Render a contact sheet out/sets1.jpg (≤1600 px wide) with all sets + 2 standing ifnlib characters in each for scale, plus the
+crown in 3 states; look at it yourself and fix floating props, wrong scale and empty backgrounds before you finish.
+Do not render the film, do not touch lines.py, vo/ or any other film folder. Report briefly what you built.
+codex
+I’ll read the film notes and set renderer first, then build the mayor sets and inspect the contact sheet with characters in place. I’m using the workspace’s longform style guides and checking the motion graphics skill for this film task.
+exec
+/bin/bash -lc "cat AGENTS.md
+head -85 longform25/mayor/lines.py
+rg -n '"'^#'"' .claude/skills/{story-longform,cartoon-longform}/SKILL.md
+ls longform25/mayor
+cat .agents/skills/remotion-motion-graphics/SKILL.md | head -55
+wc -l longform25/mayor/*py" in /home/rasul/Desktop/Animations
+ succeeded in 22ms:
+# AGENTS.md — rules for Codex in this workspace
+
+You are a helper. Claude Code is the lead on every video: it writes the story, decides the look and checks your
+work before the owner sees it. Do only the task you are given, and stay inside the folder it names.
+
+## Channel and format
+- Channel `whatif.lab_daily`. Everything shown on screen is in English.
+- The only format is a long 16:9 YouTube story video, "What If You…?", in the IFNation look. The full spec is in
+  `.claude/skills/story-longform/SKILL.md`. Pipeline, QA and the owner's error lists are in
+  `.claude/skills/cartoon-longform/SKILL.md`. Read the parts that matter for your task.
+- Drawing engine: `longform25/ifn/ifnlib.py` (characters, bubbles, power disc). Lean film engine: copy
+  `longform25/grandma/gcore.py` + `gprops.py`.
+
+## Look rules you must keep
+- Characters: glossy black ball head, face drawn in white, pink blush, hoodie, navy trousers, white sneakers.
+  The hero always wears the BLUE hoodie, and nobody else wears blue. Skin tones are mixed, never near-black.
+- ifnlib arm signs: to raise or point an arm outward, `la` upper is NEGATIVE and `ra` upper is POSITIVE.
+- Anyone who is sitting needs a real chair or bed under them. Nothing floats. No limbs drawn twice.
+  Real-world scale. No empty backgrounds.
+- No captions, stat panels or title cards. All text lives inside the world (speech bubbles, screens, paper, signs).
+- The camera always moves slightly (push-in 2–4 %/s or a lateral drift).
+
+## Working rules
+- Never edit another film's folder, `memory/`, `.claude/`, or files you were not told to change.
+- Never publish, post, push to git or delete renders.
+- Keep command output short (`| tail -20`, `ffmpeg -v error`).
+- When you finish, report in plain text: the files you changed or created, the commands you ran, what you checked
+  yourself, and anything you are unsure about. Do not claim something works unless you ran it.
+"""What If You Were Elected Mayor at 12? — IFNation house format (story-longform, ifnlib v3). Started 2026-12-10.
+Owner decisions 2026-12-10: topic "Mayor at 12" from the STORY_STUDY list; length 10–12 min; hero hoodie BLUE (fixed).
+RULES OF THE WORLD (never explained on screen):
+ 1. Owen signs up as a joke (Kai's dare) and wins Pinewood's election 9,406 to 312. Nobody explains why; he just is mayor.
+ 2. He signs every paper Doris brings without reading it (a smiley face next to his name). That habit causes the turn.
+ 3. Grimsby (old mayor) is boring but careful: he reads everything. He knew the river levee needed money.
+ 4. The danger (levee) is planted by Dad at dinner in c02 and pays off at the climax.
+Cast: OWEN (you, 12→13, light skin, BLUE hoodie, short brown hair), KAI (12, best friend, medium-brown skin, curly hair,
+ORANGE hoodie), ROSIE (6, sister, light skin, two pigtails, PINK hoodie, wears/carries the cereal-box crown),
+MOM (light skin, ponytail, RED cardigan-hoodie), DAD (light-medium skin, beard, GREEN hoodie + hard hat on site, glasses, town engineer),
+MAYOR GRIMSBY (old, grey moustache, brown suit, bow tie), DORIS (assistant, grey bun, glasses, beige cardigan, paper stack),
+DEX (bully, big, grey hoodie, bike), MRS. ALVAREZ (81, cane, shawl), MR. REED (Kai's dad, bus driver cap, bus no. 7),
+HOST (talk show), REPORTER, CROWD.
+Heart object: Rosie's cereal-box crown "MAYOR OWEN" in glitter — planted c02, flattened c06, taped back + on Rosie in the mirror.
+Places: school gym (election night, results screen; mirror), City Hall office (spinning chair, desk, paper stack, flag, window to
+the river), City Hall steps + town square, Pinewood house kitchen/dinner table, Owen's room, school cafeteria/playground,
+bus stop on Elm Street in rain, talk-show studio, river park with the levee wall + giant water slide + stage + countdown screen
+(day, then night storm for the climax), high school (shelter).
+Real facts (sources go in the description): Brian Zimmerman, 11, elected mayor of Crabb, Texas (1983); Stubbs the cat, honorary
+mayor of Talkeetna, Alaska for about 20 years (1997–2017); one inch of rain on one acre ≈ 27,000 gallons (USGS);
+a filled sandbag weighs about 35–40 lb and is passed hand to hand in a line (US Army Corps of Engineers).
+L = [(chapter, id, speaker, text)]"""
+L = [
+# c01 cold open (0 %)
+("c01", "c01_n1", "N", "You're in the school gym, eating nachos. On the big screen, the town election results come in. Mayor Grimsby, three hundred and twelve votes. You, nine thousand four hundred and six."),
+("c01", "c01_n2", "N", "You only ran as a joke. Your best friend Kai dared you. Your whole campaign was one poster. It said, Free pizza. Probably."),
+("c01", "c01_n3", "N", "Mayor Grimsby has been mayor for twenty two years. His speeches are so boring, a man once fell asleep standing up. He walks over and shakes your hand."),
+("c01", "c01_grim1", "GRIMSBY", "Congratulations, Mayor Owen."),
+("c01", "c01_n4", "N", "He hands you a golden key to the city. It's heavier than your backpack. Your little sister Rosie screams so loud, Kai drops his nachos."),
+("c01", "c01_n5", "N", "You're twelve years old. And you are the mayor of Pinewood."),
+# c02 at first, it's amazing (4 %)
+("c02", "c02_n1", "N", "At first, it's amazing."),
+("c02", "c02_n2", "N", "You get an office in City Hall. It has a spinning chair. You spin until you throw up. A man in a suit cleans it up and calls you sir."),
+("c02", "c02_n3", "N", "Every morning, a lady named Doris brings you a stack of papers. You sign forty a day. You don't read a single one. You draw a smiley face next to your name. Reading is for grown ups."),
+("c02", "c02_n4", "N", "Your first law. Pizza Friday in every school in town. Your second law. Recess is now two hours long."),
+("c02", "c02_kai1", "KAI", "You're a legend."),
+("c02", "c02_n5", "N", "Dex, the biggest kid in sixth grade, rides his bike on the sidewalk every day. You give him a ticket. A hundred dollars. He pays it in quarters. It takes him all of lunch."),
+("c02", "c02_n6", "N", "At home, nothing changes. Mom still makes you do the dishes."),
+("c02", "c02_owen1", "OWEN", "Mom. I'm the mayor."),
+("c02", "c02_mom1", "MOM", "Then the mayor can scrub."),
+("c02", "c02_n7", "N", "Rosie is six. She gets to ride in the front of a real fire truck. She rings the bell for nine minutes. The firemen ask you to make a law against it."),
+("c02", "c02_n8", "N", "That night, she makes you a crown out of a cereal box. It says Mayor Owen, in pink glitter. Half the glitter ends up on her face. You wear it to every meeting."),
+("c02", "c02_n9", "N", "You offer Kai a job. Vice mayor. His own chair. His own parking spot."),
+("c02", "c02_kai2", "KAI", "No thanks. I like recess."),
+("c02", "c02_n10", "N", "You think he's crazy."),
+("c02", "c02_n11", "N", "Dad works for the town. He's an engineer. He fixes pipes, and roads, and the old stone wall along the river. Every night at dinner, he says the same thing."),
+("c02", "c02_dad1", "DAD", "Somebody should fix that levee."),
+("c02", "c02_n12", "N", "Nobody ever does."),
+("c02", "c02_n13", "N", "And you're not even the first kid to do this. In nineteen eighty three, an eleven year old named Brian Zimmerman was elected mayor of a tiny town in Texas. So technically, you're kind of old for the job."),
+("c02", "c02_n14", "N", "By day ten, you've opened a free skate park. You've put a candy machine in the police station. You've moved the town Christmas tree, because it was blocking your view."),
+# c03 then it gets bigger (22 %)
+("c03", "c03_n1", "N", "Then it gets bigger."),
+("c03", "c03_n2", "N", "Somebody films you signing a law in your cereal box crown. By morning, it has twelve million views. The internet calls you Mayor Twelve."),
+("c03", "c03_n3", "N", "A reporter asks if you're the youngest mayor in history. Not even close. A town in Alaska had a cat as its mayor for twenty years. His name was Stubbs. You're just happy you beat a cat."),
+("c03", "c03_n4", "N", "Pinewood has eleven thousand people. In May, sixty thousand tourists show up to see the kid mayor. The hotel runs out of rooms. People sleep in the bowling alley."),
+("c03", "c03_n5", "N", "So you make more laws. Dogs can go to every restaurant. Wednesday is pajama day, for grown ups too. The bank manager wears a onesie with ears."),
+("c03", "c03_n6", "N", "A talk show flies you to the city. The host asks what you'll do next."),
+("c03", "c03_owen2", "OWEN", "The biggest water slide ever."),
+("c03", "c03_n7", "N", "The audience screams. Three hundred feet long, from the roof of City Hall all the way down to the river park. You call it Owen Fest."),
+("c03", "c03_n8", "N", "Mom gets her own parking spot at the hospital. She says she's very proud of you, and also you need a haircut."),
+("c03", "c03_n9", "N", "Back home, Mayor Grimsby waits outside your office with a folder. He says there's something about the river you should read."),
+("c03", "c03_owen3", "OWEN", "Sounds boring."),
+("c03", "c03_n10", "N", "That afternoon, Doris brings forty papers. One says, Move money from the river fund to the fun fund. You think it rhymes. You draw a smiley face."),
+("c03", "c03_n11", "N", "Construction on the slide starts the next day. Two cranes. Four hundred workers. The whole country watches it go up."),
+("c03", "c03_n12", "N", "But somewhere in that stack of papers, there's one you really should have read."),
+# c04 the turn (40 %)
+("c04", "c04_n1", "N", "Mrs. Alvarez is eighty one. Every Tuesday, she takes the number seven bus to the doctor. This Tuesday, she waits at the stop on Elm Street for an hour. The bus never comes."),
+("c04", "c04_n2", "N", "It never comes because the money for the number seven bus went to the fun fund. You signed it. There's a smiley face."),
+("c04", "c04_n3", "N", "She walks two miles in the rain. She slips on the bridge and breaks her wrist. It's on the evening news. You change the channel."),
+# c05 cost, wave 1: the friend (45 %)
+("c05", "c05_n1", "N", "The next morning, Kai isn't at the bus stop. Kai's dad, Mr. Reed, drove the number seven bus for nineteen years. Now there's no number seven bus. So there's no job."),
+("c05", "c05_n2", "N", "Kai finds you at lunch. He's holding a newspaper."),
+("c05", "c05_kai3", "KAI", "Owen. Did you do this?"),
+("c05", "c05_n3", "N", "You could tell him the truth. You don't."),
+("c05", "c05_owen4", "OWEN", "Grimsby did it."),
+("c05", "c05_n4", "N", "And then you say it again on TV. And again on the radio. By Friday, someone has painted a sign on Mayor Grimsby's lawn. Bus thief. He stops going outside."),
+("c05", "c05_n5", "N", "Two weeks later, Kai's mom finds the real paper at City Hall. Bus number seven, canceled. Signed, Owen. Smiley face."),
+("c05", "c05_n6", "N", "Kai doesn't yell. He just stops sitting with you at lunch. It turns out two hours of recess is a really long time when nobody plays with you."),
+("c05", "c05_n7", "N", "So you do what mayors do. You get busier. You get a driver and a long black car. You get a bodyguard named Bruce, who is afraid of birds. You give three interviews a day. You smile in every single one."),
+("c05", "c05_n8", "N", "Your face is on billboards. Your face is on cereal boxes. Real ones, this time."),
+# c06 cost, wave 2: the family (56 %)
+("c06", "c06_n1", "N", "In August, Dad comes to City Hall in his hard hat. He's holding a report, eighty pages long. He has to make an appointment to see you."),
+("c06", "c06_dad2", "DAD", "The river wall is cracked, Owen. One big storm and the park floods. The money is gone. Where did it go?"),
+("c06", "c06_n2", "N", "You know exactly where it went. It's sitting on the roof, in the shape of a water slide."),
+("c06", "c06_owen5", "OWEN", "Make another appointment, Dad."),
+.claude/skills/story-longform/SKILL.md:6:# Story long-form (IFNation craft) — the house format
+.claude/skills/story-longform/SKILL.md:18:## 1. Numbers
+.claude/skills/story-longform/SKILL.md:25:## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+.claude/skills/story-longform/SKILL.md:43:## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+.claude/skills/story-longform/SKILL.md:53:## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+.claude/skills/story-longform/SKILL.md:59:## 5. Sets, light, graphics
+.claude/skills/story-longform/SKILL.md:76:## 6. Story — follow `refs_watch/ifnation/STORY_STUDY.md` §10 "SCRIPT RECIPE v1" (word targets + 20-item checklist)
+.claude/skills/story-longform/SKILL.md:96:## 7. Audio (measured on separated stems, `refs_watch/ifnation/audio/`)
+.claude/skills/story-longform/SKILL.md:107:## 8. Thumbnails (differ from the video art)
+.claude/skills/story-longform/SKILL.md:113:## 9. Engine: `longform25/ifn/ifnlib.py`
+.claude/skills/story-longform/SKILL.md:124:## 10. Lean film engine (first used on grandma, 2026-12-08)
+.claude/skills/story-longform/SKILL.md:132:## 11. Codex workflow + ifnlib v2/v3 (first used on invisible, 2026-12-09; film 10:57 built in one evening)
+.claude/skills/cartoon-longform/SKILL.md:9:# Cinematic 2D long-form — how we make it
+.claude/skills/cartoon-longform/SKILL.md:14:## 0. Rules that never change
+.claude/skills/cartoon-longform/SKILL.md:22:## 1. Story recipe (from the 4.7M-view reference + our own Part 1)
+.claude/skills/cartoon-longform/SKILL.md:33:## 2. Shot design (what the reference does better — follow it)
+.claude/skills/cartoon-longform/SKILL.md:44:## 3. Animation rules (each one is a bug we actually shipped once)
+.claude/skills/cartoon-longform/SKILL.md:57:## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+.claude/skills/cartoon-longform/SKILL.md:90:## 4. Engine API (src/engine, src/chars) — see longform/hearing-100x
+.claude/skills/cartoon-longform/SKILL.md:102:## 5. Audio
+.claude/skills/cartoon-longform/SKILL.md:111:## 6. Render, assemble, QA
+.claude/skills/cartoon-longform/SKILL.md:131:## 7. Publishing
+.claude/skills/cartoon-longform/SKILL.md:146:## 8. Engine backlog (do these to close the gap with the reference)
+.claude/skills/cartoon-longform/SKILL.md:151:## 9. Lessons 2026-11-14 (after hearing-100x got 21 views in 36 h)
+.claude/skills/cartoon-longform/SKILL.md:175:## 10. Lessons 2026-11-15 (zombie-us)
+.claude/skills/cartoon-longform/SKILL.md:195:## 11. Lessons 2026-11-16 (ice-age)
+.claude/skills/cartoon-longform/SKILL.md:212:## 12. Robots — skeleton rig (learned 2026-11-17, for an "AI turns against us" story)
+.claude/skills/cartoon-longform/SKILL.md:236:## 13. Lessons 2026-11-17 (ai-takeover)
+.claude/skills/cartoon-longform/SKILL.md:247:## 14. Physical-logic checklist (owner 2026-11-17: "every scene has errors; fix them yourself")
+.claude/skills/cartoon-longform/SKILL.md:263:## 15. Watching reference videos (2026-11-18)
+.claude/skills/cartoon-longform/SKILL.md:273:## 9. The 2.5D engine (2026-11-25, owner: "never seen such a beautiful video") — DEFAULT for new long videos
+.claude/skills/cartoon-longform/SKILL.md:282:### 2.5D lessons from rain_365 (2026-11-25)
+.claude/skills/cartoon-longform/SKILL.md:292:### 2.5D lessons from adults_gone (2026-11-26)
+.claude/skills/cartoon-longform/SKILL.md:306:### Owner's 25-screenshot review of adults_gone (2026-11-26 evening) — rules for every new film
+.claude/skills/cartoon-longform/SKILL.md:337:### 2.5D lessons from mafia_baby (2026-11-27, built unattended start to finish)
+.claude/skills/cartoon-longform/SKILL.md:362:### Owner review of mafia_baby (2026-11-27): "the same errors again, position and placement in almost every scene"
+.claude/skills/cartoon-longform/SKILL.md:388:### Owner review #2 of mafia_baby (2026-11-27 night): 28 timestamps, "details extremely low, many errors"
+.claude/skills/cartoon-longform/SKILL.md:410:## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+.claude/skills/cartoon-longform/SKILL.md:423:## Owner's 50-error list (discipline, 2026-11-28) — check these BEFORE saying "done"
+.claude/skills/cartoon-longform/SKILL.md:434:## Reference style "Infinite IQ" — the HOUSE STYLE since 2026-11-29 (owner: "artıq belə edəcəyik")
+.claude/skills/cartoon-longform/SKILL.md:451:### iq_alien QA lessons (2026-12-03) — check these too
+.claude/skills/cartoon-longform/SKILL.md:463:### iq_alien owner review (2026-12-03), 10 errors
+.claude/skills/cartoon-longform/SKILL.md:479:## Pipeline for 2–3 long videos a day (built 2026-12-03 on "frozen") — USE THIS ORDER
+.claude/skills/cartoon-longform/SKILL.md:537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+.claude/skills/cartoon-longform/SKILL.md:548:### seeiq build lessons (2026-12-06)
+.claude/skills/cartoon-longform/SKILL.md:566:## Lessons from timecoin (2026-12-07)
+.claude/skills/cartoon-longform/SKILL.md:575:## Lessons from asleep (2026-12-07)
+.claude/skills/cartoon-longform/SKILL.md:585:## Lessons from strength (2026-12-07)
+.claude/skills/cartoon-longform/SKILL.md:595:## Lessons from strength (2026-12-08)
+NOTES.md
+__pycache__
+assemble.py
+audio.py
+beasts.py
+cast.py
+codex_sets.log
+codex_sets_prompt.txt
+core.py
+crop.py
+fcast.py
+fsets.py
+gaudio.py
+gcore.py
+gprops.py
+isets_invisible_ref.py
+lines.py
+out
+package.py
+props.py
+rcast.py
+report_sets.txt
+rlib.py
+rsets.py
+rshlib.py
+sets.py
+sets_sheet.py
+shlib.py
+show.py
+slib.py
+ssets.py
+strips.py
+strips2.py
+teaser.py
+thumb.py
+timeline.py
+tpl.py
+vo
+vo16
+zsets.py
+---
+name: remotion-motion-graphics
+description: Create and edit professional motion graphics videos with Remotion (React-based video). Use this skill EVERY time the user wants to create a video, edit a video, animate something, build an intro/outro/logo animation, make a Reel/Short/promo/launch video, add text animations or captions to footage, composite images and B-roll into a video, or mentions Remotion, motion graphics, video rendering, or "make this video look better/less generic". Also trigger when editing an existing Remotion project or when the user complains their video looks basic, generic, or amateur — this skill contains the exact fixes. Always read this skill BEFORE writing any Remotion code.
+---
+
+# Remotion Motion Graphics
+
+Remotion renders React components frame-by-frame into video. Code quality is not the
+bottleneck — **motion design craft is**. Untrained generation produces linear easing,
+opacity-only fades, simultaneous entrances, flat colors, and no texture. That is the
+"generic AI video" look. This skill exists to prevent it.
+
+## Non-negotiable rules (apply to EVERY composition)
+
+1. **NEVER use linear interpolation.** Every `interpolate()` gets an easing curve;
+   every entrance prefers `spring()`. Always `extrapolateLeft/Right: "clamp"`.
+2. **Entrances animate 2–3 properties together** (opacity + translateY + scale).
+   A lone fade is forbidden.
+3. **Stagger everything.** Lists, words, rays, cards: 3–6 frame offsets. Nothing
+   enters simultaneously.
+4. **Exits exist and are faster than entrances** (~10 frames vs ~20).
+5. **Five-layer stack in every scene**, bottom to top: background mesh → assets →
+   graphics/type → color grade → grain + vignette. Never a flat solid background.
+6. **Every still image gets Ken Burns** (slow scale 1→1.08 + pan). Every video asset
+   uses `<OffthreadVideo>`, never `<Video>`.
+7. **Idle elements breathe**: anything on screen >2s gets sin-wave micro-motion.
+8. **All timing derives from `fps`** via `useVideoConfig()`. No magic frame numbers.
+9. **One theme object** at the top of the project (colors, easings, spring presets,
+   fonts). Never inline a hex color or easing in a component.
+10. **Render, extract frames, LOOK at them, fix, re-render.** Never deliver an
+    unverified render. This loop is mandatory — see Verification below.
+
+## Workflow
+
+### Step 1 — Scope
+Determine: duration, fps (30 default; 60 only for heavy fast motion), dimensions
+(1080×1920 Reels/Shorts, 1920×1080 landscape), what assets exist (images, footage,
+audio, logos), and whether this is a new composition or an edit to an existing project.
+If editing an existing project: read `src/` fully first, find the theme (or create one),
+and refactor violations of the rules above before adding features.
+
+### Step 2 — Setup
+New project:
+```bash
+npm install remotion @remotion/cli react react-dom
+# optional: @remotion/transitions @remotion/motion-blur @remotion/google-fonts
+```
+Copy `assets/theme.ts` from this skill into `src/theme.ts` and adjust the palette to
+the user's brand. Structure: `src/index.ts` (registerRoot) → `src/Root.tsx`
+(Composition, duration/fps/size) → `src/scenes/*.tsx` → `src/components/*.tsx`.
+User assets go in `public/`, loaded via `staticFile()`.
+
+### Step 3 — Build
+Read `references/motion-patterns.md` for the reusable component implementations
+(BgMesh, Grade, Grain, Vignette, KenBurns, WordReveal, Stagger, Counter, Spark,
+    11 longform25/mayor/assemble.py
+   275 longform25/mayor/audio.py
+   532 longform25/mayor/beasts.py
+   338 longform25/mayor/cast.py
+   126 longform25/mayor/core.py
+     7 longform25/mayor/crop.py
+   340 longform25/mayor/fcast.py
+   337 longform25/mayor/fsets.py
+   121 longform25/mayor/gaudio.py
+   254 longform25/mayor/gcore.py
+   240 longform25/mayor/gprops.py
+   835 longform25/mayor/isets_invisible_ref.py
+   147 longform25/mayor/lines.py
+    40 longform25/mayor/package.py
+   244 longform25/mayor/props.py
+   472 longform25/mayor/rcast.py
+   684 longform25/mayor/rlib.py
+   237 longform25/mayor/rsets.py
+    75 longform25/mayor/rshlib.py
+   667 longform25/mayor/sets.py
+    55 longform25/mayor/sets_sheet.py
+   164 longform25/mayor/shlib.py
+    26 longform25/mayor/show.py
+   330 longform25/mayor/slib.py
+   267 longform25/mayor/ssets.py
+    11 longform25/mayor/strips.py
+    13 longform25/mayor/strips2.py
+    25 longform25/mayor/teaser.py
+    43 longform25/mayor/thumb.py
+    42 longform25/mayor/timeline.py
+   256 longform25/mayor/tpl.py
+   237 longform25/mayor/zsets.py
+  7451 total
+
+exec
+/bin/bash -lc "sed -n '59,75p' .claude/skills/story-longform/SKILL.md
+sed -n '247,262p;410,433p' .claude/skills/cartoon-longform/SKILL.md
+sed -n '1,160p' longform25/mayor/isets_invisible_ref.py
+tail -35 longform25/mayor/isets_invisible_ref.py
+tail -45 longform25/mayor/sets.py
+cat longform25/mayor/sets_sheet.py
+rg -n 'iset|draw_char|def bg' longform25/mayor/gcore.py
+rg -n 'KITCHEN_SEAT|"'^def chair'"' longform25/mayor/isets_invisible_ref.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## 5. Sets, light, graphics
+- Bright, clean flat vector with soft gradients and 10–20 props per master set; 4–6 master sets per film, each shot
+  from 3–6 angles with day/night/season variants. Thin darker-tone outlines on furniture too.
+- Blur only for depth: mid-shot background σ 0–3 px, emotional close-up background σ 8–15, blurred FOREGROUND objects
+  / over-the-shoulder heads σ 15–20 (≥ 25 % of frame).
+- Grades: day bright warm (vignette .85), night navy with one warm light pool (vignette .35–.45), sad/sterile
+  desaturated, climax navy + gold with bloom on lights. `grade_night()` in `ifn/test_night.py` is the night recipe.
+- **No captions, no stat panels, no tags.** All text lives in the world: speech bubbles, news lower-third (LIVE badge,
+  white bar, bold caps), TV bezel, phone/flip-phone chat, video player with view count, newspaper, graph-paper plan,
+  spiral notebook, wall calendar with red X's, LED countdown, giant LIVE scoreboard counter, signs/T-shirts.
+- Speech bubble (`ifnlib.bubble`): white rounded box, 2.5 px dark outline, tail to the mouth, Nunito Heavy ~30–36 px,
+  sized for the full text, pops 0.87→1.03→1.00 over 6 frames, words appear at the voice word times, leaves at the cut.
+- Time jumps: never title cards — calendar insert, same set in a new season/decoration from the same angle, a yearly
+  event wide that escalates, a bigger body.
+- Shot mix per scene: wide 25 %, medium 40 %, close-up 12 %, insert 10–15 % (paper, screen, hand with hero sleeve),
+  OTS with blurred foreground head 10 %, aerial/Dutch ≤ 3 % (big moments).
+
+## 14. Physical-logic checklist (owner 2026-11-17: "every scene has errors; fix them yourself")
+Run this on an ACTION contact sheet (frames picked at the key moment of every fight/vehicle/prop beat) before
+showing anything — not only the line-by-line sheet.
+- **Real scale: 1 m = 240 px at s = 1.** Pickup `Pickup` draws ×PK (1.8) → 4.5 m × 1.9 m; people in the bed stand on
+  `BED_Y`, the cab window is `CAB_CLIP` (a person at s 0.95 inside, head centre ~CAB). Humvee ×1.6. Zombie-project
+  hatchbacks are ~0.82 real → in their highway use the same outer scale as the lane. Facade windows 200 px = 1.7 m
+  → people s 0.5 on the balcony floor. Background depth: scale vehicles with the people at that depth.
+- **Weapons (Rig2):** `AIM` (IK-solved: rifle level at the shoulder, both hands on it, `muzzle(x,y,s·look.scale,facing)`
+  gives the flash point), `PORT` (carry diagonally, −45° so it never crosses the face), `COVER` (duck, hands on head).
+  `ik(sx,sy,tx,ty)` solves any reach. Never `hold: "rifle"` with free arm angles.
+- **Robots aim:** `robotAim(x,y,s·look.scale,facing,tx,ty)` → straight gun arm at the target + `tip`; nets, darts and
+  laser dots start at `tip`. A "miss" = the target ducks and the shot passes just over into something right behind.
+- **Mirrored groups** (`scale(-1 1)`): `facing` flips, text flips (Pickup `mirrored`), world x = groupX − localX.
+- **Gauges/insert graphics:** needles tapered, shorter than the label radius, readout in its own box.
+- Shot order in a chapter file may differ from time order — the Player sorts by start frame.
+
+## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+- `motion_all.py` after every timing change; real snaps found: 180° flips on pass-by (use `ss()` on yaw), sit↔stand swaps
+  (use `dlib.blendp(ch, fa, fb, a)`), pose changes at an inner cut of a shared camera.
+- Shots sharing one camera path: use `gshot(t, cuts, D, groups=(("a","b"),))` so `u` doesn't restart (camera jumps back).
+  Never group shots between which a character teleports — keep a real cut there.
+- One story for every clock/counter on screen (studio clocks, "DAY n", push-up counter hits 100 on the word "hundred").
+- Held things: arms into a close-up run past the frame edge; food goes to the mouth (head joint); props never cover faces;
+  guitars need `nv=` (body facing the player's front) or they look like spears.
+- `who()` shadows sit at feet height (stages). Full-screen phones are raised 75 px / ×0.86 so captions miss the buttons.
+- Keep the caption zone (bottom centre, y≈820–1000 at 1080p; lower in 9:16 teasers) free of labels and small characters.
+- Camera paths that move with chapter time leave the set; use time within the shot.
+- When adding `# comment` to a one-liner, check nothing follows it — it silently deleted draw calls three times.
+
+## Owner's 50-error list (discipline, 2026-11-28) — check these BEFORE saying "done"
+1. Furniture geometry: legs under the top (use `table()`), sitters behind tables drawn body → table → arms.
+2. Furniture sized to the cast (legs ~0.55 m): seat ≈ .34–.36, table ≈ .60. Feet on the floor, knees bent; 3/4 camera for seated shots.
+3. Lying in bed/sofa/MRI: head on the pillow/armrest, soft quilt, head-first into a scanner whose bore shows on the near face.
+4. Running = real run cycle; never write moving paths relative to t without the world-phase fix; camera x from time-in-shot.
+5. Exercises must be physically right (plank push-up, bar never leaves the hands).
+6. No popping: never cull extras, fixed seat charts, no duplicate people in one frame, street span wide enough.
+7. Sets in depth order: glass, barriers, curtains, building rows (gap= for plazas); no props floating (bars on stands, benches with legs).
+8. Child voice: clean child ref + rubberband pitch after; one ref per character.
+QA = motion strips (8 frames at 0.1–0.4 s) at 960 px for every action beat + the full sheets; I missed all of these with stills alone.
+
+"""The Park house and Maple Street, in 2400 × 1350 world coordinates.
+
+FLOOR is the back-wall seam. Blocking marks below are actual shoe/seat
+positions. For fridge fades use kitchen_base or kitchen_night_base as the set and fridge_art as a
+world-space effect. For an animated timer bake maple_street_night_blank and
+draw countdown_screen as an effect. This keeps changing art out of bake's cache.
+"""
+import math
+import random
+import sys
+from pathlib import Path
+
+import cairo
+from rlib import C, ell, fill, font, line, mix, rrect, text, tw
+from sets import FLOOR, SETS, _clock, _wood_floor
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ifn"))
+import ifnlib as I
+
+INK = "483d42"
+CREAM = "fff2d6"
+HONEY = "d99b59"
+CORAL = "d77864"
+GOLD = "e4b75b"
+TEAL = "487c72"
+KITCHEN_SEAT = (1540, 1230, 510)
+VAN_ROOF_Y = 876
+STAGE_Y = 1140
+
+
+def finish(c, color, border=None, width=3):
+    c.set_source_rgb(*C(color))
+    c.fill_preserve()
+    c.set_source_rgb(*C(border) if border else mix(C(color), C(INK), .38))
+    c.set_line_width(width)
+    c.stroke()
+
+
+def box(c, x, y, w, h, color, radius=8, border=None):
+    c.new_path()
+    rrect(c, x, y, w, h, radius)
+    finish(c, color, border)
+
+
+def oval(c, x, y, rx, ry, color, border=None):
+    c.new_path()
+    ell(c, x, y, rx, ry)
+    finish(c, color, border)
+
+
+def poly(c, points, color, border=None):
+    c.new_path()
+    c.move_to(*points[0])
+    for point in points[1:]:
+        c.line_to(*point)
+    c.close_path()
+    finish(c, color, border)
+
+
+def gradient(c, x, y, w, h, top, bottom):
+    g = cairo.LinearGradient(0, y, 0, y + h)
+    g.add_color_stop_rgb(0, *C(top))
+    g.add_color_stop_rgb(1, *C(bottom))
+    c.rectangle(x, y, w, h)
+    c.set_source(g)
+    c.fill()
+
+
+def label(c, title, x, y, size, color=INK):
+    font(c, size)
+    text(c, title, x - tw(c, title) / 2, y, C(color))
+
+
+def halo(c, x, y, radius, color, strength):
+    g = cairo.RadialGradient(x, y, 0, x, y, radius)
+    g.add_color_stop_rgba(0, *C(color), strength)
+    g.add_color_stop_rgba(1, *C(color), 0)
+    c.set_source(g)
+    c.arc(x, y, radius, 0, math.tau)
+    c.fill()
+
+
+def room(c, w, h, top, bottom, wood):
+    gradient(c, 0, 0, w, FLOOR, top, bottom)
+    _wood_floor(c, w, h, FLOOR, C(wood), plank=115)
+    box(c, -8, FLOOR - 42, w + 16, 42, CREAM, 1)
+    box(c, -8, 76, w + 16, 17, bottom, 1)
+
+
+def maple(c, x, y, s, night=False, seed=0):
+    rng = random.Random(seed)
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    trunk = "554047" if night else "9e6044"
+    poly(c, [(-38, 0), (-18, -402), (-95, -512), (-67, -526),
+             (1, -446), (78, -548), (105, -526), (25, -389), (40, 0)], trunk)
+    palette = ("733d47", "9c4d45", "b36348", "82424b") if night else (
+        "db5c4d", "f28a50", "eb7043", "f6af55")
+    for dx, dy, r in [(-125, -400, 93), (112, -410, 100), (-199, -487, 113),
+                      (185, -505, 112), (-126, -583, 130), (78, -614, 136),
+                      (151, -574, 115), (5, -527, 153), (-48, -454, 116)]:
+        oval(c, dx, dy, r, r * .79, rng.choice(palette))
+    for _ in range(22):
+        dx, dy = rng.uniform(-194, 196), rng.uniform(-598, -448)
+        poly(c, [(dx, dy-9), (dx+3, dy-3), (dx+9, dy-5), (dx+6, dy+1),
+                 (dx+8, dy+3), (dx+1, dy+5), (dx, dy+10), (dx-1, dy+5),
+                 (dx-8, dy+3), (dx-6, dy+1), (dx-9, dy-5), (dx-3, dy-3)],
+             rng.choice(palette))
+    c.restore()
+
+
+def sash(c, x, y, w, h, night=False):
+    box(c, x - 17, y - 17, w + 34, h + 34, CREAM)
+    c.save()
+    c.rectangle(x, y, w, h)
+    c.clip()
+    colors = ("253052", "65516d") if night else ("9cd5e6", "ffdfaa")
+    gradient(c, x, y, w, h, *colors)
+    poly(c, [(x, y+h), (x, y+h*.72), (x+w, y+h*.65), (x+w, y+h)],
+         "58506a" if night else "a3ad72")
+    for dx, s in ((.17, .29), (.63, .34), (.93, .22)):
+        maple(c, x + w*dx, y+h*.91, s*h/250, night, int(dx*100))
+    box(c, x, y+h*.85, w, h*.075, "716875" if night else "e3be9d", 1)
+    c.restore()
+    box(c, x+w*.5-6, y, 12, h, CREAM, 2)
+    box(c, x, y+h*.43, w, 12, CREAM, 2)
+    box(c, x-35, y+h+12, w+70, 22, CREAM, 4)
+
+
+def planter(c, x, y, s=1):
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    for dx, dy in ((-47, -119), (-29, -151), (6, -171), (33, -138), (48, -106)):
+        line(c, [(0, -53), (dx, dy)], C(TEAL), 4)
+        oval(c, dx, dy, 19, 10, "79a377")
+    poly(c, [(-41, -65), (41, -65), (30, 0), (-30, 0)], CORAL)
+    box(c, -47, -72, 94, 15, "eb957e", 3)
+    c.restore()
+
+
+def lamp(c, x, y, night=False):
+    line(c, [(x, 0), (x, y)], C(INK), 5)
+    oval(c, x, y+47, 29, 19, "fff1bd")
+    poly(c, [(x-34, y), (x+34, y), (x+66, y+46), (x-66, y+46)], CORAL)
+    if night:
+        halo(c, x, y+50, 150, "ffd17e", .26)
+
+
+def drawing(c, x, y, scale=1, fourth_alpha=1, fourth_head=23, magnet=True):
+    """Mia's crayon page. x, y is its upper-left corner."""
+    c.save()
+    c.translate(x, y)
+    c.scale(scale, scale)
+    box(c, 0, 0, 228, 168, "fff6dc", 3)
+    label(c, "MY FAMILY", 114, 33, 23, "a44953")
+    for idx, (px, py, radius, shirt, head) in enumerate((
+        (30, 75, 13, "cc625c", "e7b38b"), (80, 71, 14, "6c8651", "c1906f"),
+        (125, 93, 11, "996fa5", "e7b38b"), (183, 77, fourth_head, "3987cf", "e7b38b"),
+    neighborhood(c, w, h, True)
+    street_light(c, 2235, 1060, True)
+    distant_audience(c, 73)
+    crowd(c, 116, 30, back=979, front=1095, height=110, night=True)
+    for x in (12, 571, 1129, 1688, 2246):
+        barrier(c, x, 1106, 554)
+    van(c, 445, 1100, 1, True)
+    for x in (1441, 1796):
+        box(c, x, 910, 23, 194, "797180", 3)
+    poly(c, [(1340, 1100), (1871, 1100), (1931, 1166), (1268, 1166)], "877077")
+    box(c, 1268, 1166, 663, 52, "654d61", 5)
+    for x in (1278, 1927):
+        box(c, x, 1026, 83, 112, "454555", 7)
+        oval(c, x+41, 1081, 26, 26, "5d5a6a")
+    oval(c, 1566, STAGE_Y, 46, 11, "4e464e")
+    line(c, [(1566, STAGE_Y), (1566, 985), (1603, 954)], C("443f50"), 8)
+    box(c, 1582, 944, 54, 17, "666174", 8)
+    for x in (1196, 2036):
+        line(c, [(x, 1080), (x, 775)], C("615969"), 8)
+        box(c, x-25, 754, 50, 26, "ffd17d", 4)
+        halo(c, x, 772, 179, "ffc173", .27)
+
+
+def maple_street_night(c, w, h, value="00:59"):
+    maple_street_night_blank(c, w, h)
+    countdown_screen(c, value)
+
+
+SET_NAMES = (
+    "park_kitchen", "park_kitchen_night", "park_living", "park_living_tv", "park_living_night", "park_living_tv_night",
+    "leo_room", "guest_room", "maple_museum", "maple_street_day", "maple_street_night",
+)
+SETS.update({name: globals()[name] for name in SET_NAMES})
+SETS.update(kitchen_base=kitchen_base, kitchen_night_base=kitchen_night_base,
+            maple_street_night_blank=maple_street_night_blank)
+
+
+def roof(c, w, h):
+    """school roof at dusk, ships over the skyline"""
+    g = cairo.LinearGradient(0, 0, 0, 900); g.add_color_stop_rgb(0, *C("2a1e40")); g.add_color_stop_rgb(1, *C("c86a4a")); c.rectangle(0, 0, w, 900); c.set_source(g); c.fill()
+    mothership(c, 1500, 220, 1800, .9); mothership(c, 300, 330, 600, .7); mothership(c, 2250, 380, 450, .6)
+    r = random.Random(11); x = -20
+    while x < w:
+        bw = r.uniform(80, 180); bh = r.uniform(80, 300); c.rectangle(x, 860 - bh, bw, bh + 40); fill(c, C("3a2a40")); x += bw + 10
+    c.rectangle(0, 880, w, 60); fill(c, C("8a7a70")); c.rectangle(0, 940, w, h); fill(c, C("6a6058"))                    # parapet + roof floor
+    for x in range(0, w, 300): c.rectangle(x + 30, 820, 40, 60); fill(c, C("7a6a60"))
+    c.new_path(); rrect(c, 1900, 640, 300, 240, 10); fill(c, C("7a7a80")); c.rectangle(1940, 680, 220, 30); fill(c, C("5a5a60"))   # AC unit
+    line(c, [(250, 880), (250, 560)], C("8a8a90"), 8); c.new_path(); c.move_to(250, 560); c.line_to(390, 600); c.line_to(250, 640); fill(c, C("c84a3a"))
+
+
+def ocean(c, w, h):
+    g = cairo.LinearGradient(0, 0, 0, 700); g.add_color_stop_rgb(0, *C("f0b880")); g.add_color_stop_rgb(1, *C("f8e0c0")); c.rectangle(0, 0, w, 700); c.set_source(g); c.fill()
+    glow(c, 1700, 600, 500, "fff0c0", .6)
+    g = cairo.LinearGradient(0, 700, 0, h); g.add_color_stop_rgb(0, *C("4a7ab0")); g.add_color_stop_rgb(1, *C("2a4a7a")); c.rectangle(0, 700, w, h); c.set_source(g); c.fill()
+    for k in range(5): mothership(c, 300 + k * 450, 690 - (k % 2) * 10, 420 - k * 30, .5)
+    for y in range(720, h, 30):
+        for x in range(0, w, 120): line(c, [(x + (y % 60), y), (x + 50 + (y % 60), y)], (1, 1, 1, .15), 3)
+
+
+SETS.update({"city_ship": city_ship, "garage": garage, "bunker": bunker, "stadium": stadium, "roof": roof, "ocean": ocean})
+
+
+def ocean_mid(c):
+    """wooden pier in the foreground: the cast stands on it (never on the water)"""
+    for x in range(-100, 2500, 260):
+        c.rectangle(x, 1180, 26, 260); fill(c, C("4a3424"))
+        g = cairo.RadialGradient(x + 13, 1290, 0, x + 13, 1290, 40); g.add_color_stop_rgba(0, 1, 1, 1, .25); g.add_color_stop_rgba(1, 1, 1, 1, 0); c.set_source(g); c.arc(x + 13, 1290, 40, 0, 7); c.fill()
+    c.rectangle(-100, 1150, 2700, 34); fill(c, C("9a7450")); c.rectangle(-100, 1184, 2700, 14); fill(c, C("6a4a30"))
+    for x in range(-100, 2600, 120): line(c, [(x, 1152), (x, 1182)], C("7a5a3c"), 3)
+    for x in range(-100, 2500, 260): c.rectangle(x + 4, 1040, 14, 112); fill(c, C("7a5a3c"))       # railing posts
+    c.rectangle(-100, 1046, 2700, 12); fill(c, C("8a6a48"))
+    c.new_path(); c.arc(2050, 1152, 30, math.pi, 0); fill(c, C("3a3a44"))                              # mooring bollard
+
+
+MID["ocean"] = ocean_mid
+import fsets  # frozen sets (registers into SETS/MID)
+import rsets  # reaction sets
+import zsets  # shift sets
+
+import isets  # Park house and Maple Street
+"""Render the nine Park/Maple Street sets for visual blocking review."""
+from pathlib import Path
+
+import cairo
+from PIL import Image, ImageDraw
+
+from sets import SETS
+from isets import I, KITCHEN_SEAT, SET_NAMES, VAN_ROOF_Y
+from rlib import bake, surf, to_pil
+
+HERE = Path(__file__).resolve().parent
+LEO = I.Ch("Leo", "3285db", head="5c433e")
+THEO = I.Ch("Theo", "e08842", head="805643", hair="curly")
+MOM = I.Ch("Mom", "c5575b", head="9c6e53", hair="bun")
+BLOCKING = {
+    "park_kitchen": ((650, 1162, 496), (1870, 1188, 510)),
+    "park_kitchen_night": ((650, 1162, 496), (1870, 1188, 510)),
+    "park_living": ((956, 1228, 495), (1570, 1208, 510)),
+    "park_living_tv": ((1124, 1198, 495), (1683, 1206, 510)),
+    "leo_room": ((1081, 1209, 485), (1432, 1173, 495)),
+    "guest_room": ((1081, 1209, 485), (1460, 1173, 495)),
+    "maple_museum": ((1081, 1209, 485), (1432, 1173, 495)),
+    "maple_street_day": ((789, 1221, 390), (1647, 1218, 389)),
+    "maple_street_night": ((492, VAN_ROOF_Y, 370), (1013, 1230, 395)),
+}
+
+
+def panel(name):
+    world = surf(2400, 1350)
+    c = cairo.Context(world)
+    c.set_source_surface(bake(SETS[name], blur=0, sat=1, bright=1))
+    c.paint()
+    leo, theo = BLOCKING[name]
+    I.draw_char(c, LEO, *leo, {"face": .18})
+    I.draw_char(c, THEO, *theo, {"face": -.28})
+    if name.startswith("park_kitchen"):
+        I.draw_char(c, MOM, *KITCHEN_SEAT, {"sit": True, **I.LAP})
+    return to_pil(world).convert("RGB").resize((496, 279), Image.Resampling.LANCZOS)
+
+
+def main():
+    sheet = Image.new("RGB", (1512, 936), "#272933")
+    draw = ImageDraw.Draw(sheet)
+    for index, name in enumerate(SET_NAMES):
+        x, y = 8+index%3*500, 8+index//3*309
+        sheet.paste(panel(name), (x, y))
+        draw.text((x+3, y+284), name, fill="#f5e9d5")
+    out = HERE / "out" / "sets1.jpg"
+    out.parent.mkdir(exist_ok=True)
+    sheet.save(out, quality=93, subsampling=0)
+    print(f"{out.name} {sheet.width}x{sheet.height} ({len(SET_NAMES)} sets)")
+
+
+if __name__ == "__main__":
+    main()
+13:import isets
+15:from ifnlib import Ch, draw_char, bubble, power_disc, sparkles, C, rrect, fill_line, ell, glossy_ball, ease, clamp, mix, LAP
+173:            isets.chair(c, cx, yf, (yf - hy) / .233)
+176:        f.hands[who] = draw_char(c, ch, x, yf, Hs, p, t)
+26:KITCHEN_SEAT = (1540, 1230, 510)
+208:def chair(c, x, feet, height, color=HONEY):
+282:    chair(c, *KITCHEN_SEAT, color=CORAL)
+
+exec
+/bin/bash -lc "sed -n '208,233p' longform25/mayor/isets_invisible_ref.py
+head -25 longform25/mayor/sets.py
+rg -n 'def bake|def font|def line' longform25/mayor/rlib.py
+head -45 longform25/mayor/gcore.py
+ls -l longform25/mayor/out | head
+python -c 'import cairo,PIL'" in /home/rasul/Desktop/Animations
+ exited 127 in 0ms:
+def chair(c, x, feet, height, color=HONEY):
+    seat = feet - .233*height
+    half = height*.18
+    box(c, x-half, seat-height*.42, 2*half, height*.43, color, 19)
+    for dx in (-half*.65, 0, half*.65):
+        box(c, x+dx-5, seat-height*.34, 10, height*.29, "f7cb89", 4)
+    for dx in (-half+10, half-26):
+        box(c, x+dx, seat, 16, feet-seat, "aa6e48", 3)
+    box(c, x-half-8, seat-3, 2*half+16, 21, color, 7)
+
+
+def kitchen_base(c, w, h, night=False):
+    room(c, w, h, *("718f8d", "456e68", "986e56") if night else
+         ("d6eee4", "9ccabe", "dca86e"))
+    sash(c, 1090, 290, 540, 407, night)
+    for yy in range(731, 865, 33):
+        for xx in range(538, 2250, 64):
+            box(c, xx, yy, 61, 30, "a9bfb1" if night else "e0ecda", 3)
+    for x in (555, 771, 1753, 1969):
+        box(c, x, 338, 202, 300, "d3a471" if night else "edbd81", 14)
+        box(c, x+16, 354, 170, 267, "e4b87e" if night else "f6d298", 12)
+        box(c, x+153, 530, 12, 55, TEAL, 5)
+    for x in range(542, 2220, 210):
+        box(c, x, 871, 206, 208, "bc875b" if night else HONEY, 5)
+        box(c, x+13, 921, 181, 141, "d5a578" if night else "ecbb7f", 6)
+        box(c, x+74, 895, 60, 9, TEAL, 4)
+"""Sets drawn at world size 2400x1350 (floor line FLOOR), muted palette; rlib.bake() blurs them.
+Every set is full of small props (owner: never empty backgrounds)."""
+from rlib import *
+FLOOR = 1080
+
+
+def _wood_floor(c, w, h, y, col, plank=90, rng=None):
+    rng = rng or random.Random(1)
+    g = cairo.LinearGradient(0, y, 0, h); g.add_color_stop_rgb(0, *col); g.add_color_stop_rgb(1, *mix(col, (0, 0, 0), .35))
+    c.rectangle(0, y, w, h - y); c.set_source(g); c.fill()
+    for k in range(int((h - y) / 26) + 1):
+        yy = y + k * 26 * (1 + k * .08)
+        line(c, [(0, yy), (w, yy)], (*mix(col, (0, 0, 0), .25), .5), 2)
+        off = rng.random() * plank * 3
+        for x in range(int(-off), w, int(plank * 3 + k * 20)): line(c, [(x, yy), (x, yy + 26 * (1 + k * .08))], (*mix(col, (0, 0, 0), .25), .4), 2)
+
+
+def _window(c, x, y, w, h, sky=("a8c8d8", "e8e0c8"), frame="e8e4da", houses=True, night=False, curtain=None, sill=True):
+    g = cairo.LinearGradient(0, y, 0, y + h); g.add_color_stop_rgb(0, *C(sky[0])); g.add_color_stop_rgb(1, *C(sky[1]))
+    c.rectangle(x, y, w, h); c.set_source(g); c.fill()
+    if houses:
+        r = random.Random(int(x))
+        for k in range(int(w / 110) + 2):
+            hx = x - 30 + k * 115 + r.uniform(-10, 10); hh = r.uniform(.25, .42) * h; hw = r.uniform(80, 105)
+            col = C("8a9aa8") if not night else C("2a3450")
+35:def line(c, pts, col, w, cap=cairo.LINE_CAP_ROUND):
+559:def font(c, size, bold=True):
+664:def bake(draw_fn, w=2400, h=1350, blur=3, sat=.78, bright=.92, cache={}):
+"""Invisible film core (IFNation look): rlib sets baked bright + ifnlib characters, speech bubbles, no captions.
+X(lid, word, set, cam_a, cam_b, cast, fx, grade, post) registers a shot.
+Cast entries accept a dictionary or a legacy (who, x, yf, height, pose) tuple.
+Gaits use seconds and walk speed. One-off actions use delay and duration.
+Paired actions use role=0 or role=1, and hand_off uses shared anchors.
+World effects draw around the cast. Screen effects and dialogue bubbles draw after the camera."""
+import os, sys, json, math, bisect, re, cairo, hashlib
+from multiprocessing import get_context; Pool = get_context("fork").Pool
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ifn"))
+import rlib
+from rlib import bake, Cam, frame_start, to_pil, from_pil, surf
+from sets import SETS
+import isets
+import ifnlib as I
+from ifnlib import Ch, draw_char, bubble, power_disc, sparkles, C, rrect, fill_line, ell, glossy_ball, ease, clamp, mix, LAP
+from PIL import Image, ImageEnhance, ImageFilter
+from lines import L
+D = os.path.dirname(os.path.abspath(__file__)); O = f"{D}/out"; FPS = 30; W, H = 1920, 1080
+G = json.load(open(f"{O}/global.json")); WORDS = json.load(open(f"{O}/words.json"))
+ENV = json.load(open(f"{O}/env.json")) if os.path.exists(f"{O}/env.json") else {}
+TX = {i: t for c, i, s, t in L}; WHO = {i: s for c, i, s, t in L}; LN = {l["id"]: l for l in G["lines"]}
+_wi, k = {}, 0
+for l in G["lines"]:
+    n = len(TX[l["id"]].split()); _wi[l["id"]] = WORDS[k:k + n]; k += n
+def wt(lid, w=0, end=False):
+    ws = _wi[lid]; x = ws[w if w >= 0 else len(ws) + w]; return x[1] if end else x[0]
+def wi(lid, word, n=1):
+    ws = [re.sub(r"[^a-z0-9']", "", x.lower()) for x in TX[lid].split()]; key = re.sub(r"[^a-z0-9']", "", word.lower()); k = -1
+    for _ in range(n): k = ws.index(key, k + 1)
+    return k
+def tw(lid, word=None, n=1, end=False): return wt(lid, wi(lid, word, n) if word else (-1 if end else 0), end)
+
+# ---------------------------------------------------------------- cast (hero BLUE in every film)
+CAST = {
+    "LEO": Ch("LEO", "2f7de1", hair_col="553325", laces="1f5fb5"),
+    "THEO": Ch("THEO", "e8842f", head="3a2a24", hair="curly", hair_col="382219"),
+    "MIA": Ch("MIA", "a760cb", hair="buns", hair_col="563626"),
+    "MOM": Ch("MOM", "cf474d", hair_col="4d3129"),
+    "DAD": Ch("DAD", "469257", hair_col="493024"),
+    "GRAVES": Ch("GRAVES", "25252b", hair_col="231e1d"),
+    "REPORTER": Ch("REPORTER", "a88a63", head="3a2a24", hair="long", hair_col="422820"),
+    "HOST": Ch("HOST", "68646b", hair="curly", hair_col="412921"),
+    "PUPIL": Ch("PUPIL", "b3a797", head="3a2a24", hair="braids", hair_col="3b2721"),
+    "PLAYER": Ch("PLAYER", "eac969", hair="curly", hair_col="403023"),
+    "CREW": Ch("CREW", "73777c", hair="cap", hair_col="827967"),
+total 0
+/bin/bash: line 6: python: command not found
+
+exec
+/bin/bash -lc "rg -n 'bake\\(|class Ch|def draw_char' longform25/{mayor/gcore.py,ifn/ifnlib.py}
+python3 -c 'import cairo,PIL'
+ls -a | rg 'venv'" in /home/rasul/Desktop/Animations
+ exited 1 in 26ms:
+longform25/mayor/gcore.py:149:    if S_["set"] in SETS: sf, c = frame_start(bake(SETS[S_["set"]], blur=S_["blur"], sat=1.05, bright=1.03), cam)
+longform25/ifn/ifnlib.py:74:class Ch:
+longform25/ifn/ifnlib.py:411:def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+
+exec
+/bin/bash -lc "cd longform25/mayor
+sed -n '30,82p' isets_invisible_ref.py > /tmp/mayor-set-helpers.txt
+cat > isets.py <<'PY'
+\"\"\"Pinewood master sets. Art coordinates are 1920 × 1080.
+
+Registered functions scale to the requested surface, including the film's
+2400 × 1350 bake. Optional overlays use the art coordinates directly.
+\"\"\"
+import math
+import random
+from functools import wraps
+
+import cairo
+from rlib import C, ell, font, line, mix, rrect, text, tw
+from sets import SETS, _wood_floor
+
+INK = \"273549\"
+NAVY = \"263957\"
+BRICK = \"aa564c\"
+CREAM = \"f5e7cc\"
+SKY = \"84c7e7\"
+GRASS = \"83ad65\"
+GOLD = \"e4b96c\"
+WOOD = \"ad7953\"
+PY
+sed -n '/"'^def finish(/,/''^def room(/p'"' isets_invisible_ref.py | head -n -1 >> isets.py
+sed -n '/"'^def chair(/,/''^def kitchen_base(/p'"' isets_invisible_ref.py | head -n -1 | sed 's/color=HONEY/color=WOOD/;s/f7cb89/e8bf94/;s/aa6e48/875839/' >> isets.py
+cat >> isets.py <<'PY'
+def master(draw):
+    @wraps(draw)
+    def render(c, w=1920, h=1080, *args, **kwargs):
+        c.save()
+        try:
+            c.scale(w / 1920, h / 1080)
+            draw(c, *args, **kwargs)
+        finally:
+            c.restore()
+    SETS[draw.__name__] = render
+    return render
+
+
+def interior(c, seam, top, bottom, floor, wood=True):
+    gradient(c, 0, 0, 1920, seam, top, bottom)
+    if wood:
+        _wood_floor(c, 1920, 1080, seam, C(floor), plank=125)
+    else:
+        gradient(c, 0, seam, 1920, 1080-seam, floor, \"a7a4a0\")
+        for x in range(-900, 3000, 240):
+            line(c, [(960+(x-960)*.58, seam), (x, 1080)], C(\"9d9f9e\"), 2)
+        for y in (seam+32, seam+84, seam+155, seam+247):
+            line(c, [(0, y), (1920, y)], C(\"9d9f9e\"), 2)
+    box(c, -6, seam-24, 1932, 24, bottom, 2)
+
+
+def tree(c, x, y, s=1, dark=False):
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    oval(c, 3, -2, 72, 13, \"536c55\" if dark else \"8ea175\")
+    poly(c, [(-16, 0), (-9, -130), (-40, -178), (-24, -181),
+             (1, -151), (28, -191), (39, -184), (14, -122), (18, 0)], \"80624e\")
+    for dx, dy, r, col in ((-49, -151, 47, \"779656\"), (48, -161, 53, \"7e9e57\"),
+                           (-25, -211, 62, \"9ab66a\"), (39, -219, 54, \"acc37b\"),
+                           (3, -155, 58, \"91b063\")):
+        oval(c, dx, dy, r, r*.86, \"405568\" if dark else col)
+    c.restore()
+
+
+def town(c, x, y, w, h, night=False):
+    \"\"\"Distant houses and opposite riverbank, clipped by the caller.\"\"\"
+    gradient(c, x, y, w, h, *(\"273752\", \"627284\") if night else (SKY, \"e5f2ec\"))
+    rng = random.Random(27)
+    for j in range(7):
+        cx = x + w*(j+.2)/6
+        oval(c, cx, y+h*.69, w*.20, h*rng.uniform(.12, .22),
+             \"495d68\" if night else \"acc890\")
+    for j in range(12):
+        bx = x+w*(.015+j*.086)
+        bw = w*.071
+        base = y+h*(.67+(j%3)*.018)
+        bh = h*rng.uniform(.12, .26)
+        wall = \"596677\" if night else rng.choice((\"dca694\", \"ead3a2\", \"eddfc4\", \"b9d1d1\"))
+        box(c, bx, base-bh, bw, bh, wall, 2)
+        poly(c, [(bx-2, base-bh), (bx+bw/2, base-bh-bw*.28), (bx+bw+2, base-bh)],
+             \"3d485e\" if night else BRICK)
+        for i in (.19, .61):
+            box(c, bx+bw*i, base-bh*.74, bw*.18, bh*.22, GOLD if night and j%3 == 0 else NAVY, 2)
+    strip = y+h*.72
+    gradient(c, x, strip, w, h*.28, *(\"485c6e\", \"60727d\") if night else (\"84bfca\", \"65aabc\"))
+    box(c, x-2, strip-h*.041, w+4, h*.058, \"6c707c\" if night else \"beb3a3\", 1)
+    for j in range(19):
+        dx = x+w*j/18
+        line(c, [(dx, strip-h*.035), (dx, strip+h*.012)], C(\"858194\" if night else \"a39281\"), 2)
+    for j in range(16):
+        dx = x+rng.random()*w
+        dy = strip+h*rng.uniform(.04, .25)
+        line(c, [(dx, dy), (dx+w*.035, dy)], C(\"76818b\" if night else \"a8d5da\"), 2)
+
+
+def rain(c, x, y, w, h, count, seed=8, strength=.43):
+    rng = random.Random(seed)
+    c.save()
+    c.rectangle(x, y, w, h)
+    c.clip()
+    for _ in range(count):
+        px, py = x+rng.random()*w, y+rng.random()*h
+        length = rng.uniform(9, 32)
+        line(c, [(px, py), (px-length*.32, py+length)], (*C(\"c8e0ea\"), rng.uniform(.12, strength)), 2)
+    c.restore()
+
+
+def window(c, x, y, w, h, night=False, wet=False, roof_slide=False, playground=False):
+    trim = \"a0aab8\" if night else \"f8edda\"
+    box(c, x-13, y-13, w+26, h+26, trim, 5)
+    c.save()
+    c.rectangle(x, y, w, h)
+    c.clip()
+    town(c, x, y, w, h, night)
+    if playground:
+        box(c, x-4, y+h*.73, w+8, h*.29, \"9bb873\", 1)
+        bx, by = x+w*.55, y+h*.89
+        path(c, [(bx-85, by), (bx-52, by-115), (bx+78, by-115), (bx+110, by)], BRICK, 9)
+        for dx in (-10, 43):
+            for offset in (0, 22):
+                line(c, [(bx+dx+offset, by-115), (bx+dx+offset, by-33)], C(NAVY), 3)
+            box(c, bx+dx-5, by-34, 32, 7, NAVY, 2)
+        box(c, x+w*.23, by-58, 55, 58, GOLD, 3)
+        path(c, [(x+w*.23+55, by-53), (x+w*.23+85, by-12), (x+w*.23+110, by)], SKY, 13)
+    if roof_slide:
+        bx, by = x+w*.07, y+h*.56
+        box(c, bx, by, w*.32, h*.48, BRICK, 1)
+        box(c, bx-6, by-12, w*.34, 15, CREAM, 2)
+        slide_tube(c, bx+w*.22, by-19, x+w*.96, y+h*.94, 53)
+    if wet:
+        rain(c, x, y, w, h, 162)
+    c.restore()
+    box(c, x+w/2-5, y, 10, h, trim, 2)
+    box(c, x, y+h*.46, w, 9, trim, 2)
+    box(c, x-25, y+h+10, w+50, 16, trim, 3)
+
+
+def path(c, points, color, width):
+    line(c, points, C(color), width)
+
+
+def books(c, x, y, w, h):
+    rng = random.Random(41)
+    box(c, x, y, w, h, \"825a46\", 4)
+    for j in range(4):
+        top = y+9+j*(h-14)/4
+        floor = top+(h-14)/4-8
+        box(c, x+10, top, w-20, floor-top, \"554443\", 2)
+        cursor = x+16
+        for _ in range(8):
+            bw = rng.randint(14, 24)
+            bh = rng.randint(34, 56)
+            box(c, cursor, floor-bh, bw, bh, rng.choice((BRICK, GOLD, NAVY, \"8a9b83\", CREAM)), 2)
+            path(c, [(cursor+3, floor-8), (cursor+bw-3, floor-8)], CREAM, 2)
+            cursor += bw+3
+
+
+def table(c, x, y, w, feet, top=WOOD, apron=\"845844\"):
+    oval(c, x+w/2, feet, w*.54, 20, \"888078\")
+    for px in (x+24, x+w-46):
+        box(c, px, y+18, 22, feet-y-18, apron, 4)
+    box(c, x+10, y+12, w-20, 36, apron, 3)
+    box(c, x, y, w, 21, top, 6)
+
+
+def bunting(c, x, y, w):
+    anchors = [(x+w*i/11, y+66*math.sin(math.pi*i/11)) for i in range(12)]
+    path(c, anchors, \"8d786c\", 3)
+    for i, ((ax, ay), (bx, by)) in enumerate(zip(anchors, anchors[1:])):
+        poly(c, [(ax+9, ay+2), (bx-8, by+2), ((ax+bx)/2, (ay+by)/2+45)],
+             (BRICK, GOLD, SKY, CREAM)[i%4])
+
+
+def screen(c, x, y, w, h, lines, heading=None, color=\"fff1be\"):
+    box(c, x, y, w, h, NAVY, 12)
+    gradient(c, x+12, y+12, w-24, h-24, \"24334b\", \"111d30\")
+    if heading:
+        label(c, heading, x+w/2, y+43, 25, \"a9c5d3\")
+        path(c, [(x+26, y+56), (x+w-26, y+56)], \"5a7491\", 2)
+    top = y+(63 if heading else 15)
+    lines = (lines,) if isinstance(lines, str) else tuple(lines)
+    row = (y+h-16-top)/max(1, len(lines))
+    for i, value in enumerate(lines):
+        size = min(77, row*.70)
+        font(c, size)
+        size *= min(1, (w-48)/max(1, tw(c, value)))
+        label(c, value, x+w/2, top+row*(i+.52)+size*.34, size, color)
+
+
+@master
+def gym_night(c, lines=(\"GRIMSBY 312\", \"OWEN 9,406\")):
+    interior(c, 721, \"d7c8b9\", \"aa8e83\", \"c68f5d\")
+    for x in range(25, 1920, 197):
+        box(c, x, 110, 8, 555, \"bdab9c\", 3)
+    box(c, -4, 470, 1928, 18, BRICK, 1)
+    box(c, -4, 488, 1928, 21, NAVY, 1)
+    for x in (140, 1720):
+        box(c, x-64, 235, 128, 170, NAVY, 7)
+        gradient(c, x-55, 244, 110, 150, \"455e79\", \"202e4d\")
+        path(c, [(x, 244), (x, 395)], \"8892a1\", 5)
+    for j in range(4):
+        y = 523+j*44
+        box(c, -12, y, 640+j*18, 36, \"7d665c\", 4)
+        box(c, -12, y-8, 640+j*18, 16, \"ba9674\", 3)
+        for x in range(12, 620, 103):
+            box(c, x, y+12, 7, 22, \"9b8070\", 1)
+    box(c, 239, 279, 246, 120, CREAM, 9)
+    box(c, 317, 334, 83, 47, \"e2c9b1\", 4)
+    for dx in (-42, -21, 0, 21, 42):
+        path(c, [(359+dx, 399), (359-dx*.57, 454)], CREAM, 3)
+    path(c, [(327, 440), (391, 440)], CREAM, 3)
+    oval(c, 359, 395, 51, 12, BRICK)
+    screen(c, 650, 252, 625, 268, lines, \"PINEWOOD ELECTION\")
+    bunting(c, 5, 120, 1910)
+    for x in (1360, 1830):
+        for dx, dy, col in ((-36, 5, BRICK), (6, -14, SKY), (44, 16, GOLD)):
+            path(c, [(x+dx, 566+dy), (x, 705)], \"74665f\", 2)
+            oval(c, x+dx, 530+dy, 31, 39, col)
+        box(c, x-13, 698, 26, 13, CREAM, 4)
+    table(c, 1403, 709, 388, 882, CREAM, NAVY)
+    box(c, 1408, 727, 378, 82, NAVY, 3)
+    for x in (1468, 1562):
+        oval(c, x, 708, 40, 10, \"b7a0a0\")
+        for dx, dy in ((-22, -1), (0, -10), (17, -2), (27, -6)):
+            poly(c, [(x+dx-9, 707+dy), (x+dx, 694+dy), (x+dx+9, 708+dy)], GOLD)
+    for x in (1660, 1694, 1728):
+        poly(c, [(x-11, 679), (x+11, 679), (x+8, 707), (x-8, 707)], BRICK)
+    for x in (510, 960, 1410):
+        path(c, [(x, 829), (x+(x-960)*.29, 1080)], CREAM, 4)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/mayor
+cat >> isets.py <<'PY'
+
+
+def spinning_chair(c, x, feet):
+    oval(c, x, feet, 105, 18, \"645354\")
+    path(c, [(x, feet-122), (x, feet-17)], NAVY, 18)
+    for dx, dy in ((-83, -6), (-38, 7), (38, 7), (83, -6)):
+        path(c, [(x, feet-26), (x+dx, feet+dy-8)], NAVY, 9)
+        oval(c, x+dx, feet+dy, 10, 11, INK)
+    box(c, x-86, feet-319, 172, 202, \"9e4449\", 34)
+    box(c, x-66, feet-301, 132, 163, \"b65a59\", 26)
+    for dx in (-103, 84):
+        box(c, x+dx, feet-176, 19, 53, NAVY, 5)
+        box(c, x+dx-9, feet-181, 37, 11, NAVY, 5)
+    box(c, x-107, feet-138, 214, 29, BRICK, 13)
+
+
+def office_art(c, night=False, roof_slide=False):
+    interior(c, 768, *(\"52627d\", \"344660\", \"806759\") if night else
+             (\"f4e5cb\", \"d4b68f\", \"af7e5e\"))
+    for x in range(0, 1920, 192):
+        box(c, x+12, 661, 168, 90, \"465773\" if night else \"dfc49b\", 4)
+    window(c, 650, 126, 755, 463, night, wet=night, roof_slide=roof_slide)
+    books(c, 1543, 252, 287, 516)
+    box(c, 275, 162, 218, 245, \"95613f\", 5)
+    box(c, 288, 175, 192, 219, GOLD, 3)
+    box(c, 300, 186, 168, 197, \"7b8a8b\", 2)
+    c.save()
+    c.rectangle(300, 186, 168, 197)
+    c.clip()
+    oval(c, 384, 388, 83, 68, \"634d47\")
+    oval(c, 384, 268, 51, 53, \"272732\")
+    oval(c, 366, 260, 3, 5, CREAM)
+    oval(c, 402, 260, 3, 5, CREAM)
+    oval(c, 372, 279, 15, 6, \"cec6b8\")
+    oval(c, 397, 279, 15, 6, \"cec6b8\")
+    poly(c, [(361, 331), (406, 331), (384, 364)], CREAM)
+    poly(c, [(368, 339), (400, 355), (400, 339), (368, 355)], BRICK)
+    c.restore()
+    label(c, \"GRIMSBY\", 384, 398, 13)
+    oval(c, 573, 785, 59, 14, \"78694f\")
+    path(c, [(573, 782), (573, 350)], GOLD, 9)
+    oval(c, 573, 346, 10, 10, GOLD)
+    poly(c, [(577, 372), (728, 399), (716, 532), (577, 506)], GOLD)
+    poly(c, [(584, 382), (719, 406), (708, 520), (584, 499)], NAVY)
+    poly(c, [(649, 414), (626, 461), (643, 461), (631, 478), (670, 478),
+             (658, 461), (674, 461)], GOLD)
+    spinning_chair(c, 1000, 829)
+    oval(c, 990, 943, 410, 35, \"786052\")
+    poly(c, [(698, 721), (1276, 721), (1357, 777), (630, 777)], \"c59365\")
+    box(c, 652, 774, 685, 149, \"956248\", 7)
+    box(c, 685, 793, 619, 102, \"ac7953\", 6)
+    box(c, 711, 806, 567, 73, \"b98459\", 6)
+    box(c, 630, 772, 727, 22, \"a4704a\", 4)
+    for i in range(3):
+        poly(c, [(910, 746-i*5), (1047, 746-i*5), (1074, 765-i*5), (923, 765-i*5)], CREAM)
+    path(c, [(1096, 756), (1139, 749)], NAVY, 5)
+    path(c, [(1093, 756), (1096, 756)], GOLD, 3)
+    oval(c, 763, 753, 31, 8, \"756451\")
+    path(c, [(763, 752), (756, 665), (788, 640)], GOLD, 8)
+    poly(c, [(769, 658), (804, 634), (820, 657), (800, 681)], NAVY)
+    if night:
+        halo(c, 799, 695, 150, \"ffd28d\", .47)
+        halo(c, 819, 755, 185, \"ffc271\", .22)
+
+
+@master
+def office(c):
+    office_art(c)
+
+
+@master
+def office_night(c):
+    office_art(c, night=True)
+
+
+@master
+def office_slide(c):
+    office_art(c, roof_slide=True)
+
+
+def arch_window(c, x, y, w, h, glass=\"6b90a4\"):
+    box(c, x-9, y-9, w+18, h+17, CREAM, w*.46)
+    box(c, x, y, w, h, glass, w*.46)
+    path(c, [(x+w/2, y+6), (x+w/2, y+h-5)], CREAM, 4)
+    path(c, [(x+4, y+h*.46), (x+w-4, y+h*.46)], CREAM, 4)
+    box(c, x-14, y+h-3, w+28, 10, CREAM, 2)
+
+
+def steps(c, x, y, w, n, rise=21):
+    for i in range(n):
+        box(c, x-i*23, y+i*rise, w+i*46, rise, (\"c4b395\", \"eee0c8\")[i%2], 2)
+
+
+def fountain(c, x, y):
+    oval(c, x, y, 155, 36, \"a79a8c\")
+    oval(c, x, y-21, 153, 41, \"d7cbba\")
+    oval(c, x, y-24, 130, 29, \"72b7cf\")
+    box(c, x-16, y-106, 32, 77, \"d0c4ad\", 4)
+    oval(c, x, y-109, 57, 17, \"e7d5bb\")
+    oval(c, x, y-111, 45, 10, SKY)
+    for dx in (-35, -19, 19, 35):
+        path(c, [(x, y-120), (x+dx*.65, y-149), (x+dx, y-116)], \"acf0f3\", 4)
+    for dx in (-120, -70, 70, 120):
+        path(c, [(x+dx*.32, y-104), (x+dx*.66, y-76), (x+dx, y-26)], \"bde9e9\", 3)
+
+
+def civic_crowd(c, seed=29):
+    crowd_rows(c, seed, (440, 1480), 829, 907, 5, 19, 58)
+
+
+@master
+def cityhall_steps(c, podium=False, crowd=False):
+    gradient(c, 0, 0, 1920, 740, SKY, \"e8f1dd\")
+    gradient(c, 0, 532, 1920, 548, \"9eb67e\", \"79985b\")
+    poly(c, [(467, 609), (1454, 609), (1918, 1080), (0, 1080)], \"d1c2aa\")
+    for y in (703, 762, 836, 923, 1024):
+        path(c, [(max(0, 467-(y-609)), y), (min(1920, 1454+(y-609)), y)], \"b9a890\", 3)
+    for x in range(175, 1900, 174):
+        path(c, [(960+(x-960)*.53, 680), (x, 1080)], \"b9a890\", 2)
+    box(c, 295, 318, 1330, 340, BRICK, 2)
+    for x in (355, 502, 1347, 1494):
+        arch_window(c, x, 386, 78, 148)
+    box(c, 274, 300, 1372, 29, CREAM, 2)
+    for y in range(344, 652, 26):
+        path(c, [(297, y), (1621, y)], \"b96c5e\", 2)
+    box(c, 696, 165, 528, 489, \"dcb995\", 3)
+    poly(c, [(642, 268), (960, 107), (1278, 268)], CREAM)
+    poly(c, [(707, 249), (960, 128), (1213, 249)], \"d9b89b\")
+    oval(c, 960, 201, 45, 45, CREAM)
+    for i in range(12):
+        a = i*math.tau/12
+        oval(c, 960+34*math.sin(a), 201+34*math.cos(a), 2, 2, NAVY)
+    path(c, [(947, 187), (960, 201), (980, 197)], NAVY, 4)
+    box(c, 665, 261, 590, 63, CREAM, 2)
+    label(c, \"PINEWOOD CITY HALL\", 960, 301, 26)
+    arch_window(c, 883, 393, 154, 247, NAVY)
+    for x in (690, 820, 1100, 1230):
+        box(c, x-13, 321, 58, 19, CREAM, 2)
+        box(c, x, 338, 32, 301, \"eee1c6\", 2)
+        box(c, x+25, 340, 7, 293, \"cfb997\", 1)
+        box(c, x-13, 634, 58, 22, CREAM, 2)
+    steps(c, 665, 655, 590, 5)
+    for x, y, s in ((134, 674, 1.03), (1770, 671, 1.12), (1710, 573, .63), (232, 587, .67)):
+        tree(c, x, y, s)
+    fountain(c, 1497, 848)
+    if podium:
+        oval(c, 960, 752, 79, 14, \"a3917f\")
+        poly(c, [(892, 615), (1027, 615), (1009, 744), (912, 744)], WOOD)
+        box(c, 886, 613, 148, 21, \"86573f\", 4)
+        oval(c, 960, 674, 26, 26, NAVY)
+        label(c, \"P\", 960, 684, 25, CREAM)
+        path(c, [(974, 616), (969, 588), (951, 585)], INK, 5)
+    if crowd:
+        civic_crowd(c)
+
+
+# Back pair, then front pair. The singular mark retains the legacy tuple shape.
+KITCHEN_SEATS = ((557, 870, 330), (772, 870, 330),
+                 (435, 973, 330), (895, 973, 330))
+KITCHEN_SEAT = KITCHEN_SEATS[0]
+
+
+def kitchen_art(c, night=False):
+    interior(c, 755, *(\"586981\", \"42546e\", \"879099\") if night else
+             (\"f7ead5\", \"d4e0c1\", \"d8c9ad\"), wood=False)
+    cabinet = \"596e7c\" if night else \"94aaa0\"
+    counter = \"adb0a8\" if night else CREAM
+    window(c, 852, 162, 455, 287, night)
+    for x in (446, 639, 1352, 1546):
+        box(c, x, 228, 181, 202, cabinet)
+        box(c, x+12, 241, 156, 170, cabinet, 3)
+        box(c, x+135, 346, 8, 38, GOLD, 3)
+    for j in range(3):
+        for x in range(445, 1790, 61):
+            box(c, x, 480+j*35, 59, 34, \"687a88\" if night else \"e0e9d5\", 2)
+    for x in range(446, 1780, 190):
+        box(c, x, 600, 187, 155, cabinet, 3)
+        box(c, x+11, 635, 164, 104, cabinet, 3)
+        box(c, x+61, 619, 65, 7, GOLD, 3)
+    box(c, 437, 579, 1350, 28, counter, 5)
+    oval(c, 1074, 587, 106, 12, \"697c86\")
+    path(c, [(1074, 581), (1074, 539), (1062, 529), (1043, 529), (1032, 544)], \"8a9da6\", 9)
+    for j in range(6):
+        oval(c, 1215+j*12, 570-j*2, 10, 19+j, CREAM)
+    box(c, 1202, 574, 89, 9, NAVY, 3)
+    box(c, 111, 305, 278, 454, \"a7b3b9\" if night else \"ecdfce\", 15)
+    box(c, 119, 316, 261, 125, \"b8bdbe\" if night else \"f9ecd9\", 10)
+    box(c, 119, 446, 261, 301, \"b8bdbe\" if night else \"f9ecd9\", 10)
+    for y in (365, 477):
+        box(c, 142, y, 10, 49, \"7a878b\", 4)
+    box(c, 225, 483, 90, 76, CREAM, 3)
+    box(c, 257, 478, 22, 11, BRICK, 2)
+    label(c, \"PIZZA FRI\", 270, 516, 13)
+    path(c, [(245, 540), (291, 540)], \"ad937b\", 2)
+    box(c, 1648, 526, 78, 53, BRICK, 8)
+    path(c, [(1662, 536), (1709, 536)], INK, 3)
+    for seat in KITCHEN_SEATS[:2]:
+        chair(c, *seat, color=\"8a695a\" if night else WOOD)
+    table(c, 355, 808, 626, 957, \"b29073\" if night else \"d6a677\")
+    poly(c, [(401, 802), (921, 802), (978, 814), (358, 814)], \"ba9a7e\" if night else \"e6bf91\")
+    for x, y in ((478, 809), (595, 805), (748, 805), (856, 809)):
+        oval(c, x, y, 34, 7, CREAM)
+    oval(c, 665, 799, 26, 10, BRICK)
+    for dx in (-11, 1, 12):
+        oval(c, 665+dx, 790-abs(dx)*.18, 8, 7, \"ba6d56\")
+    for seat in KITCHEN_SEATS[2:]:
+        chair(c, *seat, color=\"8a695a\" if night else WOOD)
+    for x in (525, 793):
+        path(c, [(x, 0), (x, 127)], NAVY, 5)
+        oval(c, x, 171, 24, 13, CREAM)
+        poly(c, [(x-23, 126), (x+23, 126), (x+49, 169), (x-49, 169)], BRICK)
+        if night:
+            halo(c, x, 191, 156, \"ffce88\", .36)
+    if night:
+        halo(c, 664, 810, 304, \"ffd698\", .18)
+
+
+@master
+def home_kitchen(c):
+    kitchen_art(c)
+
+
+@master
+def home_kitchen_night(c):
+    kitchen_art(c, night=True)
+
+
+@master
+def owen_room(c):
+    interior(c, 755, \"5d7293\", \"48627c\", \"897064\")
+    window(c, 709, 125, 462, 333, night=True)
+    for x in (686, 1164):
+        poly(c, [(x-29, 110), (x+35, 110), (x+27, 467), (x-39, 480)], \"a56560\")
+        path(c, [(x-9, 116), (x-20, 461)], \"7c5055\", 3)
+    path(c, [(638, 106), (1222, 106)], WOOD, 9)
+    for x, y, title, shade in ((233, 183, \"SPACE CAMP\", \"314964\"), (429, 242, \"PINEWOOD\", \"8b585b\")):
+        box(c, x, y, 147, 185, CREAM, 4)
+        box(c, x+9, y+8, 129, 169, shade, 2)
+        label(c, title, x+73, y+158, 14, CREAM)
+        oval(c, x+73, y+73, 31, 31, GOLD)
+        path(c, [(x+35, y+92), (x+110, y+54)], CREAM, 3)
+    oval(c, 576, 943, 488, 75, \"77616a\")
+    box(c, 194, 544, 32, 351, WOOD, 9)
+    box(c, 224, 577, 56, 190, \"bd916b\", 6)
+    box(c, 257, 809, 24, 83, \"845c47\", 3)
+    box(c, 876, 809, 22, 83, \"845c47\", 3)
+    poly(c, [(236, 702), (755, 702), (902, 772), (239, 772)], CREAM)
+    box(c, 236, 768, 668, 77, \"9d775c\", 7)
+    poly(c, [(419, 706), (757, 706), (904, 771), (904, 821), (429, 821), (429, 769)],
+         \"6d8997\")
+    for x in (493, 592, 691, 790):
+        path(c, [(x, 709), (x+68, 771), (x+68, 817)], \"9ab0b8\", 3)
+    oval(c, 329, 742, 79, 28, \"d0c4ae\")
+    oval(c, 325, 736, 76, 24, CREAM)
+    table(c, 1286, 683, 471, 866, \"b98c66\")
+    chair(c, 1508, 912, 352, \"9a7661\")
+    box(c, 1369, 668, 115, 14, BRICK, 3)
+    box(c, 1385, 653, 97, 14, CREAM, 3)
+    oval(c, 1687, 681, 32, 8, NAVY)
+    path(c, [(1687, 681), (1687, 592), (1662, 570)], GOLD, 8)
+    poly(c, [(1644, 564), (1676, 566), (1690, 591), (1633, 591)], BRICK)
+    halo(c, 1665, 632, 131, \"ffd18d\", .39)
+    box(c, 1266, 310, 438, 17, WOOD, 4)
+    for i, h in enumerate((51, 65, 61, 38, 54, 69, 52)):
+        box(c, 1280+i*25, 310-h, 21, h, (CREAM, BRICK, GOLD)[i%3], 2)
+    oval(c, 1606, 287, 28, 23, \"a86b52\")
+    for i in range(5):
+        path(c, [(1606, 277), (1572+i*17, 244-abs(i-2)*-7)], \"9bab88\", 6)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/mayor
+cat >> isets.py <<'PY'
+
+
+@master
+def cafeteria(c):
+    interior(c, 713, \"f5e9ce\", \"c8d3b2\", \"ddd3c2\", wood=False)
+    window(c, 388, 138, 1098, 396, playground=True)
+    for x in (50, 1561):
+        box(c, x, 413, 256, 300, BRICK, 5)
+        box(c, x+13, 432, 229, 114, \"768e98\", 7)
+        path(c, [(x+128, 433), (x+128, 546)], CREAM, 4)
+        box(c, x+159, 576, 51, 12, WOOD, 4)
+    for x, y, w, feet in ((538, 649, 855, 767), (170, 779, 602, 955), (1147, 779, 602, 955)):
+        table(c, x, y, w, feet, \"d5a575\", NAVY)
+        table(c, x+23, y+(feet-y)*.54, w-46, feet+12, \"ba8265\", NAVY)
+        for px in (x+w*.24, x+w*.51, x+w*.77):
+            box(c, px-43, y-7, 86, 15, \"a26c64\", 4)
+            poly(c, [(px-25, y-3), (px-4, y-18), (px+27, y+4)], GOLD)
+            path(c, [(px-25, y-3), (px-4, y-18)], WOOD, 4)
+            oval(c, px-2, y-6, 4, 4, BRICK)
+            oval(c, px+9, y-2, 4, 4, BRICK)
+    box(c, 1822, 637, 62, 108, NAVY, 5)
+    box(c, 1818, 628, 70, 15, \"536c7a\", 4)
+
+
+@master
+def bus_stop_rain(c):
+    gradient(c, 0, 0, 1920, 734, \"85949b\", \"c6c9c1\")
+    for j in range(10):
+        x = 180*j
+        ht = 135+(j*77)%169
+        box(c, x, 604-ht, 147, ht, \"9da5a2\", 2)
+        for i in range(3):
+            box(c, x+22+i*39, 622-ht, 15, 37, \"b5bfba\", 2)
+    gradient(c, 0, 579, 1920, 307, \"7d8c82\", \"657775\")
+    oval(c, 1376, 668, 347, 62, \"8e9b9c\")
+    for i in range(3):
+        x = 1165+i*175
+        box(c, x, 564, 19, 87, \"778181\", 2)
+    box(c, 1116, 535, 491, 37, \"8b9290\", 4)
+    for x in range(1126, 1607, 47):
+        box(c, x, 503, 5, 35, \"646e70\", 1)
+    path(c, [(1117, 501), (1607, 501)], \"646e70\", 5)
+    gradient(c, 0, 706, 1920, 374, \"b0b4ae\", \"939fa1\")
+    box(c, -3, 956, 1925, 19, \"c6c6b7\", 2)
+    gradient(c, 0, 975, 1920, 105, \"777f84\", \"54656e\")
+    for x in range(0, 1920, 350):
+        path(c, [(x, 1048), (x+156, 1048)], \"bec0ac\", 5)
+    box(c, 435, 382, 670, 391, \"73868c\", 5)
+    for x, w in ((452, 195), (665, 201), (884, 204)):
+        gradient(c, x, 401, w, 344, \"a9b7b7\", \"8f9f9e\")
+        path(c, [(x+10, 546), (x+w-12, 428)], \"bac7c5\", 3)
+    for x in (429, 650, 867, 1090):
+        box(c, x, 363, 15, 463, \"536669\", 4)
+    poly(c, [(390, 366), (441, 322), (1081, 322), (1133, 366)], \"839492\")
+    box(c, 387, 362, 750, 24, \"5e7274\", 4)
+    table(c, 545, 710, 439, 812, \"889697\", \"586c70\")
+    box(c, 552, 645, 426, 55, \"889697\", 4)
+    for x in (590, 935):
+        box(c, x, 691, 10, 22, \"586c70\", 2)
+    box(c, 1235, 447, 13, 387, \"657477\", 3)
+    box(c, 1188, 420, 108, 93, \"d9dfd4\", 10)
+    label(c, \"7\", 1242, 463, 37)
+    label(c, \"ELM STREET\", 1242, 491, 12)
+    rng = random.Random(51)
+    for _ in range(24):
+        x, y = rng.uniform(14, 1910), rng.uniform(776, 1050)
+        oval(c, x, y, rng.uniform(12, 70), rng.uniform(2, 10), \"a2b4b7\")
+        path(c, [(x-11, y), (x+11, y)], \"bac8c8\", 2)
+    rain(c, 0, 0, 1920, 1080, 490, strength=.54)
+
+
+@master
+def studio(c):
+    interior(c, 771, \"3e526b\", NAVY, \"7a828c\", wood=False)
+    box(c, 281, 150, 1358, 495, \"9f8c79\", 23)
+    gradient(c, 300, 169, 1320, 456, \"496985\", \"cc9390\")
+    rng = random.Random(77)
+    for j in range(20):
+        x = 310+j*65
+        ht = rng.randint(75, 280)
+        box(c, x, 626-ht, rng.randrange(43, 64), ht, rng.choice((\"344965\", \"4b5774\", \"52627c\")), 2)
+        for y in range(644-ht, 608, 28):
+            for dx in (8, 23, 35):
+                if rng.random() < .44:
+                    box(c, x+dx, y, 6, 9, \"e2ba89\", 1)
+    for x in (75, 196, 1719, 1840):
+        box(c, x, 213, 16, 554, \"8b7784\", 3)
+        halo(c, x, 482, 98, \"ddb0a1\", .20)
+    for x in (304, 570, 1350, 1616):
+        path(c, [(x, 0), (x, 79)], INK, 9)
+        box(c, x-47, 72, 94, 45, \"344250\", 7)
+        box(c, x-37, 106, 74, 15, \"f4d7a7\", 4)
+        halo(c, x, 125, 112, \"ffd497\", .36)
+    oval(c, 960, 905, 774, 91, \"ad9484\")
+    oval(c, 960, 892, 774, 84, \"c4ae91\")
+    for x in (267, 688):
+        box(c, x, 807, 22, 74, INK, 4)
+    box(c, 242, 627, 494, 164, \"986269\", 38)
+    for x in (269, 415, 561):
+        box(c, x, 647, 145, 97, \"b7797c\", 13)
+    box(c, 236, 753, 507, 77, \"aa6d72\", 22)
+    for x in (231, 694):
+        box(c, x, 710, 59, 118, \"9d646c\", 18)
+    poly(c, [(1195, 730), (1600, 730), (1657, 767), (1154, 767)], \"ac8a6b\")
+    poly(c, [(1169, 765), (1646, 765), (1608, 883), (1196, 883)], \"694e52\")
+    box(c, 1201, 785, 412, 80, \"93676c\", 9)
+    box(c, 1154, 758, 504, 23, WOOD, 5)
+    box(c, 1489, 715, 32, 44, CREAM, 5)
+    for j in range(3):
+        y = 958+j*43
+        poly(c, [(0, y-35), (153+j*58, y), (181+j*58, y+42), (0, y+42)], NAVY)
+        poly(c, [(1920, y-35), (1767-j*58, y), (1739-j*58, y+42), (1920, y+42)], NAVY)
+        for x in (36, 1884):
+            oval(c, x+(-1 if x>960 else 1)*j*25, y-17, 25+j*3, 18, \"665c66\")
+
+
+def slide_tube(c, x, y, end_x, end_y, width):
+    dx, dy = end_x-x, end_y-y
+    for fraction, height in ((.31, .35), (.61, .77), (.83, .89)):
+        px, py = x+fraction*dx, y+height*dy
+        path(c, [(px, py), (px, end_y+34)], \"6a7380\", 13)
+        path(c, [(px-23, end_y+30), (px+23, end_y+30)], \"6a7380\", 8)
+    def route():
+        c.new_path()
+        c.move_to(x, y)
+        c.curve_to(x+dx*.25, y, x+dx*.22, y+dy*.18, x+dx*.43, y+dy*.52)
+        c.curve_to(x+dx*.63, y+dy*.88, x+dx*.91, end_y+dy*.08, end_x, end_y)
+    for thick, col, shift in ((width+8, NAVY, 0), (width, \"679fc2\", 0),
+                              (width*.28, \"b8dce8\", -width*.21)):
+        c.save()
+        c.translate(0, shift)
+        route()
+        c.set_source_rgb(*C(col))
+        c.set_line_width(thick)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.stroke()
+        c.restore()
+    oval(c, end_x, end_y, width*.31, width*.44, \"416987\")
+
+
+def levee(c, storm=False, crack=False, sandbags=False):
+    masonry = \"5b6471\" if storm else \"a89c87\"
+    cap = \"929096\" if storm else \"cfc0a6\"
+    box(c, -4, 530, 1928, 141, masonry, 2)
+    for j in range(4):
+        y = 544+j*36
+        path(c, [(0, y), (1920, y)], cap, 2)
+        for x in range(-40+(j%2)*58, 1930, 109):
+            path(c, [(x, y), (x, y+36)], cap, 2)
+    box(c, -4, 519, 1928, 20, cap, 2)
+    if crack:
+        points = [(1006, 520), (1025, 551), (1012, 569), (1044, 597), (1031, 619), (1063, 653)]
+        path(c, points, \"343e4d\" if storm else \"5e5249\", 8)
+        path(c, [(1012, 569), (985, 581), (978, 603)], \"424958\" if storm else \"6d6052\", 4)
+    if sandbags:
+        for j in range(2):
+            for x in range(-15+j*22, 1940, 44):
+                box(c, x, 501-j*13, 48, 15, (\"958578\", \"b3a495\")[(x//44+j)%2], 7)
+
+
+def tent(c, x, y, w, storm=False):
+    top = \"a1917b\" if storm else CREAM
+    for dx in (12, w-14):
+        path(c, [(x+dx, y-68), (x+dx, y)], \"746b66\", 6)
+    poly(c, [(x-8, y-69), (x+w*.48, y-125), (x+w+8, y-69)],
+         \"785760\" if storm else BRICK)
+    for j in range(6):
+        box(c, x+w*j/6, y-73, w/6, 17, top, 4)
+
+
+NEUTRAL_COATS = (\"63636a\", \"777479\", \"9d9487\", \"80746a\", \"574c4a\", \"aca39a\", \"67615a\")
+SKIN = (\"b9866a\", \"d1a080\", \"e2b596\", \"a77a65\")
+
+
+def crowd_rows(c, seed, span, y_back, y_front, rows, per_row, height, detailed=False):
+    \"\"\"Draw from back to front with planted feet and a repeatable layout.\"\"\"
+    rng = random.Random(seed)
+    left, right = span
+    for row in range(rows):
+        depth = row/max(1, rows-1)
+        feet_y = y_back+(y_front-y_back)*depth
+        pitch = (right-left)/per_row
+        for j in range(per_row):
+            x = left+(j+.5)*pitch+rng.uniform(-.32, .32)*pitch
+            y = feet_y+rng.uniform(-1, 1)*height*.035
+            h = height*(.65+.35*depth)*rng.uniform(.86, 1.13)
+            coat, skin = rng.choice(NEUTRAL_COATS), rng.choice(SKIN)
+            if detailed:
+                oval(c, x, y, h*.21, h*.055, \"3c434a\")
+                for side in (-1, 1):
+                    path(c, [(x+side*h*.063, y-h*.42), (x+side*h*.088, y-h*.045)], \"363d48\", h*.109)
+                    oval(c, x+side*h*.091, y-h*.022, h*.069, h*.031, \"d2cdc2\")
+                    path(c, [(x+side*h*.116, y-h*.58), (x+side*h*.20, y-h*.41)], coat, h*.088)
+                    oval(c, x+side*h*.20, y-h*.39, h*.043, h*.052, skin)
+                box(c, x-h*.145, y-h*.686, h*.29, h*.33, coat, h*.087)
+                oval(c, x, y-h*.819, h*.17, h*.178, \"282b34\")
+                oval(c, x-h*.052, y-h*.821, h*.022, h*.02, CREAM)
+                oval(c, x+h*.052, y-h*.821, h*.022, h*.02, CREAM)
+                path(c, [(x-h*.04, y-h*.756), (x+h*.041, y-h*.756)], \"c5b9ab\", 1.7)
+            else:
+                path(c, [(x, y-h*.11), (x, y-h*.62)], coat, h*.30)
+                c.new_path()
+                ell(c, x, y-h*.77, h*.16, h*.17)
+                c.set_source_rgb(*C(\"3d414a\"))
+                c.fill()
+
+
+def river_crowd(c, seed=81):
+    crowd_rows(c, seed, (28, 1889), 697, 813, 22, 120, 18)
+    crowd_rows(c, seed+1, (22, 1898), 823, 883, 3, 33, 52, detailed=True)
+
+
+def river_stage(c, lines, storm):
+    for x in (1244, 1737):
+        box(c, x, 370, 15, 318, \"596271\", 2)
+        for y in range(393, 681, 30):
+            path(c, [(x+1, y), (x+14, y+21)], \"88888d\", 2)
+    poly(c, [(1213, 405), (1270, 342), (1730, 342), (1781, 405)],
+         \"695e6b\" if storm else BRICK)
+    box(c, 1211, 399, 570, 21, NAVY, 5)
+    screen(c, 1329, 437, 337, 161, lines, \"OWEN FEST\",
+           color=\"ffd28e\" if storm else \"ffedbc\")
+    for x in (1277, 1692):
+        box(c, x, 559, 40, 104, \"444b59\", 5)
+        oval(c, x+20, 590, 11, 11, \"676877\")
+        oval(c, x+20, 630, 13, 13, \"676877\")
+    poly(c, [(1244, 658), (1749, 658), (1807, 697), (1188, 697)],
+         \"857067\" if storm else \"b28b71\")
+    box(c, 1188, 694, 619, 35, NAVY, 4)
+    for x in (1285, 1498, 1709):
+        box(c, x-22, 409, 44, 17, GOLD, 5)
+        if storm:
+            halo(c, x, 475, 135, \"ffbf67\", .35)
+            halo(c, x, 646, 114, \"f5b46c\", .13)
+
+
+def park(c, lines, storm=False, crack=False, crowd=False, slide=True, sandbags=False, seed=81):
+    gradient(c, 0, 0, 1920, 521, *(\"182741\", \"56647b\") if storm else (SKY, \"e3f1e2\"))
+    for x, y, s in ((88, 409, .69), (322, 415, .88), (655, 411, .6),
+                    (787, 423, .76), (1054, 421, .69), (1877, 414, .91)):
+        tree(c, x, y, s, storm)
+    waterline = 523 if storm else 447
+    gradient(c, 0, 406, 1920, waterline-406, *(\"82705e\", \"a1846f\") if storm else (\"7cb8bc\", \"98cbd1\"))
+    if not storm:
+        gradient(c, 0, 447, 1920, 79, \"a6b97d\", \"9caa73\")
+    rng = random.Random(72)
+    for _ in range(79):
+        x, y = rng.uniform(-30, 1920), rng.uniform(407, waterline)
+        length = rng.uniform(10, 77)
+        path(c, [(x, y), (x+length, y-.8)], \"b69c83\" if storm else \"a6d8dd\", 2)
+    gradient(c, 0, 632, 1920, 448, *(\"4b5b60\", \"344754\") if storm else (GRASS, \"a5be79\"))
+    poly(c, [(441, 669), (1477, 669), (1920, 1080), (0, 1080)], \"637071\" if storm else \"d1c3a1\")
+    levee(c, storm, crack, sandbags)
+    box(c, 196, 350, 394, 169, \"696672\" if storm else BRICK, 4)
+    box(c, 182, 334, 425, 20, \"aaa1a0\" if storm else CREAM, 3)
+    for x in (218, 329, 440, 534):
+        arch_window(c, x, 388, 40, 108, \"48596c\" if storm else \"85a9b5\")
+    if slide:
+        oval(c, 835, 764, 227, 50, \"575f6e\" if storm else \"89a898\")
+        oval(c, 835, 750, 218, 52, \"8996a0\" if storm else CREAM)
+        oval(c, 835, 746, 200, 41, \"537686\" if storm else \"85c9df\")
+        slide_tube(c, 477, 323, 887, 718, 76)
+        for dx in (-62, -40, 29, 50):
+            path(c, [(885, 738), (885+dx*.56, 714), (885+dx, 737)],
+                 \"9abcc7\" if storm else \"d1eff0\", 3)
+    tent(c, 53, 718, 176, storm)
+    tent(c, 251, 734, 164, storm)
+    tent(c, 989, 685, 161, storm)
+    for x, y in ((25, 709), (430, 735), (1165, 718), (1847, 770)):
+        path(c, [(x, y), (x, y-241)], \"78808a\" if storm else NAVY, 6)
+        poly(c, [(x+4, y-232), (x+72, y-220), (x+5, y-194)], GOLD if storm else BRICK)
+    river_stage(c, lines, storm)
+    if crowd:
+        river_crowd(c, seed)
+    if storm:
+        for x, y in ((292, 947), (480, 1017), (1308, 944), (1593, 1009), (104, 899)):
+            oval(c, x, y, 75, 9, \"778187\")
+            path(c, [(x-28, y), (x+22, y)], \"aaa8a0\", 2)
+        rain(c, 0, 0, 1920, 1080, 861, seed=15, strength=.62)
+
+
+@master
+def river_park_day(c, lines=\"00:59\", crack=False, slide=True, sandbags=False, crowd=False, seed=81):
+    park(c, lines, crack=crack, slide=slide, sandbags=sandbags, crowd=crowd, seed=seed)
+
+
+@master
+def river_park_storm(c, lines=\"00:00\", crack=True, slide=True, sandbags=False, crowd=True, seed=81):
+    park(c, lines, storm=True, crack=crack, slide=slide, sandbags=sandbags, crowd=crowd, seed=seed)
+
+
+def crown(c, x, y, scale, state):
+    \"\"\"Draw the cereal-box crown centered at x, with its base at y.\"\"\"
+    if state not in (\"new\", \"crushed\", \"taped\"):
+        raise ValueError(f\"Unknown crown state: {state}\")
+    c.save()
+    c.translate(x, y)
+    c.scale(scale, scale)
+    tall = state "'!= "crushed"
+    if tall:
+        points = [(-125, -4), (-135, -91), (-81, -60), (-57, -119),
+                  (-13, -71), (19, -135), (57, -71), (101, -109), (130, -6)]
+    else:
+        points = [(-130, -5), (-143, -53), (-82, -46), (-47, -77),
+                  (-5, -43), (46, -67), (67, -30), (111, -53), (138, -8)]
+    poly(c, points, "bd8955", "79553f")
+    c.save()
+    c.translate(0, -6)
+    poly(c, points, "e8bd83", "936241")
+    c.restore()
+    if state == "crushed":
+        path(c, [(-66, -78), (-58, -52), (-78, -34), (-66, -11)], "9c694f", 4)
+        path(c, [(45, -68), (34, -46), (65, -30), (76, -11)], "9c694f", 4)
+    elif state == "taped":
+        for dx, dy in ((-87, -68), (60, -89), (89, -37)):
+            path(c, [(dx, dy), (dx+14, dy+38)], "a7845c", 23)
+            path(c, [(dx, dy), (dx+14, dy+38)], "f4e5bb", 18)
+    title = {"new": "MAYOR OWEN", "crushed": "MAYOR OW", "taped": "OWEN"}[state]
+    label(c, title, 0, -19, 29 if tall else 26, "9d3962")
+    label(c, title, 0, -21, 29 if tall else 26, "d85e91")
+    rng = random.Random(8)
+    limit = 106 if state != "taped" else 51
+    for _ in range(76):
+        px, py = rng.uniform(-limit, limit), rng.uniform(-42, -21)
+        radius = rng.uniform(.6, 1.8)
+        c.new_path()
+        ell(c, px, py, radius, radius)
+        c.set_source_rgb(*C(rng.choice(("f699bb", "df6393", "f9c3c9"))))
+        c.fill()
+    c.restore()
+
+
+SET_NAMES = (
+    "gym_night", "office", "office_night", "office_slide", "cityhall_steps",
+    "home_kitchen", "home_kitchen_night", "owen_room", "cafeteria",
+    "bus_stop_rain", "studio", "river_park_day", "river_park_storm",
+)
+PY
+sed -i '"'s/import isets  # Park house and Maple Street/import isets  # Pinewood mayor sets/' sets.py
+PYTHONDONTWRITEBYTECODE=1 python3 -c 'import sets, isets; assert all(n in sets.SETS for n in isets.SET_NAMES); import inspect; print(inspect.signature(isets.chair))'" in /home/rasul/Desktop/Animations
+ succeeded in 373ms:
+(c, x, feet, height, color='ad7953')
+
+codex
+The sets are registered, including the office and kitchen variants. I’ll render the contact sheet with the optional crowd, crack, sandbags, and slide removal visible so I can check those details alongside character scale.
+exec
+/bin/bash -lc "cat > /tmp/mayor_sets_sheet.py <<'PY'
+from pathlib import Path
+import sys
+import cairo
+from PIL import Image, ImageDraw
+root = Path('/home/rasul/Desktop/Animations/longform25/mayor')
+sys.path[:0] = [str(root), str(root.parent/'ifn')]
+from sets import SETS
+from isets import SET_NAMES, crown, gradient
+from rlib import surf, to_pil, bake
+import ifnlib as I
+
+owen = I.Ch(\"Owen\", \"2f7de1\", hair_col=\"553325\")
+kai = I.Ch(\"Kai\", \"e8842f\", head=\"89604c\", hair=\"curly\", hair_col=\"382219\")
+blocking = {
+    'gym_night': (818, 1156, 935, 325),
+    'office': (452, 1471, 934, 335),
+    'office_night': (452, 1471, 934, 335),
+    'office_slide': (452, 1471, 934, 335),
+    'cityhall_steps': (642, 1148, 1016, 305),
+    'home_kitchen': (1111, 1460, 980, 350),
+    'home_kitchen_night': (1111, 1460, 980, 350),
+    'owen_room': (1043, 1222, 992, 326),
+    'cafeteria': (854, 1050, 975, 328),
+    'bus_stop_rain': (734, 1485, 919, 316),
+    'studio': (837, 1050, 918, 320),
+    'river_park_day': (457, 1197, 962, 307),
+    'river_park_storm': (683, 1200, 1018, 314),
+}
+options = {
+    'cityhall_steps': dict(podium=True,crowd=True),
+    'river_park_day': dict(crack=True,lines='00:59'),
+    'river_park_storm': dict(slide=False,sandbags=True, lines='00:00'),
+}
+def panel(name, kwargs):
+    world = surf(1920,1080)
+    c = cairo.Context(world)
+    SETS[name](c,1920,1080,**kwargs)
+    x1,x2,y,h = blocking[name]
+    I.draw_char(c, owen,x1,y,h,{'face':.18})
+    I.draw_char(c, kai,x2,y+3,h*1.02,{'face':-.26})
+    return to_pil(world).convert(\"RGB\").resize((512,288),Image.Resampling.LANCZOS)
+
+panels = [(name, options.get(name, {})) for name in SET_NAMES]
+panels.append(('river_park_storm',dict(slide=True,crowd=False,sandbags=False)))
+sheet = Image.new('RGB',(1568,1568),'#202b3a')
+draw = ImageDraw.Draw(sheet)
+for i, (name,kwargs) in enumerate(panels):
+    x,y=8+(i%3)*520,8+(i//3)*312
+    sheet.paste(panel(name,kwargs),(x,y))
+    label = name
+    if name == 'river_park_storm':
+        label += ' / slide intact' if kwargs['slide'] else ' / slide washed away'
+    draw.text((x+3,y+291),label,fill='#f5e7cc')
+x,y=1048,1256
+prop=surf(1024,576)
+ctx=cairo.Context(prop)
+gradient(ctx,0,0,1024,576,'e8dfcf','bfac99')
+for j,state in enumerate(('new','crushed','taped')):
+    crown(ctx,174+338*j,341,1,state)
+sheet.paste(to_pil(prop).convert('RGB').resize((512,288),Image.Resampling.LANCZOS),(x,y))
+draw.text((x+3,y+291),'Cereal-box crown / new, crushed, taped',fill='#f5e7cc')
+sheet.save(root/'out'/'sets1.jpg',quality=93,subsampling=0)
+assert bake(SETS['office'],blur=0).get_width() == 2400
+print(f'{sheet.width}x{sheet.height}, {len(panels)} set panels')
+PY
+PYTHONDONTWRITEBYTECODE=1 python3 /tmp/mayor_sets_sheet.py" in /home/rasul/Desktop/Animations
+ succeeded in 2383ms:
+1568x1568, 14 set panels
+
+apply patch
+patch: completed
+/home/rasul/Desktop/Animations/longform25/mayor/isets.py
+diff --git a/longform25/mayor/isets.py b/longform25/mayor/isets.py
+index 78787d4cac905fb5da43e41d85bdb49ca3c547a6..5be323c6e71de43b72654b2e62d03b8904115088
+--- a/longform25/mayor/isets.py
++++ b/longform25/mayor/isets.py
+@@ -270,6 +270,8 @@
+         path(c, [(359+dx, 399), (359-dx*.57, 454)], CREAM, 3)
+     path(c, [(327, 440), (391, 440)], CREAM, 3)
+     oval(c, 359, 395, 51, 12, BRICK)
++    for x in (692, 1234):
++        box(c, x, 224, 11, 42, "8b807a", 3)
+     screen(c, 650, 252, 625, 268, lines, "PINEWOOD ELECTION")
+     bunting(c, 5, 120, 1910)
+     for x in (1360, 1830):
+@@ -394,12 +396,23 @@
+ 
+ 
+ def civic_crowd(c, seed=29):
+-    crowd_rows(c, seed, (440, 1480), 829, 907, 5, 19, 58)
++    crowd_rows(c, seed, (440, 1325), 829, 907, 5, 17, 58)
++
++
++def clouds(c):
++    """Soft sky silhouettes for exterior daylight views."""
++    for x, y, scale in ((205, 133, 1), (1590, 124, 1.18), (1752, 203, .58)):
++        c.new_path()
++        for dx, dy, rx, ry in ((-49, 0, 65, 17), (0, -11, 51, 24), (53, 0, 60, 16)):
++            ell(c, x+dx*scale, y+dy*scale, rx*scale, ry*scale)
++        c.set_source_rgba(*C("f5f0db"), .47)
++        c.fill()
+ 
+ 
+ @master
+ def cityhall_steps(c, podium=False, crowd=False):
+     gradient(c, 0, 0, 1920, 740, SKY, "e8f1dd")
++    clouds(c)
+     gradient(c, 0, 532, 1920, 548, "9eb67e", "79985b")
+     poly(c, [(467, 609), (1454, 609), (1918, 1080), (0, 1080)], "d1c2aa")
+     for y in (703, 762, 836, 923, 1024):
+@@ -526,8 +539,13 @@
+         box(c, x, y, 147, 185, CREAM, 4)
+         box(c, x+9, y+8, 129, 169, shade, 2)
+         label(c, title, x+73, y+158, 14, CREAM)
+-        oval(c, x+73, y+73, 31, 31, GOLD)
+-        path(c, [(x+35, y+92), (x+110, y+54)], CREAM, 3)
++        if title == "SPACE CAMP":
++            oval(c, x+73, y+73, 31, 31, GOLD)
++            path(c, [(x+35, y+92), (x+110, y+54)], CREAM, 3)
++        else:
++            oval(c, x+97, y+57, 18, 18, GOLD)
++            poly(c, [(x+22, y+117), (x+56, y+55), (x+90, y+101),
++                     (x+112, y+77), (x+126, y+117)], "b6bd9b")
+     oval(c, 576, 943, 488, 75, "77616a")
+     box(c, 194, 544, 32, 351, WOOD, 9)
+     box(c, 224, 577, 56, 190, "bd916b", 6)
+@@ -793,6 +811,8 @@
+ 
+ def park(c, lines, storm=False, crack=False, crowd=False, slide=True, sandbags=False, seed=81):
+     gradient(c, 0, 0, 1920, 521, *("182741", "56647b") if storm else (SKY, "e3f1e2"))
++    if not storm:
++        clouds(c)
+     for x, y, s in ((88, 409, .69), (322, 415, .88), (655, 411, .6),
+                     (787, 423, .76), (1054, 421, .69), (1877, 414, .91)):
+         tree(c, x, y, s, storm)
+@@ -869,9 +889,9 @@
+         path(c, [(-66, -78), (-58, -52), (-78, -34), (-66, -11)], "9c694f", 4)
+         path(c, [(45, -68), (34, -46), (65, -30), (76, -11)], "9c694f", 4)
+     elif state == "taped":
+-        for dx, dy in ((-87, -68), (60, -89), (89, -37)):
+-            path(c, [(dx, dy), (dx+14, dy+38)], "a7845c", 23)
+-            path(c, [(dx, dy), (dx+14, dy+38)], "f4e5bb", 18)
++        for dx, dy, length in ((-102, -72, 35), (84, -79, 29), (91, -42, 24)):
++            path(c, [(dx, dy), (dx+9, dy+length)], "a7845c", 20)
++            path(c, [(dx, dy), (dx+9, dy+length)], "f4e5bb", 15)
+     title = {"new": "MAYOR OWEN", "crushed": "MAYOR OW", "taped": "OWEN"}[state]
+     label(c, title, 0, -19, 29 if tall else 26, "9d3962")
+     label(c, title, 0, -21, 29 if tall else 26, "d85e91")
+
+exec
+/bin/bash -lc "PYTHONDONTWRITEBYTECODE=1 python3 /tmp/mayor_sets_sheet.py
+cd longform25/mayor
+PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+import cairo
+import sets
+import isets
+from rlib import bake
+for name in isets.SET_NAMES:
+    frame = bake(sets.SETS[name],blur=0)
+    assert (frame.get_width(),frame.get_height()) == (2400,1350)
+def pixels(name, **options):
+    frame = cairo.ImageSurface(cairo.FORMAT_ARGB32, 960, 540)
+    sets.SETS[name](cairo.Context(frame),960,540,**options)
+    return bytes(frame.get_data())
+assert pixels(\"gym_night\") "'!= pixels("gym_night",lines=("CUSTOM", "SCORE"))
+assert pixels("river_park_day") != pixels("river_park_day",lines="24:00")
+assert pixels("river_park_day") != pixels("river_park_day",crack=True)
+assert pixels("cityhall_steps") != pixels("cityhall_steps",podium=True,crowd=True)
+assert pixels("river_park_storm") == pixels("river_park_storm",seed=81)
+for option in ("slide","crowd","sandbags"):
+    assert pixels("river_park_storm") != pixels("river_park_storm",**{option: option == "sandbags"})
+print("13 legacy-size bakes, editable displays, overlay switches and storm seed passed")
+PY
+git status --short -- isets.py sets.py out/sets1.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 4466ms:
+1568x1568, 14 set panels
+13 legacy-size bakes, editable displays, overlay switches and storm seed passed
+?? isets.py
+?? sets.py
+
+codex
+Built ten Pinewood master sets and three additional variants in [isets.py](/home/rasul/Desktop/Animations/longform25/mayor/isets.py). They include editable election and countdown screens, optional crowds and river effects, four kitchen seat positions, and three cereal-box crown states. Updated the registration import in [sets.py](/home/rasul/Desktop/Animations/longform25/mayor/sets.py).
+
+Rendered and inspected [sets1.jpg](/home/rasul/Desktop/Animations/longform25/mayor/out/sets1.jpg) at 1568 × 1568, with two standing IFNation characters in every set panel. After review, I moved the City Hall crowd clear of the fountain and tucked the crown tape inside the cardboard edges.
+
+Python checks passed for all 13 registered sets at the film engine’s 2400 × 1350 bake size, both editable displays, the storm switches, and repeatable crowd placement. Verification covered set renders rather than assembled shots.
+tokens used
+62.673
+Built ten Pinewood master sets and three additional variants in [isets.py](/home/rasul/Desktop/Animations/longform25/mayor/isets.py). They include editable election and countdown screens, optional crowds and river effects, four kitchen seat positions, and three cereal-box crown states. Updated the registration import in [sets.py](/home/rasul/Desktop/Animations/longform25/mayor/sets.py).
+
+Rendered and inspected [sets1.jpg](/home/rasul/Desktop/Animations/longform25/mayor/out/sets1.jpg) at 1568 × 1568, with two standing IFNation characters in every set panel. After review, I moved the City Hall crowd clear of the fountain and tucked the crown tape inside the cardboard edges.
+
+Python checks passed for all 13 registered sets at the film engine’s 2400 × 1350 bake size, both editable displays, the storm switches, and repeatable crowd placement. Verification covered set renders rather than assembled shots.

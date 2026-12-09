@@ -57,3 +57,5 @@
 - [Grandma long video](grandma-project.md) — first IFNation film FINISHED 2026-12-09 (11:32), package in YouTube_uzun_videolar/grandma, nothing posted
 - [Codex helper](codex-helper.md) — owner's Codex = my assistant: codex exec for code/render tasks, I keep story + final QA; rules in Animations/AGENTS.md
 - [Invisible long video](invisible-project.md) — FINISHED 2026-12-09 (10:57), package in YouTube_uzun_videolar/invisible, nothing posted; Codex-built
+- [Mayor long video](mayor-project.md) — "Elected Mayor at 12" approved 2026-12-10, voices+sets done, set fixes next; longform25/mayor
+- [Owner error list (invisible)](owner-error-list-invisible.md) — glasses wrong, dog tail wrong; put in every Codex cast prompt + QA close-ups

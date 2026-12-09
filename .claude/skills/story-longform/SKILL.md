@@ -138,6 +138,8 @@ Copy gcore/gprops to the next film and keep improving them.
 - Errors Codex made that I must check every time: skin-coloured heads (must be black balls), extras wearing family colours,
   day grade in night scenes, sitters floating in front of the seat, figures that are only symbols (a "gorilla" drawn as a kid),
   the host covering on-screen digits, and a character far from the object he acts on.
+  Owner 2026-12-10 (invisible): GLASSES drawn wrong and the DOG TAIL wrong — glasses must sit on the head at eye level, lenses
+  around the eyes, follow the face turn, same scale as the head; animal tails attached to the body rear. Close-up QA of every glasses wearer and animal.
 - ifnlib now has `hold` = phone / phone_out / box / cup / book; motion functions walk / run (front + profile), sit_down / stand_up,
   pick_up / put_down (a squat), hand_off, turn, jump, wave, point, hug, cry_shake, laugh_bounce, feet_lock. Demos are in ifn/v3/out.
 - Reserve one hoodie colour per family member for the whole film. Extras get neutral greys and browns.

@@ -26,3 +26,9 @@ work before the owner sees it. Do only the task you are given, and stay inside t
 - Keep command output short (`| tail -20`, `ffmpeg -v error`).
 - When you finish, report in plain text: the files you changed or created, the commands you ran, what you checked
   yourself, and anything you are unsure about. Do not claim something works unless you ran it.
+
+## Owner error list (2026-12-10) — check before finishing any cast/shot job
+- GLASSES: sit ON the black head ball at eye level, a lens ring around each eye, bridge between them, arms to the head sides;
+  they follow the face turn (eyes slide → glasses slide with them), scale with the head, never float, offset or hide the pupils.
+  Check every glasses wearer in a close-up AND a wide.
+- ANIMAL TAILS (and ears/legs): attached to the body, move with it, never detached, floating or drawn through the body.
