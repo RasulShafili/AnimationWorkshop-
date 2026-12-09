@@ -128,3 +128,16 @@ Auto: blink, mouth from env.json, speech bubble for dialogue, chair under every 
 Pitfalls: ifnlib arms — raising/pointing OUT is la upper NEGATIVE, ra upper POSITIVE (wrong sign crosses arms over the face);
 close-up framing cy = yf − .8 H standing / − .68 H seated; "beanie" covers the eyes in close-ups; night grade must stay readable.
 Copy gcore/gprops to the next film and keep improving them.
+
+## 11. Codex workflow + ifnlib v2/v3 (first used on invisible, 2026-12-09; film 10:57 built in one evening)
+- Split: I write the script, give the review notes and do all the QA. Codex (`codex exec`, rules in AGENTS.md) builds the engine,
+  the sets (`isets.py`), the cast and the shot files (`ish_a/b/c.py`) chapter by chapter, and renders its own sheets.
+  Follow-ups use `codex exec -c sandbox_mode='"workspace-write"' resume --last` (keeps the context, cheaper).
+- Order that worked: script → voices in the background → Codex sets → Codex cast + motion wiring + c01–c03 → my sheet review →
+  fixes → c04–c06 → c07–c10 → real timeline → retime → render (gcore render, ~25 min) → gaudio (cues per film) → assemble → qc → package.
+- Errors Codex made that I must check every time: skin-coloured heads (must be black balls), extras wearing family colours,
+  day grade in night scenes, sitters floating in front of the seat, figures that are only symbols (a "gorilla" drawn as a kid),
+  the host covering on-screen digits, and a character far from the object he acts on.
+- ifnlib now has `hold` = phone / phone_out / box / cup / book; motion functions walk / run (front + profile), sit_down / stand_up,
+  pick_up / put_down (a squat), hand_off, turn, jump, wave, point, hug, cry_shake, laugh_bounce, feet_lock. Demos are in ifn/v3/out.
+- Reserve one hoodie colour per family member for the whole film. Extras get neutral greys and browns.
