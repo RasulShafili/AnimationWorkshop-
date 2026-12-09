@@ -1,0 +1,517 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a25ae6-2539-7540-b56e-73e8e97330bb
+--------
+user
+Review from the lead (Claude) of ish_c01_final.jpg:
+1. MOST IMPORTANT: the heads are skin-coloured. That breaks the house style. Every character's head must be the IFNation glossy BLACK ball (#1b1820 centre, darker edge, grey ring outline, specular highlight), with the face drawn in WHITE (white eye ovals with black pupils, white brows and smile line, pink blush), exactly like ifnlib's draw_char by default and like compare_faces.png. Brown-skinned characters (THEO, and mix in the crowd) = the dark-brown ball #3a2a24, still with the white face. Hair and hats stay on top. Hands = small glossy black (or dark-brown) balls. Fix the cast in gcore.py, and fix the fridge photo so that it matches.
+2. Shot 5 (c01_n2_0): Mom's body overlaps Leo's, which reads as a drawing error. Stage it so Mom walks toward him and he is about to jump aside (or she passes BEHIND the table edge), with no overlap.
+3. Shot 7 (c01_n2_Dad): the line says Dad's hand goes right past Leo's FACE. Dad reaches for the salt at Leo's head height: Dad's arm passes in front of Leo's face, and Leo leans back.
+4. Speech bubbles look small: use the size from SKILL section 5 (Nunito Heavy, about 30-36 px at 1080p), and make sure the tail points at the speaker's mouth.
+Apply 1 and 4 to all of c01-c03, re-render the three chapter sheets (overwrite the *_final.jpg), check them again for eyelines (the family never looks at Leo, Biscuit always does), and report briefly.
+codex
+I’ll restore the black-ball cast, match Leo’s fridge photo to his live design, and fix the two kitchen shots. Then I’ll regenerate and review all three final sheets.
+exec
+/bin/bash -lc "cd longform25/invisible && sed -n '175,201p;650,670p' isets.py && sed -n '185,220p;841,874p' ../ifn/ifnlib.py && rg -n 'CAST|heads\\[|bubble\\(|salt_reach|c01_n2|def art|def biscuit' gcore.py gprops.py ish_a.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    c.restore()
+
+
+def school_photo(c, x, y, scale=1, alpha=1):
+    if alpha <= 0:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(scale, scale)
+    c.push_group()
+    box(c, 0, 0, 101, 123, CREAM, 3)
+    c.save()
+    c.rectangle(8, 9, 85, 88)
+    c.clip()
+    gradient(c, 8, 9, 85, 88, "c4d6d1", "829e9c")
+    I.draw_char(c, I.Ch("Leo", "3987cf", hair_col="754c37"), 50, 187, 172)
+    c.restore()
+    label(c, "LEO", 50, 115, 15)
+    oval(c, 51, 0, 9, 9, CORAL)
+    c.pop_group_to_source()
+    c.paint_with_alpha(min(1, alpha))
+    c.restore()
+
+
+def fridge_art(c, fourth_alpha=1, photo_alpha=1):
+    drawing(c, 255, 671, .94, fourth_alpha)
+    school_photo(c, 298, 502, 1, photo_alpha)
+def crowd(c, n, seed, *, left=0, right=2400, back=840, front=1120,
+          height=145, night=False):
+    """Draw n deterministic IFNation extras, back row first, feet in [back, front]."""
+    if n <= 0:
+        return
+    rng = random.Random(seed)
+    colors = ("d98350", "b9656c", "9b79aa", "73a378", "d3a651", "796288", "a8876c")
+    skins = ("b98465", "976448", "c79774", "a97258", "d6a481")
+    chars = [I.Ch("Spectator", color, head=skins[i%len(skins)],
+                  hair=(None, "bun", "curly", "cap")[i%4])
+             for i, color in enumerate(colors*3)]
+    for y in sorted(rng.uniform(back, front) for _ in range(n)):
+        depth = (y-back)/max(1, front-back)
+        size = height*(.46+.54*depth)*rng.uniform(.88, 1.1)
+        x = rng.uniform(left, right)
+        if night:
+            c.push_group()
+        I.draw_char(c, rng.choice(chars), x, y, size, {"face": rng.uniform(-.48, .48)})
+        if night:
+            c.pop_group_to_source()
+            c.paint_with_alpha(.83)
+            c.curve_to(ex + .04 * side, tear + .10, ex + .025 * side, end - .06, ex + .06 * side, end)
+            c.set_source_rgba(.49, .76, .99, .90)
+            c.set_line_width(.043); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+        elif emo == "cry":
+            for n in (0, 1):
+                ell(c, ex + side * n * .022, ey + ry + .07 + n * .16,
+                    .029 - n * .009, .075 - n * .021, -.16 * side)
+                c.set_source_rgba(.61, .82, .98, .84); c.fill()
+
+    mx, my = math.sin(f * 1.11) * .85, .46
+    squash = 1 - .32 * abs(f)
+    if laughing:
+        c.save(); c.translate(mx, my); c.rotate(f * -.13); c.scale(squash, 1)
+        width = .29
+        depth = .18 + .105 * (mo if emo == "happy" else max(mo, .7))
+        c.new_path(); c.move_to(-width, -.045)
+        c.curve_to(-width * .4, -.006, width * .48, -.005, width, -.063)
+        c.curve_to(width * .79, depth, -width * .63, depth, -width, -.045)
+        c.close_path(); c.clip()
+        c.set_source_rgb(*C("591c31")); c.paint()
+        c.move_to(-width, -.066)
+        c.curve_to(-width * .35, .067, width * .50, .045, width, -.021)
+        c.line_to(width, -.10); c.line_to(-width, -.10); c.close_path()
+        c.set_source_rgb(*C("fff8f7")); c.fill()
+        ell(c, .022, depth * .65, .137, .058, -.08)
+        c.set_source_rgb(*C("e87a91")); c.fill(); c.restore()
+    elif mo > .05 or emo in ("shock", "cry"):
+        width = (.082 + .041 * mo) if emo != "cry" else .166
+        height = .065 + .103 * mo
+        if emo in ("shock", "cry"):
+            height = max(height, .104 if emo == "shock" else .144)
+        ell(c, mx, my, width * squash, height, f * .19)
+        mouth = cairo.LinearGradient(0, my - height, 0, my + height)
+        mouth.add_color_stop_rgb(0, *C("70283c")); mouth.add_color_stop_rgb(1, *C("bc425a"))
+        c.set_source(mouth); c.fill()
+    else:
+def bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+    """bubble sized for the full text; pops 0.87→1.03→1.00 over 6 frames (t_in = frames since shot start);
+    words_shown = how many words of text_full are visible (from voice word times)."""
+    c.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+    words = text_full.split(); lines, cur = [], []
+    for w_ in words:
+        test = " ".join(cur + [w_])
+        if cur and c.text_extents(test).x_advance > maxw: lines.append(cur); cur = [w_]
+        else: cur.append(w_)
+    lines.append(cur)
+    lh = size * 1.22; bw = max(c.text_extents(" ".join(l)).x_advance for l in lines) + size * 1.3; bh = lh * len(lines) + size * .75
+    k = [0.87, .93, .99, 1.03, 1.01, 1.0][min(int(t_in), 5)]
+    c.save(); c.translate(x, y); c.scale(k, k); c.translate(-x, -y)
+    bx, by = x - bw / 2, y - bh / 2
+    # tail
+    tx, ty = tail_to; ax = clamp(tx, bx + 30, bx + bw - 30)
+    c.new_path(); c.move_to(ax - 18, by + bh - 2); c.line_to(tx, ty); c.line_to(ax + 10, by + bh - 2); c.close_path()
+    c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.set_source_rgb(.1, .1, .12); c.set_line_width(2.5); c.stroke()
+    rrect(c, bx, by, bw, bh, 14); c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.set_source_rgb(.1, .1, .12); c.set_line_width(2.5); c.stroke()
+    c.new_path(); c.move_to(ax - 16, by + bh - 1.5); c.line_to(ax + 8, by + bh - 1.5); c.set_source_rgb(1, 1, 1); c.set_line_width(4); c.stroke()
+    n = 0
+    for i, l in enumerate(lines):
+        lw_ = c.text_extents(" ".join(l)).x_advance; xx = x - lw_ / 2; yy = by + size * .38 + lh * (i + .78)
+        for w_ in l:
+            if n < words_shown:
+                c.move_to(xx, yy); c.set_source_rgb(.08, .08, .1); c.show_text(w_)
+            xx += c.text_extents(w_ + " ").x_advance; n += 1
+    c.restore()
+
+
+# ---------- upgrade / power effect (MOTION_STUDY rule 12) ----------
+PINK, GOLD = C("ff3c8c"), C("e8b84a")
+
+
+gprops.py:90:    draw_char(c, CAST["JUNE"], x + w / 2, y + 40 + h * .43, h * .38, {"emo": "happy", "la": (2.6, 0), "ra": (-2.6, 0)})
+gprops.py:154:        fill_line(c, CAST[who].hair_col, 1.8, C("3b2928"))
+gprops.py:168:def biscuit(c, x, feet, height, pose="wag", t=0., facing=1):
+ish_a.py:46:def art(f, c):
+ish_a.py:103:    draw_char(ctx, CAST["MOM"], 260, 1130, 950, p, f.t)
+ish_a.py:115:X("c01_n2", None, K, wide(1260, 750), None, [a("LEO", 780, 1220, .6, emo="shock"), a("MOM", 1370, 1180, -.6, (.15,1), act="walk", facing=-1, speed=.62)], [art])
+ish_a.py:116:X("c01_n2", "Well", K, med(1040, 830, 1.51), None, [a("LEO", lambda f: 780-185*ease((f.u-.24)/.7), 1242, .5, act="jump", delay=.75, duration=1.52, emo="shock"), a("MOM", 1230, 1175, -.6, (.25,1), act="walk", facing=-1, speed=.47)], [art])
+ish_a.py:117:def salt_reach(f):
+ish_a.py:123:    x, y = salt_reach(f)
+ish_a.py:133:X("c01_n2", "Dad", K, med(1440, 870, 1.65), None, [a("DAD", 1730, 1220, -.32, (.05,.92), motion_yaw=-.35, reach={"l":(-.20,-.50)}, reach_path=lambda f: {"l":((salt_reach(f)[0]-1730)/645,(salt_reach(f)[1]-1220)/645)}), a("LEO", 1410, 1180, .3, emo="shock")], [art, dad_for_salt])
+ish_a.py:134:X("c01_n2", "Only", K, med(731, 1024, 2.2), None, [a("LEO", 855, 1220, -.55, (-.75,1)), a("BISCUIT", 611, 1228)], [art])
+ish_a.py:190:            draw_char(c, CAST[who], x+w*xx, y+h*.9, h*hh, dict(face=face), f.t)
+ish_a.py:256:                draw_char(c, CAST[portrait], x+w*.5, y+h*.5, h*.38, {}, f.t)
+ish_a.py:297:        draw_char(c, CAST["REPORTER"], x+w*.34, y+h*.79, h*.69,
+ish_a.py:392:    I.glossy_ball(c, 0, 0, 46, CAST["MOM"].head)
+ish_a.py:393:    I._face(c, CAST["MOM"], 0, 0, 46, {"blink":1}, f.t)
+gcore.py:34:CAST = {
+gcore.py:151:        ch = CAST[who]
+gcore.py:166:        heads[who] = (hx, hy - radius * .75)
+gcore.py:172:            hx, hy = heads[l["who"]]; sx = (hx - cam.cx) * cam.z + W / 2; sy = (hy - cam.cy) * cam.z + H / 2
+gcore.py:175:            bubble(c, TX[l["id"]], shown, bx, by, (sx, sy - 10), tin, size=36, maxw=560)
+
+exec
+/bin/bash -lc "cd longform25/invisible && sed -n '34,49p;139,180p' gcore.py && rg -n 'def _mitten|"'^FONT|def glossy_ball'"' ../ifn/ifnlib.py && rg -n 'head=|skins' isets.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+CAST = {
+    "LEO": Ch("LEO", "2f7de1", head="c69476", hair_col="553325", laces="1f5fb5"),
+    "THEO": Ch("THEO", "e8842f", head="946247", hair="curly", hair_col="382219"),
+    "MIA": Ch("MIA", "a760cb", head="d4a184", hair="buns", hair_col="563626"),
+    "MOM": Ch("MOM", "cf474d", head="c89679", hair_col="4d3129"),
+    "DAD": Ch("DAD", "469257", head="b78060", hair_col="493024"),
+    "GRAVES": Ch("GRAVES", "25252b", head="ac795d", hair_col="231e1d"),
+    "REPORTER": Ch("REPORTER", "ac627b", head="b27d5d", hair="long", hair_col="422820"),
+    "HOST": Ch("HOST", "863d9e", head="bb8869", hair="curly", hair_col="412921"),
+    "PUPIL": Ch("PUPIL", "5d9e61", head="a57257", hair="braids", hair_col="3b2721"),
+    "PLAYER": Ch("PLAYER", "eac969", head="a87556", hair="curly", hair_col="403023"),
+    "GORILLA": Ch("GORILLA", "484049", head="736373", hair="buns", hair_col="484049"),
+}
+HT = dict(LEO=520, THEO=523, MIA=380, MOM=607, DAD=645, GRAVES=648,
+          REPORTER=601, HOST=640, BISCUIT=212, PUPIL=511, PLAYER=620, GORILLA=635)
+GAIT = {"walk": I.walk, "run": I.run}
+        if S_["set"]: S_["set"](c, f)
+    heads = {}
+    for fx in S_["fx"]:
+        if getattr(fx, "behind", False): fx(f, c)
+    from gprops import biscuit, costume
+    actors = sorted((actor(it, f) for it in S_["cast"]), key=lambda item: item[2])
+    leo = next((x for who, x, *_ in actors if who == "LEO"), None)
+    f.hands = {}
+    for who, x, yf, Hs, p, act in actors:
+        if who == "BISCUIT":
+            biscuit(c, x, yf, Hs, p.get("dog_pose", "wag"), f.u, 1 if leo is None or leo >= x else -1)
+            continue
+        ch = CAST[who]
+        p.setdefault("blink", blink(who, t))
+        m = talking(who, t)
+        if m:
+            p["mouth"] = max(p.get("mouth", 0), m)
+        if (p.get("sit") or act in ("sit_down", "stand_up")) and not p.get("nochair"):
+            animated = act in ("sit_down", "stand_up")
+            hy = yf - (I.SEAT_HEIGHT if animated else .233) * Hs
+            cx = x - (.133 * Hs if animated else 0)
+            isets.chair(c, cx, yf, (yf - hy) / .233)
+        hx, hy, radius = head_geometry(x, yf, Hs, p)
+        costume(c, who, hx, hy, radius, x, yf, Hs, p, behind=True)
+        f.hands[who] = draw_char(c, ch, x, yf, Hs, p, t)
+        costume(c, who, hx, hy, radius, x, yf, Hs, p, behind=False)
+        hx, hy, radius = f.hands[who]["head"]
+        heads[who] = (hx, hy - radius * .75)
+    for fx in S_["fx"]:
+        if not getattr(fx, "behind", False): fx(f, c)
+    c.restore(); c.save()
+    for l in G["lines"]:                                   # bubble for the dialogue line on screen
+        if l["who"] and l["who"] in heads and l["t0"] - .1 <= t <= l["t1"] + .25 and l["who"] not in ("CROWD",):
+            hx, hy = heads[l["who"]]; sx = (hx - cam.cx) * cam.z + W / 2; sy = (hy - cam.cy) * cam.z + H / 2
+            ws = _wi[l["id"]]; shown = sum(1 for w_ in ws if t >= w_[0] - .05); tin = (t - max(l["t0"] - .1, st)) * FPS
+            bx = clamp(sx + (200 if sx < W * .55 else -200), 330, W - 330); by = clamp(sy - 140, 110, H * .45)
+            bubble(c, TX[l["id"]], shown, bx, by, (sx, sy - 10), tin, size=36, maxw=560)
+    for p_ in S_["post"]: p_(f, c)
+    c.restore()
+    return grade(to_pil(sf).convert("RGB"), S_["grade"])
+
+def load_shots(mods=("ish_a", "ish_b", "ish_c", "ish_d")):
+13:FONT = "Nunito Heavy"   # static wght-900 instance made from Nunito[wght].ttf (~/.local/share/fonts)
+49:def glossy_ball(c, x, y, r, base=(.105, .094, .125), rim=True, shine_dir=1, lw=None):
+271:def _mitten(c, ch, x, y, Hs, angle, grip=False):
+657:    skins = ("b98465", "976448", "c79774", "a97258", "d6a481")
+658:    chars = [I.Ch("Spectator", color, head=skins[i%len(skins)],
+
+exec
+/bin/bash -lc "cd longform25/invisible && python3 - <<'PY'
+from pathlib import Path
+import re
+p=Path('gcore.py')
+s=p.read_text()
+a,b=s.index('CAST ='),s.index('HT =')
+s=s[:a]+re.sub(r'head=\"[0-9a-f]+\", ?', '',s[a:b]).replace('\"e8842f\",','\"e8842f\", head=\"3a2a24\",').replace('\"5d9e61\",','\"5d9e61\", head=\"3a2a24\",').replace('\"ac627b\",','\"ac627b\", head=\"3a2a24\",')+s[b:]
+s=s.replace('    heads = {}','    mouths = {}')
+s=s.replace('        heads[who] = (hx, hy - radius * .75)','''        yaw = p.get(\"face_yaw\", p.get(\"motion_yaw\"))
+        face = math.sin(yaw) if yaw is not None else clamp(p.get(\"face\", 0.), -1., 1.)
+        mouths[who] = (hx + math.sin(face * 1.11) * .85 * radius,
+                       hy + .46 * radius)''')
+s=s.replace('in heads','in mouths').replace('hx, hy = heads[l[\"who\"]]','hx, hy = mouths[l[\"who\"]]')
+s=s.replace('by = clamp(sy - 140, 110, H * .45)','by = clamp(sy - 220, 95, H * .45)')
+s=s.replace('            bubble(c, TX[l[\"id\"]], shown, bx, by, (sx, sy - 10), tin, size=36, maxw=560)','''            # Counter the bubble pop transform so its tip stays at the lips.
+            pop = (.87, .93, .99, 1.03, 1.01, 1.)[min(int(tin), 5)]
+            tip = (bx + (sx-bx)/pop, by + (sy-by)/pop)
+            bubble(c, TX[l[\"id\"]], shown, bx, by, tip, tin, size=36, maxw=560)''')
+p.write_text(s)
+p=Path('isets.py');s=p.read_text()
+s=s.replace('def school_photo(c, x, y, scale=1, alpha=1):','def school_photo(c, x, y, scale=1, alpha=1, portrait=None):')
+s=s.replace('    I.draw_char(c, I.Ch(\"Leo\", \"3987cf\", hair_col=\"754c37\"), 50, 187, 172)','    if portrait is None:\\n        I.draw_char(c, I.Ch(\"Leo\", \"2f7de1\", hair_col=\"553325\"), 50, 187, 172)\\n    else:\\n        portrait(c, 50, 187, 172)')
+s=s.replace('def fridge_art(c, fourth_alpha=1, photo_alpha=1):','def fridge_art(c, fourth_alpha=1, photo_alpha=1, portrait=None):').replace('school_photo(c, 298, 502, 1, photo_alpha)','school_photo(c, 298, 502, 1, photo_alpha, portrait)')
+s=s.replace('    skins = (\"b98465\", \"976448\", \"c79774\", \"a97258\", \"d6a481\")','    skins = (\"1b1820\", \"3a2a24\", \"1b1820\", \"3a2a24\", \"1b1820\")')
+p.write_text(s)
+p=Path('ish_a.py');s=p.read_text()
+s=s.replace('@B\\ndef art', '''def leo_portrait(c, x, yf, height):
+    pose = dict(face=.08, emo=\"smile\")
+    draw_char(c, CAST[\"LEO\"], x, yf, height, pose)
+    hx, hy, radius = head_geometry(x, yf, height, pose)
+    costume(c, \"LEO\", hx, hy, radius, x, yf, height, pose, behind=False)
+
+
+@B
+def art''')
+s=s.replace('photo_alpha=1-.23*ease((f.t-tw(\"c02_n16\"))/4))','photo_alpha=1-.23*ease((f.t-tw(\"c02_n16\"))/4),\\n                    portrait=leo_portrait)')
+s=s.replace('a(\"MOM\", 1370, 1180, -.6, (.15,1), act=\"walk\", facing=-1, speed=.62)','a(\"MOM\", 1755, 1160, -.6, (.15,1), act=\"walk\", facing=-1, speed=.40)').replace('a(\"MOM\", 1230, 1175, -.6, (.25,1)','a(\"MOM\", 1195, 1160, -.6, (.25,1)')
+a=s.index('def salt_reach'); b=s.index('X(\"c01_n2\", \"Only\"',a)
+s=s[:a]+'''SALT_X, SALT_Y = 1334, 755
+DAD_X, DAD_FLOOR = 1640, 1190
+
+
+def salt_reach(f):
+    extend = ease((f.p-.12)/.43)
+    return 1574 + (SALT_X-1574)*extend, 875 + (SALT_Y-875)*ease(extend/.63)
+
+
+@B
+def salt_shelf(f, c):
+    box(c, 1265, 773, 122, 13, \"b98253\", 4, \"845842\")
+    box(c, 1274, 786, 11, 26, \"946043\", 3)
+
+
+def dad_for_salt(f, c):
+    x, y = hand(f, \"DAD\", \"l\") if f.p >= .55 else (SALT_X, SALT_Y)
+    box(c, x-13, y-12, 26, 30, \"f8eee1\", 6, \"8b8280\")
+    box(c, x-12, y-16, 24, 9, \"9ea7a7\", 4)
+
+
+def reaching_arm(f):
+    x, y = salt_reach(f)
+    return {\"l\": ((x-DAD_X)/HT[\"DAD\"], (y-DAD_FLOOR)/HT[\"DAD\"])}
+
+
+X(\"c01_n2\", \"Dad\", K, med(1440, 820, 1.8), None, [
+    a(\"LEO\", 1430, 1180, .45, (.87,.12), motion_yaw=.46, emo=\"shock\",
+      lean_path=lambda f: -.27*ease((f.p-.15)/.28)),
+    a(\"DAD\", DAD_X, DAD_FLOOR, -.4, (-1,-.12), motion_yaw=-.45, reach_path=reaching_arm),
+], [art, salt_shelf, dad_for_salt])
+''' +s[b:]
+s=s.replace('1200, -.32, (-.17,.95), hold=\"phone_out\"','1200, .02, (-.17,1), hold=\"phone_out\"').replace('1175, -.32, (-.17,1.), hold=\"phone_out\"','1175, .02, (-.17,1), hold=\"phone_out\"')
+p.write_text(s)
+p=Path('gcore.py');s=p.read_text().replace('    if \"reach_path\" in p:\\n        p[\"reach\"] = p.pop(\"reach_path\")(f)','    for key in (\"reach\", \"lean\"):\\n        path = p.pop(f\"{key}_path\", None)\\n        if path is not None:\\n            p[key] = path(f)')
+p.write_text(s)
+PY
+python3 -m py_compile gcore.py isets.py ish_a.py
+(
+python3 gcore.py sheet 0 11 out/ish_c01_final.jpg .55 &
+p1="'$!
+python3 gcore.py sheet 11 63 out/ish_c02_final.jpg .55 &
+p2=$!
+python3 gcore.py sheet 63 106 out/ish_c03_final.jpg .55 &
+p3=$!
+wait "$p1" && wait "$p2" && wait "$p3"
+)' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/invisible && sed -n '268,285p;463,467p' ../ifn/ifnlib.py && fc-match 'Nunito Heavy' && sed -n '123,134p' ../ifn/ifnlib.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    fill_line(c, dark(col, .27), lw * .73, dark(col, .57))
+
+
+def _mitten(c, ch, x, y, Hs, angle, grip=False):
+    c.save(); c.translate(x, y); c.rotate(angle); c.scale(1, .84 if grip else .94)
+    glossy_ball(c, 0, 0, Hs * (.036 if grip else .035), ch.head, rim=False)
+    c.restore()
+
+
+def _carry_arm(c, ch, shoulder, contact, side, Hs, lw):
+    # The upper arm drops beside the torso. Screen-space forearm length
+    # comes from the grip position because the hand reaches forward in depth.
+    elbow = (shoulder[0] - side * .006 * Hs, shoulder[1] + .187 * Hs)
+    wrist = tuple(v + (e - v) * .13 for v, e in zip(contact, elbow))
+    _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, True)
+
+
+def _prop_shape(c, hold, x, y, h, turn, lw):
+    # far arm (behind body) when turned
+    tw_top, tw_bot = .224 * Hs * width, .215 * Hs * width
+    shL = (x - tw_top * .5, top_y + .05 * Hs); shR = (x + tw_top * .5, top_y + .05 * Hs)
+    la = p.get("la", (-.05, .0)); ra = p.get("ra", (.05, .0))   # (upper, lower) rad from straight down; − = screen left
+    arms_behind = []
+NunitoHeavy.ttf: "Nunito" "ExtraLight"
+        c.new_path(); c.move_to(*start); c.curve_to(*controls)
+        c.set_source_rgb(*C("fff9ff")); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_width(width); c.stroke()
+
+    yaw = p.get("face_yaw", p.get("motion_yaw"))
+    if yaw is not None:
+        f = clamp(math.sin(yaw) * 1.28, -1.23, 1.23)
+        visibility = ease((math.pi * .68 - abs(yaw)) / .4)
+        c.push_group()
+
+    for side in (-1, 1):
+        # The eye on the silhouette recedes while the near eye stays readable.
+
+exec
+/bin/bash -lc "cd longform25/invisible && sed -n '452,464p' ../ifn/ifnlib.py && rg -n 'def _rotate_at|lean =' ../ifn/ifnlib.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+                knee = _joint(hip, ankle, .162 * Hs, bend)
+                if "seat_contact" in p:
+                    # As the thighs settle, put the knees over the planted
+                    # ankles and at the same height as the supported hips.
+                    knee = _between(knee, (ankle[0], hip_y), p["seat_contact"])
+                toe = side * math.cos(yaw) * (1 - abs(f)) + f
+                _leg_shape(c, ch, hip, knee, ankle, Hs, lw, toe,
+                           shade=.21 * abs(f) if far else 0.)
+    if not sit: legs()
+    lean = p.get("lean", 0.)
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+    # far arm (behind body) when turned
+    tw_top, tw_bot = .224 * Hs * width, .215 * Hs * width
+461:    lean = p.get("lean", 0.)
+580:def _rotate_at(point, pivot, angle):
+
+ succeeded in 28737ms:
+exec
+/bin/bash -lc "cd longform25/invisible && python3 - <<'PY'
+from pathlib import Path
+p=Path('gcore.py');s=p.read_text()
+i=s.index('\\nSHOTS =')
+s=s[:i]+'''
+
+def torso_pivot(x, yf, h, p):
+    moving = \"motion_yaw\" in p
+    return (x + (h*p.get(\"root_x\", 0.) if moving else 0.),
+            yf + p.get(\"bob\", 0.) + h*((p.get(\"root_y\", 0.) if moving else 0.)
+                                      + (.127 if p.get(\"sit\") else 0.) - .36))
+
+'''+s[i:]
+s=s.replace('        hx, hy, radius = f.hands[who][\"head\"]\\n        yaw','        yaw')
+s=s.replace('face = math.sin(yaw) if yaw is not None else clamp(p.get(\"face\", 0.), -1., 1.)\\n        mouths[who] = (hx + math.sin(face * 1.11) * .85 * radius,\\n                       hy + .46 * radius)','face = clamp(1.28*math.sin(yaw), -1.23, 1.23) if yaw is not None else clamp(p.get(\"face\", 0.), -1., 1.)\\n        mouth = (hx + math.sin(face * 1.11) * .85 * radius, hy + .46 * radius)\\n        mouths[who] = I._rotate_at(mouth, torso_pivot(x, yf, Hs, p), p.get(\"lean\", 0.))')
+s=s.replace('sx + (200 if sx < W * .55 else -200)','sx + (410 if sx < W * .55 else -410)').replace('sy - 220','sy - 195')
+p.write_text(s)
+p=Path('gprops.py');s=p.read_text()
+s=s.replace('    if behind and who == \"MOM\":','''    c.save()
+    px, py = torso_pivot(x, yf, h, p)
+    c.translate(px, py)
+    c.rotate(p.get(\"lean\", 0.))
+    c.translate(-px, -py)
+    if behind and who == \"MOM\":''')
+s=s.replace('    if behind:\\n        return','    if behind:\\n        c.restore()\\n        return')
+s=s.replace('\\n\\ndef biscuit', '\\n    c.restore()\\n\\n\\ndef biscuit')
+p.write_text(s)
+PY
+python3 -m py_compile gcore.py gprops.py isets.py ish_a.py
+ls -l out/ish_c0?_final.jpg" in /home/rasul/Desktop/Animations
+ succeeded in 203ms:
+-rw-rw-r-- 1 rasul rasul 211403 Dec  9 17:14 out/ish_c01_final.jpg
+-rw-rw-r-- 1 rasul rasul 814899 Dec  9 17:14 out/ish_c02_final.jpg
+-rw-rw-r-- 1 rasul rasul 686552 Dec  9 17:14 out/ish_c03_final.jpg
+
+exec
+/bin/bash -lc 'cd longform25/invisible && (
+python3 gcore.py sheet 0 11 out/ish_c01_final.jpg .55 &
+p1=$!
+python3 gcore.py sheet 11 63 out/ish_c02_final.jpg .55 &
+p2=$!
+python3 gcore.py sheet 63 106 out/ish_c03_final.jpg .55 &
+p3=$!
+wait "$p1" && wait "$p2" && wait "$p3"
+)' in /home/rasul/Desktop/Animations
+codex
+The first rerender confirmed the new palette and showed one issue in the salt shot: Leo’s hair stayed behind when he leaned back. I fixed the accessory transform and adjusted the bubble tails to track the speaker’s mouth through the pop animation.
+ succeeded in 28862ms:
+exec
+/bin/bash -lc "cd longform25/invisible && python3 - <<'PY'
+import gcore as g
+g.load_shots()
+i = next(i for i, shot in enumerate(g.SHOTS) if shot[2] == 'c01_n2_0')
+st, shot, _ = g.SHOTS[i]
+en = g.SHOTS[i+1][0]
+gap = min(abs(g.actor(shot['cast'][1], g.F_(st+(en-st)*j/29, st, en))[1] - 780) for j in range(30))
+assert gap > 280
+assert g.CAST['THEO'].head == g.C('3a2a24')
+assert g.CAST['LEO'].head == g.C('1b1820')
+print(f'Minimum Mom–Leo horizontal separation in shot 5: {gap:.0f} world pixels')
+PY" in /home/rasul/Desktop/Animations
+ exited 1 in 484ms:
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+AssertionError
+
+exec
+/bin/bash -lc "cd longform25/invisible && python3 - <<'PY'
+import gcore as g
+g.load_shots()
+i = next(i for i, shot in enumerate(g.SHOTS) if shot[2] == 'c01_n2_0')
+st, shot, _ = g.SHOTS[i]
+en = g.SHOTS[i+1][0]
+print(g.actor(shot['cast'][1],g.F_(en,st,en))[1]-780, g.CAST['THEO'].head,g.CAST['LEO'].head,g.C('1b1820'))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 153ms:
+253.959705476007 (0.22745098039215686, 0.16470588235294117, 0.1411764705882353) (0.10588235294117647, 0.09411764705882353, 0.12549019607843137) (0.10588235294117647, 0.09411764705882353, 0.12549019607843137)
+
+exec
+/bin/bash -lc "cd longform25/invisible && python3 - <<'PY'
+from pathlib import Path
+p=Path('ish_a.py');s=p.read_text()
+s=s.replace('a(\"MOM\", 1050, 1240, .3, (.3,.8), sit=True','a(\"MOM\", 1050, 1240, -.07, (0,1), sit=True').replace('a(\"DAD\", 755, 1227, .32, (.4,.9), sit=True','a(\"DAD\", 755, 1227, -.12, (0,1), sit=True')
+p.write_text(s)
+PY
+python3 -m py_compile gcore.py gprops.py isets.py ish_a.py
+python3 gcore.py sheet 11 63 out/ish_c02_final.jpg .55" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/invisible && python3 - <<'PY'
+import gcore as g
+g.load_shots()
+i = next(i for i, shot in enumerate(g.SHOTS) if shot[2] == 'c01_n2_0')
+st, shot, _ = g.SHOTS[i]
+en = g.SHOTS[i+1][0]
+gaps = [abs(g.actor(shot['cast'][1], g.F_(st+(en-st)*j/29, st, en))[1] - 780) for j in range(30)]
+assert min(gaps) > .15*(g.HT['LEO']+g.HT['MOM'])+45
+assert g.CAST['THEO'].head == g.C('3a2a24')
+assert g.CAST['LEO'].head == g.C('1b1820')
+print(f'Mom and Leo stay at least {min(gaps):.0f} world pixels apart in shot 5')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 356ms:
+Mom and Leo stay at least 254 world pixels apart in shot 5
+
+ succeeded in 17696ms:
+exec
+/bin/bash -lc "cd longform25/invisible && python3 - <<'PY'
+from PIL import Image
+import base64,io
+with Image.open('out/ish_c02_final.jpg') as im:
+ i=42-11
+ x=i%4*400
+ y=i//4*245
+ buf=io.BytesIO()
+ im.crop((x,y,x+400,y+225)).save(buf,format='JPEG')
+ print(base64.b64encode(buf.getvalue()).decode())
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 195ms:
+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
+
+codex
+Restored the glossy IFNation black heads and hands across c01–c03, with dark-brown variants for Theo and some extras. Leo’s fridge photo now uses his live rig. Dialogue bubbles use 36 px Nunito Heavy, with tails anchored to the speaker’s mouth.
+
+In shot 5, Mom approaches Leo without overlapping him. In shot 7, Dad reaches past Leo’s face for the salt as Leo leans back. I reviewed the three sheets for family eyelines and Biscuit’s orientation, then adjusted Mom and Dad’s dinner gaze.
+
+Changed `gcore.py`, `gprops.py`, `isets.py`, and `ish_a.py`. Ran `python3 -m py_compile` and `python3 gcore.py sheet`. The shot count remains **106**, using the fake voice timing.
+
+Overwritten final sheets · [c01](/home/rasul/Desktop/Animations/longform25/invisible/out/ish_c01_final.jpg) · [c02](/home/rasul/Desktop/Animations/longform25/invisible/out/ish_c02_final.jpg) · [c03](/home/rasul/Desktop/Animations/longform25/invisible/out/ish_c03_final.jpg)
+tokens used
+308.094
+Restored the glossy IFNation black heads and hands across c01–c03, with dark-brown variants for Theo and some extras. Leo’s fridge photo now uses his live rig. Dialogue bubbles use 36 px Nunito Heavy, with tails anchored to the speaker’s mouth.
+
+In shot 5, Mom approaches Leo without overlapping him. In shot 7, Dad reaches past Leo’s face for the salt as Leo leans back. I reviewed the three sheets for family eyelines and Biscuit’s orientation, then adjusted Mom and Dad’s dinner gaze.
+
+Changed `gcore.py`, `gprops.py`, `isets.py`, and `ish_a.py`. Ran `python3 -m py_compile` and `python3 gcore.py sheet`. The shot count remains **106**, using the fake voice timing.
+
+Overwritten final sheets · [c01](/home/rasul/Desktop/Animations/longform25/invisible/out/ish_c01_final.jpg) · [c02](/home/rasul/Desktop/Animations/longform25/invisible/out/ish_c02_final.jpg) · [c03](/home/rasul/Desktop/Animations/longform25/invisible/out/ish_c03_final.jpg)

@@ -1,8 +1,8 @@
 """IFN-style 2D library (story-longform skill, studied from IFNation 2026-12-08).
 Measured reference (refs_watch/ifnation/meas, MOTION_STUDY_eLr.md, VISUAL_STUDY_2videos.md):
-  head diameter .30 H, hoodie .34 H, legs .24 H, sneakers .08 H; glossy black ball head with grey rim ring and an oval
+  head diameter .30 H, hoodie .34 H, legs to the ankle, sneakers .05 H; glossy black ball head with grey rim ring and an oval
   specular; white eyes/brows/smile drawn ON the black ball; hoodie with hood collar, drawstrings, kangaroo pocket,
-  sleeve-tube arms with glossy black ball hands; navy tube legs; chunky white sneakers. Every shape has a thin outline
+  shaded sleeves with glossy mitten hands; navy tube legs; chunky white sneakers. Every shape has a thin outline
   in a darker tone of its own colour.
 World units = px of a 1920x1080 frame. draw_char(c, ch, x, y_feet, H, pose)."""
 import cairo, math, random
@@ -48,15 +48,27 @@ def tube(c, p0, p1, w, col, lw):
 
 def glossy_ball(c, x, y, r, base=(.105, .094, .125), rim=True, shine_dir=1, lw=None):
     """black ball with radial shading, grey outline ring and an oval specular (head and hands)"""
-    g = cairo.RadialGradient(x - .25 * r * shine_dir, y - .3 * r, .1 * r, x, y, r)
-    g.add_color_stop_rgb(0, *mix(base, (1, 1, 1), .07)); g.add_color_stop_rgb(.75, *base); g.add_color_stop_rgb(1, *dark(base, .35))
-    c.new_path(); c.arc(x, y, r, 0, 2 * math.pi); c.set_source(g); c.fill()
+    g = cairo.RadialGradient(x - .34 * r, y - .42 * r, 0, x, y, r)
+    g.add_color_stop_rgb(0, *mix(base, (1, 1, 1), .16))
+    g.add_color_stop_rgb(.57, *base)
+    g.add_color_stop_rgb(1, *dark(base, .34))
+    ell(c, x, y, r, r)
+    c.set_source(g); c.fill_preserve()
+    c.set_source_rgb(*dark(base, .56)); c.set_line_width((lw or r * .035) if rim else r * .08); c.stroke()
     if rim:
-        c.new_path(); c.arc(x, y, r, 0, 2 * math.pi); c.set_source_rgba(.42, .40, .46, .95); c.set_line_width(lw or max(1.5, r * .035)); c.stroke()
-    # specular: small bright oval + soft halo, upper side
-    sx, sy = x + .45 * r * shine_dir, y - .55 * r
-    ell(c, sx, sy, .2 * r, .11 * r, .5 * shine_dir); c.set_source_rgba(1, 1, 1, .13); c.fill()
-    ell(c, sx, sy, .085 * r, .05 * r, .5 * shine_dir); c.set_source_rgba(1, 1, 1, .85); c.fill()
+        edge = cairo.LinearGradient(x - r, y - r, x + r, y + r)
+        edge.add_color_stop_rgba(0, .74, .68, .60, .86)
+        edge.add_color_stop_rgba(1, .59, .56, .63, .20)
+        ell(c, x, y, r * .978, r * .978)
+        c.set_source(edge); c.set_line_width(r * .028); c.stroke()
+    sx, sy = x + .46 * r * shine_dir, y - .56 * r
+    c.save(); c.translate(sx, sy); c.rotate(.55 * shine_dir); c.scale(.23 * r, .13 * r)
+    shine = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+    shine.add_color_stop_rgba(0, 1, 1, 1, .68)
+    shine.add_color_stop_rgba(1, 1, 1, 1, 0)
+    ell(c, 0, 0, 1, 1); c.set_source(shine); c.fill()
+    ell(c, 0, 0, .36, .35); c.set_source_rgba(1, 1, 1, .82); c.fill()
+    c.restore()
 
 
 class Ch:
@@ -97,59 +109,122 @@ def _hair(c, ch, hx, hy, R, f, front):
 
 
 def _face(c, ch, hx, hy, R, p, t):
-    """eyes, brows, mouth in WHITE on the black ball; face = -1..1 slides the features toward the facing side"""
-    f = p.get("face", 0.)                      # 0 = front, ±1 = 3/4 toward that side
+    """Project the white facial features around the curved head."""
+    f = clamp(p.get("face", 0.), -1., 1.)
     emo = p.get("emo", "neutral")
-    cx = hx + f * R * .62; cy = hy - .04 * R
-    sq = 1 - .25 * abs(f)                      # eyes squash a little when turned
-    er = R * .215                              # eye radius
-    gap = R * .44 * sq
-    blink = p.get("blink", 0.)
-    look = p.get("look", (f * .5, 0))          # pupil offset in eye radii
-    for k, sgn in enumerate((-1, 1)):
-        ex = cx + sgn * gap / 2; ey = cy
-        near = 1 + .12 * f * sgn                # near eye slightly bigger (perspective)
-        rx, ry = er * sq * near, er * 1.1 * near
-        if emo == "happy":                     # ^ arcs
-            c.new_path(); c.arc(ex, ey + ry * .3, rx * .9, math.pi * 1.15, math.pi * 1.85)
-            c.set_source_rgb(1, 1, 1); c.set_line_width(R * .07); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke(); continue
-        open_ = 1 - blink
-        if open_ < .15:
-            c.new_path(); c.move_to(ex - rx, ey); c.line_to(ex + rx, ey); c.set_source_rgb(1, 1, 1); c.set_line_width(R * .05); c.stroke(); continue
-        ell(c, ex, ey, rx, ry * open_); c.set_source_rgb(.97, .97, .98); c.fill()
-        pr = rx * (.38 if emo == "shock" else .58)
-        px = ex + look[0] * (rx - pr) * .9; py = ey + look[1] * (ry - pr) * .9 + (.25 * ry if emo == "sad" else 0)
-        c.save(); ell(c, ex, ey, rx, ry * open_); c.clip()
-        c.new_path(); c.arc(px, py, pr, 0, 7); c.set_source_rgb(.06, .05, .08); c.fill()
-        c.new_path(); c.arc(px - pr * .35, py - pr * .4, pr * .28, 0, 7); c.set_source_rgb(1, 1, 1); c.fill()
-        if emo == "sad":                       # droopy lid
-            c.new_path(); c.move_to(ex - rx * 1.2, ey - ry * (.2 + .5 * sgn)); c.line_to(ex + rx * 1.2, ey - ry * (.2 - .5 * sgn))
-            c.line_to(ex + rx * 1.2, ey - ry * 1.3); c.line_to(ex - rx * 1.2, ey - ry * 1.3); c.close_path(); c.set_source_rgb(*ch.head); c.fill()
+    mo = clamp(p.get("mouth", 0.))
+    laughing = emo == "laugh" or (emo == "happy" and mo > 0)
+    look_x, look_y = (clamp(v, -1., 1.) for v in p.get("look", (f * .4, 0)))
+    openness = 1 - clamp(p.get("blink", 0.))
+    c.save(); c.translate(hx, hy); c.scale(R, R)
+    ell(c, 0, 0, .97, .97); c.clip()
+
+    def line(start, controls, width=.041):
+        c.new_path(); c.move_to(*start); c.curve_to(*controls)
+        c.set_source_rgb(*C("fff9ff")); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_width(width); c.stroke()
+
+    yaw = p.get("face_yaw", p.get("motion_yaw"))
+    if yaw is not None:
+        f = clamp(math.sin(yaw) * 1.28, -1.23, 1.23)
+        visibility = ease((math.pi * .68 - abs(yaw)) / .4)
+        c.push_group()
+
+    for side in (-1, 1):
+        # The eye on the silhouette recedes while the near eye stays readable.
+        angle = f * .93 + side * .35
+        ex, ey = math.sin(angle) * .95, -.093 + abs(f) * .042
+        if yaw is not None and abs(angle) >= math.pi / 2:
+            continue
+        rx = .240 * math.cos(angle)
+        ry = (.336 if emo == "shock" else .274) * (1 - .11 * abs(angle))
+        cheek_x, cheek_y = ex + side * rx * .42, ey + .32
+        c.save(); c.translate(cheek_x, cheek_y); c.scale(rx * .83, .104)
+        blush = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+        blush.add_color_stop_rgba(0, .95, .42, .56, .40)
+        blush.add_color_stop_rgba(1, .95, .42, .56, 0)
+        ell(c, 0, 0, 1, 1); c.set_source(blush); c.fill(); c.restore()
+
+        brow = ey - ry - (.115 if emo == "shock" else .075)
+        tilt = {"sad": -.31, "cry": -.43, "angry": .46}.get(emo, -.1 * side) * side
+        line((ex - rx * .54, brow + rx * tilt),
+             (ex - rx * .25, brow - .038 + rx * tilt, ex + rx * .25,
+              brow - .038 - rx * tilt, ex + rx * .54, brow - rx * tilt), .037)
+        smiling_eyes = emo == "happy" or (yaw is not None and laughing)
+        if openness < .15 or smiling_eyes:
+            arch = -.105 if smiling_eyes else .045
+            line((ex - rx * .8, ey), (ex - rx * .36, ey + arch, ex + rx * .36,
+                                      ey + arch, ex + rx * .8, ey))
+            continue
+
+        c.save()
+        ell(c, ex, ey, rx, ry * openness, -.07 * side); c.clip()
+        if emo in ("sad", "cry", "angry"):
+            lid = ry * (.55 if emo == "angry" else .10)
+            delta = (-side if emo == "angry" else side) * ry * .44
+            c.new_path(); c.move_to(ex - rx * 1.4, ey - lid - delta)
+            c.line_to(ex + rx * 1.4, ey - lid + delta)
+            c.line_to(ex + rx * 1.4, ey + ry); c.line_to(ex - rx * 1.4, ey + ry)
+            c.close_path(); c.clip()
+        white = cairo.LinearGradient(0, ey - ry, 0, ey + ry)
+        white.add_color_stop_rgb(0, *C("fffcff")); white.add_color_stop_rgb(1, *C("dcd4e7"))
+        c.set_source(white); c.paint()
+        pupil = .51 if emo == "shock" else .72
+        px = ex + look_x * rx * .31
+        gaze_y = .52 if p.get("hold") == "phone" else .29
+        py = ey + (look_y * gaze_y + (.28 if emo in ("sad", "cry") else -.12)) * ry * openness
+        pr = rx * pupil
+        ell(c, px, py, pr, ry * pupil * .79 * openness); c.set_source_rgb(*C("17131e")); c.fill()
+        ell(c, px + pr * .37, py - pr * .47, pr * .31, pr * .29)
+        c.set_source_rgb(1, 1, 1); c.fill()
         c.restore()
-        # brow: small white arc above
-        bry = ey - ry * 1.35; tilt = {"sad": -.35 * sgn, "angry": .4 * sgn, "shock": 0}.get(emo, 0)
-        c.new_path(); c.move_to(ex - rx * .7, bry + tilt * rx * .5); c.curve_to(ex - rx * .2, bry - rx * .25, ex + rx * .2, bry - rx * .25, ex + rx * .7, bry - tilt * rx * .5)
-        c.set_source_rgba(1, 1, 1, .95); c.set_line_width(R * .045); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
-        # blush: soft pink dot under each eye
-        g = cairo.RadialGradient(ex + sgn * rx * .2, ey + ry * 1.45, 0, ex + sgn * rx * .2, ey + ry * 1.45, rx * .75)
-        g.add_color_stop_rgba(0, .95, .45, .55, .55); g.add_color_stop_rgba(1, .95, .45, .55, 0)
-        c.new_path(); c.arc(ex + sgn * rx * .2, ey + ry * 1.45, rx * .75, 0, 7); c.set_source(g); c.fill()
-        if emo == "cry":
-            c.new_path(); c.move_to(ex, ey + ry * .9); c.curve_to(ex - rx * .3, ey + ry * 2, ex + rx * .3, ey + ry * 2.6, ex, ey + ry * 3.2)
-            c.set_source_rgba(.55, .8, 1, .9); c.set_line_width(R * .07); c.stroke()
-    # mouth
-    mo = p.get("mouth", 0.)                    # 0 closed .. 1 open (talking)
-    mx, my = cx + f * R * .05, cy + R * .45
-    if mo > .05 or emo in ("shock", "cry"):
-        o = max(mo, .7 if emo in ("shock", "cry") else 0)
-        ell(c, mx, my, R * .1, R * .04 + R * .12 * o); c.set_source_rgb(.78, .2, .28); c.fill()
-    elif emo in ("happy", "smile", "neutral"):
-        w = R * (.2 if emo == "neutral" else .26)
-        c.new_path(); c.move_to(mx - w, my - R * .03); c.curve_to(mx - w * .4, my + R * (.08 if emo == "neutral" else .14), mx + w * .4, my + R * (.08 if emo == "neutral" else .14), mx + w, my - R * .03)
-        c.set_source_rgb(1, 1, 1); c.set_line_width(R * .05); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
-    elif emo == "sad":
-        c.new_path(); c.move_to(mx - R * .15, my + R * .06); c.curve_to(mx - R * .05, my - R * .04, mx + R * .05, my - R * .04, mx + R * .15, my + R * .06)
-        c.set_source_rgb(1, 1, 1); c.set_line_width(R * .045); c.stroke()
+        if emo == "cry" and yaw is not None:
+            tear = ey + .72 * ry
+            end = min(.72, tear + .33 + .039 * math.sin(math.tau * (2.2 * t + side * .17)))
+            c.move_to(ex + .013 * side, tear)
+            c.curve_to(ex + .04 * side, tear + .10, ex + .025 * side, end - .06, ex + .06 * side, end)
+            c.set_source_rgba(.49, .76, .99, .90)
+            c.set_line_width(.043); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+        elif emo == "cry":
+            for n in (0, 1):
+                ell(c, ex + side * n * .022, ey + ry + .07 + n * .16,
+                    .029 - n * .009, .075 - n * .021, -.16 * side)
+                c.set_source_rgba(.61, .82, .98, .84); c.fill()
+
+    mx, my = math.sin(f * 1.11) * .85, .46
+    squash = 1 - .32 * abs(f)
+    if laughing:
+        c.save(); c.translate(mx, my); c.rotate(f * -.13); c.scale(squash, 1)
+        width = .29
+        depth = .18 + .105 * (mo if emo == "happy" else max(mo, .7))
+        c.new_path(); c.move_to(-width, -.045)
+        c.curve_to(-width * .4, -.006, width * .48, -.005, width, -.063)
+        c.curve_to(width * .79, depth, -width * .63, depth, -width, -.045)
+        c.close_path(); c.clip()
+        c.set_source_rgb(*C("591c31")); c.paint()
+        c.move_to(-width, -.066)
+        c.curve_to(-width * .35, .067, width * .50, .045, width, -.021)
+        c.line_to(width, -.10); c.line_to(-width, -.10); c.close_path()
+        c.set_source_rgb(*C("fff8f7")); c.fill()
+        ell(c, .022, depth * .65, .137, .058, -.08)
+        c.set_source_rgb(*C("e87a91")); c.fill(); c.restore()
+    elif mo > .05 or emo in ("shock", "cry"):
+        width = (.082 + .041 * mo) if emo != "cry" else .166
+        height = .065 + .103 * mo
+        if emo in ("shock", "cry"):
+            height = max(height, .104 if emo == "shock" else .144)
+        ell(c, mx, my, width * squash, height, f * .19)
+        mouth = cairo.LinearGradient(0, my - height, 0, my + height)
+        mouth.add_color_stop_rgb(0, *C("70283c")); mouth.add_color_stop_rgb(1, *C("bc425a"))
+        c.set_source(mouth); c.fill()
+    else:
+        width = {"smile": .24, "happy": .25, "neutral": .14, "sad": .15, "angry": .14}.get(emo, .14) * squash
+        bend = {"smile": .17, "happy": .19, "neutral": .024, "sad": -.115, "angry": -.065}.get(emo, .075)
+        line((mx - width, my), (mx - width * .37, my + bend, mx + width * .43,
+                                 my + bend, mx + width, my - f * (.022 if emo == "neutral" else .065)), .036)
+    if yaw is not None:
+        c.pop_group_to_source(); c.paint_with_alpha(visibility)
+    c.restore()
 
 
 def _arm(c, ch, sh, ang, Hs, lw, front):
@@ -157,11 +232,134 @@ def _arm(c, ch, sh, ang, Hs, lw, front):
     up, lo = ang; L1, L2 = .16 * Hs, .15 * Hs
     el = (sh[0] + math.sin(up) * L1, sh[1] + math.cos(up) * L1)
     wr = (el[0] + math.sin(up + lo) * L2, el[1] + math.cos(up + lo) * L2)
-    col = ch.top if front else dark(ch.top, .12)
-    tube(c, sh, el, .062 * Hs, col, lw); tube(c, el, wr, .058 * Hs, col, lw)
-    c.new_path(); c.arc(*wr, .03 * Hs, 0, 7); c.set_source_rgb(*dark(ch.top, .45)); c.fill()   # cuff shadow
-    glossy_ball(c, wr[0] + math.sin(up + lo) * .012 * Hs, wr[1] + math.cos(up + lo) * .012 * Hs, .037 * Hs, rim=False)
+    _sleeve(c, ch, sh, el, wr, Hs, lw, front)
+    _mitten(c, ch, wr[0] + math.sin(up + lo) * .009 * Hs,
+            wr[1] + math.cos(up + lo) * .009 * Hs, Hs, -(up + lo))
     return wr
+
+
+def _seam(c, start, end, col, width):
+    c.new_path(); c.move_to(*start); c.line_to(*end)
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgb(*col); c.set_line_width(width); c.stroke()
+
+
+def _sleeve(c, ch, sh, el, wr, Hs, lw, front):
+    col = ch.top if front else dark(ch.top, .13)
+    upper_width, lower_width = .075 * Hs, .061 * Hs
+    left = min(sh[0], el[0], wr[0]) - upper_width / 2
+    right = max(sh[0], el[0], wr[0]) + upper_width / 2
+    shade = cairo.LinearGradient(left, 0, right, 0)
+    shade.add_color_stop_rgb(0, *mix(col, (1, 1, 1), .14))
+    shade.add_color_stop_rgb(.42, *col); shade.add_color_stop_rgb(1, *dark(col, .22))
+
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    # Draw both outlines first so the bent sleeve has one continuous fill.
+    for source, border in ((None, 2 * lw), (shade, 0)):
+        if source is None:
+            c.set_source_rgb(*dark(col, .56))
+        else:
+            c.set_source(source)
+        for start, end, width in ((sh, el, upper_width), (el, wr, lower_width)):
+            c.new_path(); c.move_to(*start); c.line_to(*end)
+            c.set_line_width(width + border); c.stroke()
+    angle = math.atan2(wr[1] - el[1], wr[0] - el[0])
+    cuff = (wr[0] - math.cos(angle) * .012 * Hs, wr[1] - math.sin(angle) * .012 * Hs)
+    ell(c, *cuff, .031 * Hs, .019 * Hs, angle + math.pi / 2)
+    fill_line(c, dark(col, .27), lw * .73, dark(col, .57))
+
+
+def _mitten(c, ch, x, y, Hs, angle, grip=False):
+    c.save(); c.translate(x, y); c.rotate(angle); c.scale(1, .84 if grip else .94)
+    glossy_ball(c, 0, 0, Hs * (.036 if grip else .035), ch.head, rim=False)
+    c.restore()
+
+
+def _carry_arm(c, ch, shoulder, contact, side, Hs, lw):
+    # The upper arm drops beside the torso. Screen-space forearm length
+    # comes from the grip position because the hand reaches forward in depth.
+    elbow = (shoulder[0] - side * .006 * Hs, shoulder[1] + .187 * Hs)
+    wrist = tuple(v + (e - v) * .13 for v, e in zip(contact, elbow))
+    _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, True)
+
+
+def _prop_shape(c, hold, x, y, h, turn, lw):
+    """Draw in local coordinates where one unit is character height."""
+    c.save(); c.translate(x, y); c.scale(h, h)
+    w = lw / h
+    if hold in ("phone", "phone_out"):
+        phone_scale = .42 * .30 / .154
+        c.scale(phone_scale, phone_scale)
+        w /= phone_scale
+        rrect(c, -.049, -.077, .098, .154, .014)
+        fill_line(c, C("424557"), w, C("171721"))
+        if hold == "phone":
+            rrect(c, -.039, -.064, .036, .034, .007); fill_line(c, C("6a6c80"), w * .65)
+            for cy in (-.055, -.040):
+                ell(c, -.030, cy, .006, .006); fill_line(c, C("222436"), w * .48)
+            ell(c, -.013, -.051, .004, .004); c.set_source_rgb(*C("e6cb9e")); c.fill()
+        else:
+            rrect(c, -.041, -.068, .082, .136, .010); fill_line(c, C("e0ebf0"), w * .5)
+            _seam(c, (-.010, -.060), (.010, -.060), C("44495b"), w)
+            for i, color in enumerate(("7b9cb5", "b9cbd8", "7b9cb5")):
+                sy = -.039 + i * .032
+                rrect(c, -.030 if i % 2 else -.019, sy, .049, .019, .006)
+                c.set_source_rgb(*C(color)); c.fill()
+    elif hold == "box":
+        depth = .035 * turn
+        def panel(points, col):
+            c.new_path(); c.move_to(*points[0])
+            for point in points[1:]:
+                c.line_to(*point)
+            c.close_path(); fill_line(c, C(col), w, C("795339"))
+        edge = .123 * turn
+        panel(((edge, -.081), (edge + depth, -.109), (edge + depth, .054), (edge, .081)), "a9774d")
+        panel(((-.123, -.081), (-.123 + depth, -.109), (.123 + depth, -.109), (.123, -.081)), "dbaf7e")
+        panel(((-.123, -.081), (.123, -.081), (.123, .081), (-.123, .081)), "c69463")
+        rrect(c, -.019, -.079, .038, .055, .003); c.set_source_rgb(*C("ebc68e")); c.fill()
+        _seam(c, (-.087, .049), (-.045, .049), C("a67b55"), w)
+    elif hold == "cup":
+        # The handle sits behind the cup's wall and shares its outline.
+        ell(c, .063, -.006, .024, .030)
+        c.set_source_rgb(*C("523f3b")); c.set_line_width(w * 3.6); c.stroke_preserve()
+        c.set_source_rgb(*C("e5c4ab")); c.set_line_width(w * 2); c.stroke()
+        c.new_path(); c.move_to(-.058, -.045); c.line_to(-.048, .044)
+        c.curve_to(-.043, .066, .043, .066, .048, .044)
+        c.line_to(.058, -.045); c.close_path(); fill_line(c, C("e5c4ab"), w, C("78584f"))
+        ell(c, 0, -.045, .058, .017); fill_line(c, C("f4ddca"), w, C("78584f"))
+        ell(c, 0, -.042, .044, .010); c.set_source_rgb(*C("725047")); c.fill()
+    else:
+        rrect(c, -.097, -.076, .194, .152, .009); fill_line(c, C("963f54"), w)
+        rrect(c, -.089, -.071, .178, .132, .007); fill_line(c, C("f2dfc4"), w * .65)
+        _seam(c, (0, -.066), (0, .061), C("b3907a"), w)
+        for side in (-1, 1):
+            for i in range(3):
+                sy = -.041 + i * .027
+                _seam(c, (side * .018, sy), (side * .072, sy - .004), C("cab49e"), w * .52)
+    c.restore()
+
+
+def _draw_hold(c, ch, hold, x, y, Hs, f, lw, shoulders):
+    """Place grip centers in the same local space as the object and torso."""
+    contacts = {
+        "phone": (None, (.037, .046)),
+        "phone_out": (None, (.038, .045)),
+        "box": ((-.117, .096), (.117, .096)),
+        "cup": (None, (.078, .019)),
+        "book": ((-.082, .064), (.082, .064)),
+    }[hold]
+    hands = {}
+    for label, side, shoulder, offset in zip(("l", "r"), (-1, 1), shoulders, contacts):
+        if offset is not None:
+            hand = (x + offset[0] * Hs, y + offset[1] * Hs)
+            _carry_arm(c, ch, shoulder, hand, side, Hs, lw)
+            hands[label] = hand
+    _prop_shape(c, hold, x, y, Hs, -1 if f < 0 else 1, lw)
+    # The palm is beyond the cuff, overlapping the prop edge. For the cup
+    # the handle sits behind the palm and the wall remains visible.
+    for label, hand in hands.items():
+        side = -1 if label == "l" else 1
+        _mitten(c, ch, *hand, Hs, side * .34, grip=True)
+    return hands
 
 
 def _leg(c, ch, hip, ang, Hs, lw, side, sit=False):
@@ -169,14 +367,35 @@ def _leg(c, ch, hip, ang, Hs, lw, side, sit=False):
     th, sh_ = ang; L1, L2 = (.035 if sit else .162) * Hs, .162 * Hs
     kn = (hip[0] + math.sin(th) * L1, hip[1] + math.cos(th) * L1)
     an = (kn[0] + math.sin(th + sh_) * L2, kn[1] + math.cos(th + sh_) * L2)
-    tube(c, kn, an, .05 * Hs, ch.pants, lw)
+    return _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit)
+
+
+def _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+    pants = dark(ch.pants, shade)
+    shoes = dark(ch.shoes, shade)
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.new_path()
+    c.move_to(*(kn if sit else hip)); c.line_to(*kn); c.line_to(*an)
+    c.set_source_rgb(*dark(pants, .53)); c.set_line_width(.061 * Hs + 2 * lw); c.stroke_preserve()
+    g = cairo.LinearGradient(min(hip[0], kn[0], an[0]) - .031 * Hs, 0,
+                             max(hip[0], kn[0], an[0]) + .031 * Hs, 0)
+    g.add_color_stop_rgb(0, *mix(pants, (1, 1, 1), .12))
+    g.add_color_stop_rgb(.57, *pants); g.add_color_stop_rgb(1, *dark(pants, .27))
+    c.set_source(g); c.set_line_width(.061 * Hs); c.stroke()
     if sit:                                            # thigh points at the camera: show it as a knee ellipse
-        ell(c, kn[0], kn[1] - .01 * Hs, .04 * Hs, .036 * Hs); fill_line(c, mix(ch.pants, (1, 1, 1), .06), lw)
-    else: tube(c, hip, kn, .052 * Hs, ch.pants, lw)
+        ell(c, kn[0], kn[1] - .01 * Hs, .04 * Hs, .036 * Hs); fill_line(c, mix(pants, (1, 1, 1), .06), lw)
     # sneaker: rounded slab, toe toward `side`
     sw, shh = .12 * Hs, .052 * Hs
-    x0 = an[0] - sw / 2 + side * sw * .22
-    rrect(c, x0, an[1] - shh * .45, sw, shh, shh * .5); fill_line(c, ch.shoes, lw, C("a9a6ab"))
+    x0 = an[0] - sw / 2 + side * sw * .18
+    base = an[1] + shh * .68
+    c.new_path(); c.move_to(x0, base - shh * .22)
+    c.curve_to(x0, base - shh * 1.12, x0 + sw, base - shh * 1.12, x0 + sw, base - shh * .22)
+    c.curve_to(x0 + sw, base + shh * .1, x0, base + shh * .1, x0, base - shh * .22)
+    c.close_path()
+    leather = cairo.LinearGradient(0, base - shh, 0, base)
+    leather.add_color_stop_rgb(0, *mix(shoes, (1, 1, 1), .48))
+    leather.add_color_stop_rgb(1, *dark(shoes, .14))
+    c.set_source(leather); c.fill_preserve(); c.set_source_rgb(*C("494451")); c.set_line_width(lw); c.stroke()
     c.new_path(); c.move_to(x0 + sw * .1, an[1] + shh * .3); c.line_to(x0 + sw * .9, an[1] + shh * .3)
     c.set_source_rgba(.72, .70, .74, 1); c.set_line_width(lw); c.stroke()
     if ch.laces:
@@ -190,35 +409,109 @@ LAP = {"la": (.0, .5), "ra": (.0, -.5)}              # seated hands resting in t
 
 
 def draw_char(c, ch, x, y, Hs, p=None, t=0.):
-    """x, y = point between the feet on the floor; Hs = full height (feet → head top) in px"""
-    p = p or {}; lw = max(1.2, Hs * .0045)
-    y = y + p.get("bob", 0.)
+    """Draw at floor point (x, y) with standing height Hs.
+
+    A hold pose (phone, phone_out, box, cup, book) overrides the carrying
+    arm angles. Motion poses also support floor-relative ankle and hand
+    targets. The returned hands mapping keeps the l/r keys.
+    """
+    p = p or {}; lw = max(.65, Hs * .0042)
+    yaw = p.get("motion_yaw")
+    floor_x, floor_y = x, y
+    y += p.get("bob", 0.)
+    if yaw is not None:
+        x += Hs * p.get("root_x", 0.)
+        y += Hs * p.get("root_y", 0.)
     D = .30 * Hs * p.get("headk", 1.); R = D / 2
     sit = p.get("sit", False); drop = .127 * Hs if sit else 0.               # front-view sitting: upper body drops onto the seat
     feet = y; y = y + drop; hip_y = y - .36 * Hs; top_y = y - Hs + D - .015 * Hs   # measured: hem at .36 H above the floor
-    f = p.get("face", 0.)
+    f = p.get("face", 0.) if yaw is None else math.sin(yaw)
+    width = 1. if yaw is None else .62 + .38 * abs(math.cos(yaw))
+    front_detail = 1. if yaw is None else ease((math.cos(yaw) + .08) / .62)
     # contact shadow
-    c.save(); c.translate(x, feet + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
+    c.save(); c.translate(x if yaw is None else floor_x, (feet if yaw is None else floor_y) + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
     g.add_color_stop_rgba(0, 0, 0, 0, .28); g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .2 * Hs, 0, 7); c.fill(); c.restore()
-    hx, hy = x + p.get("hx", 0.), y - Hs + R
+    hx, hy = x + p.get("hx", 0.) + p.get("head_x", 0.) * Hs, y - Hs + R
     _hair(c, ch, hx, hy, R, f, front=False)
     # legs
-    hipsp = .052 * Hs
+    hipsp = .057 * Hs
     legs = lambda: (_leg(c, ch, (x - hipsp, hip_y), p.get("ll", (0, 0)), Hs, lw, -1 if f <= 0 else 1, sit),
                     _leg(c, ch, (x + hipsp, hip_y), p.get("rl", (0, 0)), Hs, lw, 1 if f >= 0 else -1, sit))
+    if yaw is not None:
+        order = _limb_order(yaw)
+        ankles = p.get("ankles") or _rest_ankles(yaw)
+
+        def legs():
+            for label in order:
+                side = -1 if label == "l" else 1
+                far = label == order[0]
+                hip = (x + side * .057 * Hs * math.cos(yaw), hip_y)
+                dx, dy = ankles[label]
+                ankle = (floor_x + dx * Hs, floor_y + dy * Hs)
+                bend = f + side * (1 - abs(f)) * .30
+                knee = _joint(hip, ankle, .162 * Hs, bend)
+                if "seat_contact" in p:
+                    # As the thighs settle, put the knees over the planted
+                    # ankles and at the same height as the supported hips.
+                    knee = _between(knee, (ankle[0], hip_y), p["seat_contact"])
+                toe = side * math.cos(yaw) * (1 - abs(f)) + f
+                _leg_shape(c, ch, hip, knee, ankle, Hs, lw, toe,
+                           shade=.21 * abs(f) if far else 0.)
     if not sit: legs()
     lean = p.get("lean", 0.)
     c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
     # far arm (behind body) when turned
-    tw_top, tw_bot = .2 * Hs, .215 * Hs
+    tw_top, tw_bot = .224 * Hs * width, .215 * Hs * width
     shL = (x - tw_top * .5, top_y + .05 * Hs); shR = (x + tw_top * .5, top_y + .05 * Hs)
     la = p.get("la", (-.05, .0)); ra = p.get("ra", (.05, .0))   # (upper, lower) rad from straight down; − = screen left
     arms_behind = []
-    if f > .3: arms_behind = ["l"]
-    if f < -.3: arms_behind = ["r"]
+    hold = p.get("hold")
+    holding = {
+        "phone": ("r",), "phone_out": ("r",), "box": ("l", "r"),
+        "cup": ("r",), "book": ("l", "r"),
+    }.get(hold, ())
+    if p.get("grip"):
+        holding = ()
+    if yaw is not None:
+        shL, shR = ((x + side * tw_top * .5 * math.cos(yaw),
+                     top_y + (.05 + p.get("shrug", 0.) * side) * Hs)
+                    for side in (-1, 1))
+        arms_behind = [_limb_order(yaw)[0]]
+    if yaw is None and f > .3: arms_behind = ["l"]
+    if yaw is None and f < -.3: arms_behind = ["r"]
+    arms_behind = [side for side in arms_behind if side not in holding]
     hands = {}
-    if "l" in arms_behind: hands["l"] = _arm(c, ch, shL, la, Hs, lw, False)
-    if "r" in arms_behind: hands["r"] = _arm(c, ch, shR, ra, Hs, lw, False)
+
+    def arm(label, shoulder, angles, front):
+        target = p.get("reach", {}).get(label)
+        if yaw is None:
+            return _arm(c, ch, shoulder, angles, Hs, lw, front)
+        if target is None:
+            wrist = _arm(c, ch, shoulder, angles, Hs, lw, front)
+            if label == p.get("pointing"):
+                angle = sum(angles)
+                tip = (wrist[0] + .059 * Hs * math.sin(angle),
+                       wrist[1] + .059 * Hs * math.cos(angle))
+                tube(c, wrist, tip, .022 * Hs, ch.head, lw * .55)
+            return _rotate_at(wrist, (x, hip_y), lean)
+        # Targets are measured from the standing floor point. Convert them
+        # to the torso's space so the grip stays put as the torso tilts.
+        hand = (floor_x + target[0] * Hs, floor_y + target[1] * Hs)
+        local = _rotate_at(hand, (x, hip_y), -lean)
+        sign = p.get("elbow", {}).get(label, -1 if label == "r" else 1)
+        elbow = _joint(shoulder, local, .157 * Hs, sign)
+        wrist = tuple(a + .11 * (b - a) for a, b in zip(local, elbow))
+        _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, front)
+        if label == p.get("grip"):
+            px, py = p["prop_center"]
+            c.save(); c.translate(*local); c.rotate(-lean)
+            _prop_shape(c, hold, px * Hs, py * Hs, Hs * p.get("prop_scale", 1.), 1, lw)
+            c.restore()
+        _mitten(c, ch, *local, Hs, 0, grip=label == p.get("grip"))
+        return hand
+
+    if "l" in arms_behind: hands["l"] = arm("l", shL, la, False)
+    if "r" in arms_behind: hands["r"] = arm("r", shR, ra, False)
     # hoodie body
     bot = hip_y + .02 * Hs
     c.new_path(); c.move_to(x - tw_top / 2, top_y + .05 * Hs)
@@ -228,32 +521,320 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
     c.line_to(x - tw_bot / 2 + .03 * Hs, bot); c.curve_to(x - tw_bot / 2 + .02 * Hs, bot, x - tw_bot / 2, bot, x - tw_bot / 2, bot - .02 * Hs)
     c.close_path()
     g = cairo.LinearGradient(x - tw_bot / 2, 0, x + tw_bot / 2, 0)
-    g.add_color_stop_rgb(0, *dark(ch.top, .1)); g.add_color_stop_rgb(.35, *ch.top); g.add_color_stop_rgb(1, *dark(ch.top, .06))
+    g.add_color_stop_rgb(0, *dark(ch.top, .14))
+    g.add_color_stop_rgb(.31, *mix(ch.top, (1, 1, 1), .105))
+    g.add_color_stop_rgb(.69, *ch.top); g.add_color_stop_rgb(1, *dark(ch.top, .19))
     c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(ch.top, .35)); c.set_line_width(lw); c.stroke()
     # hem band + pocket
     c.new_path(); c.move_to(x - tw_bot / 2 + lw, bot - .025 * Hs); c.line_to(x + tw_bot / 2 - lw, bot - .025 * Hs)
     c.set_source_rgba(*dark(ch.top, .3), .7); c.set_line_width(lw); c.stroke()
-    pk_t, pk_b = bot - .12 * Hs, bot - .04 * Hs
-    c.new_path(); c.move_to(x - tw_bot * .26, pk_t); c.line_to(x + tw_bot * .26, pk_t); c.line_to(x + tw_bot * .34, pk_b); c.line_to(x - tw_bot * .34, pk_b); c.close_path()
-    c.set_source_rgb(*dark(ch.top, .07)); c.fill_preserve(); c.set_source_rgba(*dark(ch.top, .3), .8); c.set_line_width(lw * .8); c.stroke()
+    pk_t, pk_b = bot - .13 * Hs, bot - .058 * Hs
+    c.new_path(); c.move_to(x - tw_bot * .30, pk_t + .012 * Hs)
+    c.curve_to(x - tw_bot * .15, pk_t - .005 * Hs, x + tw_bot * .15, pk_t - .005 * Hs,
+               x + tw_bot * .30, pk_t + .012 * Hs)
+    c.line_to(x + tw_bot * .24, pk_b); c.line_to(x - tw_bot * .24, pk_b)
+    c.close_path(); c.set_source_rgba(*dark(ch.top, .11), front_detail); c.fill()
     if sit: legs()
-    # head
-    glossy_ball(c, hx, hy, R, ch.head, shine_dir=1 if f >= 0 else -1)
-    # hood collar ring around the neck (in front of the head bottom)
-    c.new_path(); c.arc(hx, hy + R * .02, R * .98, math.pi * .22, math.pi * .78); c.arc_negative(hx, hy + R * .15, R * .78, math.pi * .72, math.pi * .28); c.close_path()
-    fill_line(c, dark(ch.top, .08), lw)
+    # Draw the collar underneath the sphere so its ends tuck behind the head.
+    ell(c, hx, hy + R * .87, R * .72, .035 * Hs)
+    fill_line(c, dark(ch.top, .17), lw, dark(ch.top, .48))
+    glossy_ball(c, hx, hy, R, ch.head)
     # drawstrings
+    if yaw is not None:
+        c.push_group()
     for sgn in (-1, 1):
         sx = x + sgn * .03 * Hs + f * .01 * Hs; sy = hy + R * .93
         c.new_path(); c.move_to(sx, sy); c.line_to(sx + sgn * .002 * Hs, sy + .07 * Hs); c.set_source_rgb(.96, .96, .97); c.set_line_width(lw * 1.3); c.stroke()
         rrect(c, sx - .005 * Hs, sy + .068 * Hs, .01 * Hs, .016 * Hs, .003 * Hs); fill_line(c, C("c9c9cf"), lw * .6, C("8a8a90"))
+    if yaw is not None:
+        c.pop_group_to_source(); c.paint_with_alpha(front_detail)
     _hair(c, ch, hx, hy, R, f, front=True)
-    _face(c, ch, hx, hy, R, p, t)
+    face_pose = dict(p, look=p.get("look", (.55, 1))) if hold == "phone" else p
+    _face(c, ch, hx, hy, R, face_pose, t)
     # near arms
-    if "l" not in arms_behind: hands["l"] = _arm(c, ch, shL, la, Hs, lw, True)
-    if "r" not in arms_behind: hands["r"] = _arm(c, ch, shR, ra, Hs, lw, True)
+    if "l" not in arms_behind and "l" not in holding: hands["l"] = arm("l", shL, la, True)
+    if "r" not in arms_behind and "r" not in holding: hands["r"] = arm("r", shR, ra, True)
+    if holding:
+        prop_x = x + .018 * Hs * f
+        prop_y = top_y + {"phone": .083, "phone_out": .134, "box": .151,
+                          "cup": .144, "book": .117}[hold] * Hs
+        if hold in ("phone", "phone_out", "cup"):
+            prop_x += {"phone": .027, "phone_out": .035, "cup": -.007}[hold] * Hs
+        if hold == "phone":
+            prop_y = max(prop_y, hy + R + .071 * Hs)
+        hands.update(_draw_hold(c, ch, hold, prop_x, prop_y, Hs, f, lw, (shL, shR)))
     c.restore()
+    if yaw is not None:
+        hx, hy = _rotate_at((hx, hy), (x, hip_y), lean)
     return {"head": (hx, hy, R), "hands": hands}
+
+
+# Motion poses use seconds or normalized progress, and distances in units
+# of standing height. The draw point stays on the floor throughout.
+_SOLE = .0385
+SEAT_HEIGHT = .27
+SEAT_DEPTH = .20
+SEAT_BACK_X = -.197
+
+
+def _rotate_at(point, pivot, angle):
+    dx, dy = (value - origin for value, origin in zip(point, pivot))
+    co, si = math.cos(angle), math.sin(angle)
+    return pivot[0] + dx * co - dy * si, pivot[1] + dx * si + dy * co
+
+
+def _joint(start, end, length, bend):
+    """Mid-joint of a two-link limb, with a signed perpendicular bend."""
+    dx, dy = (b - a for a, b in zip(start, end))
+    distance = math.hypot(dx, dy)
+    depth = math.sqrt(max(0., length ** 2 - (distance / 2) ** 2))
+    factor = bend * depth / max(distance, 1e-9)
+    return start[0] + dx / 2 + dy * factor, start[1] + dy / 2 - dx * factor
+
+
+def _limb_order(yaw):
+    return ("l", "r") if yaw >= 0 else ("r", "l")
+
+
+def _rest_ankles(yaw):
+    return {label: (side * .057 * math.cos(yaw), -_SOLE)
+            for label, side in (("l", -1), ("r", 1))}
+
+
+def _gait(t, speed, running, view, facing):
+    """speed scales cadence. Facing is -1 or +1. View is 'three_quarter' or 'profile'."""
+    if view not in ("three_quarter", "profile"):
+        raise ValueError("view must be three_quarter or profile")
+    direction = -1 if facing < 0 else 1
+    yaw = direction * (math.pi / 2 if view == "profile" else .65)
+    cycle = (12 if running else 14) / 30
+    duty = .39 if running else .56
+    stride = (.58 if running else .45) * math.sin(yaw)
+    travel = t * max(0., speed) / cycle
+    phase = travel % 1
+    bob = (.065 * (1 - math.cos(math.tau * (phase - duty / 2) * 2)) / 2
+           if running else .004 * math.sin(math.tau * phase) ** 2)
+    pose = {"motion_yaw": yaw, "ankles": {}, "root_y": -.026 - bob,
+            "lean": direction * (.26 if running else .035),
+            "travel": stride * travel, "stance": []}
+    for side, label, shift in ((-1, "l", 0.), (1, "r", .5)):
+        u = (phase + shift) % 1
+        swing = clamp((u - duty) / (1 - duty))
+        # Linear stance exactly cancels the corresponding world scroll.
+        # The swing's eased forward advance joins the stance at its velocity.
+        step = stride * (duty / 2 - u + ease(swing))
+        lift = (.153 if running else .067) * math.sin(math.pi * swing) ** 2
+        if running:
+            flight = clamp(((phase % .5) - duty) / (.5 - duty))
+            lift += .031 * math.sin(math.pi * flight) ** 2
+        pose["ankles"][label] = (side * .057 * math.cos(yaw) + step, -_SOLE - lift)
+        if u < duty:
+            pose["stance"].append(label)
+        pump = -direction * math.cos(math.tau * (u - duty * .1))
+        pose[label + "a"] = ((.53 if running else .35) * pump * abs(math.sin(yaw))
+                             + side * .08, direction * (.86 if running else .14))
+    if speed <= 0:
+        return {"motion_yaw": yaw, "travel": 0., "stance": ("l", "r")}
+    return pose
+
+
+def walk(t, speed=1., *, view="three_quarter", facing=1):
+    """Return a 14-frame walk stride at speed 1 and 30 fps."""
+    return _gait(t, speed, False, view, facing)
+
+
+def run(t, speed=1., *, view="three_quarter", facing=1):
+    """Return a running stride with a flight phase after each push-off."""
+    return _gait(t, speed, True, view, facing)
+
+
+def feet_lock(pose, height, x=0., *, camera_x=0.):
+    """Return screen root X. Use height * pose['travel'] as camera_x to follow.
+
+    For a fixed screen root, scroll ground features by -camera_x. The
+    stance soles then share the same motion as the ground features.
+    """
+    return x + height * pose.get("travel", 0.) - camera_x
+
+
+def sit_down(k):
+    """Sit facing right on a seat SEAT_HEIGHT * Hs above the floor."""
+    sink = ease((k - .08) / .92)
+    bow = math.sin(math.pi * sink)
+    # The top of the cushion supports the underside of the trouser tube.
+    hip_drop = .36 - SEAT_HEIGHT - .034
+    return {"motion_yaw": math.pi / 2, "root_x": -.133 * sink,
+            "root_y": hip_drop * sink, "lean": .34 * bow + .055 * sink,
+            "seat_contact": ease(sink),
+            "ankles": {"l": (.013, -_SOLE), "r": (.031, -_SOLE)},
+            "la": (.04, .38 * sink), "ra": (.08 + .12 * sink, .85 * sink)}
+
+
+def stand_up(k):
+    """Rise from the same chair and planted feet as sit_down."""
+    k = clamp(k)
+    pose = sit_down(1 - ease((k - .12) / .78))
+    preload = ease(k / .16) * (1 - ease((k - .23) / .38))
+    pose["lean"] += .24 * preload
+    return pose
+
+
+def _between(a, b, k):
+    return tuple(x + (y - x) * k for x, y in zip(a, b))
+
+
+def _pickup(k):
+    reach = ease((k - .04) / .40)
+    rise = ease((k - .54) / .43)
+    bend = reach - rise
+    low = (.117, -.079)
+    hand = _between((.066, -.370), low, reach)
+    hand = _between(hand, (.16, -.394), rise)
+    return {"motion_yaw": math.pi / 2, "root_y": .249 * bend,
+            "root_x": -.116 * bend, "lean": math.radians(41) * bend,
+            "ankles": {"l": (-.038, -_SOLE), "r": (.046, -_SOLE)},
+            "reach": {"r": hand, "l": _between((-.034, -.361), (-.038, -.224), bend)},
+            "elbow": {"l": -1},
+            "look": (.65, bend), "prop_contact": low}
+
+
+def pick_up(k):
+    """From k=.44 onward, the near hand carries a floor-level phone.
+
+    Before contact, draw the floor prop at prop_contact + (.032, .014)
+    from the floor origin, in units of standing height.
+    """
+    pose = _pickup(clamp(k))
+    if k >= .44:
+        pose.update(hold="phone", grip="r", prop_center=(.032, .014))
+    return pose
+
+
+def put_down(k):
+    """Lower the phone to the same contact location and release it."""
+    return pick_up(1 - clamp(k))
+
+
+def hand_off(k, giver, taker):
+    """Return (giver_pose, taker_pose) for floor anchors (x, y, height).
+
+    Place characters about .50 standing heights apart, facing each other.
+    The phone switches owners while both hands are on opposite edges.
+    """
+    gx, gy, gh = giver
+    tx, ty, th = taker
+    direction = 1 if gx < tx else -1
+    extended = ease(k / .42)
+    withdraw = ease((k - .58) / .42)
+    center = ((gx + tx) / 2, (gy + ty) / 2 - .49 * min(gh, th))
+    prop = _between((gx + direction * .21 * gh, gy - .42 * gh), center, extended)
+    prop = _between(prop, (tx - direction * .21 * th, ty - .42 * th), withdraw)
+    result = []
+    for x, y, h, toward, owns, reach in (
+        (gx, gy, gh, direction, k < .5, 1 - withdraw),
+        (tx, ty, th, -direction, k >= .5, extended),
+    ):
+        label = "r" if toward > 0 else "l"
+        # Reuse the giver's phone scale through the ownership change.
+        offset = toward * .030 * gh / h
+        contact = ((prop[0] - x) / h - offset, (prop[1] - y) / h)
+        target = contact if owns else _between((toward * .09, -.34), contact, reach)
+        pose = {"motion_yaw": toward * 1.37, "reach": {label: target},
+                "look": (toward * .8, .35)}
+        if owns:
+            pose.update(hold="phone", grip=label, prop_center=(offset, 0.), prop_scale=gh / h)
+        result.append(pose)
+    return tuple(result)
+
+
+def turn(k):
+    """Pivot front to right profile to back, moving one sole at a time."""
+    k = clamp(k)
+    yaw = math.pi * ease(k)
+    ankles = {}
+    for label, side, start in (("l", -1, 0.), ("r", 1, .5)):
+        half = clamp((k - start) * 2)
+        ankles[label] = (side * .057 * (1 - 2 * ease(half)),
+                         -_SOLE - .026 * math.sin(math.pi * half) ** 2)
+    lead = k + .26 * k * (1 - k)
+    return {"motion_yaw": yaw, "face_yaw": math.pi * ease(lead), "ankles": ankles,
+            "look": (math.sin(math.pi * ease(lead + .05)), 0.)}
+
+
+def jump(k):
+    """Grounded preload, quick extension, flight, compression and recovery."""
+    k = clamp(k)
+    crouch = ease(k / .21) - ease((k - .21) / .09)
+    rise = clamp((k - .30) / .30)
+    fall = clamp((k - .60) / .13)
+    height = .29 * (1 - (1 - rise) ** 2 - fall ** 2)
+    land = ease((k - .73) / .07) - ease((k - .80) / .20)
+    arm = ease((k - .10) / .25) - ease((k - .68) / .28)
+    tuck = .052 * height / .29
+    pose = {"motion_yaw": .28, "root_y": .104 * crouch - height + .124 * land,
+            "lean": .15 * crouch + .22 * land,
+            "la": (-.09 - 2.37 * arm - .88 * land, -.24 * arm),
+            "ra": (.09 + 2.37 * arm + .88 * land, .24 * arm)}
+    pose["ankles"] = {side: (x, y - height - tuck)
+                      for side, (x, y) in _rest_ankles(pose["motion_yaw"]).items()}
+    return pose
+
+
+def wave(t):
+    """A raised hand with a 20-frame forearm wave."""
+    crest = math.sin(math.tau * t * 1.5)
+    return {"motion_yaw": 0., "ra": (1.35, 1.06 + .38 * crest), "emo": "smile"}
+
+
+def point(dir):
+    """Point to screen left (-1) or right (+1)."""
+    facing = 1 if dir >= 0 else -1
+    label = "ra" if facing > 0 else "la"
+    return {"motion_yaw": .56 * facing, label: (1.46 * facing, .10 * facing),
+            "look": (facing, 0.), "pointing": label[0]}
+
+
+def hug(k):
+    """Return two poses for equal-height actors starting .51 Hs apart."""
+    close = ease((k - .07) / .53)
+    wrap = ease((k - .20) / .52)
+    poses = []
+    for direction in (1, -1):
+        yaw = direction * 1.18
+        near, far = _limb_order(yaw)[::-1]
+        ankles = _rest_ankles(yaw)
+        step = clamp(k / .46)
+        x, y = ankles[near]
+        ankles[near] = (x + direction * .116 * ease(step),
+                         y - .034 * math.sin(math.pi * step) ** 2)
+        poses.append({
+            "motion_yaw": yaw, "root_x": direction * .116 * close,
+            "head_x": -direction * .038 * wrap,
+            "lean": direction * .057 * wrap, "emo": "smile", "ankles": ankles,
+            "reach": {
+                near: _between((direction * .10, -.34),
+                               (direction * .363, -.54 - .041 * direction), wrap),
+                far: _between((-direction * .06, -.34),
+                              (direction * .278, -.58 + .036 * direction), wrap),
+            },
+        })
+    return tuple(poses)
+
+
+def cry_shake(t):
+    """Uneven shoulder pulses over planted feet, with the existing cry face."""
+    pulse = math.sin(math.tau * t * 4.1) * (.55 + .45 * math.sin(math.tau * t * 1.4) ** 2)
+    return {"motion_yaw": .09, "shrug": .005 * pulse, "head_x": .0027 * pulse,
+            "lean": .015 + .009 * pulse, "emo": "cry", "mouth": .55 + .32 * pulse,
+            "look": (0., .7)}
+
+
+def laugh_bounce(t):
+    """Four-frame bob with hands near the belly and soles on the ground."""
+    bob = .5 - .5 * math.cos(math.tau * t * 7.5)
+    return {"motion_yaw": .12, "root_y": .017 * bob, "lean": .073 * bob,
+            "reach": {"l": (-.068, -.457 + .012 * bob), "r": (.070, -.455 + .012 * bob)},
+            "elbow": {"l": -1, "r": 1}, "emo": "laugh", "mouth": .6 + .4 * bob}
 
 
 # ---------- speech bubble (MOTION_STUDY rule 8) ----------

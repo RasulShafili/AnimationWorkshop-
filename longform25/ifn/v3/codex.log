@@ -1,0 +1,2562 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a25ad2-a832-7d71-a259-089469ba7958
+--------
+user
+Read AGENTS.md, .claude/skills/story-longform/SKILL.md section 3, and refs_watch/ifnation/MOTION_STUDY_eLr.md (all of it: it has frame-measured motion numbers). Also look at refs_watch/ifnation/motion_climb.png and motion_talk.png.
+GOAL: IFNation-level MOTION for our characters in longform25/ifn/ifnlib.py (just upgraded with faces and held props, keep all of it and all old signatures). The owner says our movement mechanics are not good enough yet.
+Study real motion in refs_watch/ifnation/hd_eLr.mp4: extract short frame sequences (ffmpeg -v error) of walking, running, sitting down, standing up, picking something up, handing an object over, turning around, jumping, hugging and crying into longform25/ifn/v3/ref/. Measure what the body does frame by frame.
+ADD to ifnlib.py a motion layer (new module functions; draw_char stays the drawing core):
+- walk(t, speed) and run(t, speed) cycles that return pose dicts. Use correct leg/arm counter-swing, body bob, and lean for the run, front 3/4 view AND side (profile) view. Add a profile body drawing if needed: head features at the facing edge, one visible eye, arms and legs overlapping correctly with the far limbs darker and behind.
+- sit_down(k) / stand_up(k) transitions (k 0..1) onto a chair seat height. Feet stay planted, no sliding.
+- pick_up(k) (bend, reach the floor, rise with the object in hold) and put_down(k).
+- hand_off(k, giver, taker): the object travels from one character's hands to the other's, and nothing floats.
+- turn(k) from front to side to back.
+- jump(k) with anticipation squash, air and landing squash. wave(t), point(dir), hug(k) for two characters, cry_shake(t) shoulder shake, laugh_bounce(t).
+- Feet-lock helper so that walking over a scrolling background has no foot sliding.
+Write longform25/ifn/v3/motion_demo.py that renders each motion as a short clip (1920x1080, 30 fps, plain light background with a floor line) into longform25/ifn/v3/out/*.mp4. Also make ONE contact sheet per motion (8 frames in a row, max 1600 px wide) into v3/out/sheet_<motion>.png, and a side-by-side sheet against your reference frames where one exists.
+Look at every sheet yourself. Fix foot sliding, limbs bending the wrong way, arms through the body, floating objects, and popping between frames. Iterate at least 2 rounds. Re-run longform25/ifn/test_clip.py and longform25/ifn/v2/compare.py to check that nothing broke. Report as AGENTS.md says, with a table: motion name, function, how it compares to the reference, known problems.
+codex
+I’ll read the workspace rules and motion study, then inspect the reference frames and drawing core. I’ll use the story-longform and cartoon-longform skills for the applicable visual and QA rules.
+exec
+/bin/bash -lc "git status --short
+ls -lh refs_watch/ifnation
+ls longform25/ifn
+rg -n '"'^#|''^def '"' AGENTS.md .claude/skills/{story-longform,cartoon-longform}/SKILL.md longform25/ifn/ifnlib.py
+cat refs_watch/ifnation/MOTION_STUDY_eLr.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+ M longform25/ifn/ifnlib.py
+?? longform25/ifn/ifnlib_v1_backup.py
+?? longform25/ifn/v2/
+?? longform25/ifn/v3/
+?? longform25/invisible/
+total 452M
+-rw-rw-r-- 1 rasul rasul  30M Dec  8 14:09 0rHYKfTOsbQ.mp4
+-rw-rw-r-- 1 rasul rasul 6.1K Dec  8 14:02 0rHYKfTOsbQ_anim.md
+-rw-rw-r-- 1 rasul rasul  11K Dec  8 14:03 0rHYKfTOsbQ_story.md
+-rw-rw-r-- 1 rasul rasul  20K Dec  8 15:31 MOTION_STUDY_eLr.md
+-rw-rw-r-- 1 rasul rasul  28K Dec  8 16:04 STORY_STUDY.md
+-rw-rw-r-- 1 rasul rasul  23K Dec  8 15:34 VISUAL_STUDY_2videos.md
+drwxrwxr-x 3 rasul rasul 4.0K Dec  8 15:41 audio
+-rw-rw-r-- 1 rasul rasul 2.6K Dec  8 14:55 audio_eLr.md
+-rw-rw-r-- 1 rasul rasul 4.4K Dec  8 15:03 channel.txt
+-rw-rw-r-- 1 rasul rasul 7.9K Dec  8 14:52 eLrSzj40jZo_anim.md
+-rw-rw-r-- 1 rasul rasul  11K Dec  8 14:54 eLrSzj40jZo_story.md
+-rw-rw-r-- 1 rasul rasul 389M Dec  8 15:10 hd_eLr.mp4
+-rw-rw-r-- 1 rasul rasul  25M Dec  8 14:10 l0Gt0eASF6s.mp4
+-rw-rw-r-- 1 rasul rasul  475 Dec  8 14:25 l0Gt0eASF6s_anim.md
+-rw-rw-r-- 1 rasul rasul 9.4K Dec  8 14:40 l0Gt0eASF6s_story.md
+-rw-rw-r-- 1 rasul rasul  518 Dec  8 15:51 log_0rHYKfTOsbQ.txt
+-rw-rw-r-- 1 rasul rasul  506 Dec  8 15:35 log_3fs_x_8wfDY.txt
+-rw-rw-r-- 1 rasul rasul  515 Dec  8 15:49 log_WgOhxYRFGK8.txt
+-rw-rw-r-- 1 rasul rasul  517 Dec  8 15:42 log__IKpCcLpFYc.txt
+-rw-rw-r-- 1 rasul rasul  519 Dec  8 15:05 log_cPw3qkLoPjQ.txt
+-rw-rw-r-- 1 rasul rasul  511 Dec  8 15:30 log_kuxFWTbfpso.txt
+-rw-rw-r-- 1 rasul rasul  527 Dec  8 15:57 log_l0Gt0eASF6s.txt
+-rw-rw-r-- 1 rasul rasul  523 Dec  8 15:12 log_oE5xwXs1Hps.txt
+drwxrwxr-x 2 rasul rasul 4.0K Dec  8 15:11 meas
+-rw-rw-r-- 1 rasul rasul 1.6M Dec  8 14:08 motion_climb.png
+-rw-rw-r-- 1 rasul rasul 1.8M Dec  8 14:08 motion_talk.png
+-rw-rw-r-- 1 rasul rasul 1.4K Dec  8 14:00 q_anim.txt
+-rw-rw-r-- 1 rasul rasul  619 Dec  8 14:00 q_story.txt
+-rw-rw-r-- 1 rasul rasul 1.9M Dec  8 14:10 sheet_0rHYKfTOsbQ.png
+-rw-rw-r-- 1 rasul rasul 1.7M Dec  8 14:11 sheet_l0Gt0eASF6s.png
+drwxrwxr-x 2 rasul rasul 4.0K Dec  8 15:03 thumbs
+-rw-rw-r-- 1 rasul rasul 2.2M Dec  8 15:03 thumbs_grid.png
+-rw-rw-r-- 1 rasul rasul   72 Dec  8 15:03 top.txt
+NOTES.md
+__pycache__
+ifnlib.py
+ifnlib_v1_backup.py
+out
+test_clip.py
+test_night.py
+test_track.py
+v2
+v3
+longform25/ifn/ifnlib.py:16:def C(h, a=None):
+longform25/ifn/ifnlib.py:21:def mix(a, b, t): return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))
+longform25/ifn/ifnlib.py:22:def dark(col, t=.25): return mix(col, (0, 0, 0), t)
+longform25/ifn/ifnlib.py:23:def clamp(x, a=0., b=1.): return max(a, min(b, x))
+longform25/ifn/ifnlib.py:24:def ease(t): t = clamp(t); return t * t * (3 - 2 * t)
+longform25/ifn/ifnlib.py:27:def rrect(c, x, y, w, h, r):
+longform25/ifn/ifnlib.py:33:def fill_line(c, col, lw, line_col=None, a=1.):
+longform25/ifn/ifnlib.py:38:def ell(c, x, y, rx, ry, rot=0.):
+longform25/ifn/ifnlib.py:42:def tube(c, p0, p1, w, col, lw):
+longform25/ifn/ifnlib.py:49:def glossy_ball(c, x, y, r, base=(.105, .094, .125), rim=True, shine_dir=1, lw=None):
+longform25/ifn/ifnlib.py:83:def _hair(c, ch, hx, hy, R, f, front):
+longform25/ifn/ifnlib.py:111:def _face(c, ch, hx, hy, R, p, t):
+longform25/ifn/ifnlib.py:212:def _arm(c, ch, sh, ang, Hs, lw, front):
+longform25/ifn/ifnlib.py:223:def _seam(c, start, end, col, width):
+longform25/ifn/ifnlib.py:228:def _sleeve(c, ch, sh, el, wr, Hs, lw, front):
+longform25/ifn/ifnlib.py:253:def _mitten(c, ch, x, y, Hs, angle, grip=False):
+longform25/ifn/ifnlib.py:259:def _carry_arm(c, ch, shoulder, contact, side, Hs, lw):
+longform25/ifn/ifnlib.py:267:def _prop_shape(c, hold, x, y, h, turn, lw):
+longform25/ifn/ifnlib.py:323:def _draw_hold(c, ch, hold, x, y, Hs, f, lw, shoulders):
+longform25/ifn/ifnlib.py:347:def _leg(c, ch, hip, ang, Hs, lw, side, sit=False):
+longform25/ifn/ifnlib.py:387:def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+longform25/ifn/ifnlib.py:478:# ---------- speech bubble (MOTION_STUDY rule 8) ----------
+longform25/ifn/ifnlib.py:479:def bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+longform25/ifn/ifnlib.py:509:# ---------- upgrade / power effect (MOTION_STUDY rule 12) ----------
+longform25/ifn/ifnlib.py:513:def power_disc(c, x, y, k, new_draw=None, old_draw=None, max_r=600, s=1.):
+longform25/ifn/ifnlib.py:534:def sparkles(c, x, y, k, n=7, spread=120, seed=3):
+longform25/ifn/ifnlib.py:546:# ---------- frame helpers ----------
+longform25/ifn/ifnlib.py:547:def surf(w, h): return cairo.ImageSurface(cairo.FORMAT_ARGB32, int(w), int(h))
+longform25/ifn/ifnlib.py:550:def to_pil(sf):
+longform25/ifn/ifnlib.py:555:def from_pil(im):
+longform25/ifn/ifnlib.py:561:def vignette(im, corner=.85):
+longform25/ifn/ifnlib.py:569:def push_cam(k, n, rate=.03, fps=30, cx=W / 2, cy=H / 2):
+.claude/skills/cartoon-longform/SKILL.md:9:# Cinematic 2D long-form — how we make it
+.claude/skills/cartoon-longform/SKILL.md:14:## 0. Rules that never change
+.claude/skills/cartoon-longform/SKILL.md:22:## 1. Story recipe (from the 4.7M-view reference + our own Part 1)
+.claude/skills/cartoon-longform/SKILL.md:33:## 2. Shot design (what the reference does better — follow it)
+.claude/skills/cartoon-longform/SKILL.md:44:## 3. Animation rules (each one is a bug we actually shipped once)
+.claude/skills/cartoon-longform/SKILL.md:57:## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+.claude/skills/cartoon-longform/SKILL.md:90:## 4. Engine API (src/engine, src/chars) — see longform/hearing-100x
+.claude/skills/cartoon-longform/SKILL.md:102:## 5. Audio
+.claude/skills/cartoon-longform/SKILL.md:111:## 6. Render, assemble, QA
+.claude/skills/cartoon-longform/SKILL.md:131:## 7. Publishing
+.claude/skills/cartoon-longform/SKILL.md:146:## 8. Engine backlog (do these to close the gap with the reference)
+.claude/skills/cartoon-longform/SKILL.md:151:## 9. Lessons 2026-11-14 (after hearing-100x got 21 views in 36 h)
+.claude/skills/cartoon-longform/SKILL.md:175:## 10. Lessons 2026-11-15 (zombie-us)
+.claude/skills/cartoon-longform/SKILL.md:195:## 11. Lessons 2026-11-16 (ice-age)
+.claude/skills/cartoon-longform/SKILL.md:212:## 12. Robots — skeleton rig (learned 2026-11-17, for an "AI turns against us" story)
+.claude/skills/cartoon-longform/SKILL.md:236:## 13. Lessons 2026-11-17 (ai-takeover)
+.claude/skills/cartoon-longform/SKILL.md:247:## 14. Physical-logic checklist (owner 2026-11-17: "every scene has errors; fix them yourself")
+.claude/skills/cartoon-longform/SKILL.md:263:## 15. Watching reference videos (2026-11-18)
+.claude/skills/cartoon-longform/SKILL.md:273:## 9. The 2.5D engine (2026-11-25, owner: "never seen such a beautiful video") — DEFAULT for new long videos
+.claude/skills/cartoon-longform/SKILL.md:282:### 2.5D lessons from rain_365 (2026-11-25)
+.claude/skills/cartoon-longform/SKILL.md:292:### 2.5D lessons from adults_gone (2026-11-26)
+.claude/skills/cartoon-longform/SKILL.md:306:### Owner's 25-screenshot review of adults_gone (2026-11-26 evening) — rules for every new film
+.claude/skills/cartoon-longform/SKILL.md:337:### 2.5D lessons from mafia_baby (2026-11-27, built unattended start to finish)
+.claude/skills/cartoon-longform/SKILL.md:362:### Owner review of mafia_baby (2026-11-27): "the same errors again, position and placement in almost every scene"
+.claude/skills/cartoon-longform/SKILL.md:388:### Owner review #2 of mafia_baby (2026-11-27 night): 28 timestamps, "details extremely low, many errors"
+.claude/skills/cartoon-longform/SKILL.md:410:## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+.claude/skills/cartoon-longform/SKILL.md:423:## Owner's 50-error list (discipline, 2026-11-28) — check these BEFORE saying "done"
+.claude/skills/cartoon-longform/SKILL.md:434:## Reference style "Infinite IQ" — the HOUSE STYLE since 2026-11-29 (owner: "artıq belə edəcəyik")
+.claude/skills/cartoon-longform/SKILL.md:451:### iq_alien QA lessons (2026-12-03) — check these too
+.claude/skills/cartoon-longform/SKILL.md:463:### iq_alien owner review (2026-12-03), 10 errors
+.claude/skills/cartoon-longform/SKILL.md:479:## Pipeline for 2–3 long videos a day (built 2026-12-03 on "frozen") — USE THIS ORDER
+.claude/skills/cartoon-longform/SKILL.md:537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+.claude/skills/cartoon-longform/SKILL.md:548:### seeiq build lessons (2026-12-06)
+.claude/skills/cartoon-longform/SKILL.md:566:## Lessons from timecoin (2026-12-07)
+.claude/skills/cartoon-longform/SKILL.md:575:## Lessons from asleep (2026-12-07)
+.claude/skills/cartoon-longform/SKILL.md:585:## Lessons from strength (2026-12-07)
+.claude/skills/cartoon-longform/SKILL.md:595:## Lessons from strength (2026-12-08)
+AGENTS.md:1:# AGENTS.md — rules for Codex in this workspace
+AGENTS.md:6:## Channel and format
+AGENTS.md:14:## Look rules you must keep
+AGENTS.md:23:## Working rules
+.claude/skills/story-longform/SKILL.md:6:# Story long-form (IFNation craft) — the house format
+.claude/skills/story-longform/SKILL.md:18:## 1. Numbers
+.claude/skills/story-longform/SKILL.md:25:## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+.claude/skills/story-longform/SKILL.md:43:## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+.claude/skills/story-longform/SKILL.md:53:## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+.claude/skills/story-longform/SKILL.md:59:## 5. Sets, light, graphics
+.claude/skills/story-longform/SKILL.md:76:## 6. Story — follow `refs_watch/ifnation/STORY_STUDY.md` §10 "SCRIPT RECIPE v1" (word targets + 20-item checklist)
+.claude/skills/story-longform/SKILL.md:96:## 7. Audio (measured on separated stems, `refs_watch/ifnation/audio/`)
+.claude/skills/story-longform/SKILL.md:107:## 8. Thumbnails (differ from the video art)
+.claude/skills/story-longform/SKILL.md:113:## 9. Engine: `longform25/ifn/ifnlib.py`
+.claude/skills/story-longform/SKILL.md:124:## 10. Lean film engine (first used on grandma, 2026-12-08)
+# Motion study: IFNation "Upgrade Anything to the Million-Dollar Version" (eLrSzj40jZo)
+
+Source: `hd_eLr.mp4`, 1920x1080, 30 fps, 1215.9 s, 36,473 frames, 340 shots (mean 3.58 s, median 3.23 s, 16.8 cuts/min).
+Method: ffmpeg contact sheets, then numpy measurements: frame differences, colour-mask centroid tracking (yellow hoodie, pink ring), phase correlation + scale search for camera moves, SAD band matching for parallax, white-pixel counts for blinks. Scripts are in `/tmp/claude-1000/-home-rasul/c53f17ec-10e7-453f-a888-afffc1a2ad77/scratchpad/motion1/`.
+Labels: **[M]** = measured, **[V]** = seen on contact sheets, **[I]** = inferred. Pixel values are 1080p unless marked.
+
+---
+
+## 0. Global facts
+- **[M] Animated on 1s everywhere.** In every action I tracked (walk, jump, mouth, ring), the pose changes on every frame and moves smoothly between poses. There is no stepped 2s/3s timing. This is puppet animation driven by curves.
+- **[M] Very few true holds.** 4.1 % of all frames are exact repeats of the previous frame (mean diff < 0.05). 23 % are near-static (< 0.3). Only 24 exact holds last ≥ 15 frames and 11 last ≥ 30 frames. The longest is 55 frames (9:56). Something is almost always moving, and most of that movement is the camera push (section 7).
+- **[M] All 340 shot changes are hard cuts.** None are dissolves, and no frame drops below luminance 10, so there are no fades to black.
+
+## 1. Walk / run
+**Gym mile, hero walking toward camera, 1:47.9–1:49.4 [M]** (yellow-mask tracking at 960 px, values doubled for 1080p):
+- **Stride:** the arm-swing width minima fall at 108.400, 108.633, 108.867, 109.100 and 109.333 s, which is **7 frames per step and 14 frames per full stride** (≈ 4.3 steps/s). The cycle is perfectly regular, so it is a looped cycle.
+- **Arms swing:** the hoodie-plus-arms width oscillates 136 ↔ 160 px, i.e. each arm swings about ±12 px sideways in this front view. **[V]** The arms swing opposite to the legs.
+- **Body bob:** the hoodie top moves 194 ↔ 195 px at 960, about **2 px at 1080p, almost none**. Lateral sway is also ±2 px, once per step.
+- **Camera:** the hero stays fixed on screen (cx 415–417 at 960) while the camera trucks with him. The diagonal lane line travels ≈ 490 px/s, the cones (a little further away) ≈ 330 px/s, the far bleachers slower still, and the sky 0. This is true multi-plane parallax. Before locking onto him the camera eases in over ≈ 0.3 s (hero cx 342 → 417 at 960 between 107.90 and 108.20).
+- **Feet:** they never slide visibly, because the camera speed matches the cycle. **[V]** The feet alternate in a scissor pattern, and the legs stay as rigid tubes with only a slight bend.
+- **Feet close-up 1:35.3–1:37.6 [V]:** this is walking in place with the camera locked. The flapping left sole lifts with each step, about 5–6 frames per step. Background kids walk past heavily blurred (see 10). **[V]** The wide gym shot 1:44.5 shows ~20 small runners moving as a group under a slow lateral camera move.
+
+## 2. Climb / jump / fall
+**Climb into van window, 0:09.1–0:10.7 [M]** (yellow tracking):
+- 9.10–9.43: standing hold (10 frames).
+- 9.43–9.63: **arms shoot up in 6 frames and overshoot.** Width goes 66 → 135 → settles at 71 by 9.83 s.
+- 9.70–9.83: the body stretches up 76 px in 4 frames. This is the anticipation.
+- 9.83–10.13: hold, 9 frames.
+- 10.13–10.63: **the jump rises 140 px in 15 frames with ease-out.** Per-frame rise (×2 px) goes 18, 26, 24, 22, 18, 14, 10, 7, so it is fast at takeoff and slows near the top.
+- ≈ 10.70: hard cut to the "legs kicking in window" shot. The legs alternate open and closed, about 6 frames per kick **[V]**, while the camera pushes in ≈ 0.75 % per 6 frames (≈ 3.8 %/s) **[M]**.
+
+**Jump off the stage, 17:36–17:38.7 [M]:** after a hard cut the hero throws both arms up, and the yellow top rises 210 px in 9 frames (1057.40 → 1057.70, decelerating). At the apex the camera cuts to a lower angle (≈ 1057.77). He falls in about 3 frames, lands in a **squash pose** (arms out, body low), then **recovers to standing in 10 frames with ease-out** (1057.90 → 1058.23). After that there is a 0.4 s near-hold.
+
+**Prop fall, glass box 17:29.6 [V]:** the box enters from the top of frame on an arc, rotates ≈ 30°, levels out and lands in ≈ 12 frames. There is no bounce. The breakage is shown in the next shot as shards on the grass.
+
+## 3. Dialogue
+**"Why are there stars in my car?" 0:50.9–0:53.7 [M]:**
+- **Bubble entry:** the bubble appears on the first frame of the shot and pops in with overshoot. Its white width goes 552 → 621 → 649 → 651 → 641 → 633 px: **87 % → 103 % → 100 % in 6 frames (0.2 s)**, a back-ease scale-in.
+- **Bubble shape:** a white rounded rectangle, ≈ 633×170 px, sized for the **full final text from frame 1**, with a straight wedge tail pointing at the speaker's mouth. Text is bold black sans, ≈ 26 px cap height, centred per line.
+- **Text reveal:** whole words appear, synced to the voice. The words land at 50.95 ("Why"), 51.28 ("are"), 51.48 ("there"), 51.68 ("stars"), 52.15 ("in"), 52.21 ("my") and ≈ 52.6 ("car?"). That is about one word every 0.2 s on this fast line, and the gaps follow the voice's pauses. Words are revealed in place, and the line wraps to its final layout. There is no letter-by-letter typing.
+- **Bubble exit:** the bubble stays until the hard cut. The 18:14 shot ("I said not yet.") works the same way: a small bubble top-left, one word at a time, held until the cut.
+- **Mouth:** the mouth's red-pixel area cycles 500 ↔ 950 px² and changes on almost every frame. The open/close period is **≈ 4 frames (≈ 7.5 Hz)**, with smooth in-betweens. The mouth closes to a small shape during the 0.37 s pause (frames 47–57). It is a single oval mouth that scales open and closed; I saw no separate phoneme shapes. **[V]**
+- **Head:** **[V]** no head bob while talking. The eyes act instead: half-lidded and unimpressed for 17 frames, then they snap wide open in shock on "in my car" (in about 1–2 frames).
+
+## 4. Idle
+- **[M] Standing characters can be completely frozen.** In the "three Walmarts" car shot (1:53–1:56), whole stretches have a frame difference of exactly 0.0 for 1.3 s, with characters in view. Exact holds of 1–1.8 s also occur at 4:30, 6:07, 9:56 and 17:27.
+- **[M] Torsos do not breathe.** Tracking the hero standing at 1:49.6–1:52.8 showed no periodic height change. The only change was a steady 13 % growth from the camera push.
+- **Blinks [M]:** a blink at 19:30.13 lasts 5 frames: half-closed, closed line, closed, half-closed, open. The blink at 1:51.0 is a 3-frame dip. Blinks are **rare**: my detector found ~2 real blinks in ~28 s of close and mid shots, i.e. about one per 5–15 s per character.
+- **[V]** Life in "idle" shots comes from small acting moves instead: a head turn, a lean toward the other character, a hand gesture, and the constant camera push.
+
+## 5. Eye acting
+- **Design [V]:** two white ovals with a thin dark outline and round black pupils, placed on the front of the black glossy ball. There are no eyebrows. The upper lid is cut flat at an angle for moods.
+- **Looking / turning [V]:** to turn the head, the eye pair **slides across the sphere surface** (1:50.9: the hero's eyes travel from his right side to front-centre in about 6–8 frames) and gets narrower near the silhouette edge. The pupils shift inside the whites in 2–4 frames before the head follows.
+- **Shapes [V]:**
+  - Shock: the whites grow about 20 % and the pupils shrink to dots (0:52.2, 17:38).
+  - Unimpressed: flat upper lid covering about half the eye (0:50.9).
+  - Happy/laughing: closed "^" arcs, a wide open mouth and pink cheek blush (0:12 crowd).
+  - Worried: wavy mouth line with pupils low (17:38 landing).
+  - Sad: lids slanted down toward the outside, pupils low, mouth an inverted "u".
+  - Crying (18:12): the whites get a blue-tinted lower half, **two blue tear streams** run from the lower lids down the face, and the open mouth is red with a visible tongue. The crier stays almost still; the distress is carried by the face, not the body.
+- **Night/tense [V]:** the eye whites go blue-grey under the moonlight grade (10:28 bathtub), and the eyes become the brightest thing in a dark frame.
+
+## 6. Upgrade ("million-dollar") effect
+The effect is **not** a cut, dissolve or flash. It is a **pulse ring followed by a circular iris wipe** that reveals the upgraded art.
+
+**Van interior, 0:31.0 [M]** (pink-rim tracking; r = radius at 1920 width):
+- **Frames 0–4 (31.017–31.150), pulse:** a white dot appears with a thin pink ring around it. The ring expands r 60 → 124 px with deceleration while fading out.
+- **Frames 5–16 (31.183–31.55), reveal wipe:** a new disc grows from the touch point. It has a **thick hot-pink rim plus a translucent gold band inside the rim**. Its radius goes 58, 79, 104, 132, 163, 198, 236, 278, 323, 352, 372 px. Per-frame growth (41, 50, 56, 62, 70, 76, 84, 90) is **ease-in, about 6 px/frame² of constant acceleration**, until the rim leaves the frame. Inside the disc the upgraded art is already final.
+- **Frames 17–27, cleanup:** the rim residue on the frame edge fades out. The whole effect, from the first dot until it is clear, takes **≈ 27 frames (0.9 s)**. The wipe alone takes 16 frames.
+- **Ceiling stars, 0:33.57 [M]:** the same iris wipe, with r 37 → 200 px in about 17 frames, decelerating this time, revealing a black starfield. Stars then twinkle in.
+- **Pencil, 1:08.4 [V]:** for long objects the wipe becomes **a pink band that travels along the object** from the hand to the tip in ≈ 7 frames. Then 4–5 frames of gold sparkle bits fly off the tip.
+- **Ice pop 1:24.3, sneakers 1:37.9 [M]:** these are short ring pulses (r 47 → 284 px in 5 frames). Then a 4-point ✦ sparkle glints on the object for ≈ 1 s (gold star on the shoe at 1:41).
+- **Bunk bed, 2:02.4 [M]:** a full-frame wipe with r 59 → 453 px in ≈ 11 frames.
+- **Christmas tree, 8:01.8 [V]:**
+  - The tree upgrade is set up by a separate close-up: a hand pulls a lever, and an indicator lamp changes from red to green.
+  - A pink ring appears at the hand and the gold/pink arc sweeps up the tree in ≈ 0.4 s.
+  - Then **bloom** (a soft white glow on the star, radius ~150 px) and ✦ sparkles twinkling for ~2 s. The crowd's arms go up on the same beat.
+
+## 7. Camera
+**30 random shots, classified by measured scale and shift at start, middle and end [M]:**
+
+| Class | Count | Shots |
+|---|---|---|
+| Slow push-in | **16** | 1:31, 2:01, 2:33, 2:37, 3:30, 4:14, 7:14, 9:51, 12:50, 13:16, 17:05, 17:29, 17:46, 17:57, 19:28, 20:07 |
+| Pull-out | **4** | 1:00, 1:14, 6:16, 19:24 |
+| Pan / truck / follow | **8** | 1:35, 1:53, 2:23, 6:40, 11:22, 12:13, 15:47, 16:41 |
+| Locked | **2** | 1:33, 13:01 |
+
+So **≈ 93 % of shots have a moving camera**.
+
+- **Push-in [M]:** typically **+1 to +4 % scale per second**, sometimes +6–10 %/s for emphasis (2:31, 3:30). It is **ease-in-out**: at 1:49.6–1:52.8 the frame difference ramps 0.7 → 1.95 → 0.3, and total scale grows 13 % over 3.1 s. Pushes are centred on the subject.
+- **Pan / truck [M]:**
+  - Follow truck: 456–490 px/s (gym walk).
+  - Slow stadium pan or tilt: **120 px/s, linear** (17:13 and 17:18).
+  - Night street pan: about 145 px/s on the near trees (6:40).
+  - Opening (0:00–0:03.3): follows the van, decelerating from ~500 px/s to 0 (ease-out). This one is low confidence because the moving van dominates the measurement.
+- **Shake [M]:** used once in the sampled material: the rock through the window (13:14.6). It lasts **8 frames, alternating, decaying**: offsets +8, −12, +12, −4, +4, −4, +4, 0 px. There is no shake on the stadium stampede; it uses a pan plus crowd motion instead.
+
+## 8. Transitions and time devices
+- **[M] 100 % hard cuts.** There are 6 apparent "soft" cuts, but each is a hard cut into fast motion, not a dissolve.
+- **In-shot background swap [M]** (1:53–1:56, "three Walmarts"): the car slides in with an ease-out over ≈ 0.7 s and then holds. The background is swapped twice with a **5–6 frame blurred cross-change** while the car stays sharp and still. This is the time-passing device.
+- **Other devices [V]:**
+  - TV news screens with a "LIVE" bug (7:26).
+  - A giant dollar counter ($206,000,000).
+  - The flashback at 18:16 is a hard cut into a **blue, desaturated grade with heavy vignette**.
+  - The upgrade iris wipe itself works as a "before → after" transition inside the shot.
+
+## 9. Crowds
+- **School pickup, 0:12 [V]:** every visible member is animated, 6 out of 6 in a cropped area.
+  - Laughing kids: hands on belly, torso bobbing ≈ 3–4 frames per bob.
+  - One kid points with an outstretched arm that bounces.
+  - Two kids watch, wide-eyed and still, with occasional head moves.
+  - A blurred kid in the foreground raises an arm.
+- **Stadium, 16:57–17:30 [V]:** the front rows are full puppets with **alternating arm-waving and objects held overhead**, out of phase with each other. The far stands are a dense, tiny-figure texture that shimmers on every frame (mean frame diff 20 on the 15:47 stands pan).
+- **Town square, 7:55–8:05 [V]:** the crowd is mostly still before the lighting. On the lighting beat about 70 % of them raise both arms at once, and a few cheer with open mouths.
+- **[I]** Rule of thumb: the hero's row and the row behind it get individual acting; the middle ground gets 2–3 looped gestures, phase-shifted per person; the far ground is a near-static texture.
+
+## 10. Depth
+- **Foreground blur [M]:** the near head at 1:27.5 has an edge 10–90 % width of ≈ 48 px, which is a **Gaussian sigma of ≈ 19 px**. The purple kid in the foreground at 0:12 is softer, with sigma ≈ 4–6 px **[I]**.
+- **Background blur [V]:**
+  - Emotional close-ups (18:12, 18:14) blur the stadium strongly (est. sigma 8–15 px).
+  - Normal dialogue mid-shots keep backgrounds sharp or only lightly soft.
+  - Pushes into faces often add more background blur. **[I]**
+- **Parallax [M]:** gym truck: sky 0, bleachers slow, cones 330 px/s, lane line 490 px/s. Night street: near trees 145 px/s versus houses 85 px/s, a **ratio of ≈ 1.7×** between planes.
+
+## 11. Lighting and grade
+Measured on the 120 overview frames (L = mean luma 0–255, S = HSV saturation, V = corner/centre luminance ratio) **[M]**:
+
+| Mood | L | S | V | Notes |
+|---|---|---|---|---|
+| **Day exterior** (0:00–2:00) | 145–175 | 50–70 | 0.55–0.95 | Blue cast (B−R +20…+38), soft sun glow / lens bloom at top centre (0:00, 0:12) **[V]** |
+| **Interiors, day** | 120–150 | 40–80 | | Warm, neutral |
+| **Night exterior** (4:34, 10:08) | 55–90 | 90–115 | **0.31–0.47** | Navy/purple, warm yellow windows and lamps; strong vignette |
+| **Tense / dark** (10:28 bathtub) | ≈ 60 | | | Blue moonlight, faces lit by a cool rim |
+| **Sterile "Ashby" white room** (13:30–14:10) | 188–208 | **10–25** | | High key, near-colourless: a deliberately cold, sad tone |
+| **Stadium climax** (16–18 min) | 75–105 | 70–110 | | Dark navy with gold accents, vignette |
+| **Flashback** (18:16) | | | | Blue monochrome tint plus heavy vignette |
+| **Ending tunnel** | ≈ 62 | | **0.24** | Darkest vignette in the film |
+
+- **Glow [V]:** bloom is used only on light sources and magic (the sun, the tree star, the upgrade sparkles, stadium screens).
+
+---
+
+## Rules for our engine
+1. **Timing:** render every frame (on 1s) with eased curves. No pose-stepping. Use real holds of 10–55 frames only for stillness beats; aim for ≤ 5 % exact-repeat frames per film.
+2. **Camera default:** every shot gets a camera move unless it is a deliberate stillness beat (target ≥ 90 % moving).
+   - Default: push-in of **2–4 % scale per second** (3 % if unsure), smoothstep ease-in-out over the whole shot, centred on the speaker or subject.
+   - About 1 in 7 shots: pull-out at −2 to −4 %/s.
+   - Emphasis: push of 6–10 %/s for at most 1 s.
+3. **Pans and trucks:** 120 px/s (slow, linear) for stands and crowds. 450–500 px/s for following a walker, with 0.3 s ease-in and ease-out. Use at least 3 parallax planes with speed ratios sky 0 : far 0.3 : mid 0.65 : near 1.0, plus blurred foreground objects at 1.3–1.7.
+4. **Shake:** only on impacts. 8 frames, offsets [+8, −12, +12, −4, +4, −4, +4, 0] px at 1080p.
+5. **Walk cycle:** 14 frames per stride (7 per step). Legs scissor ±25°, arms swing opposite at ±20° (about ±12 px hand travel in front view). Body bob 2 px, sway ±2 px. Lock the character on screen and move the world, so the feet never slide.
+6. **Jump:**
+   - Anticipation: 6-frame arm raise with overshoot (+90 %), then 4-frame stretch up of 70 px, then 9-frame hold.
+   - Rise: 140–210 px over 9–15 frames, ease-out.
+   - Optional cut at the apex.
+   - Fall: 3–5 frames.
+   - Land: squash pose (body −10 % height, arms out), then 10-frame ease-out recovery.
+7. **Prop drop:** arc entry from out of frame, 25–30° rotation, landing in 12 frames, no bounce.
+8. **Speech bubble:**
+   - Shape: white rounded rectangle (radius ≈ 14 px), sized for the final text, wedge tail to the mouth, bold sans at 26–30 px, centred lines.
+   - Entry: on the shot's first frame, scale 0.87 → 1.03 → 1.00 over 6 frames.
+   - Text: reveal whole words at the voice word timestamps.
+   - Exit: only at the cut.
+9. **Mouth:** one oval mouth that scales open and closed with a 4-frame period (7.5 Hz) while the voice amplitude is above threshold, and closes within 2 frames in pauses. No head bob.
+10. **Idle:** no breathing loop. Blink every 5–15 s at random. A blink is 5 frames: lids at 50 %, 100 %, 100 %, 50 %, 0 %. Add a small gesture (head turn, lean, hand) about every 2–3 s on secondary characters, and keep the camera push running.
+11. **Eyes:**
+    - Head turn: slide the eye pair across the ball in 6–8 frames and squash it horizontally to 60 % near the silhouette edge. Pupils lead the head by 2–4 frames.
+    - Shock: whites +20 %, pupils 40 %, switched in 1–2 frames.
+    - Happy: "^" arcs plus pink blush.
+    - Sad: outer lids slanted down, pupils low.
+    - Cry: two blue tear streams plus open red mouth.
+12. **Upgrade effect (house signature):**
+    - Pulse (frames 0–4): white dot plus thin pink ring, r 60 → 125 px, fading out.
+    - Wipe (frames 5–16): disc grows with ease-in (start radius 58 px, growth 41 px/frame increasing by 6 px/frame²). Rim = hot pink #FF3C8C at ~12 px plus a translucent gold band (#E8B84A at ~40 % alpha) ~15 % of the radius wide inside the rim. New art inside the disc.
+    - Cleanup (frames 17–27): rim residue fades out.
+    - Long objects: a pink band travelling along the object for 7 frames instead of the disc.
+    - Small objects: the 5-frame pulse plus ✦ sparkles for 1 s.
+    - Big reveals: add bloom of radius ~150 px.
+13. **Transitions:** hard cuts only. For time passing, blur-crossfade the background over 5–6 frames while the subject stays sharp, or use TV/LIVE screens and counters. For flashbacks: hard cut plus a blue monochrome grade plus vignette at 0.35.
+14. **Crowds:**
+    - Front row: individual acting.
+    - Mid rows: 2–3 looped gestures (arm-wave period 16–24 frames, laugh bob 3–4 frames), random phase per person.
+    - Far rows: a static or slightly jittered texture.
+    - On a big beat: 70 % raise their arms within 3 frames.
+15. **Depth of field:** foreground objects Gaussian sigma 15–20 px. Backgrounds in emotional close-ups sigma 8–15 px. Normal mid-shot backgrounds sigma 0–3 px.
+16. **Grades:**
+
+    | Grade | L | S | Vignette (corner/centre) |
+    |---|---|---|---|
+    | Day | 150–170 | 55–70 | 0.85 |
+    | Night | 60–90 | navy/purple base, warm windows | 0.35–0.45 |
+    | Sterile / sad | 190–205 | 10–25 | |
+    | Climax | 80–100 | navy plus gold | 0.6 |
+
+    Use bloom only on light sources and magic.
+
+exec
+/bin/bash -lc "cat AGENTS.md
+sed -n '43,52p' .claude/skills/story-longform/SKILL.md
+sed -n '44,56p;247,262p' .claude/skills/cartoon-longform/SKILL.md
+sed -n '1,86p' refs_watch/ifnation/MOTION_STUDY_eLr.md
+sed -n '111,266p;323,477p' longform25/ifn/ifnlib.py
+ls -R longform25/ifn/v3
+ls refs_watch/ifnation/meas" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# AGENTS.md — rules for Codex in this workspace
+
+You are a helper. Claude Code is the lead on every video: it writes the story, decides the look and checks your
+work before the owner sees it. Do only the task you are given, and stay inside the folder it names.
+
+## Channel and format
+- Channel `whatif.lab_daily`. Everything shown on screen is in English.
+- The only format is a long 16:9 YouTube story video, "What If You…?", in the IFNation look. The full spec is in
+  `.claude/skills/story-longform/SKILL.md`. Pipeline, QA and the owner's error lists are in
+  `.claude/skills/cartoon-longform/SKILL.md`. Read the parts that matter for your task.
+- Drawing engine: `longform25/ifn/ifnlib.py` (characters, bubbles, power disc). Lean film engine: copy
+  `longform25/grandma/gcore.py` + `gprops.py`.
+
+## Look rules you must keep
+- Characters: glossy black ball head, face drawn in white, pink blush, hoodie, navy trousers, white sneakers.
+  The hero always wears the BLUE hoodie, and nobody else wears blue. Skin tones are mixed, never near-black.
+- ifnlib arm signs: to raise or point an arm outward, `la` upper is NEGATIVE and `ra` upper is POSITIVE.
+- Anyone who is sitting needs a real chair or bed under them. Nothing floats. No limbs drawn twice.
+  Real-world scale. No empty backgrounds.
+- No captions, stat panels or title cards. All text lives inside the world (speech bubbles, screens, paper, signs).
+- The camera always moves slightly (push-in 2–4 %/s or a lateral drift).
+
+## Working rules
+- Never edit another film's folder, `memory/`, `.claude/`, or files you were not told to change.
+- Never publish, post, push to git or delete renders.
+- Keep command output short (`| tail -20`, `ffmpeg -v error`).
+- When you finish, report in plain text: the files you changed or created, the commands you ran, what you checked
+  yourself, and anything you are unsure about. Do not claim something works unless you ran it.
+## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+- Animate on 1s with eased curves; poses hold 1–3 s, life comes from blinks (every ~3–8 s, 5-frame blink),
+  pupil darts, mouth flaps and the camera. No breathing loop.
+- **Camera always moves** (≥ 85 % of shots): push-in 2–4 %/s eased (`push_cam`), or lateral drift ~2 % frame width/s;
+  pull-out only for reveals; pans 120 px/s, follow 450–500 px/s with 3+ parallax planes (0 / .3 / .65 / 1.0,
+  blurred foreground 1.3–1.7). Shake only on impacts (8 frames).
+- Walk: 14 frames/stride, legs ±25°, arms ±20° opposite, bob 2 px; lock walker, move the world (no foot slide).
+- Jump/fall/land and prop-drop timings: MOTION_STUDY §6–7.
+- Mouth: one oval opening/closing every ~4 frames while the voice RMS is above threshold.
+
+## 3. Animation rules (each one is a bug we actually shipped once)
+- **Contact:** every character stands on a floor/roof/snow or sits on a visible chair/bench/bed. Seated root:
+  hips are 168·scale above the root → chair seat at rootY − 168·scale. Never "sit in the air".
+- **No limb across the face.** Hands-to-ears/phone: back arm `aL [-160,-40]` behind the head, front arm down
+  `aR [25,40]`. Arms on a table: `aR [62,28] aL [52,34]`, not raised.
+- **Faces stay upright when lying** (`headSpin: 90` with `rot: ±90`).
+- Characters **look at what they react to** (facing + `look`), e.g. a TV on their left → `facing: -1`.
+- **Idle life (todo in engine):** blink every 2–5 s, breathing bob, small head turns; speaking = mouth cycle + head nods.
+- Props must not overlap people (helicopters land away from the crowd, draw vehicles before characters).
+- Close-up cameras are computed, not guessed (depth-1 layer):
+  `cam.x = subjectX − 960`, `cam.y = (rootY − 362·scale) − 540` (head centre), zoom 1.8–2.4.
+  For Layers with depth d the screen offset is `world − cam·d` — background layers need larger cam values.
+
+## 14. Physical-logic checklist (owner 2026-11-17: "every scene has errors; fix them yourself")
+Run this on an ACTION contact sheet (frames picked at the key moment of every fight/vehicle/prop beat) before
+showing anything — not only the line-by-line sheet.
+- **Real scale: 1 m = 240 px at s = 1.** Pickup `Pickup` draws ×PK (1.8) → 4.5 m × 1.9 m; people in the bed stand on
+  `BED_Y`, the cab window is `CAB_CLIP` (a person at s 0.95 inside, head centre ~CAB). Humvee ×1.6. Zombie-project
+  hatchbacks are ~0.82 real → in their highway use the same outer scale as the lane. Facade windows 200 px = 1.7 m
+  → people s 0.5 on the balcony floor. Background depth: scale vehicles with the people at that depth.
+- **Weapons (Rig2):** `AIM` (IK-solved: rifle level at the shoulder, both hands on it, `muzzle(x,y,s·look.scale,facing)`
+  gives the flash point), `PORT` (carry diagonally, −45° so it never crosses the face), `COVER` (duck, hands on head).
+  `ik(sx,sy,tx,ty)` solves any reach. Never `hold: "rifle"` with free arm angles.
+- **Robots aim:** `robotAim(x,y,s·look.scale,facing,tx,ty)` → straight gun arm at the target + `tip`; nets, darts and
+  laser dots start at `tip`. A "miss" = the target ducks and the shot passes just over into something right behind.
+- **Mirrored groups** (`scale(-1 1)`): `facing` flips, text flips (Pickup `mirrored`), world x = groupX − localX.
+- **Gauges/insert graphics:** needles tapered, shorter than the label radius, readout in its own box.
+- Shot order in a chapter file may differ from time order — the Player sorts by start frame.
+
+# Motion study: IFNation "Upgrade Anything to the Million-Dollar Version" (eLrSzj40jZo)
+
+Source: `hd_eLr.mp4`, 1920x1080, 30 fps, 1215.9 s, 36,473 frames, 340 shots (mean 3.58 s, median 3.23 s, 16.8 cuts/min).
+Method: ffmpeg contact sheets, then numpy measurements: frame differences, colour-mask centroid tracking (yellow hoodie, pink ring), phase correlation + scale search for camera moves, SAD band matching for parallax, white-pixel counts for blinks. Scripts are in `/tmp/claude-1000/-home-rasul/c53f17ec-10e7-453f-a888-afffc1a2ad77/scratchpad/motion1/`.
+Labels: **[M]** = measured, **[V]** = seen on contact sheets, **[I]** = inferred. Pixel values are 1080p unless marked.
+
+---
+
+## 0. Global facts
+- **[M] Animated on 1s everywhere.** In every action I tracked (walk, jump, mouth, ring), the pose changes on every frame and moves smoothly between poses. There is no stepped 2s/3s timing. This is puppet animation driven by curves.
+- **[M] Very few true holds.** 4.1 % of all frames are exact repeats of the previous frame (mean diff < 0.05). 23 % are near-static (< 0.3). Only 24 exact holds last ≥ 15 frames and 11 last ≥ 30 frames. The longest is 55 frames (9:56). Something is almost always moving, and most of that movement is the camera push (section 7).
+- **[M] All 340 shot changes are hard cuts.** None are dissolves, and no frame drops below luminance 10, so there are no fades to black.
+
+## 1. Walk / run
+**Gym mile, hero walking toward camera, 1:47.9–1:49.4 [M]** (yellow-mask tracking at 960 px, values doubled for 1080p):
+- **Stride:** the arm-swing width minima fall at 108.400, 108.633, 108.867, 109.100 and 109.333 s, which is **7 frames per step and 14 frames per full stride** (≈ 4.3 steps/s). The cycle is perfectly regular, so it is a looped cycle.
+- **Arms swing:** the hoodie-plus-arms width oscillates 136 ↔ 160 px, i.e. each arm swings about ±12 px sideways in this front view. **[V]** The arms swing opposite to the legs.
+- **Body bob:** the hoodie top moves 194 ↔ 195 px at 960, about **2 px at 1080p, almost none**. Lateral sway is also ±2 px, once per step.
+- **Camera:** the hero stays fixed on screen (cx 415–417 at 960) while the camera trucks with him. The diagonal lane line travels ≈ 490 px/s, the cones (a little further away) ≈ 330 px/s, the far bleachers slower still, and the sky 0. This is true multi-plane parallax. Before locking onto him the camera eases in over ≈ 0.3 s (hero cx 342 → 417 at 960 between 107.90 and 108.20).
+- **Feet:** they never slide visibly, because the camera speed matches the cycle. **[V]** The feet alternate in a scissor pattern, and the legs stay as rigid tubes with only a slight bend.
+- **Feet close-up 1:35.3–1:37.6 [V]:** this is walking in place with the camera locked. The flapping left sole lifts with each step, about 5–6 frames per step. Background kids walk past heavily blurred (see 10). **[V]** The wide gym shot 1:44.5 shows ~20 small runners moving as a group under a slow lateral camera move.
+
+## 2. Climb / jump / fall
+**Climb into van window, 0:09.1–0:10.7 [M]** (yellow tracking):
+- 9.10–9.43: standing hold (10 frames).
+- 9.43–9.63: **arms shoot up in 6 frames and overshoot.** Width goes 66 → 135 → settles at 71 by 9.83 s.
+- 9.70–9.83: the body stretches up 76 px in 4 frames. This is the anticipation.
+- 9.83–10.13: hold, 9 frames.
+- 10.13–10.63: **the jump rises 140 px in 15 frames with ease-out.** Per-frame rise (×2 px) goes 18, 26, 24, 22, 18, 14, 10, 7, so it is fast at takeoff and slows near the top.
+- ≈ 10.70: hard cut to the "legs kicking in window" shot. The legs alternate open and closed, about 6 frames per kick **[V]**, while the camera pushes in ≈ 0.75 % per 6 frames (≈ 3.8 %/s) **[M]**.
+
+**Jump off the stage, 17:36–17:38.7 [M]:** after a hard cut the hero throws both arms up, and the yellow top rises 210 px in 9 frames (1057.40 → 1057.70, decelerating). At the apex the camera cuts to a lower angle (≈ 1057.77). He falls in about 3 frames, lands in a **squash pose** (arms out, body low), then **recovers to standing in 10 frames with ease-out** (1057.90 → 1058.23). After that there is a 0.4 s near-hold.
+
+**Prop fall, glass box 17:29.6 [V]:** the box enters from the top of frame on an arc, rotates ≈ 30°, levels out and lands in ≈ 12 frames. There is no bounce. The breakage is shown in the next shot as shards on the grass.
+
+## 3. Dialogue
+**"Why are there stars in my car?" 0:50.9–0:53.7 [M]:**
+- **Bubble entry:** the bubble appears on the first frame of the shot and pops in with overshoot. Its white width goes 552 → 621 → 649 → 651 → 641 → 633 px: **87 % → 103 % → 100 % in 6 frames (0.2 s)**, a back-ease scale-in.
+- **Bubble shape:** a white rounded rectangle, ≈ 633×170 px, sized for the **full final text from frame 1**, with a straight wedge tail pointing at the speaker's mouth. Text is bold black sans, ≈ 26 px cap height, centred per line.
+- **Text reveal:** whole words appear, synced to the voice. The words land at 50.95 ("Why"), 51.28 ("are"), 51.48 ("there"), 51.68 ("stars"), 52.15 ("in"), 52.21 ("my") and ≈ 52.6 ("car?"). That is about one word every 0.2 s on this fast line, and the gaps follow the voice's pauses. Words are revealed in place, and the line wraps to its final layout. There is no letter-by-letter typing.
+- **Bubble exit:** the bubble stays until the hard cut. The 18:14 shot ("I said not yet.") works the same way: a small bubble top-left, one word at a time, held until the cut.
+- **Mouth:** the mouth's red-pixel area cycles 500 ↔ 950 px² and changes on almost every frame. The open/close period is **≈ 4 frames (≈ 7.5 Hz)**, with smooth in-betweens. The mouth closes to a small shape during the 0.37 s pause (frames 47–57). It is a single oval mouth that scales open and closed; I saw no separate phoneme shapes. **[V]**
+- **Head:** **[V]** no head bob while talking. The eyes act instead: half-lidded and unimpressed for 17 frames, then they snap wide open in shock on "in my car" (in about 1–2 frames).
+
+## 4. Idle
+- **[M] Standing characters can be completely frozen.** In the "three Walmarts" car shot (1:53–1:56), whole stretches have a frame difference of exactly 0.0 for 1.3 s, with characters in view. Exact holds of 1–1.8 s also occur at 4:30, 6:07, 9:56 and 17:27.
+- **[M] Torsos do not breathe.** Tracking the hero standing at 1:49.6–1:52.8 showed no periodic height change. The only change was a steady 13 % growth from the camera push.
+- **Blinks [M]:** a blink at 19:30.13 lasts 5 frames: half-closed, closed line, closed, half-closed, open. The blink at 1:51.0 is a 3-frame dip. Blinks are **rare**: my detector found ~2 real blinks in ~28 s of close and mid shots, i.e. about one per 5–15 s per character.
+- **[V]** Life in "idle" shots comes from small acting moves instead: a head turn, a lean toward the other character, a hand gesture, and the constant camera push.
+
+## 5. Eye acting
+- **Design [V]:** two white ovals with a thin dark outline and round black pupils, placed on the front of the black glossy ball. There are no eyebrows. The upper lid is cut flat at an angle for moods.
+- **Looking / turning [V]:** to turn the head, the eye pair **slides across the sphere surface** (1:50.9: the hero's eyes travel from his right side to front-centre in about 6–8 frames) and gets narrower near the silhouette edge. The pupils shift inside the whites in 2–4 frames before the head follows.
+- **Shapes [V]:**
+  - Shock: the whites grow about 20 % and the pupils shrink to dots (0:52.2, 17:38).
+  - Unimpressed: flat upper lid covering about half the eye (0:50.9).
+  - Happy/laughing: closed "^" arcs, a wide open mouth and pink cheek blush (0:12 crowd).
+  - Worried: wavy mouth line with pupils low (17:38 landing).
+  - Sad: lids slanted down toward the outside, pupils low, mouth an inverted "u".
+  - Crying (18:12): the whites get a blue-tinted lower half, **two blue tear streams** run from the lower lids down the face, and the open mouth is red with a visible tongue. The crier stays almost still; the distress is carried by the face, not the body.
+- **Night/tense [V]:** the eye whites go blue-grey under the moonlight grade (10:28 bathtub), and the eyes become the brightest thing in a dark frame.
+
+## 6. Upgrade ("million-dollar") effect
+The effect is **not** a cut, dissolve or flash. It is a **pulse ring followed by a circular iris wipe** that reveals the upgraded art.
+
+**Van interior, 0:31.0 [M]** (pink-rim tracking; r = radius at 1920 width):
+- **Frames 0–4 (31.017–31.150), pulse:** a white dot appears with a thin pink ring around it. The ring expands r 60 → 124 px with deceleration while fading out.
+- **Frames 5–16 (31.183–31.55), reveal wipe:** a new disc grows from the touch point. It has a **thick hot-pink rim plus a translucent gold band inside the rim**. Its radius goes 58, 79, 104, 132, 163, 198, 236, 278, 323, 352, 372 px. Per-frame growth (41, 50, 56, 62, 70, 76, 84, 90) is **ease-in, about 6 px/frame² of constant acceleration**, until the rim leaves the frame. Inside the disc the upgraded art is already final.
+- **Frames 17–27, cleanup:** the rim residue on the frame edge fades out. The whole effect, from the first dot until it is clear, takes **≈ 27 frames (0.9 s)**. The wipe alone takes 16 frames.
+- **Ceiling stars, 0:33.57 [M]:** the same iris wipe, with r 37 → 200 px in about 17 frames, decelerating this time, revealing a black starfield. Stars then twinkle in.
+- **Pencil, 1:08.4 [V]:** for long objects the wipe becomes **a pink band that travels along the object** from the hand to the tip in ≈ 7 frames. Then 4–5 frames of gold sparkle bits fly off the tip.
+- **Ice pop 1:24.3, sneakers 1:37.9 [M]:** these are short ring pulses (r 47 → 284 px in 5 frames). Then a 4-point ✦ sparkle glints on the object for ≈ 1 s (gold star on the shoe at 1:41).
+- **Bunk bed, 2:02.4 [M]:** a full-frame wipe with r 59 → 453 px in ≈ 11 frames.
+- **Christmas tree, 8:01.8 [V]:**
+  - The tree upgrade is set up by a separate close-up: a hand pulls a lever, and an indicator lamp changes from red to green.
+  - A pink ring appears at the hand and the gold/pink arc sweeps up the tree in ≈ 0.4 s.
+  - Then **bloom** (a soft white glow on the star, radius ~150 px) and ✦ sparkles twinkling for ~2 s. The crowd's arms go up on the same beat.
+
+## 7. Camera
+**30 random shots, classified by measured scale and shift at start, middle and end [M]:**
+
+| Class | Count | Shots |
+|---|---|---|
+| Slow push-in | **16** | 1:31, 2:01, 2:33, 2:37, 3:30, 4:14, 7:14, 9:51, 12:50, 13:16, 17:05, 17:29, 17:46, 17:57, 19:28, 20:07 |
+| Pull-out | **4** | 1:00, 1:14, 6:16, 19:24 |
+| Pan / truck / follow | **8** | 1:35, 1:53, 2:23, 6:40, 11:22, 12:13, 15:47, 16:41 |
+def _face(c, ch, hx, hy, R, p, t):
+    """Project the white facial features around the curved head."""
+    f = clamp(p.get("face", 0.), -1., 1.)
+    emo = p.get("emo", "neutral")
+    mo = clamp(p.get("mouth", 0.))
+    laughing = emo == "laugh" or (emo == "happy" and mo > 0)
+    look_x, look_y = (clamp(v, -1., 1.) for v in p.get("look", (f * .4, 0)))
+    openness = 1 - clamp(p.get("blink", 0.))
+    c.save(); c.translate(hx, hy); c.scale(R, R)
+    ell(c, 0, 0, .97, .97); c.clip()
+
+    def line(start, controls, width=.041):
+        c.new_path(); c.move_to(*start); c.curve_to(*controls)
+        c.set_source_rgb(*C("fff9ff")); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_width(width); c.stroke()
+
+    for side in (-1, 1):
+        # The eye on the silhouette recedes while the near eye stays readable.
+        angle = f * .93 + side * .35
+        ex, ey = math.sin(angle) * .95, -.093 + abs(f) * .042
+        rx = .240 * math.cos(angle)
+        ry = (.336 if emo == "shock" else .274) * (1 - .11 * abs(angle))
+        cheek_x, cheek_y = ex + side * rx * .42, ey + .32
+        c.save(); c.translate(cheek_x, cheek_y); c.scale(rx * .83, .104)
+        blush = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+        blush.add_color_stop_rgba(0, .95, .42, .56, .40)
+        blush.add_color_stop_rgba(1, .95, .42, .56, 0)
+        ell(c, 0, 0, 1, 1); c.set_source(blush); c.fill(); c.restore()
+
+        brow = ey - ry - (.115 if emo == "shock" else .075)
+        tilt = {"sad": -.31, "cry": -.43, "angry": .46}.get(emo, -.1 * side) * side
+        line((ex - rx * .54, brow + rx * tilt),
+             (ex - rx * .25, brow - .038 + rx * tilt, ex + rx * .25,
+              brow - .038 - rx * tilt, ex + rx * .54, brow - rx * tilt), .037)
+        if openness < .15 or emo == "happy":
+            arch = -.105 if emo == "happy" else .045
+            line((ex - rx * .8, ey), (ex - rx * .36, ey + arch, ex + rx * .36,
+                                      ey + arch, ex + rx * .8, ey))
+            continue
+
+        c.save()
+        ell(c, ex, ey, rx, ry * openness, -.07 * side); c.clip()
+        if emo in ("sad", "cry", "angry"):
+            lid = ry * (.55 if emo == "angry" else .10)
+            delta = (-side if emo == "angry" else side) * ry * .44
+            c.new_path(); c.move_to(ex - rx * 1.4, ey - lid - delta)
+            c.line_to(ex + rx * 1.4, ey - lid + delta)
+            c.line_to(ex + rx * 1.4, ey + ry); c.line_to(ex - rx * 1.4, ey + ry)
+            c.close_path(); c.clip()
+        white = cairo.LinearGradient(0, ey - ry, 0, ey + ry)
+        white.add_color_stop_rgb(0, *C("fffcff")); white.add_color_stop_rgb(1, *C("dcd4e7"))
+        c.set_source(white); c.paint()
+        pupil = .51 if emo == "shock" else .72
+        px = ex + look_x * rx * .31
+        gaze_y = .52 if p.get("hold") == "phone" else .29
+        py = ey + (look_y * gaze_y + (.28 if emo in ("sad", "cry") else -.12)) * ry * openness
+        pr = rx * pupil
+        ell(c, px, py, pr, ry * pupil * .79 * openness); c.set_source_rgb(*C("17131e")); c.fill()
+        ell(c, px + pr * .37, py - pr * .47, pr * .31, pr * .29)
+        c.set_source_rgb(1, 1, 1); c.fill()
+        c.restore()
+        if emo == "cry":
+            for n in (0, 1):
+                ell(c, ex + side * n * .022, ey + ry + .07 + n * .16,
+                    .029 - n * .009, .075 - n * .021, -.16 * side)
+                c.set_source_rgba(.61, .82, .98, .84); c.fill()
+
+    mx, my = math.sin(f * 1.11) * .85, .46
+    squash = 1 - .32 * abs(f)
+    if laughing:
+        c.save(); c.translate(mx, my); c.rotate(f * -.13); c.scale(squash, 1)
+        width = .29
+        depth = .18 + .105 * (mo if emo == "happy" else max(mo, .7))
+        c.new_path(); c.move_to(-width, -.045)
+        c.curve_to(-width * .4, -.006, width * .48, -.005, width, -.063)
+        c.curve_to(width * .79, depth, -width * .63, depth, -width, -.045)
+        c.close_path(); c.clip()
+        c.set_source_rgb(*C("591c31")); c.paint()
+        c.move_to(-width, -.066)
+        c.curve_to(-width * .35, .067, width * .50, .045, width, -.021)
+        c.line_to(width, -.10); c.line_to(-width, -.10); c.close_path()
+        c.set_source_rgb(*C("fff8f7")); c.fill()
+        ell(c, .022, depth * .65, .137, .058, -.08)
+        c.set_source_rgb(*C("e87a91")); c.fill(); c.restore()
+    elif mo > .05 or emo in ("shock", "cry"):
+        width = (.082 + .041 * mo) if emo != "cry" else .166
+        height = .065 + .103 * mo
+        if emo in ("shock", "cry"):
+            height = max(height, .104 if emo == "shock" else .144)
+        ell(c, mx, my, width * squash, height, f * .19)
+        mouth = cairo.LinearGradient(0, my - height, 0, my + height)
+        mouth.add_color_stop_rgb(0, *C("70283c")); mouth.add_color_stop_rgb(1, *C("bc425a"))
+        c.set_source(mouth); c.fill()
+    else:
+        width = {"smile": .24, "happy": .25, "neutral": .14, "sad": .15, "angry": .14}.get(emo, .14) * squash
+        bend = {"smile": .17, "happy": .19, "neutral": .024, "sad": -.115, "angry": -.065}.get(emo, .075)
+        line((mx - width, my), (mx - width * .37, my + bend, mx + width * .43,
+                                 my + bend, mx + width, my - f * (.022 if emo == "neutral" else .065)), .036)
+    c.restore()
+
+
+def _arm(c, ch, sh, ang, Hs, lw, front):
+    """sleeve tube from the shoulder; ang = (upper, lower) radians from straight down (+ = toward screen right)"""
+    up, lo = ang; L1, L2 = .16 * Hs, .15 * Hs
+    el = (sh[0] + math.sin(up) * L1, sh[1] + math.cos(up) * L1)
+    wr = (el[0] + math.sin(up + lo) * L2, el[1] + math.cos(up + lo) * L2)
+    _sleeve(c, ch, sh, el, wr, Hs, lw, front)
+    _mitten(c, ch, wr[0] + math.sin(up + lo) * .009 * Hs,
+            wr[1] + math.cos(up + lo) * .009 * Hs, Hs, -(up + lo))
+    return wr
+
+
+def _seam(c, start, end, col, width):
+    c.new_path(); c.move_to(*start); c.line_to(*end)
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgb(*col); c.set_line_width(width); c.stroke()
+
+
+def _sleeve(c, ch, sh, el, wr, Hs, lw, front):
+    col = ch.top if front else dark(ch.top, .13)
+    upper_width, lower_width = .075 * Hs, .061 * Hs
+    left = min(sh[0], el[0], wr[0]) - upper_width / 2
+    right = max(sh[0], el[0], wr[0]) + upper_width / 2
+    shade = cairo.LinearGradient(left, 0, right, 0)
+    shade.add_color_stop_rgb(0, *mix(col, (1, 1, 1), .14))
+    shade.add_color_stop_rgb(.42, *col); shade.add_color_stop_rgb(1, *dark(col, .22))
+
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    # Draw both outlines first so the bent sleeve has one continuous fill.
+    for source, border in ((None, 2 * lw), (shade, 0)):
+        if source is None:
+            c.set_source_rgb(*dark(col, .56))
+        else:
+            c.set_source(source)
+        for start, end, width in ((sh, el, upper_width), (el, wr, lower_width)):
+            c.new_path(); c.move_to(*start); c.line_to(*end)
+            c.set_line_width(width + border); c.stroke()
+    angle = math.atan2(wr[1] - el[1], wr[0] - el[0])
+    cuff = (wr[0] - math.cos(angle) * .012 * Hs, wr[1] - math.sin(angle) * .012 * Hs)
+    ell(c, *cuff, .031 * Hs, .019 * Hs, angle + math.pi / 2)
+    fill_line(c, dark(col, .27), lw * .73, dark(col, .57))
+
+
+def _mitten(c, ch, x, y, Hs, angle, grip=False):
+    c.save(); c.translate(x, y); c.rotate(angle); c.scale(1, .84 if grip else .94)
+    glossy_ball(c, 0, 0, Hs * (.036 if grip else .035), ch.head, rim=False)
+    c.restore()
+
+
+def _carry_arm(c, ch, shoulder, contact, side, Hs, lw):
+    # The upper arm drops beside the torso. Screen-space forearm length
+    # comes from the grip position because the hand reaches forward in depth.
+    elbow = (shoulder[0] - side * .006 * Hs, shoulder[1] + .187 * Hs)
+    wrist = tuple(v + (e - v) * .13 for v, e in zip(contact, elbow))
+    _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, True)
+
+
+def _draw_hold(c, ch, hold, x, y, Hs, f, lw, shoulders):
+    """Place grip centers in the same local space as the object and torso."""
+    contacts = {
+        "phone": (None, (.037, .046)),
+        "phone_out": (None, (.038, .045)),
+        "box": ((-.117, .096), (.117, .096)),
+        "cup": (None, (.078, .019)),
+        "book": ((-.082, .064), (.082, .064)),
+    }[hold]
+    hands = {}
+    for label, side, shoulder, offset in zip(("l", "r"), (-1, 1), shoulders, contacts):
+        if offset is not None:
+            hand = (x + offset[0] * Hs, y + offset[1] * Hs)
+            _carry_arm(c, ch, shoulder, hand, side, Hs, lw)
+            hands[label] = hand
+    _prop_shape(c, hold, x, y, Hs, -1 if f < 0 else 1, lw)
+    # The palm is beyond the cuff, overlapping the prop edge. For the cup
+    # the handle sits behind the palm and the wall remains visible.
+    for label, hand in hands.items():
+        side = -1 if label == "l" else 1
+        _mitten(c, ch, *hand, Hs, side * .34, grip=True)
+    return hands
+
+
+def _leg(c, ch, hip, ang, Hs, lw, side, sit=False):
+    """tube leg + sneaker; ang = (thigh, shin) radians from straight down; sit = front-view seated (thigh foreshortened)"""
+    th, sh_ = ang; L1, L2 = (.035 if sit else .162) * Hs, .162 * Hs
+    kn = (hip[0] + math.sin(th) * L1, hip[1] + math.cos(th) * L1)
+    an = (kn[0] + math.sin(th + sh_) * L2, kn[1] + math.cos(th + sh_) * L2)
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.new_path()
+    c.move_to(*(kn if sit else hip)); c.line_to(*kn); c.line_to(*an)
+    c.set_source_rgb(*dark(ch.pants, .53)); c.set_line_width(.061 * Hs + 2 * lw); c.stroke_preserve()
+    g = cairo.LinearGradient(min(hip[0], kn[0], an[0]) - .031 * Hs, 0,
+                             max(hip[0], kn[0], an[0]) + .031 * Hs, 0)
+    g.add_color_stop_rgb(0, *mix(ch.pants, (1, 1, 1), .12))
+    g.add_color_stop_rgb(.57, *ch.pants); g.add_color_stop_rgb(1, *dark(ch.pants, .27))
+    c.set_source(g); c.set_line_width(.061 * Hs); c.stroke()
+    if sit:                                            # thigh points at the camera: show it as a knee ellipse
+        ell(c, kn[0], kn[1] - .01 * Hs, .04 * Hs, .036 * Hs); fill_line(c, mix(ch.pants, (1, 1, 1), .06), lw)
+    # sneaker: rounded slab, toe toward `side`
+    sw, shh = .12 * Hs, .052 * Hs
+    x0 = an[0] - sw / 2 + side * sw * .18
+    base = an[1] + shh * .68
+    c.new_path(); c.move_to(x0, base - shh * .22)
+    c.curve_to(x0, base - shh * 1.12, x0 + sw, base - shh * 1.12, x0 + sw, base - shh * .22)
+    c.curve_to(x0 + sw, base + shh * .1, x0, base + shh * .1, x0, base - shh * .22)
+    c.close_path()
+    leather = cairo.LinearGradient(0, base - shh, 0, base)
+    leather.add_color_stop_rgb(0, *mix(ch.shoes, (1, 1, 1), .48))
+    leather.add_color_stop_rgb(1, *dark(ch.shoes, .14))
+    c.set_source(leather); c.fill_preserve(); c.set_source_rgb(*C("494451")); c.set_line_width(lw); c.stroke()
+    c.new_path(); c.move_to(x0 + sw * .1, an[1] + shh * .3); c.line_to(x0 + sw * .9, an[1] + shh * .3)
+    c.set_source_rgba(.72, .70, .74, 1); c.set_line_width(lw); c.stroke()
+    if ch.laces:
+        for j in range(3):
+            c.new_path(); c.move_to(an[0] - sw * .18, an[1] - shh * .18 + j * shh * .16); c.line_to(an[0] + sw * .18, an[1] - shh * .18 + j * shh * .16)
+            c.set_source_rgb(*ch.laces); c.set_line_width(lw * 1.2); c.stroke()
+    return an
+
+
+LAP = {"la": (.0, .5), "ra": (.0, -.5)}              # seated hands resting in the lap
+
+
+def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+    """Draw at floor point (x, y) with standing height Hs.
+
+    A hold pose (phone, phone_out, box, cup, book) overrides the carrying
+    arm angles. The returned hands mapping keeps the l/r keys.
+    """
+    p = p or {}; lw = max(.65, Hs * .0042)
+    y = y + p.get("bob", 0.)
+    D = .30 * Hs * p.get("headk", 1.); R = D / 2
+    sit = p.get("sit", False); drop = .127 * Hs if sit else 0.               # front-view sitting: upper body drops onto the seat
+    feet = y; y = y + drop; hip_y = y - .36 * Hs; top_y = y - Hs + D - .015 * Hs   # measured: hem at .36 H above the floor
+    f = p.get("face", 0.)
+    # contact shadow
+    c.save(); c.translate(x, feet + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
+    g.add_color_stop_rgba(0, 0, 0, 0, .28); g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .2 * Hs, 0, 7); c.fill(); c.restore()
+    hx, hy = x + p.get("hx", 0.), y - Hs + R
+    _hair(c, ch, hx, hy, R, f, front=False)
+    # legs
+    hipsp = .057 * Hs
+    legs = lambda: (_leg(c, ch, (x - hipsp, hip_y), p.get("ll", (0, 0)), Hs, lw, -1 if f <= 0 else 1, sit),
+                    _leg(c, ch, (x + hipsp, hip_y), p.get("rl", (0, 0)), Hs, lw, 1 if f >= 0 else -1, sit))
+    if not sit: legs()
+    lean = p.get("lean", 0.)
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+    # far arm (behind body) when turned
+    tw_top, tw_bot = .224 * Hs, .215 * Hs
+    shL = (x - tw_top * .5, top_y + .05 * Hs); shR = (x + tw_top * .5, top_y + .05 * Hs)
+    la = p.get("la", (-.05, .0)); ra = p.get("ra", (.05, .0))   # (upper, lower) rad from straight down; − = screen left
+    arms_behind = []
+    hold = p.get("hold")
+    holding = {
+        "phone": ("r",), "phone_out": ("r",), "box": ("l", "r"),
+        "cup": ("r",), "book": ("l", "r"),
+    }.get(hold, ())
+    if f > .3: arms_behind = ["l"]
+    if f < -.3: arms_behind = ["r"]
+    arms_behind = [side for side in arms_behind if side not in holding]
+    hands = {}
+    if "l" in arms_behind: hands["l"] = _arm(c, ch, shL, la, Hs, lw, False)
+    if "r" in arms_behind: hands["r"] = _arm(c, ch, shR, ra, Hs, lw, False)
+    # hoodie body
+    bot = hip_y + .02 * Hs
+    c.new_path(); c.move_to(x - tw_top / 2, top_y + .05 * Hs)
+    c.curve_to(x - tw_top / 2, top_y, x - tw_top * .3, top_y - .005 * Hs, x, top_y - .005 * Hs)
+    c.curve_to(x + tw_top * .3, top_y - .005 * Hs, x + tw_top / 2, top_y, x + tw_top / 2, top_y + .05 * Hs)
+    c.line_to(x + tw_bot / 2, bot - .02 * Hs); c.curve_to(x + tw_bot / 2, bot, x + tw_bot / 2 - .02 * Hs, bot, x + tw_bot / 2 - .03 * Hs, bot)
+    c.line_to(x - tw_bot / 2 + .03 * Hs, bot); c.curve_to(x - tw_bot / 2 + .02 * Hs, bot, x - tw_bot / 2, bot, x - tw_bot / 2, bot - .02 * Hs)
+    c.close_path()
+    g = cairo.LinearGradient(x - tw_bot / 2, 0, x + tw_bot / 2, 0)
+    g.add_color_stop_rgb(0, *dark(ch.top, .14))
+    g.add_color_stop_rgb(.31, *mix(ch.top, (1, 1, 1), .105))
+    g.add_color_stop_rgb(.69, *ch.top); g.add_color_stop_rgb(1, *dark(ch.top, .19))
+    c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(ch.top, .35)); c.set_line_width(lw); c.stroke()
+    # hem band + pocket
+    c.new_path(); c.move_to(x - tw_bot / 2 + lw, bot - .025 * Hs); c.line_to(x + tw_bot / 2 - lw, bot - .025 * Hs)
+    c.set_source_rgba(*dark(ch.top, .3), .7); c.set_line_width(lw); c.stroke()
+    pk_t, pk_b = bot - .13 * Hs, bot - .058 * Hs
+    c.new_path(); c.move_to(x - tw_bot * .30, pk_t + .012 * Hs)
+    c.curve_to(x - tw_bot * .15, pk_t - .005 * Hs, x + tw_bot * .15, pk_t - .005 * Hs,
+               x + tw_bot * .30, pk_t + .012 * Hs)
+    c.line_to(x + tw_bot * .24, pk_b); c.line_to(x - tw_bot * .24, pk_b)
+    c.close_path(); c.set_source_rgb(*dark(ch.top, .11)); c.fill()
+    if sit: legs()
+    # Draw the collar underneath the sphere so its ends tuck behind the head.
+    ell(c, hx, hy + R * .87, R * .72, .035 * Hs)
+    fill_line(c, dark(ch.top, .17), lw, dark(ch.top, .48))
+    glossy_ball(c, hx, hy, R, ch.head)
+    # drawstrings
+    for sgn in (-1, 1):
+        sx = x + sgn * .03 * Hs + f * .01 * Hs; sy = hy + R * .93
+        c.new_path(); c.move_to(sx, sy); c.line_to(sx + sgn * .002 * Hs, sy + .07 * Hs); c.set_source_rgb(.96, .96, .97); c.set_line_width(lw * 1.3); c.stroke()
+        rrect(c, sx - .005 * Hs, sy + .068 * Hs, .01 * Hs, .016 * Hs, .003 * Hs); fill_line(c, C("c9c9cf"), lw * .6, C("8a8a90"))
+    _hair(c, ch, hx, hy, R, f, front=True)
+    face_pose = dict(p, look=p.get("look", (.55, 1))) if hold == "phone" else p
+    _face(c, ch, hx, hy, R, face_pose, t)
+    # near arms
+    if "l" not in arms_behind and "l" not in holding: hands["l"] = _arm(c, ch, shL, la, Hs, lw, True)
+    if "r" not in arms_behind and "r" not in holding: hands["r"] = _arm(c, ch, shR, ra, Hs, lw, True)
+    if holding:
+        prop_x = x + .018 * Hs * f
+        prop_y = top_y + {"phone": .083, "phone_out": .134, "box": .151,
+                          "cup": .144, "book": .117}[hold] * Hs
+        if hold in ("phone", "phone_out", "cup"):
+            prop_x += {"phone": .027, "phone_out": .035, "cup": -.007}[hold] * Hs
+        if hold == "phone":
+            prop_y = max(prop_y, hy + R + .071 * Hs)
+        hands.update(_draw_hold(c, ch, hold, prop_x, prop_y, Hs, f, lw, (shL, shR)))
+    c.restore()
+    return {"head": (hx, hy, R), "hands": hands}
+
+
+longform25/ifn/v3:
+codex.log
+report.txt
+detail.png
+f_110.png
+f_1149.png
+f_52.png
+f_539.8.png
+f_580.5.png
+f_589.png
+f_64.png
+four.png
+grid_580.png
+
+exec
+/bin/bash -lc "head -83 longform25/ifn/ifnlib.py
+sed -n '267,322p' longform25/ifn/ifnlib.py
+rg -in 'hug|sit|stand|pick|hand|run|cry|turn' refs_watch/ifnation/eLrSzj40jZo_anim.md
+tail -35 longform25/ifn/test_clip.py
+tail -40 longform25/ifn/v2/compare.py
+cat longform25/ifn/v3/report.txt | tail -15" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""IFN-style 2D library (story-longform skill, studied from IFNation 2026-12-08).
+Measured reference (refs_watch/ifnation/meas, MOTION_STUDY_eLr.md, VISUAL_STUDY_2videos.md):
+  head diameter .30 H, hoodie .34 H, legs to the ankle, sneakers .05 H; glossy black ball head with grey rim ring and an oval
+  specular; white eyes/brows/smile drawn ON the black ball; hoodie with hood collar, drawstrings, kangaroo pocket,
+  shaded sleeves with glossy mitten hands; navy tube legs; chunky white sneakers. Every shape has a thin outline
+  in a darker tone of its own colour.
+World units = px of a 1920x1080 frame. draw_char(c, ch, x, y_feet, H, pose)."""
+import cairo, math, random
+import numpy as np
+from PIL import Image, ImageFilter, ImageEnhance
+
+W, H = 1920, 1080
+FONT = "Nunito Heavy"   # static wght-900 instance made from Nunito[wght].ttf (~/.local/share/fonts)
+
+
+def C(h, a=None):
+    h = h.lstrip("#"); r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    return (r, g, b) if a is None else (r, g, b, a)
+
+
+def mix(a, b, t): return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))
+def dark(col, t=.25): return mix(col, (0, 0, 0), t)
+def clamp(x, a=0., b=1.): return max(a, min(b, x))
+def ease(t): t = clamp(t); return t * t * (3 - 2 * t)
+
+
+def rrect(c, x, y, w, h, r):
+    r = min(r, w / 2, h / 2); c.new_path()
+    c.arc(x + w - r, y + r, r, -math.pi / 2, 0); c.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    c.arc(x + r, y + h - r, r, math.pi / 2, math.pi); c.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); c.close_path()
+
+
+def fill_line(c, col, lw, line_col=None, a=1.):
+    c.set_source_rgba(*col[:3], a); c.fill_preserve()
+    c.set_source_rgba(*(line_col or dark(col, .35))[:3], a); c.set_line_width(lw); c.stroke()
+
+
+def ell(c, x, y, rx, ry, rot=0.):
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(max(rx, .01), max(ry, .01)); c.new_path(); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+
+
+def tube(c, p0, p1, w, col, lw):
+    """limb segment with rounded ends and an outline"""
+    c.new_path(); c.move_to(*p0); c.line_to(*p1); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_source_rgb(*dark(col, .35)); c.set_line_width(w + 2 * lw); c.stroke()
+    c.new_path(); c.move_to(*p0); c.line_to(*p1); c.set_source_rgb(*col); c.set_line_width(w); c.stroke()
+
+
+def glossy_ball(c, x, y, r, base=(.105, .094, .125), rim=True, shine_dir=1, lw=None):
+    """black ball with radial shading, grey outline ring and an oval specular (head and hands)"""
+    g = cairo.RadialGradient(x - .34 * r, y - .42 * r, 0, x, y, r)
+    g.add_color_stop_rgb(0, *mix(base, (1, 1, 1), .16))
+    g.add_color_stop_rgb(.57, *base)
+    g.add_color_stop_rgb(1, *dark(base, .34))
+    ell(c, x, y, r, r)
+    c.set_source(g); c.fill_preserve()
+    c.set_source_rgb(*dark(base, .56)); c.set_line_width((lw or r * .035) if rim else r * .08); c.stroke()
+    if rim:
+        edge = cairo.LinearGradient(x - r, y - r, x + r, y + r)
+        edge.add_color_stop_rgba(0, .74, .68, .60, .86)
+        edge.add_color_stop_rgba(1, .59, .56, .63, .20)
+        ell(c, x, y, r * .978, r * .978)
+        c.set_source(edge); c.set_line_width(r * .028); c.stroke()
+    sx, sy = x + .46 * r * shine_dir, y - .56 * r
+    c.save(); c.translate(sx, sy); c.rotate(.55 * shine_dir); c.scale(.23 * r, .13 * r)
+    shine = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+    shine.add_color_stop_rgba(0, 1, 1, 1, .68)
+    shine.add_color_stop_rgba(1, 1, 1, 1, 0)
+    ell(c, 0, 0, 1, 1); c.set_source(shine); c.fill()
+    ell(c, 0, 0, .36, .35); c.set_source_rgba(1, 1, 1, .82); c.fill()
+    c.restore()
+
+
+class Ch:
+    def __init__(s, name, top, pants="2b2b41", shoes="ece9ea", hair=None, hair_col="5a3a24", head="1b1820", kind="kid",
+                 laces=None, extra=None):
+        s.name, s.top, s.pants, s.shoes = name, C(top), C(pants), C(shoes)
+        s.hair, s.hair_col, s.head, s.kind = hair, C(hair_col), C(head), kind
+        s.laces = C(laces) if laces else None
+        s.extra = extra or {}
+
+
+def _hair(c, ch, hx, hy, R, f, front):
+def _prop_shape(c, hold, x, y, h, turn, lw):
+    """Draw in local coordinates where one unit is character height."""
+    c.save(); c.translate(x, y); c.scale(h, h)
+    w = lw / h
+    if hold in ("phone", "phone_out"):
+        phone_scale = .42 * .30 / .154
+        c.scale(phone_scale, phone_scale)
+        w /= phone_scale
+        rrect(c, -.049, -.077, .098, .154, .014)
+        fill_line(c, C("424557"), w, C("171721"))
+        if hold == "phone":
+            rrect(c, -.039, -.064, .036, .034, .007); fill_line(c, C("6a6c80"), w * .65)
+            for cy in (-.055, -.040):
+                ell(c, -.030, cy, .006, .006); fill_line(c, C("222436"), w * .48)
+            ell(c, -.013, -.051, .004, .004); c.set_source_rgb(*C("e6cb9e")); c.fill()
+        else:
+            rrect(c, -.041, -.068, .082, .136, .010); fill_line(c, C("e0ebf0"), w * .5)
+            _seam(c, (-.010, -.060), (.010, -.060), C("44495b"), w)
+            for i, color in enumerate(("7b9cb5", "b9cbd8", "7b9cb5")):
+                sy = -.039 + i * .032
+                rrect(c, -.030 if i % 2 else -.019, sy, .049, .019, .006)
+                c.set_source_rgb(*C(color)); c.fill()
+    elif hold == "box":
+        depth = .035 * turn
+        def panel(points, col):
+            c.new_path(); c.move_to(*points[0])
+            for point in points[1:]:
+                c.line_to(*point)
+            c.close_path(); fill_line(c, C(col), w, C("795339"))
+        edge = .123 * turn
+        panel(((edge, -.081), (edge + depth, -.109), (edge + depth, .054), (edge, .081)), "a9774d")
+        panel(((-.123, -.081), (-.123 + depth, -.109), (.123 + depth, -.109), (.123, -.081)), "dbaf7e")
+        panel(((-.123, -.081), (.123, -.081), (.123, .081), (-.123, .081)), "c69463")
+        rrect(c, -.019, -.079, .038, .055, .003); c.set_source_rgb(*C("ebc68e")); c.fill()
+        _seam(c, (-.087, .049), (-.045, .049), C("a67b55"), w)
+    elif hold == "cup":
+        # The handle sits behind the cup's wall and shares its outline.
+        ell(c, .063, -.006, .024, .030)
+        c.set_source_rgb(*C("523f3b")); c.set_line_width(w * 3.6); c.stroke_preserve()
+        c.set_source_rgb(*C("e5c4ab")); c.set_line_width(w * 2); c.stroke()
+        c.new_path(); c.move_to(-.058, -.045); c.line_to(-.048, .044)
+        c.curve_to(-.043, .066, .043, .066, .048, .044)
+        c.line_to(.058, -.045); c.close_path(); fill_line(c, C("e5c4ab"), w, C("78584f"))
+        ell(c, 0, -.045, .058, .017); fill_line(c, C("f4ddca"), w, C("78584f"))
+        ell(c, 0, -.042, .044, .010); c.set_source_rgb(*C("725047")); c.fill()
+    else:
+        rrect(c, -.097, -.076, .194, .152, .009); fill_line(c, C("963f54"), w)
+        rrect(c, -.089, -.071, .178, .132, .007); fill_line(c, C("f2dfc4"), w * .65)
+        _seam(c, (0, -.066), (0, .061), C("b3907a"), w)
+        for side in (-1, 1):
+            for i in range(3):
+                sy = -.041 + i * .027
+                _seam(c, (side * .018, sy), (side * .072, sy - .004), C("cab49e"), w * .52)
+    c.restore()
+
+
+11:_These are Gemini's observations of the video, not frames you viewed yourself. Relay them as such; rerun with `--engine local` to inspect frames directly._
+18:*   **Rigging Structure (Modular 2D Cutout):** Characters are vector-based puppets built with distinct pivot-point hierarchies (head, torso, upper/lower arms, hands, pelvis, upper/lower legs, feet). 
+20:*   **Mouth & Lip-Sync:** Mouths are handled via shape-swapping (visemes for a/e/i/o/u, open/closed, smile, line). Lip-sync is loosely timed to speech, emphasizing key accented syllables rather than exact phoneme-for-phoneme accuracy.
+22:*   **Walk/Run Cycles & Idles:** Walk cycles loop cleanly with standard up-and-down body bobs and counter-arm swings. Idle motions include subtle breathing scales on the torso and slight head nods.
+24:*   **Crowd & Multiple Characters:** Crowds (e.g., the school pickup line at `00:03`, the 100,000-person stadium at `15:40`) are managed by staggering duplicate walk/idle cycles, changing shirt/hair color swaps on identical rigs, and placing static background silhouettes in outer parallax layers.
+25:*   **Turns & Angles:** Most characters are rigged primarily in profile or 3/4 view. Full front views are reserved for dramatic close-ups or direct narrative beats.
+30:*   **Static vs. Moving Shots:** A mix of locked-off static compositions for dialogue/exposition and dynamic virtual camera moves (smooth pans across landscapes, slow push-ins/zooms to build tension).
+37:### 3) TRANSITIONS & EDITING
+40:*   **Whip-Pans & Fades:** Rare; scene transitions rely heavily on clean cuts or lateral pans that mimic a camera following the action.
+    c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-cx, -cy)
+    # mouth: talking 0.4–1.9 s, 4-frame open/close period
+    talk = .4 <= t <= 1.9; mo = (.5 + .5 * math.sin(k * 2 * math.pi / 4)) if talk else 0.
+    blink_hero = 1. if k in (52, 53, 54) else .5 if k in (51, 55) else 0.
+    blink_fr = 1. if k in (97, 98, 99) else .5 if k in (96, 100) else 0.
+    fired = 60
+    look_box = k > fired - 8
+    draw_char(c, FRIEND, 560, 980, 640, {"face": .7, "look": (.9, .6 if look_box else 0), "mouth": mo, "blink": blink_fr,
+                                        "emo": "shock" if k > fired + 14 else "neutral", "ra": (.5, .3) if k < fired else (-.2, -.1)})
+    draw_char(c, HERO, 1400, 985, 650, {"face": -.6, "look": (-.8, .5 if look_box else 0), "blink": blink_hero,
+                                       "emo": "smile" if k > fired + 20 else "neutral",
+                                       "la": (-.9 + .9 * ease((k - fired + 10) / 8), -.3) if fired - 10 <= k < fired + 6 else (-.05, 0)})
+    if k < fired: box_old(c)
+    else: power_disc(c, 980, 905, k - fired, box_new, box_old, s=.55)
+    if fired + 4 <= k < fired + 40: sparkles(c, 980, 880, k - fired, spread=110)
+    if 12 <= k < fired - 6:                                                    # bubble during the line, leaves at the "cut"
+        shown = sum(1 for ws, _ in WORDS if t >= ws)
+        bubble(c, " ".join(w for _, w in WORDS), shown, 700, 290, (600, 395), k - 12, size=40)
+    return vignette(to_pil(sf).convert("RGB"), .85)
+
+
+def main():
+    global BG
+    bg = surf(W, H); track_set(cairo.Context(bg)); BG = to_pil(bg).convert("RGB").filter(ImageFilter.GaussianBlur(2.2))
+    os.makedirs(os.path.join(OUT, "clip"), exist_ok=True)
+    for k in range(N): frame(k).save(os.path.join(OUT, "clip", f"{k:04d}.png"))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(OUT, "clip", "%04d.png"),
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", os.path.join(OUT, "test_clip.mp4")], check=True)
+    ks = [0, 20, 40, 55, 62, 66, 72, 100]
+    st = Image.new("RGB", (480 * 4, 270 * 2))
+    for i, k in enumerate(ks): st.paste(Image.open(os.path.join(OUT, "clip", f"{k:04d}.png")).resize((480, 270)), ((i % 4) * 480, (i // 4) * 270))
+    st.save(os.path.join(OUT, "clip_strip.png"))
+
+
+if __name__ == "__main__": main()
+        ("cry", sad, "Lowered eyelids"),
+        ("talk", facing, "Open smile"),
+    ):
+        samples = [
+            (character(HERO, 520, {"emo": "neutral" if emo == "talk" else emo.split()[0],
+                                   "face": f, "mouth": .8 if emo in ("talk", "happy + mouth") else 0},
+                       (110, 533), size), emo.capitalize())
+            for f in (0, -.9, .9)
+        ]
+        rows.append(samples + [(reference(*ref, 156, size), caption)])
+    sheet("Expressions  |  reference head diameters matched to 156 px",
+          "compare_faces.png", ("Front", "Turn left", "Turn right", "Reference"), rows, size)
+
+
+def holds():
+    size = (252, 344)
+    rows = [[
+        (character(ch, 300, {"face": face, "emo": "smile"}, (126, 321), size), "Standing")
+        for ch, face in ((HERO, -.85), (FRIEND, .74))
+    ] + [(reference(MEAS / "detail.png", (22, 0, 280, 690), 674, 300, size), "Track proportions")]]
+    for hold, ref, caption in (
+        ("phone", (REF / "f_166.png", (680, 282, 1380, 1080), 350), "Phone back"),
+        ("phone_out", (REF / "f_163.png", (594, 35, 1331, 1026), 936), "Phone screen insert"),
+        ("box", (MEAS / "f_1149.png", (904, 207, 1246, 922), 575), "Two-handed teddy grip"),
+        ("cup", (REF / "f_257.png", (983, 236, 1435, 1022), 772), "Basket handle grip"),
+        ("book", (REF / "f_226.png", (660, 210, 1148, 915), 643), "Instrument carry"),
+    ):
+        samples = [(character(ch, 300, {"hold": hold, "face": face, "emo": "smile"},
+                              (126, 321), size), hold.replace("_", " ").capitalize())
+                   for ch, face in ((HERO, 0), (FRIEND, .74))]
+        # The phone insert has no body landmark. Match the device height instead.
+        target = .42 * .30 * 300 if hold == "phone_out" else (90 if hold == "phone" else 300)
+        rows.append(samples + [(reference(*ref, target, size), caption)])
+    sheet("Held props  |  matching grip references and object analogues",
+          "compare_hold.png", ("Hero", "Friend", "Reference"), rows, size)
+
+
+if __name__ == "__main__":
+    faces()
+    holds()
+
+exec
+/bin/bash -lc "mkdir -p /tmp/ifn-scan longform25/ifn/v3/ref
+ffmpeg -v error -threads 2 -i refs_watch/ifnation/hd_eLr.mp4 -vf 'fps=1/3:start_time=0,scale=144:81,tile=12x10' -q:v 3 /tmp/ifn-scan/grid-%02d.jpg" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "python - <<'PY'
+p='longform25/ifn/ifnlib.py'
+s=open(p).read().replace('    for side in (-1, 1):\\n        # The eye','    yaw = p.get(\"motion_yaw\")\\n    if yaw is not None and abs(yaw) >= math.pi * .68:\\n        c.restore()\\n        return\\n    if yaw is not None:\\n        f = clamp(math.sin(yaw) * 1.28, -1.23, 1.23)\\n        visibility = ease((math.pi * .68 - abs(yaw)) / .4)\\n        c.push_group()\\n\\n    for side in (-1, 1):\\n        # The eye',1)
+s=s.replace('        rx = .240 * math.cos(angle)','        if yaw is not None and abs(angle) >= math.pi / 2:\\n            continue\\n        rx = .240 * math.cos(angle)',1)
+s=s.replace('    c.restore()\\n\\n\\ndef _arm', '    if yaw is not None:\\n        c.pop_group_to_source(); c.paint_with_alpha(visibility)\\n    c.restore()\\n\\n\\ndef _arm',1)
+s=s.replace('    th, sh_ = ang; L1', '    th, sh_ = ang; L1',1) # keep the existing leg drawing wrapper
+s=s.replace('    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_cap(cairo.LINE_CAP_ROUND)\\n    c.new_path()\\n    c.move_to(*(kn if sit else hip))', '''    return _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit=sit)
+
+
+def _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+    pants = dark(ch.pants, shade)
+    shoes = dark(ch.shoes, shade)
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.new_path()
+    c.move_to(*(kn if sit else hip))''',1)
+start=s.index('def _leg_shape')
+end=s.index('\\n\\nLAP',start)
+s=s[:start]+s[start:end].replace('ch.pants','pants').replace('ch.shoes','shoes').replace('pants = dark(pants, shade)','pants = dark(ch.pants, shade)').replace('shoes = dark(shoes, shade)','shoes = dark(ch.shoes, shade)')+s[end:]
+s=s.replace('    y = y + p.get(\"bob\", 0.)','    motion = \"motion_yaw\" in p\\n    if motion:\\n        return _draw_motion_char(c, ch, x, y, Hs, p, t)\\n    y = y + p.get(\"bob\", 0.)',1)
+open(p,'w').write(s)
+PY" in /home/rasul/Desktop/Animations
+ exited 127 in 0ms:
+/bin/bash: line 1: python: command not found
+
+exec
+/bin/bash -lc "cat > /tmp/ifn-edit.py <<'PY'
+p='longform25/ifn/ifnlib.py'
+s=open(p).read()
+s=s.replace('    for side in (-1, 1):\\n        # The eye','''    yaw = p.get(\"motion_yaw\")
+    if yaw is not None:
+        f = clamp(math.sin(yaw) * 1.28, -1.23, 1.23)
+        visibility = ease((math.pi * .68 - abs(yaw)) / .4)
+        c.push_group()
+
+    for side in (-1, 1):
+        # The eye''',1)
+s=s.replace('        rx = .240 * math.cos(angle)','''        if yaw is not None and abs(angle) >= math.pi / 2:
+            continue
+        rx = .240 * math.cos(angle)''',1)
+s=s.replace('    c.restore()\\n\\n\\ndef _arm','''    if yaw is not None:
+        c.pop_group_to_source(); c.paint_with_alpha(visibility)
+    c.restore()
+
+
+def _arm''',1)
+s=s.replace('    c.move_to(*(kn if sit else hip))','    c.move_to(*(kn if sit else hip))',1)
+start=s.index('    c.set_line_join',s.index('def _leg('))
+end=s.index('\\n\\nLAP',start)
+shape=s[start:end].replace('ch.pants','pants').replace('ch.shoes','shoes')
+s=s[:start]+'''    return _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit)
+
+
+def _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+    pants = dark(ch.pants, shade)
+    shoes = dark(ch.shoes, shade)
+'''+shape+s[end:]
+s=s.replace('    y = y + p.get(\"bob\", 0.)','''    yaw = p.get(\"motion_yaw\")
+    floor_x, floor_y = x, y
+    y += p.get(\"bob\", 0.)
+    if yaw is not None:
+        x += Hs * p.get(\"root_x\", 0.)
+        y += Hs * p.get(\"root_y\", 0.)
+'''.rstrip(),1)
+s=s.replace('    f = p.get(\"face\", 0.)\\n    # contact shadow','''    f = p.get(\"face\", 0.) if yaw is None else math.sin(yaw)
+    width = 1. if yaw is None else .62 + .38 * abs(math.cos(yaw))
+    front_detail = 1. if yaw is None else ease((math.cos(yaw) + .08) / .62)
+    # contact shadow''',1)
+s=s.replace('c.translate(x, feet + 2)','c.translate(x if yaw is None else floor_x, (feet if yaw is None else floor_y) + 2)',1)
+s=s.replace('    if not sit: legs()','''    if yaw is not None:
+        def legs():
+            for label in _limb_order(yaw):
+                side = -1 if label == \"l\" else 1
+                far = label == _limb_order(yaw)[0]
+                hip = (x + side * .057 * Hs * math.cos(yaw), hip_y)
+                dx, dy = p.get(\"ankles\", _rest_ankles(yaw))[label]
+                ankle = (floor_x + dx * Hs, floor_y + dy * Hs)
+                knee = _joint(hip, ankle, .162 * Hs, f or side)
+                toe = side * math.cos(yaw) * (1 - abs(f)) + f
+                _leg_shape(c, ch, hip, knee, ankle, Hs, lw, toe,
+                           shade=.21 * abs(f) if far else 0.)
+    if not sit: legs()''',1)
+s=s.replace('    tw_top, tw_bot = .224 * Hs, .215 * Hs','    tw_top, tw_bot = .224 * Hs * width, .215 * Hs * width',1)
+s=s.replace('    if f > .3: arms_behind', '''    if yaw is not None:
+        shL, shR = ((x + side * tw_top * .5 * math.cos(yaw),
+                     top_y + (.05 + p.get(\"shrug\", 0.) * side) * Hs)
+                    for side in (-1, 1))
+        arms_behind = [_limb_order(yaw)[0]]
+    if yaw is None and f > .3: arms_behind''',1).replace('    if f < -.3: arms_behind','    if yaw is None and f < -.3: arms_behind',1)
+a=s.index('    hands = {}\\n    if \"l\" in arms_behind',s.index('def draw_char'))
+b=s.index('    # hoodie body',a)
+s=s[:a]+'''    hands = {}
+
+    def arm(label, shoulder, angles, front):
+        target = p.get(\"reach\", {}).get(label)
+        if yaw is None or target is None:
+            return _arm(c, ch, shoulder, angles, Hs, lw, front)
+        # Targets are measured from the standing floor point. Convert them
+        # to the torso's space so the grip stays put as the torso tilts.
+        hand = (floor_x + target[0] * Hs, floor_y + target[1] * Hs)
+        dx, dy = hand[0] - x, hand[1] - hip_y
+        co, si = math.cos(lean), math.sin(lean)
+        local = (x + dx * co + dy * si, hip_y - dx * si + dy * co)
+        sign = p.get(\"elbow\", {}).get(label, -1 if label == \"r\" else 1)
+        elbow = _joint(shoulder, local, .157 * Hs, sign)
+        wrist = tuple(a + .11 * (b - a) for a, b in zip(local, elbow))
+        _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, front)
+        if label == p.get(\"grip\"):
+            px, py = p[\"prop_center\"]
+            c.save(); c.translate(*local); c.rotate(-lean)
+            _prop_shape(c, hold, px * Hs, py * Hs, Hs, 1, lw)
+            c.restore()
+        _mitten(c, ch, *local, Hs, 0, grip=label == p.get(\"grip\"))
+        return hand
+
+    if \"l\" in arms_behind: hands[\"l\"] = arm(\"l\", shL, la, False)
+    if \"r\" in arms_behind: hands[\"r\"] = arm(\"r\", shR, ra, False)
+'''+s[b:]
+s=s.replace('    if yaw is not None:\\n        shL','    if p.get(\"grip\"):\\n        holding = ()\\n    if yaw is not None:\\n        shL',1)
+s=s.replace('    c.close_path(); c.set_source_rgb(*dark(ch.top, .11)); c.fill()','    c.close_path(); c.set_source_rgba(*dark(ch.top, .11), front_detail); c.fill()',1)
+s=s.replace('    # drawstrings\\n    for sgn','    # drawstrings\\n    c.push_group() if yaw is not None else None\\n    for sgn',1)
+s=s.replace('    _hair(c, ch, hx, hy, R, f, front=True)\\n    face_pose','    if yaw is not None:\\n        c.pop_group_to_source(); c.paint_with_alpha(front_detail)\\n    _hair(c, ch, hx, hy, R, f, front=True)\\n    face_pose',1)
+s=s.replace('hands[\"l\"] = _arm(c, ch, shL, la, Hs, lw, True)','hands[\"l\"] = arm(\"l\", shL, la, True)').replace('hands[\"r\"] = _arm(c, ch, shR, ra, Hs, lw, True)','hands[\"r\"] = arm(\"r\", shR, ra, True)')
+open(p,'w').write(s)
+PY
+python3 /tmp/ifn-edit.py
+ls /tmp/ifn-scan
+which python3
+python3 -c 'import cairo,numpy,PIL'" in /home/rasul/Desktop/Animations
+ succeeded in 145ms:
+/usr/bin/python3
+
+exec
+/bin/bash -lc "cat > /tmp/ifn-motion.txt <<'PY'
+# Motion poses use seconds or normalized progress, and distances in units
+# of standing height. The draw point stays on the floor throughout.
+_SOLE = .0365
+SEAT_HEIGHT = .167
+
+
+def _joint(start, end, length, bend):
+    \"\"\"Mid-joint of a two-link limb, with a signed perpendicular bend.\"\"\"
+    dx, dy = (b - a for a, b in zip(start, end))
+    distance = math.hypot(dx, dy)
+    depth = math.sqrt(max(0., length ** 2 - (distance / 2) ** 2))
+    factor = bend * depth / max(distance, 1e-9)
+    return start[0] + dx / 2 + dy * factor, start[1] + dy / 2 - dx * factor
+
+
+def _limb_order(yaw):
+    return (\"l\", \"r\") if yaw >= 0 else (\"r\", \"l\")
+
+
+def _rest_ankles(yaw):
+    return {label: (side * .057 * math.cos(yaw), -_SOLE)
+            for label, side in ((\"l\", -1), (\"r\", 1))}
+
+
+def _gait(t, speed, running, view, facing):
+    \"\"\"speed scales cadence. Facing is -1 or +1. View is 'three_quarter' or 'profile'.\"\"\"
+    if view not in (\"three_quarter\", \"profile\"):
+        raise ValueError(\"view must be three_quarter or profile\")
+    direction = -1 if facing < 0 else 1
+    yaw = direction * (math.pi / 2 if view == \"profile\" else .65)
+    cycle = (12 if running else 14) / 30
+    duty = .39 if running else .56
+    stride = (.58 if running else .45) * math.sin(yaw)
+    travel = t * max(0., speed) / cycle
+    phase = travel % 1
+    bob = (.065 * (1 - math.cos(math.tau * (phase - duty / 2) * 2)) / 2
+           if running else .004 * math.sin(math.tau * phase) ** 2)
+    pose = {\"motion_yaw\": yaw, \"ankles\": {}, \"root_y\": -.026 - bob,
+            \"lean\": direction * (.26 if running else .035),
+            \"travel\": stride * travel, \"stance\": []}
+    for side, label, shift in ((-1, \"l\", 0.), (1, \"r\", .5)):
+        u = (phase + shift) % 1
+        swing = clamp((u - duty) / (1 - duty))
+        # Linear stance exactly cancels the corresponding world scroll.
+        # The swing's eased forward advance joins the stance at its velocity.
+        step = stride * (duty / 2 - u + ease(swing))
+        lift = (.153 if running else .067) * math.sin(math.pi * swing) ** 2
+        pose[\"ankles\"][label] = (side * .057 * math.cos(yaw) + step, -_SOLE - lift)
+        if u < duty:
+            pose[\"stance\"].append(label)
+        pump = -direction * math.cos(math.tau * (u - duty * .1))
+        pose[label + \"a\"] = ((.53 if running else .35) * pump * abs(math.sin(yaw))
+                             + side * .08, direction * (.86 if running else .14))
+    if speed <= 0:
+        return {\"motion_yaw\": yaw, \"travel\": 0., \"stance\": (\"l\", \"r\")}
+    return pose
+
+
+def walk(t, speed=1., *, view=\"three_quarter\", facing=1):
+    \"\"\"Return a 14-frame walk stride at speed 1 and 30 fps.\"\"\"
+    return _gait(t, speed, False, view, facing)
+
+
+def run(t, speed=1., *, view=\"three_quarter\", facing=1):
+    \"\"\"Return a running stride with a flight phase after each push-off.\"\"\"
+    return _gait(t, speed, True, view, facing)
+
+
+def feet_lock(pose, height, x=0., *, camera_x=0.):
+    \"\"\"Return screen root X. Use height * pose['travel'] as camera_x to follow.
+
+    For a fixed screen root, scroll ground features by -camera_x. The
+    stance soles then share the same motion as the ground features.
+    \"\"\"
+    return x + height * pose.get(\"travel\", 0.) - camera_x
+
+
+def sit_down(k):
+    \"\"\"Sit facing right on a seat SEAT_HEIGHT * Hs above the floor.\"\"\"
+    sink = ease((k - .08) / .92)
+    bow = math.sin(math.pi * sink)
+    return {\"motion_yaw\": math.pi / 2, \"root_x\": -.153 * sink,
+            \"root_y\": .167 * sink, \"lean\": .32 * bow + .08 * sink,
+            \"ankles\": {\"l\": (-.018, -_SOLE), \"r\": (.018, -_SOLE)},
+            \"la\": (.08, .22 * sink), \"ra\": (.15 + .25 * sink, .68 * sink)}
+
+
+def stand_up(k):
+    \"\"\"Rise from the same chair and planted feet as sit_down.\"\"\"
+    return sit_down(1 - clamp(k))
+
+
+def _between(a, b, k):
+    return tuple(x + (y - x) * k for x, y in zip(a, b))
+
+
+def _pickup(k):
+    reach = ease((k - .04) / .40)
+    rise = ease((k - .54) / .43)
+    bend = reach - rise
+    low = (.314, -.079)
+    hand = _between((.12, -.337), low, reach)
+    hand = _between(hand, (.24, -.405), rise)
+    return {\"motion_yaw\": math.pi / 2, \"root_y\": .129 * bend,
+            \"root_x\": -.094 * bend, \"lean\": 1.39 * bend,
+            \"reach\": {\"r\": hand}, \"look\": (.7, bend),
+            \"prop_contact\": low}
+
+
+def pick_up(k):
+    \"\"\"From k=.44 onward, the near hand carries a floor-level phone.
+
+    Before contact, draw the floor prop at prop_contact + (.032, .014)
+    from the floor origin, in units of standing height.
+    \"\"\"
+    pose = _pickup(clamp(k))
+    if k >= .44:
+        pose.update(hold=\"phone\", grip=\"r\", prop_center=(.032, .014))
+    return pose
+
+
+def put_down(k):
+    \"\"\"Lower the phone to the same contact location and release it.\"\"\"
+    return pick_up(1 - clamp(k))
+
+
+def hand_off(k, giver, taker):
+    \"\"\"Return (giver_pose, taker_pose) for floor anchors (x, y, height).
+
+    Place characters about .50 standing heights apart, facing each other.
+    The phone switches owners while both hands are on opposite edges.
+    \"\"\"
+    gx, gy, gh = giver
+    tx, ty, th = taker
+    direction = 1 if gx < tx else -1
+    extended = ease(k / .42)
+    withdraw = ease((k - .58) / .42)
+    center = ((gx + tx) / 2, (gy + ty) / 2 - .49 * min(gh, th))
+    prop = _between((gx + direction * .21 * gh, gy - .42 * gh), center, extended)
+    prop = _between(prop, (tx - direction * .21 * th, ty - .42 * th), withdraw)
+    result = []
+    for x, y, h, toward, owns, reach in (
+        (gx, gy, gh, direction, k < .5, 1 - withdraw),
+        (tx, ty, th, -direction, k >= .5, extended),
+    ):
+        label = \"r\" if toward > 0 else \"l\"
+        # Reuse the giver's phone scale through the ownership change.
+        offset = toward * .030 * gh / h
+        contact = ((prop[0] - x) / h - offset, (prop[1] - y) / h)
+        target = contact if owns else _between((toward * .09, -.34), contact, reach)
+        pose = {\"motion_yaw\": toward * 1.37, \"reach\": {label: target},
+                \"look\": (toward * .8, .35)}
+        if owns:
+            pose.update(hold=\"phone\", grip=label, prop_center=(offset, 0.), prop_scale=gh / h)
+        result.append(pose)
+    return tuple(result)
+
+
+def turn(k):
+    \"\"\"Pivot front to right profile to back, moving one sole at a time.\"\"\"
+    k = clamp(k)
+    yaw = math.pi * ease(k)
+    ankles = {}
+    for label, side, start in ((\"l\", -1, 0.), (\"r\", 1, .5)):
+        half = clamp((k - start) * 2)
+        ankles[label] = (side * .057 * (1 - 2 * ease(half)),
+                         -_SOLE - .026 * math.sin(math.pi * half) ** 2)
+    return {\"motion_yaw\": yaw, \"ankles\": ankles,
+            \"look\": (math.sin(math.pi * ease(k + .07)), 0.)}
+
+
+def jump(k):
+    \"\"\"Grounded preload, quick extension, flight, compression and recovery.\"\"\"
+    k = clamp(k)
+    crouch = ease(k / .21) - ease((k - .21) / .09)
+    air = clamp((k - .30) / .43)
+    height = .29 * 4 * air * (1 - air)
+    land = ease((k - .73) / .07) - ease((k - .80) / .20)
+    arm = ease((k - .10) / .25) - ease((k - .68) / .28)
+    tuck = .052 * math.sin(math.pi * air) ** 2
+    pose = {\"motion_yaw\": .28, \"root_y\": .104 * crouch - height + .124 * land,
+            \"lean\": .15 * crouch + .22 * land,
+            \"la\": (-.09 - 2.37 * arm - .88 * land, -.24 * arm),
+            \"ra\": (.09 + 2.37 * arm + .88 * land, .24 * arm)}
+    pose[\"ankles\"] = {side: (x, y - height - tuck)
+                      for side, (x, y) in _rest_ankles(pose[\"motion_yaw\"]).items()}
+    return pose
+
+
+def wave(t):
+    \"\"\"A raised hand with a 20-frame forearm wave.\"\"\"
+    crest = math.sin(math.tau * t * 1.5)
+    return {\"motion_yaw\": 0., \"ra\": (1.35, 1.06 + .38 * crest), \"emo\": \"smile\"}
+
+
+def point(dir):
+    \"\"\"Point to screen left (-1) or right (+1).\"\"\"
+    facing = 1 if dir >= 0 else -1
+    label = \"ra\" if facing > 0 else \"la\"
+    return {\"motion_yaw\": .56 * facing, label: (1.46 * facing, .10 * facing),
+            \"look\": (facing, 0.)}
+
+
+def hug(k):
+    \"\"\"Return two poses for equal-height actors starting .51 Hs apart.\"\"\"
+    close = ease((k - .07) / .53)
+    wrap = ease((k - .20) / .52)
+    return tuple({
+        \"motion_yaw\": direction * 1.18, \"root_x\": direction * .079 * close,
+        \"lean\": direction * .105 * wrap, \"emo\": \"smile\",
+        \"ankles\": {label: (x + direction * .079 * ease(k / .46),
+                           y - .025 * math.sin(math.pi * clamp(k / .46)) ** 2
+                           if side == direction else y)
+                   if side == direction else (x, y)
+                   for (label, (x, y)), side in zip(_rest_ankles(direction * 1.18).items(), (-1, 1))},
+        \"reach\": {(\"r\" if direction > 0 else \"l\"):
+                  _between((direction * .10, -.34), (direction * .355, -.56), wrap)},
+        } for direction in (1, -1))
+
+
+def cry_shake(t):
+    \"\"\"Uneven shoulder pulses over planted feet, with the existing cry face.\"\"\"
+    pulse = math.sin(math.tau * t * 4.1) * (.55 + .45 * math.sin(math.tau * t * 1.4) ** 2)
+    return {\"motion_yaw\": .09, \"shrug\": .005 * pulse, \"hx\": 1.6 * pulse,
+            \"lean\": .015 + .009 * pulse, \"emo\": \"cry\", \"mouth\": .55 + .32 * pulse,
+            \"look\": (0., .7)}
+
+
+def laugh_bounce(t):
+    \"\"\"Four-frame bob with hands near the belly and soles on the ground.\"\"\"
+    bob = .5 - .5 * math.cos(math.tau * t * 7.5)
+    return {\"motion_yaw\": .12, \"root_y\": .017 * bob, \"lean\": .073 * bob,
+            \"reach\": {\"l\": (-.068, -.457 + .012 * bob), \"r\": (.070, -.455 + .012 * bob)},
+            \"elbow\": {\"l\": -1, \"r\": 1}, \"emo\": \"laugh\", \"mouth\": .6 + .4 * bob}
+
+
+PY
+python3 - <<'PY'
+p='longform25/ifn/ifnlib.py'
+s=open(p).read().replace('# ---------- speech bubble',open('/tmp/ifn-motion.txt').read()+'# ---------- speech bubble')
+s=s.replace('_prop_shape(c, hold, px * Hs, py * Hs, Hs, 1, lw)', '_prop_shape(c, hold, px * Hs, py * Hs, Hs * p.get(\"prop_scale\", 1.), 1, lw)')
+s=s.replace('    c.push_group() if yaw is not None else None','    if yaw is not None:\\n        c.push_group()')
+open(p,'w').write(s)
+PY
+ls /tmp/ifn-scan
+rg -in 'hug|sit|stand|pick|hand|run|cry|turn' refs_watch/ifnation/{STORY_STUDY,VISUAL_STUDY_2videos}.md | cut -c1-245 | tail -39" in /home/rasul/Desktop/Animations
+ succeeded in 20ms:
+grid-01.jpg
+refs_watch/ifnation/STORY_STUDY.md:46:| Turn | 4:34 "You've just never heard a room without you in it." → hears the loud cafeteria (4:51) |
+refs_watch/ifnation/STORY_STUDY.md:49:| Climax | 9:39–11:27 arena, 20,000; hands Lottie the mic and walks out |
+refs_watch/ifnation/STORY_STUDY.md:60:| Turn | 5:05–5:32 Shark on the news: "And not everybody looking wants to say thank you." |
+refs_watch/ifnation/STORY_STUDY.md:74:| Turn | 8:21 "…and he didn't bring his chair." 300 stores close |
+refs_watch/ifnation/STORY_STUDY.md:77:| Climax | 14:40–18:05 Times Square, hero inside a Chompy costume; "I picked." (17:00) |
+refs_watch/ifnation/STORY_STUDY.md:78:| Mirror | "The next time you drop a fry, Daryl hands you the mop. Once, and smile. So you smile." |
+refs_watch/ifnation/STORY_STUDY.md:88:| Turn | 6:12 "None of them can breathe down there." → fish-kid challenge, drownings |
+refs_watch/ifnation/STORY_STUDY.md:102:| Turn | 8:03 Senior Blake gives Mom rides; 9:28 "Your parents have met. They hate each other." |
+refs_watch/ifnation/STORY_STUDY.md:116:| Turn | ~8:38 "In January, the gold toilet disappears." (seeded 8:30 "Most of those families have never locked their front door.") |
+refs_watch/ifnation/STORY_STUDY.md:120:| Mirror | Same pickup line and window, land on the new Floppy: "And you don't wish for anything." |
+refs_watch/ifnation/STORY_STUDY.md:130:| Turn | 6:33 "One of them has seen these lights before." → "ghost kid" video |
+refs_watch/ifnation/STORY_STUDY.md:139:## 2. Beat map (% of narrated runtime)
+refs_watch/ifnation/STORY_STUDY.md:143:| Hook (cold open, mid-action) | 0% | 0 | Always "you" + a physical situation, no intro, no title card |
+refs_watch/ifnation/STORY_STUDY.md:147:| Turn (first real cost) | 39.6% | 35–43% | Foreshadow line 10–30 s earlier |
+refs_watch/ifnation/STORY_STUDY.md:211:| 13 | Aura 2:28 | "You win every race. You're not fast. Everybody else just slows down to watch you run." | deadpan explanation |
+refs_watch/ifnation/STORY_STUDY.md:213:| 15 | Card 1:13 | "My grandpa." "Your grandpa sends you socks." | misunderstanding / lie exposed |
+refs_watch/ifnation/STORY_STUDY.md:231:1. **A heart object introduced in the fun phase as a throwaway**, returned at the climax and the last line: Floppy ("Not yet." at 2:22, paid at 18:08 "I said not yet."), the yes/no note, the coin-can stars,
+refs_watch/ifnation/STORY_STUDY.md:233:3. **A loyal best friend who refuses the power**: "No way, I like my glasses." / "I like my bike." / "I wanted to buy it myself." The friend later saves the hero *empty-handed* — "a hand grabs your wrist an
+refs_watch/ifnation/STORY_STUDY.md:240:- Crush: "Still owe you five bucks, Noah." …his half of the handshake. "With nobody." / "You hold your peace."
+refs_watch/ifnation/STORY_STUDY.md:243:- Company: "I really thought he was a good guy." / "I picked."
+refs_watch/ifnation/STORY_STUDY.md:255:- **Who speaks:** side characters react ("Dude, how?"), siblings say the emotional truth ("Mine were right."), adults deliver rules or news. **The hero speaks least** — mostly 1–4-word answers that are funn
+refs_watch/ifnation/STORY_STUDY.md:262:**Open loops in the first 60 s** (2–4 per video, all paid at 85–100%): IQ's gum-wrapper fuse ("The door is still running on your gum wrapper." 15:35) and Ida's peaches (2:13 → 19:47); Crush's empty yes/no b
+refs_watch/ifnation/STORY_STUDY.md:264:**Event density:** sampled minutes (IQ 5:00–6:00, Company 11:00–12:00, Underwater 6:00–7:00) contain **6–8 distinct events each** → a new event every 8–10 s. A time-stamp scene cut every 30–70 s (Bunker: 42
+refs_watch/ifnation/STORY_STUDY.md:266:**Cliffhanger lines before turns:** "You haven't let yourself do that math yet." (IQ 7:41) · "And not everybody looking wants to say thank you." (Card 5:32) · "The next time somebody in your family hears it
+refs_watch/ifnation/STORY_STUDY.md:276:- **Hook:** top = kid under pressure in second 1 ("This is not a drill"; your crush changing your diaper; born silent; $600 on a $4.17 card); weak = slow setup (van at pickup; two adults' light feud).
+refs_watch/ifnation/STORY_STUDY.md:278:- **Stakes/weight:** top stories reach survival, death/rebirth or social exile; death or near-death also sits in the mid group (Underwater, Parents Met). Million and Rival stay at property and pride.
+refs_watch/ifnation/STORY_STUDY.md:289:All titles are `What If + You/Your + [power or situation] + [optional twist setting]?` Median views across the channel = 180K.
+refs_watch/ifnation/STORY_STUDY.md:323:6. **Turn (≈40%).** The power causes a harm the hero didn't foresee, to a stranger first.
+refs_watch/ifnation/STORY_STUDY.md:324:7. **Cost spiral (40–69%)** in two waves: the harm reaches a friend, then family. The hero lies, hides, doubles down; the best friend and the sibling stop asking. The hero turns into the opening's villain.
+refs_watch/ifnation/STORY_STUDY.md:326:9. **Climax (75–90%)**: a huge public live event (crowd number + countdown/broadcast). The hero gives up the power's benefit in one short spoken line. The friend or sibling completes the act.
+refs_watch/ifnation/STORY_STUDY.md:327:10. **Resolution (90–99%)**: "Now…" montage, one sentence per side character fixed; reverse the turn's harm.
+refs_watch/ifnation/STORY_STUDY.md:336:| Turn | 60 | 80 |
+refs_watch/ifnation/STORY_STUDY.md:355:13. A cliffhanger line ≤30 s before the turn.
+refs_watch/ifnation/STORY_STUDY.md:356:14. Turn at 35–43%: harm the hero caused, not bad luck.
+refs_watch/ifnation/STORY_STUDY.md:365:1. **What If Your Grandma Woke Up 12 Years Old?** — "Grandma's in your homeroom, and she just told the teacher to sit down."
+refs_watch/ifnation/STORY_STUDY.md:366:2. **What If Your Dog Could Talk, but Only to You?** — "At 2 a.m. your dog sits on your chest and says, 'Don't let Dad sell the house.'"
+refs_watch/ifnation/STORY_STUDY.md:368:4. **What If You Could Borrow Anyone's Skill for 24 Hours?** — "You shake the surgeon's hand at career day, and your fingers know how to stitch."
+refs_watch/ifnation/STORY_STUDY.md:372:8. **What If Every Animal Did What You Said?** — "You whisper 'sit' at the zoo, and 400 animals sit at once."
+refs_watch/ifnation/STORY_STUDY.md:373:9. **What If You Were Elected Mayor at 12?** — "You ran as a joke. You won by 9,000 votes. The real mayor hands you the keys."
+
+codex
+The motion poses now use floor-relative ankle and hand targets. That lets the renderer keep a shoe planted through each stance and keep the phone attached to a hand while the torso moves. I’ll check those contacts in the first render pass.
+exec
+/bin/bash -lc 'ls /tmp/ifn-scan
+head -25 longform25/ifn/v2/compare.py
+head -20 longform25/ifn/test_clip.py
+python3 longform25/ifn/v2/compare.py' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 longform25/ifn/test_clip.py' in /home/rasul/Desktop/Animations
+ succeeded in 1631ms:
+grid-01.jpg
+"""Render character QA sheets alongside scale-matched reference crops."""
+from pathlib import Path
+import sys
+
+import cairo
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from ifnlib import Ch, draw_char, surf, to_pil
+
+MEAS = HERE.parents[2] / "refs_watch/ifnation/meas"
+REF = HERE / "ref"
+HERO = Ch("Hero", "296bcd", laces="91b3ed")
+FRIEND = Ch("Friend", "8453a0", head="49352f", hair="buns", hair_col="503122")
+BG = "#655a58"
+FONT = ImageFont.truetype("DejaVuSans.ttf", 15)
+
+
+def character(ch, height, pose, viewport, size):
+    sf = surf(*size)
+    c = cairo.Context(sf)
+    c.set_source_rgb(.396, .353, .345); c.paint()
+    draw_char(c, ch, *viewport, height, pose)
+    return to_pil(sf).convert("RGB")
+"""Motion calibration clip (5 s, 1920x1080, 30 fps): push-in camera, blinks, talking mouth, bubble with words on cue,
+then the power disc turns a cardboard box into a gold chest. → out/test_clip.mp4 + out/clip_strip.png"""
+import os, sys, math, cairo, subprocess
+from PIL import Image, ImageFilter
+sys.path.insert(0, os.path.dirname(__file__))
+from ifnlib import *
+from test_track import track_set
+
+OUT = os.path.join(os.path.dirname(__file__), "out"); FPS = 30; N = 150
+HERO = Ch("HERO", "e7bc27", laces="d9a441")
+FRIEND = Ch("FRIEND", "c85047", hair="beanie", hair_col="3a4f8a")
+WORDS = [(.4, "Wait,"), (.75, "what"), (1.0, "is"), (1.15, "in"), (1.3, "the"), (1.5, "box?")]   # word start times (s)
+BG = None
+
+
+def box_old(c): rrect(c, 905, 850, 150, 110, 6); fill_line(c, C("b88a5a"), 3); c.new_path(); c.move_to(905, 880); c.line_to(1055, 880); c.set_source_rgb(*C("9a6e44")); c.set_line_width(3); c.stroke()
+
+
+def box_new(c):
+    rrect(c, 895, 840, 170, 125, 14); fill_line(c, C("e8b84a"), 3, C("a8781a"))
+
+ exited 143 in 146807ms:
+ exited 143 in 14839ms:
+exec
+/bin/bash -lc "cat > longform25/ifn/v3/motion_demo.py <<'PY'
+\"\"\"Render isolated motion studies with the shared IFN character renderer.\"\"\"
+import argparse
+import math
+from pathlib import Path
+import subprocess
+import sys
+
+import cairo
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import ifnlib as ifn
+
+OUT = HERE / \"out\"
+REF = HERE / \"ref\"
+FPS, FLOOR, HEIGHT = 30, 880, 595
+HERO = ifn.Ch(\"Hero\", \"296bcd\", laces=\"91b3ed\")
+FRIEND = ifn.Ch(\"Friend\", \"985784\", head=\"30222a\", hair=\"buns\")
+CLIPS = {
+    \"walk\": (ifn.walk, 56), \"walk_profile\": (ifn.walk, 56),
+    \"run\": (ifn.run, 48), \"run_profile\": (ifn.run, 48),
+    \"sit_down\": (ifn.sit_down, 42), \"stand_up\": (ifn.stand_up, 42),
+    \"pick_up\": (ifn.pick_up, 54), \"put_down\": (ifn.put_down, 54),
+    \"hand_off\": (ifn.hand_off, 57), \"turn\": (ifn.turn, 36),
+    \"jump\": (ifn.jump, 43), \"wave\": (ifn.wave, 48),
+    \"point\": (ifn.point, 34), \"hug\": (ifn.hug, 49),
+    \"cry_shake\": (ifn.cry_shake, 44), \"laugh_bounce\": (ifn.laugh_bounce, 32),
+}
+REFERENCE = {\"walk_profile\": \"walk\", \"run_profile\": \"run\"}
+
+
+def block(c, x, y, w, h, color):
+    c.rectangle(x, y, w, h)
+    c.set_source_rgb(*ifn.C(color))
+    c.fill()
+
+
+def chair(c, root):
+    seat = FLOOR - HEIGHT * ifn.SEAT_HEIGHT
+    x = root - .27 * HEIGHT
+    block(c, x, seat, .158 * HEIGHT, 18, \"796860\")
+    block(c, x + 6, seat + 18, 10, FLOOR - seat - 18, \"9a8981\")
+    block(c, x + .139 * HEIGHT, seat + 18, 11, FLOOR - seat - 18, \"9a8981\")
+    block(c, x, seat - .31 * HEIGHT, 12, .31 * HEIGHT, \"9a8981\")
+    block(c, x - 10, seat - .31 * HEIGHT, 35, .18 * HEIGHT, \"ad9a90\")
+
+
+def frame(name, number):
+    motion, count = CLIPS[name]
+    t, k = number / FPS, number / (count - 1)
+    sf = ifn.surf(ifn.W, ifn.H)
+    c = cairo.Context(sf)
+    c.set_source_rgb(*ifn.C(\"f6f3ee\"))
+    c.paint()
+    # Follow shots retain a separate parallax plane and use ground marks
+    # as an observable stance check.
+    root = 960
+    if name.startswith((\"walk\", \"run\")):
+        view = \"profile\" if name.endswith(\"profile\") else \"three_quarter\"
+        pose = motion(t, 1, view=view)
+        scroll = HEIGHT * pose[\"travel\"]
+        root = ifn.feet_lock(pose, HEIGHT, root, camera_x=scroll)
+        for i in range(-1, 11):
+            block(c, i * 220 - (scroll * .33) % 220, FLOOR - 13, 32, 4, \"e4ddd5\")
+    else:
+        scroll = 0
+        z = 1 + .029 * t
+        c.translate(960, 625)
+        c.scale(z, z)
+        c.translate(-960, -625)
+    block(c, -400, FLOOR, ifn.W + 800, 380, \"ebe5dd\")
+    block(c, -400, FLOOR, ifn.W + 800, 2, \"b9aea3\")
+    for i in range(-1, 13):
+        block(c, i * 180 - scroll % 180, FLOOR + 3, 2, 32, \"c4b9ae\")
+
+    if name in (\"hand_off\", \"hug\"):
+        gap = (.50 if name == \"hand_off\" else .51) * HEIGHT
+        first = (root - gap / 2, FLOOR, HEIGHT)
+        second = (root + gap / 2, FLOOR, HEIGHT)
+        a, b = motion(k, first, second) if name == \"hand_off\" else motion(k)
+        ifn.draw_char(c, FRIEND, *second, b, t)
+        ifn.draw_char(c, HERO, *first, a, t)
+    else:
+        if name in (\"sit_down\", \"stand_up\"):
+            chair(c, root)
+        if name == \"point\":
+            pose = motion(1)
+            settle = ifn.ease(t / .27)
+            pose[\"ra\"] = (pose[\"ra\"][0] * settle, pose[\"ra\"][1] * settle)
+        elif name in (\"wave\", \"cry_shake\", \"laugh_bounce\"):
+            pose = motion(t)
+        elif not name.startswith((\"walk\", \"run\")):
+            pose = motion(k)
+        if name in (\"pick_up\", \"put_down\") and \"grip\" not in pose:
+            x, y = pose[\"prop_contact\"]
+            ifn._prop_shape(c, \"phone\", root + (x + .032) * HEIGHT,
+                            FLOOR + (y + .014) * HEIGHT, HEIGHT, 1, HEIGHT * .0042)
+        ifn.draw_char(c, HERO, root, FLOOR, HEIGHT, pose, t)
+    return ifn.to_pil(sf).convert(\"RGB\")
+
+
+def sample_indices(count):
+    return [round(i * (count - 1) / 7) for i in range(8)]
+
+
+def strip(frames):
+    result = Image.new(\"RGB\", (1600, 112))
+    for i, source in enumerate(frames):
+        result.paste(source.resize((200, 112), Image.Resampling.LANCZOS), (i * 200, 0))
+    return result
+
+
+def render(name, sheets_only=False):
+    _, count = CLIPS[name]
+    samples = sample_indices(count)
+    # Eight distinct phases of one stride, rather than repeated phases.
+    if name.startswith((\"walk\", \"run\")):
+        samples = sample_indices(14 if name.startswith(\"walk\") else 12)
+    if name == \"laugh_bounce\":
+        samples = list(range(8))
+    previews = {}
+    if sheets_only:
+        previews = {i: frame(name, i) for i in samples}
+    else:
+        command = [\"ffmpeg\", \"-v\", \"error\", \"-y\", \"-f\", \"rawvideo\", \"-pixel_format\", \"rgb24\",
+                   \"-video_size\", \"1920x1080\", \"-framerate\", str(FPS), \"-i\", \"-\",
+                   \"-c:v\", \"libx264\", \"-threads\", \"2\", \"-preset\", \"fast\",
+                   \"-crf\", \"18\", \"-pix_fmt\", \"yuv420p\", str(OUT / f\"{name}.mp4\")]
+        with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
+            for i in range(count):
+                source = frame(name, i)
+                encoder.stdin.write(source.tobytes())
+                if i in samples:
+                    previews[i] = source
+            encoder.stdin.close()
+            if encoder.wait():
+                raise subprocess.CalledProcessError(encoder.returncode, command)
+    demo = strip(previews[i] for i in samples)
+    demo.save(OUT / f\"sheet_{name}.png\")
+    refs = sorted((REF / REFERENCE.get(name, name)).glob(\"*.jpg\"))
+    if len(refs) >= 8:
+        comparison = Image.new(\"RGB\", (1600, 224))
+        comparison.paste(demo, (0, 0))
+        comparison.paste(strip(Image.open(refs[i]) for i in sample_indices(len(refs))), (0, 112))
+        comparison.save(OUT / f\"compare_{name}.png\")
+
+
+if __name__ == \"__main__\":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(\"--sheets-only\", action=\"store_true\")
+    parser.add_argument(\"clips\", nargs=\"*\")
+    args = parser.parse_args()
+    OUT.mkdir(exist_ok=True)
+    for clip in args.clips or CLIPS:
+        render(clip, args.sheets_only)
+PY
+python3 longform25/ifn/v3/motion_demo.py --sheets-only
+ls /tmp/ifn-scan" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'ls /tmp/ifn-scan; ls longform25/ifn/v3/out' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+grid-01.jpg
+sheet_run.png
+sheet_walk.png
+sheet_walk_profile.png
+
+ succeeded in 11291ms:
+grid-01.jpg
+
+exec
+/bin/bash -lc "cat > /tmp/ifn-probe.py <<'PY'
+from concurrent.futures import ThreadPoolExecutor
+import subprocess,io
+from PIL import Image,ImageDraw
+from pathlib import Path
+src='refs_watch/ifnation/hd_eLr.mp4'
+regions=[(45,1,8),(103,.5,20),(125,1,12),(141,1,12),(173,1,12),(214,1,18),(243,1,12),(254,1,12),(867,1,18),(1049,1,17),(1088,.5,22),(1140,1,22)]
+def go(region):
+ a,d,n=region
+ cmd=['ffmpeg','-v','error','-threads','2','-ss',str(a),'-i',src,'-vf',f'fps={1/d}:start_time=0,scale=192:108','-frames:v',str(n),'-f','rawvideo','-pix_fmt','rgb24','-threads','1','-']
+ raw=subprocess.check_output(cmd)
+ sheet=Image.new('RGB',(192*6,126*((n+5)//6)))
+ for i in range(min(n,len(raw)//62208)):
+  x,y=i%6*192,i//6*126
+  sheet.paste(Image.frombytes('RGB',(192,108),raw[i*62208:(i+1)*62208]),(x,y))
+  ImageDraw.Draw(sheet).text((x+5,y+109),str(a+i*d),fill='white')
+ sheet.save(f'/tmp/ifn-scan/at-{a}.jpg')
+with ThreadPoolExecutor(4) as pool:list(pool.map(go,regions))
+PY
+python3 /tmp/ifn-probe.py
+ls /tmp/ifn-scan" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "python3 - <<'PY'
+from PIL import Image,ImageDraw
+from pathlib import Path
+files=sorted(Path('longform25/ifn/v3/out').glob('sheet*.png'))
+for page in range(2):
+ ms=files[page*8:page*8+8]
+ im=Image.new('RGB',(1600,len(ms)*128),'#eee')
+ for i,p in enumerate(ms):
+  ImageDraw.Draw(im).text((4,i*128),p.stem,fill='black')
+  im.paste(Image.open(p),(0,i*128+16))
+ im.save(f'/tmp/ifn-round0-{page}.jpg',quality=90)
+PY
+ls /tmp/ifn-scan
+ls -l longform25/ifn/out/test_clip.mp4" in /home/rasul/Desktop/Animations
+ succeeded in 468ms:
+at-103.jpg
+at-125.jpg
+at-141.jpg
+at-173.jpg
+at-243.jpg
+at-45.jpg
+grid-01.jpg
+grid-02.jpg
+-rw-rw-r-- 1 rasul rasul 797712 Dec  9 16:40 longform25/ifn/out/test_clip.mp4
+
+ succeeded in 21106ms:
+at-103.jpg
+at-1049.jpg
+at-1088.jpg
+at-1140.jpg
+at-125.jpg
+at-141.jpg
+at-173.jpg
+at-214.jpg
+at-243.jpg
+at-254.jpg
+at-45.jpg
+at-867.jpg
+grid-01.jpg
+grid-02.jpg
+
+exec
+/bin/bash -lc "cat >/tmp/ifn-ref.py <<'PY'
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import subprocess
+root=Path('longform25/ifn/v3/ref')
+# Each interval is decoded at the source cadence, without a temporal filter.
+windows={
+ 'walk':(108.34,25), 'run':(105.57,26), 'sit_down':(144.16,42),
+ 'stand_up':(145.02,35), 'pick_up':(224.52,38), 'hand_off':(227.48,43),
+ 'turn':(110.45,23), 'jump':(1057.12,41), 'hug':(257.72,45),
+ 'cry_shake':(1092.18,29), 'wave':(1062.7,32), 'point':(255.45,32),
+ 'laugh_bounce':(11.93,25)
+}
+def extract(entry):
+ name,(start,count)=entry
+ folder=root/name
+ folder.mkdir(parents=True,exist_ok=True)
+ subprocess.run(['ffmpeg','-v','error','-y','-threads','2','-ss',str(start),
+  '-i','refs_watch/ifnation/hd_eLr.mp4','-frames:v',str(count),'-vf','scale=960:540',
+  '-threads','1','-q:v','2',str(folder/'%03d.jpg')],check=True)
+with ThreadPoolExecutor(4) as pool:list(pool.map(extract,windows.items()))
+PY
+python3 /tmp/ifn-ref.py" in /home/rasul/Desktop/Animations
+ succeeded in 5927ms:
+exec
+/bin/bash -lc "cat > /tmp/ifn-review.py <<'PY'
+from PIL import Image,ImageDraw
+from pathlib import Path
+import sys
+root=Path('longform25/ifn/v3')
+kind,tag=sys.argv[1:]
+if kind=='ref':
+ groups=[(p.name,sorted(p.glob('*.jpg'))) for p in sorted((root/'ref').iterdir())]
+ groups=[(name,[shots[round(i*(len(shots)-1)/7)] for i in range(8)]) for name,shots in groups if len(shots)>=8]
+else:
+ groups=[(p.stem,[p]) for p in sorted((root/'out').glob(kind+'_*.png'))]
+for page in range((len(groups)+7)//8):
+ items=groups[page*8:page*8+8]
+ row=272 if kind=='compare' else 188
+ canvas=Image.new('RGB',(1600,row*len(items)),'#eee')
+ for j,(name,paths) in enumerate(items):
+  ImageDraw.Draw(canvas).text((4,j*row),name,fill='black')
+  for i,p in enumerate(paths):
+   with Image.open(p) as frame:
+    if len(paths)>1:frame=frame.resize((200,112))
+    canvas.paste(frame,(i*200,j*row+16))
+ canvas.save(f'/tmp/ifn-{tag}-{page}.jpg',quality=91)
+PY
+python3 /tmp/ifn-review.py ref refs
+ls /tmp/ifn-refs*" in /home/rasul/Desktop/Animations
+ succeeded in 1321ms:
+/tmp/ifn-refs-0.jpg
+/tmp/ifn-refs-1.jpg
+
+exec
+/bin/bash -lc "sed -e 's/regions=\\[.*/regions=[(1097,.5,24),(1139,.5,16),(1147,.25,22),(223.5,.25,26),(188,.5,20),(258,.5,20),(916,1,20),(1063,.5,24)]/' /tmp/ifn-probe.py >/tmp/ifn-probe2.py
+python3 /tmp/ifn-probe2.py" in /home/rasul/Desktop/Animations
+ succeeded in 11733ms:
+exec
+/bin/bash -lc "python3 - <<'PY'
+p='longform25/ifn/ifnlib.py'
+s=open(p).read()
+s=s.replace('        if openness < .15 or emo == \"happy\":\\n            arch = -.105 if emo == \"happy\" else .045','        smiling_eyes = emo == \"happy\" or (yaw is not None and laughing)\\n        if openness < .15 or smiling_eyes:\\n            arch = -.105 if smiling_eyes else .045')
+s=s.replace('        if emo == \"cry\":\\n            for n in (0, 1):','''        if emo == \"cry\" and yaw is not None:
+            tear = ey + .72 * ry
+            end = min(.72, tear + .33 + .039 * math.sin(math.tau * (2.2 * t + side * .17)))
+            c.move_to(ex + .013 * side, tear)
+            c.curve_to(ex + .04 * side, tear + .10, ex + .025 * side, end - .06, ex + .06 * side, end)
+            c.set_source_rgba(.49, .76, .99, .90)
+            c.set_line_width(.043); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+        elif emo == \"cry\":
+            for n in (0, 1):''')
+s=s.replace('                knee = _joint(hip, ankle, .162 * Hs, f or side)','                bend = f + side * (1 - abs(f)) * .30\\n                knee = _joint(hip, ankle, .162 * Hs, bend)')
+# A profile knee remains fully forward, but a run projects leg travel using the chosen yaw.
+s=s.replace('    hx, hy = x + p.get(\"hx\", 0.), y - Hs + R','    hx, hy = x + p.get(\"hx\", 0.) + p.get(\"head_x\", 0.) * Hs, y - Hs + R')
+s=s.replace('''        if yaw is None or target is None:
+            return _arm(c, ch, shoulder, angles, Hs, lw, front)''','''        if yaw is None:
+            return _arm(c, ch, shoulder, angles, Hs, lw, front)
+        if target is None:
+            wrist = _arm(c, ch, shoulder, angles, Hs, lw, front)
+            if label == p.get(\"pointing\"):
+                angle = sum(angles)
+                tip = (wrist[0] + .059 * Hs * math.sin(angle),
+                       wrist[1] + .059 * Hs * math.cos(angle))
+                tube(c, wrist, tip, .022 * Hs, ch.head, lw * .55)
+            return c.user_to_device(*wrist) if False else _rotate_at(wrist, (x, hip_y), lean)''')
+s=s.replace('return c.user_to_device(*wrist) if False else _rotate_at(wrist, (x, hip_y), lean)','return _rotate_at(wrist, (x, hip_y), lean)')
+s=s.replace('    c.restore()\\n    return {\"head\": (hx, hy, R), \"hands\": hands}', '    c.restore()\\n    if yaw is not None:\\n        hx, hy = _rotate_at((hx, hy), (x, hip_y), lean)\\n    return {\"head\": (hx, hy, R), \"hands\": hands}')
+s=s.replace('_SOLE = .0365','_SOLE = .0385')
+s=s.replace('def _joint(start, end, length, bend):','''def _rotate_at(point, pivot, angle):
+    dx, dy = (value - origin for value, origin in zip(point, pivot))
+    co, si = math.cos(angle), math.sin(angle)
+    return pivot[0] + dx * co - dy * si, pivot[1] + dx * si + dy * co
+
+
+def _joint(start, end, length, bend):''')
+s=s.replace('''        lift = (.153 if running else .067) * math.sin(math.pi * swing) ** 2''','''        lift = (.153 if running else .067) * math.sin(math.pi * swing) ** 2
+        if running:
+            flight = clamp(((phase % .5) - duty) / (.5 - duty))
+            lift += .031 * math.sin(math.pi * flight) ** 2''')
+s=s.replace('''    return {\"motion_yaw\": .56 * facing, label: (1.46 * facing, .10 * facing),
+            \"look\": (facing, 0.)}''','''    return {\"motion_yaw\": .56 * facing, label: (1.46 * facing, .10 * facing),
+            \"look\": (facing, 0.), \"pointing\": label[0]}''')
+a=s.index('    return tuple({',s.index('def hug('))
+b=s.index('\\n\\ndef cry_shake',a)
+s=s[:a]+'''    poses = []
+    for direction in (1, -1):
+        yaw = direction * 1.18
+        near, far = _limb_order(yaw)[::-1]
+        ankles = _rest_ankles(yaw)
+        step = clamp(k / .46)
+        x, y = ankles[near]
+        ankles[near] = (x + direction * .116 * ease(step),
+                         y - .034 * math.sin(math.pi * step) ** 2)
+        poses.append({
+            \"motion_yaw\": yaw, \"root_x\": direction * .116 * close,
+            \"head_x\": -direction * .038 * wrap,
+            \"lean\": direction * .057 * wrap, \"emo\": \"smile\", \"ankles\": ankles,
+            \"reach\": {
+                near: _between((direction * .10, -.34),
+                               (direction * .363, -.54 - .041 * direction), wrap),
+                far: _between((-direction * .06, -.34),
+                              (direction * .278, -.58 + .036 * direction), wrap),
+            },
+        })
+    return tuple(poses)
+'''+s[b:]
+s=s.replace('\"hx\": 1.6 * pulse','\"head_x\": .0027 * pulse')
+open(p,'w').write(s)
+PY
+python3 - <<'PY'
+p='longform25/ifn/v3/motion_demo.py'
+s=open(p).read().replace('import math\\n','')
+s=s.replace('def strip(frames):\\n    result = Image.new(\"RGB\", (1600, 112))','def strip(frames, crop=False):\\n    result = Image.new(\"RGB\", (1600, 166))')
+s=s.replace('        result.paste(source.resize((200, 112), Image.Resampling.LANCZOS), (i * 200, 0))','''        if crop:
+            source = source.crop((310, 80, 1610, 1050))
+        source = source.copy()
+        source.thumbnail((200, 166), Image.Resampling.LANCZOS)
+        result.paste(source, (i * 200 + (200 - source.width) // 2, (166 - source.height) // 2))''')
+s=s.replace('demo = strip(previews[i] for i in samples)','demo = strip((previews[i] for i in samples), crop=True)')
+s=s.replace('Image.new(\"RGB\", (1600, 224))','Image.new(\"RGB\", (1600, 332))').replace('(0, 112))','(0, 166))')
+open(p,'w').write(s)
+PY
+python3 longform25/ifn/v3/motion_demo.py --sheets-only" in /home/rasul/Desktop/Animations
+ succeeded in 8073ms:
+exec
+/bin/bash -lc 'python3 longform25/ifn/v3/motion_demo.py >/tmp/ifn-motion-render.log 2>&1' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ls longform25/ifn/v3/out | tail -20
+ls -lh /tmp/ifn-motion-render.log
+git diff --stat
+ls -l longform25/ifn/v2 | tail -10
+python3 -c 'import cv2;print(cv2.__version__)'" in /home/rasul/Desktop/Animations
+ exited 1 in 352ms:
+compare_walk.png
+compare_walk_profile.png
+compare_wave.png
+sheet_cry_shake.png
+sheet_hand_off.png
+sheet_hug.png
+sheet_jump.png
+sheet_laugh_bounce.png
+sheet_pick_up.png
+sheet_point.png
+sheet_put_down.png
+sheet_run.png
+sheet_run_profile.png
+sheet_sit_down.png
+sheet_stand_up.png
+sheet_turn.png
+sheet_walk.png
+sheet_walk_profile.png
+sheet_wave.png
+walk.mp4
+-rw-rw-r-- 1 rasul rasul 0 Dec  9 16:46 /tmp/ifn-motion-render.log
+ longform25/ifn/ifnlib.py | 750 +++++++++++++++++++++++++++++++++++++++++------
+ 1 file changed, 656 insertions(+), 94 deletions(-)
+total 1372
+-rw-rw-r-- 1 rasul rasul  88621 Dec  9 16:36 codex1.log
+-rw-rw-r-- 1 rasul rasul  13928 Dec  9 16:40 codex2.log
+-rw-rw-r-- 1 rasul rasul   4733 Dec  9 16:38 compare.py
+-rw-rw-r-- 1 rasul rasul 762060 Dec  9 16:44 compare_faces.png
+-rw-rw-r-- 1 rasul rasul 509652 Dec  9 16:44 compare_hold.png
+drwxrwxr-x 2 rasul rasul   4096 Dec  9 16:35 ref
+-rw-rw-r-- 1 rasul rasul   1443 Dec  9 16:36 report1.txt
+-rw-rw-r-- 1 rasul rasul   1490 Dec  9 16:40 report2.txt
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import cv2;print(cv2.__version__)
+    ^^^^^^^^^^
+ModuleNotFoundError: No module named 'cv2'
+
+exec
+/bin/bash -lc "sed -n '86,160p' refs_watch/ifnation/MOTION_STUDY_eLr.md
+python3 /tmp/ifn-review.py sheet round1
+sed -i \"s/'stand_up':(145.02,35)/'stand_up':(145.48,35)/;s/'pick_up':(224.52,38)/'pick_up':(225.49,38)/;s/'hand_off':(227.48,43)/'hand_off':(228.07,43)/;s/'turn':(110.45,23)/'turn':(110.73,23)/;s/'wave':(1062.7,32)/'wave':(1063.12,32)/;s/'laugh_bounce':(11.93,25)/'laugh_bounce':(12.16,25)/;s/'hug':(257.72,45)/'put_down':(257.32,32), 'hug':(257.72,45)/\" /tmp/ifn-ref.py
+python3 /tmp/ifn-ref.py" in /home/rasul/Desktop/Animations
+ succeeded in 5980ms:
+| Pan / truck / follow | **8** | 1:35, 1:53, 2:23, 6:40, 11:22, 12:13, 15:47, 16:41 |
+| Locked | **2** | 1:33, 13:01 |
+
+So **≈ 93 % of shots have a moving camera**.
+
+- **Push-in [M]:** typically **+1 to +4 % scale per second**, sometimes +6–10 %/s for emphasis (2:31, 3:30). It is **ease-in-out**: at 1:49.6–1:52.8 the frame difference ramps 0.7 → 1.95 → 0.3, and total scale grows 13 % over 3.1 s. Pushes are centred on the subject.
+- **Pan / truck [M]:**
+  - Follow truck: 456–490 px/s (gym walk).
+  - Slow stadium pan or tilt: **120 px/s, linear** (17:13 and 17:18).
+  - Night street pan: about 145 px/s on the near trees (6:40).
+  - Opening (0:00–0:03.3): follows the van, decelerating from ~500 px/s to 0 (ease-out). This one is low confidence because the moving van dominates the measurement.
+- **Shake [M]:** used once in the sampled material: the rock through the window (13:14.6). It lasts **8 frames, alternating, decaying**: offsets +8, −12, +12, −4, +4, −4, +4, 0 px. There is no shake on the stadium stampede; it uses a pan plus crowd motion instead.
+
+## 8. Transitions and time devices
+- **[M] 100 % hard cuts.** There are 6 apparent "soft" cuts, but each is a hard cut into fast motion, not a dissolve.
+- **In-shot background swap [M]** (1:53–1:56, "three Walmarts"): the car slides in with an ease-out over ≈ 0.7 s and then holds. The background is swapped twice with a **5–6 frame blurred cross-change** while the car stays sharp and still. This is the time-passing device.
+- **Other devices [V]:**
+  - TV news screens with a "LIVE" bug (7:26).
+  - A giant dollar counter ($206,000,000).
+  - The flashback at 18:16 is a hard cut into a **blue, desaturated grade with heavy vignette**.
+  - The upgrade iris wipe itself works as a "before → after" transition inside the shot.
+
+## 9. Crowds
+- **School pickup, 0:12 [V]:** every visible member is animated, 6 out of 6 in a cropped area.
+  - Laughing kids: hands on belly, torso bobbing ≈ 3–4 frames per bob.
+  - One kid points with an outstretched arm that bounces.
+  - Two kids watch, wide-eyed and still, with occasional head moves.
+  - A blurred kid in the foreground raises an arm.
+- **Stadium, 16:57–17:30 [V]:** the front rows are full puppets with **alternating arm-waving and objects held overhead**, out of phase with each other. The far stands are a dense, tiny-figure texture that shimmers on every frame (mean frame diff 20 on the 15:47 stands pan).
+- **Town square, 7:55–8:05 [V]:** the crowd is mostly still before the lighting. On the lighting beat about 70 % of them raise both arms at once, and a few cheer with open mouths.
+- **[I]** Rule of thumb: the hero's row and the row behind it get individual acting; the middle ground gets 2–3 looped gestures, phase-shifted per person; the far ground is a near-static texture.
+
+## 10. Depth
+- **Foreground blur [M]:** the near head at 1:27.5 has an edge 10–90 % width of ≈ 48 px, which is a **Gaussian sigma of ≈ 19 px**. The purple kid in the foreground at 0:12 is softer, with sigma ≈ 4–6 px **[I]**.
+- **Background blur [V]:**
+  - Emotional close-ups (18:12, 18:14) blur the stadium strongly (est. sigma 8–15 px).
+  - Normal dialogue mid-shots keep backgrounds sharp or only lightly soft.
+  - Pushes into faces often add more background blur. **[I]**
+- **Parallax [M]:** gym truck: sky 0, bleachers slow, cones 330 px/s, lane line 490 px/s. Night street: near trees 145 px/s versus houses 85 px/s, a **ratio of ≈ 1.7×** between planes.
+
+## 11. Lighting and grade
+Measured on the 120 overview frames (L = mean luma 0–255, S = HSV saturation, V = corner/centre luminance ratio) **[M]**:
+
+| Mood | L | S | V | Notes |
+|---|---|---|---|---|
+| **Day exterior** (0:00–2:00) | 145–175 | 50–70 | 0.55–0.95 | Blue cast (B−R +20…+38), soft sun glow / lens bloom at top centre (0:00, 0:12) **[V]** |
+| **Interiors, day** | 120–150 | 40–80 | | Warm, neutral |
+| **Night exterior** (4:34, 10:08) | 55–90 | 90–115 | **0.31–0.47** | Navy/purple, warm yellow windows and lamps; strong vignette |
+| **Tense / dark** (10:28 bathtub) | ≈ 60 | | | Blue moonlight, faces lit by a cool rim |
+| **Sterile "Ashby" white room** (13:30–14:10) | 188–208 | **10–25** | | High key, near-colourless: a deliberately cold, sad tone |
+| **Stadium climax** (16–18 min) | 75–105 | 70–110 | | Dark navy with gold accents, vignette |
+| **Flashback** (18:16) | | | | Blue monochrome tint plus heavy vignette |
+| **Ending tunnel** | ≈ 62 | | **0.24** | Darkest vignette in the film |
+
+- **Glow [V]:** bloom is used only on light sources and magic (the sun, the tree star, the upgrade sparkles, stadium screens).
+
+---
+
+## Rules for our engine
+1. **Timing:** render every frame (on 1s) with eased curves. No pose-stepping. Use real holds of 10–55 frames only for stillness beats; aim for ≤ 5 % exact-repeat frames per film.
+2. **Camera default:** every shot gets a camera move unless it is a deliberate stillness beat (target ≥ 90 % moving).
+   - Default: push-in of **2–4 % scale per second** (3 % if unsure), smoothstep ease-in-out over the whole shot, centred on the speaker or subject.
+   - About 1 in 7 shots: pull-out at −2 to −4 %/s.
+   - Emphasis: push of 6–10 %/s for at most 1 s.
+3. **Pans and trucks:** 120 px/s (slow, linear) for stands and crowds. 450–500 px/s for following a walker, with 0.3 s ease-in and ease-out. Use at least 3 parallax planes with speed ratios sky 0 : far 0.3 : mid 0.65 : near 1.0, plus blurred foreground objects at 1.3–1.7.
+4. **Shake:** only on impacts. 8 frames, offsets [+8, −12, +12, −4, +4, −4, +4, 0] px at 1080p.
+5. **Walk cycle:** 14 frames per stride (7 per step). Legs scissor ±25°, arms swing opposite at ±20° (about ±12 px hand travel in front view). Body bob 2 px, sway ±2 px. Lock the character on screen and move the world, so the feet never slide.
+6. **Jump:**
+   - Anticipation: 6-frame arm raise with overshoot (+90 %), then 4-frame stretch up of 70 px, then 9-frame hold.
+   - Rise: 140–210 px over 9–15 frames, ease-out.
+   - Optional cut at the apex.
+   - Fall: 3–5 frames.
+   - Land: squash pose (body −10 % height, arms out), then 10-frame ease-out recovery.
+7. **Prop drop:** arc entry from out of frame, 25–30° rotation, landing in 12 frames, no bounce.
+8. **Speech bubble:**
+
+codex
+The first review showed that the hug read more like a handshake and that the crying needed clearer face acting. I revised the arm wrap, added tear streams, and checked all 16 sheets at a tighter crop. The source cuts across parts of the pickup and hug, so those sheets can only compare the visible phases.
+exec
+/bin/bash -lc "ls longform25/ifn/v3/out/*.mp4 | wc -l
+tail -10 /tmp/ifn-motion-render.log
+python3 - <<'PY'
+from pathlib import Path
+from PIL import Image
+p=Path('longform25/ifn/v3/ref')
+for d in sorted(p.iterdir()):
+ pics=sorted(d.glob('*.jpg'))
+ print(d.name,len(pics))
+PY
+sed -n '86,90p;160,220p' refs_watch/ifnation/MOTION_STUDY_eLr.md | tail -27" in /home/rasul/Desktop/Animations
+ succeeded in 45ms:
+8
+cry_shake 29
+hand_off 43
+hug 45
+jump 41
+laugh_bounce 25
+pick_up 38
+point 32
+put_down 32
+run 26
+sit_down 42
+stand_up 35
+turn 23
+walk 25
+wave 32
+    - Happy: "^" arcs plus pink blush.
+    - Sad: outer lids slanted down, pupils low.
+    - Cry: two blue tear streams plus open red mouth.
+12. **Upgrade effect (house signature):**
+    - Pulse (frames 0–4): white dot plus thin pink ring, r 60 → 125 px, fading out.
+    - Wipe (frames 5–16): disc grows with ease-in (start radius 58 px, growth 41 px/frame increasing by 6 px/frame²). Rim = hot pink #FF3C8C at ~12 px plus a translucent gold band (#E8B84A at ~40 % alpha) ~15 % of the radius wide inside the rim. New art inside the disc.
+    - Cleanup (frames 17–27): rim residue fades out.
+    - Long objects: a pink band travelling along the object for 7 frames instead of the disc.
+    - Small objects: the 5-frame pulse plus ✦ sparkles for 1 s.
+    - Big reveals: add bloom of radius ~150 px.
+13. **Transitions:** hard cuts only. For time passing, blur-crossfade the background over 5–6 frames while the subject stays sharp, or use TV/LIVE screens and counters. For flashbacks: hard cut plus a blue monochrome grade plus vignette at 0.35.
+14. **Crowds:**
+    - Front row: individual acting.
+    - Mid rows: 2–3 looped gestures (arm-wave period 16–24 frames, laugh bob 3–4 frames), random phase per person.
+    - Far rows: a static or slightly jittered texture.
+    - On a big beat: 70 % raise their arms within 3 frames.
+15. **Depth of field:** foreground objects Gaussian sigma 15–20 px. Backgrounds in emotional close-ups sigma 8–15 px. Normal mid-shot backgrounds sigma 0–3 px.
+16. **Grades:**
+
+    | Grade | L | S | Vignette (corner/centre) |
+    |---|---|---|---|
+    | Day | 150–170 | 55–70 | 0.85 |
+    | Night | 60–90 | navy/purple base, warm windows | 0.35–0.45 |
+    | Sterile / sad | 190–205 | 10–25 | |
+    | Climax | 80–100 | navy plus gold | 0.6 |
+
+    Use bloom only on light sources and magic.
+
+exec
+/bin/bash -lc 'python3 /tmp/ifn-review.py ref refs2
+ls -l longform25/ifn/v3/out/*.mp4 | tail -8' in /home/rasul/Desktop/Animations
+ succeeded in 1336ms:
+-rw-rw-r-- 1 rasul rasul 155702 Dec  9 16:47 longform25/ifn/v3/out/put_down.mp4
+-rw-rw-r-- 1 rasul rasul 167971 Dec  9 16:47 longform25/ifn/v3/out/run.mp4
+-rw-rw-r-- 1 rasul rasul 190501 Dec  9 16:47 longform25/ifn/v3/out/run_profile.mp4
+-rw-rw-r-- 1 rasul rasul 100803 Dec  9 16:47 longform25/ifn/v3/out/sit_down.mp4
+-rw-rw-r-- 1 rasul rasul  99893 Dec  9 16:47 longform25/ifn/v3/out/stand_up.mp4
+-rw-rw-r-- 1 rasul rasul     48 Dec  9 16:47 longform25/ifn/v3/out/turn.mp4
+-rw-rw-r-- 1 rasul rasul 169350 Dec  9 16:46 longform25/ifn/v3/out/walk.mp4
+-rw-rw-r-- 1 rasul rasul 171710 Dec  9 16:47 longform25/ifn/v3/out/walk_profile.mp4
+
+exec
+/bin/bash -lc 'ls /tmp/ifn-refs2*
+ls longform25/ifn/v3/out/*.mp4 | wc -l' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+/tmp/ifn-refs2-0.jpg
+/tmp/ifn-refs2-1.jpg
+11
+
+ succeeded in 64474ms:
+exec
+/bin/bash -lc "cat > /tmp/ifn-measure.py <<'PY'
+import ast,csv
+from pathlib import Path
+import numpy as np
+from PIL import Image
+root=Path('longform25/ifn/v3/ref')
+source=ast.parse(Path('/tmp/ifn-ref.py').read_text())
+windows=next(ast.literal_eval(node.value) for node in source.body if isinstance(node,ast.Assign) and node.targets[0].id=='windows')
+rois={
+ 'walk':(350,175,457,353,'gold'), 'run':(105,220,173,334,'gold'),
+ 'sit_down':(390,240,725,492,'gold'), 'stand_up':(300,235,555,480,'gold'),
+ 'pick_up':(368,215,549,407,'gold'), 'hand_off':(372,231,533,440,'gold'),
+ 'turn':(568,160,690,435,'gold'), 'jump':(360,132,650,540,'gold'),
+ 'hug':(384,180,580,456,'gold'), 'cry_shake':(350,260,590,475,'purple'),
+ 'wave':(238,240,416,534,'green'), 'point':(145,176,419,438,'gold'),
+ 'laugh_bounce':(468,248,595,441,'green'), 'put_down':(535,246,730,494,'purple')
+}
+with (root/'frame_measurements.csv').open('w',newline='') as data:
+ writer=csv.writer(data)
+ writer.writerow(('motion','frame_1_based','approx_source_seconds','shot','mean_rgb_change',
+                  'track_color','mask_pixels','centroid_x','centroid_y','left','top','right','bottom'))
+ for name,(start,count) in windows.items():
+  x0,y0,x1,y1,color=rois[name]
+  previous=None
+  shot=1
+  rows=[]
+  for i,file in enumerate(sorted((root/name).glob('*.jpg'))):
+   frame=np.asarray(Image.open(file)).astype(np.int16)
+   change=0 if previous is None else np.abs(frame[::4,::4]-previous).mean()
+   previous=frame[::4,::4]
+   if change>16: shot+=1
+   r,g,b=np.moveaxis(frame[y0:y1,x0:x1],-1,0)
+   mask={'gold':(r>155)&(g>100)&(r-g>13)&(g-b>35),
+         'purple':(b>76)&(b-g>27)&(r-g>12),
+         'green':(g>58)&(g-r>13)&(g-b>5)}[color]
+   y,x=np.nonzero(mask)
+   # Quantiles suppress isolated JPEG noise along the edge.
+   values=() if len(x)<16 else tuple(round(v,2) for v in (
+         x0+x.mean(),y0+y.mean(),x0+np.quantile(x,.03),y0+np.quantile(y,.03),
+         x0+np.quantile(x,.97),y0+np.quantile(y,.97)))
+   writer.writerow((name,i+1,round(start+i/30,4),shot,round(change,2),color,len(x),*values))
+   rows.append((i+1,shot,change,*values))
+  print(name,[(r[0],r[1],r[3:5]) for r in rows[::max(1,len(rows)//8)]])
+PY
+python3 /tmp/ifn-measure.py
+ls longform25/ifn/v3/out/*.mp4 | wc -l" in /home/rasul/Desktop/Animations
+ succeeded in 4317ms:
+walk [(1, 1, (np.float64(417.18), np.float64(230.32))), (4, 1, (np.float64(415.66), np.float64(229.38))), (7, 1, (np.float64(413.48), np.float64(230.55))), (10, 1, (np.float64(414.5), np.float64(231.8))), (13, 1, (np.float64(414.98), np.float64(227.54))), (16, 1, (np.float64(416.99), np.float64(228.36))), (19, 1, (np.float64(415.1), np.float64(227.52))), (22, 1, (np.float64(415.21), np.float64(227.46))), (25, 1, (np.float64(417.49), np.float64(228.37)))]
+run [(1, 1, (np.float64(129.02), np.float64(267.9))), (4, 1, (np.float64(129.09), np.float64(268.36))), (7, 1, (np.float64(131.62), np.float64(272.58))), (10, 1, (np.float64(133.14), np.float64(272.62))), (13, 1, (np.float64(132.25), np.float64(272.64))), (16, 1, (np.float64(130.45), np.float64(272.22))), (19, 1, (np.float64(130.4), np.float64(271.91))), (22, 1, (np.float64(132.09), np.float64(272.71))), (25, 1, (np.float64(133.13), np.float64(272.59)))]
+sit_down [(1, 1, (np.float64(677.78), np.float64(311.83))), (6, 1, (np.float64(623.57), np.float64(309.64))), (11, 1, (np.float64(561.78), np.float64(311.67))), (16, 1, (np.float64(511.55), np.float64(312.85))), (21, 1, (np.float64(474.14), np.float64(313.82))), (26, 1, (np.float64(449.98), np.float64(313.45))), (31, 1, (np.float64(442.53), np.float64(313.55))), (36, 1, (np.float64(442.26), np.float64(314.12))), (41, 1, (np.float64(446.73), np.float64(322.74)))]
+stand_up [(1, 1, (np.float64(437.88), np.float64(325.43))), (5, 1, (np.float64(443.79), np.float64(332.7))), (9, 1, (np.float64(448.95), np.float64(334.6))), (13, 1, (np.float64(452.06), np.float64(335.76))), (17, 1, (np.float64(475.01), np.float64(297.74))), (21, 1, (np.float64(492.48), np.float64(284.91))), (25, 1, (np.float64(501.19), np.float64(291.9))), (29, 1, (np.float64(504.48), np.float64(313.97))), (33, 1, (np.float64(505.91), np.float64(316.72)))]
+pick_up [(1, 1, (np.float64(425.63), np.float64(265.74))), (5, 1, (np.float64(435.74), np.float64(267.08))), (9, 1, (np.float64(440.07), np.float64(271.22))), (13, 1, (np.float64(446.48), np.float64(273.14))), (17, 1, (np.float64(450.94), np.float64(275.51))), (21, 1, (np.float64(451.1), np.float64(275.71))), (25, 1, (np.float64(445.46), np.float64(270.42))), (29, 2, (np.float64(496.12), np.float64(303.65))), (33, 2, (np.float64(496.14), np.float64(303.7))), (37, 2, (np.float64(496.16), np.float64(303.64)))]
+hand_off [(1, 1, (np.float64(487.08), np.float64(319.38))), (6, 1, (np.float64(486.92), np.float64(319.9))), (11, 2, (np.float64(437.51), np.float64(268.59))), (16, 2, (np.float64(440.9), np.float64(268.32))), (21, 2, (np.float64(440.22), np.float64(268.43))), (26, 2, (np.float64(439.23), np.float64(268.61))), (31, 2, (np.float64(437.67), np.float64(268.92))), (36, 2, (np.float64(436.03), np.float64(269.23))), (41, 2, (np.float64(433.88), np.float64(269.59)))]
+turn [(1, 1, (np.float64(619.92), np.float64(230.51))), (3, 1, (np.float64(620.39), np.float64(230.02))), (5, 1, (np.float64(621.05), np.float64(229.17))), (7, 1, (np.float64(621.55), np.float64(230.27))), (9, 1, (np.float64(622.33), np.float64(230.01))), (11, 1, (np.float64(623.01), np.float64(229.11))), (13, 1, (np.float64(623.7), np.float64(229.64))), (15, 1, (np.float64(624.46), np.float64(228.73))), (17, 1, (np.float64(625.19), np.float64(229.61))), (19, 1, (np.float64(625.94), np.float64(228.53))), (21, 1, (np.float64(626.72), np.float64(229.25))), (23, 1, (np.float64(627.49), np.float64(229.05)))]
+jump [(1, 1, (np.float64(500.18), np.float64(386.81))), (6, 2, (np.float64(503.37), np.float64(391.08))), (11, 3, (np.float64(480.53), np.float64(384.22))), (16, 8, (np.float64(499.21), np.float64(328.31))), (21, 13, (np.float64(494.41), np.float64(281.66))), (26, 15, (np.float64(496.64), np.float64(392.8))), (31, 15, (np.float64(496.35), np.float64(384.34))), (36, 15, (np.float64(488.19), np.float64(372.75))), (41, 15, (np.float64(488.1), np.float64(372.65)))]
+put_down [(1, 1, (np.float64(632.09), np.float64(301.29))), (5, 1, (np.float64(631.43), np.float64(301.19))), (9, 1, (np.float64(630.89), np.float64(300.9))), (13, 1, (np.float64(630.47), np.float64(301.01))), (17, 1, (np.float64(614.71), np.float64(299.77))), (21, 1, (np.float64(614.42), np.float64(299.74))), (25, 1, (np.float64(614.46), np.float64(299.79))), (29, 2, ())]
+hug [(1, 1, (np.float64(514.07), np.float64(285.5))), (6, 1, (np.float64(504.62), np.float64(302.72))), (11, 1, (np.float64(504.65), np.float64(302.41))), (16, 2, (np.float64(508.92), np.float64(273.29))), (21, 2, (np.float64(508.87), np.float64(273.45))), (26, 2, (np.float64(509.36), np.float64(273.87))), (31, 2, (np.float64(509.68), np.float64(274.4))), (36, 2, (np.float64(509.29), np.float64(275.14))), (41, 2, (np.float64(508.89), np.float64(276.43)))]
+cry_shake [(1, 1, (np.float64(479.44), np.float64(335.22))), (4, 1, (np.float64(479.56), np.float64(338.97))), (7, 1, (np.float64(478.09), np.float64(345.84))), (10, 1, (np.float64(475.84), np.float64(344.76))), (13, 1, (np.float64(475.8), np.float64(350.78))), (16, 1, (np.float64(475.46), np.float64(346.31))), (19, 1, (np.float64(475.67), np.float64(347.95))), (22, 1, (np.float64(475.65), np.float64(349.13))), (25, 1, (np.float64(475.32), np.float64(347.03))), (28, 1, (np.float64(475.56), np.float64(351.75)))]
+wave [(1, 1, (np.float64(355.23), np.float64(439.94))), (5, 2, (np.float64(343.15), np.float64(393.5))), (9, 2, (np.float64(342.29), np.float64(397.31))), (13, 2, (np.float64(342.16), np.float64(388.15))), (17, 4, (np.float64(349.53), np.float64(400.09))), (21, 4, (np.float64(348.54), np.float64(407.72))), (25, 4, (np.float64(351.32), np.float64(405.03))), (29, 4, (np.float64(350.41), np.float64(400.7)))]
+point [(1, 1, (np.float64(198.07), np.float64(273.86))), (5, 1, (np.float64(205.83), np.float64(272.4))), (9, 1, (np.float64(214.16), np.float64(271.84))), (13, 1, (np.float64(222.18), np.float64(272.62))), (17, 1, (np.float64(225.32), np.float64(272.48))), (21, 1, (np.float64(236.52), np.float64(271.49))), (25, 1, (np.float64(237.86), np.float64(270.25))), (29, 1, (np.float64(238.21), np.float64(269.84)))]
+laugh_bounce [(1, 1, (np.float64(541.79), np.float64(262.49))), (4, 1, (np.float64(542.07), np.float64(262.46))), (7, 1, (np.float64(542.09), np.float64(262.47))), (10, 1, (np.float64(542.41), np.float64(258.08))), (13, 1, (np.float64(542.24), np.float64(257.1))), (16, 1, (np.float64(543.11), np.float64(257.68))), (19, 1, (np.float64(543.4), np.float64(257.8))), (22, 1, (np.float64(543.23), np.float64(257.49))), (25, 1, (np.float64(543.73), np.float64(258.67)))]
+16
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+p='longform25/ifn/ifnlib.py'
+s=open(p).read().replace('    yaw = p.get(\"motion_yaw\")\\n    if yaw is not None:\\n        f = clamp(math.sin(yaw)', '    yaw = p.get(\"face_yaw\", p.get(\"motion_yaw\"))\\n    if yaw is not None:\\n        f = clamp(math.sin(yaw)',1)
+s=s.replace('''    return sit_down(1 - clamp(k))''','''    k = clamp(k)
+    pose = sit_down(1 - ease((k - .12) / .78))
+    preload = ease(k / .16) * (1 - ease((k - .23) / .38))
+    pose[\"lean\"] += .24 * preload
+    return pose''',1)
+s=s.replace('''    return {\"motion_yaw\": yaw, \"ankles\": ankles,
+            \"look\": (math.sin(math.pi * ease(k + .07)), 0.)}''','''    lead = k + .26 * k * (1 - k)
+    return {\"motion_yaw\": yaw, \"face_yaw\": math.pi * ease(lead), \"ankles\": ankles,
+            \"look\": (math.sin(math.pi * ease(lead + .05)), 0.)}''')
+s=s.replace('''    air = clamp((k - .30) / .43)
+    height = .29 * 4 * air * (1 - air)
+    land = ease((k - .73) / .07) - ease((k - .80) / .20)''','''    rise = clamp((k - .30) / .30)
+    fall = clamp((k - .60) / .13)
+    height = .29 * (1 - (1 - rise) ** 2 - fall ** 2)
+    land = ease((k - .73) / .07) - ease((k - .80) / .20)''')
+s=s.replace('''    tuck = .052 * math.sin(math.pi * air) ** 2''','''    tuck = .052 * height / .29''')
+s=s.replace('''    A hold pose (phone, phone_out, box, cup, book) overrides the carrying
+    arm angles. The returned hands mapping keeps the l/r keys.''','''    A hold pose (phone, phone_out, box, cup, book) overrides the carrying
+    arm angles. Motion poses also support floor-relative ankle and hand
+    targets. The returned hands mapping keeps the l/r keys.''')
+s=s.replace('''    if yaw is not None:
+        def legs():
+            for label in _limb_order(yaw):
+                side = -1 if label == \"l\" else 1
+                far = label == _limb_order(yaw)[0]
+                hip = (x + side * .057 * Hs * math.cos(yaw), hip_y)
+                dx, dy = p.get(\"ankles\", _rest_ankles(yaw))[label]''','''    if yaw is not None:
+        order = _limb_order(yaw)
+        ankles = p.get(\"ankles\") or _rest_ankles(yaw)
+
+        def legs():
+            for label in order:
+                side = -1 if label == \"l\" else 1
+                far = label == order[0]
+                hip = (x + side * .057 * Hs * math.cos(yaw), hip_y)
+                dx, dy = ankles[label]''')
+s=s.replace('''        dx, dy = hand[0] - x, hand[1] - hip_y
+        co, si = math.cos(lean), math.sin(lean)
+        local = (x + dx * co + dy * si, hip_y - dx * si + dy * co)''','''        local = _rotate_at(hand, (x, hip_y), -lean)''')
+open(p,'w').write(s)
+PY
+python3 - <<'PY'
+p='longform25/ifn/v3/motion_demo.py'
+s=open(p).read().replace('REFERENCE = {\"walk_profile\": \"walk\", \"run_profile\": \"run\"}','''REFERENCE = {\"walk_profile\": \"walk\", \"run_profile\": \"run\"}
+REFERENCE_CROPS = {
+    \"walk\": (292, 125, 540, 390), \"run\": (66, 176, 379, 363),
+    \"sit_down\": (300, 110, 775, 540), \"stand_up\": (270, 110, 635, 540),
+    \"pick_up\": (290, 65, 680, 540), \"hand_off\": (285, 65, 705, 540),
+    \"turn\": (413, 96, 730, 430), \"jump\": (223, 0, 778, 540),
+    \"cry_shake\": (277, 45, 822, 540), \"hug\": (124, 37, 704, 540),
+    \"point\": (108, 55, 751, 540), \"wave\": (130, 80, 747, 540),
+    \"put_down\": (124, 37, 704, 540), \"laugh_bounce\": (190, 100, 790, 474),
+}''')
+s=s.replace('def strip(frames, crop=False):\\n    result = Image.new(\"RGB\", (1600, 166))','def strip(frames, crop=None):\\n    result = Image.new(\"RGB\", (1600, 166), \"#f6f3ee\")')
+s=s.replace('source = source.crop((310, 80, 1610, 1050))','source = source.crop(crop)').replace('crop=True','crop=(310, 80, 1610, 1050)')
+s=s.replace('''    refs = sorted((REF / REFERENCE.get(name, name)).glob(\"*.jpg\"))
+    if len(refs) >= 8:''','''    reference_name = REFERENCE.get(name, name)
+    refs = sorted((REF / reference_name).glob(\"*.jpg\"))
+    if len(refs) >= 8:''')
+s=s.replace('''        comparison.paste(strip(Image.open(refs[i]) for i in sample_indices(len(refs))), (0, 166))''','''        selected = (Image.open(refs[i]) for i in sample_indices(len(refs)))
+        comparison.paste(strip(selected, crop=REFERENCE_CROPS[reference_name]), (0, 166))''')
+open(p,'w').write(s)
+PY
+python3 longform25/ifn/v3/motion_demo.py stand_up turn jump
+python3 longform25/ifn/v3/motion_demo.py --sheets-only" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 longform25/ifn/v2/compare.py >/tmp/ifn-regression-v2.log 2>&1' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "python3 -m py_compile longform25/ifn/ifnlib.py longform25/ifn/v3/motion_demo.py
+git diff --check
+sed -n '1,11p' longform25/ifn/v3/ref/frame_measurements.csv
+find longform25/ifn/v3/ref -name '*.jpg' | wc -l" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 longform25/ifn/test_clip.py >/tmp/ifn-regression-clip.log 2>&1' in /home/rasul/Desktop/Animations
+ succeeded in 246ms:
+motion,frame_1_based,approx_source_seconds,shot,mean_rgb_change,track_color,mask_pixels,centroid_x,centroid_y,left,top,right,bottom
+walk,1,108.34,1,0,gold,4633,417.18,230.32,382.0,195.96,452.0,262.0
+walk,2,108.3733,1,0.0,gold,4633,417.18,230.32,382.0,195.96,452.0,262.0
+walk,3,108.4067,1,8.26,gold,4623,416.57,230.25,381.0,196.0,451.0,261.0
+walk,4,108.44,1,8.32,gold,4675,415.66,229.38,376.0,195.0,451.0,261.0
+walk,5,108.4733,1,7.95,gold,4702,414.9,229.29,373.0,195.0,451.0,261.0
+walk,6,108.5067,1,7.63,gold,4778,414.1,229.84,371.0,195.0,451.0,284.0
+walk,7,108.54,1,7.11,gold,4839,413.48,230.55,371.0,195.0,451.0,291.86
+walk,8,108.5733,1,7.11,gold,4846,413.33,230.8,371.0,195.0,451.0,293.0
+walk,9,108.6067,1,7.12,gold,4829,413.58,231.43,368.0,195.84,451.0,292.0
+walk,10,108.64,1,7.04,gold,4746,414.5,231.8,363.0,196.0,451.0,292.0
+468
+
+ succeeded in 1826ms:
+exec
+/bin/bash -lc "ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate,avg_frame_rate,nb_frames -of csv=p=0 refs_watch/ifnation/hd_eLr.mp4
+python3 - <<'PY'
+from PIL import Image,ImageDraw
+from pathlib import Path
+for name in ('jump','stand_up','hand_off','turn','put_down'):
+ frames=sorted((Path('longform25/ifn/v3/ref')/name).glob('*.jpg'))
+ sheet=Image.new('RGB',(960,108*((len(frames)+7)//8)),'white')
+ for i,p in enumerate(frames):
+  x,y=i%8*120,i//8*108
+  sheet.paste(Image.open(p).resize((120,90)),(x,y))
+  ImageDraw.Draw(sheet).text((x+3,y+91),str(i+1),fill='black')
+ sheet.save(f'/tmp/ifn-frame-{name}.jpg',quality=90)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 2272ms:
+30/1,36474000/1215767,36474
+
+ succeeded in 23208ms:
+exec
+/bin/bash -lc "mkdir -p /tmp/ifn-turn
+ffmpeg -v error -y -threads 2 -ss 146.22 -i refs_watch/ifnation/hd_eLr.mp4 -frames:v 23 -vf scale=960:540 -threads 1 -q:v 2 /tmp/ifn-turn/%03d.jpg
+python3 - <<'PY'
+from PIL import Image
+from pathlib import Path
+paths=sorted(Path('/tmp/ifn-turn').glob('*.jpg'))
+out=Image.new('RGB',(1600,170))
+for i in range(8):
+ p=Image.open(paths[round(i*(len(paths)-1)/7)])
+ out.paste(p.crop((379,108,640,347)).resize((182,166)),(i*200,0))
+out.save('/tmp/ifn-turn-test.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 1081ms:
+exec
+/bin/bash -lc "cat >/tmp/ifn-qa.py <<'PY'
+import math
+import sys
+sys.path.insert(0,'longform25/ifn')
+import ifnlib as m
+
+for gait in m.walk,m.run:
+ for view in 'three_quarter','profile':
+  for facing in -1,1:
+   for rate in .5,1,1.6:
+    last={}
+    maximum=0
+    for i in range(721):
+     pose=gait(i/360,rate,view=view,facing=facing)
+     position=m.feet_lock(pose,595)
+     stance={label:position + pose['ankles'][label][0]*595 for label in pose['stance']}
+     for label,value in stance.items():
+      if label in last:
+       maximum=max(maximum,abs(last[label]-value))
+      assert abs(pose['ankles'][label][1]+m._SOLE)<1e-12
+     last=stance
+    assert maximum<1e-9,(gait.__name__,view,facing,rate,maximum)
+print('24 gait combinations: planted-foot residual < 1e-9 px')
+for transition in m.sit_down,m.stand_up:
+ assert all(transition(i/100)['ankles']==transition(0)['ankles'] for i in range(101))
+assert m.sit_down(1)==m.stand_up(0)
+assert m.sit_down(0)==m.stand_up(1)
+print('Chair transitions: 101 progress samples each, identical feet and matching endpoints')
+a=(811.25,880,595)
+b=(1108.75,880,595)
+def object_center(k,first,second):
+ poses=m.hand_off(k,first,second)
+ owners=[(anchor,p) for anchor,p in zip((first,second),poses) if p.get('grip')]
+ assert len(owners)==1
+ (x,y,h),p=owners[0]
+ hand=p['reach'][p['grip']]
+ return tuple(origin+h*(target+offset) for origin,target,offset in zip((x,y),hand,p['prop_center']))
+for first,second in [(a,b),(b,a),(a,(1090,870,570))]:
+ assert math.dist(object_center(.5-1e-7,first,second),object_center(.5,first,second))<1e-9
+for fn,k in [(m.pick_up,.44),(m.put_down,.56)]:
+ p=fn(k)
+ if not p.get('grip'):p=fn(k+(-1 if fn==m.put_down else 1)*1e-8)
+ assert math.dist(p['reach']['r'],p['prop_contact'])<1e-9
+print('Prop ownership: one owner, continuous transfer and stationary floor contact')
+for k in (0,.30,.73,1):
+ assert all(abs(y+m._SOLE)<1e-9 for x,y in m.jump(k)['ankles'].values())
+print('Jump soles touch at preload, takeoff, landing and recovery boundaries')
+PY
+python3 /tmp/ifn-qa.py
+ls -l /tmp/ifn-regression-*.log
+ls -l /tmp/ifn-turn-test.png" in /home/rasul/Desktop/Animations
+ succeeded in 447ms:
+24 gait combinations: planted-foot residual < 1e-9 px
+Chair transitions: 101 progress samples each, identical feet and matching endpoints
+Prop ownership: one owner, continuous transfer and stationary floor contact
+Jump soles touch at preload, takeoff, landing and recovery boundaries
+-rw-rw-r-- 1 rasul rasul 0 Dec  9 16:48 /tmp/ifn-regression-clip.log
+-rw-rw-r-- 1 rasul rasul 0 Dec  9 16:48 /tmp/ifn-regression-v2.log
+-rw-rw-r-- 1 rasul rasul 275492 Dec  9 16:49 /tmp/ifn-turn-test.png
+
+exec
+/bin/bash -lc "cp /tmp/ifn-turn/*.jpg longform25/ifn/v3/ref/turn/
+sed -i \"s/'turn':(110.73,23)/'turn':(146.22,23)/\" /tmp/ifn-ref.py
+sed -i \"s/'turn':(568,160,690,435/'turn':(390,150,628,468/;s/'shot','mean_rgb_change'/'mean_rgb_change'/;s/start+i\\/30,4),shot,round/start+i\\/30,4),round/\" /tmp/ifn-measure.py
+python3 /tmp/ifn-measure.py >/tmp/ifn-measure.log
+sed -i 's/\"turn\": (413, 96, 730, 430)/\"turn\": (371, 22, 670, 446)/' longform25/ifn/v3/motion_demo.py
+python3 longform25/ifn/v3/motion_demo.py --sheets-only turn
+python3 - <<'PY'
+import csv
+from pathlib import Path
+import subprocess
+root=Path('longform25/ifn/v3/out')
+for p in sorted(root.glob('*.mp4')):
+ result=subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,r_frame_rate,nb_frames','-of','csv=p=0',str(p)],text=True).strip()
+ assert result.startswith('1920,1080,30/1'),result
+ print(p.stem,result)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 4487ms:
+cry_shake 1920,1080,30/1,44
+hand_off 1920,1080,30/1,57
+hug 1920,1080,30/1,49
+jump 1920,1080,30/1,43
+laugh_bounce 1920,1080,30/1,32
+pick_up 1920,1080,30/1,54
+point 1920,1080,30/1,34
+put_down 1920,1080,30/1,54
+run 1920,1080,30/1,48
+run_profile 1920,1080,30/1,48
+sit_down 1920,1080,30/1,42
+stand_up 1920,1080,30/1,42
+turn 1920,1080,30/1,36
+walk 1920,1080,30/1,56
+walk_profile 1920,1080,30/1,56
+wave 1920,1080,30/1,48
+
+ succeeded in 68628ms:
+exec
+/bin/bash -lc "cat > longform25/ifn/v3/ref/REFERENCE.md <<'EOF'
+# Motion references
+
+Source is "'`refs_watch/ifnation/hd_eLr.mp4`. Each folder contains a short consecutive sequence taken at the source'"'s nominal 30 fps and scaled to 960×540. Frame numbers below are 1-based within each folder. Seek times are approximate. The upper row of each comparison shows the demo, and the lower row shows source frames sampled across the named window. Comparisons are cropped independently and are for pose and timing review.
+
+| Folder | Seek (seconds) | Frames | What the frames show |
+|---|---:|---:|---|
+| walk | 108.34 | 25 | Follow camera. Alternating scissor and opposite arm swing. The reference study measured a 7-frame step, a 14-frame stride, and roughly 2 px of torso bob at 1080p. The torso remains near x=416 in the 960px sequence. |
+| run | 105.57 | 26 | Wide track group. Feet and knees alternate within the pack, but the feet are too small or occluded to infer an individual profile run cycle or flight time. |
+| sit_down | 144.16 | 42 | Hero approaches the sofa, settles at x≈442 by frame 31, and descends late in the window. The standing-to-seated change is visible around frames 36–42. |
+| stand_up | 145.48 | 35 | Full front. Feet stay at the sofa as the torso starts rising at about frame 15. The main rise occupies about 7–9 frames, followed by a head turn. |
+| pick_up | 225.49 | 38 | Bent reach toward the music stand followed by a closer shot with the violin already in hand. The hoodie centroid moves from about (426, 266) to (451, 276) over the first 17 frames as the body tilts. The shot change hides the full lift path. |
+| put_down | 257.32 | 32 | The small basket moves downward with the arm. Lowering is visible around frames 13–16, followed by a low hold and a cut at frame 26. The next shot reframes and occludes the prop. |
+| hand_off | 228.07 | 43 | Cut to a wide shot at frame 8 with the violin already extended. The receiver closes the gap and the transfer reads around frames 14–16. The receiver then draws the violin inward. |
+| turn | 146.22 | 23 | The eyes move from the middle of the head toward screen left between approximately frames 4 and 8, and the head holds. This shows a head turn while the hoodie stays facing the camera. |
+| jump | 1057.12 | 41 | Arms up by about frame 9, fast ascent around frames 10–20, reframing near the apex and a low arms-out pose at frame 24. By approximately frame 33 the shoulders and arms have settled. The study measured a 210 px rise in about 9 frames and about 10 recovery frames. |
+| hug | 257.72 | 45 | Side embrace. The wider shot with the characters in contact starts around frame 14. The cut conceals most of the approach and the railing obscures the lower arms. |
+| cry_shake | 1092.18 | 29 | Seated crier. Blue-white tears and open mouth dominate, with small changes in the shoulder contour. Camera drift and arm movement contribute to the purple-mask displacement. |
+| wave | 1063.12 | 32 | Crowd raises and swings arms asynchronously. Props and moving neighbors occlude individual cycles. |
+| point | 255.45 | 32 | Porch reach develops roughly halfway into the window, ending in a downward extension. The railing obscures part of the arm. |
+| laugh_bounce | 12.16 | 25 | School crowd, with hands near the belly on several laughing characters. The motion study estimates a 3–4-frame bob. |
+
+"'`frame_measurements.csv` records a color-mask centroid, pixel count and 3rd/97th percentile extent on each frame in a fixed subject region. Coordinates are in the extracted 960×540 frame. Mask extents can include sleeves, nearby clothing, and set colors. They are screen-space measurements and include camera motion. Abrupt whole-frame changes appear in `mean_rgb_change`. Centroids should only be compared within a single camera view.
+
+Extraction command shape, with the time, frame count and folder from the table:
+
+```sh
+ffmpeg -v error -y -threads 2 -ss TIME -i refs_watch/ifnation/hd_eLr.mp4 -frames:v COUNT -vf scale=960:540 -threads 1 -q:v 2 '"'longform25/ifn/v3/ref/MOTION/%03d.jpg'
+"'```
+EOF
+python3 /tmp/ifn-review.py sheet finalsheet
+sed -i "s/row=272/row=355/" /tmp/ifn-review.py
+python3 /tmp/ifn-review.py compare finalcompare' in /home/rasul/Desktop/Animations
+ succeeded in 808ms:
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+from PIL import Image
+root=Path('longform25/ifn')
+for name in ('out/clip_strip.png','v2/compare_faces.png','v2/compare_hold.png'):
+ p=root/name
+ with Image.open(p) as im:
+  im.thumbnail((1120,850))
+  im.convert('RGB').save('/tmp/ifn-reg-'+p.stem+'.jpg')
+out=root/'v3/out'
+assert len(list(out.glob('*.mp4')))==16
+for prefix in ('sheet','compare'):
+ files=list(out.glob(f'{prefix}_*.png'))
+ assert len(files)==16
+ for p in files:
+  with Image.open(p) as im:
+   assert im.size==((1600,166) if prefix=='sheet' else (1600,332)),(p,im.size)
+PY
+git diff --check
+tail -10 /tmp/ifn-regression-clip.log
+tail -10 /tmp/ifn-regression-v2.log" in /home/rasul/Desktop/Animations
+ succeeded in 220ms:
+codex
+Added the motion layer to [ifnlib.py](/home/rasul/Desktop/Animations/longform25/ifn/ifnlib.py) while preserving the `draw_char` signature and the existing face and held-prop paths. The new poses use floor-relative foot and hand targets, so planted feet stay fixed as the camera follows and the phone stays at the same position when ownership changes.
+
+[Motion demos and sheets](/home/rasul/Desktop/Animations/longform25/ifn/v3/out/) contains 16 clips at 1920×1080 and 30 fps, 16 eight-frame contact sheets, and 16 paired reference sheets. [Reference notes](/home/rasul/Desktop/Animations/longform25/ifn/v3/ref/REFERENCE.md) and [frame measurements](/home/rasul/Desktop/Animations/longform25/ifn/v3/ref/frame_measurements.csv) cover 468 extracted frames. The measurements track clothing in screen space, so they include camera motion.
+
+| Motion | Function | Comparison to reference | Known limit |
+|---|---|---|---|
+| Walk | `walk`, `feet_lock` | Uses the measured 14-frame stride, opposite arm swing, and about 2 px of torso bob at demo scale. | Profile stride is inferred from the mostly front-facing footage. |
+| Run | `run`, `feet_lock` | Adds forward lean, greater knee lift, and a flight phase in both views. | The wide crowd shot gives weak evidence for individual run timing. I chose a 12-frame stride. |
+| Sit down | `sit_down` | Shifts the hips back and down onto the seat, with both soles planted. | Fixed profile chair height. The reference uses a front-facing sofa. |
+| Stand up | `stand_up` | Adds a forward weight shift before rising from the same seat. | The demo uses a longer rise than the reference. |
+| Pick up | `pick_up` | Shows the bend, reach, grip, and rise in one shot. | The source cuts from the violin reach to an already-held prop. The phone lift is authored. |
+| Put down | `put_down` | Keeps the prop attached through lowering and stationary at release. | The source basket and demo phone require different reaches. |
+| Hand-off | `hand_off` | Both hands meet at the phone before the giver withdraws. | Designed for actors placed within arm’s reach. The source violin uses a wider grip. |
+| Turn | `turn` | The eyes lead the torso, then recede at the profile edge as the feet step through the pivot. | The source shows a head turn. The full back-facing continuation is authored. |
+| Jump | `jump` | Uses preload, quick rise, faster descent, landing compression, and recovery. | The stage reference changes camera angle at the apex. The demo stays in one view. |
+| Wave | `wave` | Uses a 20-frame forearm swing within the crowd study’s timing range. | The source mixes several gestures and partially hides individual arms. |
+| Point | `point` | Extends one arm and follows it with the gaze. | The demo points horizontally. The porch reference reaches downward. |
+| Hug | `hug` | Steps into contact and wraps the arms at staggered heights. | The source cuts over the approach, and the far grip remains partly hidden in profile. |
+| Cry | `cry_shake` | Keeps the body nearly still and puts the acting in the shoulders, tears, and mouth. | The reference crier is seated. The demo stands. |
+| Laugh | `laugh_bounce` | Uses a four-frame bob, hands at the belly, and closed smiling eyes. | The source gives crowd-level timing. |
+
+I inspected every final demo and comparison sheet after two revision rounds. Numerical checks covered planted-foot position across 24 gait configurations, stationary feet through both chair transitions, continuous phone position at pickup and transfer, and ground contact at jump takeoff and landing.
+
+Files changed or created include `ifnlib.py`, [motion_demo.py](/home/rasul/Desktop/Animations/longform25/ifn/v3/motion_demo.py), the frames and measurements under `v3/ref`, and the clips and sheets under `v3/out`. The regression scripts also refreshed their usual outputs.
+
+Commands run included `ffmpeg -v error` for extraction and encoding, `python3 longform25/ifn/v3/motion_demo.py` for rendering and sheet revisions, `ffprobe` for clip metadata, `python3 -m py_compile`, and `git diff --check`. Both `python3 longform25/ifn/test_clip.py` and `python3 longform25/ifn/v2/compare.py` completed successfully. I inspected the resulting clip strip and both V2 comparison sheets.
+tokens used
+149.915
+Added the motion layer to [ifnlib.py](/home/rasul/Desktop/Animations/longform25/ifn/ifnlib.py) while preserving the `draw_char` signature and the existing face and held-prop paths. The new poses use floor-relative foot and hand targets, so planted feet stay fixed as the camera follows and the phone stays at the same position when ownership changes.
+
+[Motion demos and sheets](/home/rasul/Desktop/Animations/longform25/ifn/v3/out/) contains 16 clips at 1920×1080 and 30 fps, 16 eight-frame contact sheets, and 16 paired reference sheets. [Reference notes](/home/rasul/Desktop/Animations/longform25/ifn/v3/ref/REFERENCE.md) and [frame measurements](/home/rasul/Desktop/Animations/longform25/ifn/v3/ref/frame_measurements.csv) cover 468 extracted frames. The measurements track clothing in screen space, so they include camera motion.
+
+| Motion | Function | Comparison to reference | Known limit |
+|---|---|---|---|
+| Walk | `walk`, `feet_lock` | Uses the measured 14-frame stride, opposite arm swing, and about 2 px of torso bob at demo scale. | Profile stride is inferred from the mostly front-facing footage. |
+| Run | `run`, `feet_lock` | Adds forward lean, greater knee lift, and a flight phase in both views. | The wide crowd shot gives weak evidence for individual run timing. I chose a 12-frame stride. |
+| Sit down | `sit_down` | Shifts the hips back and down onto the seat, with both soles planted. | Fixed profile chair height. The reference uses a front-facing sofa. |
+| Stand up | `stand_up` | Adds a forward weight shift before rising from the same seat. | The demo uses a longer rise than the reference. |
+| Pick up | `pick_up` | Shows the bend, reach, grip, and rise in one shot. | The source cuts from the violin reach to an already-held prop. The phone lift is authored. |
+| Put down | `put_down` | Keeps the prop attached through lowering and stationary at release. | The source basket and demo phone require different reaches. |
+| Hand-off | `hand_off` | Both hands meet at the phone before the giver withdraws. | Designed for actors placed within arm’s reach. The source violin uses a wider grip. |
+| Turn | `turn` | The eyes lead the torso, then recede at the profile edge as the feet step through the pivot. | The source shows a head turn. The full back-facing continuation is authored. |
+| Jump | `jump` | Uses preload, quick rise, faster descent, landing compression, and recovery. | The stage reference changes camera angle at the apex. The demo stays in one view. |
+| Wave | `wave` | Uses a 20-frame forearm swing within the crowd study’s timing range. | The source mixes several gestures and partially hides individual arms. |
+| Point | `point` | Extends one arm and follows it with the gaze. | The demo points horizontally. The porch reference reaches downward. |
+| Hug | `hug` | Steps into contact and wraps the arms at staggered heights. | The source cuts over the approach, and the far grip remains partly hidden in profile. |
+| Cry | `cry_shake` | Keeps the body nearly still and puts the acting in the shoulders, tears, and mouth. | The reference crier is seated. The demo stands. |
+| Laugh | `laugh_bounce` | Uses a four-frame bob, hands at the belly, and closed smiling eyes. | The source gives crowd-level timing. |
+
+I inspected every final demo and comparison sheet after two revision rounds. Numerical checks covered planted-foot position across 24 gait configurations, stationary feet through both chair transitions, continuous phone position at pickup and transfer, and ground contact at jump takeoff and landing.
+
+Files changed or created include `ifnlib.py`, [motion_demo.py](/home/rasul/Desktop/Animations/longform25/ifn/v3/motion_demo.py), the frames and measurements under `v3/ref`, and the clips and sheets under `v3/out`. The regression scripts also refreshed their usual outputs.
+
+Commands run included `ffmpeg -v error` for extraction and encoding, `python3 longform25/ifn/v3/motion_demo.py` for rendering and sheet revisions, `ffprobe` for clip metadata, `python3 -m py_compile`, and `git diff --check`. Both `python3 longform25/ifn/test_clip.py` and `python3 longform25/ifn/v2/compare.py` completed successfully. I inspected the resulting clip strip and both V2 comparison sheets.

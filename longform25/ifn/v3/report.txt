@@ -1,0 +1,26 @@
+Added the motion layer to [ifnlib.py](/home/rasul/Desktop/Animations/longform25/ifn/ifnlib.py) while preserving the `draw_char` signature and the existing face and held-prop paths. The new poses use floor-relative foot and hand targets, so planted feet stay fixed as the camera follows and the phone stays at the same position when ownership changes.
+
+[Motion demos and sheets](/home/rasul/Desktop/Animations/longform25/ifn/v3/out/) contains 16 clips at 1920×1080 and 30 fps, 16 eight-frame contact sheets, and 16 paired reference sheets. [Reference notes](/home/rasul/Desktop/Animations/longform25/ifn/v3/ref/REFERENCE.md) and [frame measurements](/home/rasul/Desktop/Animations/longform25/ifn/v3/ref/frame_measurements.csv) cover 468 extracted frames. The measurements track clothing in screen space, so they include camera motion.
+
+| Motion | Function | Comparison to reference | Known limit |
+|---|---|---|---|
+| Walk | `walk`, `feet_lock` | Uses the measured 14-frame stride, opposite arm swing, and about 2 px of torso bob at demo scale. | Profile stride is inferred from the mostly front-facing footage. |
+| Run | `run`, `feet_lock` | Adds forward lean, greater knee lift, and a flight phase in both views. | The wide crowd shot gives weak evidence for individual run timing. I chose a 12-frame stride. |
+| Sit down | `sit_down` | Shifts the hips back and down onto the seat, with both soles planted. | Fixed profile chair height. The reference uses a front-facing sofa. |
+| Stand up | `stand_up` | Adds a forward weight shift before rising from the same seat. | The demo uses a longer rise than the reference. |
+| Pick up | `pick_up` | Shows the bend, reach, grip, and rise in one shot. | The source cuts from the violin reach to an already-held prop. The phone lift is authored. |
+| Put down | `put_down` | Keeps the prop attached through lowering and stationary at release. | The source basket and demo phone require different reaches. |
+| Hand-off | `hand_off` | Both hands meet at the phone before the giver withdraws. | Designed for actors placed within arm’s reach. The source violin uses a wider grip. |
+| Turn | `turn` | The eyes lead the torso, then recede at the profile edge as the feet step through the pivot. | The source shows a head turn. The full back-facing continuation is authored. |
+| Jump | `jump` | Uses preload, quick rise, faster descent, landing compression, and recovery. | The stage reference changes camera angle at the apex. The demo stays in one view. |
+| Wave | `wave` | Uses a 20-frame forearm swing within the crowd study’s timing range. | The source mixes several gestures and partially hides individual arms. |
+| Point | `point` | Extends one arm and follows it with the gaze. | The demo points horizontally. The porch reference reaches downward. |
+| Hug | `hug` | Steps into contact and wraps the arms at staggered heights. | The source cuts over the approach, and the far grip remains partly hidden in profile. |
+| Cry | `cry_shake` | Keeps the body nearly still and puts the acting in the shoulders, tears, and mouth. | The reference crier is seated. The demo stands. |
+| Laugh | `laugh_bounce` | Uses a four-frame bob, hands at the belly, and closed smiling eyes. | The source gives crowd-level timing. |
+
+I inspected every final demo and comparison sheet after two revision rounds. Numerical checks covered planted-foot position across 24 gait configurations, stationary feet through both chair transitions, continuous phone position at pickup and transfer, and ground contact at jump takeoff and landing.
+
+Files changed or created include `ifnlib.py`, [motion_demo.py](/home/rasul/Desktop/Animations/longform25/ifn/v3/motion_demo.py), the frames and measurements under `v3/ref`, and the clips and sheets under `v3/out`. The regression scripts also refreshed their usual outputs.
+
+Commands run included `ffmpeg -v error` for extraction and encoding, `python3 longform25/ifn/v3/motion_demo.py` for rendering and sheet revisions, `ffprobe` for clip metadata, `python3 -m py_compile`, and `git diff --check`. Both `python3 longform25/ifn/test_clip.py` and `python3 longform25/ifn/v2/compare.py` completed successfully. I inspected the resulting clip strip and both V2 comparison sheets.

@@ -1,0 +1,1339 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a25ac9-41e0-71a1-b93f-3530d2a5bfe7
+--------
+user
+Read AGENTS.md and .claude/skills/story-longform/SKILL.md sections 2-3 first.
+GOAL: bring our character drawing in longform25/ifn/ifnlib.py up to the quality of the reference channel IFNation. The owner says our faces, bodies, and the way characters hold a phone or a box are not good enough yet.
+References: the attached images and all frames in refs_watch/ifnation/meas/. For more frames, extract them yourself from refs_watch/ifnation/hd_eLr.mp4 with ffmpeg (-v error) into longform25/ifn/v2/ref/. Find close-ups, full-body shots, a phone in hand, and a carried box or object. Study what they do: head shape and gloss, eye and pupil shapes and positions in every emotion, brows, mouth shapes (talk, smile, shock, cry), blush, hoodie folds and shading, sleeve and hand shapes, finger-less mitten hands, how hands wrap around objects, shoulders, legs and shoes, outline weights.
+WORK:
+1. Improve ifnlib.py. A backup is in ifnlib_v1_backup.py. Keep every existing function signature and pose key working, because old films import it. Improve: face (all emo values, side-facing look), head, body proportions and shading, hands.
+2. Add held props drawn in the hands, behind or in front of the fingers correctly: a new pose key 'hold' with values 'phone' (phone held up in front of the chest, screen facing the character, plus a variant 'phone_out' with the screen shown to the viewer), 'box' (cardboard box carried with both hands under it), 'cup', 'book'. Arms must reach the object correctly: no gaps, no floating object, no arm through the body.
+3. Write longform25/ifn/v2/compare.py. It renders longform25/ifn/v2/compare_faces.png (every emo, front and side) and compare_hold.png (each hold, two characters with different skin and hair). Put the matching reference crops next to them at the same scale. Iterate: render, look, fix, at least 3 rounds, until ours is close to the references.
+4. Re-run longform25/ifn/test_clip.py to check that nothing broke.
+Report as AGENTS.md says. Also list what still differs from the references.
+codex
+I’ll read the workspace rules and longform guidance first, then inspect the existing renderer and reference frames before editing the character artwork.
+exec
+/bin/bash -lc "cat AGENTS.md; sed -n '/"'^## 2/,/''^## 4/p'"' .claude/skills/story-longform/SKILL.md; rg -n '"'^def |emo|pose'"' longform25/ifn/ifnlib.py; ls longform25/ifn; ls refs_watch/ifnation/meas" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# AGENTS.md — rules for Codex in this workspace
+
+You are a helper. Claude Code is the lead on every video: it writes the story, decides the look and checks your
+work before the owner sees it. Do only the task you are given, and stay inside the folder it names.
+
+## Channel and format
+- Channel `whatif.lab_daily`. Everything shown on screen is in English.
+- The only format is a long 16:9 YouTube story video, "What If You…?", in the IFNation look. The full spec is in
+  `.claude/skills/story-longform/SKILL.md`. Pipeline, QA and the owner's error lists are in
+  `.claude/skills/cartoon-longform/SKILL.md`. Read the parts that matter for your task.
+- Drawing engine: `longform25/ifn/ifnlib.py` (characters, bubbles, power disc). Lean film engine: copy
+  `longform25/grandma/gcore.py` + `gprops.py`.
+
+## Look rules you must keep
+- Characters: glossy black ball head, face drawn in white, pink blush, hoodie, navy trousers, white sneakers.
+  The hero always wears the BLUE hoodie, and nobody else wears blue. Skin tones are mixed, never near-black.
+- ifnlib arm signs: to raise or point an arm outward, `la` upper is NEGATIVE and `ra` upper is POSITIVE.
+- Anyone who is sitting needs a real chair or bed under them. Nothing floats. No limbs drawn twice.
+  Real-world scale. No empty backgrounds.
+- No captions, stat panels or title cards. All text lives inside the world (speech bubbles, screens, paper, signs).
+- The camera always moves slightly (push-in 2–4 %/s or a lateral drift).
+
+## Working rules
+- Never edit another film's folder, `memory/`, `.claude/`, or files you were not told to change.
+- Never publish, post, push to git or delete renders.
+- Keep command output short (`| tail -20`, `ffmpeg -v error`).
+- When you finish, report in plain text: the files you changed or created, the commands you ran, what you checked
+  yourself, and anything you are unsure about. Do not claim something works unless you ran it.
+## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+- Height H = feet → head top. **Head diameter .30 H**, hoodie .34 H (hem at .36 H above floor), legs to ankle,
+  sneakers ~.05 H tall × .12 H wide. Shoulders = hoodie edge; sleeves hang OUTSIDE the body to the hem.
+- Head = glossy black ball (#1b1820 centre → darker edge), thin grey ring outline, oval specular highlight top side.
+  Brown-skinned heads = dark brown ball (#3a2a24). Same head on every character incl. crowds.
+- Face drawn in WHITE on the ball: two white oval eyes with big black pupils + catch-light, white arc brows,
+  white smile line; soft pink blush under the eyes; mouth = red oval only when talking/shocked/crying.
+  Turning = eyes slide toward the facing side (to ~.6 R) and squash; near eye a bit bigger. No 3D head turn.
+- Hoodie: hood collar ring around the neck, two white drawstrings with metal tips, kangaroo pocket, hem band,
+  slight horizontal shading; every shape outlined in a darker tone of its own colour (~.0045 H).
+  Hands = small glossy black balls. Navy tube trousers (#2b2b41). Chunky white sneakers with a sole line.
+- Who-is-who = hoodie colour + ONE hair/hat silhouette (bun, bear-ear buns, curly ring, braids, beanie, cap, long).
+  **Hero: one saturated hoodie colour nobody else wears, same in every film** (IFNation = yellow, bald) — ours must differ.
+- Ageing: head stays the same size, the body grows (baby .25 of adult height, toddler .35, 7–9 y .55, 12 y .7);
+  outfit colour stays (onesie → hoodie).
+- Sitting (front view): upper body drops .127 H, thighs become knee ellipses in front of the hem, hands in the lap
+  (`LAP` pose). Seat furniture must be in the SHARP mid layer at hip height.
+
+## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+- Animate on 1s with eased curves; poses hold 1–3 s, life comes from blinks (every ~3–8 s, 5-frame blink),
+  pupil darts, mouth flaps and the camera. No breathing loop.
+- **Camera always moves** (≥ 85 % of shots): push-in 2–4 %/s eased (`push_cam`), or lateral drift ~2 % frame width/s;
+  pull-out only for reveals; pans 120 px/s, follow 450–500 px/s with 3+ parallax planes (0 / .3 / .65 / 1.0,
+  blurred foreground 1.3–1.7). Shake only on impacts (8 frames).
+- Walk: 14 frames/stride, legs ±25°, arms ±20° opposite, bob 2 px; lock walker, move the world (no foot slide).
+- Jump/fall/land and prop-drop timings: MOTION_STUDY §6–7.
+- Mouth: one oval opening/closing every ~4 frames while the voice RMS is above threshold.
+
+## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+7:World units = px of a 1920x1080 frame. draw_char(c, ch, x, y_feet, H, pose)."""
+16:def C(h, a=None):
+21:def mix(a, b, t): return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))
+22:def dark(col, t=.25): return mix(col, (0, 0, 0), t)
+23:def clamp(x, a=0., b=1.): return max(a, min(b, x))
+24:def ease(t): t = clamp(t); return t * t * (3 - 2 * t)
+27:def rrect(c, x, y, w, h, r):
+33:def fill_line(c, col, lw, line_col=None, a=1.):
+38:def ell(c, x, y, rx, ry, rot=0.):
+42:def tube(c, p0, p1, w, col, lw):
+49:def glossy_ball(c, x, y, r, base=(.105, .094, .125), rim=True, shine_dir=1, lw=None):
+71:def _hair(c, ch, hx, hy, R, f, front):
+99:def _face(c, ch, hx, hy, R, p, t):
+102:    emo = p.get("emo", "neutral")
+113:        if emo == "happy":                     # ^ arcs
+120:        pr = rx * (.38 if emo == "shock" else .58)
+121:        px = ex + look[0] * (rx - pr) * .9; py = ey + look[1] * (ry - pr) * .9 + (.25 * ry if emo == "sad" else 0)
+125:        if emo == "sad":                       # droopy lid
+130:        bry = ey - ry * 1.35; tilt = {"sad": -.35 * sgn, "angry": .4 * sgn, "shock": 0}.get(emo, 0)
+137:        if emo == "cry":
+143:    if mo > .05 or emo in ("shock", "cry"):
+144:        o = max(mo, .7 if emo in ("shock", "cry") else 0)
+146:    elif emo in ("happy", "smile", "neutral"):
+147:        w = R * (.2 if emo == "neutral" else .26)
+148:        c.new_path(); c.move_to(mx - w, my - R * .03); c.curve_to(mx - w * .4, my + R * (.08 if emo == "neutral" else .14), mx + w * .4, my + R * (.08 if emo == "neutral" else .14), mx + w, my - R * .03)
+150:    elif emo == "sad":
+155:def _arm(c, ch, sh, ang, Hs, lw, front):
+167:def _leg(c, ch, hip, ang, Hs, lw, side, sit=False):
+192:def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+260:def bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+294:def power_disc(c, x, y, k, new_draw=None, old_draw=None, max_r=600, s=1.):
+315:def sparkles(c, x, y, k, n=7, spread=120, seed=3):
+328:def surf(w, h): return cairo.ImageSurface(cairo.FORMAT_ARGB32, int(w), int(h))
+331:def to_pil(sf):
+336:def from_pil(im):
+342:def vignette(im, corner=.85):
+350:def push_cam(k, n, rate=.03, fps=30, cx=W / 2, cy=H / 2):
+NOTES.md
+__pycache__
+ifnlib.py
+ifnlib_v1_backup.py
+out
+test_clip.py
+test_night.py
+test_track.py
+v2
+detail.png
+f_110.png
+f_1149.png
+f_52.png
+f_539.8.png
+f_580.5.png
+f_589.png
+f_64.png
+four.png
+grid_580.png
+
+exec
+/bin/bash -lc "sed -n '1,259p' longform25/ifn/ifnlib.py; tail -65 longform25/ifn/test_clip.py; ls -la longform25/ifn/v2; rg -n 'QA|hand|float' .claude/skills/cartoon-longform/SKILL.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""IFN-style 2D library (story-longform skill, studied from IFNation 2026-12-08).
+Measured reference (refs_watch/ifnation/meas, MOTION_STUDY_eLr.md, VISUAL_STUDY_2videos.md):
+  head diameter .30 H, hoodie .34 H, legs .24 H, sneakers .08 H; glossy black ball head with grey rim ring and an oval
+  specular; white eyes/brows/smile drawn ON the black ball; hoodie with hood collar, drawstrings, kangaroo pocket,
+  sleeve-tube arms with glossy black ball hands; navy tube legs; chunky white sneakers. Every shape has a thin outline
+  in a darker tone of its own colour.
+World units = px of a 1920x1080 frame. draw_char(c, ch, x, y_feet, H, pose)."""
+import cairo, math, random
+import numpy as np
+from PIL import Image, ImageFilter, ImageEnhance
+
+W, H = 1920, 1080
+FONT = "Nunito Heavy"   # static wght-900 instance made from Nunito[wght].ttf (~/.local/share/fonts)
+
+
+def C(h, a=None):
+    h = h.lstrip("#"); r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    return (r, g, b) if a is None else (r, g, b, a)
+
+
+def mix(a, b, t): return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))
+def dark(col, t=.25): return mix(col, (0, 0, 0), t)
+def clamp(x, a=0., b=1.): return max(a, min(b, x))
+def ease(t): t = clamp(t); return t * t * (3 - 2 * t)
+
+
+def rrect(c, x, y, w, h, r):
+    r = min(r, w / 2, h / 2); c.new_path()
+    c.arc(x + w - r, y + r, r, -math.pi / 2, 0); c.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    c.arc(x + r, y + h - r, r, math.pi / 2, math.pi); c.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); c.close_path()
+
+
+def fill_line(c, col, lw, line_col=None, a=1.):
+    c.set_source_rgba(*col[:3], a); c.fill_preserve()
+    c.set_source_rgba(*(line_col or dark(col, .35))[:3], a); c.set_line_width(lw); c.stroke()
+
+
+def ell(c, x, y, rx, ry, rot=0.):
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(max(rx, .01), max(ry, .01)); c.new_path(); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+
+
+def tube(c, p0, p1, w, col, lw):
+    """limb segment with rounded ends and an outline"""
+    c.new_path(); c.move_to(*p0); c.line_to(*p1); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_source_rgb(*dark(col, .35)); c.set_line_width(w + 2 * lw); c.stroke()
+    c.new_path(); c.move_to(*p0); c.line_to(*p1); c.set_source_rgb(*col); c.set_line_width(w); c.stroke()
+
+
+def glossy_ball(c, x, y, r, base=(.105, .094, .125), rim=True, shine_dir=1, lw=None):
+    """black ball with radial shading, grey outline ring and an oval specular (head and hands)"""
+    g = cairo.RadialGradient(x - .25 * r * shine_dir, y - .3 * r, .1 * r, x, y, r)
+    g.add_color_stop_rgb(0, *mix(base, (1, 1, 1), .07)); g.add_color_stop_rgb(.75, *base); g.add_color_stop_rgb(1, *dark(base, .35))
+    c.new_path(); c.arc(x, y, r, 0, 2 * math.pi); c.set_source(g); c.fill()
+    if rim:
+        c.new_path(); c.arc(x, y, r, 0, 2 * math.pi); c.set_source_rgba(.42, .40, .46, .95); c.set_line_width(lw or max(1.5, r * .035)); c.stroke()
+    # specular: small bright oval + soft halo, upper side
+    sx, sy = x + .45 * r * shine_dir, y - .55 * r
+    ell(c, sx, sy, .2 * r, .11 * r, .5 * shine_dir); c.set_source_rgba(1, 1, 1, .13); c.fill()
+    ell(c, sx, sy, .085 * r, .05 * r, .5 * shine_dir); c.set_source_rgba(1, 1, 1, .85); c.fill()
+
+
+class Ch:
+    def __init__(s, name, top, pants="2b2b41", shoes="ece9ea", hair=None, hair_col="5a3a24", head="1b1820", kind="kid",
+                 laces=None, extra=None):
+        s.name, s.top, s.pants, s.shoes = name, C(top), C(pants), C(shoes)
+        s.hair, s.hair_col, s.head, s.kind = hair, C(hair_col), C(head), kind
+        s.laces = C(laces) if laces else None
+        s.extra = extra or {}
+
+
+def _hair(c, ch, hx, hy, R, f, front):
+    """hair/hat shapes sit ON the ball (bun, buns, curly, beanie, cap, braids); front=False draws the parts behind the head"""
+    k = ch.hair; col = ch.hair_col; lw = R * .03
+    if not k: return
+    if k == "beanie" and front:
+        c.new_path(); c.arc(hx, hy - .05 * R, R * 1.0, math.pi * 1.05, math.pi * 1.95); c.close_path(); fill_line(c, col, lw)
+        rrect(c, hx - R * .98, hy - .32 * R, R * 1.96, R * .22, R * .1); fill_line(c, dark(col, .1), lw)
+    if k == "cap" and front:
+        c.new_path(); c.arc(hx, hy - .1 * R, R * .98, math.pi * 1.08, math.pi * 1.92); c.close_path(); fill_line(c, col, lw)
+        ell(c, hx + f * R * .75, hy - .32 * R, R * .55, R * .12, .1 * f); fill_line(c, dark(col, .1), lw)
+    if k in ("bun", "buns") and not front:
+        pts = [(0, -1.08)] if k == "bun" else [(-.62, -.86), (.62, -.86)]
+        for px, py in pts:
+            c.new_path(); c.arc(hx + px * R, hy + py * R, R * (.32 if k == "bun" else .26), 0, 7); fill_line(c, col, lw)
+    if k in ("bun", "buns", "long") and front:
+        c.new_path(); c.arc(hx, hy, R * 1.0, math.pi * 1.1, math.pi * 1.9); c.arc_negative(hx, hy + .05 * R, R * .9, math.pi * 1.85, math.pi * 1.15)
+        c.close_path(); fill_line(c, col, lw)
+    if k == "long" and not front:
+        rrect(c, hx - R * 1.05, hy - R * .2, R * 2.1, R * 1.75, R * .5); fill_line(c, col, lw)
+    if k == "curly" and front:
+        for i in range(9):
+            a = math.pi * (1.08 + .84 * i / 8); c.new_path(); c.arc(hx + math.cos(a) * R * .92, hy + math.sin(a) * R * .92, R * .2, 0, 7); fill_line(c, col, lw * .7)
+    if k == "braids" and not front:
+        for sgn in (-1, 1):
+            for j in range(4):
+                c.new_path(); c.arc(hx + sgn * R * 1.02, hy + R * (-.1 + j * .28), R * .14, 0, 7); fill_line(c, col, lw * .7)
+
+
+def _face(c, ch, hx, hy, R, p, t):
+    """eyes, brows, mouth in WHITE on the black ball; face = -1..1 slides the features toward the facing side"""
+    f = p.get("face", 0.)                      # 0 = front, ±1 = 3/4 toward that side
+    emo = p.get("emo", "neutral")
+    cx = hx + f * R * .62; cy = hy - .04 * R
+    sq = 1 - .25 * abs(f)                      # eyes squash a little when turned
+    er = R * .215                              # eye radius
+    gap = R * .44 * sq
+    blink = p.get("blink", 0.)
+    look = p.get("look", (f * .5, 0))          # pupil offset in eye radii
+    for k, sgn in enumerate((-1, 1)):
+        ex = cx + sgn * gap / 2; ey = cy
+        near = 1 + .12 * f * sgn                # near eye slightly bigger (perspective)
+        rx, ry = er * sq * near, er * 1.1 * near
+        if emo == "happy":                     # ^ arcs
+            c.new_path(); c.arc(ex, ey + ry * .3, rx * .9, math.pi * 1.15, math.pi * 1.85)
+            c.set_source_rgb(1, 1, 1); c.set_line_width(R * .07); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke(); continue
+        open_ = 1 - blink
+        if open_ < .15:
+            c.new_path(); c.move_to(ex - rx, ey); c.line_to(ex + rx, ey); c.set_source_rgb(1, 1, 1); c.set_line_width(R * .05); c.stroke(); continue
+        ell(c, ex, ey, rx, ry * open_); c.set_source_rgb(.97, .97, .98); c.fill()
+        pr = rx * (.38 if emo == "shock" else .58)
+        px = ex + look[0] * (rx - pr) * .9; py = ey + look[1] * (ry - pr) * .9 + (.25 * ry if emo == "sad" else 0)
+        c.save(); ell(c, ex, ey, rx, ry * open_); c.clip()
+        c.new_path(); c.arc(px, py, pr, 0, 7); c.set_source_rgb(.06, .05, .08); c.fill()
+        c.new_path(); c.arc(px - pr * .35, py - pr * .4, pr * .28, 0, 7); c.set_source_rgb(1, 1, 1); c.fill()
+        if emo == "sad":                       # droopy lid
+            c.new_path(); c.move_to(ex - rx * 1.2, ey - ry * (.2 + .5 * sgn)); c.line_to(ex + rx * 1.2, ey - ry * (.2 - .5 * sgn))
+            c.line_to(ex + rx * 1.2, ey - ry * 1.3); c.line_to(ex - rx * 1.2, ey - ry * 1.3); c.close_path(); c.set_source_rgb(*ch.head); c.fill()
+        c.restore()
+        # brow: small white arc above
+        bry = ey - ry * 1.35; tilt = {"sad": -.35 * sgn, "angry": .4 * sgn, "shock": 0}.get(emo, 0)
+        c.new_path(); c.move_to(ex - rx * .7, bry + tilt * rx * .5); c.curve_to(ex - rx * .2, bry - rx * .25, ex + rx * .2, bry - rx * .25, ex + rx * .7, bry - tilt * rx * .5)
+        c.set_source_rgba(1, 1, 1, .95); c.set_line_width(R * .045); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+        # blush: soft pink dot under each eye
+        g = cairo.RadialGradient(ex + sgn * rx * .2, ey + ry * 1.45, 0, ex + sgn * rx * .2, ey + ry * 1.45, rx * .75)
+        g.add_color_stop_rgba(0, .95, .45, .55, .55); g.add_color_stop_rgba(1, .95, .45, .55, 0)
+        c.new_path(); c.arc(ex + sgn * rx * .2, ey + ry * 1.45, rx * .75, 0, 7); c.set_source(g); c.fill()
+        if emo == "cry":
+            c.new_path(); c.move_to(ex, ey + ry * .9); c.curve_to(ex - rx * .3, ey + ry * 2, ex + rx * .3, ey + ry * 2.6, ex, ey + ry * 3.2)
+            c.set_source_rgba(.55, .8, 1, .9); c.set_line_width(R * .07); c.stroke()
+    # mouth
+    mo = p.get("mouth", 0.)                    # 0 closed .. 1 open (talking)
+    mx, my = cx + f * R * .05, cy + R * .45
+    if mo > .05 or emo in ("shock", "cry"):
+        o = max(mo, .7 if emo in ("shock", "cry") else 0)
+        ell(c, mx, my, R * .1, R * .04 + R * .12 * o); c.set_source_rgb(.78, .2, .28); c.fill()
+    elif emo in ("happy", "smile", "neutral"):
+        w = R * (.2 if emo == "neutral" else .26)
+        c.new_path(); c.move_to(mx - w, my - R * .03); c.curve_to(mx - w * .4, my + R * (.08 if emo == "neutral" else .14), mx + w * .4, my + R * (.08 if emo == "neutral" else .14), mx + w, my - R * .03)
+        c.set_source_rgb(1, 1, 1); c.set_line_width(R * .05); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    elif emo == "sad":
+        c.new_path(); c.move_to(mx - R * .15, my + R * .06); c.curve_to(mx - R * .05, my - R * .04, mx + R * .05, my - R * .04, mx + R * .15, my + R * .06)
+        c.set_source_rgb(1, 1, 1); c.set_line_width(R * .045); c.stroke()
+
+
+def _arm(c, ch, sh, ang, Hs, lw, front):
+    """sleeve tube from the shoulder; ang = (upper, lower) radians from straight down (+ = toward screen right)"""
+    up, lo = ang; L1, L2 = .16 * Hs, .15 * Hs
+    el = (sh[0] + math.sin(up) * L1, sh[1] + math.cos(up) * L1)
+    wr = (el[0] + math.sin(up + lo) * L2, el[1] + math.cos(up + lo) * L2)
+    col = ch.top if front else dark(ch.top, .12)
+    tube(c, sh, el, .062 * Hs, col, lw); tube(c, el, wr, .058 * Hs, col, lw)
+    c.new_path(); c.arc(*wr, .03 * Hs, 0, 7); c.set_source_rgb(*dark(ch.top, .45)); c.fill()   # cuff shadow
+    glossy_ball(c, wr[0] + math.sin(up + lo) * .012 * Hs, wr[1] + math.cos(up + lo) * .012 * Hs, .037 * Hs, rim=False)
+    return wr
+
+
+def _leg(c, ch, hip, ang, Hs, lw, side, sit=False):
+    """tube leg + sneaker; ang = (thigh, shin) radians from straight down; sit = front-view seated (thigh foreshortened)"""
+    th, sh_ = ang; L1, L2 = (.035 if sit else .162) * Hs, .162 * Hs
+    kn = (hip[0] + math.sin(th) * L1, hip[1] + math.cos(th) * L1)
+    an = (kn[0] + math.sin(th + sh_) * L2, kn[1] + math.cos(th + sh_) * L2)
+    tube(c, kn, an, .05 * Hs, ch.pants, lw)
+    if sit:                                            # thigh points at the camera: show it as a knee ellipse
+        ell(c, kn[0], kn[1] - .01 * Hs, .04 * Hs, .036 * Hs); fill_line(c, mix(ch.pants, (1, 1, 1), .06), lw)
+    else: tube(c, hip, kn, .052 * Hs, ch.pants, lw)
+    # sneaker: rounded slab, toe toward `side`
+    sw, shh = .12 * Hs, .052 * Hs
+    x0 = an[0] - sw / 2 + side * sw * .22
+    rrect(c, x0, an[1] - shh * .45, sw, shh, shh * .5); fill_line(c, ch.shoes, lw, C("a9a6ab"))
+    c.new_path(); c.move_to(x0 + sw * .1, an[1] + shh * .3); c.line_to(x0 + sw * .9, an[1] + shh * .3)
+    c.set_source_rgba(.72, .70, .74, 1); c.set_line_width(lw); c.stroke()
+    if ch.laces:
+        for j in range(3):
+            c.new_path(); c.move_to(an[0] - sw * .18, an[1] - shh * .18 + j * shh * .16); c.line_to(an[0] + sw * .18, an[1] - shh * .18 + j * shh * .16)
+            c.set_source_rgb(*ch.laces); c.set_line_width(lw * 1.2); c.stroke()
+    return an
+
+
+LAP = {"la": (.0, .5), "ra": (.0, -.5)}              # seated hands resting in the lap
+
+
+def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+    """x, y = point between the feet on the floor; Hs = full height (feet → head top) in px"""
+    p = p or {}; lw = max(1.2, Hs * .0045)
+    y = y + p.get("bob", 0.)
+    D = .30 * Hs * p.get("headk", 1.); R = D / 2
+    sit = p.get("sit", False); drop = .127 * Hs if sit else 0.               # front-view sitting: upper body drops onto the seat
+    feet = y; y = y + drop; hip_y = y - .36 * Hs; top_y = y - Hs + D - .015 * Hs   # measured: hem at .36 H above the floor
+    f = p.get("face", 0.)
+    # contact shadow
+    c.save(); c.translate(x, feet + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
+    g.add_color_stop_rgba(0, 0, 0, 0, .28); g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .2 * Hs, 0, 7); c.fill(); c.restore()
+    hx, hy = x + p.get("hx", 0.), y - Hs + R
+    _hair(c, ch, hx, hy, R, f, front=False)
+    # legs
+    hipsp = .052 * Hs
+    legs = lambda: (_leg(c, ch, (x - hipsp, hip_y), p.get("ll", (0, 0)), Hs, lw, -1 if f <= 0 else 1, sit),
+                    _leg(c, ch, (x + hipsp, hip_y), p.get("rl", (0, 0)), Hs, lw, 1 if f >= 0 else -1, sit))
+    if not sit: legs()
+    lean = p.get("lean", 0.)
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+    # far arm (behind body) when turned
+    tw_top, tw_bot = .2 * Hs, .215 * Hs
+    shL = (x - tw_top * .5, top_y + .05 * Hs); shR = (x + tw_top * .5, top_y + .05 * Hs)
+    la = p.get("la", (-.05, .0)); ra = p.get("ra", (.05, .0))   # (upper, lower) rad from straight down; − = screen left
+    arms_behind = []
+    if f > .3: arms_behind = ["l"]
+    if f < -.3: arms_behind = ["r"]
+    hands = {}
+    if "l" in arms_behind: hands["l"] = _arm(c, ch, shL, la, Hs, lw, False)
+    if "r" in arms_behind: hands["r"] = _arm(c, ch, shR, ra, Hs, lw, False)
+    # hoodie body
+    bot = hip_y + .02 * Hs
+    c.new_path(); c.move_to(x - tw_top / 2, top_y + .05 * Hs)
+    c.curve_to(x - tw_top / 2, top_y, x - tw_top * .3, top_y - .005 * Hs, x, top_y - .005 * Hs)
+    c.curve_to(x + tw_top * .3, top_y - .005 * Hs, x + tw_top / 2, top_y, x + tw_top / 2, top_y + .05 * Hs)
+    c.line_to(x + tw_bot / 2, bot - .02 * Hs); c.curve_to(x + tw_bot / 2, bot, x + tw_bot / 2 - .02 * Hs, bot, x + tw_bot / 2 - .03 * Hs, bot)
+    c.line_to(x - tw_bot / 2 + .03 * Hs, bot); c.curve_to(x - tw_bot / 2 + .02 * Hs, bot, x - tw_bot / 2, bot, x - tw_bot / 2, bot - .02 * Hs)
+    c.close_path()
+    g = cairo.LinearGradient(x - tw_bot / 2, 0, x + tw_bot / 2, 0)
+    g.add_color_stop_rgb(0, *dark(ch.top, .1)); g.add_color_stop_rgb(.35, *ch.top); g.add_color_stop_rgb(1, *dark(ch.top, .06))
+    c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(ch.top, .35)); c.set_line_width(lw); c.stroke()
+    # hem band + pocket
+    c.new_path(); c.move_to(x - tw_bot / 2 + lw, bot - .025 * Hs); c.line_to(x + tw_bot / 2 - lw, bot - .025 * Hs)
+    c.set_source_rgba(*dark(ch.top, .3), .7); c.set_line_width(lw); c.stroke()
+    pk_t, pk_b = bot - .12 * Hs, bot - .04 * Hs
+    c.new_path(); c.move_to(x - tw_bot * .26, pk_t); c.line_to(x + tw_bot * .26, pk_t); c.line_to(x + tw_bot * .34, pk_b); c.line_to(x - tw_bot * .34, pk_b); c.close_path()
+    c.set_source_rgb(*dark(ch.top, .07)); c.fill_preserve(); c.set_source_rgba(*dark(ch.top, .3), .8); c.set_line_width(lw * .8); c.stroke()
+    if sit: legs()
+    # head
+    glossy_ball(c, hx, hy, R, ch.head, shine_dir=1 if f >= 0 else -1)
+    # hood collar ring around the neck (in front of the head bottom)
+    c.new_path(); c.arc(hx, hy + R * .02, R * .98, math.pi * .22, math.pi * .78); c.arc_negative(hx, hy + R * .15, R * .78, math.pi * .72, math.pi * .28); c.close_path()
+    fill_line(c, dark(ch.top, .08), lw)
+    # drawstrings
+    for sgn in (-1, 1):
+        sx = x + sgn * .03 * Hs + f * .01 * Hs; sy = hy + R * .93
+        c.new_path(); c.move_to(sx, sy); c.line_to(sx + sgn * .002 * Hs, sy + .07 * Hs); c.set_source_rgb(.96, .96, .97); c.set_line_width(lw * 1.3); c.stroke()
+        rrect(c, sx - .005 * Hs, sy + .068 * Hs, .01 * Hs, .016 * Hs, .003 * Hs); fill_line(c, C("c9c9cf"), lw * .6, C("8a8a90"))
+    _hair(c, ch, hx, hy, R, f, front=True)
+    _face(c, ch, hx, hy, R, p, t)
+    # near arms
+    if "l" not in arms_behind: hands["l"] = _arm(c, ch, shL, la, Hs, lw, True)
+    if "r" not in arms_behind: hands["r"] = _arm(c, ch, shR, ra, Hs, lw, True)
+    c.restore()
+    return {"head": (hx, hy, R), "hands": hands}
+
+
+# ---------- speech bubble (MOTION_STUDY rule 8) ----------
+"""Motion calibration clip (5 s, 1920x1080, 30 fps): push-in camera, blinks, talking mouth, bubble with words on cue,
+then the power disc turns a cardboard box into a gold chest. → out/test_clip.mp4 + out/clip_strip.png"""
+import os, sys, math, cairo, subprocess
+from PIL import Image, ImageFilter
+sys.path.insert(0, os.path.dirname(__file__))
+from ifnlib import *
+from test_track import track_set
+
+OUT = os.path.join(os.path.dirname(__file__), "out"); FPS = 30; N = 150
+HERO = Ch("HERO", "e7bc27", laces="d9a441")
+FRIEND = Ch("FRIEND", "c85047", hair="beanie", hair_col="3a4f8a")
+WORDS = [(.4, "Wait,"), (.75, "what"), (1.0, "is"), (1.15, "in"), (1.3, "the"), (1.5, "box?")]   # word start times (s)
+BG = None
+
+
+def box_old(c): rrect(c, 905, 850, 150, 110, 6); fill_line(c, C("b88a5a"), 3); c.new_path(); c.move_to(905, 880); c.line_to(1055, 880); c.set_source_rgb(*C("9a6e44")); c.set_line_width(3); c.stroke()
+
+
+def box_new(c):
+    rrect(c, 895, 840, 170, 125, 14); fill_line(c, C("e8b84a"), 3, C("a8781a"))
+    rrect(c, 895, 840, 170, 38, 14); fill_line(c, C("f2cf6a"), 3, C("a8781a"))
+    for j in range(4): c.new_path(); c.arc(925 + j * 37, 915, 10, 0, 7); c.set_source_rgb(.55, .85, 1); c.fill_preserve(); c.set_source_rgb(1, 1, 1); c.set_line_width(2); c.stroke()
+
+
+def frame(k):
+    t = k / FPS
+    sf = from_pil(BG); c = cairo.Context(sf)
+    z, cx, cy = push_cam(k, N, rate=.035, cx=960, cy=620)
+    c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-cx, -cy)
+    # mouth: talking 0.4–1.9 s, 4-frame open/close period
+    talk = .4 <= t <= 1.9; mo = (.5 + .5 * math.sin(k * 2 * math.pi / 4)) if talk else 0.
+    blink_hero = 1. if k in (52, 53, 54) else .5 if k in (51, 55) else 0.
+    blink_fr = 1. if k in (97, 98, 99) else .5 if k in (96, 100) else 0.
+    fired = 60
+    look_box = k > fired - 8
+    draw_char(c, FRIEND, 560, 980, 640, {"face": .7, "look": (.9, .6 if look_box else 0), "mouth": mo, "blink": blink_fr,
+                                        "emo": "shock" if k > fired + 14 else "neutral", "ra": (.5, .3) if k < fired else (-.2, -.1)})
+    draw_char(c, HERO, 1400, 985, 650, {"face": -.6, "look": (-.8, .5 if look_box else 0), "blink": blink_hero,
+                                       "emo": "smile" if k > fired + 20 else "neutral",
+                                       "la": (-.9 + .9 * ease((k - fired + 10) / 8), -.3) if fired - 10 <= k < fired + 6 else (-.05, 0)})
+    if k < fired: box_old(c)
+    else: power_disc(c, 980, 905, k - fired, box_new, box_old, s=.55)
+    if fired + 4 <= k < fired + 40: sparkles(c, 980, 880, k - fired, spread=110)
+    if 12 <= k < fired - 6:                                                    # bubble during the line, leaves at the "cut"
+        shown = sum(1 for ws, _ in WORDS if t >= ws)
+        bubble(c, " ".join(w for _, w in WORDS), shown, 700, 290, (600, 395), k - 12, size=40)
+    return vignette(to_pil(sf).convert("RGB"), .85)
+
+
+def main():
+    global BG
+    bg = surf(W, H); track_set(cairo.Context(bg)); BG = to_pil(bg).convert("RGB").filter(ImageFilter.GaussianBlur(2.2))
+    os.makedirs(os.path.join(OUT, "clip"), exist_ok=True)
+    for k in range(N): frame(k).save(os.path.join(OUT, "clip", f"{k:04d}.png"))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(OUT, "clip", "%04d.png"),
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", os.path.join(OUT, "test_clip.mp4")], check=True)
+    ks = [0, 20, 40, 55, 62, 66, 72, 100]
+    st = Image.new("RGB", (480 * 4, 270 * 2))
+    for i, k in enumerate(ks): st.paste(Image.open(os.path.join(OUT, "clip", f"{k:04d}.png")).resize((480, 270)), ((i % 4) * 480, (i // 4) * 270))
+    st.save(os.path.join(OUT, "clip_strip.png"))
+
+
+if __name__ == "__main__": main()
+total 20
+drwxrwxr-x 2 rasul rasul  4096 Dec  9 16:31 .
+drwxrwxr-x 5 rasul rasul  4096 Dec  9 16:31 ..
+-rw-rw-r-- 1 rasul rasul 10173 Dec  9 16:31 codex1.log
+-rw-rw-r-- 1 rasul rasul     0 Dec  9 16:31 report1.txt
+3:description: Make a long (6–10 min) 16:9 YouTube "what if" story in cinematic 2D cartoon style with our own engine (Remotion + SVG). Use for any long-form/animated-story request, a Part 2/3 of a series, or when improving the 2D engine. Covers story recipe, shot design learned from the Ifverse reference channel, the engine API, audio, QA and upload.
+7:> the engine, pipeline, voices, QA and every owner error list; ignore its "Infinite IQ" look section for new films.
+11:Reference project (complete, working): `longform/hearing-100x/` (script, engine, 8 chapters, audio, QA, thumbnail,
+34:- **~40% of shots are inserts/close-ups**, not full bodies: hands holding a phone/watch/paper (POV), objects,
+65:- **Hands touching things:** use the character's own rig hand (same style as the film), not a separate drawn hand,
+66:  and solve the angles with `tools/fk_solve.py` (hand exactly on the cup/table). `hold: "cup"` puts the cup base
+67:  12 px below the hand centre.
+68:- **Every action needs a visible cause** in the shot before the insert (Okafor's hand jerks → cup tips), then the
+69:  insert shows the result. Things fall away from the force (hand moves right → cup falls right).
+76:- **Holding hands / touching:** solve both arms to the same point with `tools/fk_solve.py` (check reach: an arm is
+111:## 6. Render, assemble, QA
+112:**Owner rejected a checkpoint QA'd on tiny 320 px 8×6 sheets ("xətalar çoxdur"). Use the strict QA below, always.**
+115:- Checklist per tile: hands actually touch what they hold/lean on; props attached to something (no plate floating
+119:  current focus; stamps/text readable (dark backing); every action has a visible cause (a cup is knocked by a hand);
+123:- **QA is mandatory before showing:** 1-fps contact sheets with timestamps
+125:  floating/sitting-in-air, limbs through faces, heads cut by framing, props covering people, text cut off,
+147:blink + breathing idle; hands with fingers for insert close-ups; insert-shot library (phone in hand, watch, paper,
+163:- **Look:** glossy soft-shaded heads + mitten hands, bright detailed sets, crowds of extras with depth blur, one
+167:- **Rig v2** (`longform/never-forget/src/chars/Rig2.tsx`): glossy heads, mitten hands, clothing styles, hats,
+178:  (chapters/A,B,C.tsx) with small helpers (`S`, `mv`, `onHead`) — much faster than one hand-timed file per chapter.
+180:  blur 4 + darkening and keep glass/hands/interior sharp; otherwise heads line up and the heroes look surrounded.
+184:- **Crowds:** vary professions/outfits; pale glowing eyes with dark sockets; arms forward; 3 depth rows; hands on glass.
+188:  build scenes/QA previews (scale 0.4) while it runs; fix Whisper-BAD lines in a second small batch.
+231:  Show: one recurring robot character whose visor eyes turn angry; robot-hand inserts; server rooms. Versors: data
+242:  camera needs the WORLD position — add the group offset by hand; a `scale(-1 1)` group also flips `facing`.
+254:- **Weapons (Rig2):** `AIM` (IK-solved: rifle level at the shoulder, both hands on it, `muzzle(x,y,s·look.scale,facing)`
+255:  gives the flash point), `PORT` (carry diagonally, −45° so it never crosses the face), `COVER` (duck, hands on head).
+275:show25.py (word timing `wt(line, word)`, shots, stand/walk/sit/floaty/look, cast, sky/trees/houses/cars), space25.py (NASA-texture planets),
+298:- QA for draw order: on the 1-fps sheets look at every overlap and ask "which is nearer the camera?" — not only "is the frame empty".
+304:- Full 1-fps read of the draft found ~20 small issues (static 5-s inserts, label under the caption, missing glyphs ✓ ⚡ ♥, crowd without shadows = floating); fix, re-render only those chapters, sample-check the final.
+307:The owner found 25 errors my own QA had passed. Root causes, and the rule that prevents each:
+308:- **Never draw a character twice in one frame.** `kid()` queues a draw; changing `ch.hands` after `sc.flush()` and calling
+309:  `ch.draw()` again gave 3–4 arms. Pose (reach/hands) BEFORE the flush, never redraw. Grep new scenes for `flush(); … .draw(sc)`.
+310:- **Parts that touch must touch**: a mug handle is a 3-D curve from the wall (`mug`), not a 2-D arc beside it; a car door hangs
+312:  nothing floats (no air freshener without a mirror).
+333:- **QA must include the owner's eye**: after the 1-fps overlap read, read every sheet again asking (1) does each object look like
+334:  the real thing, (2) does anything float/detach, (3) is anything drawn twice or turning the wrong way, (4) is the background
+360:- **2-second contact sheets of the FINAL** (with captions) caught what the 1.5-second stills could not: labels under captions, handwriting under a caption.
+385:- **Over-the-shoulder**: put the camera behind the holder's shoulder and draw both the holder and the baby. A camera between two people shows half-bodies floating.
+386:- **Small props sit on their surface**: a bear sits in the crib or the arms, not on the rail; a cake table needs legs; headphones cannot be drawn on a cheated face, so use a hand-to-ear pose instead.
+410:## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+428:5. Exercises must be physically right (plank push-up, bar never leaves the hands).
+430:7. Sets in depth order: glass, barriers, curtains, building rows (gap= for plazas); no props floating (bars on stands, benches with legs).
+432:QA = motion strips (8 frames at 0.1–0.4 s) at 960 px for every action beat + the full sheets; I missed all of these with stills alone.
+445:- QA: `show.py stills` (2 frames per shot) + `strips.py` for every action; check camera stays inside the set.
+451:### iq_alien QA lessons (2026-12-03) — check these too
+453:- Instruments: violin body under the chin, neck pointing FORWARD to the left hand (rotate by `face`, not `-face`), bow hand on the far side, bow crossing the strings (`sh_a.play_violin`).
+456:- Carried props go at chest height between both IK hands, bobbing with the run cycle; never roll them along the floor.
+461:- `crop.py name frac x0 y0 x1 y1` = a full-res crop for checking hands/props; 960 px stills hide hand errors.
+467:- **Never use CROSS or HIPS arms with face=±1.** The side view sends the hands to the wrong side of the body. For
+469:- **"Holding X" means both hands are ON the object** (handlebar grips, vacuum wand, gun grip, mic). `machine()`
+486:   `phone_chat`, `news`, `split`, `flash`, `shake`, `tint`. Name shots with a chapter prefix (a01_, b05_, c09_) so QA can filter.
+490:Errors the first QA pass of frozen caught (check these first next time): text label/stamp cut by the top edge; held prop drawn at a fixed point instead of
+491:the hand (use a `hold` fn); device screens at the base of props sit under the captions (put them on a side console); characters stand with hands in
+500:Lessons from "parentskid" (2026-12-04), the 2nd film on the pipeline — check these while writing shots, they were the first-pass QA errors:
+506:- Props held at chest height, never above the head (cassette); hands-on-map shots put the map below the chin.
+509:- Voices run ~2.6 min/line when QA renders run in parallel (68 lines ≈ 3 h) — keep parallel renders small (`--sp 3`, `nice`).
+511:- **Bike riders sat INSIDE the bike** (`ride()` in parentskid/sh_a.py): hips must sit on the saddle top, hands on the bar, feet on the pedals, torso leaning over the frame.
+513:- **Water, dam break, flood were too plain.** Big beats need layered detail: foam crest, spray, floating debris, splashes, reflections, light rays, 2–3 depth layers.
+514:- Fixed in the engine (parentskid tpl.py, copied by newfilm.sh): `ride()` + `leg_ik()` (hips on the saddle, hands on the bar, feet on turning pedals),
+517:Lessons from "reaction" (2026-12-04), 3rd film on the pipeline — first-pass QA errors and their fixes (check these while writing shots):
+518:- **Contact must be computed, not guessed.** Arm reach is only .335 h; a hand target farther away is silently clamped and the hands never meet.
+519:  For grabs/catches, draw the grabber first, take `r["hands"]["ra"]` and hang/place the other character FROM that point (reaction `sh_c._omar_at`).
+521:- **Straight arms up only reach the head top.** Hanging by two hands at different heights → bent arms that look like "hands on the head".
+522:  Hang by ONE hand with the arm angled up-left (body 75 px to the side so the arm clears the face); the free arm claws up-right.
+524:- **Ladders:** hands on the rails ABOVE the head (y ≈ feet − 1.02 h), never at chest height next to the face; the ladder must run past the hands
+525:  and be bolted to a column; climbing = hands alternate high, feet on rungs via `leg_ik`.
+532:- Screen effects (cracks, glare) are clipped to the screen rectangle. A rescue/pull = both hands ON the other body (arm point, within .335 h reach).
+537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+539:- Every morph/animal shot gets a big strip (`strips2.py`, 8 frames at 960 px). Check: legs on the ground (rotate to slopes), a bird that has landed has FOLDED wings, sleeping animals have closed eyes (`eye="shut"`), a snake that "wraps" really coils round the leg (`snake_wrap`), a held animal is level in the holder's hands.
+540:- An animal or object sitting ON a hand: draw it at `r["hands"]["ra"]` (the `draw_char` result), never at guessed coordinates.
+553:- Arm reach is .335 h: a hand target 170 px away from a 378-px adult's shoulder is clamped → hands miss the motor/board. Put the prop within reach.
+557:- Bulk frame QA via one subagent over overview pages, then SendMessage it for re-checks: 3 rounds caught ~70 errors without images in the main context.
+559:  QA subagent on the real timeline still found: two walkers ending at the same x (queue end point = first person in line → bodies and tags merge;
+571:- tag()/ring_readout now clamp themselves inside the frame; never place pills at x < 150 by hand.
+573:- QA loop that worked: 3 subagents on 640-px sheets → FIXLIST.md → fix → re-QA ONLY the changed shots (2 rounds) → force re-render.
+576:- Parallel fixing worked: after QA, one fix subagent PER shot file (sh_a/b/c/d), each forbidden to edit shared libs (local helpers only),
+577:  each verifying its own fNNN frames; then one fresh QA subagent over all overview pages; then SendMessage the round-2 list back to the
+580:  a carried dog floating at the hip (belly on the near hand), face-down sleepers hovering above the counter/desk, a pulled-down headphone band
+587:- Overhead lifts: straight arms only reach the head top, so an overhead car/slab needs its underside ~10–15 px ABOVE the hands' y or it sits on the head; use face=0 for overhead lifts (side-view arms cross the face).
+593:- QA loop: one subagent, SendMessage per batch (3 batches + a re-check) — the re-check still found 15 unfixed items, so always verify fixes on a small 85 % sheet yourself.
+600:- Arm targets (la_to/ra_to) are computed before the torso lean: on a leaning figure pre-rotate the targets around the hip or the hands miss.
+601:- Token cost: 4 fixers × 2 rounds + QA ≈ 1M subagent tokens — owner said too much. Use ONE fixer for all files, round 2 = HIGH items only, verify myself on one sheet.
+
+exec
+/bin/bash -lc "ls refs_watch/ifnation; rg -ni 'phone|box|cup|book|cry|shock' refs_watch/ifnation/*.md | cut -c1-210 | tail -35; python -c 'import cairo,numpy,PIL'; git status --short -- longform25/ifn" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+0rHYKfTOsbQ.mp4
+0rHYKfTOsbQ_anim.md
+0rHYKfTOsbQ_story.md
+MOTION_STUDY_eLr.md
+STORY_STUDY.md
+VISUAL_STUDY_2videos.md
+audio
+audio_eLr.md
+channel.txt
+eLrSzj40jZo_anim.md
+eLrSzj40jZo_story.md
+hd_eLr.mp4
+l0Gt0eASF6s.mp4
+l0Gt0eASF6s_anim.md
+l0Gt0eASF6s_story.md
+log_0rHYKfTOsbQ.txt
+log_3fs_x_8wfDY.txt
+log_WgOhxYRFGK8.txt
+log__IKpCcLpFYc.txt
+log_cPw3qkLoPjQ.txt
+log_kuxFWTbfpso.txt
+log_l0Gt0eASF6s.txt
+log_oE5xwXs1Hps.txt
+meas
+motion_climb.png
+motion_talk.png
+q_anim.txt
+q_story.txt
+sheet_0rHYKfTOsbQ.png
+sheet_l0Gt0eASF6s.png
+thumbs
+thumbs_grid.png
+top.txt
+refs_watch/ifnation/VISUAL_STUDY_2videos.md:145:- White bold numbers above an object: "518,308", "599,880", "600,000" over the lit house (A 11:18–11:21, ticking); "8,000,000" over a book stack (B 6:06).
+refs_watch/ifnation/VISUAL_STUDY_2videos.md:151:- Box "MA'S ROOF" (A 13:36), card "FOR MITCH" on flowers (A 7:09), "LOSER" bib (A 2:18), "Light-off Champion" sweatshirt (A 12:36), "WORLD'S PROUDEST GRANDPA" shi
+refs_watch/ifnation/VISUAL_STUDY_2videos.md:161:- Trophy shelf with 11 cups (A 0:06).
+refs_watch/ifnation/VISUAL_STUDY_2videos.md:169:  - The box **fades in at full size** in about 0.2 s, empty.
+refs_watch/ifnation/VISUAL_STUDY_2videos.md:208:- Exteriors use simple box houses with lit windows, string lights, trees, mailbox, fences and cars.
+refs_watch/ifnation/VISUAL_STUDY_2videos.md:259:- B 12:57–13:40: the kid crying on the bed, then the treehouse at night. Warm lantern light, brown palette, over-the-shoulder shots with blurred heads. A dad clos
+refs_watch/ifnation/VISUAL_STUDY_2videos.md:291:5. Every on-screen number or headline lives inside a physical object: paper, TV, phone, roof lights.
+refs_watch/ifnation/VISUAL_STUDY_2videos.md:315:5. **Speech bubbles**: about 1 per minute, 1–9 words. White rounded box with a thin black outline and a tail to the mouth, placed above or beside the head in the 
+refs_watch/ifnation/VISUAL_STUDY_2videos.md:319:9. **In-world graphics library**: build a news lower third (rec dot, white bar, bold caps, blue underline, LIVE badge), a TV bezel, phone and flip-phone screens w
+refs_watch/ifnation/l0Gt0eASF6s_story.md:20:> "00:00 you wake up to a scream a teenage girl in a pink hoodie is standing in the doorway holding a flip phone out at you like it's a weapon who are you 00:10 Get o
+refs_watch/ifnation/l0Gt0eASF6s_story.md:24:* **Act 2: The Prophet of 2007 (1:30 – 4:40)** – Predicting the iPhone, MySpace grounding, Super Bowl bet with a cushion, and the fateful visit to the Starlight Rolle
+refs_watch/ifnation/l0Gt0eASF6s_story.md:25:* **Act 3: Escalation to National Fame (4:40 – 7:45)** – Marne's lemonade-stand questions, becoming "The Kid Who Knows" on the Chicago news, predicting the final *Har
+refs_watch/ifnation/l0Gt0eASF6s_story.md:28:* **Act 6: Return to the Present & Resolution (17:30 – End)** – Waking up in 2027 at 12:01 AM, the taped-up notebook, family reunion, the checkerboard rematch note, a
+refs_watch/ifnation/l0Gt0eASF6s_story.md:33:2. *Social/School (2–4m):* Making predictions that alter personal lives (Super Bowl, MySpace, predicting the iPhone).
+refs_watch/ifnation/l0Gt0eASF6s_story.md:44:* **Object:** **The Spiral Notebook / Plan.** Represents the friction between destiny and free will, control versus letting go.
+refs_watch/ifnation/l0Gt0eASF6s_story.md:63:  * Predicting the iPhone to a middle school classroom (01:46).
+refs_watch/ifnation/l0Gt0eASF6s_story.md:68:* Integrated smoothly via cultural touchstones of 2007: the launch of the first iPhone (June 2007), MySpace dominance, the Chicago Bears in Super Bowl XLI (Feb 2007),
+refs_watch/ifnation/l0Gt0eASF6s_story.md:94:5. **The National Spotlight (Viral Escalation):** Scale the premise up from a local secret to media attention (news appearances, predicting major historical/pop-cultu
+refs_watch/ifnation/eLrSzj40jZo_story.md:26:*   **Act IV: The Climax, Rejection, and Resolution (14:00 – 20:15)**: The 13th birthday stadium spectacle ($206 million live stream). The mob crushes the stage, the 
+refs_watch/ifnation/eLrSzj40jZo_story.md:30:*   *Stage 2 (Social/Friends):* Phone, bike, violin, treehouse (02:30–05:00).
+refs_watch/ifnation/eLrSzj40jZo_story.md:53:*   *Style:* Short, punchy, pragmatic declarations (*"Not yet,"* *"I can't,"* *"Was it you, all of it?"*). Characters rarely explain their feelings through long speec
+refs_watch/ifnation/eLrSzj40jZo_anim.md:20:*   **Mouth & Lip-Sync:** Mouths are handled via shape-swapping (visemes for a/e/i/o/u, open/closed, smile, line). Lip-sync is loosely timed to speech, emphasizing key
+refs_watch/ifnation/eLrSzj40jZo_anim.md:84:2.  **Limited Viseme Lip-Sync:** Using only 3–4 basic mouth shapes instead of complex full-phoneme animation.
+refs_watch/ifnation/STORY_STUDY.md:30:| At first | 0:33 "At first, it's amazing. When you cry, Hailey comes. So you cry a lot." |
+refs_watch/ifnation/STORY_STUDY.md:33:| Heart | Yes/No note (boxes empty); 14-move handshake; slurpee; mustard hoodie |
+refs_watch/ifnation/STORY_STUDY.md:107:| Facts (5) | iPhone reveal, Super Bowl, Harry Potter sales, leak, checkers solved — period facts used as predictions |
+refs_watch/ifnation/STORY_STUDY.md:131:| Heart | First mom Marge's mailbox lights; dog Moose; Glenn's Jingle Bells |
+refs_watch/ifnation/STORY_STUDY.md:185:- **Numbers everywhere.** Bunker uses 124 numerals in 20 min ("340 people", "day 731", "61 pudding cups", "tilts 4 degrees").
+refs_watch/ifnation/STORY_STUDY.md:187:- **Cascade "then"**: "Mom moves first, then Ida drops her bag, then Grady, then everybody." "One phone comes up, then 20."
+refs_watch/ifnation/STORY_STUDY.md:219:| 21 | Underwater 1:58 | Phone: "It's dead. She pays anyway." Teeth: "He doesn't smile." Mom: "She doesn't pay." | rule of three |
+refs_watch/ifnation/STORY_STUDY.md:262:**Open loops in the first 60 s** (2–4 per video, all paid at 85–100%): IQ's gum-wrapper fuse ("The door is still running on your gum wrapper." 15:35) and Ida's peaches (2:
+refs_watch/ifnation/STORY_STUDY.md:369:5. **What If Your Phone Got Tomorrow's Texts?** — "Your mom texts 'I'm so sorry' at 4:12 — and it won't happen until tomorrow."
+refs_watch/ifnation/0rHYKfTOsbQ_story.md:18:> "On Christmas Eve, you're up on your roof with the last string of lights. Next door, Glenn's up on his roof too, going for his 12th Christmas lights trophy in a row
+refs_watch/ifnation/0rHYKfTOsbQ_story.md:50:*   **Physical Power:** Starts as a helpless infant who can only burp and cry *(00:25)* $\rightarrow$ A toddler who can speak a single mocking word ("loser") *(02:11)
+refs_watch/ifnation/0rHYKfTOsbQ_story.md:100:*   **Style:** Short, staccato sentences. Minimal adjectives, heavy reliance on action verbs and direct declarative phrasing ("You plug in the last string," "Glenn's
+/bin/bash: line 1: python: command not found
+?? longform25/ifn/ifnlib_v1_backup.py
+?? longform25/ifn/v2/
+
+exec
+/bin/bash -lc "python3 -c 'import cairo,numpy,PIL'
+mkdir -p longform25/ifn/v2/ref
+ffmpeg -v error -threads 2 -ss 150 -i refs_watch/ifnation/hd_eLr.mp4 -t 150 -vf 'fps=1/3,scale=256:144,tile=5x10' -frames:v 1 /tmp/ifn_phone_sheet.jpg
+python3 - <<'PY'
+from PIL import Image,ImageOps,ImageDraw
+from pathlib import Path
+files=sorted(Path('refs_watch/ifnation/meas').glob('*.png'))
+sheet=Image.new('RGB',(960, 180*((len(files)+2)//3)))
+for i,p in enumerate(files):
+ im=Image.open(p); im.thumbnail((320,155)); x=i%3*320;y=i//3*180;sheet.paste(im,(x,y));ImageDraw.Draw(sheet).text((x,y+156),p.name)
+sheet.save('/tmp/ifn_meas.jpg')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 10028ms:
+exec
+/bin/bash -lc "cat >/tmp/ifn_edit.py <<'PY'
+from pathlib import Path
+p=Path('longform25/ifn/ifnlib.py')
+s=p.read_text()
+a=s.index('    g = cairo.RadialGradient',s.index('def glossy_ball'))
+b=s.index('\\n\\nclass Ch',a)
+s=s[:a]+'''    g = cairo.RadialGradient(x - .34 * r, y - .42 * r, 0, x, y, r)
+    g.add_color_stop_rgb(0, *mix(base, (1, 1, 1), .16))
+    g.add_color_stop_rgb(.57, *base)
+    g.add_color_stop_rgb(1, *dark(base, .34))
+    ell(c, x, y, r, r)
+    c.set_source(g); c.fill_preserve()
+    c.set_source_rgb(*dark(base, .56)); c.set_line_width((lw or r * .035) if rim else r * .08); c.stroke()
+    if rim:
+        edge = cairo.LinearGradient(x - r, y - r, x + r, y + r)
+        edge.add_color_stop_rgba(0, .74, .68, .60, .86)
+        edge.add_color_stop_rgba(1, .59, .56, .63, .20)
+        ell(c, x, y, r * .965, r * .965)
+        c.set_source(edge); c.set_line_width(r * .028); c.stroke()
+    sx, sy = x + .46 * r * shine_dir, y - .56 * r
+    c.save(); c.translate(sx, sy); c.rotate(.55 * shine_dir); c.scale(.23 * r, .13 * r)
+    shine = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+    shine.add_color_stop_rgba(0, 1, 1, 1, .68)
+    shine.add_color_stop_rgba(1, 1, 1, 1, 0)
+    ell(c, 0, 0, 1, 1); c.set_source(shine); c.fill()
+    ell(c, 0, 0, .36, .35); c.set_source_rgba(1, 1, 1, .82); c.fill()
+    c.restore()
+'''+s[b:]
+a=s.index('    \"\"\"eyes',s.index('def _face'))
+b=s.index('\\ndef _arm',a)
+s=s[:a]+'''    \"\"\"Project the white facial features around the curved head.\"\"\"
+    f = clamp(p.get(\"face\", 0.), -1., 1.)
+    emo = p.get(\"emo\", \"neutral\")
+    look_x, look_y = (clamp(v, -1., 1.) for v in p.get(\"look\", (f * .4, 0)))
+    openness = 1 - clamp(p.get(\"blink\", 0.))
+    c.save(); c.translate(hx, hy); c.scale(R, R)
+    ell(c, 0, 0, .97, .97); c.clip()
+
+    def line(start, controls, width=.041):
+        c.new_path(); c.move_to(*start); c.curve_to(*controls)
+        c.set_source_rgb(*C(\"fff9ff\")); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_width(width); c.stroke()
+
+    for side in (-1, 1):
+        # The eye on the silhouette recedes while the near eye stays readable.
+        angle = f * .79 + side * .33
+        ex, ey = math.sin(angle) * .95, -.13 + abs(f) * .055
+        rx = .214 * math.cos(angle)
+        ry = (.30 if emo == \"shock\" else .255) * (1 - .11 * abs(angle))
+        cheek_x, cheek_y = ex + side * rx * .42, ey + .32
+        c.save(); c.translate(cheek_x, cheek_y); c.scale(rx * .83, .104)
+        blush = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+        blush.add_color_stop_rgba(0, .95, .42, .56, .40)
+        blush.add_color_stop_rgba(1, .95, .42, .56, 0)
+        ell(c, 0, 0, 1, 1); c.set_source(blush); c.fill(); c.restore()
+
+        brow = ey - ry - (.115 if emo == \"shock\" else .075)
+        tilt = {\"sad\": -.47, \"cry\": -.57, \"angry\": .58}.get(emo, -.1 * side) * side
+        line((ex - rx * .54, brow + rx * tilt),
+             (ex - rx * .25, brow - .038 + rx * tilt, ex + rx * .25,
+              brow - .038 - rx * tilt, ex + rx * .54, brow - rx * tilt), .037)
+        if openness < .15 or emo == \"happy\":
+            arch = -.105 if emo == \"happy\" else .045
+            line((ex - rx * .8, ey), (ex - rx * .36, ey + arch, ex + rx * .36,
+                                      ey + arch, ex + rx * .8, ey))
+            continue
+
+        c.save()
+        ell(c, ex, ey, rx, ry * openness, -.07 * side); c.clip()
+        if emo in (\"sad\", \"cry\", \"angry\"):
+            lid = ry * (.7 if emo == \"angry\" else -.11)
+            delta = (-side if emo == \"angry\" else side) * ry * .44
+            c.new_path(); c.move_to(ex - rx * 1.4, ey - lid - delta)
+            c.line_to(ex + rx * 1.4, ey - lid + delta)
+            c.line_to(ex + rx * 1.4, ey + ry); c.line_to(ex - rx * 1.4, ey + ry)
+            c.close_path(); c.clip()
+        white = cairo.LinearGradient(0, ey - ry, 0, ey + ry)
+        white.add_color_stop_rgb(0, *C(\"fffcff\")); white.add_color_stop_rgb(1, *C(\"dcd4e7\"))
+        c.set_source(white); c.paint()
+        pupil = .46 if emo == \"shock\" else .65
+        px = ex + look_x * rx * .31
+        py = ey + (look_y * .29 + (.28 if emo in (\"sad\", \"cry\") else -.12)) * ry * openness
+        pr = rx * pupil
+        ell(c, px, py, pr, ry * pupil * .79 * openness); c.set_source_rgb(*C(\"17131e\")); c.fill()
+        ell(c, px + pr * .37, py - pr * .47, pr * .31, pr * .29)
+        c.set_source_rgb(1, 1, 1); c.fill()
+        c.restore()
+        if emo == \"cry\":
+            for n in (0, 1):
+                ell(c, ex + side * n * .022, ey + ry + .07 + n * .16,
+                    .029 - n * .009, .075 - n * .021, -.16 * side)
+                c.set_source_rgba(.61, .82, .98, .84); c.fill()
+
+    mo = clamp(p.get(\"mouth\", 0.))
+    mx, my = math.sin(f * .97) * .85, .44
+    squash = 1 - .32 * abs(f)
+    if mo > .05 or emo in (\"shock\", \"cry\"):
+        width = (.084 + .055 * mo) if emo "'!= "cry" else .166
+        height = .065 + .103 * mo
+        if emo in ("shock", "cry"):
+            height = max(height, .104 if emo == "shock" else .144)
+        ell(c, mx, my, width * squash, height, f * .19)
+        mouth = cairo.LinearGradient(0, my - height, 0, my + height)
+        mouth.add_color_stop_rgb(0, *C("70283c")); mouth.add_color_stop_rgb(1, *C("bc425a"))
+        c.set_source(mouth); c.fill()
+    else:
+        width = {"smile": .24, "happy": .25, "neutral": .14, "sad": .15, "angry": .14}.get(emo, .14) * squash
+        bend = {"smile": .17, "happy": .19, "neutral": .075, "sad": -.115, "angry": -.065}.get(emo, .075)
+        line((mx - width, my), (mx - width * .37, my + bend, mx + width * .43,
+                                 my + bend, mx + width, my - f * .065), .036)
+    c.restore()
+
+'"'''+s[b:]
+p.write_text(s)
+PY
+python3 /tmp/ifn_edit.py
+ls /tmp/ifn*jpg" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+/tmp/ifn_meas.jpg
+/tmp/ifn_phone_sheet.jpg
+
+exec
+/bin/bash -lc 'for stamp in 163 166 226 257 297 780 800; do ffmpeg -v error -threads 2 -ss "$stamp" -i refs_watch/ifnation/hd_eLr.mp4 -frames:v 1 -y "longform25/ifn/v2/ref/f_${stamp}.png"; done' in /home/rasul/Desktop/Animations
+ succeeded in 1727ms:
+exec
+/bin/bash -lc "cat >/tmp/ifn_body.py <<'PY'
+from pathlib import Path
+p=Path('longform25/ifn/ifnlib.py')
+s=p.read_text()
+a=s.index('    col = ch.top', s.index('def _arm'))
+b=s.index('\\ndef _leg',a)
+s=s[:a]+'''    _sleeve(c, ch, sh, el, wr, Hs, lw, front)
+    _mitten(c, ch, wr[0] + math.sin(up + lo) * .009 * Hs,
+            wr[1] + math.cos(up + lo) * .009 * Hs, Hs, -(up + lo))
+    return wr
+
+
+def _seam(c, start, end, col, width):
+    c.new_path(); c.move_to(*start); c.line_to(*end)
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgb(*col); c.set_line_width(width); c.stroke()
+
+
+def _sleeve(c, ch, sh, el, wr, Hs, lw, front):
+    # One rounded outline through the elbow, with the cuff following the forearm.
+    col = ch.top if front else dark(ch.top, .13)
+    width = .057 * Hs
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.new_path(); c.move_to(*sh); c.line_to(*el); c.line_to(*wr)
+    c.set_source_rgb(*dark(col, .56)); c.set_line_width(width + 2 * lw); c.stroke_preserve()
+    left = min(sh[0], el[0], wr[0]) - width / 2
+    right = max(sh[0], el[0], wr[0]) + width / 2
+    g = cairo.LinearGradient(left, 0, right, 0)
+    g.add_color_stop_rgb(0, *mix(col, (1, 1, 1), .14))
+    g.add_color_stop_rgb(.42, *col); g.add_color_stop_rgb(1, *dark(col, .22))
+    c.set_source(g); c.set_line_width(width); c.stroke()
+    angle = math.atan2(wr[1] - el[1], wr[0] - el[0])
+    cuff = (wr[0] - math.cos(angle) * .007 * Hs, wr[1] - math.sin(angle) * .007 * Hs)
+    ell(c, *cuff, .028 * Hs, .019 * Hs, angle + math.pi / 2)
+    fill_line(c, dark(col, .14), lw * .73, dark(col, .57))
+
+
+def _mitten(c, ch, x, y, Hs, angle, grip=False):
+    c.save(); c.translate(x, y); c.rotate(angle); c.scale(1, .84 if grip else .94)
+    glossy_ball(c, 0, 0, Hs * (.036 if grip else .035), ch.head, rim=False)
+    c.restore()
+
+
+def _carry_arm(c, ch, shoulder, contact, side, Hs, lw):
+    # Two-circle intersection puts the elbow outside the torso.
+    dx, dy = (contact[i] - shoulder[i] for i in (0, 1))
+    distance = math.hypot(dx, dy)
+    upper, lower = .16 * Hs, .15 * Hs
+    along = (upper ** 2 - lower ** 2 + distance ** 2) / (2 * distance)
+    offset = math.sqrt(max(0, upper ** 2 - along ** 2))
+    ux, uy = dx / distance, dy / distance
+    elbow = (shoulder[0] + along * ux + side * offset * uy,
+             shoulder[1] + along * uy - side * offset * ux)
+    # Pull the cuff back into the same oval as the hand.
+    wrist = tuple(v + (e - v) * .075 for v, e in zip(contact, elbow))
+    _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, True)
+
+
+def _prop_shape(c, hold, x, y, h, turn, lw):
+    \"\"\"Draw in local coordinates where one unit is character height.\"\"\"
+    c.save(); c.translate(x, y); c.scale(h, h)
+    w = lw / h
+    if hold in (\"phone\", \"phone_out\"):
+        rrect(c, -.049, -.077, .098, .154, .014)
+        fill_line(c, C(\"424557\"), w, C(\"171721\"))
+        if hold == \"phone\":
+            rrect(c, -.039, -.064, .036, .034, .007); fill_line(c, C(\"6a6c80\"), w * .65)
+            for cy in (-.055, -.040):
+                ell(c, -.030, cy, .006, .006); fill_line(c, C(\"222436\"), w * .48)
+            ell(c, -.013, -.051, .004, .004); c.set_source_rgb(*C(\"e6cb9e\")); c.fill()
+        else:
+            rrect(c, -.041, -.068, .082, .136, .010); fill_line(c, C(\"e0ebf0\"), w * .5)
+            _seam(c, (-.010, -.060), (.010, -.060), C(\"44495b\"), w)
+            for i, color in enumerate((\"7b9cb5\", \"b9cbd8\", \"7b9cb5\")):
+                sy = -.039 + i * .032
+                rrect(c, -.030 if i % 2 else -.019, sy, .049, .019, .006)
+                c.set_source_rgb(*C(color)); c.fill()
+    elif hold == \"box\":
+        depth = .035 * turn
+        def panel(points, col):
+            c.new_path(); c.move_to(*points[0])
+            for point in points[1:]:
+                c.line_to(*point)
+            c.close_path(); fill_line(c, C(col), w, C(\"795339\"))
+        edge = .123 * turn
+        panel(((edge, -.081), (edge + depth, -.109), (edge + depth, .054), (edge, .081)), \"a9774d\")
+        panel(((-.123, -.081), (-.123 + depth, -.109), (.123 + depth, -.109), (.123, -.081)), \"dbaf7e\")
+        panel(((-.123, -.081), (.123, -.081), (.123, .081), (-.123, .081)), \"c69463\")
+        rrect(c, -.019, -.079, .038, .055, .003); c.set_source_rgb(*C(\"ebc68e\")); c.fill()
+        _seam(c, (-.087, .049), (-.045, .049), C(\"a67b55\"), w)
+    elif hold == \"cup\":
+        # The handle sits behind the cup's wall and shares its outline.
+        ell(c, .063, -.006, .024, .030)
+        c.set_source_rgb(*C(\"523f3b\")); c.set_line_width(w * 3.6); c.stroke_preserve()
+        c.set_source_rgb(*C(\"e5c4ab\")); c.set_line_width(w * 2); c.stroke()
+        c.new_path(); c.move_to(-.058, -.045); c.line_to(-.048, .044)
+        c.curve_to(-.043, .066, .043, .066, .048, .044)
+        c.line_to(.058, -.045); c.close_path(); fill_line(c, C(\"e5c4ab\"), w, C(\"78584f\"))
+        ell(c, 0, -.045, .058, .017); fill_line(c, C(\"f4ddca\"), w, C(\"78584f\"))
+        ell(c, 0, -.042, .044, .010); c.set_source_rgb(*C(\"725047\")); c.fill()
+    else:
+        rrect(c, -.097, -.076, .194, .152, .009); fill_line(c, C(\"963f54\"), w)
+        rrect(c, -.089, -.071, .178, .132, .007); fill_line(c, C(\"f2dfc4\"), w * .65)
+        _seam(c, (0, -.066), (0, .061), C(\"b3907a\"), w)
+        for side in (-1, 1):
+            for i in range(3):
+                sy = -.041 + i * .027
+                _seam(c, (side * .018, sy), (side * .072, sy - .004), C(\"cab49e\"), w * .52)
+    c.restore()
+
+
+def _draw_hold(c, ch, hold, x, y, Hs, f, lw, shoulders):
+    \"\"\"Place grip centers in the same local space as the object and torso.\"\"\"
+    contacts = {
+        \"phone\": ((-.047, .044), None),
+        \"phone_out\": (None, (.047, .047)),
+        \"box\": ((-.104, .087), (.104, .087)),
+        \"cup\": (None, (.078, .019)),
+        \"book\": ((-.085, .050), (.085, .050)),
+    }[hold]
+    hands = {}
+    for label, side, shoulder, offset in zip((\"l\", \"r\"), (-1, 1), shoulders, contacts):
+        if offset is not None:
+            hand = (x + offset[0] * Hs, y + offset[1] * Hs)
+            _carry_arm(c, ch, shoulder, hand, side, Hs, lw)
+            hands[label] = hand
+    _prop_shape(c, hold, x, y, Hs, -1 if f < 0 else 1, lw)
+    for label, hand in hands.items():
+        side = -1 if label == \"l\" else 1
+        _mitten(c, ch, *hand, Hs, side * .34, grip=True)
+    return hands
+
+'''+s[b:]
+s=s.replace('    tube(c, kn, an, .05 * Hs, ch.pants, lw)','''    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.new_path()
+    c.move_to(*(kn if sit else hip)); c.line_to(*kn); c.line_to(*an)
+    c.set_source_rgb(*dark(ch.pants, .53)); c.set_line_width(.061 * Hs + 2 * lw); c.stroke_preserve()
+    g = cairo.LinearGradient(min(hip[0], kn[0], an[0]) - .031 * Hs, 0,
+                             max(hip[0], kn[0], an[0]) + .031 * Hs, 0)
+    g.add_color_stop_rgb(0, *mix(ch.pants, (1, 1, 1), .12))
+    g.add_color_stop_rgb(.57, *ch.pants); g.add_color_stop_rgb(1, *dark(ch.pants, .27))
+    c.set_source(g); c.set_line_width(.061 * Hs); c.stroke()''')
+s=s.replace('    else: tube(c, hip, kn, .052 * Hs, ch.pants, lw)\\n','')
+s=s.replace('    rrect(c, x0, an[1] - shh * .45, sw, shh, shh * .5); fill_line(c, ch.shoes, lw, C(\"a9a6ab\"))','''    base = an[1] + shh * .68
+    c.new_path(); c.move_to(x0, base - shh * .22)
+    c.curve_to(x0, base - shh * 1.12, x0 + sw, base - shh * 1.12, x0 + sw, base - shh * .22)
+    c.curve_to(x0 + sw, base + shh * .1, x0, base + shh * .1, x0, base - shh * .22)
+    c.close_path()
+    leather = cairo.LinearGradient(0, base - shh, 0, base)
+    leather.add_color_stop_rgb(0, *mix(ch.shoes, (1, 1, 1), .48))
+    leather.add_color_stop_rgb(1, *dark(ch.shoes, .14))
+    c.set_source(leather); c.fill_preserve(); c.set_source_rgb(*C(\"494451\")); c.set_line_width(lw); c.stroke()''')
+s=s.replace('    if ch.laces:\\n','    if ch.laces:\\n',1)
+s=s.replace('p = p or {}; lw = max(1.2, Hs * .0045)','p = p or {}; lw = max(.65, Hs * .0042)')
+s=s.replace('    if f > .3: arms_behind = [\"l\"]','''    hold = p.get(\"hold\")
+    holding = {
+        \"phone\": (\"l\",), \"phone_out\": (\"r\",), \"box\": (\"l\", \"r\"),
+        \"cup\": (\"r\",), \"book\": (\"l\", \"r\"),
+    }.get(hold, ())
+    if f > .3: arms_behind = [\"l\"]''')
+s=s.replace('    hands = {}\\n    if \"l\" in arms_behind:', '    arms_behind = [side for side in arms_behind if side not in holding]\\n    hands = {}\\n    if \"l\" in arms_behind:')
+s=s.replace('g.add_color_stop_rgb(0, *dark(ch.top, .1)); g.add_color_stop_rgb(.35, *ch.top); g.add_color_stop_rgb(1, *dark(ch.top, .06))','''g.add_color_stop_rgb(0, *dark(ch.top, .14))
+    g.add_color_stop_rgb(.31, *mix(ch.top, (1, 1, 1), .105))
+    g.add_color_stop_rgb(.69, *ch.top); g.add_color_stop_rgb(1, *dark(ch.top, .19))''')
+s=s.replace('    pk_t, pk_b = bot - .12 * Hs, bot - .04 * Hs','    pk_t, pk_b = bot - .13 * Hs, bot - .058 * Hs')
+a=s.index('    c.new_path(); c.move_to(x - tw_bot * .26, pk_t)')
+b=s.index('    if sit: legs()',a)
+s=s[:a]+'''    c.new_path(); c.move_to(x - tw_bot * .30, pk_t + .012 * Hs)
+    c.curve_to(x - tw_bot * .15, pk_t - .005 * Hs, x + tw_bot * .15, pk_t - .005 * Hs,
+               x + tw_bot * .30, pk_t + .012 * Hs)
+    c.line_to(x + tw_bot * .24, pk_b); c.line_to(x - tw_bot * .24, pk_b)
+    c.close_path(); c.set_source_rgb(*dark(ch.top, .11)); c.fill()
+'''+s[b:]
+s=s.replace('    if \"l\" not in arms_behind:', '    if \"l\" not in arms_behind and \"l\" not in holding:')
+s=s.replace('    if \"r\" not in arms_behind:', '    if \"r\" not in arms_behind and \"r\" not in holding:')
+a=s.index('    c.restore()\\n    return {\"head\"')
+s=s[:a]+'''    if holding:
+        prop_x = x + (.037 * Hs * f)
+        prop_y = min(top_y + (.17 if hold in (\"phone\", \"phone_out\") else .215) * Hs,
+                     hip_y - .095 * Hs)
+        if hold in (\"phone\", \"phone_out\", \"cup\"):
+            prop_x += {\"phone\": -.063, \"phone_out\": .070, \"cup\": .054}[hold] * Hs
+        hands.update(_draw_hold(c, ch, hold, prop_x, prop_y, Hs, f, lw, (shL, shR)))
+'''+s[a:]
+p.write_text(s)
+PY
+python3 /tmp/ifn_body.py
+ls longform25/ifn/v2/ref
+python3 -m py_compile longform25/ifn/ifnlib.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+f_163.png
+f_166.png
+f_226.png
+f_257.png
+f_297.png
+f_780.png
+f_800.png
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from PIL import Image,ImageDraw
+from pathlib import Path
+s=Image.new('RGB',(1200,705)); d=ImageDraw.Draw(s)
+for i,p in enumerate(sorted(Path('longform25/ifn/v2/ref').glob('*.png'))):
+ im=Image.open(p); im.thumbnail((400,225)); x=i%3*400;y=i//3*235;s.paste(im,(x,y));d.text((x,y),p.name)
+s.save('/tmp/ifn_extra.jpg')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 84ms:
+codex
+The reference frames show how the mittens overlap the phone edges and how the sleeves stay outside the torso before bending inward. I’ve used those cues in the renderer and will check the silhouettes and grip contacts on the comparison sheets.
+exec
+/bin/bash -lc "cat >longform25/ifn/v2/compare.py <<'PY'
+\"\"\"Render character QA sheets alongside scale-matched reference crops.\"\"\"
+from pathlib import Path
+import sys
+
+import cairo
+from PIL import Image, ImageDraw, ImageOps, ImageFont
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from ifnlib import Ch, draw_char, surf, to_pil
+
+MEAS = HERE.parents[2] / \"refs_watch/ifnation/meas\"
+REF = HERE / \"ref\"
+HERO = Ch(\"Hero\", \"296bcd\", laces=\"91b3ed\")
+FRIEND = Ch(\"Friend\", \"8453a0\", head=\"49352f\", hair=\"buns\", hair_col=\"503122\")
+BG = \"#655a58\"
+FONT = ImageFont.truetype(\"DejaVuSans.ttf\", 15)
+
+
+def character(ch, height, pose, viewport, size):
+    sf = surf(*size)
+    c = cairo.Context(sf)
+    c.set_source_rgb(.396, .353, .345); c.paint()
+    draw_char(c, ch, *viewport, height, pose)
+    return to_pil(sf).convert(\"RGB\")
+
+
+def reference(path, box, measure, target, size):
+    \"\"\"Scale by the measured feature before centering in the viewport.\"\"\"
+    with Image.open(path) as source:
+        crop = source.convert(\"RGB\").crop(box)
+    ratio = target / measure
+    crop = crop.resize((round(crop.width * ratio), round(crop.height * ratio)), Image.Resampling.LANCZOS)
+    panel = Image.new(\"RGB\", size, BG)
+    panel.paste(crop, ((size[0] - crop.width) // 2, (size[1] - crop.height) // 2))
+    return panel
+
+
+def sheet(title, name, columns, rows, size):
+    w, h = size
+    stride = h + 27
+    canvas = Image.new(\"RGB\", (len(columns) * (w + 8) + 8, len(rows) * stride + 70), \"#24212a\")
+    d = ImageDraw.Draw(canvas)
+    d.text((10, 10), title, font=FONT)
+    for i, label in enumerate(columns):
+        d.text((8 + i * (w + 8), 39), label, font=FONT)
+    for j, row in enumerate(rows):
+        for i, (panel, label) in enumerate(row):
+            x, y = 8 + i * (w + 8), 65 + j * stride
+            canvas.paste(panel, (x, y))
+            d.text((x + 3, y + h + 3), label, font=FONT)
+    canvas.save(HERE / name)
+
+
+def faces():
+    size = (220, 192)
+    front_shock = (MEAS / \"f_580.5.png\", (592, 366, 727, 503), 106)
+    side_smile = (MEAS / \"detail.png\", (18, 0, 272, 230), 210)
+    facing = (REF / \"f_257.png\", (315, 147, 643, 463), 280)
+    sad = (MEAS / \"f_52.png\", (390, 70, 870, 480), 305)
+    phone = (REF / \"f_166.png\", (675, 282, 1110, 692), 353)
+    rows = []
+    for emo, ref, caption in (
+        (\"neutral\", phone, \"Phone reaction\"),
+        (\"smile\", side_smile, \"Track smile\"),
+        (\"happy\", facing, \"Porch smile\"),
+        (\"sad\", sad, \"Lowered eyelids\"),
+        (\"angry\", phone, \"Eye and brow study\"),
+        (\"shock\", front_shock, \"Doorway shock\"),
+        (\"cry\", sad, \"Lowered eyelids\"),
+        (\"talk\", facing, \"Open smile\"),
+    ):
+        samples = [
+            (character(HERO, 520, {\"emo\": \"neutral\" if emo == \"talk\" else emo,
+                                   \"face\": f, \"mouth\": .8 if emo == \"talk\" else 0},
+                       (110, 533), size), emo.capitalize())
+            for f in (0, -.9, .9)
+        ]
+        rows.append(samples + [(reference(*ref, 156, size), caption)])
+    sheet(\"Expressions  |  reference head diameters matched to 156 px\",
+          \"compare_faces.png\", (\"Front\", \"Turn left\", \"Turn right\", \"Reference\"), rows, size)
+
+
+def holds():
+    size = (252, 344)
+    rows = []
+    for hold, ref, caption in (
+        (\"phone\", (REF / \"f_166.png\", (683, 300, 1330, 1055), 318), \"Phone back\"),
+        (\"phone_out\", (REF / \"f_163.png\", (594, 35, 1331, 1026), 936), \"Phone screen insert\"),
+        (\"box\", (MEAS / \"f_1149.png\", (895, 278, 1240, 935), 540), \"Two-handed teddy grip\"),
+        (\"cup\", (REF / \"f_257.png\", (983, 236, 1435, 1022), 772), \"Basket handle grip\"),
+        (\"book\", (REF / \"f_226.png\", (660, 210, 1148, 915), 643), \"Instrument carry\"),
+    ):
+        samples = [(character(ch, 300, {\"hold\": hold, \"face\": face, \"emo\": \"smile\"},
+                              (126, 321), size), hold.replace(\"_\", \" \").capitalize())
+                   for ch, face in ((HERO, 0), (FRIEND, .74))]
+        # The phone insert has no body landmark. Match the device height instead.
+        target = .154 * 300 if hold == \"phone_out\" else (90 if hold == \"phone\" else 300)
+        rows.append(samples + [(reference(*ref, target, size), caption)])
+    sheet(\"Held props  |  matching grip references and object analogues\",
+          \"compare_hold.png\", (\"Hero\", \"Friend\", \"Reference\"), rows, size)
+
+
+if __name__ == \"__main__\":
+    faces()
+    holds()
+PY
+sed -i 's/Image, ImageDraw, ImageOps, ImageFont/Image, ImageDraw, ImageFont/' longform25/ifn/v2/compare.py
+python3 longform25/ifn/v2/compare.py
+python3 - <<'PY'
+from PIL import Image
+for kind in ('faces','hold'):
+ im=Image.open(f'longform25/ifn/v2/compare_{kind}.png')
+ im.thumbnail((700,1100)); im.save(f'/tmp/ifn_round1_{kind}.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 760ms:
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('longform25/ifn/ifnlib.py')
+s=p.read_text()
+s=s.replace('(.74, .68, .60, .86)', '(.74, .68, .60, .86)') # color stops below
+s=s.replace('edge.add_color_stop_rgba(0, .74, .68, .60, .86)','edge.add_color_stop_rgba(0, .74, .68, .60, .86)')
+s=s.replace('ell(c, x, y, r * .965, r * .965)','ell(c, x, y, r * .978, r * .978)')
+s=s.replace('(.30 if emo == \"shock\" else .255)', '(.30 if emo == \"shock\" else .245)')
+s=s.replace('    if mo > .05 or emo in (\"shock\", \"cry\"):', '    if mo > .05 or emo in (\"shock\", \"cry\"):')
+s=s.replace('\"neutral\": .075', '\"neutral\": .024').replace('my - f * .065','my - f * (.022 if emo == \"neutral\" else .065)')
+s=s.replace('tilt = {\"sad\": -.47, \"cry\": -.57, \"angry\": .58}', 'tilt = {\"sad\": -.31, \"cry\": -.43, \"angry\": .46}')
+s=s.replace('(.7 if emo == \"angry\" else -.11)', '(.55 if emo == \"angry\" else -.02)')
+s=s.replace('x0 = an[0] - sw / 2 + side * sw * .22','x0 = an[0] - sw / 2 + side * sw * .18')
+s=s.replace('hipsp = .052 * Hs', 'hipsp = .057 * Hs')
+start=s.index('    # head\\n',s.index('def draw_char'))
+end=s.index('    # drawstrings',start)
+s=s[:start]+'''    # Draw the collar underneath the sphere so its ends tuck behind the head.
+    ell(c, hx, hy + R * .86, R * .78, .042 * Hs)
+    fill_line(c, dark(ch.top, .17), lw, dark(ch.top, .48))
+    glossy_ball(c, hx, hy, R, ch.head)
+'''+s[end:]
+s=s.replace('(.17 if hold in (\"phone\", \"phone_out\") else .215)', '(.195 if hold in (\"phone\", \"phone_out\") else .232)')
+s=s.replace('offset = math.sqrt(max(0, upper ** 2 - along ** 2))','offset = math.sqrt(max(0, upper ** 2 - along ** 2))')
+# Round the elbow through a short quadratic equivalent, leaving the endpoint at the cuff.
+s=s.replace('c.new_path(); c.move_to(*sh); c.line_to(*el); c.line_to(*wr)', '''bend_in = tuple(e + (s - e) * .16 for e, s in zip(el, sh))
+    bend_out = tuple(e + (w - e) * .16 for e, w in zip(el, wr))
+    control_in = tuple((a + 2 * e) / 3 for a, e in zip(bend_in, el))
+    control_out = tuple((b + 2 * e) / 3 for b, e in zip(bend_out, el))
+    c.new_path(); c.move_to(*sh); c.line_to(*bend_in)
+    c.curve_to(*control_in, *control_out, *bend_out); c.line_to(*wr)''')
+p.write_text(s)
+PY
+python3 - <<'PY'
+from PIL import Image
+im=Image.open('refs_watch/ifnation/meas/f_52.png'); print(im.size); im.thumbnail((480,270)); im.save('/tmp/ifn_sad.png')
+PY
+python3 longform25/ifn/v2/compare.py
+python3 - <<'PY'
+from PIL import Image
+for kind in ('faces','hold'):
+ im=Image.open(f'longform25/ifn/v2/compare_{kind}.png'); im.thumbnail((700,1100)); im.save(f'/tmp/ifn_round2_{kind}.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 835ms:
+(1920, 1080)
+
+exec
+/bin/bash -lc "rg -n 'box|coffee|mug|notebook|cries|crying' refs_watch/ifnation/eLrSzj40jZo*.md refs_watch/ifnation/audio_eLr.md | cut -c1-235 | head -30
+rg -n 'import ifnlib|from ifnlib' longform25 | head -30
+sed -n '110,130p' .claude/skills/cartoon-longform/SKILL.md
+ls -lh longform25/ifn/v2/ref" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+refs_watch/ifnation/eLrSzj40jZo_story.md:26:*   **Act IV: The Climax, Rejection, and Resolution (14:00 – 20:15)**: The 13th birthday stadium spectacle ($206 million live stream). The mob crushes the stage, the glass box holding Laney’s
+refs_watch/ifnation/eLrSzj40jZo_story.md:53:*   *Style:* Short, punchy, pragmatic declarations (*"Not yet,"* *"I can't,"* *"Was it you, all of it?"*). Characters rarely explain their feelings through long speeches; they communicate thr
+longform25/ifn/test_night.py:5:from ifnlib import *
+longform25/ifn/test_clip.py:6:from ifnlib import *
+longform25/ifn/v2/codex1.log:413:from ifnlib import *
+longform25/ifn/v2/codex1.log:995:from ifnlib import Ch, draw_char, surf, to_pil
+longform25/ifn/v2/compare.py:10:from ifnlib import Ch, draw_char, surf, to_pil
+longform25/ifn/test_track.py:6:from ifnlib import *
+longform25/grandma/gcore.py:10:import ifnlib as I
+longform25/grandma/gcore.py:11:from ifnlib import Ch, draw_char, bubble, power_disc, sparkles, C, rrect, fill_line, ell, glossy_ball, ease, clamp, mix, LAP
+longform25/codex_test/test_shot.py:14:from ifnlib import C, Ch, H, LAP, W, bubble, draw_char, ease, ell, fill_line, rrect, surf
+longform25/codex_test/codex.log:150:from ifnlib import *
+longform25/codex_test/codex.log:674:from ifnlib import C, Ch, H, LAP, W, bubble, draw_char, ease, ell, fill_line, rrect, surf
+
+## 6. Render, assemble, QA
+**Owner rejected a checkpoint QA'd on tiny 320 px 8×6 sheets ("xətalar çoxdur"). Use the strict QA below, always.**
+- Sheets: `fps=1, scale=640, tile=3x4` (12 s per sheet) and read every tile; plus a cut sheet (frame before + after
+  every cut: `select='eq(n,c-1)+eq(n,c)'`) to catch one-frame glitches.
+- Checklist per tile: hands actually touch what they hold/lean on; props attached to something (no plate floating
+  behind a car); logic (a car driving right shows its RIGHT side; walkers move instead of stepping in place; feet
+  don't slide: walk phase = distance / stride 290·s · 2π); no half faces on the frame edge (hide the other
+  character in close-ups = cheat cut); no heads cut by the top edge (hide extras in close-ups); labels only for the
+  current focus; stamps/text readable (dark backing); every action has a visible cause (a cup is knocked by a hand);
+  overlays don't cover faces or signs; arms/sleeves look like arms (tapered, shaded, cuff), not planks.
+- Render each chapter: `npx remotion render src/index.ts ChapterN out/chN_noaudio.mp4 --concurrency=6`
+  (wrap long renders in `systemd-inhibit --what=sleep:idle`), mux with `public/chN.wav`, concat all with ffmpeg.
+- **QA is mandatory before showing:** 1-fps contact sheets with timestamps
+  (`fps=1,scale=320:-2,drawtext=…%{pts\:gmtime\:0\:%M\\\:%S}…,tile=8x5`), look at EVERY sheet and list:
+  floating/sitting-in-air, limbs through faces, heads cut by framing, props covering people, text cut off,
+  black/empty edges (extend background rects), static shots >5 s, wrong eye-lines. Fix, re-render only those
+  chapters, re-check the exact timestamps.
+- Also: subtitles with `tools/make_srt.py` (exact cues from the real line placements; Whisper on the final mix drops/smears lines under music); thumbnail (`Thumb` composition,
+  1280×720, big 2-word text, face + glowing symbol); description with chapters + sources.
+
+total 5.5M
+-rw-rw-r-- 1 rasul rasul 870K Dec  9 16:32 f_163.png
+-rw-rw-r-- 1 rasul rasul 809K Dec  9 16:32 f_166.png
+-rw-rw-r-- 1 rasul rasul 688K Dec  9 16:32 f_226.png
+-rw-rw-r-- 1 rasul rasul 855K Dec  9 16:32 f_257.png
+-rw-rw-r-- 1 rasul rasul 860K Dec  9 16:32 f_297.png
+-rw-rw-r-- 1 rasul rasul 1.1M Dec  9 16:32 f_780.png
+-rw-rw-r-- 1 rasul rasul 461K Dec  9 16:32 f_800.png
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('longform25/ifn/ifnlib.py')
+s=p.read_text().replace('head diameter .30 H, hoodie .34 H, legs .24 H, sneakers .08 H','head diameter .30 H, hoodie .34 H, legs to the ankle, sneakers .05 H').replace('sleeve-tube arms with glossy black ball hands','shaded sleeves with glossy mitten hands')
+s=s.replace('    if emo in (\"sad\", \"cry\", \"angry\"):', '    if emo in (\"sad\", \"cry\", \"angry\"):')
+s=s.replace('(.55 if emo == \"angry\" else -.02)', '(.55 if emo == \"angry\" else .10)')
+s=s.replace('my + bend, mx + width * .43,','my + bend, mx + width * .43,')
+s=s.replace('(.084 + .055 * mo)', '(.082 + .041 * mo)')
+s=s.replace('ell(c, hx, hy + R * .86, R * .78, .042 * Hs)','ell(c, hx, hy + R * .87, R * .72, .035 * Hs)')
+s=s.replace('    \"\"\"x, y = point between the feet on the floor; Hs = full height (feet → head top) in px\"\"\"','''    \"\"\"Draw at floor point (x, y) with standing height Hs.
+
+    A hold pose (phone, phone_out, box, cup, book) overrides the carrying
+    arm angles. The returned hands mapping keeps the l/r keys.
+    \"\"\"''')
+s=s.replace('\"phone\": ((-.047, .044), None)', '\"phone\": (None, (.042, .054))')
+s=s.replace('\"phone\": (\"l\",), \"phone_out\"', '\"phone\": (\"r\",), \"phone_out\"')
+s=s.replace('{\"phone\": -.063, \"phone_out\": .070, \"cup\": .054}', '{\"phone\": .090, \"phone_out\": .070, \"cup\": .054}')
+s=s.replace('    for label, hand in hands.items():\\n        side', '''    # The palm is beyond the cuff, overlapping the prop edge. For the cup
+    # the handle sits behind the palm and the wall remains visible.
+    for label, hand in hands.items():
+        side''')
+p.write_text(s)
+p=Path('longform25/ifn/v2/compare.py')
+s=p.read_text().replace('(390, 70, 870, 480), 305', '(385, 223, 790, 617), 310').replace('(895, 278, 1240, 935), 540','(904, 207, 1246, 922), 575').replace('(683, 300, 1330, 1055), 318','(680, 282, 1380, 1080), 350')
+s=s.replace('    rows = []\\n    for hold,', '''    rows = [[
+        (character(ch, 300, {\"face\": face, \"emo\": \"smile\"}, (126, 321), size), \"Standing\")
+        for ch, face in ((HERO, -.85), (FRIEND, .74))
+    ] + [(reference(MEAS / \"detail.png\", (22, 0, 280, 690), 674, 300, size), \"Track proportions\")]]
+    for hold,''')
+p.write_text(s)
+PY
+python3 longform25/ifn/v2/compare.py
+python3 longform25/ifn/test_clip.py" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "python3 - <<'PY'
+from PIL import Image
+for kind in ('faces','hold'):
+ im=Image.open(f'longform25/ifn/v2/compare_{kind}.png'); im.thumbnail((740,1200)); im.save(f'/tmp/ifn_round3_{kind}.png')
+PY
+git diff --check
+git status --short -- longform25/ifn" in /home/rasul/Desktop/Animations
+ succeeded in 177ms:
+ M longform25/ifn/ifnlib.py
+?? longform25/ifn/ifnlib_v1_backup.py
+?? longform25/ifn/v2/
+
+exec
+/bin/bash -lc 'for stamp in 33 34 35; do ffmpeg -v error -threads 2 -ss "$stamp" -i refs_watch/ifnation/hd_eLr.mp4 -frames:v 1 -y "longform25/ifn/v2/ref/f_${stamp}.png"; done
+python3 - <<'"'PY'
+from PIL import Image
+from pathlib import Path
+root=Path('longform25/ifn/v2/ref')
+s=Image.new('RGB',(1200,225))
+for i,k in enumerate((33,34,35)):
+ im=Image.open(root/f'f_{k}.png'); im.thumbnail((400,225)); s.paste(im,(400*i,0))
+s.save('/tmp/ifn_cry.jpg')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 479ms:
+codex
+I’ve inspected three comparison renders. The third shows the collar tucked behind the head, cleaner elbow bends, and the box and book meeting both mittens. The five-second regression clip is rendering now.
+exec
+/bin/bash -lc "PYTHONPATH=longform25/ifn python3 - <<'PY'
+import ast
+from pathlib import Path
+import cairo
+from ifnlib import Ch, LAP, draw_char, surf
+
+root = Path('longform25/ifn')
+def signatures(name):
+    ast_tree = ast.parse((root / name).read_text())
+    return {item.name: ast.dump(item.args) for item in ast.walk(ast_tree) if isinstance(item, ast.FunctionDef)}
+previous = signatures('ifnlib_v1_backup.py')
+current = signatures('ifnlib.py')
+assert all(current.get(name) == signature for name, signature in previous.items())
+count = 0
+for height in (75, 300, 640):
+    for face in (-1, 0, 1):
+        for hold in (None, 'phone', 'phone_out', 'box', 'cup', 'book'):
+            for sit in (False, True):
+                for headk in (.8, 1, 1.3):
+                    c = cairo.Context(surf(900, 850))
+                    pose = dict(LAP if sit else {}, hold=hold, sit=sit, lean=.15, face=face,
+                                headk=headk, hx=2, bob=1, blink=.35, look=(.5,.2), mouth=.6,
+                                emo='cry', ll=(-.15,.22), rl=(.13,-.2))
+                    result = draw_char(c, Ch('Smoke', '8453a0', hair='curly'), 450, 790, height, pose)
+                    assert set(result['hands']) == {'l', 'r'}
+                    assert set(result) == {'head', 'hands'}
+                    count += 1
+print(f'{len(previous)} signatures unchanged. {count} pose combinations rendered.')
+PY
+git diff --check
+ls -lh longform25/ifn/out/test_clip.mp4
+ls longform25/ifn/out/clip | wc -l" in /home/rasul/Desktop/Animations
+ succeeded in 1113ms:
+24 signatures unchanged. 324 pose combinations rendered.
+-rw-rw-r-- 1 rasul rasul 733K Dec  8 15:58 longform25/ifn/out/test_clip.mp4
+150
+
+ succeeded in 39456ms:
+exec
+/bin/bash -lc "git diff --stat; ls -lt longform25/ifn/out/clip | head -5; ls -lh longform25/ifn/v2/compare*.png; ps -eo pid,etime,args | rg 'test_clip.py|ffmpeg.*clip' | cut -c1-200" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+ longform25/ifn/ifnlib.py | 364 ++++++++++++++++++++++++++++++++++++-----------
+ 1 file changed, 283 insertions(+), 81 deletions(-)
+total 47840
+-rw-rw-r-- 1 rasul rasul 324373 Dec  9 16:35 0149.png
+-rw-rw-r-- 1 rasul rasul 324518 Dec  9 16:35 0148.png
+-rw-rw-r-- 1 rasul rasul 324542 Dec  9 16:35 0147.png
+-rw-rw-r-- 1 rasul rasul 324644 Dec  9 16:35 0146.png
+-rw-rw-r-- 1 rasul rasul 596K Dec  9 16:35 longform25/ifn/v2/compare_faces.png
+-rw-rw-r-- 1 rasul rasul 511K Dec  9 16:35 longform25/ifn/v2/compare_hold.png
+      1       00:00 codex-linux-sandbox --sandbox-policy-cwd /home/rasul/Desktop/Animations --command-cwd /home/rasul/Desktop/Animations --permission-profile {"type":"managed","file_system":{"type":"r
+      2       00:00 /bin/bash -c git diff --stat; ls -lt longform25/ifn/out/clip | head -5; ls -lh longform25/ifn/v2/compare*.png; ps -eo pid,etime,args | rg 'test_clip.py|ffmpeg.*clip' | cut -c1-200
+     24       00:00 rg test_clip.py|ffmpeg.*clip
+
+exec
+/bin/bash -lc "ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,duration,nb_frames -of default=nw=1 longform25/ifn/out/test_clip.mp4
+ffmpeg -v error -i longform25/ifn/out/test_clip.mp4 -vf 'fps=1,scale=640:-2,tile=3x2' -frames:v 1 -y /tmp/ifn_clip_qa.jpg" in /home/rasul/Desktop/Animations
+ succeeded in 169ms:
+width=1920
+height=1080
+r_frame_rate=30/1
+duration=5.000000
+nb_frames=150
+
+codex
+Updated [ifnlib.py](/home/rasul/Desktop/Animations/longform25/ifn/ifnlib.py) with revised front and side expressions, softer head gloss and blush, shaded clothing, reshaped sneakers, and mitten grips. The new `hold` poses are `phone`, `phone_out`, `box`, `cup`, and `book`. Both hands support the box and book.
+
+Created [compare.py](/home/rasul/Desktop/Animations/longform25/ifn/v2/compare.py), [compare_faces.png](/home/rasul/Desktop/Animations/longform25/ifn/v2/compare_faces.png), and [compare_hold.png](/home/rasul/Desktop/Animations/longform25/ifn/v2/compare_hold.png). Extracted additional reference frames into [v2/ref](/home/rasul/Desktop/Animations/longform25/ifn/v2/ref).
+
+Ran `python3 longform25/ifn/v2/compare.py` and visually inspected three rounds. A Python check confirmed all 24 existing function signatures matched the backup and rendered 324 pose combinations. `git diff --check` passed. Ran `python3 longform25/ifn/test_clip.py`, verified the [regression clip](/home/rasul/Desktop/Animations/longform25/ifn/out/test_clip.mp4) with `ffprobe`, and inspected an FFmpeg contact sheet. The clip rendered all 150 frames at 1920×1080 and 30 fps.
+
+The reference still shows more variation in eyelids, clothing folds, and wrist angles. The crying and angry rows use eyelid and brow studies, while the box, cup, and book rows use analogous grips from a teddy, basket, and instrument. Those rows remain approximate visual comparisons.
+tokens used
+68.460
+Updated [ifnlib.py](/home/rasul/Desktop/Animations/longform25/ifn/ifnlib.py) with revised front and side expressions, softer head gloss and blush, shaded clothing, reshaped sneakers, and mitten grips. The new `hold` poses are `phone`, `phone_out`, `box`, `cup`, and `book`. Both hands support the box and book.
+
+Created [compare.py](/home/rasul/Desktop/Animations/longform25/ifn/v2/compare.py), [compare_faces.png](/home/rasul/Desktop/Animations/longform25/ifn/v2/compare_faces.png), and [compare_hold.png](/home/rasul/Desktop/Animations/longform25/ifn/v2/compare_hold.png). Extracted additional reference frames into [v2/ref](/home/rasul/Desktop/Animations/longform25/ifn/v2/ref).
+
+Ran `python3 longform25/ifn/v2/compare.py` and visually inspected three rounds. A Python check confirmed all 24 existing function signatures matched the backup and rendered 324 pose combinations. `git diff --check` passed. Ran `python3 longform25/ifn/test_clip.py`, verified the [regression clip](/home/rasul/Desktop/Animations/longform25/ifn/out/test_clip.mp4) with `ffprobe`, and inspected an FFmpeg contact sheet. The clip rendered all 150 frames at 1920×1080 and 30 fps.
+
+The reference still shows more variation in eyelids, clothing folds, and wrist angles. The crying and angry rows use eyelid and brow studies, while the box, cup, and book rows use analogous grips from a teddy, basket, and instrument. Those rows remain approximate visual comparisons.
