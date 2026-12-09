@@ -129,3 +129,8 @@ def _stx(c, w, h):
     class _f: t = 0.; phones = 0.; cheer = 0.; clock = "--:--"
     stadium(c, _f)
 _stx.__name__ = "stadium_x"; SETS["stadium_x"] = _stx
+def candle1(c, x, y, lit=1., t=0., s=1.):              # one thin birthday candle held in a hand; (x, y) = bottom of the candle
+    box(c, x - 5 * s, y - 62 * s, 10 * s, 62 * s, "5ab0f0", 3)
+    for k in range(3): c.new_path(); c.move_to(x - 5 * s, y - (14 + 18 * k) * s); c.line_to(x + 5 * s, y - (22 + 18 * k) * s); c.set_source_rgb(1, 1, 1); c.set_line_width(2 * s); c.stroke()
+    if lit > 0:
+        fl = 1 + .15 * math.sin(t * 20); ell(c, x, y - 76 * s, 7 * s * fl, 14 * s * fl); c.set_source_rgba(1, .75, .2, lit); c.fill()

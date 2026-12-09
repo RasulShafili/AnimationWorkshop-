@@ -104,7 +104,7 @@ L = [
 ("c09", "c09_n1", "N", "Eight p.m. The city stadium. Forty thousand people in the seats. Two million more watching live. A giant clock over the stage is counting down to midnight, because you thought it would look cool."),
 ("c09", "c09_n2", "N", "Grandma is eight. She's wearing a sparkly dress you picked. And she's holding your hand very, very tight."),
 ("c09", "c09_june8", "JUNE", "Leo? I want to go home."),
-("c09", "c09_host1", "HOST", "Ladies and gentlemen. Granny! Twelve!"),
+("c09", "c09_host1", "HOST", "Ladies and gentlemen! Give it up for Granny Twelve!"),
 ("c09", "c09_n3", "N", "The lights hit her. Forty thousand people chant her name. The clock says three minutes to midnight. And Grandma doesn't know where she is."),
 ("c09", "c09_n4", "N", "Then you see him in the front row. Mr. Pell, holding one of your candles. And at the very back, two kids are pushing through the crowd. Kai. And Ruby. Ruby is holding a little box from the kitchen drawer."),
 ("c09", "c09_ruby5", "RUBY", "It's the last candle. From her cake!"),

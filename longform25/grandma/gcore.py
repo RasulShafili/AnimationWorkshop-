@@ -127,7 +127,23 @@ def load_shots(mods=("gsh_a", "gsh_b", "gsh_c", "gsh_d")):
         try: importlib.import_module(m)
         except ModuleNotFoundError as e:
             if e.name != m: raise
-    SHOTS.sort(key=lambda x: x[0])
+    SHOTS.sort(key=lambda x: x[0]); fix_short()
+
+MIN_SHOT = 1.2
+def fix_short(verbose=False):
+    """real timing puts some anchors <1.2 s apart: borrow time from the previous shot, else the next, else drop the shot"""
+    end = lambda k: SHOTS[k + 1][0] if k + 1 < len(SHOTS) else G["total"]
+    k = 0
+    while k < len(SHOTS):
+        d = end(k) - SHOTS[k][0]
+        if d < MIN_SHOT:
+            need = MIN_SHOT - d
+            if k > 0 and SHOTS[k][0] - need - SHOTS[k - 1][0] >= 1.5: SHOTS[k][0] -= need; how = "earlier"
+            elif k + 1 < len(SHOTS) and end(k + 1) - (SHOTS[k + 1][0] + need) >= 1.5: SHOTS[k + 1][0] += need; how = "next later"
+            else: how = "dropped"; nm = SHOTS.pop(k)[2]
+            if verbose: print(f"  short {SHOTS[k][2] if how != 'dropped' else nm}: {d:.2f}s -> {how}")
+            if how == "dropped": continue
+        k += 1
 
 def _job(args):
     a, b = args; os.makedirs(f"{O}/frames", exist_ok=True)
