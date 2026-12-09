@@ -56,3 +56,11 @@ in the background → sets (Codex) → shots → QA → render → audio → pac
   floating spoon whoosh, crowd, ladder fall/impact, phone ding, countdown beeps, crowd chant "Leo") → assemble → package
   (title, description with the 4 fact sources, Gemini thumbnail prompt per thumbnail-style) in ~/Desktop/YouTube_uzun_videolar/invisible.
 - Codex at the end: 11 % of the 5 h window, 12 % of the week. Its session has all the context: `codex exec -c sandbox_mode='"workspace-write"' resume --last ...`
+
+## FINISHED 2026-12-09 ~23:30 (session 2)
+- Codex fixed c08: interior night grade, and the host is moved off the countdown digits. I checked the sheet.
+- gaudio.py was rewritten for this film (cues and moods; music stops at "hands" and turns warm from Mia's line). The grandma version is kept as gaudio_grandma.py.
+- Full render: 19,703 frames. final.mp4 is 10:57, −14.4 LUFS, peak −3.0, no freezes or black frames (0.5 s of quiet only at 0:00).
+- Package: ~/Desktop/YouTube_uzun_videolar/invisible (mp4, title_and_description with chapters + fact sources, srt,
+  Gemini thumbnail prompts A/B/C + style_reference.png). NOTHING POSTED.
+- Not done: the thumbnail outlier scan (thumbnail-style step 1) was skipped to save tokens.

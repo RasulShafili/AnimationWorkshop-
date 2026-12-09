@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""grandma audio: voice (constant) + place beds from each shot's set + SFX cued from script words + light ORIGINAL plucked score
+"""invisible audio: voice (constant) + beds from each shot's set + SFX cued from script words + light ORIGINAL plucked score
 per chapter mood (bed well under the voice, IFNation stems) → out/audio.wav"""
 import sys, os, json, numpy as np
 D = os.path.dirname(os.path.abspath(__file__))
@@ -14,13 +14,15 @@ W = lambda lid, word=None, n=1, d=0.: gc.tw(lid, word, n) + d
 A = lambda lid, d=0.: LN[lid]["t0"] + d
 B = lambda lid, d=0.: LN[lid]["t1"] + d
 # ---- beds from shot sets
-KIND = {"kitchen": "room", "living_room": "room", "bedroom": "room", "bedroom_night": "night", "hospital": "room", "white_d": None,
-        "classroom": "hall", "hallway": "hall", "cafeteria": "hall", "street": "out", "school_gate": "out", "park": "out", "street_night": "night",
-        "tv_studio": "room", "stadium_x": "crowd"}
+KIND = {"kitchen_base": "room", "park_living": "room", "park_living_tv": "room", "park_living_tv_clean": "room", "leo_room": "room",
+        "guest_room": "room", "maple_museum": "room", "bedroom": "room", "hospital": "room", "bedroom_night": "night",
+        "kitchen_night_base": "night", "museum_night": "night", "leo_window_night": "night", "park_living_night": "night",
+        "hallway": "hall", "school_gate": "out", "maple_street_day": "out", "news_street": "out", "street": "out",
+        "maple_street_night_blank": "crowd", "lawn_at_night": "crowd"}
 SH = []
 for k, (st, s_, nm) in enumerate(gc.SHOTS):
     en = gc.SHOTS[k + 1][0] if k + 1 < len(gc.SHOTS) else TOTAL; s = s_["set"]
-    SH.append((st, en, KIND.get(s, "crowd") if isinstance(s, str) else ("crowd" if s else None)))
+    SH.append((st, en, KIND.get(s, "room") if isinstance(s, str) else ("crowd" if s else None)))
 def curve(kind):
     tt, v = [0.], [0.]
     for a, b, s in SH: on = 1. if s == kind else 0.; tt += [a + .02, b - .02]; v += [on, on]
@@ -61,44 +63,40 @@ def heart(t0, g_=.3): m.thump(t0, g_, 50); m.thump(t0 + .22, g_ * .7, 50)
 def knit(a, b, g_=.03):
     q = a
     while q < b: click(q, g_); click(q + .18, g_ * .7); q += .7
-# ---- cues
-blow(W("c02_n4", "blows."), .08); ding(W("c02_n4", "Every"), .03, 84); alarm(W("c02_n3", "smoke"), B("c02_n3"), .025)
-m.thump(W("c02_n5", "drops"), .3, 120); click(W("c02_n5", "drops", 1, .05), .2)
-laugh(W("c01_n2", "explodes."), B("c01_n2", -1.5), .06); m.thump(W("c01_n2", "falls"), .2, 90); m.whoosh(W("c01_n2", "slide"), .5, .05)
-shimmer(W("c01_n3", "Brand"), .04)
-knit(W("c02_n1", "knits."), B("c02_n1"), .03)
-steps(A("c03_n1", 1.0), W("c03_n1", "Then"), .06, .22); engine(W("c03_n1", "beats"), B("c03_n1"), .03); m.whoosh(W("c03_n1", "cartwheel."), .5, .06)
-[notif(W("c03_n3", "eleven", 1, .3 * k), .03) for k in range(4)]
-m.thump(W("c03_n7", "pudding", 1), .15, 140); ding(W("c03_n7", "sorry."), .02, 76)
-click(W("c03_n8", "bobby"), .12); m.thump(W("c03_n8", "opens"), .25, 90); [m.thump(W("c03_n9", "Free", 1, .12 * k), .08, 160) for k in range(6)]
-steps(W("c03_n9", "tag"), W("c03_n9", "Grandma"), .05, .2); shimmer(W("c03_n10", "magic."), .03)
-laugh(W("c04_n1", "cartwheel"), W("c04_n1", "It", 2), .02); [notif(W("c04_n1", "two", 1, .25 * k), .03) for k in range(6)]
-engine(A("c04_n2"), W("c04_n2", "A"), .025); [click(W("c04_n2", "reporter", 1, .3 * k), .05) for k in range(4)]
-ding(W("c04_n3", "high."), .03, 70)
-[kaching(W("c04_n6", "eleven", 1, .25 * k), .03) for k in range(4)]; crowd(A("c04_n6"), W("c04_n6", "By"), .04)
-[kaching(W("c04_n8", "nine", 1, .2 * k), .03) for k in range(5)]
-heart(W("c04_n9", "laughing."), .25)
-hiss(A("c05_n1"), B("c05_pell1"), .012); heart(W("c05_n2", "Nothing"), .2)
-[click(W("c06_n1", "delete", 1, .4 * k), .08) for k in range(4)]; click(W("c06_n1", "TV."), .2)
-engine(W("c06_n2", "bus."), B("c06_n2", .5), .03); click(W("c06_n4", "book"), .15); kaching(W("c06_n4", "One"), .05); crowd(W("c06_n4", "Forty"), B("c06_n4"), .04, True)
-m.thump(W("c06_n5", "closes"), .25, 110); knit(W("c06_n5", "Click."), B("c06_n5", 1.5), .04)
-heart(W("c07_ruby3", "down."), .25); tick(A("c07_n3"), B("c07_n3"), .03, 1.)
-m.hit(W("c07_n5", "lie."), .08); m.thump(W("c07_mom1", "show."), .1, 100)
-laugh(W("c07_n6", "laughs"), W("c07_n6", "So"), .04)
-tick(A("c08_n1"), B("c08_n2"), .02, 1.); [notif(W("c08_n2", "Eleven", 1, .3 * k), .02) for k in range(3)]
-m.chime(W("c08_n2b", "rings"), 79, .04); click(W("c08_n2b", "declines."), .15)
-m.whoosh(W("c08_n3", "falls"), .4, .05); m.thump(W("c08_n3", "head."), .15, 150)
-heart(W("c08_n5", "left."), .3); steps(W("c08_n6", "run."), B("c08_n6", 3), .07, .26)
-crowd(A("c09_n1"), B("c09_n2"), .07, True); crowd(A("c09_host1"), B("c09_n3"), .1, True)
-tick(W("c09_n3", "clock"), B("c09_n4"), .04, 1.); heart(W("c09_n3", "doesn't"), .3)
-crowd(A("c09_n4"), B("c09_n5"), .04); m.hit(W("c09_leo4", "Light"), .1)
-[click(W("c09_n6", "three", 1, .5 * k), .1) for k in range(3)]; tick(W("c09_n6", "quiet."), W("c09_crowd1"), .05, 1.)
-crowd(A("c09_crowd1"), B("c09_crowd1"), .08, True); tick(A("c09_n8"), B("c09_leo5"), .05, 1.)
-blow(W("c09_n9", "blow."), .1); m.chime(W("c09_n9", "midnight."), 72, .06); m.chime(W("c09_n9", "midnight.", 1, .4), 84, .05)
-shimmer(W("c09_n9", "midnight.", 1, .6), .07); m.whoosh(W("c09_n9", "midnight.", 1, .6), .9, .06)
-crowd(A("c09_n10"), B("c09_n10", 1), .12, True)
-kaching(W("c10_n1", "refunded."), .03); steps(W("c10_n1", "walks"), B("c10_n1"), .04, .5); engine(A("c10_n2"), B("c10_n2"), .02)
-laugh(W("c10_n7", "laughs."), W("c10_n7", "So"), .05)
+# ---- cues (invisible)
+[click(W("c01_n1", w), .1) for w in ("One", "plate")]; click(W("c01_n1", "One", 2), .1); click(W("c01_n1", "One", 3), .1)
+steps(A("c01_n2"), W("c01_n2", "Well,"), .05, .35); m.whoosh(W("c01_n2", "jump"), .4, .05); m.thump(W("c01_n2", "wags."), .1, 160)
+click(W("c02_n2", "spoon"), .1); m.whoosh(W("c02_n2", "floating."), .5, .04)
+[click(W("c02_n3", "playing", 1, .14 * k), .06) for k in range(10)]; steps(W("c02_n3", "walks"), W("c02_n3", "He"), .04, .4)
+m.thump(W("c02_n7", "drops"), .2, 120); click(W("c02_n7", "drops", 1, .06), .15)
+m.whoosh(W("c02_n8", "ceiling"), .5, .05)
+[m.thump(W("c02_n9", "basketball", 1, .45 * k), .1, 150) for k in range(4)]; m.whoosh(W("c02_n9", "opens"), .7, .03); m.thump(W("c02_n9", "closes"), .2, 110)
+shimmer(W("c02_n11", "compliment."), .03); heart(W("c02_n13", "Nobody"), .2)
+m.whoosh(W("c03_n2", "floating"), .6, .05); notif(W("c03_n2", "posts"), .04)
+[notif(W("c03_n3", "four", 1, .25 * k), .03) for k in range(6)]; engine(W("c03_n3", "news"), B("c03_n3", .5), .02); crowd(W("c03_n3", "news"), B("c03_n3"), .03)
+click(W("c03_n4", "stops"), .1)
+m.chime(W("c03_n6", "note"), 60, .07); m.chime(W("c03_n6", "Two"), 60, .05); crowd(W("c03_n6", "Two"), B("c03_n6"), .05, True)
+[click(W("c03_n7", "spell", 1, .2 * k), .08) for k in range(5)]; ding(W("c03_n7", "pizza", 2), .04); crowd(W("c03_n7", "loses"), B("c03_n7", .8), .05, True)
+kaching(W("c03_n8", "sell"), .04); kaching(W("c03_n8", "forty"), .05)
+steps(A("c03_n11"), W("c03_n11", "Nine"), .05, .35); tick(W("c03_n12", "machine"), W("c03_n12", "Because"), .03, .5)
+heart(W("c03_n13", "hurt."), .3)
+[m.thump(W("c04_n1", "shake", 1, .1 * k), .12, 100) for k in range(5)]
+m.whoosh(W("c04_n2", "falls."), .6, .07); m.hit(W("c04_n2", "down."), .12); m.thump(W("c04_n2", "down."), .4, 70); heart(W("c04_n2", "sound"), .25)
+[notif(W("c04_n4", "morning,", 1, .3 * k), .03) for k in range(3)]
+notif(W("c05_n2", "find"), .04); [click(W("c05_n3", "film", 1, .25 * k), .08) for k in range(4)]; m.thump(W("c05_n3", "egged."), .15, 150)
+[m.thump(W("c05_n5", "knocks", 1, .25 * k), .2, 180) for k in range(3)]
+kaching(W("c06_n2", "Twenty"), .04); steps(A("c06_n3"), W("c06_n3", "One"), .04, .4); m.thump(W("c06_n4", "door", 2), .15, 110)
+click(W("c06_n5", "coupon"), .1); heart(W("c06_mia1", "brother."), .2)
+[click(W("c07_n2", "Four", 1, .3 * k), .08) for k in range(4)]; click(W("c07_n2", "puts"), .12)
+crowd(W("c07_n3", "sings"), W("c07_n3", "Nobody"), .04, True)
+crowd(A("c08_n2"), B("c08_host1"), .07); tick(W("c08_n2", "giant"), B("c08_n2"), .03, 1.); crowd(A("c08_host1"), B("c08_host1", .6), .08, True)
+tick(A("c08_n5"), B("c08_crowd1"), .05, 1.); crowd(A("c08_crowd1"), B("c08_crowd1"), .1, True); heart(W("c08_n6", "hands"), .25)
+steps(W("c08_n6", "walk"), W("c08_n6", "lights."), .06, .35); m.whoosh(W("c08_n6", "lights."), .6, .05)
+crowd(A("c08_theo1"), B("c08_n9"), .08, True); click(W("c08_n10", "crayon."), .1); shimmer(W("c08_n10", "Giant"), .06)
+m.thump(W("c08_n12", "drops"), .2, 130); click(W("c08_n12", "glasses"), .1)
+m.chime(W("c08_n13", "zero."), 72, .05); m.chime(W("c08_n13", "zero.", 1, .4), 84, .04)
+crowd(W("c09_n3", "famous"), W("c09_n3", "The"), .03); [m.thump(W("c09_n4", "knocks", 1, .25 * k), .15, 180) for k in range(3)]
+[click(W("c10_n1", "One", 1 + k), .1) for k in range(4)]; ding(W("c10_n1", "fifth."), .04)
 # ---- score: light plucked cartoon underscore, one mood per chapter (original)
 def pluck(f, d=.5): n = int(d * SR); s = np.arange(n) / SR; return sum(a * np.sin(2 * np.pi * f * k * s) * np.exp(-s * (6 + 3 * k)) for k, a in ((1, 1), (2, .35), (3, .15))) * np.minimum(1, s / .004)
 def pad(ch, a, b, gg): n = int((b - a) * SR); s = np.arange(n) / SR; m._mus(a, lp(sum(np.sin(2 * np.pi * hz(q) * s) for q in ch), 1100) * np.minimum(1, s) * np.minimum(1, b - a - s), gg)
@@ -106,18 +104,18 @@ MOODS = {"play": ([65, 69, 72, 74, 72, 69, 70, 72, 65, 69, 74, 77, 76, 74, 72, 6
          "tense": ([62, 65, 69, 65, 64, 67, 70, 67, 62, 65, 69, 74, 73, 69, 67, 64], [[50, 57, 62], [46, 53, 58], [50, 57, 62], [49, 56, 61]], .34),
          "sad": ([69, 72, 76, 72, 67, 71, 74, 71, 65, 69, 72, 77, 76, 72, 69, 67], [[45, 52, 57], [43, 50, 55], [41, 48, 53], [40, 47, 52]], .5),
          "warm": ([72, 76, 79, 77, 76, 72, 74, 76, 77, 74, 72, 69, 71, 72, 74, 76], [[48, 55, 60], [53, 60, 65], [50, 57, 62], [43, 50, 55]], .42)}
-MOOD = {"c01": "play", "c02": "warm", "c03": "play", "c04": "play", "c05": "tense", "c06": "tense", "c07": "sad", "c08": "sad", "c09": "tense", "c10": "warm"}
+MOOD = {"c01": "warm", "c02": "play", "c03": "play", "c04": "tense", "c05": "tense", "c06": "sad", "c07": "sad", "c08": "tense", "c09": "warm", "c10": "warm"}
 GAIN = {"play": .02, "tense": .014, "sad": .016, "warm": .018}
 CH = sorted({l["ch"] for l in G["lines"]}); c0 = lambda c: min(l["t0"] for l in G["lines"] if l["ch"] == c) - .3; c1 = lambda c: max(l["t1"] for l in G["lines"] if l["ch"] == c) + .5
 for cid in CH:
     mood = MOOD[cid]; a = c0(cid) + .2; b = c1(cid) - .2; mel, chs, step = MOODS[mood]; k = 0; q = a; g = GAIN[mood]
-    if cid == "c09": b = W("c09_n9", "midnight.") - .2                        # silence before the wish → warm after
+    if cid == "c08": b = W("c08_n6", "hands") - .2                          # music stops when Leo lifts his hands → warm from Mia
     while q < b - .3:
         if k % 2 == 0 or mood == "play": m._mus(q, pluck(hz(mel[k % 16])), g, .2 * (-1) ** k)
         if k % 4 == 0: m._mus(q, pluck(hz(chs[(k // 8) % 4][0]), .7), g)
         q += step; k += 1
     q = a; i = 0
     while q < b - .5: pad(chs[i % 4], q, min(b, q + step * 8), g * .8); q += step * 8; i += 1
-a = W("c09_n9", "midnight.", 1, .8); b = B("c09_oldjune2", 1); mel, chs, step = MOODS["warm"]; q = a; k = 0
+a = A("c08_mia1"); b = B("c08_n13", 1); mel, chs, step = MOODS["warm"]; q = a; k = 0
 while q < b: m._mus(q, pluck(hz(mel[k % 16])), .02, 0); q += step; k += 1
 m.render(f"{D}/out/audio.wav"); print("TOTAL", round(TOTAL, 1))

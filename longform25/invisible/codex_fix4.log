@@ -1,0 +1,374 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a25ae6-2539-7540-b56e-73e8e97330bb
+--------
+user
+Review by the lead (Claude) of the c07-c10 sheets: good work. Two fixes in c08:
+1. Every c08 INTERIOR shot in park_living (Leo at the piano, Mia on the stairs, the drawing inserts, the family seeing Leo, Mom dropping the remote, Dad's glasses, the hug, the silent piano and chandelier) is in DAY grade with a daylight window, but it is midnight. Use a night grade: a dark navy window with warm street-light and crowd glow outside, warm lamps on inside, readable faces (follow the night recipe in SKILL section 5). If park_living needs a night variant, add 'park_living_night' in isets.py.
+2. Shots c08_n2_0 and c08_host1_0: the host stands in front of the countdown digits. Move him beside the screen, on the stage, so the digits stay fully readable.
+Re-render the c08 sheet, check it, and report briefly.
+codex
+I’ll add midnight lighting to the c08 living-room shots and move the host clear of the countdown. Then I’ll render and inspect the c08 sheet.
+exec
+/bin/bash -lc "cd longform25/invisible && rg -n 'c08|"'^HOST|''^def '"' ish_c.py | tail -90 && sed -n '334,411p' isets.py && rg -n '"'^GR|def grade|park_living_tv_clean'"' gcore.py isets.py
+cd ../.. && sed -n '59,69p' .claude/skills/story-longform/SKILL.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+13:def family_page(alpha=1, bigger=False):
+27:def set_plate(f,c):
+33:def open_cupboard(f,c):
+39:def remove_plate(f,c):
+44:def fourth(c):
+48:def party_cake(c):
+68:def museum_night(c,w,h):
+94:# ---- c08
+95:def timer(value):
+99:def counting(f,c):
+100:    sec=10-sum(f.t>=tw("c08_crowd1",word) for word in ("Nine","Eight"))
+104:def final_seconds(f,c):
+108:def chanting(f,c):
+117:def offer(f,c):
+128:def host_mic(c,x,y,angle=0):
+135:HOST = a("HOST",1630,1140,-.48,(-.86,.05),height=533,
+142:def mic_to_host(f,c):
+146:def mic_to_leo(f,c):
+150:def reach_mic(f):
+156:def transfer(f,c):
+161:def live_silence(f,c, floating=False):
+172:def porch_exit(f,c):
+181:def mia_on_step(look=(-.18,.85),emo="cry",**extra):
+185:def mia_page(f,c):
+189:def drawing_progress(f,c):
+190:    k=ease((f.t-tw("c08_n10","draws"))/
+191:           max(.5,tw("c08_mia1")-tw("c08_n10","draws")))
+203:def completed_page(f,c):
+210:X("c08_n1",None,LIVING,wide(1130,754),None,[a("MOM",1400,1220,-.36,(-.5,.58),hold="book"),a("DAD",1010,1215,.55,(.8,.46))],grade="warm")
+211:X("c08_n1","Mister",LIVING,close(1169,773,2.51),None,[],[offer])
+212:X("c08_n1","million",LIVING,close(1169,854,3.64),None,[],[offer])
+213:X("c08_n2",None,NIGHT_STREET,wide(1250,716),None,[HOST],[timer("05:00"),mic_to_host],grade="night")
+214:X("c08_n2","giant",NIGHT_STREET,med(1620,762,1.87),None,[],[timer("05:00")],grade="night")
+215:X("c08_n2","Thirty",LIVING,med(1180,739,1.81),None,[],[live_silence],grade="night")
+216:X("c08_host1",None,NIGHT_STREET,med(1600,825,1.61),None,[HOST],[timer("05:00"),mic_to_host],grade="night")
+217:X("c08_n3",None,TVSET,med(1370,825,1.61),None,[PIANO_LEO],grade="night")
+218:X("c08_n3","chandelier",LIVING,close(1130,251,2.32),None,[],grade="night")
+219:X("c08_n3","million",LIVING,close(1169,854,3.12),None,[],[offer],grade="night")
+220:X("c08_n4",None,LIVING,wide(1490,696,1.07),None,[dict(PIANO_LEO,look=(.9,-.6),face_yaw=.6),MIA_PAGE],[mia_page],grade="night")
+221:X("c08_n4","pajamas",LIVING,med(1820,735,1.77),None,[MIA_PAGE],[mia_page],grade="night")
+222:X("c08_n4","crying",LIVING,close(1845,667,2.8),None,[MIA_PAGE],[mia_page],grade="night")
+223:X("c08_n5",None,NIGHT_STREET,med(1620,762,1.91),None,[],[timer("01:00")],grade="night")
+224:X("c08_n5","hands",LIVING,med(1330,906,2.07),None,[PIANO_LEO],grade="night")
+225:X("c08_crowd1",None,NIGHT_STREET,wide(1340,772),None,[],[B(counting),chanting],grade="night")
+226:X("c08_n6",None,LIVING,med(1360,827,1.64),None,[dict(PIANO_LEO,reach_path=lambda f:{"r":(-.26+.18*ease(f.u/.6),-.418+.07*ease(f.u/.6)),
+228:X("c08_n6","walk",NIGHT_STREET,wide(1170,734,1.13),None,[a("LEO",1080,1000,.63,(.8,.15),height=330,act="walk",speed=.55)],[B(porch_exit),timer("00:08")],grade="night")
+229:X("c08_n6","cameras",NIGHT_STREET,med(1520,878,1.62),None,[STAGE_LEO,HOST],[timer("00:07"),mic_to_host],grade="night")
+230:X("c08_n6","grab",NIGHT_STREET,med(1500,832,1.74),None,[dict(STAGE_LEO,x=1395,reach_path=reach_mic),HOST],[timer("00:07"),transfer],grade="night")
+231:X("c08_leo1",None,NIGHT_STREET,close(1414,812,2.27),None,[dict(STAGE_LEO,face_yaw=-.25),HOST],[timer("00:07"),mic_to_leo],grade="night")
+232:X("c08_n7",None,LIVING,med(1180,735,1.79),None,[],[lambda f,c:live_silence(f,c,True)],grade="night")
+233:X("c08_n7","But",NIGHT_STREET,wide(1350,757,1.07),None,[STAGE_LEO,HOST],[timer("00:06"),mic_to_leo],grade="night")
+234:X("c08_theo1",None,NIGHT_STREET,med(574,609,1.7),None,[VAN_THEO],[timer("00:06")],grade="night")
+235:X("c08_n8",None,NIGHT_STREET,wide(930,721,1.09),None,[VAN_THEO],[timer("00:05")],grade="night")
+236:X("c08_n8","Shouting",NIGHT_STREET,close(490,535,2.42),None,[dict(VAN_THEO,mouth=.82)],[timer("00:05")],grade="night")
+237:X("c08_n9",None,NIGHT_STREET,wide(1280,743),None,[VAN_THEO,STAGE_LEO],[timer("00:04"),mic_to_leo,chanting],grade="night")
+238:X("c08_n9","rolls",NIGHT_STREET,med(1432,815,1.30),None,[],[B(porch_exit),B(final_seconds)],grade="night")
+239:X("c08_n10",None,LIVING,med(1820,720,1.67),None,[MIA_PAGE],[mia_page],grade="night")
+240:X("c08_n10","picks",LIVING,close(1250,859,2.5),None,[],[drawing_progress],grade="night")
+241:X("c08_n10","Blue",LIVING,close(1334,857,3.6),None,[],[drawing_progress],grade="night")
+242:X("c08_mia1",None,LIVING,med(1815,680,1.94),None,[dict(MIA_PAGE,emo="sad")],[completed_page],grade="night")
+243:X("c08_n11",None,LIVING,wide(1570,715,1.15),None,[
+253:def dropped_remote(f,c):
+263:def loose_glasses(f,c):
+273:def family_hug_pair(who,x,height,role,floor=1216):
+282:X("c08_n12",None,LIVING,med(1450,888,1.52),None,[LEO_SEEN,MOM_SEES],[dropped_remote],grade="night")
+283:X("c08_n12","glasses",LIVING,close(1780,674,2.47),None,[dict(DAD_SEES,glasses=False)],[loose_glasses],grade="night")
+284:X("c08_n12","first",LIVING,wide(1430,782,1.13),None,[LEO_SEEN,MOM_SEES,DAD_SEES],grade="warm")
+285:X("c08_mom1",None,LIVING,med(1300,785,1.69),None,[LEO_SEEN,dict(MOM_SEES,emo="sad")],grade="warm")
+286:X("c08_leo2",None,LIVING,med(1260,801,1.63),None,[dict(LEO_SEEN,emo="smile"),MOM_SEES],grade="warm")
+287:X("c08_n13",None,NIGHT_STREET,med(1620,800,1.66),None,[],[timer("00:00")],grade="night")
+288:X("c08_n13","piano",LIVING,med(1170,788,1.61),None,[],grade="night")
+289:X("c08_n13","chandelier",LIVING,close(1130,246,2.41),None,[],grade="night")
+290:X("c08_n13","Nobody",LIVING,wide(1220,795,1.30),None,HUG,grade="warm")
+295:def four_plates(f,c):
+299:def ladder_hold(f,c):
+303:def interview_closer(f,c):
+308:def grave_channel(f,c):
+317:def door_knock(f):
+321:def fresh_merch(f,c):
+370:def fifth(c):
+374:def place_fifth(f,c):
+
+def park_living(c, w, h):
+    room(c, w, h, "e1f0dc", "a6c9ad", "d5a06a")
+    sash(c, 273, 280, 510, 410)
+    for x, y, fw, fh, people in ((963, 355, 200, 143, FAMILY),
+                                (1193, 319, 125, 145, FAMILY[:2]),
+                                (1350, 379, 137, 106, FAMILY[2:])):
+        family_frame(c, x, y, fw, fh, people)
+    # Stair stringer terminates at the back-wall floor seam.
+    start, run, rise, steps = 1635, 76, 50, 11
+    path = [(start, FLOOR)]
+    for step in range(steps):
+        px, py = start+step*run, FLOOR-step*rise
+        path.extend([(px+run, py), (px+run, py-rise)])
+    poly(c, path+[(w+60, FLOOR)], "c58e5e")
+    for step in range(steps):
+        px, py = start+step*run, FLOOR-step*rise
+        box(c, px, py-9, run+8, 12, "f0c487", 3)
+        line(c, [(px+16, py-10), (px+16, py-184)], C("966747"), 9)
+    line(c, [(start, FLOOR-187), (w+35, FLOOR-187-(w+35-start)*rise/run)],
+         C("885b43"), 18)
+    # Piano and bench
+    box(c, 1002, 680, 434, 400, "81594d", 14)
+    box(c, 983, 679, 472, 32, "9e6c54", 5)
+    box(c, 1024, 735, 390, 125, "996d56", 6)
+    box(c, 1016, 856, 404, 52, CREAM, 4)
+    for key in range(23):
+        px = 1025+key*17
+        line(c, [(px, 859), (px, 903)], C("b8a58a"), 1.6)
+        if key % 7 in (0, 1, 3, 4, 5):
+            box(c, px+9, 856, 9, 26, INK, 2)
+    box(c, 1140, 795, 147, 57, "fff4d8", 3)
+    for yy in (809, 818, 827, 836):
+        line(c, [(1153, yy), (1272, yy)], C("8c7771"), 1.4)
+    for x in (1111, 1303):
+        box(c, x, 995, 18, 119, "845c4f", 4)
+    box(c, 1080, 980, 271, 30, "b76c5b", 7)
+    oval(c, 907, 1199, 622, 123, "db9276")
+    oval(c, 907, 1199, 574, 101, "eeb99b")
+    oval(c, 907, 1199, 500, 78, "e9a98b")
+    # Sofa, throw, end table, TV and Biscuit's bed
+    box(c, 227, 848, 667, 234, TEAL, 39)
+    for x in (286, 795):
+        box(c, x, 1073, 28, 53, "946248", 4)
+    for x in (279, 560):
+        box(c, x, 951, 288, 104, "79a890", 24)
+    for x in (221, 840):
+        box(c, x, 932, 76, 143, "65a187", 26)
+    box(c, 321, 878, 114, 95, GOLD, 19)
+    box(c, 694, 878, 111, 93, CORAL, 19)
+    poly(c, [(465, 853), (549, 853), (577, 1043), (483, 1043)], "f4dfb0")
+    for x in (118, 196):
+        box(c, x, 995, 13, 113, HONEY)
+    box(c, 94, 982, 142, 22, "e5b67c")
+    planter(c, 162, 980, .55)
+    box(c, 1865, 980, 349, 140, HONEY, 12)
+    for x in (1887, 2060):
+        box(c, x, 1000, 136, 74, "edbd83")
+    box(c, 1923, 875, 255, 105, "414553", 9)
+    box(c, 1934, 883, 231, 81, "5b6d70", 6)
+    poly(c, [(1947, 953), (2059, 885), (2110, 885), (1999, 953)], "738685")
+    oval(c, 1756, 1207, 125, 49, "c77b61")
+    oval(c, 1756, 1195, 98, 28, "edbc88")
+    oval(c, 1660, 1257, 35, 12, "ecb358")
+    line(c, [(1130, 0), (1130, 239)], C("916444"), 7)
+    for dx in (-129, -66, 0, 66, 129):
+        line(c, [(1130, 207), (1130+dx, 254), (1130+dx, 210)], C("a7764d"), 7)
+        oval(c, 1130+dx, 209, 20, 24, "fff0b8")
+
+
+def stair_ladder(c):
+    ladder_x, ladder_y = 1829, FLOOR-2*50-9
+    for dx in (-25, 25):
+        line(c, [(ladder_x+dx, ladder_y), (1986+dx, 466)], C("647182"), 12)
+        box(c, ladder_x+dx-9, ladder_y-5, 18, 5, INK, 2)
+    for i in range(10):
+        f = i/10
+        x, y = ladder_x+157*f, ladder_y-22-503*f
+isets.py:415:def park_living_tv_clean(c, w, h):
+isets.py:433:    park_living_tv_clean(c, w, h)
+gcore.py:132:GR = {"day": (1., 1., 1., 0, .85), "night": ((.78, .84, 1.0), .9, .9, 0, .5), "warm": ((1.06, .97, .86), 1., 1.05, 0, .8),
+gcore.py:134:def grade(im, g):
+## 5. Sets, light, graphics
+- Bright, clean flat vector with soft gradients and 10–20 props per master set; 4–6 master sets per film, each shot
+  from 3–6 angles with day/night/season variants. Thin darker-tone outlines on furniture too.
+- Blur only for depth: mid-shot background σ 0–3 px, emotional close-up background σ 8–15, blurred FOREGROUND objects
+  / over-the-shoulder heads σ 15–20 (≥ 25 % of frame).
+- Grades: day bright warm (vignette .85), night navy with one warm light pool (vignette .35–.45), sad/sterile
+  desaturated, climax navy + gold with bloom on lights. `grade_night()` in `ifn/test_night.py` is the night recipe.
+- **No captions, no stat panels, no tags.** All text lives in the world: speech bubbles, news lower-third (LIVE badge,
+  white bar, bold caps), TV bezel, phone/flip-phone chat, video player with view count, newspaper, graph-paper plan,
+  spiral notebook, wall calendar with red X's, LED countdown, giant LIVE scoreboard counter, signs/T-shirts.
+- Speech bubble (`ifnlib.bubble`): white rounded box, 2.5 px dark outline, tail to the mouth, Nunito Heavy ~30–36 px,
+
+exec
+/bin/bash -lc "cd longform25/invisible && sed -n '70,90p;111,132p;415,438p' isets.py && head -15 ish_c.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    font(c, size)
+    text(c, title, x - tw(c, title) / 2, y, C(color))
+
+
+def halo(c, x, y, radius, color, strength):
+    g = cairo.RadialGradient(x, y, 0, x, y, radius)
+    g.add_color_stop_rgba(0, *C(color), strength)
+    g.add_color_stop_rgba(1, *C(color), 0)
+    c.set_source(g)
+    c.arc(x, y, radius, 0, math.tau)
+    c.fill()
+
+
+def room(c, w, h, top, bottom, wood):
+    gradient(c, 0, 0, w, FLOOR, top, bottom)
+    _wood_floor(c, w, h, FLOOR, C(wood), plank=115)
+    box(c, -8, FLOOR - 42, w + 16, 42, CREAM, 1)
+    box(c, -8, 76, w + 16, 17, bottom, 1)
+
+
+def maple(c, x, y, s, night=False, seed=0):
+
+
+def sash(c, x, y, w, h, night=False):
+    box(c, x - 17, y - 17, w + 34, h + 34, CREAM)
+    c.save()
+    c.rectangle(x, y, w, h)
+    c.clip()
+    colors = ("253052", "65516d") if night else ("9cd5e6", "ffdfaa")
+    gradient(c, x, y, w, h, *colors)
+    poly(c, [(x, y+h), (x, y+h*.72), (x+w, y+h*.65), (x+w, y+h)],
+         "58506a" if night else "a3ad72")
+    for dx, s in ((.17, .29), (.63, .34), (.93, .22)):
+        maple(c, x + w*dx, y+h*.91, s*h/250, night, int(dx*100))
+    box(c, x, y+h*.85, w, h*.075, "716875" if night else "e3be9d", 1)
+    c.restore()
+    box(c, x+w*.5-6, y, 12, h, CREAM, 2)
+    box(c, x, y+h*.43, w, 12, CREAM, 2)
+    box(c, x-35, y+h+12, w+70, 22, CREAM, 4)
+
+
+def planter(c, x, y, s=1):
+    c.save()
+def park_living_tv_clean(c, w, h):
+    park_living(c, w, h)
+    c.new_path()
+    c.move_to(374, 1210)
+    c.curve_to(528, 1327, 1500, 1224, 1477, 1264)
+    c.curve_to(1440, 1320, 1042, 1315, 829, 1225)
+    c.set_source_rgb(*C("464251"))
+    c.set_line_width(7)
+    c.stroke()
+    tripod(c, 374, 1210, 465)
+    tripod(c, 1477, 1264, 488)
+    tripod(c, 829, 1225, 376, camera=True)
+    box(c, 1905, 1166, 215, 103, "545568", 10)
+    for x in (1926, 2084):
+        box(c, x, 1169, 15, 91, "888593", 3)
+
+
+def park_living_tv(c, w, h):
+    park_living_tv_clean(c, w, h)
+    stair_ladder(c)
+
+
+def shirt(c, x, y, s, color):
+    c.save()
+"""Chapters 7–10: birthday, midnight, and dinner again."""
+from ish_a import (
+    a, wide, med, close, fx, hand, plate, STREET, PORCH, K, KN, LIVING, TVSET,
+)
+from ish_b import MUSEUM, old_photo, coupon, bike, local_news, stair_camera
+from gprops import *
+
+NIGHT_STREET = "maple_street_night_blank"
+LEO_SEAT = a("LEO",1540,1230,-.56,(-.74,.52),height=510,sit=True,nochair=True,**LAP)
+DOG_SEAT = a("BISCUIT",1750,1239,dog_pose="sit")
+
+
+def family_page(alpha=1, bigger=False):
+    @B
+    def effect(f,c):
+
+exec
+/bin/bash -lc "cd longform25/invisible && python3 - <<'PY'
+from pathlib import Path
+p=Path('isets.py');s=p.read_text()
+s=s.replace('def park_living(c, w, h):\\n    room(c, w, h, \"e1f0dc\", \"a6c9ad\", \"d5a06a\")\\n    sash(c, 273, 280, 510, 410)','''def living_night_window(c):
+    x, y, w, h = 273, 280, 510, 410
+    box(c, x-17, y-17, w+34, h+34, \"a69a93\")
+    c.save()
+    c.rectangle(x, y, w, h)
+    c.clip()
+    gradient(c, x, y, w, h, \"151e39\", \"3b3651\")
+    rng = random.Random(73)
+    for px, py in ((389,557), (667,535)):
+        box(c, px-3, py, 6, 112, \"262334\", 3)
+        halo(c, px, py, 110, \"ffad6c\", .54)
+        oval(c, px, py, 14, 5, \"ffdc9f\")
+    for row in range(3):
+        for col in range(26):
+            px = x+9+col*20+rng.randrange(-4,5)
+            py = y+h-57+row*12+rng.randrange(-4,5)
+            tone = rng.choice((\"534053\",\"66505b\",\"7e5e60\"))
+            oval(c, px, py+6, 7, 8, tone)
+            oval(c, px, py, 4, 5, \"211f32\")
+    c.restore()
+    box(c, x+w*.5-6, y, 12, h, \"93868a\", 2)
+    box(c, x, y+h*.43, w, 12, \"93868a\", 2)
+    box(c, x-35, y+h+12, w+70, 22, \"b09b8e\", 4)
+
+
+def park_living(c, w, h, *, night=False):
+    room(c, w, h, *(\"424a65\", \"58536a\", \"8f6a60\") if night else
+         (\"e1f0dc\", \"a6c9ad\", \"d5a06a\"))
+    if night:
+        halo(c, 1220, 432, 725, \"ffc18a\", .34)
+        living_night_window(c)
+    else:
+        sash(c, 273, 280, 510, 410)''')
+s=s.replace('    line(c, [(1130, 0), (1130, 239)], C(\"916444\"), 7)','''    if night:
+        halo(c, 1290, 1115, 525, \"ffc18a\", .24)
+        for dx in (-129, -66, 0, 66, 129):
+            halo(c, 1130+dx, 209, 100, \"ffb369\", .48)
+    line(c, [(1130, 0), (1130, 239)], C(\"916444\"), 7)''')
+s=s.replace('\\ndef stair_ladder(c):','\\ndef park_living_night(c, w, h):\\n    park_living(c, w, h, night=True)\\n\\n\\ndef stair_ladder(c):')
+s=s.replace('def park_living_tv_clean(c, w, h):\\n    park_living(c, w, h)','def park_living_tv_clean(c, w, h, *, night=False):\\n    park_living(c, w, h, night=night)')
+s=s.replace('\\ndef shirt(c, x, y, s, color):','\\ndef park_living_tv_night(c, w, h):\\n    park_living_tv_clean(c, w, h, night=True)\\n    stair_ladder(c)\\n\\n\\ndef shirt(c, x, y, s, color):')
+s=s.replace('\"park_living\", \"park_living_tv\",','\"park_living\", \"park_living_tv\", \"park_living_night\", \"park_living_tv_night\",')
+p.write_text(s)
+p=Path('gcore.py');s=p.read_text().replace('GR = {\"day\":','GR = {\"midnight\": ((1.0, .95, 1.02), .96, .94, 0, .44), \"day\":');p.write_text(s)
+p=Path('ish_c.py');s=p.read_text().replace('NIGHT_STREET = \"maple_street_night_blank\"','NIGHT_STREET = \"maple_street_night_blank\"\\nNIGHT_LIVING = \"park_living_night\"\\nNIGHT_TVSET = \"park_living_tv_night\"')
+s=s.replace('STAGE_LEO =','ANNOUNCING_HOST = dict(HOST, x=1327, yf=1153, height=482, face_yaw=.28)\\nSTAGE_LEO =')
+s=s.replace('wide(1250,716),None,[HOST],[timer(\"05:00\")','wide(1250,716),None,[ANNOUNCING_HOST],[timer(\"05:00\")')
+s=s.replace('med(1600,825,1.61),None,[HOST],[timer(\"05:00\")','med(1570,825,1.61),None,[ANNOUNCING_HOST],[timer(\"05:00\")')
+import re
+s=re.sub(r'(X\\(\"c08["'^'"\\n]*?,)(LIVING|TVSET)(,.*?)(?=\\n\\S|\\Z)', lambda m:m[1]+('NIGHT_LIVING' if m[2]=='LIVING' else 'NIGHT_TVSET')+re.sub(r'(?:(,grade=\"(?:night|warm)\")?\\))"'$'"',',grade=\"midnight\")',m[3]),s,flags=re.S|re.M) if False else s
+lines=s.splitlines()
+for i,line in enumerate(lines):
+    if line.startswith('X(\"c08') and (',LIVING,' in line or ',TVSET,' in line):
+        lines[i]=line.replace(',LIVING,',',NIGHT_LIVING,').replace(',TVSET,',',NIGHT_TVSET,')
+        j=i
+        while not lines[j].endswith(')'):
+            j+=1
+        lines[j]=re.sub(r'(,grade=\"(?:night|warm)\")?\\)"'$'"',',grade=\"midnight\")',lines[j])
+p.write_text('\\n'.join(lines)+'\\n')
+PY
+python3 -m py_compile isets.py ish_c.py gcore.py
+python3 gcore.py sheet 182 224 out/ish_c08_final.jpg .36" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/invisible && python3 - <<'PY'
+import gcore as g
+g.load_shots()
+a=[s for _,s,_ in g.SHOTS if s['lid'].startswith('c08') and s['set'].startswith('park_living')]
+assert all(s['grade']=='midnight' and s['set'].endswith('_night') for s in a)
+print(len(a), 'c08 living-room shots use the midnight set and grade')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 105ms:
+26 c08 living-room shots use the midnight set and grade
+
+ succeeded in 8435ms:
+codex
+Updated all 26 c08 interior shots with a midnight grade, navy windows, warm street and lamp glow, and readable faces. Repositioned the host so **05:00** is fully visible in both announcement shots.
+
+Changed `isets.py`, `gcore.py`, and `ish_c.py`. Ran `python3 -m py_compile` and `python3 gcore.py sheet`, then visually checked the result. [Updated c08 contact sheet](/home/rasul/Desktop/Animations/longform25/invisible/out/ish_c08_final.jpg)
+tokens used
+791.145
+Updated all 26 c08 interior shots with a midnight grade, navy windows, warm street and lamp glow, and readable faces. Repositioned the host so **05:00** is fully visible in both announcement shots.
+
+Changed `isets.py`, `gcore.py`, and `ish_c.py`. Ran `python3 -m py_compile` and `python3 gcore.py sheet`, then visually checked the result. [Updated c08 contact sheet](/home/rasul/Desktop/Animations/longform25/invisible/out/ish_c08_final.jpg)

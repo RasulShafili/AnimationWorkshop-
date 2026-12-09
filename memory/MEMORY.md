@@ -56,4 +56,4 @@
 - [IFNation house format](ifnation-house-format.md) — since 2026-12-08 every long video = IFNation craft, skill story-longform; old Reel skills parked
 - [Grandma long video](grandma-project.md) — first IFNation film FINISHED 2026-12-09 (11:32), package in YouTube_uzun_videolar/grandma, nothing posted
 - [Codex helper](codex-helper.md) — owner's Codex = my assistant: codex exec for code/render tasks, I keep story + final QA; rules in Animations/AGENTS.md
-- [Invisible long video](invisible-project.md) — 2026-12-09 shots built (249, 10:57), render next; Codex-built
+- [Invisible long video](invisible-project.md) — FINISHED 2026-12-09 (10:57), package in YouTube_uzun_videolar/invisible, nothing posted; Codex-built

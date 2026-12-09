@@ -332,9 +332,39 @@ def tripod(c, x, y, height, camera=False):
         halo(c, x, top-48, 140, "fff0bd", .19)
 
 
-def park_living(c, w, h):
-    room(c, w, h, "e1f0dc", "a6c9ad", "d5a06a")
-    sash(c, 273, 280, 510, 410)
+def living_night_window(c):
+    x, y, w, h = 273, 280, 510, 410
+    box(c, x-17, y-17, w+34, h+34, "a69a93")
+    c.save()
+    c.rectangle(x, y, w, h)
+    c.clip()
+    gradient(c, x, y, w, h, "151e39", "3b3651")
+    rng = random.Random(73)
+    for px, py in ((389,557), (667,535)):
+        box(c, px-3, py, 6, 112, "262334", 3)
+        halo(c, px, py, 110, "ffad6c", .54)
+        oval(c, px, py, 14, 5, "ffdc9f")
+    for row in range(3):
+        for col in range(26):
+            px = x+9+col*20+rng.randrange(-4,5)
+            py = y+h-57+row*12+rng.randrange(-4,5)
+            tone = rng.choice(("534053","66505b","7e5e60"))
+            oval(c, px, py+6, 7, 8, tone)
+            oval(c, px, py, 4, 5, "211f32")
+    c.restore()
+    box(c, x+w*.5-6, y, 12, h, "93868a", 2)
+    box(c, x, y+h*.43, w, 12, "93868a", 2)
+    box(c, x-35, y+h+12, w+70, 22, "b09b8e", 4)
+
+
+def park_living(c, w, h, *, night=False):
+    room(c, w, h, *("424a65", "58536a", "8f6a60") if night else
+         ("e1f0dc", "a6c9ad", "d5a06a"))
+    if night:
+        halo(c, 1220, 432, 725, "ffc18a", .34)
+        living_night_window(c)
+    else:
+        sash(c, 273, 280, 510, 410)
     for x, y, fw, fh, people in ((963, 355, 200, 143, FAMILY),
                                 (1193, 319, 125, 145, FAMILY[:2]),
                                 (1350, 379, 137, 106, FAMILY[2:])):
@@ -395,10 +425,18 @@ def park_living(c, w, h):
     oval(c, 1756, 1207, 125, 49, "c77b61")
     oval(c, 1756, 1195, 98, 28, "edbc88")
     oval(c, 1660, 1257, 35, 12, "ecb358")
+    if night:
+        halo(c, 1290, 1115, 525, "ffc18a", .24)
+        for dx in (-129, -66, 0, 66, 129):
+            halo(c, 1130+dx, 209, 100, "ffb369", .48)
     line(c, [(1130, 0), (1130, 239)], C("916444"), 7)
     for dx in (-129, -66, 0, 66, 129):
         line(c, [(1130, 207), (1130+dx, 254), (1130+dx, 210)], C("a7764d"), 7)
         oval(c, 1130+dx, 209, 20, 24, "fff0b8")
+
+
+def park_living_night(c, w, h):
+    park_living(c, w, h, night=True)
 
 
 def stair_ladder(c):
@@ -412,8 +450,8 @@ def stair_ladder(c):
         line(c, [(x-25, y), (x+25, y)], C("8794a0"), 8)
 
 
-def park_living_tv_clean(c, w, h):
-    park_living(c, w, h)
+def park_living_tv_clean(c, w, h, *, night=False):
+    park_living(c, w, h, night=night)
     c.new_path()
     c.move_to(374, 1210)
     c.curve_to(528, 1327, 1500, 1224, 1477, 1264)
@@ -431,6 +469,11 @@ def park_living_tv_clean(c, w, h):
 
 def park_living_tv(c, w, h):
     park_living_tv_clean(c, w, h)
+    stair_ladder(c)
+
+
+def park_living_tv_night(c, w, h):
+    park_living_tv_clean(c, w, h, night=True)
     stair_ladder(c)
 
 
@@ -784,7 +827,7 @@ def maple_street_night(c, w, h, value="00:59"):
 
 
 SET_NAMES = (
-    "park_kitchen", "park_kitchen_night", "park_living", "park_living_tv",
+    "park_kitchen", "park_kitchen_night", "park_living", "park_living_tv", "park_living_night", "park_living_tv_night",
     "leo_room", "guest_room", "maple_museum", "maple_street_day", "maple_street_night",
 )
 SETS.update({name: globals()[name] for name in SET_NAMES})

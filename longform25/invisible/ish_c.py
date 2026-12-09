@@ -6,6 +6,8 @@ from ish_b import MUSEUM, old_photo, coupon, bike, local_news, stair_camera
 from gprops import *
 
 NIGHT_STREET = "maple_street_night_blank"
+NIGHT_LIVING = "park_living_night"
+NIGHT_TVSET = "park_living_tv_night"
 LEO_SEAT = a("LEO",1540,1230,-.56,(-.74,.52),height=510,sit=True,nochair=True,**LAP)
 DOG_SEAT = a("BISCUIT",1750,1239,dog_pose="sit")
 
@@ -134,6 +136,7 @@ def host_mic(c,x,y,angle=0):
 
 HOST = a("HOST",1630,1140,-.48,(-.86,.05),height=533,
          motion_yaw=-.44,reach={"l":(-.115,-.64)})
+ANNOUNCING_HOST = dict(HOST, x=1327, yf=1153, height=482, face_yaw=.28)
 STAGE_LEO = a("LEO",1360,1145,.52,(.85,-.07),height=448,
               motion_yaw=.56,reach={"r":(.215,-.62)})
 VAN_THEO = a("THEO",483,isets.VAN_ROOF_Y,.66,(.96,.03),height=446,emo="shock",ra=(1.24,.33))
@@ -207,42 +210,42 @@ def completed_page(f,c):
 PIANO_LEO=a("LEO",1420,1116,-.7,(-.92,.55),motion_yaw=-.74,reach={"r":(-.26,-.418),"l":(-.16,-.429)})
 MIA_PAGE=mia_on_step(motion_yaw=-.17,reach={"l":(-.15,-.39),"r":(.15,-.39)})
 
-X("c08_n1",None,LIVING,wide(1130,754),None,[a("MOM",1400,1220,-.36,(-.5,.58),hold="book"),a("DAD",1010,1215,.55,(.8,.46))],grade="warm")
-X("c08_n1","Mister",LIVING,close(1169,773,2.51),None,[],[offer])
-X("c08_n1","million",LIVING,close(1169,854,3.64),None,[],[offer])
-X("c08_n2",None,NIGHT_STREET,wide(1250,716),None,[HOST],[timer("05:00"),mic_to_host],grade="night")
+X("c08_n1",None,NIGHT_LIVING,wide(1130,754),None,[a("MOM",1400,1220,-.36,(-.5,.58),hold="book"),a("DAD",1010,1215,.55,(.8,.46))],grade="midnight")
+X("c08_n1","Mister",NIGHT_LIVING,close(1169,773,2.51),None,[],[offer],grade="midnight")
+X("c08_n1","million",NIGHT_LIVING,close(1169,854,3.64),None,[],[offer],grade="midnight")
+X("c08_n2",None,NIGHT_STREET,wide(1250,716),None,[ANNOUNCING_HOST],[timer("05:00"),mic_to_host],grade="night")
 X("c08_n2","giant",NIGHT_STREET,med(1620,762,1.87),None,[],[timer("05:00")],grade="night")
-X("c08_n2","Thirty",LIVING,med(1180,739,1.81),None,[],[live_silence],grade="night")
-X("c08_host1",None,NIGHT_STREET,med(1600,825,1.61),None,[HOST],[timer("05:00"),mic_to_host],grade="night")
-X("c08_n3",None,TVSET,med(1370,825,1.61),None,[PIANO_LEO],grade="night")
-X("c08_n3","chandelier",LIVING,close(1130,251,2.32),None,[],grade="night")
-X("c08_n3","million",LIVING,close(1169,854,3.12),None,[],[offer],grade="night")
-X("c08_n4",None,LIVING,wide(1490,696,1.07),None,[dict(PIANO_LEO,look=(.9,-.6),face_yaw=.6),MIA_PAGE],[mia_page],grade="night")
-X("c08_n4","pajamas",LIVING,med(1820,735,1.77),None,[MIA_PAGE],[mia_page],grade="night")
-X("c08_n4","crying",LIVING,close(1845,667,2.8),None,[MIA_PAGE],[mia_page],grade="night")
+X("c08_n2","Thirty",NIGHT_LIVING,med(1180,739,1.81),None,[],[live_silence],grade="midnight")
+X("c08_host1",None,NIGHT_STREET,med(1570,825,1.61),None,[ANNOUNCING_HOST],[timer("05:00"),mic_to_host],grade="night")
+X("c08_n3",None,NIGHT_TVSET,med(1370,825,1.61),None,[PIANO_LEO],grade="midnight")
+X("c08_n3","chandelier",NIGHT_LIVING,close(1130,251,2.32),None,[],grade="midnight")
+X("c08_n3","million",NIGHT_LIVING,close(1169,854,3.12),None,[],[offer],grade="midnight")
+X("c08_n4",None,NIGHT_LIVING,wide(1490,696,1.07),None,[dict(PIANO_LEO,look=(.9,-.6),face_yaw=.6),MIA_PAGE],[mia_page],grade="midnight")
+X("c08_n4","pajamas",NIGHT_LIVING,med(1820,735,1.77),None,[MIA_PAGE],[mia_page],grade="midnight")
+X("c08_n4","crying",NIGHT_LIVING,close(1845,667,2.8),None,[MIA_PAGE],[mia_page],grade="midnight")
 X("c08_n5",None,NIGHT_STREET,med(1620,762,1.91),None,[],[timer("01:00")],grade="night")
-X("c08_n5","hands",LIVING,med(1330,906,2.07),None,[PIANO_LEO],grade="night")
+X("c08_n5","hands",NIGHT_LIVING,med(1330,906,2.07),None,[PIANO_LEO],grade="midnight")
 X("c08_crowd1",None,NIGHT_STREET,wide(1340,772),None,[],[B(counting),chanting],grade="night")
-X("c08_n6",None,LIVING,med(1360,827,1.64),None,[dict(PIANO_LEO,reach_path=lambda f:{"r":(-.26+.18*ease(f.u/.6),-.418+.07*ease(f.u/.6)),
-  "l":(-.16+.10*ease(f.u/.6),-.429+.08*ease(f.u/.6))})],grade="night")
+X("c08_n6",None,NIGHT_LIVING,med(1360,827,1.64),None,[dict(PIANO_LEO,reach_path=lambda f:{"r":(-.26+.18*ease(f.u/.6),-.418+.07*ease(f.u/.6)),
+  "l":(-.16+.10*ease(f.u/.6),-.429+.08*ease(f.u/.6))})],grade="midnight")
 X("c08_n6","walk",NIGHT_STREET,wide(1170,734,1.13),None,[a("LEO",1080,1000,.63,(.8,.15),height=330,act="walk",speed=.55)],[B(porch_exit),timer("00:08")],grade="night")
 X("c08_n6","cameras",NIGHT_STREET,med(1520,878,1.62),None,[STAGE_LEO,HOST],[timer("00:07"),mic_to_host],grade="night")
 X("c08_n6","grab",NIGHT_STREET,med(1500,832,1.74),None,[dict(STAGE_LEO,x=1395,reach_path=reach_mic),HOST],[timer("00:07"),transfer],grade="night")
 X("c08_leo1",None,NIGHT_STREET,close(1414,812,2.27),None,[dict(STAGE_LEO,face_yaw=-.25),HOST],[timer("00:07"),mic_to_leo],grade="night")
-X("c08_n7",None,LIVING,med(1180,735,1.79),None,[],[lambda f,c:live_silence(f,c,True)],grade="night")
+X("c08_n7",None,NIGHT_LIVING,med(1180,735,1.79),None,[],[lambda f,c:live_silence(f,c,True)],grade="midnight")
 X("c08_n7","But",NIGHT_STREET,wide(1350,757,1.07),None,[STAGE_LEO,HOST],[timer("00:06"),mic_to_leo],grade="night")
 X("c08_theo1",None,NIGHT_STREET,med(574,609,1.7),None,[VAN_THEO],[timer("00:06")],grade="night")
 X("c08_n8",None,NIGHT_STREET,wide(930,721,1.09),None,[VAN_THEO],[timer("00:05")],grade="night")
 X("c08_n8","Shouting",NIGHT_STREET,close(490,535,2.42),None,[dict(VAN_THEO,mouth=.82)],[timer("00:05")],grade="night")
 X("c08_n9",None,NIGHT_STREET,wide(1280,743),None,[VAN_THEO,STAGE_LEO],[timer("00:04"),mic_to_leo,chanting],grade="night")
 X("c08_n9","rolls",NIGHT_STREET,med(1432,815,1.30),None,[],[B(porch_exit),B(final_seconds)],grade="night")
-X("c08_n10",None,LIVING,med(1820,720,1.67),None,[MIA_PAGE],[mia_page],grade="night")
-X("c08_n10","picks",LIVING,close(1250,859,2.5),None,[],[drawing_progress],grade="night")
-X("c08_n10","Blue",LIVING,close(1334,857,3.6),None,[],[drawing_progress],grade="night")
-X("c08_mia1",None,LIVING,med(1815,680,1.94),None,[dict(MIA_PAGE,emo="sad")],[completed_page],grade="night")
-X("c08_n11",None,LIVING,wide(1570,715,1.15),None,[
+X("c08_n10",None,NIGHT_LIVING,med(1820,720,1.67),None,[MIA_PAGE],[mia_page],grade="midnight")
+X("c08_n10","picks",NIGHT_LIVING,close(1250,859,2.5),None,[],[drawing_progress],grade="midnight")
+X("c08_n10","Blue",NIGHT_LIVING,close(1334,857,3.6),None,[],[drawing_progress],grade="midnight")
+X("c08_mia1",None,NIGHT_LIVING,med(1815,680,1.94),None,[dict(MIA_PAGE,emo="sad")],[completed_page],grade="midnight")
+X("c08_n11",None,NIGHT_LIVING,wide(1570,715,1.15),None,[
   mia_on_step((-.97,.37),"shock",face_yaw=-.75,motion_yaw=-.6),
-  a("LEO",1480,1180,.72,(.95,-.45),emo="shock")],[completed_page],grade="night")
+  a("LEO",1480,1180,.72,(.95,-.45),emo="shock")],[completed_page],grade="midnight")
 
 
 MOM_SEES=a("MOM",1470,1214,-.55,(-.93,.20),emo="shock",motion_yaw=-.58,reach={"l":(-.13,-.47)})
@@ -279,15 +282,15 @@ HUG=[family_hug_pair("LEO",1170,530,0),family_hug_pair("MOM",1450,575,1),
      a("DAD",1663,1210,-.64,(-.88,.32),emo="smile",la=(-.99,-.4)),
      a("BISCUIT",742,1230,dog_pose="wag")]
 
-X("c08_n12",None,LIVING,med(1450,888,1.52),None,[LEO_SEEN,MOM_SEES],[dropped_remote],grade="night")
-X("c08_n12","glasses",LIVING,close(1780,674,2.47),None,[dict(DAD_SEES,glasses=False)],[loose_glasses],grade="night")
-X("c08_n12","first",LIVING,wide(1430,782,1.13),None,[LEO_SEEN,MOM_SEES,DAD_SEES],grade="warm")
-X("c08_mom1",None,LIVING,med(1300,785,1.69),None,[LEO_SEEN,dict(MOM_SEES,emo="sad")],grade="warm")
-X("c08_leo2",None,LIVING,med(1260,801,1.63),None,[dict(LEO_SEEN,emo="smile"),MOM_SEES],grade="warm")
+X("c08_n12",None,NIGHT_LIVING,med(1450,888,1.52),None,[LEO_SEEN,MOM_SEES],[dropped_remote],grade="midnight")
+X("c08_n12","glasses",NIGHT_LIVING,close(1780,674,2.47),None,[dict(DAD_SEES,glasses=False)],[loose_glasses],grade="midnight")
+X("c08_n12","first",NIGHT_LIVING,wide(1430,782,1.13),None,[LEO_SEEN,MOM_SEES,DAD_SEES],grade="midnight")
+X("c08_mom1",None,NIGHT_LIVING,med(1300,785,1.69),None,[LEO_SEEN,dict(MOM_SEES,emo="sad")],grade="midnight")
+X("c08_leo2",None,NIGHT_LIVING,med(1260,801,1.63),None,[dict(LEO_SEEN,emo="smile"),MOM_SEES],grade="midnight")
 X("c08_n13",None,NIGHT_STREET,med(1620,800,1.66),None,[],[timer("00:00")],grade="night")
-X("c08_n13","piano",LIVING,med(1170,788,1.61),None,[],grade="night")
-X("c08_n13","chandelier",LIVING,close(1130,246,2.41),None,[],grade="night")
-X("c08_n13","Nobody",LIVING,wide(1220,795,1.30),None,HUG,grade="warm")
+X("c08_n13","piano",NIGHT_LIVING,med(1170,788,1.61),None,[],grade="midnight")
+X("c08_n13","chandelier",NIGHT_LIVING,close(1130,246,2.41),None,[],grade="midnight")
+X("c08_n13","Nobody",NIGHT_LIVING,wide(1220,795,1.30),None,HUG,grade="midnight")
 
 
 # ---- c09 / life after midnight
