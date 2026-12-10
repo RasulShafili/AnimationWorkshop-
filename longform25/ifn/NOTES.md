@@ -23,3 +23,9 @@ Read first: `.claude/skills/story-longform/SKILL.md` (look, motion, story recipe
 ## Order for the first film (one session per phase, update this file at the end of each)
 script (recipe + checklist) → owner OK → voices in background → engine additions + sets → shots → QA sheets
 (subagent) → render → audio (bed 12–19 dB under voice, ducking) → assemble → package + thumbnail prompt.
+
+## Engine sprint 2026-12-10 (steps 1–5 DONE, v1) — see story-longform SKILL §5b
+acting.py · sets_kit.py (Codex, 2 rounds) · camera.py · emotion.py · autoqa.py · demo out/sprint_demo.mp4 (QA clean).
+Known limits: smile+open mouth reads as surprise; c15 kneel is side-view; car_interior is OK but busy;
+storyboard sets are wide crops (closer angles come from camera.py in the build).
+Engine is CLOSED after owner sign-off: only bug fixes; new places go into sets_kit.

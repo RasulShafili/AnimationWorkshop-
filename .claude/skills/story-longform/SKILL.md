@@ -73,6 +73,30 @@ them; small objects: pulse + ✦ sparkles ~1 s; big reveals: bloom. Pair with a 
 - Shot mix per scene: wide 25 %, medium 40 %, close-up 12 %, insert 10–15 % (paper, screen, hand with hero sleeve),
   OTS with blurred foreground head 10 %, aerial/Dutch ≤ 3 % (big moments).
 
+## 5b. Engine modules (sprint 2026-12-10 — engine CLOSED after this, bugs only)
+All in `longform25/ifn/`; every film imports these, never rebuilds sets/camera per film.
+- `acting.py` — 30 poses (talk, shout, plead, offer, kneel, kneel_cry, dig, hammer_overhead, cower, cheer…) + contact
+  helpers (hug_pair, hold_hands, grab_collar, hand_on_shoulder). Merge with face params via `A.merge`.
+- `sets_kit.py` — 12 sets × day/dusk/night in a 2400×1350 world: kitchen, bedroom, bakery(+lemonade), bank, bike_shop,
+  grocery_checkout, main_street, warehouse(pile=0..1), garage(pig), studio, car_interior, car_exterior. `bake(name,tod)`
+  cached image; `MARKS[name]` = floor_y, stand spots, seats (+ seat_floors), table/counter tops, hand props, door;
+  `seated_pose(seat, floor, Hs, pose)` puts a sitter ON the seat; `pile_crest(amount)` = top of the penny pile.
+  Place people ONLY from MARKS (no guessed y). New places: add them to the kit, not to the film.
+- `camera.py` — grammar in its docstring (shot sizes, look room, eyes on upper third, 180° rule, every shot moves).
+  `frame(x,floor,Hs,size,face)`, `frame_head(head,Hs,size)` for sitting/kneeling people (use the rig's real head),
+  `two_shot(xa,xb,floor,Ha,Hb=…)` (frames the taller), `ots`, `insert`, moves `push/pull/shake/handheld/lerp_cam`,
+  `render_shot(set_img, cam, draw_cast, size, fg)` with depth blur + blurred OTS foreground.
+- `emotion.py` — `arc(t, [(t,emo,{…}),…])`: emotions never snap (cover blink + head beat, shock take squash, cry shake,
+  laughcry bounce); `blink_track` idle blinks; `held(c,ch,r,"r","hammer",Hs,angle)` props gripped in the mitten:
+  hammer, cash, bill, coin, cup, necklace, notice, jar, bell, calculator, phone_flat (×1.35 readability scale).
+  Forced/brave smile = smile with mouth 0 (talking with mouth>0 on "smile" reads as surprise).
+- `autoqa.py` — `watch(ifnlib, shotmodule, heights=HT)`, `begin(label, wide, allow_touch)` … `end()` → HEAD_CUT,
+  FACE_CLASH, BUBBLE_FACE, BUBBLE_OUT, SUBJECT_LOST, TINY_CAST, DEPTH_SCALE; `static_check(frames,fps)` for the
+  motion-every-second rule. Run it on EVERY rendered frame of a film; fix all hits before any visual QA.
+  It does not judge realism/acting — the human-eye QA list (detail-and-realism) still applies.
+- Reference: `test_sets_kit.py`, `test_camera.py`, `test_emotion.py`, `sprint_demo.py` (8-s night-kitchen scene using all
+  modules → out/sprint_demo.mp4), `qa_storyboard.py`.
+
 ## 6. Story — follow `refs_watch/ifnation/STORY_STUDY.md` §10 "SCRIPT RECIPE v1" (word targets + 20-item checklist)
 Beat map (average % of runtime over 9 videos; 12-min and 19-min videos hit the SAME percentages):
 premise line 3.5 % (≤ 0:35) · "At first, it's amazing." within 6 s of it · "Then it gets bigger." 18–26 % ·

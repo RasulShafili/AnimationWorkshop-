@@ -1,0 +1,2676 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a25fb7-a2b3-70a1-866c-285843ac77a6
+--------
+user
+ENGINE SPRINT step 2 — reusable SET KIT for the IFNation house look. Read AGENTS.md first, then
+.claude/skills/story-longform/SKILL.md §5 (sets, light), longform25/ifn/NOTES.md, longform25/money/NOTES.md,
+longform25/money/lines.py docstring (places), and look at longform25/invisible/isets.py as an example of a good set file
+(bake, FLOOR, blocking marks). The look is FROZEN: bright clean flat vector, soft gradients, thin darker-tone outlines
+on everything incl. furniture, 10–20 props per set, cosy and detailed, NOT plain. Do not change ifnlib.py or acting.py
+(only add helpers to the new file).
+
+BUILD longform25/ifn/sets_kit.py (pycairo, import ifnlib as I for C/mix/rrect/fill_line/ell):
+- World size 2400×1350 (camera crops/pushes into it). API:
+    draw_set(c, name, tod="day", **opts)   # tod in day / dusk / night
+    MARKS[name] -> dict of blocking marks in world px: floor_y, stand spots, seat points (exact seat-top y and x of
+    every chair/stool/bed/car seat), table/counter top y, hand-height props, door x. Characters MUST be placeable so
+    they sit ON a seat and stand ON the floor using only MARKS.
+    bake(name, tod, blur=0) -> cached PIL image of the set (so films reuse it frame to frame).
+    SETS list of names.
+- Sets (names): kitchen, bedroom, bakery (with a lemonade stand outside), bank (counter + teller window), bike_shop,
+  grocery_checkout, main_street, warehouse (with penny_pile option: opts pile=0..1 fills it with a copper coin
+  mountain), garage (opts pig=True: giant piggy bank), studio (TV talk-show: sofa, desk, LIVE screen),
+  car_interior (front seats seen from the back seat / dashboard side, real car scale — NOT a toy car), plus
+  car_exterior (a realistic family hatchback, side view, wheels on the ground, used in streets).
+- tod variants: day = bright warm; dusk = orange sky, warm windows; night = navy with ONE warm light pool (lamp/window),
+  follow grade rules in SKILL §5. Night must still show the props (not black).
+- Real-world scale relative to the cast: standing kid ≈ 330 px tall, adult ≈ 390 px, door ≈ 2.1 m ≈ 560 px,
+  table top ≈ 0.75 m, chair seat ≈ 0.45 m, counter ≈ 0.9 m. Write the px-per-metre constant at the top.
+- Known owner error classes to avoid: furniture with missing/floating legs, objects floating above surfaces, plates
+  not resting on tables, sitting with no chair, empty walls/backgrounds, wrong wheel contact, toy-sized cars,
+  double-drawn edges. Every object rests on something.
+
+TESTS (render yourself and look at them, fix what is wrong before finishing):
+1) longform25/ifn/test_sets_kit.py -> longform25/ifn/out/sets_kit_test.jpg: one contact sheet, each set in day + night
+   (dusk for main_street and bakery), each tile labelled, ~640 px wide tiles. Put one ifnlib kid standing on a stand
+   mark and one sitting on a seat mark in each tile (use ifnlib.draw_char + acting poses, e.g. acting sit pose /
+   ifnlib sit) to prove MARKS are right.
+2) Storyboard v3: in longform25/money/storyboard.py replace ONLY the rough background drawing in each k-function with
+   the kit sets (via bake + a camera crop/scale onto the 1920×1080 panel), and re-place the cast with MARKS so feet are
+   on the floor and sitters are on seats. Keep the cast, emotions, poses, bubbles and composition of each panel.
+   Also fix these known v2 weak spots: c16 cast too small (closer camera), c06 car is a toy (use car_interior or
+   car_exterior), c02 Mom sits on nothing (chair). Output stays out/storyboard.jpg; keep a copy of the old sheet as
+   out/storyboard_v2.jpg before overwriting.
+
+Keep it focused: no other files. At the end write a short report: API summary, set list, anything you could not do,
+and which panels you are unsure about.
+codex
+I’ll read the workspace rules and set references first, then build the kit and verify the blocking in both rendered sheets.
+exec
+/bin/bash -lc "cat AGENTS.md; rg -n '"'^#'"' .claude/skills/{story-longform,cartoon-longform}/SKILL.md; cat longform25/{ifn,money}/NOTES.md; head -65 longform25/money/lines.py; head -100 longform25/invisible/isets.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# AGENTS.md — rules for Codex in this workspace
+
+You are a helper. Claude Code is the lead on every video: it writes the story, decides the look and checks your
+work before the owner sees it. Do only the task you are given, and stay inside the folder it names.
+
+## Channel and format
+- Channel `whatif.lab_daily`. Everything shown on screen is in English.
+- The only format is a long 16:9 YouTube story video, "What If You…?", in the IFNation look. The full spec is in
+  `.claude/skills/story-longform/SKILL.md`. Pipeline, QA and the owner's error lists are in
+  `.claude/skills/cartoon-longform/SKILL.md`. Read the parts that matter for your task.
+- Drawing engine: `longform25/ifn/ifnlib.py` (characters, bubbles, power disc). Lean film engine: copy
+  `longform25/grandma/gcore.py` + `gprops.py`.
+
+## Look rules you must keep
+- Characters: glossy black ball head, face drawn in white, pink blush, hoodie, navy trousers, white sneakers.
+  The hero always wears the BLUE hoodie, and nobody else wears blue. Skin tones are mixed, never near-black.
+- ifnlib arm signs: to raise or point an arm outward, `la` upper is NEGATIVE and `ra` upper is POSITIVE.
+- Anyone who is sitting needs a real chair or bed under them. Nothing floats. No limbs drawn twice.
+  Real-world scale. No empty backgrounds.
+- No captions, stat panels or title cards. All text lives inside the world (speech bubbles, screens, paper, signs).
+- The camera always moves slightly (push-in 2–4 %/s or a lateral drift).
+
+## Working rules
+- Never edit another film's folder, `memory/`, `.claude/`, or files you were not told to change.
+- Never publish, post, push to git or delete renders.
+- Keep command output short (`| tail -20`, `ffmpeg -v error`).
+- When you finish, report in plain text: the files you changed or created, the commands you ran, what you checked
+  yourself, and anything you are unsure about. Do not claim something works unless you ran it.
+
+## Owner error list (2026-12-10) — check before finishing any cast/shot job
+- GLASSES: sit ON the black head ball at eye level, a lens ring around each eye, bridge between them, arms to the head sides;
+  they follow the face turn (eyes slide → glasses slide with them), scale with the head, never float, offset or hide the pupils.
+  Check every glasses wearer in a close-up AND a wide.
+- ANIMAL TAILS (and ears/legs): attached to the body, move with it, never detached, floating or drawn through the body.
+.claude/skills/story-longform/SKILL.md:6:# Story long-form (IFNation craft) — the house format
+.claude/skills/story-longform/SKILL.md:18:## 1. Numbers
+.claude/skills/story-longform/SKILL.md:25:## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+.claude/skills/story-longform/SKILL.md:43:## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+.claude/skills/story-longform/SKILL.md:53:## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+.claude/skills/story-longform/SKILL.md:59:## 5. Sets, light, graphics
+.claude/skills/story-longform/SKILL.md:76:## 6. Story — follow `refs_watch/ifnation/STORY_STUDY.md` §10 "SCRIPT RECIPE v1" (word targets + 20-item checklist)
+.claude/skills/story-longform/SKILL.md:96:## 7. Audio (measured on separated stems, `refs_watch/ifnation/audio/`)
+.claude/skills/story-longform/SKILL.md:107:## 8. Thumbnails (differ from the video art)
+.claude/skills/story-longform/SKILL.md:113:## 9. Engine: `longform25/ifn/ifnlib.py`
+.claude/skills/story-longform/SKILL.md:124:## 10. Lean film engine (first used on grandma, 2026-12-08)
+.claude/skills/story-longform/SKILL.md:132:## 11. Codex workflow + ifnlib v2/v3 (first used on invisible, 2026-12-09; film 10:57 built in one evening)
+.claude/skills/story-longform/SKILL.md:147:## Acting library (engine sprint 2026-12-10) — use it for EVERY character pose
+.claude/skills/cartoon-longform/SKILL.md:9:# Cinematic 2D long-form — how we make it
+.claude/skills/cartoon-longform/SKILL.md:14:## 0. Rules that never change
+.claude/skills/cartoon-longform/SKILL.md:22:## 1. Story recipe (from the 4.7M-view reference + our own Part 1)
+.claude/skills/cartoon-longform/SKILL.md:33:## 2. Shot design (what the reference does better — follow it)
+.claude/skills/cartoon-longform/SKILL.md:44:## 3. Animation rules (each one is a bug we actually shipped once)
+.claude/skills/cartoon-longform/SKILL.md:57:## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+.claude/skills/cartoon-longform/SKILL.md:90:## 4. Engine API (src/engine, src/chars) — see longform/hearing-100x
+.claude/skills/cartoon-longform/SKILL.md:102:## 5. Audio
+.claude/skills/cartoon-longform/SKILL.md:111:## 6. Render, assemble, QA
+.claude/skills/cartoon-longform/SKILL.md:131:## 7. Publishing
+.claude/skills/cartoon-longform/SKILL.md:146:## 8. Engine backlog (do these to close the gap with the reference)
+.claude/skills/cartoon-longform/SKILL.md:151:## 9. Lessons 2026-11-14 (after hearing-100x got 21 views in 36 h)
+.claude/skills/cartoon-longform/SKILL.md:175:## 10. Lessons 2026-11-15 (zombie-us)
+.claude/skills/cartoon-longform/SKILL.md:195:## 11. Lessons 2026-11-16 (ice-age)
+.claude/skills/cartoon-longform/SKILL.md:212:## 12. Robots — skeleton rig (learned 2026-11-17, for an "AI turns against us" story)
+.claude/skills/cartoon-longform/SKILL.md:236:## 13. Lessons 2026-11-17 (ai-takeover)
+.claude/skills/cartoon-longform/SKILL.md:247:## 14. Physical-logic checklist (owner 2026-11-17: "every scene has errors; fix them yourself")
+.claude/skills/cartoon-longform/SKILL.md:263:## 15. Watching reference videos (2026-11-18)
+.claude/skills/cartoon-longform/SKILL.md:273:## 9. The 2.5D engine (2026-11-25, owner: "never seen such a beautiful video") — DEFAULT for new long videos
+.claude/skills/cartoon-longform/SKILL.md:282:### 2.5D lessons from rain_365 (2026-11-25)
+.claude/skills/cartoon-longform/SKILL.md:292:### 2.5D lessons from adults_gone (2026-11-26)
+.claude/skills/cartoon-longform/SKILL.md:306:### Owner's 25-screenshot review of adults_gone (2026-11-26 evening) — rules for every new film
+.claude/skills/cartoon-longform/SKILL.md:337:### 2.5D lessons from mafia_baby (2026-11-27, built unattended start to finish)
+.claude/skills/cartoon-longform/SKILL.md:362:### Owner review of mafia_baby (2026-11-27): "the same errors again, position and placement in almost every scene"
+.claude/skills/cartoon-longform/SKILL.md:388:### Owner review #2 of mafia_baby (2026-11-27 night): 28 timestamps, "details extremely low, many errors"
+.claude/skills/cartoon-longform/SKILL.md:410:## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+.claude/skills/cartoon-longform/SKILL.md:423:## Owner's 50-error list (discipline, 2026-11-28) — check these BEFORE saying "done"
+.claude/skills/cartoon-longform/SKILL.md:434:## Reference style "Infinite IQ" — the HOUSE STYLE since 2026-11-29 (owner: "artıq belə edəcəyik")
+.claude/skills/cartoon-longform/SKILL.md:451:### iq_alien QA lessons (2026-12-03) — check these too
+.claude/skills/cartoon-longform/SKILL.md:463:### iq_alien owner review (2026-12-03), 10 errors
+.claude/skills/cartoon-longform/SKILL.md:479:## Pipeline for 2–3 long videos a day (built 2026-12-03 on "frozen") — USE THIS ORDER
+.claude/skills/cartoon-longform/SKILL.md:537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+.claude/skills/cartoon-longform/SKILL.md:548:### seeiq build lessons (2026-12-06)
+.claude/skills/cartoon-longform/SKILL.md:566:## Lessons from timecoin (2026-12-07)
+.claude/skills/cartoon-longform/SKILL.md:575:## Lessons from asleep (2026-12-07)
+.claude/skills/cartoon-longform/SKILL.md:585:## Lessons from strength (2026-12-07)
+.claude/skills/cartoon-longform/SKILL.md:595:## Lessons from strength (2026-12-08)
+# ifn — engine for the IFNation-style house format (start here after /clear)
+
+Read first: `.claude/skills/story-longform/SKILL.md` (look, motion, story recipe, audio, thumbnails), then
+`refs_watch/ifnation/STORY_STUDY.md` §10 (SCRIPT RECIPE v1 + 20-item checklist) before writing any script, and
+`refs_watch/ifnation/MOTION_STUDY_eLr.md` "Rules for our engine" before animating. Pipeline/voices/QA: `cartoon-longform`.
+
+## State 2026-12-08
+- `ifnlib.py`: character (standing, turning via eyes, lean, sit + LAP, emotions smile/happy/sad/cry/shock/angry,
+  mouth, blink, hair/hat set), speech bubble with word reveal, power_disc + sparkles, vignette, push_cam.
+- Calibration: `test_track.py`, `test_night.py`, `test_clip.py` (outputs in out/). Re-run after ifnlib changes.
+- NOT built yet (build per film as needed): walk cycle with world scroll, side-view/profile poses, crowd layers,
+  in-world graphics (news lower-third, phone chat, view counter, calendar, scoreboard, newspaper, notebook),
+  ageing sizes, mouth/blink drivers from voice env, parallax camera, subscribe pop-up, set kit in this look.
+- The longform25 pipeline (newfilm.sh, voices.py, timeline, qa.py, audio, assemble) was built for the old rlib look;
+  a new film should copy the pipeline from the newest project (strength) and swap rlib drawing for ifnlib.
+
+## Owner decisions to ask at the start of the first film
+1. Hero's fixed hoodie colour (not yellow — that is IFNation's).
+2. Length: 12–14 min (recommended first) or 18–20.
+3. Topic: candidates in STORY_STUDY §10 (Grandma Woke Up 12 / Dog Talks Only to You / Invisible to Your Own Family /
+   Pause Everyone Except Your Best Friend); check `ls ~/Desktop/YouTube_uzun_videolar` first.
+
+## Order for the first film (one session per phase, update this file at the end of each)
+script (recipe + checklist) → owner OK → voices in background → engine additions + sets → shots → QA sheets
+(subagent) → render → audio (bed 12–19 dB under voice, ducking) → assemble → package + thumbnail prompt.
+# money — "What If Your Money Doubled Every Day?" (IFNation house format)
+Started 2026-12-10. Owner: 1 video/day now, slow + detailed, quality first ("heç nəyə tələsmə").
+Script v3 (film scenes + emotions + Lily crush) in `lines.py` — owner rejected v2 as "AI word pile, too neutral".
+World rules, numbers, cast, places, facts: `lines.py` docstring. Recurring cast from mayor (Owen BLUE, Kai ORANGE, Rosie PINK, Mom RED).
+Beats: premise 0:22, gets bigger 27 %, turn (helicopter → prices) 42 %, Kai 53 %, Mom 61 %, Rosie buried 69 %, low point 75 %,
+climax 79 %, "I don't want it." 88 %, resolution 93 %, mirror = Rosie's own cat bank, two pennies.
+## NEXT
+Owner reads/approves the script (may change) → then storyboard phase (one keyframe per scene, one sheet) BEFORE building.
+- 2026-12-10: Owner APPROVED script v3 ("əla"). Defaults taken: length ~10 min as written (option A), Lily = YELLOW-GREEN hoodie.
+## NEXT (new session): storyboard phase
+One keyframe per scene (17 scenes, EMO line above each in lines.py) on ONE sheet → owner check → then voices + Codex build.
+Faces must show the emotions (cry, shout, laughing-crying, shaking hands, hugs) — check ifnlib emo set covers them first.
+
+## Session storyboard (2026-12-10)
+- ifnlib: new emotions blush / laughcry / scared / shame (additive; backup ifn/ifnlib_pre_money_backup.py).
+- `storyboard.py` → out/storyboard.jpg (18 keyframes: c07 = a crash + b hug), per-panel camera CAM, bubbles in screen space.
+  Sets are rough placeholders (composition/emotion check only); Codex builds real sets later.
+- Known weak spots (v1): poses still stiff (no real digging/shouting/hugging acting), c16 cast too small, sets plain.
+- NEXT: owner feedback on the storyboard → v2 → voices + Codex build.
+- ENGINE SPRINT step 1 DONE (2026-12-10): ifn/acting.py (30 poses + 5 contact helpers), test sheet ifn/out/acting_test.jpg;
+  storyboard v2 uses it (out/storyboard.jpg). Owner: "işi sənə buraxıram, nə lazımdırsa et" (full autonomy for the sprint).
+## NEXT (new session) — engine sprint step 2: SET KIT
+Reusable detailed sets in the IFNation look (bright, clean, full of props, day/dusk/night variants) as ifn/sets_kit.py:
+kitchen, bedroom, bakery+lemonade stand, bank, bike shop, grocery checkout, street/Main St, warehouse+penny mountain,
+garage, studio, car interior. Test: re-render storyboard v3 with kit sets. Then step 3 camera grammar (shot types,
+push-in, reaction cuts), step 4 emotion transitions + props in hands (hammer, cash, cup, necklace), step 5 auto-QA.
+Weak spots still in v2: c16 cast too small (needs closer camera), c06 car is a toy, c02 Mom sits on nothing.
+## Sprint step 2 (2026-12-10 15:25): SET KIT delegated to Codex
+Task: ifn/codex_setkit_task.txt → ifn/sets_kit.py (draw_set/MARKS/bake, 12 sets × day/dusk/night), test sheet
+ifn/out/sets_kit_test.jpg, storyboard v3 (old sheet kept as out/storyboard_v2.jpg). Log/report: ifn/codex/.
+NEXT: check report + both sheets myself (one subagent max for QA) → fix → step 3 camera grammar.
+"""What If Your Money Doubled Every Day? — IFNation house format (story-longform). Script v3, 2026-12-10.
+Owner 2026-12-10 on v2: "not an AI pile of words" — needs real FILM SCENES, romance, many different emotions; our films are too
+NEUTRAL. So v3 = 17 scenes, each with its own emotion, conflict and acting (see the EMO line above each scene; the build
+must show these on the faces: cry / shout / laugh / shaking hands / hugging). Dialogue is now ~25 % (film-like).
+Romance = innocent 12-year-old crush (Lily, lemonade, "Bold."), no kiss, no dating.
+RULES OF THE WORLD (never explained on screen):
+ 1. Every morning at 6:00 the money Owen owns doubles. The NEW money always comes out of the piggy bank's slot as PENNIES.
+ 2. Money he gives away or spends stops doubling, but stays in the world (that breaks the prices).
+ 3. Only Rosie's first penny (pink nail-polish heart) is real. Everything else came out of the pig.
+ 4. Breaking the pig makes every pig-made coin AND everything paid with them vanish (rent payment, bakery purchase too).
+Numbers (day N = 0.01 x 2^(N-1)): d7 $0.64, d14 $81.92, d17 $655, d20 $5,243, d22 $20,972, d24 $83,886 (21 t of pennies),
+d30 $5.37M, d33 $42.9M, d35 $172M, d37 $687M, d38 $1.37B, d39 $2.75B (=275 billion pennies). Penny = 2.5 g.
+Cast: OWEN (you, 12, BLUE hoodie), KAI (12, best friend, ORANGE hoodie, pickle jar, later a bike bell), ROSIE (6, PINK hoodie,
+pigtails, pink-heart penny), MOM (nurse, RED cardigan-hoodie / blue scrubs, ponytail, calculator), LILY (12, crush, new girl,
+YELLOW-GREEN hoodie (reserve it), long dark braid, lemonade stand), GRANDMA ALVAREZ (81, Lily's grandma, baker, apron, rolling pin),
+DEX (bully, grey hoodie), MRS. PRATT (bank lady, glasses, grey bun), TV HOST, NEWS ANCHOR, LAWYER, FIREMEN, CROWD.
+Heart objects: Rosie's pink-heart penny (c02 → c14 → c16 → c17) and Lily's lemonade cup (c04 → c15 → c17).
+Places: kitchen at night (calculator, Final Notice on the fridge), Owen's bedroom + kitchen below, Elm Street bakery with
+Lily's lemonade stand, bank, school cafeteria, Mom's car, garage, talk-show studio, helicopter over Main Street, Main Street
+shops, bike shop, grocery checkout, warehouse behind the bowling alley (outside: doors, crowd, TV trucks; inside: penny mountain, pig on top).
+Real facts (sources in the description): penny weighs 2.5 g (US Mint, since 1982); 1 cent doubled daily is over $5 million on
+day 30 (math); Germany 1923: prices doubled about every 4 days, pay carried in wheelbarrows, kids played with bundles of
+banknotes (Hanke & Krus; period photos).
+L = [(chapter, id, speaker, text)]"""
+L = [
+# c01 HOOK — EMO: tension, fear. Night warehouse, walls groaning, the crowd outside.
+("c01", "c01_n1", "N", "Eleven fifty eight at night. You're standing on a mountain of pennies. Two hundred and seventy five billion of them. And the walls around you are cracking."),
+("c01", "c01_n2", "N", "In two minutes, there will be twice as many. On the other side of those walls, the whole town is waiting. Your mom. Your best friend. The girl you like."),
+("c01", "c01_n3", "N", "And your little sister Rosie, holding up one tiny penny with a pink heart on it. Thirty nine days ago, that penny was all you had."),
+# c02 HOME — EMO: quiet worry, love. Night kitchen, Mom in scrubs, calculator, pink Final Notice.
+("c02", "c02_n1", "N", "Day one. It's late. Mom is at the kitchen table with a pile of bills and a calculator. She's still in her nurse scrubs. She types the same numbers three times, like the answer might change."),
+("c02", "c02_n2", "N", "You're Owen. You're twelve. You're supposed to be asleep. There's a pink letter on the fridge that says Final Notice. Mom turns it over when she sees you."),
+("c02", "c02_mom1", "MOM", "We're fine, baby. Go to bed."),
+("c02", "c02_n3", "N", "Your sister Rosie is six. She heard it too. She paints a pink heart on a penny with Mom's nail polish, and drops it into your piggy bank."),
+("c02", "c02_rosie1", "ROSIE", "For luck. So we're fine."),
+# c03 DISCOVERY — EMO: wonder, giggling joy. Bedroom 6 a.m., flashlight under the blanket.
+("c03", "c03_n1", "N", "At six in the morning, something goes clink. You shake the pig. Two pennies. One with a pink heart. One without."),
+("c03", "c03_n2", "N", "The next morning, four. Then eight. You wake Rosie up, and you count them under the blanket with a flashlight, whispering, like it's a bank robbery."),
+("c03", "c03_rosie2", "ROSIE", "Is it magic?"),
+("c03", "c03_owen1", "OWEN", "It's ours."),
+("c03", "c03_n3", "N", "Every morning, your money doubles. At first, it's amazing."),
+# c04 LILY — EMO: crush, awkward, blushing, her teasing smile, his first big laugh moment. Bakery + lemonade stand, sunny.
+("c04", "c04_n1", "N", "Day seven. Sixty four cents. There's a new girl on Elm Street. Lily. She sells lemonade outside her grandma's bakery. Fifty cents a cup."),
+("c04", "c04_n2", "N", "You pay in pennies. She counts every single one, slowly, looking right at you the whole time."),
+("c04", "c04_lily1", "LILY", "Fifty pennies. Bold."),
+("c04", "c04_n3", "N", "Your face goes the color of her lemonade sign. You still don't have a seat on your bike. She notices."),
+("c04", "c04_lily2", "LILY", "Where's your seat?"),
+("c04", "c04_owen2", "OWEN", "It's a standing bike."),
+("c04", "c04_n4", "N", "She laughs. It's the best sound you've heard all year. You keep the cup. You ride home standing up, and you don't feel your legs at all."),
+# c05 JOY MONTAGE — EMO: triumph, comedy; Kai's calm pride. Bank, bike shop, cafeteria.
+("c05", "c05_n1", "N", "Day fourteen. Eighty two dollars, in pennies, in a laundry basket. The bank lady counts them for forty minutes."),
+("c05", "c05_pratt1", "PRATT", "Next time, bring a wheelbarrow."),
+("c05", "c05_n2", "N", "You get real bills. They double too. But the new money always comes out as pennies."),
+("c05", "c05_n3", "N", "Day seventeen. Six hundred and fifty five dollars. A brand new bike. With a seat. You still ride it standing up past the bakery. Just in case."),
+("c05", "c05_n4", "N", "Your best friend Kai has been collecting cans for a whole year to buy his own bike. Two hundred and twelve dollars in a pickle jar. You offer him the rest."),
+("c05", "c05_kai1", "KAI", "Nah. Then it's not mine."),
+("c05", "c05_n5", "N", "You think he's crazy. Day twenty. Dex, the biggest kid in sixth grade, takes your lunch money every Monday. This Monday, you hand him five thousand dollars."),
+("c05", "c05_dex1", "DEX", "Uh. Thanks?"),
+("c05", "c05_n6", "N", "He gives you your lunch back. He doesn't know what else to do."),
+# c06 THE RENT — EMO: tenderness, Mom crying with relief, Owen's quiet pride. Landlord door at night; Mom's car in the morning.
+("c06", "c06_n1", "N", "Day twenty two. Twenty one thousand dollars. That night, you slide an envelope under the landlord's door. No name."),
+("c06", "c06_n2", "N", "In the morning, Mom opens a letter in the car. Rent paid in full. She puts her head on the steering wheel and cries. You watch from the window. It's the good kind of crying. You didn't know there were two kinds."),
+# c07 THE FLOOR — EMO: shock, Mom's anger + fear (shaking hands), then disbelief, laughing-crying, family hug, happiness peak.
+("c07", "c07_n1", "N", "Then it gets bigger. A penny weighs two and a half grams. That's nothing. Until you have eight million of them."),
+("c07", "c07_n2", "N", "Day twenty four. Breakfast. A crack. A roar. And your bedroom floor comes through the kitchen ceiling. Your bed. Your desk. Twenty one tons of pennies. Right into Mom's cereal."),
+"""The Park house and Maple Street, in 2400 × 1350 world coordinates.
+
+FLOOR is the back-wall seam. Blocking marks below are actual shoe/seat
+positions. For fridge fades use kitchen_base or kitchen_night_base as the set and fridge_art as a
+world-space effect. For an animated timer bake maple_street_night_blank and
+draw countdown_screen as an effect. This keeps changing art out of bake's cache.
+"""
+import math
+import random
+import sys
+from pathlib import Path
+
+import cairo
+from rlib import C, ell, fill, font, line, mix, rrect, text, tw
+from sets import FLOOR, SETS, _clock, _wood_floor
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ifn"))
+import ifnlib as I
+
+INK = "483d42"
+CREAM = "fff2d6"
+HONEY = "d99b59"
+CORAL = "d77864"
+GOLD = "e4b75b"
+TEAL = "487c72"
+KITCHEN_SEAT = (1540, 1230, 510)
+VAN_ROOF_Y = 876
+STAGE_Y = 1140
+
+
+def finish(c, color, border=None, width=3):
+    c.set_source_rgb(*C(color))
+    c.fill_preserve()
+    c.set_source_rgb(*C(border) if border else mix(C(color), C(INK), .38))
+    c.set_line_width(width)
+    c.stroke()
+
+
+def box(c, x, y, w, h, color, radius=8, border=None):
+    c.new_path()
+    rrect(c, x, y, w, h, radius)
+    finish(c, color, border)
+
+
+def oval(c, x, y, rx, ry, color, border=None):
+    c.new_path()
+    ell(c, x, y, rx, ry)
+    finish(c, color, border)
+
+
+def poly(c, points, color, border=None):
+    c.new_path()
+    c.move_to(*points[0])
+    for point in points[1:]:
+        c.line_to(*point)
+    c.close_path()
+    finish(c, color, border)
+
+
+def gradient(c, x, y, w, h, top, bottom):
+    g = cairo.LinearGradient(0, y, 0, y + h)
+    g.add_color_stop_rgb(0, *C(top))
+    g.add_color_stop_rgb(1, *C(bottom))
+    c.rectangle(x, y, w, h)
+    c.set_source(g)
+    c.fill()
+
+
+def label(c, title, x, y, size, color=INK):
+    font(c, size)
+    text(c, title, x - tw(c, title) / 2, y, C(color))
+
+
+def halo(c, x, y, radius, color, strength):
+    g = cairo.RadialGradient(x, y, 0, x, y, radius)
+    g.add_color_stop_rgba(0, *C(color), strength)
+    g.add_color_stop_rgba(1, *C(color), 0)
+    c.set_source(g)
+    c.arc(x, y, radius, 0, math.tau)
+    c.fill()
+
+
+def room(c, w, h, top, bottom, wood):
+    gradient(c, 0, 0, w, FLOOR, top, bottom)
+    _wood_floor(c, w, h, FLOOR, C(wood), plank=115)
+    box(c, -8, FLOOR - 42, w + 16, 42, CREAM, 1)
+    box(c, -8, 76, w + 16, 17, bottom, 1)
+
+
+def maple(c, x, y, s, night=False, seed=0):
+    rng = random.Random(seed)
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    trunk = "554047" if night else "9e6044"
+    poly(c, [(-38, 0), (-18, -402), (-95, -512), (-67, -526),
+             (1, -446), (78, -548), (105, -526), (25, -389), (40, 0)], trunk)
+    palette = ("733d47", "9c4d45", "b36348", "82424b") if night else (
+        "db5c4d", "f28a50", "eb7043", "f6af55")
+    for dx, dy, r in [(-125, -400, 93), (112, -410, 100), (-199, -487, 113),
+
+exec
+/bin/bash -lc "sed -n '59,75p;147,162p' .claude/skills/story-longform/SKILL.md
+sed -n '247,262p;410,433p' .claude/skills/cartoon-longform/SKILL.md
+cat longform25/money/storyboard.py
+rg -n 'def (draw_char|fill_line|ell|rrect)|if sit|sit=' longform25/ifn/ifnlib.py
+ls -l longform25/money/out/storyboard*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## 5. Sets, light, graphics
+- Bright, clean flat vector with soft gradients and 10–20 props per master set; 4–6 master sets per film, each shot
+  from 3–6 angles with day/night/season variants. Thin darker-tone outlines on furniture too.
+- Blur only for depth: mid-shot background σ 0–3 px, emotional close-up background σ 8–15, blurred FOREGROUND objects
+  / over-the-shoulder heads σ 15–20 (≥ 25 % of frame).
+- Grades: day bright warm (vignette .85), night navy with one warm light pool (vignette .35–.45), sad/sterile
+  desaturated, climax navy + gold with bloom on lights. `grade_night()` in `ifn/test_night.py` is the night recipe.
+- **No captions, no stat panels, no tags.** All text lives in the world: speech bubbles, news lower-third (LIVE badge,
+  white bar, bold caps), TV bezel, phone/flip-phone chat, video player with view count, newspaper, graph-paper plan,
+  spiral notebook, wall calendar with red X's, LED countdown, giant LIVE scoreboard counter, signs/T-shirts.
+- Speech bubble (`ifnlib.bubble`): white rounded box, 2.5 px dark outline, tail to the mouth, Nunito Heavy ~30–36 px,
+  sized for the full text, pops 0.87→1.03→1.00 over 6 frames, words appear at the voice word times, leaves at the cut.
+- Time jumps: never title cards — calendar insert, same set in a new season/decoration from the same angle, a yearly
+  event wide that escalates, a bigger body.
+- Shot mix per scene: wide 25 %, medium 40 %, close-up 12 %, insert 10–15 % (paper, screen, hand with hero sleeve),
+  OTS with blurred foreground head 10 %, aerial/Dutch ≤ 3 % (big moments).
+
+## Acting library (engine sprint 2026-12-10) — use it for EVERY character pose
+`longform25/ifn/acting.py` (test sheet: `ifn/test_acting.py` → `ifn/out/acting_test.jpg`). Never hand-write arm angles for
+emotions again; pick a pose and override face keys with `A.merge(pose, emo=..., look=...)`.
+- Single poses (d = facing ±1, t = seconds for loops): talk, shout(at=True points at the other), plead, offer, refuse,
+  arms_crossed, hands_on_hips, shrug, hands_on_head, cover_face, wipe_tears, hug_self, fists_clenched, slump,
+  look_down_shame, nervous (crush), cheer, dance, fist_pump, clap, throw_money, cower, recoil, kneel, kneel_cry, dig,
+  crouch, reach_up, pull, hammer_overhead(k).
+- Contact between two people (any heights): hug_pair (tall one bends — parent+child hug works), hold_hands, grab_collar,
+  hand_on_shoulder, to_reach(world point → reach target).
+- New faces in ifnlib: emo blush / laughcry / scared / shame.
+- Rig facts: `reach`, `ankles`, `lean`, `root_y` only work with `motion_yaw` set (every acting pose sets it).
+  Reach units = fraction of Hs from the floor point, y up negative: head -.85, shoulders -.665, chest -.55, hips -.36.
+  A hand target inside the head circle draws OVER the face — keep hands at |x| ≥ .16 near head height.
+- Lesson (money storyboard v1 → v2): wide shots with standing figures read "flat"; every keyframe needs a body pose from
+  this library + a medium/close camera (per-shot zoom), bubbles drawn in screen space so zoom never crops them.
+## 14. Physical-logic checklist (owner 2026-11-17: "every scene has errors; fix them yourself")
+Run this on an ACTION contact sheet (frames picked at the key moment of every fight/vehicle/prop beat) before
+showing anything — not only the line-by-line sheet.
+- **Real scale: 1 m = 240 px at s = 1.** Pickup `Pickup` draws ×PK (1.8) → 4.5 m × 1.9 m; people in the bed stand on
+  `BED_Y`, the cab window is `CAB_CLIP` (a person at s 0.95 inside, head centre ~CAB). Humvee ×1.6. Zombie-project
+  hatchbacks are ~0.82 real → in their highway use the same outer scale as the lane. Facade windows 200 px = 1.7 m
+  → people s 0.5 on the balcony floor. Background depth: scale vehicles with the people at that depth.
+- **Weapons (Rig2):** `AIM` (IK-solved: rifle level at the shoulder, both hands on it, `muzzle(x,y,s·look.scale,facing)`
+  gives the flash point), `PORT` (carry diagonally, −45° so it never crosses the face), `COVER` (duck, hands on head).
+  `ik(sx,sy,tx,ty)` solves any reach. Never `hold: "rifle"` with free arm angles.
+- **Robots aim:** `robotAim(x,y,s·look.scale,facing,tx,ty)` → straight gun arm at the target + `tip`; nets, darts and
+  laser dots start at `tip`. A "miss" = the target ducks and the shot passes just over into something right behind.
+- **Mirrored groups** (`scale(-1 1)`): `facing` flips, text flips (Pickup `mirrored`), world x = groupX − localX.
+- **Gauges/insert graphics:** needles tapered, shorter than the label radius, readout in its own box.
+- Shot order in a chapter file may differ from time order — the Player sorts by start frame.
+
+## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+- `motion_all.py` after every timing change; real snaps found: 180° flips on pass-by (use `ss()` on yaw), sit↔stand swaps
+  (use `dlib.blendp(ch, fa, fb, a)`), pose changes at an inner cut of a shared camera.
+- Shots sharing one camera path: use `gshot(t, cuts, D, groups=(("a","b"),))` so `u` doesn't restart (camera jumps back).
+  Never group shots between which a character teleports — keep a real cut there.
+- One story for every clock/counter on screen (studio clocks, "DAY n", push-up counter hits 100 on the word "hundred").
+- Held things: arms into a close-up run past the frame edge; food goes to the mouth (head joint); props never cover faces;
+  guitars need `nv=` (body facing the player's front) or they look like spears.
+- `who()` shadows sit at feet height (stages). Full-screen phones are raised 75 px / ×0.86 so captions miss the buttons.
+- Keep the caption zone (bottom centre, y≈820–1000 at 1080p; lower in 9:16 teasers) free of labels and small characters.
+- Camera paths that move with chapter time leave the set; use time within the shot.
+- When adding `# comment` to a one-liner, check nothing follows it — it silently deleted draw calls three times.
+
+## Owner's 50-error list (discipline, 2026-11-28) — check these BEFORE saying "done"
+1. Furniture geometry: legs under the top (use `table()`), sitters behind tables drawn body → table → arms.
+2. Furniture sized to the cast (legs ~0.55 m): seat ≈ .34–.36, table ≈ .60. Feet on the floor, knees bent; 3/4 camera for seated shots.
+3. Lying in bed/sofa/MRI: head on the pillow/armrest, soft quilt, head-first into a scanner whose bore shows on the near face.
+4. Running = real run cycle; never write moving paths relative to t without the world-phase fix; camera x from time-in-shot.
+5. Exercises must be physically right (plank push-up, bar never leaves the hands).
+6. No popping: never cull extras, fixed seat charts, no duplicate people in one frame, street span wide enough.
+7. Sets in depth order: glass, barriers, curtains, building rows (gap= for plazas); no props floating (bars on stands, benches with legs).
+8. Child voice: clean child ref + rubberband pitch after; one ref per character.
+QA = motion strips (8 frames at 0.1–0.4 s) at 960 px for every action beat + the full sheets; I missed all of these with stills alone.
+
+"""money — storyboard: one keyframe per scene (c07 has two), rough sets + real ifnlib cast, one sheet out/storyboard.jpg.
+Sets are placeholders for composition/emotion only; Codex builds the real sets later. Run: python3 storyboard.py"""
+import os, sys, math, random, cairo
+D = os.path.dirname(os.path.abspath(__file__)); O = f"{D}/out"; os.makedirs(O, exist_ok=True)
+sys.path.insert(0, f"{D}/../ifn")
+import ifnlib as I
+import acting as A
+from ifnlib import Ch, draw_char, bubble, C, rrect, fill_line, ell, mix, LAP
+from PIL import Image, ImageDraw, ImageFont
+
+W, H = 1920, 1080
+CAST = {
+    "OWEN": Ch("OWEN", "2f7de1", hair_col="69452f"),
+    "KAI": Ch("KAI", "e8842f", head="3a2a24", hair="curly", hair_col="34221b"),
+    "ROSIE": Ch("ROSIE", "e574a4", hair="buns", hair_col="785039"),
+    "MOM": Ch("MOM", "cf474d", hair="long", hair_col="4d3129"),
+    "LILY": Ch("LILY", "a9cf3c", hair="braids", hair_col="2e1d16"),
+    "GRANDMA": Ch("GRANDMA", "f2efe8", hair="bun", hair_col="c9c2b8"),
+    "PRATT": Ch("PRATT", "7d7a8a", hair="bun", hair_col="9a948c"),
+    "DEX": Ch("DEX", "8a888e"),
+    "HOST": Ch("HOST", "68646b", hair="curly", hair_col="412921"),
+    "GUARD": Ch("GUARD", "26262c"),
+    "FIRE": Ch("FIRE", "c9a02a"),
+    "CROWD": Ch("CROWD", "77716b"),
+}
+HT = dict(OWEN=329, KAI=331, ROSIE=242, MOM=390, LILY=325, GRANDMA=345, PRATT=370, DEX=395, HOST=407, GUARD=420,
+          FIRE=409, CROWD=385)
+
+
+def ch(c, who, x, y, s=1., **p):
+    draw_char(c, CAST[who], x, y, HT[who] * s, p, .3)
+
+
+def box(c, x, y, w, h, col, r=8, lc="2a2630"):
+    rrect(c, x, y, w, h, r); fill_line(c, C(col), 3, C(lc) if lc else None)
+
+
+def txt(c, s, x, y, size=40, col="1a1a1f", anchor=.5):
+    c.select_font_face("Nunito Heavy"); c.set_font_size(size)
+    e = c.text_extents(s); c.move_to(x - e.x_advance * anchor, y); c.set_source_rgb(*C(col)); c.show_text(s)
+
+
+def grad(c, x, y, w, h, top, bot):
+    g = cairo.LinearGradient(0, y, 0, y + h); g.add_color_stop_rgb(0, *C(top)); g.add_color_stop_rgb(1, *C(bot))
+    c.rectangle(x, y, w, h); c.set_source(g); c.fill()
+
+
+def room(c, wall, floor, fy=880, night=False):
+    grad(c, 0, 0, W, fy, wall, mix_hex(wall, "000000", .12))
+    grad(c, 0, fy, W, H - fy, floor, mix_hex(floor, "000000", .2))
+    c.rectangle(0, fy - 6, W, 12); c.set_source_rgb(*C(mix_hex(floor, "000000", .35))); c.fill()
+
+
+def mix_hex(a, b, t):
+    r = mix(C(a), C(b), t); return "".join(f"{int(v * 255):02x}" for v in r)
+
+
+def coins(c, x0, x1, ytop, ybot, n, seed=1, r=11):
+    rnd = random.Random(seed)
+    for _ in range(n):
+        x = rnd.uniform(x0, x1); y = rnd.uniform(ytop, ybot)
+        col = rnd.choice(["c8783c", "d98c4a", "b56a32", "e4a060"])
+        ell(c, x, y, r, r * .55); fill_line(c, C(col), 1.2, C("7a4320"))
+
+
+def pile(c, cx, base, w, h, seed=2, n=900, night=False):
+    """Penny mountain: copper hill + coin texture."""
+    c.new_path(); c.move_to(cx - w / 2, base)
+    c.curve_to(cx - w * .25, base - h * .35, cx - w * .12, base - h, cx, base - h)
+    c.curve_to(cx + w * .12, base - h, cx + w * .25, base - h * .35, cx + w / 2, base); c.close_path()
+    g = cairo.LinearGradient(0, base - h, 0, base)
+    g.add_color_stop_rgb(0, *C("e9a868" if not night else "b0703e")); g.add_color_stop_rgb(1, *C("9c5426" if not night else "5e3018"))
+    c.set_source(g); c.fill_preserve(); c.save(); c.clip()
+    rnd = random.Random(seed)
+    for _ in range(n):
+        x = rnd.uniform(cx - w / 2, cx + w / 2); y = rnd.uniform(base - h, base)
+        ell(c, x, y, 9 * (y - base + h) / h + 4, 3 + 3 * (y - base + h) / h)
+        c.set_source_rgba(*C(rnd.choice(["f2bc80", "c8783c", "8a4a22"])), .8); c.fill()
+    c.restore()
+
+
+def pig(c, x, y, s=1., glow=False, broken=False):
+    if glow:
+        g = cairo.RadialGradient(x, y, 0, x, y, 160 * s); g.add_color_stop_rgba(0, 1, .85, .5, .7); g.add_color_stop_rgba(1, 1, .8, .4, 0)
+        c.arc(x, y, 160 * s, 0, 7); c.set_source(g); c.fill()
+    for lx in (-35, 30):
+        box(c, x + lx * s, y + 25 * s, 16 * s, 30 * s, "f08fb0", 4)
+    ell(c, x, y, 62 * s, 46 * s); fill_line(c, C("f6a2c0"), 3, C("2a2630"))
+    ell(c, x + 58 * s, y - 2 * s, 16 * s, 13 * s); fill_line(c, C("f08fb0"), 3, C("2a2630"))
+    for k in (-5, 5): ell(c, x + 58 * s + k * s, y - 2 * s, 2.5 * s, 4 * s); c.set_source_rgb(*C("2a2630")); c.fill()
+    c.move_to(x + 15 * s, y - 40 * s); c.line_to(x + 30 * s, y - 62 * s); c.line_to(x + 38 * s, y - 36 * s); c.close_path(); fill_line(c, C("f08fb0"), 3, C("2a2630"))
+    ell(c, x + 30 * s, y - 15 * s, 4 * s, 4 * s); c.set_source_rgb(*C("2a2630")); c.fill()
+    box(c, x - 15 * s, y - 47 * s, 28 * s, 6 * s, "6a2a40", 2, None)
+    if broken:
+        c.move_to(x - 20 * s, y - 40 * s); c.line_to(x, y - 5 * s); c.line_to(x - 15 * s, y + 15 * s); c.line_to(x + 5 * s, y + 40 * s)
+        c.set_source_rgb(*C("2a2630")); c.set_line_width(4); c.stroke()
+
+
+def warmglow(c, x, y, r, a=.55, col=(1, .8, .45)):
+    c.new_path()
+    g = cairo.RadialGradient(x, y, 0, x, y, r); g.add_color_stop_rgba(0, *col, a); g.add_color_stop_rgba(1, *col, 0)
+    c.arc(x, y, r, 0, 7); c.set_source(g); c.fill()
+
+
+def darken(c, a=.45, col=(.05, .06, .16)):
+    c.rectangle(0, 0, W, H); c.set_source_rgba(*col, a); c.fill()
+
+
+def sb(c, text, x, y, tail, size=40, maxw=620):
+    """Bubble placed in screen space so the camera zoom never crops it."""
+    x, y = c.user_to_device(x, y); tail = c.user_to_device(*tail)
+    c.save(); c.identity_matrix()
+    x = min(max(x, maxw / 2 + 40), W - maxw / 2 - 40); y = min(max(y, 110), tail[1] - 90)
+    bubble(c, text, 99, x, y, tail, 5, size=size * 1.1, maxw=maxw); c.restore()
+
+
+def crack(c, x, y, l=160, seed=3):
+    rnd = random.Random(seed); c.move_to(x, y)
+    for i in range(6): x += rnd.uniform(-30, 30); y += l / 6; c.line_to(x, y)
+    c.set_source_rgb(*C("1a1414")); c.set_line_width(5); c.stroke()
+
+
+def bike(c, x, y, s=1., col="3c7be0", seat=True):
+    for wx in (-70, 70):
+        c.arc(x + wx * s, y - 40 * s, 40 * s, 0, 7); c.set_source_rgb(*C("222222")); c.set_line_width(7 * s); c.stroke()
+    c.move_to(x - 70 * s, y - 40 * s); c.line_to(x - 10 * s, y - 95 * s); c.line_to(x + 50 * s, y - 95 * s); c.line_to(x + 70 * s, y - 40 * s)
+    c.move_to(x - 10 * s, y - 95 * s); c.line_to(x, y - 40 * s); c.line_to(x - 70 * s, y - 40 * s)
+    c.move_to(x + 50 * s, y - 95 * s); c.line_to(x + 60 * s, y - 120 * s)
+    c.set_source_rgb(*C(col)); c.set_line_width(8 * s); c.stroke()
+    if seat: box(c, x - 30 * s, y - 108 * s, 40 * s, 12 * s, "222222", 5, None)
+
+
+def crowd(c, x0, x1, y, rows=3, s=.55, seed=4, cheer=False, night=False):
+    rnd = random.Random(seed)
+    for r in range(rows):
+        for x in range(int(x0), int(x1), int(95 * s + 10)):
+            cols = ["77716b", "5d6b85", "8a5f5a", "6d8a6a", "a38b62", "6b5d80"]
+            ch_ = Ch("X", rnd.choice(cols), hair=rnd.choice([None, "long", "bun", "curly", "cap"]), hair_col=rnd.choice(["3a2a20", "5a3a24", "9a948c"]))
+            p = {"emo": "happy" if cheer else "neutral", "look": (rnd.uniform(-.3, .3), -.2 if cheer else 0)}
+            if cheer and rnd.random() < .6: p["ra"] = (2.4, .4); p["la"] = (-2.4, -.4)
+            draw_char(c, ch_, x + rnd.uniform(-12, 12) + r * 40, y - r * 26, 330 * s * rnd.uniform(.9, 1.1), p, rnd.random())
+        if night: c.rectangle(0, 0, W, H); c.set_source_rgba(.05, .06, .16, .08); c.fill()
+
+
+# ---------------------------------------------------------------- the 18 keyframes
+def k01(c):   # HOOK: night warehouse, pile, cracking walls
+    room(c, "3a4a6a", "2c3446", 900); darken(c, .2)
+    for x in range(0, W, 240): box(c, x, 0, 18, 900, "2a3550", 0, None)
+    for x, y in ((230, 120), (1690, 200), (420, 380), (1520, 520)): crack(c, x, y, 260, x)
+    pile(c, 960, 960, 1700, 700, night=True)
+    warmglow(c, 960, 260, 520, .45)
+    pig(c, 1010, 250, .9, glow=True)
+    ch(c, "OWEN", 900, 292, .62, **A.cower(.3, 1))
+    box(c, 1560, 60, 300, 90, "141414", 10, "ff4040"); txt(c, "23:58", 1710, 128, 66, "ff5050")
+
+
+def k02(c):   # HOME: night kitchen, Mom calculator, Final Notice, Rosie + polish penny
+    room(c, "e9d9b8", "b88a5a", 860); darken(c, .32)
+    box(c, 120, 260, 260, 600, "eef0f2", 14)                                       # fridge
+    box(c, 170, 360, 150, 110, "ff9ec4", 4); txt(c, "FINAL", 245, 405, 30, "8a0030"); txt(c, "NOTICE", 245, 440, 30, "8a0030")
+    box(c, 1520, 150, 260, 220, "1d2a4a", 6); c.arc(1700, 210, 30, 0, 7); c.set_source_rgb(*C("f3eecf")); c.fill()  # window moon
+    warmglow(c, 960, 300, 600, .55)
+    c.move_to(960, 0); c.line_to(960, 170); c.set_source_rgb(.1, .1, .1); c.set_line_width(4); c.stroke()
+    ell(c, 960, 190, 70, 30); fill_line(c, C("ffe7a0"), 3, C("2a2630"))
+    ch(c, "MOM", 900, 1000, emo="sad", sit=True, look=(.2, .7), reach={"l": (.05, -.66), "r": (.16, -.66)})
+    box(c, 640, 790, 640, 26, "9c6a3e", 6); box(c, 670, 816, 20, 120, "6a4a2e", 3); box(c, 1230, 816, 20, 120, "6a4a2e", 3)
+    box(c, 930, 755, 70, 40, "3a3a40", 6); box(c, 720, 765, 120, 26, "ffffff", 2); box(c, 1020, 768, 110, 22, "ffd0d0", 2)
+    ch(c, "ROSIE", 1360, 960, **A.offer(-1, -.5, .2))
+    box(c, 1318, 820, 14, 26, "ff5fa0", 4); ell(c, 1352, 832, 12, 12); fill_line(c, C("d98c4a"), 2, C("7a4320"))
+    ch(c, "OWEN", 1650, 960, **A.merge(A.hug_self(.2, -1), emo="sad", look=(-.9, .2)))
+    sb(c, "We're fine, baby. Go to bed.", 900, 400, (900, 560), 34)
+
+
+def k03(c):   # DISCOVERY: blanket tent + flashlight, whisper-giggle
+    room(c, "2c3557", "3a3048", 900)
+    box(c, 300, 760, 1320, 160, "5a6aa8", 20)                                       # bed
+    c.move_to(420, 900); c.curve_to(700, 300, 1220, 300, 1500, 900); c.close_path(); fill_line(c, C("4f7fd0"), 4, C("1f2a55"))
+    c.save(); c.move_to(420, 900); c.curve_to(700, 300, 1220, 300, 1500, 900); c.close_path(); c.clip()
+    warmglow(c, 960, 700, 520, .85)
+    ch(c, "OWEN", 820, 980, **A.merge(A.clap(.1, 1), emo="laugh", look=(.4, .6)))
+    ch(c, "ROSIE", 1110, 980, **A.merge(A.hands_on_head(.2, -1, "laugh"), look=(-.5, .4)))
+    ell(c, 960, 815, 120, 22); c.set_source_rgba(1, .9, .5, .5); c.fill()
+    for i, x in enumerate((910, 945, 980, 1015, 1050)): ell(c, x - 10, 800 - (i % 2) * 6, 16, 9); fill_line(c, C("e4a060"), 2, C("7a4320"))
+    ell(c, 890, 802, 16, 9); fill_line(c, C("e4a060"), 2, C("7a4320")); c.arc(890, 802, 5, 0, 7); c.set_source_rgb(*C("ff4f9a")); c.fill()
+    c.restore()
+    box(c, 1500, 200, 200, 120, "1d2a4a", 6); txt(c, "6:00", 1600, 280, 64, "7cf0a0")
+    sb(c, "Is it magic?", 1300, 330, (1130, 620), 40)
+
+
+def k04(c):   # LILY: sunny bakery + lemonade stand, blush
+    grad(c, 0, 0, W, 520, "8fd0ff", "d6f0ff"); grad(c, 0, 520, W, 560, "d8cfc0", "b8ac98")
+    box(c, 300, 120, 1320, 640, "f3c9a8", 10); box(c, 300, 120, 1320, 120, "c25a4a", 10); txt(c, "ALVAREZ BAKERY", 960, 205, 72, "fff4e0")
+    box(c, 420, 300, 420, 300, "cfe8ff", 8); box(c, 1080, 300, 420, 300, "cfe8ff", 8)
+    for x in (470, 560, 650, 740): ell(c, x, 560, 36, 18); fill_line(c, C("d99a4a"), 2, C("7a4320"))
+    box(c, 880, 330, 160, 430, "8a5a3a", 6)
+    ch(c, "LILY", 1190, 880, **A.merge(A.talk(.4, -1), look=(-.8, .1)))
+    box(c, 980, 790, 420, 200, "fff2a0", 8); box(c, 1000, 880, 380, 60, "ffe24a", 8); txt(c, "LEMONADE 50¢", 1190, 924, 40, "c05a00")
+    box(c, 1060, 740, 0, 0, "ffffff", 0, None)
+    for x in (1290, 1340): box(c, x, 740, 36, 50, "fff59a", 6)
+    ch(c, "OWEN", 700, 1000, **A.nervous(.3, 1))
+    bike(c, 380, 1010, 1.1, seat=False)
+    sb(c, "Fifty pennies. Bold.", 1290, 470, (1210, 560), 34)
+
+
+def k05(c):   # BANK: basket of pennies, Mrs Pratt
+    room(c, "dfe6ea", "c7c0b4", 860)
+    txt(c, "PINEWOOD BANK", 960, 135, 54, "2f5d8a")
+    ch(c, "PRATT", 1280, 790, emo="neutral", look=(-.7, .5), face=-.3)
+    box(c, 900, 620, 900, 300, "a07a52", 8); box(c, 880, 600, 940, 30, "7a5638", 6)
+    box(c, 1340, 520, 40, 80, "ffffff", 3)
+    ch(c, "OWEN", 640, 990, **A.merge(A.hands_on_hips(1, "happy"), look=(.7, -.2)))
+    box(c, 690, 770, 260, 170, "eaeaea", 20); coins(c, 700, 940, 700, 800, 160, 5, 14)
+    sb(c, "Next time, bring a wheelbarrow.", 1250, 420, (1280, 560), 34)
+
+
+def k06(c):   # RENT: Mom crying with relief on the steering wheel, Owen at the window
+    grad(c, 0, 0, W, 700, "ffd9a8", "fff0d6"); grad(c, 0, 700, W, 380, "9aa0a6", "7a8088")
+    box(c, 1380, 120, 420, 560, "e8d2b0", 8); box(c, 1460, 220, 260, 200, "bfe0ff", 6)
+    ch(c, "OWEN", 1590, 460, .55, emo="smile", look=(-.8, .3))
+    box(c, 1460, 330, 260, 90, "e8d2b0", 0, None)
+    box(c, 160, 520, 1150, 340, "cf8b3a", 60); box(c, 300, 360, 760, 220, "cf8b3a", 60)
+    box(c, 360, 395, 640, 180, "cfe8f2", 30)
+    c.save(); rrect(c, 360, 395, 640, 180, 30); c.clip()
+    ch(c, "MOM", 640, 760, emo="cry", sit=True, look=(.4, .8), reach={"l": (.12, -.58), "r": (.28, -.58)}, lean=.12)
+    c.arc(820, 560, 70, 0, 7); c.set_source_rgb(*C("333333")); c.set_line_width(14); c.stroke()
+    box(c, 730, 520, 70, 45, "ffffff", 3); c.restore()
+    for x in (380, 1090): c.arc(x, 860, 85, 0, 7); fill_line(c, C("26262a"), 3)
+    txt(c, "RENT PAID IN FULL", 680, 300, 44, "2a6a3a")
+
+
+def k07a(c):  # FLOOR: bedroom crashes into the kitchen
+    room(c, "e9d9b8", "b88a5a", 880)
+    c.move_to(500, 0); c.line_to(1400, 0); c.line_to(1300, 160); c.line_to(560, 140); c.close_path(); c.set_source_rgb(*C("3a2a20")); c.fill()
+    pile(c, 960, 960, 1100, 520, 7)
+    box(c, 660, 480, 330, 120, "4f7fd0", 14); box(c, 660, 440, 90, 60, "ffffff", 10)                   # bed sliding in
+    box(c, 1080, 430, 220, 160, "a0784e", 6)                                                           # desk
+    coins(c, 400, 1500, 120, 560, 90, 9, 12)
+    ch(c, "MOM", 330, 1000, **A.recoil(1))
+    ch(c, "ROSIE", 180, 1000, **A.cower(.1, 1))
+    ch(c, "OWEN", 1650, 1000, **A.hands_on_head(.1, -1, "scared"))
+    sb(c, "Owen! Where did this come from?", 560, 300, (380, 620), 36)
+
+
+def k07b(c):  # GARAGE: pig fountain, Mom laughing-crying hug
+    room(c, "b9c0c8", "8e9298", 860)
+    box(c, 80, 60, 700, 520, "9aa3ad", 6)
+    for y in range(90, 560, 60): box(c, 80, y, 700, 6, "7a838d", 0, None)
+    box(c, 1400, 600, 300, 260, "8a6a4a", 6)
+    pig(c, 1550, 560, 1.3, glow=True)
+    for i in range(26):
+        a = -math.pi / 2 + (i - 13) * .1; r = 120 + (i * 37) % 200
+        ell(c, 1550 + math.cos(a) * r, 470 + math.sin(a) * r * .8, 13, 8); fill_line(c, C("e4a060"), 2, C("7a4320"))
+    coins(c, 1050, 1800, 880, 1000, 120, 3, 13)
+    (mx, pm), (ox, po) = A.hug_pair(820, 640, 1000, HT["MOM"], HT["OWEN"], 1.)
+    ch(c, "MOM", mx, 1000, **pm); ch(c, "OWEN", ox, 1000, **po)
+    ch(c, "ROSIE", 960, 1000, **A.merge(A.cheer(.2, -1), emo="laughcry"))
+    sb(c, "We're okay. We're really okay.", 760, 300, (760, 560), 42)
+
+
+def k08(c):   # FAME → Lily hands back the diamond
+    grad(c, 0, 0, W, 640, "ffcf9a", "ffe9cc"); grad(c, 0, 640, W, 440, "c9b8a0", "a8987e")
+    box(c, 300, 80, 1320, 640, "f3c9a8", 10); box(c, 300, 80, 1320, 110, "c25a4a", 10); txt(c, "ALVAREZ BAKERY", 960, 158, 64, "fff4e0")
+    box(c, 860, 260, 200, 460, "8a5a3a", 6); box(c, 700, 720, 520, 60, "b8a890", 4)
+    ch(c, "LILY", 1060, 990, **A.refuse(0, -1))
+    c.arc(890, 828, 16, 0, 7); fill_line(c, C("bfefff"), 3, C("2a6a8a"))
+    ch(c, "OWEN", 760, 1000, **A.merge(A.offer(1, -.55, .3), emo="shock", mouth=.3))
+    box(c, 1500, 820, 220, 140, "222222", 12); txt(c, "PENNY BOY", 1610, 880, 30, "ffd24a"); txt(c, "9.1M views", 1610, 925, 28, "ffffff")
+    sb(c, "I liked the pennies better.", 1180, 400, (1080, 620), 42)
+
+
+def k09(c):   # HELICOPTER: money snow, dancing crowd, price tags flip
+    grad(c, 0, 0, W, 700, "7fc8ff", "e0f4ff")
+    for i, x in enumerate(range(0, W, 230)): box(c, x, 330 - (i % 3) * 50, 220, 500, ["f2c6a0", "cfe0b0", "e6b8c8", "b8d0e8"][i % 4], 6)
+    box(c, 1150, 380, 260, 70, "ffffff", 8); txt(c, "TV  $499", 1280, 430, 40, "222222")
+    c.move_to(1170, 400); c.line_to(1390, 440); c.set_source_rgb(*C("e02a2a")); c.set_line_width(6); c.stroke(); txt(c, "$998", 1280, 500, 48, "e02a2a")
+    grad(c, 0, 820, W, 260, "b0aaa0", "8e887e")
+    ell(c, 520, 140, 200, 75); fill_line(c, C("e8e8f0"), 4, C("2a2630")); box(c, 360, 60, 330, 12, "333333", 4, None); box(c, 700, 130, 230, 20, "e8e8f0", 6)
+    box(c, 430, 115, 120, 60, "9fd8ff", 20)
+    ch(c, "OWEN", 480, 230, .35, **A.throw_money(.2, 1))
+    rnd = random.Random(8)
+    for _ in range(130):
+        x, y = rnd.uniform(0, W), rnd.uniform(150, 950); c.save(); c.translate(x, y); c.rotate(rnd.uniform(-1, 1))
+        box(c, -22, -10, 44, 20, "8fd08a", 2, "3a7a3a"); c.restore()
+    crowd(c, 60, 1880, 1080, rows=2, s=.62, seed=12, cheer=True)
+
+
+def k10(c):   # THE LIE: dusk bakery step, full jug, Owen with bike
+    grad(c, 0, 0, W, 640, "c98aa8", "f0b890"); grad(c, 0, 640, W, 440, "9a8a90", "7a6a72")
+    box(c, 300, 80, 1320, 640, "d9a890", 10); box(c, 300, 80, 1320, 110, "9a4a40", 10); txt(c, "ALVAREZ BAKERY", 960, 158, 64, "f0e0d0")
+    box(c, 420, 280, 380, 280, "8aa0b8", 8); txt(c, "BREAD $40", 610, 440, 44, "c02a2a")
+    box(c, 860, 260, 200, 460, "6a4a3a", 6); box(c, 760, 720, 420, 60, "a8988a", 4)
+    ch(c, "LILY", 960, 1000, emo="sad", sit=True, look=(.7, -.2), **LAP)
+    box(c, 1080, 640, 70, 100, "fff59a", 10)
+    bike(c, 1500, 1030, 1.1)
+    ch(c, "OWEN", 1340, 1030, **A.look_down_shame(-1))
+    sb(c, "People say it's because of you. Is it?", 720, 380, (900, 620), 38, 520)
+    c.new_path(); c.arc(1700, 300, 14, 0, 7); c.set_source_rgb(1, .95, .7); c.fill()
+
+
+def k11(c):   # FIGHT: bike shop, $2,000 tag, both shouting
+    room(c, "d9e4ec", "9a9488", 870)
+    box(c, 140, 120, 760, 520, "bfe0ff", 8); bike(c, 520, 560, 1.6, "e02a2a"); box(c, 600, 330, 200, 80, "ffffff", 8); txt(c, "$2,000", 700, 385, 52, "e02a2a")
+    txt(c, "PINEWOOD BIKES", 1380, 150, 60, "2a2a40")
+    ch(c, "KAI", 1300, 1000, **A.shout(.1, -1, at=True))
+    c.arc(1205, 815, 16, 0, 7); fill_line(c, C("d8d8e0"), 3, C("2a2630"))
+    ch(c, "OWEN", 900, 1000, **A.shout(.3, 1))
+    sb(c, "I don't want ten bikes! I wanted MY bike!", 1340, 330, (1300, 600), 40, 560)
+
+
+def k12(c):   # VILLAIN: Penny Bread sign, Grandma's box, Lily's fury, bodyguards
+    grad(c, 0, 0, W, 640, "bfe0ff", "eaf6ff"); grad(c, 0, 640, W, 440, "c9c4b8", "a8a296")
+    box(c, 300, 80, 1320, 640, "f3c9a8", 10); box(c, 300, 80, 1320, 110, "3a3a48", 10); txt(c, "PENNY BREAD", 960, 158, 70, "ffd24a")
+    box(c, 860, 260, 200, 460, "8a5a3a", 6)
+    ch(c, "GRANDMA", 1040, 1010, emo="sad", look=(-.6, .7), hold="box")
+    ch(c, "LILY", 760, 1000, **A.fists_clenched(.2, 1))
+    ch(c, "OWEN", 1500, 990, .95, **A.arms_crossed(-1, "neutral"))
+    ch(c, "GUARD", 1340, 980, **A.arms_crossed(-1, "neutral")); ch(c, "GUARD", 1700, 980, **A.arms_crossed(-1, "neutral"))
+    sb(c, "That was hers. Fifty years. You didn't even ask.", 640, 360, (740, 640), 38, 520)
+
+
+def k13(c):   # CRUEL LINE: checkout, Mom puts back the milk, Owen shouts
+    room(c, "f0f2ea", "c8cfc8", 860)
+    for x in range(80, 1880, 300): box(c, x, 140, 240, 440, "e8e0d0", 4); [box(c, x + 10, y, 220, 14, "b0a898", 2, None) for y in (240, 360, 480)]
+    box(c, 120, 700, 920, 160, "4a5a6a", 8); box(c, 200, 600, 120, 100, "ffffff", 6); txt(c, "MILK", 260, 660, 30, "2a6ad0")
+    ch(c, "MOM", 520, 1000, emo="sad", look=(-.6, .5), face=-.3, reach={"l": (-.46, -.62)})
+    ch(c, "ROSIE", 820, 1000, **A.merge(A.recoil(1), look=(.9, -.4)))
+    ch(c, "OWEN", 1350, 1000, **A.shout(.2, -1, at=True))
+    box(c, 1110, 640, 90, 40, "8fd08a", 3, "3a7a3a")
+    sb(c, "You were the one who was always broke!", 1300, 330, (1330, 600), 40, 540)
+
+
+def k14(c):   # AVALANCHE: penny wave on Main Street, digging, pink sleeve
+    grad(c, 0, 0, W, 600, "ffc890", "ffe8c8"); grad(c, 0, 600, W, 480, "a09a90", "807a70")
+    box(c, 900, 100, 960, 560, "8a8e98", 6); txt(c, "BOWLING", 1600, 170, 40, "ffffff")
+    box(c, 1100, 300, 420, 360, "2a2a30", 4)
+    pile(c, 1000, 1020, 1900, 520, 11)
+    for x in (260, 560): box(c, x, 760, 220, 90, "e05a4a", 20)
+    ch(c, "OWEN", 840, 1010, **A.dig(.1, 1))
+    box(c, 990, 800, 46, 30, "e574a4", 8); c.arc(1040, 815, 14, 0, 7); c.set_source_rgb(*C("1b1820")); c.fill()
+    ch(c, "FIRE", 1300, 1020, **A.dig(.45, -1))
+    ch(c, "FIRE", 600, 1030, **A.dig(.7, 1))
+    txt(c, "6:09 AM", 200, 120, 60, "7a2a10")
+
+
+def k15(c):   # ALONE: night, top of the pile, one lamp, crying with the paper cup
+    grad(c, 0, 0, W, H, "0e1430", "1a2040")
+    pile(c, 960, 1100, 2400, 700, 13, night=True)
+    warmglow(c, 1060, 330, 420, .55)
+    box(c, 1140, 230, 8, 180, "222222", 2, None); ell(c, 1144, 220, 40, 22); fill_line(c, C("ffe7a0"), 3)
+    ch(c, "OWEN", 960, 520, **A.kneel_cry(.2, 1))
+    box(c, 900, 505, 40, 50, "fff59a", 6)
+    for x, y in ((200, 140), (500, 80), (1500, 120), (1780, 220), (1300, 60)): c.arc(x, y, 3, 0, 7); c.set_source_rgb(1, 1, 1); c.fill()
+
+
+def k16(c):   # CLIMAX: hammer over pig, Kai holds the hoodie, crowd at the doors, countdown
+    grad(c, 0, 0, W, H, "1a2040", "2a3050")
+    box(c, 60, 360, 420, 600, "ffe7b0", 4); crowd(c, 70, 470, 960, rows=3, s=.45, seed=31)
+    ch(c, "MOM", 140, 960, .85, **A.merge(A.hands_on_head(0, 1, "scared"), look=(.9, -.6))); ch(c, "ROSIE", 300, 960, .9, **A.reach_up(1, "sad", -.95))
+    ch(c, "LILY", 420, 960, .85, emo="sad", look=(.9, -.5))
+    pile(c, 1150, 1120, 1600, 900, 17, night=True)
+    warmglow(c, 1150, 230, 400, .5)
+    pig(c, 1250, 230, .9, glow=True)
+    r = draw_char(c, CAST["OWEN"], 1120, 300, HT["OWEN"] * .7, A.hammer_overhead(0., 1), .3)
+    hx_, hy_ = r["hands"]["r"]; box(c, hx_ - 8, hy_ - 90, 16, 110, "6a4a2e", 3); box(c, hx_ - 40, hy_ - 120, 80, 36, "444444", 6)
+    ch(c, "KAI", 1000, 380, .7, **A.grab_collar(1000, 1120, 380, HT["KAI"] * .7, HT["OWEN"] * .7))
+    box(c, 1520, 40, 360, 100, "141414", 10, "ff4040"); txt(c, "23:59:50", 1700, 115, 60, "ff5050")
+    sb(c, "I don't want it.", 760, 160, (1060, 220), 46)
+
+
+def k17(c):   # AFTER: spring lemonade stand, real pennies, blush both
+    grad(c, 0, 0, W, 560, "9fe0ff", "e6f8ff"); grad(c, 0, 560, W, 520, "d8cfc0", "b8ac98")
+    box(c, 300, 120, 1320, 640, "f3c9a8", 10); box(c, 300, 120, 1320, 120, "c25a4a", 10); txt(c, "ALVAREZ BAKERY", 960, 205, 72, "fff4e0")
+    for x, y in ((180, 120), (1760, 160), (240, 400), (1700, 420)): c.new_path(); c.arc(x, y, 60, 0, 7); c.set_source_rgba(1, .75, .85, .9); c.fill()
+    box(c, 860, 330, 180, 430, "8a5a3a", 6)
+    ch(c, "LILY", 1190, 880, **A.merge(A.nervous(.6, -1), look=(-.7, .1)))
+    box(c, 980, 790, 420, 200, "fff2a0", 8); box(c, 1000, 880, 380, 60, "ffe24a", 8); txt(c, "LEMONADE 50¢", 1190, 924, 40, "c05a00")
+    coins(c, 1040, 1160, 770, 790, 14, 4, 10)
+    ch(c, "OWEN", 760, 1000, **A.merge(A.offer(1, -.6, .36), emo="blush"))
+    ch(c, "GRANDMA", 560, 980, .9, **A.merge(A.clap(.3, 1), emo="smile"))
+    sb(c, "Fifty pennies. Bold.", 1290, 470, (1210, 560), 34)
+
+
+PANELS = [
+    ("c01", "Hook — 23:58, penny mountain cracks the walls", "qorxu, gərginlik", k01),
+    ("c02", "Night kitchen — Mom hides the Final Notice", "sakit narahatlıq, sevgi", k02),
+    ("c03", "6:00 — counting under the blanket", "heyrət, pıçıltılı gülüş", k03),
+    ("c04", "Lily's lemonade — 'Bold.'", "crush, qızarma", k04),
+    ("c05", "Bank — 40 min of counting pennies", "zəfər, komediya", k05),
+    ("c06", "Rent paid — Mom cries on the wheel", "incə qürur, sevinc göz yaşı", k06),
+    ("c07a", "Day 24 — bedroom falls into the kitchen", "şok, Mom-un qorxusu", k07a),
+    ("c07b", "Garage — pig fountain, family hug", "gülə-gülə ağlamaq, xoşbəxtlik zirvəsi", k07b),
+    ("c08", "Lily gives the diamond back", "qürur → incik, çaşqın", k08),
+    ("c09", "Helicopter — money snow, prices flip", "eyforiya → gizli qorxu", k09),
+    ("c10", "Dusk bakery — 'Is it?' 'No.'", "yalan, günah hissi", k10),
+    ("c11", "Bike shop — Kai shouts, rings the bell", "hirs, qışqırıq", k11),
+    ("c12", "Penny Bread — Grandma carries her box", "soyuq Owen, Lily-nin qəzəbi", k12),
+    ("c13", "Checkout — the cruel line", "yorğun sevgi → hirs → utanc", k13),
+    ("c14", "Avalanche — digging for Rosie", "dəhşət, çılğın qazma", k14),
+    ("c15", "Alone on a billion — the paper cup", "tənhalıq, ağlamaq", k15),
+    ("c16", "11:59:50 — 'I don't want it.'", "suspens, Kai-nin sədaqəti", k16),
+    ("c17", "Spring — real pennies, 'Bold.'", "isti, şirin-acı, romantik son", k17),
+]
+
+
+CAM = dict(c01=(960, 470, 1.25), c02=(1080, 640, 1.55), c03=(960, 700, 1.7), c04=(980, 760, 1.6), c05=(960, 680, 1.45),
+           c06=(760, 560, 1.55), c07a=(900, 600, 1.2), c07b=(760, 760, 1.75), c08=(930, 780, 1.75), c10=(1120, 760, 1.5),
+           c11=(1080, 760, 1.6), c12=(1120, 770, 1.4), c13=(940, 760, 1.4), c14=(950, 790, 1.45), c15=(960, 470, 1.9),
+           c17=(960, 790, 1.65))
+
+
+def render(fn, scale=1 / 3, sid=None):
+    sf = I.surf(W, H); c = cairo.Context(sf); c.set_source_rgb(1, 1, 1); c.paint()
+    cx, cy, z = CAM.get(sid, (W / 2, H / 2, 1.))
+    cx = min(max(cx, W / 2 / z), W - W / 2 / z); cy = min(max(cy, H / 2 / z), H - H / 2 / z)
+    c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-cx, -cy)
+    fn(c)
+    im = I.to_pil(sf).convert("RGB")
+    return im.resize((int(W * scale), int(H * scale)), Image.LANCZOS)
+
+
+def sheet(cols=3):
+    pw, ph, cap, g = 640, 360, 62, 14
+    rows = math.ceil(len(PANELS) / cols)
+    S = Image.new("RGB", (cols * pw + (cols + 1) * g, 70 + rows * (ph + cap + g) + g), "#1c1c22")
+    d = ImageDraw.Draw(S)
+    fb = ImageFont.truetype(os.path.expanduser("~/.local/share/fonts/NunitoHeavy.ttf"), 22)
+    fs = ImageFont.truetype(os.path.expanduser("~/.local/share/fonts/Nunito.ttf"), 19)
+    d.text((g, 18), "MONEY DOUBLED — storyboard v2 (acting library) (one keyframe per scene; rough sets, final cast look)", fill="#ffffff", font=fb)
+    for i, (sid, title, emo, fn) in enumerate(PANELS):
+        r, col = divmod(i, cols); x = g + col * (pw + g); y = 70 + r * (ph + cap + g)
+        S.paste(render(fn, sid=sid), (x, y))
+        d.text((x + 4, y + ph + 6), f"{sid}  {title}", fill="#ffffff", font=fb)
+        d.text((x + 4, y + ph + 34), f"EMO: {emo}".replace("→", "->"), fill="#ffcf6a", font=fs)
+    S.save(f"{O}/storyboard.jpg", quality=90)
+    return S.size
+
+
+if __name__ == "__main__":
+    only = sys.argv[1:]
+    if only:
+        for sid, _, _, fn in PANELS:
+            if sid in only: render(fn, .5, sid).save(f"{O}/sb_{sid}.jpg", quality=90)
+    else:
+        print(sheet())
+27:def rrect(c, x, y, w, h, r):
+33:def fill_line(c, col, lw, line_col=None, a=1.):
+38:def ell(c, x, y, rx, ry, rot=0.):
+375:def _leg(c, ch, hip, ang, Hs, lw, side, sit=False):
+377:    th, sh_ = ang; L1, L2 = (.035 if sit else .162) * Hs, .162 * Hs
+383:def _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+388:    c.move_to(*(kn if sit else hip)); c.line_to(*kn); c.line_to(*an)
+395:    if sit:                                            # thigh points at the camera: show it as a knee ellipse
+421:def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+436:    sit = p.get("sit", False); drop = .127 * Hs if sit else 0.               # front-view sitting: upper body drops onto the seat
+547:    if sit: legs()
+-rw-rw-r-- 1 rasul rasul 831827 Dec 10 15:21 longform25/money/out/storyboard.jpg
+
+exec
+/bin/bash -lc "sed -n '421,455p;510,545p' longform25/ifn/ifnlib.py; rg -n 'grade_night|def bake' longform25/{ifn/test_night,invisible/isets}.py; rg -n 'sit|LAP' longform25/ifn/{acting,ifnlib}.py | tail -15; python3 -c 'import cairo,PIL'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+    """Draw at floor point (x, y) with standing height Hs.
+
+    A hold pose (phone, phone_out, box, cup, book) overrides the carrying
+    arm angles. Motion poses also support floor-relative ankle and hand
+    targets. The returned hands mapping keeps the l/r keys.
+    """
+    p = p or {}; lw = max(.65, Hs * .0042)
+    yaw = p.get("motion_yaw")
+    floor_x, floor_y = x, y
+    y += p.get("bob", 0.)
+    if yaw is not None:
+        x += Hs * p.get("root_x", 0.)
+        y += Hs * p.get("root_y", 0.)
+    D = .30 * Hs * p.get("headk", 1.); R = D / 2
+    sit = p.get("sit", False); drop = .127 * Hs if sit else 0.               # front-view sitting: upper body drops onto the seat
+    feet = y; y = y + drop; hip_y = y - .36 * Hs; top_y = y - Hs + D - .015 * Hs   # measured: hem at .36 H above the floor
+    f = p.get("face", 0.) if yaw is None else math.sin(yaw)
+    width = 1. if yaw is None else .62 + .38 * abs(math.cos(yaw))
+    front_detail = 1. if yaw is None else ease((math.cos(yaw) + .08) / .62)
+    # contact shadow
+    c.save(); c.translate(x if yaw is None else floor_x, (feet if yaw is None else floor_y) + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
+    g.add_color_stop_rgba(0, 0, 0, 0, .28); g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .2 * Hs, 0, 7); c.fill(); c.restore()
+    hx, hy = x + p.get("hx", 0.) + p.get("head_x", 0.) * Hs, y - Hs + R
+    _hair(c, ch, hx, hy, R, f, front=False)
+    # legs
+    hipsp = .057 * Hs
+    legs = lambda: (_leg(c, ch, (x - hipsp, hip_y), p.get("ll", (0, 0)), Hs, lw, -1 if f <= 0 else 1, sit),
+                    _leg(c, ch, (x + hipsp, hip_y), p.get("rl", (0, 0)), Hs, lw, 1 if f >= 0 else -1, sit))
+    if yaw is not None:
+        order = _limb_order(yaw)
+        ankles = p.get("ankles") or _rest_ankles(yaw)
+
+        def legs():
+            for label in order:
+        local = _rotate_at(hand, (x, hip_y), -lean)
+        sign = p.get("elbow", {}).get(label, -1 if label == "r" else 1)
+        elbow = _joint(shoulder, local, .157 * Hs, sign)
+        wrist = tuple(a + .11 * (b - a) for a, b in zip(local, elbow))
+        _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, front)
+        if label == p.get("grip"):
+            px, py = p["prop_center"]
+            c.save(); c.translate(*local); c.rotate(-lean)
+            _prop_shape(c, hold, px * Hs, py * Hs, Hs * p.get("prop_scale", 1.), 1, lw)
+            c.restore()
+        _mitten(c, ch, *local, Hs, 0, grip=label == p.get("grip"))
+        return hand
+
+    if "l" in arms_behind: hands["l"] = arm("l", shL, la, False)
+    if "r" in arms_behind: hands["r"] = arm("r", shR, ra, False)
+    # hoodie body
+    bot = hip_y + .02 * Hs
+    c.new_path(); c.move_to(x - tw_top / 2, top_y + .05 * Hs)
+    c.curve_to(x - tw_top / 2, top_y, x - tw_top * .3, top_y - .005 * Hs, x, top_y - .005 * Hs)
+    c.curve_to(x + tw_top * .3, top_y - .005 * Hs, x + tw_top / 2, top_y, x + tw_top / 2, top_y + .05 * Hs)
+    c.line_to(x + tw_bot / 2, bot - .02 * Hs); c.curve_to(x + tw_bot / 2, bot, x + tw_bot / 2 - .02 * Hs, bot, x + tw_bot / 2 - .03 * Hs, bot)
+    c.line_to(x - tw_bot / 2 + .03 * Hs, bot); c.curve_to(x - tw_bot / 2 + .02 * Hs, bot, x - tw_bot / 2, bot, x - tw_bot / 2, bot - .02 * Hs)
+    c.close_path()
+    g = cairo.LinearGradient(x - tw_bot / 2, 0, x + tw_bot / 2, 0)
+    g.add_color_stop_rgb(0, *dark(ch.top, .14))
+    g.add_color_stop_rgb(.31, *mix(ch.top, (1, 1, 1), .105))
+    g.add_color_stop_rgb(.69, *ch.top); g.add_color_stop_rgb(1, *dark(ch.top, .19))
+    c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(ch.top, .35)); c.set_line_width(lw); c.stroke()
+    # hem band + pocket
+    c.new_path(); c.move_to(x - tw_bot / 2 + lw, bot - .025 * Hs); c.line_to(x + tw_bot / 2 - lw, bot - .025 * Hs)
+    c.set_source_rgba(*dark(ch.top, .3), .7); c.set_line_width(lw); c.stroke()
+    pk_t, pk_b = bot - .13 * Hs, bot - .058 * Hs
+    c.new_path(); c.move_to(x - tw_bot * .30, pk_t + .012 * Hs)
+    c.curve_to(x - tw_bot * .15, pk_t - .005 * Hs, x + tw_bot * .15, pk_t - .005 * Hs,
+               x + tw_bot * .30, pk_t + .012 * Hs)
+    c.line_to(x + tw_bot * .24, pk_b); c.line_to(x - tw_bot * .24, pk_b)
+longform25/ifn/test_night.py:37:def grade_night(im):
+longform25/ifn/test_night.py:57:    im = vignette(grade_night(to_pil(sf).convert("RGB")), .42); im.save(os.path.join(OUT, "test_night.png"))
+longform25/ifn/ifnlib.py:380:    return _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit)
+longform25/ifn/ifnlib.py:383:def _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+longform25/ifn/ifnlib.py:388:    c.move_to(*(kn if sit else hip)); c.line_to(*kn); c.line_to(*an)
+longform25/ifn/ifnlib.py:395:    if sit:                                            # thigh points at the camera: show it as a knee ellipse
+longform25/ifn/ifnlib.py:418:LAP = {"la": (.0, .5), "ra": (.0, -.5)}              # seated hands resting in the lap
+longform25/ifn/ifnlib.py:436:    sit = p.get("sit", False); drop = .127 * Hs if sit else 0.               # front-view sitting: upper body drops onto the seat
+longform25/ifn/ifnlib.py:448:    legs = lambda: (_leg(c, ch, (x - hipsp, hip_y), p.get("ll", (0, 0)), Hs, lw, -1 if f <= 0 else 1, sit),
+longform25/ifn/ifnlib.py:449:                    _leg(c, ch, (x + hipsp, hip_y), p.get("rl", (0, 0)), Hs, lw, 1 if f >= 0 else -1, sit))
+longform25/ifn/ifnlib.py:470:    if not sit: legs()
+longform25/ifn/ifnlib.py:547:    if sit: legs()
+longform25/ifn/ifnlib.py:670:def sit_down(k):
+longform25/ifn/ifnlib.py:684:    """Rise from the same chair and planted feet as sit_down."""
+longform25/ifn/ifnlib.py:686:    pose = sit_down(1 - ease((k - .12) / .78))
+longform25/ifn/ifnlib.py:732:    The phone switches owners while both hands are on opposite edges.
+longform25/ifn/acting.py:280:    """Hug two characters of ANY height (parent + child). Returns (pose_a, pose_b) and the x positions to draw them at.
+
+exec
+/bin/bash -lc "sed -n '37,54p' longform25/ifn/test_night.py; sed -n '375,416p;450,470p' longform25/ifn/ifnlib.py; tail -38 longform25/invisible/isets.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def grade_night(im):
+    im = ImageEnhance.Color(im).enhance(.62); im = ImageEnhance.Brightness(im).enhance(.62)
+    w, h = im.size; import numpy as np
+    a = np.array(im).astype(np.float32); yy, xx = np.mgrid[0:h, 0:w]
+    pool = np.exp(-(((xx - 420) / 520) ** 2 + ((yy - 300) / 420) ** 2))                     # warm lamp pool
+    a[..., 0] *= 1 + .55 * pool; a[..., 1] *= 1 + .4 * pool; a[..., 2] *= 1 + .15 * pool
+    a[..., 2] = a[..., 2] * 1.08 + 6                                                             # navy cast
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+def main():
+    bg = surf(W, H); room(cairo.Context(bg))
+    sf = from_pil(to_pil(bg).convert("RGB").filter(ImageFilter.GaussianBlur(9))); c = cairo.Context(sf)   # emotional close-up: bg sigma ~9
+    c.save(); c.translate(960, 1080); c.scale(1.45, 1.45); c.translate(-960, -1080)
+    couch(c)
+    MOM = Ch("MOM", "4f9a96", hair="bun", hair_col="5a3a24")
+    SIS = Ch("SIS", "8a63b0", hair="buns", hair_col="6a4028")
+    draw_char(c, MOM, 830, 1010, 560, {"sit": True, "face": .45, "look": (.7, .2), "emo": "sad", **LAP})
+def _leg(c, ch, hip, ang, Hs, lw, side, sit=False):
+    """tube leg + sneaker; ang = (thigh, shin) radians from straight down; sit = front-view seated (thigh foreshortened)"""
+    th, sh_ = ang; L1, L2 = (.035 if sit else .162) * Hs, .162 * Hs
+    kn = (hip[0] + math.sin(th) * L1, hip[1] + math.cos(th) * L1)
+    an = (kn[0] + math.sin(th + sh_) * L2, kn[1] + math.cos(th + sh_) * L2)
+    return _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit)
+
+
+def _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+    pants = dark(ch.pants, shade)
+    shoes = dark(ch.shoes, shade)
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.new_path()
+    c.move_to(*(kn if sit else hip)); c.line_to(*kn); c.line_to(*an)
+    c.set_source_rgb(*dark(pants, .53)); c.set_line_width(.061 * Hs + 2 * lw); c.stroke_preserve()
+    g = cairo.LinearGradient(min(hip[0], kn[0], an[0]) - .031 * Hs, 0,
+                             max(hip[0], kn[0], an[0]) + .031 * Hs, 0)
+    g.add_color_stop_rgb(0, *mix(pants, (1, 1, 1), .12))
+    g.add_color_stop_rgb(.57, *pants); g.add_color_stop_rgb(1, *dark(pants, .27))
+    c.set_source(g); c.set_line_width(.061 * Hs); c.stroke()
+    if sit:                                            # thigh points at the camera: show it as a knee ellipse
+        ell(c, kn[0], kn[1] - .01 * Hs, .04 * Hs, .036 * Hs); fill_line(c, mix(pants, (1, 1, 1), .06), lw)
+    # sneaker: rounded slab, toe toward `side`
+    sw, shh = .12 * Hs, .052 * Hs
+    x0 = an[0] - sw / 2 + side * sw * .18
+    base = an[1] + shh * .68
+    c.new_path(); c.move_to(x0, base - shh * .22)
+    c.curve_to(x0, base - shh * 1.12, x0 + sw, base - shh * 1.12, x0 + sw, base - shh * .22)
+    c.curve_to(x0 + sw, base + shh * .1, x0, base + shh * .1, x0, base - shh * .22)
+    c.close_path()
+    leather = cairo.LinearGradient(0, base - shh, 0, base)
+    leather.add_color_stop_rgb(0, *mix(shoes, (1, 1, 1), .48))
+    leather.add_color_stop_rgb(1, *dark(shoes, .14))
+    c.set_source(leather); c.fill_preserve(); c.set_source_rgb(*C("494451")); c.set_line_width(lw); c.stroke()
+    c.new_path(); c.move_to(x0 + sw * .1, an[1] + shh * .3); c.line_to(x0 + sw * .9, an[1] + shh * .3)
+    c.set_source_rgba(.72, .70, .74, 1); c.set_line_width(lw); c.stroke()
+    if ch.laces:
+        for j in range(3):
+            c.new_path(); c.move_to(an[0] - sw * .18, an[1] - shh * .18 + j * shh * .16); c.line_to(an[0] + sw * .18, an[1] - shh * .18 + j * shh * .16)
+            c.set_source_rgb(*ch.laces); c.set_line_width(lw * 1.2); c.stroke()
+    return an
+
+    if yaw is not None:
+        order = _limb_order(yaw)
+        ankles = p.get("ankles") or _rest_ankles(yaw)
+
+        def legs():
+            for label in order:
+                side = -1 if label == "l" else 1
+                far = label == order[0]
+                hip = (x + side * .057 * Hs * math.cos(yaw), hip_y)
+                dx, dy = ankles[label]
+                ankle = (floor_x + dx * Hs, floor_y + dy * Hs)
+                bend = f + side * (1 - abs(f)) * .30
+                knee = _joint(hip, ankle, .162 * Hs, bend)
+                if "seat_contact" in p:
+                    # As the thighs settle, put the knees over the planted
+                    # ankles and at the same height as the supported hips.
+                    knee = _between(knee, (ankle[0], hip_y), p["seat_contact"])
+                toe = side * math.cos(yaw) * (1 - abs(f)) + f
+                _leg_shape(c, ch, hip, knee, ankle, Hs, lw, toe,
+                           shade=.21 * abs(f) if far else 0.)
+    if not sit: legs()
+
+
+def maple_street_night_blank(c, w, h):
+    neighborhood(c, w, h, True)
+    street_light(c, 2235, 1060, True)
+    distant_audience(c, 73)
+    crowd(c, 116, 30, back=979, front=1095, height=110, night=True)
+    for x in (12, 571, 1129, 1688, 2246):
+        barrier(c, x, 1106, 554)
+    van(c, 445, 1100, 1, True)
+    for x in (1441, 1796):
+        box(c, x, 910, 23, 194, "797180", 3)
+    poly(c, [(1340, 1100), (1871, 1100), (1931, 1166), (1268, 1166)], "877077")
+    box(c, 1268, 1166, 663, 52, "654d61", 5)
+    for x in (1278, 1927):
+        box(c, x, 1026, 83, 112, "454555", 7)
+        oval(c, x+41, 1081, 26, 26, "5d5a6a")
+    oval(c, 1566, STAGE_Y, 46, 11, "4e464e")
+    line(c, [(1566, STAGE_Y), (1566, 985), (1603, 954)], C("443f50"), 8)
+    box(c, 1582, 944, 54, 17, "666174", 8)
+    for x in (1196, 2036):
+        line(c, [(x, 1080), (x, 775)], C("615969"), 8)
+        box(c, x-25, 754, 50, 26, "ffd17d", 4)
+        halo(c, x, 772, 179, "ffc173", .27)
+
+
+def maple_street_night(c, w, h, value="00:59"):
+    maple_street_night_blank(c, w, h)
+    countdown_screen(c, value)
+
+
+SET_NAMES = (
+    "park_kitchen", "park_kitchen_night", "park_living", "park_living_tv", "park_living_night", "park_living_tv_night",
+    "leo_room", "guest_room", "maple_museum", "maple_street_day", "maple_street_night",
+)
+SETS.update({name: globals()[name] for name in SET_NAMES})
+SETS.update(kitchen_base=kitchen_base, kitchen_night_base=kitchen_night_base,
+            maple_street_night_blank=maple_street_night_blank)
+
+exec
+/bin/bash -lc "cat > longform25/ifn/sets_kit.py <<'PY'
+\"\"\"Reusable IFNation sets in world pixels. Treat cached bake images as read-only.
+
+Stand marks are shoe contact points. Seats are cushion-top centers. Surfaces
+are top edges, and hand points are suggested prop contacts. Coordinates are
+shared by the drawing and blocking code.
+\"\"\"
+from functools import lru_cache
+import math
+import random
+
+import cairo
+from PIL import ImageFilter
+
+import ifnlib as I
+
+PX_PER_METRE = 560 / 2.1
+W, H = 2400, 1350
+FLOOR = 1120
+SEAT = round(.45 * PX_PER_METRE)
+TABLE = round(.75 * PX_PER_METRE)
+COUNTER = round(.90 * PX_PER_METRE)
+TIMES = (\"day\", \"dusk\", \"night\")
+
+
+def marks(stand, seats, tops, hands, door, floor=FLOOR):
+    return dict(floor_y=floor, stand={key: (x, floor) for key, x in stand.items()},
+                seats=seats, tops=tops, hands=hands, door_x=door)
+
+
+MARKS = {
+    \"kitchen\": marks(dict(left=310, mother=1170, child=1510, right=1810),
+                     dict(chair=(1170, FLOOR-SEAT), spare=(2010, FLOOR-SEAT)),
+                     dict(table=FLOOR-TABLE, counter=1000-COUNTER),
+                     dict(calculator=(1325, 893), notice=(414, 660)), 2190),
+    \"bedroom\": marks(dict(left=760, right=1510), dict(bed=(1110, 975), stool=(1870, FLOOR-SEAT)),
+                     dict(desk=FLOOR-TABLE), dict(clock=(1740, 892)), 2170),
+    \"bakery\": marks(dict(left=685, center=1050, seller=1480, right=1930),
+                    dict(bench=(1010, FLOOR-SEAT)), dict(stand=FLOOR-210),
+                    dict(cup=(1575, 868), jug=(1718, 858)), 1040),
+    \"bank\": marks(dict(customer=830, teller=1510), dict(bench=(400, FLOOR-SEAT)),
+                  dict(counter=FLOOR-COUNTER), dict(tray=(1215, 866)), 2030),
+    \"bike_shop\": marks(dict(left=1030, right=1460), dict(stool=(1890, FLOOR-SEAT), display_saddle=(554, 809)),
+                       dict(workbench=FLOOR-COUNTER), dict(bell=(1970, 833)), 2200),
+    \"grocery_checkout\": marks(dict(left=950, center=1280, right=1760), dict(stool=(2020, FLOOR-SEAT)),
+                              dict(belt=FLOOR-COUNTER), dict(milk=(729, 828)), 2160),
+    \"main_street\": marks(dict(left=740, center=1130, right=1550), dict(bench=(470, FLOOR-SEAT)),
+                         {}, dict(call_button=(2025, 775)), 1890),
+    \"warehouse\": marks(dict(left=765, center=1200, right=1620), dict(bench=(375, FLOOR-SEAT)),
+                       dict(workbench=FLOOR-COUNTER), dict(switch=(701, 785)), 550),
+    \"garage\": marks(dict(left=820, center=1090, right=1760), dict(stool=(500, FLOOR-SEAT)),
+                    dict(workbench=FLOOR-COUNTER), dict(wrench=(1910, 866)), 2200),
+    \"studio\": marks(dict(left=975, right=1370), dict(sofa_left=(600, FLOOR-SEAT), sofa_right=(833, FLOOR-SEAT),
+                                                      host=(1660, FLOOR-SEAT)),
+                    dict(desk=FLOOR-TABLE), dict(mug=(1800, 881)), 2180),
+    \"car_interior\": marks(dict(aisle=1200, outside=1880), dict(driver=(945, 978), passenger=(1485, 978)),
+                          dict(dashboard=852), dict(wheel=(1045, 812), letter=(1100, 835)), 1780,
+                          floor=1068),
+    \"car_exterior\": marks(dict(left=520, right=1840), dict(bench=(2075, FLOOR-SEAT),
+                                                            driver=(1180, 838), passenger=(1050, 838)),
+                          {}, dict(handle=(1215, 836)), 1310),
+}
+SETS = list(MARKS)
+
+INK = \"34334a\"
+CREAM = \"fff3db\"
+WOOD = \"cd986e\"
+WALNUT = \"97634b\"
+TEAL = \"3f9388\"
+
+
+def box(c, x, y, w, h, color, r=8):
+    I.rrect(c, x, y, w, h, min(r, w/2, h/2))
+    finish(c, color)
+
+
+def oval(c, x, y, rx, ry, color):
+    I.ell(c, x, y, rx, ry)
+    finish(c, color)
+
+
+def finish(c, color, width=3):
+    rgb = I.C(color)
+    I.fill_line(c, rgb, width, I.mix(rgb, I.C(INK), .44))
+
+
+def poly(c, points, color):
+    c.move_to(*points[0])
+    for point in points[1:]:
+        c.line_to(*point)
+    c.close_path()
+    finish(c, color)
+
+
+def line(c, points, color, width=3):
+    c.move_to(*points[0])
+    for point in points[1:]:
+        c.line_to(*point)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.set_source_rgb(*I.C(color))
+    c.set_line_width(width)
+    c.stroke()
+
+
+def gradient(c, x, y, w, h, top, bottom):
+    paint = cairo.LinearGradient(0, y, 0, y+h)
+    paint.add_color_stop_rgb(0, *I.C(top))
+    paint.add_color_stop_rgb(1, *I.C(bottom))
+    c.rectangle(x, y, w, h)
+    c.set_source(paint)
+    c.fill()
+
+
+def label(c, text, x, y, size=32, color=INK):
+    c.select_font_face(\"Nunito\", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    c.set_font_size(size)
+    c.move_to(x-c.text_extents(text).x_advance/2, y)
+    c.set_source_rgb(*I.C(color))
+    c.show_text(text)
+
+
+def halo(c, x, y, rx, ry, color, strength):
+    c.save()
+    c.translate(x, y)
+    c.scale(rx, ry)
+    paint = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+    paint.add_color_stop_rgba(0, *I.C(color), strength)
+    paint.add_color_stop_rgba(1, *I.C(color), 0)
+    c.arc(0, 0, 1, 0, math.tau)
+    c.set_source(paint)
+    c.fill()
+    c.restore()
+
+
+def sky(c, x, y, w, h, tod):
+    top, bottom = dict(day=(\"87c8ed\", \"e6f6f0\"), dusk=(\"c7839d\", \"ffc58b\"),
+                       night=(\"141d48\", \"435481\"))[tod]
+    gradient(c, x, y, w, h, top, bottom)
+    if tod "'!= "day":
+        oval(c, x+w*.79, y+h*.22, h*.065, h*.065, "ffe3aa" if tod == "dusk" else "c3d6f5")
+    else:
+        for u, v in ((.21, .37), (.70, .27)):
+            for i in range(3):
+                oval(c, x+w*u+i*w*.045, y+h*v-(i%2)*h*.04, w*.06, h*.043, "f5fcf7")
+
+
+def room(c, wall, base, floor="d9ab80", seam=1000):
+    gradient(c, 0, 0, W, seam, wall, base)
+    gradient(c, 0, seam, W, H-seam, floor, "bd937f")
+    for x in range(-600, 3001, 230):
+        line(c, ((1200+(x-1200)*.65, seam), (x, H)), "b59078", 2)
+    for y in (1040, 1100, 1190, 1310):
+        line(c, ((0, y), (W, y)), "b59078", 2)
+    box(c, -8, seam-27, W+16, 27, CREAM, 2)
+    box(c, -8, 95, W+16, 16, base, 2)
+
+
+def window(c, x, y, w, h, tod, trim=CREAM, lit=True):
+    box(c, x-14, y-14, w+28, h+28, trim)
+    sky(c, x, y, w, h, tod)
+    if tod == "dusk" and lit:
+        halo(c, x+w/2, y+h*.84, w*.48, h*.47, "ffd286", .48)
+    box(c, x+w/2-6, y, 12, h, trim, 2)
+    box(c, x, y+h*.57, w, 12, trim, 2)
+    box(c, x-22, y+h, w+44, 17, trim)
+
+
+def door(c, x, ground=1000, color="a77b60", glass=False):
+    y = ground-560
+    box(c, x-123, y-13, 246, 573, CREAM, 5)
+    box(c, x-109, y, 218, 560, color, 5)
+    box(c, x-85, y+28, 170, 305, "98c7cf" if glass else color, 5)
+    box(c, x-85, y+370, 170, 158, color, 5)
+    oval(c, x+75, y+349, 11, 11, "eab86d")
+
+
+def shadow(c, x, y, w):
+    halo(c, x, y, w, 25, "554050", .25)
+
+
+def seat(c, x, y, ground=FLOOR, w=155, color=TEAL, back=True):
+    shadow(c, x, ground, w*.78)
+    for dx in (-w*.42, w*.32):
+        box(c, x+dx, y-8, w*.09, ground-y+8, WALNUT, 3)
+    if back:
+        box(c, x-w*.49, y-164, w*.98, 166, WALNUT, 15)
+        box(c, x-w*.43, y-157, w*.86, 127, color, 12)
+        line(c, ((x-w*.34, y-142), (x+w*.34, y-142)), "d6b4a1", 2)
+    box(c, x-w/2, y, w, 31, color, 11)
+
+
+def table(c, x, y, w, ground=FLOOR, color=WOOD):
+    shadow(c, x+w/2, ground, w*.62)
+    for dx in (22, w-62):
+        box(c, x+dx, y+12, 31, ground-y-12, WALNUT, 4)
+    box(c, x+16, y+20, w-32, 47, WALNUT, 5)
+    box(c, x, y, w, 26, color)
+
+
+def cabinet(c, x, top, w, ground, color, count=3):
+    box(c, x+10, top+14, w-20, ground-top-14, color, 5)
+    bay = (w-30)/count
+    for i in range(count):
+        left = x+15+i*bay
+        box(c, left, top+32, bay-9, ground-top-51, color, 6)
+        box(c, left+bay*.39, top+52, bay*.20, 9, WALNUT, 4)
+    box(c, x, top, w, 20, CREAM, 5)
+
+
+def plant(c, x, y, s=1):
+    for dx, dy, rx, color in ((-27, -67, 22, "579c74"), (29, -81, 24, "76af70"),
+                               (0, -111, 22, "8ab47b"), (-13, -94, 17, "619e79")):
+        line(c, ((x, y-34*s), (x+dx*s, y+dy*s)), "477e65", 4*s)
+        oval(c, x+dx*s, y+dy*s, rx*s, 25*s, color)
+    poly(c, [(x-37*s, y-49*s), (x+37*s, y-49*s), (x+26*s, y), (x-26*s, y)], "cb805f")
+    box(c, x-41*s, y-53*s, 82*s, 13*s, "e39472", 4)
+
+
+def cup(c, x, y, color="f7cf68", s=1):
+    poly(c, [(x-15*s, y-38*s), (x+15*s, y-38*s), (x+11*s, y), (x-11*s, y)], color)
+    oval(c, x, y-38*s, 15*s, 4*s, CREAM)
+
+
+def books(c, x, y, palette=("e5987a", "80aba3", "eac56f", "b492af")):
+    for i, color in enumerate(palette):
+        h = (74, 58, 82, 66)[i%4]
+        box(c, x+i*24, y-h, 23, h, color, 3)
+        line(c, ((x+i*24+4, y-15), (x+i*24+18, y-15)), CREAM, 2)
+
+
+def frame(c, x, y, w=140, h=130):
+    box(c, x, y, w, h, WALNUT, 4)
+    box(c, x+10, y+10, w-20, h-20, CREAM, 2)
+    oval(c, x+w*.69, y+h*.35, w*.11, h*.11, "f1b969")
+    poly(c, [(x+16, y+h-18), (x+w*.38, y+h*.37), (x+w*.57, y+h*.66),
+             (x+w*.74, y+h*.52), (x+w-16, y+h-18)], "75a89c")
+
+
+def clock(c, x, y):
+    oval(c, x, y, 46, 46, WALNUT)
+    oval(c, x, y, 38, 38, CREAM)
+    for i in range(12):
+        a = i*math.tau/12
+        oval(c, x+32*math.sin(a), y-32*math.cos(a), 1.7, 1.7, INK)
+    line(c, ((x-14, y-10), (x, y), (x+5, y-25)), INK, 4)
+
+
+def pendant(c, x, y, tod):
+    line(c, ((x, 0), (x, y-28)), INK, 5)
+    poly(c, [(x-34, y-42), (x+34, y-42), (x+67, y), (x-67, y)], "bd8057")
+    oval(c, x, y, 65, 12, "fff0b5" if tod == "night" else CREAM)
+
+
+def rug(c, x, y, w, color):
+    oval(c, x, y, w/2, 63, color)
+    oval(c, x, y, w/2-30, 48, I_color(color, CREAM, .24))
+
+
+def I_color(a, b, amount):
+    return "".join(f"{round(v*255):02x}" for v in I.mix(I.C(a), I.C(b), amount))
+
+
+def _kitchen(c, tod, opts):
+    m = MARKS["kitchen"]
+    room(c, "fff1d2", "eac8aa")
+    for x in range(675, 1880, 85):
+        for y in range(602, 760, 54):
+            box(c, x, y, 85, 54, "f5e5d6", 1)
+    window(c, 1160, 340, 445, 262, tod)
+    door(c, m["door_x"], color="a98368")
+    cabinet(c, 672, m["tops"]["counter"], 1210, 1000, "80a594", 6)
+    for x in (678, 946, 1650):
+        box(c, x, 420, 218, 178, "8aaf9c", 5)
+        for dx in (12, 112):
+            box(c, x+dx, 434, 94, 149, "a1beaa", 5)
+            box(c, x+dx+69, 511, 8, 30, WALNUT, 4)
+    box(c, 360, 424, 260, 576, "e6ede5", 23)
+    line(c, ((365, 574), (615, 574)), "a2aaa5", 4)
+    for y in (507, 607):
+        box(c, 575, y, 13, 51, "afbdba", 6)
+    box(c, 386, 623, 100, 79, "efa6bc", 3)
+    label(c, "FINAL", 436, 650, 20)
+    label(c, "NOTICE", 436, 678, 20)
+    oval(c, 435, 626, 8, 8, "cc7568")
+    box(c, 1330, 746, 148, 22, "9cacaa", 8)
+    line(c, ((1407, 750), (1407, 712), (1438, 712), (1438, 725)), "758b91", 8)
+    plant(c, 1785, 760, .62)
+    for dx, h in ((0, 54), (42, 70), (89, 46)):
+        box(c, 920+dx, 760-h, 37, h, "dba56c", 6)
+        box(c, 917+dx, 755-h, 43, 10, CREAM, 3)
+    clock(c, 1075, 316)
+    pendant(c, 1210, 420, tod)
+    for point in m["seats"].values():
+        seat(c, *point, color="c87f60")
+    if opts.get("table", True):
+        kitchen_table(c)
+
+
+def kitchen_table(c):
+    """Foreground table pass for a character seated behind the table."""
+    y = MARKS["kitchen"]["tops"]["table"]
+    table(c, 944, y, 487)
+    poly(c, [(997,y), (1069,y), (1090,y-24), (1016,y-24)], CREAM)
+    poly(c, [(1080,y-2), (1143,y-2), (1156,y-16), (1102,y-16)], "edb9b8")
+    box(c, 1289, y-38, 72, 38, "545668", 5)
+    box(c, 1297, y-34, 56, 8, "b8d4be", 2)
+    for dx in range(1300, 1352, 12):
+        box(c, dx, y-19, 7, 8, "9ea1aa", 1)
+
+
+def _bedroom(c, tod, opts):
+    m = MARKS["bedroom"]
+    room(c, "eee3f7", "cbbfdd", "d9b391")
+    window(c, 485, 386, 430, 315, tod)
+    for x in (448, 874):
+        poly(c, [(x, 363),(x+85,363),(x+60,520),(x+88,722),(x,722)], "9c91c7")
+    line(c, ((427, 363), (984, 363)), WALNUT, 10)
+    door(c, m["door_x"], color="a79cc5")
+    frame(c, 1130, 492, 172, 145)
+    frame(c, 1340, 530, 105, 115)
+    rug(c, 1100, 1150, 950, "c492a6")
+    shadow(c, 1100, FLOOR, 390)
+    box(c, 810, 797, 86, FLOOR-797, WALNUT, 10)
+    box(c, 820, 810, 210, 213, "8f83bd", 20)
+    for x in (954, 1430):
+        box(c, x, 1023, 37, FLOOR-1023, WALNUT, 5)
+    box(c, 836, 1007, 650, 58, WALNUT, 10)
+    box(c, 843, m["seats"]["bed"][1], 638, 63, CREAM, 19)
+    box(c, 859, 944, 164, 48, "f4e2ce", 19)
+    box(c, 1033, 975, 448, 70, "7e9fc7", 14)
+    for x in range(1058, 1470, 48):
+        line(c, ((x, 983), (x, 1034)), "a6bbda", 2)
+    table(c, 1610, m["tops"]["desk"], 370)
+    books(c, 1810, 920)
+    box(c, 1684, 874, 112, 46, "494759", 7)
+    label(c, "6:00", 1740, 907, 31, "c4ebc1")
+    box(c, 1622, 908, 48, 12, WALNUT, 4)
+    line(c, ((1647, 909), (1647, 798)), WALNUT, 6)
+    poly(c, [(1614, 770), (1680, 770), (1696, 810), (1598, 810)], "edc484")
+    seat(c, *m["seats"]["stool"], w=135, color="9c81b7", back=False)
+    plant(c, 280, 1000, 1.36)
+PY' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cat >> longform25/ifn/sets_kit.py <<'PY'
+
+
+def pavement(c, tod):
+    sky(c, 0, 0, W, 1020, tod)
+    gradient(c, 0, 988, W, 184, \"e9cdb3\", \"c9ad9e\")
+    for x in range(40, W, 228):
+        line(c, ((x, 988), (x-32, 1160)), \"ba9d91\")
+    box(c, 0, 1157, W, 20, \"b59e92\", 1)
+    gradient(c, 0, 1177, W, H-1177, \"8e9ba5\", \"7e8593\")
+    for x in range(-110, W, 385):
+        box(c, x, 1288, 200, 9, \"e2ce9d\", 2)
+
+
+def facade(c, x, w, name, wall, awning, tod, ground=988):
+    box(c, x, 311, w, ground-311, wall, 8)
+    for y in (350, 397, 952):
+        box(c, x-9, y, w+18, 15, I_color(wall, CREAM, .32), 2)
+    box(c, x+28, 413, w-56, 71, awning, 9)
+    label(c, name, x+w/2, 462, min(43, w/12), CREAM)
+    door(c, x+w*.5, ground, awning, True)
+    ww = (w-305)/2
+    for wx in (x+18, x+w-ww-18):
+        window(c, wx, 605, ww, 291, tod)
+        for i in range(7):
+            sx = wx-20+i*(ww+40)/7
+            sw = (ww+40)/7
+            poly(c, [(sx, 542),(sx+sw,542),(sx+sw+4,603),(sx-4,603)],
+                 awning if i%2==0 else CREAM)
+
+
+def streetlamp(c, x, y):
+    box(c, x-28, y-15, 56, 15, \"555668\", 3)
+    box(c, x-7, y-549, 14, 549, \"6a6977\", 4)
+    line(c, ((x, y-546), (x+46, y-546), (x+68, y-526)), \"58576b\", 11)
+    poly(c, [(x+32,y-523),(x+94,y-523),(x+85,y-478),(x+41,y-478)], \"f8ce87\")
+
+
+def lemonade(c):
+    y = MARKS[\"bakery\"][\"tops\"][\"stand\"]
+    table(c, 1278, y, 493, color=\"eac25f\")
+    box(c, 1306, y+31, 437, 130, \"f5d983\", 8)
+    box(c, 1332, y+60, 385, 67, CREAM, 8)
+    label(c, \"LEMONADE 50¢\", 1525, y+107, 44, \"975a3c\")
+    for x in (1575, 1619):
+        cup(c, x, y)
+    box(c, 1688, y-82, 63, 82, \"ffe191\", 15)
+    oval(c, 1719, y-81, 29, 8, CREAM)
+    line(c, ((1751,y-61),(1766,y-59),(1766,y-30),(1751,y-27)), \"b38a48\", 6)
+    oval(c, 1313, y-10, 17, 10, \"eab744\")
+    oval(c, 1343, y-13, 19, 13, \"f8cd50\")
+
+
+def _bakery(c, tod, opts):
+    pavement(c, tod)
+    facade(c, -230, 725, \"ELM BOOKS\", \"c2b4c9\", \"817493\", tod)
+    facade(c, 520, 1040, opts.get(\"sign\", \"ALVAREZ BAKERY\"), \"edae93\", \"ac5b56\", tod)
+    facade(c, 1585, 890, \"FLORIST\", \"c5cdb3\", \"6e8d72\", tod)
+    for x in (621, 705, 797, 1174, 1246, 1331):
+        oval(c, x, 874, 34, 22, \"d79b59\")
+        line(c, ((x-8, 860), (x+7, 874)), \"efc490\", 4)
+    plant(c, 566, 1042, .96)
+    plant(c, 1815, 1047, 1.14)
+    plant(c, 2120, 1047, .8)
+    streetlamp(c, 2270, FLOOR)
+    if opts.get(\"bench\", True):
+        seat(c, *MARKS[\"bakery\"][\"seats\"][\"bench\"], w=233, color=\"cb946f\", back=False)
+    if opts.get(\"stand\", True):
+        lemonade(c)
+
+
+def _main_street(c, tod, opts):
+    pavement(c, tod)
+    for x, w, name, wall, trim in (
+        (-188, 733, \"ELM BOOKS\", \"c2bad4\", \"897198\"),
+        (575, 850, \"PINEWOOD MARKET\", \"ebc991\", \"9c7356\"),
+        (1450, 880, \"BOWLING\", \"bfcbd9\", \"5b788d\"),
+    ):
+        facade(c, x, w, name, wall, trim, tod)
+    seat(c, *MARKS[\"main_street\"][\"seats\"][\"bench\"], w=259, color=\"b28a65\")
+    streetlamp(c, 120, FLOOR)
+    streetlamp(c, 2040, FLOOR)
+    for x, s in ((653, 1.0), (1460, 1.23), (2315, .93)):
+        plant(c, x, 1075, s)
+    box(c, 2180, 976, 66, 119, \"779384\", 9)
+    box(c, 2175, 974, 76, 16, \"648071\", 4)
+
+
+def _bank(c, tod, opts):
+    m = MARKS[\"bank\"]
+    room(c, \"eef2e8\", \"bdc9be\", \"d5ccbe\")
+    for x in (231, 652, 1825, 2230):
+        box(c, x, 130, 52, 870, \"dce5d9\", 4)
+        box(c, x-17, 968, 86, 32, CREAM, 5)
+    window(c, 310, 386, 294, 320, tod)
+    door(c, m[\"door_x\"], color=\"698c82\", glass=True)
+    box(c, 985, 287, 752, 97, \"558578\", 13)
+    label(c, \"PINEWOOD BANK\", 1361, 354, 60, CREAM)
+    for x in (980, 1380):
+        box(c, x, 485, 381, 355, \"526e6e\", 8)
+        box(c, x+12, 497, 356, 330, \"b8dadd\", 6)
+        line(c, ((x+40, 612), (x+140, 512)), \"dfede4\", 4)
+        box(c, x+138, 779, 117, 58, \"7f9da2\", 12)
+    clock(c, 780, 422)
+    plant(c, 683, FLOOR, 1.24)
+    rug(c, 1130, 1170, 1110, \"89a69b\")
+    seat(c, *m[\"seats\"][\"bench\"], w=245)
+    if opts.get(\"counter\", True):
+        bank_counter(c)
+
+
+def bank_counter(c):
+    y = MARKS[\"bank\"][\"tops\"][\"counter\"]
+    cabinet(c, 963, y, 822, FLOOR, \"9d8064\", 3)
+    box(c, 1175, y-13, 80, 13, \"879d9b\", 5)
+    box(c, 1633, y-52, 102, 52, \"728487\", 6)
+    label(c, \"NEXT\", 1683, y-17, 23, CREAM)
+    cup(c, 1010, y, \"79aa9b\", .75)
+
+
+def bicycle(c, x, ground, s=1, color=\"c95655\"):
+    c.save()
+    c.translate(x, ground)
+    c.scale(s, s)
+    for wx in (-124, 124):
+        oval(c, wx, -64, 63, 63, \"3a3d49\")
+        oval(c, wx, -64, 52, 52, \"d9dfd8\")
+        for i in range(8):
+            a = i*math.tau/8
+            line(c, ((wx,-64),(wx+49*math.cos(a),-64+49*math.sin(a))), \"98a4a5\", 2)
+        oval(c, wx, -64, 7, 7, \"6f7984\")
+    line(c, ((-124,-64),(-38,-166),(13,-67),(-124,-64),(-38,-166),(82,-155),
+             (13,-67),(34,-66)), color, 9)
+    line(c, ((124,-64),(82,-155),(68,-203),(91,-212)), \"515b65\", 9)
+    line(c, ((-37,-167),(-46,-189)), \"515b65\", 6)
+    box(c, -67, -195, 51, 11, \"55515e\", 5)
+    c.restore()
+
+
+def _bike_shop(c, tod, opts):
+    m = MARKS[\"bike_shop\"]
+    room(c, \"eaf5f3\", \"bed8d1\", \"c9c0ad\")
+    window(c, 305, 426, 575, 378, tod)
+    door(c, m[\"door_x\"], color=\"508880\", glass=True)
+    box(c, 939, 343, 907, 83, \"4e8e84\", 8)
+    label(c, \"PINEWOOD BIKES\", 1392, 402, 60, CREAM)
+    box(c, 1715, 468, 342, 335, \"e1b88b\", 6)
+    for y in range(486, 790, 23):
+        for x in range(1737, 2040, 23):
+            oval(c, x, y, 2, 2, \"9c806c\")
+    for x, color in ((1778, \"d38461\"), (1853, \"688d9e\"), (1931, \"c39754\")):
+        oval(c, x, 529, 13, 13, color)
+        line(c, ((x, 538), (x, 614)), color, 10)
+    for x, color in ((1750, \"cb746b\"), (1860, \"79979e\"), (1970, \"dcbb70\")):
+        oval(c, x, 727, 34, 28, color)
+        box(c, x-29, 746, 58, 6, color, 3)
+    box(c, 350, 1004, 516, 116, \"9ba4a6\", 10)
+    bicycle(c, 600, 1004)
+    box(c, 699, 753, 158, 54, CREAM, 5)
+    label(c, opts.get(\"price\", \""'$2,000"), 778, 791, 36, "ae514c")
+    table(c, 1693, m["tops"]["workbench"], 384)
+    oval(c, 1970, 853, 26, 22, "a9b5ba")
+    box(c, 1926, 869, 76, 11, "748490", 4)
+    seat(c, *m["seats"]["stool"], w=126, color="d5a060", back=False)
+    plant(c, 173, 1000)
+
+
+def _grocery_checkout(c, tod, opts):
+    m = MARKS["grocery_checkout"]
+    room(c, "f7f2dd", "d6d9b9", "c9d2c6")
+    door(c, m["door_x"], color="7b9e89", glass=True)
+    for i, x in enumerate((220, 647, 1074, 1501)):
+        box(c, x, 484, 405, 516, "e4c9a9", 7)
+        box(c, x+5, 495, 395, 53, ("8f9e6c","86a797","c9906c","9d92ac")[i], 5)
+        label(c, ("PANTRY","BREAKFAST","BAKING","TEA")[i], x+201, 534, 34, CREAM)
+        for y in (674, 803, 932):
+            for j in range(7):
+                h = (48, 65, 54)[(i+j)%3]
+                color = ("d48773","e7bb67","7fa69f","b39bc0")[(i+j)%4]
+                box(c, x+21+j*52, y-h, 39, h, color, 4)
+                box(c, x+24+j*52, y-29, 33, 12, CREAM, 2)
+            box(c, x+12, y, 381, 16, WALNUT, 3)
+    for x in (500, 1300):
+        box(c, x, 263, 327, 19, CREAM, 8)
+    y = m["tops"]["belt"]
+    cabinet(c, 274, y, 569, FLOOR, "799794")
+    box(c, 290, y-8, 538, 14, "686c76", 4)
+    box(c, 340, y-60, 115, 52, "535a69", 11)
+    box(c, 353, y-90, 88, 35, "81aaa3", 5)
+    poly(c, [(690,y-8),(690,y-74),(710,y-102),(745,y-102),(768,y-75),(768,y-8)], CREAM)
+    box(c, 693, y-57, 72, 25, "96bfc9", 4)
+    label(c, "MILK", 729, y-39, 17)
+    seat(c, *m["seats"]["stool"], w=129, back=False)
+    box(c, 1930, 727, 48, 393, "9a9a80", 6)
+    box(c, 1908, 711, 92, 58, "cd9e55", 9)
+    label(c, "04", 1954, 751, 30, CREAM)
+
+
+def penny_pile(c, amount):
+    """A deterministic coin mound. Returns its flat crest height."""
+    amount = min(1, max(0, amount))
+    if not amount:
+        return FLOOR
+    base = FLOOR
+    crest = base - 675*amount
+    left, right = 625-220*amount, 1760+230*amount
+    c.move_to(left, base)
+    c.curve_to(left+290, base-75*amount, 896, crest, 1050, crest)
+    c.line_to(1330, crest)
+    c.curve_to(1500, crest, right-280, base-53*amount, right, base)
+    c.close_path()
+    paint = cairo.LinearGradient(0, crest, 0, base)
+    paint.add_color_stop_rgb(0, *I.C("ebb072"))
+    paint.add_color_stop_rgb(1, *I.C("a05b45"))
+    c.set_source(paint)
+    c.fill_preserve()
+    c.save()
+    c.clip()
+    rng = random.Random(131)
+    for _ in range(round(2400*amount)):
+        x = rng.uniform(left, right)
+        y = rng.uniform(crest+4, base)
+        r = rng.uniform(5, 12)
+        oval(c, x, y, r, .46*r, rng.choice(("c98251", "d8955d", "efb278", "b96d48")))
+    c.restore()
+    return crest
+
+
+def _warehouse(c, tod, opts):
+    m = MARKS["warehouse"]
+    room(c, "cad1d8", "a5afb6", "afa9a1")
+    for x in (125, 737, 1650, 2260):
+        box(c, x, 118, 34, 882, "818c98", 3)
+        for y in (188, 507, 866):
+            oval(c, x+17, y, 6, 6, "c2c9cc")
+    for y in (236, 467, 689):
+        line(c, ((0, y), (W, y)), "949fa9", 3)
+    box(c, 306, 438, 488, 562, "6c7683", 5)
+    if opts.get("open_door", False):
+        sky(c, 319, 452, 462, 548, tod)
+    else:
+        for y in range(452, 990, 33):
+            box(c, 319, y, 462, 31, "8999a2", 2)
+    box(c, 661, 751, 80, 68, "bec4b8", 8)
+    oval(c, 701, 785, 12, 12, "d38467")
+    window(c, 1740, 356, 386, 229, tod)
+    for x, y, w, h in ((2010, 850, 162, 150),(2160, 879, 132, 121),(2040, 742, 123, 108)):
+        box(c, x, y, w, h, "b88b65", 4)
+        line(c, ((x+6,y+7),(x+w-6,y+h-7)), "9a705a", 13)
+        box(c, x+12, y+12, 51, 22, CREAM, 2)
+    table(c, 1790, m["tops"]["workbench"], 200)
+    cup(c, 1954, 880, "aa875f")
+    pendant(c, 1200, 335, tod)
+    seat(c, *m["seats"]["bench"], w=192, color="b69471")
+    penny_pile(c, opts.get("pile", 0))
+
+
+def piggy(c, x, y, s=1):
+    """Ceramic pig with its feet at y."""
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    line(c, ((-66,-45),(-87,-55),(-91,-70),(-79,-76),(-71,-66)), "a76077", 5)
+    for dx in (-44, 26):
+        box(c, dx, -34, 23, 34, "d982a2", 7)
+    oval(c, 0, -59, 75, 49, "ed9db4")
+    poly(c, [(17,-99),(31,-129),(48,-95)], "e38aa7")
+    oval(c, 68, -57, 20, 15, "df87a3")
+    for dx in (62, 74):
+        oval(c, dx, -57, 2.6, 4.8, "8b526e")
+    oval(c, 44, -77, 4, 5, "69445a")
+    line(c, ((-20,-103),(3,-103)), "975773", 4)
+    oval(c, -26, -80, 24, 9, "f9bfd0")
+    c.restore()
+
+
+def _garage(c, tod, opts):
+    m = MARKS["garage"]
+    room(c, "eff0e6", "bdc6bc", "b8beb8")
+    box(c, 187, 340, 1176, 660, "889b9b", 9)
+    for y in range(363, 973, 65):
+        box(c, 210, y, 1130, 61, "a9b9b7", 3)
+    for x in range(250, 1280, 218):
+        box(c, x, 435, 188, 53, "cfe0dc", 5)
+    door(c, m["door_x"], color="8e9b8e")
+    box(c, 1477, 435, 550, 363, "d7b18b", 8)
+    for x in (1560, 1670, 1780, 1890):
+        oval(c, x, 520, 15, 16, "70858d")
+        line(c, ((x, 534), (x, 604)), "70858d", 11)
+        box(c, x-9, 584, 18, 43, "bd705d", 4)
+    table(c, 1460, m["tops"]["workbench"], 545)
+    box(c, 1481, 803, 126, 77, "c97661", 5)
+    box(c, 1521, 789, 46, 16, "805b58", 4)
+    line(c, ((1861, 873), (1953, 873)), "839198", 10)
+    seat(c, *m["seats"]["stool"], w=135, color="c58663", back=False)
+    pendant(c, 1050, 327, tod)
+    if opts.get("pig", False):
+        shadow(c, 1670, FLOOR, 255)
+        piggy(c, 1665, FLOOR, 2.85)
+    else:
+        box(c, 1360, 924, 78, 139, "a8906b", 8)
+        box(c, 1356, 918, 86, 15, "c1a57b", 4)
+
+
+def _studio(c, tod, opts):
+    m = MARKS["studio"]
+    room(c, "53617f", "3d536c", "a8a4aa")
+    for x in (295, 1848):
+        box(c, x, 164, 253, 807, "766986", 9)
+        for dx in range(16, 247, 26):
+            box(c, x+dx, 170, 5, 792, "8c7890", 2)
+    door(c, m["door_x"], color="667482")
+    box(c, 675, 364, 938, 349, "393b57", 21)
+    gradient(c, 695, 385, 898, 306, "84b5c5", "536c97")
+    for i in range(19):
+        h = 41 + i*47%147
+        box(c, 697+i*47, 691-h, 39, h, "687f9d", 2)
+    box(c, 764, 435, 165, 68, "be5c66", 8)
+    label(c, "LIVE", 847, 485, 52, CREAM)
+    label(c, "PINEWOOD TONIGHT", 1160, 579, 59, CREAM)
+    rug(c, 1170, 1150, 1590, "7b8ba7")
+    for x in (536, 886):
+        box(c, x, 1034, 30, FLOOR-1034, WALNUT, 4)
+    box(c, 498, 826, 442, 223, "ae677e", 24)
+    for x in (516, 720):
+        box(c, x, 849, 202, 150, "c28499", 17)
+        box(c, x, FLOOR-SEAT, 202, 49, "d296a8", 14)
+    for x in (470, 925):
+        box(c, x, 930, 67, 125, "b97d93", 18)
+    seat(c, *m["seats"]["host"], w=160, color="837ca4")
+    table(c, 1505, m["tops"]["desk"], 412)
+    cup(c, 1800, 920, "a1bca7")
+    box(c, 1540, 900, 115, 20, "a1b2bc", 6)
+    for x in (625, 1785):
+        pendant(c, x, 303, tod)
+    plant(c, 1036, 1050, 1.15)
+
+
+def _car_interior(c, tod, opts):
+    # View from the instrument-panel side into the two front seats.
+    m = MARKS["car_interior"]
+    sky(c, 0, 0, W, 980, tod)
+    for x in (220, 1610, 1990):
+        box(c, x, 448, 360, 583, "d8ae8e", 0)
+        poly(c, [(x-36,448),(x+176,299),(x+398,448)], "a97870")
+        window(c, x+71, 507, 165, 203, tod)
+    poly(c, [(0,0),(2400,0),(2400,1050),(2110,727),(1860,363),(528,363),(278,728),(0,1047)], "5d5a64")
+    poly(c, [(0,930),(279,697),(545,786),(663,949),(1756,949),(1900,782),(2143,699),(2400,930),(2400,1350),(0,1350)], "747380")
+    box(c, 517, 948, 1375, 355, "535562", 33)
+    for x in (540, 1867):
+        box(c, x, 548, 66, 345, "545460", 16)
+        box(c, x-88 if x==540 else x+26, 787, 139, 32, "a09698", 10)
+    for x, y in m["seats"].values():
+        for dx in (-103, 75):
+            box(c, x+dx, y+24, 28, m["floor_y"]-y-24, "3e404e", 4)
+        box(c, x-52, y-443, 104, 132, "535967", 24)
+        for dx in (-29, 29):
+            line(c, ((x+dx,y-325),(x+dx,y-274)), "aba9ad", 7)
+        box(c, x-123, y-296, 246, 306, "616a77", 39)
+        box(c, x-80, y-274, 160, 242, "7e8790", 25)
+        for yy in (y-213, y-157, y-101):
+            line(c, ((x-75,yy),(x+75,yy)), "646d78", 3)
+        box(c, x-143, y, 286, 51, "79818b", 17)
+        box(c, x+102, y-16, 25, 29, "b86267", 5)
+    box(c, 1135, 1003, 133, 165, "646570", 15)
+    oval(c, 1199, 1044, 41, 29, "454753")
+    if opts.get("controls", True):
+        car_controls(c)
+
+
+def car_controls(c):
+    # The instrument-board lip is behind the wheel and the center console.
+    box(c, 1087, 852, 276, 102, "676873", 17)
+    box(c, 1201, 868, 110, 38, "465562", 7)
+    for x in (1218, 1241, 1264, 1287):
+        line(c, ((x, 875), (x, 899)), "798893", 3)
+    c.save()
+    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    I.ell(c, 1045, 812, 86, 58)
+    I.ell(c, 1045, 812, 70, 44)
+    finish(c, "353947")
+    c.restore()
+    line(c, ((984, 832), (1106, 832)), "353947", 14)
+    oval(c, 1045, 833, 31, 17, "505866")
+
+
+def _car_exterior(c, tod, opts):
+    _main_street(c, tod, opts)
+    m = MARKS["car_exterior"]
+    y = m["floor_y"]
+    shadow(c, 1180, y, 608)
+    c.save()
+    c.translate(1180, y)
+    # 4.35 m long, 1.51 m tall. Both wheel circles meet y=0.
+    for x in (-360, 355):
+        oval(c, x, -84, 83, 83, "363846")
+        oval(c, x, -84, 56, 56, "a8adb4")
+        for i in range(5):
+            a = i*math.tau/5
+            line(c, ((x, -84), (x+43*math.cos(a), -84+43*math.sin(a))), "e1ded9", 9)
+        oval(c, x, -84, 13, 13, "777f8a")
+    c.move_to(-581, -117)
+    c.curve_to(-589,-198,-580,-268,-534,-291)
+    c.line_to(-447,-310)
+    c.line_to(-351,-380)
+    c.curve_to(-318,-413,-69,-407,79,-403)
+    c.curve_to(197,-403,253,-355,328,-292)
+    c.curve_to(464,-282,528,-262,553,-229)
+    c.curve_to(578,-193,588,-137,577,-99)
+    c.line_to(446,-85)
+    c.curve_to(446,-211,264,-211,264,-85)
+    c.line_to(-269,-85)
+    c.curve_to(-269,-211,-451,-211,-451,-85)
+    c.line_to(-559,-91)
+    c.close_path()
+    finish(c, "b95f55")
+    poly(c, [(-467,-299),(-346,-376),(-168,-385),(-169,-282),(-455,-282)], "a8c8cf")
+    poly(c, [(-149,-385),(-2,-385),(-1,-284),(-151,-283)], "9abcc5")
+    poly(c, [(17,-385),(107,-382),(192,-345),(270,-288),(16,-284)], "a8c8cf")
+    for x in (-162, 7):
+        line(c, ((x,-278),(x-3,-110)), "874d50")
+        box(c, x+16, -257, 59, 13, "deb0a4", 5)
+    line(c, ((-239,-124),(240,-124)), "a15350", 5)
+    box(c, 249, -291, 55, 26, "a9514d", 9)
+    poly(c, [(489,-240),(549,-225),(567,-197),(517,-205)], "ffe2a5")
+    box(c, -580, -250, 39, 49, "ed9583", 7)
+    box(c, 497, -125, 81, 21, "5b5660", 7)
+    c.restore()
+PY' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cat >> longform25/ifn/sets_kit.py <<'PY'
+
+
+_DRAW = {name: globals()[\"_\"+name] for name in SETS}
+_LIGHTS = dict(kitchen=(1210, 635), bedroom=(1647, 825), bakery=(2338, 735),
+               bank=(450, 618), bike_shop=(590, 665), grocery_checkout=(665, 435),
+               main_street=(2108, 735), warehouse=(1200, 630), garage=(1050, 580),
+               studio=(625, 525), car_interior=(574, 646), car_exterior=(2108, 735))
+
+
+def draw_set(c, name, tod=\"day\", **opts):
+    \"\"\"Paint the set at 2400 × 1350 without changing the caller's transform.\"\"\"
+    draw = _DRAW[name]
+    if tod not in TIMES:
+        raise ValueError(f\"Unknown time of day: {tod"'!r}")
+    c.save()
+    try:
+        c.rectangle(0, 0, W, H)
+        c.clip()
+        draw(c, tod, opts)
+        if tod != "day":
+            color, opacity = ("1c2654", .59) if tod == "night" else ("aa645f", .14)
+            c.set_source_rgba(*I.C(color), opacity)
+            c.paint()
+        if tod == "night":
+            x, y = _LIGHTS[name]
+            halo(c, x, y, 520, 590, "f9b567", .49)
+        edge = cairo.RadialGradient(W/2, H*.50, 445, W/2, H*.50, 1400)
+        edge.add_color_stop_rgba(0, 0, 0, 0, 0)
+        edge.add_color_stop_rgba(1, .07, .08, .16, .15 if tod == "day" else .28)
+        c.set_source(edge)
+        c.paint()
+    finally:
+        c.restore()
+
+
+@lru_cache(maxsize=24)
+def _bake(name, tod, blur, options):
+    surface = I.surf(W, H)
+    draw_set(cairo.Context(surface), name, tod, **dict(options))
+    im = I.to_pil(surface).convert("RGB")
+    return im.filter(ImageFilter.GaussianBlur(blur)) if blur else im
+
+
+def bake(name, tod, blur=0, **opts):
+    """Return a cached PIL RGB image. Blur is specified in world pixels."""
+    return _bake(name, tod, blur, tuple(sorted(opts.items())))
+
+
+def seated_pose(point, floor_y, height, pose=None):
+    """Anchor the current rig'"'s hips to a seat and plant both soles.\"\"\"
+    _, seat_y = point
+    hip = seat_y - .027*height
+    return dict(pose or {}, sit=True, motion_yaw=0., bob=0., root_x=0.,
+                root_y=(hip-floor_y)/height+.233, seat_contact=1.,
+                ankles={\"l\": (-.080, -.038), \"r\": (.080, -.038)})
+PY
+
+cat > longform25/ifn/test_sets_kit.py <<'PY'
+\"\"\"Render the lighting and blocking contact sheet.\"\"\"
+from pathlib import Path
+
+import cairo
+from PIL import Image, ImageDraw, ImageFont
+
+import acting as A
+import ifnlib as I
+import sets_kit as K
+
+
+CAST = (I.Ch(\"stander\", \"2f7de1\"), I.Ch(\"sitter\", \"e8842f\", hair=\"curly\"))
+STAND = dict(kitchen=\"child\", bedroom=\"right\", bakery=\"left\", bank=\"customer\",
+             bike_shop=\"right\", grocery_checkout=\"center\", main_street=\"left\",
+             warehouse=\"left\", garage=\"left\", studio=\"left\",
+             car_interior=\"aisle\", car_exterior=\"right\")
+SEAT = dict(kitchen=\"spare\", bedroom=\"bed\", bakery=\"bench\", bank=\"bench\",
+            bike_shop=\"stool\", grocery_checkout=\"stool\", main_street=\"bench\",
+            warehouse=\"bench\", garage=\"stool\", studio=\"sofa_right\",
+            car_interior=\"driver\", car_exterior=\"bench\")
+
+
+def tile(name, tod):
+    opts = {\"pile\": .68} if name == \"warehouse\" else {\"pig\": True} if name == \"garage\" else {}
+    bg = K.bake(name, tod, **opts)
+    assert bg is K.bake(name, tod, **opts)
+    sf = I.from_pil(bg.convert(\"RGBA\"))
+    c = cairo.Context(sf)
+    marks = K.MARKS[name]
+    point = marks[\"stand\"][STAND[name]]
+    I.draw_char(c, CAST[0], *point, 330, A.hands_on_hips(1, \"happy\"))
+    seat = marks[\"seats\"][SEAT[name]]
+    I.draw_char(c, CAST[1], seat[0], marks[\"floor_y\"] if name "'!= "car_exterior" else K.FLOOR, 330,
+                K.seated_pose(seat, marks["floor_y"] if name != "car_exterior" else K.FLOOR, 330,
+                              dict(I.LAP, emo="smile")))
+    return I.to_pil(sf).convert("RGB").resize((640, 360), Image.Resampling.LANCZOS)
+
+
+def main():
+    assert set(K.SETS) == set(STAND) == set(SEAT)
+    for name in K.SETS:
+        for tod in K.TIMES:
+            assert K.bake(name, tod).size == (2400, 1350)
+    assert K.bake("warehouse", "night", 3, pile=.55).size == (2400, 1350)
+    samples = [(name, tod) for name in K.SETS
+               for tod in (("day", "dusk", "night") if name in ("main_street", "bakery") else ("day", "night"))]
+    w, h, gap, row, cols = 640, 360, 12, 402, 4
+    sheet = Image.new("RGB", (cols*w+(cols+1)*gap, ((len(samples)+cols-1)//cols)*row+gap), "#222331")
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.truetype("DejaVuSans.ttf", 19)
+    for i, (name, tod) in enumerate(samples):
+        r, col = divmod(i, cols)
+        x, y = gap+col*(w+gap), gap+r*row
+        sheet.paste(tile(name, tod), (x, y))
+        draw.text((x+5,y+h+7), f"{name.replace('"'_', ' ').title()} / {tod.title()}\", font=font, fill=\"white\")
+    path = Path(__file__).parent / \"out\" / \"sets_kit_test.jpg\"
+    path.parent.mkdir(exist_ok=True)
+    sheet.save(path, quality=92)
+    print(path)
+
+
+if __name__ == \"__main__\":
+    main()
+PY
+PYTHONDONTWRITEBYTECODE=1 python3 longform25/ifn/test_sets_kit.py" in /home/rasul/Desktop/Animations
+codex
+The twelve sets are in place, and the contact sheet is rendering. I’m now placing the storyboard cast on the kit’s floor and seat marks, with foreground passes for the kitchen table and car controls.
+ succeeded in 10418ms:
+/home/rasul/Desktop/Animations/longform25/ifn/out/sets_kit_test.jpg
+
+exec
+/bin/bash -lc "cat > /tmp/ifn_money_panels.txt <<'PY'
+# ---------------------------------------------------------------- the 18 keyframes
+def bg(c, name, tod=\"day\", **opts):
+    image = K.bake(name, tod, **opts)
+    c.set_source_surface(I.from_pil(image.convert(\"RGBA\")))
+    c.paint()
+    return K.MARKS[name]
+
+
+def standing(c, who, m, spot, s=1., **pose):
+    x, y = m[\"stand\"][spot]
+    ch(c, who, x, y, s, **pose)
+
+
+def sitting(c, who, m, spot, **pose):
+    point = m[\"seats\"][spot]
+    ch(c, who, point[0], m[\"floor_y\"], **K.seated_pose(point, m[\"floor_y\"], HT[who], pose))
+
+
+def k01(c):
+    m = bg(c, \"warehouse\", \"night\", pile=1.)
+    for x, y in ((810, 220), (1690, 240), (877, 380), (1530, 390)):
+        crack(c, x, y, 160, x)
+    crest = m[\"floor_y\"]-675
+    K.piggy(c, 1290, crest, .78)
+    ch(c, \"OWEN\", 1125, crest, .82, **A.cower(.3, 1))
+    box(c, 1532, 225, 228, 76, \"292535\", 10, \"a55562\")
+    txt(c, \"23:58\", 1646, 279, 54, \"f58081\")
+
+
+def k02(c):
+    m = bg(c, \"kitchen\", \"night\", table=False)
+    sitting(c, \"MOM\", m, \"chair\", emo=\"sad\", look=(.2, .7),
+            reach={\"l\": (.10, -.54), \"r\": (.30, -.55)})
+    c.push_group()
+    K.kitchen_table(c)
+    c.pop_group_to_source()
+    c.paint()
+    standing(c, \"ROSIE\", m, \"child\", **A.offer(-1, -.5, .2))
+    box(c, 1452, 991, 14, 26, \"ff5fa0\", 4)
+    ell(c, 1466, 1009, 8, 7); fill_line(c, C(\"d98c4a\"), 2, C(\"7a4320\"))
+    standing(c, \"OWEN\", m, \"right\", **A.merge(A.hug_self(.2, -1), emo=\"sad\", look=(-.9, .2)))
+    sb(c, \"We're fine, baby. Go to bed.\", 1125, 695, (1170, 827), 34)
+
+
+def k03(c):
+    m = bg(c, \"bedroom\", \"night\")
+    _, y = m[\"seats\"][\"bed\"]
+    c.move_to(848, y)
+    c.curve_to(924, 696, 1332, 660, 1476, y)
+    c.close_path()
+    fill_line(c, C(\"516d9f\"), 4, C(\"333f65\"))
+    warmglow(c, 1180, 965, 204, .57)
+    for who, x, pose in (
+        (\"OWEN\", 1050, A.merge(A.clap(.1, 1), emo=\"laugh\", look=(.4, .6))),
+        (\"ROSIE\", 1300, A.merge(A.hands_on_head(.2, -1, \"laugh\"), look=(-.5, .4))),
+    ):
+        ch(c, who, x, y+75, .80, **K.seated_pose((x, y), y+75, HT[who]*.80, pose))
+    for i in range(6):
+        ell(c, 1122+i*19, 971-i%2*7, 10, 5); fill_line(c, C(\"e4a060\"), 2, C(\"7a4320\"))
+    ell(c, 1122, 970, 3, 2); fill_line(c, C(\"ff5a9b\"), 1)
+    sb(c, \"Is it magic?\", 1375, 683, (1300, 825), 40)
+
+
+def k04(c):
+    m = bg(c, \"bakery\", stand=False, bench=False)
+    standing(c, \"LILY\", m, \"seller\", **A.merge(A.talk(.4, -1), look=(-.8, .1)))
+    K.lemonade(c)
+    ch(c, \"OWEN\", *m[\"stand\"][\"center\"], **A.nervous(.3, 1))
+    bike(c, 767, m[\"floor_y\"]-4, 1.08, col=\"a95651\", seat=False)
+    sb(c, \"Fifty pennies. Bold.\", 1500, 680, (1480, 850), 34)
+
+
+def k05(c):
+    m = bg(c, \"bank\", counter=False)
+    standing(c, \"PRATT\", m, \"teller\", emo=\"neutral\", look=(-.7, .5), face=-.3)
+    K.bank_counter(c)
+    standing(c, \"OWEN\", m, \"customer\", **A.merge(A.hands_on_hips(1, \"happy\"), look=(.7, -.2)))
+    y = m[\"tops\"][\"counter\"]
+    box(c, 1000, y-113, 165, 113, \"e4e1dc\", 13)
+    coins(c, 1014, 1151, y-113, y-89, 32, 5, 8)
+    for dy in (60, 35):
+        for x in range(1022, 1150, 18):
+            box(c, x, y-dy, 7, 16, \"aea8af\", 3)
+    sb(c, \"Next time, bring a wheelbarrow.\", 1410, 622, (1500, 825), 34)
+
+
+def k06(c):
+    m = bg(c, \"car_interior\", controls=False)
+    x, y = m[\"seats\"][\"driver\"]
+    sitting(c, \"MOM\", m, \"driver\", emo=\"cry\", look=(.4, .8),
+            reach={\"l\": (.12, -.58), \"r\": (.28, -.58)}, lean=.12)
+    K.car_controls(c)
+    c.save()
+    c.translate(1060, 856)
+    c.rotate(-.16)
+    box(c, -44, -22, 128, 53, \"fff3dc\", 3)
+    txt(c, \"RENT PAID\", 20, 0, 15, \"556c62\")
+    txt(c, \"IN FULL\", 20, 19, 15, \"556c62\")
+    c.restore()
+    c.save()
+    c.move_to(1655, 370); c.line_to(1835, 370); c.line_to(2070, 708); c.line_to(1655, 761)
+    c.close_path(); c.clip()
+    ch(c, \"OWEN\", 1826, 859, .73, emo=\"smile\", look=(-.8, .3))
+    c.restore()
+
+
+def k07a(c):
+    m = bg(c, \"kitchen\", table=False)
+    c.move_to(716, 197); c.line_to(1645, 190); c.line_to(1568, 342); c.line_to(787, 320)
+    c.close_path(); fill_line(c, C(\"423849\"), 5, C(\"6f5360\"))
+    y = m[\"floor_y\"]
+    pile(c, 1210, y, 1050, 492, 7)
+    box(c, 946, 682, 328, 111, \"648ac2\", 14)
+    box(c, 952, 646, 89, 48, \"fff1df\", 10)
+    c.save(); c.translate(1334, 668); c.rotate(.26)
+    K.table(c, 0, 0, 194, 149)
+    c.restore()
+    coins(c, 801, 1574, 332, 685, 90, 9, 10)
+    ch(c, \"MOM\", 636, y, **A.recoil(1))
+    ch(c, \"ROSIE\", 475, y, **A.cower(.1, 1))
+    standing(c, \"OWEN\", m, \"right\", **A.hands_on_head(.1, -1, \"scared\"))
+    sb(c, \"Owen"'! Where did this come from?", 687, 565, (633, 811), 36)
+
+
+def k07b(c):
+    m = bg(c, "garage", pig=True)
+    y = m["floor_y"]
+    for i in range(26):
+        a = -math.pi / 2 + (i - 13) * .1; r = 93 + (i * 37) % 223
+        ell(c, 1649+math.cos(a)*r, y-322+math.sin(a)*r*.8, 11, 6)
+        fill_line(c, C("e4a060"), 2, C("7a4320"))
+    coins(c, 1410, 1900, y-12, y+33, 53, 3, 8)
+    (mx, pm), (ox, po) = A.hug_pair(1020, 840, y, HT["MOM"], HT["OWEN"], 1.)
+    ch(c, "MOM", mx, y, **pm); ch(c, "OWEN", ox, y, **po)
+    ch(c, "ROSIE", 1200, y, **A.merge(A.cheer(.2, -1), emo="laughcry"))
+    sb(c, "We'"'re okay. We're really okay.\", 1000, 610, (1000, 817), 42)
+
+
+def k08(c):
+    m = bg(c, \"bakery\", stand=False, bench=False)
+    x, y = 1270, m[\"floor_y\"]
+    ch(c, \"LILY\", x, y, **A.refuse(0, -1))
+    r = draw_char(c, CAST[\"OWEN\"], 978, y, HT[\"OWEN\"],
+                  A.merge(A.offer(1, -.55, .3), emo=\"shock\", mouth=.3), .3)
+    hx, hy = r[\"hands\"][\"r\"]
+    poly = [(hx-10,hy-11),(hx,hy-22),(hx+12,hy-11),(hx,hy+2)]
+    K.poly(c, poly, \"bfefff\")
+    box(c, 1576, 687, 165, 107, \"3c3a49\", 6)
+    txt(c, \"PENNY BOY\", 1658, 732, 24, \"ffd24a\")
+    txt(c, \"9.1M views\", 1658, 769, 22, \"ffffff\")
+    sb(c, \"I liked the pennies better.\", 1300, 645, (1270, 861), 42)
+
+
+def k09(c):
+    m = bg(c, \"main_street\")
+    box(c, 1070, 653, 220, 61, \"fff7e8\", 7)
+    txt(c, \"TV  "'$499", 1180, 698, 35, "222222")
+    K.line(c, ((1084, 674), (1273, 699)), "d45353", 5)
+    txt(c, "$998", 1180, 753, 44, "bc454a")
+    ell(c, 590, 222, 254, 93); fill_line(c, C("e8e8f0"), 4, C("2a2630"))
+    box(c, 375, 127, 434, 12, "333333", 4)
+    box(c, 812, 209, 233, 21, "e8e8f0", 6)
+    box(c, 496, 180, 148, 97, "9fd8ff", 20)
+    ch(c, "OWEN", 566, 286, .35, **A.throw_money(.2, 1))
+    K.line(c, ((459, 299),(428, 333),(750, 333),(713, 300)), "626475", 7)
+    rnd = random.Random(8)
+    for _ in range(130):
+        x, y = rnd.uniform(0, K.W), rnd.uniform(240, m["floor_y"]-55)
+        c.save(); c.translate(x, y); c.rotate(rnd.uniform(-1, 1))
+        box(c, -18, -8, 36, 16, "8fd08a", 2, "3a7a3a"); c.restore()
+    crowd(c, 75, 2300, m["floor_y"]+92, rows=2, s=.62, seed=12, cheer=True)
+
+
+def k10(c):
+    m = bg(c, "bakery", "dusk")
+    box(c, 600, 685, 179, 58, "f9e6cf", 6)
+    txt(c, "BREAD $40", 689, 725, 27, "a04e48")
+    sitting(c, "LILY", m, "bench", emo="sad", look=(.7, -.2), **LAP)
+    ch(c, "OWEN", 1258, m["floor_y"], **A.look_down_shame(-1))
+    bike(c, 1453, m["floor_y"]-4, 1.1, col="a95651")
+    sb(c, "People say it'"'s because of you. Is it?\", 918, 651, (1010, 891), 38, 520)
+
+
+def k11(c):
+    m = bg(c, \"bike_shop\")
+    standing(c, \"OWEN\", m, \"left\", **A.shout(.3, 1))
+    r = draw_char(c, CAST[\"KAI\"], *m[\"stand\"][\"right\"], HT[\"KAI\"], A.shout(.1, -1, at=True), .3)
+    x, y = r[\"hands\"][\"l\"]
+    ell(c, x-6, y-5, 12, 10); fill_line(c, C(\"d8d8e0\"), 3, C(\"2a2630\"))
+    sb(c, \"I don't want ten bikes"'! I wanted MY bike!", 1450, 616, (1460, 850), 40, 560)
+
+
+def k12(c):
+    m = bg(c, "bakery", stand=False, bench=False, sign="PENNY BREAD")
+    y = m["floor_y"]
+    ch(c, "GRANDMA", 1040, y, emo="sad", look=(-.6, .7), hold="box")
+    ch(c, "LILY", 760, y, **A.fists_clenched(.2, 1))
+    ch(c, "OWEN", 1500, y, .95, **A.arms_crossed(-1, "neutral"))
+    ch(c, "GUARD", 1340, y-24, **A.arms_crossed(-1, "neutral"))
+    ch(c, "GUARD", 1700, y-24, **A.arms_crossed(-1, "neutral"))
+    sb(c, "That was hers. Fifty years. You didn'"'t even ask.\", 770, 622, (760, 852), 38, 520)
+
+
+def k13(c):
+    m = bg(c, \"grocery_checkout\")
+    standing(c, \"MOM\", m, \"left\", emo=\"sad\", look=(-.6, .5), motion_yaw=-.3, reach={\"l\": (-.46, -.62)})
+    standing(c, \"ROSIE\", m, \"center\", **A.merge(A.recoil(1), look=(.9, -.4)))
+    standing(c, \"OWEN\", m, \"right\", **A.shout(.2, -1, at=True))
+    box(c, 761, m[\"tops\"][\"belt\"]-12, 59, 10, \"8fd08a\", 3, \"3a7a3a\")
+    sb(c, \"You were the one who was always broke"'!", 1670, 598, (1740, 846), 40, 540)
+
+
+def k14(c):
+    m = bg(c, "main_street", "dusk")
+    y = m["floor_y"]
+    pile(c, 1230, y, 1650, 436, 11)
+    ch(c, "OWEN", 1060, y, **A.dig(.1, 1))
+    box(c, 1172, 920, 46, 30, "e574a4", 8)
+    ell(c, 1222, 933, 9, 6); fill_line(c, C("d3865b"), 2, C("7a4320"))
+    ell(c, 1222, 931, 3, 2); fill_line(c, C("fa6da3"), 1)
+    ch(c, "FIRE", 1500, y, **A.dig(.45, -1))
+    ch(c, "FIRE", 808, y, **A.dig(.7, 1))
+    box(c, 1490, 546, 166, 61, "3e455a", 6)
+    txt(c, "6:09 AM", 1573, 588, 35, "ffdeae")
+
+
+def k15(c):
+    m = bg(c, "warehouse", "night", pile=1.)
+    crest = m["floor_y"]-675
+    ch(c, "OWEN", 1175, crest, **A.kneel_cry(.2, 1))
+    K.cup(c, 1090, crest, "fff59a")
+
+
+def k16(c):
+    amount = .82
+    m = bg(c, "warehouse", "night", pile=amount, open_door=True)
+    y = m["floor_y"]
+    crowd(c, 385, 748, y-22, rows=2, s=.45, seed=31)
+    ch(c, "MOM", 490, y, .85, **A.merge(A.hands_on_head(0, 1, "scared"), look=(.9, -.6)))
+    ch(c, "ROSIE", 635, y, .9, **A.reach_up(1, "sad", -.95))
+    ch(c, "LILY", 770, y, .85, emo="sad", look=(.9, -.5))
+    crest = y-675*amount
+    K.piggy(c, 1307, crest, .88)
+    point = (1190, crest)
+    r = draw_char(c, CAST["OWEN"], *point, HT["OWEN"], A.hammer_overhead(0., 1), .3)
+    hx, hy = r["hands"]["r"]
+    box(c, hx-8, hy-79, 16, 91, "a37558", 3)
+    box(c, hx-39, hy-93, 78, 32, "686775", 5)
+    ch(c, "KAI", 1048, crest+1, **A.grab_collar(1048,1190,crest+1,HT["KAI"],HT["OWEN"]))
+    box(c, 1470, 258, 287, 92, "292535", 9, "a55562")
+    txt(c, "23:59:50", 1614, 322, 54, "f58081")
+    sb(c, "I don'"'t want it.\", 940, 178, (1176, 313), 46)
+
+
+def k17(c):
+    m = bg(c, \"bakery\", stand=False, bench=False)
+    standing(c, \"LILY\", m, \"seller\", **A.merge(A.nervous(.6, -1), look=(-.7, .1)))
+    K.lemonade(c)
+    y = m[\"tops\"][\"stand\"]
+    coins(c, 1430, 1465, y-7, y-4, 2, 4, 8)
+    standing(c, \"OWEN\", m, \"center\", **A.merge(A.offer(1, -.6, .36), emo=\"blush\"))
+    standing(c, \"GRANDMA\", m, \"left\", .9, **A.merge(A.clap(.3, 1), emo=\"smile\"))
+    sb(c, \"Fifty pennies. Bold.\", 1500, 677, (1480, 850), 34)
+
+
+PY
+python3 - <<'PY'
+from pathlib import Path
+p = Path(\"longform25/money/storyboard.py\")
+s = p.read_text()
+s = s.replace(s[:s.index(\"import os\")], '\"\"\"Money storyboard v3. Run python3 storyboard.py to render the sheet.\"\"\"\\n')
+s = s.replace(\"import acting as A\", \"import acting as A\\nimport sets_kit as K\")
+for start, end in ((\"def grad(\", \"def coins(\"), (\"def pig(\", \"def warmglow(\"), (\"def darken(\", \"def sb(\")):
+    s = s[:s.index(start)] + s[s.index(end):]
+s = s[:s.index(\"# ----------------------------------------------------------------\")] + Path(\"/tmp/ifn_money_panels.txt\").read_text() + s[s.index(\"PANELS =\"):]
+a = s.index(\"CAM =\")
+b = s.index(\"def render\", a)
+s = s[:a] + \"\"\"CAM = dict(c01=(1250, 493, 1.46), c02=(1290, 787, 1.45), c03=(1260, 803, 1.74),
+           c04=(1125, 780, 1.35), c05=(1235, 796, 1.46), c06=(1315, 720, 1.45),
+           c07a=(1170, 665, 1.12), c07b=(1260, 778, 1.40), c08=(1200, 796, 1.60),
+           c09=(1200, 675, .80), c10=(1100, 797, 1.55), c11=(1130, 791, 1.45),
+           c12=(1230, 790, 1.38), c13=(1130, 785, 1.35), c14=(1230, 788, 1.36),
+           c15=(1200, 478, 1.66), c16=(1095, 635, .99), c17=(1100, 787, 1.39))
+
+
+\"\"\" + s[b:]
+s = s.replace(\"(W / 2, H / 2, 1.)\", \"(K.W / 2, K.H / 2, .8)\").replace(\"W - W / 2 / z\", \"K.W - W / 2 / z\").replace(\"H - H / 2 / z\", \"K.H - H / 2 / z\")
+s = s.replace(\"storyboard v2 (acting library) (one keyframe per scene; rough sets, final cast look)\", \"storyboard v3 (set kit)\")
+p.write_text(s)
+PY
+cp -n longform25/money/out/storyboard.jpg longform25/money/out/storyboard_v2.jpg
+PYTHONDONTWRITEBYTECODE=1 python3 longform25/money/storyboard.py" in /home/rasul/Desktop/Animations
+ succeeded in 4305ms:
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+(1976, 2700)
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from PIL import Image
+for p,n in [('ifn/out/sets_kit_test.jpg','kit'),('money/out/storyboard.jpg','sb')]:
+ im=Image.open('longform25/'+p); im.thumbnail((1460,1700)); im.save('/tmp/ifn_'+n+'.jpg')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 248ms:
+exec
+/bin/bash -lc "sed -n '20,51p' longform25/ifn/ifnlib.py; rg -n 'glass|def kneel_cry|def grab_collar' longform25/ifn/{ifnlib,acting}.py; git status --short | tail -25" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+def mix(a, b, t): return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))
+def dark(col, t=.25): return mix(col, (0, 0, 0), t)
+def clamp(x, a=0., b=1.): return max(a, min(b, x))
+def ease(t): t = clamp(t); return t * t * (3 - 2 * t)
+
+
+def rrect(c, x, y, w, h, r):
+    r = min(r, w / 2, h / 2); c.new_path()
+    c.arc(x + w - r, y + r, r, -math.pi / 2, 0); c.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    c.arc(x + r, y + h - r, r, math.pi / 2, math.pi); c.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); c.close_path()
+
+
+def fill_line(c, col, lw, line_col=None, a=1.):
+    c.set_source_rgba(*col[:3], a); c.fill_preserve()
+    c.set_source_rgba(*(line_col or dark(col, .35))[:3], a); c.set_line_width(lw); c.stroke()
+
+
+def ell(c, x, y, rx, ry, rot=0.):
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(max(rx, .01), max(ry, .01)); c.new_path(); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+
+
+def tube(c, p0, p1, w, col, lw):
+    """limb segment with rounded ends and an outline"""
+    c.new_path(); c.move_to(*p0); c.line_to(*p1); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_source_rgb(*dark(col, .35)); c.set_line_width(w + 2 * lw); c.stroke()
+    c.new_path(); c.move_to(*p0); c.line_to(*p1); c.set_source_rgb(*col); c.set_line_width(w); c.stroke()
+
+
+def glossy_ball(c, x, y, r, base=(.105, .094, .125), rim=True, shine_dir=1, lw=None):
+    """black ball with radial shading, grey outline ring and an oval specular (head and hands)"""
+    g = cairo.RadialGradient(x - .34 * r, y - .42 * r, 0, x, y, r)
+longform25/ifn/acting.py:211:def kneel_cry(t=0., d=1):
+longform25/ifn/acting.py:319:def grab_collar(xa, xb, floor, Ha, Hb, d=None):
+ M longform25/money/NOTES.md
+ M longform25/money/storyboard.py
+?? longform25/ifn/codex/
+?? longform25/ifn/codex_setkit_task.txt
+?? longform25/ifn/sets_kit.py
+?? longform25/ifn/test_sets_kit.py
+
+exec
+/bin/bash -lc "rg -n 'def face|eye.*=|look.*=' longform25/ifn/ifnlib.py | head -32; sed -n '210,218p' longform25/ifn/acting.py; sed -n '548,596p' longform25/ifn/ifnlib.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+119:    look_x, look_y = (clamp(v, -1., 1.) for v in p.get("look", (f * .4, 0)))
+158:        smiling_eyes = emo == "happy" or (yaw is not None and laughing) or extra == "laughcry"
+562:    face_pose = dict(p, look=p.get("look", (.55, 1))) if hold == "phone" else p
+
+def kneel_cry(t=0., d=1):
+    """Collapsed on the knees, face in the hands, shaking."""
+    pulse = _wob(t, 3.6, 1.)
+    p = kneel(d, "cry")
+    p.update(lean=d * .17, shrug=.006 * pulse, head_x=d * .02, look=(0., .9),
+             reach={"l": (d * .17 - .04, -.62), "r": (d * .17 + .05, -.62)})
+    return p
+
+    # Draw the collar underneath the sphere so its ends tuck behind the head.
+    ell(c, hx, hy + R * .87, R * .72, .035 * Hs)
+    fill_line(c, dark(ch.top, .17), lw, dark(ch.top, .48))
+    glossy_ball(c, hx, hy, R, ch.head)
+    # drawstrings
+    if yaw is not None:
+        c.push_group()
+    for sgn in (-1, 1):
+        sx = x + sgn * .03 * Hs + f * .01 * Hs; sy = hy + R * .93
+        c.new_path(); c.move_to(sx, sy); c.line_to(sx + sgn * .002 * Hs, sy + .07 * Hs); c.set_source_rgb(.96, .96, .97); c.set_line_width(lw * 1.3); c.stroke()
+        rrect(c, sx - .005 * Hs, sy + .068 * Hs, .01 * Hs, .016 * Hs, .003 * Hs); fill_line(c, C("c9c9cf"), lw * .6, C("8a8a90"))
+    if yaw is not None:
+        c.pop_group_to_source(); c.paint_with_alpha(front_detail)
+    _hair(c, ch, hx, hy, R, f, front=True)
+    face_pose = dict(p, look=p.get("look", (.55, 1))) if hold == "phone" else p
+    _face(c, ch, hx, hy, R, face_pose, t)
+    # near arms
+    if "l" not in arms_behind and "l" not in holding: hands["l"] = arm("l", shL, la, True)
+    if "r" not in arms_behind and "r" not in holding: hands["r"] = arm("r", shR, ra, True)
+    if holding:
+        prop_x = x + .018 * Hs * f
+        prop_y = top_y + {"phone": .083, "phone_out": .134, "box": .151,
+                          "cup": .144, "book": .117}[hold] * Hs
+        if hold in ("phone", "phone_out", "cup"):
+            prop_x += {"phone": .027, "phone_out": .035, "cup": -.007}[hold] * Hs
+        if hold == "phone":
+            prop_y = max(prop_y, hy + R + .071 * Hs)
+        hands.update(_draw_hold(c, ch, hold, prop_x, prop_y, Hs, f, lw, (shL, shR)))
+    c.restore()
+    if yaw is not None:
+        hx, hy = _rotate_at((hx, hy), (x, hip_y), lean)
+    return {"head": (hx, hy, R), "hands": hands}
+
+
+# Motion poses use seconds or normalized progress, and distances in units
+# of standing height. The draw point stays on the floor throughout.
+_SOLE = .0385
+SEAT_HEIGHT = .27
+SEAT_DEPTH = .20
+SEAT_BACK_X = -.197
+
+
+def _rotate_at(point, pivot, angle):
+    dx, dy = (value - origin for value, origin in zip(point, pivot))
+    co, si = math.cos(angle), math.sin(angle)
+    return pivot[0] + dx * co - dy * si, pivot[1] + dx * si + dy * co
+
+
+def _joint(start, end, length, bend):
+
+exec
+/bin/bash -lc "sed -n '113,157p;199,216p' longform25/ifn/ifnlib.py; sed -n '193,212p' longform25/ifn/acting.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    f = clamp(p.get("face", 0.), -1., 1.)
+    emo = p.get("emo", "neutral")
+    extra = emo                                    # money film: blush / laughcry / scared / shame map onto a base emotion
+    emo = {"blush": "smile", "laughcry": "laugh", "scared": "shock", "shame": "sad"}.get(emo, emo)
+    mo = clamp(p.get("mouth", 0.))
+    laughing = emo == "laugh" or (emo == "happy" and mo > 0)
+    look_x, look_y = (clamp(v, -1., 1.) for v in p.get("look", (f * .4, 0)))
+    openness = 1 - clamp(p.get("blink", 0.))
+    c.save(); c.translate(hx, hy); c.scale(R, R)
+    ell(c, 0, 0, .97, .97); c.clip()
+
+    def line(start, controls, width=.041):
+        c.new_path(); c.move_to(*start); c.curve_to(*controls)
+        c.set_source_rgb(*C("fff9ff")); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_width(width); c.stroke()
+
+    yaw = p.get("face_yaw", p.get("motion_yaw"))
+    if yaw is not None:
+        f = clamp(math.sin(yaw) * 1.28, -1.23, 1.23)
+        visibility = ease((math.pi * .68 - abs(yaw)) / .4)
+        c.push_group()
+
+    for side in (-1, 1):
+        # The eye on the silhouette recedes while the near eye stays readable.
+        angle = f * .93 + side * .35
+        ex, ey = math.sin(angle) * .95, -.093 + abs(f) * .042
+        if yaw is not None and abs(angle) >= math.pi / 2:
+            continue
+        rx = .240 * math.cos(angle)
+        ry = (.336 if emo == "shock" else .274) * (1 - .11 * abs(angle))
+        cheek_x, cheek_y = ex + side * rx * .42, ey + .32
+        bk = 1.45 if extra == "blush" else 1.
+        c.save(); c.translate(cheek_x, cheek_y); c.scale(rx * .83 * bk, .104 * bk)
+        blush = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+        blush.add_color_stop_rgba(0, .95, .42, .56, .85 if extra == "blush" else .40)
+        blush.add_color_stop_rgba(1, .95, .42, .56, 0)
+        ell(c, 0, 0, 1, 1); c.set_source(blush); c.fill(); c.restore()
+
+        brow = ey - ry - (.115 if emo == "shock" else .075)
+        tilt = {"sad": -.31, "cry": -.43, "angry": .46}.get(emo, -.1 * side) * side
+        if extra in ("scared", "laughcry"):
+            tilt = (-.40 if extra == "scared" else -.30) * side
+        line((ex - rx * .54, brow + rx * tilt),
+             (ex - rx * .25, brow - .038 + rx * tilt, ex + rx * .25,
+              brow - .038 - rx * tilt, ex + rx * .54, brow - rx * tilt), .037)
+            for n in (0, 1):
+                ell(c, ex + side * n * .022, ey + ry + .07 + n * .16,
+                    .029 - n * .009, .075 - n * .021, -.16 * side)
+                c.set_source_rgba(.61, .82, .98, .84); c.fill()
+
+    mx, my = math.sin(f * 1.11) * .85, .46
+    squash = 1 - .32 * abs(f)
+    if laughing:
+        c.save(); c.translate(mx, my); c.rotate(f * -.13); c.scale(squash, 1)
+        width = .29
+        depth = .18 + .105 * (mo if emo == "happy" else max(mo, .7))
+        c.new_path(); c.move_to(-width, -.045)
+        c.curve_to(-width * .4, -.006, width * .48, -.005, width, -.063)
+        c.curve_to(width * .79, depth, -width * .63, depth, -width, -.045)
+        c.close_path(); c.clip()
+        c.set_source_rgb(*C("591c31")); c.paint()
+        c.move_to(-width, -.066)
+        c.curve_to(-width * .35, .067, width * .50, .045, width, -.021)
+def recoil(d=1):
+    """Startled jump-back: leaning away, hands up in front, mouth open."""
+    return _base(d, .4, emo="shock", mouth=.8, lean=-d * .12, root_x=-d * .03,
+                 reach={"l": (d * .14, -.70), "r": (d * .22, -.68)}, look=(.9 * d, -.1))
+
+
+def kneel(d=1, emo="sad", hands=None):
+    """Down on both knees, shins flat behind. `hands` optional reach dict."""
+    p = _base(d, .55, emo=emo, root_y=.17, lean=d * .03, look=(.6 * d, .3))
+    p["ankles"] = {"l": (-d * .17, -.02), "r": (-d * .12, -.02)}
+    p["elbow"] = {"l": 1, "r": -1}
+    if hands:
+        p["reach"] = hands
+    else:
+        p["reach"] = {"l": (d * .06, -.22), "r": (d * .12, -.22)}
+    return p
+
+
+def kneel_cry(t=0., d=1):
+    """Collapsed on the knees, face in the hands, shaking."""
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('longform25/ifn/sets_kit.py')
+s=p.read_text().replace('dict(bench=(2075, FLOOR-SEAT),','dict(bench=(470, FLOOR-SEAT),')
+s=s.replace('    box(c, x, 311, w, ground-311, wall, 8)','    box(c, x, 260, w, ground-260, wall, 8)').replace('for y in (350, 397, 952):','for y in (290, 405, 952):').replace('x+28, 413, w-56, 71','x+28, 318, w-56, 72').replace('x+w/2, 462, min(43','x+w/2, 368, min(43')
+s=s.replace('    I.ell(c, 1045, 812, 86, 58)\\n    I.ell(c, 1045, 812, 70, 44)\\n    finish(c, \"353947\")','    I.ell(c, 1045, 812, 86, 58)\\n    outer = c.copy_path()\\n    I.ell(c, 1045, 812, 70, 44)\\n    c.append_path(outer)\\n    finish(c, \"353947\")')
+s=s.replace('    if opts.get(\"stand\", True):\\n        lemonade(c)','    if opts.get(\"spring\", False):\\n        for x in (569, 1840):\\n            for dx, dy in ((-37, -94), (-8, -134), (25, -112), (41, -76)):\\n                line(c, ((x, 1015), (x+dx, 1042+dy)), \"638463\", 4)\\n                oval(c, x+dx, 1042+dy, 13, 10, \"eaa1b6\")\\n    if opts.get(\"stand\", True):\\n        lemonade(c)')
+s=s.replace('car_interior=(574, 646)', 'car_interior=(884, 709)')
+s=s.replace('def seated_pose(point, floor_y, height, pose=None):','SEAT_FLOORS = {\"car_exterior\": {\"bench\": FLOOR, \"driver\": 928, \"passenger\": 928},\\n               \"bike_shop\": {\"display_saddle\": 1004}}\\nfor _set, _marks in MARKS.items():\\n    _marks[\"seat_floors\"] = {key: SEAT_FLOORS.get(_set, {}).get(key, _marks[\"floor_y\"])\\n                            for key in _marks[\"seats\"]}\\n\\n\\ndef seated_pose(point, floor_y, height, pose=None):')
+p.write_text(s)
+
+p=Path('longform25/ifn/test_sets_kit.py')
+s=p.read_text().replace('    seat = marks[\"seats\"][SEAT[name]]\\n    I.draw_char(c, CAST[1], seat[0], marks[\"floor_y\"] if name "'!= "car_exterior" else K.FLOOR, 330,'"\\n                K.seated_pose(seat, marks[\"floor_y\"] if name "'!= "car_exterior" else K.FLOOR, 330,'"','    seat_name = SEAT[name]\\n    seat = marks[\"seats\"][seat_name]\\n    floor_y = marks[\"seat_floors\"][seat_name]\\n    I.draw_char(c, CAST[1], seat[0], floor_y, 330,\\n                K.seated_pose(seat, floor_y, 330,')
+p.write_text(s)
+
+p=Path('longform25/money/storyboard.py')
+s=p.read_text().replace('from ifnlib import Ch, draw_char, bubble, C, rrect, fill_line, ell, mix, LAP','from ifnlib import Ch, draw_char, bubble, C, rrect, fill_line, ell, LAP')
+s=s.replace('    draw_char(c, CAST[who], x, y, HT[who] * s, p, .3)','    return draw_char(c, CAST[who], x, y, HT[who] * s, p, .3)')
+s=s.replace('    ch(c, who, x, y, s, **pose)','    return ch(c, who, x, y, s, **pose)').replace('    ch(c, who, point[0], m[\"floor_y\"], **K.seated_pose(point, m[\"floor_y\"], HT[who], pose))','    floor_y = m[\"seat_floors\"][spot]\\n    ch(c, who, point[0], floor_y, **K.seated_pose(point, floor_y, HT[who], pose))')
+s=s.replace('    c.push_group()\\n    K.kitchen_table(c)\\n    c.pop_group_to_source()\\n    c.paint()','    K.kitchen_table(c, \"night\")')
+s=s.replace('    box(c, 1452, 991, 14, 26, \"ff5fa0\", 4)\\n    ell(c, 1466, 1009, 8, 7); fill_line(c, C(\"d98c4a\"), 2, C(\"7a4320\"))','    box(c, 1406, 884, 12, 26, \"ff5fa0\", 4)\\n    ell(c, 1395, 893, 8, 7); fill_line(c, C(\"d98c4a\"), 2, C(\"7a4320\"))')
+s=s.replace('    standing(c, \"PRATT\", m, \"teller\", emo=\"neutral\", look=(-.7, .5), face=-.3)','    face = -.3\\n    pratt = standing(c, \"PRATT\", m, \"teller\", emo=\"neutral\", look=(-.7, .5), face=face)\\n    hx, hy, r = pratt[\"head\"]\\n    ey = hy + r*(-.093+abs(face)*.042)\\n    lenses = []\\n    for side in (-1, 1):\\n        angle = face*.93+side*.35\\n        x = hx+r*.95*math.sin(angle)\\n        rx = r*.29*math.cos(angle)\\n        lenses.append((x, rx))\\n        ell(c, x, ey, rx, r*.32)\\n        c.set_source_rgb(*C(\"ae9080\")); c.set_line_width(2.4); c.stroke()\\n    (lx, lr), (rx, rr) = lenses\\n    K.line(c, ((lx+lr, ey), (rx-rr, ey)), \"ae9080\", 2.4)\\n    for edge, side in ((lx-lr, -1), (rx+rr, 1)):\\n        K.line(c, ((edge, ey-1), (hx+side*r*.94, ey-8)), \"ae9080\", 2.2)')
+s=s.replace('    x, y = m[\"seats\"][\"driver\"]\\n','')
+s=s.replace('    ch(c, \"OWEN\", 1826, 859, .73, emo=\"smile\", look=(-.8, .3))','    ch(c, \"OWEN\", *m[\"stand\"][\"outside\"], .85, emo=\"smile\", look=(-.8, .3))')
+s=s.replace('    sb(c, \"I don\\'t want it.\", 940, 178, (1176, 313), 46)','    sb(c, \"I don\\'t want it.\", 730, 214, (1176, 313), 46)')
+s=s.replace('def k17(c):\\n    m = bg(c, \"bakery\", stand=False, bench=False)','def k17(c):\\n    m = bg(c, \"bakery\", stand=False, bench=False, spring=True)')
+s=s.replace('c02=(1290, 787, 1.45)', 'c02=(1150, 758, 1.23)').replace('c16=(1095, 635, .99)', 'c16=(1095, 635, 1.02)').replace('c13=(1130, 785, 1.35)','c13=(1200, 785, 1.32)')
+p.write_text(s)
+PY
+python3 - <<'PY'
+from pathlib import Path
+p=Path('longform25/ifn/sets_kit.py')
+s=p.read_text().replace('dict(aisle=1200, outside=1880)', 'dict(aisle=1200, outside=1826)').replace('    # View from the instrument-panel side into the two front seats.', '    # View from the instrument-panel side into the two front seats.')
+s=s.replace('def kitchen_table(c):\\n    \"\"\"Foreground table pass for a character seated behind the table.\"\"\"\\n    y', 'def kitchen_table(c, tod=\"day\"):\\n    \"\"\"Foreground table pass for a character seated behind the table.\"\"\"\\n    if tod == \"night\":\\n        c.push_group()\\n    y')
+needle='        box(c, dx, y-19, 7, 8, \"9ea1aa\", 1)\\n'
+s=s.replace(needle, needle+'    if tod == \"night\":\\n        mask = c.pop_group()\\n        c.set_source(mask)\\n        c.paint()\\n        c.set_source_rgba(*I.C(\"272e54\"), .34)\\n        c.mask(mask)\\n')
+s=s.replace('m[\"tops\"][\"belt\"]\\n', 'm[\"tops\"][\"belt\"]\\n')
+s=s.replace('SETS = list(MARKS)','MARKS[\"car_interior\"][\"stand\"][\"outside\"] = (1826, 882)\\nSETS = list(MARKS)')
+p.write_text(s)
+PY
+PYTHONDONTWRITEBYTECODE=1 python3 longform25/money/storyboard.py" in /home/rasul/Desktop/Animations
+ succeeded in 4510ms:
+(1976, 2700)
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('longform25/ifn/sets_kit.py')
+s=p.read_text()
+s=s.replace('FLOOR = 1120','FLOOR = 1120\\nPILE_RISE = 675',1)
+s=s.replace('crest = base - 675*amount','crest = pile_crest(amount)')
+s=s.replace('def penny_pile(c, amount):','def pile_crest(amount):\\n    \"\"\"Return the support height for actors on the mound between x=1050 and x=1330.\"\"\"\\n    return MARKS[\"warehouse\"][\"floor_y\"] - PILE_RISE * min(1, max(0, amount))\\n\\n\\ndef penny_pile(c, amount):')
+s=s.replace('    for x, y, w, h in ((2010, 850, 162, 150)', '    box(c, 812, 602, 217, 86, \"d9b277\", 7)\\n    label(c, \"LOADING BAY\", 921, 654, 25)\\n    box(c, 132, 786, 102, 121, \"aa817d\", 9)\\n    box(c, 148, 808, 70, 67, \"b1c2c5\", 5)\\n    label(c, \"HOSE\", 183, 893, 18, CREAM)\\n    for x, y, w, h in ((2010, 850, 162, 150)')
+s=s.replace('    for x, y in m[\"seats\"].values():','    for x, y in m[\"seats\"].values():')
+p.write_text(s)
+p=Path('longform25/money/storyboard.py')
+s=p.read_text().replace('    crest = m[\"floor_y\"]-675','    crest = K.pile_crest(1.)').replace('    crest = y-675*amount','    crest = K.pile_crest(amount)')
+s=s.replace('    m = bg(c, \"warehouse\", \"night\", pile=1.)','    bg(c, \"warehouse\", \"night\", pile=1.)')
+s=s.replace('    standing(c, \"ROSIE\", m, \"child\", **A.offer(-1, -.5, .2))\\n    box(c, 1406, 884, 12, 26, \"ff5fa0\", 4)\\n    ell(c, 1395, 893, 8, 7); fill_line(c, C(\"d98c4a\"), 2, C(\"7a4320\"))','    rosie = standing(c, \"ROSIE\", m, \"child\", **A.offer(-1, -.5, .2))\\n    hx, hy = rosie[\"hands\"][\"l\"]\\n    box(c, hx-6, hy-17, 12, 24, \"ff5fa0\", 4)\\n    ell(c, hx-13, hy+5, 8, 5); fill_line(c, C(\"d98c4a\"), 2, C(\"7a4320\"))')
+p.write_text(s)
+PY
+git diff --check
+PYTHONDONTWRITEBYTECODE=1 python3 longform25/ifn/test_sets_kit.py" in /home/rasul/Desktop/Animations
+codex
+The first visual pass showed storefront signs overlapping door frames and the car’s steering wheel rendering as a solid shape. I’ve corrected both and am rerendering the sheets, with close checks on c02, c05, c06, and c16.
+ succeeded in 10316ms:
+/home/rasul/Desktop/Animations/longform25/ifn/out/sets_kit_test.jpg
+
+exec
+/bin/bash -lc "PYTHONDONTWRITEBYTECODE=1 python3 longform25/money/storyboard.py
+PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+import sys
+from PIL import Image
+sys.path.insert(0, 'longform25/money')
+import storyboard as s
+ids = ('c02','c05','c06','c16')
+out = Image.new('RGB',(1600,900))
+for i, key in enumerate(ids):
+    fn = next(fn for sid, _, _, fn in s.PANELS if sid == key)
+    img=s.render(fn, 1, key)
+    if key == 'c05':
+        img.crop((1160, 530, 1410, 810)).save('/tmp/ifn_pratt.png')
+    out.paste(img.resize((800,450)),(i%2*800,i//2*450))
+out.save('/tmp/ifn_detail.jpg',quality=94)
+for filename, name in [('ifn/out/sets_kit_test.jpg','kit'),('money/out/storyboard.jpg','sb')]:
+    im=Image.open('longform25/'+filename)
+    print(filename, im.size)
+    im.thumbnail((1460,1700))
+    im.save('/tmp/ifn_'+name+'.jpg')
+PY
+sha256sum longform25/money/out/storyboard{,_v2}.jpg" in /home/rasul/Desktop/Animations
+ succeeded in 5914ms:
+(1976, 2700)
+ifn/out/sets_kit_test.jpg (2620, 2826)
+money/out/storyboard.jpg (1976, 2700)
+e239825480506c6f0c7fc7d9e4bae1440fc78f1b5fc6b22dcf1027e7e6e3b31e  longform25/money/out/storyboard.jpg
+69ec4166dad2c2eda28450da2bd565d26442ffc28a63e7029262ffbc35c30490  longform25/money/out/storyboard_v2.jpg
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('longform25/money/storyboard.py')
+s=p.read_text().replace('    c.restore()\\n\\n\\ndef k07a', '    c.restore()\\n    K.poly(c, [(1655, 762), (2070, 710), (2085, 752), (1655, 803)], \"777681\")\\n\\n\\ndef k07a')
+s=s.replace('box(c, 1470, 258, 287, 92', 'box(c, 1470, 394, 287, 92').replace('1614, 322, 54', '1614, 458, 54').replace('sb(c, \"I don\\'t want it.\", 730, 214, (1176, 313)', 'sb(c, \"I don\\'t want it.\", 1515, 201, (1215, 355)')
+s=s.replace('c06=(1315, 720, 1.45)','c06=(1315, 680, 1.32)')
+p.write_text(s)
+PY
+git diff --check
+PYTHONDONTWRITEBYTECODE=1 python3 longform25/money/storyboard.py
+python3 - <<'PY'
+from PIL import Image
+im = Image.open('longform25/money/out/storyboard.jpg')
+out = Image.new('RGB', (1280,360))
+for col, i in enumerate((5,16)):
+    row, cell = divmod(i,3)
+    x,y = 14+cell*654,70+row*436
+    out.paste(im.crop((x,y,x+640,y+360)),(col*640,0))
+out.save('/tmp/ifn_final_check.jpg')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 5095ms:
+(1976, 2700)
+
+codex
+Built the reusable IFNation set kit and rendered all 18 storyboard panels in v3. The original v2 sheet is preserved.
+
+[sets_kit.py](/home/rasul/Desktop/Animations/longform25/ifn/sets_kit.py) provides `draw_set`, cached PIL `bake` with optional blur, `SETS`, and `MARKS` for floor contact, seats, surface heights, hand props, and doors. It draws in a 2400×1350 world with day, dusk, and night variants.
+
+The 12 sets are kitchen, bedroom, bakery with lemonade stand, bank, bike shop, grocery checkout, Main Street, warehouse with adjustable penny pile, garage with optional giant piggy bank, TV studio, car interior, and hatchback exterior.
+
+Changed [test_sets_kit.py](/home/rasul/Desktop/Animations/longform25/ifn/test_sets_kit.py) and [storyboard.py](/home/rasul/Desktop/Animations/longform25/money/storyboard.py). Outputs are the [26-tile set contact sheet](/home/rasul/Desktop/Animations/longform25/ifn/out/sets_kit_test.jpg), [storyboard v3](/home/rasul/Desktop/Animations/longform25/money/out/storyboard.jpg), and [v2 backup](/home/rasul/Desktop/Animations/longform25/money/out/storyboard_v2.jpg).
+
+I ran both Python scripts and `git diff --check`. I inspected both sheets, checked Pratt’s glasses at panel scale and in close-up, and rechecked Mom’s chair in c02, the steering-wheel staging in c06, and the tighter framing in c16.
+
+The panels I’m least sure about are c03, where the blanket reads as a propped canopy, and c15, where Owen’s kneeling pose reads upright at contact-sheet scale.
+tokens used
+103.126
+Built the reusable IFNation set kit and rendered all 18 storyboard panels in v3. The original v2 sheet is preserved.
+
+[sets_kit.py](/home/rasul/Desktop/Animations/longform25/ifn/sets_kit.py) provides `draw_set`, cached PIL `bake` with optional blur, `SETS`, and `MARKS` for floor contact, seats, surface heights, hand props, and doors. It draws in a 2400×1350 world with day, dusk, and night variants.
+
+The 12 sets are kitchen, bedroom, bakery with lemonade stand, bank, bike shop, grocery checkout, Main Street, warehouse with adjustable penny pile, garage with optional giant piggy bank, TV studio, car interior, and hatchback exterior.
+
+Changed [test_sets_kit.py](/home/rasul/Desktop/Animations/longform25/ifn/test_sets_kit.py) and [storyboard.py](/home/rasul/Desktop/Animations/longform25/money/storyboard.py). Outputs are the [26-tile set contact sheet](/home/rasul/Desktop/Animations/longform25/ifn/out/sets_kit_test.jpg), [storyboard v3](/home/rasul/Desktop/Animations/longform25/money/out/storyboard.jpg), and [v2 backup](/home/rasul/Desktop/Animations/longform25/money/out/storyboard_v2.jpg).
+
+I ran both Python scripts and `git diff --check`. I inspected both sheets, checked Pratt’s glasses at panel scale and in close-up, and rechecked Mom’s chair in c02, the steering-wheel staging in c06, and the tighter framing in c16.
+
+The panels I’m least sure about are c03, where the blanket reads as a propped canopy, and c15, where Owen’s kneeling pose reads upright at contact-sheet scale.

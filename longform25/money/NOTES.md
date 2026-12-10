@@ -25,3 +25,14 @@ kitchen, bedroom, bakery+lemonade stand, bank, bike shop, grocery checkout, stre
 garage, studio, car interior. Test: re-render storyboard v3 with kit sets. Then step 3 camera grammar (shot types,
 push-in, reaction cuts), step 4 emotion transitions + props in hands (hammer, cash, cup, necklace), step 5 auto-QA.
 Weak spots still in v2: c16 cast too small (needs closer camera), c06 car is a toy, c02 Mom sits on nothing.
+## Sprint step 2 (2026-12-10 15:25): SET KIT delegated to Codex
+Task: ifn/codex_setkit_task.txt → ifn/sets_kit.py (draw_set/MARKS/bake, 12 sets × day/dusk/night), test sheet
+ifn/out/sets_kit_test.jpg, storyboard v3 (old sheet kept as out/storyboard_v2.jpg). Log/report: ifn/codex/.
+NEXT: check report + both sheets myself (one subagent max for QA) → fix → step 3 camera grammar.
+- 2026-12-10 ~16:00 owner went to sleep: "nə lazımdırsa məndən soruşmadan edərsən" → continue sprint steps 2→5 autonomously,
+  keep Codex 5 h window < 70 %, weekly ≈ +14 %/day max; set-kit fix round 2 running (ifn/codex_setkit_fix1.txt).
+## Sprint state 2026-12-10 ~19:40 (owner asleep, autonomous)
+Steps 2–5 done: storyboard v4 (out/storyboard.jpg, kit sets, c16 restaged by me, auto-QA 0 issues),
+camera/emotion/autoqa modules + 8-s demo ifn/out/sprint_demo.mp4. Codex: 5 h 12 %, week 31 %.
+NEXT: owner looks at storyboard v4 + sprint_demo.mp4 → if no frame is "flat", engine closed → voices + Codex build of
+the money film using sets_kit/camera/emotion, autoqa on every frame.

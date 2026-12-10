@@ -64,3 +64,4 @@
 - [Daily quality cadence](daily-quality-cadence.md) — since 2026-12-10: 1 video/day, slower, more detailed + interesting, phase-by-phase with owner check-ins
 - [Emotional film scenes](emotional-film-scenes.md) — scripts = film scenes with varied emotions + innocent crush; never neutral narrator lists
 - [Style freeze + engine sprint](style-freeze-engine-sprint.md) — 2026-12-10: IFNation look frozen; one big engine sprint (acting, emotions, sets, camera, QA) on the money film, then engine closed
+- [Verify background jobs](verify-background-jobs.md) — check a launched job really progresses (codex needs < /dev/null) before saying "running"

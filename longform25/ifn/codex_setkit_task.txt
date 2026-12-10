@@ -1,0 +1,42 @@
+ENGINE SPRINT step 2 — reusable SET KIT for the IFNation house look. Read AGENTS.md first, then
+.claude/skills/story-longform/SKILL.md §5 (sets, light), longform25/ifn/NOTES.md, longform25/money/NOTES.md,
+longform25/money/lines.py docstring (places), and look at longform25/invisible/isets.py as an example of a good set file
+(bake, FLOOR, blocking marks). The look is FROZEN: bright clean flat vector, soft gradients, thin darker-tone outlines
+on everything incl. furniture, 10–20 props per set, cosy and detailed, NOT plain. Do not change ifnlib.py or acting.py
+(only add helpers to the new file).
+
+BUILD longform25/ifn/sets_kit.py (pycairo, import ifnlib as I for C/mix/rrect/fill_line/ell):
+- World size 2400×1350 (camera crops/pushes into it). API:
+    draw_set(c, name, tod="day", **opts)   # tod in day / dusk / night
+    MARKS[name] -> dict of blocking marks in world px: floor_y, stand spots, seat points (exact seat-top y and x of
+    every chair/stool/bed/car seat), table/counter top y, hand-height props, door x. Characters MUST be placeable so
+    they sit ON a seat and stand ON the floor using only MARKS.
+    bake(name, tod, blur=0) -> cached PIL image of the set (so films reuse it frame to frame).
+    SETS list of names.
+- Sets (names): kitchen, bedroom, bakery (with a lemonade stand outside), bank (counter + teller window), bike_shop,
+  grocery_checkout, main_street, warehouse (with penny_pile option: opts pile=0..1 fills it with a copper coin
+  mountain), garage (opts pig=True: giant piggy bank), studio (TV talk-show: sofa, desk, LIVE screen),
+  car_interior (front seats seen from the back seat / dashboard side, real car scale — NOT a toy car), plus
+  car_exterior (a realistic family hatchback, side view, wheels on the ground, used in streets).
+- tod variants: day = bright warm; dusk = orange sky, warm windows; night = navy with ONE warm light pool (lamp/window),
+  follow grade rules in SKILL §5. Night must still show the props (not black).
+- Real-world scale relative to the cast: standing kid ≈ 330 px tall, adult ≈ 390 px, door ≈ 2.1 m ≈ 560 px,
+  table top ≈ 0.75 m, chair seat ≈ 0.45 m, counter ≈ 0.9 m. Write the px-per-metre constant at the top.
+- Known owner error classes to avoid: furniture with missing/floating legs, objects floating above surfaces, plates
+  not resting on tables, sitting with no chair, empty walls/backgrounds, wrong wheel contact, toy-sized cars,
+  double-drawn edges. Every object rests on something.
+
+TESTS (render yourself and look at them, fix what is wrong before finishing):
+1) longform25/ifn/test_sets_kit.py -> longform25/ifn/out/sets_kit_test.jpg: one contact sheet, each set in day + night
+   (dusk for main_street and bakery), each tile labelled, ~640 px wide tiles. Put one ifnlib kid standing on a stand
+   mark and one sitting on a seat mark in each tile (use ifnlib.draw_char + acting poses, e.g. acting sit pose /
+   ifnlib sit) to prove MARKS are right.
+2) Storyboard v3: in longform25/money/storyboard.py replace ONLY the rough background drawing in each k-function with
+   the kit sets (via bake + a camera crop/scale onto the 1920×1080 panel), and re-place the cast with MARKS so feet are
+   on the floor and sitters are on seats. Keep the cast, emotions, poses, bubbles and composition of each panel.
+   Also fix these known v2 weak spots: c16 cast too small (closer camera), c06 car is a toy (use car_interior or
+   car_exterior), c02 Mom sits on nothing (chair). Output stays out/storyboard.jpg; keep a copy of the old sheet as
+   out/storyboard_v2.jpg before overwriting.
+
+Keep it focused: no other files. At the end write a short report: API summary, set list, anything you could not do,
+and which panels you are unsure about.
