@@ -136,5 +136,9 @@ L = [
 ("c17", "c17_n7", "N", "The next morning, there are two."),
 ("c17", "c17_n8", "N", "So would you want your money to double every day?"),
 ]
-VOICES = {"N": "narrator", "OWEN": "boy", "KAI": "boy2", "ROSIE": "girl", "MOM": "mom", "LILY": "girl2", "DEX": "bully",
-          "PRATT": "oldlady", "ANCHOR": "anchor"}
+VOICES = {"N": dict(ref="narrator.wav", exag=.6), "OWEN": dict(ref="max.wav", exag=.65), "KAI": dict(ref="kai.wav", exag=.6),
+          "ROSIE": dict(ref="lily.wav", exag=.7, fx="kid"), "MOM": dict(ref="mom.wav", exag=.6),
+          "LILY": dict(ref="zia.wav", exag=.65), "DEX": dict(ref="brock.wav", exag=.65),
+          "PRATT": dict(ref="mom.wav", exag=.55, fx="old"), "ANCHOR": dict(ref="news.wav", exag=.6)}
+
+LINE_TEMPO = {}

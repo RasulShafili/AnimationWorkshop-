@@ -1,0 +1,32 @@
+JOB build1 — film "What If Your Money Doubled Every Day?" (folder longform25/money). Work ONLY inside longform25/money
+(you may READ anything in longform25/ifn, longform25/mayor, longform25/grandma, .claude/skills). Do not edit ifn/*.py
+(the engine is closed; if you find a real engine bug, write it in your report instead).
+
+READ FIRST
+- AGENTS.md (rules + owner error list), .claude/skills/story-longform/SKILL.md §5b (engine modules) + §11 + "Acting library".
+- money/lines.py: docstring = world rules, numbers, cast, places; the EMO line above each scene = what the faces/bodies must act.
+- money/storyboard.py + money/out/storyboard.jpg = the approved keyframe per scene (composition, set, pose, camera). Reuse its helpers.
+- ifn/sprint_demo.py = how a real shot uses sets_kit + camera + emotion + acting + autoqa together. Copy that pattern.
+- mayor/gcore.py, mayor/timeline.py = the render/timeline pipeline of the last film (copy + adapt, keep the shot API idea).
+
+BUILD
+1. money/mcore.py: shot registry + renderer (copy gcore idea) that draws with ifn modules: sets_kit.bake(name,tod) backgrounds,
+   camera.render_shot, emotion.arc + blink_track for every face, acting poses for every body, held() props. 1920x1080, 30 fps.
+   money/timeline.py: `fake` mode (word timing estimated from text, ~2.6 words/s) now; `real` mode later from vo16 + Whisper.
+   Voices are being generated right now in money/vo + money/vo16 by another process — do not touch or wait for them.
+2. money/mcast.py: the cast exactly as in the lines.py docstring and storyboard (colours: BLUE Owen only, ORANGE Kai, PINK Rosie,
+   RED Mom, YELLOW-GREEN Lily; extras neutral greys/browns). Glasses on Mrs. Pratt: test sheet out/glasses_test.jpg (front, both
+   turns, close-up, wide) BEFORE shots. Rosie's pink-heart penny and Lily's lemonade cup are recurring heart props — make them readable.
+3. money/msh_a.py: ALL shots for chapters c01–c04 on the fake timeline. Every voice line gets coverage; a new shot every 2–5 s;
+   every shot moves (camera grammar in camera.py); every face follows its scene's EMO with real transitions (emotion.arc), every body
+   uses acting.py poses. Reaction cuts on dialogue. People are placed ONLY from sets_kit MARKS (no guessed y); sitters on real seats.
+   Missing place (e.g. school cafeteria is c05, not now): skip; for c01–c04 the kit has warehouse, kitchen, bedroom, bakery+lemonade.
+4. QA you must run before reporting:
+   - autoqa.watch on EVERY rendered frame of c01–c04 (HEAD_CUT, FACE_CLASH, BUBBLE_*, SUBJECT_LOST, TINY_CAST, DEPTH_SCALE, HANDS_LOW)
+     + static_check (motion every second). Fix all hits; put the final counts in the report.
+   - Sheets: out/c01_sheet.jpg … out/c04_sheet.jpg, one panel per shot (mid-shot frame), 1600 px wide, shot id under each panel.
+   - Your own eye check against the owner error list: furniture legs, sitters on seats, floating props, limbs drawn twice, arms,
+     glasses, empty backgrounds, scale, hands touching what they act on, night grade at night.
+5. Report in out/report_build1.txt (files, commands, autoqa counts, what you checked, what you are unsure about). Last step:
+   `touch out/.build1_done`.
+No final render, no audio, no posting.

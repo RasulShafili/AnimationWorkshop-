@@ -37,3 +37,12 @@ camera/emotion/autoqa modules + 8-s demo ifn/out/sprint_demo.mp4. Codex: 5 h 12 
 c09 now: detailed helicopter + layered crowd (kit: helicopter(), crowd_layers(), black heads).
 NEXT: owner looks at storyboard v4 + sprint_demo.mp4 → if no frame is "flat", engine closed → voices + Codex build of
 the money film using sets_kit/camera/emotion, autoqa on every frame.
+
+## Build phase started 2026-12-10 ~20:30 (owner: "davam et" = storyboard v4 + sprint demo accepted, engine CLOSED)
+- VOICES map set in lines.py (Lily = zia.wav, Dex = brock.wav, Pratt = mom.wav fx old, Anchor = news.wav); refs in vo/refs.
+  `pipeline/voices.py money all` running in background → vo/run.log, vo/queue.log, report vo/check.txt.
+- Codex job build1 (codex_build1.txt → codex_build1.log): mcore.py + timeline.py (fake) + mcast.py + glasses_test +
+  msh_a.py c01–c04 with ifn modules, autoqa on all frames, sheets out/c0{1..4}_sheet.jpg, report out/report_build1.txt,
+  done flag out/.build1_done.
+NEXT: when the flag exists → read report, my QA of the 4 sheets (one subagent max, ask owner first) → fix round →
+build2 = c05–c10 (needs cafeteria/studio/helicopter sets from kit) → build3 c11–c17 → real timeline → render → audio → Short.

@@ -14,3 +14,4 @@ storyboard frame "flat". After that: engine closed (bugs only), 3 films, then ju
 **How to apply:** don't propose new looks; put reusable things into ifn/ifnlib.py (or ifn/ modules), not per-film files. Related: [[ifnation-house-format]], [[token-budget]].
 Status 2026-12-10 19:40: all 5 steps built (v1) — acting.py, sets_kit.py, camera.py, emotion.py, autoqa.py (SKILL §5b);
 storyboard v4 + ifn/out/sprint_demo.mp4 waiting for the owner's "not flat" sign-off, then engine closed and the money film builds.
+2026-12-10 ~20:30: owner said "davam et" → sprint accepted, engine CLOSED; money film build started (voices + Codex build1 c01–c04), state in longform25/money/NOTES.md.
