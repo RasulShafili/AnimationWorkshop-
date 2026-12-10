@@ -12,3 +12,5 @@ test case: 1) acting library (~25 actions: shout lean, kneel-cry, dig, real hug,
 storyboard frame "flat". After that: engine closed (bugs only), 3 films, then judge by stats; story keeps improving per film.
 **Why:** storyboard v1 showed stiff poses and plain sets; each film rebuilt sets via Codex.
 **How to apply:** don't propose new looks; put reusable things into ifn/ifnlib.py (or ifn/ modules), not per-film files. Related: [[ifnation-house-format]], [[token-budget]].
+Status 2026-12-10 19:40: all 5 steps built (v1) — acting.py, sets_kit.py, camera.py, emotion.py, autoqa.py (SKILL §5b);
+storyboard v4 + ifn/out/sprint_demo.mp4 waiting for the owner's "not flat" sign-off, then engine closed and the money film builds.

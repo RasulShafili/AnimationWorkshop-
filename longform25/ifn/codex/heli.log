@@ -1,0 +1,1320 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a2609e-11a7-7ae2-b96a-8934f2b3d2b2
+--------
+user
+Small set-kit addition (read AGENTS.md; don't touch ifnlib.py/acting.py). In longform25/ifn/sets_kit.py add:
+1) helicopter(c, x, y, s=1, tod="day", rotor_t=0., door_open=True, rider=None): a detailed news/private helicopter in
+   the IFNation flat-vector look (cabin with glass + frame, tail boom with fin + tail rotor, skids with struts, main rotor
+   with motion-blur disc driven by rotor_t, body colour + stripe, door, small lights, outline like the other props).
+   Real scale: ~12 m long ≈ 3200 px at PX_PER_METRE, so in shots it is drawn with s for distance; return the door
+   point so a character can stand/lean in the doorway (throwing money).
+2) crowd_layers(c, x0, x1, floor_y, rows=3, seed=0, tod="day", mood="cheer", t=0.): a crowd with DEPTH — back rows
+   smaller, higher, desaturated/lighter; front row bigger; varied heights (kids + adults), hoodie colours, hair,
+   a few hats, raised arms that bob with t (mood cheer/shock/sad), no two heads glued, gaps between people. Use
+   ifnlib.draw_char with Ch(name "CROWD") so autoqa skips them.
+3) In longform25/money/storyboard.py k09 (c09) use both: helicopter in the sky over main_street (rider OWEN in the
+   doorway throwing cash with emotion.held(...,"cash")), crowd_layers in front, the price tag stays. Re-render
+   out/storyboard.jpg (python3 storyboard.py) and run python3 longform25/ifn/qa_storyboard.py — 0 issues.
+4) Add helicopter + crowd_layers tiles to test_sets_kit.py sheet. Look at your result; report in 6 lines.
+codex
+I’ll read the workspace rules and film specs, then add the two props, update c09, and inspect the rendered storyboard and test sheet.
+exec
+/bin/bash -lc "git status --short
+rg -n 'helicopter|crowd|def |k09|c09|PX_PER_METRE' longform25/ifn/sets_kit.py longform25/ifn/test_sets_kit.py longform25/money/storyboard.py
+rg -n 'QA|storyboard|scale|crowd' .claude/skills/{story-longform,cartoon-longform}/SKILL.md
+cat AGENTS.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+?? longform25/ifn/codex/heli.log
+?? longform25/ifn/codex/report_heli.txt
+?? longform25/ifn/codex_heli_crowd.txt
+longform25/ifn/sets_kit.py:16:PX_PER_METRE = 560 / 2.1
+longform25/ifn/sets_kit.py:20:SEAT = round(.45 * PX_PER_METRE)
+longform25/ifn/sets_kit.py:21:TABLE = round(.75 * PX_PER_METRE)
+longform25/ifn/sets_kit.py:22:COUNTER = round(.90 * PX_PER_METRE)
+longform25/ifn/sets_kit.py:26:def marks(stand, seats, tops, hands, door, floor=FLOOR):
+longform25/ifn/sets_kit.py:73:def box(c, x, y, w, h, color, r=8):
+longform25/ifn/sets_kit.py:78:def oval(c, x, y, rx, ry, color):
+longform25/ifn/sets_kit.py:83:def finish(c, color, width=3):
+longform25/ifn/sets_kit.py:88:def poly(c, points, color):
+longform25/ifn/sets_kit.py:96:def line(c, points, color, width=3):
+longform25/ifn/sets_kit.py:107:def gradient(c, x, y, w, h, top, bottom):
+longform25/ifn/sets_kit.py:116:def label(c, text, x, y, size=32, color=INK):
+longform25/ifn/sets_kit.py:124:def halo(c, x, y, rx, ry, color, strength):
+longform25/ifn/sets_kit.py:137:def sky(c, x, y, w, h, tod):
+longform25/ifn/sets_kit.py:149:def room(c, wall, base, floor="d9ab80", seam=1000):
+longform25/ifn/sets_kit.py:160:def window(c, x, y, w, h, tod, trim=CREAM, lit=True):
+longform25/ifn/sets_kit.py:170:def door(c, x, ground=1000, color="a77b60", glass=False):
+longform25/ifn/sets_kit.py:179:def shadow(c, x, y, w):
+longform25/ifn/sets_kit.py:183:def seat(c, x, y, ground=FLOOR, w=155, color=TEAL, back=True):
+longform25/ifn/sets_kit.py:194:def table(c, x, y, w, ground=FLOOR, color=WOOD):
+longform25/ifn/sets_kit.py:202:def cabinet(c, x, top, w, ground, color, count=3):
+longform25/ifn/sets_kit.py:212:def plant(c, x, y, s=1):
+longform25/ifn/sets_kit.py:221:def cup(c, x, y, color="f7cf68", s=1):
+longform25/ifn/sets_kit.py:226:def books(c, x, y, palette=("e5987a", "80aba3", "eac56f", "b492af")):
+longform25/ifn/sets_kit.py:233:def frame(c, x, y, w=140, h=130):
+longform25/ifn/sets_kit.py:241:def clock(c, x, y):
+longform25/ifn/sets_kit.py:250:def pendant(c, x, y, tod):
+longform25/ifn/sets_kit.py:256:def rug(c, x, y, w, color):
+longform25/ifn/sets_kit.py:261:def I_color(a, b, amount):
+longform25/ifn/sets_kit.py:265:def poster(c, x, y, w, h, title, color):
+longform25/ifn/sets_kit.py:273:def _kitchen(c, tod, opts):
+longform25/ifn/sets_kit.py:328:def kitchen_table(c, tod="day"):
+longform25/ifn/sets_kit.py:348:def _bedroom(c, tod, opts):
+longform25/ifn/sets_kit.py:394:def pavement(c, tod):
+longform25/ifn/sets_kit.py:405:def facade(c, x, w, name, wall, awning, tod, ground=988):
+longform25/ifn/sets_kit.py:422:def streetlamp(c, x, y):
+longform25/ifn/sets_kit.py:429:def lemonade(c):
+longform25/ifn/sets_kit.py:444:def _bakery(c, tod, opts):
+longform25/ifn/sets_kit.py:467:def _main_street(c, tod, opts):
+longform25/ifn/sets_kit.py:484:def _bank(c, tod, opts):
+longform25/ifn/sets_kit.py:526:def bank_counter(c):
+longform25/ifn/sets_kit.py:542:def bicycle(c, x, ground, s=1, color="c95655"):
+longform25/ifn/sets_kit.py:561:def _bike_shop(c, tod, opts):
+longform25/ifn/sets_kit.py:604:def _grocery_checkout(c, tod, opts):
+longform25/ifn/sets_kit.py:668:def pile_crest(amount):
+longform25/ifn/sets_kit.py:673:def penny_pile(c, amount):
+longform25/ifn/sets_kit.py:703:def _warehouse(c, tod, opts):
+longform25/ifn/sets_kit.py:737:def piggy(c, x, y, s=1):
+longform25/ifn/sets_kit.py:756:def _garage(c, tod, opts):
+longform25/ifn/sets_kit.py:802:def _studio(c, tod, opts):
+longform25/ifn/sets_kit.py:836:def _car_street(c, tod):
+longform25/ifn/sets_kit.py:848:                               (875, 585, 1., "dfc09c"), (1930, 635, 1.22, "b0b9bd")):
+longform25/ifn/sets_kit.py:861:def _car_seat(c, x, y, floor):
+longform25/ifn/sets_kit.py:876:def _car_interior(c, tod, opts):
+longform25/ifn/sets_kit.py:914:def car_controls(c):
+longform25/ifn/sets_kit.py:934:def _car_exterior(c, tod, opts):
+longform25/ifn/sets_kit.py:985:def draw_set(c, name, tod="day", **opts):
+longform25/ifn/sets_kit.py:1016:def _bake(name, tod, blur, options):
+longform25/ifn/sets_kit.py:1023:def bake(name, tod, blur=0, **opts):
+longform25/ifn/sets_kit.py:1036:def seated_pose(point, floor_y, height, pose=None):
+longform25/ifn/test_sets_kit.py:23:def tile(name, tod):
+longform25/ifn/test_sets_kit.py:51:def main():
+longform25/money/storyboard.py:30:def ch(c, who, x, y, s=1., **p):
+longform25/money/storyboard.py:34:def box(c, x, y, w, h, col, r=8, lc="2a2630"):
+longform25/money/storyboard.py:38:def txt(c, s, x, y, size=40, col="1a1a1f", anchor=.5):
+longform25/money/storyboard.py:43:def coins(c, x0, x1, ytop, ybot, n, seed=1, r=11):
+longform25/money/storyboard.py:51:def pile(c, cx, base, w, h, seed=2, n=900, night=False):
+longform25/money/storyboard.py:67:def warmglow(c, x, y, r, a=.55, col=(1, .8, .45)):
+longform25/money/storyboard.py:73:def sb(c, text, x, y, tail, size=40, maxw=620):
+longform25/money/storyboard.py:81:def crack(c, x, y, l=160, seed=3):
+longform25/money/storyboard.py:87:def bike(c, x, y, s=1., col="3c7be0", seat=True):
+longform25/money/storyboard.py:97:def crowd(c, x0, x1, y, rows=3, s=.55, seed=4, cheer=False, night=False):
+longform25/money/storyboard.py:110:def bg(c, name, tod="day", **opts):
+longform25/money/storyboard.py:117:def standing(c, who, m, spot, s=1., **pose):
+longform25/money/storyboard.py:122:def sitting(c, who, m, spot, **pose):
+longform25/money/storyboard.py:128:def k01(c):
+longform25/money/storyboard.py:139:def k02(c):
+longform25/money/storyboard.py:152:def k03(c):
+longform25/money/storyboard.py:171:def k04(c):
+longform25/money/storyboard.py:180:def k05(c):
+longform25/money/storyboard.py:209:def k06(c):
+longform25/money/storyboard.py:228:def k07a(c):
+longform25/money/storyboard.py:268:def k07b(c):
+longform25/money/storyboard.py:282:def k08(c):
+longform25/money/storyboard.py:297:def k09(c):
+longform25/money/storyboard.py:314:    crowd(c, 75, 2300, m["floor_y"]+92, rows=2, s=.62, seed=12, cheer=True)
+longform25/money/storyboard.py:317:def k10(c):
+longform25/money/storyboard.py:327:def k11(c):
+longform25/money/storyboard.py:336:def k12(c):
+longform25/money/storyboard.py:347:def k13(c):
+longform25/money/storyboard.py:356:def k14(c):
+longform25/money/storyboard.py:370:def k15(c):
+longform25/money/storyboard.py:385:def k16(c):
+longform25/money/storyboard.py:410:def k17(c):
+longform25/money/storyboard.py:431:    ("c09", "Helicopter — money snow, prices flip", "eyforiya → gizli qorxu", k09),
+longform25/money/storyboard.py:446:           c09=(1200, 675, .80), c10=(1100, 797, 1.55), c11=(1130, 791, 1.45),
+longform25/money/storyboard.py:451:def render(fn, scale=1 / 3, sid=None):
+longform25/money/storyboard.py:461:def sheet(cols=3):
+.claude/skills/story-longform/SKILL.md:3:description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (glossy black ball heads, white eyes, pink cheeks, hoodie cast, hero in one fixed hoodie colour, bright clean 2D vector sets, speech bubbles, pink power-disc effect, no captions). Use for every new long video, script, storyboard, thumbnail prompt or engine change. Engine module longform25/ifn/ifnlib.py; pipeline, voices and QA from cartoon-longform.
+.claude/skills/story-longform/SKILL.md:29:  Brown-skinned heads = dark brown ball (#3a2a24). Same head on every character incl. crowds.
+.claude/skills/story-longform/SKILL.md:91:  hammer, cash, bill, coin, cup, necklace, notice, jar, bell, calculator, phone_flat (×1.35 readability scale).
+.claude/skills/story-longform/SKILL.md:95:  motion-every-second rule. Run it on EVERY rendered frame of a film; fix all hits before any visual QA.
+.claude/skills/story-longform/SKILL.md:96:  It does not judge realism/acting — the human-eye QA list (detail-and-realism) still applies.
+.claude/skills/story-longform/SKILL.md:98:  modules → out/sprint_demo.mp4), `qa_storyboard.py`.
+.claude/skills/story-longform/SKILL.md:105:celebrates) · **climax 75 %** (public live event, numbered crowd, countdown/broadcast) · hero's decisive line 87 %
+.claude/skills/story-longform/SKILL.md:128:- SFX one per visible action (clunk, squeak, thump, snap, purr, whoosh, chime/ding on the power, crowd chant) —
+.claude/skills/story-longform/SKILL.md:145:Next to build (as needed per film): walk cycle with world scroll, side-view pose set, crowd layers, the in-world
+.claude/skills/story-longform/SKILL.md:157:- Split: I write the script, give the review notes and do all the QA. Codex (`codex exec`, rules in AGENTS.md) builds the engine,
+.claude/skills/story-longform/SKILL.md:166:  around the eyes, follow the face turn, same scale as the head; animal tails attached to the body rear. Close-up QA of every glasses wearer and animal.
+.claude/skills/story-longform/SKILL.md:184:- Lesson (money storyboard v1 → v2): wide shots with standing figures read "flat"; every keyframe needs a body pose from
+.claude/skills/cartoon-longform/SKILL.md:3:description: Make a long (6–10 min) 16:9 YouTube "what if" story in cinematic 2D cartoon style with our own engine (Remotion + SVG). Use for any long-form/animated-story request, a Part 2/3 of a series, or when improving the 2D engine. Covers story recipe, shot design learned from the Ifverse reference channel, the engine API, audio, QA and upload.
+.claude/skills/cartoon-longform/SKILL.md:7:> the engine, pipeline, voices, QA and every owner error list; ignore its "Infinite IQ" look section for new films.
+.claude/skills/cartoon-longform/SKILL.md:11:Reference project (complete, working): `longform/hearing-100x/` (script, engine, 8 chapters, audio, QA, thumbnail,
+.claude/skills/cartoon-longform/SKILL.md:46:  hips are 168·scale above the root → chair seat at rootY − 168·scale. Never "sit in the air".
+.claude/skills/cartoon-longform/SKILL.md:52:- Props must not overlap people (helicopters land away from the crowd, draw vehicles before characters).
+.claude/skills/cartoon-longform/SKILL.md:54:  `cam.x = subjectX − 960`, `cam.y = (rootY − 362·scale) − 540` (head centre), zoom 1.8–2.4.
+.claude/skills/cartoon-longform/SKILL.md:63:- **Never mirror anything that carries text** (POLICE, plates, signs): `scale(-1,1)` writes it backwards. Draw the
+.claude/skills/cartoon-longform/SKILL.md:111:## 6. Render, assemble, QA
+.claude/skills/cartoon-longform/SKILL.md:112:**Owner rejected a checkpoint QA'd on tiny 320 px 8×6 sheets ("xətalar çoxdur"). Use the strict QA below, always.**
+.claude/skills/cartoon-longform/SKILL.md:113:- Sheets: `fps=1, scale=640, tile=3x4` (12 s per sheet) and read every tile; plus a cut sheet (frame before + after
+.claude/skills/cartoon-longform/SKILL.md:123:- **QA is mandatory before showing:** 1-fps contact sheets with timestamps
+.claude/skills/cartoon-longform/SKILL.md:124:  (`fps=1,scale=320:-2,drawtext=…%{pts\:gmtime\:0\:%M\\\:%S}…,tile=8x5`), look at EVERY sheet and list:
+.claude/skills/cartoon-longform/SKILL.md:148:laptop screen, CCTV frame); split-screen component; data-viz of icons (crowd → bell curve); lip-sync from voice
+.claude/skills/cartoon-longform/SKILL.md:163:- **Look:** glossy soft-shaded heads + mitten hands, bright detailed sets, crowds of extras with depth blur, one
+.claude/skills/cartoon-longform/SKILL.md:179:- **Depth of field for "inside vs outside":** when a crowd is behind glass, render the outside as its own layer with
+.claude/skills/cartoon-longform/SKILL.md:181:- **Shot-local time for movement:** anything that travels (crowds, runners) must use `c.t` (time since the shot
+.claude/skills/cartoon-longform/SKILL.md:183:- **Close-ups:** hide every other character (`show` flags) and background crowds whose legs would hang into frame.
+.claude/skills/cartoon-longform/SKILL.md:188:  build scenes/QA previews (scale 0.4) while it runs; fix Whisper-BAD lines in a second small batch.
+.claude/skills/cartoon-longform/SKILL.md:207:- Remotion `--scale` must give integer sizes (0.33 → 356.4 px fails; use 0.25 / 0.4 / 0.5).
+.claude/skills/cartoon-longform/SKILL.md:208:- While Chatterbox runs (~3.7 GB), previews at `--scale=0.25 --concurrency=1` and full renders at `CONC=2` survive.
+.claude/skills/cartoon-longform/SKILL.md:217:  `HUNTER` (bare frame, hostile, scale 1.12). Tests: `RobotTest` (lineup), `RobotTest2` (night street), `RobotWalk`.
+.claude/skills/cartoon-longform/SKILL.md:226:- Text on a robot flips with `facing:-1` → counter-scale the text (`scale(-1 1)`), or it reads "NIЯO".
+.claude/skills/cartoon-longform/SKILL.md:240:  `tools/prev.sh cN` = 1/4-scale render → 5×6 sheet. Catches framing bugs hours before the voices are done.
+.claude/skills/cartoon-longform/SKILL.md:242:  camera needs the WORLD position — add the group offset by hand; a `scale(-1 1)` group also flips `facing`.
+.claude/skills/cartoon-longform/SKILL.md:250:- **Real scale: 1 m = 240 px at s = 1.** Pickup `Pickup` draws ×PK (1.8) → 4.5 m × 1.9 m; people in the bed stand on
+.claude/skills/cartoon-longform/SKILL.md:252:  hatchbacks are ~0.82 real → in their highway use the same outer scale as the lane. Facade windows 200 px = 1.7 m
+.claude/skills/cartoon-longform/SKILL.md:253:  → people s 0.5 on the balcony floor. Background depth: scale vehicles with the people at that depth.
+.claude/skills/cartoon-longform/SKILL.md:254:- **Weapons (Rig2):** `AIM` (IK-solved: rifle level at the shoulder, both hands on it, `muzzle(x,y,s·look.scale,facing)`
+.claude/skills/cartoon-longform/SKILL.md:257:- **Robots aim:** `robotAim(x,y,s·look.scale,facing,tx,ty)` → straight gun arm at the target + `tip`; nets, darts and
+.claude/skills/cartoon-longform/SKILL.md:259:- **Mirrored groups** (`scale(-1 1)`): `facing` flips, text flips (Pickup `mirrored`), world x = groupX − localX.
+.claude/skills/cartoon-longform/SKILL.md:297:  two crowd rows: offset the back row by half a gap, or high cameras stack heads; a driver faces the windshield (yaw 180) and the wheel is drawn before her when the camera is behind.
+.claude/skills/cartoon-longform/SKILL.md:298:- QA for draw order: on the 1-fps sheets look at every overlap and ask "which is nearer the camera?" — not only "is the frame empty".
+.claude/skills/cartoon-longform/SKILL.md:304:- Full 1-fps read of the draft found ~20 small issues (static 5-s inserts, label under the caption, missing glyphs ✓ ⚡ ♥, crowd without shadows = floating); fix, re-render only those chapters, sample-check the final.
+.claude/skills/cartoon-longform/SKILL.md:307:The owner found 25 errors my own QA had passed. Root causes, and the rule that prevents each:
+.claude/skills/cartoon-longform/SKILL.md:333:- **QA must include the owner's eye**: after the 1-fps overlap read, read every sheet again asking (1) does each object look like
+.claude/skills/cartoon-longform/SKILL.md:410:## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+.claude/skills/cartoon-longform/SKILL.md:432:QA = motion strips (8 frames at 0.1–0.4 s) at 960 px for every action beat + the full sheets; I missed all of these with stills alone.
+.claude/skills/cartoon-longform/SKILL.md:445:- QA: `show.py stills` (2 frames per shot) + `strips.py` for every action; check camera stays inside the set.
+.claude/skills/cartoon-longform/SKILL.md:451:### iq_alien QA lessons (2026-12-03) — check these too
+.claude/skills/cartoon-longform/SKILL.md:486:   `phone_chat`, `news`, `split`, `flash`, `shake`, `tint`. Name shots with a chapter prefix (a01_, b05_, c09_) so QA can filter.
+.claude/skills/cartoon-longform/SKILL.md:490:Errors the first QA pass of frozen caught (check these first next time): text label/stamp cut by the top edge; held prop drawn at a fixed point instead of
+.claude/skills/cartoon-longform/SKILL.md:500:Lessons from "parentskid" (2026-12-04), the 2nd film on the pipeline — check these while writing shots, they were the first-pass QA errors:
+.claude/skills/cartoon-longform/SKILL.md:504:- **Set geometry must match the story:** water BELOW a cliff ledge (quarry first had the water at ledge height), a stand/mic touches the floor, crowds on a slope need the camera high enough for their heads.
+.claude/skills/cartoon-longform/SKILL.md:509:- Voices run ~2.6 min/line when QA renders run in parallel (68 lines ≈ 3 h) — keep parallel renders small (`--sp 3`, `nice`).
+.claude/skills/cartoon-longform/SKILL.md:517:Lessons from "reaction" (2026-12-04), 3rd film on the pipeline — first-pass QA errors and their fixes (check these while writing shots):
+.claude/skills/cartoon-longform/SKILL.md:537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+.claude/skills/cartoon-longform/SKILL.md:554:- `crowd_row`/`crowd_tags` "cheer" raises one arm; for clapping write la_to/ra_to meeting at chest.
+.claude/skills/cartoon-longform/SKILL.md:557:- Bulk frame QA via one subagent over overview pages, then SendMessage it for re-checks: 3 rounds caught ~70 errors without images in the main context.
+.claude/skills/cartoon-longform/SKILL.md:559:  QA subagent on the real timeline still found: two walkers ending at the same x (queue end point = first person in line → bodies and tags merge;
+.claude/skills/cartoon-longform/SKILL.md:573:- QA loop that worked: 3 subagents on 640-px sheets → FIXLIST.md → fix → re-QA ONLY the changed shots (2 rounds) → force re-render.
+.claude/skills/cartoon-longform/SKILL.md:576:- Parallel fixing worked: after QA, one fix subagent PER shot file (sh_a/b/c/d), each forbidden to edit shared libs (local helpers only),
+.claude/skills/cartoon-longform/SKILL.md:577:  each verifying its own fNNN frames; then one fresh QA subagent over all overview pages; then SendMessage the round-2 list back to the
+.claude/skills/cartoon-longform/SKILL.md:588:- A prop at "chest height" for a 350-px kid = YF − ~200; jars/eggs drawn higher cover the face (3 shots had it). Cakes on a table hide a standing kid's face: put the cake beside him, scale ≤ .6.
+.claude/skills/cartoon-longform/SKILL.md:589:- Car scale next to a 350-px kid ≈ 2.0 (car() is 420 px long at s=1). Wheels at ±130·s; pin a lying character's shin at the wheel x.
+.claude/skills/cartoon-longform/SKILL.md:593:- QA loop: one subagent, SendMessage per batch (3 batches + a re-check) — the re-check still found 15 unfixed items, so always verify fixes on a small 85 % sheet yourself.
+.claude/skills/cartoon-longform/SKILL.md:601:- Token cost: 4 fixers × 2 rounds + QA ≈ 1M subagent tokens — owner said too much. Use ONE fixer for all files, round 2 = HIGH items only, verify myself on one sheet.
+# AGENTS.md — rules for Codex in this workspace
+
+You are a helper. Claude Code is the lead on every video: it writes the story, decides the look and checks your
+work before the owner sees it. Do only the task you are given, and stay inside the folder it names.
+
+## Channel and format
+- Channel `whatif.lab_daily`. Everything shown on screen is in English.
+- The only format is a long 16:9 YouTube story video, "What If You…?", in the IFNation look. The full spec is in
+  `.claude/skills/story-longform/SKILL.md`. Pipeline, QA and the owner's error lists are in
+  `.claude/skills/cartoon-longform/SKILL.md`. Read the parts that matter for your task.
+- Drawing engine: `longform25/ifn/ifnlib.py` (characters, bubbles, power disc). Lean film engine: copy
+  `longform25/grandma/gcore.py` + `gprops.py`.
+
+## Look rules you must keep
+- Characters: glossy black ball head, face drawn in white, pink blush, hoodie, navy trousers, white sneakers.
+  The hero always wears the BLUE hoodie, and nobody else wears blue. Skin tones are mixed, never near-black.
+- ifnlib arm signs: to raise or point an arm outward, `la` upper is NEGATIVE and `ra` upper is POSITIVE.
+- Anyone who is sitting needs a real chair or bed under them. Nothing floats. No limbs drawn twice.
+  Real-world scale. No empty backgrounds.
+- No captions, stat panels or title cards. All text lives inside the world (speech bubbles, screens, paper, signs).
+- The camera always moves slightly (push-in 2–4 %/s or a lateral drift).
+
+## Working rules
+- Never edit another film's folder, `memory/`, `.claude/`, or files you were not told to change.
+- Never publish, post, push to git or delete renders.
+- Keep command output short (`| tail -20`, `ffmpeg -v error`).
+- When you finish, report in plain text: the files you changed or created, the commands you ran, what you checked
+  yourself, and anything you are unsure about. Do not claim something works unless you ran it.
+
+## Owner error list (2026-12-10) — check before finishing any cast/shot job
+- GLASSES: sit ON the black head ball at eye level, a lens ring around each eye, bridge between them, arms to the head sides;
+  they follow the face turn (eyes slide → glasses slide with them), scale with the head, never float, offset or hide the pupils.
+  Check every glasses wearer in a close-up AND a wide.
+- ANIMAL TAILS (and ears/legs): attached to the body, move with it, never detached, floating or drawn through the body.
+
+exec
+/bin/bash -lc "sed -n '1,107p;394,405p;467,484p;542,561p' longform25/ifn/sets_kit.py
+cat longform25/ifn/test_sets_kit.py
+sed -n '8,38p;97,117p;297,317p;441,500p' longform25/money/storyboard.py
+rg -n 'class Ch|def draw_char|hair|hat|def held|CROWD' longform25/ifn/{ifnlib,emotion,qa_storyboard}.py
+sed -n '24,44p;84,96p;184,191p' .claude/skills/story-longform/SKILL.md
+sed -n '294,304p;307,333p' .claude/skills/cartoon-longform/SKILL.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Reusable IFNation sets in world pixels. Treat cached bake images as read-only.
+
+Stand marks are shoe contact points. Seats are cushion-top centers. Surfaces
+are top edges, and hand points are suggested prop contacts. Coordinates are
+shared by the drawing and blocking code.
+"""
+from functools import lru_cache
+import math
+import random
+
+import cairo
+from PIL import ImageFilter
+
+import ifnlib as I
+
+PX_PER_METRE = 560 / 2.1
+W, H = 2400, 1350
+FLOOR = 1120
+PILE_RISE = 675
+SEAT = round(.45 * PX_PER_METRE)
+TABLE = round(.75 * PX_PER_METRE)
+COUNTER = round(.90 * PX_PER_METRE)
+TIMES = ("day", "dusk", "night")
+
+
+def marks(stand, seats, tops, hands, door, floor=FLOOR):
+    return dict(floor_y=floor, stand={key: (x, floor) for key, x in stand.items()},
+                seats=seats, tops=tops, hands=hands, door_x=door)
+
+
+MARKS = {
+    "kitchen": marks(dict(left=310, mother=1170, child=1510, right=1810),
+                     dict(chair=(1170, FLOOR-SEAT), spare=(2010, FLOOR-SEAT)),
+                     dict(table=FLOOR-TABLE, counter=1000-COUNTER),
+                     dict(calculator=(1325, 893), notice=(414, 660)), 2190),
+    "bedroom": marks(dict(left=760, right=1510), dict(bed=(1110, 975), stool=(1870, FLOOR-SEAT)),
+                     dict(desk=FLOOR-TABLE), dict(clock=(1740, 892)), 2170),
+    "bakery": marks(dict(left=685, center=1050, seller=1480, right=1930),
+                    dict(bench=(1010, FLOOR-SEAT)), dict(stand=FLOOR-210),
+                    dict(cup=(1575, 868), jug=(1718, 858)), 1040),
+    "bank": marks(dict(customer=830, teller=1510), dict(bench=(400, FLOOR-SEAT)),
+                  dict(counter=FLOOR-COUNTER), dict(tray=(1215, 866)), 2030),
+    "bike_shop": marks(dict(left=1030, right=1460), dict(stool=(1890, FLOOR-SEAT), display_saddle=(554, 809)),
+                       dict(workbench=FLOOR-COUNTER), dict(bell=(1970, 833)), 2200),
+    "grocery_checkout": marks(dict(left=950, center=1280, right=1760), dict(stool=(2020, FLOOR-SEAT)),
+                              dict(belt=FLOOR-COUNTER), dict(milk=(729, 828)), 2160),
+    "main_street": marks(dict(left=740, center=1130, right=1550), dict(bench=(470, FLOOR-SEAT)),
+                         {}, dict(call_button=(2025, 775)), 1890),
+    "warehouse": marks(dict(left=765, center=1200, right=1620), dict(bench=(375, FLOOR-SEAT)),
+                       dict(workbench=FLOOR-COUNTER), dict(switch=(701, 785)), 550),
+    "garage": marks(dict(left=820, center=1090, right=1760), dict(stool=(500, FLOOR-SEAT)),
+                    dict(workbench=FLOOR-COUNTER), dict(wrench=(1910, 866)), 2200),
+    "studio": marks(dict(left=975, right=1370), dict(sofa_left=(600, FLOOR-SEAT), sofa_right=(833, FLOOR-SEAT),
+                                                      host=(1660, FLOOR-SEAT)),
+                    dict(desk=FLOOR-TABLE), dict(mug=(1800, 881)), 2180),
+    "car_interior": marks(dict(aisle=1200, outside=1826), dict(driver=(970, 977), passenger=(1405, 871)),
+                          dict(dashboard=795), dict(wheel=(1124, 779), letter=(1150, 805)), 1780,
+                          floor=1076),
+    "car_exterior": marks(dict(left=520, right=1840), dict(bench=(470, FLOOR-SEAT),
+                                                            driver=(1180, 838), passenger=(1050, 838)),
+                          {}, dict(handle=(1215, 836)), 1310),
+}
+MARKS["car_interior"]["stand"]["outside"] = (1826, 882)
+SETS = list(MARKS)
+
+INK = "34334a"
+CREAM = "fff3db"
+WOOD = "cd986e"
+WALNUT = "97634b"
+TEAL = "3f9388"
+
+
+def box(c, x, y, w, h, color, r=8):
+    I.rrect(c, x, y, w, h, min(r, w/2, h/2))
+    finish(c, color)
+
+
+def oval(c, x, y, rx, ry, color):
+    I.ell(c, x, y, rx, ry)
+    finish(c, color)
+
+
+def finish(c, color, width=3):
+    rgb = I.C(color)
+    I.fill_line(c, rgb, width, I.mix(rgb, I.C(INK), .44))
+
+
+def poly(c, points, color):
+    c.move_to(*points[0])
+    for point in points[1:]:
+        c.line_to(*point)
+    c.close_path()
+    finish(c, color)
+
+
+def line(c, points, color, width=3):
+    c.move_to(*points[0])
+    for point in points[1:]:
+        c.line_to(*point)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.set_source_rgb(*I.C(color))
+    c.set_line_width(width)
+    c.stroke()
+
+
+def gradient(c, x, y, w, h, top, bottom):
+def pavement(c, tod):
+    sky(c, 0, 0, W, 1020, tod)
+    gradient(c, 0, 988, W, 184, "e9cdb3", "c9ad9e")
+    for x in range(40, W, 228):
+        line(c, ((x, 988), (x-32, 1160)), "ba9d91")
+    box(c, 0, 1157, W, 20, "b59e92", 1)
+    gradient(c, 0, 1177, W, H-1177, "8e9ba5", "7e8593")
+    for x in range(-110, W, 385):
+        box(c, x, 1288, 200, 9, "e2ce9d", 2)
+
+
+def facade(c, x, w, name, wall, awning, tod, ground=988):
+def _main_street(c, tod, opts):
+    pavement(c, tod)
+    for x, w, name, wall, trim in (
+        (-188, 733, "ELM BOOKS", "c2bad4", "897198"),
+        (575, 850, "PINEWOOD MARKET", "ebc991", "9c7356"),
+        (1450, 880, "BOWLING", "bfcbd9", "5b788d"),
+    ):
+        facade(c, x, w, name, wall, trim, tod)
+    seat(c, *MARKS["main_street"]["seats"]["bench"], w=259, color="b28a65")
+    streetlamp(c, 120, FLOOR)
+    streetlamp(c, 2040, FLOOR)
+    for x, s in ((653, 1.0), (1460, 1.23), (2315, .93)):
+        plant(c, x, 1075, s)
+    box(c, 2180, 976, 66, 119, "779384", 9)
+    box(c, 2175, 974, 76, 16, "648071", 4)
+
+
+def _bank(c, tod, opts):
+def bicycle(c, x, ground, s=1, color="c95655"):
+    c.save()
+    c.translate(x, ground)
+    c.scale(s, s)
+    for wx in (-124, 124):
+        oval(c, wx, -64, 63, 63, "3a3d49")
+        oval(c, wx, -64, 52, 52, "d9dfd8")
+        for i in range(8):
+            a = i*math.tau/8
+            line(c, ((wx,-64),(wx+49*math.cos(a),-64+49*math.sin(a))), "98a4a5", 2)
+        oval(c, wx, -64, 7, 7, "6f7984")
+    line(c, ((-124,-64),(-38,-166),(13,-67),(-124,-64),(-38,-166),(82,-155),
+             (13,-67),(34,-66)), color, 9)
+    line(c, ((124,-64),(82,-155),(68,-203),(91,-212)), "515b65", 9)
+    line(c, ((-37,-167),(-46,-189)), "515b65", 6)
+    box(c, -67, -195, 51, 11, "55515e", 5)
+    c.restore()
+
+
+def _bike_shop(c, tod, opts):
+"""Render the lighting and blocking contact sheet."""
+from pathlib import Path
+
+import cairo
+from PIL import Image, ImageDraw, ImageFont
+
+import acting as A
+import ifnlib as I
+import sets_kit as K
+
+
+CAST = (I.Ch("stander", "2f7de1"), I.Ch("sitter", "e8842f", hair="curly"))
+STAND = dict(kitchen="child", bedroom="right", bakery="left", bank="customer",
+             bike_shop="right", grocery_checkout="center", main_street="left",
+             warehouse="left", garage="left", studio="left",
+             car_interior="aisle", car_exterior="right")
+SEAT = dict(kitchen="spare", bedroom="bed", bakery="bench", bank="bench",
+            bike_shop="stool", grocery_checkout="stool", main_street="bench",
+            warehouse="bench", garage="stool", studio="sofa_right",
+            car_interior="driver", car_exterior="bench")
+
+
+def tile(name, tod):
+    opts = {"pile": .68} if name == "warehouse" else {}
+    bg = K.bake(name, tod, **opts)
+    assert bg is K.bake(name, tod, **opts)
+    sf = I.from_pil(bg.convert("RGBA"))
+    c = cairo.Context(sf)
+    marks = K.MARKS[name]
+    point = marks["stand"][STAND[name]]
+    if name == "car_interior":
+        seat = marks["seats"]["passenger"]
+        floor = marks["seat_floors"]["passenger"]
+        I.draw_char(c, CAST[0], seat[0], floor, 330,
+                    K.seated_pose(seat, floor, 330, dict(I.LAP, emo="smile")))
+    else:
+        I.draw_char(c, CAST[0], *point, 330, A.hands_on_hips(1, "happy"))
+    seat_name = SEAT[name]
+    seat = marks["seats"][seat_name]
+    floor_y = marks["seat_floors"][seat_name]
+    height = 390 if name == "car_interior" else 330
+    I.draw_char(c, CAST[1], seat[0], floor_y, height,
+                K.seated_pose(seat, floor_y, height,
+                              dict(I.LAP, emo="smile")))
+    image = I.to_pil(sf).convert("RGB")
+    if name == "car_interior":
+        image = image.crop((430, 255, 2030, 1155))
+    return image.resize((640, 360), Image.Resampling.LANCZOS)
+
+
+def main():
+    assert set(K.SETS) == set(STAND) == set(SEAT)
+    for name in K.SETS:
+        for tod in K.TIMES:
+            assert K.bake(name, tod).size == (2400, 1350)
+    assert K.bake("warehouse", "night", 3, pile=.55).size == (2400, 1350)
+    samples = [(name, tod) for name in K.SETS
+               for tod in (("day", "dusk", "night") if name in ("main_street", "bakery", "car_interior") else ("day", "night"))]
+    w, h, gap, row, cols = 640, 360, 12, 402, 4
+    sheet = Image.new("RGB", (cols*w+(cols+1)*gap, ((len(samples)+cols-1)//cols)*row+gap), "#222331")
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.truetype("DejaVuSans.ttf", 19)
+    for i, (name, tod) in enumerate(samples):
+        r, col = divmod(i, cols)
+        x, y = gap+col*(w+gap), gap+r*row
+        sheet.paste(tile(name, tod), (x, y))
+        draw.text((x+5,y+h+7), f"{name.replace('_', ' ').title()} / {tod.title()}", font=font, fill="white")
+    path = Path(__file__).parent / "out" / "sets_kit_test.jpg"
+    path.parent.mkdir(exist_ok=True)
+    sheet.save(path, quality=92)
+    print(path)
+
+
+if __name__ == "__main__":
+    main()
+from ifnlib import Ch, draw_char, bubble, C, rrect, fill_line, ell, LAP
+from PIL import Image, ImageDraw, ImageFont
+
+W, H = 1920, 1080
+CAST = {
+    "OWEN": Ch("OWEN", "2f7de1", hair_col="69452f"),
+    "KAI": Ch("KAI", "e8842f", head="3a2a24", hair="curly", hair_col="34221b"),
+    "ROSIE": Ch("ROSIE", "e574a4", hair="buns", hair_col="785039"),
+    "MOM": Ch("MOM", "cf474d", hair="long", hair_col="4d3129"),
+    "LILY": Ch("LILY", "a9cf3c", hair="braids", hair_col="2e1d16"),
+    "GRANDMA": Ch("GRANDMA", "f2efe8", hair="bun", hair_col="c9c2b8"),
+    "PRATT": Ch("PRATT", "7d7a8a", hair="bun", hair_col="9a948c"),
+    "DEX": Ch("DEX", "8a888e"),
+    "HOST": Ch("HOST", "68646b", hair="curly", hair_col="412921"),
+    "GUARD": Ch("GUARD", "26262c"),
+    "FIRE": Ch("FIRE", "c9a02a"),
+    "CROWD": Ch("CROWD", "77716b"),
+}
+HT = dict(OWEN=329, KAI=331, ROSIE=242, MOM=390, LILY=325, GRANDMA=345, PRATT=370, DEX=395, HOST=407, GUARD=420,
+          FIRE=409, CROWD=385)
+
+
+def ch(c, who, x, y, s=1., **p):
+    return draw_char(c, CAST[who], x, y, HT[who] * s, p, .3)
+
+
+def box(c, x, y, w, h, col, r=8, lc="2a2630"):
+    rrect(c, x, y, w, h, r); fill_line(c, C(col), 3, C(lc) if lc else None)
+
+
+def txt(c, s, x, y, size=40, col="1a1a1f", anchor=.5):
+def crowd(c, x0, x1, y, rows=3, s=.55, seed=4, cheer=False, night=False):
+    rnd = random.Random(seed)
+    for r in range(rows):
+        for x in range(int(x0), int(x1), int(95 * s + 10)):
+            cols = ["77716b", "5d6b85", "8a5f5a", "6d8a6a", "a38b62", "6b5d80"]
+            ch_ = Ch("X", rnd.choice(cols), hair=rnd.choice([None, "long", "bun", "curly", "cap"]), hair_col=rnd.choice(["3a2a20", "5a3a24", "9a948c"]))
+            p = {"emo": "happy" if cheer else "neutral", "look": (rnd.uniform(-.3, .3), -.2 if cheer else 0)}
+            if cheer and rnd.random() < .6: p["ra"] = (2.4, .4); p["la"] = (-2.4, -.4)
+            draw_char(c, ch_, x + rnd.uniform(-12, 12) + r * 40, y - r * 26, 330 * s * rnd.uniform(.9, 1.1), p, rnd.random())
+        if night: c.rectangle(0, 0, W, H); c.set_source_rgba(.05, .06, .16, .08); c.fill()
+
+
+# ---------------------------------------------------------------- the 18 keyframes
+def bg(c, name, tod="day", **opts):
+    image = K.bake(name, tod, **opts)
+    c.set_source_surface(I.from_pil(image.convert("RGBA")))
+    c.paint()
+    return K.MARKS[name]
+
+
+def standing(c, who, m, spot, s=1., **pose):
+def k09(c):
+    m = bg(c, "main_street")
+    box(c, 1070, 653, 220, 61, "fff7e8", 7)
+    txt(c, "TV  $499", 1180, 698, 35, "222222")
+    K.line(c, ((1084, 674), (1273, 699)), "d45353", 5)
+    txt(c, "$998", 1180, 753, 44, "bc454a")
+    ell(c, 590, 222, 254, 93); fill_line(c, C("e8e8f0"), 4, C("2a2630"))
+    box(c, 375, 127, 434, 12, "333333", 4)
+    box(c, 812, 209, 233, 21, "e8e8f0", 6)
+    box(c, 496, 180, 148, 97, "9fd8ff", 20)
+    ch(c, "OWEN", 566, 286, .35, **A.throw_money(.2, 1))
+    K.line(c, ((459, 299),(428, 333),(750, 333),(713, 300)), "626475", 7)
+    rnd = random.Random(8)
+    for _ in range(130):
+        x, y = rnd.uniform(0, K.W), rnd.uniform(240, m["floor_y"]-55)
+        c.save(); c.translate(x, y); c.rotate(rnd.uniform(-1, 1))
+        box(c, -18, -8, 36, 16, "8fd08a", 2, "3a7a3a"); c.restore()
+    crowd(c, 75, 2300, m["floor_y"]+92, rows=2, s=.62, seed=12, cheer=True)
+
+
+def k10(c):
+
+
+CAM = dict(c01=(1250, 493, 1.46), c02=(1150, 758, 1.23), c03=(1260, 803, 1.74),
+           c04=(1125, 780, 1.35), c05=(1235, 796, 1.46), c06=(1230, 695, 1.32),
+           c07a=(1170, 665, 1.12), c07b=(1260, 778, 1.40), c08=(1200, 796, 1.60),
+           c09=(1200, 675, .80), c10=(1100, 797, 1.55), c11=(1130, 791, 1.45),
+           c12=(1230, 790, 1.38), c13=(1200, 785, 1.32), c14=(1230, 788, 1.36),
+           c15=(1200, 478, 1.66), c16=(1000, 690, 1.05), c17=(1100, 787, 1.39))
+
+
+def render(fn, scale=1 / 3, sid=None):
+    sf = I.surf(W, H); c = cairo.Context(sf); c.set_source_rgb(1, 1, 1); c.paint()
+    cx, cy, z = CAM.get(sid, (K.W / 2, K.H / 2, .8))
+    cx = min(max(cx, W / 2 / z), K.W - W / 2 / z); cy = min(max(cy, H / 2 / z), K.H - H / 2 / z)
+    c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-cx, -cy)
+    fn(c)
+    im = I.to_pil(sf).convert("RGB")
+    return im.resize((int(W * scale), int(H * scale)), Image.LANCZOS)
+
+
+def sheet(cols=3):
+    pw, ph, cap, g = 640, 360, 62, 14
+    rows = math.ceil(len(PANELS) / cols)
+    S = Image.new("RGB", (cols * pw + (cols + 1) * g, 70 + rows * (ph + cap + g) + g), "#1c1c22")
+    d = ImageDraw.Draw(S)
+    fb = ImageFont.truetype(os.path.expanduser("~/.local/share/fonts/NunitoHeavy.ttf"), 22)
+    fs = ImageFont.truetype(os.path.expanduser("~/.local/share/fonts/Nunito.ttf"), 19)
+    d.text((g, 18), "MONEY DOUBLED — storyboard v4 (set kit round 2)", fill="#ffffff", font=fb)
+    for i, (sid, title, emo, fn) in enumerate(PANELS):
+        r, col = divmod(i, cols); x = g + col * (pw + g); y = 70 + r * (ph + cap + g)
+        S.paste(render(fn, sid=sid), (x, y))
+        d.text((x + 4, y + ph + 6), f"{sid}  {title}", fill="#ffffff", font=fb)
+        d.text((x + 4, y + ph + 34), f"EMO: {emo}".replace("→", "->"), fill="#ffcf6a", font=fs)
+    S.save(f"{O}/storyboard.jpg", quality=90)
+    return S.size
+
+
+if __name__ == "__main__":
+    only = sys.argv[1:]
+    if only:
+        for sid, _, _, fn in PANELS:
+            if sid in only: render(fn, .5, sid).save(f"{O}/sb_{sid}.jpg", quality=90)
+    else:
+        print(sheet())
+longform25/ifn/ifnlib.py:74:class Ch:
+longform25/ifn/ifnlib.py:75:    def __init__(s, name, top, pants="2b2b41", shoes="ece9ea", hair=None, hair_col="5a3a24", head="1b1820", kind="kid",
+longform25/ifn/ifnlib.py:78:        s.hair, s.hair_col, s.head, s.kind = hair, C(hair_col), C(head), kind
+longform25/ifn/ifnlib.py:83:def _hair(c, ch, hx, hy, R, f, front):
+longform25/ifn/ifnlib.py:84:    """hair/hat shapes sit ON the ball (bun, buns, curly, beanie, cap, braids); front=False draws the parts behind the head"""
+longform25/ifn/ifnlib.py:85:    k = ch.hair; col = ch.hair_col; lw = R * .03
+longform25/ifn/ifnlib.py:421:def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+longform25/ifn/ifnlib.py:445:    _hair(c, ch, hx, hy, R, f, front=False)
+longform25/ifn/ifnlib.py:561:    _hair(c, ch, hx, hy, R, f, front=True)
+longform25/ifn/ifnlib.py:684:    """Rise from the same chair and planted feet as sit_down."""
+longform25/ifn/emotion.py:145:def held(c, ch, r, side, kind, Hs, angle=0., seed=0, grip=True, scale=PROP_SCALE):
+
+## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+- Height H = feet → head top. **Head diameter .30 H**, hoodie .34 H (hem at .36 H above floor), legs to ankle,
+  sneakers ~.05 H tall × .12 H wide. Shoulders = hoodie edge; sleeves hang OUTSIDE the body to the hem.
+- Head = glossy black ball (#1b1820 centre → darker edge), thin grey ring outline, oval specular highlight top side.
+  Brown-skinned heads = dark brown ball (#3a2a24). Same head on every character incl. crowds.
+- Face drawn in WHITE on the ball: two white oval eyes with big black pupils + catch-light, white arc brows,
+  white smile line; soft pink blush under the eyes; mouth = red oval only when talking/shocked/crying.
+  Turning = eyes slide toward the facing side (to ~.6 R) and squash; near eye a bit bigger. No 3D head turn.
+- Hoodie: hood collar ring around the neck, two white drawstrings with metal tips, kangaroo pocket, hem band,
+  slight horizontal shading; every shape outlined in a darker tone of its own colour (~.0045 H).
+  Hands = small glossy black balls. Navy tube trousers (#2b2b41). Chunky white sneakers with a sole line.
+- Who-is-who = hoodie colour + ONE hair/hat silhouette (bun, bear-ear buns, curly ring, braids, beanie, cap, long).
+  **Hero: one saturated hoodie colour nobody else wears, same in every film** (IFNation = yellow, bald) — ours must differ.
+- Ageing: head stays the same size, the body grows (baby .25 of adult height, toddler .35, 7–9 y .55, 12 y .7);
+  outfit colour stays (onesie → hoodie).
+- Sitting (front view): upper body drops .127 H, thighs become knee ellipses in front of the hem, hands in the lap
+  (`LAP` pose). Seat furniture must be in the SHARP mid layer at hip height.
+
+## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+- Animate on 1s with eased curves; poses hold 1–3 s, life comes from blinks (every ~3–8 s, 5-frame blink),
+  Place people ONLY from MARKS (no guessed y). New places: add them to the kit, not to the film.
+- `camera.py` — grammar in its docstring (shot sizes, look room, eyes on upper third, 180° rule, every shot moves).
+  `frame(x,floor,Hs,size,face)`, `frame_head(head,Hs,size)` for sitting/kneeling people (use the rig's real head),
+  `two_shot(xa,xb,floor,Ha,Hb=…)` (frames the taller), `ots`, `insert`, moves `push/pull/shake/handheld/lerp_cam`,
+  `render_shot(set_img, cam, draw_cast, size, fg)` with depth blur + blurred OTS foreground.
+- `emotion.py` — `arc(t, [(t,emo,{…}),…])`: emotions never snap (cover blink + head beat, shock take squash, cry shake,
+  laughcry bounce); `blink_track` idle blinks; `held(c,ch,r,"r","hammer",Hs,angle)` props gripped in the mitten:
+  hammer, cash, bill, coin, cup, necklace, notice, jar, bell, calculator, phone_flat (×1.35 readability scale).
+  Forced/brave smile = smile with mouth 0 (talking with mouth>0 on "smile" reads as surprise).
+- `autoqa.py` — `watch(ifnlib, shotmodule, heights=HT)`, `begin(label, wide, allow_touch)` … `end()` → HEAD_CUT,
+  FACE_CLASH, BUBBLE_FACE, BUBBLE_OUT, SUBJECT_LOST, TINY_CAST, DEPTH_SCALE; `static_check(frames,fps)` for the
+  motion-every-second rule. Run it on EVERY rendered frame of a film; fix all hits before any visual QA.
+  It does not judge realism/acting — the human-eye QA list (detail-and-realism) still applies.
+- Lesson (money storyboard v1 → v2): wide shots with standing figures read "flat"; every keyframe needs a body pose from
+  this library + a medium/close camera (per-shot zoom), bubbles drawn in screen space so zoom never crops them.
+  a prop that can overlap a character or another prop goes through `sc.at(depth, fn)`; loops of repeated props (shelves, houses, chairs) run far → near;
+  a door/sign that sits on a wall is drawn BEFORE the columns/props in front of it; a car's open door goes on the side facing the camera;
+  a 2D overlay (news desk, lower third) gets a `mid=` hook so 3D things behind it are drawn first; something "behind glass" gets a pale pane over it;
+  two crowd rows: offset the back row by half a gap, or high cameras stack heads; a driver faces the windshield (yaw 180) and the wheel is drawn before her when the camera is behind.
+- QA for draw order: on the 1-fps sheets look at every overlap and ask "which is nearer the camera?" — not only "is the frame empty".
+- Build a project prop file (`a_lib.py`) + 3 scene files; reuse sets25/water25/proto sets (street, klass + `S25.BOARD`, living/tv, bedroom, kitchen `KIT.kitchen(sc, .3)`).
+- While Chatterbox runs only ~1 GB RAM is free and stills slow it down: `SP=3 python3 show.py stills …`, no motion scan/render until it ends.
+- `shot()` cues: always a rare word; a cue on "The",1 jumped ahead of the later cues.
+- Cameras inside a box (bus body, closet, market wall) give a one-colour frame or a giant head; check every new shot on a still. Over-the-shoulder: keep the near head at the frame edge.
+- Split screen: truck each camera so its subject sits at W/4 or 3W/4 (dx = 480·dist/f).
+- Full 1-fps read of the draft found ~20 small issues (static 5-s inserts, label under the caption, missing glyphs ✓ ⚡ ♥, crowd without shadows = floating); fix, re-render only those chapters, sample-check the final.
+The owner found 25 errors my own QA had passed. Root causes, and the rule that prevents each:
+- **Never draw a character twice in one frame.** `kid()` queues a draw; changing `ch.hands` after `sc.flush()` and calling
+  `ch.draw()` again gave 3–4 arms. Pose (reach/hands) BEFORE the flush, never redraw. Grep new scenes for `flush(); … .draw(sc)`.
+- **Parts that touch must touch**: a mug handle is a 3-D curve from the wall (`mug`), not a 2-D arc beside it; a car door hangs
+  on its FRONT hinge at the opening, the opening shows the cabin (`car_open`); a speaker/clock stands INSIDE the stand's top;
+  nothing floats (no air freshener without a mirror).
+- **Text on a surface lies in that surface**: `wtx(..., n=normal)` in a_lib maps text into the wall/table plane (foreshortens,
+  hidden from behind); screens/posters/windows use `onplane(O, U, D, w, h, fn)`. Flat screen-space text on a tilted phone = error.
+- **One object = one shape**: a duvet is one box over the body (`quilt`), not a lump box + a quilt box ("two blankets").
+- **Wheels and pedals turn the way they move**: angle grows from +f toward +z, so rolling forward is NEGATIVE; wheels by distance
+  (`roll=dist`, `-v·t/R`). A moving bus must pass `roll`.
+- **Lying people**: no bent necks — sleepers lie along the camera axis in a sleeping bag, only the head on a pillow shows,
+  drawn after the bag (`sleeper`). Babies are long swaddled bundles with a face + fists (`baby(ax=…)`), held across the CHEST
+  (`hold()`), not balls at the waist.
+- **Animals must read as the animal**: deer = deep chest, thick thighs → thin legs with hock bend, neck growing from the
+  shoulders, long muzzle, ears, branching antlers, white tail; goats = shaggy fringe, curved horns, beard. Dogs: every dog a
+  different coat/size/collar (`dog2`, 6 coats).
+- **Depth-sort EVERYTHING that repeats**: field rows (soil far→near, plants via sc.at with the kids), houses in a row (also in
+  sets25.street), cribs (far side → baby → near side), plant parts. A long fence is queued in pieces.
+- **Windows of people inside a bus**: clip to the real window polygons, kids' heads + shoulders inside the frame.
+- **Detail budget per set (no bare boxes)**: every location gets a foreground, a middle and a background layer:
+  store = parking lot (lines, cars, carts, lamps, planters) + side shops + trees behind + shelves/posters painted in the windows;
+  power plant = hyperbolic towers, turbine hall, striped chimney, coal pile + conveyor, transformer yard, lattice pylons + wires,
+  road, trees, gatehouse; town hall = paved square, flower beds, benches, lamps, trees, shops, buildings across;
+  rooms = furniture + pictures + rug + a light; roads = trees, fence posts, a farm, a sign. Night towns = houses with roofs.
+  Ask of every frame: "is there anything in the background?" — an empty grey floor or green field is an error.
+- **QA must include the owner's eye**: after the 1-fps overlap read, read every sheet again asking (1) does each object look like
+
+exec
+/bin/bash -lc "head -9 longform25/money/storyboard.py
+sed -n '421,448p;552,573p' longform25/ifn/ifnlib.py
+sed -n '145,176p' longform25/ifn/emotion.py
+rg -A9 'def throw_money|def I_color' longform25/ifn/{acting,sets_kit}.py
+cat longform25/ifn/qa_storyboard.py | tail -65
+rg -n 'CROWD|def C\\(' longform25/ifn/{autoqa,ifnlib}.py
+git ls-files '*storyboard.jpg' '*sets_kit_test.jpg'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Money storyboard v4. Run python3 storyboard.py to render the sheet."""
+import os, sys, math, random, cairo
+D = os.path.dirname(os.path.abspath(__file__)); O = f"{D}/out"; os.makedirs(O, exist_ok=True)
+sys.path.insert(0, f"{D}/../ifn")
+import ifnlib as I
+import acting as A
+import sets_kit as K
+from ifnlib import Ch, draw_char, bubble, C, rrect, fill_line, ell, LAP
+from PIL import Image, ImageDraw, ImageFont
+def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+    """Draw at floor point (x, y) with standing height Hs.
+
+    A hold pose (phone, phone_out, box, cup, book) overrides the carrying
+    arm angles. Motion poses also support floor-relative ankle and hand
+    targets. The returned hands mapping keeps the l/r keys.
+    """
+    p = p or {}; lw = max(.65, Hs * .0042)
+    yaw = p.get("motion_yaw")
+    floor_x, floor_y = x, y
+    y += p.get("bob", 0.)
+    if yaw is not None:
+        x += Hs * p.get("root_x", 0.)
+        y += Hs * p.get("root_y", 0.)
+    D = .30 * Hs * p.get("headk", 1.); R = D / 2
+    sit = p.get("sit", False); drop = .127 * Hs if sit else 0.               # front-view sitting: upper body drops onto the seat
+    feet = y; y = y + drop; hip_y = y - .36 * Hs; top_y = y - Hs + D - .015 * Hs   # measured: hem at .36 H above the floor
+    f = p.get("face", 0.) if yaw is None else math.sin(yaw)
+    width = 1. if yaw is None else .62 + .38 * abs(math.cos(yaw))
+    front_detail = 1. if yaw is None else ease((math.cos(yaw) + .08) / .62)
+    # contact shadow
+    c.save(); c.translate(x if yaw is None else floor_x, (feet if yaw is None else floor_y) + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
+    g.add_color_stop_rgba(0, 0, 0, 0, .28); g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .2 * Hs, 0, 7); c.fill(); c.restore()
+    hx, hy = x + p.get("hx", 0.) + p.get("head_x", 0.) * Hs, y - Hs + R
+    _hair(c, ch, hx, hy, R, f, front=False)
+    # legs
+    hipsp = .057 * Hs
+    legs = lambda: (_leg(c, ch, (x - hipsp, hip_y), p.get("ll", (0, 0)), Hs, lw, -1 if f <= 0 else 1, sit),
+    # drawstrings
+    if yaw is not None:
+        c.push_group()
+    for sgn in (-1, 1):
+        sx = x + sgn * .03 * Hs + f * .01 * Hs; sy = hy + R * .93
+        c.new_path(); c.move_to(sx, sy); c.line_to(sx + sgn * .002 * Hs, sy + .07 * Hs); c.set_source_rgb(.96, .96, .97); c.set_line_width(lw * 1.3); c.stroke()
+        rrect(c, sx - .005 * Hs, sy + .068 * Hs, .01 * Hs, .016 * Hs, .003 * Hs); fill_line(c, C("c9c9cf"), lw * .6, C("8a8a90"))
+    if yaw is not None:
+        c.pop_group_to_source(); c.paint_with_alpha(front_detail)
+    _hair(c, ch, hx, hy, R, f, front=True)
+    face_pose = dict(p, look=p.get("look", (.55, 1))) if hold == "phone" else p
+    _face(c, ch, hx, hy, R, face_pose, t)
+    # near arms
+    if "l" not in arms_behind and "l" not in holding: hands["l"] = arm("l", shL, la, True)
+    if "r" not in arms_behind and "r" not in holding: hands["r"] = arm("r", shR, ra, True)
+    if holding:
+        prop_x = x + .018 * Hs * f
+        prop_y = top_y + {"phone": .083, "phone_out": .134, "box": .151,
+                          "cup": .144, "book": .117}[hold] * Hs
+        if hold in ("phone", "phone_out", "cup"):
+            prop_x += {"phone": .027, "phone_out": .035, "cup": -.007}[hold] * Hs
+        if hold == "phone":
+def held(c, ch, r, side, kind, Hs, angle=0., seed=0, grip=True, scale=PROP_SCALE):
+    """Prop in one hand of a drawn character (r = draw_char result). Redraws the mitten so it grips."""
+    hx, hy = r["hands"][side]
+    prop(c, kind, hx, hy, Hs, angle, seed, scale)
+    I._mitten(c, ch, hx, hy, Hs, angle, grip)
+    return hx, hy
+longform25/ifn/sets_kit.py:def I_color(a, b, amount):
+longform25/ifn/sets_kit.py-    return "".join(f"{round(v*255):02x}" for v in I.mix(I.C(a), I.C(b), amount))
+longform25/ifn/sets_kit.py-
+longform25/ifn/sets_kit.py-
+longform25/ifn/sets_kit.py-def poster(c, x, y, w, h, title, color):
+longform25/ifn/sets_kit.py-    box(c, x, y, w, h, CREAM, 3)
+longform25/ifn/sets_kit.py-    box(c, x+7, y+7, w-14, h-14, color, 2)
+longform25/ifn/sets_kit.py-    label(c, title, x+w/2, y+h*.36, min(w*.15, 24), CREAM)
+longform25/ifn/sets_kit.py-    for dy, length in ((.53, .67), (.66, .54), (.78, .62)):
+longform25/ifn/sets_kit.py-        line(c, ((x+w*.16, y+h*dy), (x+w*length, y+h*dy)), CREAM, 2)
+--
+longform25/ifn/acting.py:def throw_money(t=0., d=1):
+longform25/ifn/acting.py-    """Tossing cash in the air: both arms fling up and out, laughing."""
+longform25/ifn/acting.py-    k = .5 + .5 * math.sin(TAU * 1.5 * t)
+longform25/ifn/acting.py-    return _base(d, .2, emo="laugh", mouth=.9, lean=-d * .04,
+longform25/ifn/acting.py-                 reach={"l": (-.15 - .12 * k, -.80 - .2 * k), "r": (.15 + .12 * k, -.80 - .2 * k)}, look=(0., -.5))
+longform25/ifn/acting.py-
+longform25/ifn/acting.py-
+longform25/ifn/acting.py-# ------------------------------------------------------------ fear & action
+longform25/ifn/acting.py-def cower(t=0., d=1):
+longform25/ifn/acting.py-    """Terror: knees bent, body shrinks, arms up over the head, looking up."""
+"""Run autoqa over every money storyboard panel (text report, no images)."""
+import os, sys
+D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); sys.path.insert(0, f"{D}/../money")
+import ifnlib as I, autoqa as Q, storyboard as S
+Q.watch(I, S, heights=S.HT)
+WIDE = {"c09"}; HUG = {"c07b": {("OWEN", "MOM")}}
+bad = 0
+for sid, title, emo, fn in S.PANELS:
+    Q.begin(sid, wide=sid in WIDE, allow_touch=HUG.get(sid, ()))
+    S.render(fn, 1, sid)
+    for code, msg in Q.end():
+        print(f"{sid:5} {code:12} {msg}"); bad += 1
+print("issues:", bad)
+longform25/ifn/ifnlib.py:16:def C(h, a=None):
+longform25/ifn/autoqa.py:24:EXTRAS = {"CROWD", "X", "EXTRA"}   # background people: skipped by the checks
+
+exec
+/bin/bash -lc "sed -n '1,105p' longform25/ifn/autoqa.py
+sed -n '130,149p;405,422p' longform25/ifn/sets_kit.py
+rg -n 'shock|sad' longform25/ifn/ifnlib.py | head
+rg --files longform25/{ifn,money} -g AGENTS.md" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+"""Auto-QA for IFNation frames (engine sprint step 5, 2026-12-10).
+
+Catches the layout errors the owner keeps finding, BEFORE a human looks:
+  HEAD_CUT     head top above the frame in a shot that is not a close-up
+  FACE_CLASH   two heads overlap (faces glued together) — pass allow_touch for hugs
+  BUBBLE_FACE  a speech bubble covers a face          BUBBLE_OUT  bubble leaves the frame
+  SUBJECT_LOST no face inside the frame (camera framed the wrong spot)
+  TINY_CAST    the biggest character is tiny in a non-wide shot
+  DEPTH_SCALE  someone nearer the camera (lower feet) is drawn smaller than a person behind (same nominal height)
+  STATIC       (clips) a 1-s window with almost no motion — "motion every second" rule
+Usage:
+    import autoqa as Q
+    Q.watch(ifnlib, my_shot_module, heights=HT)     # patches draw_char/bubble in those modules
+    Q.begin("c16", wide=False); render the frame; issues = Q.end()
+    Q.static_check(list_of_PIL_frames, fps=30)
+Screen coords come from cairo's user_to_device, so any camera/zoom is handled. Frame size defaults to 1920×1080.
+"""
+import math
+
+FW, FH = 1920, 1080
+_orig = {}
+_rec = None
+HEIGHTS = {}
+EXTRAS = {"CROWD", "X", "EXTRA"}   # background people: skipped by the checks
+
+
+def watch(*modules, heights=None):
+    import ifnlib as I
+    if heights:
+        HEIGHTS.update(heights)
+    if not _orig:
+        _orig["draw_char"], _orig["bubble"] = I.draw_char, I.bubble
+    for m in (I,) + modules:
+        if hasattr(m, "draw_char"):
+            m.draw_char = _draw_char
+        if hasattr(m, "bubble"):
+            m.bubble = _bubble
+
+
+def _draw_char(c, ch, x, y, Hs, p=None, t=0., *a, **k):
+    r = _orig["draw_char"](c, ch, x, y, Hs, p, t, *a, **k)
+    if _rec is not None and r and "head" in r:
+        hx, hy, R = r["head"]
+        sx, sy = c.user_to_device(hx, hy)
+        fx, fy = c.user_to_device(x, y)
+        ux, _ = c.user_to_device(hx + R, hy)
+        _rec["chars"].append(dict(name=ch.name, head=(sx, sy, abs(ux - sx)), foot=(fx, fy),
+                                  Hs=abs(ux - sx) / R * Hs, nominal=HEIGHTS.get(ch.name),
+                                  sit=bool((p or {}).get("sit")), root_y=(p or {}).get("root_y", 0.)))
+    return r
+
+
+def _bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+    if _rec is not None:
+        import cairo
+        c.save()
+        c.select_font_face("Nunito", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+        words = text_full.split(); lines, cur = [], []
+        for w in words:
+            test = " ".join(cur + [w])
+            if cur and c.text_extents(test).x_advance > maxw:
+                lines.append(cur); cur = [w]
+            else:
+                cur.append(w)
+        lines.append(cur)
+        bw = max(c.text_extents(" ".join(l)).x_advance for l in lines) + size * 1.3
+        bh = size * 1.22 * len(lines) + size * .75
+        x0, y0 = c.user_to_device(x - bw / 2, y - bh / 2)
+        x1, y1 = c.user_to_device(x + bw / 2, y + bh / 2)
+        c.restore()
+        _rec["bubbles"].append(dict(text=text_full, box=(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))))
+    return _orig["bubble"](c, text_full, words_shown, x, y, tail_to, t_in, size, maxw)
+
+
+def begin(label, wide=False, allow_touch=(), size=(FW, FH)):
+    """allow_touch: pairs of names allowed to overlap heads (hug), e.g. {("OWEN", "MOM")}."""
+    global _rec
+    _rec = dict(label=label, wide=wide, chars=[], bubbles=[], allow={frozenset(p) for p in allow_touch}, size=size)
+
+
+def end():
+    global _rec
+    rec, _rec = _rec, None
+    return check(rec) if rec else []
+
+
+def check(rec):
+    W, H = rec["size"]
+    out = []
+    chars = [ch for ch in rec["chars"] if ch["name"] not in EXTRAS]
+    for ch in chars:
+        hx, hy, R = ch["head"]
+        if R < .2 * H and hy - R < -2 and -R < hx < W + R:
+            out.append(("HEAD_CUT", f"{ch['name']} head top {hy - R:.0f}px above frame"))
+    for i, a in enumerate(chars):
+        for b in chars[i + 1:]:
+            (ax, ay, ar), (bx, by, br) = a["head"], b["head"]
+            if frozenset((a["name"], b["name"])) in rec["allow"]:
+                continue
+            if math.hypot(ax - bx, ay - by) < .92 * (ar + br):
+                out.append(("FACE_CLASH", f"{a['name']} + {b['name']} heads overlap"))
+    for bb in rec["bubbles"]:
+        x0, y0, x1, y1 = bb["box"]
+        if x0 < 0 or y0 < 0 or x1 > W or y1 > H:
+            out.append(("BUBBLE_OUT", f"'{bb['text'][:24]}' leaves frame"))
+    paint.add_color_stop_rgba(1, *I.C(color), 0)
+    c.arc(0, 0, 1, 0, math.tau)
+    c.set_source(paint)
+    c.fill()
+    c.restore()
+
+
+def sky(c, x, y, w, h, tod):
+    top, bottom = dict(day=("87c8ed", "e6f6f0"), dusk=("c7839d", "ffc58b"),
+                       night=("141d48", "435481"))[tod]
+    gradient(c, x, y, w, h, top, bottom)
+    if tod != "day":
+        oval(c, x+w*.79, y+h*.22, h*.065, h*.065, "ffe3aa" if tod == "dusk" else "c3d6f5")
+    else:
+        for u, v in ((.21, .37), (.70, .27)):
+            for i in range(3):
+                oval(c, x+w*u+i*w*.045, y+h*v-(i%2)*h*.04, w*.06, h*.043, "f5fcf7")
+
+
+def room(c, wall, base, floor="d9ab80", seam=1000):
+def facade(c, x, w, name, wall, awning, tod, ground=988):
+    box(c, x, 260, w, ground-260, wall, 8)
+    for y in (290, 405, 952):
+        box(c, x-9, y, w+18, 15, I_color(wall, CREAM, .32), 2)
+    box(c, x+28, 318, w-56, 72, awning, 9)
+    label(c, name, x+w/2, 368, min(43, w/12), CREAM)
+    door(c, x+w*.5, ground, awning, True)
+    ww = (w-305)/2
+    for wx in (x+18, x+w-ww-18):
+        window(c, wx, 605, ww, 291, tod)
+        for i in range(7):
+            sx = wx-20+i*(ww+40)/7
+            sw = (ww+40)/7
+            poly(c, [(sx, 542),(sx+sw,542),(sx+sw+4,603),(sx-4,603)],
+                 awning if i%2==0 else CREAM)
+
+
+def streetlamp(c, x, y):
+116:    emo = {"blush": "smile", "laughcry": "laugh", "scared": "shock", "shame": "sad"}.get(emo, emo)
+142:        ry = (.336 if emo == "shock" else .274) * (1 - .11 * abs(angle))
+151:        brow = ey - ry - (.115 if emo == "shock" else .075)
+152:        tilt = {"sad": -.31, "cry": -.43, "angry": .46}.get(emo, -.1 * side) * side
+172:        if emo in ("sad", "cry", "angry"):
+182:        pupil = (.40 if extra == "scared" else .51) if emo == "shock" else .72
+185:        py = ey + (look_y * gaze_y + (.28 if emo in ("sad", "cry") else -.12)) * ry * openness
+221:    elif mo > .05 or emo in ("shock", "cry"):
+224:        if emo in ("shock", "cry"):
+225:            height = max(height, .104 if emo == "shock" else .144)
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p = Path('longform25/ifn/sets_kit.py')
+s = p.read_text()
+pos = s.index('def _bike_shop(')
+s = s[:pos] + '''def helicopter(c, x, y, s=1, tod=\"day\", rotor_t=0., door_open=True, rider=None):
+    \"\"\"Draw a 12 m helicopter and return its doorway sill in world pixels.
+
+    The sill is (x, y). An optional rider(c, x, y, s) draws in world
+    coordinates at the open sill, before the foreground door trim.
+    \"\"\"
+    unit = s * (12 * PX_PER_METRE / 800)
+    hull, stripe, glass = {
+        \"day\": (\"f5efe3\", \"b64946\", \"7bb8cc\"),
+        \"dusk\": (\"e8c4b2\", \"a34b54\", \"8789ad\"),
+        \"night\": (\"a3aec7\", \"8c526f\", \"48597d\"),
+    }[tod]
+    metal = \"414657\"
+    c.save()
+    c.translate(x, y)
+    c.scale(unit, unit)
+
+    for dy, color in ((-4, \"69717e\"), (8, metal)):
+        for sx in (-151, 88):
+            line(c, ((sx+18, 7+dy), (sx, 39+dy)), color, 7)
+        line(c, ((-212, 26+dy), (-200, 38+dy), (-185, 39+dy),
+                 (146, 39+dy)), color, 8)
+
+    poly(c, ((111, -90), (500, -65), (523, -49), (498, -38), (113, -32)), hull)
+    poly(c, ((445, -62), (480, -121), (516, -125), (504, -55)), stripe)
+    poly(c, ((339, -57), (446, -45), (387, -36), (323, -45)), hull)
+    line(c, ((152, -57), (498, -48)), stripe, 6)
+    tail_x, tail_y = 510, -68
+    c.set_source_rgba(*I.C(metal), .18)
+    c.arc(tail_x, tail_y, 40, 0, math.tau)
+    c.fill()
+    tail_angle = rotor_t * 31
+    for i in range(3):
+        a = tail_angle + i * math.tau / 3
+        line(c, ((tail_x, tail_y),
+                 (tail_x+38*math.cos(a), tail_y+38*math.sin(a))), metal, 4)
+    oval(c, tail_x, tail_y, 7, 7, \"d7dce1\")
+    oval(c, 501, -124, 6, 4, \"ff7467\")
+
+    c.move_to(-246, -45)
+    c.curve_to(-230, -89, -179, -119, -121, -125)
+    c.curve_to(-58, -136, 86, -137, 135, -108)
+    c.curve_to(171, -89, 176, -37, 146, -10)
+    c.curve_to(116, 17, -174, 20, -225, 0)
+    c.curve_to(-247, -10, -255, -25, -246, -45)
+    c.close_path()
+    finish(c, hull)
+    poly(c, ((-241, -29), (-69, -26), (112, -26), (161, -36),
+             (153, -20), (115, -11), (-197, -10), (-237, -15)), stripe)
+
+    c.move_to(-236, -52)
+    c.curve_to(-215, -86, -171, -110, -121, -115)
+    c.line_to(-82, -115)
+    c.line_to(-108, -57)
+    c.line_to(-144, -42)
+    c.line_to(-241, -42)
+    c.close_path()
+    finish(c, glass)
+    line(c, ((-207, -56), (-172, -82), (-135, -96)), \"c6e8e9\", 5)
+    line(c, ((-152, -108), (-173, -44)), hull, 5)
+    box(c, 65, -111, 76, 63, glass, 16)
+    line(c, ((79, -96), (114, -96)), \"c6e8e9\", 4)
+    box(c, -60, -119, 120, 119, \"313242\" if door_open else hull, 12)
+    if door_open:
+        box(c, 18, -68, 30, 47, \"55566a\", 7)
+        line(c, ((-48, -107), (-48, -7)), \"848694\", 3)
+        # The sliding door stacks against the cabin behind the opening.
+        box(c, 61, -117, 91, 112, hull, 10)
+        box(c, 71, -107, 70, 54, glass, 9)
+        line(c, ((76, -23), (138, -23)), stripe, 11)
+        box(c, 119, -43, 21, 6, metal, 3)
+        line(c, ((-62, -122), (153, -122)), metal, 3)
+    else:
+        box(c, -48, -107, 96, 54, glass, 11)
+        line(c, ((-54, -23), (54, -23)), stripe, 11)
+        box(c, 26, -43, 20, 6, metal, 3)
+
+    oval(c, -232, -25, 9, 6, \"fff2a0\")
+    oval(c, 149, -43, 6, 5, \"92ecc1\")
+    box(c, -105, -145, 148, 19, metal, 8)
+    for vx in (-90, -78, -66, -54):
+        line(c, ((vx, -140), (vx-4, -133)), \"9aa6af\", 3)
+    line(c, ((-28, -144), (-28, -165)), metal, 8)
+
+    # Foreshortened sweep with translucent blades advancing inside the disk.
+    rotor_x, rotor_y = -28, -165
+    for rx, ry, alpha in ((365, 20, .16), (344, 12, .13)):
+        I.ell(c, rotor_x, rotor_y, rx, ry)
+        c.set_source_rgba(*I.C(metal), alpha)
+        c.fill()
+    for i in range(4):
+        a = rotor_t * 19 + i * math.pi / 2
+        dx, dy = math.cos(a), math.sin(a)
+        I.ell(c, rotor_x+dx*210, rotor_y+dy*11, 153*abs(dx)+10, 2+2*abs(dy))
+        c.set_source_rgba(*I.C(metal), .34)
+        c.fill()
+    oval(c, rotor_x, rotor_y, 15, 6, \"757b89\")
+    c.restore()
+    if door_open and rider is not None:
+        rider(c, x, y, s)
+    if door_open:
+        line(c, ((x-60*unit, y), (x+60*unit, y)), \"666776\", 5*unit)
+    return x, y
+
+
+def crowd_layers(c, x0, x1, floor_y, rows=3, seed=0, tod=\"day\", mood=\"cheer\", t=0.):
+    \"\"\"Draw a seeded crowd from back to front; floor_y anchors the nearest row.\"\"\"
+    if x1 <= x0:
+        return
+    rnd = random.Random(seed)
+    tops = (\"b96554\", \"bd8a42\", \"688958\", \"a86582\", \"a78165\", \"795861\")
+    heads = (\"1b1820\", \"3a2a24\", \"4b352c\")
+    hair = (None, \"bun\", \"curly\", \"braids\", \"long\", \"buns\", \"cap\", \"beanie\")
+    hair_colors = (\"563624\", \"815337\", \"4a3740\", \"ab865f\")
+    light = {\"day\": \"e4dbd4\", \"dusk\": \"d5abb5\", \"night\": \"8e9ebd\"}[tod]
+    emo, arm, mouth = {
+        \"cheer\": (\"happy\", 2.37, .48),
+        \"shock\": (\"shock\", 1.8, .64),
+        \"sad\": (\"sad\", .55, 0.),
+    }[mood]
+    # Reserve foreground faces first, then draw the accepted rows in reverse.
+    faces, layers = [], []
+    count = max(1, round((x1-x0)/208))
+    gap = (x1-x0)/count
+    for row in range(rows):
+        depth = .88**row
+        y = floor_y - 76*row
+        fade = min(.54, .16*row + (0 if tod == \"day\" else .10))
+        people = []
+        for i in range(count):
+            x = x0 + gap*(i + (.72 if row % 2 else .28) + rnd.uniform(-.07, .07))
+            height = rnd.choice((235, 322, 343, 365, 381)) * depth
+            r = .19 * height
+            hy = y - .85 * height
+            if any(math.hypot(x-fx, hy-fy) < r+fr+9 for fx, fy, fr in faces):
+                continue
+            faces.append((x, hy, r))
+            colors = [I_color(rnd.choice(palette), light, fade)
+                      for palette in (tops, heads, hair_colors)]
+            person = I.Ch(\"CROWD\", colors[0], head=colors[1],
+                          hair=rnd.choice(hair), hair_col=colors[2],
+                          pants=I_color(\"2b2b41\", light, fade))
+            phase = rnd.uniform(0, math.tau)
+            side = rnd.choice((\"l\", \"r\", \"both\"))
+            pose = dict(emo=emo, mouth=mouth, look=(rnd.uniform(-.4, .4), .2 if mood == \"sad\" else -.7))
+            people.append((x, y, height, person, pose, phase, side))
+        layers.append(people)
+    for people in reversed(layers):
+        for x, y, height, person, pose, phase, side in people:
+            wave = .18 * math.sin(5*t + phase)
+            if side in (\"l\", \"both\"):
+                pose[\"la\"] = (-arm-wave, -.4)
+            if side in (\"r\", \"both\"):
+                pose[\"ra\"] = (arm+wave, .4)
+            I.draw_char(c, person, x, y, height, pose, t + phase)
+
+
+''' + s[pos:]
+p.write_text(s)
+PY
+python3 - <<'PY'
+from pathlib import Path
+p = Path('longform25/money/storyboard.py')
+s = p.read_text().replace('import acting as A\\n', 'import acting as A\\nimport emotion as E\\n')
+start = s.index('    box(c, 1070, 653', s.index('def k09('))
+end = s.index('\\n\\ndef k10', start)
+s = s[:start] + '''    rnd = random.Random(8)
+    for _ in range(99):
+        x, y = rnd.uniform(0, K.W), rnd.uniform(245, m[\"floor_y\"]-70)
+        c.save(); c.translate(x, y); c.rotate(rnd.uniform(-1, 1))
+        box(c, -15, -7, 30, 14, \"8fd08a\", 2, \"3a7a3a\"); c.restore()
+
+    def rider(c, x, y, s):
+        pose = A.throw_money(.2, 1)
+        rig = ch(c, \"OWEN\", x, y, s, **pose)
+        E.held(c, CAST[\"OWEN\"], rig, \"r\", \"cash\", HT[\"OWEN\"]*s, angle=-.28)
+        hx, hy = rig[\"hands\"][\"l\"]
+        for dx, dy, angle in ((-42, -13, -.28), (-86, -2, .31), (-124, 26, -.52)):
+            c.save(); c.translate(hx+dx, hy+dy); c.rotate(angle)
+            box(c, -12, -5, 24, 10, \"8fd08a\", 2, \"3a7a3a\"); c.restore()
+
+    K.helicopter(c, 680, 214, .36, rotor_t=.2, rider=rider)
+    box(c, 1070, 653, 220, 61, \"fff7e8\", 7)
+    txt(c, \"TV  "'$499", 1180, 698, 35, "222222")
+    K.line(c, ((1084, 674), (1273, 699)), "d45353", 5)
+    txt(c, "$998", 1180, 753, 44, "bc454a")
+    K.crowd_layers(c, 32, 2368, m["floor_y"]+112, seed=12, t=.2)
+'"''' + s[end:]
+p.write_text(s)
+PY
+python3 - <<'PY'
+from pathlib import Path
+p = Path('longform25/ifn/test_sets_kit.py')
+s = p.read_text()
+s = s.replace('def main():', '''def prop_tile(name, tod):
+    if name == \"helicopter\":
+        sf = I.surf(K.W, K.H)
+        c = cairo.Context(sf)
+        K.sky(c, 0, 0, K.W, K.H, tod)
+        K.helicopter(c, 925, 756, .65, tod=tod, rotor_t=.34, door_open=tod == \"day\")
+    else:
+        sf = I.from_pil(K.bake(\"main_street\", tod).convert(\"RGBA\"))
+        c = cairo.Context(sf)
+        K.crowd_layers(c, 32, 2368, 1232, seed=12, tod=tod,
+                       mood=\"cheer\" if tod == \"day\" else \"shock\", t=.34)
+    return I.to_pil(sf).convert(\"RGB\").resize((640, 360), Image.Resampling.LANCZOS)
+
+
+def main():''')
+s = s.replace('    w, h, gap, row, cols', '''    props = (\"helicopter\", \"crowd_layers\")
+    samples.extend((name, tod) for name in props for tod in (\"day\", \"night\"))
+    w, h, gap, row, cols''')
+s = s.replace('        sheet.paste(tile(name, tod), (x, y))', '''        render = prop_tile if name in props else tile
+        sheet.paste(render(name, tod), (x, y))''')
+p.write_text(s)
+PY
+git diff --check" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'python3 longform25/ifn/qa_storyboard.py' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 longform25/ifn/test_sets_kit.py' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 storyboard.py' in /home/rasul/Desktop/Animations/longform25/money
+ succeeded in 3369ms:
+issues: 0
+
+ succeeded in 3678ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+(1976, 2700)
+
+ succeeded in 7816ms:
+/home/rasul/Desktop/Animations/longform25/ifn/out/sets_kit_test.jpg
+
+exec
+/bin/bash -lc "PYTHONPATH=longform25/money python3 - <<'PY'
+import storyboard as S
+from PIL import Image
+S.render(S.k09, .75, 'c09').save('/tmp/ifn-c09-review.jpg')
+im = Image.open('longform25/ifn/out/sets_kit_test.jpg')
+im.crop((0, im.height-820, im.width, im.height)).resize((1320, 410)).save('/tmp/ifn-kit-review.jpg')
+PY
+git status --short" in /home/rasul/Desktop/Animations
+ succeeded in 310ms:
+ M longform25/ifn/sets_kit.py
+ M longform25/ifn/test_sets_kit.py
+ M longform25/money/storyboard.py
+?? longform25/ifn/codex/heli.log
+?? longform25/ifn/codex/report_heli.txt
+?? longform25/ifn/codex_heli_crowd.txt
+
+codex
+The first render passed automated QA, but the top edge clipped the main rotor. I’ll adjust the helicopter placement so the full rotor and skids read clearly above the storefronts.
+exec
+/bin/bash -lc "sed -i 's/K.helicopter(c, 680, 214, .36/K.helicopter(c, 680, 198, .28/' longform25/money/storyboard.py
+sed -i 's/K.helicopter(c, 925, 756, .65/K.helicopter(c, 1000, 756, .59/' longform25/ifn/test_sets_kit.py
+git diff --check" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'python3 storyboard.py' in /home/rasul/Desktop/Animations/longform25/money
+exec
+/bin/bash -lc 'python3 longform25/ifn/test_sets_kit.py' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 longform25/ifn/qa_storyboard.py' in /home/rasul/Desktop/Animations
+ succeeded in 3235ms:
+issues: 0
+
+ succeeded in 3557ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+(1976, 2700)
+
+ succeeded in 7837ms:
+/home/rasul/Desktop/Animations/longform25/ifn/out/sets_kit_test.jpg
+
+exec
+/bin/bash -lc "PYTHONPATH=longform25/money python3 - <<'PY'
+import storyboard as S
+from PIL import Image, ImageChops
+from pathlib import Path
+root = Path('longform25')
+sheet = Image.open(root/'money/out/storyboard.jpg')
+index = next(i for i, p in enumerate(S.PANELS) if p[0] == 'c09')
+row, col = divmod(index, 3)
+x, y = 14+col*654, 70+row*436
+sheet.crop((x,y,x+640,y+360)).save('/tmp/ifn-c09-review.jpg')
+im = Image.open(root/'ifn/out/sets_kit_test.jpg')
+im.crop((0, im.height-820, im.width, im.height)).resize((1320, 410)).save('/tmp/ifn-kit-review.jpg')
+
+def sample(draw):
+    sf = S.I.surf(1000, 600)
+    c = S.cairo.Context(sf)
+    c.set_source_rgb(1, 1, 1)
+    c.paint()
+    draw(c)
+    return S.I.to_pil(sf).convert('RGB')
+
+def heli(c, t):
+    assert S.K.helicopter(c, 380, 260, .21, rotor_t=t) == (380, 260)
+
+for draw in (heli, *(lambda c, t, m=m: S.K.crowd_layers(c, 0, 1000, 580, mood=m, t=t)
+                     for m in ('cheer', 'shock', 'sad'))):
+    first = sample(lambda c: draw(c, .1))
+    assert ImageChops.difference(first, sample(lambda c: draw(c, .1))).getbbox() is None
+    assert ImageChops.difference(first, sample(lambda c: draw(c, .3))).getbbox() is not None
+print('Doorway anchor, deterministic rendering and time-driven rotor/crowd motion verified')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 267ms:
+Doorway anchor, deterministic rendering and time-driven rotor/crowd motion verified
+
+exec
+/bin/bash -lc "sed -i 's/K.helicopter(c, 680, 198, .28/K.helicopter(c, 680, 200, .25/' longform25/money/storyboard.py
+git diff --check" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'python3 longform25/ifn/qa_storyboard.py' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 storyboard.py' in /home/rasul/Desktop/Animations/longform25/money
+ succeeded in 2913ms:
+issues: 0
+
+ succeeded in 3221ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+(1976, 2700)
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from PIL import Image
+Image.open('longform25/money/out/storyboard.jpg').crop((1322,1378,1962,1738)).save('/tmp/ifn-c09-review.jpg')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "python3 - <<'PY'
+from PIL import Image
+Image.open('longform25/money/out/storyboard.jpg').crop((14,1378,654,1738)).save('/tmp/ifn-c09-review.jpg')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+Added a 12 m helicopter with a timed rotor blur and doorway anchor, plus layered crowds with three moods, in `longform25/ifn/sets_kit.py`.  
+Updated `longform25/money/storyboard.py` so OWEN throws cash from the helicopter above the crowd in c09. The price tag stays visible.  
+Ran `python3 storyboard.py` and visually checked c09 in the regenerated [storyboard.jpg](/home/rasul/Desktop/Animations/longform25/money/out/storyboard.jpg).  
+Added day and night tiles to `longform25/ifn/test_sets_kit.py`, ran it, and inspected the [test sheet](/home/rasul/Desktop/Animations/longform25/ifn/out/sets_kit_test.jpg).  
+Checked the doorway anchor and verified that changing time changes the rotor and crowd poses.  
+Ran `python3 longform25/ifn/qa_storyboard.py` and got **0 issues**. `git diff --check` passed.
+tokens used
+45.853
+Added a 12 m helicopter with a timed rotor blur and doorway anchor, plus layered crowds with three moods, in `longform25/ifn/sets_kit.py`.  
+Updated `longform25/money/storyboard.py` so OWEN throws cash from the helicopter above the crowd in c09. The price tag stays visible.  
+Ran `python3 storyboard.py` and visually checked c09 in the regenerated [storyboard.jpg](/home/rasul/Desktop/Animations/longform25/money/out/storyboard.jpg).  
+Added day and night tiles to `longform25/ifn/test_sets_kit.py`, ran it, and inspected the [test sheet](/home/rasul/Desktop/Animations/longform25/ifn/out/sets_kit_test.jpg).  
+Checked the doorway anchor and verified that changing time changes the rotor and crowd poses.  
+Ran `python3 longform25/ifn/qa_storyboard.py` and got **0 issues**. `git diff --check` passed.

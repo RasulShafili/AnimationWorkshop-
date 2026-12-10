@@ -34,5 +34,6 @@ NEXT: check report + both sheets myself (one subagent max for QA) → fix → st
 ## Sprint state 2026-12-10 ~19:40 (owner asleep, autonomous)
 Steps 2–5 done: storyboard v4 (out/storyboard.jpg, kit sets, c16 restaged by me, auto-QA 0 issues),
 camera/emotion/autoqa modules + 8-s demo ifn/out/sprint_demo.mp4. Codex: 5 h 12 %, week 31 %.
+c09 now: detailed helicopter + layered crowd (kit: helicopter(), crowd_layers(), black heads).
 NEXT: owner looks at storyboard v4 + sprint_demo.mp4 → if no frame is "flat", engine closed → voices + Codex build of
 the money film using sets_kit/camera/emotion, autoqa on every frame.

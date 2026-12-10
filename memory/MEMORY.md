@@ -63,5 +63,5 @@
 - [Next video plan](next-video-plan.md) — 2026-12-11 video: 7–8 min, winner topic, change every 60–90 s, Short, no synth music start/end
 - [Daily quality cadence](daily-quality-cadence.md) — since 2026-12-10: 1 video/day, slower, more detailed + interesting, phase-by-phase with owner check-ins
 - [Emotional film scenes](emotional-film-scenes.md) — scripts = film scenes with varied emotions + innocent crush; never neutral narrator lists
-- [Style freeze + engine sprint](style-freeze-engine-sprint.md) — 2026-12-10: IFNation look frozen; one big engine sprint (acting, emotions, sets, camera, QA) on the money film, then engine closed
+- [Style freeze + engine sprint](style-freeze-engine-sprint.md) — IFNation look frozen; sprint steps 1–5 built 2026-12-10 (SKILL §5b), awaiting owner sign-off on storyboard v4 + sprint_demo.mp4
 - [Verify background jobs](verify-background-jobs.md) — check a launched job really progresses (codex needs < /dev/null) before saying "running"

@@ -558,6 +558,163 @@ def bicycle(c, x, ground, s=1, color="c95655"):
     c.restore()
 
 
+def helicopter(c, x, y, s=1, tod="day", rotor_t=0., door_open=True, rider=None):
+    """Draw a 12 m helicopter and return its doorway sill in world pixels.
+
+    The sill is (x, y). An optional rider(c, x, y, s) draws in world
+    coordinates at the open sill, before the foreground door trim.
+    """
+    unit = s * (12 * PX_PER_METRE / 800)
+    hull, stripe, glass = {
+        "day": ("f5efe3", "b64946", "7bb8cc"),
+        "dusk": ("e8c4b2", "a34b54", "8789ad"),
+        "night": ("a3aec7", "8c526f", "48597d"),
+    }[tod]
+    metal = "414657"
+    c.save()
+    c.translate(x, y)
+    c.scale(unit, unit)
+
+    for dy, color in ((-4, "69717e"), (8, metal)):
+        for sx in (-151, 88):
+            line(c, ((sx+18, 7+dy), (sx, 39+dy)), color, 7)
+        line(c, ((-212, 26+dy), (-200, 38+dy), (-185, 39+dy),
+                 (146, 39+dy)), color, 8)
+
+    poly(c, ((111, -90), (500, -65), (523, -49), (498, -38), (113, -32)), hull)
+    poly(c, ((445, -62), (480, -121), (516, -125), (504, -55)), stripe)
+    poly(c, ((339, -57), (446, -45), (387, -36), (323, -45)), hull)
+    line(c, ((152, -57), (498, -48)), stripe, 6)
+    tail_x, tail_y = 510, -68
+    c.set_source_rgba(*I.C(metal), .18)
+    c.arc(tail_x, tail_y, 40, 0, math.tau)
+    c.fill()
+    tail_angle = rotor_t * 31
+    for i in range(3):
+        a = tail_angle + i * math.tau / 3
+        line(c, ((tail_x, tail_y),
+                 (tail_x+38*math.cos(a), tail_y+38*math.sin(a))), metal, 4)
+    oval(c, tail_x, tail_y, 7, 7, "d7dce1")
+    oval(c, 501, -124, 6, 4, "ff7467")
+
+    c.move_to(-246, -45)
+    c.curve_to(-230, -89, -179, -119, -121, -125)
+    c.curve_to(-58, -136, 86, -137, 135, -108)
+    c.curve_to(171, -89, 176, -37, 146, -10)
+    c.curve_to(116, 17, -174, 20, -225, 0)
+    c.curve_to(-247, -10, -255, -25, -246, -45)
+    c.close_path()
+    finish(c, hull)
+    poly(c, ((-241, -29), (-69, -26), (112, -26), (161, -36),
+             (153, -20), (115, -11), (-197, -10), (-237, -15)), stripe)
+
+    c.move_to(-236, -52)
+    c.curve_to(-215, -86, -171, -110, -121, -115)
+    c.line_to(-82, -115)
+    c.line_to(-108, -57)
+    c.line_to(-144, -42)
+    c.line_to(-241, -42)
+    c.close_path()
+    finish(c, glass)
+    line(c, ((-207, -56), (-172, -82), (-135, -96)), "c6e8e9", 5)
+    line(c, ((-152, -108), (-173, -44)), hull, 5)
+    box(c, 65, -111, 76, 63, glass, 16)
+    line(c, ((79, -96), (114, -96)), "c6e8e9", 4)
+    box(c, -60, -119, 120, 119, "313242" if door_open else hull, 12)
+    if door_open:
+        box(c, 18, -68, 30, 47, "55566a", 7)
+        line(c, ((-48, -107), (-48, -7)), "848694", 3)
+        # The sliding door stacks against the cabin behind the opening.
+        box(c, 61, -117, 91, 112, hull, 10)
+        box(c, 71, -107, 70, 54, glass, 9)
+        line(c, ((76, -23), (138, -23)), stripe, 11)
+        box(c, 119, -43, 21, 6, metal, 3)
+        line(c, ((-62, -122), (153, -122)), metal, 3)
+    else:
+        box(c, -48, -107, 96, 54, glass, 11)
+        line(c, ((-54, -23), (54, -23)), stripe, 11)
+        box(c, 26, -43, 20, 6, metal, 3)
+
+    oval(c, -232, -25, 9, 6, "fff2a0")
+    oval(c, 149, -43, 6, 5, "92ecc1")
+    box(c, -105, -145, 148, 19, metal, 8)
+    for vx in (-90, -78, -66, -54):
+        line(c, ((vx, -140), (vx-4, -133)), "9aa6af", 3)
+    line(c, ((-28, -144), (-28, -165)), metal, 8)
+
+    # Foreshortened sweep with translucent blades advancing inside the disk.
+    rotor_x, rotor_y = -28, -165
+    for rx, ry, alpha in ((365, 20, .16), (344, 12, .13)):
+        I.ell(c, rotor_x, rotor_y, rx, ry)
+        c.set_source_rgba(*I.C(metal), alpha)
+        c.fill()
+    for i in range(4):
+        a = rotor_t * 19 + i * math.pi / 2
+        dx, dy = math.cos(a), math.sin(a)
+        I.ell(c, rotor_x+dx*210, rotor_y+dy*11, 153*abs(dx)+10, 2+2*abs(dy))
+        c.set_source_rgba(*I.C(metal), .34)
+        c.fill()
+    oval(c, rotor_x, rotor_y, 15, 6, "757b89")
+    c.restore()
+    if door_open and rider is not None:
+        rider(c, x, y, s)
+    if door_open:
+        line(c, ((x-60*unit, y), (x+60*unit, y)), "666776", 5*unit)
+    return x, y
+
+
+def crowd_layers(c, x0, x1, floor_y, rows=3, seed=0, tod="day", mood="cheer", t=0.):
+    """Draw a seeded crowd from back to front; floor_y anchors the nearest row."""
+    if x1 <= x0:
+        return
+    rnd = random.Random(seed)
+    tops = ("b96554", "bd8a42", "688958", "a86582", "a78165", "795861")
+    heads = ("1b1820", "1f1a22", "241f27")   # house look: every head a glossy black ball
+    hair = (None, "bun", "curly", "braids", "long", "buns", "cap", "beanie")
+    hair_colors = ("563624", "815337", "4a3740", "ab865f")
+    light = {"day": "e4dbd4", "dusk": "d5abb5", "night": "8e9ebd"}[tod]
+    emo, arm, mouth = {
+        "cheer": ("happy", 2.37, .48),
+        "shock": ("shock", 1.8, .64),
+        "sad": ("sad", .55, 0.),
+    }[mood]
+    # Reserve foreground faces first, then draw the accepted rows in reverse.
+    faces, layers = [], []
+    count = max(1, round((x1-x0)/208))
+    gap = (x1-x0)/count
+    for row in range(rows):
+        depth = .88**row
+        y = floor_y - 76*row
+        fade = min(.54, .16*row + (0 if tod == "day" else .10))
+        people = []
+        for i in range(count):
+            x = x0 + gap*(i + (.72 if row % 2 else .28) + rnd.uniform(-.07, .07))
+            height = rnd.choice((235, 322, 343, 365, 381)) * depth
+            r = .19 * height
+            hy = y - .85 * height
+            if any(math.hypot(x-fx, hy-fy) < r+fr+9 for fx, fy, fr in faces):
+                continue
+            faces.append((x, hy, r))
+            colors = [I_color(rnd.choice(palette), light, fade * (.3 if palette is heads else 1))
+                      for palette in (tops, heads, hair_colors)]
+            person = I.Ch("CROWD", colors[0], head=colors[1],
+                          hair=rnd.choice(hair), hair_col=colors[2],
+                          pants=I_color("2b2b41", light, fade))
+            phase = rnd.uniform(0, math.tau)
+            side = rnd.choice(("l", "r", "both"))
+            pose = dict(emo=emo, mouth=mouth, look=(rnd.uniform(-.4, .4), .2 if mood == "sad" else -.7))
+            people.append((x, y, height, person, pose, phase, side))
+        layers.append(people)
+    for people in reversed(layers):
+        for x, y, height, person, pose, phase, side in people:
+            wave = .18 * math.sin(5*t + phase)
+            if side in ("l", "both"):
+                pose["la"] = (-arm-wave, -.4)
+            if side in ("r", "both"):
+                pose["ra"] = (arm+wave, .4)
+            I.draw_char(c, person, x, y, height, pose, t + phase)
+
+
 def _bike_shop(c, tod, opts):
     m = MARKS["bike_shop"]
     room(c, "eaf5f3", "bed8d1", "c9c0ad")

@@ -48,6 +48,20 @@ def tile(name, tod):
     return image.resize((640, 360), Image.Resampling.LANCZOS)
 
 
+def prop_tile(name, tod):
+    if name == "helicopter":
+        sf = I.surf(K.W, K.H)
+        c = cairo.Context(sf)
+        K.sky(c, 0, 0, K.W, K.H, tod)
+        K.helicopter(c, 1000, 756, .59, tod=tod, rotor_t=.34, door_open=tod == "day")
+    else:
+        sf = I.from_pil(K.bake("main_street", tod).convert("RGBA"))
+        c = cairo.Context(sf)
+        K.crowd_layers(c, 32, 2368, 1232, seed=12, tod=tod,
+                       mood="cheer" if tod == "day" else "shock", t=.34)
+    return I.to_pil(sf).convert("RGB").resize((640, 360), Image.Resampling.LANCZOS)
+
+
 def main():
     assert set(K.SETS) == set(STAND) == set(SEAT)
     for name in K.SETS:
@@ -56,6 +70,8 @@ def main():
     assert K.bake("warehouse", "night", 3, pile=.55).size == (2400, 1350)
     samples = [(name, tod) for name in K.SETS
                for tod in (("day", "dusk", "night") if name in ("main_street", "bakery", "car_interior") else ("day", "night"))]
+    props = ("helicopter", "crowd_layers")
+    samples.extend((name, tod) for name in props for tod in ("day", "night"))
     w, h, gap, row, cols = 640, 360, 12, 402, 4
     sheet = Image.new("RGB", (cols*w+(cols+1)*gap, ((len(samples)+cols-1)//cols)*row+gap), "#222331")
     draw = ImageDraw.Draw(sheet)
@@ -63,7 +79,8 @@ def main():
     for i, (name, tod) in enumerate(samples):
         r, col = divmod(i, cols)
         x, y = gap+col*(w+gap), gap+r*row
-        sheet.paste(tile(name, tod), (x, y))
+        render = prop_tile if name in props else tile
+        sheet.paste(render(name, tod), (x, y))
         draw.text((x+5,y+h+7), f"{name.replace('_', ' ').title()} / {tod.title()}", font=font, fill="white")
     path = Path(__file__).parent / "out" / "sets_kit_test.jpg"
     path.parent.mkdir(exist_ok=True)

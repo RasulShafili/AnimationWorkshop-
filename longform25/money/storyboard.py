@@ -4,6 +4,7 @@ D = os.path.dirname(os.path.abspath(__file__)); O = f"{D}/out"; os.makedirs(O, e
 sys.path.insert(0, f"{D}/../ifn")
 import ifnlib as I
 import acting as A
+import emotion as E
 import sets_kit as K
 from ifnlib import Ch, draw_char, bubble, C, rrect, fill_line, ell, LAP
 from PIL import Image, ImageDraw, ImageFont
@@ -296,22 +297,27 @@ def k08(c):
 
 def k09(c):
     m = bg(c, "main_street")
+    rnd = random.Random(8)
+    for _ in range(99):
+        x, y = rnd.uniform(0, K.W), rnd.uniform(245, m["floor_y"]-70)
+        c.save(); c.translate(x, y); c.rotate(rnd.uniform(-1, 1))
+        box(c, -15, -7, 30, 14, "8fd08a", 2, "3a7a3a"); c.restore()
+
+    def rider(c, x, y, s):
+        pose = A.throw_money(.2, 1)
+        rig = ch(c, "OWEN", x, y, s, **pose)
+        E.held(c, CAST["OWEN"], rig, "r", "cash", HT["OWEN"]*s, angle=-.28)
+        hx, hy = rig["hands"]["l"]
+        for dx, dy, angle in ((-42, -13, -.28), (-86, -2, .31), (-124, 26, -.52)):
+            c.save(); c.translate(hx+dx, hy+dy); c.rotate(angle)
+            box(c, -12, -5, 24, 10, "8fd08a", 2, "3a7a3a"); c.restore()
+
+    K.helicopter(c, 680, 200, .25, rotor_t=.2, rider=rider)
     box(c, 1070, 653, 220, 61, "fff7e8", 7)
     txt(c, "TV  $499", 1180, 698, 35, "222222")
     K.line(c, ((1084, 674), (1273, 699)), "d45353", 5)
     txt(c, "$998", 1180, 753, 44, "bc454a")
-    ell(c, 590, 222, 254, 93); fill_line(c, C("e8e8f0"), 4, C("2a2630"))
-    box(c, 375, 127, 434, 12, "333333", 4)
-    box(c, 812, 209, 233, 21, "e8e8f0", 6)
-    box(c, 496, 180, 148, 97, "9fd8ff", 20)
-    ch(c, "OWEN", 566, 286, .35, **A.throw_money(.2, 1))
-    K.line(c, ((459, 299),(428, 333),(750, 333),(713, 300)), "626475", 7)
-    rnd = random.Random(8)
-    for _ in range(130):
-        x, y = rnd.uniform(0, K.W), rnd.uniform(240, m["floor_y"]-55)
-        c.save(); c.translate(x, y); c.rotate(rnd.uniform(-1, 1))
-        box(c, -18, -8, 36, 16, "8fd08a", 2, "3a7a3a"); c.restore()
-    crowd(c, 75, 2300, m["floor_y"]+92, rows=2, s=.62, seed=12, cheer=True)
+    K.crowd_layers(c, 32, 2368, m["floor_y"]+112, seed=12, t=.2)
 
 
 def k10(c):
