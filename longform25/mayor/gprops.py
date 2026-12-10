@@ -136,41 +136,153 @@ def candle1(c, x, y, lit=1., t=0., s=1.):              # one thin birthday candl
         fl = 1 + .15 * math.sin(t * 20); ell(c, x, y - 76 * s, 7 * s * fl, 14 * s * fl); c.set_source_rgba(1, .75, .2, lit); c.fill()
 
 
+def glasses(c, hx, hy, r, p):
+    """Project the lens rims with the same spherical placement as the eyes."""
+    yaw = p.get("face_yaw", p.get("motion_yaw"))
+    face = clamp(1.28*math.sin(yaw), -1.23, 1.23) if yaw is not None else clamp(p.get("face", 0), -1, 1)
+    lenses = []
+    for side in (-1, 1):
+        angle = .93*face + .35*side
+        if abs(angle) >= math.pi/2:
+            continue
+        x = .95*math.sin(angle)
+        y = -.093 + .042*abs(face)
+        rx = .302*math.cos(angle)
+        lenses.append((side, x, y, rx))
+    c.save()
+    c.translate(hx, hy)
+    c.scale(r, r)
+    ell(c, 0, 0, .99, .99)
+    c.clip()
+    for side, x, y, rx in lenses:
+        isets.path(c, [(x+side*rx, y), (side*.97, y-.095)], "9e8170", .036)
+    if len(lenses) == 2:
+        _, lx, ly, lr = lenses[0]
+        _, rx, ry, rr = lenses[1]
+        isets.path(c, [(lx+lr, ly), ((lx+rx)/2, ly-.043), (rx-rr, ry)], "c2aa89", .037)
+    for _, x, y, rx in lenses:
+        ell(c, x, y, rx, .352)
+        c.set_source_rgb(*C("c2aa89"))
+        c.set_line_width(.038)
+        c.stroke()
+    c.restore()
+
+
+def jacket(c, x, top, h, color, bow=False):
+    def panel(points, fill):
+        isets.poly(c,[(x+u*h,top+v*h) for u,v in points],fill)
+
+    def detail(u,v,radius,fill):
+        isets.oval(c,x+u*h,top+v*h,radius*h,radius*h,fill)
+    panel([(-.105,.017),(-.07,-.016),(.07,-.016),(.105,.017),
+                 (.102,.355),(-.102,.355)],color)
+    panel([(-.064,0),(.064,0),(0,.218)],"eee5d3")
+    for side in (-1,1):
+        panel([(side*.066,-.013),(side*.10,.09),(side*.065,.116),
+                      (side*.09,.147),(0,.232)],"645047" if bow else "5a555b")
+    if bow:
+        for side in (-1,1):
+            panel([(0,.057),(side*.047,.03),(side*.047,.084)],"752f2d")
+        detail(0,.057,.014,"a64d43")
+    else:
+        panel([(-.018,.027),(.018,.027),(.008,.061),(.023,.16),
+                      (0,.193),(-.023,.16),(-.008,.061)],"3c3435")
+    for y in (.255,.313):
+        detail(.013,y,.009,"322c2e")
+
+
+
+def uniform(c, x, hy, r, firefighter):
+    color = "4e4940" if firefighter else "434853"
+    isets.box(c,x-.71*r,hy+.89*r,1.42*r,2.34*r,color,5)
+    isets.path(c,[(x,hy+r),(x,hy+3.2*r)],"323039",3)
+    if firefighter:
+        isets.oval(c,x,hy-.78*r,.89*r,.36*r,"635c4c")
+        isets.box(c,x-1.08*r,hy-.76*r,2.16*r,.23*r,"645a4a",6)
+        isets.box(c,x-.24*r,hy-1.02*r,.48*r,.36*r,"d8bd71",4)
+        for y in (hy+2.05*r,hy+2.78*r):
+            isets.path(c,[(x-.73*r,y),(x+.73*r,y)],"e1d28a",.17*r)
+    else:
+        isets.poly(c,[(x+.33*r,hy+1.36*r),(x+.58*r,hy+1.36*r),
+                      (x+.57*r,hy+1.57*r),(x+.45*r,hy+1.68*r),
+                      (x+.33*r,hy+1.57*r)],"ddc687")
+
+
 def costume(c, who, hx, hy, r, x, yf, h, p, *, behind):
-    """Silhouette and head accessories for the Park family and Graves."""
     c.save()
     px, py = torso_pivot(x, yf, h, p)
     c.translate(px, py)
     c.rotate(p.get("lean", 0.))
     c.translate(-px, -py)
-    if behind and who == "MOM":
-        ell(c, hx + .81*r, hy + .67*r, .35*r, .76*r, -.34)
-        fill_line(c, C("4d3129"), 2, C("302224"))
-    if behind and who == "GRAVES":
-        isets.poly(c, [(x-.09*h, hy+r*.7), (x+.09*h, hy+r*.7),
-                       (x+.121*h, yf-.24*h), (x-.121*h, yf-.24*h)], "222229", "151519")
     if behind:
+        if who == "MOM":
+            isets.oval(c, hx+.85*r, hy+.52*r, .32*r, .70*r, "4d3129")
+        if who == "ROSIE":
+            for sign in (-1, 1):
+                isets.oval(c, hx+sign*.88*r, hy+.34*r, .26*r, .55*r, "785039")
+                isets.oval(c, hx+sign*.89*r, hy-.01*r, .15*r, .09*r, "ee91b6")
         c.restore()
         return
-    if who in ("LEO", "DAD", "MOM", "GRAVES"):
+    if who in ("OWEN", "DAD", "MOM", "ROSIE", "GRIMSBY", "JANITOR"):
         c.new_path()
-        c.arc(hx, hy, r, math.pi*1.08, math.pi*1.91)
-        c.curve_to(hx+.55*r, hy-.48*r, hx-.45*r, hy-.9*r, hx-.95*r, hy-.25*r)
+        c.arc(hx, hy, r, math.pi*1.12, math.pi*1.88)
+        c.curve_to(hx+.54*r, hy-.51*r, hx-.30*r, hy-.88*r, hx-.93*r, hy-.35*r)
         c.close_path()
-        fill_line(c, CAST[who].hair_col, 1.8, C("3b2928"))
-    if who == "GRAVES":
-        box(c, hx-.86*r, hy-.57*r, 1.72*r, .2*r, "363441", 4, "24232a")
-        box(c, hx-.23*r, hy-.68*r, .46*r, .39*r, "e5bc62", 6, "453c31")
-        box(c, hx-.14*r, hy-.59*r, .28*r, .21*r, "fff8c9", 4)
-    if who == "DAD" and p.get("glasses", True):
-        facing = math.sin(p["motion_yaw"]) if "motion_yaw" in p else p.get("face", 0.)
-        cx = hx + .35*r*facing
-        for dx in (-.245, .245):
-            rrect(c, cx+(dx-.205)*r, hy-.19*r, .41*r, .30*r, .09*r)
-            c.set_source_rgb(*C("312a31")); c.set_line_width(3); c.stroke()
-        isets.line(c, [(cx-.04*r, hy-.08*r), (cx+.04*r, hy-.08*r)], C("312a31"), 3)
-
+        fill_line(c, CAST[who].hair_col, 1.4, C("3b2928"))
+    if who == "DEX":
+        isets.poly(c,[(hx-.80*r,hy-.45*r),(hx-.73*r,hy-.89*r),
+                      (hx-.53*r,hy-1.06*r),(hx+.57*r,hy-1.06*r),
+                      (hx+.78*r,hy-.84*r),(hx+.82*r,hy-.47*r)],"74604e","442f28")
+        for dx in (-.48,-.24,0,.24,.48):
+            isets.path(c,[(hx+dx*r,hy-1.01*r),(hx+dx*r,hy-.82*r)],"8c7560",1.8)
+    if who == "DAD":
+        isets.poly(c,[(hx-.82*r,hy+.36*r),(hx-.67*r,hy+.57*r),
+                      (hx-.21*r,hy+.67*r),(hx+.24*r,hy+.67*r),
+                      (hx+.69*r,hy+.53*r),(hx+.82*r,hy+.35*r),
+                      (hx+.66*r,hy+.74*r),(hx+.33*r,hy+.93*r),
+                      (hx-.27*r,hy+.96*r),(hx-.70*r,hy+.74*r)],"987052","49352d")
+        if p.get("hard_hat"):
+            isets.oval(c, hx, hy-.78*r, .93*r, .39*r, "d7a237")
+            isets.box(c, hx-r, hy-.71*r, 2*r, .14*r, "f3cc57", 5)
+    if who == "MR_REED":
+        turn = p.get("motion_yaw", p.get("face", 0))
+        cx = hx + turn * .22 * r
+        isets.oval(c, cx, hy-.91*r, .84*r, .29*r, "635a51", "39333a")
+        isets.oval(c, cx+.08*r, hy-.73*r, .85*r, .14*r, "4c4644")
+        isets.box(c, cx-.18*r, hy-1.03*r, .36*r, .15*r, "c8a56d", 2)
+    if who == "GRIMSBY":
+        offset = .42*r*p.get("face", 0)
+        for sign in (-1, 1):
+            isets.oval(c, hx+offset+sign*.17*r, hy+.30*r, .19*r, .077*r, "b0a8a0")
+    if who in ("GRIMSBY","JANITOR"):
+        jacket(c,x,hy+.85*r,h,"725343" if who=="GRIMSBY" else "464348",who=="GRIMSBY")
+    if who in ("FIREFIGHTER","OFFICER"):
+        uniform(c,x,hy,r,who=="FIREFIGHTER")
+    if p.get("glitter"):
+        for dx,dy in ((-.70,.18),(-.56,.37),(-.41,.48),(.55,.32),(.70,.14),(.42,.53)):
+            px,py=hx+dx*r,hy+dy*r
+            isets.oval(c,px,py,.046*r,.044*r,"ff8bbc")
+            isets.path(c,[(px-.077*r,py),(px+.077*r,py)],"ffd6ef",.027*r)
+            isets.path(c,[(px,py-.073*r),(px,py+.073*r)],"ffd6ef",.027*r)
+    if who == "MRS_ALVAREZ":
+        isets.poly(c, [(hx-.91*r, hy+1.13*r), (hx+.91*r, hy+1.13*r),
+                       (hx+.57*r, hy+1.80*r), (hx-.30*r, hy+1.94*r)], "a89785")
+    if who in ("DAD", "DORIS"):
+        glasses(c, hx, hy, r, p)
+    if p.get("crown"):
+        isets.crown(c, hx, hy-.60*r, r/133, p["crown"])
     c.restore()
+
+
+def cast_prop(c, who, floor, h, p, hands):
+    if who == "MRS_ALVAREZ" and p.get("cane", True):
+        x,y = hands["r"]
+        isets.path(c, [(x-.045*h,y-.01*h),(x,y-.035*h),(x+.041*h,y),
+                       (x+.041*h,floor-3)], "664e3b", .023*h)
+    if who == "DORIS" and p.get("papers"):
+        x,y = hands["l"]
+        for dy in (0, -.014*h, -.028*h):
+            isets.box(c,x-.13*h,y+dy-.025*h,.27*h,.029*h,"e9ddc5",2)
 
 
 def biscuit(c, x, feet, height, pose="wag", t=0., facing=1):
@@ -185,7 +297,10 @@ def biscuit(c, x, feet, height, pose="wag", t=0., facing=1):
     ell(c, 0, -3, 111, 11)
     c.set_source_rgba(.25, .13, .08, .19); c.fill()
     tail = math.sin(t*15) if pose in ("wag", "sit", "walk") else 0.
-    shape(-100, -95+tail*12, 53, 13, "d99a4b", .47+tail*.25)
+    rump_y = -80 if seated else -99
+    angle = .62 + tail*.21
+    shape(-71-42*math.cos(angle), rump_y-42*math.sin(angle),
+          47, 11, "d99a4b", angle)
     phase = math.sin(t*15) if pose == "walk" else 0.
     for px, dx in ((-57, -phase), (47, phase)):
         shape(px+dx*16+9, -36, 13, 32, "c68a45", -.23*dx)

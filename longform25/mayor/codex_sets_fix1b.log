@@ -1,0 +1,569 @@
+2026-12-10T06:28:34.716043Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+2026-12-10T06:28:34.800009Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+2026-12-10T06:28:39.808393Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations/longform25/mayor
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a25cf0-59e5-7cf1-bc78-3099a5c4ae54
+--------
+user
+Continue the fix round below (you were interrupted; isets.py may be half-edited — check it renders first).
+
+Review of out/sets1.jpg — good work overall. Fix these in isets.py, re-render out/sets1.jpg and check it yourself:
+1 SCALE of crowds (cityhall_steps, river_park_storm): the tiny crowd figures stand on the same ground line as the full-size
+  characters, so they read as miniature people. Crowd figures must get smaller only with DISTANCE: put the small ones far back
+  (near the building / near the stage, higher on screen), and the rows nearer the camera must be near full ifnlib size
+  (front row = detailed ifnlib characters, same height as Owen/Kai). Keep a clear area in the foreground for the actors.
+2 WATER SLIDE (river_park_day + storm slide intact): its top ends in the air. It must start from the ROOF of the City Hall/brick
+  building (a platform + stairs/tower on the roof edge), with support columns down to the ground, and end in the splash pool.
+3 studio: add the HOST DESK (curved desk with a mug + cue cards, host chair behind it) and the audience risers edge with
+  some audience silhouettes in neutral colours; the couch is the guest couch next to the desk.
+4 river_park_storm: the river must be visibly HIGH and brown, right at the top of the levee wall, with waves splashing over
+  and water leaking through the crack; add the sandbag-line variant (sandbags stacked along the wall top + a human chain
+  of people in neutral colours/rain jackets) behind a parameter and show it on the sheet.
+5 Test characters: brown-skinned heads must be a DARK BROWN BALL (#3a2a24) with the same white face as the others, not a
+  lighter skin-coloured face (story-longform SKILL §2). Check this in ifnlib/gcore cast use.
+Do not touch lines.py, vo/ or other film folders. Report briefly.
+
+2026-12-10T06:28:45.184324Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+codex
+I’ll render the current sets to check where the interrupted pass left off, then apply the fixes and inspect the rebuilt sheet.
+exec
+/bin/bash -lc "PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+import cairo, isets
+c = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1920, 1080))
+for name, opts in [('cityhall_steps', {'crowd': True}), ('studio', {}), ('river_park_day', {}), ('river_park_storm', {'sandbags': True})]:
+    isets.SETS[name](c, **opts)
+print('Current four sets render')
+PY
+rg -n 'def (crowd_rows|slide_tube|levee|river_crowd)|import ifnlib' isets.py
+ls /tmp/mayor_sets_sheet.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ exited 2 in 210ms:
+Current four sets render
+692:def slide_tube(c, x, y, end_x, end_y, width):
+716:def levee(c, storm=False, crack=False, sandbags=False):
+750:def crowd_rows(c, seed, span, y_back, y_front, rows, per_row, height, detailed=False):
+783:def river_crowd(c, seed=81):
+ls: cannot access '/tmp/mayor_sets_sheet.py': No such file or directory
+
+2026-12-10T06:29:10.066797Z  WARN codex_mcp_startup: MCP server unavailable server_name="codex_apps" reason="startup timed out"
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('isets.py')
+s=p.read_text().replace('import random\\n','import random\\nimport sys\\nfrom pathlib import Path\\n')
+s=s.replace('from sets import SETS, _wood_floor\\n','from sets import SETS, _wood_floor\\n\\nsys.path.insert(0, str(Path(__file__).resolve().parent.parent / \"ifn\"))\\nfrom ifnlib import Ch, draw_char\\n')
+s=s.replace('    crowd_rows(c, seed, (440, 1325), 829, 907, 5, 17, 58)','''    crowd_bank(c, seed, (
+        (704, 97, (413, 458, 506, 556, 602, 641, 1319, 1371, 1424)),
+        (791, 172, (310, 387, 465, 544, 1300, 1377)),
+        (965, 305, (167, 321, 477, 1749)),
+    ))''')
+start=s.index('    poly(c, [(1195, 730)')
+end=s.index('\\ndef levee',start)
+s=s[:start]+'''    spinning_chair(c, 1400, 851)
+    oval(c, 1400, 887, 264, 31, \"9a8276\")
+    c.move_to(1141, 734)
+    c.curve_to(1240, 789, 1545, 796, 1660, 733)
+    c.line_to(1626, 862)
+    c.curve_to(1522, 916, 1265, 911, 1171, 861)
+    c.close_path()
+    finish(c, \"694e52\")
+    c.move_to(1178, 805)
+    c.curve_to(1290, 852, 1512, 851, 1626, 804)
+    c.line_to(1613, 850)
+    c.curve_to(1507, 900, 1293, 898, 1191, 851)
+    c.close_path()
+    finish(c, \"93676c\")
+    c.move_to(1141, 734)
+    c.curve_to(1160, 672, 1616, 669, 1660, 733)
+    c.curve_to(1575, 805, 1228, 800, 1141, 734)
+    c.close_path()
+    finish(c, WOOD)
+    oval(c, 1512, 717, 13, 12, CREAM, \"877565\")
+    box(c, 1479, 688, 31, 40, CREAM, 5)
+    oval(c, 1494, 688, 14, 4, \"79584a\")
+    poly(c, [(1274, 723), (1347, 719), (1374, 740), (1295, 746)], \"e1cdb4\")
+    poly(c, [(1282, 718), (1353, 714), (1378, 734), (1302, 740)], CREAM)
+    for j in range(3):
+        y = 954+j*52
+        for side in (-1, 1):
+            c.save()
+            c.translate(0 if side == -1 else 1920, 0)
+            c.scale(-side, 1)
+            edge = 211+j*61
+            poly(c, [(0, y-24), (edge-24, y-24), (edge, y), (0, y)], \"675e63\")
+            box(c, -12, y, edge+12, 40, \"463f48\", 2)
+            for k, x in enumerate((34+j*53, 133+j*53)):
+                box(c, x-35, y-48, 70, 44, \"51464a\", 9)
+                oval(c, x, y-28, 32, 22, (\"776b68\", \"59545a\")[k])
+                oval(c, x, y-64-j*3, 23+j*4, 25+j*4, (\"484149\", \"595052\")[k])
+            c.restore()
+
+
+def roof_slide(c):
+    steel = \"687581\"
+    # The deck and stairs sit on the roof. Two steel bents carry the
+    # descending tube on the park side of the wall.
+    for x, top, foot in ((635, 400, 695), (759, 610, 704)):
+        for dx in (-12, 12):
+            path(c, [(x+dx, top), (x+dx, foot)], steel, 11)
+            box(c, x+dx-10, foot-5, 20, 12, \"8f9394\", 2)
+        path(c, [(x-12, top+23), (x+12, foot-18)], steel, 6)
+    for x in (492, 553):
+        path(c, [(x, 273), (x, 334)], steel, 9)
+    for j in range(8):
+        x, y = 366+j*16, 325-j*8
+        box(c, x, y, 22, 8, steel, 1)
+    path(c, [(367, 297), (489, 234), (555, 234), (555, 273)], NAVY, 5)
+    for x, y in ((367, 297), (428, 266), (489, 234)):
+        path(c, [(x, y), (x, y+32)], NAVY, 4)
+    box(c, 486, 268, 80, 13, \"acb2ae\", 3)
+    for thick, color, shift in ((84, NAVY, 0), (76, \"679fc2\", 0), (20, \"b8dce8\", -15)):
+        c.new_path()
+        c.move_to(548, 267+shift)
+        c.curve_to(596, 267+shift, 601, 333+shift, 635, 400+shift)
+        c.curve_to(674, 477+shift, 712, 542+shift, 759, 610+shift)
+        c.curve_to(795, 663+shift, 825, 720+shift, 887, 738+shift)
+        c.set_source_rgb(*C(color))
+        c.set_line_width(thick)
+        c.stroke()
+    oval(c, 548, 267, 12, 36, \"416987\")
+    oval(c, 887, 738, 17, 36, \"416987\")
+
+''' +s[end:]
+start=s.index('SKIN =')
+end=s.index('\\ndef river_stage',start)
+s=s[:start]+'''EXTRAS = tuple(Ch(\"Extra\", coat, head=\"3a2a24\" if i % 3 == 1 else \"1b1820\")
+               for i, coat in enumerate(NEUTRAL_COATS))
+
+
+def crowd_bank(c, seed, rows):
+    \"\"\"Paint the distant row first, then grow the figures toward the camera.\"\"\"
+    rng = random.Random(seed)
+    for feet, height, positions in rows:
+        for x in positions:
+            y = feet + rng.randint(-5, 5)
+            oval(c, x, y, height*.19, height*.025, \"656565\")
+            draw_char(c, rng.choice(EXTRAS), x, y, height,
+                      {\"face\": rng.uniform(-.35, .35)})
+
+
+def river_crowd(c, seed=81):
+    crowd_bank(c, seed, (
+        (753, 83, (1218, 1262, 1305, 1346, 1393, 1442, 1494, 1541, 1589, 1635, 1682, 1728, 1776)),
+        (831, 156, (1269, 1341, 1418, 1495, 1572, 1648, 1725, 1803)),
+        (975, 314, (153, 307, 1469, 1624, 1780)),
+    ))
+
+
+def sandbag_chain(c):
+    for i, x in enumerate(range(454, 964, 62)):
+        pose = {\"face\": .26, \"la\": (-1.25, -.12), \"ra\": (1.25, .12)}
+        hands = draw_char(c, EXTRAS[i % len(EXTRAS)], x, 688, 158, pose)[\"hands\"]
+        if i % 2 == 0:
+            hx, hy = hands[\"r\"]
+            box(c, hx-12, hy-12, 21, 14, \"ae9a79\", 6)
+
+''' +s[end:]
+s=s.replace('        slide_tube(c, 477, 323, 887, 718, 76)','        roof_slide(c)')
+s=s.replace('[(885, 738), (885+dx*.56, 714), (885+dx, 737)]','[(887, 761), (887+dx*.56, 727), (887+dx, 754)]')
+s=s.replace('    if crowd:\\n        river_crowd(c, seed)','    if sandbags:\\n        sandbag_chain(c)\\n    if crowd:\\n        river_crowd(c, seed)')
+p.write_text(s)
+PY
+sed -n '554,572p' ../ifn/ifnlib.py
+sed -n '755,804p' isets.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 0ms:
+    # near arms
+    if "l" not in arms_behind and "l" not in holding: hands["l"] = arm("l", shL, la, True)
+    if "r" not in arms_behind and "r" not in holding: hands["r"] = arm("r", shR, ra, True)
+    if holding:
+        prop_x = x + .018 * Hs * f
+        prop_y = top_y + {"phone": .083, "phone_out": .134, "box": .151,
+                          "cup": .144, "book": .117}[hold] * Hs
+        if hold in ("phone", "phone_out", "cup"):
+            prop_x += {"phone": .027, "phone_out": .035, "cup": -.007}[hold] * Hs
+        if hold == "phone":
+            prop_y = max(prop_y, hy + R + .071 * Hs)
+        hands.update(_draw_hold(c, ch, hold, prop_x, prop_y, Hs, f, lw, (shL, shR)))
+    c.restore()
+    if yaw is not None:
+        hx, hy = _rotate_at((hx, hy), (x, hip_y), lean)
+    return {"head": (hx, hy, R), "hands": hands}
+
+
+# Motion poses use seconds or normalized progress, and distances in units
+    oval(c, 548, 267, 12, 36, "416987")
+    oval(c, 887, 738, 17, 36, "416987")
+
+
+def levee(c, storm=False, crack=False, sandbags=False):
+    masonry = "5b6471" if storm else "a89c87"
+    cap = "929096" if storm else "cfc0a6"
+    box(c, -4, 530, 1928, 141, masonry, 2)
+    for j in range(4):
+        y = 544+j*36
+        path(c, [(0, y), (1920, y)], cap, 2)
+        for x in range(-40+(j%2)*58, 1930, 109):
+            path(c, [(x, y), (x, y+36)], cap, 2)
+    box(c, -4, 519, 1928, 20, cap, 2)
+    if crack:
+        points = [(1006, 520), (1025, 551), (1012, 569), (1044, 597), (1031, 619), (1063, 653)]
+        path(c, points, "343e4d" if storm else "5e5249", 8)
+        path(c, [(1012, 569), (985, 581), (978, 603)], "424958" if storm else "6d6052", 4)
+    if sandbags:
+        for j in range(2):
+            for x in range(-15+j*22, 1940, 44):
+                box(c, x, 501-j*13, 48, 15, ("958578", "b3a495")[(x//44+j)%2], 7)
+
+
+def tent(c, x, y, w, storm=False):
+    top = "a1917b" if storm else CREAM
+    for dx in (12, w-14):
+        path(c, [(x+dx, y-68), (x+dx, y)], "746b66", 6)
+    poly(c, [(x-8, y-69), (x+w*.48, y-125), (x+w+8, y-69)],
+         "785760" if storm else BRICK)
+    for j in range(6):
+        box(c, x+w*j/6, y-73, w/6, 17, top, 4)
+
+
+NEUTRAL_COATS = ("63636a", "777479", "9d9487", "80746a", "574c4a", "aca39a", "67615a")
+EXTRAS = tuple(Ch("Extra", coat, head="3a2a24" if i % 3 == 1 else "1b1820")
+               for i, coat in enumerate(NEUTRAL_COATS))
+
+
+def crowd_bank(c, seed, rows):
+    """Paint the distant row first, then grow the figures toward the camera."""
+    rng = random.Random(seed)
+    for feet, height, positions in rows:
+        for x in positions:
+            y = feet + rng.randint(-5, 5)
+            oval(c, x, y, height*.19, height*.025, "656565")
+            draw_char(c, rng.choice(EXTRAS), x, y, height,
+                      {"face": rng.uniform(-.35, .35)})
+
+
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('isets.py')
+s=p.read_text().replace('    oval(c, 887, 738, 17, 36,','    oval(c, 887, 738, 15, 25,')
+s=s.replace('    if crack:\\n        points =', '''    if storm:
+        for x, crest in ((76, 490), (614, 478), (823, 488), (1106, 476), (1836, 484)):
+            c.move_to(x-63, 516)
+            c.curve_to(x-25, 516, x-16, crest, x+13, crest)
+            c.curve_to(x+32, crest, x+40, crest+8, x+36, crest+15)
+            c.curve_to(x+5, crest+6, x+28, 520, x+65, 538)
+            c.curve_to(x+28, 550, x-17, 531, x-63, 521)
+            c.close_path()
+            finish(c, \"aa8765\", \"dbcaac\", 4)
+            for dx, dy in ((40, -6), (53, 17), (68, 36)):
+                oval(c, x+dx, crest+dy, 5, 3, \"cfb99d\")
+    if crack:
+        points =''')
+s=s.replace('    if sandbags:\\n        for j in range(2):','''        if storm:
+            path(c, points[1:] + [(1059, 668), (1081, 683)], \"b89974\", 6)
+            path(c, [(1012, 570), (991, 582), (986, 609), (992, 642), (983, 673)], \"c2a583\", 4)
+            oval(c, 1068, 688, 56, 10, \"9a8068\")
+            path(c, [(1045, 689), (1068, 685), (1096, 689)], \"d4bfa0\", 3)
+    if sandbags:
+        for j in range(2):''')
+s=s.replace('501-j*13, 48, 15','505-j*13, 48, 16')
+s=s.replace('(\"82705e\", \"a1846f\")','(\"795840\", \"a77b55\")')
+s=s.replace('    tent(c, 989, 685, 161, storm)','    if not storm:\\n        tent(c, 989, 685, 161)')
+p.write_text(s)
+PY
+cat > /tmp/mayor_review_sheet.py <<'PY'
+from pathlib import Path
+import ast
+import sys
+
+import cairo
+from PIL import Image, ImageDraw
+
+root = Path.cwd()
+sys.path.insert(0, str(root))
+from isets import SETS, SET_NAMES, Ch, draw_char, crown, gradient
+from rlib import surf, to_pil
+
+# Check the film cast declarations without importing its timeline and audio data.
+source = ast.parse((root / \"gcore.py\").read_text())
+cast_node = next(node for node in source.body if isinstance(node, ast.Assign)
+                 and any(isinstance(target, ast.Name) and target.id == \"CAST\" for target in node.targets))
+cast = eval(compile(ast.Expression(cast_node.value), \"gcore.py\", \"eval\"), {\"Ch\": Ch})
+assert all(cast[name].head == Ch(\"Check\", \"777777\", head=\"3a2a24\").head
+           for name in (\"THEO\", \"REPORTER\", \"PUPIL\"))
+owen = Ch(\"Owen\", \"2f7de1\")
+kai = Ch(\"Kai\", \"e8842f\", head=\"3a2a24\", hair=\"curly\", hair_col=\"382219\")
+marks = {
+    \"gym_night\": (818, 1156, 935, 325),
+    \"office\": (452, 1471, 934, 335),
+    \"office_night\": (452, 1471, 934, 335),
+    \"office_slide\": (452, 1471, 934, 335),
+    \"cityhall_steps\": (642, 1148, 1016, 305),
+    \"home_kitchen\": (1111, 1460, 980, 350),
+    \"home_kitchen_night\": (1111, 1460, 980, 350),
+    \"owen_room\": (1043, 1222, 992, 326),
+    \"cafeteria\": (854, 1050, 975, 328),
+    \"bus_stop_rain\": (734, 1485, 919, 316),
+    \"studio\": (837, 1035, 918, 320),
+    \"river_park_day\": (457, 1197, 962, 307),
+    \"river_park_storm\": (547, 1200, 1018, 314),
+}
+options = {\"cityhall_steps\": dict(podium=True, crowd=True),
+           \"river_park_day\": dict(crack=True)}
+panels = [(name, options.get(name, {}), name) for name in SET_NAMES]
+panels[-1] = (\"river_park_storm\", {}, \"river_park_storm / slide intact\")
+panels.append((\"river_park_storm\", dict(slide=False, sandbags=True),
+               \"river_park_storm / slide washed away + sandbag line\"))
+
+sheet = Image.new(\"RGB\", (1568, 1568), \"#202b3a\")
+labels = ImageDraw.Draw(sheet)
+for i, (name, params, title) in enumerate(panels):
+    canvas = surf(2400, 1350)
+    c = cairo.Context(canvas)
+    SETS[name](c, 2400, 1350, **params)
+    c.scale(1.25, 1.25)
+    x1, x2, y, h = marks[name]
+    draw_char(c, owen, x1, y, h, {\"face\": .18})
+    draw_char(c, kai, x2, y+3, h*1.02, {\"face\": -.26})
+    panel = to_pil(canvas).convert(\"RGB\")
+    if name in {\"cityhall_steps\", \"studio\", \"river_park_day\", \"river_park_storm\"}:
+        panel.resize((1200, 675), Image.Resampling.LANCZOS).save(f\"/tmp/mayor-panel-{i}.png\")
+        if i == 12:
+            panel.crop((1410, 880, 1590, 1040)).save(\"/tmp/mayor-kai-close.png\")
+    x, y = 8+(i%3)*520, 8+(i//3)*312
+    sheet.paste(panel.resize((512, 288), Image.Resampling.LANCZOS), (x, y))
+    labels.text((x+3, y+291), title, fill=\"#f5e7cc\")
+
+prop = surf(1024, 576)
+c = cairo.Context(prop)
+gradient(c, 0, 0, 1024, 576, \"e8dfcf\", \"bfac99\")
+for j, state in enumerate((\"new\", \"crushed\", \"taped\")):
+    crown(c, 174+338*j, 341, 1, state)
+sheet.paste(to_pil(prop).convert(\"RGB\").resize((512, 288), Image.Resampling.LANCZOS), (1048, 1256))
+labels.text((1051, 1547), \"Cereal-box crown / new, crushed, taped\", fill=\"#f5e7cc\")
+sheet.save(root / \"out\" / \"sets1.jpg\", quality=93, subsampling=0)
+print(f\"{sheet.width}x{sheet.height}, {len(panels)} set panels and crown props\")
+PY
+PYTHONDONTWRITEBYTECODE=1 python3 /tmp/mayor_review_sheet.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ exited 1 in 356ms:
+Traceback (most recent call last):
+  File "/tmp/mayor_review_sheet.py", line 49, in <module>
+    SETS[name](c, 2400, 1350, **params)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/mayor/isets.py", line 96, in render
+    draw(c, *args, **kwargs)
+    ~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/mayor/isets.py", line 374, in office_slide
+    office_art(c, roof_slide=True)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/mayor/isets.py", line 318, in office_art
+    window(c, 650, 126, 755, 463, night, wet=night, roof_slide=roof_slide)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/mayor/isets.py", line 194, in window
+    slide_tube(c, bx+w*.22, by-19, x+w*.96, y+h*.94, 53)
+    ^^^^^^^^^^
+NameError: name 'slide_tube' is not defined
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('isets.py')
+s=p.read_text()
+at=s.index('def roof_slide(c):')
+s=s[:at]+'''def slide_tube(c, x, y, end_x, end_y, width):
+    \"\"\"Distant slide seen through the office window.\"\"\"
+    dx, dy = end_x-x, end_y-y
+    for fraction, height in ((.31, .35), (.61, .77), (.83, .89)):
+        px, py = x+fraction*dx, y+height*dy
+        path(c, [(px, py), (px, end_y+34)], \"6a7380\", 13)
+        path(c, [(px-23, end_y+30), (px+23, end_y+30)], \"6a7380\", 8)
+    for thick, color, shift in ((width+8, NAVY, 0), (width, \"679fc2\", 0),
+                                (width*.28, \"b8dce8\", -width*.21)):
+        c.save()
+        c.translate(0, shift)
+        c.new_path()
+        c.move_to(x, y)
+        c.curve_to(x+dx*.25, y, x+dx*.22, y+dy*.18, x+dx*.43, y+dy*.52)
+        c.curve_to(x+dx*.63, y+dy*.88, x+dx*.91, end_y+dy*.08, end_x, end_y)
+        c.set_source_rgb(*C(color))
+        c.set_line_width(thick)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.stroke()
+        c.restore()
+    oval(c, end_x, end_y, width*.31, width*.44, \"416987\")
+
+
+'''+s[at:]
+p.write_text(s)
+PY
+PYTHONDONTWRITEBYTECODE=1 python3 /tmp/mayor_review_sheet.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 1494ms:
+1568x1568, 14 set panels and crown props
+
+codex
+The rebuilt sheet renders all 14 set panels. The close-up confirms Kai’s dark brown head and white face. I spotted two layering issues in the storm panels and will fix the puddles crossing shoes and the volunteers’ overlapping arms.
+exec
+/bin/bash -lc "sed -n '480,518p' ../ifn/ifnlib.py
+sed -n '929,954p' isets.py
+sed -n '1,20p' isets.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 0ms:
+    if yaw is None and f > .3: arms_behind = ["l"]
+    if yaw is None and f < -.3: arms_behind = ["r"]
+    arms_behind = [side for side in arms_behind if side not in holding]
+    hands = {}
+
+    def arm(label, shoulder, angles, front):
+        target = p.get("reach", {}).get(label)
+        if yaw is None:
+            return _arm(c, ch, shoulder, angles, Hs, lw, front)
+        if target is None:
+            wrist = _arm(c, ch, shoulder, angles, Hs, lw, front)
+            if label == p.get("pointing"):
+                angle = sum(angles)
+                tip = (wrist[0] + .059 * Hs * math.sin(angle),
+                       wrist[1] + .059 * Hs * math.cos(angle))
+                tube(c, wrist, tip, .022 * Hs, ch.head, lw * .55)
+            return _rotate_at(wrist, (x, hip_y), lean)
+        # Targets are measured from the standing floor point. Convert them
+        # to the torso's space so the grip stays put as the torso tilts.
+        hand = (floor_x + target[0] * Hs, floor_y + target[1] * Hs)
+        local = _rotate_at(hand, (x, hip_y), -lean)
+        sign = p.get("elbow", {}).get(label, -1 if label == "r" else 1)
+        elbow = _joint(shoulder, local, .157 * Hs, sign)
+        wrist = tuple(a + .11 * (b - a) for a, b in zip(local, elbow))
+        _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, front)
+        if label == p.get("grip"):
+            px, py = p["prop_center"]
+            c.save(); c.translate(*local); c.rotate(-lean)
+            _prop_shape(c, hold, px * Hs, py * Hs, Hs * p.get("prop_scale", 1.), 1, lw)
+            c.restore()
+        _mitten(c, ch, *local, Hs, 0, grip=label == p.get("grip"))
+        return hand
+
+    if "l" in arms_behind: hands["l"] = arm("l", shL, la, False)
+    if "r" in arms_behind: hands["r"] = arm("r", shR, ra, False)
+    # hoodie body
+    bot = hip_y + .02 * Hs
+    c.new_path(); c.move_to(x - tw_top / 2, top_y + .05 * Hs)
+    c.curve_to(x - tw_top / 2, top_y, x - tw_top * .3, top_y - .005 * Hs, x, top_y - .005 * Hs)
+        for x, y in ((292, 947), (480, 1017), (1308, 944), (1593, 1009), (104, 899)):
+            oval(c, x, y, 75, 9, "778187")
+            path(c, [(x-28, y), (x+22, y)], "aaa8a0", 2)
+        rain(c, 0, 0, 1920, 1080, 861, seed=15, strength=.62)
+
+
+@master
+def river_park_day(c, lines="00:59", crack=False, slide=True, sandbags=False, crowd=False, seed=81):
+    park(c, lines, crack=crack, slide=slide, sandbags=sandbags, crowd=crowd, seed=seed)
+
+
+@master
+def river_park_storm(c, lines="00:00", crack=True, slide=True, sandbags=False, crowd=True, seed=81):
+    park(c, lines, storm=True, crack=crack, slide=slide, sandbags=sandbags, crowd=crowd, seed=seed)
+
+
+def crown(c, x, y, scale, state):
+    """Draw the cereal-box crown centered at x, with its base at y."""
+    if state not in ("new", "crushed", "taped"):
+        raise ValueError(f"Unknown crown state: {state}")
+    c.save()
+    c.translate(x, y)
+    c.scale(scale, scale)
+    tall = state != "crushed"
+    if tall:
+        points = [(-125, -4), (-135, -91), (-81, -60), (-57, -119),
+"""Pinewood master sets. Art coordinates are 1920 × 1080.
+
+Registered functions scale to the requested surface, including the film's
+2400 × 1350 bake. Optional overlays use the art coordinates directly.
+"""
+import math
+import random
+import sys
+from pathlib import Path
+from functools import wraps
+
+import cairo
+from rlib import C, ell, font, line, mix, rrect, text, tw
+from sets import SETS, _wood_floor
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ifn"))
+from ifnlib import Ch, draw_char
+
+INK = "273549"
+NAVY = "263957"
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('isets.py')
+s=p.read_text().replace('from pathlib import Path\\nfrom functools import wraps', 'from functools import wraps\\nfrom pathlib import Path')
+s=s.replace('    for j in range(8):\\n        x, y = 366', '    path(c, [(366, 332), (489, 272)], steel, 7)\\n    for j in range(8):\\n        x, y = 366')
+s=s.replace('''    for i, x in enumerate(range(454, 964, 62)):
+        pose = {\"face\": .26, \"la\": (-1.25, -.12), \"ra\": (1.25, .12)}
+        hands = draw_char(c, EXTRAS[i % len(EXTRAS)], x, 688, 158, pose)[\"hands\"]
+        if i % 2 == 0:
+            hx, hy = hands[\"r\"]
+            box(c, hx-12, hy-12, 21, 14, \"ae9a79\", 6)
+''','''    positions = range(454, 964, 62)
+    pose = {\"motion_yaw\": .12, \"reach\": {\"l\": (-.18, -.47), \"r\": (.18, -.47)}}
+    for i, x in enumerate(positions):
+        oval(c, x, 688, 28, 4, \"505a5d\")
+        draw_char(c, EXTRAS[i % len(EXTRAS)], x, 688, 158, pose)
+    for x in positions[:-1]:
+        box(c, x+17, 614, 28, 14, \"ae9a79\", 6)
+        path(c, [(x+21, 617), (x+38, 617)], \"cab89a\", 2)
+''')
+start=s.index('    if sandbags:\\n        sandbag_chain(c)')
+end=s.index('\\n\\n@master',start)
+s=s[:start]+'''    if storm:
+        for x, y in ((292, 947), (480, 1017), (1308, 944), (1593, 1009), (104, 899)):
+            oval(c, x, y, 75, 9, \"778187\")
+            path(c, [(x-28, y), (x+22, y)], \"aaa8a0\", 2)
+    if sandbags:
+        sandbag_chain(c)
+    if crowd:
+        river_crowd(c, seed)
+    if storm:
+        rain(c, 0, 0, 1920, 1080, 861, seed=15, strength=.62)
+'''+s[end:]
+p.write_text(s)
+PY
+PYTHONDONTWRITEBYTECODE=1 python3 /tmp/mayor_review_sheet.py
+PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+from itertools import product
+import cairo
+import isets
+c = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 2400, 1350))
+for park in (isets.river_park_day, isets.river_park_storm):
+    for crack, slide, sandbags, crowd in product((False, True), repeat=4):
+        park(c, 2400, 1350, crack=crack, slide=slide, sandbags=sandbags, crowd=crowd)
+print('32 river variant renders passed')
+PY
+git status --short -- isets.py out/sets1.jpg lines.py gcore.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 3243ms:
+1568x1568, 14 set panels and crown props
+32 river variant renders passed
+ M isets.py
+
+codex
+Updated [isets.py](/home/rasul/Desktop/Animations/longform25/mayor/isets.py) and re-rendered [sets1.jpg](/home/rasul/Desktop/Animations/longform25/mayor/out/sets1.jpg).
+
+I inspected the crowd depth and clear foreground, the roof stairs and supported slide into the pool, the studio desk and audience risers, and both storm panels. The sheet shows the sandbag line and volunteer chain in the washed-away-slide variant. I also checked Kai’s `#3a2a24` head and white facial features in close-up and confirmed the matching `gcore` cast settings.
+
+Ran `python3 /tmp/mayor_review_sheet.py` and a Python smoke check covering all 32 river option combinations. Verification covered set renders and stills.
+tokens used
+100.807
+Updated [isets.py](/home/rasul/Desktop/Animations/longform25/mayor/isets.py) and re-rendered [sets1.jpg](/home/rasul/Desktop/Animations/longform25/mayor/out/sets1.jpg).
+
+I inspected the crowd depth and clear foreground, the roof stairs and supported slide into the pool, the studio desk and audience risers, and both storm panels. The sheet shows the sandbag line and volunteer chain in the washed-away-slide variant. I also checked Kai’s `#3a2a24` head and white facial features in close-up and confirmed the matching `gcore` cast settings.
+
+Ran `python3 /tmp/mayor_review_sheet.py` and a Python smoke check covering all 32 river option combinations. Verification covered set renders and stills.

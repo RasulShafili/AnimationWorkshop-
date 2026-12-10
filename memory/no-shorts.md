@@ -1,13 +1,9 @@
 ---
 name: no-shorts
-description: "Since 2026-12-06 the owner no longer posts Shorts/teasers — long videos only; don't make teasers or CTA clips"
+description: CHANGED 2026-12-10: one teaser Short per long video again (owner said "hazırla"); 2026-12-06 no-Shorts rule is over
 metadata:
-  node_type: memory
   type: feedback
-  originSessionId: 3c39308c-9b25-4099-a371-7f18c65c9d68
-  modified: 2026-12-05T20:55:09.759Z
 ---
-
-Owner 2026-12-06: "biz artıq shorts paylaşmırıq, onu saxla" — we don't post Shorts any more.
-**Why:** owner's channel decision (long videos only).
-**How to apply:** a long-video package = video + title/description/chapters + subtitles + thumbnails (+ Gemini prompt). No teaser Shorts, no spoken teaser CTAs, no vertical cuts — unless the owner asks again. Supersedes [[teaser-hook-and-voice-cta]] and the teaser part of [[longform-performance]].
+2026-12-06 owner stopped Shorts; 2026-12-10 after the Studio analysis (old Shorts bring the most new viewers) they asked me to make a Short for Mayor.
+**Why:** long videos get 97.6 % new viewers and no regulars; Shorts feed new viewers to the channel.
+**How to apply:** every long-video package gets one ~45-s vertical Short via the film's short.py, plus short_text.txt.

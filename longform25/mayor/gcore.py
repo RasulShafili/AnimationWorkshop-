@@ -1,4 +1,4 @@
-"""Invisible film core (IFNation look): rlib sets baked bright + ifnlib characters, speech bubbles, no captions.
+"""Mayor film core (IFNation look): rlib sets baked bright + ifnlib characters, speech bubbles, no captions.
 X(lid, word, set, cam_a, cam_b, cast, fx, grade, post) registers a shot.
 Cast entries accept a dictionary or a legacy (who, x, yf, height, pose) tuple.
 Gaits use seconds and walk speed. One-off actions use delay and duration.
@@ -13,11 +13,14 @@ from sets import SETS
 import isets
 import ifnlib as I
 from ifnlib import Ch, draw_char, bubble, power_disc, sparkles, C, rrect, fill_line, ell, glossy_ball, ease, clamp, mix, LAP
-from PIL import Image, ImageEnhance, ImageFilter
+from functools import lru_cache
+import numpy as np
+from PIL import Image, ImageChops, ImageEnhance
 from lines import L
 D = os.path.dirname(os.path.abspath(__file__)); O = f"{D}/out"; FPS = 30; W, H = 1920, 1080
-G = json.load(open(f"{O}/global.json")); WORDS = json.load(open(f"{O}/words.json"))
-ENV = json.load(open(f"{O}/env.json")) if os.path.exists(f"{O}/env.json") else {}
+G = json.load(open(f"{O}/global.json")); WORDS = json.load(open(os.environ.get("MAYOR_WORDS", f"{O}/words.json")))
+env_path = os.environ.get("MAYOR_ENVELOPES", f"{O}/env.json")
+ENV = json.load(open(env_path)) if os.path.exists(env_path) else {}
 TX = {i: t for c, i, s, t in L}; WHO = {i: s for c, i, s, t in L}; LN = {l["id"]: l for l in G["lines"]}
 _wi, k = {}, 0
 for l in G["lines"]:
@@ -32,20 +35,51 @@ def tw(lid, word=None, n=1, end=False): return wt(lid, wi(lid, word, n) if word 
 
 # ---------------------------------------------------------------- cast (hero BLUE in every film)
 CAST = {
-    "LEO": Ch("LEO", "2f7de1", hair_col="553325", laces="1f5fb5"),
-    "THEO": Ch("THEO", "e8842f", head="3a2a24", hair="curly", hair_col="382219"),
-    "MIA": Ch("MIA", "a760cb", hair="buns", hair_col="563626"),
+    "OWEN": Ch("OWEN", "2f7de1", hair_col="69452f"),
+    "KAI": Ch("KAI", "e8842f", head="3a2a24", hair="curly", hair_col="34221b"),
+    "ROSIE": Ch("ROSIE", "e574a4", hair_col="785039"),
     "MOM": Ch("MOM", "cf474d", hair_col="4d3129"),
     "DAD": Ch("DAD", "469257", hair_col="493024"),
-    "GRAVES": Ch("GRAVES", "25252b", hair_col="231e1d"),
-    "REPORTER": Ch("REPORTER", "a88a63", head="3a2a24", hair="long", hair_col="422820"),
+    "GRIMSBY": Ch("GRIMSBY", "725343", hair_col="9e9691"),
+    "DORIS": Ch("DORIS", "bfa685", hair="bun", hair_col="aaa39c"),
+    "DEX": Ch("DEX", "737176", hair_col="463325"),
+    "MRS_ALVAREZ": Ch("MRS_ALVAREZ", "85786e", hair="bun", hair_col="b9b0a4"),
+    "MR_REED": Ch("MR_REED", "685e59", head="3a2a24", hair="cap", hair_col="554a43"),
+    "REPORTER": Ch("REPORTER", "897862", hair="long", hair_col="422820"),
     "HOST": Ch("HOST", "68646b", hair="curly", hair_col="412921"),
-    "PUPIL": Ch("PUPIL", "b3a797", head="3a2a24", hair="braids", hair_col="3b2721"),
-    "PLAYER": Ch("PLAYER", "eac969", hair="curly", hair_col="403023"),
-    "CREW": Ch("CREW", "73777c", hair="cap", hair_col="827967"),
+    "CROWD": Ch("CROWD", "77716b"),
+    "JANITOR": Ch("JANITOR", "464348", hair_col="56453e"),
+    "FIREFIGHTER": Ch("FIREFIGHTER", "514c42"),
+    "OFFICER": Ch("OFFICER", "43454b", hair="cap", hair_col="34373d"),
+    "CREW": Ch("CREW", "665d58", hair="cap", hair_col="494443"),
 }
-HT = dict(LEO=520, THEO=523, MIA=380, MOM=607, DAD=645, GRAVES=648,
-          REPORTER=601, HOST=640, BISCUIT=212, PUPIL=511, PLAYER=620, CREW=640)
+HT = dict(OWEN=329, KAI=331, ROSIE=242, MOM=390, DAD=411, GRIMSBY=408,
+          DORIS=373, DEX=395, MRS_ALVAREZ=353, MR_REED=401, REPORTER=383,
+          HOST=407, CROWD=385, CREW=402, JANITOR=402, FIREFIGHTER=409, OFFICER=401)
+# The shared rig uses the ball palette for its mittens. Keep the mayor
+# palette separate at that draw hook so the ball remains dark and glossy.
+SKIN = dict(OWEN="edc09c", KAI="ab7755", ROSIE="f0c7a8", MOM="dfaa89",
+            DAD="ca9773", GRIMSBY="dcb596", DORIS="ecc3a1", DEX="d3a280",
+            MRS_ALVAREZ="b88160", MR_REED="a47358", HOST="d7a488",
+            REPORTER="b58464", CROWD="be9274", CREW="d2a581", JANITOR="bc917a",
+            FIREFIGHTER="c09373", OFFICER="c59c7d")
+_original_mitten = I._mitten
+
+
+def mayor_mitten(c, ch, x, y, height, angle, grip=False):
+    skin = SKIN.get(ch.name)
+    if skin is None:
+        _original_mitten(c, ch, x, y, height, angle, grip)
+        return
+    c.save()
+    c.translate(x, y)
+    c.rotate(angle)
+    c.scale(1, .84 if grip else .94)
+    glossy_ball(c, 0, 0, height * (.036 if grip else .035), C(skin), rim=False)
+    c.restore()
+
+
+I._mitten = mayor_mitten
 GAIT = {"walk": I.walk, "run": I.run}
 TIMED = {name: getattr(I, name) for name in (
     "sit_down", "stand_up", "pick_up", "put_down", "turn", "jump", "hand_off", "hug")}
@@ -86,10 +120,12 @@ def actor(item, f):
         motion = {}
         if p.get("walk"):  # legacy pose tuples
             motion = I.walk(f.t, p.pop("walk"))
-    for key in ("reach", "lean"):
+    for key in ("reach", "lean", "face", "ll", "rl", "ankles", "hx"):
         path = p.pop(f"{key}_path", None)
         if path is not None:
             p[key] = path(f)
+    if callable(p.get("face_yaw")):
+        p["motion_yaw"] = p.pop("face_yaw")(f)
     return who, x, yf, h, {**motion, **p}, act
 
 
@@ -137,7 +173,29 @@ def grade(im, g):
     if br != 1: im = ImageEnhance.Brightness(im).enhance(br)
     if mul != 1:
         r, g_, b_ = im.split(); im = Image.merge("RGB", [x.point(lambda v, m=m: min(255, int(v * m))) for x, m in zip((r, g_, b_), mul)])
-    return I.vignette(im, vig)
+    return ImageChops.multiply(im, vignette_mask(im.size, vig))
+
+@lru_cache(maxsize=8)
+def vignette_mask(size, corner):
+    width, height = size
+    y, x = np.ogrid[-1:1:complex(height), -1:1:complex(width)]
+    distance = np.hypot(x, y) / math.sqrt(2)
+    falloff = np.clip((distance - .35) / .65, 0, 1) ** 1.6
+    mask = np.rint((1 - (1 - corner) * falloff) * 255).astype(np.uint8)
+    return Image.fromarray(mask).convert("RGB")
+
+
+def static_set(draw):
+    draw.static = True
+    return draw
+
+
+@lru_cache(maxsize=20)
+def native_background(draw):
+    background = surf(W, H)
+    draw(cairo.Context(background), None)
+    return background
+
 
 def render_frame(t):
     i = max(bisect.bisect_right([x[0] for x in SHOTS], t) - 1, 0); st, S_, nm = SHOTS[i]
@@ -145,22 +203,29 @@ def render_frame(t):
     a = S_["a"]; b = S_["b"] or (a[0], a[1], a[2] * (1 + min(.15, .03 * f.D))); q = ease(f.p)
     cx, cy, z = (a[j] + (b[j] - a[j]) * q for j in range(3))
     dx, dy = S_["shake"](f) if S_["shake"] else (0, 0)
+    set_ = S_["set"]
+    native = callable(set_) or set_ in isets.SET_NAMES
     cam = Cam(cx+dx, cy+dy, z)
-    if S_["set"] in SETS: sf, c = frame_start(bake(SETS[S_["set"]], blur=S_["blur"], sat=1.05, bright=1.03), cam)
+    if native:
+        hw, hh = W/(2*cam.z), H/(2*cam.z)
+        cam.cx = clamp(cx+dx, hw, W-hw)
+        cam.cy = clamp(cy+dy, hh, H-hh)
+    if set_ in SETS:
+        w, h = (W, H) if native else (2400, 1350)
+        sf, c = frame_start(bake(SETS[set_], w, h, blur=S_["blur"], sat=1.05, bright=1.03), cam)
+    elif getattr(set_, "static", False):
+        sf, c = frame_start(native_background(set_), cam)
     else:
         sf = surf(W, H); c = cairo.Context(sf); c.save(); cam.apply(c)
-        if S_["set"]: S_["set"](c, f)
+        if set_: set_(c, f)
     mouths = {}
+    bubble_sides = {}
     for fx in S_["fx"]:
         if getattr(fx, "behind", False): fx(f, c)
-    from gprops import biscuit, costume
+    from gprops import costume, cast_prop
     actors = sorted((actor(it, f) for it in S_["cast"]), key=lambda item: item[2])
-    leo = next((x for who, x, *_ in actors if who == "LEO"), None)
     f.hands = {}
     for who, x, yf, Hs, p, act in actors:
-        if who == "BISCUIT":
-            biscuit(c, x, yf, Hs, p.get("dog_pose", "wag"), f.u, 1 if leo is None or leo >= x else -1)
-            continue
         ch = p.get("wardrobe", CAST[who])
         p.setdefault("blink", blink(who, t))
         m = talking(who, t)
@@ -175,33 +240,53 @@ def render_frame(t):
         costume(c, who, hx, hy, radius, x, yf, Hs, p, behind=True)
         f.hands[who] = draw_char(c, ch, x, yf, Hs, p, t)
         costume(c, who, hx, hy, radius, x, yf, Hs, p, behind=False)
+        cast_prop(c, who, yf, Hs, p, f.hands[who]["hands"])
         yaw = p.get("face_yaw", p.get("motion_yaw"))
         face = clamp(1.28*math.sin(yaw), -1.23, 1.23) if yaw is not None else clamp(p.get("face", 0.), -1., 1.)
         mouth = (hx + math.sin(face * 1.11) * .85 * radius, hy + .46 * radius)
+        if p.get("bubble_side"):
+            bubble_sides[who] = p["bubble_side"]
         mouths[who] = I._rotate_at(mouth, torso_pivot(x, yf, Hs, p), p.get("lean", 0.))
     for fx in S_["fx"]:
         if not getattr(fx, "behind", False): fx(f, c)
     c.restore(); c.save()
     for l in G["lines"]:                                   # bubble for the dialogue line on screen
-        if l["who"] and l["who"] in mouths and l["t0"] - .1 <= t <= l["t1"] + .25 and l["who"] not in ("CROWD",):
+        if l["id"] == S_["lid"] and l["who"] in mouths and l["t0"] - .1 <= t <= l["t1"] + .25:
             hx, hy = mouths[l["who"]]; sx = (hx - cam.cx) * cam.z + W / 2; sy = (hy - cam.cy) * cam.z + H / 2
-            ws = _wi[l["id"]]; shown = sum(1 for w_ in ws if t >= w_[0] - .05); tin = (t - max(l["t0"] - .1, st)) * FPS
-            bx = clamp(sx + (410 if sx < W * .55 else -410), 330, W - 330); by = clamp(sy - 195, 95, H * .45)
+            ws = _wi[l["id"]]
+            shown = sum(1 for word in ws if t >= word[0] - .05)
+            if not shown:
+                continue
+            tin = (t - max(ws[0][0] - .05, st)) * FPS
+            side = bubble_sides.get(l["who"], 1 if sx < W * .55 else -1)
+            bx = clamp(sx + 410 * side, 330, W - 330)
+            by = clamp(sy - 195, 95, H * .45)
             # Counter the bubble pop transform so its tip stays at the lips.
-            pop = (.87, .93, .99, 1.03, 1.01, 1.)[min(int(tin), 5)]
+            pop = (.87, .93, .99, 1.03, 1.01, 1.)[max(0, min(int(tin), 5))]
             tip = (bx + (sx-bx)/pop, by + (sy-by)/pop)
             bubble(c, TX[l["id"]], shown, bx, by, tip, tin, size=36, maxw=560)
     for p_ in S_["post"]: p_(f, c)
     c.restore()
-    return grade(to_pil(sf).convert("RGB"), S_["grade"])
+    sf.flush()
+    rgb = Image.frombytes("RGB", (W, H), sf.get_data(), "raw", "BGRX", sf.get_stride(), 1)
+    return grade(rgb, S_["grade"])
 
-def load_shots(mods=("ish_a", "ish_b", "ish_c", "ish_d")):
+def load_shots(mods=("msh_a", "msh_b", "msh_c", "msh_d")):
     import importlib
     for m in mods:
         try: importlib.import_module(m)
         except ModuleNotFoundError as e:
             if e.name != m: raise
     SHOTS.sort(key=lambda x: x[0])
+    # When a fast read puts two inserts under one second, move the shared
+    # boundary a few frames within the same line and preserve every cut.
+    for index in range(1, len(SHOTS) - 1):
+        previous, current, following = SHOTS[index - 1:index + 2]
+        if following[0] - current[0] >= 1.0:
+            continue
+        if current[1]["lid"] == previous[1]["lid"]:
+            current[0] -= min(1.0 - (following[0] - current[0]),
+                              max(0, current[0] - previous[0] - 1.1), .25)
 
 def shot_end():
     last_chapter = SHOTS[-1][1]["lid"][:3]
@@ -249,6 +334,12 @@ if __name__ == "__main__":
         sh.save(out, quality=82)
     elif cmd == "render":
         n = int(_g.shot_end() * FPS); SP = int(os.environ.get("SP", "6"))
+        start_frame = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 0
+        stop_frame = min(n, int(sys.argv[3])) if len(sys.argv) > 3 and sys.argv[3].isdigit() else n
         with Pool(SP) as pool:
-            for _ in pool.imap_unordered(_job, [(x, min(x + 30, n)) for x in range(0, n, 30)]): pass
-        print("frames done", n)
+            for done, _ in enumerate(pool.imap_unordered(
+                _job, [(x, min(x + 30, stop_frame)) for x in range(start_frame, stop_frame, 30)]
+            ), 1):
+                if done % 30 == 0:
+                    print(f"Render progress: {min(done * 30, stop_frame-start_frame)}/{stop_frame-start_frame}", flush=True)
+        print("Frames done", start_frame, stop_frame, flush=True)

@@ -5,11 +5,16 @@ Registered functions scale to the requested surface, including the film's
 """
 import math
 import random
+import sys
 from functools import wraps
+from pathlib import Path
 
 import cairo
 from rlib import C, ell, font, line, mix, rrect, text, tw
 from sets import SETS, _wood_floor
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ifn"))
+from ifnlib import Ch, draw_char
 
 INK = "273549"
 NAVY = "263957"
@@ -183,10 +188,11 @@ def window(c, x, y, w, h, night=False, wet=False, roof_slide=False, playground=F
         box(c, x+w*.23, by-58, 55, 58, GOLD, 3)
         path(c, [(x+w*.23+55, by-53), (x+w*.23+85, by-12), (x+w*.23+110, by)], SKY, 13)
     if roof_slide:
-        bx, by = x+w*.07, y+h*.56
-        box(c, bx, by, w*.32, h*.48, BRICK, 1)
-        box(c, bx-6, by-12, w*.34, 15, CREAM, 2)
-        slide_tube(c, bx+w*.22, by-19, x+w*.96, y+h*.94, 53)
+        c.save()
+        c.translate(x,y)
+        c.scale(w/1920,h/1080)
+        park(c,"",storm=night,stage=False)
+        c.restore()
     if wet:
         rain(c, x, y, w, h, 162)
     c.restore()
@@ -248,7 +254,7 @@ def screen(c, x, y, w, h, lines, heading=None, color="fff1be"):
 
 
 @master
-def gym_night(c, lines=("GRIMSBY 312", "OWEN 9,406")):
+def gym_night(c, lines=("GRIMSBY 312", "OWEN 9,406"), heading="PINEWOOD ELECTION"):
     interior(c, 721, "d7c8b9", "aa8e83", "c68f5d")
     for x in range(25, 1920, 197):
         box(c, x, 110, 8, 555, "bdab9c", 3)
@@ -272,7 +278,7 @@ def gym_night(c, lines=("GRIMSBY 312", "OWEN 9,406")):
     oval(c, 359, 395, 51, 12, BRICK)
     for x in (692, 1234):
         box(c, x, 224, 11, 42, "8b807a", 3)
-    screen(c, 650, 252, 625, 268, lines, "PINEWOOD ELECTION")
+    screen(c, 650, 252, 625, 268, lines, heading)
     bunting(c, 5, 120, 1910)
     for x in (1360, 1830):
         for dx, dy, col in ((-36, 5, BRICK), (6, -14, SKY), (44, 16, GOLD)):
@@ -305,7 +311,7 @@ def spinning_chair(c, x, feet):
     box(c, x-107, feet-138, 214, 29, BRICK, 13)
 
 
-def office_art(c, night=False, roof_slide=False):
+def office_art(c, night=False, roof_slide=False, show_chair=True):
     interior(c, 768, *("52627d", "344660", "806759") if night else
              ("f4e5cb", "d4b68f", "af7e5e"))
     for x in range(0, 1920, 192):
@@ -335,7 +341,8 @@ def office_art(c, night=False, roof_slide=False):
     poly(c, [(584, 382), (719, 406), (708, 520), (584, 499)], NAVY)
     poly(c, [(649, 414), (626, 461), (643, 461), (631, 478), (670, 478),
              (658, 461), (674, 461)], GOLD)
-    spinning_chair(c, 1000, 829)
+    if show_chair:
+        spinning_chair(c, 1000, 829)
     oval(c, 990, 943, 410, 35, "786052")
     poly(c, [(698, 721), (1276, 721), (1357, 777), (630, 777)], "c59365")
     box(c, 652, 774, 685, 149, "956248", 7)
@@ -396,7 +403,11 @@ def fountain(c, x, y):
 
 
 def civic_crowd(c, seed=29):
-    crowd_rows(c, seed, (440, 1325), 829, 907, 5, 17, 58)
+    crowd_bank(c, seed, (
+        (704, 97, (413, 458, 506, 556, 602, 641, 1319, 1371, 1424)),
+        (791, 172, (310, 387, 465, 544, 1300, 1377)),
+        (965, 305, (167, 321, 477, 1749)),
+    ))
 
 
 def clouds(c):
@@ -462,7 +473,7 @@ KITCHEN_SEATS = ((557, 870, 330), (772, 870, 330),
 KITCHEN_SEAT = KITCHEN_SEATS[0]
 
 
-def kitchen_art(c, night=False):
+def kitchen_art(c, night=False, dining=True):
     interior(c, 755, *("586981", "42546e", "879099") if night else
              ("f7ead5", "d4e0c1", "d8c9ad"), wood=False)
     cabinet = "596e7c" if night else "94aaa0"
@@ -496,17 +507,18 @@ def kitchen_art(c, night=False):
     path(c, [(245, 540), (291, 540)], "ad937b", 2)
     box(c, 1648, 526, 78, 53, BRICK, 8)
     path(c, [(1662, 536), (1709, 536)], INK, 3)
-    for seat in KITCHEN_SEATS[:2]:
-        chair(c, *seat, color="8a695a" if night else WOOD)
-    table(c, 355, 808, 626, 957, "b29073" if night else "d6a677")
-    poly(c, [(401, 802), (921, 802), (978, 814), (358, 814)], "ba9a7e" if night else "e6bf91")
-    for x, y in ((478, 809), (595, 805), (748, 805), (856, 809)):
-        oval(c, x, y, 34, 7, CREAM)
-    oval(c, 665, 799, 26, 10, BRICK)
-    for dx in (-11, 1, 12):
-        oval(c, 665+dx, 790-abs(dx)*.18, 8, 7, "ba6d56")
-    for seat in KITCHEN_SEATS[2:]:
-        chair(c, *seat, color="8a695a" if night else WOOD)
+    if dining:
+        for seat in KITCHEN_SEATS[:2]:
+            chair(c, *seat, color="8a695a" if night else WOOD)
+        table(c, 355, 808, 626, 957, "b29073" if night else "d6a677")
+        poly(c, [(401, 802), (921, 802), (978, 814), (358, 814)], "ba9a7e" if night else "e6bf91")
+        for x, y in ((478, 809), (595, 805), (748, 805), (856, 809)):
+            oval(c, x, y, 34, 7, CREAM)
+        oval(c, 665, 799, 26, 10, BRICK)
+        for dx in (-11, 1, 12):
+            oval(c, 665+dx, 790-abs(dx)*.18, 8, 7, "ba6d56")
+        for seat in KITCHEN_SEATS[2:]:
+            chair(c, *seat, color="8a695a" if night else WOOD)
     for x in (525, 793):
         path(c, [(x, 0), (x, 127)], NAVY, 5)
         oval(c, x, 171, 24, 13, CREAM)
@@ -598,7 +610,7 @@ def cafeteria(c):
 
 
 @master
-def bus_stop_rain(c):
+def bus_stop_rain(c, wet=True):
     gradient(c, 0, 0, 1920, 734, "85949b", "c6c9c1")
     for j in range(10):
         x = 180*j
@@ -636,12 +648,13 @@ def bus_stop_rain(c):
     box(c, 1188, 420, 108, 93, "d9dfd4", 10)
     label(c, "7", 1242, 463, 37)
     label(c, "ELM STREET", 1242, 491, 12)
-    rng = random.Random(51)
-    for _ in range(24):
-        x, y = rng.uniform(14, 1910), rng.uniform(776, 1050)
-        oval(c, x, y, rng.uniform(12, 70), rng.uniform(2, 10), "a2b4b7")
-        path(c, [(x-11, y), (x+11, y)], "bac8c8", 2)
-    rain(c, 0, 0, 1920, 1080, 490, strength=.54)
+    if wet:
+        rng = random.Random(51)
+        for _ in range(24):
+            x, y = rng.uniform(14, 1910), rng.uniform(776, 1050)
+            oval(c, x, y, rng.uniform(12, 70), rng.uniform(2, 10), "a2b4b7")
+            path(c, [(x-11, y), (x+11, y)], "bac8c8", 2)
+        rain(c, 0, 0, 1920, 1080, 490, strength=.54)
 
 
 @master
@@ -674,43 +687,140 @@ def studio(c):
     for x in (269, 415, 561):
         box(c, x, 647, 145, 97, "b7797c", 13)
     box(c, 236, 753, 507, 77, "aa6d72", 22)
+    poly(c,[(279,742),(696,742),(719,770),(255,770)],"bc8184")
+    path(c,[(266,772),(705,772)],"795257",4)
+    path(c,[(280,767),(429,767),(454,773),(512,773),(539,767),(695,767)],"e0a3a0",3)
     for x in (231, 694):
         box(c, x, 710, 59, 118, "9d646c", 18)
-    poly(c, [(1195, 730), (1600, 730), (1657, 767), (1154, 767)], "ac8a6b")
-    poly(c, [(1169, 765), (1646, 765), (1608, 883), (1196, 883)], "694e52")
-    box(c, 1201, 785, 412, 80, "93676c", 9)
-    box(c, 1154, 758, 504, 23, WOOD, 5)
-    box(c, 1489, 715, 32, 44, CREAM, 5)
+    spinning_chair(c, 1400, 851)
+    oval(c, 1400, 887, 264, 31, "9a8276")
+    c.move_to(1141, 734)
+    c.curve_to(1240, 789, 1545, 796, 1660, 733)
+    c.line_to(1626, 862)
+    c.curve_to(1522, 916, 1265, 911, 1171, 861)
+    c.close_path()
+    finish(c, "694e52")
+    c.move_to(1178, 805)
+    c.curve_to(1290, 852, 1512, 851, 1626, 804)
+    c.line_to(1613, 850)
+    c.curve_to(1507, 900, 1293, 898, 1191, 851)
+    c.close_path()
+    finish(c, "93676c")
+    c.move_to(1141, 734)
+    c.curve_to(1160, 672, 1616, 669, 1660, 733)
+    c.curve_to(1575, 805, 1228, 800, 1141, 734)
+    c.close_path()
+    finish(c, WOOD)
+    oval(c, 1512, 717, 13, 12, CREAM, "877565")
+    box(c, 1479, 688, 31, 40, CREAM, 5)
+    oval(c, 1494, 688, 14, 4, "79584a")
+    poly(c, [(1274, 723), (1347, 719), (1374, 740), (1295, 746)], "e1cdb4")
+    poly(c, [(1282, 718), (1353, 714), (1378, 734), (1302, 740)], CREAM)
     for j in range(3):
-        y = 958+j*43
-        poly(c, [(0, y-35), (153+j*58, y), (181+j*58, y+42), (0, y+42)], NAVY)
-        poly(c, [(1920, y-35), (1767-j*58, y), (1739-j*58, y+42), (1920, y+42)], NAVY)
-        for x in (36, 1884):
-            oval(c, x+(-1 if x>960 else 1)*j*25, y-17, 25+j*3, 18, "665c66")
+        y = 954+j*52
+        for side in (-1, 1):
+            c.save()
+            c.translate(0 if side == -1 else 1920, 0)
+            c.scale(-side, 1)
+            edge = 211+j*61
+            poly(c, [(0, y-24), (edge-24, y-24), (edge, y), (0, y)], "675e63")
+            box(c, -12, y, edge+12, 40, "463f48", 2)
+            for k, x in enumerate((34+j*53, 133+j*53)):
+                box(c, x-35, y-48, 70, 44, "51464a", 9)
+                oval(c, x, y-28, 32, 22, ("776b68", "59545a")[k])
+                oval(c, x, y-64-j*3, 23+j*4, 25+j*4, ("484149", "595052")[k])
+            c.restore()
 
 
 def slide_tube(c, x, y, end_x, end_y, width):
+    """Distant slide seen through the office window."""
     dx, dy = end_x-x, end_y-y
     for fraction, height in ((.31, .35), (.61, .77), (.83, .89)):
         px, py = x+fraction*dx, y+height*dy
         path(c, [(px, py), (px, end_y+34)], "6a7380", 13)
         path(c, [(px-23, end_y+30), (px+23, end_y+30)], "6a7380", 8)
-    def route():
+    for thick, color, shift in ((width+8, NAVY, 0), (width, "679fc2", 0),
+                                (width*.28, "b8dce8", -width*.21)):
+        c.save()
+        c.translate(0, shift)
         c.new_path()
         c.move_to(x, y)
         c.curve_to(x+dx*.25, y, x+dx*.22, y+dy*.18, x+dx*.43, y+dy*.52)
         c.curve_to(x+dx*.63, y+dy*.88, x+dx*.91, end_y+dy*.08, end_x, end_y)
-    for thick, col, shift in ((width+8, NAVY, 0), (width, "679fc2", 0),
-                              (width*.28, "b8dce8", -width*.21)):
-        c.save()
-        c.translate(0, shift)
-        route()
-        c.set_source_rgb(*C(col))
+        c.set_source_rgb(*C(color))
         c.set_line_width(thick)
         c.set_line_cap(cairo.LINE_CAP_ROUND)
         c.stroke()
         c.restore()
     oval(c, end_x, end_y, width*.31, width*.44, "416987")
+
+
+def slide_city_hall(c, storm=False):
+    wall, trim = ("696672","b0a6a2") if storm else (BRICK,CREAM)
+    for x,y,w in ((573,390,125),(709,369,124),(845,408,117)):
+        box(c,x,y,w,118,"8b8080" if storm else "bd8e75",2)
+        poly(c,[(x-6,y),(x+w/2,y-34),(x+w+6,y)],"555463" if storm else "855654")
+        for dx in (21,71):
+            arch_window(c,x+dx,y+21,26,51,"65748a")
+    box(c,126,352,420,164,wall,3)
+    box(c,115,336,448,19,trim,3)
+    box(c,232,290,220,224,trim,3)
+    poly(c,[(211,313),(342,252),(474,313)],trim)
+    oval(c,342,290,16,16,"dbcbb1")
+    label(c,"PINEWOOD CITY HALL",333,337,13)
+    arch_window(c,313,370,61,126,"506477")
+    for x in (245,286,386,428):
+        box(c,x,350,13,154,trim,2)
+    steps(c,224,505,231,3)
+    for x in (151,476):
+        arch_window(c,x,379,38,99,"698caa")
+
+
+SLIDE_SPANS = (
+    ((350,235),(450,226),(552,304),(626,392)),
+    ((626,392),(730,480),(854,454),(960,511)),
+    ((960,511),(1031,548),(1104,629),(1200,711)),
+    ((1200,711),(1255,766),(1371,810),(1505,827)),
+)
+
+
+def draw_roof_slide(c, construction=False, scaffolding=True):
+    steel = "697785"
+    for x, top, foot in ((374,236,275),(626,393,522),(795,465,550),
+                         (962,512,674),(1120,642,760),(1254,749,811)):
+        for dx in (-14,14):
+            path(c,[(x+dx,top),(x+dx,foot)],steel,8)
+        path(c,[(x-14,top+13),(x+14,foot-9)],steel,5)
+    # The stair starts on the flat east wing roof and climbs to the tube lip.
+    poly(c,[(306,280),(331,232),(350,232),(350,280)],"8c949a")
+    for i in range(6):
+        box(c,303+i*6,276-i*7,18,6,"c5c6bf",1)
+    poly(c,[(303,273),(342,252),(392,275)],CREAM)
+    box(c,325,229,104,13,"b0b6b5",2)
+    path(c,[(306,264),(333,205),(426,205),(426,230)],NAVY,4)
+    for x,y in ((306,256),(333,205),(421,205)):
+        path(c,[(x,y),(x,y+23)],NAVY,4)
+    spans = SLIDE_SPANS[:1] if construction else SLIDE_SPANS
+    for thick,color,shift in ((67,NAVY,0),(59,"679fc2",0),(13,"b8dce8",-12)):
+        c.new_path()
+        c.move_to(spans[0][0][0],spans[0][0][1]+shift)
+        for _, b, d, end in spans:
+            c.curve_to(b[0],b[1]+shift,d[0],d[1]+shift,end[0],end[1]+shift)
+        c.set_source_rgb(*C(color))
+        c.set_line_width(thick)
+        c.stroke()
+    oval(c,350,235,12,32,"416987")
+    if construction:
+        oval(c,626,392,13,30,"416987")
+        if scaffolding:
+            for x,top,foot in ((625,449,704),(813,441,724),(1055,502,762)):
+                for d in (0,85):
+                    path(c,[(x+d,top),(x+d,foot)],"77756a",5)
+                for y in range(top+14,foot-18,52):
+                    path(c,[(x,y),(x+85,y),(x,y+48)],"8e897b",4)
+                box(c,x-7,top+19,100,11,"a9916c",2)
+    else:
+        oval(c,1505,827,13,24,"416987")
 
 
 def levee(c, storm=False, crack=False, sandbags=False):
@@ -723,14 +833,36 @@ def levee(c, storm=False, crack=False, sandbags=False):
         for x in range(-40+(j%2)*58, 1930, 109):
             path(c, [(x, y), (x, y+36)], cap, 2)
     box(c, -4, 519, 1928, 20, cap, 2)
+    if storm:
+        for x, crest in ((76, 490), (614, 478), (823, 488), (1106, 476), (1836, 484)):
+            c.move_to(x-63, 516)
+            c.curve_to(x-25, 516, x-16, crest, x+13, crest)
+            c.curve_to(x+32, crest, x+40, crest+8, x+36, crest+15)
+            c.curve_to(x+5, crest+6, x+28, 520, x+65, 538)
+            c.curve_to(x+28, 550, x-17, 531, x-63, 521)
+            c.close_path()
+            finish(c, "aa8765", "dbcaac", 4)
+            for dx, dy in ((40, -6), (53, 17), (68, 36)):
+                oval(c, x+dx, crest+dy, 5, 3, "cfb99d")
     if crack:
         points = [(1006, 520), (1025, 551), (1012, 569), (1044, 597), (1031, 619), (1063, 653)]
         path(c, points, "343e4d" if storm else "5e5249", 8)
         path(c, [(1012, 569), (985, 581), (978, 603)], "424958" if storm else "6d6052", 4)
+        if storm:
+            path(c, points[1:] + [(1059, 668), (1081, 683)], "b89974", 6)
+            path(c, [(1012, 570), (991, 582), (986, 609), (992, 642), (983, 673)], "c2a583", 4)
+            oval(c, 1068, 688, 56, 10, "9a8068")
+            path(c, [(1045, 689), (1068, 685), (1096, 689)], "d4bfa0", 3)
     if sandbags:
-        for j in range(2):
-            for x in range(-15+j*22, 1940, 44):
-                box(c, x, 501-j*13, 48, 15, ("958578", "b3a495")[(x//44+j)%2], 7)
+        for row in range(3):
+            for x in range(-38 + row % 2 * 37, 1940, 75):
+                sandbag(c, x, 511 - row * 18, 77, 22, (x // 75 + row) % 2)
+
+
+def sandbag(c, x, y, w, h, shade=0):
+    box(c, x-w/2, y-h/2, w, h, ("c29b62", "d9b581")[shade], h*.40, "745538")
+    path(c, [(x-w*.35, y-h*.20), (x+w*.30, y-h*.31)], "eed0a0", h*.09)
+    path(c, [(x+w*.38, y-h*.25), (x+w*.40, y+h*.23)], "997347", h*.08)
 
 
 def tent(c, x, y, w, storm=False):
@@ -744,45 +876,49 @@ def tent(c, x, y, w, storm=False):
 
 
 NEUTRAL_COATS = ("63636a", "777479", "9d9487", "80746a", "574c4a", "aca39a", "67615a")
-SKIN = ("b9866a", "d1a080", "e2b596", "a77a65")
+EXTRAS = tuple(Ch("Extra", coat, head="3a2a24" if i % 3 == 1 else "1b1820")
+               for i, coat in enumerate(NEUTRAL_COATS))
 
 
-def crowd_rows(c, seed, span, y_back, y_front, rows, per_row, height, detailed=False):
-    """Draw from back to front with planted feet and a repeatable layout."""
+def crowd_bank(c, seed, rows):
+    """Paint the distant row first, then grow the figures toward the camera."""
     rng = random.Random(seed)
-    left, right = span
-    for row in range(rows):
-        depth = row/max(1, rows-1)
-        feet_y = y_back+(y_front-y_back)*depth
-        pitch = (right-left)/per_row
-        for j in range(per_row):
-            x = left+(j+.5)*pitch+rng.uniform(-.32, .32)*pitch
-            y = feet_y+rng.uniform(-1, 1)*height*.035
-            h = height*(.65+.35*depth)*rng.uniform(.86, 1.13)
-            coat, skin = rng.choice(NEUTRAL_COATS), rng.choice(SKIN)
-            if detailed:
-                oval(c, x, y, h*.21, h*.055, "3c434a")
-                for side in (-1, 1):
-                    path(c, [(x+side*h*.063, y-h*.42), (x+side*h*.088, y-h*.045)], "363d48", h*.109)
-                    oval(c, x+side*h*.091, y-h*.022, h*.069, h*.031, "d2cdc2")
-                    path(c, [(x+side*h*.116, y-h*.58), (x+side*h*.20, y-h*.41)], coat, h*.088)
-                    oval(c, x+side*h*.20, y-h*.39, h*.043, h*.052, skin)
-                box(c, x-h*.145, y-h*.686, h*.29, h*.33, coat, h*.087)
-                oval(c, x, y-h*.819, h*.17, h*.178, "282b34")
-                oval(c, x-h*.052, y-h*.821, h*.022, h*.02, CREAM)
-                oval(c, x+h*.052, y-h*.821, h*.022, h*.02, CREAM)
-                path(c, [(x-h*.04, y-h*.756), (x+h*.041, y-h*.756)], "c5b9ab", 1.7)
-            else:
-                path(c, [(x, y-h*.11), (x, y-h*.62)], coat, h*.30)
-                c.new_path()
-                ell(c, x, y-h*.77, h*.16, h*.17)
-                c.set_source_rgb(*C("3d414a"))
-                c.fill()
+    for feet, height, positions in rows:
+        for x in positions:
+            y = feet + rng.randint(-5, 5)
+            oval(c, x, y, height*.19, height*.025, "656565")
+            draw_char(c, rng.choice(EXTRAS), x, y, height,
+                      {"face": rng.uniform(-.35, .35)})
 
 
-def river_crowd(c, seed=81):
-    crowd_rows(c, seed, (28, 1889), 697, 813, 22, 120, 18)
-    crowd_rows(c, seed+1, (22, 1898), 823, 883, 3, 33, 52, detailed=True)
+def river_crowd(c, seed=81, clear_pool=False):
+    crowd_bank(c, seed, (
+        (753, 83, ((1480,1555,1632,1710,1785) if clear_pool else
+                   (1218,1262,1305,1346,1393,1442,1494,1541,1589,1635,1682,1728,1776))),
+        (812,132,((1550,1625,1700,1775) if clear_pool else
+                  (1250,1325,1400,1475,1550,1625,1700,1775))),
+        (975, 314, (153, 307, 1469, 1624, 1780)),
+    ))
+
+
+def sandbag_chain(c, t=0):
+    positions = tuple(range(450, 1000, 72))
+    # Keep one bag in frame as it crosses each volunteer's two hands.
+    step = (t * 1.65 + .5) % (len(positions) - 1)
+    index = int(step)
+    progress = step - index
+    bx = positions[index] + 72 * progress
+    by = 682 - 194*.49
+    for i, x in enumerate(positions):
+        hand = {}
+        if abs(bx - x) <= 51:
+            if bx <= x+18:
+                hand["l"] = ((bx-12-x)/194, -.49)
+            if bx >= x-18:
+                hand["r"] = ((bx+12-x)/194, -.49)
+        draw_char(c, EXTRAS[i % len(EXTRAS)], x, 682, 194,
+                  {"motion_yaw": .18 if i <= index else -.18, "reach": hand})
+    sandbag(c, bx, by-7, 35, 19)
 
 
 def river_stage(c, lines, storm):
@@ -809,7 +945,20 @@ def river_stage(c, lines, storm):
             halo(c, x, 646, 114, "f5b46c", .13)
 
 
-def park(c, lines, storm=False, crack=False, crowd=False, slide=True, sandbags=False, seed=81):
+def slide_riverbank(c, storm=False):
+    """A bend in the river wraps against the slide's landing basin."""
+    c.move_to(1920,409)
+    c.curve_to(1900,620,1975,744,1739,787)
+    c.curve_to(1596,806,1500,786,1426,800)
+    c.curve_to(1444,862,1531,887,1673,901)
+    c.curve_to(1799,920,1834,960,1920,1005)
+    c.close_path()
+    finish(c,"806f61" if storm else "82bcc8","b09d7c" if storm else "cfbb8e",7)
+    for x,y in ((1498,832),(1570,849),(1662,871),(1738,817),(1812,859),(1880,934)):
+        path(c,[(x-21,y),(x+6,y-1),(x+31,y)],"b8a58c" if storm else "b4dbe0",3)
+
+
+def park(c, lines, storm=False, crack=False, crowd=False, slide=True, sandbags=False, seed=81, t=0, stage=True, construction=False, rain_strength=.82):
     gradient(c, 0, 0, 1920, 521, *("182741", "56647b") if storm else (SKY, "e3f1e2"))
     if not storm:
         clouds(c)
@@ -817,7 +966,7 @@ def park(c, lines, storm=False, crack=False, crowd=False, slide=True, sandbags=F
                     (787, 423, .76), (1054, 421, .69), (1877, 414, .91)):
         tree(c, x, y, s, storm)
     waterline = 523 if storm else 447
-    gradient(c, 0, 406, 1920, waterline-406, *("82705e", "a1846f") if storm else ("7cb8bc", "98cbd1"))
+    gradient(c, 0, 406, 1920, waterline-406, *("795840", "a77b55") if storm else ("7cb8bc", "98cbd1"))
     if not storm:
         gradient(c, 0, 447, 1920, 79, "a6b97d", "9caa73")
     rng = random.Random(72)
@@ -828,42 +977,45 @@ def park(c, lines, storm=False, crack=False, crowd=False, slide=True, sandbags=F
     gradient(c, 0, 632, 1920, 448, *("4b5b60", "344754") if storm else (GRASS, "a5be79"))
     poly(c, [(441, 669), (1477, 669), (1920, 1080), (0, 1080)], "637071" if storm else "d1c3a1")
     levee(c, storm, crack, sandbags)
-    box(c, 196, 350, 394, 169, "696672" if storm else BRICK, 4)
-    box(c, 182, 334, 425, 20, "aaa1a0" if storm else CREAM, 3)
-    for x in (218, 329, 440, 534):
-        arch_window(c, x, 388, 40, 108, "48596c" if storm else "85a9b5")
+    slide_city_hall(c, storm)
+    if (slide or stage) and not construction:
+        slide_riverbank(c,storm)
     if slide:
-        oval(c, 835, 764, 227, 50, "575f6e" if storm else "89a898")
-        oval(c, 835, 750, 218, 52, "8996a0" if storm else CREAM)
-        oval(c, 835, 746, 200, 41, "537686" if storm else "85c9df")
-        slide_tube(c, 477, 323, 887, 718, 76)
-        for dx in (-62, -40, 29, 50):
-            path(c, [(885, 738), (885+dx*.56, 714), (885+dx, 737)],
-                 "9abcc7" if storm else "d1eff0", 3)
-    tent(c, 53, 718, 176, storm)
-    tent(c, 251, 734, 164, storm)
-    tent(c, 989, 685, 161, storm)
-    for x, y in ((25, 709), (430, 735), (1165, 718), (1847, 770)):
-        path(c, [(x, y), (x, y-241)], "78808a" if storm else NAVY, 6)
-        poly(c, [(x+4, y-232), (x+72, y-220), (x+5, y-194)], GOLD if storm else BRICK)
-    river_stage(c, lines, storm)
-    if crowd:
-        river_crowd(c, seed)
+        draw_roof_slide(c, construction)
+    if stage:
+        tent(c,53,718,176,storm)
+        tent(c,251,734,164,storm)
+        if not storm and not slide:
+            tent(c,989,685,161)
+        for x,y in ((25,709),(430,735),(1165,718),(1847,770)):
+            path(c,[(x,y),(x,y-241)],"78808a" if storm else NAVY,6)
+            poly(c,[(x+4,y-232),(x+72,y-220),(x+5,y-194)],GOLD if storm else BRICK)
+    if stage:
+        c.save()
+        c.translate(730,77)
+        c.scale(.61,.90)
+        river_stage(c,lines,storm)
+        c.restore()
     if storm:
         for x, y in ((292, 947), (480, 1017), (1308, 944), (1593, 1009), (104, 899)):
             oval(c, x, y, 75, 9, "778187")
             path(c, [(x-28, y), (x+22, y)], "aaa8a0", 2)
-        rain(c, 0, 0, 1920, 1080, 861, seed=15, strength=.62)
+    if sandbags:
+        sandbag_chain(c, t)
+    if crowd:
+        river_crowd(c, seed, clear_pool=slide or stage)
+    if storm:
+        rain(c, 0, 0, 1920, 1080, 861, seed=15, strength=rain_strength)
 
 
 @master
-def river_park_day(c, lines="00:59", crack=False, slide=True, sandbags=False, crowd=False, seed=81):
-    park(c, lines, crack=crack, slide=slide, sandbags=sandbags, crowd=crowd, seed=seed)
+def river_park_day(c, lines="00:59", crack=False, slide=True, sandbags=False, crowd=False, seed=81, stage=True, construction=False):
+    park(c, lines, crack=crack, slide=slide, sandbags=sandbags, crowd=crowd, seed=seed, stage=stage, construction=construction)
 
 
 @master
-def river_park_storm(c, lines="00:00", crack=True, slide=True, sandbags=False, crowd=True, seed=81):
-    park(c, lines, storm=True, crack=crack, slide=slide, sandbags=sandbags, crowd=crowd, seed=seed)
+def river_park_storm(c, lines="00:00", crack=True, slide=True, sandbags=False, crowd=True, seed=81, t=0):
+    park(c, lines, storm=True, crack=crack, slide=slide, sandbags=sandbags, crowd=crowd, seed=seed, t=t)
 
 
 def crown(c, x, y, scale, state):

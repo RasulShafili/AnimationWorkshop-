@@ -34,3 +34,15 @@ raining 10 years 1.1M (9.9k subs), rain for 1 year 666k (7.5k subs) + 724k (Nowh
 when parents were kids 153k in 3 days (581 subs); frozen 1,000 years 166k (581 subs); only breathe underwater 192k in 2 days + 880k; doubled in
 size 353k/679k; "see everyone's X" 975k–3M. Skip: crush/romance, body-swap-to-girl, violence. Clones of the same titles sit at 0 views, so
 packaging + own angle decide. Proposed to the owner: rain 1 year / every adult disappeared 7 days / your mom becomes your classmate.
+
+2026-12-10 Studio (28 days, Videos): 3.5K views, 66.6K impressions (rising to ~9K/day), CTR 2.9 %, AVD 2:09 on ~10-min films,
+30-s intro retention 62–69 % (good), traffic 69 % suggested / 19 % browse / 7 % search. Top: parentskid 512, reaction 471,
+discipline 374, shift 227, seeiq 215. Diagnosis: viewers leave after the intro (middle too slow); CTR below 4–6 %; 2 uploads/day split impressions.
+Per-video (28 d): each video gets a 1–3-day test (1–9K impressions) then dies. Best CTR: aura 5.3 %, reaction 4.9 %, stats 4.4 %,
+parentskid 4.0 %, seeiq 3.9 %; worst: never-forget 0.7 %, AI 0.9 %, rain 1.1 %, teleport 1.2 %, hearing 1.6 %, zombie 1.7 %.
+Best AVD ≈ 2:40 (reaction, frozen, stats, gravity, 30000y); long films do worse (grandma 11:33 → 1:32, invisible 10:57 → 2:18).
+Lesson: personal power with a visible number/status or family-time premise wins; abstract/disaster loses; aim 7–8 min.
+Audience (28 d): 97.6 % new viewers, 0 % regular, subscribers −72 (old pixel/3D-Shorts subscribers leaving), notifications 0.6 %.
+Age on Videos 35–44 53 % / 25–34 36 % but devices TV 28 % (co-view 1.48) + tablet 19 % → kids watching on parents' accounts.
+US 51 %. Old Shorts still bring the most new viewers (Speed x2 1.6K, Andromeda 1.5K, Mafia baby 1.3K, Molasses 1.2K, Gravity dunk 1.0K).
+Advice given: 1 video/day, 7–8 min, winner-type topics, a teaser Short per long video (owner decides; see [[no-shorts]]), end screens + playlist, recurring hero.

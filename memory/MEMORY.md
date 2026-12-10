@@ -14,7 +14,7 @@
 - [Long-form approved method](longform-approved-method.md) — owner loved never-forget (2026-11-14): Rig2 + Chatterbox + strict 640px QA; plan 1,300 words for 8:00+
 - [Thumbnail answers title](thumbnail-matches-title.md) — long-form thumbnail = answer to the title's question, power visible, bright; A got 0.6% CTR
 - [Mixed skin tones](mixed-skin-tones.md) — cartoon casts: light-skinned hero + mix; not everyone dark; no near-black skin hex
-- [Long-form performance](longform-performance.md) — 2026-11-17: long videos 30–70 views, teaser Shorts 500–1000; ice-age best velocity
+- [Long-form performance](longform-performance.md) — 2026-12-10: CTR 2.9 %, AVD 2:09/10 min, intro OK, suggested 69 %; problem = middle retention
 - [Story first, no fact cards](story-first-no-fact-cards.md) — long-form: logical action plot, no science card every chapter; QA each shot vs its line
 - [Scale + aim self-check](scale-aim-selfcheck.md) — real-world scale, rifles held/aimed right, nets/darts hit targets, 2 red robot eyes; self-QA before showing
 - [Video watch tool](video-watch-tool.md) — tools/watch/watch.py turns a video into frames+words+rhythm; Ifology style notes in refs_watch/
@@ -45,7 +45,7 @@
 - [Owner error list (reaction)](owner-error-list-reaction.md) — cracks outside phone, rescuer not touching, plain stroller, show whole train for "last car", rider count after a fall, pillow/fold at the right end
 - [Stats long video](stats-project.md) — finished 2026-12-05 (8:38), package in YouTube_uzun_videolar/stats, nothing posted
 - [Shapeshift long video](shift-project.md) — longform25/shift, finished 2026-12-06 (10:15), package in YouTube_uzun_videolar/shift, nothing posted; owner: motion every second, 30 s hook, NO errors in morphs/animals
-- [No Shorts](no-shorts.md) — since 2026-12-06 no Shorts/teasers are posted; long-video package without teasers
+- [Shorts again](no-shorts.md) — since 2026-12-10 one ~45-s teaser Short per long video (short.py)
 - [Thumbnail = prompt only](thumbnail-prompt-only.md) — give the owner a clickbait Gemini prompt; don't render thumbnail images
 - [Token budget](token-budget.md) — weekly limit: session per phase + NOTES.md handoff, contact sheets, QA images in subagent; three.js skills parked (global: ~/.claude/skills-off, Animations: skills-off/)
 - [See-IQ long video](seeiq-project.md) — "See Everyone's IQ" finished 2026-12-06 (8:54), package in YouTube_uzun_videolar/seeiq, nothing posted
@@ -57,5 +57,7 @@
 - [Grandma long video](grandma-project.md) — first IFNation film FINISHED 2026-12-09 (11:32), package in YouTube_uzun_videolar/grandma, nothing posted
 - [Codex helper](codex-helper.md) — owner's Codex = my assistant: codex exec for code/render tasks, I keep story + final QA; rules in Animations/AGENTS.md
 - [Invisible long video](invisible-project.md) — FINISHED 2026-12-09 (10:57), package in YouTube_uzun_videolar/invisible, nothing posted; Codex-built
-- [Mayor long video](mayor-project.md) — "Elected Mayor at 12" approved 2026-12-10, voices+sets done, set fixes next; longform25/mayor
+- [Mayor long video](mayor-project.md) — FINISHED 2026-12-10 (10:56) + Short; package YouTube_uzun_videolar/mayor
 - [Owner error list (invisible)](owner-error-list-invisible.md) — glasses wrong, dog tail wrong; put in every Codex cast prompt + QA close-ups
+- [Owner posts all](owner-posts-all.md) — owner posts 2 videos/day, every finished film is posted; 'nothing posted' notes are stale
+- [Next video plan](next-video-plan.md) — 2026-12-11 video: 7–8 min, winner topic, change every 60–90 s, Short, no synth music start/end

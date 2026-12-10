@@ -1,0 +1,1628 @@
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations/longform25/mayor
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a25eb4-9c47-7c63-86e6-8ff4e8bae042
+--------
+user
+Review of c01–c03 (my QA). Fix all of these in gcore.py / gprops.py / isets.py / msh_a.py, re-render the c01–c03 sheets (out/c0X_fix1.jpg), zoom into every fixed panel yourself, and iterate until each one is right.
+c01
+- GRIMSBY (c01_n3, c01_n3_walks, c01_grim1, c01_n4_0, c01_n5_mayor, c03_n9*, c03_owen3): brown hoodie with drawstrings → real SUIT jacket with lapels, shirt + bow tie, no hood, no strings.
+- c01_n2_poster: Kai's hand is behind his head, poster floats → both hands hold the poster edges; reframe so the background board text is not cut to "TING BALLOTS".
+- c01_n1_screen, c01_n2_0: characters cut at the bottom edge → frame them fully (or a proper waist-up close-up).
+c02
+- c02_n2_spin: Owen's legs fold into a broken shape and his head faces backwards → one clean seated pair of legs turning with the body.
+- c02_n2_cleans: "man in a suit" is a grey hoodie extra → dark grey/brown suit; a visible mop with a mop head + a visible puddle.
+- c02_n5_0: Dex must RIDE the bike on the sidewalk (on the saddle, hands on bars, feet on pedals), 1.2x Owen's size (biggest kid), a different hairstyle (not curly like Kai), remove the red bucket.
+- c02_n5_ticket: the $100 ticket floats → Owen holds it by one corner, Dex's hand reaches for it.
+- c02_n7_firemen: firefighter = helmet + coat with reflective stripes (dark/neutral colours, not red family colour).
+- c02_n8_0 / c02_n8_glitter: pink glitter sparkles on Rosie's face.
+- c02_n11_pipes: black blob in Dad's pointing hand → remove; remove the leftover red stall roof; Dad's beard must read in wides.
+- c02_n12: remove the red-roof stall + flag in front of the levee; the crack is in the stone wall only.
+- c02_n13_Zimmerman: Brian Zimmerman is a KID (kid size, neutral colours) in a small Texas town (water tower with "CRABB, TX", dry grass, a small 1983-style town hall), not in front of Pinewood City Hall.
+- c02_n14_0: a real skate park — half-pipe ramps, rails, a kid on a skateboard.
+- c02_n14_candy: a police-station interior (front desk, officer in neutral dark uniform, badge sign on the wall) with the candy machine in it; no office furniture.
+- c02_n14_Christmas: a big town tree, at least 3x Owen's height, in front of the office window (blocking the view), or being moved by workers.
+c03
+- c03_n2_morning / c03_n2_internet: the phone/screen shows a video thumbnail of crowned Owen signing, with a play icon + "12M views".
+- c03_n4_0 / c03_n4_tourists: a dense crowd filling the plaza and street (far rows smaller and higher, see the crowd scale rule).
+- c03_n4_bowling: lanes filled with many people in sleeping bags.
+- c03_n5_0: a restaurant table with a dog sitting at it (simple cute dog, tail attached to the body rear — owner rule), people eating.
+- c03_n5_Wednesday: grown-up extras in striped pajamas + slippers (neutral colours).
+- c03_n5_bank: the bank manager in a full onesie (hood with ears, belly patch) plus a tie + name tag, in front of a BANK sign.
+- c03_n6_0, c03_owen2, c03_n7_0: Owen stands in front of the sofa → a real seated pose on the sofa cushion (feet on the floor).
+- c03_n7_hundred: the slide must start from the ROOF of the columned Pinewood City Hall and run long (several buildings) down to the river park. Use the same slide design for later chapters (fix river_park_day/office_slide if needed).
+- c03_n11_0 / c03_n11_cranes: construction START: the slide half-built (scaffolding, missing sections), many workers in neutral colours + hard hats on the ground (not in the pool), bigger cranes.
+Report as AGENTS.md says.
+
+codex
+I’ll work through your QA notes panel by panel, then render the three `fix1` sheets and inspect each revised shot at a larger scale. I’ll use the workspace’s story-longform and cartoon-longform guidance for the fixes.
+exec
+/bin/bash -lc "rg -n '"'^def |''^shot'"\\(' msh_a.py; sed -n '515,550p' ../ifn/ifnlib.py; sed -n '898,961p' isets.py; sed -n '180,267p' gprops.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 0ms:
+12:def a(who, x, yf=950, face=0, **pose):
+16:def fx(draw, *args):
+20:def set_variant(draw, **options):
+24:def shot(lid, word, set_, camera, cast=(), effects=(), grade='day', **options):
+28:def grip(f, name, hand='r'):
+32:def reach(who, x, yf, tx, ty, face=0, side='r', **pose):
+38:def nachos(c, x, y, scale=1):
+45:def owen_nachos(f, c):
+49:def falling_nachos(f, c):
+54:def key(c, x, y, size=1):
+67:def document(c, x, y, title, signed=False):
+80:def stack(c, x, y):
+85:def bike(c, x, y, color='a74940'):
+100:def sign(c, x, y, title, subtitle=''):
+107:def tablet(c, x, y):
+113:def truck(c, f):
+128:def bell(f,c):
+136:def pizza(c,x,y):
+143:def dinner_table(f,c):
+151:def studio_desk(f,c):
+158:def quarters(c,x,y):
+163:def crane(c,x,y):
+171:def tree(c,x,y):
+181:def stubbs_photo(c,x,y):
+191:def desk_front(f,c):
+197:def desk_document(c,x,y,title,signed=False):
+205:def seated_cab(f,c):
+211:def cab_door(f,c):
+216:def bowling(c,f):
+234:def skating(f,c):
+241:def parking(c,f):
+253:def pen(f,c):
+259:def stool(f,c):
+263:def washing(f,c):
+271:def audience(f,c):
+290:shot('c01_n1',None,gym_wait,(1140,600,1.04),(eat,kai),(owen_nachos,),off=-.7)
+291:shot('c01_n1','eating',gym_wait,(1050,713,2.45),(eat,kai),(owen_nachos,))
+292:shot('c01_n1','screen',gym_wait,(960,430,1.60),(ow,kai))
+293:shot('c01_n1','Grimsby',gym_first,(960,385,2.10))
+294:shot('c01_n1','You',GYM,(960,395,2.25))
+295:shot('c01_n2',None,GYM,(1180,685,1.75),(a('OWEN',1070,face=.35),kai))
+296:shot('c01_n2','dared','school_gate',(1200,725,1.7),(a('OWEN',1120),a('KAI',1325,act='point',direction=-1)),grade='flash')
+299:shot('c01_n2','poster',gym_wait,(1180,575,2.7),(holder,),(poster,),grade='flash')
+300:shot('c01_n3',None,STEPS,(949,470,1.68),(a('GRIMSBY',951,746),),grade='flash')
+301:shot('c01_n3','boring',GYM,(580,709,1.9),(a('CROWD',556,932,blink=1,lean=-.11),grim))
+303:shot('c01_n3','walks',GYM,(990,680,1.57),shake)
+304:shot('c01_grim1',None,GYM,(937,637,1.86),shake)
+306:shot('c01_n4',None,GYM,(960,750,2.55),key_pose,(fx(key,967,770,.92),))
+308:shot('c01_n4','heavier',GYM,(1060,715,2.25),(ow_key,),(fx(key,1015,785,.93),))
+309:shot('c01_n4','sister',GYM,(1320,773,1.95),
+312:shot('c01_n5',None,GYM,(1060,699,2.1),(ow_key,),(fx(key,1015,785,.93),))
+313:shot('c01_n5','mayor',GYM,(1000,537,1.15),(grim,ow_key,kai,rosie),(fx(key,1015,785,.93),))
+320:def rolling_chair(f,c):
+324:def spin(f):
+329:shot('c02_n1',None,STEPS,(960,540,1),(a('OWEN',960,952,act='wave'),))
+330:shot('c02_n2',None,OFFICE,(960,540,1),(a('OWEN',1460,945,face=-.6),))
+331:shot('c02_n2','chair',office_spin,(1010,809,1.85),
+333:shot('c02_n2','spin',office_spin,(1010,809,2.02),
+335:def mop(f,c):
+339:shot('c02_n2','cleans',OFFICE,(1122,771,1.62),
+341:shot('c02_n3',None,OFFICE,(1065,620,1.55),paperwork,(desk_front,papers,))
+342:shot('c02_n3','stack',OFFICE,(1150,705,2.15),paperwork,(desk_front,papers,))
+343:shot('c02_n3','sign',OFFICE,(1010,733,2.59),paperwork,(desk_front,fx(desk_document,1005,749,'TOWN ORDINANCE'),pen,))
+344:shot('c02_n3','smiley',OFFICE,(1005,768,4.25),(),(fx(desk_document,1005,749,'TOWN ORDINANCE',True),))
+345:shot('c02_n4',None,LUNCH,(950,615,1.42),(a('OWEN',704,920),),(fx(sign,1090,469,'PIZZA FRIDAY'),fx(pizza,886,652)))
+346:shot('c02_n4','Pizza',LUNCH,(901,658,2.58),(),(fx(pizza,886,652),))
+347:shot('c02_n4','second','playground',(1200,645,1.4),(a('OWEN',1090),a('KAI',1310,act='jump',duration=1.2)),
+349:shot('c02_kai1',None,LUNCH,(1080,696,2.32),(a('OWEN',980),a('KAI',1165,face=-.55)))
+352:shot('c02_n5',None,'street',(1180,734,1.6),(dex,),(bike_shot,))
+353:shot('c02_n5','ticket',STEPS,(1120,753,2.1),
+356:shot('c02_n5','quarters',LUNCH,(897,706,2.18),(reach('DEX',963,854,908,651,side='l',sit=True),),(fx(quarters,881,651),))
+357:shot('c02_n5','lunch',LUNCH,(903,659,3.1),(),(fx(quarters,881,651),))
+360:shot('c02_n6',None,HOME,(1110,575,1.38),(dishes,mom),(stool,washing))
+361:shot('c02_n6','dishes',HOME,(1100,590,2),(dishes,mom),(stool,washing))
+362:shot('c02_owen1',None,HOME,(1190,597,1.85),(dishes,mom),(stool,washing))
+363:shot('c02_mom1',None,HOME,(1330,551,2.34),(dishes,mom),(stool,washing))
+365:shot('c02_n7',None,truck,(1010,634,1.19),(rosie_bell,),(seated_cab,bell,cab_door))
+366:shot('c02_n7','bell',truck,(1250,653,2.57),(rosie_bell,),(seated_cab,bell,cab_door))
+367:shot('c02_n7','firemen',truck,(1160,719,1.58),(rosie_bell,a('CREW',1544,981,face=-.4),a('OWEN',1705,991,face=-.5)),(seated_cab,bell,cab_door))
+368:shot('c02_n8',None,'owen_room',(1300,770,1.47),(reach('ROSIE',1260,948,1347,760,.45),),
+370:shot('c02_n8','glitter','owen_room',(1358,741,3.75),(),(fx(S.box,1250,759,270,26,'ac7852',5),fx(S.crown,1358,760,.52,'new'),),grade='midnight')
+372:shot('c02_n8','meeting',OFFICE,(1070,680,1.62),(crowned,a('DORIS',1255,941,face=-.3),))
+373:shot('c02_n9',None,OFFICE,(1120,668,1.25),(crowned,a('KAI',1460,943,face=-.66)))
+374:shot('c02_n9','chair',OFFICE,(1150,713,1.55),(crowned,a('KAI',1440,950,face=-.4)),
+376:shot('c02_kai2',None,OFFICE,(1405,672,1.9),(crowned,a('KAI',1400,943,face=-.43)))
+377:shot('c02_n10',None,OFFICE,(1000,675,2.47),(dict(crowned,emo='shock'),))
+378:shot('c02_n11',None,pre_fest,(1070,656,1.26),(a('DAD',1048,804,hard_hat=True,hold='book'),))
+379:shot('c02_n11','pipes',pre_fest,(1010,592,1.78),(a('DAD',1110,770,hard_hat=True,act='point',direction=-1),))
+382:shot('c02_n11','dinner',NIGHT,(706,695,1.42),dinner,(dinner_table,),grade='midnight')
+383:shot('c02_dad1',None,NIGHT,(580,660,2.1),dinner,(dinner_table,),grade='midnight')
+384:shot('c02_n12',None,set_variant(S.river_park_day,crack=True,slide=False,stage=False),(1043,578,2.12))
+385:shot('c02_n13',None,'street',(1225,682,1.51),(a('OWEN',1180),),grade='flash')
+386:shot('c02_n13','Zimmerman',STEPS,(950,565,1.55),(a('CROWD',960,817,height=305,act='wave'),),
+388:shot('c02_n13','old',OFFICE,(1000,667,2.2),(crowned,),n=2)
+389:shot('c02_n14',None,'playground',(1200,715,1.36),(a('OWEN',791,979),),
+391:shot('c02_n14','candy',OFFICE,(1480,704,1.87),(crowned,),
+393:shot('c02_n14','Christmas',STEPS,(1060,556,1.1),(a('OWEN',952,953,act='point',direction=1),),
+400:shot('c03_n1',None,STEPS,(960,540,1),(a('OWEN',958,935,crown='new'),))
+401:shot('c03_n2',None,OFFICE,(1005,649,1.44),(signed_owen,a('CROWD',1463,930,face=-.4,hold='phone_out')),(desk_front,signed,pen,))
+402:shot('c03_n2','morning','owen_room',(1225,722,2.25),(),(fx(tablet,1225,722),))
+403:shot('c03_n2','internet','owen_room',(1225,722,2.77),(),(fx(tablet,1225,722),))
+404:shot('c03_n3',None,STEPS,(1070,667,1.52),(crowned,report))
+405:shot('c03_n3','Alaska',OFFICE,(1030,735,2.57),(),(fx(stubbs_photo,1030,741),),grade='flash')
+406:shot('c03_n3','happy',STEPS,(1000,677,2.27),(dict(crowned,emo='smile'),report))
+408:shot('c03_n4',None,crowd_steps,(960,540,1))
+409:shot('c03_n4','tourists',crowd_steps,(727,700,1.3),(a('OWEN',914,952,crown='new'),))
+410:shot('c03_n4','hotel','street',(1270,640,1.43),(a('CROWD',1070),a('CREW',1240)),(fx(sign,1480,543,'PINEWOOD HOTEL','NO VACANCY'),))
+411:shot('c03_n4','bowling',bowling,(960,640,1.14))
+412:shot('c03_n5',None,OFFICE,(1005,729,2.3),(signed_owen,), (desk_front,fx(desk_document,1005,749,'PET-FRIENDLY DINING',True),))
+413:shot('c03_n5','Wednesday',STEPS,(1090,697,1.78),(crowned,a('CROWD',1174,962)),(fx(sign,1330,547,'PAJAMA DAY'),))
+414:def ears(f,c):
+418:shot('c03_n5','bank',STEPS,(1193,662,2.36),(a('CROWD',1180,961),),(ears,))
+421:shot('c03_n6',None,TV,(960,540,1),(guest,host),(studio_desk,),grade='midnight')
+422:shot('c03_n6','host',TV,(1340,588,1.85),(guest,host),(studio_desk,),grade='midnight')
+423:shot('c03_owen2',None,TV,(531,608,1.98),(guest,host),(studio_desk,),grade='midnight')
+424:shot('c03_n7',None,TV,(960,570,1.03),(dict(guest,emo='smile'),host),(studio_desk,audience),grade='midnight')
+425:shot('c03_n7','hundred',PARK,(735,489,1.42))
+426:shot('c03_n7','Fest',PARK,(1450,517,1.7))
+427:shot('c03_n8',None,parking,(1170,688,1.34),(a('MOM',1100,933),))
+428:shot('c03_n8','haircut',HOME,(1230,642,1.8),(a('OWEN',1110,867,crown='new'),a('MOM',1340,866,face=-.46)))
+430:shot('c03_n9',None,OFFICE,(1130,626,1.36),(crowned,folder))
+431:shot('c03_n9','river',OFFICE,(1232,693,2.36),(crowned,folder))
+432:shot('c03_owen3',None,OFFICE,(1010,667,2.08),(dict(crowned,emo='neutral'),folder))
+433:shot('c03_n10',None,OFFICE,(1101,660,1.59),(signed_owen,doris),(desk_front,papers,))
+434:shot('c03_n10','river',OFFICE,(1010,759,3.58),(),(fx(desk_document,1010,750,'RIVER FUND → FUN FUND'),))
+435:shot('c03_n10','smiley',OFFICE,(1010,770,4.16),(),(fx(desk_document,1010,750,'RIVER FUND → FUN FUND',True),))
+438:shot('c03_n11',None,build_site,(960,545,1),(a('CREW',835,855),),construction)
+439:shot('c03_n11','cranes',build_site,(666,492,1.28),(),construction)
+440:shot('c03_n11','country','owen_room',(1225,723,2.45),(),(fx(S.box,1010,771,405,27,'785a43',8),fx(S.screen,1010,553,430,226,('SLIDE CONSTRUCTION',), 'LIVE • PINEWOOD'),))
+441:shot('c03_n12',None,OFFICE,(1170,662,2.05),(doris,),(desk_front,papers,))
+442:shot('c03_n12','one',OFFICE,(1010,757,4.08),(),(fx(desk_document,1010,750,'RIVER FUND → FUN FUND',True),),grade='sad')
+    # hoodie body
+    bot = hip_y + .02 * Hs
+    c.new_path(); c.move_to(x - tw_top / 2, top_y + .05 * Hs)
+    c.curve_to(x - tw_top / 2, top_y, x - tw_top * .3, top_y - .005 * Hs, x, top_y - .005 * Hs)
+    c.curve_to(x + tw_top * .3, top_y - .005 * Hs, x + tw_top / 2, top_y, x + tw_top / 2, top_y + .05 * Hs)
+    c.line_to(x + tw_bot / 2, bot - .02 * Hs); c.curve_to(x + tw_bot / 2, bot, x + tw_bot / 2 - .02 * Hs, bot, x + tw_bot / 2 - .03 * Hs, bot)
+    c.line_to(x - tw_bot / 2 + .03 * Hs, bot); c.curve_to(x - tw_bot / 2 + .02 * Hs, bot, x - tw_bot / 2, bot, x - tw_bot / 2, bot - .02 * Hs)
+    c.close_path()
+    g = cairo.LinearGradient(x - tw_bot / 2, 0, x + tw_bot / 2, 0)
+    g.add_color_stop_rgb(0, *dark(ch.top, .14))
+    g.add_color_stop_rgb(.31, *mix(ch.top, (1, 1, 1), .105))
+    g.add_color_stop_rgb(.69, *ch.top); g.add_color_stop_rgb(1, *dark(ch.top, .19))
+    c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(ch.top, .35)); c.set_line_width(lw); c.stroke()
+    # hem band + pocket
+    c.new_path(); c.move_to(x - tw_bot / 2 + lw, bot - .025 * Hs); c.line_to(x + tw_bot / 2 - lw, bot - .025 * Hs)
+    c.set_source_rgba(*dark(ch.top, .3), .7); c.set_line_width(lw); c.stroke()
+    pk_t, pk_b = bot - .13 * Hs, bot - .058 * Hs
+    c.new_path(); c.move_to(x - tw_bot * .30, pk_t + .012 * Hs)
+    c.curve_to(x - tw_bot * .15, pk_t - .005 * Hs, x + tw_bot * .15, pk_t - .005 * Hs,
+               x + tw_bot * .30, pk_t + .012 * Hs)
+    c.line_to(x + tw_bot * .24, pk_b); c.line_to(x - tw_bot * .24, pk_b)
+    c.close_path(); c.set_source_rgba(*dark(ch.top, .11), front_detail); c.fill()
+    if sit: legs()
+    # Draw the collar underneath the sphere so its ends tuck behind the head.
+    ell(c, hx, hy + R * .87, R * .72, .035 * Hs)
+    fill_line(c, dark(ch.top, .17), lw, dark(ch.top, .48))
+    glossy_ball(c, hx, hy, R, ch.head)
+    # drawstrings
+    if yaw is not None:
+        c.push_group()
+    for sgn in (-1, 1):
+        sx = x + sgn * .03 * Hs + f * .01 * Hs; sy = hy + R * .93
+        c.new_path(); c.move_to(sx, sy); c.line_to(sx + sgn * .002 * Hs, sy + .07 * Hs); c.set_source_rgb(.96, .96, .97); c.set_line_width(lw * 1.3); c.stroke()
+        rrect(c, sx - .005 * Hs, sy + .068 * Hs, .01 * Hs, .016 * Hs, .003 * Hs); fill_line(c, C("c9c9cf"), lw * .6, C("8a8a90"))
+    if yaw is not None:
+        c.pop_group_to_source(); c.paint_with_alpha(front_detail)
+        box(c, x-22, 409, 44, 17, GOLD, 5)
+        if storm:
+            halo(c, x, 475, 135, "ffbf67", .35)
+            halo(c, x, 646, 114, "f5b46c", .13)
+
+
+def park(c, lines, storm=False, crack=False, crowd=False, slide=True, sandbags=False, seed=81, t=0, stage=True):
+    gradient(c, 0, 0, 1920, 521, *("182741", "56647b") if storm else (SKY, "e3f1e2"))
+    if not storm:
+        clouds(c)
+    for x, y, s in ((88, 409, .69), (322, 415, .88), (655, 411, .6),
+                    (787, 423, .76), (1054, 421, .69), (1877, 414, .91)):
+        tree(c, x, y, s, storm)
+    waterline = 523 if storm else 447
+    gradient(c, 0, 406, 1920, waterline-406, *("795840", "a77b55") if storm else ("7cb8bc", "98cbd1"))
+    if not storm:
+        gradient(c, 0, 447, 1920, 79, "a6b97d", "9caa73")
+    rng = random.Random(72)
+    for _ in range(79):
+        x, y = rng.uniform(-30, 1920), rng.uniform(407, waterline)
+        length = rng.uniform(10, 77)
+        path(c, [(x, y), (x+length, y-.8)], "b69c83" if storm else "a6d8dd", 2)
+    gradient(c, 0, 632, 1920, 448, *("4b5b60", "344754") if storm else (GRASS, "a5be79"))
+    poly(c, [(441, 669), (1477, 669), (1920, 1080), (0, 1080)], "637071" if storm else "d1c3a1")
+    levee(c, storm, crack, sandbags)
+    box(c, 196, 350, 394, 169, "696672" if storm else BRICK, 4)
+    box(c, 182, 334, 425, 20, "aaa1a0" if storm else CREAM, 3)
+    for x in (218, 329, 440, 534):
+        arch_window(c, x, 388, 40, 108, "48596c" if storm else "85a9b5")
+    if slide:
+        oval(c, 835, 764, 227, 50, "575f6e" if storm else "89a898")
+        oval(c, 835, 750, 218, 52, "8996a0" if storm else CREAM)
+        oval(c, 835, 746, 200, 41, "537686" if storm else "85c9df")
+        roof_slide(c)
+        for dx in (-62, -40, 29, 50):
+            path(c, [(887, 761), (887+dx*.56, 727), (887+dx, 754)],
+                 "9abcc7" if storm else "d1eff0", 3)
+    tent(c, 53, 718, 176, storm)
+    tent(c, 251, 734, 164, storm)
+    if not storm:
+        tent(c, 989, 685, 161)
+    for x, y in ((25, 709), (430, 735), (1165, 718), (1847, 770)):
+        path(c, [(x, y), (x, y-241)], "78808a" if storm else NAVY, 6)
+        poly(c, [(x+4, y-232), (x+72, y-220), (x+5, y-194)], GOLD if storm else BRICK)
+    if stage:
+        river_stage(c, lines, storm)
+    if storm:
+        for x, y in ((292, 947), (480, 1017), (1308, 944), (1593, 1009), (104, 899)):
+            oval(c, x, y, 75, 9, "778187")
+            path(c, [(x-28, y), (x+22, y)], "aaa8a0", 2)
+    if sandbags:
+        sandbag_chain(c, t)
+    if crowd:
+        river_crowd(c, seed)
+    if storm:
+        rain(c, 0, 0, 1920, 1080, 861, seed=15, strength=.62)
+
+
+@master
+def river_park_day(c, lines="00:59", crack=False, slide=True, sandbags=False, crowd=False, seed=81, stage=True):
+    park(c, lines, crack=crack, slide=slide, sandbags=sandbags, crowd=crowd, seed=seed, stage=stage)
+
+
+@master
+        if who == "ROSIE":
+            for sign in (-1, 1):
+                isets.oval(c, hx+sign*.88*r, hy+.34*r, .26*r, .55*r, "785039")
+                isets.oval(c, hx+sign*.89*r, hy-.01*r, .15*r, .09*r, "ee91b6")
+        c.restore()
+        return
+    if who in ("OWEN", "DAD", "MOM", "ROSIE", "GRIMSBY"):
+        c.new_path()
+        c.arc(hx, hy, r, math.pi*1.12, math.pi*1.88)
+        c.curve_to(hx+.54*r, hy-.51*r, hx-.30*r, hy-.88*r, hx-.93*r, hy-.35*r)
+        c.close_path()
+        fill_line(c, CAST[who].hair_col, 1.4, C("3b2928"))
+    if who == "DAD":
+        c.new_path()
+        c.arc(hx, hy, .91*r, .33, math.pi-.33)
+        c.arc_negative(hx, hy+.33*r, .63*r, math.pi-.25, .25)
+        c.close_path()
+        fill_line(c, C("674837"), 1.5)
+        if p.get("hard_hat"):
+            isets.oval(c, hx, hy-.78*r, .93*r, .39*r, "d7a237")
+            isets.box(c, hx-r, hy-.71*r, 2*r, .14*r, "f3cc57", 5)
+    if who == "GRIMSBY":
+        offset = .42*r*p.get("face", 0)
+        for sign in (-1, 1):
+            isets.oval(c, hx+offset+sign*.17*r, hy+.30*r, .19*r, .077*r, "b0a8a0")
+        isets.poly(c, [(hx-.30*r, hy+1.10*r), (hx+.30*r, hy+1.43*r),
+                       (hx+.30*r, hy+1.10*r), (hx-.30*r, hy+1.43*r)], "6d3029")
+    if who == "MRS_ALVAREZ":
+        isets.poly(c, [(hx-.91*r, hy+1.13*r), (hx+.91*r, hy+1.13*r),
+                       (hx+.57*r, hy+1.80*r), (hx-.30*r, hy+1.94*r)], "a89785")
+    if who in ("DAD", "DORIS"):
+        glasses(c, hx, hy, r, p)
+    if p.get("crown"):
+        isets.crown(c, hx, hy-.60*r, r/133, p["crown"])
+    c.restore()
+
+
+def cast_prop(c, who, floor, h, p, hands):
+    if who == "MRS_ALVAREZ" and p.get("cane", True):
+        x,y = hands["r"]
+        isets.path(c, [(x-.045*h,y-.01*h),(x,y-.035*h),(x+.041*h,y),
+                       (x+.041*h,floor-3)], "664e3b", .023*h)
+    if who == "DORIS" and p.get("papers"):
+        x,y = hands["l"]
+        for dy in (0, -.014*h, -.028*h):
+            isets.box(c,x-.13*h,y+dy-.025*h,.27*h,.029*h,"e9ddc5",2)
+
+
+def biscuit(c, x, feet, height, pose="wag", t=0., facing=1):
+    """Golden retriever with planted paws, a seated pose, and a wag cycle."""
+    c.save()
+    c.translate(x, feet)
+    c.scale(facing*height/212, height/212)
+    seated = pose in ("sit", "rest")
+    def shape(x, y, rx, ry, color, angle=0.):
+        ell(c, x, y, rx, ry, angle)
+        fill_line(c, C(color), 2.5, C("94603a"))
+    ell(c, 0, -3, 111, 11)
+    c.set_source_rgba(.25, .13, .08, .19); c.fill()
+    tail = math.sin(t*15) if pose in ("wag", "sit", "walk") else 0.
+    shape(-100, -95+tail*12, 53, 13, "d99a4b", .47+tail*.25)
+    phase = math.sin(t*15) if pose == "walk" else 0.
+    for px, dx in ((-57, -phase), (47, phase)):
+        shape(px+dx*16+9, -36, 13, 32, "c68a45", -.23*dx)
+    shape(-23, -67 if seated else -91, 75, 43 if seated else 34, "e2a957")
+    shape(-60+phase*15, -22 if seated else -39, 26 if seated else 15,
+          21 if seated else 34, "e4ab60")
+    shape(48-phase*14, -39, 15, 34, "f3bd70")
+    shape(48-phase*14, -9, 21, 8, "ffe0a0")
+    c.save()
+    if pose == "rest":
+        c.translate(15, 40)
+    shape(37, -102, 30, 44, "f1bb70", .29)
+    shape(43, -120, 31, 10, "aa4646", -.16)
+    shape(59, -152, 43, 39, "efb76b")
+    shape(41, -139, 17, 31, "ca8841", -.25)
+    shape(90, -137, 33, 20, "ffda9a")
+    shape(112, -143, 12, 9, "392824")
+    shape(78, -159, 5, 6, "362821")
+    c.restore()
+    c.restore()
+
+
+def gorilla_costume(c, x, feet, height, t):
+    """Upright mascot suit with broad shoulders, swinging arms and fur."""
+    c.save()
+    c.translate(x, feet)
+    c.scale(height/300, height/300)
+
+exec
+/bin/bash -lc "sed -n '445,479p' ../ifn/ifnlib.py; rg -A22 '"'^def _leg'"\\(' ../ifn/ifnlib.py; rg -A30 '"'^def roof_slide'"' isets.py; rg -n 'roof_slide' isets.py; sed -n '315,341p' msh_a.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 0ms:
+            for label in order:
+                side = -1 if label == "l" else 1
+                far = label == order[0]
+                hip = (x + side * .057 * Hs * math.cos(yaw), hip_y)
+                dx, dy = ankles[label]
+                ankle = (floor_x + dx * Hs, floor_y + dy * Hs)
+                bend = f + side * (1 - abs(f)) * .30
+                knee = _joint(hip, ankle, .162 * Hs, bend)
+                if "seat_contact" in p:
+                    # As the thighs settle, put the knees over the planted
+                    # ankles and at the same height as the supported hips.
+                    knee = _between(knee, (ankle[0], hip_y), p["seat_contact"])
+                toe = side * math.cos(yaw) * (1 - abs(f)) + f
+                _leg_shape(c, ch, hip, knee, ankle, Hs, lw, toe,
+                           shade=.21 * abs(f) if far else 0.)
+    if not sit: legs()
+    lean = p.get("lean", 0.)
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+    # far arm (behind body) when turned
+    tw_top, tw_bot = .224 * Hs * width, .215 * Hs * width
+    shL = (x - tw_top * .5, top_y + .05 * Hs); shR = (x + tw_top * .5, top_y + .05 * Hs)
+    la = p.get("la", (-.05, .0)); ra = p.get("ra", (.05, .0))   # (upper, lower) rad from straight down; − = screen left
+    arms_behind = []
+    hold = p.get("hold")
+    holding = {
+        "phone": ("r",), "phone_out": ("r",), "box": ("l", "r"),
+        "cup": ("r",), "book": ("l", "r"),
+    }.get(hold, ())
+    if p.get("grip"):
+        holding = ()
+    if yaw is not None:
+        shL, shR = ((x + side * tw_top * .5 * math.cos(yaw),
+                     top_y + (.05 + p.get("shrug", 0.) * side) * Hs)
+                    for side in (-1, 1))
+        arms_behind = [_limb_order(yaw)[0]]
+def _leg(c, ch, hip, ang, Hs, lw, side, sit=False):
+    """tube leg + sneaker; ang = (thigh, shin) radians from straight down; sit = front-view seated (thigh foreshortened)"""
+    th, sh_ = ang; L1, L2 = (.035 if sit else .162) * Hs, .162 * Hs
+    kn = (hip[0] + math.sin(th) * L1, hip[1] + math.cos(th) * L1)
+    an = (kn[0] + math.sin(th + sh_) * L2, kn[1] + math.cos(th + sh_) * L2)
+    return _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit)
+
+
+def _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+    pants = dark(ch.pants, shade)
+    shoes = dark(ch.shoes, shade)
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.new_path()
+    c.move_to(*(kn if sit else hip)); c.line_to(*kn); c.line_to(*an)
+    c.set_source_rgb(*dark(pants, .53)); c.set_line_width(.061 * Hs + 2 * lw); c.stroke_preserve()
+    g = cairo.LinearGradient(min(hip[0], kn[0], an[0]) - .031 * Hs, 0,
+                             max(hip[0], kn[0], an[0]) + .031 * Hs, 0)
+    g.add_color_stop_rgb(0, *mix(pants, (1, 1, 1), .12))
+    g.add_color_stop_rgb(.57, *pants); g.add_color_stop_rgb(1, *dark(pants, .27))
+    c.set_source(g); c.set_line_width(.061 * Hs); c.stroke()
+    if sit:                                            # thigh points at the camera: show it as a knee ellipse
+        ell(c, kn[0], kn[1] - .01 * Hs, .04 * Hs, .036 * Hs); fill_line(c, mix(pants, (1, 1, 1), .06), lw)
+    # sneaker: rounded slab, toe toward `side`
+def roof_slide(c):
+    steel = "687581"
+    # The deck and stairs sit on the roof. Two steel bents carry the
+    # descending tube on the park side of the wall.
+    for x, top, foot in ((635, 400, 695), (759, 610, 704)):
+        for dx in (-12, 12):
+            path(c, [(x+dx, top), (x+dx, foot)], steel, 11)
+            box(c, x+dx-10, foot-5, 20, 12, "8f9394", 2)
+        path(c, [(x-12, top+23), (x+12, foot-18)], steel, 6)
+    for x in (492, 553):
+        path(c, [(x, 273), (x, 334)], steel, 9)
+    path(c, [(366, 332), (489, 272)], steel, 7)
+    for j in range(8):
+        x, y = 366+j*16, 325-j*8
+        box(c, x, y, 22, 8, steel, 1)
+    path(c, [(367, 297), (489, 234), (555, 234), (555, 273)], NAVY, 5)
+    for x, y in ((367, 297), (428, 266), (489, 234)):
+        path(c, [(x, y), (x, y+32)], NAVY, 4)
+    box(c, 486, 268, 80, 13, "acb2ae", 3)
+    for thick, color, shift in ((84, NAVY, 0), (76, "679fc2", 0), (20, "b8dce8", -15)):
+        c.new_path()
+        c.move_to(548, 267+shift)
+        c.curve_to(596, 267+shift, 601, 333+shift, 635, 400+shift)
+        c.curve_to(674, 477+shift, 712, 542+shift, 759, 610+shift)
+        c.curve_to(795, 663+shift, 825, 720+shift, 887, 738+shift)
+        c.set_source_rgb(*C(color))
+        c.set_line_width(thick)
+        c.stroke()
+    oval(c, 548, 267, 12, 36, "416987")
+    oval(c, 887, 738, 15, 25, "416987")
+
+173:def window(c, x, y, w, h, night=False, wet=False, roof_slide=False, playground=False):
+190:    if roof_slide:
+313:def office_art(c, night=False, roof_slide=False, show_chair=True):
+318:    window(c, 650, 126, 755, 463, night, wet=night, roof_slide=roof_slide)
+375:    office_art(c, roof_slide=True)
+752:def roof_slide(c):
+931:        roof_slide(c)
+# The perks, the paperwork, and dinner.
+desk_owen = reach('OWEN',1000,800,1015,739,face=.05,sit=True,nochair=True)
+doris = reach('DORIS',1227,824,1164,665,face=-.5,side='l')
+
+@B
+def rolling_chair(f,c):
+    x=1010+15*math.sin(f.u*math.tau)
+    S.spinning_chair(c,x,1048)
+
+def spin(f):
+    return 1010+15*math.sin(f.u*math.tau)
+
+paperwork=(desk_owen,doris)
+papers=fx(stack,1164,655)
+shot('c02_n1',None,STEPS,(960,540,1),(a('OWEN',960,952,act='wave'),))
+shot('c02_n2',None,OFFICE,(960,540,1),(a('OWEN',1460,945,face=-.6),))
+shot('c02_n2','chair',office_spin,(1010,809,1.85),
+     (a('OWEN',spin,1027,sit=True,nochair=True,emo='smile'),),(rolling_chair,))
+shot('c02_n2','spin',office_spin,(1010,809,2.02),
+     (a('OWEN',spin,1027,sit=True,nochair=True,face_yaw=lambda f: f.u*5.5,act='turn',duration=1,emo='shock'),),(rolling_chair,))
+def mop(f,c):
+    x,y=grip(f,'CREW')
+    S.path(c,[(x,y-78),(x,y),(x-64,951)],'83684a',8)
+    S.oval(c,x-64,951,26,7,'ede0b9')
+shot('c02_n2','cleans',OFFICE,(1122,771,1.62),
+     (a('OWEN',903,951,emo='sad'),reach('CREW',1283,950,1198,758,face=-.5,side='r')),(mop,))
+shot('c02_n3',None,OFFICE,(1065,620,1.55),paperwork,(desk_front,papers,))
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('gcore.py');s=p.read_text().replace('hair=\"curly\", hair_col=\"463325\"','hair_col=\"463325\"').replace('DEX=365','DEX=395');s=s.replace('for key in (\"reach\", \"lean\"):', 'for key in (\"reach\", \"lean\", \"face\", \"ll\", \"rl\", \"ankles\", \"hx\"):');s=s.replace('    \"CREW\": Ch','    \"JANITOR\": Ch(\"JANITOR\", \"464348\", hair_col=\"56453e\"),\\n    \"FIREFIGHTER\": Ch(\"FIREFIGHTER\", \"514c42\"),\\n    \"OFFICER\": Ch(\"OFFICER\", \"43454b\", hair=\"cap\", hair_col=\"34373d\"),\\n    \"CREW\": Ch');s=s.replace('HOST=407, CROWD=385, CREW=402','HOST=407, CROWD=385, CREW=402, JANITOR=402, FIREFIGHTER=409, OFFICER=401');s=s.replace('REPORTER=\"b58464\", CROWD=\"be9274\", CREW=\"d2a581\"','REPORTER=\"b58464\", CROWD=\"be9274\", CREW=\"d2a581\", JANITOR=\"bc917a\",\\n            FIREFIGHTER=\"c09373\", OFFICER=\"c59c7d\"');p.write_text(s)
+p=Path('gprops.py');s=p.read_text();i=s.index('def costume');s=s[:i]+'''def jacket(c, x, top, h, color, bow=False):
+    c.save()
+    c.translate(x, top)
+    c.scale(h, h)
+    isets.poly(c,[(-.105,.017),(-.07,-.016),(.07,-.016),(.105,.017),
+                 (.102,.355),(-.102,.355)],color)
+    isets.poly(c,[(-.064,0),(.064,0),(0,.218)],\"eee5d3\")
+    for side in (-1,1):
+        isets.poly(c,[(side*.066,-.013),(side*.10,.09),(side*.065,.116),
+                      (side*.09,.147),(0,.232)],\"645047\" if bow else \"5a555b\")
+    if bow:
+        for side in (-1,1):
+            isets.poly(c,[(0,.057),(side*.047,.03),(side*.047,.084)],\"752f2d\")
+        isets.oval(c,0,.057,.014,.014,\"a64d43\")
+    else:
+        isets.poly(c,[(-.018,.027),(.018,.027),(.008,.061),(.023,.16),
+                      (0,.193),(-.023,.16),(-.008,.061)],\"3c3435\")
+    for y in (.255,.313):
+        isets.oval(c,.013,y,.009,.009,\"322c2e\")
+    c.restore()
+
+
+def uniform(c, x, hy, r, firefighter):
+    color = \"4e4940\" if firefighter else \"434853\"
+    isets.box(c,x-.71*r,hy+.89*r,1.42*r,2.34*r,color,5)
+    isets.path(c,[(x,hy+r),(x,hy+3.2*r)],\"323039\",3)
+    if firefighter:
+        isets.oval(c,x,hy-.78*r,.89*r,.36*r,\"635c4c\")
+        isets.box(c,x-1.08*r,hy-.76*r,2.16*r,.23*r,\"645a4a\",6)
+        isets.box(c,x-.24*r,hy-1.02*r,.48*r,.36*r,\"d8bd71\",4)
+        for y in (hy+2.05*r,hy+2.78*r):
+            isets.path(c,[(x-.73*r,y),(x+.73*r,y)],\"e1d28a\",.17*r)
+    else:
+        isets.poly(c,[(x+.33*r,hy+1.36*r),(x+.58*r,hy+1.36*r),
+                      (x+.57*r,hy+1.57*r),(x+.45*r,hy+1.68*r),
+                      (x+.33*r,hy+1.57*r)],\"ddc687\")
+
+
+'''+s[i:];s=s.replace('\"ROSIE\", \"GRIMSBY\")','\"ROSIE\", \"GRIMSBY\", \"DEX\", \"JANITOR\")');a=s.index('        c.new_path()',s.index('    if who == \"DAD\":'));b=s.index('        if p.get(\"hard_hat\")',a);s=s[:a]+'''        isets.poly(c,[(hx-.82*r,hy+.36*r),(hx-.67*r,hy+.57*r),
+                      (hx-.21*r,hy+.67*r),(hx+.24*r,hy+.67*r),
+                      (hx+.69*r,hy+.53*r),(hx+.82*r,hy+.35*r),
+                      (hx+.66*r,hy+.74*r),(hx+.33*r,hy+.93*r),
+                      (hx-.27*r,hy+.96*r),(hx-.70*r,hy+.74*r)],\"987052\",\"49352d\")
+'''+s[b:];a=s.index('        isets.poly',s.index('    if who == \"GRIMSBY\":',s.index('def costume')));b=s.index('    if who == \"MRS_ALVAREZ\"',a);s=s[:a]+'''    if who in (\"GRIMSBY\",\"JANITOR\"):
+        jacket(c,x,hy+.85*r,h,\"725343\" if who==\"GRIMSBY\" else \"464348\",who==\"GRIMSBY\")
+    if who in (\"FIREFIGHTER\",\"OFFICER\"):
+        uniform(c,x,hy,r,who==\"FIREFIGHTER\")
+    if p.get(\"glitter\"):
+        for dx,dy in ((-.70,.18),(-.56,.37),(-.41,.48),(.55,.32),(.70,.14),(.42,.53)):
+            px,py=hx+dx*r,hy+dy*r
+            isets.oval(c,px,py,.046*r,.044*r,\"ff8bbc\")
+            isets.path(c,[(px-.077*r,py),(px+.077*r,py)],\"ffd6ef\",.027*r)
+            isets.path(c,[(px,py-.073*r),(px,py+.073*r)],\"ffd6ef\",.027*r)
+'''+s[b:]
+# Keep the dog's animated tail pivot fixed on the rump.
+s=s.replace('    shape(-100, -95+tail*12, 53, 13, \"d99a4b\", .47+tail*.25)','''    rump_y = -80 if seated else -99
+    angle = .62 + tail*.21
+    shape(-71-42*math.cos(angle), rump_y-42*math.sin(angle),
+          47, 11, \"d99a4b\", angle)''');p.write_text(s)
+PY" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 0ms:
+exec
+/bin/bash -lc "sed -n '173,223p' isets.py; sed -n '422,465p' isets.py; head -12 msh_a.py; rg -A8 '"'^def _joint'"' ../ifn/ifnlib.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 0ms:
+def window(c, x, y, w, h, night=False, wet=False, roof_slide=False, playground=False):
+    trim = "a0aab8" if night else "f8edda"
+    box(c, x-13, y-13, w+26, h+26, trim, 5)
+    c.save()
+    c.rectangle(x, y, w, h)
+    c.clip()
+    town(c, x, y, w, h, night)
+    if playground:
+        box(c, x-4, y+h*.73, w+8, h*.29, "9bb873", 1)
+        bx, by = x+w*.55, y+h*.89
+        path(c, [(bx-85, by), (bx-52, by-115), (bx+78, by-115), (bx+110, by)], BRICK, 9)
+        for dx in (-10, 43):
+            for offset in (0, 22):
+                line(c, [(bx+dx+offset, by-115), (bx+dx+offset, by-33)], C(NAVY), 3)
+            box(c, bx+dx-5, by-34, 32, 7, NAVY, 2)
+        box(c, x+w*.23, by-58, 55, 58, GOLD, 3)
+        path(c, [(x+w*.23+55, by-53), (x+w*.23+85, by-12), (x+w*.23+110, by)], SKY, 13)
+    if roof_slide:
+        bx, by = x+w*.07, y+h*.56
+        box(c, bx, by, w*.32, h*.48, BRICK, 1)
+        box(c, bx-6, by-12, w*.34, 15, CREAM, 2)
+        slide_tube(c, bx+w*.22, by-19, x+w*.96, y+h*.94, 53)
+    if wet:
+        rain(c, x, y, w, h, 162)
+    c.restore()
+    box(c, x+w/2-5, y, 10, h, trim, 2)
+    box(c, x, y+h*.46, w, 9, trim, 2)
+    box(c, x-25, y+h+10, w+50, 16, trim, 3)
+
+
+def path(c, points, color, width):
+    line(c, points, C(color), width)
+
+
+def books(c, x, y, w, h):
+    rng = random.Random(41)
+    box(c, x, y, w, h, "825a46", 4)
+    for j in range(4):
+        top = y+9+j*(h-14)/4
+        floor = top+(h-14)/4-8
+        box(c, x+10, top, w-20, floor-top, "554443", 2)
+        cursor = x+16
+        for _ in range(8):
+            bw = rng.randint(14, 24)
+            bh = rng.randint(34, 56)
+            box(c, cursor, floor-bh, bw, bh, rng.choice((BRICK, GOLD, NAVY, "8a9b83", CREAM)), 2)
+            path(c, [(cursor+3, floor-8), (cursor+bw-3, floor-8)], CREAM, 2)
+            cursor += bw+3
+
+
+def table(c, x, y, w, feet, top=WOOD, apron="845844"):
+@master
+def cityhall_steps(c, podium=False, crowd=False):
+    gradient(c, 0, 0, 1920, 740, SKY, "e8f1dd")
+    clouds(c)
+    gradient(c, 0, 532, 1920, 548, "9eb67e", "79985b")
+    poly(c, [(467, 609), (1454, 609), (1918, 1080), (0, 1080)], "d1c2aa")
+    for y in (703, 762, 836, 923, 1024):
+        path(c, [(max(0, 467-(y-609)), y), (min(1920, 1454+(y-609)), y)], "b9a890", 3)
+    for x in range(175, 1900, 174):
+        path(c, [(960+(x-960)*.53, 680), (x, 1080)], "b9a890", 2)
+    box(c, 295, 318, 1330, 340, BRICK, 2)
+    for x in (355, 502, 1347, 1494):
+        arch_window(c, x, 386, 78, 148)
+    box(c, 274, 300, 1372, 29, CREAM, 2)
+    for y in range(344, 652, 26):
+        path(c, [(297, y), (1621, y)], "b96c5e", 2)
+    box(c, 696, 165, 528, 489, "dcb995", 3)
+    poly(c, [(642, 268), (960, 107), (1278, 268)], CREAM)
+    poly(c, [(707, 249), (960, 128), (1213, 249)], "d9b89b")
+    oval(c, 960, 201, 45, 45, CREAM)
+    for i in range(12):
+        a = i*math.tau/12
+        oval(c, 960+34*math.sin(a), 201+34*math.cos(a), 2, 2, NAVY)
+    path(c, [(947, 187), (960, 201), (980, 197)], NAVY, 4)
+    box(c, 665, 261, 590, 63, CREAM, 2)
+    label(c, "PINEWOOD CITY HALL", 960, 301, 26)
+    arch_window(c, 883, 393, 154, 247, NAVY)
+    for x in (690, 820, 1100, 1230):
+        box(c, x-13, 321, 58, 19, CREAM, 2)
+        box(c, x, 338, 32, 301, "eee1c6", 2)
+        box(c, x+25, 340, 7, 293, "cfb997", 1)
+        box(c, x-13, 634, 58, 22, CREAM, 2)
+    steps(c, 665, 655, 590, 5)
+    for x, y, s in ((134, 674, 1.03), (1770, 671, 1.12), (1710, 573, .63), (232, 587, .67)):
+        tree(c, x, y, s)
+    fountain(c, 1497, 848)
+    if podium:
+        oval(c, 960, 752, 79, 14, "a3917f")
+        poly(c, [(892, 615), (1027, 615), (1009, 744), (912, 744)], WOOD)
+        box(c, 886, 613, 148, 21, "86573f", 4)
+        oval(c, 960, 674, 26, 26, NAVY)
+        label(c, "P", 960, 684, 25, CREAM)
+        path(c, [(974, 616), (969, 588), (951, 585)], INK, 5)
+    if crowd:
+"""Pinewood chapters 1–3, cut at narration word anchors."""
+import math
+import isets as S
+from gcore import X, HT, clamp, ease
+from gprops import B, vending
+
+GYM, OFFICE, STEPS = 'gym_night', 'office', 'cityhall_steps'
+HOME, NIGHT, LUNCH = 'home_kitchen', 'home_kitchen_night', 'cafeteria'
+PARK, TV = 'river_park_day', 'studio'
+
+
+def a(who, x, yf=950, face=0, **pose):
+def _joint(start, end, length, bend):
+    """Mid-joint of a two-link limb, with a signed perpendicular bend."""
+    dx, dy = (b - a for a, b in zip(start, end))
+    distance = math.hypot(dx, dy)
+    depth = math.sqrt(max(0., length ** 2 - (distance / 2) ** 2))
+    factor = bend * depth / max(distance, 1e-9)
+    return start[0] + dx / 2 + dy * factor, start[1] + dy / 2 - dx * factor
+
+
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('isets.py');s=p.read_text();a=s.index('def roof_slide(c):');b=s.index('\\n\\ndef levee',a);s=s[:a]+'''def slide_city_hall(c, storm=False):
+    wall, trim = (\"696672\",\"b0a6a2\") if storm else (BRICK,CREAM)
+    for x,y,w in ((573,390,125),(709,369,124),(845,408,117)):
+        box(c,x,y,w,118,\"8b8080\" if storm else \"bd8e75\",2)
+        poly(c,[(x-6,y),(x+w/2,y-34),(x+w+6,y)],\"555463\" if storm else \"855654\")
+        for dx in (21,71):
+            arch_window(c,x+dx,y+21,26,51,\"65748a\")
+    box(c,126,352,420,164,wall,3)
+    box(c,115,336,448,19,trim,3)
+    box(c,232,290,220,224,trim,3)
+    poly(c,[(211,313),(342,252),(474,313)],trim)
+    oval(c,342,290,16,16,\"dbcbb1\")
+    label(c,\"PINEWOOD CITY HALL\",343,337,14)
+    arch_window(c,313,370,61,126,\"506477\")
+    for x in (245,286,386,428):
+        box(c,x,350,13,154,trim,2)
+    steps(c,224,505,231,3)
+    for x in (151,476):
+        arch_window(c,x,379,38,99,\"698caa\")
+
+
+SLIDE_SPANS = (
+    ((466,293),(533,288),(558,328),(626,392)),
+    ((626,392),(730,480),(854,454),(960,511)),
+    ((960,511),(1031,548),(1104,629),(1200,711)),
+    ((1200,711),(1248,753),(1296,775),(1365,782)),
+)
+
+
+def roof_slide(c, construction=False):
+    steel = \"697785\"
+    for x, top, foot in ((495,294,349),(626,393,522),(795,465,550),
+                         (962,512,674),(1120,642,760),(1254,749,811)):
+        for dx in (-14,14):
+            path(c,[(x+dx,top),(x+dx,foot)],steel,8)
+        path(c,[(x-14,top+13),(x+14,foot-9)],steel,5)
+    box(c,430,287,75,17,\"a7b0b5\",2)
+    path(c,[(430,288),(430,257),(495,257),(495,289)],NAVY,4)
+    spans = SLIDE_SPANS[:1] if construction else SLIDE_SPANS
+    for thick,color,shift in ((67,NAVY,0),(59,\"679fc2\",0),(13,\"b8dce8\",-12)):
+        c.new_path()
+        c.move_to(spans[0][0][0],spans[0][0][1]+shift)
+        for _, b, d, end in spans:
+            c.curve_to(b[0],b[1]+shift,d[0],d[1]+shift,end[0],end[1]+shift)
+        c.set_source_rgb(*C(color))
+        c.set_line_width(thick)
+        c.stroke()
+    oval(c,466,293,12,32,\"416987\")
+    if construction:
+        oval(c,626,392,13,30,\"416987\")
+        for x,top,foot in ((625,449,704),(813,441,724),(1055,502,762)):
+            for d in (0,85):
+                path(c,[(x+d,top),(x+d,foot)],\"77756a\",5)
+            for y in range(top+14,foot-18,52):
+                path(c,[(x,y),(x+85,y),(x,y+48)],\"8e897b\",4)
+            box(c,x-7,top+19,100,11,\"a9916c\",2)
+    else:
+        oval(c,1365,782,13,24,\"416987\")
+'''+s[b:]
+a=s.index('    box(c, 196, 350',s.index('def park'));b=s.index('    if stage:\\n        river_stage',a)
+s=s[:a]+'''    slide_city_hall(c, storm)
+    if slide and not construction:
+        oval(c,1342,798,172,43,\"575f6e\" if storm else \"89a898\")
+        oval(c,1342,790,167,42,\"8996a0\" if storm else CREAM)
+        oval(c,1342,789,151,33,\"537686\" if storm else \"85c9df\")
+    if slide:
+        roof_slide(c, construction)
+    if stage:
+        tent(c,53,718,176,storm)
+        tent(c,251,734,164,storm)
+        if not storm:
+            tent(c,989,685,161)
+        for x,y in ((25,709),(430,735),(1165,718),(1847,770)):
+            path(c,[(x,y),(x,y-241)],\"78808a\" if storm else NAVY,6)
+            poly(c,[(x+4,y-232),(x+72,y-220),(x+5,y-194)],GOLD if storm else BRICK)
+'''+s[b:]
+s=s.replace('t=0, stage=True):','t=0, stage=True, construction=False):').replace('seed=81, stage=True):','seed=81, stage=True, construction=False):').replace('seed=seed, stage=stage)','seed=seed, stage=stage, construction=construction)')
+a=s.index('        bx, by =',s.index('    if roof_slide:'));b=s.index('    if wet:',a);s=s[:a]+'''        c.save()
+        c.translate(x+w*.02,y+h*.14)
+        c.scale(w/1520,h/1080)
+        slide_city_hall(c,night)
+        roof_slide(c)
+        c.restore()
+'''+s[b:];p.write_text(s)
+PY" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 0ms:
+exec
+/bin/bash -lc "sed -i 's/        roof_slide(c)"'$/        draw_roof_slide(c)/; s/''^def roof_slide(c,/def draw_roof_slide(c,/; s/        roof_slide(c, construction)/        draw_roof_slide(c, construction)/'"' isets.py
+python3 - <<'PY'
+from pathlib import Path
+p=Path('msh_a.py');s=p.read_text().replace('from gcore import X, HT, clamp, ease','from gcore import X, HT, CAST, draw_char, head_geometry, clamp, ease').replace('from gprops import B, vending','from gprops import B, vending, costume, biscuit')
+i=s.index('# Election night.')
+s=s[:i]+'''def texastown(c,f):
+    S.gradient(c,0,0,1920,1080,'80b6cd','e3c997')
+    S.clouds(c)
+    S.poly(c,[(0,648),(385,568),(880,638),(1248,570),(1920,625),(1920,1080),(0,1080)],'c9aa71')
+    S.poly(c,[(790,774),(1030,774),(1395,1080),(483,1080)],'b68b61')
+    for i in range(46):
+        x=(i*227)%1920
+        y=654+(i*83)%383
+        S.path(c,[(x-8,y-11),(x,y),(x+9,y-14)],'9e874f',3)
+    for x in (405,525):
+        S.path(c,[(x,401),(x-14,731)],'535959',10)
+    S.path(c,[(400,470),(512,673),(519,472),(394,674)],'666763',6)
+    S.box(c,364,329,199,105,'92938c',28)
+    S.oval(c,463,331,96,27,'a8a899')
+    S.label(c,'CRABB, TX',463,395,28)
+    S.box(c,701,582,430,191,'c3a484',5)
+    S.poly(c,[(667,588),(911,472),(1161,588)],'77655a')
+    S.label(c,'TOWN HALL',917,569,29)
+    S.box(c,878,637,78,132,'66564e',5)
+    for x in (748,1010):
+        S.box(c,x,627,66,70,'8c9992',3)
+        S.path(c,[(x+33,629),(x+33,695)],'e2cfb2',5)
+    S.box(c,828,758,172,17,'886c57',3)
+    sign(c,1204,794,'BRIAN ZIMMERMAN','1983')
+
+
+def skatepark(c,f):
+    S.gradient(c,0,0,1920,1080,'75b7d0','d0c5ae')
+    S.clouds(c)
+    S.box(c,0,680,1920,410,'aaa3a1',2)
+    for x in range(0,1920,100):
+        S.path(c,[(x,646),(x,741)],'5d6865',6)
+    S.path(c,[(0,653),(1920,653)],'697b78',7)
+    for x,y in ((115,670),(1710,679),(1820,696)):
+        S.tree(c,x,y,.72)
+    c.move_to(260,720);c.curve_to(340,721,361,967,570,976)
+    c.line_to(1300,976);c.curve_to(1495,968,1490,755,1618,698)
+    c.line_to(1618,1001);c.line_to(260,1001);c.close_path()
+    S.finish(c,'b28767','655959',4)
+    c.move_to(260,720);c.curve_to(340,721,361,967,570,976)
+    c.line_to(1300,976);c.curve_to(1495,968,1490,755,1618,698)
+    c.set_source_rgb(.89,.82,.73);c.set_line_width(10);c.stroke()
+    S.path(c,[(596,859),(596,802),(824,802),(824,859)],'5d6870',10)
+    sign(c,1111,621,'PINEWOOD SKATE PARK')
+
+
+def skateboard_x(f):
+    return 1020+200*ease(f.p)
+
+
+@B
+def skateboard(f,c):
+    x=skateboard_x(f)
+    S.path(c,[(x-57,951),(x-47,960),(x+55,960),(x+66,950)],'8a4c47',9)
+    for d in (-40,42):
+        S.oval(c,x+d,969,8,8,'514851')
+
+
+def station(c,f):
+    S.interior(c,739,'c4cbd0','919ea7','8b8984',False)
+    for x in (135,1645):
+        S.box(c,x,265,211,461,'5f6b76',7)
+        S.box(c,x+34,331,139,151,'8da7b1',5)
+    S.box(c,572,265,456,152,'4d5d68',10)
+    S.poly(c,[(615,290),(668,290),(668,338),(642,361),(615,338)],'d6b976')
+    S.label(c,'PINEWOOD POLICE',828,344,28)
+    vending(c,1370,934)
+    S.label(c,'CANDY',1370,531,21,'fff4d3')
+
+
+def station_counter(f,c):
+    S.table(c,426,755,577,956,'80756f','615c5b')
+    S.box(c,454,780,513,135,'716a68',6)
+    S.label(c,'FRONT DESK',703,862,26,'eee1cb')
+
+
+def christmas_office(c,f):
+    S.office(c)
+    c.save()
+    c.rectangle(650,126,755,463)
+    c.clip()
+    tree(c,1031,651,3.2)
+    c.restore()
+    for x in (650,1405):
+        S.box(c,x-4,126,8,463,'f8edda',1)
+    S.box(c,1023,126,10,463,'f8edda',1)
+    S.box(c,650,338,755,9,'f8edda',1)
+
+
+def bike_x(f):
+    return 990+390*ease(f.p)
+
+
+def pedal(f,side):
+    phi=f.u*7+(math.pi if side=='l' else 0)
+    return 23*math.cos(phi), 17*math.sin(phi)
+
+
+@B
+def moving_bike(f,c):
+    x=bike_x(f)
+    c.save();c.translate(x,945);c.scale(1.25,1.25)
+    bike(c,0,0)
+    c.restore()
+    for side in ('l','r'):
+        dx,dy=pedal(f,side)
+        S.path(c,[(x-5,885),(x-5+dx,885+dy)],'48454a',5)
+        S.path(c,[(x-13+dx,885+dy),(x+3+dx,885+dy)],'343641',5)
+
+
+def ride_ankles(f):
+    return {side: ((dx+49)/395,(885+dy-4-849)/395)
+            for side in ('l','r') for dx,dy in (pedal(f,side),)}
+
+
+def ticket(f,c):
+    x,y=grip(f,'OWEN')
+    S.box(c,x-3,y-8,110,64,'f4db9d',4)
+    S.label(c,'TICKET',x+52,y+16,15)
+    S.label(c,'"'$100'"',x+52,y+40,18)
+    S.oval(c,x,y,6,7,'edc09c')
+
+
+'''+s[i:]
+s=s.replace('def tree(c,x,y):','def tree(c,x,y,scale=1):\\n    c.save(); c.translate(x,y); c.scale(scale,scale); x=y=0').replace(\"S.oval(c,x+dx,y+dy,9,9,'dcb355')\",\"S.oval(c,x+dx,y+dy,9,9,'dcb355')\\n    c.restore()\")
+s=s.replace(\"gym_wait,(960,430,1.60)\",\"gym_wait,(1080,595,1.03)\").replace(\"GYM,(1180,685,1.75)\",\"GYM,(1180,700,1.75)\")
+a=s.index('poster =');b=s.index(\"shot('c01_n3'\",a);s=s[:a]+'''def campaign_poster(f,c):
+    sign(c,1262,745,'FREE PIZZA','PROBABLY.')
+    for side in ('l','r'):
+        x,y=grip(f,'KAI',side)
+        S.oval(c,x,y,8,9,'ab7755')
+
+holder = a('KAI',1262,965,motion_yaw=0,reach={'l':(-.35,-.67),'r':(.35,-.67)})
+shot('c01_n2','poster',gym_wait,(1090,614,1.13),(holder,),(campaign_poster,),grade='flash')
+'''+s[b:]
+s=s.replace(\"S.spinning_chair(c,x,1048)\",\"c.save()\\n    c.translate(x,0)\\n    c.scale(.86+.14*abs(math.cos(f.u*5.5)),1)\\n    S.spinning_chair(c,0,1048)\\n    c.restore()\").replace(\"face_yaw=lambda f: f.u*5.5,act='turn',duration=1\",\"face_path=lambda f: .68*math.sin(f.u*5.5),\\n        ll_path=lambda f: (.25*math.sin(f.u*5.5),0), rl_path=lambda f: (.25*math.sin(f.u*5.5),0)\")
+s=s.replace(\"grip(f,'CREW')\",\"grip(f,'JANITOR')\").replace(\"    S.oval(c,x-64,951,26,7,'ede0b9')\",\"\"\"    S.oval(c,x-76,956,63,14,'786a57','655744')
+    S.path(c,[(x-122,954),(x-99,951),(x-85,954)],'baa28a',3)
+    S.oval(c,x-64,950,34,9,'dfd2b7','87745b')
+    for dx in range(-24,25,8):
+        S.path(c,[(x-64,943),(x-64+dx,951)],'aa997d',2)\"\"\").replace(\"reach('CREW',1283\",\"reach('JANITOR',1283\")
+a=s.index(\"dex=reach\");b=s.index(\"shot('c02_n5','quarters'\",a);s=s[:a]+'''def ride_x(f):
+    return bike_x(f)-54
+
+ride = a('DEX',ride_x,849,motion_yaw=1.05,sit=True,nochair=True,
+         reach={'r':(.385,-.26),'l':(.356,-.28)},ankles_path=ride_ankles)
+shot('c02_n5',None,'street',(1190,729,1.4),(ride,),(moving_bike,))
+shot('c02_n5','ticket',STEPS,(1120,753,2.1),
+     (reach('OWEN',1015,950,1105,776),reach('DEX',1270,950,1201,810,side='l')),
+     (bike_shot,ticket))
+'''+s[b:]
+s=s.replace(\"a('CREW',1544,981\",\"a('FIREFIGHTER',1555,981\").replace(\"(1160,719,1.58)\",\"(1300,705,1.38)\").replace(\"1347,760,.45)\",\"1347,760,.45,glitter=True)\").replace(\"(1358,741,3.75),(),\",\"(1270,730,3.22),(reach('ROSIE',1209,913,1300,754,.19,glitter=True),),\")
+s=s.replace(\"1110,770,hard_hat=True,act='point',direction=-1\",\"1110,770,hard_hat=True,la=(-1.42,-.12),face=-.43\")
+a=s.index(\"shot('c02_n13','Zimmerman'\");b=s.index('# Viral fame',a);s=s[:a]+'''shot('c02_n13','Zimmerman',texastown,(835,584,1.27),
+     (a('CROWD',865,943,height=306,act='wave'),),grade='flash')
+shot('c02_n13','old',OFFICE,(1000,667,2.2),(crowned,),n=2)
+shot('c02_n14',None,skatepark,(1020,650,1.20),(a('OWEN',skateboard_x,966,face=.5,
+     ll=(-.13,.04),rl=(.15,-.03),la=(-.62,0),ra=(.71,0)),),(skateboard,))
+shot('c02_n14','candy',station,(1030,599,1.22),(a('OFFICER',721,853),a('OWEN',1105,976,crown='new')),
+     (station_counter,))
+shot('c02_n14','Christmas',christmas_office,(985,540,1.09),(a('OWEN',1430,969,face=-.51),))
+
+'''+s[b:];p.write_text(s)
+PY
+python3 gcore.py list | tail -3" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 89ms:
+ 89  291.31 c03_n11_country
+ 90  293.44 c03_n12_0
+ 91  296.61 c03_n12_one
+
+codex
+The cast and c02 set edits are in place. I’m now building the c03 inserts and checking the slide from both the park and office window so they show the same route.
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('msh_a.py');s=p.read_text();a=s.index('def tablet');b=s.index('\\n\\ndef truck',a);s=s[:a]+'''def tablet(c,x,y):
+    S.box(c,x-160,y+138,320,24,'60544e',6)
+    S.box(c,x-237,y-156,474,307,'202a39',18,'7a818a')
+    c.save()
+    c.rectangle(x-222,y-141,444,221)
+    c.clip()
+    c.translate(x-222,y-141)
+    c.scale(.58,.58)
+    c.translate(-642,-435)
+    S.office(c)
+    p=dict(sit=True,crown='new',motion_yaw=0,reach={'r':(.052,-.17)})
+    draw_char(c,CAST['OWEN'],1000,800,329,p)
+    costume(c,'OWEN',*head_geometry(1000,800,329,p),1000,800,329,p,behind=False)
+    desk_front(None,c)
+    desk_document(c,1024,746,'TOWN ORDINANCE',True)
+    S.path(c,[(1024,723),(1021,750)],'344066',5)
+    c.restore()
+    S.oval(c,x+133,y+11,36,34,'2e4057')
+    S.poly(c,[(x+123,y-7),(x+123,y+26),(x+150,y+11)],'fff4df')
+    S.label(c,'MAYOR TWELVE',x-91,y+119,21,'fff4df')
+    S.label(c,'12M views',x+144,y+119,22,'fff4df')
+'''+s[b:]
+a=s.index('    for x,y in ((648',s.index('def bowling'));b=s.index('\\n\\ndef skating',a);s=s[:a]+'''    bags=('746774','7d8383','9b857e','746f66','8b8066')
+    for j,(y,k) in enumerate(((720,.56),(803,.75),(897,.95),(1001,1.10))):
+        for i in range(7):
+            x=285+i*221+(45 if j%2 else 0)
+            c.save()
+            c.translate(x,y)
+            c.rotate((i%3-1)*.13)
+            c.scale(k,k)
+            S.oval(c,0,6,90,18,'a17358')
+            S.box(c,-83,-34,174,48,bags[(i+j)%len(bags)],19,'514b50')
+            S.oval(c,-61,-24,24,25,'29252e')
+            S.path(c,[(-71,-24),(-66,-26),(-61,-24)],'ecdcd9',2)
+            S.path(c,[(-58,-24),(-53,-26),(-48,-24)],'ecdcd9',2)
+            for d in (-18,9,36,63):
+                S.path(c,[(d+2,-30),(d,12)],'b1a394',2)
+            c.restore()
+'''+s[b:]
+a=s.index('def skating');b=s.index('\\n\\ndef parking',a);s=s[:a]+s[b:]
+i=s.index('# Viral fame')
+s=s[:i]+'''def tourists(c,f):
+    S.cityhall_steps(c)
+    rows=[]
+    for j in range(9):
+        feet=665+j*46
+        height=68+j*24
+        step=int(height*.51)
+        positions=tuple(x for x in range(90+(j%2)*40,1830,step)
+                        if not (j>=7 and 840<x<1020)
+                        and not (feet>805 and 1400<x<1590))
+        rows.append((feet,height,positions))
+    S.crowd_bank(c,734,rows)
+
+
+def dining_room(c,f):
+    S.interior(c,725,'dbc6a8','bda081','978474')
+    S.window(c,680,194,614,376)
+    for x in (258,1532):
+        S.box(c,x,337,133,173,'886054',5)
+        S.box(c,x+10,347,113,151,'efdfc2',4)
+        S.label(c,'MENU',x+66,381,19)
+        for y in (400,423,446,469):
+            S.path(c,[(x+29,y),(x+105,y)],'977e70',3)
+    for x in (503,1396):
+        S.path(c,[(x,0),(x,193)],'535260',5)
+        S.poly(c,[(x-43,234),(x-22,190),(x+22,190),(x+43,234)],'90605a')
+    S.table(c,1246,699,465,825,'a17c63')
+
+
+def dinner_guests(f,c):
+    S.table(c,654,790,632,971,'a67658')
+    S.poly(c,[(701,763),(1239,763),(1296,799),(643,799)],'dbc1a4')
+    for x,y in ((792,781),(960,784),(1094,781)):
+        S.oval(c,x,y,39,12,'fff0d4')
+        S.oval(c,x,y-2,24,7,'b5754b')
+    for who in ('CROWD','DORIS'):
+        x,y=grip(f,who)
+        S.path(c,[(x,y),(x+10,y-41)],'8c8d90',4)
+        S.oval(c,x+10,y-42,5,7,'b58355')
+    biscuit(c,1315,940,224,'sit',f.u,-1)
+
+
+def pajama_costume(f,c):
+    for who in ('CROWD','DORIS','CREW'):
+        x,hy,r=f.hands[who]['head']
+        yf=978
+        S.box(c,x-.66*r,hy+.91*r,1.32*r,2.31*r,'a2948e',7)
+        for d in (-.47,-.235,0,.235,.47):
+            S.path(c,[(x+d*r,hy+1.05*r),(x+d*r,hy+3.11*r)],'665f64',.07*r)
+        for d in (-.35,.35):
+            S.oval(c,x+d*r,yf-6,.36*r,.12*r,'857068','615451')
+    sign(c,1403,474,'PAJAMA DAY')
+
+
+def onesie(f,c):
+    x,y,r=f.hands['CROWD']['head']
+    color='938176'
+    for dx in (-.65,.65):
+        S.oval(c,x+dx*r,y-.85*r,.34*r,.34*r,color,'63554d')
+        S.oval(c,x+dx*r,y-.86*r,.17*r,.18*r,'b39b8a')
+    c.new_path()
+    c.arc(x,y,r*.98,math.pi*1.06,math.pi*1.94)
+    c.set_source_rgb(.60,.53,.48);c.set_line_width(.19*r);c.stroke()
+    S.box(c,x-.72*r,y+.88*r,1.44*r,2.35*r,color,9)
+    S.oval(c,x,y+2.17*r,.58*r,.87*r,'c3ab96')
+    S.poly(c,[(x-.18*r,y+1.03*r),(x+.18*r,y+1.03*r),(x+.09*r,y+1.35*r),
+              (x+.18*r,y+2.27*r),(x,y+2.46*r),(x-.18*r,y+2.27*r),(x-.09*r,y+1.35*r)],'51414a')
+    S.box(c,x+.21*r,y+1.51*r,.47*r,.28*r,'e9ddc7',3)
+    S.label(c,'MANAGER',x+.45*r,y+1.71*r,.107*r)
+
+
+def bank(c,f):
+    S.cityhall_steps(c)
+    S.box(c,654,247,607,98,'72625c',9)
+    S.label(c,'PINEWOOD BANK',952,314,45,'f6e6c5')
+
+
+def construction_workers(c,f):
+    rows=((793,123,(277,381,903,1087,1221,1380,1500,1610,1711)),
+          (887,186,(203,408,603,791,1028,1294,1529,1742)),
+          (983,248,(330,635,1117,1447,1680)))
+    for j,(yf,h,positions) in enumerate(rows):
+        for i,x in enumerate(positions):
+            worker=S.EXTRAS[(i+j)%len(S.EXTRAS)]
+            p={'face':(.38 if i%2 else -.42),'ra':(.74,.25) if i%3==0 else (.08,0)}
+            draw_char(c,worker,x,yf,h,p,f.t)
+            r=.15*h
+            hy=yf-.85*h
+            S.oval(c,x,hy-.78*r,.92*r,.43*r,'c8a353','806738')
+            S.box(c,x-r,hy-.80*r,2*r,.22*r,'e4c47d',3)
+
+
+def building_site(c,f):
+    S.river_park_day(c,stage=False,construction=True)
+    for x,y,scale in ((218,659,1.47),(1435,720,1.50)):
+        c.save();c.translate(x,y);c.scale(scale,scale)
+        crane(c,0,0)
+        c.restore()
+    construction_workers(c,f)
+
+
+'''+s[i:]
+s=s.replace(\"crowd_steps=set_variant(S.cityhall_steps,podium=True,crowd=True)\",\"crowd_steps= tourists\").replace(\"(727,700,1.3)\",\"(925,704,1.35)\")
+a=s.index(\"shot('c03_n5',None\");b=s.index(\"shot('c03_n6',None\",a);s=s[:a]+'''shot('c03_n5',None,dining_room,(1010,671,1.43),
+     (reach('CROWD',793,887,824,743,.35,sit=True),
+      reach('DORIS',1097,887,1064,744,-.35,sit=True,side='l',
+            reach_path=lambda f:{'r':(-.10,-.38),'l':(-.09,-.32)})),
+     (dinner_guests,))
+shot('c03_n5','Wednesday',STEPS,(1007,691,1.48),
+     (a('CROWD',770,978),a('DORIS',1035,978),a('CREW',1309,978)),(pajama_costume,))
+shot('c03_n5','bank',bank,(968,647,1.36),(a('CROWD',967,963),),(onesie,))
+guest=a('OWEN',485,858,face=.38,motion_yaw=.27,sit=True,nochair=True,
+        seat_contact=1,ankles={'l':(-.089,.028),'r':(.105,.028)},
+        reach={'l':(-.09,-.22),'r':(.105,-.22)})
+host=a('HOST',1400,812,face=-.56,sit=True,nochair=True)
+'''+s[b:]
+s=s.replace(\"('c03_n6',None,TV,(960,540,1)\",\"('c03_n6',None,TV,(890,652,1.21)\").replace(\"(531,608,1.98)\",\"(535,681,1.77)\").replace(\"(960,570,1.03)\",\"(919,637,1.15)\").replace(\"'hundred',PARK,(735,489,1.42)\",\"'hundred',PARK,(835,549,1.09)\")
+a=s.index('construction=(fx');b=s.index(\"shot('c03_n11','country'\",a);s=s[:a]+'''shot('c03_n11',None,building_site,(960,540,1))
+shot('c03_n11','cranes',building_site,(969,550,1.09))
+'''+s[b:]
+p.write_text(s)
+PY
+python3 -m py_compile gcore.py gprops.py isets.py msh_a.py
+python3 gcore.py list | tail -3" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 126ms:
+ 89  291.31 c03_n11_country
+ 90  293.44 c03_n12_0
+ 91  296.61 c03_n12_one
+
+exec
+/bin/bash -lc "cat >/tmp/mayor_fix1_qa.py <<'PY'
+import gcore as g
+from PIL import Image, ImageDraw
+from multiprocessing import Pool
+g.load_shots()
+batches=((2,5,7,8,9,10,11,12,16),(20,21,30,31,40,41,42,49,52,54,56,57,58),
+         (61,62,66,67,69,70,71,72,73,75,76,77,81,82,83,87,88))
+def batch(items):
+    number,ids=items
+    for page in range(0,len(ids),6):
+        group=ids[page:page+6]
+        sheet=Image.new('RGB',(1600,475*((len(group)+1)//2)),'white')
+        for j,i in enumerate(group):
+            t=g.SHOTS[i][0]; end=g.SHOTS[i+1][0]
+            im=g.render_frame(t+.55*(end-t)).resize((800,450))
+            x,y=(j%2)*800,(j//2)*475
+            sheet.paste(im,(x,y))
+            ImageDraw.Draw(sheet).text((x+8,y+452),g.SHOTS[i][2],fill='black')
+        sheet.save(f'/tmp/mayor_fix{number}_{page//6}.jpg',quality=91)
+with Pool(3) as p:
+    p.map(batch,enumerate(batches,1))
+PY
+PYTHONPATH=. python3 /tmp/mayor_fix1_qa.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ exited 1 in 106ms:
+Traceback (most recent call last):
+  File "/tmp/mayor_fix1_qa.py", line 19, in <module>
+    with Pool(3) as p:
+         ~~~~^^^
+  File "/usr/lib/python3.14/multiprocessing/context.py", line 119, in Pool
+    return Pool(processes, initializer, initargs, maxtasksperchild,
+                context=self.get_context())
+  File "/usr/lib/python3.14/multiprocessing/pool.py", line 215, in __init__
+    self._repopulate_pool()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/multiprocessing/pool.py", line 306, in _repopulate_pool
+    return self._repopulate_pool_static(self._ctx, self.Process,
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                                        self._processes,
+                                        ^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+                                        self._maxtasksperchild,
+                                        ^^^^^^^^^^^^^^^^^^^^^^^
+                                        self._wrap_exception)
+                                        ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/pool.py", line 329, in _repopulate_pool_static
+    w.start()
+    ~~~~~~~^^
+  File "/usr/lib/python3.14/multiprocessing/process.py", line 121, in start
+    self._popen = self._Popen(self)
+                  ~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/context.py", line 306, in _Popen
+    return Popen(process_obj)
+  File "/usr/lib/python3.14/multiprocessing/popen_forkserver.py", line 35, in __init__
+    super().__init__(process_obj)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/popen_fork.py", line 20, in __init__
+    self._launch(process_obj)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/popen_forkserver.py", line 51, in _launch
+    self.sentinel, w = forkserver.connect_to_new_process(self._fds)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/forkserver.py", line 89, in connect_to_new_process
+    self.ensure_running()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/multiprocessing/forkserver.py", line 167, in ensure_running
+    listener.bind(address)
+    ~~~~~~~~~~~~~^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+exec
+/bin/bash -lc "python3 gcore.py list | awk '("'$1>=17&&$1<=60)||($1>=70&&$1<=90)'"'; git diff --check; ls /tmp/mayor_fix[123]_*.jpg" in /home/rasul/Desktop/Animations/longform25/mayor
+ exited 2 in 46ms:
+ 17   50.05 c02_n1_0
+ 18   52.26 c02_n2_0
+ 19   56.44 c02_n2_chair
+ 20   57.36 c02_n2_spin
+ 21   60.79 c02_n2_cleans
+ 22   63.91 c02_n3_0
+ 23   67.45 c02_n3_stack
+ 24   69.02 c02_n3_sign
+ 25   73.38 c02_n3_smiley
+ 26   78.12 c02_n4_0
+ 27   79.26 c02_n4_Pizza
+ 28   82.33 c02_n4_second
+ 29   85.78 c02_kai1_0
+ 30   87.62 c02_n5_0
+ 31   94.54 c02_n5_ticket
+ 32   97.56 c02_n5_quarters
+ 33   99.77 c02_n5_lunch
+ 34  100.73 c02_n6_0
+ 35  104.47 c02_n6_dishes
+ 36  105.48 c02_owen1_0
+ 37  107.69 c02_mom1_0
+ 38  110.25 c02_n7_0
+ 39  116.66 c02_n7_bell
+ 40  118.83 c02_n7_firemen
+ 41  122.64 c02_n8_0
+ 42  129.02 c02_n8_glitter
+ 43  134.25 c02_n8_meeting
+ 44  135.39 c02_n9_0
+ 45  138.55 c02_n9_chair
+ 46  141.23 c02_kai2_0
+ 47  143.80 c02_n10_0
+ 48  146.00 c02_n11_0
+ 49  149.67 c02_n11_pipes
+ 50  154.91 c02_n11_dinner
+ 51  157.66 c02_dad1_0
+ 52  160.23 c02_n12_0
+ 53  162.07 c02_n13_0
+ 54  169.38 c02_n13_Zimmerman
+ 55  175.35 c02_n13_old
+ 56  177.00 c02_n14_0
+ 57  180.87 c02_n14_candy
+ 58  184.81 c02_n14_Christmas
+ 59  189.51 c03_n1_0
+ 60  191.72 c03_n2_0
+ 70  226.69 c03_n5_0
+ 71  230.66 c03_n5_Wednesday
+ 72  234.05 c03_n5_bank
+ 73  237.26 c03_n6_0
+ 74  240.47 c03_n6_host
+ 75  243.47 c03_owen2_0
+ 76  246.04 c03_n7_0
+ 77  248.09 c03_n7_hundred
+ 78  255.35 c03_n7_Fest
+ 79  256.24 c03_n8_0
+ 80  263.86 c03_n8_haircut
+ 81  264.99 c03_n9_0
+ 82  271.47 c03_n9_river
+ 83  273.38 c03_owen3_0
+ 84  274.86 c03_n10_0
+ 85  279.91 c03_n10_river
+ 86  284.07 c03_n10_smiley
+ 87  285.42 c03_n11_0
+ 88  288.72 c03_n11_cranes
+ 89  291.31 c03_n11_country
+ 90  293.44 c03_n12_0
+ls: cannot access '/tmp/mayor_fix[123]_*.jpg': No such file or directory
+
+exec
+/bin/bash -lc "sed -i 's/from multiprocessing import Pool/from multiprocessing import get_context/; s/with Pool(3)/with get_context(\"fork\").Pool(3)/' /tmp/mayor_fix1_qa.py
+PYTHONPATH=. python3 /tmp/mayor_fix1_qa.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 5496ms:
+exec
+/bin/bash -lc "rg -A44 '"'^def street'"\\(' sets.py; ls /tmp/mayor_fix[123]_*.jpg; rg -A26 '"'^def office_slide'"' isets.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 0ms:
+def street(c, w, h):
+    g = cairo.LinearGradient(0, 0, 0, 700); g.add_color_stop_rgb(0, *C("9ec4dc")); g.add_color_stop_rgb(1, *C("e8e0c8")); c.rectangle(0, 0, w, 800); c.set_source(g); c.fill()
+    for k, (x, y, s_) in enumerate(((250, 150, 1), (900, 110, .8), (1700, 170, 1.1), (2200, 90, .7))):
+        for dx, dy, r_ in ((0, 0, 50), (55, -20, 60), (115, 0, 48), (60, 18, 50)): c.new_path(); c.arc(x + dx * s_, y + dy * s_, r_ * s_, 0, 7); fill(c, C("f6f4ee"))
+    r = random.Random(12)
+    for k in range(7):                                       # houses with porches, fences, trees
+        x = -60 + k * 380; hw = 320; hh = r.uniform(300, 360); col = C(["d8a878", "a8b8c8", "e8d0a8", "b8c8a8", "d8b0b0", "c8c0d8", "e0c890"][k])
+        roof = C(["8a4a3a", "4a5a6a", "6a4a3a", "5a6a4a", "7a3a3a", "4a4a6a", "8a5a2a"][k])
+        c.rectangle(x, 820 - hh, hw, hh); fill(c, col)
+        c.new_path(); c.move_to(x - 30, 820 - hh); c.line_to(x + hw / 2, 820 - hh - 150); c.line_to(x + hw + 30, 820 - hh); fill(c, roof)
+        c.rectangle(x + 130, 820 - 150, 64, 150); fill(c, C(["3a6ab0", "b04a3a", "2a7a5a", "e0b040", "3a3a4a", "6a3a8a", "3a8a9a"][k]))
+        c.new_path(); c.arc(x + 182, 820 - 75, 5, 0, 7); fill(c, C("e8c860"))
+        for wx in (x + 30, x + 230):
+            c.rectangle(wx, 820 - hh + 60, 64, 76); fill(c, C("d8e8f0")); line(c, [(wx + 32, 820 - hh + 60), (wx + 32, 820 - hh + 136)], C("f4f4f4"), 5)
+            c.rectangle(wx - 6, 820 - hh + 136, 76, 8); fill(c, C("f4f4f4"))
+        c.rectangle(x + 230, 820 - hh - 120, 34, 70); fill(c, mix(roof, (0, 0, 0), .2))
+        for fx in range(int(x), int(x + hw + 60), 26): c.rectangle(fx, 760, 14, 70); fill(c, C("f4f2ea"))      # picket fence
+        line(c, [(x, 780), (x + hw + 60, 780)], C("f4f2ea"), 8)
+        if k % 2: c.new_path(); c.arc(x + hw + 40, 640, 90, 0, 7); fill(c, C("5a8a4a")); c.rectangle(x + hw + 30, 700, 22, 130); fill(c, C("6a4a2a"))
+    c.rectangle(0, 830, w, 260); fill(c, C("b8b4a8"))                         # sidewalk
+    for x in range(0, w, 160): line(c, [(x, 830), (x - 40, 1090)], C("9a968a"), 3)
+    c.rectangle(0, 1090, w, 30); fill(c, C("8a8478")); c.rectangle(0, 1120, w, h - 1120); fill(c, C("4a4a52"))   # kerb + road
+    for x in range(40, w, 260): c.rectangle(x, 1230, 140, 14); fill(c, C("e8e0b0"))
+    for x, col in ((420, "e8c84a"), (1900, "c84a3a")):                          # mailbox, hydrant
+        c.rectangle(x, 860, 14, 110); fill(c, C("5a5a60")); c.new_path(); rrect(c, x - 30, 820, 74, 50, 18); fill(c, C(col))
+    c.new_path(); rrect(c, 1300, 900, 44, 80, 12); fill(c, C("c83a3a")); c.rectangle(1290, 925, 64, 14); fill(c, C("a82a2a"))      # hydrant
+    for bx in (760, 2120):                                                       # bushes
+        for dx, r_ in ((-60, 60), (0, 80), (70, 62)): c.new_path(); c.arc(bx + dx, 830 - r_ * .5, r_, 0, 7); fill(c, C("4a7a44"))
+
+
+# ------------------------------------------------------------------ SCHOOL GATE (exterior)
+def school_gate(c, w, h):
+    g = cairo.LinearGradient(0, 0, 0, 700); g.add_color_stop_rgb(0, *C("a8c8dc")); g.add_color_stop_rgb(1, *C("f0e4c8")); c.rectangle(0, 0, w, 900); c.set_source(g); c.fill()
+    c.rectangle(250, 260, 1900, 560); fill(c, C("b85a48"))                       # brick school
+    for y in range(260, 820, 22):
+        for x in range(250 + (11 if (y // 22) % 2 else 0), 2150, 44): c.rectangle(x, y, 42, 20); c.set_source_rgba(0, 0, 0, .06 if (x + y) % 3 else .12); c.fill()
+    c.rectangle(230, 230, 1940, 40); fill(c, C("e8e0d0"))
+    c.rectangle(950, 120, 500, 140); fill(c, C("e8e0d0")); font(c, 54); text(c, "MAPLE HIGH", 1050, 210, C("3a4a6a"))
+    _clock(c, 1200, 70 + 120, 0, (8, 0)) if False else None
+    for x in range(330, 2100, 240):
+        if 1080 < x < 1320: continue
+        for y in (330, 560): c.rectangle(x, y, 140, 160); fill(c, C("c8dce8")); line(c, [(x + 70, y), (x + 70, y + 160)], C("f4f4f4"), 6); c.rectangle(x - 8, y + 160, 156, 10); fill(c, C("e8e0d0"))
+    c.rectangle(1100, 500, 200, 320); fill(c, C("3a5a8a")); line(c, [(1200, 500), (1200, 820)], C("2a3a5a"), 6)
+    c.rectangle(0, 820, w, h); fill(c, C("9a9a90"))
+    for x in range(0, w, 150): line(c, [(x, 820), (x - 60, h)], C("8a8a80"), 3)
+/tmp/mayor_fix1_0.jpg
+/tmp/mayor_fix1_1.jpg
+/tmp/mayor_fix2_0.jpg
+/tmp/mayor_fix2_1.jpg
+/tmp/mayor_fix2_2.jpg
+/tmp/mayor_fix3_0.jpg
+/tmp/mayor_fix3_1.jpg
+/tmp/mayor_fix3_2.jpg
+def office_slide(c):
+    office_art(c, roof_slide=True)
+
+
+def arch_window(c, x, y, w, h, glass="6b90a4"):
+    box(c, x-9, y-9, w+18, h+17, CREAM, w*.46)
+    box(c, x, y, w, h, glass, w*.46)
+    path(c, [(x+w/2, y+6), (x+w/2, y+h-5)], CREAM, 4)
+    path(c, [(x+4, y+h*.46), (x+w-4, y+h*.46)], CREAM, 4)
+    box(c, x-14, y+h-3, w+28, 10, CREAM, 2)
+
+
+def steps(c, x, y, w, n, rise=21):
+    for i in range(n):
+        box(c, x-i*23, y+i*rise, w+i*46, rise, ("c4b395", "eee0c8")[i%2], 2)
+
+
+def fountain(c, x, y):
+    oval(c, x, y, 155, 36, "a79a8c")
+    oval(c, x, y-21, 153, 41, "d7cbba")
+    oval(c, x, y-24, 130, 29, "72b7cf")
+    box(c, x-16, y-106, 32, 77, "d0c4ad", 4)
+    oval(c, x, y-109, 57, 17, "e7d5bb")
+    oval(c, x, y-111, 45, 10, SKY)
+    for dx in (-35, -19, 19, 35):
+        path(c, [(x, y-120), (x+dx*.65, y-149), (x+dx, y-116)], "acf0f3", 4)
+    for dx in (-120, -70, 70, 120):
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('gprops.py');s=p.read_text();a=s.index('    c.save()',s.index('def jacket'));b=s.index('\\n\\ndef uniform',a);block=s[a:b];block=block.replace('    c.save()\\n    c.translate(x, top)\\n    c.scale(h, h)','''    def panel(points, fill):
+        isets.poly(c,[(x+u*h,top+v*h) for u,v in points],fill)
+
+    def detail(u,v,radius,fill):
+        isets.oval(c,x+u*h,top+v*h,radius*h,radius*h,fill)''').replace('isets.poly(c,','panel(').replace('        panel([(x+u*h,top+v*h) for u,v in points],fill)','        isets.poly(c,[(x+u*h,top+v*h) for u,v in points],fill)').replace('isets.oval(c,0,.057,.014,.014,\"a64d43\")','detail(0,.057,.014,\"a64d43\")').replace('isets.oval(c,.013,y,.009,.009,\"322c2e\")','detail(.013,y,.009,\"322c2e\")').replace('    c.restore()','');s=s[:a]+block+s[b:];p.write_text(s)
+p=Path('msh_a.py');s=p.read_text().replace('HT, CAST, draw_char','HT, CAST, Ch, SETS, draw_char')
+s=s.replace(\"sign(c,1262,745\",\"sign(c,1262,773\").replace(\"(-.35,-.67),'r':(.35,-.67)\",\"(-.35,-.58),'r':(.35,-.58)\")
+i=s.index('def bike_x');s=s[:i]+'''def sidewalk(c,f):
+    SETS['street'](c,1920,1350)
+    S.box(c,1286,896,83,88,'b8b4a8',1)
+    S.path(c,[(1280,830),(1240,1090)],'9a968a',3)
+
+
+'''+s[i:]
+s=s.replace(\"None,'street',(1190,729,1.4),(ride,\",\"None,sidewalk,(1190,729,1.4),(ride,\")
+s=s.replace(\"1201,810,side='l'\",\"1213,806,side='l'\")
+s=s.replace(\"    S.oval(c,x,y,6,7,'edc09c')\",\"    S.oval(c,x,y,6,7,'edc09c')\\n    dx,dy=grip(f,'DEX','l')\\n    S.oval(c,dx,dy,7,8,'d3a280')\")
+s=s.replace(\"    sign(c,1204,794,'BRIAN ZIMMERMAN','1983')\",\"    S.path(c,[(1134,848),(1134,930),(1277,930),(1277,848)],'78654f',8)\\n    sign(c,1204,794,'BRIAN ZIMMERMAN','1983')\").replace(\"    sign(c,1111,621,'PINEWOOD SKATE PARK')\",\"    S.path(c,[(1015,664),(1015,735),(1207,735),(1207,665)],'626562',7)\\n    sign(c,1111,621,'SKATE PARK')\")
+s=s.replace(\"S.label(c,'CANDY',1370,531,21,'fff4d3')\",\"S.label(c,'CANDY',1370,389,25,'fff4d3')\").replace(\"'PINEWOOD POLICE',828,344,28)\",\"'PINEWOOD POLICE',828,344,28,'f1e1c8')\")
+s=s.replace(\"S.box(c,x-.66*r,hy+.91*r\",\"S.box(c,x-.66*r,hy+.91*r\")
+a=s.index('        for d in (-.35,.35):',s.index('def pajama_costume'));b=s.index(\"    sign(c,1403\",a)
+s=s[:a]+'''        for side in (-1,1):
+            sx=x+side*.57*r
+            for dx in (-.11,.11):
+                S.path(c,[(sx+dx*r,yf-2.19*r),(sx+dx*r,yf-.33*r)],'817478',.065*r)
+'''+s[b:]
+s=s.replace(\"def onesie(f,c):\",\"PAJAMAS = Ch('CROWD','a2948e',pants='ab9e98',shoes='857068')\\nONESIE = Ch('CROWD','938176',pants='938176',shoes='877568')\\n\\ndef onesie(f,c):\")
+s=s.replace(\"a('CROWD',770,978),a('DORIS',1035,978),a('CREW',1309,978)\",\"a('CROWD',770,978,wardrobe=PAJAMAS),a('DORIS',1035,978,wardrobe=PAJAMAS),a('CREW',1309,978,wardrobe=PAJAMAS)\").replace(\"(968,647,1.36),(a('CROWD',967,963),)\",\"(968,615,1.32),(a('CROWD',967,963,wardrobe=ONESIE),)\")
+s=s.replace(\"guest=a('OWEN',485,858\",\"guest=a('OWEN',485,849\").replace(\"(-.089,.028),'r':(.105,.028)\",\"(-.089,.056),'r':(.105,.056)\")
+s=s.replace(\"reach('CROWD',793,887,824,743,.35,sit=True)\",\"reach('CROWD',793,887,823,717,.35,sit=True)\").replace(\"'r':(-.10,-.38),'l':(-.09,-.32)\",\"'r':(-.025,-.45),'l':(-.09,-.30)\")
+p.write_text(s)
+p=Path('isets.py');s=p.read_text();s=s.replace('    box(c, 236, 753, 507, 77, \"aa6d72\", 22)','''    box(c, 236, 753, 507, 77, \"aa6d72\", 22)
+    poly(c,[(279,742),(696,742),(719,770),(255,770)],\"bc8184\")
+    path(c,[(266,772),(705,772)],\"795257\",4)
+    path(c,[(280,767),(429,767),(454,773),(512,773),(539,767),(695,767)],\"e0a3a0\",3)''');s=s.replace('        if not storm:\\n            tent(c,989,685,161)','        if not storm and not slide:\\n            tent(c,989,685,161)');s=s.replace('        river_stage(c, lines, storm)','''        if slide:
+            c.save()
+            c.translate(730,77)
+            c.scale(.61,.90)
+            river_stage(c,lines,storm)
+            c.restore()
+        else:
+            river_stage(c,lines,storm)''');p.write_text(s)
+PY
+python3 -m py_compile isets.py msh_a.py gprops.py gcore.py
+PYTHONPATH=. python3 /tmp/mayor_fix1_qa.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 5269ms:
+exec
+/bin/bash -lc "stat -c '%n %y' /tmp/mayor_fix[123]_*.jpg; git diff --check; rg -n 'roof_slide\\(' --glob '*.py' | head -12" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 0ms:
+/tmp/mayor_fix1_0.jpg 2026-12-10 11:14:03.712730558 +0400
+/tmp/mayor_fix1_1.jpg 2026-12-10 11:14:04.629735796 +0400
+/tmp/mayor_fix2_0.jpg 2026-12-10 11:14:03.912731700 +0400
+/tmp/mayor_fix2_1.jpg 2026-12-10 11:14:05.434740393 +0400
+/tmp/mayor_fix2_2.jpg 2026-12-10 11:14:05.662741696 +0400
+/tmp/mayor_fix3_0.jpg 2026-12-10 11:14:04.089732711 +0400
+/tmp/mayor_fix3_1.jpg 2026-12-10 11:14:05.907743095 +0400
+/tmp/mayor_fix3_2.jpg 2026-12-10 11:14:06.784748104 +0400
+isets.py:195:        draw_roof_slide(c)
+isets.py:786:def draw_roof_slide(c, construction=False):
+isets.py:962:        draw_roof_slide(c, construction)
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('msh_a.py');s=p.read_text().replace(\"def bike(c, x, y, color='a74940'):\",\"def bike(c, x, y, color='a74940', roll=0):\").replace(\"angle = i*math.tau/12\",\"angle = i*math.tau/12+roll\")
+s=s.replace(\"    S.box(c,1286,896,83,88,'b8b4a8',1)\\n    S.path(c,[(1280,830),(1240,1090)],'9a968a',3)\",\"    c.set_source_rgb(*S.C('b8b4a8'))\\n    c.rectangle(1287,896,81,88)\\n    c.fill()\")
+s=s.replace(\"    bike(c,0,0)\\n    c.restore()\",\"    bike(c,0,0,roll=(x-990)/58)\\n    S.path(c,[(69,-155),(84,-170),(94,-169)],'273243',5)\\n    c.restore()\\n    S.oval(c,x,945,157,9,'a4a094',None) if False else None\")
+s=s.replace(\"    S.oval(c,x,945,157,9,'a4a094',None) if False else None\\n\",\"\")
+s=s.replace(\"reach={'r':(.385,-.26),'l':(.356,-.28)}\",\"reach={'r':(.385,-.26),'l':(.431,-.29)}\")
+s=s.replace(\"S.path(c,[(x,y-78),(x,y),(x-64,951)],'83684a',8)\",\"top_x=x+(64*74)/(951-y)\\n    S.path(c,[(top_x,y-74),(x-64,951)],'83684a',8)\")
+s=s.replace(\"    S.cityhall_steps(c)\\n    rows=[]\",\"    S.cityhall_steps(c)\\n    S.box(c,-3,970,1927,120,'777981',1)\\n    S.path(c,[(0,969),(1920,969)],'b0a798',8)\\n    for x in range(35,1920,185):\\n        S.path(c,[(x,1045),(x+82,1045)],'d8cb9f',6)\\n    rows=[]\")
+s=s.replace(\"folder=a('GRIMSBY',1255,937,face=-.47,hold='book')\",\"\"\"folder=a('GRIMSBY',1255,937,face=-.45,motion_yaw=-.29,
+         reach={'l':(-.22,-.48),'r':(-.045,-.43)})
+
+def river_folder(f,c):
+    x,y=grip(f,'GRIMSBY','l')
+    S.poly(c,[(x-20,y-54),(x+25,y-54),(x+37,y-44),(x+103,y-44),
+              (x+97,y+40),(x-20,y+37)],'c69a60','816344')
+    S.label(c,'RIVER LEVEE',x+39,y-3,13)
+    for hand in ('l','r'):
+        px,py=grip(f,'GRIMSBY',hand)
+        S.oval(c,px,py,9,10,'dcb596')
+\"\"\").replace(\"(crowned,folder))\",\"(crowned,folder),(river_folder,))\").replace(\"(dict(crowned,emo='neutral'),folder))\",\"(dict(crowned,emo='neutral'),folder),(river_folder,))\")
+s=s.replace(\"motion_yaw=.27,sit=True,nochair=True,\\n        seat_contact=1\",\"motion_yaw=.56,sit=True,nochair=True,\\n        seat_contact=.61\").replace(\"reach={'l':(-.09,-.22),'r':(.105,-.22)}\",\"reach={'l':(-.09,-.22),'r':(.105,-.205)}\")
+s=s.replace(\"shot('c01_n4',None,GYM,(960,750,2.55)\",\"shot('c01_n4',None,GYM,(960,743,2.33)\")
+s=s.replace(\"S.label(c,'CANDY',1370,389,25,'fff4d3')\",\"S.box(c,1275,344,190,35,'a33f38',5)\\n    S.label(c,'CANDY',1370,371,24,'fff4d3')\")
+s=s.replace(\"            S.oval(c,x+dx,y-3,\",\"            S.oval(c,x+dx,y-3,\")
+p.write_text(s)
+PY
+python3 -m py_compile gcore.py gprops.py isets.py msh_a.py
+git diff --check
+PYTHONPATH=. python3 /tmp/mayor_fix1_qa.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 5274ms:
+exec
+/bin/bash -lc "ls msh_*.py; ls out | tail -20; git status --short | head -25; rg -n 'def jacket|panel\\(' gprops.py | head -12" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 0ms:
+msh_a.py
+c01_final.jpg
+c01_round1.jpg
+c01_round2.jpg
+c02_final.jpg
+c02_round1.jpg
+c02_round2.jpg
+c03_final.jpg
+c03_round1.jpg
+c03_round2.jpg
+env.json
+glasses_test.jpg
+global.json
+sets1.jpg
+storm_sandbags.jpg
+words.json
+ M NOTES.md
+ M gcore.py
+ M gprops.py
+ M isets.py
+ M report_sets_fix1.txt
+ M vo/_cj.json
+ M vo/_cr.json
+ M vo/queue.log
+?? codex_cast.log
+?? codex_cast_prompt.txt
+?? codex_sets_fix1b.log
+?? codex_sets_fix1b.txt
+?? codex_shots_fix1.log
+?? codex_shots_fix1.txt
+?? msh_a.py
+?? report_cast.txt
+?? vo/check.json
+?? vo/check.txt
+?? vo/jobs_17.json
+?? vo/jobs_27.json
+?? vo/run2.log
+171:def jacket(c, x, top, h, color, bow=False):
+172:    def panel(points, fill):
+177:    panel([(-.105,.017),(-.07,-.016),(.07,-.016),(.105,.017),
+179:    panel([(-.064,0),(.064,0),(0,.218)],"eee5d3")
+181:        panel([(side*.066,-.013),(side*.10,.09),(side*.065,.116),
+185:            panel([(0,.057),(side*.047,.03),(side*.047,.084)],"752f2d")
+188:        panel([(-.018,.027),(.018,.027),(.008,.061),(.023,.16),
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('gcore.py');s=p.read_text().replace('    mouths = {}','    mouths = {}\\n    bubble_sides = {}').replace('        mouths[who] = I._rotate_at','        if p.get(\"bubble_side\"):\\n            bubble_sides[who] = p[\"bubble_side\"]\\n        mouths[who] = I._rotate_at').replace('            bx = clamp(sx + (410 if sx < W * .55 else -410), 330, W - 330); by = clamp(sy - 195, 95, H * .45)','            side = bubble_sides.get(l[\"who\"], 1 if sx < W * .55 else -1)\\n            bx = clamp(sx + 410 * side, 330, W - 330)\\n            by = clamp(sy - 195, 95, H * .45)');p.write_text(s)
+p=Path('msh_a.py');s=p.read_text();a=s.index(\"    x,y=grip(f,'GRIMSBY','l')\", s.index('def river_folder'));b=s.index(\"shot('c03_n9'\",a);s=s[:a]+'''    lx,ly=grip(f,'GRIMSBY','l')
+    rx,ry=grip(f,'GRIMSBY','r')
+    S.poly(c,[(lx,ly-51),(lx+32,ly-51),(lx+42,ly-43),(rx+2,ly-43),
+              (rx+2,ry+24),(lx,ry+24)],'c69a60','816344')
+    S.label(c,'LEVEE',.5*(lx+rx),ly-13,16)
+    for x,y in ((lx,ly),(rx,ry)):
+        S.oval(c,x,y,8,9,'dcb596')
+
+'''+s[b:];s=s.replace(\"dict(crowned,emo='neutral'),folder\",\"dict(crowned,emo='neutral',bubble_side=-1),folder\");p.write_text(s)
+PY
+python3 -m py_compile gcore.py gprops.py isets.py msh_a.py
+git diff --check
+python3 gcore.py list | tail -1
+git diff --exit-code -- lines.py" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 116ms:
+ 91  296.61 c03_n12_one
+
+codex
+The enlarged pass caught two issues in the revised art: the jacket covered Grimsby’s folder, and the festival stage overlapped the slide exit. I corrected both and am rendering the final sheets now.
+exec
+/bin/bash -lc 'python3 gcore.py sheet 0 17 out/c01_fix1.jpg .55' in /home/rasul/Desktop/Animations/longform25/mayor
+exec
+/bin/bash -lc 'python3 gcore.py sheet 17 59 out/c02_fix1.jpg .55' in /home/rasul/Desktop/Animations/longform25/mayor
+exec
+/bin/bash -lc 'python3 gcore.py sheet 59 92 out/c03_fix1.jpg .55' in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 5705ms:
+ succeeded in 10186ms:
+exec
+/bin/bash -lc "python3 - <<'PY'
+import gcore as g, isets as s
+from PIL import Image,ImageDraw
+g.load_shots()
+sh=Image.new('RGB',(1600,1425),'white')
+cells=[(20,.18),(20,.87),(30,.16),(30,.86),(82,.55),(83,.55)]
+for j,(i,p) in enumerate(cells):
+ a=g.SHOTS[i][0]; b=g.SHOTS[i+1][0]
+ x,y=j%2*800,j//2*475
+ sh.paste(g.render_frame(a+(b-a)*p).resize((800,450)),(x,y))
+ ImageDraw.Draw(sh).text((x+5,y+452),g.SHOTS[i][2]+' '+str(p),fill='black')
+sh.save('/tmp/mayor_fix1_motion.jpg',quality=93)
+variants=Image.new('RGB',(1600,900))
+for j,(draw,opts) in enumerate(((s.office_slide,{}),(s.river_park_day,{}),(s.river_park_storm,{}),(s.river_park_storm,dict(slide=False,sandbags=True,t=.29)))):
+ sf=g.surf(1920,1080); draw(g.cairo.Context(sf),**opts)
+ variants.paste(g.to_pil(sf).resize((800,450)),(j%2*800,j//2*450))
+variants.save('/tmp/mayor_fix1_slide_sets.jpg',quality=92)
+PY" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 11917ms:
+ succeeded in 1798ms:
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('isets.py');s=p.read_text().replace('        slide_city_hall(c,night)\\n        draw_roof_slide(c)','''        slide_city_hall(c,night)
+        poly(c,[(924,650),(1520,640),(1520,930),(1060,889)],
+             \"77857a\" if night else \"b8bb87\")
+        slide_pool(c,night)
+        draw_roof_slide(c)''')
+i=s.index('def park(');s=s[:i]+'''def slide_pool(c, storm=False):
+    oval(c,1342,798,172,43,\"575f6e\" if storm else \"89a898\")
+    oval(c,1342,790,167,42,\"8996a0\" if storm else CREAM)
+    oval(c,1342,789,151,33,\"537686\" if storm else \"85c9df\")
+
+
+'''+s[i:];s=s.replace('        oval(c,1342,798,172,43,\"575f6e\" if storm else \"89a898\")\\n        oval(c,1342,790,167,42,\"8996a0\" if storm else CREAM)\\n        oval(c,1342,789,151,33,\"537686\" if storm else \"85c9df\")','        slide_pool(c,storm)').replace('    if stage:\\n        if slide:\\n            c.save()\\n            c.translate(730,77)\\n            c.scale(.61,.90)\\n            river_stage(c,lines,storm)\\n            c.restore()\\n        else:\\n            river_stage(c,lines,storm)','    if stage:\\n        c.save()\\n        c.translate(730,77)\\n        c.scale(.61,.90)\\n        river_stage(c,lines,storm)\\n        c.restore()')
+s=s.replace('def river_crowd(c, seed=81):','def river_crowd(c, seed=81, clear_pool=False):').replace('(753, 83, (1218, 1262, 1305, 1346, 1393, 1442, 1494, 1541, 1589, 1635, 1682, 1728, 1776)),','''(753, 83, ((1541,1589,1635,1682,1728,1776) if clear_pool else
+                   (1218,1262,1305,1346,1393,1442,1494,1541,1589,1635,1682,1728,1776))),''').replace('(807, 132, (1250, 1325, 1400, 1475, 1550, 1625, 1700, 1775)),','''(807,132,((1550,1625,1700,1775) if clear_pool else
+                  (1250,1325,1400,1475,1550,1625,1700,1775))),''').replace('        river_crowd(c, seed)','        river_crowd(c, seed, clear_pool=slide)')
+p.write_text(s)
+p=Path('msh_a.py');s=p.read_text().replace('    c.save();c.translate(x,945);c.scale(1.25,1.25)','    for d in (-119,119):\\n        S.oval(c,x+d,946,33,6,\"979386\")\\n    c.save();c.translate(x,945);c.scale(1.25,1.25)');p.write_text(s)
+PY
+python3 -m py_compile gcore.py gprops.py isets.py msh_a.py
+git diff --check" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 33ms:
+exec
+/bin/bash -lc 'python3 gcore.py sheet 17 59 out/c02_fix1.jpg .55' in /home/rasul/Desktop/Animations/longform25/mayor
+exec
+/bin/bash -lc 'python3 gcore.py sheet 59 92 out/c03_fix1.jpg .55' in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 8800ms:
+ succeeded in 9770ms:
+exec
+/bin/bash -lc "python3 - <<'PY'
+from PIL import Image
+import gcore as g, isets as s
+g.load_shots()
+assert len(g.SHOTS)==92 and all(a[0]<b[0] for a,b in zip(g.SHOTS,g.SHOTS[1:]))
+assert all(l['id'] in {v[1]['lid'] for v in g.SHOTS} for l in g.G['lines'] if l['ch']<'c04')
+sh=Image.new('RGB',(1600,900))
+variants=((s.office_slide,{}),(s.river_park_day,{}),(s.river_park_storm,{}),(s.river_park_storm,dict(slide=False,sandbags=True,t=.29)))
+for i,(draw,kw) in enumerate(variants):
+ sf=g.surf(1920,1080);draw(g.cairo.Context(sf),**kw)
+ sh.paste(g.to_pil(sf).resize((800,450)),(i%2*800,i//2*450))
+sh.save('/tmp/mayor_fix1_slide_sets.jpg',quality=90)
+for c in ('c01','c02','c03'):
+ im=Image.open(f'out/{c}_fix1.jpg')
+ assert im.width==1600
+ print(c,im.size)
+PY" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 297ms:
+c01 (1600, 1225)
+c02 (1600, 2695)
+c03 (1600, 2205)
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from PIL import Image
+for c in ('c01','c02','c03'):
+ im=Image.open(f'out/{c}_fix1.jpg'); im.thumbnail((830,1500)); im.save(f'/tmp/mayor-final-{c}.jpg')
+PY" in /home/rasul/Desktop/Animations/longform25/mayor
+ succeeded in 66ms:
+codex
+Revised c01–c03 against your QA notes and rerendered all **92 shots** into 1600 px contact sheets.
+
+- [out/c01_fix1.jpg](/home/rasul/Desktop/Animations/longform25/mayor/out/c01_fix1.jpg) — 17 shots
+- [out/c02_fix1.jpg](/home/rasul/Desktop/Animations/longform25/mayor/out/c02_fix1.jpg) — 42 shots
+- [out/c03_fix1.jpg](/home/rasul/Desktop/Animations/longform25/mayor/out/c03_fix1.jpg) — 33 shots
+
+Changed [gcore.py](/home/rasul/Desktop/Animations/longform25/mayor/gcore.py), [gprops.py](/home/rasul/Desktop/Animations/longform25/mayor/gprops.py), [isets.py](/home/rasul/Desktop/Animations/longform25/mayor/isets.py), and [msh_a.py](/home/rasul/Desktop/Animations/longform25/mayor/msh_a.py). `lines.py` was untouched.
+
+I inspected every flagged panel at 800 × 450, sampled the chair and bike at additional points in motion, and checked the shared slide route in the office window and both park variants. The chair uses a front-facing swivel with a single seated leg pair. The sheets still use temporary narration timing.
+
+Ran `python3 gcore.py list`, `python3 gcore.py sheet`, targeted Python frame checks, `python3 -m py_compile`, and `git diff --check`.
+tokens used
+268.789
+Revised c01–c03 against your QA notes and rerendered all **92 shots** into 1600 px contact sheets.
+
+- [out/c01_fix1.jpg](/home/rasul/Desktop/Animations/longform25/mayor/out/c01_fix1.jpg) — 17 shots
+- [out/c02_fix1.jpg](/home/rasul/Desktop/Animations/longform25/mayor/out/c02_fix1.jpg) — 42 shots
+- [out/c03_fix1.jpg](/home/rasul/Desktop/Animations/longform25/mayor/out/c03_fix1.jpg) — 33 shots
+
+Changed [gcore.py](/home/rasul/Desktop/Animations/longform25/mayor/gcore.py), [gprops.py](/home/rasul/Desktop/Animations/longform25/mayor/gprops.py), [isets.py](/home/rasul/Desktop/Animations/longform25/mayor/isets.py), and [msh_a.py](/home/rasul/Desktop/Animations/longform25/mayor/msh_a.py). `lines.py` was untouched.
+
+I inspected every flagged panel at 800 × 450, sampled the chair and bike at additional points in motion, and checked the shared slide route in the office window and both park variants. The chair uses a front-facing swivel with a single seated leg pair. The sheets still use temporary narration timing.
+
+Ran `python3 gcore.py list`, `python3 gcore.py sheet`, targeted Python frame checks, `python3 -m py_compile`, and `git diff --check`.

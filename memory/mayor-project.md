@@ -1,9 +1,9 @@
 ---
 name: mayor-project
-description: "What If You Were Elected Mayor at 12?" started 2026-12-10, script written (12.4 min), approved; sets built, fixes + cast next (read NOTES.md); longform25/mayor
+description: "Elected Mayor at 12" FINISHED 2026-12-10 (10:56) + 47-s Short; package in YouTube_uzun_videolar/mayor; Codex built c07–c10/render, Claude assembled
 metadata:
   type: project
 ---
-Owner picked "Mayor at 12" and 1 video of 10–12 min on 2026-12-10. Script = longform25/mayor/lines.py; state in its NOTES.md.
-**Why:** next IFNation-format film after [[invisible-project]].
-**How to apply:** read longform25/mayor/NOTES.md first; build with Codex per [[codex-helper]].
+Finished 2026-12-10: final.mp4 10:56 + SHORT (short.py: storm cold open + c01 election, text CTA). Owner disliked the synth crowd/music in
+the opening and ending → removed (gaudio.py; old = gaudio_v1.py). No final QA of the whole film by Claude (budget).
+**Why:** reference for the next film's pipeline. **How to apply:** reuse short.py for every film's Short; see [[next-video-plan]].
