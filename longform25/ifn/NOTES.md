@@ -31,3 +31,7 @@ storyboard sets are wide crops (closer angles come from camera.py in the build).
 Engine is CLOSED after owner sign-off: only bug fixes; new places go into sets_kit.
 - 2026-12-10 bug fix: ifnlib brow tilt for neutral/smile/happy was NOT mirrored (one brow up, one down → irritated/sceptical
   look, owner noticed in the demo). Now mirrored -.07. Backup ifn/ifnlib_pre_brow_fix.py.
+- 2026-12-10 arm fix (owner: arms_crossed/clap/demo arms broken, hand looked behind the back): ifnlib auto elbow
+  (low by gravity / out when above shoulder), far hand on torso drawn in front, `arms_back` flag for overhead;
+  acting: crossed/hug_self/clap/nervous elbows out, shame = arms hang at sides, hammer raise behind head.
+  Backup ifn/ifnlib_pre_arm_fix.py. All 30 poses + demo + storyboard re-rendered, QA clean.

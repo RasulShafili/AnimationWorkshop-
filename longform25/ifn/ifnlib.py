@@ -490,6 +490,13 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
     if yaw is None and f > .3: arms_behind = ["l"]
     if yaw is None and f < -.3: arms_behind = ["r"]
     arms_behind = [side for side in arms_behind if side not in holding]
+    # a far arm whose hand reaches across/in front of the torso is drawn IN FRONT (owner 2026-12-10: hands vanished
+    # behind the body in arms_crossed / clap / nervous / hug_self)
+    arms_behind = [side for side in arms_behind
+                   if (p.get("reach", {}).get(side) is None
+                       or abs(p["reach"][side][0]) > .14 or p["reach"][side][1] < -.75)]  # hand ON the torso → front
+    if p.get("arms_back"):                     # arms raised over the head: draw both behind head + body
+        arms_behind = ["l", "r"]
     hands = {}
 
     def arm(label, shoulder, angles, front):
@@ -508,8 +515,15 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
         # to the torso's space so the grip stays put as the torso tilts.
         hand = (floor_x + target[0] * Hs, floor_y + target[1] * Hs)
         local = _rotate_at(hand, (x, hip_y), -lean)
-        sign = p.get("elbow", {}).get(label, -1 if label == "r" else 1)
-        elbow = _joint(shoulder, local, .157 * Hs, sign)
+        sign = p.get("elbow", {}).get(label)
+        if sign is None:   # auto (owner 2026-12-10: arms bent UP across the chest looked broken)
+            e1, e2 = _joint(shoulder, local, .157 * Hs, 1), _joint(shoulder, local, .157 * Hs, -1)
+            if local[1] < shoulder[1] - .05 * Hs:          # hand above the shoulder: elbow out, away from the body
+                elbow = max(e1, e2, key=lambda e: abs(e[0] - x))
+            else:                                          # otherwise gravity: elbow hangs low
+                elbow = max(e1, e2, key=lambda e: e[1])
+        else:
+            elbow = _joint(shoulder, local, .157 * Hs, sign)
         wrist = tuple(a + .11 * (b - a) for a, b in zip(local, elbow))
         _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, front)
         if label == p.get("grip"):

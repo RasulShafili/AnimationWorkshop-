@@ -95,6 +95,10 @@ All in `longform25/ifn/`; every film imports these, never rebuilds sets/camera p
   motion-every-second rule. Run it on EVERY rendered frame of a film; fix all hits before any visual QA.
   HANDS_LOW: never both hands together low in front of the body (groin height), least of all moving — owner
   2026-12-10: it reads obscene. Shy/nervous = hands at chest; shame = hands at belly, still.
+  ARMS (rig fix 2026-12-10, owner: arms_crossed/clap/nervous looked broken, hand 'behind the back'): the rig now
+  picks the elbow itself (hand below shoulder → elbow hangs low; above → elbow out); a far-side hand ON the torso
+  (|x| ≤ .14 Hs) is drawn in front; raised-over-head arms use pose flag `arms_back` so they don't cover the face.
+  Only pass `elbow=` when auto is wrong. Check new poses LARGE (380 px) on both facings, never only on a sheet.
   It does not judge realism/acting — the human-eye QA list (detail-and-realism) still applies.
 - Reference: `test_sets_kit.py`, `test_camera.py`, `test_emotion.py`, `sprint_demo.py` (8-s night-kitchen scene using all
   modules → out/sprint_demo.mp4), `qa_storyboard.py`.

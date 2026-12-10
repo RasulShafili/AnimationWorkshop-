@@ -67,3 +67,4 @@
 - [Verify background jobs](verify-background-jobs.md) — check a launched job really progresses (codex needs < /dev/null) before saying "running"
 - [Speak Azerbaijani](speak-azerbaijani.md) — every reply to the owner in Azerbaijani; video text stays English
 - [No low hand motion](no-low-hand-motion.md) — never both hands together low in front (groin), esp. moving; autoqa HANDS_LOW
+- [Arm pose check](arm-pose-check.md) — owner caught broken crossed/clap arms; check poses LARGE on both facings before showing

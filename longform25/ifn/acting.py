@@ -73,7 +73,7 @@ def refuse(t=0., d=1):
 def arms_crossed(d=1, emo="angry"):
     """Cold / stubborn: forearms folded over the chest, chin up."""
     return _base(d, .25, emo=emo, lean=-d * .03,
-                 reach={"l": (.07, -.55), "r": (-.07, -.53)}, elbow={"l": 1, "r": -1}, look=(.5 * d, -.25))
+                 reach={"l": (.07, -.53), "r": (-.07, -.51)}, elbow={"l": -1, "r": 1}, look=(.5 * d, -.25))
 
 
 def hands_on_hips(d=1, emo="angry"):
@@ -114,7 +114,7 @@ def hug_self(t=0., d=1, emo="scared"):
     """Cold / scared / lonely: arms wrapped around the body, small shiver."""
     s = _wob(t, 9., .004)
     return _base(d, .15, emo=emo, root_y=.0, shrug=.01, head_x=s,
-                 reach={"l": (.09, -.52), "r": (-.09, -.50)}, elbow={"l": 1, "r": -1}, look=(.2 * d, .3))
+                 reach={"l": (.09, -.52), "r": (-.09, -.50)}, elbow={"l": -1, "r": 1}, look=(.2 * d, .3))
 
 
 def fists_clenched(t=0., d=1):
@@ -133,7 +133,7 @@ def slump(d=1):
 def look_down_shame(d=1):
     """Guilt: hands behind the back, head down, eyes away."""
     return _base(d, .3, emo="shame", lean=d * .04,
-                 reach={"l": (-d * .08, -.50), "r": (-d * .02, -.51)}, look=(-.5 * d, .9))
+                 shrug=.012, reach={"l": (-.13, -.33), "r": (.13, -.335)}, look=(-.5 * d, .9))
 
 
 def nervous(t=0., d=1):
@@ -141,7 +141,7 @@ def nervous(t=0., d=1):
     obscene), shy smile, eyes drop, slow weight shift."""
     sway = _wob(t, .6, .01); f = _wob(t, 1.2, .006)
     return _base(d, .3, emo="blush", root_x=sway, lean=-d * .02,
-                 reach={"l": (d * .05 - .04, -.58 + f), "r": (d * .05 + .04, -.585 - f)},
+                 reach={"l": (d * .03 - .03, -.51 + f), "r": (d * .03 + .03, -.515 - f)},
                  elbow={"l": -1, "r": 1}, look=(.5 * d, .55))
 
 
@@ -170,7 +170,8 @@ def fist_pump(t=0., d=1):
 def clap(t=0., d=1):
     k = abs(math.sin(TAU * 2.2 * t))
     return _base(d, .2, emo="happy", mouth=.6,
-                 reach={"l": (-.02 - .08 * k, -.58), "r": (.02 + .08 * k, -.58)}, look=(.5 * d, -.1))
+                 reach={"l": (-.025 - .03 * k, -.58), "r": (.025 + .03 * k, -.58)}, elbow={"l": -1, "r": 1},
+                 look=(.5 * d, -.1))
 
 
 def throw_money(t=0., d=1):
@@ -260,10 +261,9 @@ def hammer_overhead(k=0., d=1):
     """Two-handed swing: k 0 = raised high behind the head, 1 = struck down in front."""
     u = ease(k)
     hy = -1.10 + .75 * u
-    hx = d * (-.05 + .35 * u)
-    return _base(d, .45, emo="angry", mouth=.3 + .5 * u, lean=d * (-.06 + .18 * u),
-                 reach={"l": (hx - d * .02, hy), "r": (hx + d * .02, hy + .02)}, look=(.8 * d, -.2 + .6 * u),
-                 elbow={"l": 1, "r": -1})
+    hx = d * (-.04 + .34 * u)
+    return _base(d, .45, emo="angry", mouth=.3 + .5 * u, lean=d * (-.06 + .18 * u), arms_back=u < .45,
+                 reach={"l": (hx - d * .02, hy), "r": (hx + d * .02, hy + .02)}, look=(.8 * d, -.2 + .6 * u))
 
 
 def stomp_off(t=0., d=1):
