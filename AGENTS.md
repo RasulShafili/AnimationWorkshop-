@@ -32,3 +32,5 @@ work before the owner sees it. Do only the task you are given, and stay inside t
   they follow the face turn (eyes slide → glasses slide with them), scale with the head, never float, offset or hide the pupils.
   Check every glasses wearer in a close-up AND a wide.
 - ANIMAL TAILS (and ears/legs): attached to the body, move with it, never detached, floating or drawn through the body.
+
+- POSES: never both hands together low in front of the body (groin height), least of all moving — reads obscene (owner 2026-12-10). Shy = hands at chest. autoqa HANDS_LOW must be clean.

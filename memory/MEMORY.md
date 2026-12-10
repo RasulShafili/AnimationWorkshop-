@@ -66,3 +66,4 @@
 - [Style freeze + engine sprint](style-freeze-engine-sprint.md) — IFNation look frozen; sprint steps 1–5 built 2026-12-10 (SKILL §5b), awaiting owner sign-off on storyboard v4 + sprint_demo.mp4
 - [Verify background jobs](verify-background-jobs.md) — check a launched job really progresses (codex needs < /dev/null) before saying "running"
 - [Speak Azerbaijani](speak-azerbaijani.md) — every reply to the owner in Azerbaijani; video text stays English
+- [No low hand motion](no-low-hand-motion.md) — never both hands together low in front (groin), esp. moving; autoqa HANDS_LOW

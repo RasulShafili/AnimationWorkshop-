@@ -5,6 +5,7 @@ Catches the layout errors the owner keeps finding, BEFORE a human looks:
   FACE_CLASH   two heads overlap (faces glued together) — pass allow_touch for hugs
   BUBBLE_FACE  a speech bubble covers a face          BUBBLE_OUT  bubble leaves the frame
   SUBJECT_LOST no face inside the frame (camera framed the wrong spot)
+  HANDS_LOW    both hands together low in front of a standing person (reads obscene when they move)
   TINY_CAST    the biggest character is tiny in a non-wide shot
   DEPTH_SCALE  someone nearer the camera (lower feet) is drawn smaller than a person behind (same nominal height)
   STATIC       (clips) a 1-s window with almost no motion — "motion every second" rule
@@ -46,7 +47,8 @@ def _draw_char(c, ch, x, y, Hs, p=None, t=0., *a, **k):
         ux, _ = c.user_to_device(hx + R, hy)
         _rec["chars"].append(dict(name=ch.name, head=(sx, sy, abs(ux - sx)), foot=(fx, fy),
                                   Hs=abs(ux - sx) / R * Hs, nominal=HEIGHTS.get(ch.name),
-                                  sit=bool((p or {}).get("sit")), root_y=(p or {}).get("root_y", 0.)))
+                                  sit=bool((p or {}).get("sit")), root_y=(p or {}).get("root_y", 0.),
+                                  hands_rel=[((hx_ - x) / Hs, (hy_ - y) / Hs) for hx_, hy_ in r.get("hands", {}).values()]))
     return r
 
 
@@ -108,6 +110,11 @@ def check(rec):
             nx, ny = min(max(hx, x0), x1), min(max(hy, y0), y1)
             if math.hypot(hx - nx, hy - ny) < .8 * R and 0 < hx < W:
                 out.append(("BUBBLE_FACE", f"'{bb['text'][:24]}' covers {ch['name']}"))
+    for ch in chars:                                   # owner 2026-12-10: hands together low in front read as obscene
+        hr = ch.get("hands_rel") or []
+        if (len(hr) == 2 and not ch["sit"] and abs(ch["root_y"]) < .05 and abs(hr[0][0] - hr[1][0]) < .13
+                and all(-.47 < hy_ < -.22 and abs(hx_) < .16 for hx_, hy_ in hr)):
+            out.append(("HANDS_LOW", f"{ch['name']} both hands together low in front (groin height) — raise to chest"))
     vis = [ch for ch in chars if 0 < ch["head"][0] < W and 0 < ch["head"][1] < H]
     if chars and not rec["wide"] and not any(ch["head"][2] * .6 < ch["head"][1] < H - ch["head"][2] * .6
                                              and 0 < ch["head"][0] < W for ch in chars):

@@ -127,20 +127,21 @@ def fists_clenched(t=0., d=1):
 def slump(d=1):
     """Defeated: shoulders down, head hangs, arms dead."""
     return _base(d, .2, emo="sad", lean=d * .07, head_x=d * .015,
-                 reach={"l": (-.09 + d * .04, -.33), "r": (.09 + d * .04, -.33)}, look=(.2 * d, 1.))
+                 reach={"l": (-.14 + d * .02, -.34), "r": (.14 + d * .02, -.34)}, look=(.2 * d, 1.))
 
 
 def look_down_shame(d=1):
     """Guilt: hands behind the back, head down, eyes away."""
     return _base(d, .3, emo="shame", lean=d * .04,
-                 reach={"l": (-d * .07, -.40), "r": (-d * .03, -.41)}, look=(-.5 * d, .9))
+                 reach={"l": (-d * .08, -.50), "r": (-d * .02, -.51)}, look=(-.5 * d, .9))
 
 
 def nervous(t=0., d=1):
-    """Crush / awkward: hands fiddle together low in front, shy smile, eyes drop, weight shifts."""
-    sway = _wob(t, .9, .01); f = _wob(t, 2.6, .012)
+    """Crush / awkward: hands fiddle together at CHEST height (never low in front — owner: low moving hands read as
+    obscene), shy smile, eyes drop, slow weight shift."""
+    sway = _wob(t, .6, .01); f = _wob(t, 1.2, .006)
     return _base(d, .3, emo="blush", root_x=sway, lean=-d * .02,
-                 reach={"l": (d * .03 - .035 + f, -.40), "r": (d * .03 + .035 - f, -.41)},
+                 reach={"l": (d * .05 - .04, -.58 + f), "r": (d * .05 + .04, -.585 - f)},
                  elbow={"l": -1, "r": 1}, look=(.5 * d, .55))
 
 
