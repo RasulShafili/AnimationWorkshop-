@@ -1,0 +1,14 @@
+---
+name: style-freeze-engine-sprint
+description: 2026-12-10 owner: IFNation style is FROZEN; one big engine sprint (acting library, emotions, set kit, camera, QA) tested on the money film, then no more engine rebuilds
+metadata:
+  type: project
+---
+Owner 2026-12-10: will work as a content creator long-term; wants the skill + engine (motion, design, story style) perfected ONCE,
+whatever the token/time cost, so later films need no re-development. Agreed plan: freeze the IFNation look (no more style
+switches — past switches pixel→3D→toon→2.5D→IQ→IFNation each forced a rebuild), run an engine sprint using the money film as the
+test case: 1) acting library (~25 actions: shout lean, kneel-cry, dig, real hug, run, sit chair/car, give/take, fall),
+2) richer emotions + transitions, 3) reusable detailed set kit, 4) camera grammar, 5) auto-QA. Done = owner calls no
+storyboard frame "flat". After that: engine closed (bugs only), 3 films, then judge by stats; story keeps improving per film.
+**Why:** storyboard v1 showed stiff poses and plain sets; each film rebuilt sets via Codex.
+**How to apply:** don't propose new looks; put reusable things into ifn/ifnlib.py (or ifn/ modules), not per-film files. Related: [[ifnation-house-format]], [[token-budget]].

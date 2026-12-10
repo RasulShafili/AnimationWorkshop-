@@ -143,3 +143,19 @@ Copy gcore/gprops to the next film and keep improving them.
 - ifnlib now has `hold` = phone / phone_out / box / cup / book; motion functions walk / run (front + profile), sit_down / stand_up,
   pick_up / put_down (a squat), hand_off, turn, jump, wave, point, hug, cry_shake, laugh_bounce, feet_lock. Demos are in ifn/v3/out.
 - Reserve one hoodie colour per family member for the whole film. Extras get neutral greys and browns.
+
+## Acting library (engine sprint 2026-12-10) — use it for EVERY character pose
+`longform25/ifn/acting.py` (test sheet: `ifn/test_acting.py` → `ifn/out/acting_test.jpg`). Never hand-write arm angles for
+emotions again; pick a pose and override face keys with `A.merge(pose, emo=..., look=...)`.
+- Single poses (d = facing ±1, t = seconds for loops): talk, shout(at=True points at the other), plead, offer, refuse,
+  arms_crossed, hands_on_hips, shrug, hands_on_head, cover_face, wipe_tears, hug_self, fists_clenched, slump,
+  look_down_shame, nervous (crush), cheer, dance, fist_pump, clap, throw_money, cower, recoil, kneel, kneel_cry, dig,
+  crouch, reach_up, pull, hammer_overhead(k).
+- Contact between two people (any heights): hug_pair (tall one bends — parent+child hug works), hold_hands, grab_collar,
+  hand_on_shoulder, to_reach(world point → reach target).
+- New faces in ifnlib: emo blush / laughcry / scared / shame.
+- Rig facts: `reach`, `ankles`, `lean`, `root_y` only work with `motion_yaw` set (every acting pose sets it).
+  Reach units = fraction of Hs from the floor point, y up negative: head -.85, shoulders -.665, chest -.55, hips -.36.
+  A hand target inside the head circle draws OVER the face — keep hands at |x| ≥ .16 near head height.
+- Lesson (money storyboard v1 → v2): wide shots with standing figures read "flat"; every keyframe needs a body pose from
+  this library + a medium/close camera (per-shot zoom), bubbles drawn in screen space so zoom never crops them.

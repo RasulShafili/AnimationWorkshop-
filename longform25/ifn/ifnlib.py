@@ -112,6 +112,8 @@ def _face(c, ch, hx, hy, R, p, t):
     """Project the white facial features around the curved head."""
     f = clamp(p.get("face", 0.), -1., 1.)
     emo = p.get("emo", "neutral")
+    extra = emo                                    # money film: blush / laughcry / scared / shame map onto a base emotion
+    emo = {"blush": "smile", "laughcry": "laugh", "scared": "shock", "shame": "sad"}.get(emo, emo)
     mo = clamp(p.get("mouth", 0.))
     laughing = emo == "laugh" or (emo == "happy" and mo > 0)
     look_x, look_y = (clamp(v, -1., 1.) for v in p.get("look", (f * .4, 0)))
@@ -139,22 +141,30 @@ def _face(c, ch, hx, hy, R, p, t):
         rx = .240 * math.cos(angle)
         ry = (.336 if emo == "shock" else .274) * (1 - .11 * abs(angle))
         cheek_x, cheek_y = ex + side * rx * .42, ey + .32
-        c.save(); c.translate(cheek_x, cheek_y); c.scale(rx * .83, .104)
+        bk = 1.45 if extra == "blush" else 1.
+        c.save(); c.translate(cheek_x, cheek_y); c.scale(rx * .83 * bk, .104 * bk)
         blush = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
-        blush.add_color_stop_rgba(0, .95, .42, .56, .40)
+        blush.add_color_stop_rgba(0, .95, .42, .56, .85 if extra == "blush" else .40)
         blush.add_color_stop_rgba(1, .95, .42, .56, 0)
         ell(c, 0, 0, 1, 1); c.set_source(blush); c.fill(); c.restore()
 
         brow = ey - ry - (.115 if emo == "shock" else .075)
         tilt = {"sad": -.31, "cry": -.43, "angry": .46}.get(emo, -.1 * side) * side
+        if extra in ("scared", "laughcry"):
+            tilt = (-.40 if extra == "scared" else -.30) * side
         line((ex - rx * .54, brow + rx * tilt),
              (ex - rx * .25, brow - .038 + rx * tilt, ex + rx * .25,
               brow - .038 - rx * tilt, ex + rx * .54, brow - rx * tilt), .037)
-        smiling_eyes = emo == "happy" or (yaw is not None and laughing)
+        smiling_eyes = emo == "happy" or (yaw is not None and laughing) or extra == "laughcry"
         if openness < .15 or smiling_eyes:
             arch = -.105 if smiling_eyes else .045
             line((ex - rx * .8, ey), (ex - rx * .36, ey + arch, ex + rx * .36,
                                       ey + arch, ex + rx * .8, ey))
+            if extra == "laughcry":                # happy tears squeezed out of the closed eyes
+                for n in (0, 1):
+                    ell(c, ex + side * (rx * .7 + n * .02), ey + .09 + n * .15,
+                        .031 - n * .009, .07 - n * .02, -.2 * side)
+                    c.set_source_rgba(.61, .82, .98, .9); c.fill()
             continue
 
         c.save()
@@ -169,7 +179,7 @@ def _face(c, ch, hx, hy, R, p, t):
         white = cairo.LinearGradient(0, ey - ry, 0, ey + ry)
         white.add_color_stop_rgb(0, *C("fffcff")); white.add_color_stop_rgb(1, *C("dcd4e7"))
         c.set_source(white); c.paint()
-        pupil = .51 if emo == "shock" else .72
+        pupil = (.40 if extra == "scared" else .51) if emo == "shock" else .72
         px = ex + look_x * rx * .31
         gaze_y = .52 if p.get("hold") == "phone" else .29
         py = ey + (look_y * gaze_y + (.28 if emo in ("sad", "cry") else -.12)) * ry * openness

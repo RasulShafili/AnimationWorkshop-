@@ -10,3 +10,18 @@ Owner reads/approves the script (may change) → then storyboard phase (one keyf
 ## NEXT (new session): storyboard phase
 One keyframe per scene (17 scenes, EMO line above each in lines.py) on ONE sheet → owner check → then voices + Codex build.
 Faces must show the emotions (cry, shout, laughing-crying, shaking hands, hugs) — check ifnlib emo set covers them first.
+
+## Session storyboard (2026-12-10)
+- ifnlib: new emotions blush / laughcry / scared / shame (additive; backup ifn/ifnlib_pre_money_backup.py).
+- `storyboard.py` → out/storyboard.jpg (18 keyframes: c07 = a crash + b hug), per-panel camera CAM, bubbles in screen space.
+  Sets are rough placeholders (composition/emotion check only); Codex builds real sets later.
+- Known weak spots (v1): poses still stiff (no real digging/shouting/hugging acting), c16 cast too small, sets plain.
+- NEXT: owner feedback on the storyboard → v2 → voices + Codex build.
+- ENGINE SPRINT step 1 DONE (2026-12-10): ifn/acting.py (30 poses + 5 contact helpers), test sheet ifn/out/acting_test.jpg;
+  storyboard v2 uses it (out/storyboard.jpg). Owner: "işi sənə buraxıram, nə lazımdırsa et" (full autonomy for the sprint).
+## NEXT (new session) — engine sprint step 2: SET KIT
+Reusable detailed sets in the IFNation look (bright, clean, full of props, day/dusk/night variants) as ifn/sets_kit.py:
+kitchen, bedroom, bakery+lemonade stand, bank, bike shop, grocery checkout, street/Main St, warehouse+penny mountain,
+garage, studio, car interior. Test: re-render storyboard v3 with kit sets. Then step 3 camera grammar (shot types,
+push-in, reaction cuts), step 4 emotion transitions + props in hands (hammer, cash, cup, necklace), step 5 auto-QA.
+Weak spots still in v2: c16 cast too small (needs closer camera), c06 car is a toy, c02 Mom sits on nothing.
