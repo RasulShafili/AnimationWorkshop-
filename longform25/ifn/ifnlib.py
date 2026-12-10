@@ -149,7 +149,7 @@ def _face(c, ch, hx, hy, R, p, t):
         ell(c, 0, 0, 1, 1); c.set_source(blush); c.fill(); c.restore()
 
         brow = ey - ry - (.115 if emo == "shock" else .075)
-        tilt = {"sad": -.31, "cry": -.43, "angry": .46}.get(emo, -.1 * side) * side
+        tilt = {"sad": -.31, "cry": -.43, "angry": .46}.get(emo, -.07) * side   # mirrored (was unmirrored → sceptical look)
         if extra in ("scared", "laughcry"):
             tilt = (-.40 if extra == "scared" else -.30) * side
         line((ex - rx * .54, brow + rx * tilt),

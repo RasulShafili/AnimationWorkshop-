@@ -65,3 +65,4 @@
 - [Emotional film scenes](emotional-film-scenes.md) — scripts = film scenes with varied emotions + innocent crush; never neutral narrator lists
 - [Style freeze + engine sprint](style-freeze-engine-sprint.md) — IFNation look frozen; sprint steps 1–5 built 2026-12-10 (SKILL §5b), awaiting owner sign-off on storyboard v4 + sprint_demo.mp4
 - [Verify background jobs](verify-background-jobs.md) — check a launched job really progresses (codex needs < /dev/null) before saying "running"
+- [Speak Azerbaijani](speak-azerbaijani.md) — every reply to the owner in Azerbaijani; video text stays English

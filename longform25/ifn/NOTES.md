@@ -29,3 +29,5 @@ acting.py · sets_kit.py (Codex, 2 rounds) · camera.py · emotion.py · autoqa.
 Known limits: smile+open mouth reads as surprise; c15 kneel is side-view; car_interior is OK but busy;
 storyboard sets are wide crops (closer angles come from camera.py in the build).
 Engine is CLOSED after owner sign-off: only bug fixes; new places go into sets_kit.
+- 2026-12-10 bug fix: ifnlib brow tilt for neutral/smile/happy was NOT mirrored (one brow up, one down → irritated/sceptical
+  look, owner noticed in the demo). Now mirrored -.07. Backup ifn/ifnlib_pre_brow_fix.py.
