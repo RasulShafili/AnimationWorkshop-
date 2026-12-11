@@ -177,24 +177,27 @@ def background(stage):
     return surface
 
 
-def actor(c, rigs, who, x, floor, pose, t, u, mood, *, seat=None, mode="stand", mouth=None, crawl_reach=None, scale=1.):
+def actor(c, rigs, who, x, floor, pose, t, u, mood, *, seat=None, mode="stand", mouth=None, crawl_reach=None, scale=1., distance=0.):
     pose = face(t,u,pose,mood,mood,seed=int(x)%19,mouth=mouth)
     if seat is not None:
         yaw = pose.get("motion_yaw", 0)
         pose = K.seated_pose((x,seat),floor,HEIGHT[who]*scale,pose)
         pose.update(motion_yaw=yaw)
     if mode == "crawl":
-        rig = crawl(c, x, floor, pose, u, crawl_reach)
+        rig = crawl(c, x, floor, pose, u, crawl_reach, distance)
     else:
         rig = B.actor(c,who,x,floor,pose,mode=mode,scale=scale)
     rigs[who] = rig
     return rig
 
 
-def crawl(c, x, floor, pose, u, reach=None):
+def crawl(c, x, floor, pose, u, reach=None, distance=0.):
+    from motionqa import contact, cycle
     d = -1 if pose.get("motion_yaw", 0) < 0 else 1
-    step = u * math.tau * 1.7
-    bob = 2.0 * math.cos(step * 2)
+    stride=38
+    step=distance/stride
+    cycle("Leo crawl",distance,step)
+    bob=1.35*math.sin(step*math.tau)**2
     hip, shoulder = (x-d*19, floor-30+bob), (x+d*20, floor-37+bob)
     hx, hy, radius = x+d*42, floor-62+bob, 30
     hands = {}
@@ -209,12 +212,15 @@ def crawl(c, x, floor, pose, u, reach=None):
             oval(c, 18*d, -3, 36, 17, "ffd22b")
             oval(c, 13*d, -8, 23, 9, "ffde51")
             c.restore()
-        swing = sign * math.sin(step)
-        lift = sign * math.cos(step)
+        progress=(step+(.5 if sign<0 else 0))%1
+        hand_phase=(progress+.5)%1
+        stride_x=lambda f: stride*((.25-f) if f<.5 else (f-.75))
+        lift=lambda f: max(0,math.sin((f-.5)*math.tau))
         depth = 3 if side == "r" else -4
-        knee = (hip[0]+d*(5-9*swing), floor-6+depth-7*max(0,-lift))
+        knee = (x+d*(-14+stride_x(progress)), floor-6+depth-7*lift(progress))
         boot = (knee[0]-d*19, knee[1]-1)
-        hand = (shoulder[0]+d*(10+10*swing), floor-5+depth-9*max(0,lift))
+        hand = (x+d*(30+stride_x(hand_phase)), floor-5+depth-9*lift(hand_phase))
+        contact(("Leo crawl",side),boot,progress<.5)
         if reach and side in reach:
             hand = (x+reach[side][0]*HEIGHT["LEO"], floor+reach[side][1]*HEIGHT["LEO"])
         hands[side] = hand
@@ -432,7 +438,8 @@ def pit(c, shot, u, t, rigs):
         floor = {"watch":1169,"crawl_pit":1111,"key":1155}[action]
         rig = actor(c,rigs,"LEO",x,floor,relaxed(1) if action == "crawl_pit" else B.baby_pose(1 if action != "key" else -1),
                     t,u,"happy" if action == "key" else "smile",
-                    mode="sit" if action != "crawl_pit" else "crawl")
+                    mode="sit" if action == "watch" else "crawl",
+                    distance=(x-855 if action=="crawl_pit" else 965-x if action=="key" else 0))
         if action == "crawl_pit":
             for i in range(10):
                 oval(c,x-54+i*13,floor+1+6*math.sin(i*2+u*4),9,9,BALL_COLORS[i%5])
@@ -455,7 +462,9 @@ def wheel(c, x, y, turn, spin):
     oval(c,x,y,5,6,"d3cbd4")
 
 
-def kart(c, rigs, x, y, u, t, *, rival=False, action="drive", mouth=0):
+def kart(c, rigs, x, y, u, t, *, rival=False, action="drive", mouth=0, spin=0.):
+    from motionqa import vehicle
+    vehicle("Rocco" if rival else "Maximum", x, y, -122 if rival else -195, 156)
     # Bent knees, hips on visible bucket seats, and floorboard behind the sill.
     color = "ec874e" if rival else "d95893"
     ground = y-58
@@ -469,12 +478,12 @@ def kart(c, rigs, x, y, u, t, *, rival=False, action="drive", mouth=0):
         box(c,sx+7,y-154,54,78,"514859",12)
     box(c,x-65,y-89,203,26,"544a54",9)
     for wx in ((x-83 if rival else x-153),x+106):
-        wheel(c,wx+25,y-47,.2,u*12)
+        wheel(c,wx+25,y-47,.2,spin)
     if not rival:
         throwing = action == "throw"
         wind = (math.sin(math.pi/2*I.clamp(u/.65)) if u < .65
                 else 1-I.clamp((u-.65)/.36))
-        pose = A.merge(relaxed(.35),reach={"l":(-.24,-.45),
+        pose = A.merge(relaxed(.35),contact_frame="kart",reach={"l":(-.24,-.45),
                        "r":(.34-.64*wind,-.46-.30*wind) if throwing else (.21,-.46)})
         mom = actor(c,rigs,"MOM",x-132,ground,pose,t,u,"happy",seat=y-93,scale=rider_scale)
         bx,by = mom["hands"]["l"]
@@ -493,7 +502,7 @@ def kart(c, rigs, x, y, u, t, *, rival=False, action="drive", mouth=0):
         box(c,x-83,y-170,84,104,"654954",19)
         box(c,x-78,y-162,74,92,"aa7185",15)
         leo_pose = B.pointing_baby(1) if action in ("steer","shortcut") else B.baby_pose()
-        actor(c,rigs,"LEO",x-41,y-84,leo_pose,t,u,"smile",mode="sit",scale=rider_scale)
+        actor(c,rigs,"LEO",x-41,y-84,A.merge(leo_pose,contact_frame="kart"),t,u,"smile",mode="sit",scale=rider_scale)
         line(c,((x-68,y-128),(x-46,y-103),(x-18,y-128)),"553d51",9)
         box(c,x-51,y-110,15,13,"cfb5bd",3)
     sx = x+32
@@ -501,7 +510,7 @@ def kart(c, rigs, x, y, u, t, *, rival=False, action="drive", mouth=0):
     left = (hub_x-29,hub_y-6)
     right = (hub_x+27,hub_y+3)
     h = HEIGHT[driver]*rider_scale
-    pose = A.merge(relaxed(.36), reach={
+    pose = A.merge(relaxed(.36), contact_frame="kart", reach={
         "l": A.to_reach(sx,ground,h,left), "r": A.to_reach(sx,ground,h,right)})
     rig = actor(c,rigs,driver,sx,ground,pose,t,u,
                 "shock" if rival and action == "splash" else "happy",
@@ -537,7 +546,7 @@ def kart(c, rigs, x, y, u, t, *, rival=False, action="drive", mouth=0):
     box(c,nose-121,y-69,25,22,"f1e2c1",3)
     label(c,"7" if rival else "1",nose-109,y-53,15,"3d3141")
     for wx in (rear+49,nose-49):
-        wheel(c,wx,y-32,turn if wx> x else 0, u*12 if action not in ("grid","challenge","family_react","rocco") else 0)
+        wheel(c,wx,y-32,turn if wx> x else 0, spin)
     if rival and action == "splash":
         hx,hy,radius = rig["head"]
         splash(c,hx-radius*.52,hy-radius*.45,u)
@@ -575,8 +584,13 @@ def splash(c,x,y,u):
             (x-38-29*p,y-10+39*p),(x-29-29*p,y+7+39*p)),"ee78ac")
 
 
+def steer_travel(u):
+    return 130*u
+
+
 def track(c, shot, u, t, rigs):
     from ycore import speaking
+    from motionqa import mark
 
     action = shot.action
     if action in ("podium","mia_left"):
@@ -596,15 +610,21 @@ def track(c, shot, u, t, rigs):
         return
 
     if action == "steer":
+        for dash_x in range(412,2200,150):
+            line(c,((dash_x,913),(dash_x+68,909)),"c0b7b0",4)
+        mark(c,"track lane",(1012,913))
+        c.save()
+        c.translate(steer_travel(u),0)
         box(c,838,945,173,134,"563c51",23)
         box(c,845,950,157,124,"ae7287",20)
         line(c,((818,958),(818,1111)),"30685e",35)
         line(c,((1035,938),(1035,1111)),"262431",50)
-        actor(c,rigs,"LEO",921,1037,A.merge(B.pointing_baby(1),reach={
+        actor(c,rigs,"LEO",921,1037,A.merge(B.pointing_baby(1),contact_frame="kart",reach={
             "l":(-.22,-.16),"r":(.50,-.34)}),t,u,"angry",mode="sit")
         line(c,((890,994),(912,1022),(946,995)),"563b4c",8)
         box(c,905,1014,14,16,"e1c4bb",4)
         box(c,769,1035,311,50,"da6497",10)
+        c.restore()
         return
     moving = action not in ("grid","rocco","challenge")
     if action == "corner":
@@ -630,12 +650,17 @@ def track(c, shot, u, t, rigs):
         box(c,35,19,31,20,"302e3d",5)
         I.glossy_ball(c,-11,-1,22)
         oval(c,27,0,12,18,"443949")
+        for wx in (-47,49):
+            oval(c,wx,29,12,7,"817987")
+            a=math.hypot(135,21)*u/(.75*12)
+            line(c,((wx-9*math.cos(a),29-5*math.sin(a)),
+                    (wx+9*math.cos(a),29+5*math.sin(a))),"4f495b",2)
         c.restore()
         return
-    if moving:
-        for i in range(9):
-            x = (i*280-u*255)%2480-100
-            line(c,((x,975),(x+84,970)),"aaa2aa",4)
+    for i in range(9):
+        x=i*280-100
+        line(c,((x,975),(x+84,970)),"aaa2aa",4)
+    mark(c,"track lane", (180,975))
     if action == "shortcut":
         impact = .70
         p = max(0,u-impact)
@@ -660,6 +685,7 @@ def track(c, shot, u, t, rigs):
             label(c,str(8+i),x+44,y-22,12,"473645")
 
     if action == "finish":
+        mark(c,"finish paint",(1480,878))
         for row in range(2):
             for j in range(9):
                 x = 1480+15*j
@@ -672,11 +698,12 @@ def track(c, shot, u, t, rigs):
         p = max(0,u-.70)
         bump = 30*abs(math.sin(p*15))*math.exp(-4*p)
         y = 1095 - (min(u,2.65)*141+bump if action == "shortcut" else 0)
-        kart(c,rigs,x,y,u,t,action=action)
+        kart(c,rigs,x,y,u,t,action=action,spin=(x-(1460 if action=="finish" else 963))/32)
     if action not in ("throw","shortcut","drive"):
-        x = (1030+u*72) if action == "finish" else 1465+(u*30 if moving else 0)
-        y = 1004 if action == "finish" else 1087
-        kart(c,rigs,x,y,u,t,rival=True,action=action,mouth=speaking(shot,t))
+        x = (1030+u*72) if action == "finish" else 1515+(u*54 if moving else 0)
+        y = 1004 if action == "finish" else 1047
+        kart(c,rigs,x,y,u,t,rival=True,action=action,mouth=speaking(shot,t),
+             spin=(x-(1030 if action=="finish" else 1515))/32)
 
 
 def hall(c, shot, u, t, rigs):
@@ -698,7 +725,7 @@ def hall(c, shot, u, t, rigs):
         pickup = 1.16
         x = 1088+min(1,u/pickup)*67
         reach = {"l":(.20,-.04),"r":(.38,-.06-.17*I.clamp((u-pickup)*3))} if u >= pickup else None
-        rig = actor(c,rigs,"LEO",x,F,B.baby_pose(1),t,u,"sad",mode="crawl",crawl_reach=reach)
+        rig = actor(c,rigs,"LEO",x,F,B.baby_pose(1),t,u,"sad",mode="crawl",crawl_reach=reach,distance=x-1088)
         if u < pickup:
             S.comic(c,1229,1076,.34)
         else:
@@ -779,7 +806,7 @@ def cardboard_battle(c, rigs, t, u):
         d = 1 if start < 1120 else -1
         x = start+d*min(88,u*46)
         h = (195+39*(i%3))*scale
-        pose = A.merge(I.run(u*.57,view="three_quarter",facing=d),
+        pose = A.merge(I.run(min(88,u*46)/(.47*h),view="three_quarter",facing=d),
                        reach={"l":(-.31,-.62),"r":(.31,-.63)},emo="happy")
         rig = I.draw_char(c,EXTRAS[i%len(EXTRAS)],x,ground,h,pose)
         hx,hy,r = rig["head"]
@@ -834,7 +861,7 @@ def castle(c, shot, u, t, rigs):
             crawl_reach = {"l":(.20,-.05),"r":(.34,-.05)}
         if action == "approach":
             crawl_reach = {"r":(.41,-.09)}
-        rig = actor(c,rigs,"LEO",x,F,pose,t,u,"smile",mode="crawl",crawl_reach=crawl_reach)
+        rig = actor(c,rigs,"LEO",x,F,pose,t,u,"smile",mode="crawl",crawl_reach=crawl_reach,distance=x-(904 if action=="approach" else 1052) if action!="lens" else 0.)
         if action == "approach":
             held_comic(c,rig,.39,above=True,tilt=.79)
     if action in ("chat","mia_win"):
@@ -938,8 +965,8 @@ def laundry(c, shot, u, t, rigs):
         1-.63*I.clamp(u/.95) if action == "wipe" else .12)
     mood = "smile" if action == "mask" else "cry" if action == "cry" else "sad"
     shake = 3*math.sin(u*19)+1.2*math.sin(u*31) if action == "cry" else 0
-    x_mom = 1275+shake
-    pose = A.merge(relaxed(.16),look=(.55,.36 if action != "mask" else -.08),
+    x_mom = 1275
+    pose = A.merge(relaxed(.16),head_x=shake/HEIGHT["MOM"],look=(.55,.36 if action != "mask" else -.08),
                    head_y=shake*.005,shrug=shake*.005,
                    reach={"l":(-.16-.02*lift,-.41-.33*lift),
                           "r":(.17+.02*lift,-.42-.31*lift)})
@@ -965,7 +992,7 @@ def laundry(c, shot, u, t, rigs):
         for i in range(3):
             line(c,((x-10,y-28+i*12),(x+17,y-28+i*12)),"becbd2",2)
     if action == "cry":
-        actor(c,rigs,"LEO",1048+min(u,1.8)*56,1111,B.baby_pose(1),t,u,"sad",mode="crawl")
+        actor(c,rigs,"LEO",1048+min(u,1.8)*56,1111,B.baby_pose(1),t,u,"sad",mode="crawl",distance=min(u,1.8)*56)
 
 
 SCENES = {

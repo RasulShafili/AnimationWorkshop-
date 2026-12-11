@@ -1,0 +1,62 @@
+JOB v2a — film "youtuber" REWORK, phase A: global character/motion fixes + a full rebuild of the first minute (c01 + c02).
+Folder longform25/youtuber (READ allowed: longform25/ifn, longform25/money, older films, .claude/skills, AGENTS.md). ifn/*.py:
+bug fixes allowed ONLY for the engine bugs listed in A (keep a backup ifn/<file>_pre_v2a.py and keep money/mayor working).
+Voices final. Back up ysh_a.py/ysets.py/ycast.py/ycore.py as *_v1.py first.
+
+The owner watched v1 and rejected it hard: "every scene looks unworked, empty, illogical, full of position errors; the first 30
+seconds must be the best part". Mid-frame sheets + autoqa = 0 were NOT enough: most errors are MOTION errors visible only in
+playback. Quality bar for this job = a professional kids' cartoon (IFNation/Ifology look): every set full of believable props
+and depth, every character contact correct, every movement physically logical. Take the time it needs.
+
+A. GLOBAL FIXES (apply everywhere, all chapters)
+ 1. Mia's braids read as two HORNS sticking out of her head. Redesign her hair: hair cap on the head + two braids that hang DOWN
+    from behind the ears to the shoulders (with hair ties), they swing a little with motion. Check front, 3/4, side, back.
+ 2. Dad's beard does not sit on his face (offset/floating in close-ups, 0:16). The beard must be drawn in the head's local space,
+    glued to the jaw, following head turn/tilt/scale exactly; same for his hair and Sam's/Tom's headphones (headphones currently
+    look like they're inside the eye — draw a headband over the top of the head + ear cups at the side of the head, never over eyes).
+ 3. Heads look DETACHED from bodies during camera moves (pushes, drifts, handheld). Find why (per-part rounding, different
+    transform for heads vs bodies, separate parallax, int snapping) and fix it once: the whole character is ONE transform.
+ 4. World-lock: anything that belongs to the set (finish line, tire walls, track paint, signs, paper/page text, table items) must
+    move with the SET under camera motion, never with a character, and never slide relative to its surface. 4:15 bug: the page
+    text slides over the table during the camera move — the page and its text are drawn on the table in world space.
+ 5. No foot-sliding: a walk/crawl cycle is only allowed if the character actually travels at the matching speed (3:08: Leo's
+    legs crawl while he stays in place). Standing still = idle pose, no walking legs. Add an autoqa/motion check for this
+    (foot contact point must not slide while planted; cycle playing with ~0 travel = error).
+ 6. Vehicles: a moving vehicle moves RELATIVE TO THE GROUND: either the camera follows and the track/tire walls/stands scroll
+    past (parallax layers: stands slow, tire wall medium, track lines fast) or the camera is static and the kart crosses the
+    frame. Wheels spin in the travel direction at matching speed. Vehicles never overlap each other; riders seated INSIDE.
+ 7. Make a MOTION QA tool: for every shot write out/v2/strips/<shot>.jpg = 5 frames (0, 25, 50, 75, 100 % of the shot) side
+    by side at 384 px each, and run the motion checks (head-body offset change, world-locked prop drift vs set, foot slide,
+    cycle without travel, overlapping vehicles/bodies). You must LOOK at every strip of your chapters LARGE before reporting.
+
+B. REBUILD c01 (0:00–0:27, the HOOK — the most important 27 seconds of the film). Line by line (lines.py c01_n1..n3):
+  - A real STADIUM at night: tiered stands full of a varied crowd (bodies, different colours, waving, phone lights, banners
+    "MAXIMUM", "100M!"), flood-light towers with light beams, big LED screen with "BABY LEO 100,000,000" ticking, confetti.
+  - The giant MAZE seen properly: tall foam walls (adult-height x2, thick, with shading, top edges, shadows), corridors with
+    contestant families actually running in them, rolling giant balls that roll IN corridors (rotate, cast shadows) — not
+    random orange dots on the floor (owner: "what are these balls?"). Slime pits = green slime IN a sunken pool with a rim and
+    bubbles.
+  - The 20 m TOWER: a real scaffold tower (legs, cross-braces, ladder, safety rail) rising from the maze; the camera opening =
+    big crane move from the stadium down/up to the tower top (show height: tiny people below).
+  - Tower top platform: Dad (black hoodie, beard, Leo in the soft carrier on his chest), a pedestal with the big red button,
+    Mia on the red trapdoor square, the slime pool far below seen through the gaps, a camera operator or tripod placed
+    logically (Mia does NOT hold the camera in c01 — she is the contestant; 0:19 bug).
+  - Shots: (1) crane wide stadium → tower; (2) Leo's face close-up on "You are six months old"; (3) tilt down the tower to the
+    slime pool; (4) Mia on the trapdoor, smiling, waving to the crowd; (5) Dad's finger hovering over the button (ONE insert);
+    (6) Dad's grin close-up with beard correct; (7) Leo's eyes going wide; (8) LED screen 100M + chat flying; (9) countdown
+    feel on "In ten seconds" (crowd chanting, screen "10…"); (10) Leo looks at camera — transition to "you were the guy who
+    edited his videos" (match-cut: the LED screen → Sam's monitor). Every shot moves, new image every 2–4 s.
+C. REBUILD c02 (Sam's old life, 0:27–~0:56):
+  - Sam's editing room at 2 AM: real room — window with night city lights, bed unmade in the back, posters, shelves with
+    hard drives/cables, energy drink cans, pizza box, desk lamp glow, three monitors on a proper desk with keyboard + mouse,
+    gaming chair with Sam SITTING IN it (hips on the seat, back on the backrest, feet on the floor or the chair base — v1 looked
+    like he sat on the desk / in the air). Monitor glow on his face/hoodie.
+  - Staging: over-the-shoulder from behind (timeline on screen with MAXIMUM explosions), side view typing, front view lit by
+    the screens (camera behind monitors), close-up of his tired eyes, phone buzzing on the desk ("INCOMING: Mom" ON THE PHONE
+    screen, not floating in the air), Sam declining it ("After this edit" bubble), the "YOU'RE FIRED"/new email beat if in
+    lines, him falling asleep on the keyboard → white flash → c03. Arms: natural typing, mouse hand, rubbing eyes; elbows right.
+D. DELIVER: new sheets out/c01_sheet.jpg, out/c02_sheet.jpg; motion strips for every c01/c02 shot; autoqa + static_check + your
+   motion checks all zero on every frame (both timings); render a preview mp4 out/v2/preview_0_60.mp4 (0:00–1:00 of the real
+   timeline, 1920x1080, with the existing audio mix for that range). Report out/report_v2a.txt (what changed, root causes of
+   A.3/A.4/A.5, list of strips you checked). Last: touch out/.v2a_done. Do not touch c03–c13 shots except through the global
+   fixes in A (they must still render).

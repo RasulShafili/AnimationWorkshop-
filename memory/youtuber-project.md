@@ -1,6 +1,6 @@
 ---
 name: youtuber-project
-description: 2026-12-11 video "Reborn as a Famous YouTuber's Baby" — FINISHED 16:13 (6:20) + Short, package YouTube_uzun_videolar/youtuber
+description: "Reborn as a Famous YouTuber's Baby" — v1 REJECTED 2026-12-11; full v2 rework of all chapters for 2026-12-12 evening, no rush; state in longform25/youtuber/NOTES.md
 metadata:
   type: project
 ---

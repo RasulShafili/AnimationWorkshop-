@@ -12,8 +12,10 @@ import emotion as E
 import autoqa as QA
 
 STAGES = {
-    "maze": lambda c: S.maze(c, True, balls=False, counter=False),
-    "edit": lambda c: S.editing(c, staged=True),
+    "maze": S.hook_arena,
+    "edit": lambda c: S.edit_room(c, "desk"),
+    "edit_side": lambda c: S.edit_room(c, "side"),
+    "edit_front": lambda c: S.edit_room(c, "front"),
     "ward": lambda c: S.delivery(c, staged=True),
     "beds": lambda c: S.beds(c, staged=True),
     "beds_awake": lambda c: S.beds(c, staged=True, awake=True),
@@ -30,22 +32,35 @@ def register(r):
     def cuts(lid, stage, *entries):
         r.cut(lid, [beat(stage, *entry) for entry in entries])
 
-    cuts("c01_n1", "maze", ((1190,690,1.04),"tower","wide"),
-         ((1355,640,2.65),"film"), ((1200,375,2.0),"counter","wide"))
-    cuts("c01_n2", "maze", ((1210,785,1.8),"tilt","wide"),
-         ((1650,1000,1.85),"balls","wide"), ((1021,620,4.4),"button","wide"))
-    cuts("c01_n3", "maze", ((900,465,4.3),"dad"),
-         ((1285,650,2.45),"trap"), ((903,565,8.2),"carrier"),
-         ((1200,415,1.60),"stands","wide"), ((1190,690,1.12),"tower","wide"))
+    def timed(lid, stage, entries, cues):
+        r.cut(lid, [beat(stage, *entry) for entry in entries], cues=cues)
 
-    cuts("c02_n1", "edit", ((1225,819,1.66),"edit"),
-         ((1190,724,2.18),"screens"), ((1215,805,2.2),"credits"),
-         ((1150,830,2.12),"yawn"))
-    cuts("c02_n2", "edit", ((1515,824,3.65),"phone","wide"),
-         ((1295,824,1.87),"listen"))
-    cuts("c02_sam1", "edit", ((1225,819,1.66),"promise","medium",True))
-    cuts("c02_n3", "edit", ((1480,677,2.6),"email","wide"),
-         ((1295,765,1.97),"fired"), ((1150,907,2.08),"collapse"))
+    timed("c01_n1", "maze", [
+        ((1200,740,.82),"crane","wide"), ((904,571,10.7),"baby","wide"),
+        ((1165,743,.99),"tilt","wide")],
+        [("tower",.29,-.20),("in the middle",.52,.52)])
+    timed("c01_n2", "maze", [
+        ((1310,655,2.28),"trap","wide"), ((1210,1127,2.05),"pool","wide"),
+        ((1035,608,8.8),"button","wide")],
+        [("under the trapdoor",.35),("and your dad's",.72,-.20)])
+    timed("c01_n3", "maze", [
+        ((1283,362,2.48),"countdown","wide"), ((947,450,5.4),"dad","wide"),
+        ((930,493,3.93),"shock","wide"), ((1220,348,3.02),"counter","wide")],
+        [("and break",.23,.22),("you're the only",.49,.65),("you were the guy",.77,-.45)])
+
+    r.cut("c02_n1", [
+        beat("edit",(960,729,1.95),"match","wide"),
+        beat("edit",(1055,801,1.19),"ots","wide"),
+        beat("edit_side",(1221,885,3.05),"typing","wide"),
+        beat("edit_front",(1110,806,1.39),"credits","wide")])
+    timed("c02_n2", "edit", [((1382,851,9.0),"phone","wide"),
+         ((1280,853,2.36),"listen","wide")], [("you always",.52)])
+    cuts("c02_sam1", "edit_front", ((1164,817,2.68),"promise","medium",True))
+    r.cut("c02_n3", [
+        beat("edit",(1456,735,5.4),"email","wide"),
+        beat("edit_side",(1149,817,5.1),"fired","wide"),
+        beat("edit_side",(1225,909,1.96),"collapse","wide")],
+        cues=[("the explosion",.36),("you put",.63,-.20)])
 
     cuts("c03_n1", "ward", ((1155,774,1.35),"light","wide"),
          ((1180,575,2.95),"drone","wide"), ((1495,748,3.45),"pov"))
@@ -93,105 +108,232 @@ def recline(c, who, mark, height, pose):
 
 
 def maze(c, shot, u, t, rigs):
+    from ysh_c import RACERS, roller
+    from ysh_b import tripod
+    from motionqa import contact, cycle
+
     action = shot.action
-    wave = math.sin(math.tau * u * 1.15)
-    if action in {"tower", "tilt", "balls"}:
-        for i, (x,y,r) in enumerate(((480,956,72),(1520,1040,86),(1860,880,62))):
-            x += u*(112 if i%2 else 72)
-            oval(c,x,y,r,r,"df9b57")
-            for j in range(3):
-                a = u*1.4+j*math.tau/3
-                oval(c,x+.63*r*math.cos(a),y+.63*r*math.sin(a),r*.13,r*.13,"ffdb94")
-    if action in {"tower", "tilt"}:
-        for i in range(4):
-            oval(c, 1100+72*i+16*wave, 1173+8*(i%2), 23+4*wave, 4, "c2ec76")
-    if action == "stands":
-        for row in range(5):
-            for k in range(31):
-                x = 619+k*39+(row%2)*12
-                y = 430+row*49
-                bob = 4*math.sin(u*7+k*.43+row)
-                color = ("e895a8","a29acd","e5bc8f","89a5c7")[k%4]
-                box(c,x-10,y+bob,20,16,color,7)
-                oval(c,x,y-3+bob,7,7,"29263b")
-    if action in {"tower","counter","stands"}:
-        S.screen(c,950,273,500,"BABY LEO","100,000,000",145)
-        oval(c, 968, 292, 6+2*wave, 6+2*wave, "ff596d")
-    if action in {"tower", "carrier", "button", "dad"}:
-        x, floor = MARKS["dad_tower"]
-        bx, by = MARKS["button"]
-        pose = face(t,u,relaxed(1),"smile","smile",seed=3)
-        target = (bx-16,by-21+5*wave) if action in {"tower","button"} else (x+70,floor-98)
-        pose = B.reach(pose,"DAD",x,floor,r=target)
-        leo = face(t,u,B.baby_pose(),"shock","scared",seed=4)
-        rig = B.chest_carrier(c,x,floor,pose,leo)
-        hx, hy = rig["hands"]["r"]
-        if action in {"tower","button"}:
-            line(c, ((hx,hy),(hx+19,hy+13)), "c8977c", 9)
-    if action in {"tower", "trap", "film"}:
-        x, floor = MARKS["mia_trap"]
-        pose = face(t,u,A.recoil(-1),"neutral","scared",seed=6)
-        pose = A.merge(pose, reach={"r":(.26,-.55)})
-        rigs["MIA"] = B.actor(c,"MIA",x,floor,pose)
-        B.vlog(c,*rigs["MIA"]["hands"]["r"])
-    if action == "tower":
-        box(c,1485,S.TOP-94,11,94,"534561",4)
-        B.vlog(c,1490,S.TOP-102)
+    wide = action in {"crane","tilt","pool"}
+    for row in range(6):
+        for j in range(16):
+            x=62+147*j+13*(row%2)
+            y=352+row*44
+            glow=.5+.5*math.sin(t*7+row*11+j*8)
+            if (row+j)%3==0:
+                oval(c,x,y,2+2*glow,2+2*glow,"dbebff")
+            else:
+                line(c,((x,y+8),(x+7,y+5+6*math.sin(t*6+j))),"d9acb8",2)
+    def draw_lane(row):
+        if not wide or action == "pool":
+            return
+        floor = (839, 1043, 1286)[row]
+        for j in range(5):
+            speed = 68+row*13
+            distance = u*speed
+            for member in range(2):
+                x=93+j*465+43*member+distance
+                if row==2 and 720<x<1700:
+                    continue
+                phase=distance/43+member*.5
+                key = ("maze runner",row,j,member)
+                cycle(key,distance,phase)
+                ankles={}
+                for side, offset in (("l",0),("r",.5)):
+                    step=(phase+offset)%1
+                    stride_x=(.25-step) if step<=.5 else (step-.75)
+                    ankles[side]=(stride_x*43/53, -.038-.14*max(0,math.sin((step-.5)*math.tau)))
+                pose=A.merge(relaxed(1),motion_yaw=.87,ankles=ankles)
+                rig = I.draw_char(c,RACERS[(2*j+member+row)%len(RACERS)],x,floor,53,pose,t)
+                for side, point in rig["ankles"].items():
+                    contact((key,side),point,ankles[side][1]==-.038)
+        x,y,r,speed = ((460,840,25,90),(1732,1040,33,77),(285,1282,47,109))[row]
+        roller(c,x+speed*u,y-r,r,speed*u/r)
+
+    S.hook_floor(c, draw_lane)
+    if wide:
+        for j in range(10):
+            x=961+54*j
+            y=1198+21*math.sin(j*1.7)
+            rad=3+4*((u*.9+j*.37)%1)
+            oval(c,x,y,rad*1.5,rad*.61,"ceec86")
+    if action in {"crane","tilt","countdown","counter"}:
+        count=min(100_000_000,99_999_710+int(t*11.7))
+        value=f"{count:,}"
+        if action=="countdown":
+            number = 10 - min(2, int(3*u/shot.duration))
+            S.screen(c,950,273,500,"TRAPDOOR COUNTDOWN",str(number),145)
+            for index, digit in enumerate((10, 9, 8)):
+                oval(c,1169+31*index,397,8,3,"ffc778" if digit == number else "665074")
+        else:
+            S.screen(c,950,273,500,"BABY LEO",value,145)
+        c.save()
+        c.rectangle(1472,278,173,137)
+        c.clip()
+        box(c,1472,278,173,137,"252538",9)
+        words=("GO MIA!","MAXIMUM!","100M!","LEO!","WE SEE YOU!")
+        for j in range(7):
+            line_index=j+int(u*1.85)
+            label(c,words[line_index%len(words)],1558,297+j*23-(u*42)%23,13,"d8c1e7")
+        c.restore()
+    if action in {"crane","counter","countdown"}:
+        for j in range(57):
+            x=(29+j*109+u*(18+(j%8)*9))%S.W
+            y=150+(31*j+u*(44+j%13))%561
+            line(c,((x,y),(x+4*math.sin(u*8+j),y+5)),("deaf96","d884ad","a2cbdf")[j%3],3)
+    if action in {"crane","trap","tilt"}:
+        x,floor=MARKS["mia_trap"]
+        wave=math.sin(u*8)
+        pose=face(t,u,relaxed(-1),"smile","happy",seed=6)
+        pose=A.merge(pose,braid_swing=.072*math.sin(u*8-.70),
+                     reach={"l":(-.28-.045*wave,-.82+.065*wave),"r":(.17,-.43)})
+        rigs["MIA"]=B.actor(c,"MIA",x,floor,pose)
+        tripod(c,1504,S.TOP,125)
+    if action in {"crane","baby","button","dad","shock","tilt"}:
+        x,floor=MARKS["dad_tower"]
+        bx,by=MARKS["button"]
+        dad=face(t,u,relaxed(1),"smile","smile",seed=3)
+        dad=B.reach(dad,"DAD",x,floor,r=(bx-17,by-34+4*math.sin(u*2)))
+        if action=="dad":
+            dad.update(emo="happy",mouth=.43+.10*math.sin(u*2))
+        if action=="shock":
+            dad.update(face_yaw=.92)
+        leo=face(t,u,B.baby_pose(),"neutral","shock" if action=="shock" else "scared",
+                 seed=4,change=1.14, mouth=0)
+        if action=="baby":
+            leo.update(emo="neutral", look=(.23,-.42))
+        elif action=="shock":
+            leo.update(look=(.55*(1-I.clamp(u/.85)),.2*(1-I.clamp(u/.85))))
+        rig=B.chest_carrier(c,x,floor,dad,leo)
+        rigs["DAD"]=rig
+        hx,hy=rig["hands"]["r"]
+        if action=="button":
+            c.save()
+            c.translate(hx,hy)
+            c.rotate(.76)
+            box(c,-1,-5,29,9,"15131b",4)
+            box(c,4,-4,22,6,"34313d",3)
+            oval(c,3,4,10,8,"26232e")
+            line(c,((-2,6),(6,6)),"4b4651",2)
+            c.restore()
+
+
+def monitor(c,x,title,value,u):
+    S.screen(c,x+7,632,236,title,value,142)
+    box(c,x+11,778,228,44,"30253e",4)
+    for lane in range(3):
+        for clip in range(7):
+            bx=x+16+clip*31
+            color=("bc688e","6693a7","ae846d")[(lane+clip//3)%3]
+            box(c,bx,781+lane*13,28-(clip*5+lane*6)%12,8,color,2)
+    playhead=x+18+(u*28)%210
+    line(c,((playhead,776),(playhead,819)),"d5eafa",1.4)
+
+
+def phone_insert(c, action, u):
+    c.save()
+    declined = action == "listen" and u > .65
+    buzz = 0 if declined else 1.75*math.sin(u*43)
+    c.translate(1382+buzz,852)
+    c.rotate(-.11)
+    box(c,-57,-26,114,52,"211e30",7)
+    box(c,-52,-22,104,43,"765a9b",5)
+    label(c,"CALL DECLINED" if declined else "INCOMING: Mom",0,-4,10,"fff2ef")
+    oval(c,-29,10,6,4,"99d0a5")
+    oval(c,29,10,6,4,"ee8493")
+    c.restore()
 
 
 def edit(c, shot, u, t, rigs):
     from ycore import speaking
 
-    action = shot.action
-    flicker = math.sin(math.tau * u * 1.7)
-    S.screen(c, 815, 641, 205, "MAXIMUM", "80,000,000", 105)
-    if action == "credits":
-        S.screen(c, 1070, 641, 210, "MAXIMUM", "900 VIDEOS", 117)
-    if action in {"email", "fired", "collapse"}:
-        S.screen(c, 1339, 641, 220, "NEW EMAIL", "YOU’RE FIRED", 134)
-    if action in {"phone", "listen", "promise"}:
-        box(c, 1481, 862, 69, 22, "383347", 4)
-        S.screen(c, 1440+3*flicker, 796, 151, "INCOMING", "Mom", 75)
-        for side in (-1, 1):
-            x = 1516+side*(78+5*flicker)
-            line(c, ((x,810),(x+side*8,830),(x,850)), "f8addb", 3)
-    box(c, 1100+22*u, 792, 80, 6, "eb97ce", 3)
-    if action in {"email", "phone"}:
+    a=shot.action
+    if not hasattr(shot, "stage"):
+        phone_insert(c, a, u)
         return
-    x, top, floor = MARKS["sam_seat"]
-    profile = action in {"listen","promise","fired","collapse","yawn"}
-    mood = "sad" if action in {"fired","collapse"} else "neutral"
-    pose = face(t,u,relaxed(),mood,mood,mouth=speaking(shot,t),seed=11)
-    pose = K.seated_pose((x, top), floor, HEIGHT["SAM"], pose)
-    pose["motion_yaw"] = -1.30 if profile else math.pi-.38
-    pose["face_yaw"] = .77 if action in {"listen","promise"} else pose["motion_yaw"]
-    if action == "yawn":
-        pose.update(mouth=.7+.25*flicker, blink=.54,
-                    reach={"r":(.17,-.54),"l":(-.24,-.61)})
-    elif action in {"listen","promise"}:
-        pose.update(look=(.87,.34), reach={"r":(.25,-.47),"l":(-.14,-.45)})
-    else:
-        pose = B.reach(pose,"SAM",x,floor,
-                       l=(1176+5*flicker,877),r=(1245-4*flicker,877))
-        if action == "credits":
-            pose = B.reach(pose,"SAM",x,floor,l=(1192,877),r=(1312,877))
-    if action == "collapse":
-        k = min(u/1.75, 1)
-        smooth = k*k*(3-2*k)
-        lean = .33*smooth
-        height = HEIGHT["SAM"]
-        pivot = top - .027*height
-        # The engine rotates seated legs with the torso. Counter-rotate the
-        # planted ankle targets so the sleeping lean keeps both shoes down.
-        anchors = {}
-        for side, (dx, dy) in pose["ankles"].items():
-            offset = floor + dy*height - pivot
-            anchors[side] = (dx*math.cos(lean) + offset*math.sin(lean)/height,
-                             (pivot-floor + offset*math.cos(lean))/height - dx*math.sin(lean))
-        pose.pop("reach", None)
-        pose = A.merge(pose, lean=lean, ankles=anchors,
-                       blink=max(pose["blink"],smooth))
-    rigs["SAM"] = B.actor(c,"SAM",x,floor,pose)
+    front=shot.stage=="edit_front"
+    side=shot.stage=="edit_side"
+    if not front and not side:
+        monitor(c,790,"BABY LEO" if a=="match" else "MAXIMUM",
+                "100,000,000" if a=="match" else "80,000,000",u)
+        monitor(c,1057,"MAXIMUM","900 VIDEOS" if a=="credits" else "",u)
+        monitor(c,1324,"NEW EMAIL" if a in {"email","fired","collapse"} else "EXPORT",
+                "YOU’RE FIRED" if a in {"email","fired","collapse"} else "RENDER QUEUE",u)
+        if a in {"match","ots","typing","credits"}:
+            for j in range(15):
+                angle=j*2.399
+                pulse=.75+.25*math.sin(u*7-j*.35)
+                r=(11+j*1.5)*pulse
+                oval(c,1174+1.32*r*math.cos(angle),700+.52*r*math.sin(angle),
+                     8+pulse*7,4+pulse*4,("ffb267","f37562","ffdf94")[j%3])
+        if a in {"phone","listen"}:
+            phone_insert(c, a, u)
+    if a in {"match","phone","email"}:
+        return
+    x,top,floor=(1165,1002,1100) if front else (1141,1002,1100) if side else (1203,992,1100)
+    if not front:
+        # The chair pedestal sits below the seat and in front of the desk legs.
+        line(c,((x,top+10),(x,floor-16)),"322d43",12)
+        line(c,((x-59,floor-9),(x,floor-16),(x+65,floor-9)),"332d46",9)
+        for dx in (-59,65):
+            oval(c,x+dx,floor-5,8,6,"282639")
+        if a not in {"ots","listen"}:
+            box(c,x-81,top-169,47,166,"514261",18)
+        box(c,x-75,top-8,141,21,"665176",8)
+    mood="sad" if a in {"fired","collapse","promise"} else "neutral"
+    pose=K.seated_pose((x,top),floor,HEIGHT["SAM"],face(
+        t,u,relaxed(),mood,mood,mouth=speaking(shot,t),seed=11))
+    yaw=.22 if front else math.pi-.32 if a in {"ots","listen"} else 1.12 if side else .61
+    pose.update(motion_yaw=yaw,face_yaw=yaw)
+    tap=math.sin(u*19)
+    pose=B.reach(pose,"SAM",x,floor,l=(1168,877-4*max(0,tap)),
+                 r=(1312,877-3*max(0,-tap)) if a in {"listen","typing"} else (1242,877-4*max(0,-tap)))
+    if side:
+        pose["ankles"]={"l":(.093,-.038),"r":(.185,-.038)}
+        pose=B.reach(pose,"SAM",x,floor,l=(1226,873-3*max(0,tap)),
+                     r=(1290,875-4*max(0,-tap)))
+    if a=="listen":
+        p=I.clamp(u/.65)
+        p=p*p*(3-2*p)
+        pose=B.reach(pose,"SAM",x,floor,r=(1312+65*p,877-11*p))
+        pose.update(look=(.85,.48))
+    if a=="promise":
+        pose.update(reach={"l":(-.20,-.47),"r":(.27,-.49)},look=(.52,.48))
+    if a=="fired":
+        ease=math.sin(math.pi*I.clamp(u/shot.duration))**2
+        pose=B.reach(pose,"SAM",x,floor,l=(1210-19*ease,877-86*ease))
+        pose["blink"]=max(pose["blink"],.45+.31*ease)
+    if a=="collapse":
+        p=I.clamp(u/1.65)
+        ease=p*p*(3-2*p)
+        pose.update(lean=.38*ease,head_x=.04*ease,blink=max(pose["blink"],ease),plant_seated_feet=True)
+        pose=B.reach(pose,"SAM",x,floor,l=(1225+39*ease,863),r=(1290+4*ease,868))
+    c.push_group()
+    rigs["SAM"]=B.actor(c,"SAM",x,floor,pose)
+    silhouette=c.pop_group()
+    c.set_source(silhouette)
+    c.paint()
+    light=cairo.RadialGradient(x+28,801,4,x+28,801,140)
+    light.add_color_stop_rgba(0,.58,.75,1,.27)
+    light.add_color_stop_rgba(1,.58,.75,1,0)
+    c.set_source(light)
+    c.mask(silhouette)
+    if a in {"ots","listen"}:
+        box(c,x-80,top-178,158,183,"504161",23)
+        box(c,x-64,top-159,126,145,"625173",19)
+        line(c,((x-47,top-146),(x-57,top-29)), "9074a0",4)
+    if front:
+        for leg in (844,1450):
+            box(c,leg,965,22,135,"473b51",3)
+        S.poly(c,((839,941),(1474,941),(1525,987),(793,987)),"615473")
+        box(c,793,982,732,22,"473d59",5)
+        for dx in (-1,1):
+            box(c,x+dx*220-116,867,232,99,"28273c",11)
+            line(c,((x+dx*220-103,874),(x+dx*220+102,874)),"8273aa",6)
+            box(c,x+dx*220-17,960,34,17,"383147",5)
+        box(c,x-105,882,210,95,"302c45",10)
+    if a=="collapse":
+        c.set_source_rgba(1,1,1,I.clamp((u-shot.duration+.24)/.20))
+        c.paint()
 
 
 def ward(c, shot, u, t, rigs):
@@ -281,4 +423,4 @@ def beds(c, shot, u, t, rigs):
 
 
 def play(c, shot, u, t, rigs):
-    {"maze": maze, "edit": edit, "ward": ward, "beds": beds}[shot.stage](c,shot,u,t,rigs)
+    {"maze": maze, "edit": edit, "edit_front": edit, "edit_side": edit, "ward": ward, "beds": beds}[shot.stage](c,shot,u,t,rigs)

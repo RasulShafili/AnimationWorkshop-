@@ -123,7 +123,7 @@ def speaking(shot, t):
     return .18 + .65 * abs(math.sin(index * .64))
 
 
-def render_frame(frame, shot=None, *, qa_preview=False):
+def render_frame(frame, shot=None, *, qa_preview=False, motion=False):
     import ysh_a
     import ysh_b
     import ysh_c
@@ -135,13 +135,25 @@ def render_frame(frame, shot=None, *, qa_preview=False):
     cx, cy, zoom = shot.camera
     camera = CM.push(CM.cam(cx, cy, zoom), u, shot.duration, .034)
     camera["cx"] += 47 * shot.drift * u / zoom
+    if shot.stage == "track" and shot.action == "steer":
+        camera["cx"] += ysh_b.steer_travel(u)
     if shot.stage == "maze" or shot.action == "pov":
         camera = CM.handheld(camera, u, 10)
     if shot.action == "tilt":
         progress = min(1, u / max(.1, shot.duration))
-        camera["cy"] += 305 * progress - 135
-    if shot.action in {"rise", "crane"}:
+        camera["cy"] += (138 * progress - 50 if shot.line["ch"] == "c01" else 305 * progress - 135)
+    if shot.line["ch"] == "c01" and shot.action == "crane":
+        progress = I.clamp(u / shot.duration)
+        ease = progress * progress * (3 - 2 * progress)
+        camera.update(cx=1200-84*ease, cy=675-54*ease, z=.80+.51*ease)
+    elif shot.action in {"rise", "crane"}:
         camera["cy"] -= (565 if shot.action == "rise" else 115) * u / shot.duration
+    if shot.action=="match":
+        f=I.clamp(u/2.15)
+        f=f*f*(3-2*f)
+        camera.update(cx=915+(camera["cx"]-915)*f,
+                      cy=705+(camera["cy"]-705)*f,
+                      z=5.96+(camera["z"]-5.96)*f)
     camera = CM.clamp_cam(camera)
     rigs = {}
     # Cairo device scale retains full-resolution coordinates for autoqa and bubbles.
@@ -152,8 +164,13 @@ def render_frame(frame, shot=None, *, qa_preview=False):
     c.save()
     CM.apply(c, CM.clamp_cam(camera))
     stage = "beds_awake" if shot.stage == "beds" and shot.action in {"announce", "prize", "crowd"} else shot.stage
+    if shot.stage=="night_script" and shot.action in {"cover","crawl"}:
+        stage="night_script_cover"
     c.set_source_surface(module.background(stage))
     c.paint()
+    if motion:
+        import motionqa
+        motionqa.begin(c)
     module.play(c, shot, u, t, rigs)
     c.restore()
     line = shot.line

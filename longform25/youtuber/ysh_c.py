@@ -70,7 +70,7 @@ def prop(c,rig,side,draw,*args):
     draw(c,*rig["hands"][side],*args)
 
 
-def kitchen(c):
+def kitchen(c, cover=False):
     K.draw_set(c,"kitchen","night",table=False)
     box(c,1532,511,225,568,"49516b",23)
     box(c,1547,527,186,527,"c3ecec",16)
@@ -87,6 +87,12 @@ def kitchen(c):
     poly(c,((858,964),(911,852),(1415,852),(1467,964)),"776c87")
     for y in (868,892,918,946):
         line(c,((914-(y-850)*.25,y),(1412+(y-850)*.23,y)),"897b96",2)
+    c.save()
+    c.translate(1219,956)
+    c.scale(1,.91)
+    c.translate(-1219,-960)
+    booklet(c,cover)
+    c.restore()
 
 
 def booklet(c,cover=False):
@@ -109,7 +115,9 @@ def booklet(c,cover=False):
 
 def night_script(c,shot,u,t,rigs):
     a,p=shot.action,u/shot.duration
-    booklet(c,a in {"cover","crawl"})
+    from motionqa import mark
+    mark(c,"table edge",(858,964))
+    mark(c,"booklet corner",(1064,856.8))
     if a=="imagine":
         c.save()
         box(c,822,632,815,463,"221f4a",24)
@@ -132,8 +140,14 @@ def night_script(c,shot,u,t,rigs):
         x=936+55*ease(p,0,1) if a=="crawl" else 1000
         mood="neutral" if a=="crawl" else "scared"
         final="angry" if a in {"eyes","anger"} else mood
-        B.actor(c,"LEO",x,958,face(u,t,.65,mood,final,look=(.94,.46),
-                reach={"l":(-.18,-.14),"r":(.29,-.17)}),mode="crawl" if a=="crawl" else "sit")
+        pose=face(u,t,.65,mood,final,look=(.94,.46),
+                  reach={"l":(-.18,-.14),"r":(.29,-.17)})
+        if a=="crawl":
+            from ysh_b import crawl
+            crawl(c,x,958,pose,u,distance=x-936)
+        else:
+            B.actor(c,"LEO",x,958,pose,mode="sit")
+
 
 
 RACERS = tuple(I.Ch("RACER", color, hair=hair, hair_col="765448", head=skin)
@@ -161,7 +175,7 @@ def crowd(c,t,frozen=False,exclude_tower=False):
         dx=h*.26*math.sin(age*3+phase)
         for i,(offset,depth,scale) in enumerate(((-.44,0,1),(.04,3,.67),(.48,0,.93))):
             xx,yy=x+dx+offset*h,y+depth
-            pose=I.run(age*.67+phase+i*.11,view="profile",facing=d)
+            pose=relaxed(d)
             swing=math.sin(age*12+phase+i*2)
             pose.update(reach={"l":(-.23,-.62+swing*.08),
                                "r":(.24,-.57-swing*.10)})
@@ -234,7 +248,7 @@ def carrier(c,x,floor,pose,baby):
     for side in (-1,1):
         line(c,((x+side*34,floor-258),(x+side*27,floor-169)),"453449",13)
         line(c,((x+side*34,floor-258),(x+side*27,floor-169)),"b48b9a",6)
-    B.actor(c,"LEO",x,floor-146,baby,mode="sit")
+    B.actor(c,"LEO",x,floor-146,A.merge(baby,contact_frame="carrier"),mode="sit")
     poly(c,((x-34,floor-188),(x+34,floor-188),(x+27,floor-150),
             (x,floor-141),(x-25,floor-150)),"956e87")
     line(c,((x-32,floor-187),(x+32,floor-187)),"c49aab",3)
@@ -352,7 +366,7 @@ def run_maze(c,shot,u,t,rigs):
         travel=ease(t,left-.3,jump+.7)
         x=1140-80*ease(t,left-.27,duck)+144*travel
         floor=1057-95*leap
-        run=I.run(u*1.12,view="profile",facing=1)
+        run=I.run(abs(x-1140)/(.47*HEIGHT["DAD"]),view="profile",facing=1)
         run.update(root_y=.21*crouch,lean=.29*crouch,emo="shock",
                    mouth=.28,reach={"r":(.08,-.48)})
         point=ease(t,left-.24,left)-ease(t,left+.18,duck+.04)
@@ -371,7 +385,7 @@ def run_maze(c,shot,u,t,rigs):
     d=-1 if cue=="left" else 1
     x=1137 if insert else (1182-165*p if d<0 else 1090+145*p)
     floor=1057
-    run=I.run(u*1.12,view="profile",facing=d)
+    run=I.run(abs(x-(1182 if d<0 else 1090))/(.47*HEIGHT["DAD"]),view="profile",facing=d)
     if insert:
         run.update(root_y=0,lean=.045*d,ankles={"l":(-.07,-.038),"r":(.07,-.038)})
     elif a=="duck":
@@ -400,7 +414,7 @@ def run_maze(c,shot,u,t,rigs):
     K.shadow(c,x,1057,112)
     carrier(c,x,floor,run,baby)
     if a in {"jump","mia_run"}:
-        B.actor(c,"MIA",x+221,1068,A.merge(I.run(u*.78+.22,view="profile",facing=1),
+        B.actor(c,"MIA",x+221,1068,A.merge(I.run(.22+abs(x-1090)/(.47*HEIGHT["MIA"]),view="profile",facing=1),
                 emo="laugh",mouth=.61,
                 reach={"l":(-.24,-.54+.10*math.sin(u*15)),
                        "r":(.24,-.55-.10*math.sin(u*15))}))
@@ -657,7 +671,7 @@ def final_tower(c,shot,u,t,rigs):
         pose=face(u,t,-.64,mood,"smile" if a=="sorry" else mood,look=(-.71,.34),
                   reach={"l":(-.19,-.48),"r":(.12,-.44)})
         if a=="square" and p<.66:
-            pose=A.merge(pose,ankles=I.walk(u, facing=1)["ankles"])
+            pose=A.merge(pose,ankles=I.walk((36*ease(p,.10,.67))/(.43*HEIGHT["MIA"]), facing=1)["ankles"])
         mia=B.actor(c,"MIA",x,y,pose)
         rigs["MIA"]=mia
         if a=="sorry":
@@ -939,6 +953,7 @@ def pond(c,shot,u,t,rigs):
 
 STAGES={
     "night_script":kitchen,
+    "night_script_cover":lambda c:kitchen(c,cover=True),
     "run_maze":stadium,
     "final_tower":tower_bg,
     "living_room":sofa,

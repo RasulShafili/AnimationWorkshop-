@@ -442,7 +442,10 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
     c.save(); c.translate(x if yaw is None else floor_x, (feet if yaw is None else floor_y) + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
     g.add_color_stop_rgba(0, 0, 0, 0, .28); g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .2 * Hs, 0, 7); c.fill(); c.restore()
     hx, hy = x + p.get("hx", 0.) + p.get("head_x", 0.) * Hs, y - Hs + R
+    lean = p.get("lean", 0.)
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
     _hair(c, ch, hx, hy, R, f, front=False)
+    c.restore()
     # legs
     hipsp = .057 * Hs
     legs = lambda: (_leg(c, ch, (x - hipsp, hip_y), p.get("ll", (0, 0)), Hs, lw, -1 if f <= 0 else 1, sit),
@@ -468,7 +471,6 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
                 _leg_shape(c, ch, hip, knee, ankle, Hs, lw, toe,
                            shade=.21 * abs(f) if far else 0.)
     if not sit: legs()
-    lean = p.get("lean", 0.)
     c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
     # far arm (behind body) when turned
     tw_top, tw_bot = .224 * Hs * width, .215 * Hs * width
@@ -503,7 +505,7 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
     def arm(label, shoulder, angles, front):
         target = p.get("reach", {}).get(label)
         if yaw is None:
-            return _arm(c, ch, shoulder, angles, Hs, lw, front)
+            return _rotate_at(_arm(c, ch, shoulder, angles, Hs, lw, front), (x, hip_y), lean)
         if target is None:
             wrist = _arm(c, ch, shoulder, angles, Hs, lw, front)
             if label == p.get("pointing"):
@@ -567,7 +569,12 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
                x + tw_bot * .30, pk_t + .012 * Hs)
     c.line_to(x + tw_bot * .24, pk_b); c.line_to(x - tw_bot * .24, pk_b)
     c.close_path(); c.set_source_rgba(*dark(ch.top, .11), front_detail); c.fill()
-    if sit: legs()
+    if sit:
+        c.save()
+        if p.get("plant_seated_feet"):
+            c.translate(x, hip_y); c.rotate(-lean); c.translate(-x, -hip_y)
+        legs()
+        c.restore()
     # Draw the collar underneath the sphere so its ends tuck behind the head.
     ell(c, hx, hy + R * .87, R * .72, .035 * Hs)
     fill_line(c, dark(ch.top, .17), lw, dark(ch.top, .48))
@@ -584,6 +591,13 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
     _hair(c, ch, hx, hy, R, f, front=True)
     face_pose = dict(p, look=p.get("look", (.55, 1))) if hold == "phone" else p
     _face(c, ch, hx, hy, R, face_pose, t)
+    head_overlay = p.get("head_overlay")
+    if head_overlay is not None:
+        c.save()
+        c.translate(hx, hy)
+        c.scale(R, R)
+        head_overlay(c)
+        c.restore()
     # near arms
     if "l" not in arms_behind and "l" not in holding: hands["l"] = arm("l", shL, la, True)
     if "r" not in arms_behind and "r" not in holding: hands["r"] = arm("r", shR, ra, True)
@@ -597,9 +611,16 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
             prop_y = max(prop_y, hy + R + .071 * Hs)
         hands.update(_draw_hold(c, ch, hold, prop_x, prop_y, Hs, f, lw, (shL, shR)))
     c.restore()
+    hx, hy = _rotate_at((hx, hy), (x, hip_y), lean)
+    collar = _rotate_at((x, top_y), (x, hip_y), lean)
+    feet_world = {}
     if yaw is not None:
-        hx, hy = _rotate_at((hx, hy), (x, hip_y), lean)
-    return {"head": (hx, hy, R), "hands": hands}
+        for side, (dx, dy) in ankles.items():
+            point = floor_x + dx * Hs, floor_y + dy * Hs
+            if sit and not p.get("plant_seated_feet"):
+                point = _rotate_at(point, (x, hip_y), lean)
+            feet_world[side] = point
+    return {"head": (hx, hy, R), "hands": hands, "collar": collar, "ankles": feet_world}
 
 
 # Motion poses use seconds or normalized progress, and distances in units

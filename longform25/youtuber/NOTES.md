@@ -76,3 +76,22 @@ NEXT: check fix3 sheets (c11, c12, c13 large) → timeline real → render → a
 ## FINISHED 2026-12-11 16:13
 - Film 6:19.8 (−16 LUFS, 1080p30) + Short 43.5 s; package + owner thumbnail.png copied to ~/Desktop/YouTube_uzun_videolar/youtuber.
 - Shorter than the 7–8 min plan (1,154 words at real voice pace = 6:20). My QA: overview_real.jpg consistent. Owner review next.
+## 2026-12-11 16:40 OWNER REJECTED v1 (very angry) — see memory owner-error-list-youtuber.md
+- Errors: first 60 s flat/empty (maze, balls, stadium), Mia braids = horns, Dad beard floating, Sam sitting in air, headphones in
+  eye, race scene (background/finish line/tires move with karts, karts overlap), crawl without travel, heads detach in camera
+  moves, page text slides on table. Time is no problem — do it properly.
+- PLAN: v2a = global fixes (hair, beard, one-transform characters, world-lock, no foot-slide, vehicle motion, MOTION QA strips)
+  + rebuild c01+c02 → preview_0_60.mp4 → I check strips + preview → SHOW OWNER the first minute before continuing.
+  v2b = c03–c06 (race scene full redo), v2c = c07–c13, then re-render + audio + package v2.
+- v2a running: codex_v2a.txt → codex_v2a.log, flag out/.v2a_done.
+- 16:50 OWNER: errors are almost EVERYWHERE, not only the named timestamps. Video is for TOMORROW EVENING (2026-12-12) — plenty
+  of time, DON'T RUSH. → rework EVERY chapter c01–c13 to the v2 bar, one phase at a time, motion strips checked by me for every
+  shot, owner sees the first minute first.
+- 17:20 Codex hit usage limit 17:02 (resets 17:30). preview_0_60 v1 reviewed by me → codex_v2a2.txt (continue + 7 fixes), auto-starts 17:32 → codex_v2a2.log, flag out/.v2a_done.
+- 17:50 v2a done; preview copied to ~/Desktop/YouTube_uzun_videolar/youtuber/v2_yoxlama/ilk_deqiqe_v2.mp4 for the owner. My open points: 0:01–0:08 same wide too long, maze walls still boxes, Dad mid-shot repeated 0:21/0:23, LED held 4 s, Sam room walls bare/bed flat, Dad beard = dotted stubble over lower face.
+## 2026-12-11 17:55 OWNER: "əla, davam et" — away from PC; fix everything, then SHUT DOWN the PC.
+- chain_v2.sh (nohup) runs: v2a3 (first-minute polish) → v2b (c03–c06, race from zero) → v2c (c07–c13) → finish2 (render,
+  audio, package out/package_v2) → copies package to ~/Desktop/YouTube_uzun_videolar/youtuber (v1 moved to v1_old/) → poweroff.
+  run_job.sh waits out Codex usage limits and resumes (codex_<job>_tryN.log, run_<job>.status). After each job a review gate:
+  I create out/.ok_<job> after checking strips/preview (or it auto-passes after 90 min). out/.ok_final gates the poweroff.
+  Progress: chain.status.

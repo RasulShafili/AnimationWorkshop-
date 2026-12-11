@@ -61,12 +61,17 @@ def mini_oval(c, x, y, rx, ry, color):
 
 def accessories(c, who, rig, pose):
     x, y, radius = rig["head"]
-    yaw = pose.get("motion_yaw", 0)
-    turn = max(-1.23, min(1.23, math.sin(yaw) * 1.28))
     c.save()
     c.translate(x, y)
-    c.rotate(pose.get("lean", 0))
     c.scale(radius, radius)
+    head_details(c, who, pose)
+    c.restore()
+
+
+def head_details(c, who, pose):
+    yaw = pose.get("face_yaw", pose.get("motion_yaw", 0))
+    turn = max(-1.23, min(1.23, math.sin(yaw) * 1.28))
+    c.save()
     if who == "DAD":
         c.move_to(-1.01, -.34)
         c.curve_to(-1.18, -.87, -.76, -1.23, -.10, -1.16)
@@ -81,9 +86,24 @@ def accessories(c, who, rig, pose):
         c.save()
         I.ell(c, 0, 0, .99, .99)
         c.clip()
-        shift = turn * .55
-        stroke(c, (shift-.40, .48), [(shift-.42,.89,shift+.40,.98,shift+.42,.49)], "805035", .15)
-        stroke(c, (shift-.27, .45), [(shift-.13,.29,shift+.11,.29,shift+.28,.45)], "a26942", .085)
+        if abs(yaw) < 1.95:
+            mouth_x = math.sin(turn * 1.11)*.85
+            c.translate(mouth_x*.48, 0)
+            c.scale(1-.23*abs(turn), 1)
+            c.move_to(-.88,.12)
+            c.curve_to(-.77,.61,-.54,.74,-.13,.77)
+            c.curve_to(.34,.80,.71,.60,.86,.12)
+            c.curve_to(.91,.66,.65,.96,.21,1.04)
+            c.curve_to(-.40,1.11,-.86,.80,-.88,.12)
+            c.close_path()
+            I.fill_line(c,I.C("70462f"),.026,I.C("3b251d"))
+            for j in range(-6,7):
+                xx=j*.104
+                yy=.78-.45*xx*xx
+                stroke(c,(xx,yy),[(xx*.97,yy+.04,xx*.93,yy+.07,xx*.88,yy+.10)],"aa734d",.018)
+            c.translate(mouth_x*.48,0)
+            for side in (-1,1):
+                stroke(c,(side*.025,.268),[(side*.11,.241,side*.18,.27,side*.235,.324)],"815435",.052)
         c.restore()
     elif who == "LEO":
         stroke(c, (-.12, -.95), [(-.40,-1.25,.01,-1.36,.13,-1.16),(.22,-1.01,.04,-1.00,.01,-1.12)], "673d28", .12)
@@ -93,36 +113,68 @@ def accessories(c, who, rig, pose):
         mini_oval(c, px, 1.38, .094, .092, "a77131")
         mini_oval(c, px, 1.38, .053, .050, "ffe58c")
     elif who == "MIA":
+        rear = abs(yaw) > 1.7
         for side in (-1, 1):
-            root = side*.88 + turn*.12
-            for j in range(4):
-                mini_oval(c, root + side*(.07+j*.025), -.05+j*.24,
-                          .13, .145, "61402f")
+            if not rear and side*turn > 1.04:
+                continue
+            root = side * (.70 if rear else .90) - .10*turn
+            depth = 1 - .28*max(0, side*turn)
+            swing = pose.get("braid_swing", 0)
+            for j in range(6):
+                xx = root + side*(.045*j-.005*j*j) + swing*(j/5)**2
+                mini_oval(c, xx, -.25+j*.235, .17*depth, .163,
+                          ("63412e","795139")[j%2])
+            box_y = .96
+            mini_oval(c, xx, box_y, .141*depth, .057, "e5a0c8")
+            mini_oval(c, xx+swing*.08, 1.08, .10*depth, .145, "63412e")
+        c.save()
+        I.ell(c,0,0,1.012,1.012)
+        c.clip()
+        c.move_to(-1.03,.18 if rear else -.08)
+        c.curve_to(-.51,-.47,.53,-.42,1.03,.14 if rear else -.15)
+        c.line_to(1.08,-1.12)
+        c.line_to(-1.08,-1.12)
+        c.close_path()
+        I.fill_line(c,I.C("64432f"),.045,I.C("39261f"))
+        for j in range(3):
+            stroke(c,(-.83+j*.18,-.51),[(-.63+j*.13,-.84,.24,-.93,.74,-.59)],"936546",.027)
+        c.restore()
     elif who == "MOM":
         side = -1 if turn >= 0 else 1
         stroke(c, (side*.76, -.54), [(side*1.11,-.30,side*1.11,.53,side*1.04,.85)], "584038", .25)
         stroke(c, (side*.88, -.45), [(side*1.06,-.19,side*1.02,.34,side*1.07,.66)], "8b6050", .04)
     elif who == "ROCCO":
-        eyes = [(.95*math.sin(turn*.93+s*.35), .272*math.cos(turn*.93+s*.35)) for s in (-1, 1)]
         ey = -.093 + abs(turn)*.042
-        c.save()
-        I.ell(c, 0, 0, .995, .995)
-        c.clip()
-        K.line(c, ((-.98, ey-.11), (eyes[0][0], ey), (eyes[1][0], ey), (.98, ey-.11)), "342334", .07)
-        for ex, rx in eyes:
-            I.ell(c, ex, ey, rx, .315)
-            c.set_source_rgba(.20, .12, .26, .37)
-            c.fill_preserve()
-            c.set_source_rgb(*I.C("302034"))
-            c.set_line_width(.058)
+        lenses = []
+        for side in (-1,1):
+            angle = turn*.93 + side*.35
+            if abs(angle) < math.pi/2 and abs(yaw) < 1.94:
+                lenses.append((side,.95*math.sin(angle),.272*math.cos(angle)))
+        for side, ex, rx in lenses:
+            K.line(c, ((side*.97,ey-.10),(ex+side*rx,ey-.025)), "504662", .045)
+        if len(lenses)==2:
+            (_,left,lr),(_,right,rr)=lenses
+            stroke(c,(left+lr,ey-.015),
+                   [(left+lr+.05,ey-.085,right-rr-.05,ey-.085,right-rr,ey-.015)],
+                   "685778",.061)
+        for _,ex,rx in lenses:
+            I.ell(c,ex,ey,max(.035,rx),.319)
+            c.set_source_rgb(*I.C("665778"))
+            c.set_line_width(.064)
             c.stroke()
-        c.restore()
     elif who in ("SAM", "TOM"):
-        stroke(c, (-.91, -.05), [(-1.14,-1.26,1.14,-1.26,.91,-.05)], "635873", .15)
-        for side in (-1, 1):
-            mini_oval(c, side*.94, .05, .135, .26, "332d40")
-        if who == "TOM":
-            stroke(c, (.96,.18), [(.90,.44,.72,.55,.52,.54)], "332d40", .079)
+        ear = .99*math.cos(yaw)
+        offset = -.56*math.sin(yaw)
+        left, right = sorted((offset-ear,offset+ear))
+        span = max(.14,right-left)
+        stroke(c, (left,.17), [(left-.28,-1.26,right+.28,-1.26,right,.17)], "635873", .146)
+        mini_oval(c,left,.19,.134,.23,"332d40")
+        if span>.15:
+            mini_oval(c,right,.19,.134,.23,"332d40")
+        if who == "TOM" and abs(yaw)<1.76:
+            ear_x = left if turn>.25 else right
+            end_x = math.sin(turn*1.11)*.72
+            stroke(c,(ear_x,.24),[(ear_x,.49,end_x,.59,end_x,.57)],"332d40",.072)
     c.restore()
 
 
@@ -145,8 +197,12 @@ def draw(c, who, x, floor, pose=None, scale=1., mode="stand"):
             pose.pop("elbow", None)
         elif mode == "wobble":
             pose = A.merge(pose, lean=.12, ankles={"l": (-.12, -.038), "r": (.17, -.09)})
+    if who == "MIA":
+        pose.setdefault("braid_swing", .10*math.sin(2.8*height/HEIGHT[who] + 8*pose.get("lean", 0) + 2*pose.get("motion_yaw", 0)))
+    pose["head_overlay"] = lambda context: head_details(context, who, pose)
     rig = I.draw_char(c, CAST[who], x, floor, height, pose, .2)
-    accessories(c, who, rig, pose)
+    import motionqa
+    motionqa.actor(c, who, rig, pose, height)
     return rig
 
 
@@ -155,14 +211,14 @@ def test_sheet():
     labels = ImageDraw.Draw(sheet)
     font = ImageFont.truetype("DejaVuSans-Bold.ttf", 21)
     for row, who in enumerate(CAST):
-        for col, angle in enumerate((0., -.64, .64, .32)):
+        for col, angle in enumerate((0., -.64, 1.57, math.pi)):
             sf = I.surf(384, 270)
             c = cairo.Context(sf)
             K.gradient(c, 0, 0, 384, 270, "eacfe8", "a995b9")
             K.box(c, 0, 239, 384, 31, "c9abc8", 0)
             c.translate(192, 237)
             scale = 207 / HEIGHT[who]
-            if col == 3:
+            if col == 2:
                 c.translate(0, 168 if who == "LEO" else 290)
                 c.scale(2.15, 2.15)
             pose = (A.merge(relaxed(emo="smile"), reach={"l": (-.23,-.14), "r": (.23,-.14)})
@@ -171,8 +227,8 @@ def test_sheet():
                  scale, mode="sit" if who == "LEO" else "stand")
             x, y = 12 + col*397, 10 + row*314
             sheet.paste(I.to_pil(sf).convert("RGB"), (x, y))
-            labels.text((x+5, y+274), f"{who}  ·  {('Front', 'Left', 'Right', 'Close-up')[col]}", font=font)
-    sheet.save(HERE / "out/cast_test.jpg", quality=94)
+            labels.text((x+5, y+274), f"{who}  ·  {('Front', 'Three-quarter', 'Side close-up', 'Back')[col]}", font=font)
+    sheet.save(HERE / "out/v2/cast_facings.jpg", quality=94)
 
 
 if __name__ == "__main__":
