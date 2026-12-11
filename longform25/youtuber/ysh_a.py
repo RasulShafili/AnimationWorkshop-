@@ -6,6 +6,7 @@ import cairo
 
 import storyboard as B
 import ysets as S
+import v2b_sets as V
 from ysets import box, label, line, oval
 from ycast import A, HEIGHT, I, K, lying, relaxed
 import emotion as E
@@ -16,9 +17,9 @@ STAGES = {
     "edit": lambda c: S.edit_room(c, "desk"),
     "edit_side": lambda c: S.edit_room(c, "side"),
     "edit_front": lambda c: S.edit_room(c, "front"),
-    "ward": lambda c: S.delivery(c, staged=True),
-    "beds": lambda c: S.beds(c, staged=True),
-    "beds_awake": lambda c: S.beds(c, staged=True, awake=True),
+    "ward": V.ward,
+    "beds": lambda c: V.dorm(c, False),
+    "beds_awake": lambda c: V.dorm(c, True),
 }
 
 MARKS = S.MARKS
@@ -35,18 +36,27 @@ def register(r):
     def timed(lid, stage, entries, cues):
         r.cut(lid, [beat(stage, *entry) for entry in entries], cues=cues)
 
+    def from_start(lid, seconds):
+        line = r.lines[lid]
+        stop = r.lines[r.line_order[r.line_order.index(lid)+1]]["t0"]
+        start = 0 if lid == "c01_n1" else line["t0"]
+        return seconds / (stop-start)
+
     timed("c01_n1", "maze", [
         ((1200,740,.82),"crane","wide"), ((904,571,10.7),"baby","wide"),
-        ((1165,743,.99),"tilt","wide")],
-        [("tower",.29,-.20),("in the middle",.52,.52)])
+        ((620,1056,1.81),"tilt","wide"), ((1810,1028,1.73),"lanes","wide")],
+        [(None,from_start("c01_n1",4)),(None,from_start("c01_n1",5.35)),
+         (None,.5+from_start("c01_n1",5.35)/2)])
     timed("c01_n2", "maze", [
-        ((1310,655,2.28),"trap","wide"), ((1210,1127,2.05),"pool","wide"),
+        ((1335,662,2.54),"trap","wide"), ((1210,1127,2.05),"pool","wide"),
         ((1035,608,8.8),"button","wide")],
         [("under the trapdoor",.35),("and your dad's",.72,-.20)])
     timed("c01_n3", "maze", [
-        ((1283,362,2.48),"countdown","wide"), ((947,450,5.4),"dad","wide"),
-        ((930,493,3.93),"shock","wide"), ((1220,348,3.02),"counter","wide")],
-        [("and break",.23,.22),("you're the only",.49,.65),("you were the guy",.77,-.45)])
+        ((1280,362,2.28),"countdown","wide"), ((947,450,5.4),"dad","wide"),
+        ((1095,614,1.96),"two_shot","wide"), ((880,566,8.85),"shock","wide"),
+        ((1360,638,3.05),"mia_smile","wide"), ((1200,355,3.02),"counter","wide")],
+        [(None,.18),(None,.35),(None,.50),(None,.68),
+         (None,1-from_start("c01_n3",2))])
 
     r.cut("c02_n1", [
         beat("edit",(960,729,1.95),"match","wide"),
@@ -62,11 +72,10 @@ def register(r):
         beat("edit_side",(1225,909,1.96),"collapse","wide")],
         cues=[("the explosion",.36),("you put",.63,-.20)])
 
-    cuts("c03_n1", "ward", ((1155,774,1.35),"light","wide"),
-         ((1180,575,2.95),"drone","wide"), ((1495,748,3.45),"pov"))
-    cuts("c03_dad1", "ward", ((1450,791,1.83),"welcome","medium",True),
-         ((1218,957,3.16),"newborn"))
-    cuts("c03_n2", "ward", ((1495,748,3.45),"pov"),
+    timed("c03_n1", "ward", [((1160,680,1.55),"light","wide"),
+         ((1500,758,3.45),"pov","wide")], [("and a giant",.60)])
+    cuts("c03_dad1", "ward", ((1450,791,1.83),"welcome","medium",True))
+    cuts("c03_n2", "ward", ((1218,941,4.15),"newborn","wide"),
          ((1218,957,3.30),"gaaa"), ((1175,830,1.46),"family","wide"))
 
     cuts("c04_dad2", "beds", ((1160,741,1.26),"announce","medium",True))
@@ -113,7 +122,7 @@ def maze(c, shot, u, t, rigs):
     from motionqa import contact, cycle
 
     action = shot.action
-    wide = action in {"crane","tilt","pool"}
+    wide = action in {"crane","tilt","lanes","pool"}
     for row in range(6):
         for j in range(16):
             x=62+147*j+13*(row%2)
@@ -126,39 +135,35 @@ def maze(c, shot, u, t, rigs):
     def draw_lane(row):
         if not wide or action == "pool":
             return
-        floor = (839, 1043, 1286)[row]
-        for j in range(5):
-            speed = 68+row*13
-            distance = u*speed
+        floor = S.HOOK_LANES[row]
+        for j in range(3 if row < 2 else 2):
+            speed = 29 if row == 2 else 62+row*9
+            distance = t*speed
             for member in range(2):
-                x=93+j*465+43*member+distance
-                if row==2 and 720<x<1700:
-                    continue
-                phase=distance/43+member*.5
+                origin = (55, 477, 1600)[j] if row < 2 else (35, 1660)[j]
+                x=origin+49*member+distance
+                height = 53 if member == 0 else 42
+                stride = height*.81
+                phase=distance/stride+member*.5
                 key = ("maze runner",row,j,member)
                 cycle(key,distance,phase)
                 ankles={}
                 for side, offset in (("l",0),("r",.5)):
                     step=(phase+offset)%1
                     stride_x=(.25-step) if step<=.5 else (step-.75)
-                    ankles[side]=(stride_x*43/53, -.038-.14*max(0,math.sin((step-.5)*math.tau)))
+                    ankles[side]=(stride_x*stride/height, -.038-.14*max(0,math.sin((step-.5)*math.tau)))
                 pose=A.merge(relaxed(1),motion_yaw=.87,ankles=ankles)
-                rig = I.draw_char(c,RACERS[(2*j+member+row)%len(RACERS)],x,floor,53,pose,t)
+                rig = I.draw_char(c,RACERS[(2*j+member+row)%len(RACERS)],x,floor,height,pose,t)
                 for side, point in rig["ankles"].items():
                     contact((key,side),point,ankles[side][1]==-.038)
-        x,y,r,speed = ((460,840,25,90),(1732,1040,33,77),(285,1282,47,109))[row]
-        roller(c,x+speed*u,y-r,r,speed*u/r)
+        x,r,speed = ((890,35,74),(1265,42,82),(690,50,-11))[row]
+        travel = speed*t
+        roller(c,x+travel,floor-r,r,travel/r)
 
-    S.hook_floor(c, draw_lane)
-    if wide:
-        for j in range(10):
-            x=961+54*j
-            y=1198+21*math.sin(j*1.7)
-            rad=3+4*((u*.9+j*.37)%1)
-            oval(c,x,y,rad*1.5,rad*.61,"ceec86")
-    if action in {"crane","tilt","countdown","counter"}:
+    S.hook_floor(c, draw_lane if wide else None, u if wide else None)
+    if action in {"crane","countdown","counter"}:
         count=min(100_000_000,99_999_710+int(t*11.7))
-        value=f"{count:,}"
+        value="100,000,000" if action == "counter" else f"{count:,}"
         if action=="countdown":
             number = 10 - min(2, int(3*u/shot.duration))
             S.screen(c,950,273,500,"TRAPDOOR COUNTDOWN",str(number),145)
@@ -180,15 +185,28 @@ def maze(c, shot, u, t, rigs):
             x=(29+j*109+u*(18+(j%8)*9))%S.W
             y=150+(31*j+u*(44+j%13))%561
             line(c,((x,y),(x+4*math.sin(u*8+j),y+5)),("deaf96","d884ad","a2cbdf")[j%3],3)
-    if action in {"crane","trap","tilt"}:
+    c.save()
+    compression = 1
+    if action == "crane":
+        p = I.clamp(u/shot.duration)
+        # Foreshorten the structure below the deck while the performers,
+        # button and rails share the same deck transform.
+        compression = .60+.40*p
+        c.translate(0,(1246-S.TOP)*(1-compression))
+    S.hook_platform(c, compression)
+    if action in {"crane","trap","two_shot","mia_smile"}:
         x,floor=MARKS["mia_trap"]
         wave=math.sin(u*8)
         pose=face(t,u,relaxed(-1),"smile","happy",seed=6)
         pose=A.merge(pose,braid_swing=.072*math.sin(u*8-.70),
                      reach={"l":(-.28-.045*wave,-.82+.065*wave),"r":(.17,-.43)})
+        if action == "mia_smile":
+            pose = face(t,u,relaxed(-1),"smile","happy",seed=6,mouth=0)
+            pose.update(face_yaw=-.20,look=(-.52+.42*I.clamp(u/1.2),-.12),
+                        braid_swing=.044*math.sin(u*3.2))
         rigs["MIA"]=B.actor(c,"MIA",x,floor,pose)
         tripod(c,1504,S.TOP,125)
-    if action in {"crane","baby","button","dad","shock","tilt"}:
+    if action in {"crane","baby","button","dad","shock","two_shot"}:
         x,floor=MARKS["dad_tower"]
         bx,by=MARKS["button"]
         dad=face(t,u,relaxed(1),"smile","smile",seed=3)
@@ -197,12 +215,15 @@ def maze(c, shot, u, t, rigs):
             dad.update(emo="happy",mouth=.43+.10*math.sin(u*2))
         if action=="shock":
             dad.update(face_yaw=.92)
+        if action=="two_shot":
+            dad.update(face_yaw=.72,look=(.8,.18))
         leo=face(t,u,B.baby_pose(),"neutral","shock" if action=="shock" else "scared",
-                 seed=4,change=1.14, mouth=0)
+                 seed=4,change=.56, mouth=0)
         if action=="baby":
             leo.update(emo="neutral", look=(.23,-.42))
         elif action=="shock":
-            leo.update(look=(.55*(1-I.clamp(u/.85)),.2*(1-I.clamp(u/.85))))
+            p = I.clamp(u/.85)
+            leo.update(face_yaw=.45*(1-p),look=(.65*(1-p),.26*(1-p)))
         rig=B.chest_carrier(c,x,floor,dad,leo)
         rigs["DAD"]=rig
         hx,hy=rig["hands"]["r"]
@@ -215,10 +236,24 @@ def maze(c, shot, u, t, rigs):
             oval(c,3,4,10,8,"26232e")
             line(c,((-2,6),(6,6)),"4b4651",2)
             c.restore()
+    c.restore()
 
 
 def monitor(c,x,title,value,u):
-    S.screen(c,x+7,632,236,title,value,142)
+    if value == "100,000,000":
+        c.save()
+        c.translate(x+7,656)
+        c.scale(236/500,236/500)
+        S.screen(c,0,0,500,title,value,145)
+        c.restore()
+        box(c,x+14,737,222,28,"3e354a",4)
+        for tool in range(6):
+            box(c,x+23+tool*33,745,19,11,"746582",2)
+    else:
+        box(c,x+7,632,236,142,"e65fa7",7)
+        box(c,x+11,636,228,134,"261b39",5)
+        label(c,title,x+125,679,19,"ff98d4")
+        label(c,value,x+125,727,25 if len(value)<11 else 22)
     box(c,x+11,778,228,44,"30253e",4)
     for lane in range(3):
         for clip in range(7):
@@ -342,28 +377,31 @@ def ward(c, shot, u, t, rigs):
     action = shot.action
     wave = math.sin(math.tau * u * 1.15)
     if action in {"light","family"}:
-        S.screen(c, 1545, 610, 213, "BABY LEO", "0", 94)
+        box(c,1538,602,226,52,"82a9a8",5)
+        label(c,"DELIVERY 03",1651,635,19,"edf5e8")
     if action == "light":
         K.halo(c, 1119, 453, 225, 177, "fff9db", .55 + .16 * math.cos(u*3))
         box(c, 1001, 427, 236, 32, "d7e4db", 10)
         box(c, 1022, 433, 194, 16, "fffbe6", 7)
     if action in {"light", "drone", "pov", "family", "welcome"}:
-        S.drone(c, 1145+54*math.sin(u*1.4), 554+12*wave)
-    if action in {"light","family"}:
-        pose = A.merge(relaxed(), emo="smile", blink=.48+.08*wave)
+        V.drone(c, 1145+30*math.sin(t*1.4), 554+7*math.sin(t*4), t)
+    if action in {"light","family","welcome","pov","newborn","gaaa"}:
+        pose = A.merge(relaxed(1), emo="smile", blink=.48+.08*wave)
         for px in (749,1099):
             box(c,px-6,947,12,141,"729296",4)
             oval(c,px,1088,12,12,"4e676c")
             oval(c,px,1088,4,4,"abc4c8")
         S.sleeper(c,720,916,1.22,"94bdb6","MOM",pose,rise=35,hospital=True)
+        V.hospital_rails(c)
     x, y = MARKS["bassinet"]
-    if action in {"light","newborn","gaaa","family","welcome"}:
+    if action in {"light","newborn","gaaa","family","welcome","pov"}:
         S.bassinet(c,x,y)
         pose = face(t,u,relaxed(),"shock","scared",seed=15,
                     mouth=.55+.36*wave if action=="gaaa" else None)
         recline(c,"LEO",MARKS["newborn"],138,pose)
+        V.newborn_quilt(c,x,y)
         S.bassinet(c,x,y,front=True)
-    if action in {"pov","welcome","family"}:
+    if action in {"light","pov","welcome","family"}:
         x, floor = MARKS["dad_ward"]
         pose = face(t,u,relaxed(-1),"neutral","smile",seed=16,
                     mouth=speaking(shot,t) if action=="welcome" else 0)
@@ -385,9 +423,6 @@ def beds(c, shot, u, t, rigs):
         value = "21,640"
     if action in {"viral","crowd"}:
         S.screen(c,978,322,444,"BABY LEO",value,112)
-    if action in {"alert","sleepers","runner"}:
-        S.screen(c, 1125, 873, 101, "ELAPSED",
-                 "12 h" if action in {"alert","sleepers","gamer"} else "30 h", 62)
     if action in {"announce","crowd"}:
         pose = face(t,u,A.offer(1),"smile","laugh",seed=17,
                     mouth=speaking(shot,t))
@@ -395,7 +430,12 @@ def beds(c, shot, u, t, rigs):
         rig = B.actor(c,"DAD",*MARKS["dad_beds"],pose)
         B.vlog(c,*rig["hands"]["r"])
         rigs["DAD"] = rig
-    if action in {"announce","crowd","alert","stare","lullaby","prize"}:
+    if action != "viral":
+        line(c,((1217,895),(1217,1042)),"776177",6)
+        oval(c,1217,1042,20,5,"806477")
+        hours = "30 h" if action in {"runner","stare","lullaby","out"} else "12 h" if action in {"alert","sleepers","gamer"} else "00 h"
+        S.screen(c,1168,833,98,"ELAPSED",hours,62)
+    if action in {"announce","crowd","alert","stare","lullaby","prize","runner","sleepers","out"}:
         pose = face(t,u,B.baby_pose(1),"neutral","smile",seed=18,
                     mouth=.52+.43*math.sin(math.tau*u*1.1)**2 if action=="lullaby" else 0)
         B.actor(c,"LEO",1149,1040,pose,mode="sit")

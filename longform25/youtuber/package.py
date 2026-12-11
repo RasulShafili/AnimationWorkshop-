@@ -2,7 +2,7 @@
 import shutil
 
 from short import NAME as SHORT
-from timeline import FPS, OUT
+from timeline import EXPORT, FPS, OUT
 from ycore import registry
 
 TITLE = "What If You Were Reborn as a Famous YouTuber's Baby?"
@@ -34,7 +34,7 @@ def main():
         f"{start//60}:{start%60:02} {chapter}"
         for start, chapter in zip(starts.values(), CHAPTERS, strict=True)
     )
-    destination = OUT / "package"
+    destination = OUT / ("package" if EXPORT == OUT else f"package_{EXPORT.name}")
     destination.mkdir(exist_ok=True)
     contents = {
         "title.txt": TITLE,
@@ -46,7 +46,7 @@ def main():
         (destination / filename).write_text(content+"\n", encoding="utf-8")
     for source, filename in (("final.mp4", VIDEO), (SHORT, SHORT)):
         partial = destination / (filename+".partial")
-        shutil.copyfile(OUT / source, partial)
+        shutil.copyfile(EXPORT / source, partial)
         partial.replace(destination / filename)
 
 

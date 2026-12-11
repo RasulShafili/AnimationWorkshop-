@@ -2,6 +2,8 @@
 import math
 import random
 
+import cairo
+
 from ycast import A, I, K, lying, relaxed, CAST, accessories, PAJAMAS
 
 box, oval, line, poly = K.box, K.oval, K.line, K.poly
@@ -52,7 +54,10 @@ def editing(c, *, staged=False):
     wall(c, "night")
     K.window(c, 475, 288, 450, 355, "night", trim="776584")
     K.door(c, 1990, FLOOR, "635779")
-    K.table(c, 779, 884, 828, FLOOR, "473d59")
+    for leg in (799,1565):
+        box(c,leg,888,25,212,"5c4254",3)
+    poly(c,((824,816),(1558,816),(1612,884),(779,884)),"726078")
+    box(c,779,880,833,26,"473d59",6)
     for i in range(3):
         x = 790+i*267
         box(c, x+113, 790, 27, 95, "383347")
@@ -557,47 +562,102 @@ def hook_arena(c):
     poly(c,((0,642),(W,642),(W,H),(0,H)),"527e77")
 
 
-def hook_floor(c, draw_lane):
-    from ysh_c import scaffold
+HOOK_LANES = (870, 1083, 1298)
+FOAM = (
+    ("75acd2", "4b749d", "304d72"),
+    ("c991c3", "956290", "634667"),
+    ("e8a1a6", "b77082", "814f66"),
+    ("f2c080", "ad7c57", "785344"),
+)
 
-    for row,(ground,high) in enumerate(((768,125),(961,139),(1195,151))):
-        for col in range(7):
-            x=-100+col*399+(row%2)*153
-            width=253+(col%3)*30
-            if row==2 and x+width+48>781 and x<1640:
-                continue
-            color=("517d9f","925f92","ac687e")[(row+col)%3]
-            highlight=("87b8d4","c991c3","dfa0a9")[(row+col)%3]
-            top=ground-high
-            poly(c,((x,ground-4),(x+width,ground-4),
-                    (x+width+80,ground+38),(x+42,ground+37)),"375c58")
-            box(c,x,top,width,high,color,12)
-            poly(c,((x+5,top+7),(x+47,top-42),(x+width+42,top-42),
-                    (x+width-4,top+9)),highlight)
-            poly(c,((x+width-4,top+9),(x+width+42,top-42),
-                    (x+width+42,ground-51),(x+width-5,ground-5)),"48506d")
-            for seam in range(63,width,63):
-                line(c,((x+seam,top+9),(x+seam,ground-7)),"625579",2)
-                line(c,((x+seam+3,top+15),(x+seam+3,ground-32)),highlight,1.2)
-            line(c,((x+12,ground-9),(x+width-14,ground-9)),"57526d",4)
-            if col%2==row%2:
-                # Crosswall returns break the parallel aisles into alternating turns.
-                poly(c,((x+8,top+4),(x+47,top-42),(x+113,top+19),
-                        (x+72,top+64)),highlight)
-                poly(c,((x+8,top+4),(x+72,top+64),(x+72,ground+61),
-                        (x+8,ground-6)),color)
-                poly(c,((x+72,top+64),(x+113,top+19),(x+113,ground+18),
-                        (x+72,ground+61)),"554e71")
-                poly(c,((x+70,ground+58),(x+113,ground+17),
-                        (x+150,ground+34),(x+104,ground+69)),"375c58")
-                line(c,((x+13,top+14),(x+64,top+62)),highlight,4)
-        draw_lane(row)
+
+def foam_wall(c, x, ground, width, height, palette):
+    light, mid, dark = palette
+    top = ground-height
+    # The wall has a thick top and a rounded front shoulder. Its base and
+    # directional shadow share the footprint on the lane floor.
+    poly(c,((x+15,ground-24),(x+width+57,ground-27),
+            (x+width+142,ground+35),(x+86,ground+40),(x,ground)), "365e59")
+    poly(c,((x+width-12,top+15),(x+width+52,top-21),
+            (x+width+52,ground-34),(x+width-12,ground-2)), dark)
+    I.rrect(c,x,top,width,height,18)
+    face=cairo.LinearGradient(0,top,0,ground)
+    for stop,color in ((0,light),(.21,mid),(.84,mid),(1,dark)):
+        face.add_color_stop_rgb(stop,*I.C(color))
+    c.set_source(face)
+    c.fill()
+    c.move_to(x+5,top+12)
+    c.curve_to(x+11,top+2,x+42,top-32,x+63,top-35)
+    c.line_to(x+width+24,top-35)
+    c.curve_to(x+width+63,top-35,x+width+61,top-23,x+width+49,top-14)
+    c.line_to(x+width-5,top+22)
+    c.curve_to(x+width-18,top+13,x+18,top+13,x+5,top+12)
+    c.close_path()
+    I.fill_line(c,I.C(light),2,I.C(mid))
+    for seam in range(78,int(width)-24,78):
+        c.move_to(x+seam+49,top-34)
+        c.curve_to(x+seam+36,top-22,x+seam+11,top-6,x+seam,top+14)
+        c.line_to(x+seam,ground-9)
+        c.set_line_width(2.5)
+        c.set_source_rgb(*I.C(dark))
+        c.stroke()
+    line(c,((x+15,ground-12),(x+width-15,ground-12)),dark,3)
+
+
+def hook_floor(c, draw_lane=None, elapsed=None):
+    for row, floor in enumerate(HOOK_LANES):
+        ground = floor-82
+        # Stagger the cross-aisles so adjacent corridors have alternating
+        # entrances. Foreground walls occlude the lane behind them.
+        spans = (
+            ((-70,620),(705,485),(1314,395),(1870,550)),
+            ((-72,415),(495,489),(1112,599),(1850,590)),
+            ((-75,360),(397,305),(1695,298),(2117,307)),
+        )[row]
+        poly(c,((0,ground-17),(W,ground-17),(W,floor+29),(0,floor+29)),
+             ("5e8980","689287","6b9689")[row])
+        for col,(x,width) in enumerate(spans):
+            palette = FOAM[(col+2*row)%len(FOAM)]
+            height = 110+row*13
+            if (col+row)%2 == 0:
+                # A rear-facing return creates a turn at the end of the span.
+                foam_wall(c,x+42,ground-51,60,height,palette)
+            foam_wall(c,x,ground,width,height,palette)
+        if draw_lane is not None:
+            draw_lane(row)
     oval(c,1210,1190,392,117,"375c5b")
     oval(c,1210,1179,371,102,"808c8d")
     oval(c,1210,1187,348,87,"315b54")
     oval(c,1210,1199,331,70,"619834")
     oval(c,1210,1205,307,58,"9bcc4b")
-    scaffold(c)
+    if elapsed is not None:
+        for j in range(10):
+            x = 961+54*j
+            y = 1198+21*math.sin(j*1.7)
+            radius = 3+4*((elapsed*.9+j*.37)%1)
+            oval(c,x,y,radius*1.5,radius*.61,"ceec86")
+
+
+def hook_platform(c, compression=1):
+    from ysh_c import scaffold
+
+    if compression < 1:
+        deck_edge = TOP+37
+        c.save()
+        c.rectangle(0,deck_edge,W,H)
+        c.clip()
+        c.translate(0,deck_edge)
+        c.scale(1,(compression*(1246-TOP)-37)/(1246-deck_edge))
+        c.translate(0,-deck_edge)
+        scaffold(c)
+        c.restore()
+        c.save()
+        c.rectangle(0,0,W,deck_edge)
+        c.clip()
+        scaffold(c)
+        c.restore()
+    else:
+        scaffold(c)
     for x in range(822,1590,125):
         line(c,((x,TOP),(x,TOP-78)),"c7b7ce",7)
     line(c,((822,TOP-77),(1578,TOP-77)),"c7b7ce",9)
@@ -616,30 +676,78 @@ def edit_room(c, view):
         box(c,x,704-height,24,height,"2a2948",0)
         for k in range(2,height//13):
             box(c,x+4+(k%2)*9,695-k*13,4,4,"dfb583",1)
-    cot(c,414,912,463,1080,"69577e")
-    poly(c,((435,897),(694,882),(845,910),(828,942),(733,923),(686,941),(586,915),(455,942)),"90739b")
-    poly(c,((481,906),(585,904),(637,926),(705,910),(828,942),
-            (806,985),(699,954),(641,974),(579,947),(479,966)),"745d8b")
-    line(c,((491,922),(582,913),(638,938),(705,922),(816,950)),"aa8bb4",4)
-    box(c,422,878,108,39,"afa0bd",13)
-    line(c,((435,892),(467,886),(511,894)),"cab5cd",3)
-    for x,y in ((921,494),(1560,448)):
-        box(c,x,y,185,119,"484264",5)
-        poly(c,((x+20,y+94),(x+62,y+44),(x+99,y+77),(x+148,y+24),(x+162,y+94)),"9c6998")
-        label(c,"MAXIMUM",x+92,y+108,13)
-    for y in (604,669):
-        box(c,1560,y,326,10,"463c57",3)
-        for i in range(5):
-            x=1573+53*i
-            box(c,x,y-22,43,21,("423952","69728a","705569")[i%3],3)
-            oval(c,x+34,y-12,2,2,"9ff9bd")
-        line(c,((1744,y),(1756,y+33),(1774,y+43),(1790,y+17),(1787,y)),"342f4d",3)
-    box(c,1448,544,149,45,"292637",6)
-    label(c,"2:00 AM",1522,577,25,"e7a6a2")
-    for x,y in ((872,1048),(1660,1068),(1725,1052)):
-        oval(c,x+6,y+16,18,5,"48405a")
-        box(c,x,y-13,14,29,"a7627d",3)
-        oval(c,x+7,y-13,7,3,"caadbd")
+    # Duvet, sheet and pillow sit on the raised mattress and timber frame.
+    oval(c,661,1091,308,31,"51445d")
+    for x in (425,830,907):
+        box(c,x,969,19,111,"382f48",3)
+    box(c,412,827,35,184,"503955",10)
+    box(c,412,957,509,51,"674657",7)
+    poly(c,((410,901),(510,864),(842,864),(925,916),(925,966),(410,966)),"b9adc7")
+    poly(c,((410,901),(510,864),(842,864),(925,916),(410,916)),"e1ccd9")
+    box(c,446,880,134,37,"f1dce1",15)
+    line(c,((464,898),(497,889),(551,894)),"cfb3c6",3)
+    poly(c,((559,893),(621,878),(684,894),(763,875),(844,885),
+            (921,925),(910,996),(833,977),(776,994),(680,966),(604,985)),"755994")
+    poly(c,((559,893),(621,878),(684,894),(763,875),(844,885),(921,925),
+            (816,939),(760,922),(695,942),(623,925),(574,934)),"9b78ac")
+    for fold in (((582,910),(622,894),(685,911)),((735,904),(777,890),(841,910)),
+                 ((790,940),(820,955),(889,943)),((620,943),(666,933),(684,954))):
+        line(c,fold,"b897c0",3)
+    for x,y,title,ink in ((880,491,"MAXIMUM","df769e"), (1177,401,"ORBITAL","91acd8"),
+                          (1500,529,"AFTER HOURS","f4ad80")):
+        box(c,x-5,y-5,177,126,"42334f",5)
+        box(c,x,y,167,117,"342b51",2)
+        oval(c,x+103,y+37,19,18,ink)
+        poly(c,((x+6,y+86),(x+53,y+43),(x+83,y+72),(x+117,y+53),(x+161,y+87)),ink)
+        label(c,title,x+83,y+104,13,"fff3e1")
+    for x,y in ((925,693),(1467,698)):
+        box(c,x,y,234,13,"4b394e",3)
+        for post in (x+17,x+202):
+            poly(c,((post,y+10),(post+18,y+10),(post,y+38)),"402f47")
+        for i in range(3):
+            dx=x+92+42*i
+            box(c,dx,y-23,37,22,("4e475f","5d6888","725c72")[i],4)
+            line(c,((dx+6,y-16),(dx+20,y-16)),"a48aa6",2)
+            oval(c,dx+28,y-11,2,2,"a2f0ad")
+        for i,color in enumerate(("aa7b9a","ca996f")):
+            dx=x+24+32*i
+            box(c,dx-8,y-26,16,24,color,4)
+            oval(c,dx,y-35,9,10,color)
+            oval(c,dx-3,y-35,1.3,1.3,"332a42")
+            oval(c,dx+3,y-35,1.3,1.3,"332a42")
+        c.move_to(x+177,y)
+        c.curve_to(x+174,y+69,x+227,y+70,x+217,y+11)
+        c.set_source_rgb(*I.C("35283f"))
+        c.set_line_width(4)
+        c.stroke()
+    box(c,1359,570,126,53,"33263d",7)
+    label(c,"2:00 AM",1422,604,24,"f5a399")
+    c.move_to(850,476)
+    c.curve_to(1070,539,1145,444,1286,490)
+    c.curve_to(1420,536,1545,487,1698,453)
+    c.set_source_rgb(*I.C("3d324d"))
+    c.set_line_width(4)
+    c.stroke()
+    for x,y in ((884,485),(938,494),(992,494),(1046,488),(1100,479),(1154,475),
+                (1208,477),(1262,484),(1316,499),(1370,510),(1424,512),
+                (1478,507),(1532,495),(1586,481),(1640,466)):
+        K.halo(c,x,y+6,15,18,"ffc489",.25)
+        oval(c,x,y+5,4,6,"ffe3ad")
+    poly(c,((551,1111),(1124,1111),(1301,1260),(419,1260)),"4e426a")
+    poly(c,((574,1120),(1101,1120),(1248,1245),(467,1245)),"766089")
+    line(c,((489,1233),(1228,1233)),"aa82a3",4)
+    oval(c,763,1113,104,16,"53435f")
+    poly(c,((682,1106),(719,1087),(747,1096),(770,1080),(807,1091),(838,1111),
+            (771,1122),(716,1116)),"ae7c99")
+    line(c,((717,1104),(748,1108),(772,1100),(807,1104)),"ca9ab2",4)
+    poly(c,((934,1095),(1041,1095),(1071,1123),(916,1123)),"c69d80")
+    poly(c,((916,1123),(1071,1123),(1071,1133),(916,1133)),"876355")
+    label(c,"PIZZA",991,1119,14,"834c61")
+    for x,y in ((871,1111),(1501,1108),(1583,1121)):
+        oval(c,x+8,y+16,20,5,"4a3b56")
+        box(c,x,y-13,16,29,"ad617e",3)
+        oval(c,x+8,y-13,8,3,"dbc5d0")
+        line(c,((x+4,y+9),(x+12,y-5)),"f4b6ad",2)
     for x in (966,1032,1481,1540):
         line(c,((x,889),(x+5,973),(x+31,1045),(x+68,1039)),"353047",4)
     if view == "side":
@@ -671,7 +779,10 @@ def edit_room(c, view):
         line(c,((1454,1026),(1454,916),(1487,886)),"786073",8)
         poly(c,((1473,876),(1498,883),(1517,906),(1465,902)),"dfaa82")
         return
-    K.table(c, 779, 884, 828, FLOOR, "473d59")
+    for leg in (799,1565):
+        box(c,leg,888,25,212,"5c4254",3)
+    poly(c,((824,816),(1558,816),(1612,884),(779,884)),"726078")
+    box(c,779,880,833,26,"473d59",6)
     for i in range(3):
         x=790+i*267
         box(c,x+112,799,27,79,"353043",3)

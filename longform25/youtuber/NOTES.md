@@ -95,3 +95,14 @@ NEXT: check fix3 sheets (c11, c12, c13 large) → timeline real → render → a
   run_job.sh waits out Codex usage limits and resumes (codex_<job>_tryN.log, run_<job>.status). After each job a review gate:
   I create out/.ok_<job> after checking strips/preview (or it auto-passes after 90 min). out/.ok_final gates the poweroff.
   Progress: chain.status.
+- 18:35 v2a3 checked by me (padded maze walls, crane, room with bed/posters, beard OK at full size) → .ok_v2a3, v2b starting.
+- 18:50 v2b checked by me (hospital, beds, mall, ball pit, new race track with scrolling stands, corner map, podium, Mia) → .ok_v2b; start-grid kart overlap added to v2c prompt.
+- 19:05 v2c reviewed: too little changed → chain stopped, codex_v2c2.txt (9 fixes incl. c12 Leo must STAND at the mic, castle war day, maze corridors, slime fall, beard mask) via chain_v2b.sh (v2c2 → gate → finish2 → copy → gate final → poweroff).
+- 23:50 PC had suspended during the Codex-limit wait (19:08→woke 23:46). Killed the wait, v2c2 resumed (try2). Added keep-awake inhibitors (sleep/idle + lid) for 24 h.
+- 00:00 v2c2 checked by me (Mia sits by crib, castle war day, maze corridors, slime fall, Leo STANDS at mic, bubbles complete) → .ok_v2c2, finish2 starting.
+## v2 FINISHED 2026-12-12 00:06
+- Film v2 6:20 (−16.0 LUFS, 1080p30) + Short 43.5 s in ~/Desktop/YouTube_uzun_videolar/youtuber (v1 in v1_old/, owner thumbnail.png).
+- My final check: frames every ~20 s are v2 (stadium crane, padded maze, Sam room, hospital, race with scrolling stands + karts
+  side by side, castle war, Leo standing at the mic, sofa/park). PC powered off by chain_v2b.sh after .ok_final (owner asked).
+- Lesson: during Codex-limit waits the PC suspended → keep a systemd-inhibit (sleep + lid) running for the whole chain.
+NEXT: owner reviews v2 and posts it this evening.

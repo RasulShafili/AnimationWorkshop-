@@ -1,0 +1,4007 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a26584-012c-78f3-8121-91f1690f4447
+--------
+user
+JOB v2b — film "youtuber" REWORK phase B: rebuild chapters c03, c04, c05, c06 to the v2 bar (the owner said errors are
+almost everywhere in v1). Read codex_v2a.txt first (global rules A1–A7 + quality bar) and look at the finished v2 first minute
+(out/v2/preview_0_60.mp4, out/c01_sheet.jpg, out/c02_sheet.jpg) — c03–c06 must match that level or better. Folder
+longform25/youtuber, same permissions. Back up ysh_a.py/ysh_b.py as *_pre_v2b.py. Voices final. Leo = YELLOW onesie, never
+stands before c12. Use lines.py lines + EMO; keep the story beats already approved (see old sheets) but rebuild staging/sets.
+
+OWNER ERRORS FROM v1 IN THESE CHAPTERS (must be gone): 1:04 c03 baby/position errors and Dad/baby left-right logic wrong;
+1:52 c05 "every scene worse"; 2:23 c06 race = "the worst scene I've ever seen": background frozen while karts drive, finish line
+and tire walls travel WITH the karts, karts overlap each other, bad karts, bad sitting.
+
+c03 delivery room: real hospital room (bed with rails + wheels, monitor, IV pole, window, curtain, cabinet, flowers), Mom IN the
+  bed under a blanket, Leo in a clear bassinet with a little blanket (face up, readable), the drone camera hovering with
+  propellers spinning, Dad filming with the REC camera. Consistent screen direction: decide left/right positions of Mom, Dad,
+  bassinet and keep them across all shots (180° rule).
+c04 "last to fall asleep" room with 100 beds: rows of beds in perspective, people IN beds under quilts, staff, cameras, the clock;
+  Leo sitting in his little bed with the $100,000 pillow; staring contest close-ups; lullaby; runner falls asleep.
+c05 mall at night + ball pit: keep the v2 hide-and-seek idea (point → reveal for fountain / bear / elevator roof) but richer:
+  shop fronts with lit windows and products, escalators, plants, benches, glass railings of an upper floor, night lighting;
+  the ball pit with a padded rim, nets, slide, staff; men sinking/swimming in balls; Leo with the golden key.
+c06 race — REBUILD FROM ZERO:
+  - A real go-kart track: asphalt with kerbs (red/white), painted lines, tire walls, grandstand with varied crowd, flags,
+    a start/finish gantry, a corner seen from above (map-like wide) for the "second corner" beat.
+  - Motion: tracking shots where the camera follows the karts and EVERYTHING world-fixed scrolls past at the right parallax
+    (crowd slowest, tire wall medium, kerbs/lines fastest); or a static camera where the karts cross the frame. The finish line
+    is painted on the track and stays there; karts cross it. Wheels spin in the driving direction at matching speed, karts
+    bounce slightly, never overlap (keep lanes / depth order), shadows under them.
+  - Real go-karts: low tubular frame, bumpers, side pods, number plate, seat; the family kart = a 3-seater "family kart"
+    (Dad driving with both hands on the wheel, Mom beside him with a bucket of water balloons, Leo in a baby seat with a
+    harness); riders' hips INSIDE the seats, legs hidden in the kart, helmets for adults (Dad's beard visible).
+  - Beats: start lights, Rocco taunting, Leo points RIGHT, Rocco turns LEFT, Dad smashes through the tire wall (tires bouncing
+    away on the ground), Mom's wind-up + beanbag-sized water balloon arc + splash on Rocco (drops, wet Rocco), photo-finish
+    "MAXIMUM WINS BY 1 SECOND", podium, Mia alone at the fence holding a camera (strong lonely shot).
+DELIVER: sheets out/c03–c06_sheet.jpg; motion strips for every shot (out/v2/strips); autoqa + static_check + motion checks
+all zero on every frame, both timings; look at EVERY strip LARGE; preview mp4 out/v2/preview_c03_c06.mp4 (real timeline range
+of c03–c06, existing audio). Report out/report_v2b.txt. Last: touch out/.v2b_done
+
+codex
+I’ll read the v2 handoff first, then use the workspace’s longform skills and the finished first minute to guide the rebuild and checks.
+exec
+/bin/bash -lc 'cat longform25/youtuber/codex_v2a.txt' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+JOB v2a — film "youtuber" REWORK, phase A: global character/motion fixes + a full rebuild of the first minute (c01 + c02).
+Folder longform25/youtuber (READ allowed: longform25/ifn, longform25/money, older films, .claude/skills, AGENTS.md). ifn/*.py:
+bug fixes allowed ONLY for the engine bugs listed in A (keep a backup ifn/<file>_pre_v2a.py and keep money/mayor working).
+Voices final. Back up ysh_a.py/ysets.py/ycast.py/ycore.py as *_v1.py first.
+
+The owner watched v1 and rejected it hard: "every scene looks unworked, empty, illogical, full of position errors; the first 30
+seconds must be the best part". Mid-frame sheets + autoqa = 0 were NOT enough: most errors are MOTION errors visible only in
+playback. Quality bar for this job = a professional kids' cartoon (IFNation/Ifology look): every set full of believable props
+and depth, every character contact correct, every movement physically logical. Take the time it needs.
+
+A. GLOBAL FIXES (apply everywhere, all chapters)
+ 1. Mia's braids read as two HORNS sticking out of her head. Redesign her hair: hair cap on the head + two braids that hang DOWN
+    from behind the ears to the shoulders (with hair ties), they swing a little with motion. Check front, 3/4, side, back.
+ 2. Dad's beard does not sit on his face (offset/floating in close-ups, 0:16). The beard must be drawn in the head's local space,
+    glued to the jaw, following head turn/tilt/scale exactly; same for his hair and Sam's/Tom's headphones (headphones currently
+    look like they're inside the eye — draw a headband over the top of the head + ear cups at the side of the head, never over eyes).
+ 3. Heads look DETACHED from bodies during camera moves (pushes, drifts, handheld). Find why (per-part rounding, different
+    transform for heads vs bodies, separate parallax, int snapping) and fix it once: the whole character is ONE transform.
+ 4. World-lock: anything that belongs to the set (finish line, tire walls, track paint, signs, paper/page text, table items) must
+    move with the SET under camera motion, never with a character, and never slide relative to its surface. 4:15 bug: the page
+    text slides over the table during the camera move — the page and its text are drawn on the table in world space.
+ 5. No foot-sliding: a walk/crawl cycle is only allowed if the character actually travels at the matching speed (3:08: Leo's
+    legs crawl while he stays in place). Standing still = idle pose, no walking legs. Add an autoqa/motion check for this
+    (foot contact point must not slide while planted; cycle playing with ~0 travel = error).
+ 6. Vehicles: a moving vehicle moves RELATIVE TO THE GROUND: either the camera follows and the track/tire walls/stands scroll
+    past (parallax layers: stands slow, tire wall medium, track lines fast) or the camera is static and the kart crosses the
+    frame. Wheels spin in the travel direction at matching speed. Vehicles never overlap each other; riders seated INSIDE.
+ 7. Make a MOTION QA tool: for every shot write out/v2/strips/<shot>.jpg = 5 frames (0, 25, 50, 75, 100 % of the shot) side
+    by side at 384 px each, and run the motion checks (head-body offset change, world-locked prop drift vs set, foot slide,
+    cycle without travel, overlapping vehicles/bodies). You must LOOK at every strip of your chapters LARGE before reporting.
+
+B. REBUILD c01 (0:00–0:27, the HOOK — the most important 27 seconds of the film). Line by line (lines.py c01_n1..n3):
+  - A real STADIUM at night: tiered stands full of a varied crowd (bodies, different colours, waving, phone lights, banners
+    "MAXIMUM", "100M!"), flood-light towers with light beams, big LED screen with "BABY LEO 100,000,000" ticking, confetti.
+  - The giant MAZE seen properly: tall foam walls (adult-height x2, thick, with shading, top edges, shadows), corridors with
+    contestant families actually running in them, rolling giant balls that roll IN corridors (rotate, cast shadows) — not
+    random orange dots on the floor (owner: "what are these balls?"). Slime pits = green slime IN a sunken pool with a rim and
+    bubbles.
+  - The 20 m TOWER: a real scaffold tower (legs, cross-braces, ladder, safety rail) rising from the maze; the camera opening =
+    big crane move from the stadium down/up to the tower top (show height: tiny people below).
+  - Tower top platform: Dad (black hoodie, beard, Leo in the soft carrier on his chest), a pedestal with the big red button,
+    Mia on the red trapdoor square, the slime pool far below seen through the gaps, a camera operator or tripod placed
+    logically (Mia does NOT hold the camera in c01 — she is the contestant; 0:19 bug).
+  - Shots: (1) crane wide stadium → tower; (2) Leo's face close-up on "You are six months old"; (3) tilt down the tower to the
+    slime pool; (4) Mia on the trapdoor, smiling, waving to the crowd; (5) Dad's finger hovering over the button (ONE insert);
+    (6) Dad's grin close-up with beard correct; (7) Leo's eyes going wide; (8) LED screen 100M + chat flying; (9) countdown
+    feel on "In ten seconds" (crowd chanting, screen "10…"); (10) Leo looks at camera — transition to "you were the guy who
+    edited his videos" (match-cut: the LED screen → Sam's monitor). Every shot moves, new image every 2–4 s.
+C. REBUILD c02 (Sam's old life, 0:27–~0:56):
+  - Sam's editing room at 2 AM: real room — window with night city lights, bed unmade in the back, posters, shelves with
+    hard drives/cables, energy drink cans, pizza box, desk lamp glow, three monitors on a proper desk with keyboard + mouse,
+    gaming chair with Sam SITTING IN it (hips on the seat, back on the backrest, feet on the floor or the chair base — v1 looked
+    like he sat on the desk / in the air). Monitor glow on his face/hoodie.
+  - Staging: over-the-shoulder from behind (timeline on screen with MAXIMUM explosions), side view typing, front view lit by
+    the screens (camera behind monitors), close-up of his tired eyes, phone buzzing on the desk ("INCOMING: Mom" ON THE PHONE
+    screen, not floating in the air), Sam declining it ("After this edit" bubble), the "YOU'RE FIRED"/new email beat if in
+    lines, him falling asleep on the keyboard → white flash → c03. Arms: natural typing, mouse hand, rubbing eyes; elbows right.
+D. DELIVER: new sheets out/c01_sheet.jpg, out/c02_sheet.jpg; motion strips for every c01/c02 shot; autoqa + static_check + your
+   motion checks all zero on every frame (both timings); render a preview mp4 out/v2/preview_0_60.mp4 (0:00–1:00 of the real
+   timeline, 1920x1080, with the existing audio mix for that range). Report out/report_v2a.txt (what changed, root causes of
+   A.3/A.4/A.5, list of strips you checked). Last: touch out/.v2a_done. Do not touch c03–c13 shots except through the global
+   fixes in A (they must still render).
+
+exec
+/bin/bash -lc "ls longform25/youtuber; ls longform25/youtuber/out; ls longform25/youtuber/out/v2; head -65 .claude/skills/{story-longform,cartoon-longform}/SKILL.md; rg -n '"'^def |''^class |c0[3-6]'"' longform25/youtuber/{ysh_a,ysh_b,ycore,ysets,ycast}.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+NOTES.md
+__pycache__
+assemble.py
+chain.out
+chain.status
+chain_v2.sh
+codex_build1.log
+codex_build1.txt
+codex_build2.log
+codex_build2.txt
+codex_build3.log
+codex_build3.txt
+codex_finish.log
+codex_finish.txt
+codex_finish2.txt
+codex_fix1.log
+codex_fix1.txt
+codex_fix2.log
+codex_fix2.txt
+codex_fix3.log
+codex_fix3.txt
+codex_sbfix.log
+codex_sbfix.txt
+codex_storyboard.log
+codex_storyboard.txt
+codex_v2a.log
+codex_v2a.txt
+codex_v2a2.log
+codex_v2a2.txt
+codex_v2a3.txt
+codex_v2a3_try1.log
+codex_v2b.txt
+codex_v2b_try1.log
+codex_v2c.txt
+lines.py
+lines_v1.py
+motionqa.py
+out
+package.py
+render.py
+run_job.sh
+run_v2a3.status
+short.py
+storyboard.py
+timeline.py
+verify_finish.py
+vo
+vo16
+yaudio.py
+ycast.py
+ycast_v1.py
+ycore.py
+ycore_v1.py
+ysets.py
+ysets_v1.py
+ysh_a.py
+ysh_a_v1.py
+ysh_b.py
+ysh_c.py
+SHORT - Reborn as a YouTuber's Baby.mp4
+assemble_finish.log
+audio.wav
+audio_finish.log
+audio_loudness.log
+audio_premaster.wav
+build1_facings.jpg
+build1_qa.log
+build1_qa_recheck.log
+build1_real.log
+build2_c02_qa.log
+build2_c09_final.log
+build2_coverage.log
+build2_facings.log
+build2_fx_qa.log
+build2_preview.log
+build2_qa.log
+build2_real_c09_final.log
+build2_real_fx_qa.log
+build2_real_qa.log
+build2_review
+build3_preview.log
+build3_qa.log
+build3_real_qa.log
+build3_recheck.log
+build3_review
+build3_review.log
+build3_storyboard_reference.jpg
+c01_sheet.jpg
+c02_sheet.jpg
+c03_sheet.jpg
+c04_sheet.jpg
+c05_sheet.jpg
+c06_sheet.jpg
+c07_sheet.jpg
+c08_sheet.jpg
+c09_sheet.jpg
+c10_sheet.jpg
+c11_sheet.jpg
+c12_sheet.jpg
+c13_sheet.jpg
+cast_test.jpg
+dialogue_end_real_sheet.jpg
+env.json
+final.mp4
+final_decode.log
+final_loudness.log
+final_remux_decode.log
+final_remux_loudness.log
+fix1_c04_qa.log
+fix1_c04_real_qa.log
+fix1_final_qa.log
+fix1_final_real_qa.log
+fix1_qa.log
+fix1_real_qa.log
+fix1_review
+fix2_mall_bounds.log
+fix2_qa.log
+fix2_qa_c05.log
+fix2_qa_c05_c06.log
+fix2_qa_c08.log
+fix2_qa_final.log
+fix2_real_qa.log
+fix2_real_qa_c05.log
+fix2_real_qa_c05_c06.log
+fix2_real_qa_c08.log
+fix2_real_qa_final.log
+fix2_review
+fix3_pose_qa.log
+fix3_qa.log
+fix3_qa_c11.log
+fix3_qa_c12.log
+fix3_qa_c13.log
+fix3_qa_final.log
+fix3_qa_recheck.log
+fix3_real_qa.log
+fix3_real_qa_c11.log
+fix3_real_qa_c12.log
+fix3_real_qa_c13.log
+fix3_real_qa_final.log
+fix3_review
+fix3_sheets.log
+frames
+global.json
+inhibit_finish.log
+overview_real.jpg
+package
+qa_finish.log
+real
+render_finish.log
+report_build1.txt
+report_build2.txt
+report_build3.txt
+report_finish.txt
+report_fix1.txt
+report_fix2.txt
+report_fix3.txt
+report_sbfix1.txt
+report_storyboard.txt
+report_v2a.txt
+report_v2a3.txt
+sheets_finish.log
+short_cuts_before.txt
+short_decode.log
+short_finish.log
+short_review.jpg
+stand_real_sheet.jpg
+storyboard.jpg
+timing_finish.log
+v2
+words.json
+all_estimated.log
+all_real.log
+cast_facings.jpg
+estimated
+first_pass_estimated.log
+first_pass_real.log
+open_checks.log
+open_final_real.log
+preview_0_60.mp4
+preview_frames
+preview_render.log
+preview_render_final.log
+qa_estimated.log
+qa_final_estimated.log
+qa_open_real.log
+qa_real.log
+review_sheets.log
+strips
+v2a3_estimated.log
+v2a3_final_est.log
+v2a3_final_render.log
+v2a3_frames.log
+v2a3_open_real.log
+v2a3_qa_est.log
+v2a3_qa_real.log
+v2a3_real.log
+v2a3_sheets.log
+v2a_checked_estimated.log
+v2a_checked_real.log
+v2a_estimated.log
+v2a_final_estimated.log
+v2a_final_open_real.log
+v2a_final_preview.log
+v2a_final_real.log
+v2a_open_real.log
+v2a_preview.log
+v2a_real.log
+v2a_sheets.log
+v2a_steer_estimated.log
+v2a_steer_real.log
+==> .claude/skills/story-longform/SKILL.md <==
+---
+name: story-longform
+description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (glossy black ball heads, white eyes, pink cheeks, hoodie cast, hero in one fixed hoodie colour, bright clean 2D vector sets, speech bubbles, pink power-disc effect, no captions). Use for every new long video, script, storyboard, thumbnail prompt or engine change. Engine module longform25/ifn/ifnlib.py; pipeline, voices and QA from cartoon-longform.
+---
+
+# Story long-form (IFNation craft) — the house format
+
+Reference channel **IFNation** (@IFNation-f4z, 66 videos; top: Infinite IQ in a Doomsday Bunker 2.7M, Crush's Little
+Brother 1.9M, Infinite Aura 1.5M, Card Never Declined 1.0M). Studied 2026-12-08:
+- `refs_watch/ifnation/MOTION_STUDY_eLr.md` — frame-measured motion, camera, effect, grade rules (read before animating)
+- `refs_watch/ifnation/VISUAL_STUDY_2videos.md` — shot stats, shot mix, sets, graphics, ageing, emotional/climax recipes
+- `refs_watch/ifnation/STORY_STUDY.md` — script patterns over 9 transcripts (read before writing)
+- `refs_watch/ifnation/*_story.md`, `*_anim.md`, `audio/` — Gemini reports, separated music stems, loudness
+- `refs_watch/ifnation/meas/` — HD frames + measurements; `thumbs_grid.png` — 20 thumbnails
+We copy the CRAFT, never their characters, names, plots, titles or the yellow hero.
+`cartoon-longform` still owns the pipeline (newfilm, voices, timeline, render, assemble) and every owner error list.
+
+## 1. Numbers
+- Length 18:30–20:16 (their older videos 11–13 min). Narration 156–163 wpm → 19 min ≈ 3,000–3,100 words of VO.
+  Start ours at 12–14 min (≈ 2,000–2,300 words) until the pipeline is fast; then 18 min.
+- ~320–340 shots, **median 3.2 s**, 57–61 % of shots 2–4 s. Cuts/min: ~20 in the first 3 min, 14–16 after,
+  6–12 in emotional scenes (4–8 s shots), back to ~18 in the climax. All hard cuts.
+- Speech bubbles ≈ 1 per minute. Subscribe pop-up at ~2:15 and on the last shot.
+
+## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+- Height H = feet → head top. **Head diameter .30 H**, hoodie .34 H (hem at .36 H above floor), legs to ankle,
+  sneakers ~.05 H tall × .12 H wide. Shoulders = hoodie edge; sleeves hang OUTSIDE the body to the hem.
+- Head = glossy black ball (#1b1820 centre → darker edge), thin grey ring outline, oval specular highlight top side.
+  Brown-skinned heads = dark brown ball (#3a2a24). Same head on every character incl. crowds.
+- Face drawn in WHITE on the ball: two white oval eyes with big black pupils + catch-light, white arc brows,
+  white smile line; soft pink blush under the eyes; mouth = red oval only when talking/shocked/crying.
+  Turning = eyes slide toward the facing side (to ~.6 R) and squash; near eye a bit bigger. No 3D head turn.
+- Hoodie: hood collar ring around the neck, two white drawstrings with metal tips, kangaroo pocket, hem band,
+  slight horizontal shading; every shape outlined in a darker tone of its own colour (~.0045 H).
+  Hands = small glossy black balls. Navy tube trousers (#2b2b41). Chunky white sneakers with a sole line.
+- Who-is-who = hoodie colour + ONE hair/hat silhouette (bun, bear-ear buns, curly ring, braids, beanie, cap, long).
+  **Hero: one saturated hoodie colour nobody else wears, same in every film** (IFNation = yellow, bald) — ours must differ.
+- Ageing: head stays the same size, the body grows (baby .25 of adult height, toddler .35, 7–9 y .55, 12 y .7);
+  outfit colour stays (onesie → hoodie).
+- Sitting (front view): upper body drops .127 H, thighs become knee ellipses in front of the hem, hands in the lap
+  (`LAP` pose). Seat furniture must be in the SHARP mid layer at hip height.
+
+## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+- Animate on 1s with eased curves; poses hold 1–3 s, life comes from blinks (every ~3–8 s, 5-frame blink),
+  pupil darts, mouth flaps and the camera. No breathing loop.
+- **Camera always moves** (≥ 85 % of shots): push-in 2–4 %/s eased (`push_cam`), or lateral drift ~2 % frame width/s;
+  pull-out only for reveals; pans 120 px/s, follow 450–500 px/s with 3+ parallax planes (0 / .3 / .65 / 1.0,
+  blurred foreground 1.3–1.7). Shake only on impacts (8 frames).
+- Walk: 14 frames/stride, legs ±25°, arms ±20° opposite, bob 2 px; lock walker, move the world (no foot slide).
+- Jump/fall/land and prop-drop timings: MOTION_STUDY §6–7.
+- Mouth: one oval opening/closing every ~4 frames while the voice RMS is above threshold.
+
+## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+Frames 0–4: white dot + thin pink ring pulse. 5–16: disc grows with acceleration, hot-pink rim #FF3C8C + translucent
+gold band #E8B84A, the NEW version is revealed inside the disc. 17–27: rim fades. Long objects: a pink band runs along
+them; small objects: pulse + ✦ sparkles ~1 s; big reveals: bloom. Pair with a shimmer SFX. Make our own variant
+(colour/shape) but keep the timing and the "wipe-in reveal" idea.
+
+## 5. Sets, light, graphics
+- Bright, clean flat vector with soft gradients and 10–20 props per master set; 4–6 master sets per film, each shot
+  from 3–6 angles with day/night/season variants. Thin darker-tone outlines on furniture too.
+- Blur only for depth: mid-shot background σ 0–3 px, emotional close-up background σ 8–15, blurred FOREGROUND objects
+  / over-the-shoulder heads σ 15–20 (≥ 25 % of frame).
+- Grades: day bright warm (vignette .85), night navy with one warm light pool (vignette .35–.45), sad/sterile
+  desaturated, climax navy + gold with bloom on lights. `grade_night()` in `ifn/test_night.py` is the night recipe.
+
+==> .claude/skills/cartoon-longform/SKILL.md <==
+---
+name: cartoon-longform
+description: Make a long (6–10 min) 16:9 YouTube "what if" story in cinematic 2D cartoon style with our own engine (Remotion + SVG). Use for any long-form/animated-story request, a Part 2/3 of a series, or when improving the 2D engine. Covers story recipe, shot design learned from the Ifverse reference channel, the engine API, audio, QA and upload.
+---
+
+> **2026-12-08: the house LOOK, length and story recipe are now in `story-longform` (IFNation format).** Use this file for
+> the engine, pipeline, voices, QA and every owner error list; ignore its "Infinite IQ" look section for new films.
+
+# Cinematic 2D long-form — how we make it
+
+Reference project (complete, working): `longform/hearing-100x/` (script, engine, 8 chapters, audio, QA, thumbnail,
+banner). Part 2 script: `longform/hearing-100x-part2/SCRIPT.md`. Copy the project to start a new one.
+
+## 0. Rules that never change
+- **Copyright:** our own characters, story, backgrounds (drawn in code), music (composed in code), synthesized SFX,
+  Kokoro/Chatterbox voices (Apache-2.0 / MIT), Inter font (OFL). Reference channels are studied for *technique only* —
+  never copy their characters, designs or scripts.
+- On-screen text is English; talk to the owner in Azerbaijani.
+- Over **8:00** so mid-roll ads are possible (YouTube monetization needs 4,000 long-form watch hours; Shorts don't count).
+- Show the owner a checkpoint (cold open) before producing everything; owner accepts 3–5 h per video.
+
+## 1. Story recipe (from the 4.7M-view reference + our own Part 1)
+1. **Cold open = action in second 1** (no intro). Title question at ~0:30.
+2. **Second person** ("you…"), short punchy sentences.
+3. **Escalation ladder:** everyday → social/fun → skill → public hero → big stakes. New "wow" every 60–90 s; chapters.
+4. **Story first (owner 2026-11-17):** NO "real science" fact card in every chapter — it stops the story. Explain things
+   through characters ("No computer in this engine. Nothing to hack."). Check the plot for holes before building:
+   how did they get there, why is it broken, why is this character needed. Action beats without narration are good.
+5. **A cost** (the power hurts / has a price) → **emotional choice** at the climax → bittersweet win.
+6. **Cliffhanger** into the next part (series bring viewers back) + comment question + subscribe line.
+7. Write the script first (SCRIPT.md, scene-by-scene: VISUAL / NARRATOR / CHARACTER lines / FACT CARD); get approval.
+
+## 2. Shot design (what the reference does better — follow it)
+- **~40% of shots are inserts/close-ups**, not full bodies: hands holding a phone/watch/paper (POV), objects,
+  screens, maps, graphs, CCTV, typed text, data-viz made of icons. Full-body walking shots are rare and small in frame.
+- Prefer **waist-up / over-the-shoulder two-shots** for dialogue; silhouettes in doorways; one subject per shot.
+- **Cut every 2–4 s**; never hold a static shot >5 s (the 13 s ear shot in Part 1 was a mistake). Slow push-ins.
+- **Diegetic text**: numbers and labels live on screens/phones/boards in the scene; overlays only for fact cards.
+- **Lighting:** one strong source per shot (window, lamp, screen, siren), deep shadows, rim light on the character,
+  calm/desaturated background, **one accent colour per character** (hero = mustard + orange headphones).
+- Transitions: match cuts, split screen (two panels with a divider) for "meanwhile", CCTV/static filter, whoosh dips.
+- Composition: rule of thirds, negative space, blurred foreground layer (depth 1.3, blur 6–8) for depth.
+
+## 3. Animation rules (each one is a bug we actually shipped once)
+- **Contact:** every character stands on a floor/roof/snow or sits on a visible chair/bench/bed. Seated root:
+  hips are 168·scale above the root → chair seat at rootY − 168·scale. Never "sit in the air".
+- **No limb across the face.** Hands-to-ears/phone: back arm `aL [-160,-40]` behind the head, front arm down
+  `aR [25,40]`. Arms on a table: `aR [62,28] aL [52,34]`, not raised.
+- **Faces stay upright when lying** (`headSpin: 90` with `rot: ±90`).
+- Characters **look at what they react to** (facing + `look`), e.g. a TV on their left → `facing: -1`.
+- **Idle life (todo in engine):** blink every 2–5 s, breathing bob, small head turns; speaking = mouth cycle + head nods.
+- Props must not overlap people (helicopters land away from the crowd, draw vehicles before characters).
+- Close-up cameras are computed, not guessed (depth-1 layer):
+  `cam.x = subjectX − 960`, `cam.y = (rootY − 362·scale) − 540` (head centre), zoom 1.8–2.4.
+  For Layers with depth d the screen offset is `world − cam·d` — background layers need larger cam values.
+
+## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+- **Vehicles:** use `longform/never-forget/src/scenes/Cars.tsx` (`Hatchback`, `HatchRear`, `PoliceCar`, `Wheel`) or
+  build new ones the same way: wheel arches cut into the body, big tyres with multi-spoke silver rims, a shoulder
+  crease splitting a light upper / dark lower body, dark bumpers + sills, tinted glass with a reflection streak,
+  black pillars, side mirror, swept headlight, corner tail light, ground shadow. References:
+  `assets/refs/design/sheet_*.jpg`. Never draw a car as one blob path with circles on it.
+- **Never mirror anything that carries text** (POLICE, plates, signs): `scale(-1,1)` writes it backwards. Draw the
+  object facing the other way or counter-flip the text. Side views can't show a plate → use a rear-view insert.
+- **Hands touching things:** use the character's own rig hand (same style as the film), not a separate drawn hand,
+longform25/youtuber/ycast.py:30:def relaxed(d=0, emo="neutral"):
+longform25/youtuber/ycast.py:35:def lying(c, who, x, y, height, pose):
+longform25/youtuber/ycast.py:47:def stroke(c, start, curves, color, width):
+longform25/youtuber/ycast.py:57:def mini_oval(c, x, y, rx, ry, color):
+longform25/youtuber/ycast.py:62:def accessories(c, who, rig, pose):
+longform25/youtuber/ycast.py:71:def head_details(c, who, pose):
+longform25/youtuber/ycast.py:187:def draw(c, who, x, floor, pose=None, scale=1., mode="stand"):
+longform25/youtuber/ycast.py:215:def test_sheet():
+longform25/youtuber/ysets.py:26:def label(c, words, x, y, size=34, color="fff2ef"):
+longform25/youtuber/ysets.py:34:def screen(c, x, y, w, title, value, h=130):
+longform25/youtuber/ysets.py:41:def wall(c, theme, floor=FLOOR):
+longform25/youtuber/ysets.py:53:def editing(c, *, staged=False):
+longform25/youtuber/ysets.py:84:def cot(c, x, y, w, ground, color="ca9ad0"):
+longform25/youtuber/ysets.py:91:def delivery(c, *, staged=False):
+longform25/youtuber/ysets.py:128:def hospital_blanket(c):
+longform25/youtuber/ysets.py:134:def bassinet(c, x, y, front=False):
+longform25/youtuber/ysets.py:155:def drone(c, x, y):
+longform25/youtuber/ysets.py:165:def bed(c, x, y, w, z, color):
+longform25/youtuber/ysets.py:176:def blanket(c, x, y, w, z, color):
+longform25/youtuber/ysets.py:184:def pillow_head(c, who, x, y, r, pose):
+longform25/youtuber/ysets.py:192:def sleeper(c, x, y, z, color, who, pose, rise=0, hospital=False):
+longform25/youtuber/ysets.py:227:def beds(c, *, staged=False, awake=False):
+longform25/youtuber/ysets.py:246:def mall(c, *, counter=True, signs=True):
+longform25/youtuber/ysets.py:289:def ball_pit(c, *, crew_signs=True):
+longform25/youtuber/ysets.py:312:def track(c):
+longform25/youtuber/ysets.py:340:def kart(c,x,y,color,front=False,wide=False):
+longform25/youtuber/ysets.py:357:def comic(c,x,y,s=1.):
+longform25/youtuber/ysets.py:371:def nursery(c):
+longform25/youtuber/ysets.py:382:def crib_rail(c):
+longform25/youtuber/ysets.py:388:def castle(c, *, counter=True):
+longform25/youtuber/ysets.py:408:def island(c, *, helicopter=True):
+longform25/youtuber/ysets.py:429:def laundry(c, *, counter=True):
+longform25/youtuber/ysets.py:447:def kitchen(c):
+longform25/youtuber/ysets.py:453:def maze(c, platform=False, *, balls=True, counter=True):
+longform25/youtuber/ysets.py:491:def park(c):
+longform25/youtuber/ysets.py:514:def studio(c):
+longform25/youtuber/ysets.py:532:def hook_arena(c):
+longform25/youtuber/ysets.py:574:def foam_wall(c, x, ground, width, height, palette):
+longform25/youtuber/ysets.py:607:def hook_floor(c, draw_lane=None, elapsed=None):
+longform25/youtuber/ysets.py:641:def hook_platform(c, compression=1):
+longform25/youtuber/ysets.py:667:def edit_room(c, view):
+longform25/youtuber/ysh_b.py:19:def register(r):
+longform25/youtuber/ysh_b.py:23:    cuts("c05_n1", "mall", ((1190,695,1.04),"mall_open","wide"),
+longform25/youtuber/ysh_b.py:25:    r.cut("c05_n2", [beat("mall", camera, action, "wide")
+longform25/youtuber/ysh_b.py:31:    cuts("c05_dad3", "mall", ((1150,790,1.20),"genius","medium",True))
+longform25/youtuber/ysh_b.py:32:    cuts("c05_n3", "pit", ((1210,777,1.19),"dive","wide"),
+longform25/youtuber/ysh_b.py:35:    cuts("c06_n1", "track", ((1200,810,1.24),"grid","wide"), ((1480,920,2.43),"rocco"))
+longform25/youtuber/ysh_b.py:36:    cuts("c06_rocco1", "track", ((1420,907,2.04),"challenge","medium",True))
+longform25/youtuber/ysh_b.py:37:    r.cut("c06_n2", [beat("track", camera, action, "wide")
+longform25/youtuber/ysh_b.py:43:    cuts("c06_n3", "track", ((1140,830,1.32),"podium"),
+longform25/youtuber/ysh_b.py:84:def hallway(c):
+longform25/youtuber/ysh_b.py:101:def nursery(c):
+longform25/youtuber/ysh_b.py:113:def castle_night(c):
+longform25/youtuber/ysh_b.py:120:def island(c):
+longform25/youtuber/ysh_b.py:124:def surveillance(c):
+longform25/youtuber/ysh_b.py:174:def background(stage):
+longform25/youtuber/ysh_b.py:180:def actor(c, rigs, who, x, floor, pose, t, u, mood, *, seat=None, mode="stand", mouth=None, crawl_reach=None, scale=1., distance=0.):
+longform25/youtuber/ysh_b.py:194:def crawl(c, x, floor, pose, u, reach=None, distance=0.):
+longform25/youtuber/ysh_b.py:254:def held_comic(c, rig, scale, side="r", *, above=False, tilt=0):
+longform25/youtuber/ysh_b.py:267:def extra(c, index, x, y, h, pose):
+longform25/youtuber/ysh_b.py:271:def tripod(c, x, floor, height=224):
+longform25/youtuber/ysh_b.py:278:def mall(c, shot, u, t, rigs):
+longform25/youtuber/ysh_b.py:339:        first = next(s.stop for s in r.shots if s.line["id"] == "c05_n1")
+longform25/youtuber/ysh_b.py:340:        last = next(s.start for s in r.shots if s.line["id"] == "c05_dad3")
+longform25/youtuber/ysh_b.py:381:def gold_key(c, x, y, size, angle=0):
+longform25/youtuber/ysh_b.py:408:def pit(c, shot, u, t, rigs):
+longform25/youtuber/ysh_b.py:455:def wheel(c, x, y, turn, spin):
+longform25/youtuber/ysh_b.py:465:def kart(c, rigs, x, y, u, t, *, rival=False, action="drive", mouth=0, spin=0.):
+longform25/youtuber/ysh_b.py:556:def balloon(c,x,y,r):
+longform25/youtuber/ysh_b.py:562:def splash(c,x,y,u):
+longform25/youtuber/ysh_b.py:587:def steer_travel(u):
+longform25/youtuber/ysh_b.py:591:def track(c, shot, u, t, rigs):
+longform25/youtuber/ysh_b.py:709:def hall(c, shot, u, t, rigs):
+longform25/youtuber/ysh_b.py:762:def bedside(c, shot, u, t, rigs):
+longform25/youtuber/ysh_b.py:776:def chat(c, u):
+longform25/youtuber/ysh_b.py:790:def replay(c,u,cut):
+longform25/youtuber/ysh_b.py:802:def cardboard_battle(c, rigs, t, u):
+longform25/youtuber/ysh_b.py:833:def castle(c, shot, u, t, rigs):
+longform25/youtuber/ysh_b.py:881:def island_scene(c, shot, u, t, rigs):
+longform25/youtuber/ysh_b.py:937:def monitors(c, shot, u, t, rigs):
+longform25/youtuber/ysh_b.py:945:def laundry(c, shot, u, t, rigs):
+longform25/youtuber/ysh_b.py:1005:def play(c, shot, u, t, rigs):
+longform25/youtuber/ysh_a.py:27:def beat(stage, camera, action, size="medium", dialogue=False):
+longform25/youtuber/ysh_a.py:31:def register(r):
+longform25/youtuber/ysh_a.py:74:    cuts("c03_n1", "ward", ((1155,774,1.35),"light","wide"),
+longform25/youtuber/ysh_a.py:76:    cuts("c03_dad1", "ward", ((1450,791,1.83),"welcome","medium",True),
+longform25/youtuber/ysh_a.py:78:    cuts("c03_n2", "ward", ((1495,748,3.45),"pov"),
+longform25/youtuber/ysh_a.py:81:    cuts("c04_dad2", "beds", ((1160,741,1.26),"announce","medium",True))
+longform25/youtuber/ysh_a.py:82:    cuts("c04_n1", "beds", ((1200,720,1.20),"crowd","wide"),
+longform25/youtuber/ysh_a.py:85:    cuts("c04_n2", "beds", ((1140,973,6.15),"stare","wide"),
+longform25/youtuber/ysh_a.py:91:def background(stage):
+longform25/youtuber/ysh_a.py:97:def face(t, u, pose, first, second, *, mouth=None, seed=0, change=.85):
+longform25/youtuber/ysh_a.py:105:def recline(c, who, mark, height, pose):
+longform25/youtuber/ysh_a.py:119:def maze(c, shot, u, t, rigs):
+longform25/youtuber/ysh_a.py:242:def monitor(c,x,title,value,u):
+longform25/youtuber/ysh_a.py:267:def phone_insert(c, action, u):
+longform25/youtuber/ysh_a.py:281:def edit(c, shot, u, t, rigs):
+longform25/youtuber/ysh_a.py:374:def ward(c, shot, u, t, rigs):
+longform25/youtuber/ysh_a.py:412:def beds(c, shot, u, t, rigs):
+longform25/youtuber/ysh_a.py:460:def play(c, shot, u, t, rigs):
+longform25/youtuber/ycore.py:24:class Shot:
+longform25/youtuber/ycore.py:41:class Registry:
+longform25/youtuber/ycore.py:97:def registry():
+longform25/youtuber/ycore.py:111:def envelopes():
+longform25/youtuber/ycore.py:115:def speaking(shot, t):
+longform25/youtuber/ycore.py:126:def render_frame(frame, shot=None, *, qa_preview=False, motion=False):
+longform25/youtuber/ycore.py:199:def inspect_shot(shot, every_frame):
+longform25/youtuber/ycore.py:224:def make_sheet(chapter, panels):
+longform25/youtuber/ycore.py:236:def qa(chapters, workers, every_frame):
+longform25/youtuber/ycore.py:264:    parser.add_argument("chapters", nargs="*", default=["c01", "c02", "c03", "c04"])
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+cp -n ysh_a.py ysh_a_pre_v2b.py && cp -n ysh_b.py ysh_b_pre_v2b.py
+sed -n '374,480p' ysh_a.py
+sed -n '278,380p;408,709p' ysh_b.py
+cat motionqa.py | tail -100
+cat chain_v2.sh" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+def ward(c, shot, u, t, rigs):
+    from ycore import speaking
+
+    action = shot.action
+    wave = math.sin(math.tau * u * 1.15)
+    if action in {"light","family"}:
+        S.screen(c, 1545, 610, 213, "BABY LEO", "0", 94)
+    if action == "light":
+        K.halo(c, 1119, 453, 225, 177, "fff9db", .55 + .16 * math.cos(u*3))
+        box(c, 1001, 427, 236, 32, "d7e4db", 10)
+        box(c, 1022, 433, 194, 16, "fffbe6", 7)
+    if action in {"light", "drone", "pov", "family", "welcome"}:
+        S.drone(c, 1145+54*math.sin(u*1.4), 554+12*wave)
+    if action in {"light","family"}:
+        pose = A.merge(relaxed(), emo="smile", blink=.48+.08*wave)
+        for px in (749,1099):
+            box(c,px-6,947,12,141,"729296",4)
+            oval(c,px,1088,12,12,"4e676c")
+            oval(c,px,1088,4,4,"abc4c8")
+        S.sleeper(c,720,916,1.22,"94bdb6","MOM",pose,rise=35,hospital=True)
+    x, y = MARKS["bassinet"]
+    if action in {"light","newborn","gaaa","family","welcome"}:
+        S.bassinet(c,x,y)
+        pose = face(t,u,relaxed(),"shock","scared",seed=15,
+                    mouth=.55+.36*wave if action=="gaaa" else None)
+        recline(c,"LEO",MARKS["newborn"],138,pose)
+        S.bassinet(c,x,y,front=True)
+    if action in {"pov","welcome","family"}:
+        x, floor = MARKS["dad_ward"]
+        pose = face(t,u,relaxed(-1),"neutral","smile",seed=16,
+                    mouth=speaking(shot,t) if action=="welcome" else 0)
+        pose = A.merge(pose, lean=-.22-.06*wave, look=(-.8,.4),
+                       reach={"r":(-.24,-.49)})
+        rig = B.actor(c,"DAD",x,floor,pose,scale=1.15)
+        B.vlog(c,*rig["hands"]["r"])
+        rigs["DAD"] = rig
+
+
+def beds(c, shot, u, t, rigs):
+    from ycore import speaking
+
+    action = shot.action
+    if action == "viral":
+        values = ("4,981,062", "4,999,912", "5,000,000")
+        value = values[min(int(u*2),2)]
+    else:
+        value = "21,640"
+    if action in {"viral","crowd"}:
+        S.screen(c,978,322,444,"BABY LEO",value,112)
+    if action in {"alert","sleepers","runner"}:
+        S.screen(c, 1125, 873, 101, "ELAPSED",
+                 "12 h" if action in {"alert","sleepers","gamer"} else "30 h", 62)
+    if action in {"announce","crowd"}:
+        pose = face(t,u,A.offer(1),"smile","laugh",seed=17,
+                    mouth=speaking(shot,t))
+        pose = A.merge(pose,reach={"r":(.22,-.51)})
+        rig = B.actor(c,"DAD",*MARKS["dad_beds"],pose)
+        B.vlog(c,*rig["hands"]["r"])
+        rigs["DAD"] = rig
+    if action in {"announce","crowd","alert","stare","lullaby","prize"}:
+        pose = face(t,u,B.baby_pose(1),"neutral","smile",seed=18,
+                    mouth=.52+.43*math.sin(math.tau*u*1.1)**2 if action=="lullaby" else 0)
+        B.actor(c,"LEO",1149,1040,pose,mode="sit")
+        if action == "lullaby":
+            for i in range(4):
+                phase = (u*.75+i*.24)%1
+                label(c,"♪",1177+phase*135,963-75*phase+9*i,24,"fff2c5")
+                oval(c,1184+phase*135,946-75*phase+9*i,3,3,"fff2c5")
+    if action != "viral":
+        sleep = action == "out"
+        blink = min(1,.38+u*.62) if action=="out" else 1. if sleep else .54 if action in {"runner","stare","lullaby","sleepers","gamer"} else .14
+        pose = A.merge(relaxed(-1),blink=blink,look=(-.85,.05),emo="smile")
+        drop = min(1,u/.9) if action=="out" else float(sleep)
+        S.sleeper(c,1240,1037,1.13,"ab91b8",1,pose,rise=22*(1-drop))
+        box(c,1387,1004,48,20,"f9f2e5",4)
+        label(c,"26.2",1411,1019,13,"66435c")
+    if action=="gamer":
+        # His shoulder and hip rest on the rug, with knees bent.
+        oval(c,1753,1112,151,12,"a87591")
+        K.line(c,((1705,1082),(1791,1084),(1832,1071),(1870,1092)),"302a44",24)
+        oval(c,1875,1094,25,11,"fff1e2")
+        oval(c,1725,1086,61,20,"894957")
+        K.line(c,((1720,1076),(1670,1099),(1639,1100)),"894957",14)
+        S.pillow_head(c,"TOM",1643,1071,32,A.merge(relaxed(),blink=1,mouth=.21+.17*math.sin(u*6)))
+
+
+def play(c, shot, u, t, rigs):
+    {"maze": maze, "edit": edit, "edit_front": edit, "edit_side": edit, "ward": ward, "beds": beds}[shot.stage](c,shot,u,t,rigs)
+def mall(c, shot, u, t, rigs):
+    from ycore import speaking
+
+    action = shot.action
+    for jet, dx in enumerate((-195,-125,0,125,195)):
+        for j in range(9):
+            p = (u*1.02+j/9+jet*.13)%1
+            x = 946+dx*(.04+.96*p)
+            y = 998-109*4*p*(1-p)+abs(dx)*.23*4*p*(1-p)+7*p
+            oval(c,x,y,2.5,4.4,"d9f8fa")
+        oval(c,946+dx,1008,14+11*((u*1.18+jet*.3)%1),4,"a9e0eb")
+    if action == "mall_open":
+        for x, title in ((796,"CINEMA"),(1501,"GAMES"),(1906,"SNACKS")):
+            box(c,x-85,584,170,47,"534763",5)
+            label(c,title,x,614,25)
+    car_x, car_y = 1089, 605
+    line(c,((1110,304),(1110,821),(1255,821),(1255,304)),"a49bb9",8)
+    for dx in (51,135):
+        line(c,((car_x+dx,305),(car_x+dx,car_y)), "393a51", 5)
+    box(c,car_x,car_y,186,179,"b9acbd",8)
+    box(c,car_x+9,car_y+17,168,133,"61778f",4)
+    poly(c,((1100,676),(1253,623),(1262,634),(1100,693)),"829aae")
+    line(c,((1182,625),(1182,753)),"c0c6cc",4)
+    box(c,car_x-4,car_y-3,194,14,"a3a1ba",4)
+    if action == "elevator":
+        c.save()
+        c.translate(1102,car_y-24)
+        c.rotate(math.pi/2)
+        extra(c,1,0,0,154,relaxed(0,"shock"))
+        c.restore()
+        line(c,((1084,car_y+10),(1280,car_y+10)),"59576c",5)
+    if action == "teddy":
+        c.save()
+        I.ell(c,1578,938,67,83)
+        c.clip()
+        oval(c,1578,938,68,85,"5f423c")
+        extra(c,3,1581,1082,203,A.merge(A.cower(1),reach={"l":(-.24,-.54),"r":(.25,-.55)}))
+        c.restore()
+        for i in range(13):
+            theta = math.pi*.12+i*math.pi*.061
+            x,y = 1578+68*math.cos(theta),938+83*math.sin(theta)
+            line(c,((x,y),(x+5*math.cos(theta),y+5*math.sin(theta))),"f4d391",4)
+        box(c,1630,959,13,21,"e6bc79",3)
+    if action == "fountain":
+        c.save()
+        c.rectangle(650,790,286,209)
+        c.clip()
+        extra(c,0,771,1040,151,A.merge(A.crouch(1),reach={"l":(-.21,-.48),"r":(.24,-.50)}))
+        c.restore()
+        # Near rim and water mask the crouched body below the eyeline.
+        c.save()
+        I.ell(c,950,1008,365,75)
+        c.clip()
+        c.set_source_surface(background("mall"))
+        c.paint()
+        c.restore()
+
+    if action in ("mall_open","arrival","found","genius"):
+        from ycore import registry
+
+        r = registry()
+        first = next(s.stop for s in r.shots if s.line["id"] == "c05_n1")
+        last = next(s.start for s in r.shots if s.line["id"] == "c05_dad3")
+        progress = I.clamp((t*30-first)/(last-first))
+        number = 30_000_000 if action == "genius" else min(29_999_999,round(5_000_000+25_000_000*progress))
+        S.screen(c,709,667,316,"BABY LEO",f"{number:,}",110)
+        found = 99 if action == "genius" else (
+            round(3+96*I.clamp(u/(shot.duration*.51))) if action == "found" else 0)
+        count = f"{found} FOUND"
+        for x in (1272,1420):
+            box(c,x,1060,8,39,"4e4258",2)
+        box(c,1260,1001,181,64,"262539",7)
+        label(c,count,1350,1042,26,"e5dbae")
+    elif action in ("fountain","teddy","elevator"):
+        points = {"fountain":(552,1085), "teddy":(1295,1061), "elevator":(1460,737)}
+        x,y = points[action]
+        swing = min(u/.55,1)
+        c.save()
+        c.translate(x,y)
+        c.rotate((1-swing)*.63)
+        c.scale(.79,.79)
+        B.vlog(c,0,0)
+        line(c,((72,147),(30,63),(8,15)), "25212d",29)
+        I.glossy_ball(c,6,9,13)
+        c.restore()
+        return
+
+    direction = 1 if action == "point_teddy" or not action.startswith("point_") else -1
+    pose = A.merge(relaxed(direction),reach={"r":(.30,-.57),"l":(-.20,-.48)})
+    if action == "genius":
+        pose = A.merge(A.cheer(u,1), reach={"r":(.35,-.68),"l":(-.36,-.79)})
+    pose = face(t,u,pose,"smile","happy",mouth=speaking(shot,t),seed=3)
+    leo = B.pointing_baby(direction) if action.startswith("point_") else B.baby_pose(1)
+    if action in ("point_teddy","point_fountain"):
+        side = "r" if direction > 0 else "l"
+        leo["reach"][side] = (.48*direction,-.43 if direction > 0 else -.31)
+    if action == "point_elevator":
+        leo = A.merge(leo,look=(-.55,-.85),reach={"l":(-.32,-.61),"r":(.20,-.16)})
+    mood = "angry" if action.startswith("point_") else "smile"
+    rigs["DAD"] = B.chest_carrier(c,1115,1110,pose,face(t,u,leo,mood,mood,seed=4))
+    B.vlog(c,*rigs["DAD"]["hands"]["r"])
+
+
+def pit(c, shot, u, t, rigs):
+    action = shot.action
+    spot = 1020+57*math.sin(u*2.7)
+    for index, (x,y,dy,h) in enumerate(((1240,875,29,230),(1530,925,64,256),(1780,965,44,260))):
+        if action not in ("dive","lost") and index != 0:
+            continue
+        sink = min(1,u*.82) if action == "dive" else 1
+        ground = y + sink*dy + .60*h
+        c.save()
+        c.rectangle(x-160,y-240,320,290)
+        c.clip()
+        extra(c,index,x,ground,h,A.merge(A.hands_on_head(-1 if index%2 else 1),emo="shock"))
+        c.restore()
+    for dx,dy,color in BALLS:
+        x = 1200+760*dx
+        y = 841+302*dy
+        if ((x-1200)/785)**2+((y-944)/228)**2 >= 1:
+            continue
+        ripples = math.exp(-((x-spot)/185)**2)*math.sin(x*.065-u*9+dy*8)
+        y += 11*ripples
+        radius = 8+9*dy
+        oval(c,x,y,radius,radius,BALL_COLORS[color])
+        oval(c,x-radius*.30,y-radius*.42,2.8,2.1,"fff1cb")
+    # Near padded rim obscures the ball field and supports Leo as he watches.
+    line(c,((518,1085),(643,1143),(822,1181),(1050,1206),
+            (1315,1206),(1560,1185),(1790,1132),(1890,1082)),"5c527c",35)
+    line(c,((518,1077),(643,1135),(822,1173),(1050,1198),
+            (1315,1198),(1560,1177),(1790,1124),(1890,1074)),"9b86bb",14)
+    if action in ("watch","crawl_pit","key"):
+        x = {"watch":842,"crawl_pit":855+min(u,3.4)*64,"key":965-min(u,3.4)*35}[action]
+        floor = {"watch":1169,"crawl_pit":1111,"key":1155}[action]
+        rig = actor(c,rigs,"LEO",x,floor,relaxed(1) if action == "crawl_pit" else B.baby_pose(1 if action != "key" else -1),
+                    t,u,"happy" if action == "key" else "smile",
+                    mode="sit" if action == "watch" else "crawl",
+                    distance=(x-855 if action=="crawl_pit" else 965-x if action=="key" else 0))
+        if action == "crawl_pit":
+            for i in range(10):
+                oval(c,x-54+i*13,floor+1+6*math.sin(i*2+u*4),9,9,BALL_COLORS[i%5])
+        if action == "key":
+            hx,hy,radius = rig["head"]
+            x,y = hx-radius*.19,hy+radius*.42
+            gold_key(c,x,y,.61,-.11)
+            shine = 3+6*abs(math.sin(u*4))
+            line(c,((x+36-shine,y-15),(x+36+shine,y-15)),"fff8c1",2)
+            line(c,((x+36,y-15-shine),(x+36,y-15+shine)),"fff8c1",2)
+
+
+def wheel(c, x, y, turn, spin):
+    oval(c,x,y,35,37,"292732")
+    oval(c,x,y,25-4*abs(turn),28,"3d3948")
+    oval(c,x,y,16-3*abs(turn),19,"aca8b5")
+    for i in range(5):
+        a = spin+i*math.tau/5
+        line(c,((x,y),(x+13*math.cos(a),y+16*math.sin(a))),"625967",3)
+    oval(c,x,y,5,6,"d3cbd4")
+
+
+def kart(c, rigs, x, y, u, t, *, rival=False, action="drive", mouth=0, spin=0.):
+    from motionqa import vehicle
+    vehicle("Rocco" if rival else "Maximum", x, y, -122 if rival else -195, 156)
+    # Bent knees, hips on visible bucket seats, and floorboard behind the sill.
+    color = "ec874e" if rival else "d95893"
+    ground = y-58
+    rider_scale = .74
+    turn = -.75 if action in ("shortcut","splash") else .26
+    driver = "ROCCO" if rival else "DAD"
+    oval(c,x+14,y+1,173 if rival else 222,13,"5d5662")
+    box(c,x-115 if rival else x-188,y-96,261 if rival else 341,65,"302e3d",17)
+    for sx in ((x-7,) if rival else (x-159,x-7)):
+        box(c,sx,y-162,67,98,"383442",15)
+        box(c,sx+7,y-154,54,78,"514859",12)
+    box(c,x-65,y-89,203,26,"544a54",9)
+    for wx in ((x-83 if rival else x-153),x+106):
+        wheel(c,wx+25,y-47,.2,spin)
+    if not rival:
+        throwing = action == "throw"
+        wind = (math.sin(math.pi/2*I.clamp(u/.65)) if u < .65
+                else 1-I.clamp((u-.65)/.36))
+        pose = A.merge(relaxed(.35),contact_frame="kart",reach={"l":(-.24,-.45),
+                       "r":(.34-.64*wind,-.46-.30*wind) if throwing else (.21,-.46)})
+        mom = actor(c,rigs,"MOM",x-132,ground,pose,t,u,"happy",seat=y-93,scale=rider_scale)
+        bx,by = mom["hands"]["l"]
+        box(c,bx-26,by-3,63,43,"663857",9)
+        oval(c,bx+5,by,33,10,"ae6690")
+        for j in range(3):
+            balloon(c,bx-14+19*j,by-6-5*(j%2),12)
+        I.glossy_ball(c,bx,by,10)
+        if throwing and u < 1.01:
+            hx,hy = mom["hands"]["r"]
+            balloon(c,hx+9,hy-14,25)
+            I.glossy_ball(c,hx,hy,10)
+        elif throwing and u < 1.73:
+            p = (u-1.01)/.72
+            balloon(c,x-49+400*p,y-158-345*p*(1-p)-36*p,25)
+        box(c,x-83,y-170,84,104,"654954",19)
+        box(c,x-78,y-162,74,92,"aa7185",15)
+        leo_pose = B.pointing_baby(1) if action in ("steer","shortcut") else B.baby_pose()
+        actor(c,rigs,"LEO",x-41,y-84,A.merge(leo_pose,contact_frame="kart"),t,u,"smile",mode="sit",scale=rider_scale)
+        line(c,((x-68,y-128),(x-46,y-103),(x-18,y-128)),"553d51",9)
+        box(c,x-51,y-110,15,13,"cfb5bd",3)
+    sx = x+32
+    hub_x, hub_y = sx+57+turn*5, y-151
+    left = (hub_x-29,hub_y-6)
+    right = (hub_x+27,hub_y+3)
+    h = HEIGHT[driver]*rider_scale
+    pose = A.merge(relaxed(.36), contact_frame="kart", reach={
+        "l": A.to_reach(sx,ground,h,left), "r": A.to_reach(sx,ground,h,right)})
+    rig = actor(c,rigs,driver,sx,ground,pose,t,u,
+                "shock" if rival and action == "splash" else "happy",
+                seat=y-92,mouth=mouth,scale=rider_scale)
+    lx,ly = rig["hands"]["l"]
+    rx,ry = rig["hands"]["r"]
+    wx,wy = (lx+rx)/2,(ly+ry)/2
+    width = math.hypot(rx-lx,ry-ly)/2
+    line(c,((sx+40,y-75),(wx,wy)),"302e3a",8)
+    c.save()
+    c.translate(wx,wy)
+    c.rotate(math.atan2(ry-ly,rx-lx))
+    I.ell(c,0,0,width,max(10,width*.47))
+    c.set_source_rgb(*I.C("25232d"))
+    c.set_line_width(7)
+    c.stroke()
+    line(c,((-width,0),(width,0)),"3e3946",5)
+    oval(c,0,0,7,5,"766d7d")
+    c.restore()
+    for xh,yh in ((lx,ly),(rx,ry)):
+        I.glossy_ball(c,xh,yh,10)
+    # Show the shin and shoe in the open footwell. The lower sill hides the soles.
+    poly(c,((sx+4,y-108),(sx+62,y-110),(sx+104,y-88),(sx+101,y-75),
+            (sx+61,y-88),(sx+4,y-86)),"292838" if not rival else "c36536")
+    oval(c,sx+104,y-81,19,8,"e9ded8")
+    nose = x+156
+    rear = x-122 if rival else x-195
+    poly(c,((rear,y-88),(nose-43,y-78),(nose,y-69),(nose+4,y-42),
+            (nose-12,y-29),(rear+6,y-29),(rear-8,y-48)),color)
+    line(c,((rear+10,y-81),(nose-49,y-72),(nose-13,y-63)),"ffb693" if rival else "ff9cc6",6)
+    box(c,rear,y-39,nose-rear,13,"3c3645",5)
+    label(c,"CHAOS CREW" if rival else "MAXIMUM",x-12,y-55,13)
+    box(c,nose-121,y-69,25,22,"f1e2c1",3)
+    label(c,"7" if rival else "1",nose-109,y-53,15,"3d3141")
+    for wx in (rear+49,nose-49):
+        wheel(c,wx,y-32,turn if wx> x else 0, spin)
+    if rival and action == "splash":
+        hx,hy,radius = rig["head"]
+        splash(c,hx-radius*.52,hy-radius*.45,u)
+    return rig
+
+
+def balloon(c,x,y,r):
+    oval(c,x,y,r,r*.88,"dc508d")
+    oval(c,x-r*.34,y-r*.31,r*.29,r*.12,"ff98ba")
+    poly(c,((x-4,y+r*.83),(x+4,y+r*.83),(x+9,y+r*1.06),(x-6,y+r*1.06)),"f178a9")
+
+
+def splash(c,x,y,u):
+    impact = .40
+    if u < impact:
+        balloon(c,x-500*(impact-u),y-110*(impact-u),25)
+        return
+    p = min((u-impact)/.53,1)
+    for i in range(10):
+        oval(c,x-9+i%4*11,y+14+i*7+4*math.sin(i+u*8),2.5,5,"a0dae8")
+    if p < 1:
+        fingers = []
+        for j in range(24):
+            a = j*math.tau/24
+            r = (26 if j%2 else 54+9*math.sin(j*2.7))*(.65+p*.6)
+            fingers.append((x+math.cos(a)*r,y+math.sin(a)*r+17*p))
+        poly(c,fingers,"9adbea")
+    for j in range(19):
+        a = j*2.4
+        r = (35+4*j)*(p+.34)
+        yj = y+math.sin(a)*r+min((u-impact)**2*90,110)
+        if u < 1.9+j*.03:
+            oval(c,x+math.cos(a)*r,yj,3+j%4,5+j%3,"b5edf6")
+    poly(c,((x-52-29*p,y-10+39*p),(x-38-29*p,y-27+39*p),
+            (x-38-29*p,y-10+39*p),(x-29-29*p,y+7+39*p)),"ee78ac")
+
+
+def steer_travel(u):
+    return 130*u
+
+
+def track(c, shot, u, t, rigs):
+    from ycore import speaking
+    from motionqa import mark
+
+    action = shot.action
+    if action in ("podium","mia_left"):
+        for x in (705,875,1045,1215,1385,1555,1725):
+            line(c,((x,1082),(x,1027)),"615366",8)
+        line(c,((565,1051),(1760,1015)),"dbad9c",8)
+        for i, (x,h) in enumerate(((1120,100),(1300,152),(1480,80))):
+            box(c,x-90,1116-h,180,h,("a384b4","d685ac","827fa3")[i],6)
+            label(c,str((2,1,3)[i]),x,1146-h,33)
+        actor(c,rigs,"MOM",1120,1016,A.clap(u,1),t,u,"happy")
+        dad = face(t,u,A.cheer(u,1),"happy","happy",seed=7)
+        rigs["DAD"] = B.chest_carrier(c,1300,964,dad,B.baby_pose(-1))
+        actor(c,rigs,"ROCCO",1480,1036,A.arms_crossed(-1),t,u,"smile")
+        rig = actor(c,rigs,"MIA",640,1160,A.merge(relaxed(1),look=(.74,.23),
+                    reach={"r":(.23,-.44-.10*math.exp(-u)),"l":(-.21,-.52)}),t,u,"sad")
+        B.vlog(c,*rig["hands"]["r"])
+        return
+
+    if action == "steer":
+        for dash_x in range(412,2200,150):
+            line(c,((dash_x,913),(dash_x+68,909)),"c0b7b0",4)
+        mark(c,"track lane",(1012,913))
+        c.save()
+        c.translate(steer_travel(u),0)
+        box(c,838,945,173,134,"563c51",23)
+        box(c,845,950,157,124,"ae7287",20)
+        line(c,((818,958),(818,1111)),"30685e",35)
+        line(c,((1035,938),(1035,1111)),"262431",50)
+        actor(c,rigs,"LEO",921,1037,A.merge(B.pointing_baby(1),contact_frame="kart",reach={
+            "l":(-.22,-.16),"r":(.50,-.34)}),t,u,"angry",mode="sit")
+        line(c,((890,994),(912,1022),(946,995)),"563b4c",8)
+        box(c,905,1014,14,16,"e1c4bb",4)
+        box(c,769,1035,311,50,"da6497",10)
+        c.restore()
+        return
+    moving = action not in ("grid","rocco","challenge")
+    if action == "corner":
+        poly(c,((270,1100),(700,746),(1150,669),(1960,730),(2070,911),
+                (1300,838),(1020,958),(855,1199)),"5d5a69")
+        line(c,((400,1090),(800,807),(1140,748),(1512,742),(1950,813)),"ddcaaa",8)
+        for dx in range(7):
+            oval(c,1040+dx*72,942-dx*9,32,18,"363240")
+            oval(c,1040+dx*72,940-dx*9,15,8,"6e6971")
+        box(c,1200,638,174,47,"4b4254",5)
+        label(c,"CORNER 2",1287,669,24)
+        # Rocco follows the left-hand racing line around the bend.
+        c.save()
+        c.translate(1500-135*u,812-21*u)
+        c.rotate(-.10-.22*min(u,1))
+        c.scale(-.75,.75)
+        # The kart text is drawn in the forward view elsewhere.
+        oval(c,0,10,66,22,"3d3a46")
+        box(c,-66,-29,130,55,"ec874e",18)
+        box(c,-64,-35,32,20,"302e3d",5)
+        box(c,35,-35,31,20,"302e3d",5)
+        box(c,-64,19,32,20,"302e3d",5)
+        box(c,35,19,31,20,"302e3d",5)
+        I.glossy_ball(c,-11,-1,22)
+        oval(c,27,0,12,18,"443949")
+        for wx in (-47,49):
+            oval(c,wx,29,12,7,"817987")
+            a=math.hypot(135,21)*u/(.75*12)
+            line(c,((wx-9*math.cos(a),29-5*math.sin(a)),
+                    (wx+9*math.cos(a),29+5*math.sin(a))),"4f495b",2)
+        c.restore()
+        return
+    for i in range(9):
+        x=i*280-100
+        line(c,((x,975),(x+84,970)),"aaa2aa",4)
+    mark(c,"track lane", (180,975))
+    if action == "shortcut":
+        impact = .70
+        p = max(0,u-impact)
+        for i in range(11):
+            dx = i-5
+            speed = (45+abs(dx)*22)*(-1 if dx < 0 else 1)
+            travel = p if abs(dx)<4 else 0
+            x = 870+i*53+travel*speed
+            y = 964-i*7-min(130,travel*310)*max(0,1-travel*.8)
+            wheel(c,x,y, .5,travel*(8+i))
+    if action == "grid":
+        for i in range(3):
+            x,y = 1040+216*i,831-8*i
+            color = ("ad6748","8e6b8c","a6976a")[i]
+            box(c,x-63,y-40,127,36,"353040",10)
+            box(c,x-32,y-82,44,55,"494351",8)
+            extra(c,i,x-3,y-20,133,A.merge(relaxed(.42),sit=True))
+            box(c,x-64,y-34,132,28,color,9)
+            for wx in (x-43,x+45):
+                oval(c,wx,y-7,15,17,"302d37")
+            box(c,x+34,y-34,20,16,"f3e2bd",2)
+            label(c,str(8+i),x+44,y-22,12,"473645")
+
+    if action == "finish":
+        mark(c,"finish paint",(1480,878))
+        for row in range(2):
+            for j in range(9):
+                x = 1480+15*j
+                y = 878+31*j+16*row
+                poly(c,((x,y),(x+29,y),(x+36,y+16),(x+6,y+16)),
+                     "ede1d3" if (j+row)%2 else "3c3948")
+        S.screen(c,1415,518,438,"MAXIMUM WINS","BY 1 SECOND",114)
+    if action not in ("rocco","challenge","splash"):
+        x = (1460+u*72) if action == "finish" else 963+(63*u if moving and action != "steer" else 0)
+        p = max(0,u-.70)
+        bump = 30*abs(math.sin(p*15))*math.exp(-4*p)
+        y = 1095 - (min(u,2.65)*141+bump if action == "shortcut" else 0)
+        kart(c,rigs,x,y,u,t,action=action,spin=(x-(1460 if action=="finish" else 963))/32)
+    if action not in ("throw","shortcut","drive"):
+        x = (1030+u*72) if action == "finish" else 1515+(u*54 if moving else 0)
+        y = 1004 if action == "finish" else 1047
+        kart(c,rigs,x,y,u,t,rival=True,action=action,mouth=speaking(shot,t),
+             spin=(x-(1030 if action=="finish" else 1515))/32)
+
+
+def hall(c, shot, u, t, rigs):
+            old_gap, old_shift, old_hx, *_=previous["actors"][key]
+            if abs(gap-old_gap) > .006+abs(shift-old_shift)+abs(hx-old_hx):
+                yield "HEAD_BODY_DRIFT", key
+    for (name,a),(other,b) in combinations(frame["actors"].items(),2):
+        if a[3] or b[3]:
+            continue
+        (ax,ay),ar=a[4:]
+        (bx,by),br=b[4:]
+        # Similar-size standing characters need separate shoulder columns.
+        if min(ar,br)>.77*max(ar,br) and abs(ay-by)<.43*min(ar,br):
+            if abs(ax-bx)<.74*min(ar,br):
+                yield "BODY_OVERLAP", (name,other)
+    for (name,a),(other,b) in combinations(frame["vehicles"].items(),2):
+        if min(a[2],b[2])-max(a[0],b[0])>5 and min(a[3],b[3])-max(a[1],b[1])>12:
+            yield "VEHICLE_OVERLAP", (name, other)
+
+
+def inspect(shot):
+    import autoqa as Q
+    from ycore import FPS, render_frame
+
+    checks, samples, reduced = Counter(), {}, []
+    strip=Image.new("RGB",(1920,216))
+    marks=[shot.start+round((shot.stop-shot.start-1)*i/4) for i in range(5)]
+    previous=None
+    for frame in range(shot.start,shot.stop):
+        Q.begin(shot.id,wide=shot.size=="wide")
+        image=render_frame(frame,shot,qa_preview=frame not in marks,motion=True)
+        observation=finish()
+        hits=Q.end()
+        if previous is not None:
+            hits.extend(compare(previous,observation))
+        for code, detail in hits:
+            checks[code]+=1
+            samples.setdefault(code,(frame,detail))
+        previous=observation
+        reduced.append(image.resize((240,135),Image.Resampling.BOX))
+        for index, mark_frame in enumerate(marks):
+            if frame==mark_frame:
+                strip.paste(image.resize((384,216),Image.Resampling.LANCZOS),(384*index,0))
+    for second, score in Q.static_check(reduced,FPS):
+        checks["STATIC"]+=1
+        samples.setdefault("STATIC",(second,score))
+    strip.save(destination/f"{shot.id}.jpg",quality=95)
+    return shot.id,checks,samples,len(reduced)
+
+
+def render_batch(bounds):
+    from ycore import render_frame
+    for frame in range(*bounds):
+        render_frame(frame).save(OUTPUT/"preview_frames"/f"{frame:05d}.jpg",
+                                 quality=91,subsampling=0)
+
+
+def main():
+    from ycore import Cast, I, Q, registry
+    from timeline import FPS
+
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("chapters",nargs="*")
+    parser.add_argument("--workers",type=int,default=6)
+    parser.add_argument("--preview",action="store_true")
+    parser.add_argument("--strip-dir",type=Path)
+    args=parser.parse_args()
+    if args.preview:
+        (OUTPUT/"preview_frames").mkdir(parents=True,exist_ok=True)
+        frames=60*FPS
+        with get_context("fork").Pool(args.workers) as pool:
+            pool.map(render_batch,[(i,min(i+30,frames)) for i in range(0,frames,30)])
+        audio=ROOT/"out/audio.wav"
+        temp=OUTPUT/"preview_0_60.partial.mp4"
+        subprocess.run(["ffmpeg","-v","error","-y","-framerate",str(FPS),"-i",
+                        str(OUTPUT/"preview_frames/%05d.jpg"),"-i",str(audio),
+                        "-t","60","-c:v","libx264","-preset","fast","-crf","18",
+                        "-pix_fmt","yuv420p","-c:a","aac","-b:a","256k",
+                        "-movflags","+faststart",str(temp)],check=True)
+        temp.replace(OUTPUT/"preview_0_60.mp4")
+        return
+    strip_dir=args.strip_dir or OUTPUT/"strips"
+    strip_dir.mkdir(parents=True,exist_ok=True)
+    global destination
+    destination=strip_dir
+    Q.watch(I,heights=Cast.HEIGHT)
+    shots=[s for s in registry().shots if not args.chapters or s.line["ch"] in args.chapters]
+    total=Counter()
+    checked=0
+    with get_context("fork").Pool(args.workers) as pool:
+        for shot, hits, examples, frames in pool.imap(inspect,shots):
+            if hits:
+                print(shot,dict(hits),examples,flush=True)
+            total.update(hits)
+            checked+=frames
+    print(len(shots),"shots",checked,"frames",dict(total),flush=True)
+    raise SystemExit(bool(total))
+
+
+if __name__=="__main__":
+    import sys
+    sys.modules["motionqa"]=sys.modules[__name__]
+    main()
+#!/bin/bash
+# v2 chain: each job, then a review gate (out/.ok_<job> by Claude, or auto after 90 min), finally package + poweroff.
+cd /home/rasul/Desktop/Animations/longform25/youtuber
+gate() { s=$(date +%s); while [ ! -f out/.ok_$1 ] && [ $(( $(date +%s)-s )) -lt 5400 ]; do sleep 30; done; echo "$(date +%H:%M) gate $1 passed" >> chain.status; }
+for J in v2a3 v2b v2c; do
+  [ -f out/.${J}_done ] || ./run_job.sh $J .${J}_done
+  echo "$(date +%H:%M) $J finished" >> chain.status
+  gate $J
+done
+[ -f out/.finish2_done ] || ./run_job.sh finish2 .finish2_done
+if [ -f out/.finish2_done ] && [ -f "out/package_v2/What If You Were Reborn as a Famous YouTuber's Baby.mp4" ]; then
+  D=/home/rasul/Desktop/YouTube_uzun_videolar/youtuber; mkdir -p "$D/v1_old"
+  for f in "$D"/*.mp4 "$D"/*.txt; do [ -e "$f" ] && mv "$f" "$D/v1_old/"; done
+  cp out/package_v2/* "$D"/
+  echo "$(date +%H:%M) package copied" >> chain.status
+fi
+gate final
+echo "$(date +%H:%M) poweroff" >> chain.status
+systemctl poweroff
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+montage out/c0{1,2,3,4,5,6}_sheet.jpg -thumbnail 550x390 -tile 2x -geometry +4+4 /tmp/yrefs.jpg
+ffmpeg -v error -ss 32 -i out/v2/preview_0_60.mp4 -frames:v 1 -vf scale=640:-1 -y /tmp/yref_frame.jpg
+sed -n '1,104p;126,196p' ycore.py
+sed -n '84,155p;227,357p' ysets.py
+head -85 ysh_b.py
+head -105 motionqa.py" in /home/rasul/Desktop/Animations
+ succeeded in 97ms:
+/bin/bash: line 2: montage: command not found
+"""Register line-relative shots and render 1920×1080 frames at 30 fps."""
+import argparse
+from bisect import bisect_right
+from collections import Counter
+from dataclasses import dataclass
+from functools import lru_cache
+import json
+import math
+from multiprocessing import get_context
+
+import cairo
+from PIL import Image, ImageDraw
+
+import ycast as Cast
+import autoqa as Q
+import camera as CM
+import ifnlib as I
+from timeline import FPS, OUT
+
+W, H = 1920, 1080
+
+
+@dataclass(frozen=True)
+class Shot:
+    id: str
+    line: dict
+    start: int
+    stop: int
+    stage: str
+    camera: tuple
+    size: str
+    action: str
+    drift: int
+    dialogue: bool
+
+    @property
+    def duration(self):
+        return (self.stop - self.start) / FPS
+
+
+class Registry:
+    def __init__(self, timeline):
+        self.lines = {line["id"]: line for line in timeline["lines"]}
+        self.line_order = list(self.lines)
+        self.total = timeline["total"]
+        self.shots = []
+        self.starts = []
+
+    def cut(self, lid, beats, *, min_seconds=2, cues=None):
+        """Divide the line among its authored beats, including the following pause."""
+        line = self.lines[lid]
+        following = self.line_order[self.line_order.index(lid) + 1:]
+        stop = round((self.lines[following[0]]["t0"] if following else self.total) * FPS)
+        start = round(line["t0"] * FPS) if self.shots else 0
+        count = max(math.ceil((stop - start) / (5 * FPS)), min(len(beats), (stop - start) // round(min_seconds * FPS)))
+        boundaries = None
+        if cues is not None:
+            words = line["words"]
+            cursor = 0
+            boundaries = [start]
+            for phrase, fallback, *offset in cues:
+                phrase = phrase.split() if phrase else None
+                tokens = [word.lower().strip(".,!?…") for _, _, word in words]
+                match = next((i for i in range(cursor, len(tokens))
+                              if phrase and tokens[i:i+len(phrase)] == phrase), None)
+                target = start + round((stop-start)*fallback)
+                if match is not None:
+                    target = math.ceil((words[match][0] + (offset[0] if offset else 0))*FPS)
+                    cursor = match if offset and offset[0] < 0 else match + len(phrase)
+                boundaries.append(min(stop-1, max(boundaries[-1]+1, target)))
+            boundaries.append(stop)
+            count = len(beats)
+            if len(boundaries) != count+1:
+                raise ValueError(f"Cue count for {lid}")
+        if count != len(beats) and not (line["who"] and len(beats) == 1):
+            beats = tuple(beats[min(i, len(beats) - 1)] for i in range(count))
+        count = len(beats)
+        for index, (stage, camera, size, action, dialogue) in enumerate(beats):
+            a = start + round((stop - start) * index / count)
+            b = start + round((stop - start) * (index + 1) / count)
+            if boundaries is not None:
+                a,b = boundaries[index:index+2]
+            if self.shots and a != self.shots[-1].stop:
+                raise ValueError(f"Gap or overlap before {lid}")
+            self.starts.append(a)
+            self.shots.append(Shot(f"{lid}_{index + 1:02}", line, a, b, stage,
+                                   camera, size, action, (-1) ** index, dialogue))
+
+    def at(self, frame):
+        index = bisect_right(self.starts, frame) - 1
+        if index < 0 or frame >= self.shots[-1].stop:
+            raise IndexError(frame)
+        return self.shots[index]
+
+
+@lru_cache(maxsize=1)
+def registry():
+    from ysh_a import register
+    from ysh_b import register as register_middle
+
+    from ysh_c import register as register_finale
+
+    result = Registry(json.loads((OUT / "global.json").read_text()))
+    register(result)
+def render_frame(frame, shot=None, *, qa_preview=False, motion=False):
+    import ysh_a
+    import ysh_b
+    import ysh_c
+
+    shot = shot or registry().at(frame)
+    module = next(m for m in (ysh_a, ysh_b, ysh_c) if shot.stage in m.STAGES)
+    u = (frame - shot.start) / FPS
+    t = frame / FPS
+    cx, cy, zoom = shot.camera
+    camera = CM.push(CM.cam(cx, cy, zoom), u, shot.duration, .034)
+    camera["cx"] += 47 * shot.drift * u / zoom
+    if shot.stage == "track" and shot.action == "steer":
+        camera["cx"] += ysh_b.steer_travel(u)
+    if shot.stage == "maze" or shot.action == "pov":
+        camera = CM.handheld(camera, u, 10)
+    if shot.action == "tilt":
+        progress = min(1, u / max(.1, shot.duration))
+        camera["cy"] += (138 * progress - 50 if shot.line["ch"] == "c01" else 305 * progress - 135)
+    if shot.line["ch"] == "c01" and shot.action == "crane":
+        p = I.clamp(u / shot.duration)
+        # Start high on the scoreboard, travel down and across the maze,
+        # then settle on the deck as the scaffold enters the foreground.
+        camera.update(cx=1250-133*p+110*math.sin(math.pi*p),
+                      cy=310+318*p+358*math.sin(math.pi*p)**2,
+                      z=1.85-.11*p-.95*math.sin(math.pi*p),rot=0)
+    elif shot.action in {"rise", "crane"}:
+        camera["cy"] -= (565 if shot.action == "rise" else 115) * u / shot.duration
+    if shot.action=="match":
+        f=I.clamp(u/shot.duration)
+        ease=f*f*(3-2*f)
+        camera.update(cx=920+70*ease, cy=699+62*ease,
+                      z=6.76-4.31*(.30*f+.70*ease))
+    camera = CM.clamp_cam(camera)
+    rigs = {}
+    # Cairo device scale retains full-resolution coordinates for autoqa and bubbles.
+    scale = .25 if qa_preview else 1
+    surface = I.surf(round(W * scale), round(H * scale))
+    surface.set_device_scale(scale, scale)
+    c = cairo.Context(surface)
+    c.save()
+    CM.apply(c, CM.clamp_cam(camera))
+    stage = "beds_awake" if shot.stage == "beds" and shot.action in {"announce", "prize", "crowd"} else shot.stage
+    if shot.stage=="night_script" and shot.action in {"cover","crawl"}:
+        stage="night_script_cover"
+    c.set_source_surface(module.background(stage))
+    c.paint()
+    if motion:
+        import motionqa
+        motionqa.begin(c)
+    module.play(c, shot, u, t, rigs)
+    c.restore()
+    line = shot.line
+    if shot.dialogue and line["who"] in rigs and line["t0"] <= t:
+        aligned = line["words"]
+        spoken = sum(start <= t + .06 for start, _, _ in aligned)
+        word_count = len(line["text"].split())
+        visible = (word_count if t >= line["t1"] - .20 else
+                   math.ceil(spoken / max(1, len(aligned)) * word_count))
+        if visible:
+            hx, hy, radius = rigs[line["who"]]["head"]
+            px, py = CM.world_to_screen(camera, hx, hy)
+            rx, _ = CM.world_to_screen(camera, hx + radius, hy)
+            side = 1 if px <= W * .52 and shot.stage != "ward" else -1
+            bx = I.clamp(px + side * (abs(rx - px) + 385), 345, W - 345)
+            offset = 125 if shot.action == "genius" else 250
+            by = I.clamp(py - offset, 145, H - 145)
+            I.bubble(c, line["text"], visible, bx, by,
+                     (px + side * abs(rx - px) * .82, py + 14),
+                     (t - max(line["t0"], shot.start / FPS)) * FPS, 40, 520)
+    return I.to_pil(surface).convert("RGB")
+def cot(c, x, y, w, ground, color="ca9ad0"):
+    for dx in (13, w-31):
+        box(c, x+dx, y+15, 18, ground-y-15, "55516d")
+    box(c, x, y, w, 39, color, 13)
+    box(c, x+10, y-15, w*.35, 23, "ffefd9", 9)
+
+
+def delivery(c, *, staged=False):
+    wall(c, "clinic")
+    box(c, 651, 439, 1098, 316, "c7e4df", 18)
+    line(c, ((680, 444), (1740, 444)), "769b9e", 10)
+    for x in (*range(675, 856, 29), *range(1505, 1744, 29)):
+        box(c, x, 446, 35, 335, "a4cfca" if x % 2 else "8bbab6", 12)
+    # Vital-signs monitor and wheeled IV pole.
+    line(c, ((914, 1025), (914, 657)), "729296", 12)
+    box(c, 819, 619, 189, 105, "476368", 12)
+    box(c, 830, 630, 167, 82, "183a40", 8)
+    line(c, ((840, 674), (868, 674), (876, 660), (888, 693),
+             (907, 643), (921, 674), (951, 674)), "84efb0", 4)
+    label(c, "78", 974, 665, 17, "a2f0c2")
+    line(c, ((1117, 1040), (1156, 1023), (1194, 1040)), "527a82", 9)
+    line(c, ((1156, 1023), (1156, 610), (1111, 610)), "527a82", 8)
+    box(c, 1091, 629, 40, 75, "dff6f1", 8)
+    box(c, 1096, 663, 30, 34, "afddde", 4)
+    c.move_to(1111, 704)
+    c.curve_to(1111, 766, 1094, 809, 1057, 852)
+    c.set_source_rgb(*I.C("79a8a8"))
+    c.set_line_width(3)
+    c.stroke()
+    if staged:
+        return
+    bed(c, 710, 904, 467, 1.22, "a7c8ce")
+    box(c, 752, 855, 397, 83, "f1f9ef", 17)
+    box(c, 789, 866, 110, 65, "d7edeb", 15)
+    if not staged:
+        lying(c, "MOM", 1148, 898, 355, relaxed(emo="sad"))
+    if not staged:
+        hospital_blanket(c)
+    for x in (737, 1118):
+        oval(c, x, 982, 12, 12, "4e676c")
+    if not staged:
+        drone(c, 1145, 554)
+
+
+def hospital_blanket(c):
+    box(c, 909, 852, 250, 79, "94bdb6", 14)
+    line(c, ((917,857),(917,926)), "d5eae3", 5)
+    line(c, ((976,875),(976,915)), "a6d0c7", 3)
+
+
+def bassinet(c, x, y, front=False):
+    if not front:
+        for dx in (37, 169):
+            line(c, ((x+dx, y+22), (x+dx, FLOOR-9)), "61828c", 10)
+            oval(c, x+dx, FLOOR-7, 12, 12, "536b76")
+        line(c, ((x+25,y+65),(x+181,y+65)), "a5bfc5", 8)
+        box(c, x, y, 206, 32, "79a7b1", 9)
+        box(c, x+7, y-9, 192, 25, "edf7f1", 10)
+        box(c, x+10, y-18, 70, 26, "fff9e9", 8)
+        return
+    c.move_to(x-6, y-47)
+    c.line_to(x+212, y-47)
+    c.line_to(x+194, y+21)
+    c.line_to(x+13, y+21)
+    c.close_path()
+    c.set_source_rgba(*I.C("bde5e5"), .27)
+    c.fill()
+    line(c, ((x-6,y-47),(x+13,y+21),(x+194,y+21),(x+212,y-47)), "8fb6bf", 4)
+    line(c, ((x-6,y-47),(x+212,y-47)), "d7f4f1", 5)
+
+
+def drone(c, x, y):
+def beds(c, *, staged=False, awake=False):
+    wall(c, "pink", floor=476)
+    for row in range(7):
+        z = .26 + .054*row
+        y = 515 + 7*row*row + 37*row
+        for col in range(10):
+            x = 1200+(col-4.5)*(112+23*row) + (28 if row%2 else 0)
+            if row >= 5 and 720 < x < 1810:
+                continue
+            color = ("ae799d","8796a8","9c82ac","bc9580")[(col+row)%4]
+            pose = relaxed(0, "laugh" if awake else "neutral")
+            pose.update(blink=1 if awake or (col+row)%5 else .60)
+            sleeper(c,x,y,z,color,col+row,pose,rise=14 if awake else 0)
+    bed(c, 985, 1040, 220, .95, "f7d4df")
+    box(c, 1000, 1001, 94, 31, "fff3cf", 10)
+    label(c, "$100,000", 1047, 1022, 17, "684b60")
+    if not staged:
+        sleeper(c,1240,1039,1.12,"ab91b8",1,relaxed())
+
+def mall(c, *, counter=True, signs=True):
+    wall(c, "night")
+    for y in (480, 840):
+        for x, title in ((250,"TOYS"),(635,"CINEMA"),(1340,"GAMES"),(1745,"SNACKS")):
+            box(c,x,y-240,322,235,"596483",5)
+            for n in range(4):
+                box(c,x+20+n*74,y-163,56,129,("677f9b","99759c")[n%2],2)
+            if signs:
+                label(c,title,x+161,y-187,30)
+        line(c,((100,y),(2290,y)),"c2a8cb",9)
+    box(c,1060,260,245,575,"b4a6c5")
+    box(c,1078,305,209,520,"65667f")
+    line(c,((1182,308),(1182,826)),"a89cb9",6)
+    oval(c, 950, 1035, 370, 80, "6f7293")
+    oval(c, 950, 1008, 365, 75, "94b9cd")
+    oval(c, 950, 1008, 326, 53, "567da5")
+    oval(c, 946, 1004, 45, 12, "a5d0dd")
+    for dx in (-195, -125, 0, 125, 195):
+        end = 946+dx
+        for color, width, offset in (("7fb1cf", 11, 2), ("d7f6fa", 4, 0)):
+            c.move_to(946+dx*.035, 998+offset)
+            c.curve_to(946+dx*.14-4, 813+abs(dx)*.25, end-dx*.25,
+                       839+abs(dx)*.25, end, 1005+offset)
+            c.set_source_rgb(*I.C(color))
+            c.set_line_width(width)
+            c.stroke()
+        oval(c, end, 1007, 19, 5, "a9e0eb")
+        for j in range(4):
+            oval(c, end+(j-1.5)*8, 997-(j%2)*11, 2, 4, "d1f4fa")
+    for dx in (-103,103):
+        oval(c,1575+dx,692,50,54,"ba875d")
+    oval(c,1575,926,160,155,"ba875d")
+    oval(c,1575,759,128,112,"cb9669")
+    oval(c,1575,805,64,44,"efd0a6")
+    for dx in (-47,47):
+        oval(c,1575+dx,750,13,15,"473440")
+    oval(c,1575,791,22,12,"694b42")
+    for dx in (-116,116):
+        oval(c,1575+dx,1044,77,49,"dba77b")
+    if counter:
+        screen(c, 1350,492,430,"BABY LEO","30,000,000")
+
+
+def ball_pit(c, *, crew_signs=True):
+    wall(c, "pink")
+    screen(c, 920,410,560,"BALL PIT","10,000,000")
+    for x in (290, 1700):
+        K.table(c,x,934,330,FLOOR,"aa77a4")
+        for i in range(4):
+            box(c,x+14+i*78,869,65,65,("b58fca","e6a9cd")[i%2],8)
+            oval(c,x+46+i*78,900,12,12,("ffd471","9adfce")[i%2])
+        if crew_signs:
+            box(c,x+61,546,208,110,"6d4578",10)
+            label(c,"BALL CREW",x+165,612,25)
+    oval(c,1200,975,825,272,"706694")
+    oval(c,1200,944,806,238,"3c304a")
+    rng = random.Random(54)
+    for _ in range(3100):
+        y = rng.uniform(719,1144)
+        x = rng.uniform(410,1990)
+        if ((x-1200)/785)**2+((y-944)/227)**2 < 1:
+            r = 6+(y-719)*.023
+            oval(c,x,y,r,r,rng.choice(("fa789d","ffc854","9fe8c6","8cb7ee","da84ef")))
+    return 944
+
+
+def track(c):
+    K.gradient(c,0,0,W,H,"96dbf0","e6ebdb")
+    for i in range(19):
+        x = i*140
+        oval(c,x,559,112,127,"8dc99d")
+    poly(c,((0,645),(2400,576),(2400,1350),(0,1350)),"777583")
+    for y in (695, 1070, 1270):
+        line(c, ((0,y+100),(2400,y-25)), "e8dcc5", 15)
+    for x in range(30,2370,75):
+        oval(c,x,720,42,35,"44414f")
+        oval(c,x,713,21,16,"282734")
+    for i in range(9):
+        x = 290+i*220
+        line(c,((x,651),(x,362)), "5c5670", 6)
+        poly(c,((x,365),(x+78,379),(x,409)),("ef8279","ffcd72","b785a6")[i%3])
+    for y in (484,545,606):
+        box(c,234,y,1932,51,"686578",5)
+        for i in range(35):
+            x = 260+i*54+(y%7)*3
+            oval(c,x,y+20,17,17,("a38b75","897986","ad7f7d","719183","c5a175")[(i+y)%5])
+            I.glossy_ball(c,x,y-4,10,base=(.18+.045*(i%3),.13+.028*(i%3),.14))
+    for j in range(12):
+        x,y=438+22*j,824+24*j
+        for row in range(2):
+            poly(c,((x+row*22,y-row*9),(x+22+row*22,y+8-row*9),
+                    (x+44+row*22,y+32-row*9),(x+22+row*22,y+24-row*9)),
+                 "e8dfc9" if (j+row)%2 else "3d3848")
+
+def kart(c,x,y,color,front=False,wide=False):
+    if wide:
+        box(c,x-150,y-84 if front else y-105,298,51 if front else 43,color,16)
+        if not front:
+            box(c,x+19,y-155,76,121,"474252",18)
+    if front:
+        box(c,x-134,y-85,268,55,color,18)
+        line(c,((x+55,y-79),(x+80,y-161)),"373144",9)
+        oval(c,x+82,y-164,33,12,"4f4856")
+        for dx in (-92,92):
+            oval(c,x+dx,y-31,42,38,"33313d")
+            oval(c,x+dx,y-31,17,17,"a8a3aa")
+    else:
+        box(c,x-98,y-155,77,121,"474252",18)
+        box(c,x-111,y-99,166,28,"494452")
+
+
+def comic(c,x,y,s=1.):
+"""Line-relative staging for the mall, race, Mia, castle and island chapters."""
+from functools import lru_cache
+import math
+import random
+
+import cairo
+
+import autoqa as QA
+
+import storyboard as B
+import ysets as S
+from ysets import box, label, line, oval, poly
+from ycast import A, CAST, HEIGHT, I, K, relaxed
+from ysh_a import beat, face
+
+F = S.FLOOR
+
+
+def register(r):
+    def cuts(lid, stage, *entries):
+        r.cut(lid, [beat(stage, *entry) for entry in entries])
+
+    cuts("c05_n1", "mall", ((1190,695,1.04),"mall_open","wide"),
+         ((1115,790,1.36),"arrival"), ((1170,800,1.25),"arrival","wide"))
+    r.cut("c05_n2", [beat("mall", camera, action, "wide")
+        for camera, action in (
+            ((1110,884,2.70),"point_fountain"), ((785,924,2.40),"fountain"),
+            ((1135,884,2.70),"point_teddy"), ((1580,892,2.12),"teddy"),
+            ((1110,884,2.70),"point_elevator"), ((1182,540,2.22),"elevator"),
+            ((1190,815,1.30),"found"))], min_seconds=1.5)
+    cuts("c05_dad3", "mall", ((1150,790,1.20),"genius","medium",True))
+    cuts("c05_n3", "pit", ((1210,777,1.19),"dive","wide"),
+         ((1220,920,1.99),"lost"), ((915,1015,2.55),"watch","wide"),
+         ((1020,1034,3.5),"crawl_pit","wide"), ((890,1045,5.1),"key","wide"))
+    cuts("c06_n1", "track", ((1200,810,1.24),"grid","wide"), ((1480,920,2.43),"rocco"))
+    cuts("c06_rocco1", "track", ((1420,907,2.04),"challenge","medium",True))
+    r.cut("c06_n2", [beat("track", camera, action, "wide")
+        for camera, action in (
+            ((1040,955,1.95),"drive"), ((1205,822,1.22),"corner"),
+            ((923,995,4.8),"steer"), ((1135,787,1.34),"shortcut"),
+            ((940,945,2.17),"throw"), ((1450,918,2.27),"splash"),
+            ((1360,880,1.24),"finish"))], min_seconds=1.8)
+    cuts("c06_n3", "track", ((1140,830,1.32),"podium"),
+         ((690,920,2.60),"mia_left"))
+    cuts("c07_n1", "hall", ((1190,758,1.33),"wait"),
+         ((1040,984,3.2),"sketch"))
+    cuts("c07_mia1", "hall", ((883,915,2.68),"asks","medium",True))
+    cuts("c07_dad4", "hall", ((1387,868,2.2),"busy","medium",True))
+    r.cut("c07_n2", [
+        beat("hall",(1250,983,2.6),"trash","wide"),
+        beat("hall",(1136,1033,4.6),"rescue","wide"),
+        beat("nursery_b",(1230,958,2.06),"bedside"),
+        beat("nursery_b",(1270,929,2.3),"bedside"),
+    ])
+    cuts("c07_mia2", "nursery_b", ((1135,923,2.40),"lucky","medium",True))
+    cuts("c07_n3", "nursery_b", ((1317,957,4.2),"leo_listens","wide"),
+         ((1117,930,3.38),"mia_listens"))
+    r.cut("c08_n1", [
+        beat("castle_day",(1200,840,1.22),"battle","wide"),
+        beat("castle_night",(1285,972,2.0),"approach","wide"),
+        beat("castle_night",(1140,1008,3.3),"tape","wide"),
+        beat("castle_night",(1260,942,2.55),"lens","wide"),
+    ])
+    r.cut("c08_n2", [
+        beat("castle_day",(1445,877,2.0),"chat","wide"),
+        beat("castle_day",(1440,923,1.95),"mia_win"),
+        beat("castle_day",(1425,878,2.03),"replay"),
+    ])
+    cuts("c08_dad5", "castle_day", ((1430,883,1.90),"cut","medium",True))
+    r.cut("c09_n1", [
+        beat("island_b",(1200,675,1.03),"fly","wide"),
+        beat("island_b",(1210,580,1.25),"prize","wide"),
+        beat("island_b",(1245,926,2.18),"winner","wide"),
+        beat("island_b",(1280,915,1.42),"staff","wide"),
+        beat("surveillance",(1244,780,1.85),"monitors","wide"),
+    ], min_seconds=1.5)
+    cuts("c09_n2", "laundry_b", ((1255,914,2.05),"cry"),
+         ((1420,921,2.15),"entry"))
+    cuts("c09_tom1", "laundry_b", ((1404,916,2.10),"five","medium",True))
+    cuts("c09_n3", "laundry_b", ((1256,894,3.05),"wipe"),
+         ((1378,922,2.18),"mask"))
+
+
+def hallway(c):
+    S.wall(c, "night")
+"""Frame-by-frame contact checks, five-frame shot strips, and the timed preview."""
+import argparse
+from collections import Counter
+from itertools import combinations
+import math
+from multiprocessing import get_context
+from pathlib import Path
+import subprocess
+
+import cairo
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent
+OUTPUT = ROOT / "out/v2"
+current = None
+
+
+def mark(c, name, point):
+    if current is not None:
+        current["marks"][name] = c.user_to_device(*point)
+
+
+def actor(c, name, rig, pose, height):
+    if current is None or "collar" not in rig:
+        return
+    key = (name, sum(k[0] == name for k in current["actors"]))
+    head = rig["head"]
+    current["actors"][key] = (math.dist(head[:2], rig["collar"])/height,
+                              pose.get("head_x", 0), pose.get("hx", 0)/height,
+                              bool(pose.get("sit")), head[:2], head[2])
+    if pose.get("sit") and "contact_frame" not in pose:
+        for side, point in rig["ankles"].items():
+            contact((key, side), point, True)
+
+
+def contact(name, point, planted):
+    if current is not None:
+        current["contacts"][name] = point, planted
+
+
+def cycle(name, distance, phase):
+    if current is not None:
+        current["cycles"][name] = distance, phase
+
+
+def vehicle(name, x, y, left, right):
+    if current is not None:
+        current["vehicles"][name] = (x+left,y-85,x+right,y)
+
+
+def begin(c):
+    global current
+    current = dict(matrix=c.get_matrix(), marks={}, actors={}, contacts={}, cycles={}, vehicles={})
+
+
+def finish():
+    global current
+    result, current = current, None
+    return result
+
+
+def compare(previous, frame):
+    matrix=cairo.Matrix(*frame["matrix"])
+    matrix.invert()
+    old_matrix=cairo.Matrix(*previous["matrix"])
+    old_matrix.invert()
+    for name, point in frame["marks"].items():
+        if name in previous["marks"]:
+            old=old_matrix.transform_point(*previous["marks"][name])
+            if math.dist(matrix.transform_point(*point),old) > .10:
+                yield "PROP_DRIFT", name
+    for name, (point, planted) in frame["contacts"].items():
+        if planted and name in previous["contacts"]:
+            old, was_planted=previous["contacts"][name]
+            if was_planted and math.dist(point,old) > .85:
+                yield "FOOT_SLIDE", name
+    for name, (distance, phase) in frame["cycles"].items():
+        if name in previous["cycles"]:
+            old_dist, old_phase=previous["cycles"][name]
+            if abs(phase-old_phase) > .001 and abs(distance-old_dist) < .015:
+                yield "CYCLE_WITHOUT_TRAVEL", name
+    for key, (gap, shift, hx, _, _, _) in frame["actors"].items():
+        if key in previous["actors"]:
+            old_gap, old_shift, old_hx, *_=previous["actors"][key]
+            if abs(gap-old_gap) > .006+abs(shift-old_shift)+abs(hx-old_hx):
+                yield "HEAD_BODY_DRIFT", key
+    for (name,a),(other,b) in combinations(frame["actors"].items(),2):
+        if a[3] or b[3]:
+            continue
+        (ax,ay),ar=a[4:]
+        (bx,by),br=b[4:]
+        # Similar-size standing characters need separate shoulder columns.
+        if min(ar,br)>.77*max(ar,br) and abs(ay-by)<.43*min(ar,br):
+            if abs(ax-bx)<.74*min(ar,br):
+                yield "BODY_OVERLAP", (name,other)
+    for (name,a),(other,b) in combinations(frame["vehicles"].items(),2):
+        if min(a[2],b[2])-max(a[0],b[0])>5 and min(a[3],b[3])-max(a[1],b[1])>12:
+            yield "VEHICLE_OVERLAP", (name, other)
+
+
+def inspect(shot):
+    import autoqa as Q
+    from ycore import FPS, render_frame
+
+
+2026-12-11T14:31:46.566736Z ERROR codex_core::tools::router: error=unable to locate image at `/tmp/yrefs.jpg`: No such file or directory (os error 2)
+exec
+/bin/bash -lc "cd longform25/youtuber
+python - <<'PY'
+from PIL import Image
+out=Image.new('RGB',(1200,810))
+for n in range(1,7):
+ im=Image.open(f'out/c{n:02}_sheet.jpg'); im.thumbnail((600,270));out.paste(im,((n-1)%2*600,(n-1)//2*270))
+out.save('/tmp/yrefs.jpg')
+PY" in /home/rasul/Desktop/Animations
+ exited 127 in 0ms:
+/bin/bash: line 2: python: command not found
+
+2026-12-11T14:31:51.777650Z ERROR codex_core::tools::router: error=unable to locate image at `/tmp/yrefs.jpg`: No such file or directory (os error 2)
+exec
+/bin/bash -lc "cd longform25/youtuber
+ls -a | head; cat run_job.sh | head -90; which python python3; python3 -c 'import PIL,cairo'; ls ../../.venv/bin/python*; sed -n '1,105p' ysh_a.py; rg -n 'c0[3-6]_' lines.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+.
+..
+NOTES.md
+__pycache__
+assemble.py
+chain.out
+chain.status
+chain_v2.sh
+codex_build1.log
+codex_build1.txt
+#!/bin/bash
+# usage: run_job.sh <job> <flag>   — runs codex_<job>.txt until out/<flag> exists; waits out usage limits and resumes.
+cd /home/rasul/Desktop/Animations/longform25/youtuber
+JOB=$1; FLAG=out/$2; n=0
+while [ ! -f "$FLAG" ] && [ $n -lt 8 ]; do
+  n=$((n+1)); LOG=codex_${JOB}_try$n.log
+  if [ $n -eq 1 ]; then cp codex_$JOB.txt /tmp/claude-1000/prompt_$JOB.txt
+  else { echo "CONTINUE (attempt $n): your previous run of this job stopped early (usage limit or crash). Read the tail of codex_${JOB}_try$((n-1)).log to see where you were, keep all finished work, and complete the job below."; cat codex_$JOB.txt; } > /tmp/claude-1000/prompt_$JOB.txt; fi
+  systemd-inhibit --what=sleep:idle --why="youtuber $JOB" codex exec -C /home/rasul/Desktop/Animations -c sandbox_mode='"workspace-write"' -c approval_policy='"never"' - < /tmp/claude-1000/prompt_$JOB.txt > $LOG 2>&1
+  [ -f "$FLAG" ] && break
+  if grep -q "usage limit" $LOG; then
+    T=$(grep -o "try again at [0-9:]* [AP]M" $LOG | tail -1 | sed 's/try again at //')
+    if [ -n "$T" ]; then W=$(( $(date -d "$T" +%s) - $(date +%s) + 120 )); [ $W -lt 0 ] && W=$((W+86400)); [ $W -gt 30000 ] && W=1800
+    else W=1800; fi
+    echo "$(date +%H:%M) limit, sleeping $W s" >> run_$JOB.status; sleep $W
+  else sleep 60; fi
+done
+echo "$(date +%H:%M) end, flag=$( [ -f $FLAG ] && echo yes || echo no )" >> run_$JOB.status
+/usr/bin/python3
+ls: cannot access '../../.venv/bin/python*': No such file or directory
+"""Build 1 blocking and line-relative cuts for the opening four chapters."""
+from functools import lru_cache
+import math
+
+import cairo
+
+import storyboard as B
+import ysets as S
+from ysets import box, label, line, oval
+from ycast import A, HEIGHT, I, K, lying, relaxed
+import emotion as E
+import autoqa as QA
+
+STAGES = {
+    "maze": S.hook_arena,
+    "edit": lambda c: S.edit_room(c, "desk"),
+    "edit_side": lambda c: S.edit_room(c, "side"),
+    "edit_front": lambda c: S.edit_room(c, "front"),
+    "ward": lambda c: S.delivery(c, staged=True),
+    "beds": lambda c: S.beds(c, staged=True),
+    "beds_awake": lambda c: S.beds(c, staged=True, awake=True),
+}
+
+MARKS = S.MARKS
+
+
+def beat(stage, camera, action, size="medium", dialogue=False):
+    return stage, camera, size, action, dialogue
+
+
+def register(r):
+    def cuts(lid, stage, *entries):
+        r.cut(lid, [beat(stage, *entry) for entry in entries])
+
+    def timed(lid, stage, entries, cues):
+        r.cut(lid, [beat(stage, *entry) for entry in entries], cues=cues)
+
+    def from_start(lid, seconds):
+        line = r.lines[lid]
+        stop = r.lines[r.line_order[r.line_order.index(lid)+1]]["t0"]
+        start = 0 if lid == "c01_n1" else line["t0"]
+        return seconds / (stop-start)
+
+    timed("c01_n1", "maze", [
+        ((1200,740,.82),"crane","wide"), ((904,571,10.7),"baby","wide"),
+        ((620,1056,1.81),"tilt","wide"), ((1810,1028,1.73),"lanes","wide")],
+        [(None,from_start("c01_n1",4)),(None,from_start("c01_n1",5.35)),
+         (None,.5+from_start("c01_n1",5.35)/2)])
+    timed("c01_n2", "maze", [
+        ((1335,662,2.54),"trap","wide"), ((1210,1127,2.05),"pool","wide"),
+        ((1035,608,8.8),"button","wide")],
+        [("under the trapdoor",.35),("and your dad's",.72,-.20)])
+    timed("c01_n3", "maze", [
+        ((1280,362,2.28),"countdown","wide"), ((947,450,5.4),"dad","wide"),
+        ((1095,614,1.96),"two_shot","wide"), ((880,566,8.85),"shock","wide"),
+        ((1360,638,3.05),"mia_smile","wide"), ((1200,355,3.02),"counter","wide")],
+        [(None,.18),(None,.35),(None,.50),(None,.68),
+         (None,1-from_start("c01_n3",2))])
+
+    r.cut("c02_n1", [
+        beat("edit",(960,729,1.95),"match","wide"),
+        beat("edit",(1055,801,1.19),"ots","wide"),
+        beat("edit_side",(1221,885,3.05),"typing","wide"),
+        beat("edit_front",(1110,806,1.39),"credits","wide")])
+    timed("c02_n2", "edit", [((1382,851,9.0),"phone","wide"),
+         ((1280,853,2.36),"listen","wide")], [("you always",.52)])
+    cuts("c02_sam1", "edit_front", ((1164,817,2.68),"promise","medium",True))
+    r.cut("c02_n3", [
+        beat("edit",(1456,735,5.4),"email","wide"),
+        beat("edit_side",(1149,817,5.1),"fired","wide"),
+        beat("edit_side",(1225,909,1.96),"collapse","wide")],
+        cues=[("the explosion",.36),("you put",.63,-.20)])
+
+    cuts("c03_n1", "ward", ((1155,774,1.35),"light","wide"),
+         ((1180,575,2.95),"drone","wide"), ((1495,748,3.45),"pov"))
+    cuts("c03_dad1", "ward", ((1450,791,1.83),"welcome","medium",True),
+         ((1218,957,3.16),"newborn"))
+    cuts("c03_n2", "ward", ((1495,748,3.45),"pov"),
+         ((1218,957,3.30),"gaaa"), ((1175,830,1.46),"family","wide"))
+
+    cuts("c04_dad2", "beds", ((1160,741,1.26),"announce","medium",True))
+    cuts("c04_n1", "beds", ((1200,720,1.20),"crowd","wide"),
+         ((1149,1015,3.2),"alert"), ((1435,994,2.40),"sleepers","wide"),
+         ((1745,1020,2.58),"gamer","wide"))
+    cuts("c04_n2", "beds", ((1140,973,6.15),"stare","wide"),
+         ((1307,967,4.6),"runner","wide"), ((1145,1004,3.5),"lullaby"),
+         ((1370,984,4.0),"out","wide"), ((1200,380,2.85),"viral","wide"))
+
+
+@lru_cache(maxsize=None)
+def background(stage):
+    surface = I.surf(S.W, S.H)
+    STAGES[stage](cairo.Context(surface))
+    return surface
+
+
+def face(t, u, pose, first, second, *, mouth=None, seed=0, change=.85):
+    params = E.arc(u, [(0, first), (change, second)])
+    params["blink"] = max(params.get("blink", 0), E.blink_track(t, seed))
+    if mouth is not None:
+        params["mouth"] = mouth
+    return A.merge(pose, **params)
+
+
+def recline(c, who, mark, height, pose):
+32:("c03", "c03_n1", "N", "Then there's a bright light. A buzzing drone. And a giant face with a beard."),
+33:("c03", "c03_dad1", "DAD", "Leo! Welcome to the channel! Your first challenge starts tomorrow!"),
+34:("c03", "c03_n2", "N", "You know that voice. You edited it for three years. You try to say, I'm Sam. It comes out as gaaa. He's your dad now."),
+36:("c04", "c04_dad2", "DAD", "Last one to fall asleep wins a hundred thousand dollars! A hundred adults versus one baby!"),
+37:("c04", "c04_n1", "N", "Everybody laughs. Babies sleep twenty hours a day. But you're not a baby. You pulled all-nighters for three years. Hour twelve, the adults drop like flies. A pro gamer starts snoring on the floor."),
+38:("c04", "c04_n2", "N", "Hour thirty, it's just you and a marathon runner. You stare at her. She stares at you. Then you sing her a lullaby. Gaaa, gaaa. She's out in ten seconds. Fifty million views. Baby Leo hits five million subscribers in a week."),
+40:("c05", "c05_n1", "N", "Dad can't believe it. Neither can the internet. So the challenges get bigger. Hide and seek in a closed shopping mall, at night, for a million dollars."),
+41:("c05", "c05_n2", "N", "Dad carries you on his chest. And you know every camera angle he likes. You point. Behind the fountain. Inside the giant teddy bear. On the roof of the elevator. You find ninety nine people in forty minutes."),
+42:("c05", "c05_dad3", "DAD", "My son is a genius! Thirty million subscribers!"),
+43:("c05", "c05_n3", "N", "Then a pool with ten million plastic balls, and a golden key somewhere inside. Grown men dive in and get lost. You just sit on the edge and watch where the balls move funny. You crawl in once, and come out with the key in your mouth."),
+45:("c06", "c06_n1", "N", "Then a rival shows up. Rocco, from Chaos Crew. Twenty million subscribers, and very loud."),
+46:("c06", "c06_rocco1", "ROCCO", "Family battle! Go-karts and water balloons! Loser deletes their channel!"),
+47:("c06", "c06_n2", "N", "Dad drives. Mom throws. You plan. You've edited every Chaos Crew video too. Rocco always turns left at the second corner. You point right. Dad cuts through the tire wall. Mom hits Rocco with a balloon the size of a beanbag. MAXIMUM wins by one second."),
+48:("c06", "c06_n3", "N", "Everybody's on the podium. Everybody except Mia. She was holding the camera."),
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+python3 - <<'PY'
+from PIL import Image
+out=Image.new('RGB',(1200,900))
+for n in range(1,7):
+ im=Image.open(f'out/c{n:02}_sheet.jpg'); im.thumbnail((600,300));out.paste(im,((n-1)%2*600,(n-1)//2*300))
+out.save('/tmp/yrefs.jpg')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 225ms:
+exec
+/bin/bash -lc "cd longform25/youtuber
+head -53 ysets.py; sed -n '155,227p' ysets.py; sed -n '174,195p' ysh_b.py; sed -n '105,119p' ysh_a.py; head -45 ycast.py; rg -n 'def actor|def vlog' storyboard.py; rg -n 'argparse|add_argument|real' timeline.py render.py ycore.py; ls out/real | head; ls out/v2/estimated | head; rg -n 'track|BALLS|STAGES' ysh_b.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Storyboard sets and prop marks in the shared IFNation world coordinates."""
+import math
+import random
+
+import cairo
+
+from ycast import A, I, K, lying, relaxed, CAST, accessories, PAJAMAS
+
+box, oval, line, poly = K.box, K.oval, K.line, K.poly
+W, H = K.W, K.H
+FLOOR = 1100
+TOP = 782
+
+# World anchors are shared with the set furniture and approved blocking.
+MARKS = {
+    "dad_tower": (900, TOP), "mia_trap": (1285, TOP-13),
+    "button": (1021, TOP-163), "sam_seat": (1130, 1002, FLOOR),
+    "mom_bed": (1148, 898), "bassinet": (1115, 977), "newborn": (1294, 962),
+    "dad_ward": (1540, FLOOR), "dad_beds": (815, FLOOR),
+    "leo_bed": (1149, 1032), "runner_bed": (1598, 1030),
+    "gamer_floor": (1875, 1095),
+}
+
+
+
+def label(c, words, x, y, size=34, color="fff2ef"):
+    c.select_font_face("DejaVu Sans", 0, 1)
+    c.set_font_size(size)
+    c.move_to(x-c.text_extents(words).x_advance/2, y)
+    c.set_source_rgb(*I.C(color))
+    c.show_text(words)
+
+
+def screen(c, x, y, w, title, value, h=130):
+    box(c, x, y, w, h, "e65fa7", 14)
+    box(c, x+8, y+8, w-16, h-16, "261b39", 10)
+    label(c, title, x+w/2, y+h*.37, h*.20, "ff98d4")
+    label(c, value, x+w/2, y+h*.78, min(w*.119, h*.38))
+
+
+def wall(c, theme, floor=FLOOR):
+    colors = {
+        "night": ("403a65", "65537d", "726281"),
+        "clinic": ("e2f7f5", "9ccec9", "b2d9d7"),
+        "pink": ("64345f", "a34783", "845e9b"),
+        "blue": ("727799", "a6a6c0", "aba2b0"),
+    }
+    K.room(c, *colors[theme], seam=floor)
+    for x in (350, 780, 1210, 1640, 2070):
+        box(c, x-116, 170, 232, 14, "e3bbe0", 5)
+
+
+def editing(c, *, staged=False):
+def drone(c, x, y):
+    for side in (-1, 1):
+        line(c, ((x,y),(x+side*103,y-32)), "37344c", 13)
+        oval(c, x+side*103, y-38, 55, 7, "abaebd")
+        box(c, x+side*103-9, y-37, 18, 25, "595572")
+    box(c, x-48,y-20,96,41,"544968",12)
+    oval(c,x,y+20,16,14,"292239")
+    oval(c,x+35,y,5,5,"ff485d")
+
+
+def bed(c, x, y, w, z, color):
+    """Side-on wooden frame, raised mattress and pillow."""
+    for dx in (12*z, w-19*z):
+        box(c, x+dx, y+21*z, 8*z, 18*z, "51405e", 2*z)
+    box(c, x, y-43*z, 9*z, 76*z, "69516b", 3*z)
+    box(c, x, y+9*z, w, 19*z, "786179", 4*z)
+    box(c, x+7*z, y-34*z, w-13*z, 50*z, "f1dce9", 7*z)
+    box(c, x+w-9*z, y-20*z, 9*z, 48*z, "69516b", 3*z)
+    box(c, x+15*z, y-30*z, 62*z, 36*z, color, 6*z)
+
+
+def blanket(c, x, y, w, z, color):
+    box(c, x, y-31*z, w, 48*z, color, 7*z)
+    line(c, ((x+7*z,y-29*z),(x+7*z,y+12*z)), "f4dbe9", 3*z)
+    for i in range(1, 4):
+        dx = w*i/4
+        line(c, ((x+dx,y-9*z),(x+dx+4*z,y+4*z)), "d4b5d1", 2*z)
+
+
+def pillow_head(c, who, x, y, r, pose):
+    ch = PAJAMAS[who % len(PAJAMAS)] if isinstance(who, int) else CAST[who]
+    I.glossy_ball(c, x, y, r, ch.head)
+    I._face(c, ch, x, y, r, pose, 0)
+    if isinstance(who, str):
+        accessories(c, who, {"head": (x, y, r)}, pose)
+
+
+def sleeper(c, x, y, z, color, who, pose, rise=0, hospital=False):
+    """Side view with the pillow and blanket nested inside the mattress."""
+    c.save()
+    c.translate(x, y)
+    c.scale(z, z)
+    if not hospital:
+        oval(c, 170, 52, 184, 10, "aa7898")
+        for leg in (24, 311):
+            box(c, leg, 15, 11, 37, "53425e", 3)
+    box(c, 0, -83-rise, 12, 109+rise, "705775", 5)
+    poly(c, ((0,0),(35,-34),(356,-34),(330,0)), "fff2ea")
+    box(c, 0, -1, 333, 23, "dfc6d9", 7)
+    box(c, 0, 21, 333, 10, "806184", 4)
+    c.save()
+    c.translate(55, -29-rise)
+    c.rotate(.17)
+    box(c,-45,-20,96,34,"fff5e5",11)
+    c.restore()
+    if rise:
+        poly(c, ((17,-10),(17,-63-rise),(118,-12)), "f4e5e7")
+    pillow_head(c, who, 59, -40-rise, 31, pose)
+    c.move_to(82,-53-rise)
+    c.curve_to(119,-59-rise,141,-36,185,-36)
+    c.line_to(321,-34)
+    c.curve_to(343,-34,337,-9,324,11)
+    c.line_to(86,11)
+    c.curve_to(79,-5,87,-22-rise,82,-53-rise)
+    c.close_path()
+    I.fill_line(c,I.C(color),2,I.C("8e708c"))
+    line(c, ((86,-54-rise),(88,-17),(85,7)), "f0dce9", 5)
+    for j in (147, 211, 275):
+        line(c, ((j,-33),(j-7,7)), "ddbdd6", 2)
+    c.restore()
+
+
+def beds(c, *, staged=False, awake=False):
+def background(stage):
+    surface = I.surf(S.W, S.H)
+    STAGES[stage](cairo.Context(surface))
+    return surface
+
+
+def actor(c, rigs, who, x, floor, pose, t, u, mood, *, seat=None, mode="stand", mouth=None, crawl_reach=None, scale=1., distance=0.):
+    pose = face(t,u,pose,mood,mood,seed=int(x)%19,mouth=mouth)
+    if seat is not None:
+        yaw = pose.get("motion_yaw", 0)
+        pose = K.seated_pose((x,seat),floor,HEIGHT[who]*scale,pose)
+        pose.update(motion_yaw=yaw)
+    if mode == "crawl":
+        rig = crawl(c, x, floor, pose, u, crawl_reach, distance)
+    else:
+        rig = B.actor(c,who,x,floor,pose,mode=mode,scale=scale)
+    rigs[who] = rig
+    return rig
+
+
+def crawl(c, x, floor, pose, u, reach=None, distance=0.):
+    from motionqa import contact, cycle
+def recline(c, who, mark, height, pose):
+    lying(c, who, *mark, height, pose)
+    if QA._rec is not None:
+        # The engine measures the transformed horizontal radius only. With
+        # the mattress rig rotated 90 degrees it reports a radius near zero.
+        record = QA._rec["chars"][-1]
+        sx, sy, _ = record["head"]
+        unit_x, unit_y = c.user_to_device_distance(1, 0)
+        projected_height = height * math.hypot(unit_x, unit_y)
+        record["Hs"] = projected_height
+        record["head"] = sx, sy, projected_height * (.2295 if who == "LEO" else .15)
+        record["sit"] = True
+
+
+def maze(c, shot, u, t, rigs):
+"""Film-local cast and scale tests for Baby Leo."""
+import math
+from pathlib import Path
+import sys
+
+import cairo
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "ifn"))
+import ifnlib as I
+import acting as A
+import sets_kit as K
+
+CAST = {
+    "LEO": I.Ch("LEO", "ffd22b", pants="ffc92a", shoes="fff4db"),  # yellow onesie = owner thumbnail (overrides AGENTS blue-hero rule)
+    "DAD": I.Ch("DAD", "191820"),
+    "MOM": I.Ch("MOM", "32a99c", hair="bun", hair_col="584038"),
+    "MIA": I.Ch("MIA", "9259cf", hair_col="61402f"),
+    "SAM": I.Ch("SAM", "777982"),
+    "TOM": I.Ch("TOM", "894957", hair="curly", hair_col="493026"),
+    "ROCCO": I.Ch("ROCCO", "f78131", pants="eb682e"),
+}
+HEIGHT = dict(LEO=143, DAD=380, MOM=355, MIA=264, SAM=372, TOM=366, ROCCO=378)
+
+
+PAJAMAS = tuple(I.Ch("SLEEPER", top, pants=top, shoes="fff3e6")
+                for top in ("bd688b", "779d6a", "ad83b5", "cf925b"))
+
+def relaxed(d=0, emo="neutral"):
+    return A.merge(A.slump(d), motion_yaw=d*.42, lean=0, emo=emo,
+                   reach={"l": (-.13, -.40), "r": (.13, -.40)})
+
+
+def lying(c, who, x, y, height, pose):
+    """Place a rig on a mattress, with its pillow at the left end."""
+    c.save()
+    c.translate(x, y)
+    c.rotate(-math.pi/2)
+    if isinstance(who, int):
+        I.draw_char(c, PAJAMAS[who % len(PAJAMAS)], 0, 0, height, pose, .2)
+    else:
+        draw(c, who, 0, 0, pose, scale=height/HEIGHT[who])
+    c.restore()
+
+19:def actor(c, who, x, floor, pose, **options):
+42:def vlog(c, x, y, on=True):
+ycore.py:2:import argparse
+ycore.py:262:    parser = argparse.ArgumentParser(description=__doc__)
+ycore.py:263:    parser.add_argument("mode", choices=["qa", "sheets"])
+ycore.py:264:    parser.add_argument("chapters", nargs="*", default=["c01", "c02", "c03", "c04"])
+ycore.py:265:    parser.add_argument("--workers", type=int, default=3)
+render.py:1:"""Render the locked real timeline to a numbered 1080p JPEG sequence."""
+render.py:2:import argparse
+render.py:39:    sheet.save(OUT / "overview_real.jpg", quality=93)
+render.py:43:    parser = argparse.ArgumentParser(description=__doc__)
+render.py:44:    parser.add_argument("--workers", type=int, choices=range(1, 7), default=6)
+render.py:47:    assert json.loads((OUT / "global.json").read_text())["mode"] == "real"
+timeline.py:2:import argparse
+timeline.py:25:    if mode == "real":
+timeline.py:75:    parser = argparse.ArgumentParser(description=__doc__)
+timeline.py:76:    parser.add_argument("mode", choices=["fake", "real"])
+timeline.py:77:    parser.add_argument("--model", default="base.en")
+c01_sheet.jpg
+c02_sheet.jpg
+c03_sheet.jpg
+c04_sheet.jpg
+c05_sheet.jpg
+c06_sheet.jpg
+c07_sheet.jpg
+c08_sheet.jpg
+c09_sheet.jpg
+c10_sheet.jpg
+env.json
+global.json
+strips
+words.json
+35:    cuts("c06_n1", "track", ((1200,810,1.24),"grid","wide"), ((1480,920,2.43),"rocco"))
+36:    cuts("c06_rocco1", "track", ((1420,907,2.04),"challenge","medium",True))
+37:    r.cut("c06_n2", [beat("track", camera, action, "wide")
+43:    cuts("c06_n3", "track", ((1140,830,1.32),"podium"),
+166:STAGES = {
+167:    "mall": lambda c: S.mall(c, counter=False, signs=False), "pit": lambda c: S.ball_pit(c, crew_signs=False), "track": S.track, "hall": hallway,
+176:    STAGES[stage](cairo.Context(surface))
+404:BALLS = tuple((_rng.uniform(-1,1),_rng.uniform(0,1),_rng.randrange(5))
+421:    for dx,dy,color in BALLS:
+591:def track(c, shot, u, t, rigs):
+615:        mark(c,"track lane",(1012,913))
+663:    mark(c,"track lane", (180,975))
+999:    "mall": mall, "pit": pit, "track": track, "hall": hall,
+
+codex
+The old sheets show how much the staging needs to change. I’ll keep the approved beats and use fixed track landmarks so the race motion reads against the ground.
+exec
+/bin/bash -lc "cd longform25/youtuber
+cat > v2b_sets.py <<'PY'
+\"\"\"Production backgrounds for the ward, sleep challenge and shopping mall.\"\"\"
+import math
+import random
+
+import ysets as S
+from ysets import I, K, box, label, line, oval, poly
+from ycast import relaxed
+
+
+def ward(c):
+    S.delivery(c, staged=True)
+    box(c, 872, 457, 604, 151, \"749da3\", 8)
+    K.gradient(c, 882, 467, 584, 130, \"8ab9d3\", \"edf7e3\")
+    for x in range(895, 1470, 39):
+        h = 14 + x % 41
+        box(c, x, 596-h, 33, h, \"a0bfc4\", 2)
+    for x in (1074, 1271):
+        box(c, x, 464, 8, 134, \"dae9e4\")
+    box(c, 863, 598, 622, 12, \"f3f9ee\", 3)
+    for x in (545, 1785):
+        box(c, x, 855, 141, 231, \"5a8b8f\", 8)
+        for y in (876, 947, 1018):
+            box(c, x+6, y, 129, 61, \"92bcb8\", 4)
+            box(c, x+52, y+9, 37, 5, \"52777e\", 2)
+        box(c, x-7, 850, 155, 18, \"ddeddf\", 4)
+    for i in range(7):
+        x, y = 607+(i-3)*11, 733+(i*17)%34
+        line(c, ((615,822),(x,y)), \"628f61\", 3)
+        oval(c, x, y, 11, 8, (\"e68c96\",\"edc46b\",\"fff1da\")[i%3])
+        oval(c, x, y, 4, 4, \"bc796f\")
+    poly(c, ((592,796),(639,796),(631,850),(601,850)), \"9b81a3\")
+    box(c, 1788, 815, 43, 34, \"edf4e8\", 5)
+    box(c, 1846, 832, 61, 17, \"c1dbd2\", 3)
+
+
+def hospital_rails(c):
+    for x in (756, 912, 1088):
+        line(c, ((x,937),(x,969)), \"647f8b\", 9)
+    line(c, ((754,935),(1089,935)), \"d5e8ec\", 11)
+    line(c, ((754,953),(1089,953)), \"97bdc1\", 7)
+
+
+def drone(c, x, y, elapsed):
+    S.drone(c, x, y)
+    for side in (-1, 1):
+        hub = x+side*103
+        angle = elapsed*47+side*.8
+        dx, dy = math.cos(angle)*53, math.sin(angle)*8
+        line(c, ((hub-dx,y-38-dy),(hub+dx,y-38+dy)), \"efe8ed\", 4)
+        oval(c, hub, y-38, 6, 4, \"374255\")
+    oval(c, x+2, y+20, 9, 9, \"55677d\")
+    oval(c, x+4, y+17, 3, 3, \"bacdd6\")
+
+
+def dorm(c, awake):
+    S.wall(c, \"pink\", floor=468)
+    box(c, 0, 395, 2400, 65, \"382a49\")
+    for x in range(180, 2380, 235):
+        box(c, x, 418, 128, 11, \"f6cbd6\", 4)
+        box(c, x+114, 479, 65, 46, \"635674\", 4)
+    for row in range(10):
+        z = .18 + .032*row
+        y = 527+25*row+3.2*row**2
+        spacing = 85+17*row
+        for col in range(10):
+            x = 1150+(col-4.5)*spacing
+            if row >= 7:
+                x += -90 if col<5 else 300
+            shade = (\"ae799d\",\"8796a8\",\"9c82ac\",\"bf9789\")[(col+row)%4]
+            pose = relaxed(0,\"laugh\" if awake else \"neutral\")
+            pose[\"blink\"] = .15 if awake else .97
+            S.sleeper(c,x,y,z,shade,col+row,pose,rise=12 if awake else 0)
+    for x, y, z in ((567,880,.52),(1703,835,.42),(1950,980,.66)):
+        I.draw_char(c, S.PAJAMAS[1], x,y,295*z,relaxed(1))
+        for dx in (-29, 0, 25):
+            line(c, ((x+51,y-122*z),(x+51+dx*z,y)), \"372f42\", 4)
+        box(c,x+38,y-154*z,35,28*z,\"372f42\",4)
+        oval(c,x+65,y-145*z,3,3,\"fc7485\")
+    S.bed(c,985,1040,220,.95,\"f7d4df\")
+    box(c,1000,1001,94,31,\"fff3cf\",10)
+    label(c,\""'$100,000",1047,1022,17,"684b60")
+
+
+def mall(c):
+    S.mall(c,counter=False,signs=False)
+    for y in (480,840):
+        for j, (x, title) in enumerate(((250,"TOYS"),(635,"CINEMA"),(1340,"GAMES"),(1745,"SNACKS"))):
+            box(c,x,y-234,322,97 if y==840 and j==2 else 226,"463d65",8)
+            box(c,x+8,y-225,306,31,"362d4c",4)
+            label(c,title,x+161,y-201,18,"f8dcbf")
+            if y==840 and j==2:
+                continue
+            for k in range(3):
+                left = x+17+k*98
+                K.gradient(c,left,y-181,91,151,"c09d91","755e83")
+                for shelf in range(3):
+                    sy = y-133+shelf*42
+                    line(c,((left,sy),(left+91,sy)),"ebc5a4",4)
+                    for piece in range(3):
+                        px = left+10+piece*25
+                        height = 12+(j*5+k*9+piece*7+shelf*3)%17
+                        box(c,px,sy-height,13+(piece%2)*6,height,"efb78c" if (piece+shelf)%2 else "a4c1c2",2)
+                line(c,((left+10,y-170),(left+34,y-147)),"f4d5bf",2)
+    for x in range(240,2120,83):
+        if 1040<x<1310:
+            continue
+        box(c,x,459,81,38,"65718d",2)
+        line(c,((x,455),(x+81,455)),"a7a0b6",3)
+        line(c,((x+7,488),(x+62,467)),"8e97ae",2)
+    for y in (735,766):
+        poly(c,((1772,y),(2118,y-265),(2163,y-265),(1813,y)), "41405a")
+        line(c,((1770,y-23),(2118,y-286),(2168,y-286)), "b1a4bd",7)
+        for j in range(13):
+            x = 1787+j*26
+            line(c,((x,y-j*20),(x+33,y-j*20)),"84778e",3)
+    for x in (582,1887):
+        box(c,x-30,970,63,61,"998099",8)
+        for i in range(8):
+            oval(c,x+(i-4)*9,942+(i*11)%45,12,26,("547c79","6e9480")[i%2])
+        for bx in (x-105,x+76):
+            box(c,bx,1031,9,36,"433950",2)
+        box(c,x-118,1021,213,14,"ad7992",5)
+
+
+def pit(c):
+    S.ball_pit(c,crew_signs=False)
+    for x in (556,716,876,1520,1680,1840):
+        line(c,((x,620),(x,803)),"706486",8)
+    for y in range(625,785,19):
+        for left,right in ((556,887),(1518,1840)):
+            line(c,((left,y),(right,y+13)),"9b89a8",2)
+    for x in range(558,886,19):
+        for dx in (0,962):
+            line(c,((x+dx,620),(x+dx,764)),"9581a0",2)
+    poly(c,((1510,620),(1570,620),(1693,811),(1635,821)),"eba35d")
+    line(c,((1510,620),(1635,821),(1686,828)),"ffcb89",9)
+    line(c,((1569,620),(1693,811)),"d57e6a",9)
+    for x, y in ((575,851),(1835,865)):
+        I.draw_char(c,S.PAJAMAS[1],x,y,159,relaxed(1))
+        box(c,x-13,y-103,26,16,"f2e1c3",3)
+        label(c,"CREW",x,y-92,7,"736174")
+PY
+python3 - <<'"'PY'
+from pathlib import Path
+p=Path('ysh_a.py'); s=p.read_text().replace('import ysets as S','import ysets as S\\nimport v2b_sets as V')
+s=s.replace('lambda c: S.delivery(c, staged=True)','V.ward').replace('lambda c: S.beds(c, staged=True)','lambda c: V.dorm(c, False)').replace('lambda c: S.beds(c, staged=True, awake=True)','lambda c: V.dorm(c, True)')
+s=s.replace('S.drone(c, 1145+54*math.sin(u*1.4), 554+12*wave)','V.drone(c, 1145+30*math.sin(t*1.4), 554+7*math.sin(t*4), t)')
+s=s.replace('S.sleeper(c,720,916,1.22,\"94bdb6\",\"MOM\",pose,rise=35,hospital=True)','S.sleeper(c,720,916,1.22,\"94bdb6\",\"MOM\",pose,rise=35,hospital=True)\\n        V.hospital_rails(c)')
+s=s.replace('recline(c,\"LEO\",MARKS[\"newborn\"],138,pose)','recline(c,\"LEO\",MARKS[\"newborn\"],138,pose)\\n        box(c,x+97,y-15,72,21,\"e7b8c9\",6)\\n        line(c,((x+104,y-13),(x+104,y+3)),\"fae4e9\",3)')
+s=s.replace('if action in {\"light\",\"family\"}:', 'if action in {\"light\",\"family\",\"welcome\",\"pov\"}:')
+s=s.replace('{\"light\",\"newborn\",\"gaaa\",\"family\",\"welcome\"}','{\"light\",\"newborn\",\"gaaa\",\"family\",\"welcome\",\"pov\"}')
+s=s.replace('A.merge(relaxed(), emo=\"smile\", blink=', 'A.merge(relaxed(1), emo=\"smile\", blink=')
+p.write_text(s)
+p=Path('ysh_b.py'); s=p.read_text().replace('import ysets as S','import ysets as S\\nimport v2b_sets as V')
+s=s.replace('lambda c: S.mall(c, counter=False, signs=False)', 'V.mall').replace('lambda c: S.ball_pit(c, crew_signs=False)','V.pit')
+s=s.replace('for x, title in ((796,\"CINEMA\"),(1501,\"GAMES\"),(1906,\"SNACKS\")):', 'for x, title in ((796,\"CINEMA\"),(1906,\"SNACKS\")):')
+s=s.replace('c.translate(1102,car_y-24)\\n        c.rotate(math.pi/2)', 'c.translate(1102,car_y-7)\\n        c.rotate(math.pi/2)')
+p.write_text(s)
+PY
+python3 -m py_compile v2b_sets.py ysh_a.py ysh_b.py" in /home/rasul/Desktop/Animations
+ succeeded in 33ms:
+exec
+/bin/bash -lc "cd longform25/youtuber
+cat out/report_v2a3.txt | tail -35
+sed -n '1,48p' storyboard.py; rg -n 'def seated_pose' ../ifn/sets_kit.py
+python3 - <<'PY'
+import ycore
+for s in ycore.registry().shots:
+ if 'c06' in s.id: print(s.id,s.action,s.duration)
+PY
+sed -n '199,275p' ycore.py" in /home/rasul/Desktop/Animations
+ succeeded in 115ms:
+git diff --check -- .
+python3 ycast.py
+YOUTUBER_TIMELINE=real python3 ycore.py sheets c01 c02 --workers 2
+YOUTUBER_TIMELINE=real python3 motionqa.py c01 c02 --workers 4
+YOUTUBER_TIMELINE=v2/estimated python3 motionqa.py c01 c02 --strip-dir out/v2/estimated/strips --workers 4
+Ran motionqa.py with the same timing and strip paths for c03–c13 in three
+batches with three workers. Regenerated opening strips after the final crane
+projection adjustment. Used Pillow to view the five-frame strips and larger
+frame samples and NumPy to apply the static threshold to rolling 30-frame
+windows in the real c01/c02 shots.
+Rendered frames 0–1799 with motionqa.render_batch on the real timeline, then
+regenerated frames 0–119 after the final crane adjustment. Encoded all 1,800
+frames with ffmpeg (H.264, veryfast, CRF 18, yuv420p), muxed the first 60 seconds
+of out/audio.wav as AAC, decoded the result with ffmpeg -xerror, and inspected
+the streams with ffprobe.
+
+Verification
+Real timeline: 147 shots, 11,393 frames. Zero autoqa, static or motion findings.
+Estimated timeline: 149 shots, 14,398 frames. Zero autoqa, static or motion findings.
+All 23 real c01/c02 camera setups are distinct. Rolling 1-second motion checks
+had zero hits, including the final crane.
+
+I inspected all 46 opening strips, five samples per shot on both timings, at
+the full 1,920-pixel strip width. These cover c01_n1_01–04, c01_n2_01–03,
+c01_n3_01–06, c02_n1_01–04, c02_n2_01–02, c02_sam1_01, and c02_n3_01–03.
+I checked 960-pixel frame samples of the crane, lane cuts, platform coverage,
+match cut, and room. I inspected Dad and Rocco in close and wide cast views
+from front, both three-quarter angles, both profiles, and back, and looked
+through 42 later real-timeline strips whose midpoint rendered Dad.
+Later shots used the shared beard update. The new foam geometry was scoped
+to the opening. Visual review used sampled frames. I verified the mux and
+decode and did not do a continuous playback or listening pass.
+
+Preview verified as 60.000 seconds, 1920×1080 at 30 fps, 1,800 H.264 frames,
+with a 60.000-second AAC audio stream.
+"""One staged keyframe per chapter. Run with python3 -B storyboard.py."""
+import math
+
+import cairo
+from PIL import Image, ImageDraw, ImageFont
+
+from ycast import A, HERE, HEIGHT, I, K, draw, lying, relaxed
+import autoqa as QA
+import camera as CM
+from lines import L
+import ysets as S
+from ysets import box, label, line, oval, poly
+
+F = S.FLOOR
+T = S.TOP
+DIALOGUE = {key: words for _, key, speaker, words in L if speaker != "N"}
+
+
+def actor(c, who, x, floor, pose, **options):
+    return draw(c, who, x, floor, pose, **options)
+
+
+def reach(pose, who, x, floor, **targets):
+    return A.merge(pose, reach={side: A.to_reach(x, floor, HEIGHT[who], target)
+                                for side, target in targets.items()})
+
+
+def seated(c, who, x, top, floor, pose):
+    return actor(c, who, x, floor, K.seated_pose((x, top), floor, HEIGHT[who], pose))
+
+
+def bubble(c, key, rig, x, y):
+    hx, hy, r = rig["head"]
+    tail = c.user_to_device(hx + (.77*r if x > hx else -.77*r), hy+r*.62)
+    c.save()
+    c.identity_matrix()
+    words = DIALOGUE[key]
+    I.bubble(c, words, len(words.split()), x, y, tail, 5, size=50, maxw=750)
+    c.restore()
+
+
+def vlog(c, x, y, on=True):
+    box(c,x-23,y-35,100,53,"362b44",9)
+    box(c,x-39,y-29,23,35,"55405e",5)
+    box(c,x+8,y-29,58,28,"1b1728",4)
+    oval(c,x+20,y-15,4,4,"ff4165" if on else "615a6a")
+    label(c,"REC" if on else "OFF",x+44,y-10,13,
+          "fff2ef" if on else "c8c1cf")
+1193:def seated_pose(point, floor_y, height, pose=None):
+c06_n1_01 grid 3.066666666666667
+c06_n1_02 rocco 3.033333333333333
+c06_rocco1_01 challenge 4.933333333333334
+c06_n2_01 drive 2.1333333333333333
+c06_n2_02 corner 2.1333333333333333
+c06_n2_03 steer 2.1333333333333333
+c06_n2_04 shortcut 2.1333333333333333
+c06_n2_05 throw 2.1333333333333333
+c06_n2_06 splash 2.1333333333333333
+c06_n2_07 finish 2.1333333333333333
+c06_n3_01 podium 2.4
+c06_n3_02 mia_left 2.4
+def inspect_shot(shot, every_frame):
+    counts, samples, checked = Counter(), {}, 0
+    middle = (shot.start + shot.stop) // 2
+    end_of_line = math.floor(shot.line["t1"] * FPS) - 1
+    if shot.dialogue and shot.start <= end_of_line < shot.stop:
+        middle = end_of_line
+    frames = []
+    sample = None
+    for frame in range(shot.start, shot.stop) if every_frame else [middle]:
+        Q.begin(shot.id, wide=shot.size == "wide")
+        image = render_frame(frame, shot, qa_preview=every_frame and frame != middle)
+        for code, detail in Q.end():
+            counts[code] += 1
+            samples.setdefault(code, (frame, detail))
+        checked += 1
+        if every_frame:
+            frames.append(image.resize((240, 135), Image.Resampling.BOX))
+        if frame == middle:
+            sample = image.resize((520, 292), Image.Resampling.LANCZOS)
+    for second, difference in Q.static_check(frames, FPS):
+        counts["STATIC"] += 1
+        samples.setdefault("STATIC", (second, difference))
+    return shot.id, counts, samples, checked, sample
+
+
+def make_sheet(chapter, panels):
+    w, h, gutter, stride = 520, 292, 10, 324
+    sheet = Image.new("RGB", (1600, math.ceil(len(panels) / 3) * stride + gutter), "#212129")
+    labels = ImageDraw.Draw(sheet)
+    for index, (shot_id, panel) in enumerate(panels):
+        x = gutter + (index % 3) * (w + gutter)
+        y = gutter + (index // 3) * stride
+        sheet.paste(panel, (x, y))
+        labels.text((x + 5, y + h + 4), shot_id, fill="white")
+    sheet.save(OUT / f"{chapter}_sheet.jpg", quality=94)
+
+
+def qa(chapters, workers, every_frame):
+    import ysh_a
+    import ysh_b
+    import ysh_c
+
+    for module in (ysh_a, ysh_b, ysh_c):
+        for stage in module.STAGES:
+            module.background(stage)
+    Q.watch(I, heights=Cast.HEIGHT)
+    shots = registry().shots
+    with get_context("fork").Pool(workers) as pool:
+        for chapter in chapters:
+            selected = [shot for shot in shots if shot.line["ch"] == chapter]
+            results = pool.starmap(inspect_shot, [(shot, every_frame) for shot in selected])
+            counts, panels, checked = Counter(), [], 0
+            for shot_id, hits, samples, frames, panel in results:
+                counts.update(hits)
+                checked += frames
+                panels.append((shot_id, panel))
+                if hits:
+                    print(shot_id, dict(hits), samples, flush=True)
+            make_sheet(chapter, panels)
+            print(chapter, len(panels), "shots", checked, "frames", dict(counts), flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=["qa", "sheets"])
+    parser.add_argument("chapters", nargs="*", default=["c01", "c02", "c03", "c04"])
+    parser.add_argument("--workers", type=int, default=3)
+    args = parser.parse_args()
+    qa(args.chapters, args.workers, args.mode == "qa")
+
+exec
+/bin/bash -lc "cd longform25/youtuber; sed -n '62,104p;170,216p' ycast.py; sed -n '1193,1222p' ../ifn/sets_kit.py; rg -n 'def clamp_cam' ../ifn/camera.py -A18; head -24 timeline.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def accessories(c, who, rig, pose):
+    x, y, radius = rig["head"]
+    c.save()
+    c.translate(x, y)
+    c.scale(radius, radius)
+    head_details(c, who, pose)
+    c.restore()
+
+
+def head_details(c, who, pose):
+    yaw = pose.get("face_yaw", pose.get("motion_yaw", 0))
+    turn = max(-1.23, min(1.23, math.sin(yaw) * 1.28))
+    c.save()
+    if who == "DAD":
+        c.move_to(-1.01, -.34)
+        c.curve_to(-1.18, -.87, -.76, -1.23, -.10, -1.16)
+        c.curve_to(.28, -1.22, .69, -1.13, .95, -1.32)
+        c.curve_to(1.15, -.82, .90, -.64, .66, -.58)
+        c.curve_to(.16, -.79, -.58, -.76, -1.01, -.34)
+        c.close_path()
+        I.fill_line(c, I.C("75462c"), .037, I.C("352119"))
+        for i in range(4):
+            offset = i * .10
+            stroke(c, (-.92 + offset, -.46 - offset), [(-.66, -1-offset, .48, -.72-offset, .88, -1.14)], "ac7047", .035)
+        c.save()
+        I.ell(c, 0, 0, .99, .99)
+        c.clip()
+        if abs(yaw) < math.pi*.68:
+            mouth_x = math.sin(turn*1.11)*.85
+            spread = .30*(1-.32*abs(turn))
+            # The inner edge dips beneath the smile, leaving the expression
+            # and its corners clear. The outer edge follows the head sphere.
+            c.push_group()
+            c.move_to(-.97,.07)
+            c.curve_to(-.81,.30,mouth_x-spread-.11,.38,mouth_x-spread-.09,.48)
+            c.curve_to(mouth_x-spread-.05,.78,mouth_x+spread+.07,.79,mouth_x+spread+.09,.46)
+            c.curve_to(mouth_x+spread+.11,.32,.87,.27,.97,.07)
+            c.curve_to(1.04,.56,.74,.95,.28,1.02)
+            c.curve_to(-.33,1.13,-.93,.86,-.97,.07)
+            c.close_path()
+            I.fill_line(c,I.C("8b5436"),.045,I.C("492b22"))
+            stroke(c,(-.74,.59),[(-.53,.86,.22,1.04,.66,.70)],"a56a47",.029)
+            c.translate(mouth_x,0)
+            c.stroke()
+    elif who in ("SAM", "TOM"):
+        ear = .99*math.cos(yaw)
+        offset = -.56*math.sin(yaw)
+        left, right = sorted((offset-ear,offset+ear))
+        span = max(.14,right-left)
+        stroke(c, (left,.17), [(left-.28,-1.26,right+.28,-1.26,right,.17)], "635873", .146)
+        mini_oval(c,left,.19,.134,.23,"332d40")
+        if span>.15:
+            mini_oval(c,right,.19,.134,.23,"332d40")
+        if who == "TOM" and abs(yaw)<1.76:
+            ear_x = left if turn>.25 else right
+            end_x = math.sin(turn*1.11)*.72
+            stroke(c,(ear_x,.24),[(ear_x,.49,end_x,.59,end_x,.57)],"332d40",.072)
+    c.restore()
+
+
+def draw(c, who, x, floor, pose=None, scale=1., mode="stand"):
+    height = HEIGHT[who] * scale
+    pose = dict(pose or A.talk(0))
+    if who == "LEO":
+        pose.setdefault("headk", 1.53)
+        pose.setdefault("root_y", .085)
+        if mode == "sit":
+            yaw = pose.get("motion_yaw", 0.)
+            pose = K.seated_pose((x, floor-6*scale), floor, height, pose)
+            pose["motion_yaw"] = yaw
+            pose.setdefault("reach", {"l": (-.23, -.14), "r": (.23, -.14)})
+            pose["ankles"] = {"l": (-.18, -.038), "r": (.16, -.038)}
+        elif mode == "crawl":
+            pose = A.merge(pose, motion_yaw=.70, lean=.57, root_y=.26,
+                           ankles={"l": (-.32, -.04), "r": (-.20, -.04)},
+                           reach={"l": (.23, -.04), "r": (.31, -.04)})
+            pose.pop("elbow", None)
+        elif mode == "wobble":
+            pose = A.merge(pose, lean=.12, ankles={"l": (-.12, -.038), "r": (.17, -.09)})
+    if who == "MIA":
+        pose.setdefault("braid_swing", .10*math.sin(2.8*height/HEIGHT[who] + 8*pose.get("lean", 0) + 2*pose.get("motion_yaw", 0)))
+    pose["head_overlay"] = lambda context: head_details(context, who, pose)
+    rig = I.draw_char(c, CAST[who], x, floor, height, pose, .2)
+    import motionqa
+    motionqa.actor(c, who, rig, pose, height)
+    return rig
+
+
+def test_sheet():
+    sheet = Image.new("RGB", (1600, 2210), "#211d2b")
+def seated_pose(point, floor_y, height, pose=None):
+    """Anchor the current rig's hips to a seat and plant both soles."""
+    _, seat_y = point
+    hip = seat_y - .027*height
+    return dict(pose or {}, sit=True, motion_yaw=0., bob=0., root_x=0.,
+                root_y=(hip-floor_y)/height+.233, seat_contact=1.,
+                ankles={"l": (-.080, -.038), "r": (.080, -.038)})
+33:def clamp_cam(k, ww=WW, wh=WH):
+34-    """Keep the frame inside the world (rotation adds a small safety zoom)."""
+35-    k = dict(k)
+36-    z = max(k["z"], OW / ww, OH / wh) * (1 + 1.2 * abs(k.get("rot", 0.)))
+37-    k["z"] = z
+38-    hw, hh = OW / 2 / z, OH / 2 / z
+39-    k["cx"] = min(max(k["cx"], hw), ww - hw)
+40-    k["cy"] = min(max(k["cy"], hh), wh - hh)
+41-    return k
+42-
+43-
+44-def frame(x, floor, Hs, size="medium", face=0, rot=0.):
+45-    """Frame one character standing at (x, floor) with height Hs. face: +1 looks right, -1 left, 0 centre."""
+46-    z = SIZES[size] * OH / Hs
+47-    if size == "wide":
+48-        return cam(x, floor - .45 * Hs, z, rot)
+49-    if size == "full":
+50-        return headroom(cam(x, floor - .5 * Hs, z, rot), floor, Hs)
+51-    eye_y = floor - EYE * Hs
+"""Build the line and word timing used by the shot registry."""
+import argparse
+import json
+import os
+from pathlib import Path
+
+from lines import L
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "out" / os.environ.get("YOUTUBER_TIMELINE", "")
+FPS = 30
+
+
+def estimated_words(text, start, end):
+    words = text.split()
+    unit = (end - start) / sum(len(word) + 1 for word in words)
+    for word in words:
+        stop = start + unit * (len(word) + 1)
+        yield [start, stop, word]
+        start = stop
+
+
+def build(mode, model_name):
+    model = None
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+cat > v2b_track.py <<'PY'
+\"\"\"World-space track geometry and the aerial left-hand corner.\"\"\"
+import math
+import random
+from functools import lru_cache
+
+import cairo
+
+import ysets as S
+from ysets import I, K, box, label, line, oval, poly
+
+FINISH = 1570
+SPEED = 280
+
+
+@lru_cache(maxsize=1)
+def grandstand():
+    surface = I.surf(3600, 780)
+    c = cairo.Context(surface)
+    K.gradient(c,0,0,3600,780,\"78b8cc\",\"e1dfc2\")
+    for x in range(25,3600,105):
+        oval(c,x,625,112,109+(x%37),\"629985\")
+    palette = (\"ecc079\",\"e58371\",\"75b3a3\",\"ba96bd\",\"eee0c5\")
+    rng = random.Random(612)
+    for start in range(25,3600,552):
+        for x in (start+39,start+482):
+            line(c,((x,715),(x,372)),\"435967\",11)
+            line(c,((x,586),(x+55,676),(x,716)),\"536c79\",6)
+        for row in range(4):
+            y = 468+49*row
+            box(c,start,y+17,510,41,\"5d7484\",3)
+            for i in range(12):
+                x = start+20+42*i+(row%2)*7
+                color = rng.choice(palette)
+                box(c,x-11,y-10,24,27,color,8)
+                oval(c,x,y-17,9,10,rng.choice((\"493d43\",\"665153\",\"7d5c53\",\"4e4552\")))
+                if (i+row)%5 == 0:
+                    line(c,((x-7,y-3),(x-15,y-20)),color,6)
+            line(c,((start,y+21),(start+512,y+21)),\"9fb2b8\",3)
+        poly(c,((start-13,409),(start+34,377),(start+480,377),(start+527,409)),\"445d71\")
+        line(c,((start-13,410),(start+527,410)),\"d6c7aa\",6)
+        box(c,start+45,665,422,38,\"466675\",4)
+        label(c,(\"MAXIMUM\",\"CHAOS CREW\")[(start//552)%2],start+256,690,22,\"f4dfbf\")
+    return surface
+
+
+def tire(c,x,y,rx=34,ry=16,angle=0):
+    c.save()
+    c.translate(x,y)
+    c.rotate(angle)
+    oval(c,0,4,rx,ry,\"25303a\")
+    oval(c,0,0,rx,ry,\"3c4651\")
+    oval(c,0,0,rx*.57,ry*.52,\"202831\")
+    oval(c,0,2,rx*.40,ry*.34,\"566069\")
+    c.restore()
+
+
+def straight(c, pan, result, lights=None, breach=0):
+    c.set_source_surface(grandstand(),pan*.73-220,0)
+    c.paint()
+    box(c,-700,748,4500,640,\"525968\")
+    box(c,-700,761,4500,451,\"646a76\")
+    for j in range(170):
+        x = -610+(j*197)%4100
+        y = 800+(j*103)%380
+        line(c,((x,y),(x+6+j%14,y+1)),\"6d737d\",2)
+    for x in range(-600,3700,100):
+        for y in (766,1167):
+            poly(c,((x,y),(x+100,y),(x+110,y+21),(x+10,y+21)),
+                 \"d96863\" if (x//100)%2 else \"f3e5d2\")
+    for y in (793,1158):
+        line(c,((-700,y),(3800,y)),\"ece6d7\",4)
+    for x in range(-600,3700,158):
+        line(c,((x,978),(x+72,978)),\"d8d0b8\",5)
+    for x in range(-600,3700,68):
+        offset_x = x+pan*.39
+        if not (breach and 1148<x<1430 and breach>.65):
+            tire(c,offset_x,753)
+            tire(c,offset_x,738)
+        if x%5 == 0:
+            line(c,((offset_x,732),(offset_x,577)),\"4d6170\",5)
+            poly(c,((offset_x,578),(offset_x+56,590),(offset_x,610)),\"e7786d\")
+    if breach:
+        for j in range(7):
+            x = 1164+j*37
+            tire(c,x,934,24,13)
+    for row in range(12):
+        for col in range(2):
+            x = FINISH + col*20
+            y = 795+row*30
+            box(c,x,y,20,30,\"efe7d7\" if (row+col)%2 else \"353b48\")
+    for x in (FINISH-62, FINISH+62):
+        box(c,x-13,528,26,226,\"525064\",4)
+        for y in range(575,744,34):
+            line(c,((x-11,y),(x+11,y-22)),\"7f8190\",3)
+    box(c,FINISH-218,504,436,117,\"35364b\",12)
+    if result:
+        S.screen(c,FINISH-206,511,412,\"MAXIMUM WINS\",\"BY 1 SECOND\",103)
+    else:
+        label(c,\"START / FINISH\",FINISH,547,29,\"f9e8c9\")
+        for j in range(5):
+            oval(c,FINISH+(j-2)*41,581,13,13,\"252938\")
+            state = \"57e4a1\" if lights is not None and lights >= 1.18 else \"ff645e\"
+            if lights is not None and lights >= j*.20:
+                oval(c,FINISH+(j-2)*41,580,9,9,state)
+
+
+def corner(c, progress):
+    K.gradient(c,0,0,2400,1400,\"78aa89\",\"a3be88\")
+    for x in range(200,2200,87):
+        y = 557+(x*17)%459
+        oval(c,x,y,12,5,\"6fa086\")
+    # Circular bands keep the apex, kerbs and vehicles in the same track plane.
+    cx, cy = 1250, 1020
+    for width, color in ((368,\"394851\"),(344,\"f1e3cb\"),(306,\"666b77\")):
+        c.arc(cx,cy,490,math.pi,math.tau)
+        c.set_line_width(width)
+        c.set_source_rgb(*I.C(color))
+        c.stroke()
+    for j in range(34):
+        a = math.pi+j*math.pi/34
+        for radius in (322,659):
+            c.arc(cx,cy,radius,a,a+math.pi/34+.002)
+            c.set_line_width(14)
+            c.set_source_rgb(*I.C(\"e16862\" if j%2 else \"f7ead8\"))
+            c.stroke()
+        if j%2:
+            c.arc(cx,cy,490,a,a+math.pi/44)
+            c.set_line_width(4)
+            c.set_source_rgb(*I.C(\"ece2c6\"))
+            c.stroke()
+    for j in range(28):
+        a = math.pi+(j+.5)*math.pi/28
+        tire(c,cx+302*math.cos(a),cy+302*math.sin(a),14,9,a+math.pi/2)
+    box(c,1112,887,276,58,\"485c58\",8)
+    label(c,\"CORNER 2\",1250,924,27,\"fff2d9\")
+    for rival, radius, a in ((True,542,6.03-2.17*progress),
+                             (False,421,6.17-1.02*progress)):
+        c.save()
+        c.translate(cx+radius*math.cos(a),cy+radius*math.sin(a))
+        c.rotate(a-math.pi/2)
+        width = 19 if rival else 31
+        color = \"e58c56\" if rival else \"d2558e\"
+        box(c,-48,-width-2,102,2*width+11,\"476460\",12)
+        for x in (-36,32):
+            for y in (-width,width-10):
+                box(c,x-12,y,25,13,\"29323b\",3)
+        box(c,-46,-width+6,93,2*width-12,\"313645\",10)
+        box(c,-42,-width+8,84,2*width-16,color,9)
+        box(c,-18,-width+9,26,2*width-18,\"49394b\",6)
+        for y in ((0,) if rival else (-14,14)):
+            oval(c,-10,y,10,10,\"eb793e\" if rival else \"e3d9e8\")
+        if not rival:
+            box(c,-41,-9,18,18,\"794365\",5)
+            oval(c,-32,0,6,6,\"ffd447\")
+        box(c,24,-10,16,20,\"f5e7cd\",3)
+        label(c,\"7\" if rival else \"1\",32,4,11,\"47384d\")
+        c.restore()
+PY
+python3 - <<'PY'
+from pathlib import Path
+p=Path('ysh_b.py'); s=p.read_text().replace('import v2b_sets as V','import v2b_sets as V\\nimport v2b_track as Race')
+s=s.replace('\"track\": S.track','\"track\": lambda c: None')
+s=s.replace('((1200,810,1.24),\"grid\",\"wide\"), ((1480,920,2.43),\"rocco\")','((1320,829,1.21),\"grid\",\"wide\"), ((1560,865,2.70),\"rocco\")')
+s=s.replace('((1420,907,2.04),\"challenge\",\"medium\",True)','((1528,837,2.29),\"challenge\",\"medium\",True)')
+a=s.index('    r.cut(\"c06_n2\"'); b=s.index('    cuts(\"c06_n3\"',a)
+s=s[:a]+'''    r.cut(\"c06_n2\", [beat(\"track\", camera, action, \"wide\")
+        for camera, action in (
+            ((1100,939,1.62),\"drive\"), ((1250,682,1.12),\"corner\"),
+            ((973,904,5.1),\"steer\"), ((1150,915,1.57),\"shortcut\"),
+            ((1090,906,1.9),\"throw\"), ((1435,916,2.34),\"splash\"),
+            ((1495,829,1.15),\"finish\"))], cues=[
+                (\"rocco always\",.28), (\"you point right\",.46),
+                (\"dad cuts\",.54), (\"mom hits\",.64),
+                (None,.77), (\"maximum wins\",.85,-.5)])
+'''+s[b:]
+s=s.replace('((1140,830,1.32),\"podium\"),\\n         ((690,920,2.60),\"mia_left\")','((1320,851,1.51),\"podium\"),\\n         ((700,987,2.63),\"mia_left\")')
+s=s.replace('ground = y-58','ground = y-29').replace('rider_scale = .74','rider_scale = .62')
+s=s.replace('for sx in ((x-7,) if rival else (x-159,x-7)):', 'for sx in ((x+4,) if rival else (x-169,x+5)):')
+s=s.replace('x-132,ground','x-138,ground').replace('seat=y-93','seat=y-75').replace('seat=y-92','seat=y-75')
+s=s.replace('if throwing and u < 1.01:', 'if throwing and u < .91:')
+a=s.index('        elif throwing and u < 1.73:'); b=s.index('        box(c,x-83',a)
+s=s[:a]+s[b:]
+s=s.replace('y-84,A.merge(leo_pose','y-78,A.merge(leo_pose')
+a=s.index('    # Show the shin'); b=s.index('    nose =',a)
+s=s[:a]+s[b:]
+s=s.replace('hub_x, hub_y = sx+57+turn*5, y-151','hub_x, hub_y = sx+57+turn*5, y-129')
+s=s.replace('    box(c,rear,y-39,nose-rear,13,\"3c3645\",5)','''    box(c,rear-10,y-40,nose-rear+23,13,\"282f3c\",6)
+    box(c,rear+12,y-63,nose-rear-29,18,\"77415e\" if not rival else \"a65c40\",7)
+    line(c,((rear-8,y-36),(rear-17,y-45),(rear-16,y-65),(rear+9,y-72)), \"c9bac1\",5)
+    line(c,((nose-11,y-41),(nose+18,y-43),(nose+18,y-56),(nose+2,y-62)), \"d1c0c0\",5)''')
+s=s.replace('    if rival and action == \"splash\":\\n        hx,hy,radius = rig[\"head\"]\\n        splash(c,hx-radius*.52,hy-radius*.45,u)','''    if rival and action == \"splash\":
+        hx,hy,radius = rig[\"head\"]
+        splash(c,hx-radius*.52,hy-radius*.45,u)''')
+a=s.index('def steer_travel'); b=s.index('def hall(',a)
+s=s[:a]+'''def race_pan(shot, u):
+    if shot.action in {\"drive\",\"steer\",\"throw\",\"splash\"}:
+        return Race.SPEED*u*.80
+    return 0
+
+
+def bounce(u):
+    return 2.4*math.sin(17*u)+1.2*math.sin(29*u)
+
+
+def track(c, shot, u, t, rigs):
+    from ycore import speaking
+    from motionqa import mark
+
+    action = shot.action
+    progress = I.clamp(u / max(shot.duration-1/30, .01))
+    pan = race_pan(shot,u)
+    if action == \"corner\":
+        Race.corner(c,progress)
+        return
+    Race.straight(c,pan,action==\"finish\" and u>=1.35,
+                  lights=u if action==\"grid\" else None)
+    mark(c,\"finish paint\",(Race.FINISH,795))
+    mark(c,\"track lane\",(1422,978))
+    if action in (\"podium\",\"mia_left\"):
+        K.gradient(c,0,978,2400,422,\"746679\",\"5d536c\")
+        if action == \"mia_left\":
+            for y in range(945,1120,22):
+                line(c,((355,y),(1045,y-23)),\"69717c\",2)
+            for x in range(360,1065,24):
+                line(c,((x,948),(x-24,1119)),\"67717b\",2)
+            for x in (409,895):
+                line(c,((x,1122),(x,937)),\"4e5765\",12)
+            line(c,((344,955),(1069,935)),\"aba6ad\",8)
+            oval(c,652,1158,71,12,\"4a465b\")
+            rig = actor(c,rigs,\"MIA\",650,1158,A.merge(relaxed(1),look=(.74,.23),
+                        reach={\"r\":(.25,-.41),\"l\":(-.21,-.52)}),t,u,\"sad\")
+            B.vlog(c,*rig[\"hands\"][\"r\"],on=False)
+            return
+        for i,(x,h) in enumerate(((1120,100),(1300,152),(1480,80))):
+            box(c,x-89,1116-h,178,h,(\"a384b4\",\"d685ac\",\"827fa3\")[i],6)
+            box(c,x-89,1116-h,178,13,\"e1b5c8\",4)
+            label(c,str((2,1,3)[i]),x,1146-h,33)
+        actor(c,rigs,\"MOM\",1120,1016,A.clap(u,1),t,u,\"happy\")
+        dad = face(t,u,A.cheer(u,1),\"happy\",\"happy\",seed=7)
+        rigs[\"DAD\"] = B.chest_carrier(c,1300,964,dad,B.baby_pose(-1))
+        actor(c,rigs,\"ROCCO\",1480,1036,A.arms_crossed(-1),t,u,\"smile\")
+        return
+
+    if action == \"finish\":
+        # Both nose tips reach the same world stripe, one second apart.
+        winner = Race.FINISH-160+Race.SPEED*(u-.35)
+        rival = winner-Race.SPEED
+        kart(c,rigs,rival,934+bounce(u),u,t,rival=True,spin=u*Race.SPEED/35)
+        kart(c,rigs,winner,1090+bounce(u),u,t,spin=u*Race.SPEED/35)
+        return
+    if action in (\"grid\",\"rocco\",\"challenge\"):
+        if action == \"grid\":
+            kart(c,rigs,1010,1070,u,t)
+        kart(c,rigs,1515,969,u,t,rival=True,action=action,mouth=speaking(shot,t))
+        return
+
+    speed = Race.SPEED
+    distance = speed*u
+    if action == \"shortcut\":
+        x = 683+844*progress
+        y = 1069-257*progress+bounce(u)
+        impact = .58
+        for j in range(7):
+            start = 1164+j*37
+            p = max(0,progress-impact-(j%3)*.025)
+            if p:
+                dx = p*(132+j*31)
+                hop = abs(math.sin(p*25))*59*math.exp(-4.3*p)
+                oval(c,start+dx,947+j*7,25,5,\"444956\")
+                Race.tire(c,start+dx,941+j*7-hop,24,12,dx/24)
+            else:
+                Race.tire(c,start,934,24,13)
+        kart(c,rigs,x,y,u,t,action=action,spin=math.hypot(844,257)*progress/35)
+        return
+    if action == \"splash\":
+        kart(c,rigs,1430+distance,1054+bounce(u),u,t,rival=True,
+             action=action,spin=distance/35)
+        return
+    if action == \"throw\":
+        rival = kart(c,rigs,1406+distance,926+bounce(u),u,t,rival=True,
+                     spin=distance/35)
+        kart(c,rigs,1030+distance,1095+bounce(u),u,t,action=action,spin=distance/35)
+        if u>=.91:
+            p = I.clamp((u-.91)/.70)
+            hx,hy,_=rival[\"head\"]
+            if p<1:
+                balloon(c,945+distance+(hx-945-distance)*p,
+                        897+(hy-897)*p-300*p*(1-p),21)
+            else:
+                for j in range(9):
+                    a=j*2.4
+                    oval(c,hx+math.cos(a)*(25+15*j),hy+math.sin(a)*(20+11*j),4,6,\"b8eaf0\")
+        return
+    kart(c,rigs,1010+distance,1069+bounce(u),u,t,action=action,spin=distance/35)
+
+
+'''+s[b:]
+# Under-seat visual contact remains in the same local frame as the steering wheel.
+s=s.replace('A.merge(relaxed(.35),contact_frame=\"kart\"', 'A.merge(relaxed(.35),helmet=True,contact_frame=\"kart\"')
+s=s.replace('A.merge(relaxed(.36), contact_frame=\"kart\"', 'A.merge(relaxed(.36), helmet=True, contact_frame=\"kart\"')
+p.write_text(s)
+p=Path('ycore.py');s=p.read_text().replace('if shot.stage == \"track\" and shot.action == \"steer\":\\n        camera[\"cx\"] += ysh_b.steer_travel(u)','if shot.stage == \"track\":\\n        camera[\"cx\"] += ysh_b.race_pan(shot,u)');p.write_text(s)
+p=Path('ycast.py');s=p.read_text();a=s.index('    if who == \"DAD\":',s.index('def head_details')); # cap is layered over hair with the face visibly open
+end=s.index('    c.restore()\\n\\n\\ndef draw',a)
+s=s[:end]+'''    if pose.get(\"helmet\"):
+        color = {\"DAD\":\"c4497d\",\"MOM\":\"e9d5d9\",\"ROCCO\":\"e68449\"}[who]
+        c.move_to(-1.15,.19)
+        c.curve_to(-1.39,-.60,-.92,-1.39,.01,-1.38)
+        c.curve_to(.89,-1.42,1.28,-.70,1.16,.14)
+        c.line_to(.90,.14)
+        c.curve_to(.88,-.52,.60,-.70,.03,-.71)
+        c.curve_to(-.60,-.70,-.86,-.55,-.88,.15)
+        c.close_path()
+        I.fill_line(c,I.C(color),.075,I.C(\"393143\"))
+        stroke(c,(-.86,-.78),[(-.39,-1.35,.62,-1.29,.92,-.69)],\"fff1df\",.07)
+        mini_oval(c,-1.00,.05,.15,.25,\"493849\")
+        mini_oval(c,1.01,.06,.13,.24,\"493849\")
+'''+s[end:]
+# Do not paint hair into the helmet opening.
+a=s.index('        c.move_to(-1.01, -.34)',s.index('def head_details')); b=s.index('        c.save()',a)
+s=s[:a]+'        if not pose.get(\"helmet\"):\\n'+''.join('    '+l if l.strip() else l for l in s[a:b].splitlines(keepends=True))+s[b:]
+s=s.replace('rig = I.draw_char(c, CAST[who], x, floor, height, pose, .2)', '''ch = CAST[who]
+    if who == \"MOM\" and pose.get(\"helmet\"):
+        ch = I.Ch(\"MOM\", \"32a99c\")
+    rig = I.draw_char(c, ch, x, floor, height, pose, .2)''')
+p.write_text(s)
+PY
+YOUTUBER_TIMELINE=real python3 ycore.py sheets c03 c04 c05 c06 --workers 4 > out/v2/v2b_sheets.log 2>&1" in /home/rasul/Desktop/Animations
+ succeeded in 2616ms:
+exec
+/bin/bash -lc 'cd longform25/youtuber
+tail -15 out/v2/v2b_sheets.log
+YOUTUBER_TIMELINE=real python3 motionqa.py c03 c04 c05 c06 --workers 5 > out/v2/v2b_real.log 2>&1' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/youtuber
+tail -15 out/v2/v2b_real.log
+YOUTUBER_TIMELINE=real python3 - <<'PY'
+from ycore import registry
+for s in registry().shots:
+ if s.line['ch'] in {'c03','c04','c05','c06'}:
+  print(s.id,s.action,s.duration, s.start/30)
+PY
+rg 'EMO' lines.py storyboard.py
+ls -lh out/audio.wav
+git status --short -- . | head -40" in /home/rasul/Desktop/Animations
+ succeeded in 162ms:
+c05_n3_02 {'TINY_CAST': 1} {'TINY_CAST': (3954, 'biggest character 159px (< 30% of frame)')}
+c06_n2_04 {'HEAD_CUT': 2} {'HEAD_CUT': (4882, 'DAD head top -3px above frame')}
+c03_n1_01 light 2.2333333333333334 56.233333333333334
+c03_n1_02 drone 2.2333333333333334 58.46666666666667
+c03_dad1_01 welcome 3.8666666666666667 60.7
+c03_n2_01 pov 2.6666666666666665 64.56666666666666
+c03_n2_02 gaaa 2.6666666666666665 67.23333333333333
+c03_n2_03 family 2.6666666666666665 69.9
+c04_dad2_01 announce 6.266666666666667 72.56666666666666
+c04_n1_01 crowd 2.7333333333333334 78.83333333333333
+c04_n1_02 alert 2.7333333333333334 81.56666666666666
+c04_n1_03 sleepers 2.7333333333333334 84.3
+c04_n1_04 gamer 2.7333333333333334 87.03333333333333
+c04_n2_01 stare 2.7666666666666666 89.76666666666667
+c04_n2_02 runner 2.7666666666666666 92.53333333333333
+c04_n2_03 lullaby 2.7333333333333334 95.3
+c04_n2_04 out 2.7666666666666666 98.03333333333333
+c04_n2_05 viral 2.7666666666666666 100.8
+c05_n1_01 mall_open 2.7666666666666666 103.56666666666666
+c05_n1_02 arrival 2.7333333333333334 106.33333333333333
+c05_n1_03 arrival 2.7666666666666666 109.06666666666666
+c05_n2_01 point_fountain 1.8333333333333333 111.83333333333333
+c05_n2_02 fountain 1.8666666666666667 113.66666666666667
+c05_n2_03 point_teddy 1.8333333333333333 115.53333333333333
+c05_n2_04 teddy 1.8333333333333333 117.36666666666666
+c05_n2_05 point_elevator 1.8333333333333333 119.2
+c05_n2_06 elevator 1.8666666666666667 121.03333333333333
+c05_n2_07 found 1.8333333333333333 122.9
+c05_dad3_01 genius 4.466666666666667 124.73333333333333
+c05_n3_01 dive 2.6 129.2
+c05_n3_02 lost 2.6333333333333333 131.8
+c05_n3_03 watch 2.6 134.43333333333334
+c05_n3_04 crawl_pit 2.6333333333333333 137.03333333333333
+c05_n3_05 key 2.6 139.66666666666666
+c06_n1_01 grid 3.066666666666667 142.26666666666668
+c06_n1_02 rocco 3.033333333333333 145.33333333333334
+c06_rocco1_01 challenge 4.933333333333334 148.36666666666667
+c06_n2_01 drive 4.833333333333333 153.3
+c06_n2_02 corner 2.2666666666666666 158.13333333333333
+c06_n2_03 steer 0.9666666666666667 160.4
+c06_n2_04 shortcut 1.4333333333333333 161.36666666666667
+c06_n2_05 throw 2.0 162.8
+c06_n2_06 splash 0.4666666666666667 164.8
+c06_n2_07 finish 2.966666666666667 165.26666666666668
+c06_n3_01 podium 2.4 168.23333333333332
+c06_n3_02 mia_left 2.4 170.63333333333333
+lines.py:# c01 HOOK — EMO: tension, panic. Stadium maze finale, tower, trapdoor under Mia, Dad's finger over a red button, 100M counter.
+lines.py:# c02 OLD LIFE — EMO: exhaustion, bitterness. Sam's editing room at 2 a.m., three monitors full of explosions, phone buzzing "Mom".
+lines.py:# c03 REBORN — EMO: confusion, panic, comedy. Delivery room, a drone camera buzzing over you, Dad in a black hoodie with a camera.
+lines.py:# c04 FIRST CHALLENGE — EMO: comedy, triumph. A giant bedroom with 100 beds, adults in pajamas, $100,000 on a pillow.
+lines.py:# c05 THE GENIUS BABY — EMO: excitement, comedy; action montage. Night mall hide-and-seek, then the 10-million-ball pit.
+lines.py:# c06 THE RIVAL — EMO: competition, adrenaline, fun. Race track, go-karts, water balloons vs CHAOS CREW; Mia left holding a camera.
+lines.py:# c07 MIA — EMO: tenderness, loneliness, guilt. Hallway outside the studio, ON AIR light, comic in the trash, night at the crib.
+lines.py:# c08 THE FIRST EDIT — EMO: determination, small win, slap. Cardboard castle challenge set; the comic on the castle gate; chat explodes.
+lines.py:# c09 BIGGER — EMO: glamour turning cold. Helicopter island giveaway, cameras in every room, Mom crying in the laundry room.
+lines.py:# c10 THE SCRIPT — EMO: fear, anger. Kitchen at night, the finale script on the table, you read page four.
+lines.py:# c11 THE MAZE — EMO: action, thrill, rising dread. Stadium foam maze, slime pits, rolling giant balls, other families, the tower.
+lines.py:# c12 STOP — EMO: suspense, struggle, silence, release. Tower top, first steps, microphone, REC light goes dark.
+lines.py:# c13 RESOLUTION — EMO: warm peace, humor, mirror to Sam's mom. Last video, park + duck pond, no cameras; Grandma calls.
+-rw-rw-r-- 1 rasul rasul 70M Dec 11 16:05 out/audio.wav
+ M NOTES.md
+ M codex_v2a3_try1.log
+ M ycast.py
+ M ycore.py
+ M ysets.py
+ M ysh_a.py
+ M ysh_b.py
+?? chain.status
+?? codex_v2b_try1.log
+?? run_v2a3.status
+?? v2b_sets.py
+?? v2b_track.py
+?? ysh_a_pre_v2b.py
+?? ysh_b_pre_v2b.py
+
+ exited 1 in 17508ms:
+c03 6 shots 6 frames {}
+c04 10 shots 10 frames {}
+c05 16 shots 16 frames {}
+c06 12 shots 12 frames {}
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+rg -n 'head_tilt|headSpin|head_overlay|head_roll' ../ifn/ifnlib.py
+tail -20 out/v2/v2b_real.log
+head -40 ../ifn/camera.py
+rg -n 'def (static_check|watch)' ../ifn/autoqa.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+594:    head_overlay = p.get("head_overlay")
+595:    if head_overlay is not None:
+599:        head_overlay(c)
+c05_n3_02 {'TINY_CAST': 1} {'TINY_CAST': (3954, 'biggest character 159px (< 30% of frame)')}
+c06_n2_04 {'HEAD_CUT': 2} {'HEAD_CUT': (4882, 'DAD head top -3px above frame')}
+44 shots 3504 frames {'TINY_CAST': 1, 'HEAD_CUT': 2}
+"""Camera grammar for the IFNation engine (engine sprint step 3, 2026-12-10).
+
+World = sets_kit world (2400×1350). Output frame 1920×1080. A camera is a dict
+{cx, cy, z, rot} = world point at frame centre, zoom (output px per world px), roll in radians.
+
+GRAMMAR (house rules; also in story-longform SKILL §5b):
+- Shot sizes by how tall the character (height Hs) is on screen:  WIDE ≤ .35 of frame height, FULL ≈ .75 (feet in),
+  MEDIUM = waist up, MCU = chest up, CU = head fills a third, ECU = eyes. Eyes sit on the upper third line.
+- Look room: put the face 1/3 from the side it looks AWAY from (facing right → face at x = 1/3).
+- Mix per scene: wide 25 %, medium 40 %, CU 12 %, insert 10–15 %, OTS 10 %, Dutch ≤ 3 % (climax only).
+- Open a scene WIDE (where are we), go closer as emotion rises, CU on the line that hurts, cut back WIDE for a
+  reveal / scale gag. Reaction cut: after a big line cut to the LISTENER's MCU/CU for 0.8–1.5 s.
+- 180° rule: in a two-person scene keep A on the left, B on the right for every angle (OTS included).
+- Every shot moves: default slow push 3 %/s; emotional line push 6–8 %/s; reveal = pull out; impact = shake .25 s;
+  tension = slow handheld drift. Never a dead static frame.
+- Time jump / place change: whip pan (blur 6 frames) or match cut, never a title card.
+"""
+import math
+import cairo
+from PIL import Image, ImageFilter
+
+OW, OH = 1920, 1080
+WW, WH = 2400, 1350
+SIZES = {"wide": .32, "full": .70, "medium": 1.35, "mcu": 1.9, "cu": 2.4, "ecu": 4.0}
+# world y of the point that sits on the upper-third line, as a fraction of Hs above the floor
+EYE = .87
+
+
+def cam(cx, cy, z, rot=0.):
+    return {"cx": cx, "cy": cy, "z": z, "rot": rot}
+
+
+def clamp_cam(k, ww=WW, wh=WH):
+    """Keep the frame inside the world (rotation adds a small safety zoom)."""
+    k = dict(k)
+    z = max(k["z"], OW / ww, OH / wh) * (1 + 1.2 * abs(k.get("rot", 0.)))
+    k["z"] = z
+    hw, hh = OW / 2 / z, OH / 2 / z
+    k["cx"] = min(max(k["cx"], hw), ww - hw)
+    k["cy"] = min(max(k["cy"], hh), wh - hh)
+30:def watch(*modules, heights=None):
+173:def static_check(frames, fps=30, thresh=.6):
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+python3 - <<'PY'
+from pathlib import Path
+p=Path('v2b_track.py');s=p.read_text().replace('def straight(c, pan, result, lights=None, breach=0):','def straight(c, pan, *, line_visible=False, result=False, lights=None):')
+s=s.replace('        if not (breach and 1148<x<1430 and breach>.65):\\n            tire(c,offset_x,753)\\n            tire(c,offset_x,738)','        tire(c,offset_x,753)\\n        tire(c,offset_x,738)')
+a=s.index('    if breach:'); b=s.index('    for row in range(12):',a)
+s=s[:a]+'    if not line_visible:\\n        return\\n'+s[b:]
+s=s.replace('            box(c,x,y,20,30,\"efe7d7\" if (row+col)%2 else \"353b48\")','            box(c,x,y,20,30,\"efe7d7\" if (row+col)%2 else \"353b48\",0)')
+s=s.replace('        c.translate(cx+radius*math.cos(a),cy+radius*math.sin(a))','''        x, y = cx+radius*math.cos(a), cy+radius*math.sin(a)
+        from motionqa import vehicle
+        vehicle(\"Rocco\" if rival else \"Maximum\",x,y+40,-48,52)
+        c.translate(x,y)''')
+s=s.replace('        for x in (-36,32):\\n            for y in (-width,width-10):\\n                box(c,x-12,y,25,13,\"29323b\",3)','''        phase = radius*(2.17 if rival else 1.02)*progress/12
+        for x in (-36,32):
+            for y in (-width,width-10):
+                box(c,x-12,y,25,13,\"29323b\",3)
+                for groove in range(3):
+                    tread = x-9+(phase+groove*7)%21
+                    line(c,((tread,y+2),(tread,y+11)),\"515763\",2)''')
+p.write_text(s)
+p=Path('ysh_b.py');s=p.read_text()
+s=s.replace('((1220,920,1.99),\"lost\")','((1375,920,1.95),\"lost\",\"wide\")')
+s=s.replace('((1190,695,1.04),\"mall_open\",\"wide\"),\\n         ((1115,790,1.36),\"arrival\"), ((1170,800,1.25),\"arrival\",\"wide\")','((1190,695,1.04),\"mall_open\",\"wide\"),\\n         ((1045,858,2.28),\"arrival\"), ((1635,677,1.58),\"mall_venue\",\"wide\")')
+s=s.replace('    if action == \"mall_open\":\\n        for x, title in ((796,\"CINEMA\"),(1906,\"SNACKS\")):\\n            box(c,x-85,584,170,47,\"534763\",5)\\n            label(c,title,x,614,25)\\n','')
+s=s.replace('    if action == \"elevator\":\\n        c.save()', '''    if action == \"mall_venue\":
+        box(c,1471,503,358,54,\"443855\",8)
+        label(c,\"HIDE & SEEK\",1650,526,14,\"f4d0c3\")
+        label(c,\""'$1,000,000",1650,550,23,"fff0d4")
+        return
+    if action == "elevator":
+        c.save()'"''')
+s=s.replace('extra(c,0,771,1040,151,','extra(c,0,767,1030-13*math.sin(math.pi*I.clamp(u/.75)),178,')
+s=s.replace('        sink = min(1,u*.82) if action == \"dive\" else 1\\n        ground = y + sink*dy + .60*h','''        sink = I.clamp(u*.83-index*.11) if action == \"dive\" else 1
+        if action == \"dive\":
+            y -= (1-sink)**2*83
+        x += 32*math.sin(u*1.9+index)*(sink if action==\"dive\" else 1)
+        ground = y + sink*dy + .60*h''')
+s=s.replace('        extra(c,index,x,ground,h,A.merge(A.hands_on_head(-1 if index%2 else 1),emo=\"shock\"))','''        stroke = math.sin(u*6+index)
+        pose = A.merge(relaxed(-1 if index%2 else 1),emo=\"shock\",
+                       reach={\"l\":(-.26-.20*stroke,-.47+.11*stroke),
+                              \"r\":(.26-.20*stroke,-.47-.11*stroke)})
+        extra(c,index,x,ground,h,pose)''')
+s=s.replace('            ((973,904,5.1),\"steer\"), ((1150,915,1.57),\"shortcut\"),','            ((1005,923,3.9),\"steer\"), ((1110,859,1.50),\"shortcut\"),')
+s=s.replace('                (None,.77), (\"maximum wins\",.85,-.5)])','                (None,.77), (\"maximum wins\",.85)])')
+s=s.replace('    wind = ','    wind = ') # the real wind-up is the reach envelope below
+s=s.replace('    turn = -.75 if action in (\"shortcut\",\"splash\") else .26','    turn = .52 if action == \"shortcut\" else .16')
+s=s.replace('        wind = (math.sin(math.pi/2*I.clamp(u/.65)) if u < .65\\n                else 1-I.clamp((u-.65)/.36))','''        wind = (math.sin(math.pi/2*I.clamp(u/.56)) if u < .56
+                else 1-I.clamp((u-.56)/.28))
+        follow = math.sin(math.pi*I.clamp((u-.73)/.49))''')
+s=s.replace('\"r\":(.34-.64*wind,-.46-.30*wind) if throwing else (.21,-.46)','\"r\":(.30-.73*wind+.18*follow,-.48-.23*wind-.09*follow) if throwing else (.21,-.46)')
+s=s.replace('hx+9,hy-14,25','hx+9,hy-14,21')
+s=s.replace('line(c,((x-68,y-128),(x-46,y-103),(x-18,y-128)),\"553d51\",9)\\n        box(c,x-51,y-110,15,13,\"cfb5bd\",3)','''line(c,((x-59,y-109),(x-43,y-85),(x-22,y-109)),\"553d51\",6)
+        box(c,x-49,y-92,13,11,\"cfb5bd\",3)''')
+s=s.replace('    impact = .40\\n    if u < impact:\\n        balloon(c,x-500*(impact-u),y-110*(impact-u),25)\\n        return','    impact = 0')
+s=s.replace('    Race.straight(c,pan,action==\"finish\" and u>=1.35,\\n                  lights=u if action==\"grid\" else None)\\n    mark(c,\"finish paint\",(Race.FINISH,795))','''    line_visible = action in {\"grid\",\"finish\",\"podium\"}
+    Race.straight(c,pan,line_visible=line_visible,
+                  result=action==\"podium\" or (action==\"finish\" and u>=1.35),
+                  lights=u if action==\"grid\" else None)
+    if line_visible:
+        mark(c,\"finish paint\",(Race.FINISH,795))''')
+s=s.replace('            kart(c,rigs,1010,1070,u,t)\\n        kart(c,rigs,1515,969,u,t,rival=True,action=action,mouth=speaking(shot,t))','''            kart(c,rigs,1396,1098,u,t)
+        kart(c,rigs,1396 if action==\"grid\" else 1515,943,u,t,rival=True,
+             action=action,mouth=speaking(shot,t))''')
+a=s.index('        impact = .58');b=s.index('        return',a)
+s=s[:a]+'''        # The inner barrier sits across the shortcut entrance. The front
+        # bumper reaches it as the kart climbs diagonally into the opening.
+        impact = (1194-156-683)/844
+        for j in range(8):
+            ground = 797+j*25
+            p = max(0,progress-impact-.015*abs(j-6))
+            dx = p*(61+18*j) if j>=2 else 0
+            dy = p*(j-5)*57 if j>=2 else 0
+            hop = abs(math.sin(p*22))*55*math.exp(-4*p) if dx else 0
+            oval(c,1194+dx,ground+dy+7,24,6,\"404953\")
+            Race.tire(c,1194+dx,ground+dy-hop,25,13,dx/25)
+        kart(c,rigs,x,y,u,t,action=action,spin=math.hypot(844,257)*progress/35)
+'''+s[b:]
+s=s.replace('p = I.clamp((u-.91)/.70)','p = I.clamp((u-.91)/max(.20,shot.duration-.91))')
+s=s.replace('            else:\\n                for j in range(9):\\n                    a=j*2.4\\n                    oval(c,hx+math.cos(a)*(25+15*j),hy+math.sin(a)*(20+11*j),4,6,\"b8eaf0\")','')
+p.write_text(s)
+p=Path('ysh_a.py');s=p.read_text()
+a=s.index('    cuts(\"c03_n1\"');b=s.index('    cuts(\"c03_n2\"',a)
+s=s[:a]+'''    timed(\"c03_n1\", \"ward\", [((1160,774,1.27),\"light\",\"wide\"),
+         ((1150,575,3.05),\"drone\",\"wide\"), ((1500,758,3.45),\"pov\",\"wide\")],
+         [(\"a buzzing drone\",.39),(\"and a giant\",.69)])
+    timed(\"c03_dad1\", \"ward\", [((1450,791,1.83),\"welcome\",\"medium\",True),
+         ((1218,941,4.15),\"newborn\",\"wide\")], [(None,.78)])
+'''+s[b:]
+s=s.replace('if action in {\"light\",\"family\",\"welcome\",\"pov\"}:\\n        S.screen(c, 1545, 610, 213, \"BABY LEO\", \"0\", 94)','''if action in {\"light\",\"family\"}:
+        box(c,1538,602,226,52,\"82a9a8\",5)
+        label(c,\"DELIVERY 03\",1651,635,19,\"edf5e8\")''')
+s=s.replace('max(1,.38+u*.62)','max(1,.38+u*.62)')
+s=s.replace('    if action "'!= "viral":'"\\n        sleep = action == \"out\"','''    if action in {\"alert\",\"sleepers\",\"runner\",\"stare\",\"lullaby\",\"out\"}:
+        line(c,((1175,932),(1175,1098)),\"776177\",6)
+        oval(c,1175,1097,25,6,\"806477\")
+        S.screen(c,1125,873,101,\"ELAPSED\",\"30 h\" if action in {\"runner\",\"stare\",\"lullaby\",\"out\"} else \"12 h\",62)
+    if action "'!= "viral":
+        sleep = action == "out"'"''')
+s=s.replace('    if action in {\"alert\",\"sleepers\",\"runner\"}:\\n        S.screen(c, 1125, 873, 101, \"ELAPSED\",\\n                 \"12 h\" if action in {\"alert\",\"sleepers\",\"gamer\"} else \"30 h\", 62)\\n','')
+p.write_text(s)
+PY
+python3 -m py_compile v2b_sets.py v2b_track.py ysh_a.py ysh_b.py ycast.py ycore.py
+YOUTUBER_TIMELINE=real python3 motionqa.py c03 c04 c05 c06 --workers 4 > out/v2/v2b_real.log 2>&1" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/youtuber
+YOUTUBER_TIMELINE=v2/estimated python3 motionqa.py c03 c04 c05 c06 --strip-dir out/v2/estimated/strips --workers 3 > out/v2/v2b_estimated.log 2>&1' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/youtuber
+tail -15 out/v2/v2b_real.log
+tail -15 out/v2/v2b_estimated.log
+cat out/report_v2a3.txt | head -40
+ffprobe -v error -show_entries format=duration -of csv=p=0 out/audio.wav
+sed -n '173,205p' ../ifn/autoqa.py
+git diff --check -- . | head -20" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+JOB v2a3 — youtuber first-minute polish
+
+The 0:00–0:04 crane starts above the stands and scoreboard, sweeps across the
+maze, and finishes on the platform. The scaffold below the deck foreshortens
+during the descent. Dad, Leo, Mia, the railing, and the button share the deck
+movement. Two field cuts follow Leo's first close-up. The padded maze walls have
+rounded tops, shaded sides, seams, staggered turns, and ground shadows. Adult
+and child pairs travel through the lanes, and the balls rotate at a rate set by
+their travel distance.
+
+On real timing, Dad's grin cuts to Dad and Mia across the button at 0:19.77.
+Leo reacts at 0:21.53 and Mia smiles on the trapdoor at 0:23.60. The 100,000,000
+LED insert runs from 0:25.30 to 0:27.30. Its border, title and count align with
+the same image inside Sam's editor on the cut at 0:27.30.
+
+Dad's shared head overlay uses a continuous brown jaw shape, a dark edge,
+and a small moustache aligned with his mouth. The supplied Downloads image
+was used as a read-only visual reference. Sam's set includes posters, lit
+string lights, bracketed shelves with figurines and hard drives, a 2:00 AM
+clock, cables, the night-city window, a raised bed with a mattress and
+rumpled bedding, a rug, laundry, a pizza box, and cans.
+
+Files changed or generated
+ysh_a.py, ysets.py, ycore.py, ycast.py
+out/c01_sheet.jpg, out/c02_sheet.jpg and their out/real copies
+out/v2/cast_facings.jpg
+out/v2/strips/ and out/v2/estimated/strips/ (QA strips)
+out/v2/v2a3_*.log, out/v2/preview_0_60.mp4, out/report_v2a3.txt
+out/.v2a3_done is the final completion marker.
+
+Commands run
+python3 -m py_compile ycast.py ysets.py ycore.py ysh_a.py
+git diff --check -- .
+python3 ycast.py
+YOUTUBER_TIMELINE=real python3 ycore.py sheets c01 c02 --workers 2
+YOUTUBER_TIMELINE=real python3 motionqa.py c01 c02 --workers 4
+YOUTUBER_TIMELINE=v2/estimated python3 motionqa.py c01 c02 --strip-dir out/v2/estimated/strips --workers 4
+Ran motionqa.py with the same timing and strip paths for c03–c13 in three
+batches with three workers. Regenerated opening strips after the final crane
+projection adjustment. Used Pillow to view the five-frame strips and larger
+379.766667
+def static_check(frames, fps=30, thresh=.6):
+    """frames: PIL images of one shot. Returns (second, mean diff) for 1-s windows that barely move."""
+    import numpy as np
+    small = [np.asarray(f.convert("L").resize((240, 135)), dtype=np.float32) for f in frames]
+    bad = []
+    for s in range(0, max(1, len(small) - fps + 1), fps):
+        win = small[s:s + fps]
+        if len(win) < 2:
+            break
+        d = max(float(np.abs(win[-1] - win[0]).mean()), max(float(np.abs(b - a).mean()) for a, b in zip(win, win[1:])) * len(win) / 4)
+        if d < thresh:
+            bad.append((s / fps, round(d, 2)))
+    return bad
+
+codex
+The first full-frame pass flagged two framing issues in the pit and shortcut shots. I’ve adjusted both cameras and started fresh checks on the real and estimated timelines.
+ succeeded in 20761ms:
+exec
+/bin/bash -lc "cat > /tmp/render_youtuber_v2b.py <<'PY'
+from io import BytesIO
+from multiprocessing import get_context
+from pathlib import Path
+import os
+import subprocess
+import sys
+
+os.environ[\"YOUTUBER_TIMELINE\"]=\"real\"
+sys.path.insert(0,str(Path.cwd()))
+from ycore import FPS,registry,render_frame
+
+def frame_bytes(i):
+    buf=BytesIO()
+    render_frame(i).save(buf,\"JPEG\",quality=93,subsampling=0)
+    return buf.getvalue()
+
+shots=[s for s in registry().shots if s.line[\"ch\"] in {\"c03\",\"c04\",\"c05\",\"c06\"}]
+start,stop=shots[0].start,shots[-1].stop
+out=Path(\"out/v2\")
+part=out/\"preview_c03_c06.partial.mp4\"
+with get_context(\"fork\").Pool(5) as pool:
+    with subprocess.Popen([
+        \"ffmpeg\",\"-v\",\"error\",\"-y\",\"-f\",\"image2pipe\",\"-framerate\",str(FPS),
+        \"-vcodec\",\"mjpeg\",\"-i\",\"pipe:0\",\"-ss\",f\"{start/FPS:.9f}\",\"-i\",\"out/audio.wav\",
+        \"-map\",\"0:v:0\",\"-map\",\"1:a:0\",\"-frames:v\",str(stop-start),
+        \"-t\",f\"{(stop-start)/FPS:.9f}\",\"-c:v\",\"libx264\",\"-threads\",\"4\",\"-preset\",\"veryfast\",
+        \"-crf\",\"18\",\"-pix_fmt\",\"yuv420p\",\"-c:a\",\"aac\",\"-b:a\",\"256k\",
+        \"-movflags\",\"+faststart\",str(part)],stdin=subprocess.PIPE) as ff:
+        for index,data in enumerate(pool.imap(frame_bytes,range(start,stop),chunksize=6)):
+            ff.stdin.write(data)
+            if index%300 == 0:
+                print(f\"{index+1}/{stop-start}\",flush=True)
+        ff.stdin.close()
+        if ff.wait():
+            raise RuntimeError(\"Preview encode failed\")
+part.replace(out/\"preview_c03_c06.mp4\")
+print(f\"Timeline frames [{start}, {stop}) at {FPS} fps\",flush=True)
+PY
+cd longform25/youtuber
+python3 /tmp/render_youtuber_v2b.py > out/v2/v2b_preview.log 2>&1" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/youtuber
+tail -20 out/v2/v2b_real.log; tail -20 out/v2/v2b_estimated.log
+YOUTUBER_TIMELINE=real python3 ycore.py sheets c03 c04 c05 c06 --workers 3 > out/v2/v2b_sheets.log 2>&1
+cp out/real/c0{3,4,5,6}_sheet.jpg out/' in /home/rasul/Desktop/Animations
+ succeeded in 4822ms:
+46 shots 3504 frames {}
+
+exec
+/bin/bash -lc 'cd /home/rasul/Desktop/Animations/longform25/youtuber/out/v2/strips && ls c03*.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c03_dad1_01.jpg
+c03_dad1_02.jpg
+c03_n1_01.jpg
+c03_n1_02.jpg
+c03_n1_03.jpg
+c03_n2_01.jpg
+c03_n2_02.jpg
+c03_n2_03.jpg
+
+ succeeded in 40375ms:
+exec
+/bin/bash -lc 'cd /home/rasul/Desktop/Animations/longform25/youtuber/out/v2/strips && ls c06*.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c06_n1_01.jpg
+c06_n1_02.jpg
+c06_n2_01.jpg
+c06_n2_02.jpg
+c06_n2_03.jpg
+c06_n2_04.jpg
+c06_n2_05.jpg
+c06_n2_06.jpg
+c06_n2_07.jpg
+c06_n3_01.jpg
+c06_n3_02.jpg
+c06_rocco1_01.jpg
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+rg -n 'def apply' ../ifn/camera.py -A15
+tail -20 out/v2/v2b_estimated.log; tail -20 out/v2/v2b_preview.log
+rg -n 'def chest_carrier' storyboard.py -A30
+git diff --stat -- ysh_a.py ysh_b.py ycore.py ycast.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+133:def apply(c, k):
+134-    """Set a cairo context (OW×OH surface) so world drawing lands through camera k."""
+135-    k = clamp_cam(k)
+136-    c.translate(OW / 2, OH / 2)
+137-    if k.get("rot"):
+138-        c.rotate(k["rot"])
+139-    c.scale(k["z"], k["z"])
+140-    c.translate(-k["cx"], -k["cy"])
+141-    return k
+142-
+143-
+144-def world_to_screen(k, x, y):
+145-    k = clamp_cam(k)
+146-    dx, dy = (x - k["cx"]) * k["z"], (y - k["cy"]) * k["z"]
+147-    r = k.get("rot", 0.)
+148-    return OW / 2 + dx * math.cos(r) - dy * math.sin(r), OH / 2 + dx * math.sin(r) + dy * math.cos(r)
+46 shots 4266 frames {}
+1/3504
+301/3504
+601/3504
+61:def chest_carrier(c, x, floor, dad_pose, baby_pose):
+62-    rig = actor(c,"DAD",x,floor,dad_pose)
+63-    for side in (-1, 1):
+64-        line(c, ((x+side*40,floor-265),(x+side*39,floor-227),
+65-                 (x+side*25,floor-161)), "41304a", 15)
+66-        line(c, ((x+side*40,floor-264),(x+side*39,floor-227),
+67-                 (x+side*25,floor-161)), "b48b9a", 8)
+68-    actor(c,"LEO",x+3,floor-136,baby_pose,mode="sit")
+69-    c.move_to(x-35,floor-183)
+70-    c.curve_to(x-13,floor-168,x+17,floor-169,x+38,floor-183)
+71-    c.curve_to(x+34,floor-141,x+19,floor-153,x+12,floor-146)
+72-    c.curve_to(x-10,floor-137,x-32,floor-151,x-35,floor-183)
+73-    c.close_path()
+74-    I.fill_line(c, I.C("956e87"), 3, I.C("4a364d"))
+75-    return rig
+76-
+77-
+78-def c01(c):
+79-    S.maze(c, True)
+80-    dad = reach(A.merge(A.recoil(1), emo="scared"),"DAD",900,T,r=(1017,T-180))
+81-    chest_carrier(c,900,T,dad,baby_pose(0, "scared"))
+82-    actor(c,"MIA",1285,T-13,A.recoil(-1))
+83-    vlog(c,1490,T-102)
+84-    box(c,1485,T-94,11,94,"534561",4)
+85-
+86-
+87-def c02(c):
+88-    S.editing(c)
+89-    rig = seated(c,"SAM",1130,1002,F,A.merge(A.slump(1),look=(.8,.3)))
+90-    bubble(c,"c02_sam1",rig,620,365)
+91-
+ longform25/youtuber/ycast.py |  77 ++++++++----
+ longform25/youtuber/ycore.py |  26 ++--
+ longform25/youtuber/ysh_a.py | 140 +++++++++++++--------
+ longform25/youtuber/ysh_b.py | 286 +++++++++++++++++++++----------------------
+ 4 files changed, 292 insertions(+), 237 deletions(-)
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+python3 - <<'PY'
+from pathlib import Path
+p=Path('ysh_b.py');s=p.read_text()
+s=s.replace('((1320,829,1.21),\"grid\",\"wide\")','((1305,831,1.18),\"grid\",\"wide\")')
+s=s.replace('((1100,939,1.62),\"drive\")','((1100,929,1.66),\"drive\")')
+s=s.replace('((1110,859,1.50),\"shortcut\")','((1094,861,1.13),\"shortcut\")')
+s=s.replace('((1090,906,1.9),\"throw\")','((1205,895,1.55),\"throw\")')
+s=s.replace('return Race.SPEED*u*.80','return Race.TRACKING_SPEED*u*.91')
+s=s.replace('kart(c,rigs,rival,934+bounce(u)','kart(c,rigs,rival,896+bounce(u)')
+s=s.replace('kart(c,rigs,winner,1090+bounce(u)','kart(c,rigs,winner,1131+bounce(u)')
+s=s.replace('kart(c,rigs,1396,1098,u,t)','kart(c,rigs,1396,1139,u,t)')
+s=s.replace('1396 if action==\"grid\" else 1515,943,u,t,rival=True','1396 if action==\"grid\" else 1515,896 if action==\"grid\" else 943,u,t,rival=True')
+s=s.replace('lights=u if action==\"grid\" else None','lights=min(u,1.17) if action==\"grid\" else None')
+s=s.replace('    speed = Race.SPEED\\n    distance = speed*u','    distance = Race.TRACKING_SPEED*u')
+s=s.replace('        y = 1069-257*progress+bounce(u)','        y = 1107-232*progress+bounce(u)')
+s=s.replace('kart(c,rigs,1430+distance,1054+bounce(u)','kart(c,rigs,1406+distance,926+bounce(u)')
+# Keep the full vehicle centered in the drive coverage while the background continues to pan.
+s=s.replace('((1435,916,2.34),\"splash\")','((1435,870,2.52),\"splash\")')
+p.write_text(s)
+p=Path('v2b_track.py');s=p.read_text().replace('SPEED = 280','SPEED = 280\\nTRACKING_SPEED = 188')
+s=s.replace('    for x in range(-600,3700,68):\\n        offset_x = x+pan*.39\\n        tire(c,offset_x,753)\\n        tire(c,offset_x,738)\\n        if x%5 == 0:\\n            line(c,((offset_x,732),(offset_x,577)),\"4d6170\",5)\\n            poly(c,((offset_x,578),(offset_x+56,590),(offset_x,610)),\"e7786d\")','''    for x in range(-620,3700,340):
+        flag_x = x+pan*.73
+        line(c,((flag_x,735),(flag_x,608)),\"4d6170\",5)
+        poly(c,((flag_x,609),(flag_x+56,621),(flag_x,641)),\"e7786d\")
+    for x in range(-600,3700,68):
+        offset_x = x+pan*.39
+        tire(c,offset_x,753)
+        tire(c,offset_x,738)''')
+p.write_text(s)
+p=Path('ysh_a.py');s=p.read_text()
+s=s.replace('if action in {\"pov\",\"welcome\",\"family\"}:', 'if action in {\"light\",\"pov\",\"welcome\",\"family\"}:')
+s=s.replace('if action in {\"light\",\"family\",\"welcome\",\"pov\"}:\\n        pose', 'if action in {\"light\",\"family\",\"welcome\",\"pov\",\"newborn\",\"gaaa\"}:\\n        pose')
+s=s.replace('        box(c,x+97,y-15,72,21,\"e7b8c9\",6)\\n        line(c,((x+104,y-13),(x+104,y+3)),\"fae4e9\",3)','''        V.newborn_quilt(c,x,y)''')
+s=s.replace('((1495,748,3.45),\"pov\"),','((1515,711,4.27),\"pov\"),')
+# Start the bed reaction on a down-dimmed set after the crowd goes quiet.
+s=s.replace('    if action == \"viral\":','    if action == \"viral\":',1)
+p.write_text(s)
+p=Path('v2b_sets.py');s=p.read_text();a=s.index('\\ndef drone(')
+s=s[:a]+'''
+
+def newborn_quilt(c,x,y):
+    c.move_to(x+102,y-40)
+    c.curve_to(x+121,y-42,x+163,y-39,x+178,y-34)
+    c.curve_to(x+185,y-24,x+183,y-9,x+175,y-6)
+    c.line_to(x+105,y-5)
+    c.curve_to(x+99,y-7,x+98,y-33,x+102,y-40)
+    c.close_path()
+    I.fill_line(c,I.C(\"dfa8c2\"),2,I.C(\"a67494\"))
+    line(c,((x+109,y-39),(x+109,y-7)),\"ffe1e9\",4)
+    for px in (x+128,x+151,x+172):
+        line(c,((px,y-36),(px-4,y-10)),\"eec6d8\",2)
+'''+s[a:];p.write_text(s)
+PY
+YOUTUBER_TIMELINE=real python3 motionqa.py c03 c04 c05 c06 --workers 4 > out/v2/v2b_real.log 2>&1" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd /home/rasul/Desktop/Animations/longform25/youtuber/out/v2/strips && ls c04*.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c04_dad2_01.jpg
+c04_n1_01.jpg
+c04_n1_02.jpg
+c04_n1_03.jpg
+c04_n1_04.jpg
+c04_n2_01.jpg
+c04_n2_02.jpg
+c04_n2_03.jpg
+c04_n2_04.jpg
+c04_n2_05.jpg
+
+exec
+/bin/bash -lc 'cd /home/rasul/Desktop/Animations/longform25/youtuber/out/v2/strips && ls c05*.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c05_dad3_01.jpg
+c05_n1_01.jpg
+c05_n1_02.jpg
+c05_n1_03.jpg
+c05_n2_01.jpg
+c05_n2_02.jpg
+c05_n2_03.jpg
+c05_n2_04.jpg
+c05_n2_05.jpg
+c05_n2_06.jpg
+c05_n2_07.jpg
+c05_n3_01.jpg
+c05_n3_02.jpg
+c05_n3_03.jpg
+c05_n3_04.jpg
+c05_n3_05.jpg
+
+ succeeded in 28872ms:
+exec
+/bin/bash -lc "cd longform25/youtuber
+tail -18 out/v2/v2b_real.log; tail -8 out/v2/v2b_preview.log
+python3 - <<'PY'
+from pathlib import Path
+p=Path('ysh_a.py');s=p.read_text()
+a=s.index('    if action in {\"alert\",\"sleepers\",\"runner\",\"stare\",\"lullaby\",\"out\"}:')
+b=s.index('    if action "'!= "viral":'"',a)
+s=s[:a]+s[b:]
+a=s.index('    if action in {\"announce\",\"crowd\",\"alert\",\"stare\",\"lullaby\",\"prize\"}:')
+s=s[:a]+'''    if action "'!= "viral":
+        line(c,((1217,895),(1217,1042)),"776177",6)
+        oval(c,1217,1042,20,5,"806477")
+        hours = "30 h" if action in {"runner","stare","lullaby","out"} else "12 h" if action in {"alert","sleepers","gamer"} else "00 h"
+        S.screen(c,1168,833,98,"ELAPSED",hours,62)
+'"'''+s[a:]
+s=s.replace('{\"announce\",\"crowd\",\"alert\",\"stare\",\"lullaby\",\"prize\"}:', '{\"announce\",\"crowd\",\"alert\",\"stare\",\"lullaby\",\"prize\",\"runner\",\"sleepers\",\"out\"}:')
+p.write_text(s)
+p=Path('v2b_sets.py');s=p.read_text();s=s.replace('            box(c,x,y-234,322,97 if y==840 and j==2 else 226,\"463d65\",8)\\n            box(c,x+8,y-225,306,31,\"362d4c\",4)\\n            label(c,title,x+161,y-201,18,\"f8dcbf\")\\n            if y==840 and j==2:\\n                continue','''            if y==840 and j==2:
+                box(c,x+9,y-225,104,31,\"362d4c\",4)
+                label(c,title,x+61,y-203,15,\"f8dcbf\")
+                continue
+            box(c,x,y-234,322,226,\"463d65\",8)
+            box(c,x+8,y-225,306,31,\"362d4c\",4)
+            label(c,title,x+161,y-201,18,\"f8dcbf\")''')
+p.write_text(s)
+PY
+YOUTUBER_TIMELINE=real python3 motionqa.py c03 c04 c05 c06 --workers 4 > out/v2/v2b_real.log 2>&1" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/youtuber
+YOUTUBER_TIMELINE=v2/estimated python3 motionqa.py c03 c04 c05 c06 --strip-dir out/v2/estimated/strips --workers 3 > out/v2/v2b_estimated.log 2>&1' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd /home/rasul/Desktop/Animations/longform25/youtuber/out/v2/estimated/strips && ls c03*.jpg c04*.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c03_dad1_01.jpg
+c03_dad1_02.jpg
+c03_n1_01.jpg
+c03_n1_02.jpg
+c03_n1_03.jpg
+c03_n2_01.jpg
+c03_n2_02.jpg
+c03_n2_03.jpg
+c04_dad2_01.jpg
+c04_n1_01.jpg
+c04_n1_02.jpg
+c04_n1_03.jpg
+c04_n1_04.jpg
+c04_n2_01.jpg
+c04_n2_02.jpg
+c04_n2_03.jpg
+c04_n2_04.jpg
+c04_n2_05.jpg
+
+ succeeded in 112302ms:
+exec
+/bin/bash -lc 'cd longform25/youtuber
+tail -15 out/v2/v2b_real.log; tail -15 out/v2/v2b_estimated.log; tail -5 out/v2/v2b_preview.log
+ffprobe -v error -show_entries stream=duration,nb_frames -of csv=p=0 out/v2/preview_c03_c06.mp4' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+2401/3504
+2701/3504
+3001/3504
+3301/3504
+Timeline frames [1687, 5191) at 30 fps
+116.800000,3504
+116.138000,5445
+
+ succeeded in 27417ms:
+46 shots 3504 frames {}
+601/3504
+901/3504
+1201/3504
+1501/3504
+1801/3504
+2101/3504
+2401/3504
+2701/3504
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('/tmp/render_youtuber_v2b.py');s=p.read_text()
+s=s.replace('part=out/\"preview_c03_c06.partial.mp4\"','part=out/\"preview_c03_c06.partial.mp4\"\\nsilent=Path(\"/tmp/youtuber_v2b_video.mp4\")')
+a=s.index('        \"-vcodec\",\"mjpeg\"'); b=s.index(' as ff:',a)
+s=s[:a]+'''        \"-vcodec\",\"mjpeg\",\"-i\",\"pipe:0\",\"-an\",\"-c:v\",\"libx264\",\"-threads\",\"4\",
+        \"-preset\",\"veryfast\",\"-crf\",\"18\",\"-pix_fmt\",\"yuv420p\",str(silent)],
+        stdin=subprocess.PIPE)'''+s[b:]
+s=s.replace('part.replace(out/\"preview_c03_c06.mp4\")','''subprocess.run([\"ffmpeg\",\"-v\",\"error\",\"-y\",\"-i\",str(silent),
+                \"-ss\",f\"{start/FPS:.9f}\",\"-i\",\"out/audio.wav\",
+                \"-map\",\"0:v:0\",\"-map\",\"1:a:0\",\"-t\",f\"{(stop-start)/FPS:.9f}\",
+                \"-c:v\",\"copy\",\"-c:a\",\"aac\",\"-b:a\",\"256k\",\"-movflags\",\"+faststart\",str(part)],
+               check=True)
+part.replace(out/\"preview_c03_c06.mp4\")''')
+p.write_text(s)
+PY
+cd longform25/youtuber
+python3 /tmp/render_youtuber_v2b.py > out/v2/v2b_preview.log 2>&1" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/youtuber
+cat out/v2/v2b_real.log; tail -12 out/v2/v2b_estimated.log
+YOUTUBER_TIMELINE=real python3 ycore.py sheets c03 c04 c05 c06 --workers 3 > out/v2/v2b_sheets.log 2>&1 && cp out/real/c0{3,4,5,6}_sheet.jpg out/' in /home/rasul/Desktop/Animations
+ succeeded in 5254ms:
+46 shots 3504 frames {}
+
+exec
+/bin/bash -lc 'cd /home/rasul/Desktop/Animations/longform25/youtuber/out/v2/strips && ls c06*.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c06_n1_01.jpg
+c06_n1_02.jpg
+c06_n2_01.jpg
+c06_n2_02.jpg
+c06_n2_03.jpg
+c06_n2_04.jpg
+c06_n2_05.jpg
+c06_n2_06.jpg
+c06_n2_07.jpg
+c06_n3_01.jpg
+c06_n3_02.jpg
+c06_rocco1_01.jpg
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+cat out/v2/v2b_estimated.log; tail -4 out/v2/v2b_preview.log; cat out/v2/v2b_sheets.log
+cmp ysh_a_pre_v2b.py ysh_a.py >/dev/null; git diff --check -- ysh_a.py ysh_b.py ycast.py ycore.py
+stat -c '%y %n' out/v2/{strips,estimated/strips}/c04_n2_01.jpg" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+1/3504
+301/3504
+c03 8 shots 8 frames {}
+c04 10 shots 10 frames {}
+c05 16 shots 16 frames {}
+c06 12 shots 12 frames {}
+2026-12-11 18:38:53.117752333 +0400 out/v2/strips/c04_n2_01.jpg
+2026-12-11 18:39:04.807817929 +0400 out/v2/estimated/strips/c04_n2_01.jpg
+
+ succeeded in 44139ms:
+codex
+Both timing passes are clean across 46 shots each. The full-resolution preview is rendering now. I’ll verify that the existing audio spans the entire chapter cut.
+exec
+/bin/bash -lc 'cd /home/rasul/Desktop/Animations/longform25/youtuber/out/v2/estimated/strips && ls c05*.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c05_dad3_01.jpg
+c05_n1_01.jpg
+c05_n1_02.jpg
+c05_n1_03.jpg
+c05_n2_01.jpg
+c05_n2_02.jpg
+c05_n2_03.jpg
+c05_n2_04.jpg
+c05_n2_05.jpg
+c05_n2_06.jpg
+c05_n2_07.jpg
+c05_n3_01.jpg
+c05_n3_02.jpg
+c05_n3_03.jpg
+c05_n3_04.jpg
+c05_n3_05.jpg
+
+exec
+/bin/bash -lc 'cd /home/rasul/Desktop/Animations/longform25/youtuber/out/v2/estimated/strips && ls c06*.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c06_n1_01.jpg
+c06_n1_02.jpg
+c06_n2_01.jpg
+c06_n2_02.jpg
+c06_n2_03.jpg
+c06_n2_04.jpg
+c06_n2_05.jpg
+c06_n2_06.jpg
+c06_n2_07.jpg
+c06_n3_01.jpg
+c06_n3_02.jpg
+c06_rocco1_01.jpg
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+rg -n 'ROCCO|glasses' ycast.py
+tail -10 out/v2/v2b_preview.log
+cat out/v2/v2b_{real,estimated}.log
+stat -c '%s %y' out/v2/preview_c03_c06.mp4
+git status --short -- . | head -35" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+22:    "ROCCO": I.Ch("ROCCO", "f78131", pants="eb682e"),
+24:HEIGHT = dict(LEO=143, DAD=380, MOM=355, MIA=264, SAM=372, TOM=366, ROCCO=378)
+153:    elif who == "ROCCO":
+186:        color = {"DAD":"c4497d","MOM":"e9d5d9","ROCCO":"e68449"}[who]
+1/3504
+301/3504
+601/3504
+901/3504
+1201/3504
+1501/3504
+46 shots 3504 frames {}
+46 shots 4266 frames {}
+46797100 2026-12-11 18:39:02.109802790 +0400
+ M NOTES.md
+ M codex_v2a3_try1.log
+ M ycast.py
+ M ycore.py
+ M ysets.py
+ M ysh_a.py
+ M ysh_b.py
+?? chain.status
+?? codex_v2b_try1.log
+?? run_v2a3.status
+?? v2b_sets.py
+?? v2b_track.py
+?? ysh_a_pre_v2b.py
+?? ysh_b_pre_v2b.py
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+sed -n '148,174p' ycast.py
+python3 - <<'PY'
+import json
+for path in ['out/real/global.json','out/v2/estimated/global.json','out/global.json']:
+ d=json.load(open(path)); print(path,d['mode'],[round(x['t0'],3) for x in d['lines'] if x['id'] in ['c03_n1','c07_n1']])
+PY
+ffprobe -v error -show_entries stream=codec_name,duration,sample_rate -of csv=p=0 out/audio.wav" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+        c.restore()
+    elif who == "MOM":
+        side = -1 if turn >= 0 else 1
+        stroke(c, (side*.76, -.54), [(side*1.11,-.30,side*1.11,.53,side*1.04,.85)], "584038", .25)
+        stroke(c, (side*.88, -.45), [(side*1.06,-.19,side*1.02,.34,side*1.07,.66)], "8b6050", .04)
+    elif who == "ROCCO":
+        ey = -.093 + abs(turn)*.042
+        lenses = []
+        for side in (-1,1):
+            angle = turn*.93 + side*.35
+            if abs(angle) < math.pi/2 and abs(yaw) < 1.94:
+                lenses.append((side,.95*math.sin(angle),.272*math.cos(angle)))
+        for side, ex, rx in lenses:
+            K.line(c, ((side*.97,ey-.10),(ex+side*rx,ey-.025)), "504662", .045)
+        if len(lenses)==2:
+            (_,left,lr),(_,right,rr)=lenses
+            stroke(c,(left+lr,ey-.015),
+                   [(left+lr+.05,ey-.085,right-rr-.05,ey-.085,right-rr,ey-.015)],
+                   "685778",.061)
+        for _,ex,rx in lenses:
+            I.ell(c,ex,ey,max(.035,rx),.319)
+            c.set_source_rgb(*I.C("665778"))
+            c.set_line_width(.064)
+            c.stroke()
+    elif who in ("SAM", "TOM"):
+        ear = .99*math.cos(yaw)
+        offset = -.56*math.sin(yaw)
+out/real/global.json real [56.221, 173.033]
+out/v2/estimated/global.json fake [74.865, 217.058]
+out/global.json real [56.221, 173.033]
+pcm_s16le,48000,379.766667
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+python3 - <<'PY'
+import os
+from pathlib import Path
+from PIL import Image
+for timing, folder in [('real','out/v2/strips'),('v2/estimated','out/v2/estimated/strips')]:
+ os.environ['YOUTUBER_TIMELINE']=timing
+ from ycore import Registry
+ import json
+ import ysh_a,ysh_b,ysh_c
+ r=Registry(json.load(open(Path('out')/timing/'global.json')))
+ for mod in (ysh_a,ysh_b,ysh_c): mod.register(r)
+ shots=[s for s in r.shots if s.line['ch'] in ('c03','c04','c05','c06')]
+ for s in shots:
+  with Image.open(Path(folder)/f'{s.id}.jpg') as im:
+   assert im.size==(1920,216),(s.id,im.size)
+   im.verify()
+ print(timing,len(shots),sum(s.stop-s.start for s in shots),shots[0].start,shots[-1].stop)
+for n in range(3,7):
+ with Image.open(f'out/c{n:02}_sheet.jpg') as im:
+  assert im.width == 1600
+  im.verify()
+PY
+git diff --check -- ysh_a.py ysh_b.py ycast.py ycore.py
+tail -5 out/v2/v2b_preview.log" in /home/rasul/Desktop/Animations
+ succeeded in 227ms:
+real 46 3504 1687 5191
+v2/estimated 46 4266 2246 6512
+901/3504
+1201/3504
+1501/3504
+1801/3504
+2101/3504
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+cat > out/report_v2b.txt <<'EOF'
+JOB v2b — youtuber chapters c03–c06
+
+c03: Mom is on the left in the hospital bed, Leo is in the center bassinet,
+and Dad is on the right filming leftward. The wide and insert shots retain
+the same axis. Added the bed rails, clinic cabinets, flowers, window,
+bassinet quilt and animated drone rotors. Leo stays in the yellow onesie.
+
+c04: Set the adults in perspective rows of quilted beds and added staff
+with tripods, the elapsed clock on a stand and foreground prize bedding.
+Kept the tight Leo and runner reactions, lullaby and the runner settling
+onto her pillow.
+
+c05: Added two tiers of lit storefronts with shelf displays, a glass
+balcony, escalator, benches and planters. Kept the point-and-reveal sequence
+for the fountain, teddy and elevator. The ball pit has a padded lip, safety
+nets, staff and slide. Contestants descend and paddle through the ball
+field. Leo crosses the pit on hands and knees and carries out the gold key.
+
+c06: Added a track with separate depth planes for stands, barriers and
+track paint. The finish stripe and gantry use world coordinates and remain
+aligned while both karts cross in separate lanes. Wheel phase is proportional
+to distance traveled. The family kart has three separate positions, with
+a steering wheel for Dad, balloon bucket for Mom, and harness for Leo.
+The close coverage shows Rocco's glasses and Dad's beard under their helmets.
+The overhead cut shows Rocco taking the left bend. The following cuts show
+Leo pointing right, the family kart striking the tire barrier, the wind-up,
+balloon flight and wet Rocco, the finish result, podium and Mia at the fence.
+
+Files changed or created
+ysh_a.py, ysh_b.py, ycast.py, ycore.py, v2b_sets.py, v2b_track.py
+ysh_a_pre_v2b.py, ysh_b_pre_v2b.py (pre-edit backups)
+out/c03_sheet.jpg through out/c06_sheet.jpg and their out/real copies
+out/v2/strips/c03_*.jpg through c06_*.jpg (real timing)
+out/v2/estimated/strips/c03_*.jpg through c06_*.jpg (estimated timing)
+out/v2/v2b_{real,estimated,sheets,preview}.log
+out/v2/preview_c03_c06.mp4 and this report
+
+Commands and results
+python3 -m py_compile v2b_sets.py v2b_track.py ysh_a.py ysh_b.py ycast.py ycore.py
+git diff --check -- ysh_a.py ysh_b.py ycast.py ycore.py
+YOUTUBER_TIMELINE=real python3 ycore.py sheets c03 c04 c05 c06 --workers 3
+YOUTUBER_TIMELINE=real python3 motionqa.py c03 c04 c05 c06 --workers 4
+YOUTUBER_TIMELINE=v2/estimated python3 motionqa.py c03 c04 c05 c06 --strip-dir out/v2/estimated/strips --workers 3
+Real timing: 46 shots, 3,504 frames, zero findings.
+Estimated timing: 46 shots, 4,266 frames, zero findings.
+motionqa.py ran autoqa on each frame, static_check on each shot, and
+compared frame pairs for instrumented motion checks. Used Pillow to
+verify the dimensions and readability of each 1,920 x 216 JPEG strip
+and the four sheets.
+
+Visual review
+Viewed the five samples in all 46 full-width strips on each timing.
+Reviewed the left-to-right ward layout, bedside and mattress contact,
+all three mall reveals, seated and crawling Leo, Rocco's glasses in
+tight and wide race coverage, the wheel and line motion in the tracking
+cuts, the tire breach, balloon arc and splash, the finish crossings, and
+Mia's final shot. Visual review used sampled frames rather than a
+continuous listening and playback pass.
+EOF
+tail -5 out/v2/v2b_preview.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+2101/3504
+2401/3504
+2701/3504
+3001/3504
+3301/3504
+
+ succeeded in 104355ms:
+exec
+/bin/bash -lc "cd longform25/youtuber
+ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,duration,nb_frames -of compact out/v2/preview_c03_c06.mp4
+ffmpeg -v error -xerror -i out/v2/preview_c03_c06.mp4 -f null -
+python3 - <<'PY'
+import subprocess
+import numpy as np
+for time in (0.5,59.0,115.7):
+ def audio(path,start):
+  return np.frombuffer(subprocess.check_output([\"ffmpeg\",\"-v\",\"error\",\"-ss\",str(start),\"-i\",path,\"-vn\",\"-t\",\"0.7\",\"-ac\",\"1\",\"-ar\",\"8000\",\"-f\",\"f32le\",\"-\"]),dtype=np.float32)
+ a=audio(\"out/audio.wav\",1687/30+time)
+ b=audio(\"out/v2/preview_c03_c06.mp4\",time)
+ score=np.corrcoef(a,b)[0,1]
+ print(f\"{time:5.1f}s audio correlation {score:.5f}\")
+ assert score>.97
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 5143ms:
+stream|codec_name=h264|width=1920|height=1080|avg_frame_rate=30/1|duration=116.800000|nb_frames=3504
+stream|codec_name=aac|avg_frame_rate=0/0|duration=116.800000|nb_frames=5476
+  0.5s audio correlation 1.00000
+ 59.0s audio correlation 1.00000
+115.7s audio correlation 1.00000
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+cat >> out/report_v2b.txt <<'EOF'
+
+Preview verification
+Rendered frames [1687, 5191) with ycore.render_frame in real timing;
+encoded with FFmpeg H.264 and muxed the 116.800-second range of
+out/audio.wav starting at frame 1687 (56.233333 seconds).
+ffprobe confirmed 1920 x 1080 at 30 fps, 3,504 frames, and matching
+116.800-second video and AAC audio durations.
+ffmpeg -v error -xerror -i out/v2/preview_c03_c06.mp4 -f null -
+decoded cleanly. Decoded audio matched the source excerpt at 0.5, 59
+and 115.7 seconds (waveform correlations rounded to 1.00000).
+EOF
+touch out/.v2b_done" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+Rebuilt c03–c06 and created `out/.v2b_done`. The race now uses separate lanes, a fixed finish stripe, and tracking shots where the stands, tire walls, and track paint scroll at different rates.
+
+AutoQA, static, and motion checks returned zero findings across 3,504 real-timing frames and 4,266 estimated-timing frames. I reviewed all 46 five-frame strips on each timing. Visual review used sampled frames. The full 116.8-second preview decoded cleanly, and audio checks matched the existing mix.
+
+- [1080p preview](/home/rasul/Desktop/Animations/longform25/youtuber/out/v2/preview_c03_c06.mp4)
+- Chapter sheets [c03](/home/rasul/Desktop/Animations/longform25/youtuber/out/c03_sheet.jpg), [c04](/home/rasul/Desktop/Animations/longform25/youtuber/out/c04_sheet.jpg), [c05](/home/rasul/Desktop/Animations/longform25/youtuber/out/c05_sheet.jpg), [c06](/home/rasul/Desktop/Animations/longform25/youtuber/out/c06_sheet.jpg)
+- [Report with changed files, backups, and commands](/home/rasul/Desktop/Animations/longform25/youtuber/out/report_v2b.txt)
+tokens used
+184.272
+Rebuilt c03–c06 and created `out/.v2b_done`. The race now uses separate lanes, a fixed finish stripe, and tracking shots where the stands, tire walls, and track paint scroll at different rates.
+
+AutoQA, static, and motion checks returned zero findings across 3,504 real-timing frames and 4,266 estimated-timing frames. I reviewed all 46 five-frame strips on each timing. Visual review used sampled frames. The full 116.8-second preview decoded cleanly, and audio checks matched the existing mix.
+
+- [1080p preview](/home/rasul/Desktop/Animations/longform25/youtuber/out/v2/preview_c03_c06.mp4)
+- Chapter sheets [c03](/home/rasul/Desktop/Animations/longform25/youtuber/out/c03_sheet.jpg), [c04](/home/rasul/Desktop/Animations/longform25/youtuber/out/c04_sheet.jpg), [c05](/home/rasul/Desktop/Animations/longform25/youtuber/out/c05_sheet.jpg), [c06](/home/rasul/Desktop/Animations/longform25/youtuber/out/c06_sheet.jpg)
+- [Report with changed files, backups, and commands](/home/rasul/Desktop/Animations/longform25/youtuber/out/report_v2b.txt)

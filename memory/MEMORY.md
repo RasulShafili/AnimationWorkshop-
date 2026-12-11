@@ -69,5 +69,5 @@
 - [No low hand motion](no-low-hand-motion.md) — never both hands together low in front (groin), esp. moving; autoqa HANDS_LOW
 - [Arm pose check](arm-pose-check.md) — owner caught broken crossed/clap arms; check poses LARGE on both facings before showing
 - [Money long video](money-project.md) — "Money Doubled Every Day" FINISHED 2026-12-10 (10:14) + Short, package YouTube_uzun_videolar/money
-- [YouTuber baby video](youtuber-project.md) — v1 rejected (errors everywhere); v2 rework of ALL chapters for 2026-12-12 evening, no rush; NOTES.md in longform25/youtuber
+- [YouTuber baby video](youtuber-project.md) — v2 FINISHED 2026-12-12 00:06 (6:20) + Short, package YouTube_uzun_videolar/youtuber (v1 in v1_old); owner review pending
 - [Owner error list (youtuber)](owner-error-list-youtuber.md) — v1 rejected: flat empty first 60 s, hair horns, floating beard, motion bugs (finish line moves with karts, heads detach, paper text slides); QA motion strips, show 60 s first

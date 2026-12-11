@@ -2092,3 +2092,1157 @@ longform25/ifn/sets_kit.py:78:def oval(c, x, y, rx, ry, color):
 
 codex
 The current crane mostly pushes in, and the maze walls read as isolated blocks. I’m changing the opening to travel from the stands across the lanes to the platform, and using the beard reference for the jawline and moustache.
+exec
+/bin/bash -lc "cd longform25/youtuber
+python3 - <<'PY'
+from pathlib import Path
+p=Path('ysh_a.py')
+s=p.read_text().replace('    timed(\"c01_n1\", \"maze\", [','''    def from_start(lid, seconds):
+        line = r.lines[lid]
+        stop = r.lines[r.line_order[r.line_order.index(lid)+1]][\"t0\"]
+        start = 0 if lid == \"c01_n1\" else line[\"t0\"]
+        return seconds / (stop-start)
+
+    timed(\"c01_n1\", \"maze\", [''').replace('((1165,743,.99),\"tilt\",\"wide\")],\\n        [(\"tower\",.29,-.20),(\"in the middle\",.52,.52)])','''((1190,1020,1.14),\"tilt\",\"wide\")],
+        [(None,from_start(\"c01_n1\",4)),(None,from_start(\"c01_n1\",5.35))])''').replace('        ((930,493,3.93),\"shock\",\"wide\"), ((1220,348,3.02),\"counter\",\"wide\")],\\n        [(\"and break\",.23,.22),(\"you\\'re the only\",.49,.65),(\"you were the guy\",.77,-.45)])','''        ((1095,645,2.04),\"two_shot\",\"wide\"), ((903,563,10.8),\"shock\",\"wide\"),
+        ((1305,608,3.75),\"mia_smile\",\"wide\"), ((1200,355,3.02),\"counter\",\"wide\")],
+        [(None,.18),(None,.35),(None,.50),(None,.68),
+         (None,1-from_start(\"c01_n3\",2))])''')
+s=s.replace('((1310,655,2.28),\"trap\",\"wide\")','((1335,662,2.54),\"trap\",\"wide\")')
+s=s.replace('    wide = action in {\"crane\",\"tilt\",\"pool\"}','    wide = action in {\"crane\",\"tilt\",\"pool\"}\\n    field_time = t')
+s=s.replace('        floor = (839, 1043, 1286)[row]','        floor = S.HOOK_LANES[row]').replace('        for j in range(5):\\n            speed = 68+row*13\\n            distance = u*speed','''        for j in range(3 if row < 2 else 2):
+            speed = 62+row*9
+            distance = field_time*speed''').replace('                x=93+j*465+43*member+distance\\n                if row==2 and 720<x<1700:\\n                    continue','''                origin = (55, 477, 1600)[j] if row < 2 else (35, 1660)[j]
+                x=origin+49*member+distance''').replace('        x,y,r,speed = ((460,840,25,90),(1732,1040,33,77),(285,1282,47,109))[row]\\n        roller(c,x+speed*u,y-r,r,speed*u/r)','''        x,r,speed = ((890,35,74),(1265,42,82),(335,50,65))[row]
+        travel = speed*field_time
+        roller(c,x+travel,floor-r,r,travel/r)''')
+s=s.replace('    S.hook_floor(c, draw_lane)','    S.hook_floor(c, draw_lane if wide else S.no_lane_actors)')
+s=s.replace('        value=f\"{count:,}\"','        value=\"100,000,000\" if action == \"counter\" else f\"{count:,}\"')
+s=s.replace('{\"crane\",\"trap\",\"tilt\"}','{\"crane\",\"trap\",\"two_shot\",\"mia_smile\"}').replace('        rigs[\"MIA\"]=B.actor(c,\"MIA\",x,floor,pose)','''        if action == \"mia_smile\":
+            pose = face(t,u,relaxed(-1),\"smile\",\"happy\",seed=6,mouth=0)
+            pose.update(look=(-.52+.42*I.clamp(u/1.2),-.12),
+                        braid_swing=.044*math.sin(u*3.2))
+        rigs[\"MIA\"]=B.actor(c,\"MIA\",x,floor,pose)''',1)
+s=s.replace('{\"crane\",\"baby\",\"button\",\"dad\",\"shock\",\"tilt\"}','{\"crane\",\"baby\",\"button\",\"dad\",\"shock\",\"two_shot\"}').replace('        if action==\"shock\":\\n            dad.update(face_yaw=.92)','''        if action==\"shock\":
+            dad.update(face_yaw=.92)
+        if action==\"two_shot\":
+            dad.update(face_yaw=.72,look=(.8,.18))''')
+s=s.replace('seed=4,change=1.14, mouth=0','seed=4,change=.56, mouth=0')
+s=s.replace('        rig=B.chest_carrier(c,x,floor,dad,leo)','''        rig=B.chest_carrier(c,x,floor,dad,leo)
+        if action == \"two_shot\":
+            # The pedestal is nearer this camera than both faces.
+            S.hook_button(c)''')
+p.write_text(s)
+p=Path('ycore.py')
+s=p.read_text().replace('                phrase = phrase.split()','                phrase = phrase.split() if phrase else None').replace('                              if tokens[i:i+len(phrase)] == phrase), None)','                              if phrase and tokens[i:i+len(phrase)] == phrase), None)')
+a=s.index('        progress = I.clamp(u / shot.duration)\\n',s.index('if shot.line[\"ch\"] == \"c01\"'))
+b=s.index('    elif shot.action',a)
+s=s[:a]+'''        p = I.clamp(u / shot.duration)
+        # Start high on the scoreboard, travel down and across the maze,
+        # then settle on the deck as the scaffold enters the foreground.
+        camera.update(cx=1250-133*p+110*math.sin(math.pi*p),
+                      cy=459+185*p+300*math.sin(math.pi*p)**2,
+                      z=1.22+.39*p-.30*math.sin(math.pi*p),rot=0)
+'''+s[b:]
+a=s.index('    if shot.action==\"match\":')
+b=s.index('    camera = CM.clamp_cam',a)
+s=s[:a]+'''    if shot.action==\"match\":
+        f=I.clamp(u/shot.duration)
+        ease=f*f*(3-2*f)
+        camera.update(cx=915+75*ease, cy=710+51*ease,
+                      z=6.05-3.60*(.30*f+.70*ease))
+'''+s[b:]
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/youtuber
+python3 - <<'PY'
+from pathlib import Path
+p=Path('ysh_a.py')
+s=p.read_text().replace('    S.hook_floor(c, draw_lane if wide else S.no_lane_actors)','    S.hook_floor(c, draw_lane if wide else None)').replace('        if action == \"two_shot\":\\n            # The pedestal is nearer this camera than both faces.\\n            S.hook_button(c)\\n','')
+p.write_text(s)
+p=Path('ysets.py')
+s=p.read_text().replace('import random\\n','import random\\n\\nimport cairo\\n')
+a=s.index('def hook_floor(')
+b=s.index('    oval(c,1210,1190',a)
+s=s[:a]+'''HOOK_LANES = (870, 1083, 1298)
+FOAM = (
+    (\"75acd2\", \"4b749d\", \"304d72\"),
+    (\"c991c3\", \"956290\", \"634667\"),
+    (\"e8a1a6\", \"b77082\", \"814f66\"),
+    (\"f2c080\", \"ad7c57\", \"785344\"),
+)
+
+
+def foam_wall(c, x, ground, width, height, palette):
+    light, mid, dark = palette
+    top = ground-height
+    # The wall has a thick top and a rounded front shoulder. Its base and
+    # directional shadow share the footprint on the lane floor.
+    poly(c,((x+15,ground-24),(x+width+57,ground-27),
+            (x+width+142,ground+35),(x+86,ground+40),(x,ground)), \"365e59\")
+    poly(c,((x+width-12,top+15),(x+width+52,top-21),
+            (x+width+52,ground-34),(x+width-12,ground-2)), dark)
+    I.rrect(c,x,top,width,height,18)
+    face=cairo.LinearGradient(0,top,0,ground)
+    for stop,color in ((0,light),(.21,mid),(.84,mid),(1,dark)):
+        face.add_color_stop_rgb(stop,*I.C(color))
+    c.set_source(face)
+    c.fill()
+    c.move_to(x+5,top+12)
+    c.curve_to(x+11,top+2,x+42,top-32,x+63,top-35)
+    c.line_to(x+width+24,top-35)
+    c.curve_to(x+width+63,top-35,x+width+61,top-23,x+width+49,top-14)
+    c.line_to(x+width-5,top+22)
+    c.curve_to(x+width-18,top+13,x+18,top+13,x+5,top+12)
+    c.close_path()
+    I.fill_line(c,I.C(light),2,I.C(mid))
+    for seam in range(78,int(width)-24,78):
+        c.move_to(x+seam+49,top-34)
+        c.curve_to(x+seam+36,top-22,x+seam+11,top-6,x+seam,top+14)
+        c.line_to(x+seam,ground-9)
+        c.set_line_width(2.5)
+        c.set_source_rgb(*I.C(dark))
+        c.stroke()
+    line(c,((x+15,ground-12),(x+width-15,ground-12)),dark,3)
+
+
+def hook_floor(c, draw_lane=None):
+    from ysh_c import scaffold
+
+    for row, floor in enumerate(HOOK_LANES):
+        ground = floor-82
+        # Stagger the cross-aisles so adjacent corridors have alternating
+        # entrances. Foreground walls occlude the lane behind them.
+        spans = (
+            ((-70,620),(705,485),(1314,395),(1870,550)),
+            ((-72,415),(495,489),(1112,599),(1850,590)),
+            ((-75,360),(397,305),(1695,298),(2117,307)),
+        )[row]
+        poly(c,((0,ground-17),(W,ground-17),(W,floor+29),(0,floor+29)),
+             (\"5e8980\",\"689287\",\"6b9689\")[row])
+        for col,(x,width) in enumerate(spans):
+            foam_wall(c,x,ground,width,150+row*15,FOAM[(col+2*row)%len(FOAM)])
+        if draw_lane is not None:
+            draw_lane(row)
+'''+s[b:]
+# Physically placed furnishings and articulated bedding shared by all room framings.
+a=s.index('    cot(c,414,912',s.index('def edit_room('))
+b=s.index('    if view == \"side\":',a)
+s=s[:a]+'''    # Duvet, sheet and pillow sit on the raised mattress and timber frame.
+    oval(c,661,1091,308,31,\"51445d\")
+    for x in (425,830,907):
+        box(c,x,969,19,111,\"382f48\",3)
+    box(c,412,827,35,184,\"503955\",10)
+    box(c,412,957,509,51,\"674657\",7)
+    poly(c,((410,901),(510,864),(842,864),(925,916),(925,966),(410,966)),\"b9adc7\")
+    poly(c,((410,901),(510,864),(842,864),(925,916),(410,916)),\"e1ccd9\")
+    box(c,446,880,134,37,\"f1dce1\",15)
+    line(c,((464,898),(497,889),(551,894)),\"cfb3c6\",3)
+    poly(c,((559,893),(621,878),(684,894),(763,875),(844,885),
+            (921,925),(910,996),(833,977),(776,994),(680,966),(604,985)),\"755994\")
+    poly(c,((559,893),(621,878),(684,894),(763,875),(844,885),(921,925),
+            (816,939),(760,922),(695,942),(623,925),(574,934)),\"9b78ac\")
+    for fold in (((582,910),(622,894),(685,911)),((735,904),(777,890),(841,910)),
+                 ((790,940),(820,955),(889,943)),((620,943),(666,933),(684,954))):
+        line(c,fold,\"b897c0\",3)
+    for x,y,title,ink in ((880,491,\"MAXIMUM\",\"df769e\"), (1177,401,\"ORBITAL\",\"91acd8\"),
+                          (1500,529,\"AFTER HOURS\",\"f4ad80\")):
+        box(c,x-5,y-5,177,126,\"42334f\",5)
+        box(c,x,y,167,117,\"342b51\",2)
+        oval(c,x+103,y+37,19,18,ink)
+        poly(c,((x+6,y+86),(x+53,y+43),(x+83,y+72),(x+117,y+53),(x+161,y+87)),ink)
+        label(c,title,x+83,y+104,13,\"fff3e1\")
+    for x,y in ((925,693),(1467,698)):
+        box(c,x,y,234,13,\"4b394e\",3)
+        for post in (x+17,x+202):
+            poly(c,((post,y+10),(post+18,y+10),(post,y+38)),\"402f47\")
+        for i in range(3):
+            dx=x+92+42*i
+            box(c,dx,y-23,37,22,(\"4e475f\",\"5d6888\",\"725c72\")[i],4)
+            line(c,((dx+6,y-16),(dx+20,y-16)),\"a48aa6\",2)
+            oval(c,dx+28,y-11,2,2,\"a2f0ad\")
+        for i,color in enumerate((\"aa7b9a\",\"ca996f\")):
+            dx=x+24+32*i
+            box(c,dx-8,y-26,16,24,color,4)
+            oval(c,dx,y-35,9,10,color)
+            oval(c,dx-3,y-35,1.3,1.3,\"332a42\")
+            oval(c,dx+3,y-35,1.3,1.3,\"332a42\")
+        c.move_to(x+177,y)
+        c.curve_to(x+174,y+69,x+227,y+70,x+217,y+11)
+        c.set_source_rgb(*I.C(\"35283f\"))
+        c.set_line_width(4)
+        c.stroke()
+    box(c,1359,570,126,53,\"33263d\",7)
+    label(c,\"2:00 AM\",1422,604,24,\"f5a399\")
+    c.move_to(850,476)
+    c.curve_to(1070,539,1145,444,1286,490)
+    c.curve_to(1420,536,1545,487,1698,453)
+    c.set_source_rgb(*I.C(\"3d324d\"))
+    c.set_line_width(4)
+    c.stroke()
+    for x,y in ((884,485),(938,494),(992,494),(1046,488),(1100,479),(1154,475),
+                (1208,477),(1262,484),(1316,499),(1370,510),(1424,512),
+                (1478,507),(1532,495),(1586,481),(1640,466)):
+        K.halo(c,x,y+6,15,18,\"ffc489\",.25)
+        oval(c,x,y+5,4,6,\"ffe3ad\")
+    poly(c,((551,1111),(1124,1111),(1301,1260),(419,1260)),\"4e426a\")
+    poly(c,((574,1120),(1101,1120),(1248,1245),(467,1245)),\"766089\")
+    line(c,((489,1233),(1228,1233)),\"aa82a3\",4)
+    oval(c,763,1113,104,16,\"53435f\")
+    poly(c,((682,1106),(719,1087),(747,1096),(770,1080),(807,1091),(838,1111),
+            (771,1122),(716,1116)),\"ae7c99\")
+    line(c,((717,1104),(748,1108),(772,1100),(807,1104)),\"ca9ab2\",4)
+    poly(c,((934,1095),(1041,1095),(1071,1123),(916,1123)),\"c69d80\")
+    poly(c,((916,1123),(1071,1123),(1071,1133),(916,1133)),\"876355\")
+    label(c,\"PIZZA\",991,1119,14,\"834c61\")
+    for x,y in ((871,1111),(1501,1108),(1583,1121)):
+        oval(c,x+8,y+16,20,5,\"4a3b56\")
+        box(c,x,y-13,16,29,\"ad617e\",3)
+        oval(c,x+8,y-13,8,3,\"dbc5d0\")
+        line(c,((x+4,y+9),(x+12,y-5)),\"f4b6ad\",2)
+    for x in (966,1032,1481,1540):
+        line(c,((x,889),(x+5,973),(x+31,1045),(x+68,1039)),\"353047\",4)
+'''+s[b:]
+p.write_text(s)
+p=Path('ycast.py')
+s=p.read_text()
+a=s.index('        if abs(yaw) < 1.95:')
+b=s.index('        c.restore()',a)
+s=s[:a]+'''        if abs(yaw) < math.pi*.68:
+            mouth_x = math.sin(turn*1.11)*.85
+            spread = .30*(1-.32*abs(turn))
+            # The inner edge dips beneath the smile, leaving the expression
+            # and its corners clear. The outer edge follows the head sphere.
+            c.push_group()
+            c.move_to(-.97,.07)
+            c.curve_to(-.81,.30,mouth_x-spread-.11,.38,mouth_x-spread-.09,.48)
+            c.curve_to(mouth_x-spread-.05,.78,mouth_x+spread+.07,.79,mouth_x+spread+.09,.46)
+            c.curve_to(mouth_x+spread+.11,.32,.87,.27,.97,.07)
+            c.curve_to(1.04,.56,.74,.95,.28,1.02)
+            c.curve_to(-.33,1.13,-.93,.86,-.97,.07)
+            c.close_path()
+            I.fill_line(c,I.C(\"8b5436\"),.045,I.C(\"492b22\"))
+            stroke(c,(-.74,.59),[(-.53,.86,.22,1.04,.66,.70)],\"a56a47\",.029)
+            c.translate(mouth_x,0)
+            c.scale(1-.32*abs(turn),1)
+            for side in (-1,1):
+                stroke(c,(side*.036,.294),
+                       [(side*.14,.261,side*.247,.303,side*.30,.366)],\"57311f\",.094)
+                stroke(c,(side*.038,.279),
+                       [(side*.14,.25,side*.245,.289,side*.292,.342)],\"a46943\",.057)
+            c.pop_group_to_source()
+            c.paint_with_alpha(I.ease((math.pi*.68-abs(yaw))/.4))
+'''+s[b:]
+p.write_text(s)
+PY
+python3 -m py_compile ycast.py ysets.py ycore.py ysh_a.py
+YOUTUBER_TIMELINE=real python3 motionqa.py c01 c02 --workers 5 > out/v2/v2a3_open_real.log" in /home/rasul/Desktop/Animations
+ succeeded in 5010ms:
+exec
+/bin/bash -lc "cd longform25/youtuber
+tail -8 out/v2/v2a3_open_real.log
+YOUTUBER_TIMELINE=real python3 - <<'PY'
+from ycore import registry,FPS,render_frame
+from PIL import Image
+from pathlib import Path
+out=Path('/tmp/youtuber-v2a3'); out.mkdir(exist_ok=True)
+for i,s in enumerate(registry().shots[:22]):
+ print(i,s.id,s.action,s.start/FPS,s.stop/FPS,flush=True)
+ panel=Image.new('RGB',(1920,1080))
+ for j in range(4):
+  frame=s.start+round((s.stop-s.start-1)*j/3)
+  panel.paste(render_frame(frame).resize((960,540)),(960*(j%2),540*(j//2)))
+ panel.save(out/f'{i:02}.jpg',quality=90)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 4210ms:
+22 shots 1687 frames {}
+0 c01_n1_01 crane 0.0 4.0
+1 c01_n1_02 baby 4.0 5.333333333333333
+2 c01_n1_03 tilt 5.333333333333333 8.666666666666666
+3 c01_n2_01 trap 8.666666666666666 10.9
+4 c01_n2_02 pool 10.9 13.566666666666666
+5 c01_n2_03 button 13.566666666666666 15.733333333333333
+6 c01_n3_01 countdown 15.733333333333333 17.8
+7 c01_n3_02 dad 17.8 19.766666666666666
+8 c01_n3_03 two_shot 19.766666666666666 21.533333333333335
+9 c01_n3_04 shock 21.533333333333335 23.6
+10 c01_n3_05 mia_smile 23.6 25.3
+11 c01_n3_06 counter 25.3 27.3
+12 c02_n1_01 match 27.3 30.866666666666667
+13 c02_n1_02 ots 30.866666666666667 34.43333333333333
+14 c02_n1_03 typing 34.43333333333333 38.0
+15 c02_n1_04 credits 38.0 41.56666666666667
+16 c02_n2_01 phone 41.56666666666667 43.6
+17 c02_n2_02 listen 43.6 45.46666666666667
+18 c02_sam1_01 promise 45.46666666666667 47.86666666666667
+19 c02_n3_01 email 47.86666666666667 50.63333333333333
+20 c02_n3_02 fired 50.63333333333333 52.7
+21 c02_n3_03 collapse 52.7 56.233333333333334
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+python3 - <<'PY'
+from pathlib import Path
+p=Path('ysh_a.py')
+s=p.read_text().replace('((1165,743,.99)','((1165,743,.99)').replace('((1190,1020,1.14),\"tilt\"','((1190,1015,1.42),\"tilt\"').replace('((1283,362,2.48)','((1280,362,2.28)').replace('((1095,645,2.04)','((1095,614,1.96)').replace('((903,563,10.8)','((879,548,8.25)').replace('((1305,608,3.75)','((1360,638,3.05)').replace('    field_time = t\\n','').replace('field_time','t').replace('    S.hook_floor(c, draw_lane if wide else None)','    S.hook_floor(c, draw_lane if wide else None, u if wide else None)')
+s=s.replace('    if wide:\\n        for j in range(10):\\n            x=961+54*j\\n            y=1198+21*math.sin(j*1.7)\\n            rad=3+4*((u*.9+j*.37)%1)\\n            oval(c,x,y,rad*1.5,rad*.61,\"ceec86\")\\n','')
+s=s.replace('    if action in {\"crane\",\"trap\",\"two_shot\",\"mia_smile\"}:', '''    c.save()
+    if action == \"crane\":
+        p = I.clamp(u/shot.duration)
+        # Depth changes the projected height of the tower above its foundation.
+        c.translate(0,1246)
+        c.scale(1,.60+.40*p)
+        c.translate(0,-1246)
+    S.hook_platform(c)
+    if action in {\"crane\",\"trap\",\"two_shot\",\"mia_smile\",\"tilt\",\"pool\"}:''')
+s=s.replace('            pose.update(look=(-.52+.42*I.clamp(u/1.2),-.12),','            pose.update(face_yaw=-.20,look=(-.52+.42*I.clamp(u/1.2),-.12),')
+s=s.replace('{\"crane\",\"baby\",\"button\",\"dad\",\"shock\",\"two_shot\"}','{\"crane\",\"baby\",\"button\",\"dad\",\"shock\",\"two_shot\",\"tilt\",\"pool\"}')
+s=s.replace('            leo.update(look=(.55*(1-I.clamp(u/.85)),.2*(1-I.clamp(u/.85))))','''            p = I.clamp(u/.85)
+            leo.update(face_yaw=.45*(1-p),look=(.65*(1-p),.26*(1-p)))''')
+s=s.replace('            c.restore()\\n\\n\\ndef monitor', '            c.restore()\\n    c.restore()\\n\\n\\ndef monitor',1)
+s=s.replace('    S.screen(c,x+7,632,236,title,value,142)','''    box(c,x+7,632,236,142,\"e65fa7\",7)
+    box(c,x+11,636,228,134,\"261b39\",5)
+    label(c,title,x+125,679,19,\"ff98d4\")
+    label(c,value,x+125,727,25 if len(value)<11 else 22)''')
+p.write_text(s)
+p=Path('ysets.py')
+s=p.read_text()
+s=s.replace('def hook_floor(c, draw_lane=None):\\n    from ysh_c import scaffold\\n','def hook_floor(c, draw_lane=None, elapsed=None):')
+s=s.replace('        for col,(x,width) in enumerate(spans):\\n            foam_wall(c,x,ground,width,150+row*15,FOAM[(col+2*row)%len(FOAM)])','''        for col,(x,width) in enumerate(spans):
+            palette = FOAM[(col+2*row)%len(FOAM)]
+            height = 110+row*13
+            if (col+row)%2 == 0:
+                # A rear-facing return creates a turn at the end of the span.
+                foam_wall(c,x+42,ground-51,60,height,palette)
+            foam_wall(c,x,ground,width,height,palette)''')
+s=s.replace('    scaffold(c)\\n    for x in range(822,1590,125):','''    if elapsed is not None:
+        for j in range(10):
+            x = 961+54*j
+            y = 1198+21*math.sin(j*1.7)
+            radius = 3+4*((elapsed*.9+j*.37)%1)
+            oval(c,x,y,radius*1.5,radius*.61,\"ceec86\")
+
+
+def hook_platform(c):
+    from ysh_c import scaffold
+
+    scaffold(c)
+    for x in range(822,1590,125):''')
+s=s.replace('    K.table(c, 779, 884, 828, FLOOR, \"473d59\")','''    for leg in (799,1565):
+        box(c,leg,888,25,212,\"5c4254\",3)
+    poly(c,((824,816),(1558,816),(1612,884),(779,884)),\"726078\")
+    box(c,779,880,833,26,\"473d59\",6)''')
+p.write_text(s)
+p=Path('ycore.py')
+s=p.read_text().replace('cy=459+185*p+300*math.sin(math.pi*p)**2,\\n                      z=1.22+.39*p-.30*math.sin(math.pi*p),rot=0)','''cy=383+245*p+370*math.sin(math.pi*p)**2,
+                      z=1.49+.25*p-.76*math.sin(math.pi*p),rot=0)''').replace('camera.update(cx=915+75*ease, cy=710+51*ease,\\n                      z=6.05-3.60*(.30*f+.70*ease))','''camera.update(cx=920+70*ease, cy=699+62*ease,
+                      z=6.76-4.31*(.30*f+.70*ease))''')
+p.write_text(s)
+PY
+YOUTUBER_TIMELINE=real python3 motionqa.py c01 c02 --workers 5 > out/v2/v2a3_open_real.log" in /home/rasul/Desktop/Animations
+ exited 1 in 5024ms:
+exec
+/bin/bash -lc "cd longform25/youtuber
+tail -15 out/v2/v2a3_open_real.log
+YOUTUBER_TIMELINE=v2/estimated python3 - <<'PY'
+from ycore import registry
+for s in registry().shots:
+ if s.line['ch'] in {'c01','c02'}: print(s.id,s.action,round(s.duration,2))
+PY
+rg -n 'YOUTUBER_TIMELINE|def ' timeline.py | tail -30
+df -h . /tmp | tail -3" in /home/rasul/Desktop/Animations
+ succeeded in 27ms:
+c01_n1_01 {'FACE_CLASH': 30} {'FACE_CLASH': (0, 'DAD + LEO heads overlap')}
+c01_n1_03 {'HEAD_CUT': 300} {'HEAD_CUT': (160, 'DAD head top -259px above frame')}
+c01_n2_02 {'HEAD_CUT': 240} {'HEAD_CUT': (327, 'DAD head top -863px above frame')}
+22 shots 1687 frames {'FACE_CLASH': 30, 'HEAD_CUT': 540}
+c01_n1_01 crane 4.0
+c01_n1_02 baby 1.37
+c01_n1_03 tilt 6.47
+c01_n2_01 trap 3.23
+c01_n2_02 pool 2.8
+c01_n2_03 button 3.33
+c01_n3_01 countdown 2.97
+c01_n3_02 dad 2.77
+c01_n3_03 two_shot 2.47
+c01_n3_04 shock 2.97
+c01_n3_05 mia_smile 3.23
+c01_n3_06 counter 2.0
+c02_n1_01 match 4.37
+c02_n1_02 ots 4.37
+c02_n1_03 typing 4.37
+c02_n1_04 credits 4.37
+c02_n2_01 phone 2.17
+c02_n2_02 listen 2.63
+c02_sam1_01 promise 2.83
+c02_n3_01 email 3.43
+c02_n3_02 fired 3.47
+c02_n3_03 collapse 5.27
+10:OUT = ROOT / "out" / os.environ.get("YOUTUBER_TIMELINE", "")
+14:def estimated_words(text, start, end):
+23:def build(mode, model_name):
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  233G  127G   95G  58% /home/rasul/Desktop/Animations
+tmpfs           3.5G  583M  3.0G  17% /tmp
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+python3 - <<'PY'
+from pathlib import Path
+p=Path('ysh_a.py')
+s=p.read_text().replace('((1190,1015,1.42),\"tilt\",\"wide\")],\\n        [(None,from_start(\"c01_n1\",4)),(None,from_start(\"c01_n1\",5.35))])','''((620,1056,1.81),\"tilt\",\"wide\"), ((1810,1028,1.73),\"lanes\",\"wide\")],
+        [(None,from_start(\"c01_n1\",4)),(None,from_start(\"c01_n1\",5.35)),
+         (None,.5+from_start(\"c01_n1\",5.35)/2)])''')
+s=s.replace('{\"crane\",\"tilt\",\"pool\"}','{\"crane\",\"tilt\",\"lanes\",\"pool\"}').replace('{\"crane\",\"tilt\",\"countdown\",\"counter\"}','{\"crane\",\"countdown\",\"counter\"}')
+s=s.replace('        x,r,speed = ((890,35,74),(1265,42,82),(335,50,65))[row]','        x,r,speed = ((890,35,74),(1265,42,82),(690,50,-37))[row]')
+s=s.replace('                phase=distance/43+member*.5','''                height = 53 if member == 0 else 42
+                stride = height*.81
+                phase=distance/stride+member*.5''').replace('stride_x*43/53','stride_x*stride/height').replace('],x,floor,53,pose,t)','],x,floor,height,pose,t)')
+s=s.replace('    S.hook_platform(c)\\n    if action in {\"crane\",\"trap\",\"two_shot\",\"mia_smile\",\"tilt\",\"pool\"}:', '''    S.hook_platform(c)
+    c.restore()
+    c.save()
+    if action == \"crane\":
+        c.translate(0,(1246-S.TOP)*.40*(1-p))
+    if action in {\"crane\",\"trap\",\"two_shot\",\"mia_smile\"}:''')
+s=s.replace('{\"crane\",\"baby\",\"button\",\"dad\",\"shock\",\"two_shot\",\"tilt\",\"pool\"}','{\"crane\",\"baby\",\"button\",\"dad\",\"shock\",\"two_shot\"}')
+p.write_text(s)
+PY
+YOUTUBER_TIMELINE=real python3 motionqa.py --workers 6 > out/v2/v2a3_real.log" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/youtuber
+YOUTUBER_TIMELINE=v2/estimated python3 motionqa.py --strip-dir out/v2/estimated/strips --workers 5 > out/v2/v2a3_estimated.log' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/youtuber
+tail -12 out/v2/v2a3_real.log
+tail -12 out/v2/v2a3_estimated.log
+sed -n '209,290p' ycast.py
+sed -n '226,288p' ycore.py
+git diff --check -- ." in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    rig = I.draw_char(c, CAST[who], x, floor, height, pose, .2)
+    import motionqa
+    motionqa.actor(c, who, rig, pose, height)
+    return rig
+
+
+def test_sheet():
+    sheet = Image.new("RGB", (1600, 2210), "#211d2b")
+    labels = ImageDraw.Draw(sheet)
+    font = ImageFont.truetype("DejaVuSans-Bold.ttf", 21)
+    for row, who in enumerate(CAST):
+        for col, angle in enumerate((0., -.64, 1.57, math.pi)):
+            sf = I.surf(384, 270)
+            c = cairo.Context(sf)
+            K.gradient(c, 0, 0, 384, 270, "eacfe8", "a995b9")
+            K.box(c, 0, 239, 384, 31, "c9abc8", 0)
+            c.translate(192, 237)
+            scale = 207 / HEIGHT[who]
+            if col == 2:
+                c.translate(0, 168 if who == "LEO" else 290)
+                c.scale(2.15, 2.15)
+            pose = (A.merge(relaxed(emo="smile"), reach={"l": (-.23,-.14), "r": (.23,-.14)})
+                    if who == "LEO" else A.talk(.1))
+            draw(c, who, 0, 0, A.merge(pose, motion_yaw=angle, emo="smile"),
+                 scale, mode="sit" if who == "LEO" else "stand")
+            x, y = 12 + col*397, 10 + row*314
+            sheet.paste(I.to_pil(sf).convert("RGB"), (x, y))
+            labels.text((x+5, y+274), f"{who}  ·  {('Front', 'Three-quarter', 'Side close-up', 'Back')[col]}", font=font)
+    sheet.save(HERE / "out/v2/cast_facings.jpg", quality=94)
+
+
+if __name__ == "__main__":
+    test_sheet()
+    sheet = Image.new("RGB", (1600, math.ceil(len(panels) / 3) * stride + gutter), "#212129")
+    labels = ImageDraw.Draw(sheet)
+    for index, (shot_id, panel) in enumerate(panels):
+        x = gutter + (index % 3) * (w + gutter)
+        y = gutter + (index // 3) * stride
+        sheet.paste(panel, (x, y))
+        labels.text((x + 5, y + h + 4), shot_id, fill="white")
+    sheet.save(OUT / f"{chapter}_sheet.jpg", quality=94)
+
+
+def qa(chapters, workers, every_frame):
+    import ysh_a
+    import ysh_b
+    import ysh_c
+
+    for module in (ysh_a, ysh_b, ysh_c):
+        for stage in module.STAGES:
+            module.background(stage)
+    Q.watch(I, heights=Cast.HEIGHT)
+    shots = registry().shots
+    with get_context("fork").Pool(workers) as pool:
+        for chapter in chapters:
+            selected = [shot for shot in shots if shot.line["ch"] == chapter]
+            results = pool.starmap(inspect_shot, [(shot, every_frame) for shot in selected])
+            counts, panels, checked = Counter(), [], 0
+            for shot_id, hits, samples, frames, panel in results:
+                counts.update(hits)
+                checked += frames
+                panels.append((shot_id, panel))
+                if hits:
+                    print(shot_id, dict(hits), samples, flush=True)
+            make_sheet(chapter, panels)
+            print(chapter, len(panels), "shots", checked, "frames", dict(counts), flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=["qa", "sheets"])
+    parser.add_argument("chapters", nargs="*", default=["c01", "c02", "c03", "c04"])
+    parser.add_argument("--workers", type=int, default=3)
+    args = parser.parse_args()
+    qa(args.chapters, args.workers, args.mode == "qa")
+
+exec
+/bin/bash -lc 'cd longform25/youtuber
+python3 ycast.py
+YOUTUBER_TIMELINE=real python3 ycore.py sheets c01 c02 --workers 2 > out/v2/v2a3_sheets.log
+cp out/real/c01_sheet.jpg out/real/c02_sheet.jpg out/' in /home/rasul/Desktop/Animations
+ succeeded in 3803ms:
+exec
+/bin/bash -lc 'cd longform25/youtuber; tail -8 out/v2/v2a3_real.log; tail -8 out/v2/v2a3_estimated.log; ls -lt out/v2/strips | head -6' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 18492
+-rw-rw-r-- 1 rasul rasul  62133 Dec 11 18:25 c07_n2_01.jpg
+-rw-rw-r-- 1 rasul rasul  89202 Dec 11 18:25 c07_mia1_01.jpg
+-rw-rw-r-- 1 rasul rasul  83900 Dec 11 18:25 c07_n1_01.jpg
+-rw-rw-r-- 1 rasul rasul 167688 Dec 11 18:25 c06_n3_01.jpg
+-rw-rw-r-- 1 rasul rasul  81845 Dec 11 18:25 c07_n1_02.jpg
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+python3 - <<'PY'
+from PIL import Image
+from pathlib import Path
+dest=Path('/tmp/youtuber-v2a3')
+for name,folder in [('real',Path('out/v2/strips')),('est',Path('out/v2/estimated/strips'))]:
+ shots=sorted(folder.glob('c01*.jpg'))+sorted(folder.glob('c02*.jpg'))
+ for n in range(0,len(shots),5):
+  group=shots[n:n+5]
+  sheet=Image.new('RGB',(1920,216*len(group)))
+  for i,shot in enumerate(group): sheet.paste(Image.open(shot),(0,216*i))
+  sheet.save(dest/f'{name}-{n//5}.jpg',quality=91)
+PY
+tail -10 out/v2/v2a3_real.log
+tail -10 out/v2/v2a3_estimated.log" in /home/rasul/Desktop/Animations
+ succeeded in 408ms:
+ exited 143 in 41414ms:
+exec
+/bin/bash -lc "cd longform25/youtuber
+tail -10 out/v2/v2a3_real.log
+tail -10 out/v2/v2a3_estimated.log
+git status --short -- ycast.py ysets.py ycore.py ysh_a.py
+rg -n '\\bDAD\\b' ysh_[bc].py | wc -l" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+ M ycast.py
+ M ycore.py
+ M ysets.py
+ M ysh_a.py
+17
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+python3 - <<'PY'
+from pathlib import Path
+p=Path('ysh_a.py'); s=p.read_text().replace('            speed = 62+row*9','            speed = 29 if row == 2 else 62+row*9').replace('(690,50,-37)','(690,50,-11)').replace('((879,548,8.25),\"shock\"','((880,566,8.85),\"shock\"')
+s=s.replace('    box(c,x+7,632,236,142,\"e65fa7\",7)\\n    box(c,x+11,636,228,134,\"261b39\",5)\\n    label(c,title,x+125,679,19,\"ff98d4\")\\n    label(c,value,x+125,727,25 if len(value)<11 else 22)','''    if value == \"100,000,000\":
+        c.save()
+        c.translate(x+7,656)
+        c.scale(236/500,236/500)
+        S.screen(c,0,0,500,title,value,145)
+        c.restore()
+        box(c,x+14,737,222,28,\"3e354a\",4)
+        for tool in range(6):
+            box(c,x+23+tool*33,745,19,11,\"746582\",2)
+    else:
+        box(c,x+7,632,236,142,\"e65fa7\",7)
+        box(c,x+11,636,228,134,\"261b39\",5)
+        label(c,title,x+125,679,19,\"ff98d4\")
+        label(c,value,x+125,727,25 if len(value)<11 else 22)''')
+p.write_text(s)
+p=Path('ycore.py'); s=p.read_text().replace('cy=383+245*p+370*math.sin(math.pi*p)**2,\\n                      z=1.49+.25*p-.76*math.sin(math.pi*p),rot=0)','''cy=310+318*p+358*math.sin(math.pi*p)**2,
+                      z=1.85-.11*p-.95*math.sin(math.pi*p),rot=0)'''); p.write_text(s)
+PY
+YOUTUBER_TIMELINE=real python3 motionqa.py c01 c02 --workers 4 > out/v2/v2a3_open_real.log" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ps -eo pid,ppid,etime,%cpu,cmd | rg 'motionqa|ffmpeg' | tail -22
+cd longform25/youtuber
+tail -10 out/v2/v2a3_open_real.log
+tail -10 out/v2/v2a3_estimated.log
+ls -lh out/audio.wav out/v2/preview_0_60.mp4" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+      1       0       00:00 33.3 codex-linux-sandbox --sandbox-policy-cwd /home/rasul/Desktop/Animations --command-cwd /home/rasul/Desktop/Animations --permission-profile {"type":"managed","file_system":{"type":"restricted","entries":[{"path":{"type":"special","value":{"kind":"root"}},"access":"read"},{"path":{"type":"path","path":"/home/rasul/Desktop/Animations"},"access":"write"},{"path":{"type":"special","value":{"kind":"slash_tmp"}},"access":"write"},{"path":{"type":"path","path":"/home/rasul/Desktop/Animations/.git"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/home/rasul/Desktop/Animations/.agents"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/home/rasul/Desktop/Animations/.codex"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/home/rasul/Desktop/Animations/.aws"},"access":"read","missing_path_behavior":"skip"}]},"network":"restricted"} --apply-seccomp-then-exec -- /bin/bash -c __CODEX_SNAPSHOT_OVERRIDE_SET_0="${CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS+x}" __CODEX_SNAPSHOT_OVERRIDE_0="${CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS-}" __CODEX_SNAPSHOT_OVERRIDE_SET_1="${CODEX_PERMISSION_PROFILE+x}" __CODEX_SNAPSHOT_OVERRIDE_1="${CODEX_PERMISSION_PROFILE-}" __CODEX_SNAPSHOT_OVERRIDE_SET_2="${CODEX_PLUGIN_METRICS_OUTPUT+x}" __CODEX_SNAPSHOT_OVERRIDE_2="${CODEX_PLUGIN_METRICS_OUTPUT-}" __CODEX_SNAPSHOT_OVERRIDE_SET_3="${CODEX_SESSION_ID+x}" __CODEX_SNAPSHOT_OVERRIDE_3="${CODEX_SESSION_ID-}" __CODEX_SNAPSHOT_OVERRIDE_SET_4="${CODEX_THREAD_ID+x}" __CODEX_SNAPSHOT_OVERRIDE_4="${CODEX_THREAD_ID-}" __CODEX_SNAPSHOT_OVERRIDE_SET_5="${CODEX_TOOL_CALL_ID+x}" __CODEX_SNAPSHOT_OVERRIDE_5="${CODEX_TOOL_CALL_ID-}" __CODEX_SNAPSHOT_OVERRIDE_SET_6="${CODEX_VERSION+x}" __CODEX_SNAPSHOT_OVERRIDE_6="${CODEX_VERSION-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_0="${ALL_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_0="${ALL_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_1="${BUNDLE_HTTPS_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_1="${BUNDLE_HTTPS_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_2="${BUNDLE_HTTP_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_2="${BUNDLE_HTTP_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_3="${BUNDLE_NO_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_3="${BUNDLE_NO_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_4="${BUNDLE_SSL_CA_CERT+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_4="${BUNDLE_SSL_CA_CERT-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_5="${CARGO_HTTP_CAINFO+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_5="${CARGO_HTTP_CAINFO-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_6="${CODEX_CA_CERTIFICATE+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_6="${CODEX_CA_CERTIFICATE-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_7="${CODEX_NETWORK_ALLOW_LOCAL_BINDING+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_7="${CODEX_NETWORK_ALLOW_LOCAL_BINDING-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_8="${CODEX_NETWORK_PROXY_ACTIVE+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_8="${CODEX_NETWORK_PROXY_ACTIVE-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_9="${CODEX_NETWORK_PROXY_ATTRIBUTION+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_9="${CODEX_NETWORK_PROXY_ATTRIBUTION-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_10="${CODEX_NETWORK_PROXY_BROKERED_CREDENTIALS+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_10="${CODEX_NETWORK_PROXY_BROKERED_CREDENTIALS-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_11="${CODEX_NETWORK_PROXY_CREDENTIAL_BROKER_ACTIVE+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_11="${CODEX_NETWORK_PROXY_CREDENTIAL_BROKER_ACTIVE-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_12="${CURL_CA_BUNDLE+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_12="${CURL_CA_BUNDLE-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_13="${DOCKER_HTTPS_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_13="${DOCKER_HTTPS_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_14="${DOCKER_HTTP_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_14="${DOCKER_HTTP_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_15="${ELECTRON_GET_USE_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_15="${ELECTRON_GET_USE_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_16="${FTP_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_16="${FTP_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_17="${GIT_SSL_CAINFO+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_17="${GIT_SSL_CAINFO-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_18="${HTTPS_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_18="${HTTPS_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_19="${HTTP_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_19="${HTTP_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_20="${NODE_EXTRA_CA_CERTS+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_20="${NODE_EXTRA_CA_CERTS-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_21="${NODE_USE_ENV_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_21="${NODE_USE_ENV_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_22="${NO_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_22="${NO_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_23="${NPM_CONFIG_CAFILE+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_23="${NPM_CONFIG_CAFILE-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_24="${NPM_CONFIG_HTTPS_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_24="${NPM_CONFIG_HTTPS_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_25="${NPM_CONFIG_HTTP_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_25="${NPM_CONFIG_HTTP_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_26="${NPM_CONFIG_NOPROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_26="${NPM_CONFIG_NOPROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_27="${NPM_CONFIG_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_27="${NPM_CONFIG_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_28="${PIP_CERT+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_28="${PIP_CERT-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_29="${PIP_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_29="${PIP_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_30="${REQUESTS_CA_BUNDLE+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_30="${REQUESTS_CA_BUNDLE-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_31="${SSL_CERT_FILE+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_31="${SSL_CERT_FILE-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_32="${WSS_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_32="${WSS_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_33="${WS_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_33="${WS_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_34="${YARN_HTTPS_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_34="${YARN_HTTPS_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_35="${YARN_HTTP_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_35="${YARN_HTTP_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_36="${YARN_NO_PROXY+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_36="${YARN_NO_PROXY-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_37="${all_proxy+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_37="${all_proxy-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_38="${ftp_proxy+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_38="${ftp_proxy-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_39="${http_proxy+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_39="${http_proxy-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_40="${https_proxy+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_40="${https_proxy-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_41="${no_proxy+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_41="${no_proxy-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_42="${npm_config_cafile+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_42="${npm_config_cafile-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_43="${npm_config_http_proxy+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_43="${npm_config_http_proxy-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_44="${npm_config_https_proxy+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_44="${npm_config_https_proxy-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_45="${npm_config_noproxy+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_45="${npm_config_noproxy-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_46="${npm_config_proxy+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_46="${npm_config_proxy-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_47="${ws_proxy+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_47="${ws_proxy-}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_48="${wss_proxy+x}" __CODEX_SNAPSHOT_PROXY_OVERRIDE_48="${wss_proxy-}" __CODEX_SNAPSHOT_PROXY_ENV_SET="${CODEX_NETWORK_PROXY_ACTIVE+x}"  if . '/home/rasul/.codex/shell_snapshots/01a2657a-367f-7ac0-b9b0-bddaa42bbb41.1796998839389011085.sh' >/dev/null 2>&1; then :; fi  if [ -n "${__CODEX_SNAPSHOT_OVERRIDE_SET_0}" ]; then   if [ -z "${CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS+x}" ] || [ "${CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS-}" != "${__CODEX_SNAPSHOT_OVERRIDE_0}" ]; then export CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS="${__CODEX_SNAPSHOT_OVERRIDE_0}"; else export CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS; fi else builtin unset CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS 2>/dev/null || command unset CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS; fi builtin unset __CODEX_SNAPSHOT_OVERRIDE_SET_0 __CODEX_SNAPSHOT_OVERRIDE_0 2>/dev/null || command unset __CODEX_SNAPSHOT_OVERRIDE_SET_0 __CODEX_SNAPSHOT_OVERRIDE_0 if [ -n "${__CODEX_SNAPSHOT_OVERRIDE_SET_1}" ]; then   if [ -z "${CODEX_PERMISSION_PROFILE+x}" ] || [ "${CODEX_PERMISSION_PROFILE-}" != "${__CODEX_SNAPSHOT_OVERRIDE_1}" ]; then export CODEX_PERMISSION_PROFILE="${__CODEX_SNAPSHOT_OVERRIDE_1}"; else export CODEX_PERMISSION_PROFILE; fi else builtin unset CODEX_PERMISSION_PROFILE 2>/dev/null || command unset CODEX_PERMISSION_PROFILE; fi builtin unset __CODEX_SNAPSHOT_OVERRIDE_SET_1 __CODEX_SNAPSHOT_OVERRIDE_1 2>/dev/null || command unset __CODEX_SNAPSHOT_OVERRIDE_SET_1 __CODEX_SNAPSHOT_OVERRIDE_1 if [ -n "${__CODEX_SNAPSHOT_OVERRIDE_SET_2}" ]; then   if [ -z "${CODEX_PLUGIN_METRICS_OUTPUT+x}" ] || [ "${CODEX_PLUGIN_METRICS_OUTPUT-}" != "${__CODEX_SNAPSHOT_OVERRIDE_2}" ]; then export CODEX_PLUGIN_METRICS_OUTPUT="${__CODEX_SNAPSHOT_OVERRIDE_2}"; else export CODEX_PLUGIN_METRICS_OUTPUT; fi else builtin unset CODEX_PLUGIN_METRICS_OUTPUT 2>/dev/null || command unset CODEX_PLUGIN_METRICS_OUTPUT; fi builtin unset __CODEX_SNAPSHOT_OVERRIDE_SET_2 __CODEX_SNAPSHOT_OVERRIDE_2 2>/dev/null || command unset __CODEX_SNAPSHOT_OVERRIDE_SET_2 __CODEX_SNAPSHOT_OVERRIDE_2 if [ -n "${__CODEX_SNAPSHOT_OVERRIDE_SET_3}" ]; then   if [ -z "${CODEX_SESSION_ID+x}" ] || [ "${CODEX_SESSION_ID-}" != "${__CODEX_SNAPSHOT_OVERRIDE_3}" ]; then export CODEX_SESSION_ID="${__CODEX_SNAPSHOT_OVERRIDE_3}"; else export CODEX_SESSION_ID; fi else builtin unset CODEX_SESSION_ID 2>/dev/null || command unset CODEX_SESSION_ID; fi builtin unset __CODEX_SNAPSHOT_OVERRIDE_SET_3 __CODEX_SNAPSHOT_OVERRIDE_3 2>/dev/null || command unset __CODEX_SNAPSHOT_OVERRIDE_SET_3 __CODEX_SNAPSHOT_OVERRIDE_3 if [ -n "${__CODEX_SNAPSHOT_OVERRIDE_SET_4}" ]; then   if [ -z "${CODEX_THREAD_ID+x}" ] || [ "${CODEX_THREAD_ID-}" != "${__CODEX_SNAPSHOT_OVERRIDE_4}" ]; then export CODEX_THREAD_ID="${__CODEX_SNAPSHOT_OVERRIDE_4}"; else export CODEX_THREAD_ID; fi else builtin unset CODEX_THREAD_ID 2>/dev/null || command unset CODEX_THREAD_ID; fi builtin unset __CODEX_SNAPSHOT_OVERRIDE_SET_4 __CODEX_SNAPSHOT_OVERRIDE_4 2>/dev/null || command unset __CODEX_SNAPSHOT_OVERRIDE_SET_4 __CODEX_SNAPSHOT_OVERRIDE_4 if [ -n "${__CODEX_SNAPSHOT_OVERRIDE_SET_5}" ]; then   if [ -z "${CODEX_TOOL_CALL_ID+x}" ] || [ "${CODEX_TOOL_CALL_ID-}" != "${__CODEX_SNAPSHOT_OVERRIDE_5}" ]; then export CODEX_TOOL_CALL_ID="${__CODEX_SNAPSHOT_OVERRIDE_5}"; else export CODEX_TOOL_CALL_ID; fi else builtin unset CODEX_TOOL_CALL_ID 2>/dev/null || command unset CODEX_TOOL_CALL_ID; fi builtin unset __CODEX_SNAPSHOT_OVERRIDE_SET_5 __CODEX_SNAPSHOT_OVERRIDE_5 2>/dev/null || command unset __CODEX_SNAPSHOT_OVERRIDE_SET_5 __CODEX_SNAPSHOT_OVERRIDE_5 if [ -n "${__CODEX_SNAPSHOT_OVERRIDE_SET_6}" ]; then   if [ -z "${CODEX_VERSION+x}" ] || [ "${CODEX_VERSION-}" != "${__CODEX_SNAPSHOT_OVERRIDE_6}" ]; then export CODEX_VERSION="${__CODEX_SNAPSHOT_OVERRIDE_6}"; else export CODEX_VERSION; fi else builtin unset CODEX_VERSION 2>/dev/null || command unset CODEX_VERSION; fi builtin unset __CODEX_SNAPSHOT_OVERRIDE_SET_6 __CODEX_SNAPSHOT_OVERRIDE_6 2>/dev/null || command unset __CODEX_SNAPSHOT_OVERRIDE_SET_6 __CODEX_SNAPSHOT_OVERRIDE_6 if [ -n "$__CODEX_SNAPSHOT_PROXY_ENV_SET" ] || [ -n "${CODEX_NETWORK_PROXY_ACTIVE+x}" ]; then if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_0}" ]; then   if [ -z "${ALL_PROXY+x}" ] || [ "${ALL_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_0}" ]; then export ALL_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_0}"; else export ALL_PROXY; fi else builtin unset ALL_PROXY 2>/dev/null || command unset ALL_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_0 __CODEX_SNAPSHOT_PROXY_OVERRIDE_0 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_0 __CODEX_SNAPSHOT_PROXY_OVERRIDE_0 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_1}" ]; then   if [ -z "${BUNDLE_HTTPS_PROXY+x}" ] || [ "${BUNDLE_HTTPS_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_1}" ]; then export BUNDLE_HTTPS_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_1}"; else export BUNDLE_HTTPS_PROXY; fi else builtin unset BUNDLE_HTTPS_PROXY 2>/dev/null || command unset BUNDLE_HTTPS_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_1 __CODEX_SNAPSHOT_PROXY_OVERRIDE_1 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_1 __CODEX_SNAPSHOT_PROXY_OVERRIDE_1 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_2}" ]; then   if [ -z "${BUNDLE_HTTP_PROXY+x}" ] || [ "${BUNDLE_HTTP_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_2}" ]; then export BUNDLE_HTTP_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_2}"; else export BUNDLE_HTTP_PROXY; fi else builtin unset BUNDLE_HTTP_PROXY 2>/dev/null || command unset BUNDLE_HTTP_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_2 __CODEX_SNAPSHOT_PROXY_OVERRIDE_2 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_2 __CODEX_SNAPSHOT_PROXY_OVERRIDE_2 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_3}" ]; then   if [ -z "${BUNDLE_NO_PROXY+x}" ] || [ "${BUNDLE_NO_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_3}" ]; then export BUNDLE_NO_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_3}"; else export BUNDLE_NO_PROXY; fi else builtin unset BUNDLE_NO_PROXY 2>/dev/null || command unset BUNDLE_NO_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_3 __CODEX_SNAPSHOT_PROXY_OVERRIDE_3 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_3 __CODEX_SNAPSHOT_PROXY_OVERRIDE_3 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_4}" ]; then   if [ -z "${BUNDLE_SSL_CA_CERT+x}" ] || [ "${BUNDLE_SSL_CA_CERT-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_4}" ]; then export BUNDLE_SSL_CA_CERT="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_4}"; else export BUNDLE_SSL_CA_CERT; fi else builtin unset BUNDLE_SSL_CA_CERT 2>/dev/null || command unset BUNDLE_SSL_CA_CERT; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_4 __CODEX_SNAPSHOT_PROXY_OVERRIDE_4 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_4 __CODEX_SNAPSHOT_PROXY_OVERRIDE_4 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_5}" ]; then   if [ -z "${CARGO_HTTP_CAINFO+x}" ] || [ "${CARGO_HTTP_CAINFO-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_5}" ]; then export CARGO_HTTP_CAINFO="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_5}"; else export CARGO_HTTP_CAINFO; fi else builtin unset CARGO_HTTP_CAINFO 2>/dev/null || command unset CARGO_HTTP_CAINFO; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_5 __CODEX_SNAPSHOT_PROXY_OVERRIDE_5 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_5 __CODEX_SNAPSHOT_PROXY_OVERRIDE_5 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_6}" ]; then   if [ -z "${CODEX_CA_CERTIFICATE+x}" ] || [ "${CODEX_CA_CERTIFICATE-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_6}" ]; then export CODEX_CA_CERTIFICATE="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_6}"; else export CODEX_CA_CERTIFICATE; fi else builtin unset CODEX_CA_CERTIFICATE 2>/dev/null || command unset CODEX_CA_CERTIFICATE; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_6 __CODEX_SNAPSHOT_PROXY_OVERRIDE_6 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_6 __CODEX_SNAPSHOT_PROXY_OVERRIDE_6 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_7}" ]; then   if [ -z "${CODEX_NETWORK_ALLOW_LOCAL_BINDING+x}" ] || [ "${CODEX_NETWORK_ALLOW_LOCAL_BINDING-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_7}" ]; then export CODEX_NETWORK_ALLOW_LOCAL_BINDING="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_7}"; else export CODEX_NETWORK_ALLOW_LOCAL_BINDING; fi else builtin unset CODEX_NETWORK_ALLOW_LOCAL_BINDING 2>/dev/null || command unset CODEX_NETWORK_ALLOW_LOCAL_BINDING; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_7 __CODEX_SNAPSHOT_PROXY_OVERRIDE_7 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_7 __CODEX_SNAPSHOT_PROXY_OVERRIDE_7 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_8}" ]; then   if [ -z "${CODEX_NETWORK_PROXY_ACTIVE+x}" ] || [ "${CODEX_NETWORK_PROXY_ACTIVE-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_8}" ]; then export CODEX_NETWORK_PROXY_ACTIVE="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_8}"; else export CODEX_NETWORK_PROXY_ACTIVE; fi else builtin unset CODEX_NETWORK_PROXY_ACTIVE 2>/dev/null || command unset CODEX_NETWORK_PROXY_ACTIVE; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_8 __CODEX_SNAPSHOT_PROXY_OVERRIDE_8 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_8 __CODEX_SNAPSHOT_PROXY_OVERRIDE_8 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_9}" ]; then   if [ -z "${CODEX_NETWORK_PROXY_ATTRIBUTION+x}" ] || [ "${CODEX_NETWORK_PROXY_ATTRIBUTION-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_9}" ]; then export CODEX_NETWORK_PROXY_ATTRIBUTION="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_9}"; else export CODEX_NETWORK_PROXY_ATTRIBUTION; fi else builtin unset CODEX_NETWORK_PROXY_ATTRIBUTION 2>/dev/null || command unset CODEX_NETWORK_PROXY_ATTRIBUTION; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_9 __CODEX_SNAPSHOT_PROXY_OVERRIDE_9 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_9 __CODEX_SNAPSHOT_PROXY_OVERRIDE_9 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_10}" ]; then   if [ -z "${CODEX_NETWORK_PROXY_BROKERED_CREDENTIALS+x}" ] || [ "${CODEX_NETWORK_PROXY_BROKERED_CREDENTIALS-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_10}" ]; then export CODEX_NETWORK_PROXY_BROKERED_CREDENTIALS="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_10}"; else export CODEX_NETWORK_PROXY_BROKERED_CREDENTIALS; fi else builtin unset CODEX_NETWORK_PROXY_BROKERED_CREDENTIALS 2>/dev/null || command unset CODEX_NETWORK_PROXY_BROKERED_CREDENTIALS; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_10 __CODEX_SNAPSHOT_PROXY_OVERRIDE_10 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_10 __CODEX_SNAPSHOT_PROXY_OVERRIDE_10 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_11}" ]; then   if [ -z "${CODEX_NETWORK_PROXY_CREDENTIAL_BROKER_ACTIVE+x}" ] || [ "${CODEX_NETWORK_PROXY_CREDENTIAL_BROKER_ACTIVE-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_11}" ]; then export CODEX_NETWORK_PROXY_CREDENTIAL_BROKER_ACTIVE="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_11}"; else export CODEX_NETWORK_PROXY_CREDENTIAL_BROKER_ACTIVE; fi else builtin unset CODEX_NETWORK_PROXY_CREDENTIAL_BROKER_ACTIVE 2>/dev/null || command unset CODEX_NETWORK_PROXY_CREDENTIAL_BROKER_ACTIVE; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_11 __CODEX_SNAPSHOT_PROXY_OVERRIDE_11 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_11 __CODEX_SNAPSHOT_PROXY_OVERRIDE_11 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_12}" ]; then   if [ -z "${CURL_CA_BUNDLE+x}" ] || [ "${CURL_CA_BUNDLE-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_12}" ]; then export CURL_CA_BUNDLE="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_12}"; else export CURL_CA_BUNDLE; fi else builtin unset CURL_CA_BUNDLE 2>/dev/null || command unset CURL_CA_BUNDLE; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_12 __CODEX_SNAPSHOT_PROXY_OVERRIDE_12 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_12 __CODEX_SNAPSHOT_PROXY_OVERRIDE_12 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_13}" ]; then   if [ -z "${DOCKER_HTTPS_PROXY+x}" ] || [ "${DOCKER_HTTPS_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_13}" ]; then export DOCKER_HTTPS_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_13}"; else export DOCKER_HTTPS_PROXY; fi else builtin unset DOCKER_HTTPS_PROXY 2>/dev/null || command unset DOCKER_HTTPS_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_13 __CODEX_SNAPSHOT_PROXY_OVERRIDE_13 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_13 __CODEX_SNAPSHOT_PROXY_OVERRIDE_13 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_14}" ]; then   if [ -z "${DOCKER_HTTP_PROXY+x}" ] || [ "${DOCKER_HTTP_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_14}" ]; then export DOCKER_HTTP_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_14}"; else export DOCKER_HTTP_PROXY; fi else builtin unset DOCKER_HTTP_PROXY 2>/dev/null || command unset DOCKER_HTTP_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_14 __CODEX_SNAPSHOT_PROXY_OVERRIDE_14 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_14 __CODEX_SNAPSHOT_PROXY_OVERRIDE_14 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_15}" ]; then   if [ -z "${ELECTRON_GET_USE_PROXY+x}" ] || [ "${ELECTRON_GET_USE_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_15}" ]; then export ELECTRON_GET_USE_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_15}"; else export ELECTRON_GET_USE_PROXY; fi else builtin unset ELECTRON_GET_USE_PROXY 2>/dev/null || command unset ELECTRON_GET_USE_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_15 __CODEX_SNAPSHOT_PROXY_OVERRIDE_15 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_15 __CODEX_SNAPSHOT_PROXY_OVERRIDE_15 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_16}" ]; then   if [ -z "${FTP_PROXY+x}" ] || [ "${FTP_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_16}" ]; then export FTP_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_16}"; else export FTP_PROXY; fi else builtin unset FTP_PROXY 2>/dev/null || command unset FTP_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_16 __CODEX_SNAPSHOT_PROXY_OVERRIDE_16 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_16 __CODEX_SNAPSHOT_PROXY_OVERRIDE_16 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_17}" ]; then   if [ -z "${GIT_SSL_CAINFO+x}" ] || [ "${GIT_SSL_CAINFO-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_17}" ]; then export GIT_SSL_CAINFO="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_17}"; else export GIT_SSL_CAINFO; fi else builtin unset GIT_SSL_CAINFO 2>/dev/null || command unset GIT_SSL_CAINFO; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_17 __CODEX_SNAPSHOT_PROXY_OVERRIDE_17 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_17 __CODEX_SNAPSHOT_PROXY_OVERRIDE_17 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_18}" ]; then   if [ -z "${HTTPS_PROXY+x}" ] || [ "${HTTPS_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_18}" ]; then export HTTPS_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_18}"; else export HTTPS_PROXY; fi else builtin unset HTTPS_PROXY 2>/dev/null || command unset HTTPS_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_18 __CODEX_SNAPSHOT_PROXY_OVERRIDE_18 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_18 __CODEX_SNAPSHOT_PROXY_OVERRIDE_18 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_19}" ]; then   if [ -z "${HTTP_PROXY+x}" ] || [ "${HTTP_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_19}" ]; then export HTTP_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_19}"; else export HTTP_PROXY; fi else builtin unset HTTP_PROXY 2>/dev/null || command unset HTTP_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_19 __CODEX_SNAPSHOT_PROXY_OVERRIDE_19 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_19 __CODEX_SNAPSHOT_PROXY_OVERRIDE_19 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_20}" ]; then   if [ -z "${NODE_EXTRA_CA_CERTS+x}" ] || [ "${NODE_EXTRA_CA_CERTS-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_20}" ]; then export NODE_EXTRA_CA_CERTS="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_20}"; else export NODE_EXTRA_CA_CERTS; fi else builtin unset NODE_EXTRA_CA_CERTS 2>/dev/null || command unset NODE_EXTRA_CA_CERTS; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_20 __CODEX_SNAPSHOT_PROXY_OVERRIDE_20 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_20 __CODEX_SNAPSHOT_PROXY_OVERRIDE_20 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_21}" ]; then   if [ -z "${NODE_USE_ENV_PROXY+x}" ] || [ "${NODE_USE_ENV_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_21}" ]; then export NODE_USE_ENV_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_21}"; else export NODE_USE_ENV_PROXY; fi else builtin unset NODE_USE_ENV_PROXY 2>/dev/null || command unset NODE_USE_ENV_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_21 __CODEX_SNAPSHOT_PROXY_OVERRIDE_21 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_21 __CODEX_SNAPSHOT_PROXY_OVERRIDE_21 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_22}" ]; then   if [ -z "${NO_PROXY+x}" ] || [ "${NO_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_22}" ]; then export NO_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_22}"; else export NO_PROXY; fi else builtin unset NO_PROXY 2>/dev/null || command unset NO_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_22 __CODEX_SNAPSHOT_PROXY_OVERRIDE_22 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_22 __CODEX_SNAPSHOT_PROXY_OVERRIDE_22 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_23}" ]; then   if [ -z "${NPM_CONFIG_CAFILE+x}" ] || [ "${NPM_CONFIG_CAFILE-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_23}" ]; then export NPM_CONFIG_CAFILE="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_23}"; else export NPM_CONFIG_CAFILE; fi else builtin unset NPM_CONFIG_CAFILE 2>/dev/null || command unset NPM_CONFIG_CAFILE; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_23 __CODEX_SNAPSHOT_PROXY_OVERRIDE_23 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_23 __CODEX_SNAPSHOT_PROXY_OVERRIDE_23 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_24}" ]; then   if [ -z "${NPM_CONFIG_HTTPS_PROXY+x}" ] || [ "${NPM_CONFIG_HTTPS_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_24}" ]; then export NPM_CONFIG_HTTPS_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_24}"; else export NPM_CONFIG_HTTPS_PROXY; fi else builtin unset NPM_CONFIG_HTTPS_PROXY 2>/dev/null || command unset NPM_CONFIG_HTTPS_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_24 __CODEX_SNAPSHOT_PROXY_OVERRIDE_24 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_24 __CODEX_SNAPSHOT_PROXY_OVERRIDE_24 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_25}" ]; then   if [ -z "${NPM_CONFIG_HTTP_PROXY+x}" ] || [ "${NPM_CONFIG_HTTP_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_25}" ]; then export NPM_CONFIG_HTTP_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_25}"; else export NPM_CONFIG_HTTP_PROXY; fi else builtin unset NPM_CONFIG_HTTP_PROXY 2>/dev/null || command unset NPM_CONFIG_HTTP_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_25 __CODEX_SNAPSHOT_PROXY_OVERRIDE_25 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_25 __CODEX_SNAPSHOT_PROXY_OVERRIDE_25 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_26}" ]; then   if [ -z "${NPM_CONFIG_NOPROXY+x}" ] || [ "${NPM_CONFIG_NOPROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_26}" ]; then export NPM_CONFIG_NOPROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_26}"; else export NPM_CONFIG_NOPROXY; fi else builtin unset NPM_CONFIG_NOPROXY 2>/dev/null || command unset NPM_CONFIG_NOPROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_26 __CODEX_SNAPSHOT_PROXY_OVERRIDE_26 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_26 __CODEX_SNAPSHOT_PROXY_OVERRIDE_26 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_27}" ]; then   if [ -z "${NPM_CONFIG_PROXY+x}" ] || [ "${NPM_CONFIG_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_27}" ]; then export NPM_CONFIG_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_27}"; else export NPM_CONFIG_PROXY; fi else builtin unset NPM_CONFIG_PROXY 2>/dev/null || command unset NPM_CONFIG_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_27 __CODEX_SNAPSHOT_PROXY_OVERRIDE_27 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_27 __CODEX_SNAPSHOT_PROXY_OVERRIDE_27 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_28}" ]; then   if [ -z "${PIP_CERT+x}" ] || [ "${PIP_CERT-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_28}" ]; then export PIP_CERT="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_28}"; else export PIP_CERT; fi else builtin unset PIP_CERT 2>/dev/null || command unset PIP_CERT; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_28 __CODEX_SNAPSHOT_PROXY_OVERRIDE_28 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_28 __CODEX_SNAPSHOT_PROXY_OVERRIDE_28 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_29}" ]; then   if [ -z "${PIP_PROXY+x}" ] || [ "${PIP_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_29}" ]; then export PIP_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_29}"; else export PIP_PROXY; fi else builtin unset PIP_PROXY 2>/dev/null || command unset PIP_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_29 __CODEX_SNAPSHOT_PROXY_OVERRIDE_29 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_29 __CODEX_SNAPSHOT_PROXY_OVERRIDE_29 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_30}" ]; then   if [ -z "${REQUESTS_CA_BUNDLE+x}" ] || [ "${REQUESTS_CA_BUNDLE-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_30}" ]; then export REQUESTS_CA_BUNDLE="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_30}"; else export REQUESTS_CA_BUNDLE; fi else builtin unset REQUESTS_CA_BUNDLE 2>/dev/null || command unset REQUESTS_CA_BUNDLE; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_30 __CODEX_SNAPSHOT_PROXY_OVERRIDE_30 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_30 __CODEX_SNAPSHOT_PROXY_OVERRIDE_30 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_31}" ]; then   if [ -z "${SSL_CERT_FILE+x}" ] || [ "${SSL_CERT_FILE-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_31}" ]; then export SSL_CERT_FILE="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_31}"; else export SSL_CERT_FILE; fi else builtin unset SSL_CERT_FILE 2>/dev/null || command unset SSL_CERT_FILE; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_31 __CODEX_SNAPSHOT_PROXY_OVERRIDE_31 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_31 __CODEX_SNAPSHOT_PROXY_OVERRIDE_31 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_32}" ]; then   if [ -z "${WSS_PROXY+x}" ] || [ "${WSS_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_32}" ]; then export WSS_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_32}"; else export WSS_PROXY; fi else builtin unset WSS_PROXY 2>/dev/null || command unset WSS_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_32 __CODEX_SNAPSHOT_PROXY_OVERRIDE_32 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_32 __CODEX_SNAPSHOT_PROXY_OVERRIDE_32 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_33}" ]; then   if [ -z "${WS_PROXY+x}" ] || [ "${WS_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_33}" ]; then export WS_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_33}"; else export WS_PROXY; fi else builtin unset WS_PROXY 2>/dev/null || command unset WS_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_33 __CODEX_SNAPSHOT_PROXY_OVERRIDE_33 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_33 __CODEX_SNAPSHOT_PROXY_OVERRIDE_33 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_34}" ]; then   if [ -z "${YARN_HTTPS_PROXY+x}" ] || [ "${YARN_HTTPS_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_34}" ]; then export YARN_HTTPS_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_34}"; else export YARN_HTTPS_PROXY; fi else builtin unset YARN_HTTPS_PROXY 2>/dev/null || command unset YARN_HTTPS_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_34 __CODEX_SNAPSHOT_PROXY_OVERRIDE_34 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_34 __CODEX_SNAPSHOT_PROXY_OVERRIDE_34 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_35}" ]; then   if [ -z "${YARN_HTTP_PROXY+x}" ] || [ "${YARN_HTTP_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_35}" ]; then export YARN_HTTP_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_35}"; else export YARN_HTTP_PROXY; fi else builtin unset YARN_HTTP_PROXY 2>/dev/null || command unset YARN_HTTP_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_35 __CODEX_SNAPSHOT_PROXY_OVERRIDE_35 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_35 __CODEX_SNAPSHOT_PROXY_OVERRIDE_35 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_36}" ]; then   if [ -z "${YARN_NO_PROXY+x}" ] || [ "${YARN_NO_PROXY-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_36}" ]; then export YARN_NO_PROXY="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_36}"; else export YARN_NO_PROXY; fi else builtin unset YARN_NO_PROXY 2>/dev/null || command unset YARN_NO_PROXY; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_36 __CODEX_SNAPSHOT_PROXY_OVERRIDE_36 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_36 __CODEX_SNAPSHOT_PROXY_OVERRIDE_36 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_37}" ]; then   if [ -z "${all_proxy+x}" ] || [ "${all_proxy-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_37}" ]; then export all_proxy="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_37}"; else export all_proxy; fi else builtin unset all_proxy 2>/dev/null || command unset all_proxy; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_37 __CODEX_SNAPSHOT_PROXY_OVERRIDE_37 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_37 __CODEX_SNAPSHOT_PROXY_OVERRIDE_37 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_38}" ]; then   if [ -z "${ftp_proxy+x}" ] || [ "${ftp_proxy-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_38}" ]; then export ftp_proxy="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_38}"; else export ftp_proxy; fi else builtin unset ftp_proxy 2>/dev/null || command unset ftp_proxy; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_38 __CODEX_SNAPSHOT_PROXY_OVERRIDE_38 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_38 __CODEX_SNAPSHOT_PROXY_OVERRIDE_38 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_39}" ]; then   if [ -z "${http_proxy+x}" ] || [ "${http_proxy-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_39}" ]; then export http_proxy="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_39}"; else export http_proxy; fi else builtin unset http_proxy 2>/dev/null || command unset http_proxy; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_39 __CODEX_SNAPSHOT_PROXY_OVERRIDE_39 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_39 __CODEX_SNAPSHOT_PROXY_OVERRIDE_39 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_40}" ]; then   if [ -z "${https_proxy+x}" ] || [ "${https_proxy-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_40}" ]; then export https_proxy="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_40}"; else export https_proxy; fi else builtin unset https_proxy 2>/dev/null || command unset https_proxy; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_40 __CODEX_SNAPSHOT_PROXY_OVERRIDE_40 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_40 __CODEX_SNAPSHOT_PROXY_OVERRIDE_40 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_41}" ]; then   if [ -z "${no_proxy+x}" ] || [ "${no_proxy-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_41}" ]; then export no_proxy="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_41}"; else export no_proxy; fi else builtin unset no_proxy 2>/dev/null || command unset no_proxy; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_41 __CODEX_SNAPSHOT_PROXY_OVERRIDE_41 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_41 __CODEX_SNAPSHOT_PROXY_OVERRIDE_41 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_42}" ]; then   if [ -z "${npm_config_cafile+x}" ] || [ "${npm_config_cafile-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_42}" ]; then export npm_config_cafile="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_42}"; else export npm_config_cafile; fi else builtin unset npm_config_cafile 2>/dev/null || command unset npm_config_cafile; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_42 __CODEX_SNAPSHOT_PROXY_OVERRIDE_42 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_42 __CODEX_SNAPSHOT_PROXY_OVERRIDE_42 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_43}" ]; then   if [ -z "${npm_config_http_proxy+x}" ] || [ "${npm_config_http_proxy-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_43}" ]; then export npm_config_http_proxy="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_43}"; else export npm_config_http_proxy; fi else builtin unset npm_config_http_proxy 2>/dev/null || command unset npm_config_http_proxy; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_43 __CODEX_SNAPSHOT_PROXY_OVERRIDE_43 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_43 __CODEX_SNAPSHOT_PROXY_OVERRIDE_43 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_44}" ]; then   if [ -z "${npm_config_https_proxy+x}" ] || [ "${npm_config_https_proxy-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_44}" ]; then export npm_config_https_proxy="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_44}"; else export npm_config_https_proxy; fi else builtin unset npm_config_https_proxy 2>/dev/null || command unset npm_config_https_proxy; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_44 __CODEX_SNAPSHOT_PROXY_OVERRIDE_44 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_44 __CODEX_SNAPSHOT_PROXY_OVERRIDE_44 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_45}" ]; then   if [ -z "${npm_config_noproxy+x}" ] || [ "${npm_config_noproxy-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_45}" ]; then export npm_config_noproxy="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_45}"; else export npm_config_noproxy; fi else builtin unset npm_config_noproxy 2>/dev/null || command unset npm_config_noproxy; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_45 __CODEX_SNAPSHOT_PROXY_OVERRIDE_45 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_45 __CODEX_SNAPSHOT_PROXY_OVERRIDE_45 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_46}" ]; then   if [ -z "${npm_config_proxy+x}" ] || [ "${npm_config_proxy-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_46}" ]; then export npm_config_proxy="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_46}"; else export npm_config_proxy; fi else builtin unset npm_config_proxy 2>/dev/null || command unset npm_config_proxy; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_46 __CODEX_SNAPSHOT_PROXY_OVERRIDE_46 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_46 __CODEX_SNAPSHOT_PROXY_OVERRIDE_46 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_47}" ]; then   if [ -z "${ws_proxy+x}" ] || [ "${ws_proxy-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_47}" ]; then export ws_proxy="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_47}"; else export ws_proxy; fi else builtin unset ws_proxy 2>/dev/null || command unset ws_proxy; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_47 __CODEX_SNAPSHOT_PROXY_OVERRIDE_47 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_47 __CODEX_SNAPSHOT_PROXY_OVERRIDE_47 if [ -n "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_48}" ]; then   if [ -z "${wss_proxy+x}" ] || [ "${wss_proxy-}" != "${__CODEX_SNAPSHOT_PROXY_OVERRIDE_48}" ]; then export wss_proxy="${__CODEX_SNAPSHOT_PROXY_OVERRIDE_48}"; else export wss_proxy; fi else builtin unset wss_proxy 2>/dev/null || command unset wss_proxy; fi builtin unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_48 __CODEX_SNAPSHOT_PROXY_OVERRIDE_48 2>/dev/null || command unset __CODEX_SNAPSHOT_PROXY_OVERRIDE_SET_48 __CODEX_SNAPSHOT_PROXY_OVERRIDE_48 fi if [ -n "${PATH:-}" ]; then export PATH='/home/rasul/.codex/packages/standalone/releases/0.175.0-x86_64-unknown-linux-musl/codex-path':"$PATH"; else export PATH='/home/rasul/.codex/packages/standalone/releases/0.175.0-x86_64-unknown-linux-musl/codex-path'; fi  exec '/bin/bash' -c 'ps -eo pid,ppid,etime,%cpu,cmd | rg '"'"'motionqa|ffmpeg'"'"' | tail -22 cd longform25/youtuber tail -10 out/v2/v2a3_open_real.log tail -10 out/v2/v2a3_estimated.log ls -lh out/audio.wav out/v2/preview_0_60.mp4'
+      2       1       00:00  0.0 /bin/bash -c ps -eo pid,ppid,etime,%cpu,cmd | rg 'motionqa|ffmpeg' | tail -22 cd longform25/youtuber tail -10 out/v2/v2a3_open_real.log tail -10 out/v2/v2a3_estimated.log ls -lh out/audio.wav out/v2/preview_0_60.mp4
+      4       2       00:00  0.0 rg motionqa|ffmpeg
+-rw-rw-r-- 1 rasul rasul 70M Dec 11 16:05 out/audio.wav
+-rw-rw-r-- 1 rasul rasul 19M Dec 11 17:43 out/v2/preview_0_60.mp4
+
+codex
+The revised cuts are in place. I’ve reviewed the real-timeline strips and adjusted the crane’s opening frame, the front-lane ball path, and the alignment of the LED-to-monitor cut. I’m running the final checks on both timings.
+ succeeded in 12627ms:
+exec
+/bin/bash -lc "cd longform25/youtuber
+{
+for batch in 'c03 c04 c05 c06' 'c07 c08 c09 c10' 'c11 c12 c13'; do YOUTUBER_TIMELINE=real python3 motionqa.py "'$batch --workers 3 || exit; done
+} > out/v2/v2a3_qa_real.log 2>&1' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/youtuber
+{
+mkdir -p /tmp/youtuber-v2a3/frames
+YOUTUBER_TIMELINE=real python3 - <<'PY'
+from multiprocessing import get_context
+from pathlib import Path
+import motionqa
+motionqa.OUTPUT = Path('/tmp/youtuber-v2a3')
+(motionqa.OUTPUT/'preview_frames').mkdir(exist_ok=True)
+with get_context('fork').Pool(6) as pool:
+ for n,_ in enumerate(pool.imap(motionqa.render_batch,[(i,i+30) for i in range(0,1800,30)]),1):
+  if n%10==0: print(n*30,'frames',flush=True)
+PY
+} > out/v2/v2a3_frames.log 2>&1" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/youtuber
+{
+for batch in 'c01 c02' 'c03 c04 c05 c06' 'c07 c08 c09 c10' 'c11 c12 c13'; do YOUTUBER_TIMELINE=v2/estimated python3 motionqa.py "'$batch --strip-dir out/v2/estimated/strips --workers 3 || exit; done
+} > out/v2/v2a3_qa_est.log 2>&1' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/youtuber
+tail -12 out/v2/v2a3_open_real.log
+for log in out/v2/v2a3_{qa_real,qa_est,frames,estimated}.log; do tail -5 "$log"; done
+ls /tmp/youtuber-v2a3/preview_frames | wc -l
+git diff --check -- .' in /home/rasul/Desktop/Animations
+ succeeded in 164ms:
+23 shots 1687 frames {}
+92
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+mkdir -p /tmp/youtuber-v2a3
+cat > /tmp/youtuber-v2a3/review.py <<'PY'
+from pathlib import Path
+from PIL import Image
+dest=Path('/tmp/youtuber-v2a3')
+for name,folder in [('real',Path('out/v2/strips')),('est',Path('out/v2/estimated/strips'))]:
+    shots=sorted(folder.glob('c01*.jpg'))+sorted(folder.glob('c02*.jpg'))
+    assert len(shots)==23, (name,len(shots))
+    for n in range(0,len(shots),5):
+        group=shots[n:n+5]
+        sheet=Image.new('RGB',(1920,216*len(group)))
+        for i,shot in enumerate(group):
+            sheet.paste(Image.open(shot),(0,216*i))
+        sheet.save(dest/f'{name}-{n//5}.jpg',quality=93)
+PY
+YOUTUBER_TIMELINE=real python3 ycore.py sheets c01 c02 --workers 2 > out/v2/v2a3_sheets.log
+cp out/real/c01_sheet.jpg out/real/c02_sheet.jpg out/
+python3 - <<'PY'
+import math
+import cairo
+from PIL import Image
+from ycast import I,draw,relaxed
+sheet=Image.new('RGB',(1920,1620))
+for row, (who,close) in enumerate((('DAD',True),('DAD',False),('ROCCO',True),('ROCCO',False))):
+ for col, yaw in enumerate((-math.pi/2,-.65,0,.65,math.pi/2,math.pi)):
+  h=405
+  surf=I.surf(320,h)
+  c=cairo.Context(surf)
+  c.set_source_rgb(.38,.34,.46); c.paint()
+  pose=relaxed(emo=\"happy\" if who==\"DAD\" else \"neutral\")
+  pose.update(motion_yaw=yaw,mouth=.54 if who==\"DAD\" else 0)
+  draw(c,who,160,600 if close else 388,pose,1.64 if close else .81)
+  sheet.paste(I.to_pil(surf).convert(\"RGB\"),(320*col,h*row))
+sheet.save('/tmp/youtuber-v2a3/facings-large.jpg',quality=94)
+PY
+tail -5 out/v2/v2a3_qa_est.log" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/youtuber
+for log in out/v2/v2a3_{qa_real,qa_est,frames,sheets}.log; do tail -5 "$log"; done
+ls /tmp/youtuber-v2a3/preview_frames | wc -l
+python3 /tmp/youtuber-v2a3/review.py' in /home/rasul/Desktop/Animations
+ succeeded in 1157ms:
+300 frames
+600 frames
+c01 13 shots 13 frames {}
+c02 10 shots 10 frames {}
+739
+
+ succeeded in 7654ms:
+ succeeded in 112383ms:
+exec
+/bin/bash -lc 'cd longform25/youtuber
+for log in out/v2/v2a3_{qa_real,qa_est,frames}.log; do tail -8 "$log"; done
+ls /tmp/youtuber-v2a3/preview_frames | wc -l
+stat -c '"'%y %n' out/v2/estimated/strips/c01_n1_01.jpg out/v2/estimated/strips/c02_n3_03.jpg" in /home/rasul/Desktop/Animations
+ succeeded in 83ms:
+23 shots 2246 frames {}
+300 frames
+600 frames
+900 frames
+1200 frames
+1500 frames
+1617
+2026-12-11 18:26:23.404505085 +0400 out/v2/estimated/strips/c01_n1_01.jpg
+2026-12-11 18:26:44.480626086 +0400 out/v2/estimated/strips/c02_n3_03.jpg
+
+ succeeded in 48197ms:
+exec
+/bin/bash -lc 'cd longform25/youtuber
+python3 /tmp/youtuber-v2a3/review.py
+tail -6 out/v2/v2a3_qa_real.log
+tail -6 out/v2/v2a3_qa_est.log
+tail -4 out/v2/v2a3_frames.log' in /home/rasul/Desktop/Animations
+ succeeded in 343ms:
+23 shots 2246 frames {}
+900 frames
+1200 frames
+1500 frames
+1800 frames
+
+exec
+/bin/bash -lc 'set -e
+cd longform25/youtuber
+ffmpeg -v error -y -threads 2 -framerate 30 -i /tmp/youtuber-v2a3/preview_frames/%05d.jpg -i out/audio.wav -t 60 -map 0:v:0 -map 1:a:0 -c:v libx264 -threads 4 -filter_threads 2 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart /tmp/youtuber-v2a3/preview_0_60.mp4
+ffmpeg -v error -xerror -threads 3 -i /tmp/youtuber-v2a3/preview_0_60.mp4 -f null -
+ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration,nb_frames -of compact /tmp/youtuber-v2a3/preview_0_60.mp4' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/youtuber
+YOUTUBER_TIMELINE=real python3 - <<'PY'
+from pathlib import Path
+from PIL import Image,ImageDraw
+from ycore import registry,render_frame
+import motionqa
+selected=[]
+for s in registry().shots:
+ if s.line[\"ch\"] in {\"c01\",\"c02\"}: continue
+ frame=(s.start+s.stop-1)//2
+ render_frame(frame,s,qa_preview=True,motion=True)
+ obs=motionqa.finish()
+ if any(name==\"DAD\" for name,_ in obs[\"actors\"]): selected.append(s.id)
+print(*selected,sep=\"\\n\")
+folder=Path('out/v2/strips')
+for start in range(0,len(selected),5):
+ batch=selected[start:start+5]; panel=Image.new(\"RGB\",(1920,len(batch)*234))
+ for i,shot in enumerate(batch):
+  panel.paste(Image.open(folder/f'{shot}.jpg'),(0,i*234))
+  ImageDraw.Draw(panel).text((7,i*234+217),shot,fill='white')
+ panel.save(f'/tmp/youtuber-v2a3/dad-{start//5}.jpg',quality=94)
+PY
+tail -8 out/v2/v2a3_qa_real.log
+tail -8 out/v2/v2a3_qa_est.log" in /home/rasul/Desktop/Animations
+ succeeded in 5372ms:
+c03_dad1_01
+c03_n2_01
+c03_n2_03
+c04_dad2_01
+c04_n1_01
+c05_n1_01
+c05_n1_02
+c05_n1_03
+c05_n2_01
+c05_n2_03
+c05_n2_05
+c05_n2_07
+c05_dad3_01
+c06_n1_01
+c06_n2_01
+c06_n2_04
+c06_n2_05
+c06_n2_07
+c06_n3_01
+c06_n3_02
+c07_mia1_01
+c07_dad4_01
+c08_n1_01
+c08_n2_03
+c08_dad5_01
+c09_n1_02
+c11_n2_01
+c11_n2_04
+c11_n3_02
+c11_n3_04
+c12_dad6_01
+c12_n2_01
+c12_n3_01
+c12_dad7_01
+c13_n1_01
+c13_n1_02
+c13_n2_01
+c13_n2_02
+c13_n2_03
+c13_n2_04
+c13_n4_01
+c13_n4_02
+44 shots 3504 frames {}
+38 shots 3038 frames {}
+23 shots 2246 frames {}
+46 shots 4266 frames {}
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+YOUTUBER_TIMELINE=real python3 - <<'PY'
+from pathlib import Path
+from collections import Counter
+import numpy as np
+from PIL import Image
+from ycore import registry,FPS
+folder=Path('/tmp/youtuber-v2a3/preview_frames')
+scores={}
+bad=[]
+shots=[shot for shot in registry().shots if shot.line['ch'] in ('c01','c02')]
+assert len({shot.camera for shot in shots})==len(shots)
+for shot in shots:
+ a=[]
+ for frame in range(shot.start,shot.stop):
+  with Image.open(folder/f'{frame:05d}.jpg') as pic:
+   a.append(np.asarray(pic.resize((240,135),Image.Resampling.BOX).convert('L'),dtype=np.float32))
+ a=np.stack(a); n=min(FPS,len(a))
+ diff=np.abs(np.diff(a,axis=0)).mean(axis=(1,2))
+ score=min(max(np.abs(a[s+n-1]-a[s]).mean(), diff[s:s+n-1].max()*n/4)
+           for s in range(len(a)-n+1))
+ scores[shot.id]=float(score)
+ if score<.6: bad.append((shot.id,round(float(score),3)))
+print('Rolling windows, unique camera tuples:',len(shots),'shots. Minimum:',round(min(scores.values()),3),'Hits:',bad)
+assert not bad
+PY" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/youtuber
+for log in out/v2/v2a3_{open_real,qa_real,qa_est,frames}.log; do tail -8 "$log"; done
+ls -lh /tmp/youtuber-v2a3/preview_0_60.mp4
+YOUTUBER_TIMELINE=real python3 - <<'"'PY'
+from ycore import registry,FPS
+for s in registry().shots[:13]:
+ print(s.id,s.action,f'{s.start/FPS:.2f}–{s.stop/FPS:.2f}')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 278ms:
+23 shots 1687 frames {}
+44 shots 3504 frames {}
+38 shots 3038 frames {}
+23 shots 2246 frames {}
+46 shots 4266 frames {}
+38 shots 3809 frames {}
+300 frames
+600 frames
+900 frames
+1200 frames
+1500 frames
+1800 frames
+-rw-rw-r-- 1 rasul rasul 18M Dec 11 18:28 /tmp/youtuber-v2a3/preview_0_60.mp4
+c01_n1_01 crane 0.00–4.00
+c01_n1_02 baby 4.00–5.33
+c01_n1_03 tilt 5.33–7.00
+c01_n1_04 lanes 7.00–8.67
+c01_n2_01 trap 8.67–10.90
+c01_n2_02 pool 10.90–13.57
+c01_n2_03 button 13.57–15.73
+c01_n3_01 countdown 15.73–17.80
+c01_n3_02 dad 17.80–19.77
+c01_n3_03 two_shot 19.77–21.53
+c01_n3_04 shock 21.53–23.60
+c01_n3_05 mia_smile 23.60–25.30
+c01_n3_06 counter 25.30–27.30
+
+ succeeded in 36627ms:
+Rolling windows, unique camera tuples: 23 shots. Minimum: 7.41 Hits: []
+
+ succeeded in 64669ms:
+stream|codec_name=h264|width=1920|height=1080|r_frame_rate=30/1|duration=60.000000|nb_frames=1800
+stream|codec_name=aac|r_frame_rate=0/0|duration=60.000000|nb_frames=2814
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+python3 - <<'PY'
+from pathlib import Path
+from PIL import Image,ImageDraw
+paths=Path('/tmp/youtuber-v2a3/preview_frames')
+for group,frames in enumerate(((0,28,60,117),(176,223,637,671),(756,818,819,881),(1032,1179,1500,1660))):
+ sheet=Image.new('RGB',(1920,1104))
+ for i,frame in enumerate(frames):
+  x=i%2*960; y=i//2*552
+  with Image.open(paths/f'{frame:05}.jpg') as im:
+   sheet.paste(im.resize((960,540),Image.Resampling.LANCZOS),(x,y))
+  ImageDraw.Draw(sheet).text((x+6,y+540),f'{frame/30:.2f} s',fill='white')
+ sheet.save(paths.parent/f'final-large-{group}.jpg',quality=95)
+PY
+git diff --check -- .
+tail -5 out/v2/v2a3_qa_real.log
+tail -5 out/v2/v2a3_qa_est.log" in /home/rasul/Desktop/Animations
+ succeeded in 1672ms:
+44 shots 3504 frames {}
+38 shots 3038 frames {}
+23 shots 2246 frames {}
+46 shots 4266 frames {}
+38 shots 3809 frames {}
+
+ succeeded in 143218ms:
+exec
+/bin/bash -lc 'cd longform25/youtuber
+tail -12 out/v2/v2a3_qa_real.log
+tail -12 out/v2/v2a3_qa_est.log
+ls -lh out/c01_sheet.jpg out/c02_sheet.jpg
+test -e out/.v2a3_done && stat out/.v2a3_done || true' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+44 shots 3504 frames {}
+38 shots 3038 frames {}
+42 shots 3164 frames {}
+23 shots 2246 frames {}
+46 shots 4266 frames {}
+38 shots 3809 frames {}
+-rw-rw-r-- 1 rasul rasul 609K Dec 11 18:26 out/c01_sheet.jpg
+-rw-rw-r-- 1 rasul rasul 339K Dec 11 18:26 out/c02_sheet.jpg
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+python3 - <<'PY'
+from pathlib import Path
+p=Path('ysh_a.py')
+s=p.read_text()
+a=s.index('    c.save()\\n    if action == \"crane\":')
+b=s.index('    if action in {\"crane\",\"trap\"',a)
+s=s[:a]+'''    c.save()
+    compression = 1
+    if action == \"crane\":
+        p = I.clamp(u/shot.duration)
+        # Foreshorten the structure below the deck while the performers,
+        # button and rails share the same deck transform.
+        compression = .60+.40*p
+        c.translate(0,(1246-S.TOP)*(1-compression))
+    S.hook_platform(c, compression)
+'''+s[b:]
+p.write_text(s)
+p=Path('ysets.py')
+s=p.read_text()
+a=s.index('def hook_platform(c):')
+b=s.index('    for x in range(822,1590,125):',a)
+s=s[:a]+'''def hook_platform(c, compression=1):
+    from ysh_c import scaffold
+
+    if compression < 1:
+        deck_edge = TOP+37
+        c.save()
+        c.rectangle(0,deck_edge,W,H)
+        c.clip()
+        c.translate(0,deck_edge)
+        c.scale(1,(compression*(1246-TOP)-37)/(1246-deck_edge))
+        c.translate(0,-deck_edge)
+        scaffold(c)
+        c.restore()
+        c.save()
+        c.rectangle(0,0,W,deck_edge)
+        c.clip()
+        scaffold(c)
+        c.restore()
+    else:
+        scaffold(c)
+'''+s[b:]
+p.write_text(s)
+PY
+python3 -m py_compile ycast.py ysets.py ycore.py ysh_a.py
+YOUTUBER_TIMELINE=real python3 motionqa.py c01 c02 --workers 4 > out/v2/v2a3_open_real.log" in /home/rasul/Desktop/Animations
+ succeeded in 167691ms:
+ succeeded in 9205ms:
+exec
+/bin/bash -lc 'set -e
+cd longform25/youtuber
+{
+YOUTUBER_TIMELINE=real python3 ycore.py sheets c01 c02 --workers 2
+cp out/real/c01_sheet.jpg out/real/c02_sheet.jpg out/
+} > out/v2/v2a3_sheets.log 2>&1' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'set -e
+cd longform25/youtuber
+{
+YOUTUBER_TIMELINE=v2/estimated python3 motionqa.py c01 c02 --strip-dir out/v2/estimated/strips --workers 4
+} > out/v2/v2a3_final_est.log 2>&1' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "set -e
+cd longform25/youtuber
+{
+YOUTUBER_TIMELINE=real python3 - <<'PY'
+from multiprocessing import get_context
+from pathlib import Path
+import motionqa
+motionqa.OUTPUT=Path('/tmp/youtuber-v2a3')
+with get_context(\"fork\").Pool(4) as pool:
+ pool.map(motionqa.render_batch,[(i,i+15) for i in range(0,120,15)])
+PY
+ffmpeg -v error -y -threads 2 -framerate 30 -i /tmp/youtuber-v2a3/preview_frames/%05d.jpg -i out/audio.wav -t 60 -map 0:v:0 -map 1:a:0 -c:v libx264 -threads 4 -filter_threads 2 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart /tmp/youtuber-v2a3/preview_final.mp4
+ffmpeg -v error -xerror -threads 3 -i /tmp/youtuber-v2a3/preview_final.mp4 -f null -
+ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration,nb_frames -of compact /tmp/youtuber-v2a3/preview_final.mp4
+} > out/v2/v2a3_final_render.log 2>&1" in /home/rasul/Desktop/Animations
+ succeeded in 3812ms:
+exec
+/bin/bash -lc 'cd longform25/youtuber
+for log in out/v2/v2a3_{open_real,qa_real,qa_est,final_est,sheets,final_render}.log; do tail -8 "$log"; done
+git diff --check -- .
+rg -n '"'def hook_platform|def foam_wall|def edit_room' ysets.py
+rg -n 'def head_details' ycast.py
+rg -n 'def register|def maze' ysh_a.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+23 shots 1687 frames {}
+44 shots 3504 frames {}
+38 shots 3038 frames {}
+42 shots 3164 frames {}
+23 shots 2246 frames {}
+46 shots 4266 frames {}
+38 shots 3809 frames {}
+42 shots 4077 frames {}
+c01 13 shots 13 frames {}
+c02 10 shots 10 frames {}
+574:def foam_wall(c, x, ground, width, height, palette):
+641:def hook_platform(c, compression=1):
+667:def edit_room(c, view):
+71:def head_details(c, who, pose):
+31:def register(r):
+119:def maze(c, shot, u, t, rigs):
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+tail -5 out/v2/v2a3_final_est.log
+sha256sum out/v2/{,estimated/}strips/c01_n1_01.jpg
+stat -c '%s %n' /tmp/youtuber-v2a3/preview_final.mp4" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+32c564516a608cbb86ed558ecceefad509394e750ae33c683cd662086680d6c4  out/v2/strips/c01_n1_01.jpg
+32c564516a608cbb86ed558ecceefad509394e750ae33c683cd662086680d6c4  out/v2/estimated/strips/c01_n1_01.jpg
+3932208 /tmp/youtuber-v2a3/preview_final.mp4
+
+ succeeded in 13583ms:
+exec
+/bin/bash -lc 'cd longform25/youtuber
+cat out/v2/v2a3_final_est.log
+cat out/v2/v2a3_final_render.log
+ls -l /tmp/youtuber-v2a3/preview_final.mp4' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+23 shots 2246 frames {}
+-rw-rw-r-- 1 rasul rasul 7340080 Dec 11 18:29 /tmp/youtuber-v2a3/preview_final.mp4
+
+exec
+/bin/bash -lc "cd longform25/youtuber
+YOUTUBER_TIMELINE=real python3 - <<'PY'
+from pathlib import Path
+import numpy as np
+from PIL import Image
+p=Path('/tmp/youtuber-v2a3/preview_frames')
+frames=[]
+for i in range(120):
+ with Image.open(p/f'{i:05d}.jpg') as im:
+  frames.append(np.asarray(im.resize((240,135),Image.Resampling.BOX).convert('L'),dtype=np.float32))
+a=np.stack(frames)
+d=np.abs(np.diff(a,axis=0)).mean(axis=(1,2))
+score=min(max(np.abs(a[s+29]-a[s]).mean(),d[s:s+29].max()*7.5) for s in range(91))
+print('Final crane minimum rolling 1-second motion score',round(float(score),3))
+assert score>=.6
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 2305ms:
+Final crane minimum rolling 1-second motion score 83.802
+
+codex
+Both timelines passed the frame-by-frame checks with zero findings. I’ve reviewed the opening strips at full strip width and checked Dad’s beard in close-ups, wides, and both profile directions. The final encode is running through a full decode check.
+ succeeded in 48473ms:
+exec
+/bin/bash -lc "cd longform25/youtuber
+cat > out/report_v2a3.txt <<'EOF'
+JOB v2a3 — youtuber first-minute polish
+
+The 0:00–0:04 crane starts above the stands and scoreboard, sweeps across the
+maze, and finishes on the platform. The scaffold below the deck foreshortens
+during the descent. Dad, Leo, Mia, the railing, and the button share the deck
+movement. Two field cuts follow Leo's first close-up. The padded maze walls have
+rounded tops, shaded sides, seams, staggered turns, and ground shadows. Adult
+and child pairs travel through the lanes, and the balls rotate at a rate set by
+their travel distance.
+
+On real timing, Dad's grin cuts to Dad and Mia across the button at 0:19.77.
+Leo reacts at 0:21.53 and Mia smiles on the trapdoor at 0:23.60. The 100,000,000
+LED insert runs from 0:25.30 to 0:27.30. Its border, title and count align with
+the same image inside Sam's editor on the cut at 0:27.30.
+
+Dad's shared head overlay uses a continuous brown jaw shape, a dark edge,
+and a small moustache aligned with his mouth. The supplied Downloads image
+was used as a read-only visual reference. Sam's set includes posters, lit
+string lights, bracketed shelves with figurines and hard drives, a 2:00 AM
+clock, cables, the night-city window, a raised bed with a mattress and
+rumpled bedding, a rug, laundry, a pizza box, and cans.
+
+Files changed or generated
+ysh_a.py, ysets.py, ycore.py, ycast.py
+out/c01_sheet.jpg, out/c02_sheet.jpg and their out/real copies
+out/v2/cast_facings.jpg
+out/v2/strips/ and out/v2/estimated/strips/ (QA strips)
+out/v2/v2a3_*.log, out/v2/preview_0_60.mp4, out/report_v2a3.txt
+out/.v2a3_done is the final completion marker.
+
+Commands run
+python3 -m py_compile ycast.py ysets.py ycore.py ysh_a.py
+git diff --check -- .
+python3 ycast.py
+YOUTUBER_TIMELINE=real python3 ycore.py sheets c01 c02 --workers 2
+YOUTUBER_TIMELINE=real python3 motionqa.py c01 c02 --workers 4
+YOUTUBER_TIMELINE=v2/estimated python3 motionqa.py c01 c02 --strip-dir out/v2/estimated/strips --workers 4
+Ran motionqa.py with the same timing and strip paths for c03–c13 in three
+batches with three workers. Regenerated opening strips after the final crane
+projection adjustment. Used Pillow to view the five-frame strips and larger
+frame samples and NumPy to apply the static threshold to rolling 30-frame
+windows in the real c01/c02 shots.
+Rendered frames 0–1799 with motionqa.render_batch on the real timeline, then
+regenerated frames 0–119 after the final crane adjustment. Encoded all 1,800
+frames with ffmpeg (H.264, veryfast, CRF 18, yuv420p), muxed the first 60 seconds
+of out/audio.wav as AAC, decoded the result with ffmpeg -xerror, and inspected
+the streams with ffprobe.
+
+Verification
+Real timeline: 147 shots, 11,393 frames. Zero autoqa, static or motion findings.
+Estimated timeline: 149 shots, 14,398 frames. Zero autoqa, static or motion findings.
+All 23 real c01/c02 camera setups are distinct. Rolling 1-second motion checks
+had zero hits, including the final crane.
+
+I inspected all 46 opening strips, five samples per shot on both timings, at
+the full 1,920-pixel strip width. These cover c01_n1_01–04, c01_n2_01–03,
+c01_n3_01–06, c02_n1_01–04, c02_n2_01–02, c02_sam1_01, and c02_n3_01–03.
+I checked 960-pixel frame samples of the crane, lane cuts, platform coverage,
+match cut, and room. I inspected Dad and Rocco in close and wide cast views
+from front, both three-quarter angles, both profiles, and back, and looked
+through 42 later real-timeline strips whose midpoint rendered Dad.
+Later shots used the shared beard update. The new foam geometry was scoped
+to the opening. Visual review used sampled frames. I verified the mux and
+decode and did not do a continuous playback or listening pass.
+
+Preview verified as 60.000 seconds, 1920×1080 at 30 fps, 1,800 H.264 frames,
+with a 60.000-second AAC audio stream.
+EOF
+git diff --check -- .
+tail -4 out/v2/v2a3_final_render.log
+tail -4 out/v2/v2a3_final_est.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+stream|codec_name=h264|width=1920|height=1080|r_frame_rate=30/1|duration=60.000000|nb_frames=1800
+stream|codec_name=aac|r_frame_rate=0/0|duration=60.000000|nb_frames=2814
+23 shots 2246 frames {}
+
+exec
+/bin/bash -lc 'set -e
+cd longform25/youtuber
+cp /tmp/youtuber-v2a3/preview_final.mp4 out/v2/preview_0_60.partial.mp4
+cmp /tmp/youtuber-v2a3/preview_final.mp4 out/v2/preview_0_60.partial.mp4
+mv out/v2/preview_0_60.partial.mp4 out/v2/preview_0_60.mp4
+test -s out/report_v2a3.txt
+touch out/.v2a3_done' in /home/rasul/Desktop/Animations
+ succeeded in 16ms:
+codex
+Re-rendered the [60-second preview](/home/rasul/Desktop/Animations/longform25/youtuber/out/v2/preview_0_60.mp4) at 1920×1080 with the existing audio mix.
+
+The opening now uses a four-second crane move over the padded maze to the tower. Dad’s close-up cuts to a two-shot with Mia, then Leo reacts and Mia smiles on the trapdoor. The two-second 100,000,000 LED insert match-cuts to Sam’s monitor. Dad’s solid jawline beard and moustache apply across chapters, and Sam’s room now has a furnished wall, a raised bed, and floor clutter.
+
+Both timelines returned zero automated QA, static, or motion findings. I reviewed all 46 opening strips at full width and decoded the final export end to end. Visual review used sampled frames. Continuous playback and audio listening were outside this pass.
+
+The [report](/home/rasul/Desktop/Animations/longform25/youtuber/out/report_v2a3.txt) lists the changed files, commands, and checks. I touched `out/.v2a3_done` last.
+tokens used
+230.298
+Re-rendered the [60-second preview](/home/rasul/Desktop/Animations/longform25/youtuber/out/v2/preview_0_60.mp4) at 1920×1080 with the existing audio mix.
+
+The opening now uses a four-second crane move over the padded maze to the tower. Dad’s close-up cuts to a two-shot with Mia, then Leo reacts and Mia smiles on the trapdoor. The two-second 100,000,000 LED insert match-cuts to Sam’s monitor. Dad’s solid jawline beard and moustache apply across chapters, and Sam’s room now has a furnished wall, a raised bed, and floor clutter.
+
+Both timelines returned zero automated QA, static, or motion findings. I reviewed all 46 opening strips at full width and decoded the final export end to end. Visual review used sampled frames. Continuous playback and audio listening were outside this pass.
+
+The [report](/home/rasul/Desktop/Animations/longform25/youtuber/out/report_v2a3.txt) lists the changed files, commands, and checks. I touched `out/.v2a3_done` last.

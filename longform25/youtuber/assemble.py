@@ -3,7 +3,7 @@ import subprocess
 
 from ycore import registry
 from render import FRAMES
-from timeline import FPS, OUT
+from timeline import FPS, EXPORT
 
 
 def main():
@@ -12,15 +12,15 @@ def main():
         path = FRAMES / f"{i:05d}.jpg"
         if not path.is_file() or path.stat().st_size < 5000:
             raise RuntimeError(f"Missing or incomplete frame {i}")
-    partial = OUT / "final.partial.mp4"
+    partial = EXPORT / "final.partial.mp4"
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-threads", "2", "-framerate", str(FPS),
-        "-i", str(FRAMES / "%05d.jpg"), "-i", str(OUT / "audio.wav"),
+        "-i", str(FRAMES / "%05d.jpg"), "-i", str(EXPORT / "audio.wav"),
         "-filter_threads", "2", "-vf", "format=yuv420p", "-t", f"{frames / FPS:.9f}",
         "-c:v", "libx264", "-threads", "6", "-preset", "fast", "-crf", "18",
         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(partial),
     ], check=True)
-    partial.replace(OUT / "final.mp4")
+    partial.replace(EXPORT / "final.mp4")
 
 
 if __name__ == "__main__":

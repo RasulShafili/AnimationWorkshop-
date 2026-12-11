@@ -2,7 +2,7 @@
 import subprocess
 
 from ycore import registry
-from timeline import FPS, OUT
+from timeline import FPS, EXPORT
 
 NAME = "SHORT - Reborn as a YouTuber's Baby.mp4"
 
@@ -23,7 +23,7 @@ def main():
         length = (shots[last].stop-shots[first].start)/FPS
         duration += length
         inputs.extend(["-threads", "2", "-ss", f"{start:.6f}", "-t", f"{length:.6f}",
-                       "-i", str(OUT / "final.mp4")])
+                       "-i", str(EXPORT / "final.mp4")])
         filters += [
             f"[{i}:v]setpts=PTS-STARTPTS[v{i}]",
             f"[{i}:a]asetpts=PTS-STARTPTS,afade=t=in:d=0.04,"
@@ -46,7 +46,7 @@ def main():
         f"drawtext=fontfile={font}:text='ON OUR CHANNEL':fontsize=66:"
         f"fontcolor=0xFFDA85:borderw=7:x=(w-tw)/2:y=1500:{enable}[vid]"
     )
-    partial = OUT / "short.partial.mp4"
+    partial = EXPORT / "short.partial.mp4"
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex_threads", "2",
         "-filter_complex", ";".join(filters), "-map", "[vid]", "-map", "[aud]",
@@ -54,7 +54,7 @@ def main():
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
         "-shortest", str(partial),
     ], check=True)
-    partial.replace(OUT / NAME)
+    partial.replace(EXPORT / NAME)
     print(f"Short target duration {duration+hold:.2f} s")
 
 

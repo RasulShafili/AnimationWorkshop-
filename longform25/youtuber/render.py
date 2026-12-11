@@ -6,9 +6,9 @@ from multiprocessing import get_context
 from PIL import Image, ImageDraw
 
 from ycore import render_frame, registry
-from timeline import FPS, OUT
+from timeline import EXPORT, FPS, OUT
 
-FRAMES = OUT / "frames"
+FRAMES = EXPORT / "frames"
 
 
 def batch(bounds):
@@ -24,12 +24,12 @@ def batch(bounds):
 
 
 def overview():
-    width, height = 320, 180
+    width, height = 640, 360
     frames = list(range(0, registry().shots[-1].stop, FPS*10))
-    sheet = Image.new("RGB", (5*width, ((len(frames)+4)//5)*(height+22)), "#212129")
+    sheet = Image.new("RGB", (4*width, ((len(frames)+3)//4)*(height+22)), "#212129")
     labels = ImageDraw.Draw(sheet)
     for index, frame in enumerate(frames):
-        x, y = index%5*width, index//5*(height+22)
+        x, y = index%4*width, index//4*(height+22)
         path = FRAMES / f"{frame:05d}.jpg"
         with Image.open(path) as image:
             sheet.paste(image.resize((width, height), Image.Resampling.LANCZOS), (x, y))
@@ -45,8 +45,9 @@ def main():
     args = parser.parse_args()
     film = registry()
     assert json.loads((OUT / "global.json").read_text())["mode"] == "real"
-    assert all(shot.duration >= 1.6 for shot in film.shots)
-    FRAMES.mkdir(exist_ok=True)
+    assert all(shot.duration >= (1.2 if shot.line["who"] and not shot.dialogue else 1.6)
+               for shot in film.shots)
+    FRAMES.mkdir(parents=True, exist_ok=True)
     stop = film.shots[-1].stop
     jobs = [(start, min(start+30, stop)) for start in range(0, stop, 30)]
     done = 0

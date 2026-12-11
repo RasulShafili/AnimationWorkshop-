@@ -1,6 +1,6 @@
 ---
 name: youtuber-project
-description: "Reborn as a Famous YouTuber's Baby" — v1 REJECTED 2026-12-11; full v2 rework of all chapters for 2026-12-12 evening, no rush; state in longform25/youtuber/NOTES.md
+description: "Reborn as a Famous YouTuber's Baby" — v2 FINISHED 2026-12-12 00:06 (6:20) + Short in YouTube_uzun_videolar/youtuber, for 12-12 evening; owner review pending
 metadata:
   type: project
 ---

@@ -43,6 +43,7 @@ class Registry:
         self.lines = {line["id"]: line for line in timeline["lines"]}
         self.line_order = list(self.lines)
         self.total = timeline["total"]
+        self.real = timeline["mode"] == "real"
         self.shots = []
         self.starts = []
 
@@ -59,10 +60,10 @@ class Registry:
             cursor = 0
             boundaries = [start]
             for phrase, fallback, *offset in cues:
-                phrase = phrase.split()
+                phrase = phrase.split() if phrase else None
                 tokens = [word.lower().strip(".,!?…") for _, _, word in words]
                 match = next((i for i in range(cursor, len(tokens))
-                              if tokens[i:i+len(phrase)] == phrase), None)
+                              if phrase and tokens[i:i+len(phrase)] == phrase), None)
                 target = start + round((stop-start)*fallback)
                 if match is not None:
                     target = math.ceil((words[match][0] + (offset[0] if offset else 0))*FPS)
@@ -70,6 +71,14 @@ class Registry:
                 boundaries.append(min(stop-1, max(boundaries[-1]+1, target)))
             boundaries.append(stop)
             count = len(beats)
+            if self.real:
+                minimums = [36 if line["who"] and not beat[-1] else 48 for beat in beats]
+                if sum(minimums) > stop - start:
+                    raise ValueError(f"Not enough time for the authored cuts in {lid}")
+                for index in range(1, count):
+                    earliest = boundaries[index - 1] + minimums[index - 1]
+                    latest = stop - sum(minimums[index:])
+                    boundaries[index] = min(latest, max(earliest, boundaries[index]))
             if len(boundaries) != count+1:
                 raise ValueError(f"Cue count for {lid}")
         if count != len(beats) and not (line["who"] and len(beats) == 1):
@@ -135,25 +144,27 @@ def render_frame(frame, shot=None, *, qa_preview=False, motion=False):
     cx, cy, zoom = shot.camera
     camera = CM.push(CM.cam(cx, cy, zoom), u, shot.duration, .034)
     camera["cx"] += 47 * shot.drift * u / zoom
-    if shot.stage == "track" and shot.action == "steer":
-        camera["cx"] += ysh_b.steer_travel(u)
+    if shot.stage == "track":
+        camera["cx"] += ysh_b.race_pan(shot,u)
     if shot.stage == "maze" or shot.action == "pov":
         camera = CM.handheld(camera, u, 10)
     if shot.action == "tilt":
         progress = min(1, u / max(.1, shot.duration))
         camera["cy"] += (138 * progress - 50 if shot.line["ch"] == "c01" else 305 * progress - 135)
     if shot.line["ch"] == "c01" and shot.action == "crane":
-        progress = I.clamp(u / shot.duration)
-        ease = progress * progress * (3 - 2 * progress)
-        camera.update(cx=1200-84*ease, cy=675-54*ease, z=.80+.51*ease)
+        p = I.clamp(u / shot.duration)
+        # Start high on the scoreboard, travel down and across the maze,
+        # then settle on the deck as the scaffold enters the foreground.
+        camera.update(cx=1250-133*p+110*math.sin(math.pi*p),
+                      cy=310+318*p+358*math.sin(math.pi*p)**2,
+                      z=1.85-.11*p-.95*math.sin(math.pi*p),rot=0)
     elif shot.action in {"rise", "crane"}:
         camera["cy"] -= (565 if shot.action == "rise" else 115) * u / shot.duration
     if shot.action=="match":
-        f=I.clamp(u/2.15)
-        f=f*f*(3-2*f)
-        camera.update(cx=915+(camera["cx"]-915)*f,
-                      cy=705+(camera["cy"]-705)*f,
-                      z=5.96+(camera["z"]-5.96)*f)
+        f=I.clamp(u/shot.duration)
+        ease=f*f*(3-2*f)
+        camera.update(cx=920+70*ease, cy=699+62*ease,
+                      z=6.76-4.31*(.30*f+.70*ease))
     camera = CM.clamp_cam(camera)
     rigs = {}
     # Cairo device scale retains full-resolution coordinates for autoqa and bubbles.
@@ -175,11 +186,23 @@ def render_frame(frame, shot=None, *, qa_preview=False, motion=False):
     c.restore()
     line = shot.line
     if shot.dialogue and line["who"] in rigs and line["t0"] <= t:
-        aligned = line["words"]
-        spoken = sum(start <= t + .06 for start, _, _ in aligned)
         word_count = len(line["text"].split())
-        visible = (word_count if t >= line["t1"] - .20 else
-                   math.ceil(spoken / max(1, len(aligned)) * word_count))
+        # The aligner sometimes emits a second transcript after the spoken line.
+        # Use the first occurrence of each consecutive script word.
+        aligned = []
+        script = [word.casefold().strip(".,!?…") for word in line["text"].split()]
+        for start, end, word in line["words"]:
+            if len(aligned) == word_count:
+                break
+            if word.casefold().strip(".,!?…") == script[len(aligned)]:
+                aligned.append(start)
+        if len(aligned) == word_count:
+            visible = sum(start <= t + .10 for start in aligned)
+        else:
+            spoken = sum(start <= t + .06 for start, _, _ in line["words"])
+            visible = math.ceil(spoken / max(1, len(line["words"])) * word_count)
+        if t >= line["t1"] - .25:
+            visible = word_count
         if visible:
             hx, hy, radius = rigs[line["who"]]["head"]
             px, py = CM.world_to_screen(camera, hx, hy)

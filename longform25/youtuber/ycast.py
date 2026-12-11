@@ -73,37 +73,38 @@ def head_details(c, who, pose):
     turn = max(-1.23, min(1.23, math.sin(yaw) * 1.28))
     c.save()
     if who == "DAD":
-        c.move_to(-1.01, -.34)
-        c.curve_to(-1.18, -.87, -.76, -1.23, -.10, -1.16)
-        c.curve_to(.28, -1.22, .69, -1.13, .95, -1.32)
-        c.curve_to(1.15, -.82, .90, -.64, .66, -.58)
-        c.curve_to(.16, -.79, -.58, -.76, -1.01, -.34)
-        c.close_path()
-        I.fill_line(c, I.C("75462c"), .037, I.C("352119"))
-        for i in range(4):
-            offset = i * .10
-            stroke(c, (-.92 + offset, -.46 - offset), [(-.66, -1-offset, .48, -.72-offset, .88, -1.14)], "ac7047", .035)
+        if not pose.get("helmet"):
+            c.move_to(-1.01, -.34)
+            c.curve_to(-1.18, -.87, -.76, -1.23, -.10, -1.16)
+            c.curve_to(.28, -1.22, .69, -1.13, .95, -1.32)
+            c.curve_to(1.15, -.82, .90, -.64, .66, -.58)
+            c.curve_to(.16, -.79, -.58, -.76, -1.01, -.34)
+            c.close_path()
+            I.fill_line(c, I.C("75462c"), .037, I.C("352119"))
+            for i in range(4):
+                offset = i * .10
+                stroke(c, (-.92 + offset, -.46 - offset), [(-.66, -1-offset, .48, -.72-offset, .88, -1.14)], "ac7047", .035)
         c.save()
         I.ell(c, 0, 0, .99, .99)
         c.clip()
-        if abs(yaw) < 1.95:
-            mouth_x = math.sin(turn * 1.11)*.85
-            c.translate(mouth_x*.48, 0)
-            c.scale(1-.23*abs(turn), 1)
-            c.move_to(-.88,.12)
-            c.curve_to(-.77,.61,-.54,.74,-.13,.77)
-            c.curve_to(.34,.80,.71,.60,.86,.12)
-            c.curve_to(.91,.66,.65,.96,.21,1.04)
-            c.curve_to(-.40,1.11,-.86,.80,-.88,.12)
+        if abs(yaw) < math.pi*.68:
+            mouth_x = math.sin(turn*1.11)*.85
+            # A close-cropped jawline leaves the cheeks and mouth exposed.
+            c.push_group()
+            c.move_to(-.80,.50)
+            c.curve_to(-.61,.72,-.30,.85,.02,.86)
+            c.curve_to(.35,.86,.65,.71,.80,.50)
+            c.curve_to(.76,.82,.42,1.00,.02,1.01)
+            c.curve_to(-.42,1.00,-.76,.83,-.80,.50)
             c.close_path()
-            I.fill_line(c,I.C("70462f"),.026,I.C("3b251d"))
-            for j in range(-6,7):
-                xx=j*.104
-                yy=.78-.45*xx*xx
-                stroke(c,(xx,yy),[(xx*.97,yy+.04,xx*.93,yy+.07,xx*.88,yy+.10)],"aa734d",.018)
-            c.translate(mouth_x*.48,0)
+            I.fill_line(c,I.C("845137"),.031,I.C("4a2c25"))
+            c.translate(mouth_x,0)
+            c.scale(1-.32*abs(turn),1)
             for side in (-1,1):
-                stroke(c,(side*.025,.268),[(side*.11,.241,side*.18,.27,side*.235,.324)],"815435",.052)
+                stroke(c,(side*.025,.247),
+                       [(side*.080,.220,side*.148,.249,side*.177,.275)],"996140",.051)
+            c.pop_group_to_source()
+            c.paint_with_alpha(I.ease((math.pi*.68-abs(yaw))/.4))
         c.restore()
     elif who == "LEO":
         stroke(c, (-.12, -.95), [(-.40,-1.25,.01,-1.36,.13,-1.16),(.22,-1.01,.04,-1.00,.01,-1.12)], "673d28", .12)
@@ -175,7 +176,33 @@ def head_details(c, who, pose):
             ear_x = left if turn>.25 else right
             end_x = math.sin(turn*1.11)*.72
             stroke(c,(ear_x,.24),[(ear_x,.49,end_x,.59,end_x,.57)],"332d40",.072)
+    if pose.get("helmet"):
+        color = {"DAD":"c4497d","MOM":"e9d5d9","ROCCO":"e68449"}[who]
+        c.move_to(-1.15,.19)
+        c.curve_to(-1.39,-.60,-.92,-1.39,.01,-1.38)
+        c.curve_to(.89,-1.42,1.28,-.70,1.16,.14)
+        c.line_to(.90,.14)
+        c.curve_to(.88,-.52,.60,-.70,.03,-.71)
+        c.curve_to(-.60,-.70,-.86,-.55,-.88,.15)
+        c.close_path()
+        I.fill_line(c,I.C(color),.075,I.C("393143"))
+        stroke(c,(-.86,-.78),[(-.39,-1.35,.62,-1.29,.92,-.69)],"fff1df",.07)
+        mini_oval(c,-1.00,.05,.15,.25,"493849")
+        mini_oval(c,1.01,.06,.13,.24,"493849")
     c.restore()
+
+
+def traveled_run(distance, height, facing, *, view="profile"):
+    """Sample the rig's running stride at a world distance in pixels."""
+    stride=.58 if view=="profile" else .58*math.sin(.65)
+    return I.run(.4*distance/(height*stride),view=view,facing=facing)
+
+
+def mark_stance(name,rig,pose):
+    from motionqa import contact
+
+    for side,point in rig["ankles"].items():
+        contact((name,side),point,side in pose["stance"])
 
 
 def draw(c, who, x, floor, pose=None, scale=1., mode="stand"):
@@ -200,7 +227,10 @@ def draw(c, who, x, floor, pose=None, scale=1., mode="stand"):
     if who == "MIA":
         pose.setdefault("braid_swing", .10*math.sin(2.8*height/HEIGHT[who] + 8*pose.get("lean", 0) + 2*pose.get("motion_yaw", 0)))
     pose["head_overlay"] = lambda context: head_details(context, who, pose)
-    rig = I.draw_char(c, CAST[who], x, floor, height, pose, .2)
+    ch = CAST[who]
+    if who == "MOM" and pose.get("helmet"):
+        ch = I.Ch("MOM", "32a99c")
+    rig = I.draw_char(c, ch, x, floor, height, pose, .2)
     import motionqa
     motionqa.actor(c, who, rig, pose, height)
     return rig

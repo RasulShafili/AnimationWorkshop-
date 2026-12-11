@@ -11,7 +11,8 @@ import ysh_c
 
 def main():
     film = registry()
-    assert all(shot.duration >= 1.6 for shot in film.shots)
+    assert all(shot.duration >= (1.2 if shot.line["who"] and not shot.dialogue else 1.6)
+               for shot in film.shots)
     lines = list(film.lines.values())
     panels = []
     bubble = I.bubble
@@ -43,21 +44,25 @@ def main():
     first_standing = last_seated+1
     stand_shots = [shot for shot in film.shots if shot.stage=="final_tower" and shot.action=="stand"]
     assert len(stand_shots)==1
-    standing_baby = ysh_c.standing_baby
-    seen_frames = []
+    actor = ysh_c.B.actor
+    standing_frames = []
 
-    def capture_stand(*args):
-        seen_frames.append(frame)
-        return standing_baby(*args)
+    def capture_actor(ctx, who, x, floor, pose, **kwargs):
+        if who == "LEO" and kwargs.get("mode", "stand") == "stand":
+            standing_frames.append(frame)
+        return actor(ctx, who, x, floor, pose, **kwargs)
 
-    ysh_c.standing_baby = capture_stand
+    ysh_c.B.actor = capture_actor
     try:
         reference = []
-        for frame in (last_seated, first_standing, first_standing+22):
-            reference.append((str(frame), render_frame(frame).resize((520, 292), Image.Resampling.LANCZOS)))
+        for frame in range(stand_shots[0].start, first_standing + 23):
+            image = render_frame(frame, qa_preview=frame not in
+                                 (last_seated, first_standing, first_standing+22))
+            if frame in (last_seated, first_standing, first_standing+22):
+                reference.append((str(frame), image.resize((520, 292), Image.Resampling.LANCZOS)))
     finally:
-        ysh_c.standing_baby = standing_baby
-    assert seen_frames == [first_standing, first_standing+22], seen_frames
+        ysh_c.B.actor = actor
+    assert standing_frames == list(range(first_standing, first_standing+23)), standing_frames
     make_sheet("stand_real", reference)
     print(f"Leo's standing rig starts at frame {first_standing} ({first_standing/FPS:.3f}s); word cue {stand:.3f}s")
     print(f"{len(lines)} voice files, {len(panels)} dialogue endings; {len(film.shots)} cuts; "

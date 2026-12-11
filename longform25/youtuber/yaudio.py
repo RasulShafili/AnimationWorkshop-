@@ -7,7 +7,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, resample_poly, sosfilt
 
 from ycore import registry
-from timeline import OUT, ROOT
+from timeline import EXPORT, FPS, ROOT
 
 SR = 48000
 
@@ -76,14 +76,18 @@ class Mix:
                     self.ring(when+.04, f/2, .009, 1.02, .46, .20, (1, 2, 3))
 
     def write(self):
-        raw = OUT / "audio_premaster.wav"
+        raw = EXPORT / "audio_premaster.wav"
         voice = self.voice * (.78 / np.max(np.abs(self.voice)))
         activity = sosfilt(butter(1, 7, fs=SR, output="sos"), np.abs(voice))
         duck = (1-.57*np.minimum(activity*12, 1)).astype(np.float32)
         self.foley *= duck[:, None]
+        active = activity > .015
+        voice_power = np.mean(voice[active] ** 2)
+        effects_power = np.mean(self.foley[active] ** 2)
+        print(f"Voice above effects during speech: {10*np.log10(voice_power/effects_power):.1f} dB")
         self.foley += voice[:, None]
         wavfile.write(raw, SR, (np.clip(self.foley, -.98, .98)*32767).astype(np.int16))
-        output = OUT / "audio.wav"
+        output = EXPORT / "audio.wav"
         cmd = ["ffmpeg", "-hide_banner", "-nostats", "-i", str(raw)]
         measured = subprocess.run(cmd+["-af", "ebur128=peak=true", "-f", "null", "-"],
                                   check=True, capture_output=True, text=True).stderr.rsplit("Summary:", 1)[1]
@@ -97,7 +101,7 @@ class Mix:
 
 def main():
     film = registry()
-    mix = Mix(film.shots[-1].stop / 30)
+    mix = Mix(film.shots[-1].stop / FPS)
     for line in film.lines.values():
         rate, voice = wavfile.read(ROOT / "vo16" / f"{line['id']}.wav")
         assert abs(len(voice)/rate - (line["t1"]-line["t0"])) < 1/rate
@@ -109,7 +113,7 @@ def main():
     shots = {(shot.stage, shot.action): shot for shot in film.shots}
 
     def cue(stage, action, offset=0):
-        return shots[stage, action].start / 30 + offset
+        return shots[stage, action].start / FPS + offset
 
     def hum(when, duration, frequency, gain, speed=5, grit=.1):
         t = np.arange(round(duration * SR)) / SR
@@ -138,18 +142,20 @@ def main():
         mix.add(when, tone * env, gain)
 
     mix.cheers(0, 4.2)
-    mix.wash(cue("maze", "film"), 4.2, 80, 1200, .045)
-    mix.wash(cue("maze", "trap"), 3.7, 65, 740, .038)
+    mix.wash(cue("maze", "crane"), 3.8, 65, 900, .042)
+    mix.wash(cue("maze", "trap"), 2.15, 65, 740, .038)
 
-    for action in ("edit", "screens", "credits"):
-        taps(cue("edit", action, .13), np.cumsum(mix.rng.uniform(.075,.23,17)), .10)
+    for stage, action in (("edit", "ots"), ("edit_side", "typing"), ("edit_front", "credits")):
+        taps(cue(stage, action, .13), np.cumsum(mix.rng.uniform(.075,.23,17)), .085)
     for offset in (0, .43, .92):
         hum(cue("edit", "phone", .27+offset), .24, 128, .032, speed=22)
-    taps(cue("edit", "collapse", 1.45), (0,.04,.075), .065, 110, 1500)
+    taps(cue("edit_side", "collapse", 1.52), (0,.04,.075), .065, 110, 1500)
 
     for offset in (.25, 1.34, 2.45, 3.55, 4.65):
         mix.ring(cue("ward", "light", offset), 780, .038, .13, .05, ratios=(1,))
-    hum(cue("ward", "drone"), 2.8, 165, .028, speed=10, grit=.40)
+    for action in ("light", "pov"):
+        shot = next(s for s in film.shots if s.line["id"] == "c03_n1" and s.action == action)
+        hum(shot.start/FPS, shot.duration, 165, .022, speed=10, grit=.40)
     for action in ("sleepers", "gamer", "out"):
         for offset in (.17, 1.46):
             when = cue("beds", action, offset)
@@ -166,15 +172,40 @@ def main():
         taps(when, np.sort(mix.rng.uniform(0, 1.6, 28)), .068, 220, 3100)
         mix.wash(when, 1.75, 220, 2400, .043, attack=.08)
 
-    for action in ("grid", "drive", "corner", "steer", "shortcut", "finish"):
-        when = cue("track", action)
-        hum(when, 2.15, 85, .037, speed=1.4, grit=2.8)
-        mix.wash(when, 2.15, 85, 680, .046)
-    when = cue("track", "shortcut", .76)
-    taps(when, (0,.08,.19,.35,.5), .22, 67, 690)
-    water(cue("track", "splash", .46), .9, .105)
+    def kart_pass(shot, center, pitch, gain, direction):
+        # Approach and recession change pitch, level, and stereo position together.
+        t = np.arange(round(shot.duration * SR)) / SR
+        relative = t - center
+        envelope = np.exp(-1.9 * relative**2)
+        edge = np.clip(np.minimum(t, shot.duration-t) / .12, 0, 1)
+        speed = pitch * (1 - .19 * np.tanh(relative * 4))
+        phase = np.cumsum(speed) * 2*np.pi/SR
+        motor = sum(np.sin(h * phase) / h**1.16 for h in range(1, 10))
+        motor *= .81 + .19*np.sin(phase*.48)
+        sound = (motor + .42*mix.noise(shot.duration, 85, 720)) * envelope * edge * gain
+        pan = direction * .70 * np.tanh(relative * 1.8)
+        start = round(shot.start/FPS*SR)
+        mix.foley[start:start+len(sound)] += sound[:, None] * np.column_stack((1-pan, 1+pan))
 
-    taps(cue("hall", "busy", 2.21), (0,.24), .14, 95, 1800)
+    grid = shots["track", "grid"]
+    hum(grid.start/FPS+.3, grid.duration-.3, 68, .021, speed=3, grit=.17)
+    for action in ("drive", "corner", "steer", "shortcut", "throw", "splash", "finish"):
+        shot = shots["track", action]
+        center = .35 if action == "finish" else shot.duration*.44
+        kart_pass(shot, center, 93, .047, 1)
+        if action in {"drive", "corner", "throw", "finish"}:
+            kart_pass(shot, center+(1 if action=="finish" else .53), 110, .039, 1)
+
+    shortcut = shots["track", "shortcut"]
+    impact = (1194-156-683)/844 * (shortcut.duration-1/FPS)
+    when = cue("track", "shortcut", impact)
+    taps(when, (0,.08,.19,.35,.5), .22, 67, 690)
+    mix.wash(when, .29, 255, 1500, .070, attack=.008, power=2)
+    mix.wash(cue("track", "throw", .92), .28, 380, 2100, .039, attack=.028)
+    water(cue("track", "splash"), .9, .105)
+    mix.cheers(cue("track", "podium", .07), 2.2)
+
+    taps(cue("hall", "busy", 2.21), (0,.24), .12, 95, 1800)
     when = cue("hall", "trash", .71)
     mix.wash(when, .45, 450, 3300, .082, attack=.022)
     taps(when, (.2,.33,.65), .12, 110, 2700)
@@ -188,36 +219,50 @@ def main():
     mix.wash(when, .42, 950, 6200, .14, attack=.018, power=.48)
     taps(when, (.05,.17,.26,.43), .065, 800, 5700)
 
-    mix.rotor(cue("island_b", "fly"), 5)
+    flight = shots["island_b", "prize"]
+    mix.rotor(flight.start/FPS, flight.duration)
+    mix.wash(cue("island_b", "prize", .99), .28, 420, 2300, .043, attack=.019)
+    mix.cheers(cue("giveaway_beach", "winner"), shots["giveaway_beach", "winner"].duration)
     hum(cue("laundry_b", "cry"), 8.2, 48, .017, speed=3, grit=.39)
     mix.wash(cue("laundry_b", "cry"), 8.2, 90, 410, .035, attack=.6)
     hum(cue("night_script", "crawl"), 13, 58, .014, speed=1.8, grit=.038)
 
-    mix.cheers(cue("run_maze", "crane"), 5)
-    mix.cheers(cue("run_maze", "families"), 3.7)
+    mix.cheers(cue("run_maze", "crane"), 4.0)
+    mix.cheers(cue("run_maze", "families"), 2.75)
     for action in ("rollers", "guide", "splash"):
         when = cue("run_maze", action, .16)
         mix.wash(when, 1.55, 49, 430, .14, attack=.39)
         taps(when, (.48,.86,1.14), .11, 55, 590)
-    when = cue("run_maze", "gate", .77)
+    when = cue("run_maze", "gate", .33*shots["run_maze", "gate"].duration)
     mix.wash(when, .54, 49, 920, .28, attack=.018)
     taps(when, (.015,.082,.24), .16, 85, 1600)
-    water(cue("run_maze", "splash", 1.12), 1.36, .16)
+    slime = shots["run_maze", "splash"]
+    when = slime.start/FPS + slime.duration*.52
+    mix.wash(when, .38, 70, 460, .16, attack=.009, power=2)
+    water(when, min(1.36, slime.duration*.48), .16)
 
-    when = cue("final_tower", "throw", .53)
-    mix.wash(when, .34, 410, 2400, .049, attack=.05)
-    taps(when, (.45,), .14, 180, 1300)
-    call(cue("final_tower", "scream", 1.15), .46, 447, .070, (.93,1.09,1.15,1.04,.83), 1500)
+    throw = shots["final_tower", "throw"]
+    when = throw.start/FPS + throw.duration*.31
+    mix.wash(when, throw.duration*.37, 410, 2400, .049, attack=.05)
+    # The catch lands at the end of the throw's arc.
+    taps(throw.start/FPS + throw.duration*.68, (0,), .14, 180, 1300)
+    call(cue("final_tower", "scream", 1.07), .46, 447, .070, (.93,1.09,1.15,1.04,.83), 1500)
     # Brief music from the set fader, stopped well before Leo's first word.
-    fader = cue("final_tower", "sound", .36)
+    fader = cue("final_tower", "sound", .23)
     for i, note in enumerate((57, 60, 64, 67, 72)):
         mix.ring(fader+i*.20, 440*2**((note-69)/12), .014+i*.0035, .34, .12,
                  ratios=(1, 2, 3))
-    for when in (cue("final_tower", "feet", .55), cue("final_tower", "feet", 1.45),
-                 cue("final_tower", "third", 1.05)):
-        taps(when, (0,), .086, 115, 1400)
+    step_words = {word.lower().strip(".,!?"): start
+                  for start, _, word in film.lines["c12_n1"]["words"]}
+    for word, contact in (("one", .36), ("two", .47), ("three", .66)):
+        taps(step_words[word]+contact, (0,), .086, 115, 1400)
+    silence_start = film.lines["c12_n1"]["t1"]
+    silence_end = film.lines["c12_leo1"]["t0"]
+    quiet = slice(round(silence_start*SR), round(silence_end*SR))
+    assert np.max(np.abs(mix.foley[quiet])) == 0
+    print(f"Silence before Stop: {silence_end-silence_start:.3f} s")
     off = shots["final_tower", "off"]
-    taps(off.start/30+max(.48, off.duration-1.04), (0,.025), .082, 330, 4400)
+    taps(off.start/FPS+max(.48, off.duration-1.04), (0,.025), .082, 330, 4400)
 
     park = cue("pond", "pond")
     for i, offset in enumerate((.3,.66,1.23,3.63,8.75,14.44)):

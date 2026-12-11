@@ -9,8 +9,10 @@ import autoqa as QA
 
 import storyboard as B
 import ysets as S
+import v2b_sets as V
+import v2b_track as Race
 from ysets import box, label, line, oval, poly
-from ycast import A, CAST, HEIGHT, I, K, relaxed
+from ycast import A, CAST, HEIGHT, I, K, mark_stance, relaxed, traveled_run
 from ysh_a import beat, face
 
 F = S.FLOOR
@@ -21,7 +23,7 @@ def register(r):
         r.cut(lid, [beat(stage, *entry) for entry in entries])
 
     cuts("c05_n1", "mall", ((1190,695,1.04),"mall_open","wide"),
-         ((1115,790,1.36),"arrival"), ((1170,800,1.25),"arrival","wide"))
+         ((1045,858,2.28),"arrival"), ((1635,677,1.58),"mall_venue","wide"))
     r.cut("c05_n2", [beat("mall", camera, action, "wide")
         for camera, action in (
             ((1110,884,2.70),"point_fountain"), ((785,924,2.40),"fountain"),
@@ -30,18 +32,21 @@ def register(r):
             ((1190,815,1.30),"found"))], min_seconds=1.5)
     cuts("c05_dad3", "mall", ((1150,790,1.20),"genius","medium",True))
     cuts("c05_n3", "pit", ((1210,777,1.19),"dive","wide"),
-         ((1220,920,1.99),"lost"), ((915,1015,2.55),"watch","wide"),
+         ((1375,920,1.95),"lost","wide"), ((915,1015,2.55),"watch","wide"),
          ((1020,1034,3.5),"crawl_pit","wide"), ((890,1045,5.1),"key","wide"))
-    cuts("c06_n1", "track", ((1200,810,1.24),"grid","wide"), ((1480,920,2.43),"rocco"))
-    cuts("c06_rocco1", "track", ((1420,907,2.04),"challenge","medium",True))
+    cuts("c06_n1", "track", ((1200,874,1.18),"grid","wide"), ((1560,865,2.70),"rocco"))
+    cuts("c06_rocco1", "track", ((1528,837,2.29),"challenge","medium",True))
     r.cut("c06_n2", [beat("track", camera, action, "wide")
         for camera, action in (
-            ((1040,955,1.95),"drive"), ((1205,822,1.22),"corner"),
-            ((923,995,4.8),"steer"), ((1135,787,1.34),"shortcut"),
-            ((940,945,2.17),"throw"), ((1450,918,2.27),"splash"),
-            ((1360,880,1.24),"finish"))], min_seconds=1.8)
-    cuts("c06_n3", "track", ((1140,830,1.32),"podium"),
-         ((690,920,2.60),"mia_left"))
+            ((1100,929,1.66),"drive"), ((1250,682,1.12),"corner"),
+            ((1005,923,3.9),"steer"), ((1094,861,1.13),"shortcut"),
+            ((1205,895,1.55),"throw"), ((1435,870,2.52),"splash"),
+            ((1495,829,1.15),"finish"))], cues=[
+                ("rocco always",.28), ("you point right",.46,-.39),
+                ("dad cuts",.54), ("mom hits",.64),
+                (None,.76), ("maximum wins",.85)])
+    cuts("c06_n3", "track", ((1320,851,1.51),"podium"),
+         ((700,987,2.63),"mia_left"))
     cuts("c07_n1", "hall", ((1190,758,1.33),"wait"),
          ((1040,984,3.2),"sketch"))
     cuts("c07_mia1", "hall", ((883,915,2.68),"asks","medium",True))
@@ -49,18 +54,18 @@ def register(r):
     r.cut("c07_n2", [
         beat("hall",(1250,983,2.6),"trash","wide"),
         beat("hall",(1136,1033,4.6),"rescue","wide"),
-        beat("nursery_b",(1230,958,2.06),"bedside"),
+        beat("nursery_b",(1255,934,1.69),"bedside"),
         beat("nursery_b",(1270,929,2.3),"bedside"),
     ])
     cuts("c07_mia2", "nursery_b", ((1135,923,2.40),"lucky","medium",True))
-    cuts("c07_n3", "nursery_b", ((1317,957,4.2),"leo_listens","wide"),
+    cuts("c07_n3", "nursery_b", ((1240,948,2.25),"leo_listens","wide"),
          ((1117,930,3.38),"mia_listens"))
     r.cut("c08_n1", [
-        beat("castle_day",(1200,840,1.22),"battle","wide"),
-        beat("castle_night",(1285,972,2.0),"approach","wide"),
-        beat("castle_night",(1140,1008,3.3),"tape","wide"),
-        beat("castle_night",(1260,942,2.55),"lens","wide"),
-    ])
+        beat("castle_day",(1220,853,1.32),"battle","wide"),
+        beat("castle_day",(901,901,2.08),"catapult","wide"),
+        beat("castle_night",(1130,970,2.24),"approach","wide"),
+        beat("castle_night",(1152,1005,3.32),"tape","wide"),
+    ], cues=[("the next challenge",.27),("at night",.49),("and tape",.65)])
     r.cut("c08_n2", [
         beat("castle_day",(1445,877,2.0),"chat","wide"),
         beat("castle_day",(1440,923,1.95),"mia_win"),
@@ -68,12 +73,11 @@ def register(r):
     ])
     cuts("c08_dad5", "castle_day", ((1430,883,1.90),"cut","medium",True))
     r.cut("c09_n1", [
-        beat("island_b",(1200,675,1.03),"fly","wide"),
-        beat("island_b",(1210,580,1.25),"prize","wide"),
-        beat("island_b",(1245,926,2.18),"winner","wide"),
-        beat("island_b",(1280,915,1.42),"staff","wide"),
+        beat("island_b",(1220,570,1.10),"prize","wide"),
+        beat("giveaway_beach",(1230,926,2.38),"winner","wide"),
+        beat("giveaway_beach",(1240,906,1.74),"staff","wide"),
         beat("surveillance",(1244,780,1.85),"monitors","wide"),
-    ], min_seconds=1.5)
+    ], cues=[("a billion",.42),("forty staff",.57),("a camera",.72)])
     cuts("c09_n2", "laundry_b", ((1255,914,2.05),"cry"),
          ((1420,921,2.15),"entry"))
     cuts("c09_tom1", "laundry_b", ((1404,916,2.10),"five","medium",True))
@@ -89,13 +93,36 @@ def hallway(c):
     box(c, 1290, 404, 170, 45, "bf3c66", 6)
     label(c, "ON AIR", 1375, 435, 28)
     for x in (560, 1810):
-        K.door(c, x, F, "57506b")
+        K.door(c, x, F, "57506b", glass=True)
         box(c, x-64, 722, 127, 29, "9a809b", 5)
     for y in (945, 969):
         line(c, ((0,y),(1160,y)), "8c7394", 4)
-    for x in (790, 1710):
-        box(c,x,623,130,165,"4a3e58",8)
-        poly(c,((x+14,752),(x+73,658),(x+114,752)),"a978a4")
+    for x, title in ((790,"ISLAND GIVEAWAY"), (1592,"CHAOS CREW")):
+        box(c,x,611,146,175,"322b42",7)
+        box(c,x+7,618,132,160,"9b6787",3)
+        oval(c,x+96,655,18,18,"f3c498")
+        poly(c,((x+7,737),(x+57,668),(x+104,737)),"654d73")
+        poly(c,((x+66,737),(x+109,685),(x+139,737)),"805b80")
+        label(c,title,x+73,759,11)
+    for x in (697,1728):
+        K.plant(c,x,F,.86)
+    for x in (574,914,1472,1798):
+        box(c,x,540,119,14,"d2b2ae",4)
+        K.halo(c,x+60,557,110,140,"e9c4a3",.16)
+    for x in range(120,2300,197):
+        line(c,((x,F),(1190+(x-1190)*1.73,S.H)),"726080",3)
+
+
+def plush(c,x,y,r,color):
+    oval(c,x,y+r*.94,r*.85,r,color)
+    for d in (-1,1):
+        oval(c,x+d*r*.66,y-r*.63,r*.35,r*.35,color)
+        oval(c,x+d*r*.64,y+r*1.44,r*.41,r*.41,color)
+    oval(c,x,y,r,r*.89,color)
+    oval(c,x,y+r*.26,r*.45,r*.29,"edc4ac")
+    for d in (-1,1):
+        oval(c,x+d*r*.34,y-r*.12,2,2,"534559")
+    oval(c,x,y+r*.16,3,2,"755565")
 
 
 def nursery(c):
@@ -106,19 +133,142 @@ def nursery(c):
     oval(c,1610,961,33,7,"af8581")
     poly(c,((1565,823),(1584,756),(1636,756),(1658,823)),"f2c487")
     oval(c,1612,823,44,8,"ffc890")
-    K.seat(c,1035,1008,F,180,"9c76a6")
+    K.window(c,1123,602,303,164,"night",trim="6a587b")
+    oval(c,1351,717,16,16,"ffe6bb")
+    oval(c,1357,712,14,14,"2a3255")
+    oval(c,1262,1075,384,57,"8a648d")
+    oval(c,1262,1075,344,44,"b088aa")
+    for x,sign in ((1112,1),(1436,-1)):
+        poly(c,((x,583),(x+sign*65,583),(x+sign*45,686),
+                (x+sign*63,807),(x-sign*18,813),(x-sign*12,684)),"887199")
+        for i in range(4):
+            dx=sign*(7+i*13)
+            line(c,((x+dx,592),(x+dx*.55,680),(x+dx*.85,797)),"a18aac",3)
+        line(c,((x-sign*10,688),(x+sign*43,682)),"e2b58e",6)
+    line(c,((1100,585),(1455,585)),"c6a3b1",6)
+    for i,(x,y) in enumerate(((824,698),(908,711),(1515,672))):
+        box(c,x,y,58,69,"a87d91",5)
+        box(c,x+5,y+5,48,59,"d1b0b9",3)
+        oval(c,x+29,y+31,14,14,("e3ad7b","c598b2","b0c7ac")[i])
+        oval(c,x+26,y+27,11,11,"d1b0b9")
+        oval(c,x+40,y+44,3,3,"f6d6ac")
+    box(c,751,958,219,132,"735a79",8)
+    box(c,743,949,234,15,"b38ca2",5)
+    for j in range(3):
+        box(c,765,969+j*36,191,29,"9b748d",5)
+        oval(c,859,983+j*36,14,4,"dfba97")
+    box(c,1720,759,203,335,"75627f",9)
+    for j in range(3):
+        y=831+j*101
+        box(c,1733,y-55,178,68,"584c70",6)
+        for k in range(5):
+            box(c,1742+k*16,y-32-k%3*8,13,39+k%3*8,
+                ("ba8d9d","b4a0b6","a5af89")[k%3],2)
+        plush(c,1871,y-19,17,("d3a084","b395b9","aabb95")[j])
+        box(c,1713,y+9,218,13,"ab829b",4)
+    plush(c,763,925,24,"cb9e8e")
+    plush(c,1528,1058,19,"d1af87")
+    K.seat(c,1035,1042,F,142,"9c76a6")
     S.cot(c,1167,967,347,F,"bc9ebe")
+    line(c,((1456,955),(1456,754),(1350,742),(1322,742)),"af8cac",6)
+    line(c,((1258,766),(1322,746),(1384,766)),"e1a9bc",4)
+    for i,(x,y) in enumerate(((1258,810),(1322,833),(1384,801))):
+        line(c,((x,765),(x,y-10)),"caabc2",2)
+        oval(c,x,y,13,10,("f3c395","d39dbb","aed2c3")[i])
+        oval(c,x+5,y-6,8,8,("c38392","f2d09d","788daa")[i])
+    for i in range(3):
+        box(c,1508+i*27,1055-i*6,25,26,("b98097","e3b184","829aab")[i],4)
+
+
+def castle_set(c):
+    S.castle(c, counter=False)
+    for x,d,color in ((826,1,"ae6486"),(1443,-1,"698f83")):
+        line(c,((x,706),(x,513)),"7b5264",7)
+        poly(c,((x,521),(x+96*d,536),(x+68*d,554),(x+96*d,576),(x,568)),color)
+        line(c,((x,523),(x+89*d,537)),"e6b9aa",3)
+    for x in (564,1483):
+        for y in range(839,1065,52):
+            line(c,((x,y),(x+66,y+9),(x+146,y)),"cea27a",3)
+    for x in (455,1767):
+        box(c,x,902,145,189,"6e596b",5)
+        box(c,x+9,912,127,167,"987083",4)
+        for y in (947,1025):
+            line(c,((x+17,y),(x+128,y)),"c99daa",5)
+    for x,y in ((671,1097),(1611,1107),(1810,1162)):
+        oval(c,x,y,51,10,"89718b")
+        for i in range(4):
+            oval(c,x-29+i*19,y-6-(i%2)*10,13,12,"dfcfbb")
 
 
 def castle_night(c):
-    S.castle(c, counter=False)
-    c.set_source_rgba(.09,.10,.24,.54)
+    castle_set(c)
+    c.set_source_rgba(.035,.045,.15,.76)
     c.paint()
-    K.halo(c,1130,1000,235,185,"ffbb79",.23)
+    K.halo(c,1130,1000,260,207,"e4b293",.34)
 
 
 def island(c):
     S.island(c, helicopter=False)
+    for x,y,scale in ((678,939,.62),(1551,1066,.87),(1920,927,.76)):
+        c.save()
+        c.translate(x,y)
+        c.scale(scale,scale)
+        poly(c,((-72,7),(59,7),(85,-7),(-89,-7)),"f0e5d9")
+        line(c,((0,-8),(0,-81)),"69657a",4)
+        poly(c,((4,-77),(49,-14),(4,-14)),"fff1cb")
+        poly(c,((-4,-62),(-51,-14),(-4,-14)),"e59da6")
+        line(c,((-79,14),(-11,15),(54,10)),"c1eee2",4)
+        c.restore()
+    box(c,1404,833,72,47,"e7ba9d",4)
+    poly(c,((1396,837),(1439,805),(1484,837)),"a66562")
+    for x in (1416,1444):
+        box(c,x,846,14,22,"7a7885",2)
+    for x in (1283,1323,1497):
+        oval(c,x,879,29,10,"729c6c")
+
+
+def giveaway_beach(c):
+    K.gradient(c,0,0,S.W,S.H,"8cdbef","e3f5da")
+    oval(c,1800,435,86,86,"fff1b5")
+    for x,y in ((532,497),(1020,420),(1504,500)):
+        for j in range(4):
+            oval(c,x+j*48,y-j%2*16,72,19,"e9f5e9")
+    box(c,0,675,S.W,675,"69bcc9",0)
+    for j in range(13):
+        x= j*213
+        line(c,((x,716+j%3*31),(x+86,713+j%3*31),(x+149,716+j%3*31)),"b7e4e1",4)
+    poly(c,((0,919),(620,839),(1260,804),(1760,821),(2400,899),(2400,1350),(0,1350)),"eac88f")
+    line(c,((0,915),(620,837),(1260,799),(1760,817),(2400,896)),"eaf2ce",12)
+    for x,y,d in ((656,1000,1),(1776,1024,-1),(1972,902,-1)):
+        line(c,((x,y),(x+44*d,y-143),(x+92*d,y-250)),"95744f",25)
+        for j in range(5):
+            a=math.pi*(.98+j*.30)
+            tx,ty=x+92*d+105*math.cos(a),y-238+47*math.sin(a)
+            poly(c,((x+92*d,y-250),(tx,ty-20),(tx+52,ty+5),
+                    (x+92*d,y-236)),("4e9c74","73ad6d")[j%2])
+    for i in range(83):
+        oval(c,(i*197)%2400,907+i*43%400,2+i%5,2,"cbaa79")
+    for x in (912,1544):
+        box(c,x,913,12,170,"a78361",3)
+        poly(c,((x+6,915),(x+118,935),(x+92,965),(x+6,949)),"dd836b")
+        label(c,"ISLAND",x+55,942,13,"fff3d6")
+
+
+def laundry_set(c):
+    S.laundry(c,counter=False)
+    for x,y in ((863,807),(1113,807),(1692,1088)):
+        poly(c,((x-54,y-45),(x+54,y-45),(x+41,y),(x-41,y)),"a68395")
+        oval(c,x,y-45,54,9,"71576f")
+        for i in range(6):
+            dx=x-38+i*15
+            line(c,((dx,y-31),(dx*.81+x*.19,y-8)),"d2b0b8",4)
+        oval(c,x-20,y-49,25,9,"d0c3dc")
+        oval(c,x+21,y-48,23,7,"b0c9c8")
+    box(c,706,627,410,17,"8c7796",3)
+    for i in range(6):
+        x=743+i*55
+        for j in range(3):
+            box(c,x,618-10*j,50,11,("b8b9ce","c9a9c2","eed3ce")[(i+j)%3],4)
 
 
 def surveillance(c):
@@ -164,9 +314,9 @@ def surveillance(c):
 
 
 STAGES = {
-    "mall": lambda c: S.mall(c, counter=False, signs=False), "pit": lambda c: S.ball_pit(c, crew_signs=False), "track": S.track, "hall": hallway,
-    "nursery_b": nursery, "castle_day": lambda c: S.castle(c, counter=False), "castle_night": castle_night,
-    "island_b": island, "surveillance": surveillance, "laundry_b": lambda c: S.laundry(c, counter=False),
+    "mall": V.mall, "pit": V.pit, "track": lambda c: None, "hall": hallway,
+    "nursery_b": nursery, "castle_day": castle_set, "castle_night": castle_night,
+    "island_b": island, "giveaway_beach": giveaway_beach, "surveillance": surveillance, "laundry_b": laundry_set,
 }
 
 
@@ -286,10 +436,6 @@ def mall(c, shot, u, t, rigs):
             y = 998-109*4*p*(1-p)+abs(dx)*.23*4*p*(1-p)+7*p
             oval(c,x,y,2.5,4.4,"d9f8fa")
         oval(c,946+dx,1008,14+11*((u*1.18+jet*.3)%1),4,"a9e0eb")
-    if action == "mall_open":
-        for x, title in ((796,"CINEMA"),(1501,"GAMES"),(1906,"SNACKS")):
-            box(c,x-85,584,170,47,"534763",5)
-            label(c,title,x,614,25)
     car_x, car_y = 1089, 605
     line(c,((1110,304),(1110,821),(1255,821),(1255,304)),"a49bb9",8)
     for dx in (51,135):
@@ -299,9 +445,14 @@ def mall(c, shot, u, t, rigs):
     poly(c,((1100,676),(1253,623),(1262,634),(1100,693)),"829aae")
     line(c,((1182,625),(1182,753)),"c0c6cc",4)
     box(c,car_x-4,car_y-3,194,14,"a3a1ba",4)
+    if action == "mall_venue":
+        box(c,1471,503,358,54,"443855",8)
+        label(c,"HIDE & SEEK",1650,526,14,"f4d0c3")
+        label(c,"$1,000,000",1650,550,23,"fff0d4")
+        return
     if action == "elevator":
         c.save()
-        c.translate(1102,car_y-24)
+        c.translate(1102,car_y-7)
         c.rotate(math.pi/2)
         extra(c,1,0,0,154,relaxed(0,"shock"))
         c.restore()
@@ -322,7 +473,7 @@ def mall(c, shot, u, t, rigs):
         c.save()
         c.rectangle(650,790,286,209)
         c.clip()
-        extra(c,0,771,1040,151,A.merge(A.crouch(1),reach={"l":(-.21,-.48),"r":(.24,-.50)}))
+        extra(c,0,767,1030-13*math.sin(math.pi*I.clamp(u/.75)),178,A.merge(A.crouch(1),reach={"l":(-.21,-.48),"r":(.24,-.50)}))
         c.restore()
         # Near rim and water mask the crouched body below the eyeline.
         c.save()
@@ -411,12 +562,19 @@ def pit(c, shot, u, t, rigs):
     for index, (x,y,dy,h) in enumerate(((1240,875,29,230),(1530,925,64,256),(1780,965,44,260))):
         if action not in ("dive","lost") and index != 0:
             continue
-        sink = min(1,u*.82) if action == "dive" else 1
+        sink = I.clamp(u*.83-index*.11) if action == "dive" else 1
+        if action == "dive":
+            y -= (1-sink)**2*83
+        x += 32*math.sin(u*1.9+index)*(sink if action=="dive" else 1)
         ground = y + sink*dy + .60*h
         c.save()
         c.rectangle(x-160,y-240,320,290)
         c.clip()
-        extra(c,index,x,ground,h,A.merge(A.hands_on_head(-1 if index%2 else 1),emo="shock"))
+        stroke = math.sin(u*6+index)
+        pose = A.merge(relaxed(-1 if index%2 else 1),emo="shock",
+                       reach={"l":(-.26-.20*stroke,-.47+.11*stroke),
+                              "r":(.26-.20*stroke,-.47-.11*stroke)})
+        extra(c,index,x,ground,h,pose)
         c.restore()
     for dx,dy,color in BALLS:
         x = 1200+760*dx
@@ -464,16 +622,16 @@ def wheel(c, x, y, turn, spin):
 
 def kart(c, rigs, x, y, u, t, *, rival=False, action="drive", mouth=0, spin=0.):
     from motionqa import vehicle
-    vehicle("Rocco" if rival else "Maximum", x, y, -122 if rival else -195, 156)
+    vehicle("Rocco" if rival else "Maximum", x, y, -130 if rival else -226, 167, height=253)
     # Bent knees, hips on visible bucket seats, and floorboard behind the sill.
     color = "ec874e" if rival else "d95893"
-    ground = y-58
-    rider_scale = .74
-    turn = -.75 if action in ("shortcut","splash") else .26
+    ground = y-29
+    rider_scale = .62
+    turn = .52 if action == "shortcut" else .16
     driver = "ROCCO" if rival else "DAD"
     oval(c,x+14,y+1,173 if rival else 222,13,"5d5662")
     box(c,x-115 if rival else x-188,y-96,261 if rival else 341,65,"302e3d",17)
-    for sx in ((x-7,) if rival else (x-159,x-7)):
+    for sx in ((x+4,) if rival else (x-169,x+5)):
         box(c,sx,y-162,67,98,"383442",15)
         box(c,sx+7,y-154,54,78,"514859",12)
     box(c,x-65,y-89,203,26,"544a54",9)
@@ -481,40 +639,38 @@ def kart(c, rigs, x, y, u, t, *, rival=False, action="drive", mouth=0, spin=0.):
         wheel(c,wx+25,y-47,.2,spin)
     if not rival:
         throwing = action == "throw"
-        wind = (math.sin(math.pi/2*I.clamp(u/.65)) if u < .65
-                else 1-I.clamp((u-.65)/.36))
-        pose = A.merge(relaxed(.35),contact_frame="kart",reach={"l":(-.24,-.45),
-                       "r":(.34-.64*wind,-.46-.30*wind) if throwing else (.21,-.46)})
-        mom = actor(c,rigs,"MOM",x-132,ground,pose,t,u,"happy",seat=y-93,scale=rider_scale)
+        wind = (math.sin(math.pi/2*I.clamp(u/.56)) if u < .56
+                else 1-I.clamp((u-.56)/.28))
+        follow = math.sin(math.pi*I.clamp((u-.73)/.49))
+        pose = A.merge(relaxed(.35),helmet=True,contact_frame="kart",reach={"l":(-.24,-.45),
+                       "r":(.30-.73*wind+.18*follow,-.48-.23*wind-.09*follow) if throwing else (.21,-.46)})
+        mom = actor(c,rigs,"MOM",x-138,ground,pose,t,u,"happy",seat=y-75,scale=rider_scale)
         bx,by = mom["hands"]["l"]
         box(c,bx-26,by-3,63,43,"663857",9)
         oval(c,bx+5,by,33,10,"ae6690")
         for j in range(3):
             balloon(c,bx-14+19*j,by-6-5*(j%2),12)
         I.glossy_ball(c,bx,by,10)
-        if throwing and u < 1.01:
+        if throwing and u < .91:
             hx,hy = mom["hands"]["r"]
-            balloon(c,hx+9,hy-14,25)
+            balloon(c,hx+9,hy-14,21)
             I.glossy_ball(c,hx,hy,10)
-        elif throwing and u < 1.73:
-            p = (u-1.01)/.72
-            balloon(c,x-49+400*p,y-158-345*p*(1-p)-36*p,25)
         box(c,x-83,y-170,84,104,"654954",19)
         box(c,x-78,y-162,74,92,"aa7185",15)
         leo_pose = B.pointing_baby(1) if action in ("steer","shortcut") else B.baby_pose()
-        actor(c,rigs,"LEO",x-41,y-84,A.merge(leo_pose,contact_frame="kart"),t,u,"smile",mode="sit",scale=rider_scale)
-        line(c,((x-68,y-128),(x-46,y-103),(x-18,y-128)),"553d51",9)
-        box(c,x-51,y-110,15,13,"cfb5bd",3)
+        actor(c,rigs,"LEO",x-41,y-78,A.merge(leo_pose,contact_frame="kart"),t,u,"smile",mode="sit",scale=rider_scale)
+        line(c,((x-59,y-109),(x-43,y-85),(x-22,y-109)),"553d51",6)
+        box(c,x-49,y-92,13,11,"cfb5bd",3)
     sx = x+32
-    hub_x, hub_y = sx+57+turn*5, y-151
+    hub_x, hub_y = sx+57+turn*5, y-129
     left = (hub_x-29,hub_y-6)
     right = (hub_x+27,hub_y+3)
     h = HEIGHT[driver]*rider_scale
-    pose = A.merge(relaxed(.36), contact_frame="kart", reach={
+    pose = A.merge(relaxed(.36), helmet=True, contact_frame="kart", reach={
         "l": A.to_reach(sx,ground,h,left), "r": A.to_reach(sx,ground,h,right)})
     rig = actor(c,rigs,driver,sx,ground,pose,t,u,
                 "shock" if rival and action == "splash" else "happy",
-                seat=y-92,mouth=mouth,scale=rider_scale)
+                seat=y-75,mouth=mouth,scale=rider_scale)
     lx,ly = rig["hands"]["l"]
     rx,ry = rig["hands"]["r"]
     wx,wy = (lx+rx)/2,(ly+ry)/2
@@ -532,16 +688,15 @@ def kart(c, rigs, x, y, u, t, *, rival=False, action="drive", mouth=0, spin=0.):
     c.restore()
     for xh,yh in ((lx,ly),(rx,ry)):
         I.glossy_ball(c,xh,yh,10)
-    # Show the shin and shoe in the open footwell. The lower sill hides the soles.
-    poly(c,((sx+4,y-108),(sx+62,y-110),(sx+104,y-88),(sx+101,y-75),
-            (sx+61,y-88),(sx+4,y-86)),"292838" if not rival else "c36536")
-    oval(c,sx+104,y-81,19,8,"e9ded8")
     nose = x+156
     rear = x-122 if rival else x-195
     poly(c,((rear,y-88),(nose-43,y-78),(nose,y-69),(nose+4,y-42),
             (nose-12,y-29),(rear+6,y-29),(rear-8,y-48)),color)
     line(c,((rear+10,y-81),(nose-49,y-72),(nose-13,y-63)),"ffb693" if rival else "ff9cc6",6)
-    box(c,rear,y-39,nose-rear,13,"3c3645",5)
+    box(c,rear-10,y-40,nose-rear+23,13,"282f3c",6)
+    box(c,rear+12,y-63,nose-rear-29,18,"77415e" if not rival else "a65c40",7)
+    line(c,((rear-8,y-36),(rear-17,y-45),(rear-16,y-65),(rear+9,y-72)), "c9bac1",5)
+    line(c,((nose-11,y-41),(nose+18,y-43),(nose+18,y-56),(nose+2,y-62)), "d1c0c0",5)
     label(c,"CHAOS CREW" if rival else "MAXIMUM",x-12,y-55,13)
     box(c,nose-121,y-69,25,22,"f1e2c1",3)
     label(c,"7" if rival else "1",nose-109,y-53,15,"3d3141")
@@ -560,10 +715,7 @@ def balloon(c,x,y,r):
 
 
 def splash(c,x,y,u):
-    impact = .40
-    if u < impact:
-        balloon(c,x-500*(impact-u),y-110*(impact-u),25)
-        return
+    impact = 0
     p = min((u-impact)/.53,1)
     for i in range(10):
         oval(c,x-9+i%4*11,y+14+i*7+4*math.sin(i+u*8),2.5,5,"a0dae8")
@@ -584,8 +736,14 @@ def splash(c,x,y,u):
             (x-38-29*p,y-10+39*p),(x-29-29*p,y+7+39*p)),"ee78ac")
 
 
-def steer_travel(u):
-    return 130*u
+def race_pan(shot, u):
+    if shot.action in {"drive","steer","throw","splash"}:
+        return Race.TRACKING_SPEED*u*.91
+    return 0
+
+
+def bounce(u):
+    return 2.4*math.sin(17*u)+1.2*math.sin(29*u)
 
 
 def track(c, shot, u, t, rigs):
@@ -593,117 +751,91 @@ def track(c, shot, u, t, rigs):
     from motionqa import mark
 
     action = shot.action
+    progress = I.clamp(u / max(shot.duration-1/30, .01))
+    pan = race_pan(shot,u)
+    if action == "corner":
+        Race.corner(c,progress)
+        return
+    line_visible = action in {"grid","finish","podium"}
+    Race.straight(c,pan,line_visible=line_visible,
+                  result=action=="podium" or (action=="finish" and u>=1.35),
+                  lights=min(u,1.17) if action=="grid" else None)
+    if line_visible:
+        mark(c,"finish paint",(Race.FINISH,795))
+    mark(c,"track lane",(1422,978))
     if action in ("podium","mia_left"):
-        for x in (705,875,1045,1215,1385,1555,1725):
-            line(c,((x,1082),(x,1027)),"615366",8)
-        line(c,((565,1051),(1760,1015)),"dbad9c",8)
-        for i, (x,h) in enumerate(((1120,100),(1300,152),(1480,80))):
-            box(c,x-90,1116-h,180,h,("a384b4","d685ac","827fa3")[i],6)
+        K.gradient(c,0,978,2400,422,"746679","5d536c")
+        if action == "mia_left":
+            for y in range(945,1120,22):
+                line(c,((355,y),(1045,y-23)),"69717c",2)
+            for x in range(360,1065,24):
+                line(c,((x,948),(x-24,1119)),"67717b",2)
+            for x in (409,895):
+                line(c,((x,1122),(x,937)),"4e5765",12)
+            line(c,((344,955),(1069,935)),"aba6ad",8)
+            oval(c,652,1158,71,12,"4a465b")
+            rig = actor(c,rigs,"MIA",650,1158,A.merge(relaxed(1),look=(.74,.23),
+                        reach={"r":(.25,-.41),"l":(-.21,-.52)}),t,u,"sad")
+            B.vlog(c,*rig["hands"]["r"],on=False)
+            return
+        for i,(x,h) in enumerate(((1120,100),(1300,152),(1480,80))):
+            box(c,x-89,1116-h,178,h,("a384b4","d685ac","827fa3")[i],6)
+            box(c,x-89,1116-h,178,13,"e1b5c8",4)
             label(c,str((2,1,3)[i]),x,1146-h,33)
         actor(c,rigs,"MOM",1120,1016,A.clap(u,1),t,u,"happy")
         dad = face(t,u,A.cheer(u,1),"happy","happy",seed=7)
         rigs["DAD"] = B.chest_carrier(c,1300,964,dad,B.baby_pose(-1))
         actor(c,rigs,"ROCCO",1480,1036,A.arms_crossed(-1),t,u,"smile")
-        rig = actor(c,rigs,"MIA",640,1160,A.merge(relaxed(1),look=(.74,.23),
-                    reach={"r":(.23,-.44-.10*math.exp(-u)),"l":(-.21,-.52)}),t,u,"sad")
-        B.vlog(c,*rig["hands"]["r"])
         return
-
-    if action == "steer":
-        for dash_x in range(412,2200,150):
-            line(c,((dash_x,913),(dash_x+68,909)),"c0b7b0",4)
-        mark(c,"track lane",(1012,913))
-        c.save()
-        c.translate(steer_travel(u),0)
-        box(c,838,945,173,134,"563c51",23)
-        box(c,845,950,157,124,"ae7287",20)
-        line(c,((818,958),(818,1111)),"30685e",35)
-        line(c,((1035,938),(1035,1111)),"262431",50)
-        actor(c,rigs,"LEO",921,1037,A.merge(B.pointing_baby(1),contact_frame="kart",reach={
-            "l":(-.22,-.16),"r":(.50,-.34)}),t,u,"angry",mode="sit")
-        line(c,((890,994),(912,1022),(946,995)),"563b4c",8)
-        box(c,905,1014,14,16,"e1c4bb",4)
-        box(c,769,1035,311,50,"da6497",10)
-        c.restore()
-        return
-    moving = action not in ("grid","rocco","challenge")
-    if action == "corner":
-        poly(c,((270,1100),(700,746),(1150,669),(1960,730),(2070,911),
-                (1300,838),(1020,958),(855,1199)),"5d5a69")
-        line(c,((400,1090),(800,807),(1140,748),(1512,742),(1950,813)),"ddcaaa",8)
-        for dx in range(7):
-            oval(c,1040+dx*72,942-dx*9,32,18,"363240")
-            oval(c,1040+dx*72,940-dx*9,15,8,"6e6971")
-        box(c,1200,638,174,47,"4b4254",5)
-        label(c,"CORNER 2",1287,669,24)
-        # Rocco follows the left-hand racing line around the bend.
-        c.save()
-        c.translate(1500-135*u,812-21*u)
-        c.rotate(-.10-.22*min(u,1))
-        c.scale(-.75,.75)
-        # The kart text is drawn in the forward view elsewhere.
-        oval(c,0,10,66,22,"3d3a46")
-        box(c,-66,-29,130,55,"ec874e",18)
-        box(c,-64,-35,32,20,"302e3d",5)
-        box(c,35,-35,31,20,"302e3d",5)
-        box(c,-64,19,32,20,"302e3d",5)
-        box(c,35,19,31,20,"302e3d",5)
-        I.glossy_ball(c,-11,-1,22)
-        oval(c,27,0,12,18,"443949")
-        for wx in (-47,49):
-            oval(c,wx,29,12,7,"817987")
-            a=math.hypot(135,21)*u/(.75*12)
-            line(c,((wx-9*math.cos(a),29-5*math.sin(a)),
-                    (wx+9*math.cos(a),29+5*math.sin(a))),"4f495b",2)
-        c.restore()
-        return
-    for i in range(9):
-        x=i*280-100
-        line(c,((x,975),(x+84,970)),"aaa2aa",4)
-    mark(c,"track lane", (180,975))
-    if action == "shortcut":
-        impact = .70
-        p = max(0,u-impact)
-        for i in range(11):
-            dx = i-5
-            speed = (45+abs(dx)*22)*(-1 if dx < 0 else 1)
-            travel = p if abs(dx)<4 else 0
-            x = 870+i*53+travel*speed
-            y = 964-i*7-min(130,travel*310)*max(0,1-travel*.8)
-            wheel(c,x,y, .5,travel*(8+i))
-    if action == "grid":
-        for i in range(3):
-            x,y = 1040+216*i,831-8*i
-            color = ("ad6748","8e6b8c","a6976a")[i]
-            box(c,x-63,y-40,127,36,"353040",10)
-            box(c,x-32,y-82,44,55,"494351",8)
-            extra(c,i,x-3,y-20,133,A.merge(relaxed(.42),sit=True))
-            box(c,x-64,y-34,132,28,color,9)
-            for wx in (x-43,x+45):
-                oval(c,wx,y-7,15,17,"302d37")
-            box(c,x+34,y-34,20,16,"f3e2bd",2)
-            label(c,str(8+i),x+44,y-22,12,"473645")
 
     if action == "finish":
-        mark(c,"finish paint",(1480,878))
-        for row in range(2):
-            for j in range(9):
-                x = 1480+15*j
-                y = 878+31*j+16*row
-                poly(c,((x,y),(x+29,y),(x+36,y+16),(x+6,y+16)),
-                     "ede1d3" if (j+row)%2 else "3c3948")
-        S.screen(c,1415,518,438,"MAXIMUM WINS","BY 1 SECOND",114)
-    if action not in ("rocco","challenge","splash"):
-        x = (1460+u*72) if action == "finish" else 963+(63*u if moving and action != "steer" else 0)
-        p = max(0,u-.70)
-        bump = 30*abs(math.sin(p*15))*math.exp(-4*p)
-        y = 1095 - (min(u,2.65)*141+bump if action == "shortcut" else 0)
-        kart(c,rigs,x,y,u,t,action=action,spin=(x-(1460 if action=="finish" else 963))/32)
-    if action not in ("throw","shortcut","drive"):
-        x = (1030+u*72) if action == "finish" else 1515+(u*54 if moving else 0)
-        y = 1004 if action == "finish" else 1047
-        kart(c,rigs,x,y,u,t,rival=True,action=action,mouth=speaking(shot,t),
-             spin=(x-(1030 if action=="finish" else 1515))/32)
+        # Both nose tips reach the same world stripe, one second apart.
+        winner = Race.FINISH-160+Race.SPEED*(u-.35)
+        rival = winner-Race.SPEED
+        kart(c,rigs,rival,864+bounce(u),u,t,rival=True,spin=u*Race.SPEED/35)
+        kart(c,rigs,winner,1131+bounce(u),u,t,spin=u*Race.SPEED/35)
+        return
+    if action in ("grid","rocco","challenge"):
+        if action == "grid":
+            kart(c,rigs,1500,1109,u,t)
+        kart(c,rigs,871 if action=="grid" else 1515,1066 if action=="grid" else 943,u,t,rival=True,
+             action=action,mouth=speaking(shot,t))
+        return
+
+    distance = Race.TRACKING_SPEED*u
+    if action == "shortcut":
+        x = 683+844*progress
+        y = 1107-232*progress+bounce(u)
+        # The inner barrier sits across the shortcut entrance. The front
+        # bumper reaches it as the kart climbs diagonally into the opening.
+        impact = (1194-156-683)/844
+        for j in range(8):
+            ground = 797+j*25
+            p = max(0,progress-impact-.015*abs(j-6))
+            dx = p*(61+18*j) if j>=2 else 0
+            dy = p*(j-5)*57 if j>=2 else 0
+            hop = abs(math.sin(p*22))*55*math.exp(-4*p) if dx else 0
+            oval(c,1194+dx,ground+dy+7,24,6,"404953")
+            Race.tire(c,1194+dx,ground+dy-hop,25,13,dx/25)
+        kart(c,rigs,x,y,u,t,action=action,spin=math.hypot(844,257)*progress/35)
+        return
+    if action == "splash":
+        kart(c,rigs,1406+distance,926+bounce(u),u,t,rival=True,
+             action=action,spin=distance/35)
+        return
+    if action == "throw":
+        rival = kart(c,rigs,1510+distance,906+bounce(u),u,t,rival=True,
+                     spin=distance/35)
+        kart(c,rigs,1030+distance,1095+bounce(u),u,t,action=action,spin=distance/35)
+        if u>=.91:
+            p = I.clamp((u-.91)/max(.20,shot.duration-.91))
+            hx,hy,_=rival["head"]
+            if p<1:
+                balloon(c,945+distance+(hx-945-distance)*p,
+                        897+(hy-897)*p-300*p*(1-p),21)
+
+        return
+    kart(c,rigs,1010+distance,1069+bounce(u),u,t,action=action,spin=distance/35)
 
 
 def hall(c, shot, u, t, rigs):
@@ -743,6 +875,21 @@ def hall(c, shot, u, t, rigs):
         I._face(c,CAST["LEO"],1266,937,11,{"emo":"smile"},0)
         poly(c,((1211,952),(1250,972),(1333,954),(1333,975),(1213,979)),"686078")
         return
+    if action == "wait":
+        # Behind Mia, a crew member carries a coiled cable to the studio.
+        x = 739+83*u
+        distance = x-739
+        h = 151
+        crew = extra(c,3,x,F-25,h,A.merge(
+            I.walk(distance/(.43*h),facing=1),
+            reach={"l":(-.18,-.44),"r":(.23,-.49)}))
+        hx,hy = crew["hands"]["r"]
+        c.set_source_rgb(*I.C("382e45"))
+        c.set_line_width(3)
+        for radius in (11,15,19):
+            c.arc(hx,hy+17,radius,0,math.tau)
+            c.stroke()
+        line(c,((hx+16,hy+24),(hx+26,hy+39),(hx+22,hy+50)),"382e45",3)
     if action != "busy":
         x = 1033
         mood = "smile" if action == "asks" else "sad"
@@ -763,10 +910,12 @@ def bedside(c, shot, u, t, rigs):
     from ycore import speaking
 
     action = shot.action
-    if action != "leo_listens":
+    if action in {"bedside","lucky","leo_listens","mia_listens"}:
         pose = A.merge(relaxed(1),look=(.78,-.13 if action == "lucky" else .18),
-                       reach={"l":(-.21,-.42),"r":(.24,-.44)})
-        rig = actor(c,rigs,"MIA",1035,F,pose,t,u,"sad",seat=1008,mouth=speaking(shot,t))
+                       reach={"l":(-.20,-.31),"r":(.25,-.40)})
+        pose=K.seated_pose((1035,1042),F,HEIGHT["MIA"],pose)
+        pose.update(motion_yaw=.74,ankles={"l":(.08,-.038),"r":(.23,-.038)})
+        rig = actor(c,rigs,"MIA",1035,F,pose,t,u,"sad",mouth=speaking(shot,t))
         held_comic(c,rig,.38)
     actor(c,rigs,"LEO",1315,978,A.merge(B.baby_pose(-1),look=(-.83,-.24)),
           t,u,"sad",mode="sit")
@@ -799,16 +948,50 @@ def replay(c,u,cut):
         box(c,x,1007,11,90,"53445a",3)
 
 
-def cardboard_battle(c, rigs, t, u):
-    for i,(start,ground,scale) in enumerate(((690,1050,.84),(1685,1088,.9),
-                                            (804,1140,1.),(1500,1163,1.03),
-                                            (535,1195,1.08),(1795,1198,1.08))):
+def catapult(c,t,launch):
+    x,y=741,1119
+    progress=I.clamp((t-.25)/1.12)
+    throw=I.ease((t-.18)/.28) if launch else 0
+    oval(c,x,y,122,15,"815c72")
+    line(c,((x-107,y-16),(x+111,y-16)),"795648",21)
+    line(c,((x-71,y-17),(x-13,y-112),(x+64,y-17)),"996748",21)
+    line(c,((x-71,y-17),(x-13,y-112),(x+64,y-17)),"cd9a69",12)
+    dx,dy=-85+155*throw,-15-61*throw
+    sx,sy=x-13+dx,y-108+dy
+    line(c,((x-13-dx*.6,y-108-dy*.6),(sx,sy)),"ae7750",15)
+    oval(c,sx,sy,26,10,"765348")
+    if not launch or t<.25:
+        oval(c,sx,sy-12,13,12,"f6e6cb")
+    if launch and .25<=t<1.37:
+        for i in range(3):
+            q=I.clamp(progress-i*.095)
+            px=sx+q*(419+22*i)
+            py=sy-244*4*q*(1-q)+52*q
+            oval(c,px,py,12,10,"f0debf")
+            line(c,((px-6,py+4),(px-1,py-3),(px+5,py+4)),"ceac8d",2)
+    for dx in (-83,84):
+        oval(c,x+dx,y-12,21,21,"79536a")
+        oval(c,x+dx,y-12,10,10,"c8a078")
+
+
+def cardboard_battle(c, rigs, t, u, launch):
+    for i,x in enumerate((461,521,579,638,703,766,1490,1557,1621,1694,1754,1818,1885)):
+        ground=1081+(i%2)*11
+        K.shadow(c,x,ground,25)
+        pose=A.merge(A.cheer(u+i*.15,1 if x<1120 else -1),emo="happy",mouth=.65)
+        extra(c,i%len(EXTRAS),x,ground,78+10*(i%3),pose)
+    for i,(start,ground,scale) in enumerate(((888,1103,.84),(1685,1111,.9),
+                                            (951,1154,1.),(1470,1157,1.03),
+                                            (510,1191,1.08),(1863,1190,1.08))):
         d = 1 if start < 1120 else -1
-        x = start+d*min(88,u*46)
+        x = start+d*min(133,u*46)
         h = (195+39*(i%3))*scale
-        pose = A.merge(I.run(min(88,u*46)/(.47*h),view="three_quarter",facing=d),
-                       reach={"l":(-.31,-.62),"r":(.31,-.63)},emo="happy")
-        rig = I.draw_char(c,EXTRAS[i%len(EXTRAS)],x,ground,h,pose)
+        running=u*46<133
+        pose=traveled_run(u*46,h,d,view="three_quarter") if running else relaxed(d)
+        pose=A.merge(pose,reach={"l":(-.31,-.62),"r":(.31,-.63)},emo="happy")
+        rig=I.draw_char(c,EXTRAS[i%len(EXTRAS)],x,ground,h,pose)
+        if running:
+            mark_stance(("castle",i),rig,pose)
         hx,hy,r = rig["head"]
         box(c,hx-r*.98,hy-r*1.2,1.96*r,r*.40,"b87f56",3)
         box(c,hx-r*.84,hy-r*1.4,1.68*r,r*.27,"dbac78",4)
@@ -825,7 +1008,8 @@ def cardboard_battle(c, rigs, t, u):
         line(c,((wx,wy),tip),"e4bd87",8)
         line(c,((wx-12,wy-5),(wx+14,wy+6)),"ad7552",6)
         I.glossy_ball(c,wx,wy,8)
-    rig = actor(c,rigs,"DAD",1960,1184,A.merge(relaxed(-1),reach={
+    catapult(c,u,launch)
+    rig = actor(c,rigs,"DAD",1912 if not launch else 1193,1204,A.merge(relaxed(-1),reach={
         "l":(-.34,-.70),"r":(.22,-.52)}),t,u,"smile",scale=.91)
     B.vlog(c,*rig["hands"]["l"])
 
@@ -834,23 +1018,23 @@ def castle(c, shot, u, t, rigs):
     from ycore import speaking
 
     action = shot.action
-    if action == "battle":
-        cardboard_battle(c,rigs,t,u)
+    if action in {"battle","catapult"}:
+        cardboard_battle(c,rigs,t,u,action=="catapult")
         return
     mounted = action in ("lens","chat","mia_win","replay","cut") or (action == "tape" and u >= 1.15)
     if mounted:
-        S.comic(c,1132,1003,.66)
-        for y in (947,1052):
+        S.comic(c,1132,1000,.66)
+        for y in (946,1051):
             poly(c,((1107,y-3),(1156,y+1),(1155,y+12),(1106,y+9)),"edcba2")
     if action not in ("mia_win","replay","cut"):
         tripod(c,1370,1125,167)
     if action in ("approach","tape","lens"):
-        x = 904+min(u,2.65)*58 if action == "approach" else 1052+12*min(u,1.15)
+        x = 756+296*I.clamp(u/(shot.duration-1/30)) if action == "approach" else 1052
         pose = A.merge(B.baby_pose(1),look=(.8,-.6))
         crawl_reach = None
         if action == "tape":
             press = .5-.5*math.cos(math.pi*min(u/1.15,1))
-            hand = (x+32+26*press,F-9-40*press)
+            hand = (x+25+44*press,F-9-40*press)
             crawl_reach = B.reach(pose,"LEO",x,F,l=(x+29,F-6),r=hand)["reach"]
             if not mounted:
                 hx,hy = hand
@@ -861,7 +1045,7 @@ def castle(c, shot, u, t, rigs):
             crawl_reach = {"l":(.20,-.05),"r":(.34,-.05)}
         if action == "approach":
             crawl_reach = {"r":(.41,-.09)}
-        rig = actor(c,rigs,"LEO",x,F,pose,t,u,"smile",mode="crawl",crawl_reach=crawl_reach,distance=x-(904 if action=="approach" else 1052) if action!="lens" else 0.)
+        rig = actor(c,rigs,"LEO",x,F,pose,t,u,"smile",mode="crawl",crawl_reach=crawl_reach,distance=x-(756 if action=="approach" else 1052) if action!="lens" else 0.)
         if action == "approach":
             held_comic(c,rig,.39,above=True,tilt=.79)
     if action in ("chat","mia_win"):
@@ -893,8 +1077,8 @@ def island_scene(c, shot, u, t, rigs):
     elif action == "staff":
         for row in range(4):
             for column in range(10):
-                x,y = 782+102*column+row*13,846+row*42
-                h = 83+row*9
+                x,y = 782+102*column+row*13,890+row*49
+                h = 80+row*7
                 rig = I.draw_char(c,EXTRAS[(column+row)%len(EXTRAS)],x,y,h,
                                   A.merge(relaxed(.15*(column%3-1)),emo="smile"))
                 hx,hy,r = rig["head"]
@@ -928,6 +1112,14 @@ def island_scene(c, shot, u, t, rigs):
                 gold_key(c,148+301*flight,-96+26*flight+185*flight**2,
                          1.04,-.2+2*flight)
             c.restore()
+    if action in {"fly","prize"}:
+        unit=(.95 if prize else .46)*12*K.PX_PER_METRE/800
+        for ry,alpha in ((23,.13),(16,.18),(9,.14)):
+            I.ell(c,x-28*unit,y-165*unit,366*unit,ry*unit)
+            c.set_source_rgba(.22,.26,.34,alpha)
+            c.fill()
+    if action in {"winner","staff"}:
+        return
     for i in range(5):
         wake_x = 650+i*288+(u*80+i*46)%300
         wake_y = 1047+i%2*67
@@ -998,7 +1190,7 @@ def laundry(c, shot, u, t, rigs):
 SCENES = {
     "mall": mall, "pit": pit, "track": track, "hall": hall,
     "nursery_b": bedside, "castle_day": castle, "castle_night": castle,
-    "island_b": island_scene, "surveillance": monitors, "laundry_b": laundry,
+    "island_b": island_scene, "giveaway_beach": island_scene, "surveillance": monitors, "laundry_b": laundry,
 }
 
 

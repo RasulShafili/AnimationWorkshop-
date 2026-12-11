@@ -8,6 +8,7 @@ from lines import L
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out" / os.environ.get("YOUTUBER_TIMELINE", "")
+EXPORT = ROOT / "out" / os.environ.get("YOUTUBER_EXPORT", "")
 FPS = 30
 
 

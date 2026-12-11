@@ -2,10 +2,10 @@
 # usage: run_job.sh <job> <flag>   — runs codex_<job>.txt until out/<flag> exists; waits out usage limits and resumes.
 cd /home/rasul/Desktop/Animations/longform25/youtuber
 JOB=$1; FLAG=out/$2; n=0
-while [ ! -f "$FLAG" ] && [ $n -lt 8 ]; do
+while [ ! -f "$FLAG" ] && [ $n -lt 20 ]; do
   n=$((n+1)); LOG=codex_${JOB}_try$n.log
   if [ $n -eq 1 ]; then cp codex_$JOB.txt /tmp/claude-1000/prompt_$JOB.txt
-  else { echo "CONTINUE (attempt $n): your previous run of this job stopped early (usage limit or crash). Read the tail of codex_${JOB}_try$((n-1)).log to see where you were, keep all finished work, and complete the job below."; cat codex_$JOB.txt; } > /tmp/claude-1000/prompt_$JOB.txt; fi
+  else { echo "CONTINUE (attempt $n): your previous run of this job stopped early (usage limit or crash). Read ONLY the last 60 lines of codex_${JOB}_try$((n-1)).log (tail -60) and out/report files to see where you were; do not re-read old logs or redo finished work, keep all finished work, and complete the job below."; cat codex_$JOB.txt; } > /tmp/claude-1000/prompt_$JOB.txt; fi
   systemd-inhibit --what=sleep:idle --why="youtuber $JOB" codex exec -C /home/rasul/Desktop/Animations -c sandbox_mode='"workspace-write"' -c approval_policy='"never"' - < /tmp/claude-1000/prompt_$JOB.txt > $LOG 2>&1
   [ -f "$FLAG" ] && break
   if grep -q "usage limit" $LOG; then

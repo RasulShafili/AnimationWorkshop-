@@ -44,9 +44,9 @@ def cycle(name, distance, phase):
         current["cycles"][name] = distance, phase
 
 
-def vehicle(name, x, y, left, right):
+def vehicle(name, x, y, left, right, *, height=85):
     if current is not None:
-        current["vehicles"][name] = (x+left,y-85,x+right,y)
+        current["vehicles"][name] = (x+left,y-height,x+right,y)
 
 
 def begin(c):
