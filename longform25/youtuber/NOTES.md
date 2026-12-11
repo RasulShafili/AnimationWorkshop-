@@ -63,3 +63,16 @@ after fix2 in the same job. If the PC was shut down before out/.fix2_done or out
 NEXT at home: 1) check fix2 sheets c05–c09 against codex_fix2.txt list, 2) check build3 sheets c10–c13 (climax = best shots:
 Leo first steps, REC light dark), 3) one fix3 round, 4) timeline real (tools/whisper-venv python timeline.py real), render,
 audio (no music at start/end), package to ~/Desktop/YouTube_uzun_videolar/youtuber (copy myself), Short ~45 s.
+## 2026-12-11 15:55 session 4 (home)
+- build3 was interrupted at 14:43 (PC off) after sheets, before QA/report. My review of c05/c06 (fix2 OK) + c10–c13 → fix3
+  (codex_fix3.txt: c11 bug-crowds/stadium/pointing beats/slime/run/20 m tower, c12 Leo sits until stand-up, baby proportions,
+  bottle catch, REC light fade, kneel, c13 sofa reading/park sitting/diaper/ducks, c08 castle-war check) → codex_fix3.log,
+  report out/report_fix3.txt, flag out/.fix3_done.
+NEXT: check fix3 sheets (c11, c12, c13 large) → timeline real → render → audio → package + Short.
+- 16:05 fix3 checked by me: c11 crowd/tower/pointing OK, c12 Leo sits until stand-up + baby legs OK, c13 sofa/laptop/diaper OK.
+- finish job running: codex_finish.txt → codex_finish.log (real timeline fit, QA, render, yaudio.py, package in out/package/,
+  Short). Flag out/.finish_done. Then: copy out/package → ~/Desktop/YouTube_uzun_videolar/youtuber + owner thumbnail
+  (~/Downloads/100 Milyon Aboneli Bebek Sürprizi.png), my QA of overview_real.jpg + key moments (c01, c12).
+## FINISHED 2026-12-11 16:13
+- Film 6:19.8 (−16 LUFS, 1080p30) + Short 43.5 s; package + owner thumbnail.png copied to ~/Desktop/YouTube_uzun_videolar/youtuber.
+- Shorter than the 7–8 min plan (1,154 words at real voice pace = 6:20). My QA: overview_real.jpg consistent. Owner review next.

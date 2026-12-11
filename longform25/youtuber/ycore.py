@@ -46,18 +46,40 @@ class Registry:
         self.shots = []
         self.starts = []
 
-    def cut(self, lid, beats, *, min_seconds=2):
+    def cut(self, lid, beats, *, min_seconds=2, cues=None):
         """Divide the line among its authored beats, including the following pause."""
         line = self.lines[lid]
         following = self.line_order[self.line_order.index(lid) + 1:]
         stop = round((self.lines[following[0]]["t0"] if following else self.total) * FPS)
         start = round(line["t0"] * FPS) if self.shots else 0
         count = max(math.ceil((stop - start) / (5 * FPS)), min(len(beats), (stop - start) // round(min_seconds * FPS)))
-        if count != len(beats):
+        boundaries = None
+        if cues is not None:
+            words = line["words"]
+            cursor = 0
+            boundaries = [start]
+            for phrase, fallback, *offset in cues:
+                phrase = phrase.split()
+                tokens = [word.lower().strip(".,!?…") for _, _, word in words]
+                match = next((i for i in range(cursor, len(tokens))
+                              if tokens[i:i+len(phrase)] == phrase), None)
+                target = start + round((stop-start)*fallback)
+                if match is not None:
+                    target = math.ceil((words[match][0] + (offset[0] if offset else 0))*FPS)
+                    cursor = match if offset and offset[0] < 0 else match + len(phrase)
+                boundaries.append(min(stop-1, max(boundaries[-1]+1, target)))
+            boundaries.append(stop)
+            count = len(beats)
+            if len(boundaries) != count+1:
+                raise ValueError(f"Cue count for {lid}")
+        if count != len(beats) and not (line["who"] and len(beats) == 1):
             beats = tuple(beats[min(i, len(beats) - 1)] for i in range(count))
+        count = len(beats)
         for index, (stage, camera, size, action, dialogue) in enumerate(beats):
             a = start + round((stop - start) * index / count)
             b = start + round((stop - start) * (index + 1) / count)
+            if boundaries is not None:
+                a,b = boundaries[index:index+2]
             if self.shots and a != self.shots[-1].stop:
                 raise ValueError(f"Gap or overlap before {lid}")
             self.starts.append(a)
@@ -119,7 +141,7 @@ def render_frame(frame, shot=None, *, qa_preview=False):
         progress = min(1, u / max(.1, shot.duration))
         camera["cy"] += 305 * progress - 135
     if shot.action in {"rise", "crane"}:
-        camera["cy"] -= (300 if shot.action == "rise" else 115) * u / shot.duration
+        camera["cy"] -= (565 if shot.action == "rise" else 115) * u / shot.duration
     camera = CM.clamp_cam(camera)
     rigs = {}
     # Cairo device scale retains full-resolution coordinates for autoqa and bubbles.
@@ -158,6 +180,9 @@ def render_frame(frame, shot=None, *, qa_preview=False):
 def inspect_shot(shot, every_frame):
     counts, samples, checked = Counter(), {}, 0
     middle = (shot.start + shot.stop) // 2
+    end_of_line = math.floor(shot.line["t1"] * FPS) - 1
+    if shot.dialogue and shot.start <= end_of_line < shot.stop:
+        middle = end_of_line
     frames = []
     sample = None
     for frame in range(shot.start, shot.stop) if every_frame else [middle]:

@@ -54,8 +54,7 @@ def register(r):
     cuts("c03_n2", "ward", ((1495,748,3.45),"pov"),
          ((1218,957,3.30),"gaaa"), ((1175,830,1.46),"family","wide"))
 
-    cuts("c04_dad2", "beds", ((1160,741,1.26),"announce","medium",True),
-         ((1047,1027,4.0),"prize","wide"))
+    cuts("c04_dad2", "beds", ((1160,741,1.26),"announce","medium",True))
     cuts("c04_n1", "beds", ((1200,720,1.20),"crowd","wide"),
          ((1149,1015,3.2),"alert"), ((1435,994,2.40),"sleepers","wide"),
          ((1745,1020,2.58),"gamer","wide"))

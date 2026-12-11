@@ -7,40 +7,49 @@ import cairo
 import storyboard as B
 import ysets as S
 import ysh_a as O
-from ycast import A, HEIGHT, I, K, relaxed
+from ycast import A, CAST, HEIGHT, I, K, relaxed
 from ysets import box, label, line, oval, poly
+from timeline import FPS
 
 T,F=S.TOP,S.FLOOR
+FALLING_FAMILY=(
+    I.Ch("RACER","965b69",hair="curly",hair_col="795044"),
+    I.Ch("RACER","c29854",hair="bun",hair_col="694c46"),
+    I.Ch("RACER","86a56b",hair="swept",hair_col="a47850"),
+)
 
 
 def register(r):
-    def cut(lid, stage, *entries):
+    def cut(lid, stage, *entries, cues=None):
         r.cut(lid, [(stage,(x,y,z),"wide" if "w" in flags else "medium",action,"d" in flags)
-                    for action,x,y,z,*flags in entries])
-    cut("c10_n1","night_script",("crawl",1170,844,1.65),("cover",1220,909,3.35,"w"),
-        ("read",1060,900,3.4),("page",1220,904,3.3,"w"))
+                    for action,x,y,z,*flags in entries], cues=cues)
+    cut("c10_n1","night_script",("crawl",1170,844,1.65,"w"),("cover",1220,909,3.35,"w"),
+        ("read",1062,900,3.25),("page",1220,904,3.3,"w"))
     cut("c10_n2","night_script",("page",1220,906,3.3,"w"),("imagine",1230,885,1.45,"w"),
-        ("terms",1220,910,3.6,"w"),("eyes",1000,904,10.2),("anger",1050,906,3.8))
-    cut("c11_n1","run_maze",("crane",1200,756,.88,"w"),("rollers",1490,970,1.7,"w"),
-        ("families",730,985,1.9,"w"))
-    cut("c11_n2","run_maze",("left",1090,918,2.2),("duck",1125,926,2.35),
-        ("jump",1190,940,2),("gate",865,884,1.85),("splash",1235,1060,1.75,"w"),
-        ("mia_run",1370,956,2.15))
-    cut("c11_n3","final_tower",("rise",1210,850,1.16,"w"),("counter",1190,502,1.47,"w"),
-        ("square",1285,760,4.5,"w"),("hover",1021,624,5.8,"w"))
-    cut("c12_dad6","final_tower",("announce",1045,537,2.35,"d"))
-    cut("c12_n1","final_tower",("throw",1145,666,2.45,"w"),("scream",1135,712,4.6),
-        ("sound",1790,643,2.45),("stand",1140,704,5.1),("feet",1115,771,7.3,"w"),
-        ("third",1015,681,3.8))
-    cut("c12_leo1","final_tower",("stop",1028,680,4.7,"d"))
-    cut("c12_n2","final_tower",("silence",1200,530,1.15,"w"),("resolve",1019,688,5))
-    cut("c12_leo2","final_tower",("name",1070,682,4.6,"d"))
-    cut("c12_n3","final_tower",("script",930,559,3.05),("mia_react",1315,566,3.25),
-        ("release",1021,621,6.6,"w"),("off",1480,659,7.5,"w"))
+        ("terms",1220,910,3.6,"w"),("eyes",1000,904,10.2),("anger",1013,885,5.0))
+    cut("c11_n1","run_maze",("crane",1200,811,.88,"w"),("rollers",1500,891,1.49,"w"),
+        ("families",685,883,1.48,"w"))
+    cut("c11_n2","run_maze",("guide",1170,852,1.63,"w"),
+        ("gate",910,834,1.77),("splash",1230,1035,1.62,"w"),("mia_run",1370,873,1.78),
+        cues=[("a wall",.34),("a giant ball",.51),("mia runs",.73)])
+    cut("c11_n3","final_tower",("rise",1210,1100,1.62,"w"),("counter",1250,545,1.18,"w"),
+        ("square",1285,645,3.22,"w"),("hover",1021,622,5.8,"w"))
+    cut("c12_dad6","final_tower",("announce",1073,664,1.68,"d"))
+    cut("c12_n1","final_tower",("throw",1250,632,1.85,"w"),("scream",1137,735,6.3),
+        ("sound",1790,607,2.4),("stand",1190,629,1.95,"w"),("feet",1124,765,8.4,"w"),
+        ("third",1072,716,4.4),
+        cues=[("you scream",.18,-1.45),("they turn",.24,-.42),("and then",.33),("one step",.56),
+              ("three steps",.78)])
+    cut("c12_leo1","final_tower",("stop",1045,715,4.7,"d"))
+    cut("c12_n2","final_tower",("silence",1200,530,1.15,"w"),("resolve",1044,715,5))
+    cut("c12_leo2","final_tower",("name",1045,715,4.6,"d"))
+    cut("c12_n3","final_tower",("script",930,584,2.45),("mia_react",1315,659,2.47),
+        ("release",1021,621,6.6,"w"),("off",1480,659,7.5,"w"),
+        cues=[("then at mia",.24),("he takes",.48),("and he turns",.72)])
     cut("c12_dad7","final_tower",("sorry",1180,636,2.13,"d"))
-    cut("c13_n1","living_room",("sofa",1185,882,1.7),("reading",1102,889,2.45),
-        ("thumbnail",1620,696,2.65,"w"),("views",1620,750,3.1,"w"))
-    cut("c13_n2","pond",("pond",1315,887,1.06,"w"),("diaper",1130,980,2.65),
+    cut("c13_n1","living_room",("sofa",1185,820,1.7),("reading",1102,815,2.45),
+        ("thumbnail",1620,870,3.5,"w"),("views",1620,880,4.2,"w"))
+    cut("c13_n2","pond",("pond",1315,887,1.06,"w"),("diaper",1100,962,2.35),
         ("laugh",1070,928,2.03),("card",1040,969,4.8,"w"))
     cut("c13_n3","pond",("ring",1360,934,2.53),("answer",1380,905,3.05),
         ("smile",1376,925,2.63),("memory",1515,822,3.45,"w"))
@@ -104,8 +113,9 @@ def night_script(c,shot,u,t,rigs):
     if a=="imagine":
         c.save()
         box(c,822,632,815,463,"221f4a",24)
+        c.rectangle(831,641,797,445)
         c.clip()
-        c.translate(410,375)
+        c.translate(330,372)
         c.scale(.72,.62)
         c.set_source_surface(background("final_tower"))
         c.paint()
@@ -126,37 +136,67 @@ def night_script(c,shot,u,t,rigs):
                 reach={"l":(-.18,-.14),"r":(.29,-.17)}),mode="crawl" if a=="crawl" else "sit")
 
 
+RACERS = tuple(I.Ch("RACER", color, hair=hair, hair_col="765448", head=skin)
+               for color, hair, skin in zip(
+                   ("bc687f","b48d62","9c719e","749b66","d79376","cab06e","736d83","738b78"),
+                   ("bun","curly","swept","cap","curly","bun","swept","cap"),
+                   ("30252d","38282b","28232d","35282e")*2))
+
+
 @lru_cache(maxsize=1)
 def families():
     rng=random.Random(24)
-    return tuple(sorted(((100+col*236+rng.randrange(-42,43),747+row*62+rng.randrange(-10,11),
-                          rng.randrange(9),rng.random()*math.tau,rng.choice((-1,1)))
-                         for row in range(10) for col in range(10) if (row,col)!=(0,0)),
-                        key=lambda person: person[1]))
+    rows=((751,14,19),(792,15,26),(855,14,34),(915,13,44),
+          (975,12,54),(1061,11,67),(1141,10,82),(1271,10,98))
+    return tuple((x,y,h,rng.randrange(8),rng.random()*math.tau,rng.choice((-1,1)))
+                 for y,n,h in rows for x in
+                 (65+(S.W-120)*(i+.5*(int(y)%2))/n+rng.randrange(-12,13) for i in range(n)))
 
 
-def crowd(c,t,frozen=False):
-    colors=("c7a1db","f0ab83","ae655f","f6d875","88bec4","b6d57d","f496ac","ac8ecd","d8baaa")
-    for x,y,color,phase,d in families():
-        s=.57+(y-735)/930
-        if not frozen:
-            x+=27*math.sin(t*.95+phase)
-        for i,(dx,dy) in enumerate(((-9,0),(10,3),(0,10))):
-            xx,yy=x+dx*s,y+dy
-            h=(22 if i==2 else 33)*s
-            bob=0 if frozen else 2.6*math.sin(t*7+phase+i)
-            ink=colors[(color+i)%9]
-            oval(c,xx,yy,9*s,2.8*s,"658d78")
-            line(c,((xx-4*s,yy-5*s),(xx-(4+d*bob)*s,yy),(xx+5*s,yy)),"524861",3.4*s)
-            line(c,((xx-8*s,yy-h*.58+bob),(xx,yy-h*.45),(xx+9*s,yy-h*.63-bob)),ink,4.6*s)
-            box(c,xx-5*s,yy-h*.65,10*s,h*.50,ink,3*s)
-            oval(c,xx,yy-h*.77,6.5*s,6.5*s,"27243a")
-            if not frozen:
-                oval(c,xx+d*2*s,yy-h*.73,1.8*s,2.3*s,"ffeae1")
+def crowd(c,t,frozen=False,exclude_tower=False):
+    for x,y,h,color,phase,d in families():
+        if exclude_tower and 790<x<1630 and y<1250:
+            continue
+        age=0 if frozen else t
+        dx=h*.26*math.sin(age*3+phase)
+        for i,(offset,depth,scale) in enumerate(((-.44,0,1),(.04,3,.67),(.48,0,.93))):
+            xx,yy=x+dx+offset*h,y+depth
+            pose=I.run(age*.67+phase+i*.11,view="profile",facing=d)
+            swing=math.sin(age*12+phase+i*2)
+            pose.update(reach={"l":(-.23,-.62+swing*.08),
+                               "r":(.24,-.57-swing*.10)})
+            pose.update(emo="shock" if not frozen else "neutral",mouth=.65 if not frozen else 0)
+            K.shadow(c,xx,yy,.48*h)
+            I.draw_char(c,RACERS[(color+i)%8],xx,yy,h*scale,pose)
 
 
-def roller(c,x,y,r,angle):
-    oval(c,x,y+r*.93,r*1.13,r*.21,"608477")
+def stadium(c, platform=False):
+    S.maze(c,False,balls=False,counter=False)
+    for row in range(7):
+        y=334+row*47
+        for x in range(15,S.W,25):
+            xx=x+9*(row%2)
+            color="%02x%02x%02x"%tuple(int(v*255) for v in RACERS[(x//25+row*3)%8].top)
+            oval(c,xx,y+23,7,7,color)
+            oval(c,xx,y+14,5.4,5.4,"292535")
+        for x in (220,553,1850,2183):
+            box(c,x,y,22,42,"8586a7",1)
+            line(c,((x,y+39),(x+22,y+39)),"b7b5cc",2)
+    line(c,((0,654),(S.W,654)),"d2a7cc",10)
+    if platform:
+        scaffold(c)
+    else:
+        c.save()
+        c.translate(1135,444)
+        c.scale(.39,.56)
+        scaffold(c)
+        c.restore()
+        S.screen(c,950,273,500,"BABY LEO","100,000,000",145)
+
+
+def roller(c,x,y,r,angle,*,grounded=True):
+    if grounded:
+        oval(c,x,y+r*.93,r*1.13,r*.21,"608477")
     oval(c,x,y,r,r,"cf8d55")
     oval(c,x-r*.12,y-r*.16,r*.82,r*.76,"e9ae69")
     for j in range(3):
@@ -169,69 +209,202 @@ def splash(c,x,y,p,scale=1):
     for i in range(3):
         oval(c,x,y+i*10,(24+115*p+i*29)*scale,(5+i*4)*scale,
              ("d6f392","82b940","c9ed77")[i])
+    crown=4*p*(1-p)
+    if crown>.12:
+        points=[(x-146*scale,y+8*scale)]
+        for j in range(15):
+            dx=(j-7)*20
+            dy=(9+(j*47)%68)*crown
+            points.append((x+dx*scale,y-dy*scale))
+        points.append((x+146*scale,y+8*scale))
+        poly(c,points,"a9dc56")
     for i in range(25):
         xx=x+(i-12)/12*(18+(117+i*3)*p)*scale
         yy=y-(33+8*(i%7))*4*p*(1-p)*scale+i%4*5
         oval(c,xx,yy,(4+i%5)*scale,(3+i%3)*scale,("e3f6ac","8cc949","b4e46b")[i%3])
 
 
+def carrier(c,x,floor,pose,baby):
+    # Move the pouch with the torso during the stride and crouch.
+    shift=pose.get("root_y",0)*HEIGHT["DAD"]
+    bend=math.sin(pose.get("lean",0))*81
+    rig=B.actor(c,"DAD",x,floor,pose)
+    x+=bend
+    floor+=shift
+    for side in (-1,1):
+        line(c,((x+side*34,floor-258),(x+side*27,floor-169)),"453449",13)
+        line(c,((x+side*34,floor-258),(x+side*27,floor-169)),"b48b9a",6)
+    B.actor(c,"LEO",x,floor-146,baby,mode="sit")
+    poly(c,((x-34,floor-188),(x+34,floor-188),(x+27,floor-150),
+            (x,floor-141),(x-25,floor-150)),"956e87")
+    line(c,((x-32,floor-187),(x+32,floor-187)),"c49aab",3)
+    hx,hy=rig["hands"]["r"]
+    oval(c,hx,hy,10,9,"29252e")
+
+
+def gate_rocco(c,x,y,pose):
+    rig=I.draw_char(c,CAST["ROCCO"],x,y,HEIGHT["ROCCO"],pose,.2)
+    hx,hy,r=rig["head"]
+    turn=1.28*math.sin(pose.get("face_yaw",pose["motion_yaw"]))
+    ey=-.093+abs(turn)*.042
+    angles=(.93*turn-.35,.93*turn+.35)
+    lenses=[(.95*math.sin(a),.285*math.cos(a)) for a in angles]
+    c.save()
+    c.translate(hx,hy)
+    c.scale(r,r)
+    I.ell(c,0,0,.984,.984)
+    c.clip()
+    (lx,lr),(rx,rr)=lenses
+    for ends in (((-.99,ey-.17),(lx-lr,ey-.13)),
+                 ((lx+lr,ey-.15),(rx-rr,ey-.15)),
+                 ((rx+rr,ey-.13),(.99,ey-.17))):
+        line(c,ends,"58435e",.041)
+    for center,width in lenses:
+        I.ell(c,center,ey,width,.355)
+        c.set_source_rgba(.24,.16,.29,.11)
+        c.fill_preserve()
+        c.set_source_rgb(*I.C("58435e"))
+        c.set_line_width(.043)
+        c.stroke()
+    c.restore()
+
+
 def run_maze(c,shot,u,t,rigs):
     a,p=shot.action,u/shot.duration
     if a in {"crane","rollers","families"}:
-        crowd(c,t)
-        for i,(x,y,r) in enumerate(((450,936,68),(1435,1019,90),(1770,824,58))):
-            d=p*(159 if i!=1 else 265)
+        crowd(c,t,exclude_tower=True)
+        for i,(x,y,r) in enumerate(((402,942,54),(1450,1032,88),(1780,829,51))):
+            d=p*(135 if i!=1 else 245)
             roller(c,x+d,y,r,d/r)
-        x=788+110*ease(p,.12,.87)
+        x=658+136*ease(p,.12,.87)
         box(c,x,921,202,40,"bd7fd1",5)
         poly(c,((x,921),(x+32,894),(x+234,894),(x+202,921)),"dd9ae0")
         return
+    # These are the foreground lanes. Their edges occlude the distant facade.
+    poly(c,((0,1002),(S.W,883),(S.W,1256),(0,1349)),"739c81")
+    for i in range(12):
+        xx=150+i*202
+        line(c,((xx,1136-i*8),(xx+67,1132-i*8)),"a9c6a1",5)
     if a=="gate":
-        for i,(who,x,y) in enumerate((("ROCCO",773,1000),("TOM",975,969))):
-            B.actor(c,who,x+125*p,y,A.merge(I.run(u*1.1+i*.18,facing=1),
-                    emo="shock",motion_yaw=.62,mouth=.35))
-        x=495+175*ease(p,.18,.46)
-        box(c,x,707,138,286,"827597",7)
-        for y in range(735,984,37):
-            line(c,((x+11,y),(x+126,y)),"c2a9cc",8)
-        box(c,x+12,716,114,25,"574568",5)
-        label(c,"CHAOS CREW",x+69,733,12,"ffdfac")
+        for i,(who,x,y) in enumerate((("ROCCO",990,981),("TOM",1164,951))):
+            retreat=ease(p,.22,.45)-ease(p,.56,.86)*.35
+            pose=face(u,t,-.65,"shock",mouth=.65,
+                      reach={"l":(-.34,-.53),"r":(.26,-.66)},
+                      face_yaw=-.24+.47*ease(p,.41,.81))
+            if who=="ROCCO":
+                gate_rocco(c,x+80*retreat,y,pose)
+            else:
+                B.actor(c,who,x+80*retreat,y,pose)
+        x=502+260*ease(p,.16,.33)
+        box(c,520,967,464,14,"565168",4)
+        box(c,x,679,215,290,"746788",7)
+        for y in range(702,958,34):
+            line(c,((x+12,y),(x+203,y)),"a699b8",6)
+        box(c,x+68,700,115,27,"44394f",3)
+        label(c,"EXIT",x+126,718,14)
+        box(c,970,670,20,308,"4a4560",4)
+        k=ease(p,.32,.36)-ease(p,.36,.46)
+        for j in range(5):
+            y=742+j*41
+            line(c,((990,y),(990+k*(15+j*3),y-17*k)),"ffdb9c",2+k*4)
         return
     if a=="splash":
-        impact=ease(p,.32,.68)
-        roller(c,770+550*p,1002,105,5.25*p)
-        for i,(who,x) in enumerate((("TOM",1115),("MOM",1260),("MIA",1378))):
-            y=1130+84*impact+i*6
+        impact=ease(p,.24,.56)
+        c.save()
+        oval(c,1250,1120,390,115,"386d63")
+        oval(c,1250,1110,366,90,"6aa740")
+        oval(c,1250,1115,335,74,"a5ce56")
+        roller(c,565+525*ease(p,0,.53),990,108,4.9*p)
+        for i,(actor,x) in enumerate(zip(FALLING_FAMILY,(877,1029,1170))):
+            xx=x+238*impact
+            y=1026+123*impact-math.sin(math.pi*impact)*75+i*7
             c.save()
-            c.rectangle(825,810,740,y-57*impact)
+            c.rectangle(810,770,800,1104+i*7-770)
             c.clip()
-            B.actor(c,who,x+84*impact,y,face(u,t,.7,"shock","laugh",
-                    reach={"l":(-.32,-.56),"r":(.32,-.65)}),scale=.73)
+            h=(249,230,163)[i]
+            pose=face(u,t,0,"shock" if p<.49 else "laugh",mouth=.83,
+                      lean=.26*math.sin(math.pi*impact),
+                      reach={"l":(-.33,-.50),"r":(.35,-.55)})
+            pose.update(root_y=.21*impact,seat_contact=impact,
+                        ankles={"l":(-.13,-.038),"r":(.13,-.038)})
+            rig=I.draw_char(c,actor,xx,y,h,pose)
+            if p>.48:
+                hx,hy,r=rig["head"]
+                for j in (-1,1):
+                    drip=6+7*math.sin(t*6+i+j)
+                    line(c,((hx+j*r*.72,hy+r*.50),(hx+j*r*.72,hy+r*.83+drip)),"a3d755",5)
             c.restore()
-        if p>.42:
-            splash(c,1277,1163,min(.95,(p-.42)*1.8),1.2)
+        if p>.46:
+            for j in range(3):
+                oval(c,1152+j*156,1108+j*6,57,7,"b9df6b")
+                oval(c,1152+j*156,1108+j*6,42,3,"8fbd4c")
+        if p>.31:
+            splash(c,1263,1120,ease(p,.31,.77),1.48)
+        c.restore()
         return
-    x=1185-164*p if a=="left" else 1130+125*p
-    d=-1 if a=="left" else 1
-    floor=1103
-    if a=="jump":
-        floor-=93*math.sin(math.pi*ease(p,.13,.86))
-        box(c,1179,1081,61,35,"c596d0",5)
-    run=A.merge(I.run(u*1.08,facing=d),emo="shock" if a!="mia_run" else "smile",
-                motion_yaw=d*.60,mouth=.28)
-    if a=="duck":
-        k=math.sin(math.pi*ease(p,.13,.88))
-        run.update(root_y=.16*k,lean=.11*k)
-        box(c,960,728,389,31,"9abfdc",6)
-        box(c,1343,732,33,337,"779dbd",6)
-    if a=="mia_run":
-        x-=103
-    baby=A.merge(B.pointing_baby(d),emo="laugh",look=(d,.21 if a=="duck" else -.2))
-    rig=B.chest_carrier(c,x,floor,run,baby)
-    prop(c,rig,"r",B.vlog)
+    if a=="guide":
+        cues={word.lower().strip(".,!?"): start for start,_,word in shot.line["words"]}
+        left=cues.get("left",shot.start/FPS+2.5)
+        duck=cues.get("duck",left+.7)
+        jump=cues.get("jump",duck+.5)
+        crouch=math.sin(math.pi*ease(t,duck-.13,jump))
+        leap=math.sin(math.pi*ease(t,jump-.04,jump+.63))
+        travel=ease(t,left-.3,jump+.7)
+        x=1140-80*ease(t,left-.27,duck)+144*travel
+        floor=1057-95*leap
+        run=I.run(u*1.12,view="profile",facing=1)
+        run.update(root_y=.21*crouch,lean=.29*crouch,emo="shock",
+                   mouth=.28,reach={"r":(.08,-.48)})
+        point=ease(t,left-.24,left)-ease(t,left+.18,duck+.04)
+        up=ease(t,jump-.15,jump)-ease(t,jump+.12,jump+.46)
+        baby=face(u,t,0,"happy",look=(-point,.48*crouch-.5*up),
+                  reach={"l":(-.20-.26*point,-.17),"r":(.20+.15*up,-.15-.37*up)})
+        roller_x=1040+242*ease(t,duck-.26,jump+.42)
+        line(c,((1210,568),(roller_x,766)),"605571",9)
+        roller(c,roller_x,766,55,4*travel,grounded=False)
+        poly(c,((1240,963),(1288,958),(1345,1126),(1269,1135)),"a6dc54")
+        K.shadow(c,x,1057,112)
+        carrier(c,x,floor,run,baby)
+        return
+    insert=a.startswith("point_")
+    cue=a.removeprefix("point_")
+    d=-1 if cue=="left" else 1
+    x=1137 if insert else (1182-165*p if d<0 else 1090+145*p)
+    floor=1057
+    run=I.run(u*1.12,view="profile",facing=d)
+    if insert:
+        run.update(root_y=0,lean=.045*d,ankles={"l":(-.07,-.038),"r":(.07,-.038)})
+    elif a=="duck":
+        k=math.sin(math.pi*ease(p,.04,.92))
+        run.update(root_y=.25*k,lean=.44*k)
+        pivot=(1210,568)
+        bx=1030+245*p
+        by=739+55*math.sin(math.pi*p)
+        line(c,(pivot,(bx,by)),"605571",9)
+        roller(c,bx,by,55,4*p,grounded=False)
+    elif a=="jump":
+        poly(c,((1136,950),(1203,945),(1263,1134),(1172,1145)),"3b6d5c")
+        poly(c,((1143,963),(1198,958),(1248,1126),(1178,1135)),"a6dc54")
+        x=1057+225*p
+        floor-=113*math.sin(math.pi*ease(p,.09,.88))
+    elif a=="mia_run":
+        x+=90
+    run.update(emo="shock",mouth=.28,reach={"r":(.08,-.48)})
+    baby=face(u,t,0,"happy",look=(d,.5 if cue=="duck" else -.4))
+    if insert:
+        baby.update(emo="neutral",reach={"l":(-.46,-.25 if cue=="left" else -.16),
+                           "r":(.20 if cue=="left" else .36,
+                                -.17 if cue=="left" else -.07 if cue=="duck" else -.52)})
+        if cue!="left":
+            baby["reach"]["l"]=(-.20,-.15)
+    K.shadow(c,x,1057,112)
+    carrier(c,x,floor,run,baby)
     if a in {"jump","mia_run"}:
-        B.actor(c,"MIA",x+228,1107,A.merge(I.run(u*1.12+.22,facing=1),
-                motion_yaw=.64,emo="laugh",mouth=.61))
+        B.actor(c,"MIA",x+221,1068,A.merge(I.run(u*.78+.22,view="profile",facing=1),
+                emo="laugh",mouth=.61,
+                reach={"l":(-.24,-.54+.10*math.sin(u*15)),
+                       "r":(.24,-.55-.10*math.sin(u*15))}))
+
 
 
 def mic(c,x,y):
@@ -249,6 +422,14 @@ def bottle(c,x,y):
         line(c,((x+3,y-4+j*5),(x+7,y-4+j*5)),"d5b68f",1)
 
 
+def vlog_grip(c,x,y):
+    c.save()
+    c.translate(x,y)
+    c.scale(.64,.64)
+    B.vlog(c,0,0)
+    c.restore()
+
+
 def page_prop(c,x,y):
     poly(c,((x-29,y-14),(x+31,y-23),(x+39,y+44),(x-22,y+51)),"ffebcc")
     label(c,"PAGE 4",x+5,y+4,9,"675165")
@@ -256,19 +437,40 @@ def page_prop(c,x,y):
         line(c,((x-17,y+14+j*7),(x+22,y+8+j*7)),"ab8693",1.7)
 
 
+def scaffold(c):
+    for x in (873,1496):
+        poly(c,((x-14,T),(x+13,T),(x+46,T+466),(x+11,T+466)),"6f607f")
+        line(c,((x-7,T),(x+19,T+463)),"b4a0bf",9)
+    for y in range(T+33,T+432,92):
+        line(c,((885,y),(1513,y+90)),"8a7898",10)
+        line(c,((1513,y),(885,y+90)),"9f87ac",10)
+    for x in (1374,1446):
+        line(c,((x,T-28),(x+20,1246)),"e0bba2",8)
+    for j in range(19):
+        y=T+j*24
+        line(c,((1374+j, y),(1446+j,y)),"c7a2a5",5)
+    box(c,818,T,199,36,"a784ac",5)
+    box(c,1164,T,430,37,"a784ac",5)
+    box(c,982,T-7,212,20,"c1a0bd",4)
+    line(c,((985,T+11),(1192,T+11)),"6e547a",4)
+    for x in range(988,1189,18):
+        line(c,((x,T-4),(x+5,T-4)),"755c84",2)
+    poly(c,((1192,T-12),(1345,T-12),(1409,T-40),(1247,T-40)),"d86883")
+    box(c,1192,T-12,153,17,"b64e66",3)
+    for x in (1220,1316):
+        line(c,((x,T-12),(x+15,T-19)),"8b405d",3)
+    box(c,990,T-138,65,138,"6f5c81")
+    box(c,978,T-152,88,22,"b7a0bd",4)
+    oval(c,1021,T-157,29,13,"ef496d")
+
+
 def tower_bg(c):
-    S.maze(c,True,balls=False,counter=True)
+    stadium(c,True)
     for x in (685,1662):
         box(c,x,551,61,187,"42394e",8)
         for y in (588,644,700):
             oval(c,x+30,y,23,23,"6a5e78")
             oval(c,x+30,y,12,12,"514760")
-    box(c,1024,T-7,145,14,"b595b7",3)
-    line(c,((1026,T+6),(1167,T+6)),"7a628a",4)
-    for x in (1040,1082,1124,1158):
-        oval(c,x,T+2,2.5,2.5,"ded0dd")
-    for x in (1175,1398):
-        line(c,((x,T-12),(x,T-1)),"aa4159",4)
     box(c,1465,T-106,12,106,"534561",4)
     poly(c,((1471,T-38),(1448,T),(1494,T)),"534561")
 
@@ -293,7 +495,8 @@ def tower_leo(c,shot,u,t):
     posture={}
     if a in {"stand","feet","third","stop","resolve","name","silence"}:
         standing=next((start for start,_,word in shot.line["words"] if word.lower()=="stand"),0)
-        lift=ease(t,standing,standing+.62) if a=="stand" else 1
+        lift_start=max(standing,shot.start/FPS+.20)
+        lift=ease(t,lift_start,lift_start+.68) if a=="stand" else 1
         if lift>0:
             mode="stand"
             step=0.
@@ -307,32 +510,73 @@ def tower_leo(c,shot,u,t):
             if a in {"stop","resolve","name","silence"}:
                 stride=83
             x-=stride
-            posture=dict(root_y=.085+(1-lift)*.152,lean=.09*math.sin(u*7)*(1-.65*ease(p,.6,1)),
-                         ankles={"l":(-.14,-.038-min(0,step)*-.09),
-                                 "r":(.13,-.038-max(0,step)*.09)},
-                         reach={"l":(-.38,-.40),"r":(.35,-.42)})
+            moving=a in {"stand","feet","third"}
+            lean=.29*math.sin(u*8)*(1-.72*ease(p,.69,1)) if moving else .035
+            brace=math.sin(math.pi*ease(p,.28,.61)) if a=="third" else 0
+            posture=dict(root_y=.204+(1-lift)*.085+.027*brace,
+                         lean=lean-.19*brace,
+                         ankles={"l":(-.095-max(0,-step)*.065,-.038-max(0,-step)*.067),
+                                 "r":(.09+max(0,step)*.065,-.038-max(0,step)*.067)},
+                         reach={"l":(-.34,-.36),"r":(.34,-.36)})
             mood="angry" if a in {"stop","resolve","name"} else "scared"
+    if a=="sorry":
+        x=1492
+        mood="smile"
+    if a=="scream":
+        posture["reach"]={"l":(-.29,-.30),"r":(.29,-.30)}
     if a=="throw":
         posture["reach"]={"l":(-.23,-.16),"r":(.31,-.16-.25*ease(p,.15,.42))}
     from ycore import speaking
     mouth=speaking(shot,t) if a in {"stop","name"} else .88 if a=="scream" else .16
     pose=face(u,t,-.49 if a not in {"throw","name"} else .52,mood,mouth=mouth,**posture)
-    return B.actor(c,"LEO",x,T-7,pose,mode=mode)
+    if mode=="sit":
+        return B.actor(c,"LEO",x,T-7,pose,mode=mode)
+    return standing_baby(c,x,T-7,pose)
+
+
+def standing_baby(c,x,floor,pose):
+    h=HEIGHT["LEO"]
+    hip=floor+h*(pose["root_y"]-.36)
+    K.shadow(c,x,floor,36)
+    for side,key in ((-1,"l"),(1,"r")):
+        dx,dy=pose["ankles"][key]
+        # Plant a stance sole on the beam throughout the opposite foot's swing.
+        sole=floor+h*(dy+.038)
+        foot=(x+h*dx,sole-4)
+        knee=(x+side*10-4*abs(dx)/.14,min(sole-6,hip+10))
+        path=((x+side*7,hip-3),knee,foot)
+        line(c,path,"bd861f",14)
+        line(c,path,"ffcd36",11)
+        box(c,foot[0]-10,sole-7,17,7,"8c7647",3)
+        box(c,foot[0]-9,sole-7,15,5,"fff4d8",2)
+    oval(c,x,hip-4,18,12,"dd9e24")
+    oval(c,x-1,hip-4,15,9,"ffd747")
+    c.save()
+    c.rectangle(x-108,floor-170,216,hip-floor+167)
+    c.clip()
+    rig=B.actor(c,"LEO",x,floor,pose)
+    c.restore()
+    return rig
 
 
 def final_tower(c,shot,u,t,rigs):
     from ycore import speaking
     a,p=shot.action,u/shot.duration
-    if a=="counter":
-        K.halo(c,1200,341,250,108,"fcb5dd",.25+.15*math.sin(u*5))
+    if a in {"counter","silence"}:
+        if a=="counter":
+            K.halo(c,1200,341,250,108,"fcb5dd",.25+.15*math.sin(u*5))
         S.screen(c,950,273,500,"BABY LEO","100,000,000",145)
     if a in {"rise","counter","silence"}:
         c.save()
         c.rectangle(0,800,S.W,S.H-800)
         c.clip()
-        crowd(c,t,frozen=a=="silence")
+        crowd(c,t,frozen=a=="silence",exclude_tower=True)
         c.restore()
+    if a=="rise":
+        return
     if a=="sound":
+        box(c,1639,T,419,32,"a784ac",5)
+        line(c,((1681,T+31),(1681,T+154),(2000,T+31),(2000,T+154)),"93749c",12)
         pose=face(u,t,-.65,"smile",reach={"r":(.07,-.33),"l":(-.29,-.44)})
         rig=B.actor(c,"TOM",1796,T,pose)
         x,y=rig["hands"]["r"]
@@ -350,56 +594,69 @@ def final_tower(c,shot,u,t,rigs):
         return
     recording=a not in {"sorry"}
     if a=="off":
-        recording=p<.31
-        B.vlog(c,1471,T-105,recording)
-        cover=ease(p,.08,.31)-ease(p,.37,.56)
-        x=1545-48*cover
-        line(c,((x+56,T-131),(x+22,T-126),(x,T-135)),"b4836e",15)
-        if recording:
-            K.halo(c,1491,T-120,23,22,"ff4165",.6)
+        fade=ease(u,.26,max(.48,shot.duration-1.04))
+        B.vlog(c,1471,T-105,False)
+        box(c,1479,T-134,58,28,"1b1728",4)
+        if fade<1:
+            K.halo(c,1491,T-120,18,18,"ff4165",.54*(1-fade))
+        color=tuple(int(a+(b-a)*fade) for a,b in zip((255,65,101),(63,52,70)))
+        oval(c,1491,T-120,4,4,"%02x%02x%02x"%color)
+        label(c,"OFF" if fade>=1 else "REC",1515,T-115,13,"efe1ed")
         return
-    if a in {"rise","announce","silence","sorry","counter"}:
+    if a=="release":
+        lift=ease(p,.21,.77)
+        hx,hy=1022-34*lift,T-169-46*lift
+        line(c,((850,T-236),(hx-31,hy-6)),"25232b",32)
+        oval(c,hx-12,hy-4,19,13,"a96f59")
+        for i in range(4):
+            line(c,((hx-5,hy-10+i*5),(hx+16-i*2,hy-8+i*6),
+                    (hx+21-i*2,hy-4+i*6)),"c68d73",5)
+        line(c,((hx-15,hy+3),(hx+1,hy+14),(hx+10,hy+10)),"b77c63",6)
+        return
+    if a=="stand":
+        B.actor(c,"MIA",1285,T-13,face(u,t,-.56,"shock"))
+        B.actor(c,"TOM",1439,T,face(u,t,-.8,"shock"))
+    if a in {"announce","silence","sorry","counter"}:
         B.vlog(c,1471,T-105,recording)
-    if a in {"rise","counter","hover","announce","script","release","silence","sorry"}:
+    if a in {"counter","hover","announce","script","silence","sorry"}:
         x,y=S.MARKS["dad_tower"]
         if a=="sorry":
             x=1085
-        if a=="rise":
-            x-=85*(1-ease(p,0,.7))
-        mood="smile" if a in {"rise","counter","hover","announce"} else "sad"
+        mood="smile" if a in {"counter","hover","announce"} else "sad"
         pose=face(u,t,1,mood,mouth=speaking(shot,t) if a in {"announce","sorry"} else .1)
         if a=="sorry":
             pose=A.merge(pose,**{k:v for k,v in A.kneel(1,"sad",
                         hands={"l":(-.18,-.29),"r":(.29,-.40)}).items() if k!="elbow"})
+            pose.update(root_y=.224,lean=.01,
+                        reach={"l":(-.20,-.28),"r":(.33,-.39)})
         else:
             bx,by=S.MARKS["button"]
-            release=ease(p,.12,.67) if a=="release" else 1 if a=="script" else 0
             pose=B.reach(pose,"DAD",x,y,l=(x-45,y-(244 if a=="announce" else 160)),
-                         r=(bx-9-72*release,by-14-37*release))
-            if a in {"script","release"}:
+                         r=(bx-9,by-14))
+            if a=="script":
                 pose.update(look=(.56,.69),face_yaw=-.31 if a=="script" and p<.55 else .54)
-        if a in {"rise","counter","hover"}:
+        if a in {"counter","hover"}:
             rig=B.chest_carrier(c,x,y,pose,face(u,t,.58,"scared"))
+        elif a=="sorry":
+            rig=supported_dad(c,x,y,pose,kneeling=True)
         else:
             rig=B.actor(c,"DAD",x,y,pose)
         rigs["DAD"]=rig
         if a=="announce":
             prop(c,rig,"l",mic)
-        elif a in {"script","release","silence"}:
+        elif a in {"script","silence"}:
             prop(c,rig,"l",page_prop)
-        if a in {"hover","announce","release","rise"}:
+        if a in {"hover","announce"}:
             hx,hy=rig["hands"]["r"]
             line(c,((hx-4,hy-4),(hx+13,hy+7)),"c8957d",8)
-    if a in {"rise","counter","square","announce","mia_react","silence","sorry"}:
+    if a in {"counter","square","announce","mia_react","silence","sorry"}:
         x,y=S.MARKS["mia_trap"]
-        if a=="rise":
-            x-=111*(1-ease(p,0,.9))
         if a=="square":
             x-=36*(1-ease(p,.10,.67))
-        mood="smile" if a in {"rise","counter","square","announce"} else "sad"
+        mood="smile" if a in {"counter","square","announce"} else "sad"
         pose=face(u,t,-.64,mood,"smile" if a=="sorry" else mood,look=(-.71,.34),
                   reach={"l":(-.19,-.48),"r":(.12,-.44)})
-        if a in {"rise","square"}:
+        if a=="square" and p<.66:
             pose=A.merge(pose,ankles=I.walk(u, facing=1)["ankles"])
         mia=B.actor(c,"MIA",x,y,pose)
         rigs["MIA"]=mia
@@ -411,16 +668,58 @@ def final_tower(c,shot,u,t,rigs):
         rigs["LEO"]=leo
         if a=="throw":
             crew=B.actor(c,"TOM",1393,T,face(u,t,-.7,"shock","smile",
-                         reach={"l":(-.31,-.52),"r":(.19,-.38)}))
+                         reach={"l":(-.25,-.57),"r":(-.16,-.53)}))
             sx,sy=leo["hands"]["r"]
-            ex,ey=crew["hands"]["l"]
-            k=I.clamp((p-.39)/.42)
+            left,right=crew["hands"]["l"],crew["hands"]["r"]
+            ex,ey=(left[0]+right[0])/2,(left[1]+right[1])/2
+            k=ease(p,.31,.68)
             bottle(c,sx+(ex-sx)*k,sy+(ey-sy)*k-87*4*k*(1-k))
-        if a in {"third","stop","resolve","name"}:
-            line(c,((986,T),(1008,T),(1016,T-100)),"584565",6)
-            mic(c,1019,T-109)
+        if a in {"stand","feet","third","stop","resolve","name"}:
+            line(c,((1000,T-7),(1000,T-61)),"584565",6)
+            line(c,((989,T-7),(1011,T-7)),"584565",5)
+            mic(c,1000,T-64)
         if a in {"feet","third","silence"}:
-            chat(c,1164,705,p,a!="feet" or p>.61)
+            chat(c,1149,700,p,a!="feet" or p>.51)
+
+
+def supported_dad(c,x,y,pose,*,kneeling=False):
+    """Draw the weight-bearing leg silhouette below the rigged upper body."""
+    h=HEIGHT["DAD"]
+    hip=y-h*(.36-pose["root_y"])
+    if kneeling:
+        legs=(((x-12,hip),(x-21,y-15),(x-78,y-13)),
+              ((x+12,hip),(x+68,y-75),(x+77,y-12)))
+    else:
+        legs=(((x-19,hip),(x-70,y-36),(x+24,y-12)),
+              ((x+19,hip),(x+70,y-35),(x-24,y-12)))
+    for j,(start,knee,ankle) in enumerate(legs):
+        line(c,(start,knee,ankle),"222235",30)
+        line(c,(start,knee,ankle),("343349","414059")[j],24)
+        dx=10 if kneeling else (-8 if j else 9)
+        box(c,ankle[0]+dx-19,y-15,37,15,"ddd9df",6)
+        box(c,ankle[0]+dx-19,y-17,36,12,"fff7ed",6)
+    c.save()
+    c.rectangle(x-250,y-500,500,500+hip-y+14)
+    c.clip()
+    rig=B.actor(c,"DAD",x,y,pose)
+    c.restore()
+    return rig
+
+
+def open_comic(c,left,right):
+    x=(left[0]+right[0])/2
+    y=(left[1]+right[1])/2-13
+    width=max(26,abs(right[0]-left[0])/2)
+    poly(c,((x-width,y-34),(x-4,y-23),(x+width,y-36),(x+width,y+19),
+            (x,y+28),(x-width,y+18)),"815679")
+    poly(c,((x-width+3,y-31),(x-2,y-20),(x-2,y+24),(x-width+3,y+15)),"ffe6c4")
+    poly(c,((x+2,y-20),(x+width-3,y-33),(x+width-3,y+16),(x+2,y+24)),"ffefd7")
+    label(c,"SUPER",x-width*.52,y-8,9,"a45677")
+    label(c,"LEO",x-width*.55,y+4,10,"a45677")
+    for j in range(3):
+        line(c,((x+8,y+j*8),(x+width-8,y-8+j*8)),"b18c9a",1.5)
+    for hx,hy in (left,right):
+        oval(c,hx,hy,9,8,"29252d")
 
 
 def sofa(c):
@@ -435,25 +734,50 @@ def sofa(c):
         box(c,x,816,206,150,"bd8da5",24)
     for x in (758,1435):
         box(c,x,921,62,132,"aa7895",19)
+    poly(c,((820,955),(1433,955),(1452,992),(795,992)),"c491a9")
+    for x in (1027,1248):
+        line(c,((x,957),(x+12,990)),"a5738f",3)
     box(c,795,987,657,62,"a67892",16)
     box(c,815,1045,23,55,"705165",5)
     box(c,1410,1045,23,55,"705165",5)
-    box(c,1464,567,327,224,"634661",12)
-    box(c,1475,578,305,198,"302239",9)
-    box(c,1620,787,21,173,"705468",6)
-    K.table(c,1528,969,221,F,"a47f81")
+    K.table(c,1473,976,300,F,"a47f81")
+    box(c,1492,778,262,182,"634661",10)
+    box(c,1502,788,242,162,"302239",6)
+    poly(c,((1493,956),(1753,956),(1783,975),(1463,975)),"8a748e")
+    box(c,1463,975,320,8,"53445e",3)
+    line(c,((1564,970),(1681,970)),"c7b1bd",2)
 
 
 def video_page(c,p,views):
-    box(c,1476,579,303,197,"f2d3ce",7)
-    box(c,1484,588,287,107,"cca7d9",6)
-    S.comic(c,1546,641,.57)
-    label(c,"MIA'S DRAWING",1658,626,13,"614868")
-    label(c,"Dad reads SUPER LEO",1656,650,12,"614868")
-    label(c,"MAXIMUM",1628,686,11,"614868")
+    box(c,1504,790,238,158,"f2d3ce",5)
+    box(c,1511,796,223,91,"cca7d9",4)
+    S.comic(c,1561,840,.50)
+    label(c,"Dad reads",1654,833,16,"54374e")
+    label(c,"SUPER LEO",1654,856,15,"54374e")
     n=982246315+int(ease(p,.09,.83)*37910411) if views else 982246315
-    label(c,"SUPER LEO    "+f"{n:,}",1628,724,15,"4e3751")
-    label(c,"ISLAND    1,000,000,000",1628,753,13,"76536e")
+    label(c,f"{n:,} views",1623,908,17,"4e3751")
+    label(c,"ISLAND   1,000,000,000",1623,933,13,"76536e")
+
+
+def couch_sitter(c,who,x,seat,floor,pose):
+    h=HEIGHT[who]
+    pose=K.seated_pose((x,seat),floor,h,pose)
+    hip=seat-.027*h
+    for j,side in enumerate((-1,1)):
+        sx=x+side*.071*h
+        knee=(sx+21,seat+20)
+        foot=(sx+12,floor-7)
+        path=((sx-22,hip-3),knee,foot)
+        line(c,path,"2a2539",h*.075)
+        line(c,path,("353346","45425a")[j],h*.060)
+        box(c,foot[0]-11,floor-12,31,12,"e6dce1",5)
+        box(c,foot[0]-10,floor-12,29,8,"fff7ed",4)
+    c.save()
+    c.rectangle(x-190,seat-390,380,391)
+    c.clip()
+    rig=B.actor(c,who,x,floor,pose)
+    c.restore()
+    return rig
 
 
 def living_room(c,shot,u,t,rigs):
@@ -461,19 +785,18 @@ def living_room(c,shot,u,t,rigs):
     video_page(c,p,a=="views")
     if a in {"views","thumbnail"}:
         return
-    dad=B.seated(c,"DAD",1080,983,F,face(u,t,.32,"smile",
-                 mouth=.29+.23*math.sin(u*12)**2,look=(.4,.63),
-                 reach={"l":(-.20,-.33),"r":(.19,-.38)}))
-    x,y=dad["hands"]["l"]
-    S.comic(c,x+24,y-21,.73)
-    B.seated(c,"MIA",1218,977,F,face(u,t,-.59,"smile","laugh",look=(-.8,.35),
-             reach={"l":(-.23,-.36),"r":(.18,-.31)}))
-    B.actor(c,"LEO",1118,1013,face(u,t,-.26,"smile","laugh"),mode="sit")
+    dad=couch_sitter(c,"DAD",1029,973,1100,face(u,t,0,"smile",
+                     mouth=.29+.23*math.sin(u*12)**2,look=(.4,.63),
+                     reach={"l":(-.24,-.35),"r":(.22,-.34)}))
+    couch_sitter(c,"MIA",1202,966,1100,face(u,t,-.59,"smile","laugh",look=(-.8,.35),
+                 lean=-.16,reach={"l":(-.16,-.58),"r":(.17,-.58)}))
+    B.actor(c,"LEO",1085,954,face(u,t,-.26,"smile","laugh"),mode="sit")
+    open_comic(c,dad["hands"]["l"],dad["hands"]["r"])
 
 
 def park(c,sunset=False):
-    K.gradient(c,0,0,S.W,S.H,*("b39dcc","ffcc98" if sunset else "eaf2d8")
-               if sunset else ("92cee2","f9edc9"))
+    sky=("b39dcc","ffcc98") if sunset else ("92cee2","f9edc9")
+    K.gradient(c,0,0,S.W,S.H,*sky)
     oval(c,1790,402,135,135,"fadd9c")
     for x in range(95,2400,123):
         oval(c,x,572,114,95+(x%5)*8,"c89a92" if sunset else "a5c694")
@@ -502,6 +825,9 @@ def park(c,sunset=False):
 
 
 def ducks(c,t):
+    c.save()
+    I.ell(c,1595,802,702,161)
+    c.clip()
     for i,(x,y) in enumerate(((1510,822),(1629,851),(1690,834),(1754,814))):
         x-=37*math.sin(t*.32+i*.26)
         s=1 if i==0 else .65
@@ -512,6 +838,7 @@ def ducks(c,t):
         oval(c,x-22*s,y-13*s,13*s,13*s,"ffe7a5")
         oval(c,x-36*s,y-9*s,9*s,4*s,"d88c64")
         oval(c,x-25*s,y-15*s,2*s,2*s,"47394c")
+    c.restore()
 
 
 def phone(c,x,y,rings=False):
@@ -546,15 +873,22 @@ def pond(c,shot,u,t,rigs):
     if a=="pond":
         K.halo(c,1470,827,280,115,"fdf1c8",.26)
     if a not in {"ring","answer","smile","ask"}:
-        kneel=A.kneel(1,"laugh",hands={"l":(-.19,-.24),"r":(.31,-.32)})
-        kneel.pop("elbow",None)
-        dad=B.actor(c,"DAD",958,1103,face(u,t,.65,"smile","laugh",**kneel))
+        pose=face(u,t,0,"smile","laugh",root_y=.255,
+                  reach={"l":(-.20,-.30),"r":(.32,-.32 if a=="diaper" else -.31)})
+        dad=supported_dad(c,958,1103,pose)
         if a=="card":
             prop(c,dad,"r",card)
             return
         if a in {"diaper","laugh"}:
             hx,hy=dad["hands"]["r"]
-            box(c,hx-18,hy-9,33,19,"fff4db",4)
+            poly(c,((hx-20,hy-31),(hx+22,hy-24),(hx+12,hy-6),(hx+25,hy+12),
+                    (hx-18,hy+18),(hx-8,hy-4)),"fff4db")
+            line(c,((hx-13,hy-25),(hx+17,hy-20)),"a4c5d4",4)
+            if a=="diaper":
+                for j in range(12):
+                    k=ease(p,.13,.69)
+                    K.halo(c,1104+j*7*k,1021-(j%5)*13*k,15+k*(j%5)*9,
+                           12+k*(j%5)*8,"fff5e4",.40*(1-k*.35))
             box(c,1009,1087,75,29,"aecaeb",6)
             label(c,"WIPES",1046,1106,9,"685678")
             for j in range(9):
@@ -582,17 +916,30 @@ def pond(c,shot,u,t,rigs):
             mom_pose.update(reach={"l":(-.19,-.21),"r":(.20,-.22-.42*lift)},
                             mouth=.31+.25*math.sin(u*9)**2 if a=="answer" else .11)
         mom=B.seated(c,"MOM",1362,1070,1100,mom_pose)
+        if a=="smile":
+            hx,hy,rr=mom["head"]
+            tail=c.user_to_device(hx-rr,hy)
+            c.save()
+            c.identity_matrix()
+            I.bubble(c,"Come over.",2,850,190,tail,u*30,40,520)
+            c.restore()
         if a in {"ring","answer","smile"}:
-            prop(c,mom,"r",phone,a=="ring" and p<.45)
-    if a not in {"ring","answer","smile"}:
-        B.actor(c,"LEO",1081 if a=="diaper" else 1277,1101,
+            hx,hy=mom["hands"]["r"]
+            phone(c,hx-7,hy-8,a=="ring" and p<.38)
+    if a=="diaper":
+        box(c,1029,1017,206,86,"eed9d1",12)
+        box(c,1044,1023,74,71,"fff0df",11)
+        O.recline(c,"LEO",(1200,1061),133,face(u,t,0,"laugh",mouth=.52,
+                  reach={"l":(-.25,-.50),"r":(.25,-.54)}))
+    elif a not in {"ring","answer","smile"}:
+        B.actor(c,"LEO",1277,1101,
                 face(u,t,-.6,"smile","laugh",mouth=.55+.16*math.sin(u*9)),
                 mode="sit")
 
 
 STAGES={
     "night_script":kitchen,
-    "run_maze":lambda c:S.maze(c,False,balls=False,counter=True),
+    "run_maze":stadium,
     "final_tower":tower_bg,
     "living_room":sofa,
     "pond":park,
