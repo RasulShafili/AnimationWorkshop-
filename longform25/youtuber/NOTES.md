@@ -49,3 +49,17 @@ NEXT: check fix1 sheets → build2 (c05–c09).
 - fix1 checked by me 14:15: c01 carrier + variety OK, c02 Sam faces monitors OK, c03 Mom in bed OK, c04 beds/quilts OK.
 - build2 (c05–c09) running: codex_build2.txt → codex_build2.log, ysh_b.py, sheets out/c05–c09, report out/report_build2.txt,
   flag out/.build2_done. NEXT: my sheet check → fix2 → build3 (c10–c13).
+- 14:20 session 3: build2 still running; codex_build3.txt (c10–c13) PREPARED, launch after fix2. NEXT unchanged: check build2 sheets → fix2 → build3.
+- 14:30 build2 checked by me (c05–c09 sheets). fix2 (codex_fix2.txt: baby crawl, cut signs, props in hand, c05 hiders+pointing+
+  counter 5M→30M, c06 real go-karts/balloon throw/tire wall/crowd, c08 castle war day, c09 giveaway + Mom towel) CHAINED with
+  build3 (codex_build3.txt) in one inhibit job → codex_fix2.log then codex_build3.log; flags out/.fix2_done, out/.build3_done.
+NEXT: check fix2 sheets c05–c09 + build3 sheets c10–c13 → fix3 → timeline real → finish.
+## 2026-12-11 ~14:35 SAVED — owner: "continue at home"
+State: ~60 % of the film. c01–c04 built+fixed; c05–c09 built, fix2 DONE 14:40 (unchecked); build3 (c10–c13) queued right
+after fix2 in the same job. If the PC was shut down before out/.fix2_done or out/.build3_done exist, relaunch the missing part:
+  cd longform25/youtuber && systemd-inhibit --what=sleep:idle sh -c 'codex exec -C /home/rasul/Desktop/Animations \
+   -c sandbox_mode="\"workspace-write\"" -c approval_policy="\"never\"" - < codex_build3.txt > codex_build3.log 2>&1'
+  (same with codex_fix2.txt if .fix2_done is missing; check it really runs: pgrep -af "codex exec").
+NEXT at home: 1) check fix2 sheets c05–c09 against codex_fix2.txt list, 2) check build3 sheets c10–c13 (climax = best shots:
+Leo first steps, REC light dark), 3) one fix3 round, 4) timeline real (tools/whisper-venv python timeline.py real), render,
+audio (no music at start/end), package to ~/Desktop/YouTube_uzun_videolar/youtuber (copy myself), Short ~45 s.

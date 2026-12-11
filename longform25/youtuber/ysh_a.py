@@ -45,7 +45,7 @@ def register(r):
          ((1295,824,1.87),"listen"))
     cuts("c02_sam1", "edit", ((1225,819,1.66),"promise","medium",True))
     cuts("c02_n3", "edit", ((1480,677,2.6),"email","wide"),
-         ((1270,765,1.97),"fired"), ((1150,907,2.08),"collapse"))
+         ((1295,765,1.97),"fired"), ((1150,907,2.08),"collapse"))
 
     cuts("c03_n1", "ward", ((1155,774,1.35),"light","wide"),
          ((1180,575,2.95),"drone","wide"), ((1495,748,3.45),"pov"))

@@ -69,4 +69,4 @@
 - [No low hand motion](no-low-hand-motion.md) — never both hands together low in front (groin), esp. moving; autoqa HANDS_LOW
 - [Arm pose check](arm-pose-check.md) — owner caught broken crossed/clap arms; check poses LARGE on both facings before showing
 - [Money long video](money-project.md) — "Money Doubled Every Day" FINISHED 2026-12-10 (10:14) + Short, package YouTube_uzun_videolar/money
-- [YouTuber baby video](youtuber-project.md) — BUILD phase 2026-12-11 (c01–c04 done, build2 running); NOTES.md in longform25/youtuber
+- [YouTuber baby video](youtuber-project.md) — ~60 % 2026-12-11 14:35, paused (continue at home); fix2+build3 by Codex; NOTES.md in longform25/youtuber

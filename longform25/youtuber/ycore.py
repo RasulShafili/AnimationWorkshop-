@@ -46,13 +46,13 @@ class Registry:
         self.shots = []
         self.starts = []
 
-    def cut(self, lid, beats):
+    def cut(self, lid, beats, *, min_seconds=2):
         """Divide the line among its authored beats, including the following pause."""
         line = self.lines[lid]
         following = self.line_order[self.line_order.index(lid) + 1:]
         stop = round((self.lines[following[0]]["t0"] if following else self.total) * FPS)
         start = round(line["t0"] * FPS) if self.shots else 0
-        count = max(math.ceil((stop - start) / (5 * FPS)), min(len(beats), (stop - start) // (2 * FPS)))
+        count = max(math.ceil((stop - start) / (5 * FPS)), min(len(beats), (stop - start) // round(min_seconds * FPS)))
         if count != len(beats):
             beats = tuple(beats[min(i, len(beats) - 1)] for i in range(count))
         for index, (stage, camera, size, action, dialogue) in enumerate(beats):
@@ -76,9 +76,12 @@ def registry():
     from ysh_a import register
     from ysh_b import register as register_middle
 
+    from ysh_c import register as register_finale
+
     result = Registry(json.loads((OUT / "global.json").read_text()))
     register(result)
     register_middle(result)
+    register_finale(result)
     return result
 
 
@@ -101,9 +104,10 @@ def speaking(shot, t):
 def render_frame(frame, shot=None, *, qa_preview=False):
     import ysh_a
     import ysh_b
+    import ysh_c
 
     shot = shot or registry().at(frame)
-    module = ysh_a if shot.stage in ysh_a.STAGES else ysh_b
+    module = next(m for m in (ysh_a, ysh_b, ysh_c) if shot.stage in m.STAGES)
     u = (frame - shot.start) / FPS
     t = frame / FPS
     cx, cy, zoom = shot.camera
@@ -114,6 +118,8 @@ def render_frame(frame, shot=None, *, qa_preview=False):
     if shot.action == "tilt":
         progress = min(1, u / max(.1, shot.duration))
         camera["cy"] += 305 * progress - 135
+    if shot.action in {"rise", "crane"}:
+        camera["cy"] -= (300 if shot.action == "rise" else 115) * u / shot.duration
     camera = CM.clamp_cam(camera)
     rigs = {}
     # Cairo device scale retains full-resolution coordinates for autoqa and bubbles.
@@ -123,7 +129,7 @@ def render_frame(frame, shot=None, *, qa_preview=False):
     c = cairo.Context(surface)
     c.save()
     CM.apply(c, CM.clamp_cam(camera))
-    stage = "beds_awake" if shot.action in {"announce", "prize", "crowd"} else shot.stage
+    stage = "beds_awake" if shot.stage == "beds" and shot.action in {"announce", "prize", "crowd"} else shot.stage
     c.set_source_surface(module.background(stage))
     c.paint()
     module.play(c, shot, u, t, rigs)
@@ -141,7 +147,8 @@ def render_frame(frame, shot=None, *, qa_preview=False):
             rx, _ = CM.world_to_screen(camera, hx + radius, hy)
             side = 1 if px <= W * .52 and shot.stage != "ward" else -1
             bx = I.clamp(px + side * (abs(rx - px) + 385), 345, W - 345)
-            by = I.clamp(py - 250, 145, H - 145)
+            offset = 125 if shot.action == "genius" else 250
+            by = I.clamp(py - offset, 145, H - 145)
             I.bubble(c, line["text"], visible, bx, by,
                      (px + side * abs(rx - px) * .82, py + 14),
                      (t - max(line["t0"], shot.start / FPS)) * FPS, 40, 520)
@@ -185,8 +192,9 @@ def make_sheet(chapter, panels):
 def qa(chapters, workers, every_frame):
     import ysh_a
     import ysh_b
+    import ysh_c
 
-    for module in (ysh_a, ysh_b):
+    for module in (ysh_a, ysh_b, ysh_c):
         for stage in module.STAGES:
             module.background(stage)
     Q.watch(I, heights=Cast.HEIGHT)

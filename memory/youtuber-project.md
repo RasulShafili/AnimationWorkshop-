@@ -1,6 +1,6 @@
 ---
 name: youtuber-project
-description: 2026-12-11 video "Reborn as a Famous YouTuber's Baby" — storyboard approved, voices done, BUILD phase (build2 c05–c09 by Codex); state in longform25/youtuber/NOTES.md
+description: 2026-12-11 video "Reborn as a Famous YouTuber's Baby" — ~60 %, fix2 (c05–c09) + build3 (c10–c13) by Codex; paused, continue at home from longform25/youtuber/NOTES.md
 metadata:
   type: project
 ---

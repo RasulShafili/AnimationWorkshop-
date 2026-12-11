@@ -238,14 +238,15 @@ def beds(c, *, staged=False, awake=False):
     if not staged:
         sleeper(c,1240,1039,1.12,"ab91b8",1,relaxed())
 
-def mall(c):
+def mall(c, *, counter=True, signs=True):
     wall(c, "night")
     for y in (480, 840):
         for x, title in ((250,"TOYS"),(635,"CINEMA"),(1340,"GAMES"),(1745,"SNACKS")):
             box(c,x,y-240,322,235,"596483",5)
             for n in range(4):
                 box(c,x+20+n*74,y-163,56,129,("677f9b","99759c")[n%2],2)
-            label(c,title,x+161,y-187,30)
+            if signs:
+                label(c,title,x+161,y-187,30)
         line(c,((100,y),(2290,y)),"c2a8cb",9)
     box(c,1060,260,245,575,"b4a6c5")
     box(c,1078,305,209,520,"65667f")
@@ -276,10 +277,11 @@ def mall(c):
     oval(c,1575,791,22,12,"694b42")
     for dx in (-116,116):
         oval(c,1575+dx,1044,77,49,"dba77b")
-    screen(c, 1350,492,430,"BABY LEO","30,000,000")
+    if counter:
+        screen(c, 1350,492,430,"BABY LEO","30,000,000")
 
 
-def ball_pit(c):
+def ball_pit(c, *, crew_signs=True):
     wall(c, "pink")
     screen(c, 920,410,560,"BALL PIT","10,000,000")
     for x in (290, 1700):
@@ -287,8 +289,9 @@ def ball_pit(c):
         for i in range(4):
             box(c,x+14+i*78,869,65,65,("b58fca","e6a9cd")[i%2],8)
             oval(c,x+46+i*78,900,12,12,("ffd471","9adfce")[i%2])
-        box(c,x+61,546,208,110,"6d4578",10)
-        label(c,"BALL CREW",x+165,612,25)
+        if crew_signs:
+            box(c,x+61,546,208,110,"6d4578",10)
+            label(c,"BALL CREW",x+165,612,25)
     oval(c,1200,975,825,272,"706694")
     oval(c,1200,944,806,238,"3c304a")
     rng = random.Random(54)
@@ -312,8 +315,22 @@ def track(c):
     for x in range(30,2370,75):
         oval(c,x,720,42,35,"44414f")
         oval(c,x,713,21,16,"282734")
-    screen(c, 850,463,490,"BABY LEO","30,000,000")
-
+    for i in range(9):
+        x = 290+i*220
+        line(c,((x,651),(x,362)), "5c5670", 6)
+        poly(c,((x,365),(x+78,379),(x,409)),("ef8279","ffcd72","b785a6")[i%3])
+    for y in (484,545,606):
+        box(c,234,y,1932,51,"686578",5)
+        for i in range(35):
+            x = 260+i*54+(y%7)*3
+            oval(c,x,y+20,17,17,("a38b75","897986","ad7f7d","719183","c5a175")[(i+y)%5])
+            I.glossy_ball(c,x,y-4,10,base=(.18+.045*(i%3),.13+.028*(i%3),.14))
+    for j in range(12):
+        x,y=438+22*j,824+24*j
+        for row in range(2):
+            poly(c,((x+row*22,y-row*9),(x+22+row*22,y+8-row*9),
+                    (x+44+row*22,y+32-row*9),(x+22+row*22,y+24-row*9)),
+                 "e8dfc9" if (j+row)%2 else "3d3848")
 
 def kart(c,x,y,color,front=False,wide=False):
     if wide:
@@ -363,7 +380,7 @@ def crib_rail(c):
     box(c,1165,937,354,16,"e9c6e1",6)
 
 
-def castle(c):
+def castle(c, *, counter=True):
     wall(c,"pink")
     for x in (525, 1420):
         box(c,x,557,321,538,"bf8b63",4)
@@ -379,7 +396,8 @@ def castle(c):
     for x in (624,1630):
         line(c,((x,508),(x,348)),"76495f",7)
         poly(c,((x,351),(x+119,375),(x,416)),"e786a5")
-    screen(c, 1512,741,349,"BABY LEO","30,000,000",106)
+    if counter:
+        screen(c, 1512,741,349,"BABY LEO","30,000,000",106)
 
 
 def island(c, *, helicopter=True):
@@ -403,7 +421,7 @@ def island(c, *, helicopter=True):
         K.helicopter(c,790,463,.65,door_open=False)
 
 
-def laundry(c):
+def laundry(c, *, counter=True):
     wall(c,"blue")
     K.door(c,1525,FLOOR,"9788a9")
     box(c,675,530,582,24,"81677a")
@@ -416,7 +434,8 @@ def laundry(c):
         oval(c,x+122,972,81,80,"a99cb7")
         oval(c,x+122,972,65,64,"626780")
         oval(c,x+101,950,28,20,"8b96ab")
-    screen(c, 1690,730,238,"BABY LEO","30,000,000",94)
+    if counter:
+        screen(c, 1690,730,238,"BABY LEO","30,000,000",94)
     K.seat(c,1275,1007,FLOOR,170,"a0739e")
 
 
