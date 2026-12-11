@@ -1,0 +1,34 @@
+JOB build1 — film "What If You Were Reborn as a Famous YouTuber's Baby?" (folder longform25/youtuber). Work ONLY inside
+longform25/youtuber (you may READ anything in longform25/ifn, longform25/money, .claude/skills, AGENTS.md). Do not edit ifn/*.py
+(engine closed; a real engine bug goes in your report). Voices are DONE in youtuber/vo + vo16 — read-only, do not regenerate.
+
+READ FIRST
+- AGENTS.md (rules + owner error lists, incl. ELBOWS + HANDS_LOW), .claude/skills/story-longform/SKILL.md §5b + §11 + "Acting library"
+  + the ELBOW FIX note (engine changed today: near/far arm order, natural elbows; autoqa ELBOW).
+- youtuber/lines.py: docstring = world rules, cast, places; the EMO line above each scene = what faces/bodies must act.
+- youtuber/storyboard.py + out/storyboard.jpg = the OWNER-APPROVED keyframe per scene. Reuse ycast.py, ysets.py, storyboard helpers.
+- money/mcore.py, money/timeline.py, money/msh_a.py, money/render.py = the pipeline of the last film. Copy + adapt (ycore.py,
+  timeline.py, ysh_a.py) — same shot API, same autoqa/static_check QA functions.
+
+FIXED LOOK (owner): LEO wears the YELLOW onesie (thumbnail) — never blue, ignore the AGENTS "hero = blue hoodie" rule for him;
+nobody else in yellow. DAD = black hoodie, brown swept hair + beard, vlog camera with red REC. Leo NEVER stands alone before c12:
+newborn lies/is held (c03), then sits, crawls, is carried or rides in the chest carrier. Real scale baby vs adults vs props.
+
+BUILD
+1. ycore.py (registry + renderer, 1920x1080, 30 fps) and timeline.py with `fake` mode now (~2.6 words/s) and `real` mode
+   (vo16 wavs + Whisper words, like money) — voices exist, so make `real` work too, but build/QA on fake is fine.
+2. ysh_a.py: ALL shots for chapters c01–c04. Every voice line gets coverage; a new shot every 2–5 s; every shot moves (camera.py
+   grammar); every face follows its scene's EMO with real transitions (emotion.arc + blink); bodies use acting.py poses; reaction
+   cuts on dialogue; people placed ONLY from set MARKS; sitters on real seats; hands touch what they hold.
+   c01 = cold-open hook (stadium maze, Dad's finger over the trapdoor button, 100,000,000 counter) — make the first 30 s gripping,
+   motion every second. c02 Sam's 2 a.m. edit room. c03 delivery room (drone, Dad's giant bearded face close to camera, baby POV
+   moments). c04 the 100-bed bedroom: wides + closer shots so sleepers in real beds read clearly (pajama adults, runner with bib,
+   lullaby "gaaa", the $100,000 pillow, the counter jumping to 5,000,000).
+3. QA before reporting:
+   - autoqa.watch on EVERY rendered frame of c01–c04 (HEAD_CUT, FACE_CLASH, BUBBLE_*, SUBJECT_LOST, TINY_CAST, DEPTH_SCALE,
+     HANDS_LOW, ELBOW) + static_check. Fix all hits; final counts in the report.
+   - Sheets out/c01_sheet.jpg … out/c04_sheet.jpg, one panel per shot (mid frame), 1600 px wide, shot id under each panel.
+   - Your own eye check vs the owner error lists: furniture legs, sitters on seats, floating props, limbs drawn twice, arms/elbows
+     on both facings, empty backgrounds, scale, hands on props, Mom lying in the hospital bed looks natural (under a blanket).
+4. Report out/report_build1.txt (files, commands, autoqa counts, checks, doubts). Last step: touch out/.build1_done
+No final render, no audio mix, no posting.

@@ -25,7 +25,7 @@ def build(mode, model_name):
         from faster_whisper import WhisperModel
 
         model = WhisperModel(model_name, device="cpu", compute_type="int8")
-        from scipy.io import wavfile
+        import wave
         import numpy as np
 
     lines, words, envelopes = [], [], {}
@@ -39,9 +39,12 @@ def build(mode, model_name):
             local = list(estimated_words(script, 0, duration))
         else:
             voice = ROOT / "vo16" / (lid + ".wav")
-            sr, samples = wavfile.read(voice)
+            with wave.open(str(voice)) as wf:
+                sr = wf.getframerate()
+                samples = np.frombuffer(wf.readframes(wf.getnframes()), np.int16)
             duration = len(samples) / sr
-            segments, _ = model.transcribe(str(voice), language="en", word_timestamps=True,
+            audio16 = np.interp(np.arange(0, len(samples), sr / 16000), np.arange(len(samples)), samples / 32768).astype(np.float32)
+            segments, _ = model.transcribe(audio16, language="en", word_timestamps=True,
                                            initial_prompt=script)
             local = [[word.start, word.end, word.word.strip()]
                      for segment in segments for word in segment.words]
@@ -57,7 +60,7 @@ def build(mode, model_name):
                           who=None if speaker == "N" else speaker, text=script,
                           words=[[a + t, b + t, w] for a, b, w in local]))
         words.extend(lines[-1]["words"])
-        t += duration + .35
+        t += max(2., duration + .35)
         previous = chapter
 
     OUT.mkdir(exist_ok=True)

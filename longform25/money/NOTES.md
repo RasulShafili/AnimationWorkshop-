@@ -46,3 +46,40 @@ the money film using sets_kit/camera/emotion, autoqa on every frame.
   done flag out/.build1_done.
 NEXT: when the flag exists → read report, my QA of the 4 sheets (one subagent max, ask owner first) → fix round →
 build2 = c05–c10 (needs cafeteria/studio/helicopter sets from kit) → build3 c11–c17 → real timeline → render → audio → Short.
+
+## Build1 reviewed 2026-12-10 ~20:30
+- build1 done (43 shots c01–c04, autoqa 0). My sheet review: c04 good; c03 blanket fort broken (standing kids, floating pennies),
+  lamp cone = cape in c01, empty wall behind Rosie cu, unreadable card c02_n2_03, too much haze/blur c02, Owen self-hug repeated.
+- SCRIPT FIX (logic): doubling is 6:00 AM, so the climax is now 5:58 AM (c01_n1, c16_n1 "By five … counting down to six", c16_n4
+  "Five fifty nine"); Mom = red hoodie + hospital badge (c02_n1 text). Old text: lines_pre_timefix.py.
+  → after the voice batch ends: delete vo/{c01_n1,c16_n1,c16_n4,c02_n1}.wav and run `pipeline/voices.py money all` again
+  (list in vo/REGEN_AFTER_BATCH.txt). Later c15/c16 sets: pre-dawn, not midnight.
+- Codex fix1 running: codex_fix1.txt → codex_fix1.log, report out/report_fix1.txt, flag out/.fix1_done.
+NEXT: check fix1 sheets (c01–c03 only) → build2 = c05–c10.
+- fix1 checked by me (c01–c03 good: fort, 05:58, badge, crowd behind Rosie, varied poses). Leftover: Owen's kneel feet over mattress edge (sent with build2).
+- build2 (c05–c10) running: codex_build2.txt → codex_build2.log, msh_b.py + msets.py (cafeteria, landlord hallway), report
+  out/report_build2.txt, flag out/.build2_done. NEXT: my sheet check c05–c10 → fix2 → build3 c11–c17.
+- build2 done 20:47 (78 shots c05–c10). My review → fix2 (codex_fix2.txt): car interior broken, giant pig in garage, noodle arm
+  c06, floating pickle jar, beer-mug "jug" → pitcher, tiny necklace, host looked like Dex, helicopter on the sign, Germany boxes,
+  basket/backpacks/phone. Flag out/.fix2_done. Voices 25/95 at 20:50 (~2 h left).
+NEXT: check fix2 sheets → build3 c11–c17 (warehouse night/pre-dawn, bike shop fight, grocery, main street crowd, climax).
+- fix2 checked 20:58: car/pig/pitcher/host OK. Leftovers (c06 kneel, c08 Owen on sofa + risers, c06 Mom in car) folded into build3.
+- build3 (c11–c17) running: codex_build3.txt → codex_build3.log, msh_c.py, flag out/.build3_done, report out/report_build3.txt.
+NEXT: check c11–c17 sheets (c16 climax most carefully, match c01) → fix3 → when voices done: regen 4 lines, timeline real, render.
+- build3 done 21:10 (92 shots c11–c17). c11–c13 good. fix3 (codex_fix3.txt): floating sit on pile, tiny climax hug, pig-hit shot,
+  clone crowd, firemen coats + sleeve, buried cars, pan-washing tray over face, beer-mug jug in c04/c17, haze c17. Flag out/.fix3_done.
+NEXT: check c14–c17 sheets → voices done? → regen 4 lines → timeline real → render.
+- fix3 checked 21:20: c14/c16/c17 good (climax hug close, pig hit, crowd varied, firemen, pan washing). Minor leftover: haze in
+  c17_n1_02 + c17_n6/rosie4 (lighten at render). ALL VISUALS c01–c17 DONE on fake timing.
+- Auto-chain running: wait voices.py → delete 4 changed wavs → voices.py money all again (log vo/regen.log).
+NEXT: voices done → check vo/check.txt BAD lines → timeline.py real → full render → audio mix → Short.
+## Voices + finish (2026-12-10 22:40)
+- Voices final: 90 ok + picks: c17_lily6=alt r1, c05_dex1=alt r2, c10_owen4=new take owen4_try0 ("No."); c04_lily1/c16_anchor1 BAD = Whisper false positives.
+- timeline.py patched (wave+numpy, no scipy) → real: 95 lines, 613.8 s (10:14). Run with tools/whisper-venv python.
+- Codex finish job: codex_finish.txt → codex_finish.log (cut ≥1.6 s fit, haze, QA, render, maudio.py, package to
+  ~/Desktop/YouTube_uzun_videolar/money, Short). Flag out/.finish_done.
+NEXT: my QA of overview_real.jpg + watch key moments (c01, c07, c16) → owner.
+## FINISHED 2026-12-10 22:55
+- Film 10:14 (-16 LUFS) + Short 44 s; package copied to ~/Desktop/YouTube_uzun_videolar/money (Codex sandbox can't write Desktop).
+- thumbnail_prompt.txt rewritten in the NEW style ("it DOUBLED again?!", pink rim, shocked Mom w/ calculator); old one in out/.
+- My QA: overview_real.jpg looks consistent. Owner review next (full playback/listening not done by anyone yet).

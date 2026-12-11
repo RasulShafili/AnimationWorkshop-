@@ -16,10 +16,13 @@ CAST = dict(S.CAST, ANCHOR=I.Ch("ANCHOR", "736964", hair="long"),
 HT = dict(S.HT, ANCHOR=391, LAWYER=406)
 # Keep the head ball dark. The closed rig also uses head colour for mittens.
 CAST["KAI"] = I.Ch("KAI", "e8842f", hair="curly", hair_col="34221b", head="28212a")
-CAST["FIRE"] = I.Ch("FIRE", "77716b", hair="cap")
+CAST["HOST"] = I.Ch("HOST", "433145", hair="long", hair_col="beaa99")
+CAST["FIRE"] = I.Ch("FIRE", "8d745a")
+CAST["FIRE_DARK"] = I.Ch("FIRE", "343338")
+HT["FIRE_DARK"] = HT["FIRE"]
 
 
-def glasses(c, rig, pose, height):
+def glasses(c, rig, pose):
     """Match the eye projection in ifnlib._face, including the rig's lean."""
     hx, hy, radius = rig["head"]
     yaw = pose.get("face_yaw", pose.get("motion_yaw"))
@@ -54,11 +57,84 @@ def glasses(c, rig, pose, height):
     c.restore()
 
 
+def hospital_badge(c, x, floor, pose):
+    """Clip the ID to the screen-facing side of Mom's hoodie."""
+    h = HT["MOM"]
+    yaw = pose.get("motion_yaw")
+    turn = math.sin(yaw) if yaw is not None else pose.get("face", 0)
+    x += h * pose.get("root_x", 0) if yaw is not None else 0
+    y = floor + pose.get("bob", 0) + h * (.127 if pose.get("sit") else 0)
+    y += h * pose.get("root_y", 0) if yaw is not None else 0
+    c.save()
+    c.translate(x, y - .36*h)
+    c.rotate(pose.get("lean", 0))
+    c.translate(h * (-.061 + .030 * turn), -.267*h)
+    c.scale(h / 390, h / 390)
+    K.box(c, -12, 0, 28, 33, "8a343d", 3)
+    K.box(c, -14, -2, 28, 32, "fff7ed", 3)
+    K.box(c, -4, -7, 8, 8, "b1b8c4", 2)
+    K.box(c, -11, 10, 11, 13, "bfceda", 1)
+    K.oval(c, -5.5, 14, 2.2, 2.7, "795e61")
+    K.oval(c, -5.5, 20, 3.9, 2.7, "596780")
+    K.line(c, ((3, 12), (11, 12)), "cf454f", 2.6)
+    K.line(c, ((7, 8), (7, 16)), "cf454f", 2.6)
+    K.line(c, ((3, 21), (11, 21)), "657388", 1.4)
+    K.line(c, ((-10, 26), (10, 26)), "657388", 1.4)
+    c.restore()
+
+
 def draw(c, name, x, floor, pose, time):
     rig = I.draw_char(c, CAST[name], x, floor, HT[name], pose, time)
     if name == "PRATT":
-        glasses(c, rig, pose, HT[name])
+        glasses(c, rig, pose)
+    elif name == "MOM":
+        hospital_badge(c, x, floor, pose)
+    elif name == "HOST":
+        suit(c, rig)
     return rig
+
+
+def suit(c, rig):
+    hx, hy, radius = rig["head"]
+    y = hy + radius - 4
+    K.poly(c, [(hx-30,y+1),(hx+30,y+1),(hx+13,y+85),(hx-12,y+85)], "fff0df")
+    K.poly(c, [(hx-5,y+17),(hx+6,y+17),(hx+8,y+24),(hx+4,y+29),
+               (hx+10,y+70),(hx+1,y+81),(hx-8,y+70),(hx-3,y+29),
+               (hx-8,y+24)], "af534f")
+    for side in (-1,1):
+        K.poly(c, [(hx+side*36,y+3),(hx+side*26,y+3),(hx+side*8,y+87),
+                   (hx+side*32,y+49),(hx+side*24,y+37),(hx+side*39,y+31)], "594157")
+    K.line(c, ((hx+20,y+64),(hx+31,y+64)), "e8c9b1", 3)
+
+
+def diamond(c, x, y, time, *, pinched=False):
+    """A gold chain held at the clasp, with a grape-sized faceted stone."""
+    if not pinched:
+        K.line(c, ((x-7,y-2),(x-3,y+2),(x+6,y+1),(x+13,y-3)), "f5ca68", 2.4)
+        x += 7
+        y -= 21
+    drop = 29 if pinched else 7
+    if pinched:
+        c.move_to(x-7,y)
+        c.curve_to(x-13,y+14,x-10,y+drop-3,x+2,y+drop)
+        c.curve_to(x+12,y+drop-4,x+15,y+8,x+5,y)
+        c.set_source_rgb(*I.C("916138"))
+        c.set_line_width(4)
+        c.stroke_preserve()
+        c.set_source_rgb(*I.C("f5ca68"))
+        c.set_line_width(2)
+        c.stroke()
+    y += drop
+    K.poly(c, [(x-13,y+3),(x-7,y-3),(x+8,y-3),(x+15,y+3),(x+1,y+20)], "c7edf5")
+    K.poly(c, [(x-13,y+3),(x-3,y+5),(x+1,y+20)], "75a3c4")
+    K.poly(c, [(x+15,y+3),(x+6,y+5),(x+1,y+20)], "93c6dd")
+    K.line(c, ((x-13,y+3),(x+15,y+3),(x+1,y+20),(x-13,y+3)), "56758b", 1.6)
+    K.line(c, ((x-3,y+5),(x+1,y+17),(x+6,y+5)), "f5ffff", 1.6)
+    for dx, dy, phase in ((12,1,0),(-13,12,2)):
+        r = 2+8*max(0,math.sin(time*8+phase))**2
+        px, py = x+dx, y+dy
+        K.poly(c, [(px-r,py),(px-1,py-1),(px,py-r),(px+1,py-1),
+                   (px+r,py),(px+1,py+1),(px,py+r),(px-1,py+1)], "fff8d4")
 
 
 def heart(c, x, y, r):
@@ -100,6 +176,8 @@ def test_glasses():
             K.bank_counter(c)
 
         camera = CM.frame(*mark, HT["PRATT"], size)
+        if size == "cu":
+            camera["cy"] -= 11
         panel = CM.render_shot(bg, camera, cast, size)
         x, y = index % 2 * 800, index // 2 * 475
         result.paste(panel.resize((800, 450), Image.Resampling.LANCZOS), (x, y))

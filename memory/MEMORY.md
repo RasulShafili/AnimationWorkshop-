@@ -21,7 +21,7 @@
 - [3D toon Blender pipeline](toon3d-blender-pipeline.md) — lib3d.py + skill toon3d-blender; toon look = Ifology technique + our own characters, never pale, simple animation
 - [Friendly faces, detailed sets](toon-friendly-detailed-sets.md) — 3D toon: never creepy faces; backgrounds simple but full of props (DOF hides low detail)
 - [Science = 2D graphics](science-as-2d-graphics.md) — 3D long-form: fact lines cut to 2D motion graphics (counters/bars), not 3D signs
-- [Thumbnail = house style](thumbnail-ifology-rules.md) — since 2026-12-06 EVERY thumbnail prompt copies refs_watch/THUMBNAIL_STYLE_REF.png: glossy 3D black heads, laughing friends, warm room, white pill bubble
+- [Thumbnail = house style](thumbnail-ifology-rules.md) — since 2026-12-10: big top quote (white + yellow word), hero with pink rim glow, shocked adult at the edge, sparkle FX; ChatGPT prompt
 - [Readable characters](readable-characters.md) — boy/girl + who-is-who must read at a glance; name cards on first close-up; redesign cast next
 - [Ricks Clips reference](ricksclips-reference.md) — 476M-view Shorts formula: mocked expert → disaster payoff, 65 s; notes in refs_watch
 - [Səhm Köməkçisi project](sehm-komekci-project.md) — ~/sehm-komekci stock helper app; install stopped, code untested (2026-11-24)
@@ -68,3 +68,5 @@
 - [Speak Azerbaijani](speak-azerbaijani.md) — every reply to the owner in Azerbaijani; video text stays English
 - [No low hand motion](no-low-hand-motion.md) — never both hands together low in front (groin), esp. moving; autoqa HANDS_LOW
 - [Arm pose check](arm-pose-check.md) — owner caught broken crossed/clap arms; check poses LARGE on both facings before showing
+- [Money long video](money-project.md) — "Money Doubled Every Day" FINISHED 2026-12-10 (10:14) + Short, package YouTube_uzun_videolar/money
+- [YouTuber baby video](youtuber-project.md) — BUILD phase 2026-12-11 (c01–c04 done, build2 running); NOTES.md in longform25/youtuber

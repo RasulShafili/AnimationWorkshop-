@@ -48,3 +48,8 @@ fabric), bright saturated colours per character (blue, green, red, purple, orang
 soft bokeh background; a real-looking prop in the foreground (food, object of the story); white rounded pill speech
 bubble with thick black outline at top center, 2–4 bold black words with a green/coloured highlight on the key word.
 Attach THUMBNAIL_STYLE_REF.png to Gemini as the style reference each time.
+
+2026-12-10 owner update: thumbnails should now follow the 2 new refs ("i love you, baby." red carpet / "it's a billionaire?!" hospital):
+huge quote across the top (white + one YELLOW key word, curly quotes, thick outline), hero large in the center with a neon PINK rim light,
+a shocked adult cropped at the edge (sweat drop, wide eyes), a magical sparkle/glow effect from the hero's hand/prop, dramatic dark
+blurred background with camera flashes/bokeh. The owner asks for ChatGPT image prompts now (mayor v2: YouTube_uzun_videolar/mayor/thumbnail_prompt_v2.txt).

@@ -1,0 +1,53 @@
+JOB build2 — film "What If Your Money Doubled Every Day?" (folder longform25/money). Work ONLY inside longform25/money
+(you may READ anything in longform25/ifn, longform25/mayor, longform25/grandma, .claude/skills). Do not edit ifn/*.py
+(the engine is closed; if you find a real engine bug, write it in your report instead).
+
+READ FIRST
+- AGENTS.md (rules + owner error list), .claude/skills/story-longform/SKILL.md §5b (engine modules) + §11 + "Acting library".
+- money/lines.py: docstring = world rules, numbers, cast, places; the EMO line above each scene = what the faces/bodies must act.
+- money/storyboard.py + money/out/storyboard.jpg = the approved keyframe per scene (composition, set, pose, camera). Reuse its helpers.
+- ifn/sprint_demo.py = how a real shot uses sets_kit + camera + emotion + acting + autoqa together. Copy that pattern.
+- mayor/gcore.py, mayor/timeline.py = the render/timeline pipeline of the last film (copy + adapt, keep the shot API idea).
+
+BUILD (build1 + fix1 exist: mcore.py, timeline.py, mcast.py, msh_a.py c01–c04 — reuse them, do not restage c01–c04)
+1. money/msh_b.py: ALL shots for chapters c05–c10 on the fake timeline, registered in mcore like msh_a. Same rules as build1:
+   every voice line covered, new shot every 2–5 s, every shot moves (camera.py), faces follow the scene EMO with emotion.arc,
+   bodies from acting.py, reaction cuts on dialogue, people only on sets_kit MARKS, sitters on real seats.
+2. Places: kit has bank, bike_shop, main_street, garage, studio, car_interior, car_exterior, kitchen, grocery_checkout,
+   bakery (dusk for c10), warehouse, helicopter(). NOT in the kit → draw them inside money/msets.py (do not edit ifn/):
+   school cafeteria (c05 Dex, c08 pizza) — long tables + benches, trays, menu board, windows, kids at tables;
+   landlord hallway at night (c06_n1) — apartment door with number, welcome mat, envelope sliding under it, wall lamp.
+   Same IFNation look as the kit (bright clean, full of props, readable).
+3. Story staging notes:
+   - c05: pennies in a LAUGHING-size laundry basket; Mrs. Pratt (glasses as tested) counting at the counter, time cue (clock 40 min
+     later); real bills → then pennies pouring from the pig; new bike WITH a seat, Owen rides standing past the bakery, Lily looks;
+     Kai's pickle jar of coins (readable), Kai's calm proud "Nah"; Dex (grey hoodie, biggest kid) gets a fat stack, confused face,
+     hands the lunch bag back.
+   - c06: envelope under the door (hand + envelope touching the gap); morning: Mom in the driver seat of the car, head on the
+     steering wheel, crying-relief (tears + small smile), letter in hand; Owen watching from the kitchen window (inside view or
+     window frame in foreground).
+   - c07 (most important scene, happiness peak): bedroom floor crashes through the kitchen ceiling — bed + desk + a big penny wave,
+     dust, cereal bowl splashing, Mom + Rosie jump back (recoil); Mom shouting with shaking hands (small fast tremble);
+     garage at 6:00 (clock): pig "coughs" a fountain of pennies, Mom SITS on the floor (real floor contact), laugh → laughcry,
+     then a real 3-person hug (acting hug helpers: arms around bodies, touching, no gaps); store at night: Mom doesn't look at the
+     price, Rosie with big cookie box, coffee bag.
+   - c08: warehouse + twelve backpacks of cash; phone video / view counter "9M views" + "PENNY BOY" (2D motion graphic overlay is
+     fine); talk show: Owen on the studio sofa next to the host, audience laughing; the "1 cent doubled 30 days" line = clean 2D
+     counter graphic (0.01 → 5,368,709.12), not a sign in the set; bakery step: grape-size diamond necklace, Lily looks a long
+     time, puts it back in his hand (hands touch), "I liked the pennies better" with soft hurt face; Owen confused.
+   - c09: helicopter over Main Street (kit helicopter() + crowd_layers()), banknotes falling like snow with motion, crowd dancing
+     and stuffing bills in shirts (varied poses, not identical), Owen in the door euphoric; then price tags flipping 2x on the TV
+     store / gas station sign (animated digits), faces turn to dread; Germany 1923 = 2D graphic sequence (wheelbarrow of cash,
+     kids building a tower of banknote bundles, "prices doubled every ~4 days") in our flat style, sepia, no real photos.
+   - c10: bakery at dusk, EMPTY shelves, price sign "$40" on a loaf, Grandma Alvarez (81, apron, rolling pin) alone at the oven,
+     quiet defeat; Lily on the step next to a FULL jug; her question with hope → Owen's fast "No." (avoids her eyes) → she nods,
+     goes inside (door closes); Owen holding his bike as the streetlights switch on (animated light).
+4. Lessons from build1 review (apply everywhere): no prop floating — coins/pennies always lie on a surface or in a hand with a
+   tiny shadow; kneeling/sitting legs stay ON the surface (in build1 c03 Owen's feet hung over the mattress edge — fix that too in
+   msh_a while you are there); no lamp/shape behind a torso that reads as a cape; no empty wall behind a close-up; no unreadable
+   blobs on tables; light blur only (owner hates heavy blur/haze); don't repeat one pose (self-hug) shot after shot.
+5. QA (same as build1): autoqa.watch every frame of c05–c10 + static_check; sheets out/c05_sheet.jpg … out/c10_sheet.jpg
+   (1600 px, mid-shot frame, id under each panel); your own eye check against AGENTS.md owner error list (furniture legs, sitters,
+   floating props, double limbs, hands touching, hugs touching, glasses, scale, empty backgrounds, night/dusk grade).
+6. Report out/report_build2.txt (files, commands, counts, doubts). Last step: touch out/.build2_done
+No final render, no audio, no posting. Do not touch vo/ or vo16/.

@@ -34,3 +34,6 @@ work before the owner sees it. Do only the task you are given, and stay inside t
 - ANIMAL TAILS (and ears/legs): attached to the body, move with it, never detached, floating or drawn through the body.
 
 - POSES: never both hands together low in front of the body (groin height), least of all moving — reads obscene (owner 2026-12-10). Shy = hands at chest. autoqa HANDS_LOW must be clean.
+- ELBOWS (owner 2026-12-11): check every arm pose on BOTH facings (d=+1 and d=-1) large; never an elbow bent forward
+  (toward the face) or pointing up with the hand below the head. autoqa ELBOW must be clean. Don't pass `elbow=` unless
+  auto is visibly wrong — the rig drops forward-bending explicit signs anyway.

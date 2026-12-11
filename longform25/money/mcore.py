@@ -43,14 +43,15 @@ class Registry:
     def __init__(self, timeline):
         self.lines = {line["id"]: line for line in timeline["lines"]}
         self.line_order = list(self.lines)
+        self.total = timeline["total"]
         self.shots = []
         self.starts = []
 
     def cut(self, lid, beats):
         """Divide the line among its authored beats, including the following pause."""
         line = self.lines[lid]
-        after = self.line_order[self.line_order.index(lid) + 1]
-        stop = round(self.lines[after]["t0"] * FPS)
+        following = self.line_order[self.line_order.index(lid) + 1:]
+        stop = round((self.lines[following[0]]["t0"] if following else self.total) * FPS)
         start = round(line["t0"] * FPS) if self.shots else 0
         count = max(math.ceil((stop - start) / (5 * FPS)), len(beats))
         if count > len(beats):
@@ -74,9 +75,14 @@ class Registry:
 @lru_cache(maxsize=1)
 def registry():
     from msh_a import register
+    from msh_b import register as register_b
 
     result = Registry(json.loads((OUT / "global.json").read_text()))
     register(result)
+    register_b(result)
+    from msh_c import register as register_c
+
+    register_c(result)
     return result
 
 
@@ -98,42 +104,89 @@ def speaking(shot, t):
 
 @lru_cache(maxsize=30)
 def background(name, tod, size, zoom, options):
-    return K.bake(name, tod, blur=CM.depth_blur(size) / zoom, **dict(options))
+    blur = CM.depth_blur(size) / zoom
+    if name.startswith("money:"):
+        import msets
+        return msets.bake(name.split(":")[1])
+    if name == "kitchen" and tod == "night":
+        night = K.bake(name, tod, blur=blur * .45, **dict(options))
+        day = K.bake(name, "day", blur=blur * .45, **dict(options))
+        lifted = Image.blend(night, day, .25)
+        glass = (1160, 340, 1605, 602)
+        lifted.paste(night.crop(glass), glass[:2])
+        return lifted
+    return K.bake(name, tod, blur=blur, **dict(options))
 
 
-def render_frame(frame, shot=None):
+@lru_cache(maxsize=6)
+def painted_background(name, tod, size, zoom, options):
+    return I.from_pil(background(name, tod, size, zoom, options).convert("RGBA"))
+
+
+def render_frame(frame, shot=None, *, qa_preview=False):
     from msh_a import STAGES, play
+    import msh_b
+    import msh_c
 
     shot = shot or registry().at(frame)
     u = (frame - shot.start) / FPS
     t = frame / FPS
     cx, cy, zoom = shot.camera
     base = CM.cam(cx, cy, zoom)
-    camera = CM.push(base, u, shot.duration, .034)
+    camera = CM.push(base, u, shot.duration, .022 if shot.action == "flight" else .034)
     camera["cx"] += 48 * shot.drift * u / zoom
+    if shot.action == "impact":
+        camera = CM.shake(camera, u, .46, amp=13, dur=.35)
     if shot.stage == "crest":
         camera = CM.handheld(camera, u, 13)
         camera = CM.shake(camera, u, 1.12, amp=20)
-    name, tod, options = STAGES[shot.stage]
+    second = shot.stage in msh_b.STAGES
+    stages = msh_c.STAGES if shot.stage in msh_c.STAGES else msh_b.STAGES if second else STAGES
+    name, tod, options = stages[shot.stage]
+    if stages is msh_c.STAGES:
+        play = msh_c.play
+        if shot.action in {"door", "break"}:
+            camera = CM.shake(camera, u, .34, amp=21, dur=.49)
+        camera = CM.clamp_cam(camera)
+    if second:
+        play = msh_b.play
+        if shot.action in {"plan", "flight", "doorway"}:
+            name = "money:airdrop"
+        camera = CM.clamp_cam(camera)
     rigs = {}
-    image = CM.render_shot(background(name, tod, shot.size, zoom, options), camera,
-                           lambda c: play(c, shot, u, t, rigs), "wide")
+    # Cairo device scale retains full-resolution coordinates for autoqa and bubbles.
+    scale = .25 if qa_preview else 1
+    surface = I.surf(round(W * scale), round(H * scale))
+    surface.set_device_scale(scale, scale)
+    c = cairo.Context(surface)
+    c.save()
+    CM.apply(c, CM.clamp_cam(camera))
+    c.set_source_surface(painted_background(name, tod, shot.size, zoom, options))
+    c.paint()
+    play(c, shot, u, t, rigs)
+    c.restore()
     line = shot.line
-    if shot.dialogue and line["who"] in rigs and line["t0"] <= t <= line["t1"]:
-        visible = sum(start <= t + .06 for start, _, _ in line["words"])
+    if shot.dialogue and line["who"] in rigs and line["t0"] <= t:
+        aligned = line["words"]
+        spoken = sum(start <= t + .06 for start, _, _ in aligned)
+        word_count = len(line["text"].split())
+        visible = (word_count if t >= line["t1"] - .20 else
+                   math.ceil(spoken / max(1, len(aligned)) * word_count))
         if visible:
             hx, hy, radius = rigs[line["who"]]["head"]
             px, py = CM.world_to_screen(camera, hx, hy)
             rx, _ = CM.world_to_screen(camera, hx + radius, hy)
             side = 1 if px <= W * .52 else -1
+            if shot.action == "loyal":
+                side = -1
             bx = I.clamp(px + side * (abs(rx - px) + 385), 345, W - 345)
-            by = I.clamp(py - 200, 95, H - 95)
-            surface = I.from_pil(image.convert("RGBA"))
-            I.bubble(cairo.Context(surface), line["text"], visible, bx, by,
+            by = I.clamp(py - 330, 95, H - 95)
+            if shot.action == "loyal":
+                by = max(by, 166)
+            I.bubble(c, line["text"], visible, bx, by,
                      (px + side * abs(rx - px) * .82, py + 14),
-                     (t - line["t0"]) * FPS, 40, 520)
-            image = I.to_pil(surface).convert("RGB")
-    return image
+                     (t - max(line["t0"], shot.start / FPS)) * FPS, 40, 520)
+    return I.to_pil(surface).convert("RGB")
 
 
 def inspect_shot(shot, every_frame):
@@ -142,8 +195,10 @@ def inspect_shot(shot, every_frame):
     frames = []
     sample = None
     for frame in range(shot.start, shot.stop) if every_frame else [middle]:
-        Q.begin(shot.id, wide=shot.size == "wide")
-        image = render_frame(frame, shot)
+        Q.begin(shot.id, wide=shot.size == "wide",
+                allow_touch=(("MOM", "OWEN"), ("MOM", "ROSIE"), ("OWEN", "ROSIE"))
+                if shot.action in {"join", "family_hug", "carry", "reunion"} else ())
+        image = render_frame(frame, shot, qa_preview=every_frame and frame != middle)
         for code, detail in Q.end():
             counts[code] += 1
             samples.setdefault(code, (frame, detail))
@@ -174,7 +229,10 @@ def qa(chapters, workers, every_frame):
     from msh_a import __name__ as shot_module
     import sys
 
-    Q.watch(sys.modules[shot_module], heights=Cast.HT)
+    import msh_b
+    import msh_c
+
+    Q.watch(sys.modules[shot_module], msh_b, msh_c, heights=Cast.HT)
     shots = registry().shots
     with get_context("fork").Pool(workers) as pool:
         for chapter in chapters:

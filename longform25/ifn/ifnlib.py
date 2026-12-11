@@ -486,9 +486,10 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
         shL, shR = ((x + side * tw_top * .5 * math.cos(yaw),
                      top_y + (.05 + p.get("shrug", 0.) * side) * Hs)
                     for side in (-1, 1))
-        arms_behind = [_limb_order(yaw)[0]]
-    if yaw is None and f > .3: arms_behind = ["l"]
-    if yaw is None and f < -.3: arms_behind = ["r"]
+        # owner 2026-12-11: near-front views (|sin yaw| small) flipped the far arm front/behind every frame
+        arms_behind = [_limb_order(yaw)[0]] if abs(math.sin(yaw)) > .12 else []
+    if yaw is None and f > .3: arms_behind = ["r"]     # far arm = the facing-side one (see _limb_order)
+    if yaw is None and f < -.3: arms_behind = ["l"]
     arms_behind = [side for side in arms_behind if side not in holding]
     # a far arm whose hand reaches across/in front of the torso is drawn IN FRONT (owner 2026-12-10: hands vanished
     # behind the body in arms_crossed / clap / nervous / hug_self)
@@ -516,12 +517,20 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
         hand = (floor_x + target[0] * Hs, floor_y + target[1] * Hs)
         local = _rotate_at(hand, (x, hip_y), -lean)
         sign = p.get("elbow", {}).get(label)
-        if sign is None:   # auto (owner 2026-12-10: arms bent UP across the chest looked broken)
-            e1, e2 = _joint(shoulder, local, .157 * Hs, 1), _joint(shoulder, local, .157 * Hs, -1)
-            if local[1] < shoulder[1] - .05 * Hs:          # hand above the shoulder: elbow out, away from the body
-                elbow = max(e1, e2, key=lambda e: abs(e[0] - x))
-            else:                                          # otherwise gravity: elbow hangs low
-                elbow = max(e1, e2, key=lambda e: e[1])
+        overhead = local[1] < shoulder[1] - .22 * Hs      # hand above the head centre
+        if sign is not None and not overhead and abs(f) > .25:
+            # owner 2026-12-11: explicit screen-space signs written for one facing bent the elbow FORWARD
+            # (toward the face direction) after the character turned -> drop them, use the natural elbow
+            e = _joint(shoulder, local, .157 * Hs, sign)
+            mid = ((shoulder[0] + local[0]) / 2, (shoulder[1] + local[1]) / 2)
+            if (e[0] - mid[0]) * math.copysign(1, f) > .5 * math.hypot(e[0] - mid[0], e[1] - mid[1]):
+                sign = None
+        if sign is None:
+            if overhead:                                   # hand over the head: elbow out, away from the body
+                e1, e2 = _joint(shoulder, local, .157 * Hs, 1), _joint(shoulder, local, .157 * Hs, -1)
+                elbow = max(e1, e2, key=lambda e: abs(e[0] - x) - f * (e[0] - x) * .5)
+            else:
+                elbow = _natural_elbow(shoulder, local, Hs, f, 1 if shoulder[0] >= x else -1)
         else:
             elbow = _joint(shoulder, local, .157 * Hs, sign)
         wrist = tuple(a + .11 * (b - a) for a, b in zip(local, elbow))
@@ -616,8 +625,38 @@ def _joint(start, end, length, bend):
     return start[0] + dx / 2 + dy * factor, start[1] + dy / 2 - dx * factor
 
 
+def _natural_elbow(shoulder, hand, Hs, f, side):
+    """Elbow for a hand below head height (owner 2026-12-11 bug: 'wing' elbows poking forward/up).
+
+    Gravity first: the LOWEST elbow whose screen forearm fits (foreshortened toward the camera is fine,
+    .45..1.0 of its length), with a small preference for behind the body in turned views and outward
+    from the torso in front views. Continuous in the hand position, so elbows never pop side to side.
+    """
+    L = .157 * Hs
+    dist = math.hypot(hand[0] - shoulder[0], hand[1] - shoulder[1])
+    if dist >= 2 * L * .999:
+        return ((shoulder[0] + hand[0]) / 2, (shoulder[1] + hand[1]) / 2)
+    best, best_score = None, -1e18
+    for i in range(144):
+        a = math.tau * i / 144
+        e = (shoulder[0] + L * math.sin(a), shoulder[1] + L * math.cos(a))
+        d = math.hypot(hand[0] - e[0], hand[1] - e[1])
+        if not (.45 * L <= d <= L):
+            continue
+        score = (e[1] - shoulder[1]) - .35 * f * (e[0] - shoulder[0]) \
+            + .2 * (1 - abs(f)) * side * (e[0] - shoulder[0])
+        if score > best_score:
+            best, best_score = e, score
+    if best is None:                                   # hand very close to the shoulder: plain IK, low solution
+        return max(_joint(shoulder, hand, L, 1), _joint(shoulder, hand, L, -1), key=lambda e: e[1])
+    return best
+
+
 def _limb_order(yaw):
-    return ("l", "r") if yaw >= 0 else ("r", "l")
+    """(far, near). Facing screen right (yaw > 0) the screen-LEFT limbs swing toward the camera.
+    owner 2026-12-11 bug: the order was reversed, so a back-side arm reaching forward vanished behind the
+    torso and read as a swapped / reversed arm."""
+    return ("r", "l") if yaw >= 0 else ("l", "r")
 
 
 def _rest_ankles(yaw):
