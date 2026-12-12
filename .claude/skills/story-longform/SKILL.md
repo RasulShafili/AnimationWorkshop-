@@ -195,3 +195,13 @@ emotions again; pick a pose and override face keys with `A.merge(pose, emo=..., 
   A hand target inside the head circle draws OVER the face — keep hands at |x| ≥ .16 near head height.
 - Lesson (money storyboard v1 → v2): wide shots with standing figures read "flat"; every keyframe needs a body pose from
   this library + a medium/close camera (per-shot zoom), bubbles drawn in screen space so zoom never crops them.
+
+## 12. Hybrid 3D sets (owner APPROVED 2026-12-12) — `longform3d/hybrid/` (read its NOTES.md)
+IFNation's sets are real 3D: dolly/orbit shots change perspective, flat soft colours, AO, no outlines, DOF on the
+foreground. Our version: the 2D cast stays exactly as in ifnlib/acting (rendered as transparent PNG sequences by
+`hybrid/chars.py`), the set is built in Blender (`hybrid/scene.py`: billboards = emission+alpha image sequence,
+LOCKED_TRACK to the camera, floor-shadow decal, Standard view transform, 28 mm, f/2.2, camera always dollies/orbits).
+Full-body shots need ~4 m camera distance → rooms ~7 m deep; walkers move H_m × pose['travel'] per frame (no foot slide).
+Render on Colab T4 (memory colab-render: ~1.4 s/frame at 1080p; upload with rclone `gdrive:colab3d`, owner clicks
+"Tümünü çalıştır"). Check 4 stills locally first (`blender -b -P scene.py -- still`): buried wall props, colliding props,
+characters cut by the frame, blown-out light.

@@ -71,3 +71,5 @@
 - [Money long video](money-project.md) — "Money Doubled Every Day" FINISHED 2026-12-10 (10:14) + Short, package YouTube_uzun_videolar/money
 - [YouTuber baby video](youtuber-project.md) — v2 FINISHED 2026-12-12 00:06 (6:20) + Short, package YouTube_uzun_videolar/youtuber (v1 in v1_old); owner review pending
 - [Owner error list (youtuber)](owner-error-list-youtuber.md) — v1 rejected: flat empty first 60 s, hair horns, floating beard, motion bugs (finish line moves with karts, heads detach, paper text slides); QA motion strips, show 60 s first
+- [Colab render](colab-render.md) — 3D EEVEE on free Colab T4 works: 0.5 s/frame (10x); rclone gdrive:, render3d.ipynb link, owner clicks Tümünü çalıştır
+- [Hybrid 2D/3D look](hybrid-2d3d-test.md) — APPROVED 2026-12-12: 3D Blender sets (Colab) + 2D IFN cast billboards; pipeline longform3d/hybrid
