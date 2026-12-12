@@ -106,3 +106,10 @@ NEXT: check fix3 sheets (c11, c12, c13 large) → timeline real → render → a
   side by side, castle war, Leo standing at the mic, sofa/park). PC powered off by chain_v2b.sh after .ok_final (owner asked).
 - Lesson: during Codex-limit waits the PC suspended → keep a systemd-inhibit (sleep + lid) running for the whole chain.
 NEXT: owner reviews v2 and posts it this evening.
+## 2026-12-12 v3 = HYBRID LOOK (owner: remake youtuber in the Blender 2D/3D mix)
+- Keep script/voices/timing/cut list/cast acting of v2; only the world becomes 3D Blender sets (plates + foreground pass),
+  cast composited in 2D at Blender-projected foot points (no slide). Phase h1 = engine + c01–c02 → out_h/preview_0_60.mp4.
+- h1 running: codex_h1.txt via run_job.sh → codex_h1_try1.log, flag out/.h1_done, report out_h/report_h1.txt.
+NEXT: check out_h stills/sheets/motion strips + preview → upload Colab plates (out_h/colab_upload.txt) → show owner first minute
+→ phases h2 (c03–c06), h3 (c07–c13), render, assemble with v2 audio, package v3.
+- 2026-12-12 15:25 owner STOPPED v3 hybrid (too slow). h1 killed early (partial files in out_h/, longform3d/hybrid/yt/); v2 stays final.

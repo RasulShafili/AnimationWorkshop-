@@ -9,3 +9,6 @@ real 3D (no outlines, soft AO, DOF), cast are flat 2D cut-outs in the 3D set. Bu
 see its NOTES.md), rendered on Colab ([[colab-render]]). Test: longform3d/hybrid/out/hybrid_test.mp4.
 **Why:** possible upgrade of the house look ([[ifnation-house-format]], [[style-freeze-engine-sprint]] — style is frozen, so only adopt after owner approval).
 **Approved 2026-12-12.** **How to apply:** next films: sets move to Blender + billboards; keep the 2D cast/acting library unchanged.
+
+2026-12-12: owner cancelled remaking youtuber in hybrid when told it takes ~1–2 days (~12 new 3D sets + ~150 shots). **Time matters:** before proposing hybrid for a film, give an honest time estimate up front; a full hybrid film is a multi-day job.
+Owner decision 2026-12-12: hybrid is for NEW films only (no remakes); youtuber v2 posted that night as is.

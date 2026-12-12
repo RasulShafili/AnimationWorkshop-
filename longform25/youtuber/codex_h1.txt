@@ -1,0 +1,48 @@
+JOB h1 — film "youtuber" v3 = HYBRID LOOK (real 3D Blender sets + our 2D IFN cast), phase 1: engine + the first minute (c01 + c02).
+Folder longform25/youtuber (write) + new folder longform3d/hybrid/yt (write). READ: longform3d/hybrid (approved test: NOTES.md,
+scene.py, chars.py, poses.py), longform3d/lib3d.py + sets3d.py, longform25/ifn, AGENTS.md, .claude/skills/story-longform/SKILL.md §12.
+Do NOT change ifn/*.py, lines.py, vo/, out/env.json, out/words.json, out/global.json, the v2 audio, or the v2 package.
+
+WHY: the owner APPROVED the hybrid look (longform3d/hybrid/out/hybrid_test.mp4: Blender set with soft AO, no outlines, flat soft
+colours, DOF, camera dolly/orbit with real perspective change + the 2D black-ball-head cast standing in it). He wants the whole
+youtuber film remade in that look. Story, voices, timing, cut list, cast design and acting of v2 stay — only the WORLD becomes 3D.
+
+ARCHITECTURE (do this unless you find a clearly better way; explain any change in the report):
+ 1. Sets in Blender: longform3d/hybrid/yt/ysets3d.py, one function per v2 stage (look up the stage list in ysh_a.py STAGES and the
+    2D set drawings in ysets.py / v2b_sets.py for what each place contains). Phase 1 needs: c01 stadium + giant foam maze (padded
+    corridors, slime pits, rolling giant balls, 20 m tower with trapdoor over a green slime pool, stadium stands with crowd cards,
+    giant screen with the 100M counter, red button podium) and c02 Sam's editing room at 2 a.m. (3 monitors with explosions,
+    desk, chair, bed, posters, energy-drink cans, phone, window with city night). Real-world scale in metres (door 2.1 m, desk
+    0.75 m, adult 1.75 m). Full of props (10–20 per set), soft colours, AO, no outlines, IFNation light: day bright warm, night
+    navy + one warm pool. Rooms deep enough for full-body shots (camera ~4 m).
+ 2. Per shot: a Blender camera move that ALWAYS moves in 3D (dolly-in, orbit 5–15°, crane, truck) — never a flat 2D zoom —
+    28–35 mm, DOF focused on the subject plane. Render the SET PLATE only (no characters) + an optional FOREGROUND pass (objects in
+    front of the cast: desk edge, bed foot, maze wall, OTS blur) as RGBA so the cast can be layered between them.
+ 3. Blender also exports, per frame, the projection of every cast anchor (feet point on the floor, or seat point) → screen x, y and
+    px-per-metre scale (JSON). The 2D cast is drawn by the EXISTING v2 cast/acting code (ycast.py, acting poses, emotion arcs,
+    bubbles, blink/mouth from env.json) on a transparent layer at exactly that position/scale, so feet stay glued to the 3D floor
+    while the camera moves (no slide). Bubbles stay in screen space. Soft contact shadow under every foot/seat.
+ 4. Composite: plate → contact shadows → cast (depth blur matching the plate's DOF for that depth) → foreground pass → grade
+    (vignette, light grain as in the test). 1920×1080, 30 fps (film fps), same shot starts/stops as v2.
+ 5. Rendering: local EEVEE is ~5 s/frame at 720p (Intel iGPU). Use locally only stills (4 per set) and low-res (50 %) tests.
+    For the final 1080p plates prepare a Colab batch the way memory colab-render says (longform3d/colab: JOBS.txt lines, files the
+    scene reads, run_job2.py); write the exact list of files to upload into out_h/colab_upload.txt — Claude uploads with rclone
+    and the owner presses run. If a plate is cheap (short shot) you may render it locally at 1080p.
+
+QUALITY BAR (owner rejected v1 for exactly these; read memory owner error lists in AGENTS.md):
+ - Every character stands/sits ON a real surface (feet on the floor plane, Sam ON his chair, nobody floating, nobody inside props).
+ - Scale is real: the cast's height in metres matches the props (adult 1.75 m, child 10 y 1.35 m, baby 0.6 m crawling).
+ - Everything that belongs to the world is in the 3D set (screens, counter, signs, page text) and moves with the camera.
+ - No empty walls/floors: depth, props, light. Night = navy + warm pool, still readable.
+ - Elbows correct on both facings, no hands low together in front, Dad's beard glued to the face, Mia braids hang down.
+ - Motion every second (camera always moving in 3D + acting).
+ - The first 30 s must be the BEST part of the film.
+
+DELIVERABLES (phase 1 = c01 + c02 only):
+ - out_h/stills/<set>_*.jpg (4 stills per set) — check them yourself before animating; fix buried/colliding props, blown light.
+ - out_h/c01_sheet.jpg, out_h/c02_sheet.jpg (mid-frame per shot, ≤1600 px wide) + out_h/motion_c01.jpg / motion_c02.jpg
+   (5 frames per shot strips, to show foot-lock under camera moves).
+ - out_h/preview_0_60.mp4 = the first minute in the hybrid look with the v2 audio of that range (use 50 % local plates if the
+   Colab render has not happened; say so in the report).
+ - out_h/report_h1.txt: what was built, how to render the rest, open issues, Colab job list; then touch out/.h1_done.
+ - Write the architecture (files, commands) into longform3d/hybrid/yt/NOTES.md so the next phases (c03–c13) reuse it.
