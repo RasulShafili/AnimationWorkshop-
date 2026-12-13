@@ -65,3 +65,4 @@ Then per variant: **Scene** (who, where, what is happening — the frozen moment
   with a small down-arrow above EACH head — green = high, red = low — the low number on the cool/popular kid, the high
   one on the quiet hero; a proof prop (paper with red F vs A+); school hallway/classroom, hero in a yellow hoodie;
   2–3 tags max. Sheet: `refs/outliers_2026-12-06_see-everyones.jpg`.
+- 2026-12-13: owner now wants the FLAT-2D illustration look (thick outlines, cel shading, neon colours, hero pink rim glow), not the glossy 3D block below — see memory thumbnail-prompt-only.

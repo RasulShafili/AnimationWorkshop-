@@ -1,0 +1,1340 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a2700f-6415-7673-a21d-b15a11c275e1
+--------
+user
+JOB sbfix2 — OWNER feedback on the storyboard: "approved, only the Ferris wheel scene (c11) has POSITION and SCALE errors".
+Work ONLY in longform25/luck (lsets.py fair set + storyboard.py c11). Do not edit ifn/*.py, vo/, short/vo/.
+Claude's full-size check of c11 (out/c11_big.jpg) found:
+1. Lily's cabin is ~2.5x bigger than every other cabin and floats INSIDE the wheel, detached from the rim. All cabins must be the
+   SAME size; Lily's cabin hangs from its pin ON the rim at the top position (12 o'clock), below the pin (gravity), tilted a bit
+   because the wheel is broken. Lily fills her cabin like a 7-year-old in a 2.5 m gondola (her height ≈ 45 % of cabin height,
+   seen from the waist up behind the cabin wall, hands on the rail). Readability comes from the CAMERA (closer/low angle, the
+   top of the wheel nearer the frame top), not from scaling one cabin.
+2. The wheel has NO support: add the real A-frame legs (two steel towers from the ground to the hub, base platform with the loading
+   ramp/booth). The lowest cabin clears the platform; the crowd stands BEHIND barriers in front of/around the base, never inside
+   the wheel or overlapping cabins. Lamp posts must not stand inside the wheel.
+3. Real scale: Ferris wheel ~35 m tall; cabin ~2.5 m ≈ 1.8× an adult extra at the same depth; crowd extras at the base depth
+   must match the cabins at that depth. Foreground kids larger only by perspective (consistent ground line).
+4. The wheel must read BROKEN: tilted 6–8° on its axle, one bent/broken spoke + sparks at the top near Lily's cabin, a couple of
+   cabins swinging. Lightning strikes the top of the wheel (not empty sky).
+5. The fire ladder must come from the fire truck AT THE BASE and point at Lily's cabin, its tip clearly short of her cabin
+   (gap ~3 m) — now it runs up the right side to nowhere.
+6. Clover = flat paper with crayon 4-leaf clover (not a white cube/box), glowing, its trail goes from Jay's hand to Lily's cabin.
+Keep everything else in c11 (Ben crying hug_self, Jay with cast throwing, firefighters, news van LIVE 00:08, rain, crowd).
+Re-render: out/c11_big.jpg (1280x720) + the sheet out/storyboard.jpg; autoqa 0 hits. Report out/report_sbfix2.txt.
+Last step: touch out/.sbfix2_done
+
+codex
+I’ll read the workspace’s longform guides and the Remotion motion graphics skill, then trace how c11 is drawn and rendered before adjusting the shot.
+exec
+/bin/bash -lc "wc -l .claude/skills/{story-longform,cartoon-longform}/SKILL.md .agents/skills/remotion-motion-graphics/SKILL.md; ls longform25/luck; rg -n 'c11|def fair|autoqa' longform25/luck/{lsets,storyboard}.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+  212 .claude/skills/story-longform/SKILL.md
+  601 .claude/skills/cartoon-longform/SKILL.md
+  136 .agents/skills/remotion-motion-graphics/SKILL.md
+  949 total
+NOTES.md
+__pycache__
+codex_sbfix.txt
+codex_sbfix2.txt
+codex_sbfix2_try1.log
+codex_sbfix_try1.log
+codex_storyboard.txt
+codex_storyboard_try1.log
+lcast.py
+lines.py
+lsets.py
+out
+run_job.sh
+run_sbfix.out
+run_sbfix.pid
+run_sbfix.status
+run_sbfix2.out
+run_sbfix2.pid
+run_storyboard.out
+run_storyboard.pid
+run_storyboard.status
+short
+storyboard.py
+vo
+vo16
+longform25/luck/lsets.py:587:def fair_wheel(c):
+longform25/luck/lsets.py:642:def fair(c):
+longform25/luck/storyboard.py:10:import autoqa as QA
+longform25/luck/storyboard.py:241:def c11(c):
+longform25/luck/storyboard.py:286:    speak(c,"c11_jay1",jay,560,475)
+longform25/luck/storyboard.py:353:    ("c11","Jay throws the clover toward Lily's cabin.","fair",c11,CM.cam(1220,629,1.00),"wide"),
+longform25/luck/storyboard.py:383:        print(f"{sid}: {len(hits)} autoqa hits")
+longform25/luck/storyboard.py:387:    print(f"Storyboard {sheet.size}, {len(PANELS)} panels, {len(issues)} autoqa issues")
+
+exec
+/bin/bash -lc "sed -n '565,740p' longform25/luck/lsets.py; sed -n '1,60p;220,300p;342,410p' longform25/luck/storyboard.py; rg -n 'storyboard|autoqa|camera' .claude/skills/{story-longform,cartoon-longform}/SKILL.md | tail -25; head -35 .agents/skills/remotion-motion-graphics/SKILL.md; ls -la longform25/luck/out" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    K.seat(c,*GARAGE_SEAT,F,129,"8a6972",back=False)
+
+
+def cabin(c,x,y,w=123,h=102,foreground=True):
+    if foreground:
+        box(c,x-w/2,y-h*.41,w,h*.87,"a7656b",13)
+        box(c,x-w*.48,y-h*.41,w*.96,9,"e4aa8a",4)
+        box(c,x-w*.46,y+h*.33,w*.92,12,"714954",4)
+        for xx in (x-w*.45,x+w*.45):
+            box(c,xx-3,y-h*.72,6,h*.36,"b78885",3)
+    else:
+        box(c,x-w*.49,y-h*.71,w*.98,h*1.15,"4a455b",12)
+        box(c,x-w*.40,y-h*.58,w*.80,h*.78,"9b817c",6)
+
+
+def wheel_point(a, radius=WHEEL_RADIUS):
+    x,y=WHEEL_HUB
+    dx,dy=.79*radius*math.cos(a),radius*math.sin(a)
+    return (x + dx*math.cos(WHEEL_TILT) - dy*math.sin(WHEEL_TILT),
+            y + dx*math.sin(WHEEL_TILT) + dy*math.cos(WHEEL_TILT))
+
+
+def fair_wheel(c):
+    x,y=WHEEL_HUB
+    for xx in (x-293,x+299):
+        line(c,((x,y),(xx,997)),"35344d",44)
+        line(c,((x,y),(xx,997)),"827187",25)
+        box(c,xx-39,978,78,36,"625870",7)
+    for radius,color,width in ((WHEEL_RADIUS,"66546c",23),(WHEEL_RADIUS-28,"ae8e9f",9)):
+        points=[wheel_point(i*math.tau/120-math.pi/2,radius) for i in range(4,118)]
+        line(c,points,color,width)
+    for i in range(16):
+        a=i*math.tau/16-math.pi/2
+        xx,yy=wheel_point(a)
+        if i == 2:
+            line(c,((x,y),(x+113,y-219),(x+135,y-232),(x+128,y-249)),"ab899d",9)
+            line(c,((xx,yy),(x+185,y-278),(x+168,y-259),(x+177,y-251)),"ab899d",9)
+            line(c,((x+130,y-250),(x+143,y-246)),"ffd0ae",4)
+            cabin(c,xx,yy+44,102,88,False)
+            cabin(c,xx,yy+44,102,88)
+        elif i:
+            line(c,((x,y),(xx,yy)),"9d899f",6)
+            cabin(c,xx,yy+44,102,88,False)
+            cabin(c,xx,yy+44,102,88)
+        else:
+            line(c,((x,y),(x-55,y-274),(x-72,y-292),(x-55,y-303)),"52465f",15)
+            line(c,((xx,yy),(xx+59,yy+106),(xx+64,yy+123),
+                    (xx+46,yy+144),(xx+41,yy+160)),"b08a97",13)
+            line(c,((x-68,y-289),(x-50,y-304)),"e7a4a2",5)
+            line(c,((xx+47,yy+145),(xx+40,yy+159)),"f3b99f",5)
+    oval(c,x,y,43,41,"ae7888")
+    oval(c,x,y,24,23,"e4b0a0")
+    for i in range(4,117):
+        xx,yy=wheel_point(i*math.tau/120-math.pi/2)
+        col=("f4c983","d09bb6","efab8c")[i%3]
+        if i%3==0:
+            halo(c,xx,yy,18,18,col,.55)
+        oval(c,xx,yy,3.4,3.4,col)
+
+
+def distant_fair_crowd(c):
+    rng = random.Random(21)
+    # Ten thousand attendees occupy the fair beyond the access lane. Their
+    # heads and shoulders merge into a crowd texture at this distance.
+    for row in range(40):
+        depth = row/39
+        y = 721+1.30*row+depth*depth*70
+        for col in range(250):
+            x = 6+9.58*col+rng.uniform(-2.7,2.7)
+            if 1098<x<1245:
+                x += 147
+            yy = y+rng.uniform(-1.8,1.8)
+            r = rng.uniform(.55,1.25)*(1+depth)
+            oval(c,x,yy+r,r*1.3,r*.86,("766971","6c6172","9e827e","585268")[rng.randrange(4)])
+            oval(c,x,yy,r,r,"423b50")
+
+
+def fair(c):
+    gradient(c,0,0,W,H,"33344f","6b596e")
+    for x,y,rx,ry in ((147,131,440,111),(615,99,400,86),(1030,11,480,102),
+                      (2025,46,612,120),(2300,240,355,116)):
+        halo(c,x,y,rx,ry,"a68aa8",.28)
+    for i in range(23):
+        x=61+i*106
+        hh=75+(i*61)%181
+        box(c,x,634-hh,94,hh,"4c435b",3)
+        for j in range(2):
+            for yy in range(648-hh,626,27):
+                box(c,x+18+j*39,yy,18,8,"ad8b8c",1)
+    gradient(c,0,634,W,716,"65546e","4b445b")
+    for x,w,col in ((203,356,"a76c82"),(539,325,"a98185"),(2040,360,"ad747d")):
+        bg_y=803
+        box(c,x,bg_y-168,w,168,"66556e",5)
+        poly(c,((x-17,bg_y-165),(x+w/2,bg_y-286),(x+w+18,bg_y-165)),col)
+        for i in range(9):
+            oval(c,x+17+i*(w-37)/8,bg_y-170,6,6,"f5c88e")
+        box(c,x+30,bg_y-128,w-60,38,"c1a191",5)
+        label(c,"CITY FAIR" if x==203 else ("RING TOSS" if x==539 else "CAROUSEL"),x+w/2,bg_y-101,23)
+        halo(c,x+w/2,bg_y-92,w*.58,183,"e9b982",.34)
+    distant_fair_crowd(c)
+    fair_wheel(c)
+    poly(c,((1033,880),(1544,880),(1912,H),(563,H)),"716074")
+    neutral_crowd(c,12,826,887,3,11,104)
+    neutral_crowd(c,1690,2395,887,3,13,108)
+    for left,right in ((15,799),(1711,2380)):
+        for xx in range(left,right,108):
+            line(c,((xx,849),(xx,906)),"716175",6)
+        line(c,((left,862),(right,862)),"b47e83",6)
+        line(c,((left,885),(right,885)),"94808a",4)
+    for i in range(25):
+        x=i*97
+        yy=1186+i*19%117
+        line(c,((x,yy),(x+52+i%4*18,yy-2)),"9d7e8e",3)
+    for x in (286,2032):
+        halo(c,x,1026,308,270,"f4be87",.29)
+    for x in (85,736,1930,2310):
+        line(c,((x,664),(x,1000)),"4f4558",10)
+        oval(c,x,663,19,10,"f1c491")
+
+
+def rescue_ladder(c,x,y,end_x,end_y):
+    dx,dy=end_x-x,end_y-y
+    length=math.hypot(dx,dy)
+    nx,ny=-dy/length*16,dx/length*16
+    for i in range(0,int(length),36):
+        t=i/length
+        xx,yy=x+t*dx,y+t*dy
+        line(c,((xx-nx,yy-ny),(xx+nx,yy+ny)),"b09da7",6)
+    for d in (-1,1):
+        line(c,((x+d*nx,y+d*ny),(end_x+d*nx,end_y+d*ny)),"61596d",13)
+        line(c,((x+d*nx,y+d*ny),(end_x+d*nx,end_y+d*ny)),"baa7ad",7)
+
+
+def rain(c,seed=8):
+    rng = random.Random(seed)
+    c.save()
+    for _ in range(430):
+        x,y=rng.uniform(0,W),rng.uniform(0,H)
+        length=rng.uniform(8,36)
+        c.move_to(x,y)
+        c.line_to(x-6,y+length)
+        c.set_source_rgba(.78,.75,.87,rng.uniform(.17,.47))
+        c.set_line_width(rng.uniform(1.2,3.0))
+        c.stroke()
+    c.restore()
+
+
+@lru_cache(maxsize=18)
+def bake(name):
+    """Bake the reusable background once. Principal props and cast stay sharp."""
+    sf=I.surf(W,H)
+    c=cairo.Context(sf)
+    backgrounds = {
+        "street":main_street, "kitchen":kitchen, "arcade":arcade,
+        "bedroom":lambda c: bedroom(c,bears=True),
+        "bedroom_night":lambda c: bedroom(c,night=True),
+        "lily_room":lambda c: bedroom(c,lily=True),
+        "schoolyard":schoolyard, "classroom":classroom, "soccer":soccer,
+        "shop":shop, "house":house, "studio":studio, "hill":hill,
+        "market":market, "garage":garage, "fair":fair,
+    }
+    backgrounds[name](c)
+    return I.to_pil(sf).convert("RGB")
+"""One IFNation keyframe for each scripted Luck chapter."""
+import math
+import random
+
+import cairo
+from PIL import Image, ImageDraw, ImageFont
+
+from lcast import (A, CAST, HERE, HEIGHT, I, K, cat, clover, coin, draw, microphone,
+                   notebook, teddy, ticket)
+import autoqa as QA
+import camera as CM
+import lsets as S
+from sets_kit import box, gradient, halo, label, line, oval, poly
+from lines import L
+
+F = K.FLOOR
+WORDS = {key: words for _, key, speaker, words in L if speaker != "N"}
+
+
+def speak(c,key,target,x,y):
+    # Select a point below the cheek, then lay out the bubble in output pixels.
+    if isinstance(target,dict):
+        hx,hy,r=target["head"]
+        sx,sy=c.user_to_device(hx,hy)
+        radius=math.dist((sx,sy),c.user_to_device(hx+r,hy))
+        # End the tail just outside the head silhouette on the bubble side.
+        dx,dy=x-sx,y-sy
+        length=math.hypot(dx,dy) or 1
+        tail=(sx+dx/length*radius*1.07,sy+dy/length*radius*1.07)
+    else:
+        tail=c.user_to_device(*target)
+    c.save()
+    c.identity_matrix()
+    words=WORDS[key]
+    I.bubble(c,words,len(words.split()),x,y,tail,5,size=44,maxw=640)
+    c.restore()
+
+
+def relaxed(d=0,emo="neutral",**over):
+    p=A.merge(A.offer(d),emo=emo,reach={},mouth=0,lean=0)
+    return A.merge(p,**over)
+
+
+def grip(pose,**hands):
+    # Reach targets use fractions of the standing height from the floor mark.
+    return A.merge(pose,reach={**pose.get("reach",{}),**hands})
+
+
+def ice_cream(c,x,y):
+    poly(c,((x-21,y-18),(x+22,y-18),(x+3,y+54)),"d49c69")
+    for offset in (-10,0,10):
+        line(c,((x+offset-5,y-14),(x+4,y+41-offset)),"ae744e",2)
+    for yy in (-1,10,22):
+        line(c,((x-12+yy*.22,y+yy),(x+16-yy*.19,y+yy-11)),"b47d54",2)
+    oval(c,x,y-25,24,19,"f2b1aa")
+    oval(c,x-5,y-35,21,19,"fbc8b2")
+
+
+def c01(c):
+    for points in (((512,1053),(767,1085),(1084,1131)),
+    speak(c,"c09_vance2",vance,1470,527)
+
+
+def c10(c):
+    tx,ty=S.GARAGE_SEAT
+    pose=A.merge(A.slump(-1),look=(-.76,.53),emo="sad",mouth=0,lean=-.06)
+    p=K.seated_pose((tx,ty),F,HEIGHT["BEN"],pose)
+    p["plant_seated_feet"]=True
+    draw(c,"BEN",tx,F,p)
+    halo(c,1578,S.GARAGE_BENCH-46,160,153,"f5b96e",.64)
+    S.cupcake(c,1578,S.GARAGE_BENCH,.89)
+    c.save()
+    c.translate(1201,1109)
+    c.scale(1,.42)
+    clover(c,0,0,.92,True)
+    c.restore()
+    for x,y in ((1160,1101),(1188,1099),(1242,1102)):
+        line(c,((x,y-5),(x-9,y+8)),"fce0ac",2)
+    speak(c,"c10_lily1",(1195,1089),750,510)
+
+
+def c11(c):
+    S.lightning(c,((2064,76),(1945,141),(1986,159),(1822,241),
+                   (1871,246),(1730,329)),10)
+    S.lightning(c,((1945,141),(1894,117),(1848,142)),4)
+    S.truck(c,666,1094,.56,"news")
+    S.truck(c,2200,1131,.66,"rescue")
+    S.rescue_ladder(c,1858,885,1606,465)
+    rim_x,rim_y=S.wheel_point(-math.pi/2)
+    cabin_x,cabin_y=rim_x+13,rim_y+128
+    # The broken rim still holds the cabin by its two hangers.
+    line(c,((cabin_x-72,cabin_y-67),(rim_x-51,rim_y),(rim_x-16,rim_y-13)),"b78c95",7)
+    line(c,((cabin_x+75,cabin_y-61),(rim_x+39,rim_y),(rim_x+15,rim_y-13)),"b78c95",7)
+    c.save()
+    c.translate(cabin_x,cabin_y)
+    c.rotate(.12)
+    halo(c,0,0,166,125,"f1a374",.55)
+    S.cabin(c,0,0,225,179,False)
+    draw(c,"LILY",0,88,grip(relaxed(-1,"scared",look=(-.36,.67),face_yaw=-.18),
+         l=(-.25,-.66),r=(.27,-.65)),scale=.63)
+    S.cabin(c,0,58,225,87)
+    c.restore()
+    for x in (1772,1925):
+        draw(c,"FIREFIGHTER",x,1145,A.merge(A.offer(-1,height=-.67,dist=.32),
+             emo="scared",look=(-.7,-.95)),scale=.59)
+    draw(c,"BEN",925,1155,A.merge(A.hug_self(.17,1,"cry"),look=(.75,-.93)),scale=.96)
+    jay=draw(c,"JAY",1192,1155,grip(A.merge(A.reach_up(1,"scared",-1.03),look=(.7,-1)),
+                                    r=(.28,-1.00)),scale=.96,injured=True)
+    hx,hy=jay["hands"]["r"]
+    dx,dy=cabin_x-hx,cabin_y-hy
+    for i in range(1,15):
+        t=i/16
+        x,y=hx+dx*t-66*math.sin(math.pi*t),hy+dy*t
+        halo(c,x,y,24-i*.7,24-i*.7,"c8f88d",.48)
+        oval(c,x,y,5-i*.23,5-i*.23,"f4ffbd")
+    t=.36
+    x,y=hx+dx*t-66*math.sin(math.pi*t),hy+dy*t
+    halo(c,x,y,107,96,"c5f480",.82)
+    c.save()
+    c.translate(x,y)
+    c.rotate(-.43)
+    clover(c,0,0,.91,True)
+    c.restore()
+    S.board_screen(c,309,911,213,86,"","00:08","ffb49f")
+    label(c,"LIVE",415,939,26,"ffb49f")
+    S.rain(c)
+    speak(c,"c11_jay1",jay,560,475)
+
+
+def birthday_cake(c,x,y,lit=True):
+    oval(c,x,y,97,17,"b89b99")
+    box(c,x-80,y-54,160,56,"c8887f",12)
+    oval(c,x,y-55,80,21,"f2cbbb")
+    for j in range(13):
+        oval(c,x-72+j*12,y-41+(j%3)*3,5,6,"f4d4bf")
+    for j in range(12):
+        xx=x-64+j*12
+        yy=y-57-(j%2)*7
+        box(c,xx,yy-19,5,20,"d7926e",1)
+        if lit:
+            oval(c,xx+2,yy-23,3,5,"ffcf72")
+PANELS = [
+    ("c01","A truck, a piano and lightning miss Ben by an inch.","street",c01,CM.cam(1365,735,1.25),"wide"),
+    ("c02","Lily challenges Ben to flip heads again.","kitchen",c02,CM.cam(1256,838,1.66),"medium"),
+    ("c03","The arcade keeps paying out in teddy bears.","arcade",c03,CM.cam(1050,840,1.52),"full"),
+    ("c04","Jay refuses a lucky touch at the science fair.","classroom",c04,CM.two_shot(864,1537,F,HEIGHT["JAY"],"medium"),"medium"),
+    ("c05","Every lottery number matches Dad's ticket.","kitchen",c05,CM.cam(1330,782,1.32),"full"),
+    ("c06","The stage light tears loose on live TV.","studio",c06,CM.cam(1202,753,1.14),"wide"),
+    ("c07","Jay's two graphs trace the same rise.","bedroom_night",c07,CM.cam(1235,851,2.25),"medium"),
+    ("c08","Jay tries to reassure Ben after the crash.","hill",c08,CM.cam(1390,992,1.53),"medium"),
+    ("c09","Vance wins while the whole market falls.","market",c09,CM.cam(1238,701,1.23),"full"),
+    ("c10","Lily slides the taped clover into the garage.","garage",c10,CM.cam(1247,834,1.37),"medium"),
+    ("c11","Jay throws the clover toward Lily's cabin.","fair",c11,CM.cam(1220,629,1.00),"wide"),
+    ("c12","Ben gets a birthday with his family around him.","kitchen",c12,CM.cam(1373,846,1.35),"medium"),
+    ("c13","Lily flips heads and gives Ben a knowing smile.","kitchen",c13,CM.cam(1342,858,1.58),"medium"),
+]
+
+
+def panel(p):
+    sid,caption,set_name,scene,camera,size=p
+    QA.begin(sid,wide=size=="wide")
+    image=CM.render_shot(S.bake(set_name),camera,scene,size=size)
+    return image,QA.end()
+
+
+def sheet():
+    QA.watch(I,heights=HEIGHT)
+    width,height,gap=512,288,12
+    sheet=Image.new("RGB",(1584,1714),"#211d2b")
+    labels=ImageDraw.Draw(sheet)
+    headline=ImageFont.truetype("DejaVuSans-Bold.ttf",17)
+    caption_font=ImageFont.truetype("DejaVuSans-Bold.ttf",15)
+    labels.text((gap,12),"WHAT IF YOUR LUCK DOUBLED EVERY DAY?",font=headline,fill="#fff3ea")
+    issues=[]
+    for i,p in enumerate(PANELS):
+        sid,caption,*_=p
+        image,hits=panel(p)
+        issues.extend((sid,*hit) for hit in hits)
+        row,col=divmod(i,3)
+        x,y=gap+col*(width+gap),44+row*334
+        sheet.paste(image.resize((width,height),Image.Resampling.LANCZOS),(x,y))
+        labels.text((x+3,y+height+8),f"{sid}  {caption}",font=caption_font,fill="#fff3ea")
+        print(f"{sid}: {len(hits)} autoqa hits")
+    sheet.save(HERE/"out/storyboard.jpg",quality=95)
+    for hit in issues:
+        print(*hit)
+    print(f"Storyboard {sheet.size}, {len(PANELS)} panels, {len(issues)} autoqa issues")
+    return not issues
+
+
+if __name__=="__main__":
+    raise SystemExit(0 if sheet() else 1)
+.claude/skills/cartoon-longform/SKILL.md:404:  - A back-seat camera at y −0.2 was inside the front seat back.
+.claude/skills/cartoon-longform/SKILL.md:406:  - Check the camera position against every solid in the set.
+.claude/skills/cartoon-longform/SKILL.md:412:  (use `dlib.blendp(ch, fa, fb, a)`), pose changes at an inner cut of a shared camera.
+.claude/skills/cartoon-longform/SKILL.md:413:- Shots sharing one camera path: use `gshot(t, cuts, D, groups=(("a","b"),))` so `u` doesn't restart (camera jumps back).
+.claude/skills/cartoon-longform/SKILL.md:425:2. Furniture sized to the cast (legs ~0.55 m): seat ≈ .34–.36, table ≈ .60. Feet on the floor, knees bent; 3/4 camera for seated shots.
+.claude/skills/cartoon-longform/SKILL.md:427:4. Running = real run cycle; never write moving paths relative to t without the world-phase fix; camera x from time-in-shot.
+.claude/skills/cartoon-longform/SKILL.md:445:- QA: `show.py stills` (2 frames per shot) + `strips.py` for every action; check camera stays inside the set.
+.claude/skills/cartoon-longform/SKILL.md:497:motion on shots that got longer (camera rise, drone drift) → after `timeline.py` grep `F.u \*` in camera/position maths and switch to `F.p`.
+.claude/skills/cartoon-longform/SKILL.md:502:  Move by `dist * F.p` with dist ≤ ~1300 at zoom 1.3–1.6, and put the camera on the same `dx`.
+.claude/skills/cartoon-longform/SKILL.md:504:- **Set geometry must match the story:** water BELOW a cliff ledge (quarry first had the water at ledge height), a stand/mic touches the floor, crowds on a slope need the camera high enough for their heads.
+.claude/skills/story-longform/SKILL.md:3:description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (glossy black ball heads, white eyes, pink cheeks, hoodie cast, hero in one fixed hoodie colour, bright clean 2D vector sets, speech bubbles, pink power-disc effect, no captions). Use for every new long video, script, storyboard, thumbnail prompt or engine change. Engine module longform25/ifn/ifnlib.py; pipeline, voices and QA from cartoon-longform.
+.claude/skills/story-longform/SKILL.md:10:- `refs_watch/ifnation/MOTION_STUDY_eLr.md` — frame-measured motion, camera, effect, grade rules (read before animating)
+.claude/skills/story-longform/SKILL.md:43:## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+.claude/skills/story-longform/SKILL.md:45:  pupil darts, mouth flaps and the camera. No breathing loop.
+.claude/skills/story-longform/SKILL.md:77:All in `longform25/ifn/`; every film imports these, never rebuilds sets/camera per film.
+.claude/skills/story-longform/SKILL.md:85:- `camera.py` — grammar in its docstring (shot sizes, look room, eyes on upper third, 180° rule, every shot moves).
+.claude/skills/story-longform/SKILL.md:93:- `autoqa.py` — `watch(ifnlib, shotmodule, heights=HT)`, `begin(label, wide, allow_touch)` … `end()` → HEAD_CUT,
+.claude/skills/story-longform/SKILL.md:106:  (4) |sin yaw| ≤ .12 → no far arm (was popping front/behind). autoqa ELBOW flags forward/up elbows in turned views:
+.claude/skills/story-longform/SKILL.md:109:- Reference: `test_sets_kit.py`, `test_camera.py`, `test_emotion.py`, `sprint_demo.py` (8-s night-kitchen scene using all
+.claude/skills/story-longform/SKILL.md:110:  modules → out/sprint_demo.mp4), `qa_storyboard.py`.
+.claude/skills/story-longform/SKILL.md:158:graphics library (§5), ageing sizes, blink/mouth drivers from env.json, parallax camera.
+.claude/skills/story-longform/SKILL.md:196:- Lesson (money storyboard v1 → v2): wide shots with standing figures read "flat"; every keyframe needs a body pose from
+.claude/skills/story-longform/SKILL.md:197:  this library + a medium/close camera (per-shot zoom), bubbles drawn in screen space so zoom never crops them.
+.claude/skills/story-longform/SKILL.md:203:LOCKED_TRACK to the camera, floor-shadow decal, Standard view transform, 28 mm, f/2.2, camera always dollies/orbits).
+.claude/skills/story-longform/SKILL.md:204:Full-body shots need ~4 m camera distance → rooms ~7 m deep; walkers move H_m × pose['travel'] per frame (no foot slide).
+---
+name: remotion-motion-graphics
+description: Create and edit professional motion graphics videos with Remotion (React-based video). Use this skill EVERY time the user wants to create a video, edit a video, animate something, build an intro/outro/logo animation, make a Reel/Short/promo/launch video, add text animations or captions to footage, composite images and B-roll into a video, or mentions Remotion, motion graphics, video rendering, or "make this video look better/less generic". Also trigger when editing an existing Remotion project or when the user complains their video looks basic, generic, or amateur — this skill contains the exact fixes. Always read this skill BEFORE writing any Remotion code.
+---
+
+# Remotion Motion Graphics
+
+Remotion renders React components frame-by-frame into video. Code quality is not the
+bottleneck — **motion design craft is**. Untrained generation produces linear easing,
+opacity-only fades, simultaneous entrances, flat colors, and no texture. That is the
+"generic AI video" look. This skill exists to prevent it.
+
+## Non-negotiable rules (apply to EVERY composition)
+
+1. **NEVER use linear interpolation.** Every `interpolate()` gets an easing curve;
+   every entrance prefers `spring()`. Always `extrapolateLeft/Right: "clamp"`.
+2. **Entrances animate 2–3 properties together** (opacity + translateY + scale).
+   A lone fade is forbidden.
+3. **Stagger everything.** Lists, words, rays, cards: 3–6 frame offsets. Nothing
+   enters simultaneously.
+4. **Exits exist and are faster than entrances** (~10 frames vs ~20).
+5. **Five-layer stack in every scene**, bottom to top: background mesh → assets →
+   graphics/type → color grade → grain + vignette. Never a flat solid background.
+6. **Every still image gets Ken Burns** (slow scale 1→1.08 + pan). Every video asset
+   uses `<OffthreadVideo>`, never `<Video>`.
+7. **Idle elements breathe**: anything on screen >2s gets sin-wave micro-motion.
+8. **All timing derives from `fps`** via `useVideoConfig()`. No magic frame numbers.
+9. **One theme object** at the top of the project (colors, easings, spring presets,
+   fonts). Never inline a hex color or easing in a component.
+10. **Render, extract frames, LOOK at them, fix, re-render.** Never deliver an
+    unverified render. This loop is mandatory — see Verification below.
+
+## Workflow
+
+### Step 1 — Scope
+total 1888
+drwxrwxr-x 2 rasul rasul    4096 Dec 13 19:39 .
+drwxrwxr-x 7 rasul rasul    4096 Dec 13 19:39 ..
+-rw-rw-r-- 1 rasul rasul       0 Dec 13 16:42 .sbfix1_done
+-rw-rw-r-- 1 rasul rasul       0 Dec 13 16:33 .storyboard_done
+-rw-rw-r-- 1 rasul rasul  156918 Dec 13 19:39 c11_big.jpg
+-rw-rw-r-- 1 rasul rasul 1007825 Dec 13 16:41 cast_test.jpg
+-rw-rw-r-- 1 rasul rasul    2900 Dec 13 16:42 report_sbfix1.txt
+-rw-rw-r-- 1 rasul rasul    2476 Dec 13 16:32 report_storyboard.txt
+-rw-rw-r-- 1 rasul rasul  745030 Dec 13 16:41 storyboard.jpg
+
+exec
+/bin/bash -lc "rg -n 'WHEEL_|def truck|def neutral_crowd|def lightning' longform25/luck/lsets.py; rg -A27 'def (draw|clover)|HEIGHT =' longform25/luck/lcast.py; rg -A30 'def (cam|render_shot)' longform25/ifn/camera.py; sed -n '20,56p;90,108p' .claude/skills/story-longform/SKILL.md; rg -n 'autoqa|storyboard' .claude/skills/cartoon-longform/SKILL.md | head -16; git status --short -- longform25/luck" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+18:WHEEL_HUB = (1485, 588)
+19:WHEEL_RADIUS = 469
+20:WHEEL_TILT = -.27
+36:def truck(c,x,ground,s=1,kind="delivery"):
+145:def lightning(c, points, width=12):
+397:def neutral_crowd(c,x0,x1,ground,rows=3,seed=6,near=175, density=1):
+580:def wheel_point(a, radius=WHEEL_RADIUS):
+581:    x,y=WHEEL_HUB
+583:    return (x + dx*math.cos(WHEEL_TILT) - dy*math.sin(WHEEL_TILT),
+584:            y + dx*math.sin(WHEEL_TILT) + dy*math.cos(WHEEL_TILT))
+588:    x,y=WHEEL_HUB
+593:    for radius,color,width in ((WHEEL_RADIUS,"66546c",23),(WHEEL_RADIUS-28,"ae8e9f",9)):
+HEIGHT = dict(BEN=365, LILY=292, JAY=370, MOM=423, DAD=473, HOST=448,
+              VANCE=480, EXTRA=428, FIREFIGHTER=455)
+CAST = {
+    "BEN": I.Ch("BEN", "2879dc", hair="curly", hair_col="583727"),
+    "LILY": I.Ch("LILY", "ce4d50", hair="buns", hair_col="633c2c"),
+    "JAY": I.Ch("JAY", "53944a"),
+    "MOM": I.Ch("MOM", "428b80", hair="bun", hair_col="855338"),
+    "DAD": I.Ch("DAD", "77747d"),
+    "HOST": I.Ch("HOST", "c99337"),
+    "VANCE": I.Ch("VANCE", "aaa9b1"),
+    "EXTRA": I.Ch("EXTRA", "8a776a", hair="long", hair_col="735c50"),
+    "FIREFIGHTER": I.Ch("FIREFIGHTER", "b3965b"),
+}
+
+
+def glasses(c, yaw):
+    turn = I.clamp(math.sin(yaw)*1.28, -1.23, 1.23)
+    ey = -.093 + abs(turn)*.042
+    lenses = []
+    for side in (-1, 1):
+        angle = turn*.93 + side*.35
+        if abs(angle) < math.pi/2:
+            lenses.append((side, .95*math.sin(angle), .285*math.cos(angle)))
+    gold = "dcb67e"
+    c.save()
+    I.ell(c, 0, 0, .998, .998)
+    c.clip()
+    temple = 1 if turn >= 0 else -1
+--
+def draw(c, who, x, floor, pose, scale=1, injured=False, outfit=None):
+    h = HEIGHT[who]*scale
+    p = dict(pose)
+    if injured:
+        p["reach"] = {**p.get("reach", {}), "l": (.035, -.54)}
+    yaw = p.get("face_yaw", p.get("motion_yaw", 0))
+    ch = CAST[who] if outfit is None else I.Ch(who, outfit, hair=CAST[who].hair)
+    def overlay(ctx):
+        if who in {"MOM", "DAD", "HOST", "VANCE"}:
+            tailored_top(ctx, who, ch, p)
+        head_details(ctx, who, yaw)
+    p["head_overlay"] = overlay
+    K.shadow(c, x, floor, h*.28)
+    if who == "MOM":
+        c.push_group()
+    rig = I.draw_char(c, ch, x, floor, h, p, .24)
+    if who == "MOM":
+        c.pop_group_to_source()
+        c.paint()
+    cx, cy = rig["collar"]
+    if who == "FIREFIGHTER":
+        line(c, ((cx-.089*h,cy+.197*h),(cx+.089*h,cy+.197*h)), "615643", .059*h)
+        line(c, ((cx-.089*h,cy+.197*h),(cx+.089*h,cy+.197*h)), "e9d38b", .031*h)
+    if injured:
+        wx, wy = rig["hands"]["l"]
+        elbow = (wx-.157*h, wy+.041*h)
+        line(c, ((cx+.092*h, cy+.022*h), (wx+.009*h, wy+.038*h), elbow,
+                 (cx-.068*h,cy+.030*h)), "694f48", .036*h)
+--
+def clover(c, x, y, s=1, taped=False):
+    c.save()
+    c.translate(x,y)
+    c.scale(s,s)
+    poly(c, ((-43,-40),(29,-45),(47,-18),(41,36),(4,45),(-43,33),(-49,2)), "fffdfa")
+    line(c, ((1,0),(-2,17),(-10,31)), "507d39", 4)
+    # Separate each lobe with white space all the way to the small central knot.
+    for dx,dy,rx,ry,angle in ((-16,-10,13,8,.50),(-5,-21,8,12,-.20),
+                             (22,-13,21,12,-.50),(12,13,11,8,.77)):
+        line(c, ((0,0),(dx*.73,dy*.73)), "54883c", 3)
+        I.ell(c,dx,dy,rx,ry,angle)
+        I.fill_line(c,I.C("79ae52"),1.5,I.C("518137"))
+        for shift in (-3,0,3):
+            line(c, ((dx-rx*.51,dy+shift+2),(dx+rx*.46,dy+shift-2)), "639640", 1.1)
+    if taped:
+        c.move_to(20,-34)
+        for x0,y0 in ((29,-36),(43,2),(34,5)):
+            c.line_to(x0,y0)
+        c.close_path()
+        c.set_source_rgba(.88,.94,.98,.45)
+        c.fill_preserve()
+        c.set_source_rgba(.69,.76,.74,.70)
+        c.set_line_width(1)
+        c.stroke()
+        line(c, ((23,-32),(36,1)), "f5f8ef", 1.6)
+    c.restore()
+
+
+def cam(cx, cy, z, rot=0.):
+    return {"cx": cx, "cy": cy, "z": z, "rot": rot}
+
+
+def clamp_cam(k, ww=WW, wh=WH):
+    """Keep the frame inside the world (rotation adds a small safety zoom)."""
+    k = dict(k)
+    z = max(k["z"], OW / ww, OH / wh) * (1 + 1.2 * abs(k.get("rot", 0.)))
+    k["z"] = z
+    hw, hh = OW / 2 / z, OH / 2 / z
+    k["cx"] = min(max(k["cx"], hw), ww - hw)
+    k["cy"] = min(max(k["cy"], hh), wh - hh)
+    return k
+
+
+def frame(x, floor, Hs, size="medium", face=0, rot=0.):
+    """Frame one character standing at (x, floor) with height Hs. face: +1 looks right, -1 left, 0 centre."""
+    z = SIZES[size] * OH / Hs
+    if size == "wide":
+        return cam(x, floor - .45 * Hs, z, rot)
+    if size == "full":
+        return headroom(cam(x, floor - .5 * Hs, z, rot), floor, Hs)
+    eye_y = floor - EYE * Hs
+    cy = eye_y + OH / 6 / z                       # eyes on upper third
+    cx = x + face * OW / 6 / z                    # look room in front of the face
+    return cam(cx, cy, z, rot)
+
+
+def headroom(k, floor, Hs, margin=.06):
+    """Push the frame up so the head top (floor - Hs) is at least margin·OH below the frame top."""
+    top = floor - 1.02 * Hs
+--
+def render_shot(set_img, k, draw_cast, size="medium", fg=None):
+    """set_img: PIL world image (sets_kit.bake). draw_cast(c): draws cast/props in world coords.
+    fg(c): optional foreground (OTS shoulder) drawn sharp then blurred σ 18. Returns PIL RGB 1920×1080."""
+    import ifnlib as I
+    k = clamp_cam(k)
+    bg = set_img.convert("RGB")
+    s = depth_blur(size) / k["z"]
+    if s > .3:
+        bg = bg.filter(ImageFilter.GaussianBlur(s))
+    sf = I.surf(OW, OH); c = cairo.Context(sf)
+    c.save(); apply(c, k)
+    c.set_source_surface(I.from_pil(bg.convert("RGBA"))); c.paint()
+    draw_cast(c)
+    c.restore()
+    out = I.to_pil(sf).convert("RGB")
+    if fg:
+        fs = I.surf(OW, OH); fc = cairo.Context(fs); apply(fc, k); fg(fc)
+        layer = I.to_pil(fs).filter(ImageFilter.GaussianBlur(18))
+        out.paste(layer, (0, 0), layer)
+    return out
+  Start ours at 12–14 min (≈ 2,000–2,300 words) until the pipeline is fast; then 18 min.
+- ~320–340 shots, **median 3.2 s**, 57–61 % of shots 2–4 s. Cuts/min: ~20 in the first 3 min, 14–16 after,
+  6–12 in emotional scenes (4–8 s shots), back to ~18 in the climax. All hard cuts.
+- Speech bubbles ≈ 1 per minute. Subscribe pop-up at ~2:15 and on the last shot.
+
+## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+- Height H = feet → head top. **Head diameter .30 H**, hoodie .34 H (hem at .36 H above floor), legs to ankle,
+  sneakers ~.05 H tall × .12 H wide. Shoulders = hoodie edge; sleeves hang OUTSIDE the body to the hem.
+- Head = glossy black ball (#1b1820 centre → darker edge), thin grey ring outline, oval specular highlight top side.
+  Brown-skinned heads = dark brown ball (#3a2a24). Same head on every character incl. crowds.
+- Face drawn in WHITE on the ball: two white oval eyes with big black pupils + catch-light, white arc brows,
+  white smile line; soft pink blush under the eyes; mouth = red oval only when talking/shocked/crying.
+  Turning = eyes slide toward the facing side (to ~.6 R) and squash; near eye a bit bigger. No 3D head turn.
+- Hoodie: hood collar ring around the neck, two white drawstrings with metal tips, kangaroo pocket, hem band,
+  slight horizontal shading; every shape outlined in a darker tone of its own colour (~.0045 H).
+  Hands = small glossy black balls. Navy tube trousers (#2b2b41). Chunky white sneakers with a sole line.
+- Who-is-who = hoodie colour + ONE hair/hat silhouette (bun, bear-ear buns, curly ring, braids, beanie, cap, long).
+  **Hero: one saturated hoodie colour nobody else wears, same in every film** (IFNation = yellow, bald) — ours must differ.
+- Ageing: head stays the same size, the body grows (baby .25 of adult height, toddler .35, 7–9 y .55, 12 y .7);
+  outfit colour stays (onesie → hoodie).
+- Sitting (front view): upper body drops .127 H, thighs become knee ellipses in front of the hem, hands in the lap
+  (`LAP` pose). Seat furniture must be in the SHARP mid layer at hip height.
+
+## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+- Animate on 1s with eased curves; poses hold 1–3 s, life comes from blinks (every ~3–8 s, 5-frame blink),
+  pupil darts, mouth flaps and the camera. No breathing loop.
+- **Camera always moves** (≥ 85 % of shots): push-in 2–4 %/s eased (`push_cam`), or lateral drift ~2 % frame width/s;
+  pull-out only for reveals; pans 120 px/s, follow 450–500 px/s with 3+ parallax planes (0 / .3 / .65 / 1.0,
+  blurred foreground 1.3–1.7). Shake only on impacts (8 frames).
+- Walk: 14 frames/stride, legs ±25°, arms ±20° opposite, bob 2 px; lock walker, move the world (no foot slide).
+- Jump/fall/land and prop-drop timings: MOTION_STUDY §6–7.
+- Mouth: one oval opening/closing every ~4 frames while the voice RMS is above threshold.
+
+## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+Frames 0–4: white dot + thin pink ring pulse. 5–16: disc grows with acceleration, hot-pink rim #FF3C8C + translucent
+gold band #E8B84A, the NEW version is revealed inside the disc. 17–27: rim fades. Long objects: a pink band runs along
+them; small objects: pulse + ✦ sparkles ~1 s; big reveals: bloom. Pair with a shimmer SFX. Make our own variant
+  laughcry bounce); `blink_track` idle blinks; `held(c,ch,r,"r","hammer",Hs,angle)` props gripped in the mitten:
+  hammer, cash, bill, coin, cup, necklace, notice, jar, bell, calculator, phone_flat (×1.35 readability scale).
+  Forced/brave smile = smile with mouth 0 (talking with mouth>0 on "smile" reads as surprise).
+- `autoqa.py` — `watch(ifnlib, shotmodule, heights=HT)`, `begin(label, wide, allow_touch)` … `end()` → HEAD_CUT,
+  FACE_CLASH, BUBBLE_FACE, BUBBLE_OUT, SUBJECT_LOST, TINY_CAST, DEPTH_SCALE; `static_check(frames,fps)` for the
+  motion-every-second rule. Run it on EVERY rendered frame of a film; fix all hits before any visual QA.
+  HANDS_LOW: never both hands together low in front of the body (groin height), least of all moving — owner
+  2026-12-10: it reads obscene. Shy/nervous = hands at chest; shame = hands at belly, still.
+  ARMS (rig fix 2026-12-10, owner: arms_crossed/clap/nervous looked broken, hand 'behind the back'): the rig now
+  picks the elbow itself (hand below shoulder → elbow hangs low; above → elbow out); a far-side hand ON the torso
+  (|x| ≤ .14 Hs) is drawn in front; raised-over-head arms use pose flag `arms_back` so they don't cover the face.
+  Only pass `elbow=` when auto is wrong. Check new poses LARGE (380 px) on both facings, never only on a sheet.
+  ELBOW FIX 2026-12-11 (owner, money film: arms looked swapped / elbows reversed): (1) `_limb_order` was reversed —
+  facing right, the screen-LEFT arm/leg is the NEAR one (drawn in front); a back-side arm reaching forward used to
+  vanish behind the torso. (2) Hand below head height → `_natural_elbow`: lowest elbow, forearm may foreshorten
+  (no forward/up 'wing'). (3) Explicit `elbow=` signs that bend FORWARD in a turned view (|sin yaw|>.25) are ignored.
+  (4) |sin yaw| ≤ .12 → no far arm (was popping front/behind). autoqa ELBOW flags forward/up elbows in turned views:
+  must be clean (money sample 105 → 29 hits, rest = hidden-behind-counter/prop-grip poses). Backup ifnlib_pre_elbow_fix.py.
+  It does not judge realism/acting — the human-eye QA list (detail-and-realism) still applies.
+?? longform25/luck/
+
+exec
+/bin/bash -lc "sed -n '1,105p;140,161p;397,432p' longform25/luck/lsets.py; rg -n 'DEPTH_SCALE|TINY_CAST|scale|def watch' longform25/ifn/autoqa.py; head -25 longform25/luck/lcast.py; which python python3; cat longform25/luck/run_sbfix2.out | tail -12" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""World-space set dressing and reusable Luck locations."""
+from functools import lru_cache
+import math
+import random
+
+import cairo
+
+from lcast import A, I, K, cat, clover, draw, teddy, ticket
+from sets_kit import box, oval, poly, line, label, gradient, halo
+
+F = K.FLOOR
+W, H = K.W, K.H
+GROUND = {"street":1155, "arcade":1120, "schoolyard":1120, "classroom":1120,
+          "soccer":1120, "shop":1120, "house":1130, "studio":1110,
+          "market":1120, "fair":1225}
+KITCHEN_TOP = 929
+BED = K.MARKS["bedroom"]["seats"]["bed"][1]
+WHEEL_HUB = (1485, 588)
+WHEEL_RADIUS = 469
+WHEEL_TILT = -.27
+GARAGE_SEAT = (1438, 996)
+GARAGE_BENCH = 958
+
+
+def wheel_tire(c,x,y,r):
+    oval(c,x,y+4,r*1.14,r*.14,"514855")
+    oval(c,x,y-r,r,r,"332c36")
+    oval(c,x,y-r,r*.71,r*.71,"544d55")
+    oval(c,x,y-r,r*.52,r*.52,"a4a0a4")
+    for j in range(6):
+        angle = j*math.tau/6
+        oval(c,x+r*.34*math.cos(angle),y-r+r*.34*math.sin(angle),r*.085,r*.085,"696671")
+    oval(c,x,y-r,r*.16,r*.16,"d1cace")
+
+
+def truck(c,x,ground,s=1,kind="delivery"):
+    c.save()
+    c.translate(x,ground)
+    c.scale(s,s)
+    rescue = kind == "rescue"
+    news = kind == "news"
+    body = "b44e50" if rescue else ("dad1c1" if news else "cf7652")
+    trim = "823e44" if rescue else "915748"
+    oval(c,-260,-4,521,23,"514b58")
+    for xx in (-585,-425,98):
+        wheel_tire(c,xx,0,65)
+    box(c,-704,-167,923,45,"63575d",10)
+    box(c,-746,-528 if not rescue else -367,602,402 if not rescue else 245,body,15)
+    box(c,-728,-512 if not rescue else -355,562,18,"e09b7d",4)
+    if rescue:
+        for xx in (-700,-573,-446,-319):
+            box(c,xx,-324,113,178,"91444b",4)
+            for yy in range(-302,-158,14):
+                line(c,((xx+7,yy),(xx+106,yy)),"bd6a68",3)
+        box(c,-742,-257,594,13,"f4cf94",1)
+    else:
+        box(c,-706,-475,518,275,"e9c4a0" if not news else "b3b7c2",5)
+        line(c,((-701,-215),(-195,-215)),"aa7b67",3)
+        label(c,"CITY NEWS" if news else "KEYS & CARGO",-445,-341,51,"604958")
+        if not news:
+            label(c,"PIANO DELIVERY",-445,-290,31,"7b5352")
+            for xx in range(-537,-339,25):
+                box(c,xx,-405,23,19,"fcddbc",2)
+                if xx%75 != 38:
+                    box(c,xx+15,-405,8,12,"805b57",1)
+        else:
+            line(c,((-692,-514),(-660,-640),(-622,-514)),"9b8b91",9)
+            I.ell(c,-660,-643,75,17,-.55)
+            I.fill_line(c,I.C("ded4c6"),4)
+    poly(c, ((-139,-420),(35,-420),(147,-360),(192,-255),(210,-162),
+             (162,-144),(147,-192),(49,-205),(14,-157),(-139,-157)), body)
+    poly(c, ((-95,-398),(18,-398),(94,-350),(116,-287),(-95,-293)), "48616e")
+    poly(c, ((32,-392),(94,-353),(141,-265),(118,-287)), "abc4cb")
+    line(c,((-81,-390),(-28,-391),(-70,-306),(-90,-306)),"93aeb6",6)
+    box(c,-103,-269,38,9,"e0b5a1",4)
+    line(c,((-116,-285),(-116,-177),(-14,-177)) ,trim,5)
+    box(c,139,-284,31,38,"5a4b52",4)
+    poly(c, ((148,-236),(195,-229),(202,-197),(163,-199)), "ffe3af")
+    box(c,155,-181,65,30,"655862",6)
+    for yy in (-156,-149):
+        line(c,((171,yy),(209,yy)),"b4a4a8",3)
+    if rescue:
+        box(c,-48,-435,62,15,"ded2bd",4)
+        oval(c,-22,-440,20,12,"ff8d63")
+    c.restore()
+
+
+def braking_truck(c):
+    # The cargo box recedes up and left from the broad foreground grille.
+    poly(c,((308,1076),(1120,1055),(1399,1097),(1238,1153),(665,1150)),"625563")
+    for x,y,r in ((528,1021,41),(805,1071,48),(1042,1147,61),(1282,1147,64)):
+        wheel_tire(c,x,y,r)
+    poly(c,((322,737),(733,691),(1010,805),(1003,1070),(331,965)),"c97050")
+    poly(c,((322,737),(733,691),(1010,805),(636,870)),"e9a37d")
+    poly(c,((345,772),(633,887),(633,1009),(347,950)),"e9c3a1")
+    c.save()
+    c.transform(cairo.Matrix(1,.29,0,1,0,-120))
+    label(c,"KEYS & CARGO",489,840,33,"67515c")
+    c.restore()
+    poly(c,((650,871),(1010,805),(1003,1070),(650,1008)),"b76048")
+    poly(c,((735,920),(941,837),(1092,841),(1265,946),(1388,1002),
+            (1392,1069),(1331,1102),(1057,1115),(745,1043)),"ca6b4e")
+    poly(c,((946,854),(1090,858),(1244,955),(1002,954)),"405663")
+    poly(c,((752,928),(927,863),(981,955),(756,996)),"536979")
+    poly(c,((1035,866),(1080,867),(1203,942),(1159,942)),"8eacba")
+    for xx in (-18,0,18):
+        oval(c,xx,144,7,4,"bc9469")
+    c.restore()
+
+
+def lightning(c, points, width=12):
+    for w,color in ((width*5,"c2a7d6"),(width*2.3,"e0c9ec"),(width,"fff7e6")):
+        line(c,points,color,w)
+
+
+def main_street(c):
+    K.draw_set(c,"main_street")
+    gradient(c,0,0,W,450,"777eac","b9a6bf")
+    # The tower recedes behind the storefronts. Ten numbered sill levels read from bottom up.
+    poly(c, ((1535,324),(1744,260),(2112,293),(2112,931),(1535,982)), "988695")
+    poly(c, ((1744,260),(2112,293),(2112,931),(1744,964)), "c5a7a7")
+    for level in range(1,11):
+        yy = 899-(level-1)*64
+        for col in range(4):
+            xx = 1770+col*81
+            box(c,xx,yy-45,57,40,"565a77",3)
+            poly(c, ((xx+3,yy-42),(xx+42,yy-42),(xx+17,yy-9),(xx+3,yy-9)), "9ca5bc")
+def neutral_crowd(c,x0,x1,ground,rows=3,seed=6,near=175, density=1):
+    rng = random.Random(seed)
+    palette = ("796b68","af9a89","6d6467","a48773","918685","776b60")
+    heads = []
+    layers = []
+    for row in range(rows):
+        scale = .83**row
+        step = near*.57*scale/density
+        y = ground-row*near*.32
+        people = []
+        for i in range(int((x1-x0)/step)):
+            x = x0+(i+.5+.24*(row%2)+rng.uniform(-.11,.11))*step
+            h = near*scale*rng.uniform(.82,1.08)
+            hy = y-.85*h
+            r = h*.161
+            if any(math.hypot(x-a,hy-b)<r+rr+3 for a,b,rr in heads):
+                continue
+            heads.append((x,hy,r))
+            people.append((x,y,h,rng.choice(palette),rng.choice((-1,1))))
+        layers.append(people)
+    for people in reversed(layers):
+        for x,y,h,col,d in people:
+            # The engine excludes CROWD from lead-cast framing checks.
+            ch = I.Ch("CROWD",col,hair="cap" if int(x)%3==0 else None)
+            p = A.merge(A.talk(.14,d),emo="shock",mouth=.22,look=(.5*d,-.64))
+            I.draw_char(c,ch,x,y,h,p,.2)
+
+
+def studio(c):
+    K.draw_set(c,"studio")
+    gradient(c,0,130,W,987,"5b507b","655777")
+    for x in (0,420,1830,2260):
+        box(c,x,164,146,947,"7e5b83",3)
+        for dx in range(14,140,24):
+            line(c,((x+dx,180),(x+dx,1108)),"926b8e",4)
+    for x,y,w in ((40,645,448),(1912,645,448),(24,770,498),(1878,770,498)):
+9:  TINY_CAST    the biggest character is tiny in a non-wide shot
+10:  DEPTH_SCALE  someone nearer the camera (lower feet) is drawn smaller than a person behind (same nominal height)
+30:def watch(*modules, heights=None):
+162:        out.append(("TINY_CAST", f"biggest character {max(ch['Hs'] for ch in vis):.0f}px (< 30% of frame)"))
+169:                    out.append(("DEPTH_SCALE", f"{a['name']} in front is smaller ({sa:.2f}) than {b['name']} behind ({sb:.2f})"))
+"""Luck cast and hand props for the closed IFNation rig."""
+import math
+from pathlib import Path
+import sys
+
+import cairo
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "ifn"))
+import acting as A
+import ifnlib as I
+import sets_kit as K
+from sets_kit import box, oval, poly, line, label
+
+HEIGHT = dict(BEN=365, LILY=292, JAY=370, MOM=423, DAD=473, HOST=448,
+              VANCE=480, EXTRA=428, FIREFIGHTER=455)
+CAST = {
+    "BEN": I.Ch("BEN", "2879dc", hair="curly", hair_col="583727"),
+    "LILY": I.Ch("LILY", "ce4d50", hair="buns", hair_col="633c2c"),
+    "JAY": I.Ch("JAY", "53944a"),
+    "MOM": I.Ch("MOM", "428b80", hair="bun", hair_col="855338"),
+    "DAD": I.Ch("DAD", "77747d"),
+    "HOST": I.Ch("HOST", "c99337"),
+    "VANCE": I.Ch("VANCE", "aaa9b1"),
+/usr/bin/python3
+
+exec
+/bin/bash -lc "head -42 longform25/ifn/camera.py; sed -n '145,174p' longform25/ifn/autoqa.py; rg -n 'def (push_cam|apply)' longform25/ifn/camera.py; /usr/bin/python3 -c 'import cairo,PIL'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Camera grammar for the IFNation engine (engine sprint step 3, 2026-12-10).
+
+World = sets_kit world (2400×1350). Output frame 1920×1080. A camera is a dict
+{cx, cy, z, rot} = world point at frame centre, zoom (output px per world px), roll in radians.
+
+GRAMMAR (house rules; also in story-longform SKILL §5b):
+- Shot sizes by how tall the character (height Hs) is on screen:  WIDE ≤ .35 of frame height, FULL ≈ .75 (feet in),
+  MEDIUM = waist up, MCU = chest up, CU = head fills a third, ECU = eyes. Eyes sit on the upper third line.
+- Look room: put the face 1/3 from the side it looks AWAY from (facing right → face at x = 1/3).
+- Mix per scene: wide 25 %, medium 40 %, CU 12 %, insert 10–15 %, OTS 10 %, Dutch ≤ 3 % (climax only).
+- Open a scene WIDE (where are we), go closer as emotion rises, CU on the line that hurts, cut back WIDE for a
+  reveal / scale gag. Reaction cut: after a big line cut to the LISTENER's MCU/CU for 0.8–1.5 s.
+- 180° rule: in a two-person scene keep A on the left, B on the right for every angle (OTS included).
+- Every shot moves: default slow push 3 %/s; emotional line push 6–8 %/s; reveal = pull out; impact = shake .25 s;
+  tension = slow handheld drift. Never a dead static frame.
+- Time jump / place change: whip pan (blur 6 frames) or match cut, never a title card.
+"""
+import math
+import cairo
+from PIL import Image, ImageFilter
+
+OW, OH = 1920, 1080
+WW, WH = 2400, 1350
+SIZES = {"wide": .32, "full": .70, "medium": 1.35, "mcu": 1.9, "cu": 2.4, "ecu": 4.0}
+# world y of the point that sits on the upper-third line, as a fraction of Hs above the floor
+EYE = .87
+
+
+def cam(cx, cy, z, rot=0.):
+    return {"cx": cx, "cy": cy, "z": z, "rot": rot}
+
+
+def clamp_cam(k, ww=WW, wh=WH):
+    """Keep the frame inside the world (rotation adds a small safety zoom)."""
+    k = dict(k)
+    z = max(k["z"], OW / ww, OH / wh) * (1 + 1.2 * abs(k.get("rot", 0.)))
+    k["z"] = z
+    hw, hh = OW / 2 / z, OH / 2 / z
+    k["cx"] = min(max(k["cx"], hw), ww - hw)
+    k["cy"] = min(max(k["cy"], hh), wh - hh)
+    return k
+
+            hx, hy, R = ch["head"]
+            nx, ny = min(max(hx, x0), x1), min(max(hy, y0), y1)
+            if math.hypot(hx - nx, hy - ny) < .8 * R and 0 < hx < W:
+                out.append(("BUBBLE_FACE", f"'{bb['text'][:24]}' covers {ch['name']}"))
+    for ch in chars:                                   # owner 2026-12-10: hands together low in front read as obscene
+        hr = ch.get("hands_rel") or []
+        if (len(hr) == 2 and not ch["sit"] and abs(ch["root_y"]) < .05 and abs(hr[0][0] - hr[1][0]) < .13
+                and all(-.47 < hy_ < -.22 and abs(hx_) < .16 for hx_, hy_ in hr)):
+            out.append(("HANDS_LOW", f"{ch['name']} both hands together low in front (groin height) — raise to chest"))
+    for ch in chars:
+        if ch.get("elbow"):
+            out.append(("ELBOW", f"{ch['name']} {ch['elbow']} (reversed-looking arm) — fix reach/elbow"))
+    vis = [ch for ch in chars if 0 < ch["head"][0] < W and 0 < ch["head"][1] < H]
+    if chars and not rec["wide"] and not any(ch["head"][2] * .6 < ch["head"][1] < H - ch["head"][2] * .6
+                                             and 0 < ch["head"][0] < W for ch in chars):
+        out.append(("SUBJECT_LOST", "no face fully inside the frame"))
+    if vis and not rec["wide"] and max(ch["Hs"] for ch in vis) < .30 * H:
+        out.append(("TINY_CAST", f"biggest character {max(ch['Hs'] for ch in vis):.0f}px (< 30% of frame)"))
+    std = [ch for ch in vis if ch["nominal"] and not ch["sit"] and abs(ch["root_y"]) < .05]
+    for a in std:
+        for b in std:
+            if a["foot"][1] > b["foot"][1] + 25:                  # a is nearer the camera
+                sa, sb = a["Hs"] / a["nominal"], b["Hs"] / b["nominal"]
+                if sa < .85 * sb:
+                    out.append(("DEPTH_SCALE", f"{a['name']} in front is smaller ({sa:.2f}) than {b['name']} behind ({sb:.2f})"))
+    return sorted(set(out))
+
+
+def static_check(frames, fps=30, thresh=.6):
+    """frames: PIL images of one shot. Returns (second, mean diff) for 1-s windows that barely move."""
+133:def apply(c, k):
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path(\"longform25/luck/lsets.py\")
+s=p.read_text().replace(\"WHEEL_HUB = (1485, 588)\\nWHEEL_RADIUS = 469\\nWHEEL_TILT = -.27\", \"\"\"WHEEL_HUB = (1440, 565)
+# Roughly 31 world units per metre at the wheel's depth.
+WHEEL_RADIUS = 425
+WHEEL_TILT = math.radians(-7)
+CABIN_HEIGHT = 78
+WHEEL_GROUND = 1120\"\"\")
+a=s.index(\"def cabin(\")
+b=s.index(\"def distant_fair_crowd\",a)
+s=s[:a]+'''def wheel_point(a, radius=WHEEL_RADIUS):
+    x,y=WHEEL_HUB
+    dx,dy=.79*radius*math.cos(a),radius*math.sin(a)
+    return (x + dx*math.cos(WHEEL_TILT) - dy*math.sin(WHEEL_TILT),
+            y + dx*math.sin(WHEEL_TILT) + dy*math.cos(WHEEL_TILT))
+
+
+def wheel_cabin(c, pin, tilt=0, passenger=None):
+    x,y=pin
+    c.save()
+    c.translate(x,y)
+    c.rotate(tilt)
+    h=CABIN_HEIGHT
+    # All gondolas share one shell and pivot, including the occupied one.
+    line(c,((0,0),(-31,20),(31,20),(0,0)),\"bca9b0\",5)
+    box(c,-35,19,70,59,\"473e55\",8)
+    box(c,-30,25,60,32,\"a28b9c\",4)
+    if passenger:
+        passenger(c)
+    poly(c,((-35,51),(35,51),(33,70),(27,h),(-27,h),(-33,70)),\"a7656b\")
+    box(c,-35,49,70,5,\"f2c29f\",2)
+    box(c,-25,68,50,4,\"714954\",2)
+    for post_x in (-32,32):
+        box(c,post_x-2,21,4,29,\"c3a0a7\",2)
+    oval(c,0,0,5,5,\"f1c9aa\")
+    c.restore()
+
+
+def fair_wheel(c):
+    x,y=WHEEL_HUB
+    # Raised loading deck, ramp and two braced steel towers.
+    poly(c,((1160,1084),(1240,1084),(1198,1114),(1077,1114)),\"a48a97\")
+    line(c,((1077,1114),(1160,1084),(1240,1084)),\"c2a7a9\",4)
+    for xx in (1082,1120,1161):
+        yy=1114-(xx-1077)*30/83
+        line(c,((xx,yy),(xx,yy-21)),\"c2a7a9\",4)
+    line(c,((1082,1091),(1161,1064),(1240,1064)),\"c2a7a9\",4)
+    box(c,1160,1081,558,29,\"65586d\",4)
+    box(c,1160,1081,558,6,\"cab0af\",2)
+    for foot_x,cap_x in ((1195,x-12),(1700,x+12)):
+        line(c,((foot_x-31,1097),(cap_x-11,y+6),(foot_x+31,1097)),\"35344d\",15)
+        line(c,((foot_x,1092),(cap_x,y)),\"4e455d\",29)
+        line(c,((foot_x,1092),(cap_x,y)),\"9b8396\",13)
+        box(c,foot_x-38,1096,76,16,\"544b62\",4)
+    line(c,((1303,867),(1565,867)),\"827187\",15)
+    for radius,color,width in ((WHEEL_RADIUS,\"66546c\",18),(WHEEL_RADIUS-24,\"ae8e9f\",6)):
+        points=[wheel_point(i*math.tau/160-math.pi/2,radius) for i in range(161)]
+        line(c,points,color,width)
+    for i in range(16):
+        pin=wheel_point(i*math.tau/16-math.pi/2)
+        if i == 0:
+            px,py=pin
+            line(c,((x,y),(px+26,py+119),(px+12,py+99),(px+21,py+87)),\"ab899d\",8)
+            line(c,((px,py),(px+6,py+63),(px-3,py+78)),\"b08a97\",8)
+        else:
+            line(c,((x,y),pin),\"9d899f\",5)
+    oval(c,x,y,33,31,\"ae7888\")
+    oval(c,x,y,18,17,\"e4b0a0\")
+    for i in range(80):
+        xx,yy=wheel_point(i*math.tau/80-math.pi/2)
+        col=(\"f4c983\",\"d09bb6\",\"efab8c\")[i%3]
+        if i%3==0:
+            halo(c,xx,yy,13,13,col,.55)
+        oval(c,xx,yy,2.7,2.7,col)
+
+
+def fair_cabins(c, passenger):
+    for i in range(16):
+        pin=wheel_point(i*math.tau/16-math.pi/2)
+        tilt={0:-.14, 2:.20, 13:-.19}.get(i,0)
+        wheel_cabin(c,pin,tilt,passenger if i == 0 else None)
+
+
+'''+s[b:]
+s=s.replace(\"    fair_wheel(c)\\n    poly(c,((1033,880),(1544,880),(1912,H),(563,H)),\\\"716074\\\")\\n    neutral_crowd(c,12,826,887,3,11,104)\\n    neutral_crowd(c,1690,2395,887,3,13,108)\\n    for left,right in ((15,799),(1711,2380)):\\n        for xx in range(left,right,108):\\n            line(c,((xx,849),(xx,906)),\\\"716175\\\",6)\\n        line(c,((left,862),(right,862)),\\\"b47e83\\\",6)\\n        line(c,((left,885),(right,885)),\\\"94808a\\\",4)\",'''    poly(c,((1033,880),(1544,880),(1912,H),(563,H)),\"716074\")
+    fair_wheel(c)
+    box(c,977,1024,100,86,\"796375\",4)
+    box(c,988,1047,54,27,\"d0aa92\",3)
+    box(c,967,1016,120,19,\"956f80\",4)
+    label(c,\"LOADING\",1027,1039,11,\"f5d8c5\")
+    adult_height=CABIN_HEIGHT/1.8
+    neutral_crowd(c,12,968,1103,3,11,adult_height)
+    neutral_crowd(c,1825,2395,1103,3,13,adult_height)
+    for left,right in ((15,967),(1820,2380)):
+        for xx in range(left,right,68):
+            line(c,((xx,1087),(xx,1117)),\"514656\",5)
+        line(c,((left,1092),(right,1092)),\"c19a9d\",5)
+        line(c,((left,1105),(right,1105)),\"94808a\",4)''')
+# Keep the background crowd behind the fair, away from the wheel silhouette.
+s=s.replace(\"            if 1098<x<1245:\\n                x += 147\",\"            if 1040<x<1815:\\n                continue\")
+p.write_text(s)
+
+p=Path(\"longform25/luck/storyboard.py\")
+s=p.read_text()
+a=s.index(\"    S.lightning(\",s.index(\"def c11\"))
+b=s.index(\"    S.rain(c)\",a)
+s=s[:a]+'''    rim_x,rim_y=S.wheel_point(-math.pi/2)
+    S.lightning(c,((1720,94),(1625,150),(1632,171),(1549,174),
+                   (1556,193),(rim_x,rim_y)),6)
+    S.lightning(c,((1625,150),(1600,120),(1540,110)),2.5)
+
+    def lily_at_rail(ctx):
+        h=S.CABIN_HEIGHT*.45
+        pose=grip(relaxed(0,\"scared\",look=(-.40,.62)),
+                  l=(-.23,-.58),r=(.23,-.58))
+        draw(ctx,\"LILY\",0,70,pose,scale=h/HEIGHT[\"LILY\"])
+
+    S.fair_cabins(c,lily_at_rail)
+    spark_x,spark_y=rim_x+12,rim_y+83
+    halo(c,spark_x,spark_y,49,43,\"ffc092\",.80)
+    for dx,dy in ((-23,-9),(-31,16),(16,-18),(26,5),(14,23)):
+        line(c,((spark_x+dx*.37,spark_y+dy*.37),(spark_x+dx,spark_y+dy)),\"ffdd99\",2.5)
+
+    S.truck(c,746,1154,.42,\"news\")
+    truck_x,truck_y,truck_scale=1890,S.WHEEL_GROUND,.26
+    S.truck(c,truck_x,truck_y,truck_scale,\"rescue\")
+    ladder_x,ladder_y=truck_x-365*truck_scale,truck_y-372*truck_scale
+    # Aim at the front rail and stop three metres short along the ladder.
+    cabin_x,cabin_y=rim_x+7,rim_y+50
+    dx,dy=cabin_x-ladder_x,cabin_y-ladder_y
+    reach=1-93/math.hypot(dx,dy)
+    S.rescue_ladder(c,ladder_x,ladder_y,ladder_x+reach*dx,ladder_y+reach*dy)
+    oval(c,ladder_x,ladder_y,11,8,\"786b79\")
+    oval(c,ladder_x,ladder_y,4,4,\"d8b8a5\")
+    for x in (1730,1910):
+        draw(c,\"FIREFIGHTER\",x,S.WHEEL_GROUND,A.merge(A.offer(-1,height=-.67,dist=.32),
+             emo=\"scared\",look=(-.7,-.95)),scale=S.CABIN_HEIGHT/1.8/HEIGHT[\"FIREFIGHTER\"])
+    draw(c,\"BEN\",925,1166,A.merge(A.hug_self(.17,1,\"cry\"),look=(.75,-.93)),scale=.82)
+    jay=draw(c,\"JAY\",1192,1166,grip(A.merge(A.reach_up(1,\"scared\",-1.03),look=(.7,-1)),
+                                    r=(.28,-1.00)),scale=.82,injured=True)
+    hx,hy=jay[\"hands\"][\"r\"]
+    dx,dy=cabin_x-hx,cabin_y-hy
+    for i in range(1,25):
+        t=i/25
+        x,y=hx+dx*t-90*math.sin(math.pi*t),hy+dy*t
+        halo(c,x,y,22-i*.55,22-i*.55,\"c8f88d\",.48)
+        oval(c,x,y,4-i*.12,4-i*.12,\"f4ffbd\")
+    t=.36
+    x,y=hx+dx*t-90*math.sin(math.pi*t),hy+dy*t
+    halo(c,x,y,84,70,\"c5f480\",.77)
+    c.save()
+    c.translate(x,y)
+    c.rotate(-.39)
+    c.scale(1,.69)
+    clover(c,0,0,.76)
+    c.restore()
+    S.board_screen(c,454,950,173,72,\"\",\"00:08\",\"ffb49f\")
+    label(c,\"LIVE\",540,974,23,\"ffb49f\")
+'''+s[b:]
+s=s.replace(\"CM.cam(1220,629,1.00)\",\"CM.cam(1195,655,1.02)\")
+p.write_text(s)
+PY
+cd longform25/luck && python3 - <<'PY'
+import storyboard as s
+s.QA.watch(s.I, heights=s.HEIGHT)
+im,h=s.panel(next(p for p in s.PANELS if p[0]=='c11'))
+print(h)
+im.resize((1280,720),s.Image.Resampling.LANCZOS).save('out/c11_big.jpg',quality=95)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 697ms:
+[('DEPTH_SCALE', 'FIREFIGHTER in front is smaller (0.10) than LILY behind (0.12)')]
+
+exec
+/bin/bash -lc "cd longform25/luck && python3 - <<'PY'
+import math
+import lsets as s
+for i in range(16): print(i,tuple(round(v) for v in s.wheel_point(i*math.tau/16-math.pi/2)))
+PY
+rg -n '_limb_order|def reach_up' ../ifn/{ifnlib,acting}.py" in /home/rasul/Desktop/Animations
+ succeeded in 4ms:
+0 (1388, 143)
+1 (1520, 160)
+2 (1639, 238)
+3 (1728, 366)
+4 (1773, 524)
+5 (1768, 689)
+6 (1712, 834)
+7 (1615, 939)
+8 (1492, 987)
+9 (1360, 970)
+10 (1241, 892)
+11 (1152, 764)
+12 (1107, 606)
+13 (1112, 441)
+14 (1168, 296)
+15 (1265, 191)
+../ifn/acting.py:246:def reach_up(d=1, emo="angry", height=-1.05):
+../ifn/ifnlib.py:454:        order = _limb_order(yaw)
+../ifn/ifnlib.py:492:        arms_behind = [_limb_order(yaw)[0]] if abs(math.sin(yaw)) > .12 else []
+../ifn/ifnlib.py:493:    if yaw is None and f > .3: arms_behind = ["r"]     # far arm = the facing-side one (see _limb_order)
+../ifn/ifnlib.py:676:def _limb_order(yaw):
+../ifn/ifnlib.py:888:        near, far = _limb_order(yaw)[::-1]
+
+codex
+The full-size render shows the shared cabin geometry and the wheel supports. It also exposed a ladder overlap with a lower gondola, so I’ll move the truck pivot and recheck the ladder path, Lily’s pose, and autoqa.
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path(\"longform25/luck/storyboard.py\")
+s=p.read_text().replace(\"((1720,94),(1625,150),(1632,171),(1549,174),\\n                   (1556,193),(rim_x,rim_y)),6\",\"((1720,72),(1625,107),(1632,115),(1519,122),\\n                   (1526,134),(rim_x,rim_y)),6\").replace(\"((1625,150),(1600,120),(1540,110)),2.5\",\"((1625,107),(1596,91),(1540,87)),2.5\").replace('grip(relaxed(0,\"scared\",look=(-.40,.62)),\\n                  l=(-.23,-.58),r=(.23,-.58))\\n        draw(ctx,\"LILY\",0,70','grip(relaxed(0,\"scared\",look=(-.32,.44),face_yaw=-.18),\\n                  l=(-.28,-.54),r=(.28,-.54))\\n        draw(ctx,\"LILY\",0,68').replace(\"1890,S.WHEEL_GROUND,.26\",\"1665,S.WHEEL_GROUND,.26\").replace(\"for x in (1730,1910):\",\"for x in (1455,1785):\").replace('scale=S.CABIN_HEIGHT/1.8/HEIGHT[\"FIREFIGHTER\"]','scale=.107').replace(\"CM.cam(1195,655,1.02)\",\"CM.cam(1195,651,1.02)\")
+p.write_text(s)
+PY
+cd longform25/luck && python3 - <<'PY'
+import storyboard as s
+s.QA.watch(s.I, heights=s.HEIGHT)
+im,h=s.panel(next(p for p in s.PANELS if p[0]=='c11'))
+print(h)
+im.resize((1280,720),s.Image.Resampling.LANCZOS).save('out/c11_big.jpg',quality=95)
+PY
+cd /home/rasul/Desktop/Animations/longform25/luck && python3 storyboard.py | tail -16" in /home/rasul/Desktop/Animations
+ succeeded in 3671ms:
+[]
+c01: 0 autoqa hits
+c02: 0 autoqa hits
+c03: 0 autoqa hits
+c04: 0 autoqa hits
+c05: 0 autoqa hits
+c06: 0 autoqa hits
+c07: 0 autoqa hits
+c08: 0 autoqa hits
+c09: 0 autoqa hits
+c10: 0 autoqa hits
+c11: 0 autoqa hits
+c12: 0 autoqa hits
+c13: 0 autoqa hits
+Storyboard (1584, 1714), 13 panels, 0 autoqa issues
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('longform25/luck/storyboard.py')
+s=p.read_text().replace('((1720,72),(1625,107),(1632,115),(1519,122),\\n                   (1526,134),(rim_x,rim_y)),6','((1710,69),(1630,103),(1638,121),(1538,122),\\n                   (1548,134),(1471,127),(rim_x,rim_y)),6').replace('((1625,107),(1596,91),(1540,87)),2.5','((1630,103),(1596,91),(1540,87)),2.5').replace('1665,S.WHEEL_GROUND,.26','1647,1152,.21').replace('925,1166','925,1154').replace('1192,1166','1192,1154').replace('CM.cam(1195,651,1.02)','CM.cam(1195,637,1.02)')
+p.write_text(s)
+PY
+cd longform25/luck && python3 storyboard.py && python3 - <<'PY'
+import math
+from PIL import Image
+import storyboard as s
+s.QA.watch(s.I, heights=s.HEIGHT)
+im,hits=s.panel(next(p for p in s.PANELS if p[0]=='c11'))
+assert not hits,hits
+im.resize((1280,720),Image.Resampling.LANCZOS).save('out/c11_big.jpg',quality=95)
+for path, size in [('out/c11_big.jpg',(1280,720)),('out/storyboard.jpg',(1584,1714))]:
+    with Image.open(path) as image:
+        assert image.size==size
+        image.verify()
+pin=s.S.wheel_point(-math.pi/2)
+lowest=max(s.S.wheel_point(i*math.tau/16-math.pi/2)[1]+s.S.CABIN_HEIGHT for i in range(16))
+print(f'Cabin height {s.S.CABIN_HEIGHT}; top pivot {pin}; clearance to platform {1081-lowest:.1f} world units')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 3649ms:
+c01: 0 autoqa hits
+c02: 0 autoqa hits
+c03: 0 autoqa hits
+c04: 0 autoqa hits
+c05: 0 autoqa hits
+c06: 0 autoqa hits
+c07: 0 autoqa hits
+c08: 0 autoqa hits
+c09: 0 autoqa hits
+c10: 0 autoqa hits
+c11: 0 autoqa hits
+c12: 0 autoqa hits
+c13: 0 autoqa hits
+Storyboard (1584, 1714), 13 panels, 0 autoqa issues
+Cabin height 78; top pivot (1388.2055290528124, 143.16788555243818); clearance to platform 16.2 world units
+
+exec
+/bin/bash -lc "cd longform25/luck && python3 - <<'PY'
+import base64, io
+import storyboard as s
+s.QA.watch(s.I, heights=s.HEIGHT)
+sf=s.I.surf(1000,540)
+c=s.cairo.Context(sf)
+s.box(c,0,0,1000,540,\"8c7e93\")
+for x,d in ((250,-1),(750,1)):
+    s.QA.begin(f'lily-facing-{d}',wide=True)
+    p=s.grip(s.relaxed(d,\"scared\",look=(d*.32,.44),face_yaw=d*.18),
+             l=(-.28,-.54),r=(.28,-.54))
+    s.draw(c,\"LILY\",x,476,p,scale=380/s.HEIGHT[\"LILY\"])
+    assert not s.QA.end()
+buf=io.BytesIO()
+s.I.to_pil(sf).convert('RGB').save(buf,format='JPEG')
+print(base64.b64encode(buf.getvalue()).decode())
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 32ms:
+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KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCC7/AOPSX/doou/+PSX/AHaKaEwtP+PSL/dqeoLT/j0i/wB2p6QwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAgu/+PSX/doou/8Aj0l/3aKaEwtP+PSL/dqeoLT/AI9Iv92p6QwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAgu/+PSX/AHaKLv8A49Jf92imhMLT/j0i/wB2p6gtP+PSL/dqekMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAILv/AI9Jf92ii7/49Jf92imhMLT/AI9Iv92p6gtP+PSL/dqekMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoorB1jXHgma0stvmj/WSEZCewHc1MpKKuykm3ZG9RXASNLM26a4mkb1ZzU1ve3tkwa3uXIH/LOQllP59PwrFYmN9jT2LO5oqjpepR6nbF1GyRDiSM9VP+FXq3TTV0ZNWCiqz6jYxMVkvLdGHZpVB/nTf7V07/n/ALX/AL/L/jRdAW6KZFNFOu6KVJF9UYEU+mIKK5fU9fmmlaCwfZEpw02Mlj/s+3vWOwd23STTO395pDmsJV4xdkaxpNq56BRXFWmq31gwKytPEOsUpzx7HqK66zu4r61S4hOUbseoPcGrhUU9iZQcdyeiiitCAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiioLy7isbV7iY4Rew6k9gKNhk9FcVd6rfXzEtK0ER6RRHHHuepqoodG3RzTI395ZCDXO8RFPQ1VFnoFFcvpmvzQypBfuHiY4WbGCp/2vb3rqK2hNTV0Zyi4uzCimSzRQLullSNfV2AFV/wC1dO/5/wC1/wC/y/41VxFuiqyajYyttjvLd2PZZVJ/nVmgAoqjqmpx6ZbB2G+RziOMHlj/AIVylxe3t6xa4uXAP/LOM7VH5dfxrOdWMCowcjuaK4CNpYW3Q3E0bequa6HR9ceeZbS92+af9XIBgP7EdjUwrxk7DlTcdTeooorYzCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAgu/+PSX/AHaKLv8A49Jf92imhMLT/j0i/wB2p6gtP+PSL/dqekMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKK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XWVZZz6yyMf06VbhsrW3/ANTbxJ7qgBqeitlFLZHJKcpbsKKKKZAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFQTWVrcf663if3ZATU9FA07Ga2h2XWJZYD6xSEfp0qNtIuF/1OoyY9JUDfqMVrUVDpQe6NYYirD4ZM517iS1by7+Pym6CQAmNvoe30NNe9tQuTcRY9nBroyAwIIBB7GoltLZG3LbxK3qEANYPCq+jO6GaTUbSV2czOs91BuSNo7UkBpGGC+T0A9PetCFQqhVGABgCr2r/wDHgf8AfX+dUo6wrQUHZHbg60q0XORajq1HVRSFBJ6CkN6Rwij6msTuLxqNqoNdTN/Hj6CmedIf42/OgaZeao26VV82T++aXz374NKxSkOeoHqXfu7VE9NEyKssiwyRyMDtVsnAycYq4lzBMu6KZGHs1R23/IRtv98/yNa02l2E775bOFmPUlBk10U6PPG9zzMRi/YVOW1zFmvYlcRxkzTH7scfzMf8Kmj0rUplDSzwW+edqIXI9iScVswWtvartggjiB67FAzU1bww8VvqcNXMKk/h0MdfD8Z5nvLmU9wGCD8gKsRaHpsRyLONj6yfP/PNaFFbKEVsjklVnL4mNSNIl2xoqL6KMCnUUVRAUUUUCCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAgu/+PSX/AHaKLv8A49Jf92imhMLT/j0i/wB2p6gtP+PSL/dqekMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAwpv8AkI3X+8P5Cp46hn/5Cd19V/8AQRU0deXU+Nn0+G/gx9AuR91vwqvVudcwE+hzVSoOgKKKKBhRRSqMsKAHP0qu9WHqu9CJkaukf8g5P95v5mr1UdI/5Bsf1b/0I1er1afwo+WrfxJerCiiiqMgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCjq//ACD2/wB5f5iqUdXdX/5Bsn1X/wBCFUo64cV8R7mWfw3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FABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVleJV3eG74f8ATPP5EVq1na+u7w/qA/6YOf0oBnEyHIzVKWrZOYlP+yKqS1RiU5fuN9K9U0lt2jWLetvGf/HRXlknQ16doLbvD+nn/p3QfpUsuBneMVzptq/926T9Qw/rXKS12Hi5c6BI/wDzzljb/wAeA/rXHy0IJblKTrUSP5dxDJ/ckVvyIqWTrVWb/Vt9KbJR7JRTIX8yCOT+8oP5in0jUKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAgu/+PSX/doou/8Aj0l/3aKaEwtP+PSL/dqeoLT/AI9Iv92p6QwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCnqz+Vo19J/dt5D/46a87QbbaIeiAfpXd+JX8vw5fn1iK/nx/WuIcYUD0FBEinLVZ+9WZaqy8Kx9qZJ6X4XTy/DViPWPd+ZJ/rTvErbfDl8f8Apnj8zU+ip5eh2Cdxbx5+u0VV8VHHhu89wg/NwKXQ16HHyDAxVKWrsveqUtUYlSX7jfSvVNIXbotivpbxj/x0V5XN/q2+hr1iwXbp9svpEo/QVLLgWKKKKCwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKp6uu7Rb9fW3kH/jpq5Ve/Xdp1yvrEw/Q0AeeKc20R9UH8qrS1PCc2cP/XNf5VBLVIxKj16V4abd4csT/wBMsfrXmr16N4TO7wxZH2YfkxpMuA7xOm/w3fD0QN+RB/pXESHIzXoGtR+bod+nc28mPrtNeeA7oIz6qD+lIJlaTrVaXlG+lWZOtV36GmyT1bSX83RrGT+9bxn/AMdFXKyvDT+Z4bsG9Igv5cf0rVpGqCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAILv/j0l/wB2ii7/AOPSX/dopoTC0/49Iv8AdqeoLT/j0i/3anpDCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAMTxa2PDs693eNf8Ax8Vx8tdV4wbGl26/37pB/M/0rlZaERLcpS1UmOI2+lW5arlPMkSP++6r+ZpvYk9btk8q1hj/ALqKv5CsnxYf+KflX+9JGP8Ax8Vt1heLT/xJ0X+9cRj9aRq9jlJe9Upauy96pS1RiU5/9W30r16FdsEa+igfpXkUw3Lt9SBXsFSaQCiiigoKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACmTLugkX1Uj9KfRQB5hbHNjD/uCopalthiyjHoCP1qKWqRiVHr0Lwc2fDNuP7rOP/HzXnr133gts+HlH92Vx+tJlw3Ny5TzbWaP+8jL+YrzCA5s4T/sAV6pXlka7IfL/ALjMv5EikOZBJ1qu1WJOtV2pkHovg593hm2HdGdf/HjW7XNeBn3aDIv9y4cfoD/WulpI1WwUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBBd/8AHpL/ALtFF3/x6S/7tFNCYWn/AB6Rf7tT1Baf8ekX+7U9IYUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBz3jBc6XbN/cukP5gj+tcrLXX+LVz4emf8A55yRt/4+P8a5CWhES3KUtV9/lyxyf3HVvyNWJaqT8xt9Kb2JPY6wfFo/4k8bf3biM/rW1bv5ttFJ/eQN+YrI8WD/AIp+Vv7skZ/8fFI1exyUveqUtXZe9UpaoxKkp2jd6EH9a9grx6f/AFbfSvXoW3Qxt6qD+lSaQH0UUUFBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUyZtsMjeik/pQB5nbHNnGfXJ/Wopalthixh/3BUUtUjEqPXe+Chjw+D6zOf1rgnr0HwcuPDVuf7zOf/HjSZcNzeryxG8yIyf33ZvzY16fcP5VtLJ/dQt+Qry+AbbOIf7INIcyGTrVdqsSdartTIO88DJt0KRv79w5/QD+ldNWD4OTb4Ztm/vs7f8AjxH9K3qSNVsFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAQXf8Ax6S/7tFF3/x6S/7tFNCYWn/HpF/u1PUFp/x6Rf7tT0hhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAGV4mTf4bvh6R7vyIP9K4iQ5GfUV3+rp5ui3yf3reQf+OmvPVO63jb1QH9KCJFaWqsvKt9KtS1WfvTJPVNHfzdEsH9bePP/fIqp4qGfDd37bD+Tqad4YfzPDVifSPb+RI/pS+JV3eG74f9M8/kRSNehxkveqUtXZDkZqlLVGJUm/1bfSvWLFt2n2zesSn9BXk8v3G+leqaS27RrFvW3jP/AI6KllwLlFFFBYUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFV75tun3LekTH9DViqerNt0a+b0t5D/46aAPPoRizh/65r/KoJasoMW0Q9EH8qrS1SMSo9ei+E12+GLIezH83NedPXpXhldvhuxH/AEzz+ppMuBY1l/K0S/f0t5Mf98mvO1G23jHooH6V3fid9nhu+PrHt/Mgf1rh5BgYpBMpydarv3qxJ1qtLwjfSmyT03wynl+G7BfWLd+Zz/WtaqWkJ5Wi2Kf3beMf+OirtI1QUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBBd/8ekv+7RRd/wDHpL/u0U0Jhaf8ekX+7U9QWn/HpF/u1PSGFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUARzp5tvJH/eUr+YrzC3ObKE/7IFep15ci7I2j/uO6/kxoJmQS1WarMtVmpkHoXg193hqBf7juv/jxP9ava+u7w/qA/wCmDn8hWT4Ffdocq/3Lhh+in+tberru0W/X1t5B/wCOmkaLY4EnMSn/AGRVSWrKnNtGfVB/Kq0tUjIqyfdNenaC27w/p5/6d0H6V5i9eleGm3eHLA/9MsfrUsuBq0UUUFhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVna823w/qB/6d3H6Vo1leJW2+HL4/wDTLH5mgGcWRiJR/siqktXZBgY9qpS1RiVJOhr07QF2+H9PH/TBD+leYS/cb6V6ppC7dFsF9LeMf+OipZcDP8XNjw/Kn/PSSNf/AB8H+lcdLXV+MWxplqn966QfkCf6VyktCCW5Sk61Vm/1bfSrUnWoVTzJ4o/78ir+ZFNko9cgTyreOP8AuqF/IVJRRSNQooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCC7/49Jf92ii7/wCPSX/dopoTC0/49Iv92p6gtP8Aj0i/3anpDCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiikzQAtFJmkzQMdRTN1NiFxeXYs7GAz3BGSM4VB6sewoES5rzS5XZf36dlupMfTdn+te02ngd5FDanqkme8VoAij/gRyT+lXk8A+F1JL2DSuTlned8k+pwRU86JlqfPctVmr6JuPh34WnXAsWi90mY/wDoRNclrfwfiMbSaReksORFPwT+I4/QUc6Iscr4Ck/0S+j9JQ35j/61dNfjdp1yvrEw/Q1znhjTbzRtR1O0vYWikXy+GGP71dhpmi6l4iVvsSJFZnKtdTZ2nsdgHLfXpTvoaLY8thObOH/rmv8AKoJa94034TaBaQot1Nc3TKAPvBF/Ic/rWsPh34RC4Okg+5nk/wDiqXtEZ2Pmd69F8KNu8M2XsGH5Ma9DvvhT4Wu0IihntmPQxybsf99Zrn7nwVqHhey22YF/p8WT+7BEqAkk5XnI57H8KOZMqOhWzRUMcySxrIjBlYZBFP3VRoPopmaXNADqKTNLmgQUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRmgAopM0maAHUUzNG6gY/NY3ilseG7z3Cj83ArTkmSKNpHYKqjJJq/a+C9R8T2eLvFhp8hVgZATK4BBBC8YHHc/hSbsJnl8tUpa+gLT4X+GrdR563N03cyS7R/47irp+HfhErj+yR9fPk/8AiqXtEZWPmab/AFbfQ16vYDbp9svpEo/QV1Op/CDw5exsLZ7i1c9MEOv5df1rD1PRdS8Oqn21ElsxhVuoc7R2G8Hlf5U+ZMuOhyfjB8/2dH6ys35Kf8a5qWun16yutT1fTLe0haVyJMKozydv/wBeuo0n4Uq6LJq97tJ5MUHJH1Y8foaOZIUtzyOTrTtOTzNZsE9bmPP03CvoCD4d+FoVw1i0p9XmYf8AoJFPfwB4WJDR6eYnByHSZ8g+oyTSc0JI5TNFb134HeNS2mapJkdIrsB1P/Ahgj9a52UXFndmzvoDBcAZAJyrj1U9xTUkzRMkopm6lzTGOopM0ZoELRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBBd/wDHpL/u0UXf/HpL/u0U0Jhaf8ekX+7U9QWn/HpF/u1PSGFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUmaKSgYZpM0UlAATTc0jE1EzGgCRnABNdT4QSKLw/FNE6Ga4Jkmccktnp+A4xXHMxquEMUplgklgkPVoXKE/lUyVxNXPVvOk/56j/vmjzpP+eo/75rzFdY1iHiPU5iP9tFf+Yp//CR62v8Ay+ofrAtRysmzPS/Ok/56j/vmjzpP+eo/75rzFvEuuf8AP6g+kK1Vl1zWJhiTUp/+AYT+Qo5WFmdb4ytba5m0t5Z1illuVtpHyFJibrn2H9a7eNTBEkVs8cUCKFRFThQB9a8LdjI5eTdK56tISxP4mp7XUr+yAW0vbqBR/Akh2/l0p2Cx7hvuP+fhf+/f/wBejfcf8/C/9+//AK9eQx+LfECDA1IsP9uFD/Spx4x8QH/l8i/78LS5WFmer77j/n4X/v3/APXo33Gf9ev/AHx/9evJ28V+IH/5iQX/AHYE/qKrTanqd2CLjU7t1PVRJsB/BcUcrCzNXXIrey8T30FsV8lwsxRDwjtncPbkZx71WDj1rNiRYl2ooUe1TqxrRFIuhvelzVZWNSKxpjJs0uaaDS0APzRSUtAC0UUUCCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKSlpKADNNzS02gYZpM0E1EzGgCQt700uPWoWY1EzGgDU0OK3vfFFjBclfKQNMEc8SOMbR78nOPavTN9xn/Xr/wB8f/XrxiVFlXa6hh71NDqep2gAt9Tu0UdFMm8D8GzUNXJaPYd9x/z8L/37/wDr0b7j/n4X/v3/APXrydfFfiBP+YkG/wB6BP6ClPjHxAP+XyL/AL8LU8rFZnq++4/5+F/79/8A16ZIpnieK6eOWB1KujJwwI+teSSeLfEDjB1IqP8AYhQf0rNutSv70Fbu9up1P8DyHb+XSjlCx23g21traXVJIp1lliuWto5MhiIl6Y9j/Sur86T/AJ6j/vmvF0YxuHj3ROOjRkqR+IrQi1zWIRiPUp/+B4f+YptBY9Y86T/nqP8AvmjzpP8AnqP++a8xXxLrn/P6h+sK0/8A4SPW2/5fUH0gWlysLM9L86T/AJ6j/vmsHxekUvh+WaV0E1uRJC54IbPT8RxiuPbWNYm4k1OYD/YRU/kKrlDLIJZ5JZ5B0aZy5H501FhZmgrggGnZqqrGpFY1oWWM0uajUmn0AOzS5ptLQA6ikpaBBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAQXf8Ax6S/7tFF3/x6S/7tFNCYWn/HpF/u1PUFp/x6Rf7tT0hhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFJilooAbikxT6TFAyMrmmGPNT4pMUAVjFUZhNXNtJtoAomA+lMNufStHbSbaAMw2/tTTbe1amwelGwelKwGT9l9qPsvtWrsHpRsHpRYDLFr7U4W3tWnsHpRsHpRYDOFv7U8QH0q/t9qNtFgKggNPENWdtLtpgQiKnhAKfilxQA0ClxTsUuKAExRS0UCCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACkpaKAExTcU+jFAyMimlAalxSYoAgMVRmGrWKNtAFIwGozAfStDbSbaAM02/tTTbe1am32pNg9KVgMo2vtSfZfatbYPSk2D0osBlfZfanC29q09g9KXYPSiwGaLf2p4tz6Vf2D0pdtFgKQgPpTxCat7aNtMCARU8R4qXbS4oAYFxTsU7FGKAExS4paKACiiigQUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAEF3/wAekv8Au0UXf/HpL/u0U0Jhaf8AHpF/u1PUFp/x6Rf7tT0hhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFGKKKADFJilooGJijFLRQAmKMUtFAhMUYpaKBiYoxS0UCDFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAYpMUtFACYoxS0UDExRilooEJijFLRQAmKMUtFABijFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAEF3/wAekv8Au0UXf/HpL/u0U0Jhaf8AHpF/u1PUFp/x6Rf7tT0hhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBBd/wDHpL/u0UXf/HpL/u0U0JiWTBrSPHYYqxXHeGtVu7jR4p5HHmHKtgcHHGfrWz/aNx6r+VIEzYorH/tG49V/Kj+0bj1X8qdh3Niisf8AtG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/wC0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/ALRuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf8AtG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/wC0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/ALRuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf8AtG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/wC0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/ALRuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf8AtG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/wC0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/ALRuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf8AtG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/wC0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/ALRuPVfyo/tG49V/KiwXNiisf+0bj1X8qP7RuPVfyosFzYorH/tG49V/Kj+0bj1X8qLBc2KKx/7RuPVfyo/tG49V/KiwXNC9YLaSZ7jFFcr4m1W7t9HlnjceYMKuR0zxn60VLkkS2f/Z
+
+exec
+/bin/bash -lc "cd longform25/luck && cat > out/report_sbfix2.txt <<'EOF'
+sbfix2 — c11 Ferris wheel correction
+
+Changed lsets.py (fair set, wheel supports and loading area, shared gondola
+geometry, crowd and barriers) and storyboard.py (c11 staging and camera).
+Re-rendered out/c11_big.jpg at 1280 × 720 and out/storyboard.jpg at 1584 × 1714.
+
+Commands run
+- python3 storyboard.py rebuilt the 13-panel sheet and ran autoqa.
+- python3 with an inline storyboard.panel script rendered c11, ran its autoqa,
+  checked both JPEGs with Pillow, and measured the wheel and platform clearance.
+- python3 with an inline Cairo pose check rendered Lily's rail pose at 380 px
+  on both facings and ran autoqa on each.
+
+Checks
+- Autoqa reported 0 hits on every panel and on both Lily pose checks.
+- Inspected the 1280 × 720 c11 render and both enlarged Lily poses. All 16
+  gondolas share the 78-unit shell. Lily's pivot is on the top rim, and her
+  nominal standing height is 45% of the gondola height. The lowest cabin has
+  16.2 world units of clearance above the loading deck.
+- Checked the two support towers, loading ramp and booth, crowd behind
+  barriers, 7° wheel tilt, broken spoke, sparks, and lightning at the top pin.
+  Checked the truck-mounted ladder and its 93-unit (~3 m) gap to Lily's rail.
+- Checked the flat clover paper and its trail from Jay's raised hand, Ben
+  crying in his self-hug, Jay's cast, both firefighters, rain, and LIVE 00:08.
+
+Visual limit
+- Lily's face and hands are small at final size. The wide keyframe includes
+  the 35 m wheel at scale, its base, and the foreground action. The swung
+  gondolas are shown as tilted poses in this still.
+EOF
+touch out/.sbfix2_done" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+Corrected c11 in [lsets.py](/home/rasul/Desktop/Animations/longform25/luck/lsets.py) and [storyboard.py](/home/rasul/Desktop/Animations/longform25/luck/storyboard.py). Lily’s gondola now matches the other 15 and hangs from the top rim. The tilted wheel has A-frame supports, a loading platform, and a broken spoke. The truck-mounted ladder aims at Lily’s rail and stops about 3 m short.
+
+Ran `python3 storyboard.py` and separate Python checks for the full-size render and Lily’s pose in both facings. AutoQA reported 0 hits across all 13 panels. I inspected c11 at 1280×720. Lily’s face and hands remain small in the wide framing.
+
+Re-rendered [c11_big.jpg](/home/rasul/Desktop/Animations/longform25/luck/out/c11_big.jpg) and [storyboard.jpg](/home/rasul/Desktop/Animations/longform25/luck/out/storyboard.jpg), wrote [report_sbfix2.txt](/home/rasul/Desktop/Animations/longform25/luck/out/report_sbfix2.txt), and touched [.sbfix2_done](/home/rasul/Desktop/Animations/longform25/luck/out/.sbfix2_done) last.
+tokens used
+53.362
+Corrected c11 in [lsets.py](/home/rasul/Desktop/Animations/longform25/luck/lsets.py) and [storyboard.py](/home/rasul/Desktop/Animations/longform25/luck/storyboard.py). Lily’s gondola now matches the other 15 and hangs from the top rim. The tilted wheel has A-frame supports, a loading platform, and a broken spoke. The truck-mounted ladder aims at Lily’s rail and stops about 3 m short.
+
+Ran `python3 storyboard.py` and separate Python checks for the full-size render and Lily’s pose in both facings. AutoQA reported 0 hits across all 13 panels. I inspected c11 at 1280×720. Lily’s face and hands remain small in the wide framing.
+
+Re-rendered [c11_big.jpg](/home/rasul/Desktop/Animations/longform25/luck/out/c11_big.jpg) and [storyboard.jpg](/home/rasul/Desktop/Animations/longform25/luck/out/storyboard.jpg), wrote [report_sbfix2.txt](/home/rasul/Desktop/Animations/longform25/luck/out/report_sbfix2.txt), and touched [.sbfix2_done](/home/rasul/Desktop/Animations/longform25/luck/out/.sbfix2_done) last.

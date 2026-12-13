@@ -6,7 +6,7 @@
 - [Low-poly premium style](lowpoly-premium-style.md) — 3D low-poly = smooth premium (golden light, soft shadows, detailed props, bloom+fog, floating diorama); NO pixel filter (pixel only for 2D)
 - [Pixel calm-music format](pixel-calm-music-format.md) — approved main format: detailed 2D pixel, shareable random fact, ~18 s, calm melody + SFX, 'send this to X'
 - [GitHub sync](github-sync.md) — after changing rules/skills/notes/sources in Animations run tools/sync_github.sh; repo holds only video-making essentials
-- [Channel name](channel-name.md) — IG, YouTube, TikTok are all whatif.lab_daily (was pixel_fact.8bit / LiminalART); watermark @whatif.lab_daily
+- [Channel name](channel-name.md) — long videos: WhatIfVille (since 2026-12-13); Shorts/old: whatif.lab_daily
 - [Bədən Bələdçisi channel](beden-beledcisi-channel.md) — IG channel for Alviora value-first health videos (Azerbaijani, DİZ comment CTA); render with systemd-inhibit
 - [Outliers + captions](outliers-and-captions.md) — pick topics via topic-research/outliers.py; word-by-word captions (tools/captions) on every narrated line
 - [Long-form cartoon format](longform-cartoon-format.md) — ~7–8 min 16:9 YouTube what-ifs, cinematic 2D like the Ifverse reference, own characters; 3–5 h per video OK
@@ -73,5 +73,7 @@
 - [Owner error list (youtuber)](owner-error-list-youtuber.md) — v1 rejected: flat empty first 60 s, hair horns, floating beard, motion bugs (finish line moves with karts, heads detach, paper text slides); QA motion strips, show 60 s first
 - [Colab render](colab-render.md) — 3D EEVEE on free Colab T4 works: 0.5 s/frame (10x); rclone gdrive:, render3d.ipynb link, owner clicks Tümünü çalıştır
 - [Hybrid 2D/3D look](hybrid-2d3d-test.md) — APPROVED 2026-12-12: 3D Blender sets (Colab) + 2D IFN cast billboards; pipeline longform3d/hybrid
-- [Backpack long video](backpack-project.md) — hybrid film FINISHED 2026-12-13 (6:44 + Short), package YouTube_uzun_videolar/backpack; SFX synthetic (no freesound key)
+- [Backpack long video](backpack-project.md) — hybrid film FINISHED 2026-12-13 (6:44 + Short), package YouTube_uzun_videolar/backpack; SFX synthetic; Freesound key saved 2026-12-13 (~/.config/freesound_key, works)
 - [Owner away = autonomous](owner-away-autonomy.md) — "sual vermə, özün gör": no questions, fix + continue, log decisions in NOTES
+- [Luck long video](luck-project.md) — FINISHED 2026-12-13 (8:18 + Except Ben Short), package YouTube_uzun_videolar/luck, real Freesound SFX
+- [Except Ben Shorts](except-ben-shorts.md) — since 2026-12-13 every Short opens 'In this town, everybody… Except Ben.' and closes with it

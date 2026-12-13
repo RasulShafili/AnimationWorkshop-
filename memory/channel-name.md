@@ -14,3 +14,5 @@ channel IDs are unchanged. The same day the user also renamed YouTube (was "Limi
 
 **2026-11-12:** the user said that in the Animations / video chat everything is for whatif.lab_daily, and nothing from
 here may be posted to the other channel ([[beden-beledcisi-channel]]). Ask nothing about channels here.
+
+2026-12-13: owner confirms the long-video channel is now named **WhatIfVille** (@WhatIfVille); whatif.lab_daily keeps Shorts.

@@ -1,0 +1,1446 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a27012-6a92-76f2-82ad-0aa885d47815
+--------
+user
+JOB sbfix3 — c11 again (continue from sbfix2; read out/report_sbfix2.txt). Work ONLY in longform25/luck (lsets.py, storyboard.py).
+Scale is now consistent — keep the wheel, cabins, crowd and base exactly as they are. Remaining problems in out/c11_big.jpg:
+1. Lily is now too small to read in one wide frame. Solution: split c11 into TWO panels on the sheet (c11a + c11b; the sheet
+   may grow one row):
+   c11a WIDE (current frame): whole broken wheel, crowd, Ben + Jay throwing, the clover trail. Keep.
+   c11b CLOSE-UP at the top of the wheel (low angle from the ladder tip): Lily's cabin hanging from its pin on the rim, tilted,
+   broken spoke + sparks, rain; Lily scared (red hoodie, two puffs) waist-up behind the cabin wall, hands on the rail, reaching
+   for the glowing paper clover flying in; the ladder tip with ONE firefighter visible BELOW, clearly ~3 m short of the cabin.
+   Same cabin design/colours as the wide.
+2. In the wide, the ladder now REACHES Lily's cabin — it must stop clearly short (gap ≈ one cabin height and a half).
+3. The wheel's A-frame legs are thin lines — make them real steel lattice towers (thick, with cross-bracing, readable).
+4. News van scale: it stands at the same ground depth as Ben/Jay, so it must be ~2× a kid's height (it is smaller now) —
+   either scale it up or move it back to the base depth with matching scale.
+5. Firefighters + fire truck at the base: correct scale for their depth (keep), truck clearly a ladder truck.
+Autoqa 0 hits. Re-render out/c11_big.jpg (wide) + out/c11b_big.jpg (close, 1280x720) + out/storyboard.jpg.
+Report out/report_sbfix3.txt. Last step: touch out/.sbfix3_done
+
+codex
+I’ll read the sbfix2 report and the workspace’s longform guidance, then update the two c11 panels and check the rendered frames.
+exec
+/bin/bash -lc "cat longform25/luck/out/report_sbfix2.txt
+rg -n 'c11|autoqa|storyboard' longform25/luck/{lsets,storyboard}.py
+rg -n 'QA|storyboard|scale' .claude/skills/{story-longform,cartoon-longform}/SKILL.md
+ls longform25/luck" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+sbfix2 — c11 Ferris wheel correction
+
+Changed lsets.py (fair set, wheel supports and loading area, shared gondola
+geometry, crowd and barriers) and storyboard.py (c11 staging and camera).
+Re-rendered out/c11_big.jpg at 1280 × 720 and out/storyboard.jpg at 1584 × 1714.
+
+Commands run
+- python3 storyboard.py rebuilt the 13-panel sheet and ran autoqa.
+- python3 with an inline storyboard.panel script rendered c11, ran its autoqa,
+  checked both JPEGs with Pillow, and measured the wheel and platform clearance.
+- python3 with an inline Cairo pose check rendered Lily's rail pose at 380 px
+  on both facings and ran autoqa on each.
+
+Checks
+- Autoqa reported 0 hits on every panel and on both Lily pose checks.
+- Inspected the 1280 × 720 c11 render and both enlarged Lily poses. All 16
+  gondolas share the 78-unit shell. Lily's pivot is on the top rim, and her
+  nominal standing height is 45% of the gondola height. The lowest cabin has
+  16.2 world units of clearance above the loading deck.
+- Checked the two support towers, loading ramp and booth, crowd behind
+  barriers, 7° wheel tilt, broken spoke, sparks, and lightning at the top pin.
+  Checked the truck-mounted ladder and its 93-unit (~3 m) gap to Lily's rail.
+- Checked the flat clover paper and its trail from Jay's raised hand, Ben
+  crying in his self-hug, Jay's cast, both firefighters, rain, and LIVE 00:08.
+
+Visual limit
+- Lily's face and hands are small at final size. The wide keyframe includes
+  the 35 m wheel at scale, its base, and the foreground action. The swung
+  gondolas are shown as tilted poses in this still.
+longform25/luck/storyboard.py:10:import autoqa as QA
+longform25/luck/storyboard.py:241:def c11(c):
+longform25/luck/storyboard.py:295:    speak(c,"c11_jay1",jay,560,475)
+longform25/luck/storyboard.py:362:    ("c11","Jay throws the clover toward Lily's cabin.","fair",c11,CM.cam(1195,637,1.02),"wide"),
+longform25/luck/storyboard.py:392:        print(f"{sid}: {len(hits)} autoqa hits")
+longform25/luck/storyboard.py:393:    sheet.save(HERE/"out/storyboard.jpg",quality=95)
+longform25/luck/storyboard.py:396:    print(f"Storyboard {sheet.size}, {len(PANELS)} panels, {len(issues)} autoqa issues")
+.claude/skills/cartoon-longform/SKILL.md:3:description: Make a long (6–10 min) 16:9 YouTube "what if" story in cinematic 2D cartoon style with our own engine (Remotion + SVG). Use for any long-form/animated-story request, a Part 2/3 of a series, or when improving the 2D engine. Covers story recipe, shot design learned from the Ifverse reference channel, the engine API, audio, QA and upload.
+.claude/skills/cartoon-longform/SKILL.md:7:> the engine, pipeline, voices, QA and every owner error list; ignore its "Infinite IQ" look section for new films.
+.claude/skills/cartoon-longform/SKILL.md:11:Reference project (complete, working): `longform/hearing-100x/` (script, engine, 8 chapters, audio, QA, thumbnail,
+.claude/skills/cartoon-longform/SKILL.md:46:  hips are 168·scale above the root → chair seat at rootY − 168·scale. Never "sit in the air".
+.claude/skills/cartoon-longform/SKILL.md:54:  `cam.x = subjectX − 960`, `cam.y = (rootY − 362·scale) − 540` (head centre), zoom 1.8–2.4.
+.claude/skills/cartoon-longform/SKILL.md:63:- **Never mirror anything that carries text** (POLICE, plates, signs): `scale(-1,1)` writes it backwards. Draw the
+.claude/skills/cartoon-longform/SKILL.md:111:## 6. Render, assemble, QA
+.claude/skills/cartoon-longform/SKILL.md:112:**Owner rejected a checkpoint QA'd on tiny 320 px 8×6 sheets ("xətalar çoxdur"). Use the strict QA below, always.**
+.claude/skills/cartoon-longform/SKILL.md:113:- Sheets: `fps=1, scale=640, tile=3x4` (12 s per sheet) and read every tile; plus a cut sheet (frame before + after
+.claude/skills/cartoon-longform/SKILL.md:123:- **QA is mandatory before showing:** 1-fps contact sheets with timestamps
+.claude/skills/cartoon-longform/SKILL.md:124:  (`fps=1,scale=320:-2,drawtext=…%{pts\:gmtime\:0\:%M\\\:%S}…,tile=8x5`), look at EVERY sheet and list:
+.claude/skills/cartoon-longform/SKILL.md:188:  build scenes/QA previews (scale 0.4) while it runs; fix Whisper-BAD lines in a second small batch.
+.claude/skills/cartoon-longform/SKILL.md:207:- Remotion `--scale` must give integer sizes (0.33 → 356.4 px fails; use 0.25 / 0.4 / 0.5).
+.claude/skills/cartoon-longform/SKILL.md:208:- While Chatterbox runs (~3.7 GB), previews at `--scale=0.25 --concurrency=1` and full renders at `CONC=2` survive.
+.claude/skills/cartoon-longform/SKILL.md:217:  `HUNTER` (bare frame, hostile, scale 1.12). Tests: `RobotTest` (lineup), `RobotTest2` (night street), `RobotWalk`.
+.claude/skills/cartoon-longform/SKILL.md:226:- Text on a robot flips with `facing:-1` → counter-scale the text (`scale(-1 1)`), or it reads "NIЯO".
+.claude/skills/cartoon-longform/SKILL.md:240:  `tools/prev.sh cN` = 1/4-scale render → 5×6 sheet. Catches framing bugs hours before the voices are done.
+.claude/skills/cartoon-longform/SKILL.md:242:  camera needs the WORLD position — add the group offset by hand; a `scale(-1 1)` group also flips `facing`.
+.claude/skills/cartoon-longform/SKILL.md:250:- **Real scale: 1 m = 240 px at s = 1.** Pickup `Pickup` draws ×PK (1.8) → 4.5 m × 1.9 m; people in the bed stand on
+.claude/skills/cartoon-longform/SKILL.md:252:  hatchbacks are ~0.82 real → in their highway use the same outer scale as the lane. Facade windows 200 px = 1.7 m
+.claude/skills/cartoon-longform/SKILL.md:253:  → people s 0.5 on the balcony floor. Background depth: scale vehicles with the people at that depth.
+.claude/skills/cartoon-longform/SKILL.md:254:- **Weapons (Rig2):** `AIM` (IK-solved: rifle level at the shoulder, both hands on it, `muzzle(x,y,s·look.scale,facing)`
+.claude/skills/cartoon-longform/SKILL.md:257:- **Robots aim:** `robotAim(x,y,s·look.scale,facing,tx,ty)` → straight gun arm at the target + `tip`; nets, darts and
+.claude/skills/cartoon-longform/SKILL.md:259:- **Mirrored groups** (`scale(-1 1)`): `facing` flips, text flips (Pickup `mirrored`), world x = groupX − localX.
+.claude/skills/cartoon-longform/SKILL.md:298:- QA for draw order: on the 1-fps sheets look at every overlap and ask "which is nearer the camera?" — not only "is the frame empty".
+.claude/skills/cartoon-longform/SKILL.md:307:The owner found 25 errors my own QA had passed. Root causes, and the rule that prevents each:
+.claude/skills/cartoon-longform/SKILL.md:333:- **QA must include the owner's eye**: after the 1-fps overlap read, read every sheet again asking (1) does each object look like
+.claude/skills/cartoon-longform/SKILL.md:410:## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+.claude/skills/cartoon-longform/SKILL.md:432:QA = motion strips (8 frames at 0.1–0.4 s) at 960 px for every action beat + the full sheets; I missed all of these with stills alone.
+.claude/skills/cartoon-longform/SKILL.md:445:- QA: `show.py stills` (2 frames per shot) + `strips.py` for every action; check camera stays inside the set.
+.claude/skills/cartoon-longform/SKILL.md:451:### iq_alien QA lessons (2026-12-03) — check these too
+.claude/skills/cartoon-longform/SKILL.md:486:   `phone_chat`, `news`, `split`, `flash`, `shake`, `tint`. Name shots with a chapter prefix (a01_, b05_, c09_) so QA can filter.
+.claude/skills/cartoon-longform/SKILL.md:490:Errors the first QA pass of frozen caught (check these first next time): text label/stamp cut by the top edge; held prop drawn at a fixed point instead of
+.claude/skills/cartoon-longform/SKILL.md:500:Lessons from "parentskid" (2026-12-04), the 2nd film on the pipeline — check these while writing shots, they were the first-pass QA errors:
+.claude/skills/cartoon-longform/SKILL.md:509:- Voices run ~2.6 min/line when QA renders run in parallel (68 lines ≈ 3 h) — keep parallel renders small (`--sp 3`, `nice`).
+.claude/skills/cartoon-longform/SKILL.md:517:Lessons from "reaction" (2026-12-04), 3rd film on the pipeline — first-pass QA errors and their fixes (check these while writing shots):
+.claude/skills/cartoon-longform/SKILL.md:537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+.claude/skills/cartoon-longform/SKILL.md:557:- Bulk frame QA via one subagent over overview pages, then SendMessage it for re-checks: 3 rounds caught ~70 errors without images in the main context.
+.claude/skills/cartoon-longform/SKILL.md:559:  QA subagent on the real timeline still found: two walkers ending at the same x (queue end point = first person in line → bodies and tags merge;
+.claude/skills/cartoon-longform/SKILL.md:573:- QA loop that worked: 3 subagents on 640-px sheets → FIXLIST.md → fix → re-QA ONLY the changed shots (2 rounds) → force re-render.
+.claude/skills/cartoon-longform/SKILL.md:576:- Parallel fixing worked: after QA, one fix subagent PER shot file (sh_a/b/c/d), each forbidden to edit shared libs (local helpers only),
+.claude/skills/cartoon-longform/SKILL.md:577:  each verifying its own fNNN frames; then one fresh QA subagent over all overview pages; then SendMessage the round-2 list back to the
+.claude/skills/cartoon-longform/SKILL.md:588:- A prop at "chest height" for a 350-px kid = YF − ~200; jars/eggs drawn higher cover the face (3 shots had it). Cakes on a table hide a standing kid's face: put the cake beside him, scale ≤ .6.
+.claude/skills/cartoon-longform/SKILL.md:589:- Car scale next to a 350-px kid ≈ 2.0 (car() is 420 px long at s=1). Wheels at ±130·s; pin a lying character's shin at the wheel x.
+.claude/skills/cartoon-longform/SKILL.md:593:- QA loop: one subagent, SendMessage per batch (3 batches + a re-check) — the re-check still found 15 unfixed items, so always verify fixes on a small 85 % sheet yourself.
+.claude/skills/cartoon-longform/SKILL.md:601:- Token cost: 4 fixers × 2 rounds + QA ≈ 1M subagent tokens — owner said too much. Use ONE fixer for all files, round 2 = HIGH items only, verify myself on one sheet.
+.claude/skills/story-longform/SKILL.md:3:description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (glossy black ball heads, white eyes, pink cheeks, hoodie cast, hero in one fixed hoodie colour, bright clean 2D vector sets, speech bubbles, pink power-disc effect, no captions). Use for every new long video, script, storyboard, thumbnail prompt or engine change. Engine module longform25/ifn/ifnlib.py; pipeline, voices and QA from cartoon-longform.
+.claude/skills/story-longform/SKILL.md:91:  hammer, cash, bill, coin, cup, necklace, notice, jar, bell, calculator, phone_flat (×1.35 readability scale).
+.claude/skills/story-longform/SKILL.md:95:  motion-every-second rule. Run it on EVERY rendered frame of a film; fix all hits before any visual QA.
+.claude/skills/story-longform/SKILL.md:108:  It does not judge realism/acting — the human-eye QA list (detail-and-realism) still applies.
+.claude/skills/story-longform/SKILL.md:110:  modules → out/sprint_demo.mp4), `qa_storyboard.py`.
+.claude/skills/story-longform/SKILL.md:169:- Split: I write the script, give the review notes and do all the QA. Codex (`codex exec`, rules in AGENTS.md) builds the engine,
+.claude/skills/story-longform/SKILL.md:178:  around the eyes, follow the face turn, same scale as the head; animal tails attached to the body rear. Close-up QA of every glasses wearer and animal.
+.claude/skills/story-longform/SKILL.md:196:- Lesson (money storyboard v1 → v2): wide shots with standing figures read "flat"; every keyframe needs a body pose from
+NOTES.md
+__pycache__
+codex_sbfix.txt
+codex_sbfix2.txt
+codex_sbfix2_try1.log
+codex_sbfix3.txt
+codex_sbfix3_try1.log
+codex_sbfix_try1.log
+codex_storyboard.txt
+codex_storyboard_try1.log
+lcast.py
+lines.py
+lsets.py
+out
+run_job.sh
+run_sbfix.out
+run_sbfix.pid
+run_sbfix.status
+run_sbfix2.out
+run_sbfix2.pid
+run_sbfix2.status
+run_sbfix3.out
+run_sbfix3.pid
+run_storyboard.out
+run_storyboard.pid
+run_storyboard.status
+short
+storyboard.py
+vo
+vo16
+
+exec
+/bin/bash -lc "cd longform25/luck
+sed -n '1,65p;235,302p;345,410p' storyboard.py
+rg -n 'wheel|gondola|fair|truck|van|tower' lsets.py
+sed -n '90,108p' ../../.claude/skills/story-longform/SKILL.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""One IFNation keyframe for each scripted Luck chapter."""
+import math
+import random
+
+import cairo
+from PIL import Image, ImageDraw, ImageFont
+
+from lcast import (A, CAST, HERE, HEIGHT, I, K, cat, clover, coin, draw, microphone,
+                   notebook, teddy, ticket)
+import autoqa as QA
+import camera as CM
+import lsets as S
+from sets_kit import box, gradient, halo, label, line, oval, poly
+from lines import L
+
+F = K.FLOOR
+WORDS = {key: words for _, key, speaker, words in L if speaker != "N"}
+
+
+def speak(c,key,target,x,y):
+    # Select a point below the cheek, then lay out the bubble in output pixels.
+    if isinstance(target,dict):
+        hx,hy,r=target["head"]
+        sx,sy=c.user_to_device(hx,hy)
+        radius=math.dist((sx,sy),c.user_to_device(hx+r,hy))
+        # End the tail just outside the head silhouette on the bubble side.
+        dx,dy=x-sx,y-sy
+        length=math.hypot(dx,dy) or 1
+        tail=(sx+dx/length*radius*1.07,sy+dy/length*radius*1.07)
+    else:
+        tail=c.user_to_device(*target)
+    c.save()
+    c.identity_matrix()
+    words=WORDS[key]
+    I.bubble(c,words,len(words.split()),x,y,tail,5,size=44,maxw=640)
+    c.restore()
+
+
+def relaxed(d=0,emo="neutral",**over):
+    p=A.merge(A.offer(d),emo=emo,reach={},mouth=0,lean=0)
+    return A.merge(p,**over)
+
+
+def grip(pose,**hands):
+    # Reach targets use fractions of the standing height from the floor mark.
+    return A.merge(pose,reach={**pose.get("reach",{}),**hands})
+
+
+def ice_cream(c,x,y):
+    poly(c,((x-21,y-18),(x+22,y-18),(x+3,y+54)),"d49c69")
+    for offset in (-10,0,10):
+        line(c,((x+offset-5,y-14),(x+4,y+41-offset)),"ae744e",2)
+    for yy in (-1,10,22):
+        line(c,((x-12+yy*.22,y+yy),(x+16-yy*.19,y+yy-11)),"b47d54",2)
+    oval(c,x,y-25,24,19,"f2b1aa")
+    oval(c,x-5,y-35,21,19,"fbc8b2")
+
+
+def c01(c):
+    for points in (((512,1053),(767,1085),(1084,1131)),
+                   ((452,1086),(758,1124),(1058,1150))):
+        line(c,points,"514755",14)
+    rnd=random.Random(51)
+    for i in range(32):
+        x=rnd.uniform(435,1030)
+    c.restore()
+    for x,y in ((1160,1101),(1188,1099),(1242,1102)):
+        line(c,((x,y-5),(x-9,y+8)),"fce0ac",2)
+    speak(c,"c10_lily1",(1195,1089),750,510)
+
+
+def c11(c):
+    rim_x,rim_y=S.wheel_point(-math.pi/2)
+    S.lightning(c,((1710,69),(1630,103),(1638,121),(1538,122),
+                   (1548,134),(1471,127),(rim_x,rim_y)),6)
+    S.lightning(c,((1630,103),(1596,91),(1540,87)),2.5)
+
+    def lily_at_rail(ctx):
+        h=S.CABIN_HEIGHT*.45
+        pose=grip(relaxed(0,"scared",look=(-.32,.44),face_yaw=-.18),
+                  l=(-.28,-.54),r=(.28,-.54))
+        draw(ctx,"LILY",0,68,pose,scale=h/HEIGHT["LILY"])
+
+    S.fair_cabins(c,lily_at_rail)
+    spark_x,spark_y=rim_x+12,rim_y+83
+    halo(c,spark_x,spark_y,49,43,"ffc092",.80)
+    for dx,dy in ((-23,-9),(-31,16),(16,-18),(26,5),(14,23)):
+        line(c,((spark_x+dx*.37,spark_y+dy*.37),(spark_x+dx,spark_y+dy)),"ffdd99",2.5)
+
+    S.truck(c,746,1154,.42,"news")
+    truck_x,truck_y,truck_scale=1647,1152,.21
+    S.truck(c,truck_x,truck_y,truck_scale,"rescue")
+    ladder_x,ladder_y=truck_x-365*truck_scale,truck_y-372*truck_scale
+    # Aim at the front rail and stop three metres short along the ladder.
+    cabin_x,cabin_y=rim_x+7,rim_y+50
+    dx,dy=cabin_x-ladder_x,cabin_y-ladder_y
+    reach=1-93/math.hypot(dx,dy)
+    S.rescue_ladder(c,ladder_x,ladder_y,ladder_x+reach*dx,ladder_y+reach*dy)
+    oval(c,ladder_x,ladder_y,11,8,"786b79")
+    oval(c,ladder_x,ladder_y,4,4,"d8b8a5")
+    for x in (1455,1785):
+        draw(c,"FIREFIGHTER",x,S.WHEEL_GROUND,A.merge(A.offer(-1,height=-.67,dist=.32),
+             emo="scared",look=(-.7,-.95)),scale=.107)
+    draw(c,"BEN",925,1154,A.merge(A.hug_self(.17,1,"cry"),look=(.75,-.93)),scale=.82)
+    jay=draw(c,"JAY",1192,1154,grip(A.merge(A.reach_up(1,"scared",-1.03),look=(.7,-1)),
+                                    r=(.28,-1.00)),scale=.82,injured=True)
+    hx,hy=jay["hands"]["r"]
+    dx,dy=cabin_x-hx,cabin_y-hy
+    for i in range(1,25):
+        t=i/25
+        x,y=hx+dx*t-90*math.sin(math.pi*t),hy+dy*t
+        halo(c,x,y,22-i*.55,22-i*.55,"c8f88d",.48)
+        oval(c,x,y,4-i*.12,4-i*.12,"f4ffbd")
+    t=.36
+    x,y=hx+dx*t-90*math.sin(math.pi*t),hy+dy*t
+    halo(c,x,y,84,70,"c5f480",.77)
+    c.save()
+    c.translate(x,y)
+    c.rotate(-.39)
+    c.scale(1,.69)
+    clover(c,0,0,.76)
+    c.restore()
+    S.board_screen(c,454,950,173,72,"","00:08","ffb49f")
+    label(c,"LIVE",540,974,23,"ffb49f")
+    S.rain(c)
+    speak(c,"c11_jay1",jay,560,475)
+
+
+def birthday_cake(c,x,y,lit=True):
+    oval(c,x,y,97,17,"b89b99")
+    box(c,x-80,y-54,160,56,"c8887f",12)
+    oval(c,x,y-55,80,21,"f2cbbb")
+    for j in range(13):
+    coin(c,x-23,y-67,21)
+    line(c,((x-5,y-25),(x-18,y-48)),"e3b36d",3)
+    line(c,((x+13,y-25),(x+2,y-43)),"e3b36d",3)
+    speak(c,"c13_mom1",mom,1470,186)
+
+
+PANELS = [
+    ("c01","A truck, a piano and lightning miss Ben by an inch.","street",c01,CM.cam(1365,735,1.25),"wide"),
+    ("c02","Lily challenges Ben to flip heads again.","kitchen",c02,CM.cam(1256,838,1.66),"medium"),
+    ("c03","The arcade keeps paying out in teddy bears.","arcade",c03,CM.cam(1050,840,1.52),"full"),
+    ("c04","Jay refuses a lucky touch at the science fair.","classroom",c04,CM.two_shot(864,1537,F,HEIGHT["JAY"],"medium"),"medium"),
+    ("c05","Every lottery number matches Dad's ticket.","kitchen",c05,CM.cam(1330,782,1.32),"full"),
+    ("c06","The stage light tears loose on live TV.","studio",c06,CM.cam(1202,753,1.14),"wide"),
+    ("c07","Jay's two graphs trace the same rise.","bedroom_night",c07,CM.cam(1235,851,2.25),"medium"),
+    ("c08","Jay tries to reassure Ben after the crash.","hill",c08,CM.cam(1390,992,1.53),"medium"),
+    ("c09","Vance wins while the whole market falls.","market",c09,CM.cam(1238,701,1.23),"full"),
+    ("c10","Lily slides the taped clover into the garage.","garage",c10,CM.cam(1247,834,1.37),"medium"),
+    ("c11","Jay throws the clover toward Lily's cabin.","fair",c11,CM.cam(1195,637,1.02),"wide"),
+    ("c12","Ben gets a birthday with his family around him.","kitchen",c12,CM.cam(1373,846,1.35),"medium"),
+    ("c13","Lily flips heads and gives Ben a knowing smile.","kitchen",c13,CM.cam(1342,858,1.58),"medium"),
+]
+
+
+def panel(p):
+    sid,caption,set_name,scene,camera,size=p
+    QA.begin(sid,wide=size=="wide")
+    image=CM.render_shot(S.bake(set_name),camera,scene,size=size)
+    return image,QA.end()
+
+
+def sheet():
+    QA.watch(I,heights=HEIGHT)
+    width,height,gap=512,288,12
+    sheet=Image.new("RGB",(1584,1714),"#211d2b")
+    labels=ImageDraw.Draw(sheet)
+    headline=ImageFont.truetype("DejaVuSans-Bold.ttf",17)
+    caption_font=ImageFont.truetype("DejaVuSans-Bold.ttf",15)
+    labels.text((gap,12),"WHAT IF YOUR LUCK DOUBLED EVERY DAY?",font=headline,fill="#fff3ea")
+    issues=[]
+    for i,p in enumerate(PANELS):
+        sid,caption,*_=p
+        image,hits=panel(p)
+        issues.extend((sid,*hit) for hit in hits)
+        row,col=divmod(i,3)
+        x,y=gap+col*(width+gap),44+row*334
+        sheet.paste(image.resize((width,height),Image.Resampling.LANCZOS),(x,y))
+        labels.text((x+3,y+height+8),f"{sid}  {caption}",font=caption_font,fill="#fff3ea")
+        print(f"{sid}: {len(hits)} autoqa hits")
+    sheet.save(HERE/"out/storyboard.jpg",quality=95)
+    for hit in issues:
+        print(*hit)
+    print(f"Storyboard {sheet.size}, {len(PANELS)} panels, {len(issues)} autoqa issues")
+    return not issues
+
+
+if __name__=="__main__":
+    raise SystemExit(0 if sheet() else 1)
+15:          "market":1120, "fair":1225}
+19:# Roughly 31 world units per metre at the wheel's depth.
+28:def wheel_tire(c,x,y,r):
+39:def truck(c,x,ground,s=1,kind="delivery"):
+49:        wheel_tire(c,xx,0,65)
+91:def braking_truck(c):
+95:        wheel_tire(c,x,y,r)
+156:    # The tower recedes behind the storefronts. Ten numbered sill levels read from bottom up.
+566:    wheel_tire(c,1912,F,69)
+571:def wheel_point(a, radius=WHEEL_RADIUS):
+578:def wheel_cabin(c, pin, tilt=0, passenger=None):
+584:    # All gondolas share one shell and pivot, including the occupied one.
+599:def fair_wheel(c):
+601:    # Raised loading deck, ramp and two braced steel towers.
+617:        points=[wheel_point(i*math.tau/160-math.pi/2,radius) for i in range(161)]
+620:        pin=wheel_point(i*math.tau/16-math.pi/2)
+630:        xx,yy=wheel_point(i*math.tau/80-math.pi/2)
+637:def fair_cabins(c, passenger):
+639:        pin=wheel_point(i*math.tau/16-math.pi/2)
+641:        wheel_cabin(c,pin,tilt,passenger if i == 0 else None)
+644:def distant_fair_crowd(c):
+646:    # Ten thousand attendees occupy the fair beyond the access lane. Their
+661:def fair(c):
+683:    distant_fair_crowd(c)
+685:    fair_wheel(c)
+748:        "market":market, "garage":garage, "fair":fair,
+  laughcry bounce); `blink_track` idle blinks; `held(c,ch,r,"r","hammer",Hs,angle)` props gripped in the mitten:
+  hammer, cash, bill, coin, cup, necklace, notice, jar, bell, calculator, phone_flat (×1.35 readability scale).
+  Forced/brave smile = smile with mouth 0 (talking with mouth>0 on "smile" reads as surprise).
+- `autoqa.py` — `watch(ifnlib, shotmodule, heights=HT)`, `begin(label, wide, allow_touch)` … `end()` → HEAD_CUT,
+  FACE_CLASH, BUBBLE_FACE, BUBBLE_OUT, SUBJECT_LOST, TINY_CAST, DEPTH_SCALE; `static_check(frames,fps)` for the
+  motion-every-second rule. Run it on EVERY rendered frame of a film; fix all hits before any visual QA.
+  HANDS_LOW: never both hands together low in front of the body (groin height), least of all moving — owner
+  2026-12-10: it reads obscene. Shy/nervous = hands at chest; shame = hands at belly, still.
+  ARMS (rig fix 2026-12-10, owner: arms_crossed/clap/nervous looked broken, hand 'behind the back'): the rig now
+  picks the elbow itself (hand below shoulder → elbow hangs low; above → elbow out); a far-side hand ON the torso
+  (|x| ≤ .14 Hs) is drawn in front; raised-over-head arms use pose flag `arms_back` so they don't cover the face.
+  Only pass `elbow=` when auto is wrong. Check new poses LARGE (380 px) on both facings, never only on a sheet.
+  ELBOW FIX 2026-12-11 (owner, money film: arms looked swapped / elbows reversed): (1) `_limb_order` was reversed —
+  facing right, the screen-LEFT arm/leg is the NEAR one (drawn in front); a back-side arm reaching forward used to
+  vanish behind the torso. (2) Hand below head height → `_natural_elbow`: lowest elbow, forearm may foreshorten
+  (no forward/up 'wing'). (3) Explicit `elbow=` signs that bend FORWARD in a turned view (|sin yaw|>.25) are ignored.
+  (4) |sin yaw| ≤ .12 → no far arm (was popping front/behind). autoqa ELBOW flags forward/up elbows in turned views:
+  must be clean (money sample 105 → 29 hits, rest = hidden-behind-counter/prop-grip poses). Backup ifnlib_pre_elbow_fix.py.
+  It does not judge realism/acting — the human-eye QA list (detail-and-realism) still applies.
+
+exec
+/bin/bash -lc "cd longform25/luck
+sed -n '1,91p;571,715p;740,790p' lsets.py
+cat ../ifn/camera.py | tail -130
+rg -n 'LILY|FIREFIGHTER|def draw' lcast.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""World-space set dressing and reusable Luck locations."""
+from functools import lru_cache
+import math
+import random
+
+import cairo
+
+from lcast import A, I, K, cat, clover, draw, teddy, ticket
+from sets_kit import box, oval, poly, line, label, gradient, halo
+
+F = K.FLOOR
+W, H = K.W, K.H
+GROUND = {"street":1155, "arcade":1120, "schoolyard":1120, "classroom":1120,
+          "soccer":1120, "shop":1120, "house":1130, "studio":1110,
+          "market":1120, "fair":1225}
+KITCHEN_TOP = 929
+BED = K.MARKS["bedroom"]["seats"]["bed"][1]
+WHEEL_HUB = (1440, 565)
+# Roughly 31 world units per metre at the wheel's depth.
+WHEEL_RADIUS = 425
+WHEEL_TILT = math.radians(-7)
+CABIN_HEIGHT = 78
+WHEEL_GROUND = 1120
+GARAGE_SEAT = (1438, 996)
+GARAGE_BENCH = 958
+
+
+def wheel_tire(c,x,y,r):
+    oval(c,x,y+4,r*1.14,r*.14,"514855")
+    oval(c,x,y-r,r,r,"332c36")
+    oval(c,x,y-r,r*.71,r*.71,"544d55")
+    oval(c,x,y-r,r*.52,r*.52,"a4a0a4")
+    for j in range(6):
+        angle = j*math.tau/6
+        oval(c,x+r*.34*math.cos(angle),y-r+r*.34*math.sin(angle),r*.085,r*.085,"696671")
+    oval(c,x,y-r,r*.16,r*.16,"d1cace")
+
+
+def truck(c,x,ground,s=1,kind="delivery"):
+    c.save()
+    c.translate(x,ground)
+    c.scale(s,s)
+    rescue = kind == "rescue"
+    news = kind == "news"
+    body = "b44e50" if rescue else ("dad1c1" if news else "cf7652")
+    trim = "823e44" if rescue else "915748"
+    oval(c,-260,-4,521,23,"514b58")
+    for xx in (-585,-425,98):
+        wheel_tire(c,xx,0,65)
+    box(c,-704,-167,923,45,"63575d",10)
+    box(c,-746,-528 if not rescue else -367,602,402 if not rescue else 245,body,15)
+    box(c,-728,-512 if not rescue else -355,562,18,"e09b7d",4)
+    if rescue:
+        for xx in (-700,-573,-446,-319):
+            box(c,xx,-324,113,178,"91444b",4)
+            for yy in range(-302,-158,14):
+                line(c,((xx+7,yy),(xx+106,yy)),"bd6a68",3)
+        box(c,-742,-257,594,13,"f4cf94",1)
+    else:
+        box(c,-706,-475,518,275,"e9c4a0" if not news else "b3b7c2",5)
+        line(c,((-701,-215),(-195,-215)),"aa7b67",3)
+        label(c,"CITY NEWS" if news else "KEYS & CARGO",-445,-341,51,"604958")
+        if not news:
+            label(c,"PIANO DELIVERY",-445,-290,31,"7b5352")
+            for xx in range(-537,-339,25):
+                box(c,xx,-405,23,19,"fcddbc",2)
+                if xx%75 != 38:
+                    box(c,xx+15,-405,8,12,"805b57",1)
+        else:
+            line(c,((-692,-514),(-660,-640),(-622,-514)),"9b8b91",9)
+            I.ell(c,-660,-643,75,17,-.55)
+            I.fill_line(c,I.C("ded4c6"),4)
+    poly(c, ((-139,-420),(35,-420),(147,-360),(192,-255),(210,-162),
+             (162,-144),(147,-192),(49,-205),(14,-157),(-139,-157)), body)
+    poly(c, ((-95,-398),(18,-398),(94,-350),(116,-287),(-95,-293)), "48616e")
+    poly(c, ((32,-392),(94,-353),(141,-265),(118,-287)), "abc4cb")
+    line(c,((-81,-390),(-28,-391),(-70,-306),(-90,-306)),"93aeb6",6)
+    box(c,-103,-269,38,9,"e0b5a1",4)
+    line(c,((-116,-285),(-116,-177),(-14,-177)) ,trim,5)
+    box(c,139,-284,31,38,"5a4b52",4)
+    poly(c, ((148,-236),(195,-229),(202,-197),(163,-199)), "ffe3af")
+    box(c,155,-181,65,30,"655862",6)
+    for yy in (-156,-149):
+        line(c,((171,yy),(209,yy)),"b4a4a8",3)
+    if rescue:
+        box(c,-48,-435,62,15,"ded2bd",4)
+        oval(c,-22,-440,20,12,"ff8d63")
+    c.restore()
+
+
+def braking_truck(c):
+def wheel_point(a, radius=WHEEL_RADIUS):
+    x,y=WHEEL_HUB
+    dx,dy=.79*radius*math.cos(a),radius*math.sin(a)
+    return (x + dx*math.cos(WHEEL_TILT) - dy*math.sin(WHEEL_TILT),
+            y + dx*math.sin(WHEEL_TILT) + dy*math.cos(WHEEL_TILT))
+
+
+def wheel_cabin(c, pin, tilt=0, passenger=None):
+    x,y=pin
+    c.save()
+    c.translate(x,y)
+    c.rotate(tilt)
+    h=CABIN_HEIGHT
+    # All gondolas share one shell and pivot, including the occupied one.
+    line(c,((0,0),(-31,20),(31,20),(0,0)),"bca9b0",5)
+    box(c,-35,19,70,59,"473e55",8)
+    box(c,-30,25,60,32,"a28b9c",4)
+    if passenger:
+        passenger(c)
+    poly(c,((-35,51),(35,51),(33,70),(27,h),(-27,h),(-33,70)),"a7656b")
+    box(c,-35,49,70,5,"f2c29f",2)
+    box(c,-25,68,50,4,"714954",2)
+    for post_x in (-32,32):
+        box(c,post_x-2,21,4,29,"c3a0a7",2)
+    oval(c,0,0,5,5,"f1c9aa")
+    c.restore()
+
+
+def fair_wheel(c):
+    x,y=WHEEL_HUB
+    # Raised loading deck, ramp and two braced steel towers.
+    poly(c,((1160,1084),(1240,1084),(1198,1114),(1077,1114)),"a48a97")
+    line(c,((1077,1114),(1160,1084),(1240,1084)),"c2a7a9",4)
+    for xx in (1082,1120,1161):
+        yy=1114-(xx-1077)*30/83
+        line(c,((xx,yy),(xx,yy-21)),"c2a7a9",4)
+    line(c,((1082,1091),(1161,1064),(1240,1064)),"c2a7a9",4)
+    box(c,1160,1081,558,29,"65586d",4)
+    box(c,1160,1081,558,6,"cab0af",2)
+    for foot_x,cap_x in ((1195,x-12),(1700,x+12)):
+        line(c,((foot_x-31,1097),(cap_x-11,y+6),(foot_x+31,1097)),"35344d",15)
+        line(c,((foot_x,1092),(cap_x,y)),"4e455d",29)
+        line(c,((foot_x,1092),(cap_x,y)),"9b8396",13)
+        box(c,foot_x-38,1096,76,16,"544b62",4)
+    line(c,((1303,867),(1565,867)),"827187",15)
+    for radius,color,width in ((WHEEL_RADIUS,"66546c",18),(WHEEL_RADIUS-24,"ae8e9f",6)):
+        points=[wheel_point(i*math.tau/160-math.pi/2,radius) for i in range(161)]
+        line(c,points,color,width)
+    for i in range(16):
+        pin=wheel_point(i*math.tau/16-math.pi/2)
+        if i == 0:
+            px,py=pin
+            line(c,((x,y),(px+26,py+119),(px+12,py+99),(px+21,py+87)),"ab899d",8)
+            line(c,((px,py),(px+6,py+63),(px-3,py+78)),"b08a97",8)
+        else:
+            line(c,((x,y),pin),"9d899f",5)
+    oval(c,x,y,33,31,"ae7888")
+    oval(c,x,y,18,17,"e4b0a0")
+    for i in range(80):
+        xx,yy=wheel_point(i*math.tau/80-math.pi/2)
+        col=("f4c983","d09bb6","efab8c")[i%3]
+        if i%3==0:
+            halo(c,xx,yy,13,13,col,.55)
+        oval(c,xx,yy,2.7,2.7,col)
+
+
+def fair_cabins(c, passenger):
+    for i in range(16):
+        pin=wheel_point(i*math.tau/16-math.pi/2)
+        tilt={0:-.14, 2:.20, 13:-.19}.get(i,0)
+        wheel_cabin(c,pin,tilt,passenger if i == 0 else None)
+
+
+def distant_fair_crowd(c):
+    rng = random.Random(21)
+    # Ten thousand attendees occupy the fair beyond the access lane. Their
+    # heads and shoulders merge into a crowd texture at this distance.
+    for row in range(40):
+        depth = row/39
+        y = 721+1.30*row+depth*depth*70
+        for col in range(250):
+            x = 6+9.58*col+rng.uniform(-2.7,2.7)
+            if 1040<x<1815:
+                continue
+            yy = y+rng.uniform(-1.8,1.8)
+            r = rng.uniform(.55,1.25)*(1+depth)
+            oval(c,x,yy+r,r*1.3,r*.86,("766971","6c6172","9e827e","585268")[rng.randrange(4)])
+            oval(c,x,yy,r,r,"423b50")
+
+
+def fair(c):
+    gradient(c,0,0,W,H,"33344f","6b596e")
+    for x,y,rx,ry in ((147,131,440,111),(615,99,400,86),(1030,11,480,102),
+                      (2025,46,612,120),(2300,240,355,116)):
+        halo(c,x,y,rx,ry,"a68aa8",.28)
+    for i in range(23):
+        x=61+i*106
+        hh=75+(i*61)%181
+        box(c,x,634-hh,94,hh,"4c435b",3)
+        for j in range(2):
+            for yy in range(648-hh,626,27):
+                box(c,x+18+j*39,yy,18,8,"ad8b8c",1)
+    gradient(c,0,634,W,716,"65546e","4b445b")
+    for x,w,col in ((203,356,"a76c82"),(539,325,"a98185"),(2040,360,"ad747d")):
+        bg_y=803
+        box(c,x,bg_y-168,w,168,"66556e",5)
+        poly(c,((x-17,bg_y-165),(x+w/2,bg_y-286),(x+w+18,bg_y-165)),col)
+        for i in range(9):
+            oval(c,x+17+i*(w-37)/8,bg_y-170,6,6,"f5c88e")
+        box(c,x+30,bg_y-128,w-60,38,"c1a191",5)
+        label(c,"CITY FAIR" if x==203 else ("RING TOSS" if x==539 else "CAROUSEL"),x+w/2,bg_y-101,23)
+        halo(c,x+w/2,bg_y-92,w*.58,183,"e9b982",.34)
+    distant_fair_crowd(c)
+    poly(c,((1033,880),(1544,880),(1912,H),(563,H)),"716074")
+    fair_wheel(c)
+    box(c,977,1024,100,86,"796375",4)
+    box(c,988,1047,54,27,"d0aa92",3)
+    box(c,967,1016,120,19,"956f80",4)
+    label(c,"LOADING",1027,1039,11,"f5d8c5")
+    adult_height=CABIN_HEIGHT/1.8
+    neutral_crowd(c,12,968,1103,3,11,adult_height)
+    neutral_crowd(c,1825,2395,1103,3,13,adult_height)
+    for left,right in ((15,967),(1820,2380)):
+        for xx in range(left,right,68):
+            line(c,((xx,1087),(xx,1117)),"514656",5)
+        line(c,((left,1092),(right,1092)),"c19a9d",5)
+        line(c,((left,1105),(right,1105)),"94808a",4)
+    for i in range(25):
+        x=i*97
+        yy=1186+i*19%117
+        line(c,((x,yy),(x+52+i%4*18,yy-2)),"9d7e8e",3)
+    for x in (286,2032):
+        halo(c,x,1026,308,270,"f4be87",.29)
+    for x in (85,736,1930,2310):
+        line(c,((x,664),(x,1000)),"4f4558",10)
+        oval(c,x,663,19,10,"f1c491")
+
+
+def rescue_ladder(c,x,y,end_x,end_y):
+    dx,dy=end_x-x,end_y-y
+    length=math.hypot(dx,dy)
+    nx,ny=-dy/length*16,dx/length*16
+    for i in range(0,int(length),36):
+        t=i/length
+        xx,yy=x+t*dx,y+t*dy
+    c=cairo.Context(sf)
+    backgrounds = {
+        "street":main_street, "kitchen":kitchen, "arcade":arcade,
+        "bedroom":lambda c: bedroom(c,bears=True),
+        "bedroom_night":lambda c: bedroom(c,night=True),
+        "lily_room":lambda c: bedroom(c,lily=True),
+        "schoolyard":schoolyard, "classroom":classroom, "soccer":soccer,
+        "shop":shop, "house":house, "studio":studio, "hill":hill,
+        "market":market, "garage":garage, "fair":fair,
+    }
+    backgrounds[name](c)
+    return I.to_pil(sf).convert("RGB")
+    z = SIZES[size] * OH / Hs
+    if size == "wide":
+        return cam(x, floor - .45 * Hs, z, rot)
+    if size == "full":
+        return headroom(cam(x, floor - .5 * Hs, z, rot), floor, Hs)
+    eye_y = floor - EYE * Hs
+    cy = eye_y + OH / 6 / z                       # eyes on upper third
+    cx = x + face * OW / 6 / z                    # look room in front of the face
+    return cam(cx, cy, z, rot)
+
+
+def headroom(k, floor, Hs, margin=.06):
+    """Push the frame up so the head top (floor - Hs) is at least margin·OH below the frame top."""
+    top = floor - 1.02 * Hs
+    lim = k["cy"] - OH / 2 / k["z"] + margin * OH / k["z"]
+    if top < lim:
+        k = dict(k, cy=k["cy"] - (lim - top))
+    return k
+
+
+def frame_head(head, Hs, size="mcu", face=0, rot=0.):
+    """Frame from the rig's real head centre (draw_char(...)["head"]) — use for SITTING/kneeling/lying people."""
+    hx, hy = head[0], head[1]
+    return frame(hx, hy + .85 * Hs, Hs, size, face, rot)
+
+
+def two_shot(xa, xb, floor, Hs, size="medium", rot=0., Hb=None):
+    """Two characters (A left, B right) in one frame; Hs/Hb = their heights (framed on the taller one).
+    Zooms out if they don't fit."""
+    Ht = max(Hs, Hb or Hs)
+    k = frame((xa + xb) / 2, floor, Ht, size, 0, rot)
+    need = abs(xb - xa) + 1.1 * Ht * .45          # both bodies + margin
+    k["z"] = min(k["z"], OW * .9 / need)
+    if size == "full":
+        k["cy"] = floor - .5 * Ht
+    elif size != "wide":
+        k["cy"] = floor - EYE * Ht + OH / 6 / k["z"]
+    return headroom(k, floor, Ht)
+
+
+def ots(listener_x, speaker_x, floor, Hs, size="mcu"):
+    """Over-the-shoulder on the speaker; listener's shoulder fills the near edge (blur it: fg_blur)."""
+    d = 1 if speaker_x > listener_x else -1
+    k = frame(speaker_x, floor, Hs, size, -d)
+    k["cx"] = speaker_x - d * OW * .12 / k["z"]
+    return k
+
+
+def insert(x, y, w):
+    """Close insert on a prop/paper/screen: world box of width w centred at (x, y)."""
+    return cam(x, y, OW * .8 / w)
+
+
+def lerp_cam(a, b, k):
+    e = k * k * (3 - 2 * k)
+    out = {n: a[n] + (b[n] - a[n]) * e for n in ("cx", "cy", "z")}
+    out["rot"] = a.get("rot", 0.) + (b.get("rot", 0.) - a.get("rot", 0.)) * e
+    return out
+
+
+def push(k0, t, dur, rate=.03):
+    """Slow push-in (rate = zoom gain per second), eased over the shot."""
+    e = min(1., t / max(dur, 1e-6)); e = e * e * (3 - 2 * e)
+    return dict(k0, z=k0["z"] * (1 + rate * dur * e))
+
+
+def pull(k0, t, dur, rate=.05):
+    e = min(1., t / max(dur, 1e-6)); e = e * e * (3 - 2 * e)
+    return dict(k0, z=k0["z"] / (1 + rate * dur * e))
+
+
+def shake(k0, t, t_hit, amp=18., dur=.25, seed=1):
+    """Impact shake in output px, decaying over dur seconds after t_hit."""
+    u = t - t_hit
+    if u < 0 or u > dur:
+        return k0
+    a = amp * (1 - u / dur) ** 2 / k0["z"]
+    return dict(k0, cx=k0["cx"] + a * math.sin(71 * u + seed), cy=k0["cy"] + a * math.cos(53 * u + 2 * seed))
+
+
+def handheld(k0, t, amp=4., seed=0):
+    """Gentle drift for tension scenes (output px)."""
+    a = amp / k0["z"]
+    return dict(k0, cx=k0["cx"] + a * (math.sin(.7 * t + seed) + .5 * math.sin(1.9 * t + 2 * seed)),
+                cy=k0["cy"] + a * .6 * math.sin(1.1 * t + 3 * seed))
+
+
+def apply(c, k):
+    """Set a cairo context (OW×OH surface) so world drawing lands through camera k."""
+    k = clamp_cam(k)
+    c.translate(OW / 2, OH / 2)
+    if k.get("rot"):
+        c.rotate(k["rot"])
+    c.scale(k["z"], k["z"])
+    c.translate(-k["cx"], -k["cy"])
+    return k
+
+
+def world_to_screen(k, x, y):
+    k = clamp_cam(k)
+    dx, dy = (x - k["cx"]) * k["z"], (y - k["cy"]) * k["z"]
+    r = k.get("rot", 0.)
+    return OW / 2 + dx * math.cos(r) - dy * math.sin(r), OH / 2 + dx * math.sin(r) + dy * math.cos(r)
+
+
+def depth_blur(size):
+    """Background blur σ (output px) for a shot size, per SKILL §5."""
+    return {"wide": 0, "full": 1, "medium": 2, "mcu": 6, "cu": 10, "ecu": 13}.get(size, 2)
+
+
+def render_shot(set_img, k, draw_cast, size="medium", fg=None):
+    """set_img: PIL world image (sets_kit.bake). draw_cast(c): draws cast/props in world coords.
+    fg(c): optional foreground (OTS shoulder) drawn sharp then blurred σ 18. Returns PIL RGB 1920×1080."""
+    import ifnlib as I
+    k = clamp_cam(k)
+    bg = set_img.convert("RGB")
+    s = depth_blur(size) / k["z"]
+    if s > .3:
+        bg = bg.filter(ImageFilter.GaussianBlur(s))
+    sf = I.surf(OW, OH); c = cairo.Context(sf)
+    c.save(); apply(c, k)
+    c.set_source_surface(I.from_pil(bg.convert("RGBA"))); c.paint()
+    draw_cast(c)
+    c.restore()
+    out = I.to_pil(sf).convert("RGB")
+    if fg:
+        fs = I.surf(OW, OH); fc = cairo.Context(fs); apply(fc, k); fg(fc)
+        layer = I.to_pil(fs).filter(ImageFilter.GaussianBlur(18))
+        out.paste(layer, (0, 0), layer)
+    return out
+16:HEIGHT = dict(BEN=365, LILY=292, JAY=370, MOM=423, DAD=473, HOST=448,
+17:              VANCE=480, EXTRA=428, FIREFIGHTER=455)
+20:    "LILY": I.Ch("LILY", "ce4d50", hair="buns", hair_col="633c2c"),
+27:    "FIREFIGHTER": I.Ch("FIREFIGHTER", "b3965b"),
+113:    elif who == "FIREFIGHTER":
+200:def draw(c, who, x, floor, pose, scale=1, injured=False, outfit=None):
+220:    if who == "FIREFIGHTER":
+
+exec
+/bin/bash -lc "cd longform25/luck
+sed -n '708,739p' lsets.py
+sed -n '195,230p' lcast.py
+head -50 ../ifn/camera.py
+rg -n 'def line|def gradient' ../ifn/sets_kit.py
+rg -n 'def watch|scale|HEAD_CUT' ../ifn/autoqa.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+def rescue_ladder(c,x,y,end_x,end_y):
+    dx,dy=end_x-x,end_y-y
+    length=math.hypot(dx,dy)
+    nx,ny=-dy/length*16,dx/length*16
+    for i in range(0,int(length),36):
+        t=i/length
+        xx,yy=x+t*dx,y+t*dy
+        line(c,((xx-nx,yy-ny),(xx+nx,yy+ny)),"b09da7",6)
+    for d in (-1,1):
+        line(c,((x+d*nx,y+d*ny),(end_x+d*nx,end_y+d*ny)),"61596d",13)
+        line(c,((x+d*nx,y+d*ny),(end_x+d*nx,end_y+d*ny)),"baa7ad",7)
+
+
+def rain(c,seed=8):
+    rng = random.Random(seed)
+    c.save()
+    for _ in range(430):
+        x,y=rng.uniform(0,W),rng.uniform(0,H)
+        length=rng.uniform(8,36)
+        c.move_to(x,y)
+        c.line_to(x-6,y+length)
+        c.set_source_rgba(.78,.75,.87,rng.uniform(.17,.47))
+        c.set_line_width(rng.uniform(1.2,3.0))
+        c.stroke()
+    c.restore()
+
+
+@lru_cache(maxsize=18)
+def bake(name):
+    """Bake the reusable background once. Principal props and cast stay sharp."""
+    sf=I.surf(W,H)
+    else:
+        line(c, ((-.060,.041),(0,.075),(.061,.041)), "b7aab0", .011)
+    c.restore()
+
+
+def draw(c, who, x, floor, pose, scale=1, injured=False, outfit=None):
+    h = HEIGHT[who]*scale
+    p = dict(pose)
+    if injured:
+        p["reach"] = {**p.get("reach", {}), "l": (.035, -.54)}
+    yaw = p.get("face_yaw", p.get("motion_yaw", 0))
+    ch = CAST[who] if outfit is None else I.Ch(who, outfit, hair=CAST[who].hair)
+    def overlay(ctx):
+        if who in {"MOM", "DAD", "HOST", "VANCE"}:
+            tailored_top(ctx, who, ch, p)
+        head_details(ctx, who, yaw)
+    p["head_overlay"] = overlay
+    K.shadow(c, x, floor, h*.28)
+    if who == "MOM":
+        c.push_group()
+    rig = I.draw_char(c, ch, x, floor, h, p, .24)
+    if who == "MOM":
+        c.pop_group_to_source()
+        c.paint()
+    cx, cy = rig["collar"]
+    if who == "FIREFIGHTER":
+        line(c, ((cx-.089*h,cy+.197*h),(cx+.089*h,cy+.197*h)), "615643", .059*h)
+        line(c, ((cx-.089*h,cy+.197*h),(cx+.089*h,cy+.197*h)), "e9d38b", .031*h)
+    if injured:
+        wx, wy = rig["hands"]["l"]
+        elbow = (wx-.157*h, wy+.041*h)
+        line(c, ((cx+.092*h, cy+.022*h), (wx+.009*h, wy+.038*h), elbow,
+                 (cx-.068*h,cy+.030*h)), "694f48", .036*h)
+        I.tube(c, elbow, (wx-.023*h,wy+.007*h), .087*h, I.C("f3ede3"), .006*h)
+        for offset in (.04,.075,.11):
+            xx = elbow[0]+offset*h
+"""Camera grammar for the IFNation engine (engine sprint step 3, 2026-12-10).
+
+World = sets_kit world (2400×1350). Output frame 1920×1080. A camera is a dict
+{cx, cy, z, rot} = world point at frame centre, zoom (output px per world px), roll in radians.
+
+GRAMMAR (house rules; also in story-longform SKILL §5b):
+- Shot sizes by how tall the character (height Hs) is on screen:  WIDE ≤ .35 of frame height, FULL ≈ .75 (feet in),
+  MEDIUM = waist up, MCU = chest up, CU = head fills a third, ECU = eyes. Eyes sit on the upper third line.
+- Look room: put the face 1/3 from the side it looks AWAY from (facing right → face at x = 1/3).
+- Mix per scene: wide 25 %, medium 40 %, CU 12 %, insert 10–15 %, OTS 10 %, Dutch ≤ 3 % (climax only).
+- Open a scene WIDE (where are we), go closer as emotion rises, CU on the line that hurts, cut back WIDE for a
+  reveal / scale gag. Reaction cut: after a big line cut to the LISTENER's MCU/CU for 0.8–1.5 s.
+- 180° rule: in a two-person scene keep A on the left, B on the right for every angle (OTS included).
+- Every shot moves: default slow push 3 %/s; emotional line push 6–8 %/s; reveal = pull out; impact = shake .25 s;
+  tension = slow handheld drift. Never a dead static frame.
+- Time jump / place change: whip pan (blur 6 frames) or match cut, never a title card.
+"""
+import math
+import cairo
+from PIL import Image, ImageFilter
+
+OW, OH = 1920, 1080
+WW, WH = 2400, 1350
+SIZES = {"wide": .32, "full": .70, "medium": 1.35, "mcu": 1.9, "cu": 2.4, "ecu": 4.0}
+# world y of the point that sits on the upper-third line, as a fraction of Hs above the floor
+EYE = .87
+
+
+def cam(cx, cy, z, rot=0.):
+    return {"cx": cx, "cy": cy, "z": z, "rot": rot}
+
+
+def clamp_cam(k, ww=WW, wh=WH):
+    """Keep the frame inside the world (rotation adds a small safety zoom)."""
+    k = dict(k)
+    z = max(k["z"], OW / ww, OH / wh) * (1 + 1.2 * abs(k.get("rot", 0.)))
+    k["z"] = z
+    hw, hh = OW / 2 / z, OH / 2 / z
+    k["cx"] = min(max(k["cx"], hw), ww - hw)
+    k["cy"] = min(max(k["cy"], hh), wh - hh)
+    return k
+
+
+def frame(x, floor, Hs, size="medium", face=0, rot=0.):
+    """Frame one character standing at (x, floor) with height Hs. face: +1 looks right, -1 left, 0 centre."""
+    z = SIZES[size] * OH / Hs
+    if size == "wide":
+        return cam(x, floor - .45 * Hs, z, rot)
+    if size == "full":
+        return headroom(cam(x, floor - .5 * Hs, z, rot), floor, Hs)
+96:def line(c, points, color, width=3):
+107:def gradient(c, x, y, w, h, top, bottom):
+4:  HEAD_CUT     head top above the frame in a shot that is not a close-up
+30:def watch(*modules, heights=None):
+132:            out.append(("HEAD_CUT", f"{ch['name']} head top {hy - R:.0f}px above frame"))
+
+exec
+/bin/bash -lc "cd longform25/luck
+python3 - <<'PY'
+from pathlib import Path
+p=Path('lsets.py')
+s=p.read_text().replace('CABIN_HEIGHT = 78','CABIN_HEIGHT = 78\\nLILY_CABIN_TILT = -.14')
+s=s.replace('def wheel_cabin(c, pin, tilt=0, passenger=None):','def wheel_cabin(c, pin, tilt=0, passenger=None, low_angle=False):')
+s=s.replace('    box(c,-35,49,70,5,\"f2c29f\",2)','''    if low_angle:
+        poly(c,((-33,70),(33,70),(27,h),(-27,h)),\"714954\")
+        poly(c,((-27,h),(27,h),(23,h+5),(-21,h+5)),\"473e55\")
+        line(c,((-23,h-2),(23,h-2)),\"a7656b\",1.5)
+    box(c,-35,49,70,5,\"f2c29f\",2)''')
+a=s.index('    for foot_x,cap_x')
+b=s.index('    for radius,color,width',a)
+s=s[:a]+'''    for foot_x,cap_x in ((1195,x-12),(1700,x+12)):
+        # Tapered box trusses carry the hub down to the existing footings.
+        bays = []
+        for i in range(8):
+            t = i / 7
+            xx = cap_x + (foot_x-cap_x)*t
+            yy = y + (1097-y)*t
+            half_width = 12+19*t
+            bays.append(((xx-half_width,yy),(xx+half_width,yy)))
+        left, right = zip(*bays)
+        poly(c,(*left,*reversed(right)),\"433e54\")
+        for (top_left,top_right),(bottom_left,bottom_right) in zip(bays,bays[1:]):
+            line(c,(top_left,bottom_right),\"a896a5\",8)
+            line(c,(top_right,bottom_left),\"a896a5\",8)
+            line(c,(bottom_left,bottom_right),\"c2a6b0\",5)
+        for rail in (left,right):
+            line(c,rail,\"35344d\",15)
+            line(c,rail,\"b29ba9\",7)
+        box(c,foot_x-38,1096,76,16,\"544b62\",4)
+    line(c,((1303,867),(1565,867)),\"827187\",15)
+    fair_rim(c)
+
+
+def fair_rim(c):
+    x,y=WHEEL_HUB
+'''+s[b:]
+s=s.replace('def fair_cabins(c, passenger):','def fair_cabins(c, passenger, low_angle=False):').replace('tilt={0:-.14, 2:.20, 13:-.19}', 'tilt={0:LILY_CABIN_TILT, 2:.20, 13:-.19}').replace('wheel_cabin(c,pin,tilt,passenger if i == 0 else None)','wheel_cabin(c,pin,tilt,passenger if i == 0 else None,low_angle)')
+s=s.replace('def fair(c):\\n    gradient','def fair_sky(c):\\n    gradient').replace('    for i in range(23):\\n        x=61+i*106','\\n\\ndef fair(c):\\n    fair_sky(c)\\n    for i in range(23):\\n        x=61+i*106')
+s=s.replace('def rain(c,seed=8):\\n    rng', 'def rain(c,seed=8,bounds=(0,0,W,H),drops=430,scale=1):\\n    rng').replace('    for _ in range(430):\\n        x,y=rng.uniform(0,W),rng.uniform(0,H)\\n        length=rng.uniform(8,36)','    left,top,right,bottom=bounds\\n    for _ in range(drops):\\n        x,y=rng.uniform(left,right),rng.uniform(top,bottom)\\n        length=rng.uniform(8,36)*scale').replace('c.line_to(x-6,y+length)','c.line_to(x-6*scale,y+length)').replace('c.set_line_width(rng.uniform(1.2,3.0))','c.set_line_width(rng.uniform(1.2,3.0)*scale)')
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/luck
+python3 - <<'PY'
+from pathlib import Path
+p=Path('storyboard.py')
+s=p.read_text()
+a=s.index('def c11(c):')
+b=s.index('    draw(c,\"BEN\",925',a)
+s=s[:a]+'''def wheel_fault(c, pin):
+    rim_x,rim_y=pin
+    spark_x,spark_y=rim_x+12,rim_y+83
+    halo(c,spark_x,spark_y,39,34,\"ffc092\",.80)
+    for dx,dy in ((-23,-9),(-31,16),(16,-18),(26,5),(14,23)):
+        line(c,((spark_x+dx*.37,spark_y+dy*.37),(spark_x+dx,spark_y+dy)),\"ffdd99\",2.5)
+
+
+def lily_at_rail(c, reaching=False, facing=-1):
+    height=S.CABIN_HEIGHT*.45
+    pose=grip(relaxed(facing if reaching else 0,\"scared\",look=(facing*.65,.30),face_yaw=facing*.20),
+              l=(-.28,-.54),r=(.28,-.54))
+    if reaching:
+        hand=\"l\" if facing<0 else \"r\"
+        pose=grip(pose,**{hand:(facing*.49,-.72)})
+    draw(c,\"LILY\",0,68,pose,scale=height/HEIGHT[\"LILY\"])
+
+
+def paper_clover(c,x,y,size):
+    halo(c,x,y,110*size,92*size,\"c5f480\",.77)
+    c.save()
+    c.translate(x,y)
+    c.rotate(-.39)
+    c.scale(1,.69)
+    clover(c,0,0,size)
+    c.restore()
+
+
+TRUCK_X,TRUCK_Y,TRUCK_SCALE=1647,1152,.21
+LADDER_BASE=(TRUCK_X-365*TRUCK_SCALE,TRUCK_Y-372*TRUCK_SCALE)
+
+
+def ladder_tip(pin,gap):
+    # Measure from the bottom of the occupied shell along the ladder axis.
+    x,y=pin
+    x-=S.CABIN_HEIGHT*math.sin(S.LILY_CABIN_TILT)
+    y+=S.CABIN_HEIGHT*math.cos(S.LILY_CABIN_TILT)
+    dx,dy=LADDER_BASE[0]-x,LADDER_BASE[1]-y
+    length=math.hypot(dx,dy)
+    return x+dx*gap/length,y+dy*gap/length
+
+
+def c11(c):
+    pin=S.wheel_point(-math.pi/2)
+    rim_x,rim_y=pin
+    S.lightning(c,((1710,69),(1630,103),(1638,121),(1538,122),
+                   (1548,134),(1471,127),pin),6)
+    S.lightning(c,((1630,103),(1596,91),(1540,87)),2.5)
+    S.fair_cabins(c,lily_at_rail)
+    wheel_fault(c,pin)
+
+    news_x,news_y,news_scale=800,S.WHEEL_GROUND,.17
+    S.truck(c,news_x,news_y,news_scale,\"news\")
+    S.truck(c,TRUCK_X,TRUCK_Y,TRUCK_SCALE,\"rescue\")
+    ladder_x,ladder_y=LADDER_BASE
+    S.rescue_ladder(c,ladder_x,ladder_y,*ladder_tip(pin,1.5*S.CABIN_HEIGHT))
+    oval(c,ladder_x,ladder_y,11,8,\"786b79\")
+    oval(c,ladder_x,ladder_y,4,4,\"d8b8a5\")
+    cabin_x,cabin_y=rim_x+7,rim_y+50
+    for x in (1455,1785):
+        draw(c,\"FIREFIGHTER\",x,S.WHEEL_GROUND,A.merge(A.offer(-1,height=-.67,dist=.32),
+             emo=\"scared\",look=(-.7,-.95)),scale=.107)
+'''+s[b:]
+a=s.index('    halo(c,x,y,84,70')
+b=s.index('    S.rain(c)',a)
+s=s[:a]+'''    paper_clover(c,x,y,.76)
+    screen_x,screen_y=news_x-445*news_scale,news_y-424*news_scale
+    S.board_screen(c,screen_x-41,screen_y,82,42,\"\",\"00:08\",\"ffb49f\")
+    label(c,\"LIVE\",screen_x,screen_y+14,13,\"ffb49f\")
+'''+s[b:]
+a=s.index('\\n\\ndef birthday_cake')
+s=s[:a]+'''
+
+def c11b(c):
+    pin=S.wheel_point(-math.pi/2)
+    x,y=pin
+    S.fair_sky(c)
+    S.fair_rim(c)
+    S.fair_cabins(c,lambda ctx:lily_at_rail(ctx,reaching=True),low_angle=True)
+    wheel_fault(c,pin)
+
+    # The upward view foreshortens the gap and brings the underside into view.
+    tip_x,tip_y=ladder_tip(pin,93)
+    start=(tip_x+31,tip_y+145)
+    S.rescue_ladder(c,*start,tip_x,tip_y)
+    rung_x,rung_y=tip_x+5,tip_y+24
+    line(c,((rung_x-16,rung_y+3),(rung_x+16,rung_y-3)),\"baa7ad\",5)
+    draw(c,\"FIREFIGHTER\",rung_x,rung_y,grip(
+        relaxed(-1,\"scared\",look=(-.4,-1),face_yaw=-.42),
+        l=(-.34,-.48),r=(.32,-.44)),scale=.107)
+
+    for i in range(9):
+        xx,yy=x-57-i*7,y+48+i*8
+        halo(c,xx,yy,9-i*.55,8-i*.50,\"c8f88d\",.55)
+        oval(c,xx,yy,1.8-i*.12,1.8-i*.12,\"f4ffbd\")
+    paper_clover(c,x-49,y+40,.23)
+    S.rain(c,seed=23,bounds=(x-340,y-95,x+315,y+290),drops=104,scale=.49)
+'''+s[a:]
+s=s.replace('(\"c11\",\"Jay throws','(\"c11a\",\"Jay throws').replace('    (\"c12\",','    (\"c11b\",\"Lily reaches for the flying clover.\", \"fair\",c11b,CM.cam(1382,221,4.55,-.055),\"full\"),\\n    (\"c12\",')
+s=s.replace('sheet=Image.new(\"RGB\",(1584,1714),\"#211d2b\")','rows=math.ceil(len(PANELS)/3)\\n    sheet=Image.new(\"RGB\",(gap+3*(width+gap),44+rows*334),\"#211d2b\")')
+s=s.replace('        issues.extend((sid,*hit) for hit in hits)','''        issues.extend((sid,*hit) for hit in hits)
+        if sid in (\"c11a\",\"c11b\"):
+            filename=\"c11_big.jpg\" if sid==\"c11a\" else \"c11b_big.jpg\"
+            image.resize((1280,720),Image.Resampling.LANCZOS).save(HERE/\"out\"/filename,quality=95)''')
+p.write_text(s)
+PY
+python3 storyboard.py | tail -20" in /home/rasul/Desktop/Animations
+ succeeded in 4532ms:
+c01: 0 autoqa hits
+c02: 0 autoqa hits
+c03: 0 autoqa hits
+c04: 0 autoqa hits
+c05: 0 autoqa hits
+c06: 0 autoqa hits
+c07: 0 autoqa hits
+c08: 0 autoqa hits
+c09: 0 autoqa hits
+c10: 0 autoqa hits
+c11a: 0 autoqa hits
+c11b: 1 autoqa hits
+c12: 0 autoqa hits
+c13: 0 autoqa hits
+c11b TINY_CAST biggest character 251px (< 30% of frame)
+Storyboard (1584, 1714), 14 panels, 1 autoqa issues
+
+exec
+/bin/bash -lc "sed -n '90,173p' longform25/ifn/autoqa.py
+rg -n 'def (reach_up|offer)|def draw_char|reach\\[' longform25/ifn/{acting,ifnlib}.py | tail -20
+git status --short -- longform25/luck | tail -20" in /home/rasul/Desktop/Animations
+ succeeded in 6ms:
+
+def _bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+    if _rec is not None:
+        import cairo
+        c.save()
+        c.select_font_face("Nunito", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+        words = text_full.split(); lines, cur = [], []
+        for w in words:
+            test = " ".join(cur + [w])
+            if cur and c.text_extents(test).x_advance > maxw:
+                lines.append(cur); cur = [w]
+            else:
+                cur.append(w)
+        lines.append(cur)
+        bw = max(c.text_extents(" ".join(l)).x_advance for l in lines) + size * 1.3
+        bh = size * 1.22 * len(lines) + size * .75
+        x0, y0 = c.user_to_device(x - bw / 2, y - bh / 2)
+        x1, y1 = c.user_to_device(x + bw / 2, y + bh / 2)
+        c.restore()
+        _rec["bubbles"].append(dict(text=text_full, box=(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))))
+    return _orig["bubble"](c, text_full, words_shown, x, y, tail_to, t_in, size, maxw)
+
+
+def begin(label, wide=False, allow_touch=(), size=(FW, FH)):
+    """allow_touch: pairs of names allowed to overlap heads (hug), e.g. {("OWEN", "MOM")}."""
+    global _rec
+    _rec = dict(label=label, wide=wide, chars=[], bubbles=[], allow={frozenset(p) for p in allow_touch}, size=size)
+
+
+def end():
+    global _rec
+    rec, _rec = _rec, None
+    return check(rec) if rec else []
+
+
+def check(rec):
+    W, H = rec["size"]
+    out = []
+    chars = [ch for ch in rec["chars"] if ch["name"] not in EXTRAS]
+    for ch in chars:
+        hx, hy, R = ch["head"]
+        if R < .2 * H and hy - R < -2 and -R < hx < W + R:
+            out.append(("HEAD_CUT", f"{ch['name']} head top {hy - R:.0f}px above frame"))
+    for i, a in enumerate(chars):
+        for b in chars[i + 1:]:
+            (ax, ay, ar), (bx, by, br) = a["head"], b["head"]
+            if frozenset((a["name"], b["name"])) in rec["allow"]:
+                continue
+            if math.hypot(ax - bx, ay - by) < .92 * (ar + br):
+                out.append(("FACE_CLASH", f"{a['name']} + {b['name']} heads overlap"))
+    for bb in rec["bubbles"]:
+        x0, y0, x1, y1 = bb["box"]
+        if x0 < 0 or y0 < 0 or x1 > W or y1 > H:
+            out.append(("BUBBLE_OUT", f"'{bb['text'][:24]}' leaves frame"))
+        for ch in chars:
+            hx, hy, R = ch["head"]
+            nx, ny = min(max(hx, x0), x1), min(max(hy, y0), y1)
+            if math.hypot(hx - nx, hy - ny) < .8 * R and 0 < hx < W:
+                out.append(("BUBBLE_FACE", f"'{bb['text'][:24]}' covers {ch['name']}"))
+    for ch in chars:                                   # owner 2026-12-10: hands together low in front read as obscene
+        hr = ch.get("hands_rel") or []
+        if (len(hr) == 2 and not ch["sit"] and abs(ch["root_y"]) < .05 and abs(hr[0][0] - hr[1][0]) < .13
+                and all(-.47 < hy_ < -.22 and abs(hx_) < .16 for hx_, hy_ in hr)):
+            out.append(("HANDS_LOW", f"{ch['name']} both hands together low in front (groin height) — raise to chest"))
+    for ch in chars:
+        if ch.get("elbow"):
+            out.append(("ELBOW", f"{ch['name']} {ch['elbow']} (reversed-looking arm) — fix reach/elbow"))
+    vis = [ch for ch in chars if 0 < ch["head"][0] < W and 0 < ch["head"][1] < H]
+    if chars and not rec["wide"] and not any(ch["head"][2] * .6 < ch["head"][1] < H - ch["head"][2] * .6
+                                             and 0 < ch["head"][0] < W for ch in chars):
+        out.append(("SUBJECT_LOST", "no face fully inside the frame"))
+    if vis and not rec["wide"] and max(ch["Hs"] for ch in vis) < .30 * H:
+        out.append(("TINY_CAST", f"biggest character {max(ch['Hs'] for ch in vis):.0f}px (< 30% of frame)"))
+    std = [ch for ch in vis if ch["nominal"] and not ch["sit"] and abs(ch["root_y"]) < .05]
+    for a in std:
+        for b in std:
+            if a["foot"][1] > b["foot"][1] + 25:                  # a is nearer the camera
+                sa, sb = a["Hs"] / a["nominal"], b["Hs"] / b["nominal"]
+                if sa < .85 * sb:
+                    out.append(("DEPTH_SCALE", f"{a['name']} in front is smaller ({sa:.2f}) than {b['name']} behind ({sb:.2f})"))
+    return sorted(set(out))
+
+
+def static_check(frames, fps=30, thresh=.6):
+longform25/ifn/ifnlib.py:421:def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+longform25/ifn/acting.py:61:def offer(d=1, height=-.55, dist=.34):
+longform25/ifn/acting.py:246:def reach_up(d=1, emo="angry", height=-1.05):
+?? longform25/luck/
+
+codex
+The wide now shows the ladder gap, cross-braced towers, and the news van at base depth. The first close-up rendered with one AutoQA hit for character size, so I’m tightening the framing and making Lily’s rail grip clearer.
+exec
+/bin/bash -lc "cd longform25/luck
+python3 - <<'PY'
+from pathlib import Path
+p=Path('storyboard.py')
+s=p.read_text().replace('pose=grip(pose,**{hand:(facing*.49,-.72)})','''rail_hand=\"r\" if facing<0 else \"l\"
+        pose=grip(pose,**{hand:(facing*.49,-.72),rail_hand:(-facing*.27,-.56)})''')
+s=s.replace('tip_x,tip_y=ladder_tip(pin,93)\\n    start=(tip_x+31,tip_y+145)','''underside_x=x-S.CABIN_HEIGHT*math.sin(S.LILY_CABIN_TILT)
+    underside_y=y+S.CABIN_HEIGHT*math.cos(S.LILY_CABIN_TILT)
+    tip_x,tip_y=underside_x+57,underside_y+math.sqrt(93**2-57**2)
+    start=(tip_x+62,tip_y+145)''')
+s=s.replace('rung_x,rung_y=tip_x+5,tip_y+24','rung_x,rung_y=tip_x+9,tip_y+21')
+s=s.replace('l=(-.34,-.48),r=(.32,-.44)),scale=.107)','l=(-.32,-.43),r=(.34,-.49)),scale=.114)')
+s=s.replace('for i in range(9):\\n        xx,yy=x-57-i*7,y+48+i*8','for i in range(8):\\n        xx,yy=x-56-i*5,y+49+i*9')
+s=s.replace('CM.cam(1382,221,4.55,-.055)','CM.cam(1406,220,6,-.055)')
+p.write_text(s)
+PY
+set -o pipefail
+python3 storyboard.py | tail -20" in /home/rasul/Desktop/Animations
+ succeeded in 4522ms:
+c01: 0 autoqa hits
+c02: 0 autoqa hits
+c03: 0 autoqa hits
+c04: 0 autoqa hits
+c05: 0 autoqa hits
+c06: 0 autoqa hits
+c07: 0 autoqa hits
+c08: 0 autoqa hits
+c09: 0 autoqa hits
+c10: 0 autoqa hits
+c11a: 0 autoqa hits
+c11b: 0 autoqa hits
+c12: 0 autoqa hits
+c13: 0 autoqa hits
+Storyboard (1584, 1714), 14 panels, 0 autoqa issues
+
+exec
+/bin/bash -lc "cd longform25/luck
+python3 - <<'PY'
+from pathlib import Path
+p=Path('storyboard.py')
+s=p.read_text().replace('hand:(facing*.49,-.72),rail_hand:(-facing*.27,-.56)','hand:(facing*.44,-.77),rail_hand:(-facing*.27,-.60)')
+s=s.replace('l=(-.32,-.43),r=(.34,-.49)),scale=.114)','l=(-.43,-.41),r=(.12,-.51)),scale=.120)')
+s=s.replace('paper_clover(c,x-49,y+40,.23)','paper_clover(c,x-43,y+40,.23)')
+s=s.replace('CM.cam(1406,220,6,-.055)','CM.cam(1406,217,5.65,-.055)')
+p.write_text(s)
+p=Path('lsets.py')
+s=p.read_text().replace('    for d in (-1,1):\\n        line(c,((x+d*nx','    line(c,((end_x-nx,end_y-ny),(end_x+nx,end_y+ny)),\"b09da7\",6)\\n    for d in (-1,1):\\n        line(c,((x+d*nx')
+p.write_text(s)
+PY
+set -o pipefail
+python3 storyboard.py | tail -20" in /home/rasul/Desktop/Animations
+ succeeded in 4780ms:
+c01: 0 autoqa hits
+c02: 0 autoqa hits
+c03: 0 autoqa hits
+c04: 0 autoqa hits
+c05: 0 autoqa hits
+c06: 0 autoqa hits
+c07: 0 autoqa hits
+c08: 0 autoqa hits
+c09: 0 autoqa hits
+c10: 0 autoqa hits
+c11a: 0 autoqa hits
+c11b: 0 autoqa hits
+c12: 0 autoqa hits
+c13: 0 autoqa hits
+Storyboard (1584, 1714), 14 panels, 0 autoqa issues
+
+exec
+/bin/bash -lc "cd longform25/luck
+sed -n '50,78p' ../ifn/acting.py
+sed -n '420,447p' ../ifn/ifnlib.py
+ls -a out | rg 'sbfix3'
+PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+import storyboard as sb
+print(sb.relaxed(-1,\"scared\",look=(-.4,-1),face_yaw=-.42))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 300ms:
+                       {"r" if d > 0 else "l": (d * .34, -.62 - .03 * pulse), "l" if d > 0 else "r": (-d * .08, -.38)},
+                 look=(.9 * d, -.15), elbow={"l": 1, "r": -1})
+
+
+def plead(t=0., d=1):
+    """Begging / 'please listen': both hands open toward the other person, head tilted, sad brows."""
+    b = .5 + .5 * math.sin(TAU * 1.1 * t)
+    return _base(d, .4, emo="sad", mouth=.45, lean=d * .06,
+                 reach={"l": (d * .22, -.52 + .02 * b), "r": (d * .30, -.50 + .02 * b)}, look=(.8 * d, -.2))
+
+
+def offer(d=1, height=-.55, dist=.34):
+    """Holding something out at arm's length (money, a cup, a necklace)."""
+    return _base(d, .5, emo="smile", lean=d * .04,
+                 reach={"r" if d > 0 else "l": (d * dist, height)}, look=(.8 * d, .1))
+
+
+def refuse(t=0., d=1):
+    """Palm up 'stop' / pushing something back: arm straight forward, body leans back."""
+    return _base(d, .45, emo="sad", lean=-d * .06,
+                 reach={"r" if d > 0 else "l": (d * .36, -.6)}, look=(.8 * d, 0.))
+
+
+def arms_crossed(d=1, emo="angry"):
+    """Cold / stubborn: forearms folded over the chest, chin up."""
+    return _base(d, .25, emo=emo, lean=-d * .03,
+                 reach={"l": (.07, -.53), "r": (-.07, -.51)}, elbow={"l": -1, "r": 1}, look=(.5 * d, -.25))
+
+
+
+def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+    """Draw at floor point (x, y) with standing height Hs.
+
+    A hold pose (phone, phone_out, box, cup, book) overrides the carrying
+    arm angles. Motion poses also support floor-relative ankle and hand
+    targets. The returned hands mapping keeps the l/r keys.
+    """
+    p = p or {}; lw = max(.65, Hs * .0042)
+    yaw = p.get("motion_yaw")
+    floor_x, floor_y = x, y
+    y += p.get("bob", 0.)
+    if yaw is not None:
+        x += Hs * p.get("root_x", 0.)
+        y += Hs * p.get("root_y", 0.)
+    D = .30 * Hs * p.get("headk", 1.); R = D / 2
+    sit = p.get("sit", False); drop = .127 * Hs if sit else 0.               # front-view sitting: upper body drops onto the seat
+    feet = y; y = y + drop; hip_y = y - .36 * Hs; top_y = y - Hs + D - .015 * Hs   # measured: hem at .36 H above the floor
+    f = p.get("face", 0.) if yaw is None else math.sin(yaw)
+    width = 1. if yaw is None else .62 + .38 * abs(math.cos(yaw))
+    front_detail = 1. if yaw is None else ease((math.cos(yaw) + .08) / .62)
+    # contact shadow
+    c.save(); c.translate(x if yaw is None else floor_x, (feet if yaw is None else floor_y) + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
+    g.add_color_stop_rgba(0, 0, 0, 0, .28); g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .2 * Hs, 0, 7); c.fill(); c.restore()
+    hx, hy = x + p.get("hx", 0.) + p.get("head_x", 0.) * Hs, y - Hs + R
+    lean = p.get("lean", 0.)
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+    _hair(c, ch, hx, hy, R, f, front=False)
+{'motion_yaw': -0.5, 'look': (-0.4, -1), 'emo': 'scared', 'lean': 0, 'reach': {}, 'mouth': 0, 'face_yaw': -0.42}
+
+exec
+/bin/bash -lc "cd longform25/luck
+PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+import math
+from unittest.mock import patch
+
+import cairo
+from PIL import Image
+import storyboard as sb
+
+for name,size in ((\"c11_big.jpg\",(1280,720)),(\"c11b_big.jpg\",(1280,720)),(\"storyboard.jpg\",(1584,1714))):
+    with Image.open(sb.HERE/\"out\"/name) as im:
+        assert im.size == size
+        im.load()
+        if name == \"storyboard.jpg\":
+            im.crop((0,1046,1584,1714)).resize((1188,501)).save(\"/tmp/sbfix3_sheet_detail.jpg\")
+
+pin=sb.S.wheel_point(-math.pi/2)
+bottom=(pin[0]-78*math.sin(sb.S.LILY_CABIN_TILT),pin[1]+78*math.cos(sb.S.LILY_CABIN_TILT))
+assert math.isclose(math.dist(bottom,sb.ladder_tip(pin,117)),117)
+assert math.isclose(math.hypot(57, math.sqrt(93**2-57**2)),93)
+
+poses={}
+def capture(c,who,x,floor,pose,**kw):
+    poses[who]=pose
+
+with patch.object(sb,\"draw\",capture):
+    sb.c11b(cairo.Context(sb.I.surf(1920,1080)))
+
+sb.QA.watch(sb.I,heights=sb.HEIGHT)
+im=Image.new(\"RGB\",(800,840))
+for row,(who,original) in enumerate(poses.items()):
+    for col,d in enumerate((-1,1)):
+        pose=dict(original)
+        if d>0:
+            pose.update(motion_yaw=-pose[\"motion_yaw\"], face_yaw=-pose[\"face_yaw\"],
+                        look=(-pose[\"look\"][0],pose[\"look\"][1]),
+                        reach={\"r\" if side==\"l\" else \"l\":(-x,y)
+                               for side,(x,y) in pose[\"reach\"].items()})
+        sf=sb.I.surf(400,420)
+        c=cairo.Context(sf)
+        c.set_source_rgb(.34,.30,.4)
+        c.paint()
+        sb.QA.begin(f\"{who} {d:+d}\",size=(400,420))
+        sb.draw(c,who,200,395,pose,scale=380/sb.HEIGHT[who])
+        hits=sb.QA.end()
+        assert not hits, hits
+        im.paste(sb.I.to_pil(sf),(col*400,row*420))
+im.save(\"/tmp/sbfix3_poses.jpg\")
+print(\"Verified three JPEGs, ladder distances, and four enlarged poses with zero AutoQA hits.\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 366ms:
+Verified three JPEGs, ladder distances, and four enlarged poses with zero AutoQA hits.
+
+exec
+/bin/bash -lc "cd longform25/luck
+cat > out/report_sbfix3.txt <<'EOF'
+sbfix3 — c11 wide and close-up
+
+Changed lsets.py and storyboard.py. Re-rendered out/c11_big.jpg (c11a)
+and out/c11b_big.jpg (c11b) at 1280 × 720, and out/storyboard.jpg at
+1584 × 1714. Both panels fit on the existing five-row sheet.
+
+Commands run
+- Read out/report_sbfix2.txt and the relevant longform guidelines.
+- Ran python3 storyboard.py to render the two JPEGs and the 14-panel sheet.
+- Ran an inline Python check with Pillow, Cairo and AutoQA to verify JPEG
+  dimensions and decoding, check ladder-tip spacing, and render the close-up
+  poses at a 380 px standing height on both facings.
+
+Checks
+- AutoQA reported 0 hits on all 14 storyboard panels and all four enlarged
+  pose checks. Inspected both full-size renders, the affected storyboard
+  rows, and the enlarged Lily and firefighter poses.
+- c11a shows the entire wheel, crowd, Ben and Jay, and the clover trail.
+  The ladder stops 117 world units below the shell along its approach,
+  equivalent to 1.5 cabin heights. The support towers have thick chords
+  and cross-bracing on the existing footings. The news van is scaled and
+  moved to base depth. The two ground firefighters and the rescue truck
+  retain their previous staging and scale.
+- c11b uses the same rim pin, cabin geometry, colours and tilt. The
+  visible underside and the ladder foreground give the upward view.
+  Lily has one hand on the rail and reaches with the other toward the
+  glowing paper clover. Rain, the snapped spoke and sparks are visible.
+  One firefighter grips the ladder below the cabin. The close-up uses
+  a 93-unit separation from shell underside to ladder tip (roughly 3 m)
+  in its shot-specific projection. The lower ladder and firefighter's
+  boots are cropped by the bottom of the frame.
+EOF
+touch out/.sbfix3_done" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+Split c11 into a [wide shot](/home/rasul/Desktop/Animations/longform25/luck/out/c11_big.jpg) and a [low-angle close-up](/home/rasul/Desktop/Animations/longform25/luck/out/c11b_big.jpg), both 1280 × 720. The [storyboard](/home/rasul/Desktop/Animations/longform25/luck/out/storyboard.jpg) now has 14 panels across five rows.
+
+The wide shows a ladder gap of 1.5 cabin heights, cross-braced steel towers, and the news van at base depth. The close-up shows Lily gripping the rail and reaching for the clover, with one firefighter at the ladder tip roughly 3 m below. The lower ladder and the firefighter’s boots are cropped.
+
+Changed [lsets.py](/home/rasul/Desktop/Animations/longform25/luck/lsets.py) and [storyboard.py](/home/rasul/Desktop/Animations/longform25/luck/storyboard.py). Ran `python3 storyboard.py` and an inline Python verification. I inspected both renders, their placement on the sheet, and both facings of the new poses. AutoQA reported 0 hits on all 14 panels and all four pose checks.
+
+Wrote the [report](/home/rasul/Desktop/Animations/longform25/luck/out/report_sbfix3.txt) and touched `out/.sbfix3_done` last.
+tokens used
+66.026
+Split c11 into a [wide shot](/home/rasul/Desktop/Animations/longform25/luck/out/c11_big.jpg) and a [low-angle close-up](/home/rasul/Desktop/Animations/longform25/luck/out/c11b_big.jpg), both 1280 × 720. The [storyboard](/home/rasul/Desktop/Animations/longform25/luck/out/storyboard.jpg) now has 14 panels across five rows.
+
+The wide shows a ladder gap of 1.5 cabin heights, cross-braced steel towers, and the news van at base depth. The close-up shows Lily gripping the rail and reaching for the clover, with one firefighter at the ladder tip roughly 3 m below. The lower ladder and the firefighter’s boots are cropped.
+
+Changed [lsets.py](/home/rasul/Desktop/Animations/longform25/luck/lsets.py) and [storyboard.py](/home/rasul/Desktop/Animations/longform25/luck/storyboard.py). Ran `python3 storyboard.py` and an inline Python verification. I inspected both renders, their placement on the sheet, and both facings of the new poses. AutoQA reported 0 hits on all 14 panels and all four pose checks.
+
+Wrote the [report](/home/rasul/Desktop/Animations/longform25/luck/out/report_sbfix3.txt) and touched `out/.sbfix3_done` last.

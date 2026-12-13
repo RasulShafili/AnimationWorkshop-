@@ -599,3 +599,4 @@ Owner review of "reaction" (2026-12-05, "əladır" + 6 small errors) — check t
 - `@S`/`lt` word match ignores case: "And" also matches "and" — count every occurrence when picking n=.
 - Arm targets (la_to/ra_to) are computed before the torso lean: on a leaning figure pre-rotate the targets around the hip or the hands miss.
 - Token cost: 4 fixers × 2 rounds + QA ≈ 1M subagent tokens — owner said too much. Use ONE fixer for all files, round 2 = HIGH items only, verify myself on one sheet.
+- voices.py `all` re-takes every line still flagged in check.json and OVERWRITES a take you picked by hand (luck 2026-12-13: c03_mom1). After picking an alt, only run `post`; to add new lines, mark picked ones ok in vo/check.json first.

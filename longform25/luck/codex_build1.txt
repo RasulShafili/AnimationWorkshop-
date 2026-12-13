@@ -1,0 +1,40 @@
+JOB build1 — film "What If Your Luck Doubled Every Day?" (folder longform25/luck), 2.5D IFNation look. Work ONLY inside
+longform25/luck (you may READ longform25/ifn, longform25/youtuber, longform25/money, .claude/skills, AGENTS.md). Do not edit ifn/*.py
+(engine closed; a real engine bug goes in your report). Voices are FINAL in luck/vo + luck/vo16 (84 lines) and luck/short/vo* —
+read-only, do not regenerate. Owner: "detallı və az xətalı" — detailed, few errors. The owner is away; nobody will answer questions.
+
+READ FIRST
+- AGENTS.md (rules + ALL owner error lists, incl. ELBOWS, HANDS_LOW, glasses, animal tails), .claude/skills/story-longform/SKILL.md
+  §5b + §11 + "Acting library".
+- luck/lines.py: docstring = world rules, cast, heart object, places; the EMO comment above each scene = what faces/bodies act.
+- luck/storyboard.py + out/storyboard.jpg = OWNER-APPROVED keyframes (c11 is split into c11a wide + c11b close). Reuse lcast.py,
+  lsets.py and the storyboard helpers.
+- youtuber/ycore.py, youtuber/timeline.py, youtuber/ysh_a.py, youtuber/render.py = the pipeline of the last 2.5D film. Copy + adapt
+  (lcore.py, timeline.py, lsh_a.py) — same shot API, same autoqa/static_check QA.
+
+FIRST fix these storyboard-helper errors (they would repeat in every shot):
+- c01 vehicle is a car front glued into a box — draw ONE clear box truck (cab + cargo box "KEYS & CARGO", 6 wheels, smoking brakes,
+  skid marks), front bumper an inch from Ben. c03 a teddy bear floats next to Ben's hand — gripped in the hand or on the floor.
+- c05 the lottery ticket floats next to the TV — Dad grips it in his raised hand. c06 a cat carries a green paper — it must be the
+  CAR KEY (key + fob), the clover is NOT in this scene. c10 Ben "sits" in the air — he sits on a real stool/upturned bucket (seat in
+  the sharp mid layer, thighs as knee ellipses, LAP-type pose), next to the workbench with the cupcake.
+
+BUILD
+1. lcore.py (registry + renderer, 1920x1080, 30 fps) and timeline.py `real` mode from vo16 wavs + Whisper words (like youtuber; gaps
+   ≤ 0.8 s between narration lines, small extra pauses only on action beats). Total should land ~9:00–9:30.
+2. lsh_a.py: ALL shots for chapters c01–c04. Every voice line gets coverage; ONE PICTURE PER THING NAMED (truck, piano, lightning,
+   ice cream; toast butter-down; pancake; coin flips with Jay's notebook tally; the paper clover under the door; claw machines;
+   teddy-bear zoo + Mom asleep with three bears; flying $100 bills + wallet given back; pigeons over the schoolyard, Jay hit twice;
+   math test + teacher with magnifying glass checking sleeves; green lights; eyes-closed kick: post → goalie's head → goal;
+   science fair, Jay's second-place ribbon). A new shot every 2–5 s; every shot moves (camera.py grammar); faces follow the EMO
+   with real transitions (emotion.arc + blink); acting.py poses; reaction cuts on dialogue; people placed ONLY from set MARKS;
+   sitters on real seats; hands touch what they hold; real scale everywhere (kids vs adults vs truck/piano/buildings);
+   DEPTH: figures on a nearer ground line are bigger, figures on the same ground line have the same scale.
+   c01 = cold-open hook: the first 30 s must be gripping, motion every second, freeze + rewind on "Thirty days ago".
+3. QA before reporting:
+   - autoqa.watch on EVERY rendered frame of c01–c04 + static_check. Fix all hits; final counts in the report.
+   - Sheets out/c01_sheet.jpg … out/c04_sheet.jpg, one panel per shot (mid frame), 1600 px wide, shot id under each panel.
+   - Your own eye check vs the owner error lists: furniture legs, sitters on seats, floating props, limbs drawn twice, elbows on both
+     facings, empty backgrounds, scale/depth, hands on props, glasses, animal tails, black ball heads only.
+4. Report out/report_build1.txt (files, commands, autoqa counts, checks, doubts). Last step: touch out/.build1_done
+No final render, no audio mix, no posting.

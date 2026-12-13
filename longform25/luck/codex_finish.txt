@@ -1,0 +1,46 @@
+JOB finish — film "What If Your Luck Doubled Every Day?" (longform25/luck). Work inside longform25/luck; READ allowed:
+youtuber (render.py, assemble.py, yaudio.py, package.py, short.py = the last 2.5D film's finish pipeline — copy its approach),
+backpack/short.py, longform25/ifn, AGENTS.md, .claude/skills, and ~/Desktop/Animations/sfx_library (read-only). Engine closed.
+Voices FINAL (vo/, vo16/, short/vo*; do not regenerate). Owner away; nobody answers. Read out/report_build3.txt first.
+
+0. LAST FIXES (Claude's review of build3):
+   - c07 bedroom insert: the two notebooks still hover ABOVE the bed. They must lie ON the quilt (contact shadow, perspective of
+     the quilt top), real size; Jay's hand/sleeve may touch one.
+   - c08 lunch lady: she now falls HEAD FIRST onto the floor (reads unsafe). Comic + safe: feet fly up, she lands on her BOTTOM,
+     tray + food in the air, grape under her shoe, kids gasp. No head impact.
+   - c10_n2b: Jay's notebook on the workbench is a GIANT open book bigger than the bench. Real notebook size on the bench; use an
+     insert camera to read the line running off the top of the page.
+   - c12_n3_01 "Mr. Vance's empty office" is an empty room. Make it read: glass office with VANCE nameplate, overturned chair,
+     cardboard boxes, papers on the floor, police tape on the door, a police officer at the door, city view.
+   - c11 Lily's paper clover is bigger than Ben's head in the hand shots — real kid drawing size (≈ A5, about 2/3 of the head width).
+   Re-run autoqa + static_check on the changed shots (0 hits), regenerate those chapter sheets.
+1. Timing on the REAL timeline: every cut ≥ 1.6 s (dialogue reaction cuts ≥ 1.2 s); speech bubbles show the full sentence before
+   the line ends; total ≈ 8:15–8:40. Overview sheet out/overview_real.jpg (one frame every ~10 s).
+2. Render the full film 1920x1080 30 fps (systemd-inhibit; workers ≤ 4 — the PC has 6 GB RAM).
+3. Audio (laudio.py from youtuber/yaudio.py): narration + dialogue from vo16 at real times (voice ≈ -14 LUFS, always on top).
+   REAL SFX are now downloaded (CC0) in ~/Desktop/Animations/sfx_library/luck/<category>/*.mp3|wav (+ .json): skid, truckhorn,
+   pianocrash, thunder, coinflip, coindrop, toast, clawmachine, wind, pigeons, splat, kick, whistle, crowdcheer, lotteryballs,
+   helicopter, glassbreak, cats, confetti, lightcreak, metalcrash, ambulance, bike, cafeteria, traypan, splash, doorknock, cardoor,
+   newspaper, vase, rain, storm, fairground, crowdscream, boltsnap, paper, shimmer, heartbeat, phonebuzz, kitchen, street,
+   schoolyard, studio. Use them: one SFX per visible action, ambience bed per place (street, kitchen, schoolyard, studio audience,
+   cafeteria, rain/storm/fairground at the climax; office chatter for the stock floor = layered cafeteria/crowd at low level).
+   Trim, 10–50 ms fades, loop ambiences with crossfades (no clicks), duck the bed ~7 dB under speech (bed −26…−33 LUFS).
+   The luck power = shimmer SFX on every coin streak / power moment. Keep synthesized sounds only where nothing fits.
+   Music: a calm, quiet ORIGINAL music-box/piano melody ONLY in soft scenes (c02 night clover, c10 garage, c12 montage).
+   OWNER RULES: NO music in c01 (opening) and in the last minute (c13) — voice + light SFX only; never loud/busy synth.
+   Final mix ≈ -14 LUFS integrated (two-pass loudnorm), true peak ≤ -1 dB.
+4. Assemble the final mp4 (H.264 CRF 18, AAC 192k). QC: ffprobe duration, loudness report, black/frozen frame scan.
+5. Package staged in out/package/ (the sandbox cannot write Desktop): "What If Your Luck Doubled Every Day.mp4", title.txt
+   ("What If Your Luck Doubled Every Day?"), description.txt (owner rule: 2–3 hook sentences + one "Would you…? Tell us in the
+   comments." line + hashtags; NO chapters/timestamps; plus a short "Is any of this real?" fact list: four-leaf clover ~1 in 5,000;
+   10 heads in a row ~1 in 1,024; Powerball jackpot 1 in 292.2 million; US lightning strike odds ~1 in a million per year),
+   tags.txt, final_sheet.jpg. No thumbnail (Claude writes the prompt).
+6. SHORT — new series template "Except Ben" (owner approved): voice = short/vo16 (7 lines of short/lines.py, read it). ~40–45 s,
+   1080x1920, visuals = film shots re-framed for 9:16 (c02 toast butter-down + pigeons hitting everyone except Ben for "everybody is
+   unlucky"; Ben smug for "Except Ben."; coin streak, lottery numbers, 13 cats + car; Jay "Ben. It's not free."; Jay's cast, stock
+   crash; the Ferris wheel + Lily in the top cabin; end on Ben's face + the tag line). BURNED-IN text: hook text on top in the first
+   3 s "EVERYBODY IS UNLUCKY…" then "…EXCEPT BEN." (big, white + yellow keyword, safe area), and "FULL VIDEO ON OUR CHANNEL" end
+   card in the last 3 s. Same SFX approach, no music at start/end, -14 LUFS. Save out/package/"SHORT - Except Ben (Luck).mp4"
+   + short_text.txt (caption: hook + #shorts + 3 hashtags).
+Report out/report_finish.txt (durations, loudness, QC, files). Last step: touch out/.finish_done
+No posting.
