@@ -1,0 +1,54 @@
+astra_truck | Keys & Cargo piano delivery
+One test asset for review in longform25/assetlib/test_astra
+
+Files
+truck.py contains the Cairo drawing, meta and a review generator under __main__.
+truck_review.png is a 1920 × 1080 RGB sheet.
+report.txt records the render settings and checks. The final marker is .done.
+
+Usage
+    truck.draw(c, x, ground_y, px_per_m)
+    truck.draw(c, x, ground_y, px_per_m, state={"view": "3/4"})
+    truck.draw(c, x, ground_y, px_per_m, -1,
+               {"brake_dip": 1, "driver": True, "smoke": .8, "wheel_angle": .42})
+
+The default side view faces right. The anchor lies halfway along the near
+ground line. Choose facing=-1 for left. The decal stays readable either way.
+wheel_angle is in radians. Positive rolls toward the cab. brake_dip and
+smoke are clamped to 0–1. The body pitches up to 2.08 degrees independently
+of the tyres. Smoke is tyre smoke at the tandem axles. The driver defaults
+to absent. The asset paints no pavement or vehicle shadow.
+
+The 7.5 m × 3.4 m side elevation is at 170 px/m on the top row. The kid and
+adult stand on the same baseline at 1.45 m and 1.75 m. Below, left to right,
+are the front three-quarter view at 92 px/m, a supplementary rear view
+at 100 px/m and the left-facing brake_dip=1 pose at 103 px/m.
+
+Choices and limits
+I used a 2.4 m overall body width and an orthographic front view at 38 degrees
+yaw and 7.5 degrees elevation. I added state["view"]="rear" to show the
+closed roll-up door, latch and dual tyres head on. The driver is occluded
+from the rear. The roll-up door is fixed closed. The installed Montserrat XB
+font supplies the decal outlines. A different font fallback may change them.
+
+Checks run
+I inspected the reference and the sheet, including close-ups of the wheels,
+arches, door hardware, cab, driver and lettering in both facings.
+The PNG passed Pillow verification. The side truck measured 1275 × 578 px.
+At 200 px/m its resting silhouette measured 1500 × 680 px. At full dip the
+rear roof sample rose 27 px and the front bumper fell 26 px in either facing.
+
+The final in-memory Cairo sweep covered 270 renders across three views, both
+facings, 70/120/200 px per metre, three wheel angles and five brake settings.
+All 720 small contact crops matched the corresponding resting crops exactly.
+Maximum contact error was 0 px in side and rear and 0.799 px in three-quarter.
+I also checked driver visibility, smoke, roll, dip, input clamping, caller
+state and Cairo path preservation. Tests used the standalone module.
+
+Commands
+I used cat, head, sed, grep, ls, file and wc to read the spec, permitted
+references and local work. fc-list and fc-match checked installed typefaces.
+I used cat, sed and python3 -B for local file creation and revisions.
+From the test_astra directory, python3 -B truck.py regenerates the PNG.
+I ran python3 -B with inline pycairo, NumPy and Pillow checks for the measurements.
+The last command is touch .done.

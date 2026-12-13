@@ -40,3 +40,9 @@ Owner error lists to put into every Codex prompt: detail-and-realism, invisible 
 2. Background test: Codex image_generation for kitchen, classroom, main street vs code-drawn sets, side by side.
 3. Story skill: dialogue-heavy scripts. 4. Free TTS improvement (no paid voice).
 One Codex job at a time; check limit in ~/.codex/sessions/*.jsonl rate_limits first.
+
+## 2026-12-14 — first approved asset
+Codex 0.177.4 now allows gpt-6.3-astra (ultra effort). Box truck test (assetlib/test_astra) APPROVED by owner →
+assetlib/vehicles/box_truck.py v1, sheet assetlib/approved/box_truck_v1.png, registry assetlib/APPROVED.md.
+Cost: ~3 % weekly / 17 % of 5 h window. Weekly Codex resets Sat 2026-12-19 15:14; at 69 % now → remaining vehicles with `high`, not ultra.
+Next: other 23 vehicles (variants of box_truck: news / ladder-fire / ambulance first).

@@ -14,3 +14,5 @@ sound before delivery. NO paid voice (no money) — improve free TTS instead. No
 **How to apply:** never show sheet-size-only QA again; build/extend the library instead of drawing props per film. Related:
 [[detail-and-realism-qa]], [[token-budget]] (still: one Codex job at a time), [[codex-helper]].
 State 2026-12-14: luck film done; next = vehicles batch (assetlib/SPEC.md), then image-gen background test. Steps in longform25/luck/NOTES.md "NEXT SESSION".
+
+2026-12-14: Codex gpt-6.3-astra (ultra) now works; FIRST APPROVED ASSET = box truck v1 (assetlib/vehicles/box_truck.py, registry assetlib/APPROVED.md). Owner: "mükəmməldir". Astra-ultra quality = the bar for the library; use `high` when weekly Codex limit is tight.
