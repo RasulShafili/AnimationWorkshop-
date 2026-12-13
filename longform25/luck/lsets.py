@@ -1,11 +1,12 @@
 """World-space set dressing and reusable Luck locations."""
+from contextlib import contextmanager
 from functools import lru_cache
 import math
 import random
 
 import cairo
 
-from lcast import A, I, K, cat, clover, draw, teddy, ticket
+from lcast import A, I, K, cat, clover, draw, person_shadow, teddy, ticket
 from sets_kit import box, oval, poly, line, label, gradient, halo
 
 F = K.FLOOR
@@ -27,116 +28,359 @@ GARAGE_BENCH = 958
 QUIZ_SEAT = 1018
 
 
-def wheel_tire(c,x,y,r):
-    oval(c,x,y+4,r*1.14,r*.14,"514855")
-    oval(c,x,y-r,r,r,"332c36")
-    oval(c,x,y-r,r*.71,r*.71,"544d55")
-    oval(c,x,y-r,r*.52,r*.52,"a4a0a4")
-    for j in range(6):
-        angle = j*math.tau/6
-        oval(c,x+r*.34*math.cos(angle),y-r+r*.34*math.sin(angle),r*.085,r*.085,"696671")
-    oval(c,x,y-r,r*.16,r*.16,"d1cace")
+@contextmanager
+def prop_drawing():
+    """Suppress the set kit's furniture shadows during this film's draw pass."""
+    original = K.shadow
+    K.shadow = lambda *_: None
+    try:
+        yield
+    finally:
+        K.shadow = original
 
 
-def truck(c,x,ground,s=1,kind="delivery",driver=False):
+def wheel_well(c,axle,radius,travel=0):
+    c.new_sub_path()
+    c.save()
+    c.translate(axle,-radius)
+    c.scale(radius*1.20,radius*1.18+travel)
+    c.arc(0,0,1,math.pi,math.tau)
+    c.restore()
+    c.set_source_rgb(*I.C("38313c"))
+    c.fill()
+
+
+def wheel_tire(c,x,y,r,roll=0):
+    center = y-r
+    oval(c,x,center,r,r,"292632")
+    oval(c,x,center,r*.81,r*.81,"413c48")
+    oval(c,x,center,r*.58,r*.58,"c6c0c3")
+    oval(c,x,center,r*.47,r*.47,"76717e")
+    for j in range(5):
+        angle = roll+j*math.tau/5
+        dx,dy = math.cos(angle),math.sin(angle)
+        line(c,((x+dx*r*.16,center+dy*r*.16),(x+dx*r*.45,center+dy*r*.45)),
+             "c6c0c3",r*.092)
+    oval(c,x,center,r*.19,r*.19,"ded6d6")
+
+
+def vehicle_path(c, start, segments, fill, edge=None, weight=4):
+    c.new_path()
+    c.move_to(*start)
+    for segment in segments:
+        if len(segment) == 2:
+            c.line_to(*segment)
+        else:
+            c.curve_to(*segment)
+    c.close_path()
+    I.fill_line(c,I.C(fill),weight,I.C(edge) if edge else None)
+
+
+def fenders(c, axles, radius, color):
+    for axle in axles:
+        center = -radius
+        c.new_sub_path()
+        c.arc(axle,center,radius*1.15,math.pi,math.tau)
+        c.set_source_rgb(*I.C(color))
+        c.set_line_width(radius*.13)
+        c.stroke()
+
+
+TRUCK_AXLES = (-1565,-1300,25)
+TRUCK_TIRE = 107
+RESCUE_DECK = -372
+
+
+def truck(c,x,ground,s=1,kind="delivery",driver=False,*,pitch=0,roll=0,projection=1):
     c.save()
     c.translate(x,ground)
-    c.scale(s,s)
+    c.scale(s*projection,s)
     rescue = kind == "rescue"
     news = kind == "news"
-    body = "b44e50" if rescue else ("dad1c1" if news else "cf7652")
-    trim = "823e44" if rescue else "915748"
-    oval(c,-260,-4,521,23,"514b58")
-    for xx in (-585,-425,98):
-        wheel_tire(c,xx,0,65)
-    box(c,-704,-167,923,45,"63575d",10)
-    box(c,-746,-528 if not rescue else -367,602,402 if not rescue else 245,body,15)
-    box(c,-728,-512 if not rescue else -355,562,18,"e09b7d",4)
+    body,trim = {"delivery":("ce8056","874e3c"), "news":("e4ded0","686c79"),
+                 "rescue":("bd5355","833743")}[kind]
+    roof = RESCUE_DECK-16 if rescue else -907
+    bed = -255
+    # The wheel centers stay on the road as the chassis moves on its springs.
+    for axle in TRUCK_AXLES:
+        wheel_well(c,axle,TRUCK_TIRE,abs(pitch*axle))
+        wheel_tire(c,axle,0,TRUCK_TIRE,roll)
+    c.save()
+    c.translate(0,-135)
+    c.rotate(pitch)
+    c.translate(0,135)
+    # Mask the wheel openings out of the entire sprung assembly.
+    c.rectangle(-2050,-1100,2450,1250)
+    for axle in TRUCK_AXLES:
+        c.new_sub_path()
+        c.arc(axle,-TRUCK_TIRE,TRUCK_TIRE*1.17,0,math.tau)
+    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    c.clip()
+    box(c,-1819,-259,2034,132,"43404b",20)
+    box(c,-1130,-200,431,87,"615a61",12)
+    box(c,-1720,-156,548,22,"706069",5)
+    box(c,-1852,roof,1495,bed-roof,body,14)
+    box(c,-1840,roof+13,1469,16,"edb095" if not news else "f6ecdd",5)
+    line(c,((-1838,bed-17),(-376,bed-17)),trim,8)
+    box(c,-1854,-312,22,59,"9b3c4b",5)
     if rescue:
-        for xx in (-700,-573,-446,-319):
-            box(c,xx,-324,113,178,"91444b",4)
-            for yy in range(-302,-158,14):
-                line(c,((xx+7,yy),(xx+106,yy)),"bd6a68",3)
-        box(c,-742,-257,594,13,"f4cf94",1)
+        box(c,-1799,roof+28,1400,81,trim,8)
+        for xx in range(-1784,-415,215):
+            for yy in range(roof+41,roof+101,10):
+                line(c,((xx,yy),(xx+165,yy)),"d58178",3)
+        box(c,-1815,bed-24,1420,12,"f4d69a",3)
+        box(c,-484,RESCUE_DECK,238,28,"524953",5)
     else:
-        box(c,-706,-475,518,275,"e9c4a0" if not news else "b3b7c2",5)
-        line(c,((-701,-215),(-195,-215)),"aa7b67",3)
-        label(c,"CITY NEWS" if news else "KEYS & CARGO",-445,-341,51,"604958")
+        panel = "e8bc95" if not news else "bec5cc"
+        box(c,-1767,roof+84,1325,bed-roof-160,panel,9)
+        label(c,"CITY NEWS" if news else "KEYS & CARGO",-1104,-551,99,"544958")
         if not news:
-            label(c,"PIANO DELIVERY",-445,-290,31,"7b5352")
-            for xx in range(-537,-339,25):
-                box(c,xx,-405,23,19,"fcddbc",2)
-                if xx%75 != 38:
-                    box(c,xx+15,-405,8,12,"805b57",1)
+            label(c,"PIANO DELIVERY",-1104,-428,52,"6e4e4c")
+            for key in range(9):
+                xx = -1306+45*key
+                box(c,xx,-743,42,58,"fff0d8",3)
+                if key not in (2,5,8):
+                    box(c,xx+31,-743,16,34,"634d51",2)
         else:
-            line(c,((-692,-514),(-660,-640),(-622,-514)),"9b8b91",9)
-            I.ell(c,-660,-643,75,17,-.55)
-            I.fill_line(c,I.C("ded4c6"),4)
-    poly(c, ((-139,-420),(35,-420),(147,-360),(192,-255),(210,-162),
-             (162,-144),(147,-192),(49,-205),(14,-157),(-139,-157)), body)
-    poly(c, ((-95,-398),(18,-398),(94,-350),(116,-287),(-95,-293)), "48616e")
-    poly(c, ((32,-392),(94,-353),(141,-265),(118,-287)), "abc4cb")
-    line(c,((-81,-390),(-28,-391),(-70,-306),(-90,-306)),"93aeb6",6)
-    box(c,-103,-269,38,9,"e0b5a1",4)
-    line(c,((-116,-285),(-116,-177),(-14,-177)) ,trim,5)
-    box(c,139,-284,31,38,"5a4b52",4)
-    poly(c, ((148,-236),(195,-229),(202,-197),(163,-199)), "ffe3af")
-    box(c,155,-181,65,30,"655862",6)
-    for yy in (-156,-149):
-        line(c,((171,yy),(209,yy)),"b4a4a8",3)
+            line(c,((-1610,roof),(-1550,roof-106),(-1495,roof)),trim,14)
+            I.ell(c,-1550,roof-109,102,24,-.39)
+            I.fill_line(c,I.C("f4e7d9"),5,I.C(trim))
+    vehicle_path(c,(-319,-163),[
+        (-319,-669),(-319,-707,-298,-728,-248,-728),(-96,-728),
+        (-42,-727,-20,-696,1,-652),(102,-454),(202,-418),
+        (226,-407,238,-385,241,-350),(255,-200),
+        (245,-174,230,-158,196,-155),(-319,-163)],body,trim,7)
+    # The hood and its front fascia are part of the same cab silhouette.
+    vehicle_path(c,(74,-443),[(192,-414),(225,-393),(237,-341),(111,-362)],body,trim)
+    vehicle_path(c,(-283,-461),[(-283,-661),(-281,-682,-266,-695,-239,-695),
+                 (-126,-695),(-110,-682),(-50,-479),(-73,-460)],"4b6573",trim,8)
+    poly(c,((-98,-695),(-62,-680),(63,-462),(-26,-471)),"93afb8")
+    poly(c,((-267,-668),(-243,-683),(-185,-683),(-278,-502),(-278,-572)),"8da6af")
     if driver:
-        oval(c,-5,-314,46,25,"a27b65")
-        oval(c,-8,-353,32,33,"1b1820")
-        halo(c,-17,-368,21,15,"736679",.65)
-        for xx in (-9,9):
-            oval(c,xx,-353,5,8,"fff4ed")
-        oval(c,4,-335,7,8,"f1dad9")
-        I.ell(c,49,-309,20,8,-.69)
-        I.fill_line(c,I.C("57505a"),4)
+        c.save()
+        c.rectangle(-269,-672,165,199)
+        c.clip()
+        oval(c,-181,-459,71,53,"9f7765")
+        oval(c,-177,-556,63,63,"1b1820")
+        halo(c,-196,-581,34,25,"736679",.65)
+        for xx in (-174,-140):
+            oval(c,xx,-555,10,15,"fff4ed")
+            oval(c,xx+3,-553,4,7,"302934")
+        oval(c,-151,-522,11,10,"f1dad9")
+        line(c,((-145,-473),(-96,-497)),"c7a08b",22)
+        c.restore()
+    line(c,((-292,-452),(-292,-213),(-158,-213),(-75,-297),(-70,-448)),trim,6)
+    box(c,-266,-423,64,13,"f0c8a6" if not news else "eee6db",5)
+    line(c,((-64,-467),(-37,-492),(36,-492)),trim,11)
+    box(c,18,-526,41,78,"49434c",11)
+    box(c,-310,-211,142,31,"77717a",6)
+    box(c,157,-315,86,49,"4b414b",8)
+    for yy in range(-305,-270,11):
+        line(c,((172,yy),(238,yy)),"b5a8ac",4)
+    box(c,140,-359,93,35,"ffe3b5",8)
+    box(c,171,-231,93,49,"6c6570",8)
     if rescue:
-        box(c,-48,-435,62,15,"ded2bd",4)
-        oval(c,-22,-440,20,12,"ff8d63")
+        box(c,-278,-752,144,23,"716671",5)
+        box(c,-272,-771,132,24,"f29178",8)
+    fenders(c,TRUCK_AXLES,TRUCK_TIRE,trim)
+    c.restore()
     c.restore()
 
 
 def braking_truck(c, offset=0, phase=0, sliding=0):
     ground = 1152
-    axle = 1150 + offset
-    for depth in (0, -38):
-        line(c, ((52,ground-157+depth),(axle-420,ground-75+depth),
-                 (axle+98,ground+depth)), "514755", 9)
+    anchor = 1150+offset
+    projection = .60
+    for depth in (0,-34):
+        for axle in TRUCK_AXLES:
+            end = anchor+axle*projection
+            for j in range(4):
+                right = end-j*93
+                line(c,((right-68,ground+depth),(right-8,ground+depth)),"716673",4)
     for j in range(24):
-        trail = (j/24 + phase*1.2) % 1
-        wheel = (-585,-425,98)[j%3]
-        halo(c,axle+wheel-trail*230,ground-17-trail*(94+12*(j%4)),
-             23+86*trail,16+58*trail,"f6e9de",(.37+.55*sliding)*(1-trail))
-    # Shear the long side into depth and expose the truck's front fascia.
+        trail = (j/24+phase*1.2)%1
+        wheel = TRUCK_AXLES[j%3]*projection
+        halo(c,anchor+wheel-trail*245,ground-12-trail*(82+12*(j%4)),
+             20+73*trail,14+43*trail,"f6e9de",(.12+.52*sliding)*(1-trail))
+    truck(c,anchor,ground,driver=True,pitch=.033*sliding,
+          roll=offset/TRUCK_TIRE,projection=projection)
+
+
+def car(c,x,y,s=1,color="37313e",ambulance=False,*,roll=0,door=0,pitch=0):
     c.save()
-    c.translate(axle+220,ground)
-    c.transform(cairo.Matrix(.98,.105+sliding*.045,-.061,1,0,0))
-    c.translate(-220,0)
-    for x in (-585,-425,98):
-        wheel_tire(c,x+32,-35,55)
-    truck(c,0,0,driver=True)
-    poly(c,((141,-265),(172,-286),(207,-256),(239,-186),(215,-155),(190,-176)),
-         "a75a43")
-    poly(c,((169,-280),(197,-252),(213,-221),(187,-227)),"75939f")
-    poly(c,((181,-218),(217,-215),(231,-189),(197,-192)),"493c47")
-    for j in range(3):
-        line(c,((191+j*3,-211+j*7),(214+j*3,-209+j*7)),"aa9192",2)
-    poly(c,((196,-192),(231,-189),(235,-176),(202,-175)),"ffe8b6")
-    poly(c,((201,-175),(235,-176),(239,-164),(215,-153),(198,-155)),"736271")
+    c.translate(x,y)
+    c.scale(s,s)
+    c.rotate(pitch)
+    if ambulance:
+        ambulance_van(c)
+        c.restore()
+        return
+    axles = (-344,354)
+    radius = 85
+    for axle in axles:
+        wheel_well(c,axle,radius)
+        wheel_tire(c,axle,0,radius,roll)
+    c.save()
+    c.rectangle(-660,-460,1320,480)
+    for axle in axles:
+        c.new_sub_path()
+        c.arc(axle,-radius,radius*1.16,0,math.tau)
+    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    c.clip()
+    vehicle_path(c,(-550,-116),[
+        (-571,-146,-566,-203,-544,-218),(-407,-245),
+        (-350,-257,-303,-316,-246,-340),(-173,-377,-26,-378,81,-364),
+        (174,-351,211,-305,278,-248),(459,-218),
+        (519,-210,542,-191,556,-164),(562,-105),
+        (558,-82,529,-68,501,-65),(-519,-65),
+        (-550,-78,-557,-98,-550,-116)],color,"332c3b",7)
+    vehicle_path(c,(-348,-245),[
+        (-310,-271,-278,-310,-228,-331),(-152,-363,-15,-361,76,-346),
+        (149,-334,176,-304,239,-249),(-348,-245)],"8195a1","383342",8)
+    poly(c,((-287,-293),(-221,-330),(-171,-344),(-240,-249),(-300,-249)),"aebdc0")
+    line(c,((-96,-355),(-85,-248)),"413847",15)
+    line(c,((97,-340),(179,-249)),"514857",9)
+    line(c,((-343,-239),(-277,-188),(-238,-93),(197,-93),(230,-236)),"332d3c",5)
+    line(c,((-82,-247),(-67,-95)),"332d3c",5)
+    line(c,((-503,-215),(-341,-234),(233,-238),(470,-202)),"ac9299",4)
+    for xx in (-205,-43):
+        box(c,xx,-219,49,9,"c6b6b9",4)
+    box(c,185,-257,58,22,color,9)
+    box(c,-556,-209,65,25,"c7626a",7)
+    box(c,478,-195,72,32,"ffe8b7",7)
+    box(c,524,-144,38,27,"4e4655",6)
+    box(c,-552,-112,47,17,"82757d",5)
+    fenders(c,axles,radius,"524654")
+    if door:
+        # Front door stays attached at the front hinge as it swings outward.
+        hinge = 229
+        width = 278
+        inset = 75*door
+        poly(c,((hinge,-239),(hinge-width,-240),(hinge-width+12,-95),(hinge-30,-94)),"302c39")
+        edge = hinge-width*(1-.41*door)
+        poly(c,((hinge,-239),(edge,-240+inset*.26),(edge+11,-95+inset),
+                (hinge-30,-94)),color)
+        line(c,((hinge,-239),(edge,-240+inset*.26),(edge+11,-95+inset),
+                (hinge-30,-94)), "8d7885",5)
+        box(c,edge+18,-219+inset*.33,39,8,"c6b6b9",4)
     c.restore()
-    if sliding:
-        for j in range(12):
-            travel=(j/12+phase*1.9)%1
-            x=axle-780+travel*750
-            y=692+j*38+travel*95
-            c.set_source_rgba(.97,.88,.79,sliding*(.48-.27*travel))
-            c.set_line_width(2+(j%3))
-            c.move_to(x-130-100*sliding,y-13)
-            c.line_to(x,y)
-            c.stroke()
+    c.restore()
+
+
+def bicycle(c,x,y,s=1,color="a76666",roll=0,parked=False):
+    c.save()
+    c.translate(x,y)
+    c.scale(s,s)
+    for wx in (-124,124):
+        for i in range(10):
+            angle = i*math.tau/10+roll
+            line(c,((wx,-64),(wx+55*math.cos(angle),-64+55*math.sin(angle))),
+                 "99a1a7",2)
+        I.ell(c,wx,-64,59,59)
+        c.set_source_rgb(*I.C("3a3947"))
+        c.set_line_width(10)
+        c.stroke()
+        I.ell(c,wx,-64,53,53)
+        c.set_source_rgb(*I.C("b3babd"))
+        c.set_line_width(2)
+        c.stroke()
+        oval(c,wx,-64,7,7,"6f7984")
+    if parked:
+        line(c,((-12,-67),(-51,-2)),"63636c",5)
+    line(c,((-124,-60),(20,-55),(-124,-72),(20,-87)),"5a565e",3)
+    line(c,((-124,-64),(-37,-160),(20,-71),(-124,-64)) ,color,8)
+    line(c,((-37,-160),(82,-153),(20,-71)),color,8)
+    line(c,((124,-64),(82,-153),(68,-193),(91,-203)),"515b65",8)
+    box(c,86,-209,22,9,"4c444f",4)
+    line(c,((-37,-160),(-47,-182)),"515b65",6)
+    box(c,-70,-190,53,10,"55515e",5)
+    oval(c,20,-71,14,14,"565263")
+    oval(c,20,-71,8,8,"beb7b8")
+    for d in (-1,1):
+        px=20+d*21*math.cos(roll)
+        py=-71+d*21*math.sin(roll)
+        line(c,((20,-71),(px,py)),"777481",4)
+        box(c,px-10,py-3,20,6,"3f3846",2)
+    c.restore()
+
+
+def helicopter(c,x,y,s,d,u):
+    c.save()
+    c.translate(x,y)
+    c.scale(d*s,s)
+    vehicle_path(c,(-73,-10),[(-151,-40),(-171,-41),(-180,-74),
+                 (-151,-74),(-130,-46),(-63,-28)],"867487","51485c")
+    vehicle_path(c,(-79,7),[(-80,-25,-38,-44,18,-44),
+                 (51,-43,78,-24,89,-6),(96,18,60,35,20,39),
+                 (-24,42,-70,34,-79,7)],"66586c","51485c")
+    vehicle_path(c,(35,-38),[(59,-31,78,-18,87,-5),
+                 (79,8,67,14,53,16),(23,13),(11,-31)],"a1b6bf","51485c",3)
+    line(c,((12,-33),(23,13),(20,34),(-30,34),(-40,-28)),"51485c",3)
+    box(c,-49,6,73,20,"ba6971",4)
+    line(c,((-39,33),(-40,50),(50,50),(69,43)),"53465c",5)
+    line(c,((32,34),(38,50)),"53465c",5)
+    line(c,((0,-44),(0,-65)),"564758",7)
+    span = 45+86*abs(math.cos(u*34))
+    line(c,((-span,-65),(span,-65)),"5c4d61",5)
+    oval(c,-163,-51,6,6,"5c4d61")
+    for j in range(2):
+        angle = u*46+j*math.pi/2
+        dx,dy = 17*math.cos(angle),17*math.sin(angle)
+        line(c,((-163-dx,-51-dy),(-163+dx,-51+dy)),"69536a",3)
+    c.scale(d,1)
+    label(c,"NEWS",-12*d,21,13,"fff1d9")
+    c.restore()
+
+
+def ambulance_loading_bay(c,x,y,s):
+    c.save()
+    c.translate(x,y)
+    c.scale(s,s)
+    poly(c,((-502,-451),(-618,-487),(-618,-208),(-500,-177)),"635968")
+    poly(c,((-618,-487),(-506,-491),(-423,-460),(-502,-451)),"d9ccc9")
+    poly(c,((-618,-208),(-500,-177),(-429,-206),(-548,-235)),"b2a1a5")
+    poly(c,((-618,-487),(-650,-472),(-650,-196),(-618,-208)),"f3e8de")
+    line(c,((-647,-460),(-647,-216)),"a28d94",6)
+    line(c,((-620,-484),(-620,-209),(-505,-179)),"dbcbc8",8)
+    c.restore()
+
+
+def ambulance_van(c):
+    axles = (-310,319)
+    radius = 79
+    for axle in axles:
+        wheel_well(c,axle,radius)
+        wheel_tire(c,axle,0,radius)
+    c.save()
+    c.rectangle(-600,-620,1200,650)
+    for axle in axles:
+        c.new_sub_path()
+        c.arc(axle,-radius,radius*1.16,0,math.tau)
+    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    c.clip()
+    vehicle_path(c,(-475,-91),[
+        (-503,-115,-505,-141,-505,-183),(-505,-438),
+        (-505,-498,-479,-530,-427,-530),(41,-530),
+        (134,-530,166,-476,215,-403),(326,-269),(435,-243),
+        (472,-230,484,-203,489,-152),(481,-92),(440,-67),
+        (-464,-67)],"f3e8de","817080",7)
+    poly(c,((47,-482),(113,-482),(191,-397),(251,-301),(47,-301)),"8298a4")
+    poly(c,((124,-469),(181,-409),(285,-286),(261,-306)),"c0d0d1")
+    box(c,-441,-472,124,115,"647586",12)
+    line(c,((-457,-482),(-457,-121),(-303,-121),(-303,-481)),"b4a1a5",5)
+    line(c,((32,-291),(32,-103),(202,-103),(245,-281)),"ac989e",5)
+    box(c,57,-270,53,10,"8e7885",4)
+    poly(c,((-500,-283),(265,-283),(369,-255),(478,-232),(484,-205),(-500,-233)),"c65963")
+    box(c,-210,-442,108,32,"c65963",4)
+    box(c,-172,-480,32,108,"c65963",4)
+    label(c,"AMBULANCE",-143,-173,39,"8a5260")
+    box(c,-198,-554,258,24,"756874",7)
+    box(c,-187,-577,238,25,"de6873",8)
+    box(c,-501,-303,25,39,"c85866",6)
+    box(c,418,-227,61,27,"fff0c3",6)
+    box(c,444,-139,43,46,"756672",5)
+    fenders(c,axles,radius,"95818a")
+    c.restore()
 
 
 def piano(c,x,y,s=1,angle=0):
@@ -252,6 +496,8 @@ def kitchen(c):
 
 
 def kitchen_table(c):
+    for xx in (985,1407):
+        box(c,xx,KITCHEN_TOP+8,22,F-KITCHEN_TOP-26,"765245",4)
     K.table(c,925,KITCHEN_TOP,545)
     poly(c,((947,925),(1443,925),(1414,950),(975,950)),"d2a283")
     for xx in range(992,1435,48):
@@ -276,9 +522,9 @@ def bedroom(c, bears=False, night=False, lily=False):
                           (1520,1119,.94,"b17659"),(1641,920,.79,"cb9b76")):
             teddy(c,x,y,s,col)
     if lily:
-        box(c,1111,470,176,161,"ac7c65",7)
-        box(c,1120,479,158,143,"eed8bf",5)
-        clover(c,1199,548,1.44,True)
+        box(c,1111,470,192,171,"ac7c65",7)
+        box(c,1120,479,174,153,"eed8bf",5)
+        clover(c,1207,553,1.44,True)
         for xx in range(1054,1467,42):
             box(c,xx,978,27,42,"d79591",5)
 
@@ -288,7 +534,6 @@ def arcade(c):
     K.rug(c,1190,1220,1670,"9d819e")
     for i,x in enumerate((381,802,1223,1644)):
         col = ("c4797f","9d78ae","cf985c","79a6a0")[i]
-        K.shadow(c,x+140,F,185)
         box(c,x,F-645,291,643,"4e435e",17)
         box(c,x+12,F-630,267,614,col,13)
         box(c,x+22,F-612,247,66,"553f5b",10)
@@ -371,18 +616,29 @@ def soccer(c):
     line(c,((0,1105),(1210,1073),(1680,1100),(W,1110)),"dce2ba",5)
     line(c,((1162,1075),(1041,1178),(1840,1220),(1760,1105)),"dce2ba",5)
     line(c,((0,1223),(W,1269)),"dce2ba",6)
-    for i in range(11):
-        k=i/10
-        def along(a,b):
+    left_top,right_top,right_foot,left_foot = GOAL_FRONT
+    back_left,back_right,back_right_foot,back_left_foot = GOAL_BACK
+    # Net panels share corners, so the side and roof mesh meets the rear mesh.
+    for tl,tr,br,bl,columns,rows in (
+        (left_top,right_top,back_right,back_left,19,5),
+        (back_left,back_right,back_right_foot,back_left_foot,19,11),
+        (left_top,back_left,back_left_foot,left_foot,5,11),
+        (right_top,back_right,back_right_foot,right_foot,5,11),
+    ):
+        def along(a,b,k):
             return tuple(x+(y-x)*k for x,y in zip(a,b))
-        f,g,h,j=GOAL_FRONT
-        a,b,d,e=GOAL_BACK
-        line(c,(along(f,g),along(a,b),along(e,d)),"c0d3b3",2)
-        line(c,(along(a,e),along(b,d),along(g,h)),"c0d3b3",2)
-        line(c,(along(g,b),along(h,d)),"c0d3b3",2)
-    line(c,(*GOAL_BACK,GOAL_BACK[0]),"bdcdb1",4)
-    line(c,(GOAL_BACK[2],GOAL_FRONT[2]),"e3e7d1",6)
-    line(c,GOAL_FRONT[::-1],"e9e9d6",12)
+        for i in range(1,columns):
+            k = i/columns
+            line(c,(along(tl,tr,k),along(bl,br,k)),"d1dfbf",2)
+        for i in range(1,rows):
+            k = i/rows
+            line(c,(along(tl,bl,k),along(tr,br,k)),"d1dfbf",2)
+    line(c,(*GOAL_BACK,back_left),"bfcfb6",5)
+    for front,back in zip(GOAL_FRONT,GOAL_BACK):
+        line(c,(front,back),"d9e2c9",6)
+    mouth = (left_foot,left_top,right_top,right_foot)
+    line(c,mouth,"6c876d",17)
+    line(c,mouth,"f6f3de",12)
     for left,ground in ((810,1045),(1880,1020)):
         y=ground-69
         for x in (left+20,left+248):
@@ -418,8 +674,8 @@ def shop(c):
 
 def house(c):
     K.pavement(c,"day")
-    box(c,627,507,1256,513,"cfad98",12)
-    poly(c,((535,520),(1179,223),(1979,520)),"8f6171")
+    box(c,627,419,1256,601,"cfad98",12)
+    poly(c,((535,429),(1179,186),(1979,429)),"8f6171")
     for y in range(538,992,42):
         line(c,((632,y),(1877,y)),"bb9489",3)
     K.door(c,1250,1010,"895f61")
@@ -432,6 +688,8 @@ def house(c):
         K.plant(c,x,1002,1.38)
     box(c,1124,1011,337,38,"d4b49f",5)
     box(c,1098,1046,388,32,"c6a597",5)
+    for xx in (1771,1969):
+        box(c,xx,945,11,122,"8d6b68",3)
     box(c,1747,885,248,88,"e1c595",8)
     label(c,"LUCK LINE",1871,923,30,"614651")
     label(c,"$1 A TOUCH",1871,955,23,"7d5454")
@@ -515,7 +773,6 @@ def stage_ladder(c,x,y):
 
 
 def mirror(c,x,y):
-    K.shadow(c,x,y,102)
     box(c,x-70,y-315,140,297,"b49178",13)
     box(c,x-59,y-303,118,273,"604c61",9)
     for shard in (((-57,-301),(55,-301),(13,-239),(-55,-180)),
@@ -588,7 +845,7 @@ def garage(c):
     poly(c,((1071,1094),(1337,1094),(1412,1127),(982,1127)),"b18b70")
     box(c,1070,1093,268,7,"ffdfa1",1)
     halo(c,1206,1104,222,65,"ffd397",.74)
-    K.bicycle(c,838,1099,.76,"c29468")
+    bicycle(c,605,1099,.76,"c29468",parked=True)
     box(c,558,626,159,377,"6c5461",5)
     for y in (730,847,983):
         box(c,539,y,165,11,"a17d72",3)
@@ -615,9 +872,11 @@ def garage(c):
 
 def garage_stool(c):
     x,y = GARAGE_SEAT
-    oval(c,x,F-2,63,12,"4b4458")
-    poly(c,((x-55,y),(x+55,y),(x+42,F-3),(x-42,F-3)),"926d75")
-    box(c,x-34,y+9,22,F-y-18,"a68080",4)
+    for dx in (-28,28):
+        line(c,((x+dx,y+5),(x+dx*1.85,F-19)),"705661",10)
+    for dx in (-42,42):
+        line(c,((x+dx,y+8),(x+dx*1.30,F-4)),"a68080",11)
+    line(c,((x-47,y+(F-y)*.53),(x+47,y+(F-y)*.53)),"926d75",8)
     oval(c,x,y,58,15,"be9691")
     oval(c,x,y-3,49,10,"cfa79d")
 
@@ -792,6 +1051,8 @@ def fair(c, rim=True):
 
 def fair_access_road(c):
     # The access lane opens out from the wheel base toward the camera.
+    poly(c,((497,1097),(1865,1097),(1845,1178),(470,1178)),"595168")
+    line(c,((497,1097),(1865,1097)),"978492",3)
     poly(c,((1072,1109),(1530,1109),(1980,H),(595,H)),"595168")
     for far,near in ((1072,595),(1530,1980)):
         line(c,((far,1109),(near,H)),"978492",3)
@@ -805,7 +1066,6 @@ def fair_access_road(c):
     for x,y,rx,ry,col in ((794,1138,43,2,"997a8b"),(1018,1147,56,3,"a08a9e"),
                          (1364,1129,34,2,"938298"),(1460,1152,86,4,"9e879a"),
                          (1648,1159,68,3,"b27d82"),(1699,1164,61,3,"856873")):
-        oval(c,x,y,rx,ry,"494254")
         line(c,((x-rx*.70,y),(x+rx*.40,y-.7)),col,1.8)
         line(c,((x-rx*.16,y+ry*.53),(x+rx*.64,y+ry*.40)),"736779",1)
 
@@ -882,6 +1142,11 @@ MARKS = {
 
 def bedroom_threshold(c):
     x,y = MARKS["bedroom_night"]["door"]
+    # Close view of the bedroom entry wall and its sill.
+    K.room(c,"a693a3","8e7b91","85758c")
+    for xx in (510,1505):
+        K.frame(c,xx,555,140,170)
+    K.rug(c,1050,1233,620,"9e83a0")
     K.door(c,x,y,"8f6976")
     box(c,x-89,y-2,174,4,"f8cd94",1)
     poly(c,((x-87,y),(x+83,y),(x+145,y+53),(x-115,y+53)),"9e7e77")

@@ -34,3 +34,9 @@ Owner error lists to put into every Codex prompt: detail-and-realism, invisible 
 - Film 8:18 (-14.1 LUFS), Short "Except Ben" 0:41, package in ~/Desktop/YouTube_uzun_videolar/luck (+ gemini_thumb_prompt.txt).
 - My final checks: final_sheet (every ~10 s) + Short tile OK; description facts fixed (clover 1 in 5,000–10,000; lightning NWS 1 in 1.2M), tags channel → whatifville.
 - Not done: full real-time listening pass (Codex couldn't; owner should watch once with sound). Music only in c02 clover + c10 garage.
+- 2026-12-14 ~01:30 fixD (vehicles redrawn, no vehicle shadows, goal 2 posts, many small completions) + my goal-scale fix (goalie/fans scale .79/.62→.50) re-rendered + assembled; package on Desktop updated. Astra: not available on ChatGPT-account Codex.
+## NEXT SESSION (after /clear, 2026-12-14) — quality programme, luck film DONE
+1. Asset library batch 1 = 24 vehicles per longform25/assetlib/SPEC.md, built by Codex (gpt-6.2-sol; Astra NOT available), review sheet ≥640 px/item with kid/adult silhouettes; my full-size QA, then show owner.
+2. Background test: Codex image_generation for kitchen, classroom, main street vs code-drawn sets, side by side.
+3. Story skill: dialogue-heavy scripts. 4. Free TTS improvement (no paid voice).
+One Codex job at a time; check limit in ~/.codex/sessions/*.jsonl rate_limits first.

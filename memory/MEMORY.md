@@ -77,3 +77,4 @@
 - [Owner away = autonomous](owner-away-autonomy.md) — "sual vermə, özün gör": no questions, fix + continue, log decisions in NOTES
 - [Luck long video](luck-project.md) — FINISHED 2026-12-13 (8:18 + Except Ben Short), package YouTube_uzun_videolar/luck, real Freesound SFX
 - [Except Ben Shorts](except-ben-shorts.md) — since 2026-12-13 every Short opens 'In this town, everybody… Except Ben.' and closes with it
+- [Quality program](quality-program.md) — 2026-12-13: 200-asset approved library, AI backgrounds via Codex image_generation, dialogue scripts, full-size QA; no paid voice

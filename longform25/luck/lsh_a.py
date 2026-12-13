@@ -24,7 +24,7 @@ def register(r):
     room = lambda x,y,z,a,d=False: beat("classroom",x,y,z,a,dialogue=d)
     field = lambda x,y,z,a: beat("soccer",x,y,z,a,"wide")
     cuts = [
-        ("c01_n1", [street(1060,839,1.04,"truck"),street(1670,536,1.49,"piano"),
+        ("c01_n1", [street(1016,684,.84,"truck"),street(1670,536,1.49,"piano"),
                     street(1570,771,1.31,"bolt")], [("a piano",.38),("lightning",.73)]),
         ("c01_n2", [street(1215,755,1.04,"miss"),street(1480,889,2.48,"lick")], [("you don't",.48)]),
         ("c01_n3", [street(1490,885,2.4,"awe"),street(1465,882,2.9,"dread")], [("and by tonight",.51)]),
@@ -54,8 +54,8 @@ def register(r):
         ("c04_n2", [room(1200,916,1.74,"lens_paper"),room(1155,894,2,"lens_sleeve")], [("then she",.55)]),
         ("c04_n3", [kitchen(1300,900,3.45,"odds"),kitchen(1330,904,3.6,"hundred")],
                    [("jay's notebook",.57)]),
-        ("c04_n4", [street(1110,801,1.2,"green"),field(855,932,1.12,"kick"),
-                    field(1497,929,1.48,"ricochet")], [("in gym",.34),("it hits",.65)]),
+        ("c04_n4", [street(1110,801,1.2,"green"),field(1120,895,.99,"kick"),
+                    field(1450,938,1.39,"ricochet")], [("in gym",.34),("it hits",.65)]),
         ("c04_n5", [room(1195,885,1.52,"fair"),room(1130,888,1.71,"offer")], [("just one",.55)]),
         ("c04_jay1", [room(1550,884,2.18,"refuse",True)], None),
         ("c04_n6", [room(1540,895,2.19,"ribbon"),room(893,888,2.25,"reaction")], [("you don't",.61)]),
@@ -181,7 +181,9 @@ def pencil_hand(c,x,y,u):
     c.save()
     c.translate(x,y)
     c.rotate(.04*math.sin(u*9))
-    poly(c,((137,83),(95,118),(21,13),(45,-15)),"386a3b")
+    S.vehicle_path(c,(21,13),[(45,-15),(122,57,184,105,242,173),
+                 (324,284),(275,323),(177,226),(102,146,56,61,21,13)],
+                 "386a3b","2e5034",1.5)
     poly(c,((21,13),(45,-15),(53,-5),(29,24)),"53944a")
     line(c,((0,0),(61,-44)),"ac7440",6)
     line(c,((4,-3),(61,-44)),"e6b95f",4)
@@ -258,7 +260,6 @@ def kitchen(c,shot,u,p,rigs):
     if a=="toast_down":
         S.kitchen_table(c)
         x=1030+22*math.exp(-7*p)*math.sin(p*24)
-        oval(c,x,1085,41,9,"89655b")
         c.save()
         c.translate(x,1079)
         c.rotate(.09)
@@ -376,7 +377,7 @@ def bed_scene(c,shot,u,p,rigs):
         c.save()
         c.translate(x,y)
         c.scale(1,.33+.14*smooth(p))
-        c.rectangle(-60,1093-y,120,75)
+        c.rectangle(-76,(1091-y)/(.33+.14*smooth(p)),152,170)
         c.clip()
         clover(c,0,0,1.05)
         c.restore()
@@ -431,8 +432,12 @@ def claw_machine(c,shot,u,p,rigs):
         lower=smooth(p/.40)
         rise=smooth((p-.45)/.55)
         y=K.FLOOR-419+105*lower-80*rise
-        box(c,901,K.FLOOR-503,91,149,"b7c7c1",0)
-        line(c,((x,K.FLOOR-506),(x,y)),"646579",6)
+        c.rectangle(890,K.FLOOR-508,107,161)
+        c.set_source_rgb(*I.C("b7c7c1"))
+        c.fill()
+        line(c,((824,K.FLOOR-508),(1049,K.FLOOR-508)),"77737f",6)
+        box(c,x-14,K.FLOOR-515,28,15,"6c6879",4)
+        line(c,((x,K.FLOOR-503),(x,y)),"646579",6)
         teddy(c,x,K.FLOOR-226 if p<.40 else y+88,.80)
         spread=24 if p<.37 else 16
         for d in (-1,1):
@@ -579,12 +584,15 @@ def worksheet(c,x,y,answers,grade=False):
         if i<answers:
             label(c,("56","54","32")[i],x+9,yy,9,"535372")
     if grade:
-        label(c,"100%",x+42,y+20,19,"b34c55")
+        label(c,"100%",x+42,y+3,12,"b34c55")
 
 
 def magnifier(c,x,y,dx,dy):
     cx,cy=x+dx,y+dy
-    line(c,((x,y),(cx,cy)),"685362",12)
+    distance = math.hypot(dx,dy)
+    if distance > 29:
+        offset = 29/distance
+        line(c,((x,y),(cx-dx*offset,cy-dy*offset)),"685362",12)
     halo(c,cx,cy,32,32,"d3eddf",.36)
     I.ell(c,cx,cy,31,31)
     c.set_source_rgba(.83,.93,.91,.23)
@@ -635,7 +643,7 @@ def classroom(c,shot,u,p,rigs):
         line(c,((gx-20,gy+7),(gx-6,gy-4),(gx+1,gy+6),(gx-12,gy+16)),
              "23578c",6)
         rx,ry=teacher["hands"]["r"]
-        magnifier(c,rx,ry,-7,4)
+        magnifier(c,rx,ry,bx-rx,by-9-ry)
         return
     if a!="perfect":
         bx,floor=S.MARKS["classroom"]["ben"]
@@ -663,7 +671,8 @@ def classroom(c,shot,u,p,rigs):
 
 def traffic(c,shot,u,p,rigs):
     for i,(x,y,s) in enumerate(((695,1090,.66),(1158,1070,.53),(1540,1040,.40))):
-        box(c,x-5*s,y-470*s,10*s,470*s,"6a606c",3)
+        box(c,x-13*s,y-18*s,26*s,18*s,"55505e",3)
+        box(c,x-5*s,y-470*s,10*s,456*s,"6a606c",3)
         box(c,x-31*s,y-510*s,62*s,143*s,"4e4650",6)
         for j in range(3):
             cy=y-(483-44*j)*s
@@ -690,10 +699,10 @@ def soccer(c,shot,u,p,rigs):
     a=shot.action
     for i,mark in enumerate(("fan_left","fan_right")):
         actor(c,shot,rigs,"EXTRA",mark,A.cheer(u,0),u,[(0,"happy")],
-              scale=.62-i*.02,outfit=("ad7561","8e758a")[i])
+              scale=.50-i*.02,outfit=("ad7561","8e758a")[i])
     keeper=actor(c,shot,rigs,"EXTRA","goalie",
                  bean(0,look=(-.6,-.15),reach={"l":(-.33,-.58),"r":(.33,-.58)}),u,
-                 [(0,"neutral"),(.40,"shock")],scale=.79,outfit="ba9368")
+                 [(0,"neutral"),(.40,"shock")],scale=.50,outfit="ba9368")
     if a=="kick":
         contact=.36
         reach=smooth((p-.14)/(contact-.14))

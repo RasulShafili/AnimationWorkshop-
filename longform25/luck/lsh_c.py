@@ -203,7 +203,6 @@ def garage_book(c,p):
     c.save()
     c.translate(1621,943)
     c.scale(.51,.31)
-    oval(c,2,3,114,47,"947364")
     c.transform(cairo.Matrix(1,0,-.36,.63,0,0))
     box(c,-110,-68,220,136,"6e5957",6)
     box(c,-106,-70,104,133,"e7d7b3",4)
@@ -214,7 +213,7 @@ def garage_book(c,p):
         y=-35+n*13
         line(c,((-94,y),(-12,y)),"b3a19a",1)
         line(c,((15,y),(92,y)),"c4b09e",1)
-    line(c,((16,45),(47,41),(69,20),(79,-13),(85,-70),(87,-82-10*p)),"795574",3.5)
+    line(c,((16,45),(47,41),(69,20),(79,-13),(87,-59-6*p)),"795574",3.5)
     c.restore()
 
 
@@ -250,12 +249,12 @@ def birthday_alone(c,shot,u,p,rigs):
         return
 
     if a in {"sing","closed","lock","birthday","candle"}:
-        car(c,481,1133,.80,"71677b")
+        car(c,481,1181,.80,"71677b")
         S.garage_stool(c)
         lit=a!="candle" or p<.52
         if lit:
-            halo(c,1578,864,154,135,"ffd18b",.53)
-        S.cupcake(c,1578,S.GARAGE_BENCH,.87,lit=lit)
+            halo(c,1631,864,154,135,"ffd18b",.53)
+        S.cupcake(c,1631,S.GARAGE_BENCH,.87,lit=lit)
         if a in {"birthday","candle"}:
             x,y=S.GARAGE_SEAT
             blow=math.sin(math.pi*I.clamp((p-.20)/.62)) if a=="candle" else 0

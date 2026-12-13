@@ -67,7 +67,7 @@ def register(r):
         [("a huge", .50)])
     cut("c07_n1", [w("sidestep", "studio", 1500, 790, 1.25), w("foot", "studio", 1595, 880, 1.45)],
         [("it lands", .56)])
-    cut("c07_n2", [w("ambulance", "loading", 1250, 886, 1.37)])
+    cut("c07_n2", [w("ambulance", "loading", 1250, 836, 1.24)])
     cut("c07_n3", [m("bedroom", "bedroom_night", 1220, 861), m("luck_book", "bedroom_night", 1154, 994, 7.0),
                    m("accident_book", "bedroom_night", 1272, 997, 7.0)],
         [("one page", .34), ("the other", .66)])
@@ -96,7 +96,7 @@ def register(r):
     cut("c09_n2b", [w("shift", "doorstep", 1190, 844, 1.43), m("catalogue", "draw_room", 1515, 942, 1.91),
                     w("whisper", "night_kitchen", 1220, 864, 1.56)],
         [("lily stops", .33), ("at night", .67)])
-    cut("c09_n3", [w("black_car", "doorstep", 1180, 865, 1.05), w("arrival", "doorstep", 1300, 861, 1.4)],
+    cut("c09_n3", [w("black_car", "doorstep", 1180, 865, 1.05), w("arrival", "doorstep", 1110, 887, 1.10)],
         [("a man", .45)])
     cut("c09_vance1", [d("offer", "doorstep", 1390, 831)])
     cut("c09_n4", [w("exchange", "market", 1210, 748, 1.05), w("green", "market", 1000, 715, 1.24),
@@ -149,7 +149,7 @@ def hand(pose, **targets):
 
 def extra(c, x, y, height, pose, color, name="CROWD", hair=None):
     ch = I.Ch(name, color, hair=hair)
-    K.shadow(c, x, y, height*.25)
+    S.person_shadow(c, x, y, height*.25)
     return I.draw_char(c, ch, x, y, height, pose, .22)
 
 
@@ -181,34 +181,7 @@ def seated(c, shot, rigs, who, x, floor, seat, pose, u, mood):
                  K.seated_pose((x, seat), floor, HEIGHT[who], pose), u, mood)
 
 
-def car(c, x, y, s=1, color="37313e", ambulance=False):
-    c.save()
-    c.translate(x, y)
-    c.scale(s, s)
-    K.shadow(c, 0, 0, 295)
-    if ambulance:
-        box(c, -270, -232, 340, 189, "f4e9dc", 17)
-        poly(c, ((67,-184),(165,-184),(226,-114),(263,-103),(276,-52),(55,-52)), "f4e9dc")
-        box(c, -268, -98, 538, 22, "c85a65", 4)
-        box(c, -178, -176, 58, 19, "bd5461", 3)
-        box(c, -159, -196, 20, 58, "bd5461", 3)
-        box(c, 47, -245, 47, 16, "c85067", 5)
-        box(c, -269, -207, 80, 105, "685c71", 7)
-        poly(c, ((97,-171),(158,-171),(207,-116),(97,-116)), "6b7b8d")
-        label(c, "AMBULANCE", -83, -59, 21, "8a5260")
-    else:
-        poly(c, ((-278,-108),(-170,-132),(-95,-202),(88,-200),(175,-135),
-                 (258,-111),(281,-54),(251,-35),(-267,-35)), color)
-        poly(c, ((-150,-132),(-88,-190),(78,-189),(151,-134)), "758097")
-        line(c, ((-39,-188),(-39,-51)), "4c4656", 5)
-        line(c, ((100,-171),(81,-51)), "4c4656", 5)
-        line(c, ((-251,-87),(248,-86)), "90808c", 3)
-        box(c, 244,-102,28,17,"ffdfab",4)
-        box(c, -274,-103,23,17,"bc5969",4)
-        box(c, 11,-111,27,5,"ccc0b8",2)
-    for wx in (-169, 172):
-        S.wheel_tire(c, wx, -36, 36)
-    c.restore()
+car = S.car
 
 
 def fuel(c):
@@ -239,7 +212,7 @@ def tourists(c):
             if k in (9,10) and row >= 2:
                 x += (k-9.5)*64
             height = base_height * (.65, 1.12, .91, 1, 1.19, .78, 1.04)[(k+row*2)%7]
-            if row < 3 and 1140 < x < 1430:
+            if 1165 < x < 1420:
                 continue
             facing = 1 if x < 1200 else -1
             phone = (k+row*3)%5 == 0
@@ -258,6 +231,9 @@ def tourists(c):
 def lab_yard(c):
     S.house(c)
     K.table(c, 1030, 945, 392, 1130)
+    for x in (1165,1550):
+        box(c,x,819,18,304,"5b4b5d",4)
+        box(c,x-14,1120,46,9,"6f5967",4)
     S.board_screen(c, 1130, 673, 465, 164, "COIN TEST", "")
 
 
@@ -354,7 +330,7 @@ def cafeteria(c):
             chair(c,x+dx,1057,956)
             pose = K.seated_pose((x+dx,956),1057,268,A.talk(.13,1 if dx < 0 else -1))
             extra(c,x+dx,1057,268,pose,color,hair="short")
-        K.table(c, x+43, 941, 359)
+        K.table(c, x-116, 941, 319)
         for dx in (-60,99):
             oval(c,x+dx,939,28,8,"f5dfc4")
             oval(c,x+dx+4,935,12,5,"b58b61")
@@ -453,9 +429,11 @@ def walking(u, direction=1, speed=.8):
 
 
 def lottery_tv(c, count, odds=False):
+    box(c,1279,728,47,42,"665766",4)
+    box(c,1230,761,146,12,"705d64",5)
+    poly(c,((1171,772),(1433,772),(1462,788),(1141,788)),"b49179")
+    K.cabinet(c,1141,788,321,1115,"9f7868",2)
     S.board_screen(c, 1050, 511, 510, 222, "CITY DRAW  /  JACKPOT", "")
-    box(c, 1283, 733, 39, 27, "665766", 4)
-    box(c, 1235, 755, 136, 12, "705d64", 5)
     if odds:
         label(c, "JACKPOT ODDS", 1305, 648, 24, "ecd1be")
         label(c, "1 IN 292,000,000", 1305, 697, 38, "a2dfb0")
@@ -502,18 +480,14 @@ def lottery(c, shot, u, p, rigs):
             line(c, ((x-7,y-20),(x+23,y+14)), "a66a52", 6)
         return
     if a in {"odds", "numbers", "match", "won", "faint"}:
-        c.save()
-        if a=="faint":
-            c.translate(0,-82)
         lottery_tv(c, 6 if a in {"match","won","faint"} else 1+int(p>.49), a=="odds")
-        c.restore()
         if a in {"odds", "numbers"}:
             return
         if a == "faint":
             f1, f2 = smooth(p*4.1), smooth((p-.26)*4.45)
-            falling(c, shot, rigs, "DAD", 1020, F-14, f1, u, support=.09)
-            falling(c, shot, rigs, "MOM", 1690-158*f2, F-6-41*f2, f2, u, -1, .16)
-            actor(c, shot, rigs, "BEN", (1810, F), A.hands_on_head(u,-1), u, "shock", .98)
+            falling(c, shot, rigs, "DAD", 886, F-14, f1, u, support=.09)
+            falling(c, shot, rigs, "MOM", 1750, F-6-41*f2, f2, u, -1, .16)
+            actor(c, shot, rigs, "BEN", (1945, F), A.hands_on_head(u,-1), u, "shock", .98)
             return
         dad = actor(c, shot, rigs, "DAD", (1005, F),
                     hand(A.fist_pump(u,1) if a=="won" else bean(1),
@@ -558,7 +532,7 @@ def lottery(c, shot, u, p, rigs):
         return
     if a == "news_air":
         for x,y,s,direction in ((910,264,1,1),(1740,426,.77,-1)):
-            helicopter(c,x+250*p*direction,y+17*math.sin(u*2),s,direction,u)
+            S.helicopter(c,x+250*p*direction,y+17*math.sin(u*2),s,direction,u)
         return
 
     actor(c, shot, rigs, "BEN", (1015,1130), bean(1,look=(.75,-.15)), u, "neutral", .92)
@@ -582,22 +556,6 @@ def lottery(c, shot, u, p, rigs):
         label(c,f"0 / {1000 if a=='tally' else int(1000*p)} WINS",1362,808,37,"bce2ae")
 
 
-def helicopter(c,x,y,s,d,u):
-    c.save()
-    c.translate(x,y)
-    c.scale(d*s,s)
-    poly(c,((-57,-8),(-157,-53),(-174,-44),(-151,-15),(-48,27)),"867286")
-    oval(c,6,0,76,38,"66586c")
-    oval(c,42,-7,37,25,"a1abb8")
-    box(c,-48,9,81,19,"ba6971",3)
-    label(c,"NEWS", -10,24,14,"fff1d9")
-    line(c,((-40,29),(-51,48),(59,48),(53,32)),"53465c",5)
-    line(c,((0,-32),(0,-61)),"564758",6)
-    line(c,((-132*math.cos(u*34),-61),(132*math.cos(u*34),-61)),"5c4d61",5)
-    line(c,((-164,-55),(-163,-25)),"69536a",4)
-    c.restore()
-
-
 def stage_light(c,x,y,angle=0,glow=True):
     c.save()
     c.translate(x,y)
@@ -614,7 +572,7 @@ def stage_light(c,x,y,angle=0,glow=True):
 def studio_scene(c, shot, u, p, rigs):
     a = shot.action
     if a == "live":
-        S.board_screen(c,1040,676,405,115,"LIVE VIEWERS","10,000,000")
+        S.board_screen(c,1040,645,405,115,"LIVE VIEWERS","10,000,000")
     if a == "crack":
         line(c,((1510,332),(1510,419),(1536,448)),"433749",8)
         line(c,((1630,332),(1629,407),(1604,432)),"403544",8)
@@ -646,13 +604,12 @@ def studio_scene(c, shot, u, p, rigs):
             if j==12:
                 car_key(c,x+61,y-57,.75)
         if a=="prize":
-            car(c,1031,1091,1.24,"955e77")
+            car(c,1031,1091,.99,"955e77")
             for j in range(25):
                 particles(c,j,u,1050,785,spiral=True)
     if a == "mirror":
         mx=1223
         if p < .43:
-            K.shadow(c,mx,STAGE,105)
             box(c,mx-67,STAGE-320,134,302,"a98170",11)
             box(c,mx-56,STAGE-309,112,274,"cfc7d5",8)
             line(c,((mx-44,876),(mx+40,820)),"f0e5e5",8)
@@ -694,23 +651,7 @@ def studio_scene(c, shot, u, p, rigs):
 
 
 def moving_cat(c,x,y,s,u):
-    # The tail and all four legs share the body's transform.
-    c.save()
-    K.shadow(c,x,y,39*s)
-    c.translate(x,y)
-    c.scale(s,s)
-    stride=math.sin(u*12)
-    for j,hip in enumerate((-24,16,-20,20)):
-        advance=stride*(1 if j in (0,3) else -1)*10
-        line(c,((hip,-30),(hip+advance*.55,-15),(hip+advance,-4)),
-             "26222e" if j<2 else "3c3546",7)
-    c.save()
-    c.rectangle(-75,-78,136,53)
-    c.clip()
-    cat(c,0,0)
-    c.restore()
-    oval(c,-4,-29,29,11,"302a38")
-    c.restore()
+    cat(c,x,y,s,stride=10*math.sin(u*12))
 
 
 def particles(c,j,t,x,y,*,spiral=False,shards=False):
@@ -731,7 +672,6 @@ def spread(c,x,y,s,title):
     c.save()
     c.translate(x,y)
     c.transform(cairo.Matrix(1,0,-.27,.56,0,0))
-    oval(c,1,12*s,81*s,62*s,"617b9f")
     notebook(c,0,0,s,title,("2","4","8"))
     c.restore()
 
@@ -739,15 +679,13 @@ def spread(c,x,y,s,title):
 def turn(c,shot,u,p,rigs):
     a=shot.action
     if a=="ambulance":
-        car(c,1490,1120,1.38,ambulance=True)
-        x=855+420*smooth(p)
-        c.save()
-        c.rectangle(0,0,1175,1350)
-        c.clip()
+        van_x, floor, van_scale = 1580, 1120, .78
+        S.ambulance_loading_bay(c,van_x,floor,van_scale)
+        x=795+454*smooth(p)
         # The rolling bed and patient's transform share the same anchor.
         for dx in (-134,128):
-            line(c,((x+dx,968),(x+dx*.86,1094)),"77717c",11)
-            oval(c,x+dx*.86,1100,14,14,"4b4352")
+            line(c,((x+dx,968),(x+dx*.86,floor-14)),"77717c",11)
+            oval(c,x+dx*.86,floor-14,14,14,"4b4352")
         line(c,((x-131,976),(x+129,1084)),"746778",8)
         line(c,((x+126,976),(x-129,1084)),"746778",8)
         box(c,x-175,937,377,46,"a7919c",11)
@@ -761,7 +699,7 @@ def turn(c,shot,u,p,rigs):
         box(c,x-41,882,225,48,"b4a39f",13)
         extra(c,x-255,1120,440,A.merge(walking(u),emo="neutral",
                                        reach={"r":(.22,-.42)}),"8d7479")
-        c.restore()
+        car(c,van_x,floor,van_scale,ambulance=True)
         box(c,522,893,88,56,"57495c",7)
         line(c,((563,943),(509,1116),(563,945),(611,1116)),"635365",7)
         return
@@ -784,13 +722,11 @@ def turn(c,shot,u,p,rigs):
               [(0,"shock"),(.42,"shame")] if a=="realise" else "sad")
 
 
-def bike_at(c,x,y,u,angle):
+def bike_at(c,x,y,travel,angle):
     c.save()
     c.translate(x,y)
     c.rotate(angle)
-    K.bicycle(c,0,0,.90,"a76666")
-    for dx in (-57,55):
-        line(c,((dx-9*math.sin(u*20),-25),(dx+9*math.sin(u*20),-12)),"c0afb7",2)
+    S.bicycle(c,0,0,.90,roll=travel/(64*.90))
     c.restore()
 
 
@@ -807,7 +743,7 @@ def injury(c,shot,u,p,rigs):
         if a in {"bike","swerve"}:
             bx=485+690*p if a=="bike" else 1175+409*p
             by=S.hill_y(bx)+68+(38*smooth((p-.25)/.57) if a=="swerve" else 0)
-            bike_at(c,bx,by,u,.137-.24*smooth((p-.27)*3) if a=="swerve" else .137)
+            bike_at(c,bx,by,(bx-485),.137-.24*smooth((p-.27)*3) if a=="swerve" else .137)
         return
     if a in {"cast","sign","reassure","hide"}:
         if a!="hide":
@@ -877,17 +813,22 @@ def injury(c,shot,u,p,rigs):
         return
     if a=="pond":
         f=smooth(p)
-        extra(c,675+383*f,1137,440,A.merge(I.run(u,.9),emo="shock"),"978373",hair="short")
+        sink=smooth((p-.43)/.57)
         c.save()
-        if p>.54:
-            c.move_to(0,0)
-            c.line_to(2400,0)
-            c.line_to(2400,1078)
-            c.line_to(0,1078)
+        c.rectangle(0,0,2400,1350)
+        if sink:
+            c.new_sub_path()
+            c.save()
+            c.translate(1710,1120)
+            c.scale(510,190)
+            c.arc(0,0,1,math.asin((1078-1120)/190),math.pi-math.asin((1078-1120)/190))
             c.close_path()
-            c.clip()
-        car(c,890+560*f,1039+118*f,.82,"8b758b")
+            c.restore()
+        c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+        c.clip()
+        car(c,890+560*f,1095+66*sink,.76,"8b758b",roll=560*f/(85*.76),pitch=.16*sink)
         c.restore()
+        extra(c,645+239*f,1196,440,A.merge(I.run(u,.9),emo="shock"),"978373",hair="short")
         if p>.49:
             for j in range(23):
                 dx=(j-11)*12
@@ -1033,14 +974,14 @@ def home_and_market(c,shot,u,p,rigs):
             box(c,sx-16,sy,32,20,"7f6675",5)
             box(c,sx-51,sy+16,102,67,"9a7888",11)
             return
-        car_x=580+482*smooth(p) if a=="black_car" else 890
-        car(c,car_x,1218,1.28,"35313e")
-        halo(c,car_x+354,1100,157,71,"f6c791",.23)
-        if a=="arrival":
-            f=1-smooth((p-.2)*1.8)
-            poly(c,((902,1051),(902,1161),(902+104*f,1142),(902+104*f,1029)), "554b5b")
+        parked_x = 550
+        approach_x = 68
+        car_x = approach_x+(parked_x-approach_x)*smooth(p) if a=="black_car" else parked_x
+        door = 1-smooth((p-.2)*1.8) if a=="arrival" else 0
+        roll = (car_x-approach_x)/85 if a=="black_car" else 0
+        car(c,car_x,1218,1.02,"35313e",roll=roll,door=door)
         if a!="black_car":
-            actor(c,shot,rigs,"VANCE",(957+548*smooth(p),1228-93*smooth(p)) if a=="arrival" else (1510,1135),
+            actor(c,shot,rigs,"VANCE",(parked_x+170+816*smooth(p),1274-139*smooth((p-.62)/.38)) if a=="arrival" else (1510,1135),
                     walking(u) if a=="arrival" else A.offer(-1),u,"smile")
             if a=="offer":
                 actor(c,shot,rigs,"BEN",(1230,1100),A.hug_self(u,1),u,"scared",.97)

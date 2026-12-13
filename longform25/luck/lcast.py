@@ -13,6 +13,8 @@ import ifnlib as I
 import sets_kit as K
 from sets_kit import box, oval, poly, line, label
 
+person_shadow = K.shadow
+
 HEIGHT = dict(BEN=365, LILY=292, JAY=370, MOM=423, DAD=473, HOST=448,
               VANCE=480, EXTRA=428, FIREFIGHTER=455)
 CAST = {
@@ -209,7 +211,7 @@ def draw(c, who, x, floor, pose, scale=1, injured=False, outfit=None):
             tailored_top(ctx, who, ch, p)
         head_details(ctx, who, yaw)
     p["head_overlay"] = overlay
-    K.shadow(c, x, floor, h*.28)
+    person_shadow(c, x, floor, h*.28)
     if who == "MOM":
         c.push_group()
     rig = I.draw_char(c, ch, x, floor, h, p, .24)
@@ -332,7 +334,7 @@ def teddy(c,x,y,s=1,color="ba845a"):
     c.restore()
 
 
-def cat(c,x,y,s=1,d=1):
+def cat(c,x,y,s=1,d=1,*,stride=0):
     c.save()
     c.translate(x,y)
     c.scale(d*s,s)
@@ -346,12 +348,17 @@ def cat(c,x,y,s=1,d=1):
         c.stroke()
     tail("17141d",9)
     tail("454054",4)
-    for points in [((-25,-30),(-34,-18),(-38,-4)),((18,-32),(17,-17),(15,-4))]:
-        line(c,points,"26222e",8)
+    def leg(hip,step,color):
+        foot = hip+step
+        line(c,((hip,-30),(hip+step*.36,-15),(foot,-4)),color,8)
+        oval(c,foot+1,-3,4.7,3,color)
+
+    leg(-24,-7-stride,"26222e")
+    leg(17,-5+stride,"26222e")
     oval(c,-5,-30,29,13,"302a38")
-    oval(c,-21,-30,14,14,"383142")
-    for points in [((-24,-29),(-17,-17),(-21,-4)),((13,-31),(23,-18),(27,-4))]:
-        line(c,points,"3c3546",8)
+    oval(c,-21,-29,13,12,"383142")
+    leg(-24,3+stride,"3c3546")
+    leg(16,8-stride,"3c3546")
     poly(c, ((14,-43),(15,-65),(27,-52),(35,-63),(39,-43)), "2e2837")
     poly(c, ((17,-57),(18,-47),(23,-51)), "927884")
     oval(c,27,-43,15,13,"302a39")

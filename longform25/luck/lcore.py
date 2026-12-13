@@ -165,12 +165,13 @@ def background(stage, size, zoom):
     import lsh_b
     import lsh_c
 
-    if stage in lsh_b.SETS:
-        image = lsh_b.bake(stage)
-    elif stage in lsh_c.SETS:
-        image = lsh_c.bake(stage)
-    else:
-        image = S.bake(stage)
+    with S.prop_drawing():
+        if stage in lsh_b.SETS:
+            image = lsh_b.bake(stage)
+        elif stage in lsh_c.SETS:
+            image = lsh_c.bake(stage)
+        else:
+            image = S.bake(stage)
     blur = CM.depth_blur(size) / zoom
     if blur > .3:
         image = image.filter(ImageFilter.GaussianBlur(blur))
@@ -206,7 +207,8 @@ def render_frame(frame, shot=None, *, qa_preview=False):
     CM.apply(c, camera)
     c.set_source_surface(background(stage, shot.size, zoom))
     c.paint()
-    shots.play(c, shot, u, t, rigs)
+    with S.prop_drawing():
+        shots.play(c, shot, u, t, rigs)
     c.restore()
     line = shot.line
     if shot.dialogue and line["who"] in rigs and line["t0"] <= t:
