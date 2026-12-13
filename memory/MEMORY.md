@@ -46,7 +46,7 @@
 - [Stats long video](stats-project.md) — finished 2026-12-05 (8:38), package in YouTube_uzun_videolar/stats, nothing posted
 - [Shapeshift long video](shift-project.md) — longform25/shift, finished 2026-12-06 (10:15), package in YouTube_uzun_videolar/shift, nothing posted; owner: motion every second, 30 s hook, NO errors in morphs/animals
 - [Shorts again](no-shorts.md) — since 2026-12-10 one ~45-s teaser Short per long video (short.py)
-- [Thumbnail = prompt only](thumbnail-prompt-only.md) — give the owner a clickbait Gemini prompt; don't render thumbnail images
+- [Thumbnail = prompt only](thumbnail-prompt-only.md) — Gemini prompt workflow; 2026-12-13 owner calls AI thumbs slop → engine-drawn thumbs REJECTED ("zibil"); use prompts in flat-2D reference look
 - [Token budget](token-budget.md) — weekly limit: session per phase + NOTES.md handoff, contact sheets, QA images in subagent; three.js skills parked (global: ~/.claude/skills-off, Animations: skills-off/)
 - [See-IQ long video](seeiq-project.md) — "See Everyone's IQ" finished 2026-12-06 (8:54), package in YouTube_uzun_videolar/seeiq, nothing posted
 - [Timecoin long video](timecoin-project.md) — "What If Time Became Money?" finished 2026-12-07 (7:57), POSTED by owner 2026-12-07
@@ -73,4 +73,5 @@
 - [Owner error list (youtuber)](owner-error-list-youtuber.md) — v1 rejected: flat empty first 60 s, hair horns, floating beard, motion bugs (finish line moves with karts, heads detach, paper text slides); QA motion strips, show 60 s first
 - [Colab render](colab-render.md) — 3D EEVEE on free Colab T4 works: 0.5 s/frame (10x); rclone gdrive:, render3d.ipynb link, owner clicks Tümünü çalıştır
 - [Hybrid 2D/3D look](hybrid-2d3d-test.md) — APPROVED 2026-12-12: 3D Blender sets (Colab) + 2D IFN cast billboards; pipeline longform3d/hybrid
-- [Backpack long video](backpack-project.md) — script v1 2026-12-12 (7.4 min), next hybrid film, script awaiting approval; longform25/backpack
+- [Backpack long video](backpack-project.md) — hybrid film FINISHED 2026-12-13 (6:44 + Short), package YouTube_uzun_videolar/backpack; SFX synthetic (no freesound key)
+- [Owner away = autonomous](owner-away-autonomy.md) — "sual vermə, özün gör": no questions, fix + continue, log decisions in NOTES

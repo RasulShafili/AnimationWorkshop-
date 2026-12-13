@@ -1,0 +1,46 @@
+JOB buildA — film "What If Your Backpack Got 10 Pounds Heavier Every Day?" (folder longform25/backpack). Work ONLY inside
+longform25/backpack (READ anything in longform25/ifn, longform25/youtuber, longform25/money, .claude/skills, AGENTS.md).
+Do not edit ifn/*.py (engine closed; real engine bugs go in your report). Do not touch vo/ or vo16/ (voices may still be
+generating; when they are done, `real` timeline mode uses them). Do not touch longform3d/hybrid/lib (another job builds 3D sets).
+RAM IS TIGHT (7 GB, Chatterbox/Blender may run at the same time): render with ONE process, no multiprocessing pools.
+
+THE FILM IS HYBRID-LITE: chapters c01, c02, c09, c10, c11, c12, c13 happen at HOME (bedroom/bathroom/kitchen/garage) or on the
+RIVER BRIDGE and will use 3D Blender plates later (job buildB). THIS job builds the pipeline + all 2D chapters c03–c08.
+
+READ FIRST
+- AGENTS.md (rules + owner error lists incl. ELBOWS, HANDS_LOW, glasses), story-longform SKILL §5b + §11 + "Acting library".
+- backpack/lines.py (docstring = world rules, cast, number track; EMO line above each scene = what faces/bodies act).
+- backpack/out/storyboard.jpg = OWNER-APPROVED keyframes (reuse bcast.py, bsets.py, storyboard.py helpers; the realistic bus
+  from the sbfix2 round).
+- youtuber/ycore.py, youtuber/timeline.py, youtuber/ysh_a.py, youtuber/motionqa.py, youtuber/render.py = the pipeline of the
+  last film INCLUDING the v2 lessons (one transform per character, world-lock, no foot-slide, motion strips). Copy + adapt to
+  bcore.py, timeline.py, bsh_a.py, motionqa.py.
+
+OWNER ERROR LISTS THAT KILLED v1 OF THE LAST FILM (check every shot): empty/flat first frames, things that belong to the world
+moving with the camera or with a character, feet sliding, crawl/walk legs without travel, heads detaching on camera moves, people
+sitting in the air, props floating, hair/glasses not glued to the head, vehicles overlapping/sliding, page text sliding.
+
+BUILD
+1. bcore.py (registry + renderer, 1920x1080, 30 fps) and timeline.py with `fake` mode (~2.6 words/s) and `real` mode (vo16 +
+   Whisper words, like youtuber). Build/QA on fake now; real works once voices are done.
+2. bsh_a.py: ALL shots for c03–c08. Every voice line covered; a new shot every 2–5 s; every shot moves (camera.py grammar);
+   faces follow the EMO with real transitions (emotion.arc + blink); bodies from acting.py; reaction cuts on dialogue; people placed
+   only from set MARKS; sitters on real seats; hands touch what they hold. Ben's pack `load` follows the number track
+   (day 1 .0, day 30 .25, day 100 .5, day 180 .7, day 250 .85, day 365 1 (visual curve)).
+   c03 school: PE rope climb (rope from the ceiling, Ben climbs hand over hand, coach with stopwatch), Jay lying on the nurse floor.
+   c04 bus leaning when Ben steps in (suspension tilt, driver points), Lily riding ON the pack walking to school, Ben sleeping on
+   the floor next to a creaking bed (can be a 2D bedroom insert), Jay looking at his arms.
+   c05 grand piano carried up a stairwell ON top of the pack (real piano shape, legs, lid), tug of war: 200 kids slide into the mud
+   (a real slide motion, mud splash), phone filming, "10M views" on a phone screen.
+   c06 TV studio: audience, giant scale reading 1,500 LB, host bubble, fire-truck pull (truck rolls, wheels turn the right way),
+   check with five zeros, Mom crying, Dad framing it; Lily walking next to Ben holding the star on the strap.
+   c07 mall top floor, posters signing, glass elevator sign MAX 2,500 LB, twelve fans squeeze in, Mr. Cole asks, cable snaps,
+   2-floor drop with safety brakes catching (sparks, jolt), Mr. Cole holding his wrist.
+   c08 news lower third ("BACKPACK BOY: 1,200 LB?"), gym floor crack running under Ben, baking-soda volcano project, principal's
+   office, Jay's plea, Jay at a different lunch table.
+3. QA before reporting:
+   - autoqa.watch on EVERY rendered frame of c03–c08 + static_check; fix all hits; counts in the report.
+   - Sheets out/c03_sheet.jpg … out/c08_sheet.jpg (mid frame per shot, 1600 px wide, shot id under each panel) AND motion strips
+     out/motion_c03.jpg … (5 frames per shot) — check yourself that nothing slides/floats/detaches during camera moves.
+4. Report out/report_buildA.txt (files, commands, autoqa counts, checks, doubts). Last step: touch out/.buildA_done
+No final render, no audio, no posting.

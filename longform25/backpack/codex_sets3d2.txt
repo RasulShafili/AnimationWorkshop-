@@ -1,0 +1,45 @@
+CONTINUE sets3d: the previous run was KILLED because the PC (7 GB RAM) ran out of memory (Chatterbox voices + Blender + 2 Codex at once). Keep everything already in longform3d/hybrid/lib and out3d (stills, demo_bedroom.mp4, configs). RAM RULE: only ONE Blender process at a time, no parallel renders, 50 % res for tests, close Blender between renders.
+Claude's review of out3d/stills (bedroom_normal_day, bridge_hanging_day):
+ - Heavy grain/fireflies on walls and floor: raise EEVEE samples / use soft shadows + denoise so surfaces are clean flat colour like hybrid_test.mp4.
+ - Bedroom is too empty for the IFNation look: add rug detail, toys, backpack hook, laundry, lamp on desk, wall shelf items, curtains, poster frames, plant, clock; a ceiling light.
+ - Owner 2026-12-12: the bus must look REAL (type C American school bus: hood, grille, black rub rails + bumpers, framed windows, warning lights, stop arm, mirrors, dual rear wheels, emergency door) — match longform25/backpack bus_test.jpg once it exists.
+ - Bus pivot: rear 55-60 % of the bus ON the deck, rear wheels ON the deck, underside resting on the deck edge (pivot), front wheels in the air, nose 15-20° down.
+ - Bridge: the bus does NOT go through the railing gap — it sits diagonally ACROSS the railing, wheels floating, intersecting the rail. Correct staging: railing broken with a gap, bent rail pieces; bus BACK wheels on the deck, front wheels over the edge, the front tilted down over the water; nothing intersects. Bus needs details: black bumpers (back bumper is where Ben sits), stop-sign arm, lights, wheels with hubs, SCHOOL BUS lettering, door.
+ - Bridge world is empty: add riverbank crowd area with fences, trees, lamp posts, a small town behind, road signs, fire-truck road; water with soft waves; pillar lines visible on the deck (lighter concrete strips over each pillar).
+ - Remove the coloured scale-marker poles from final stills (keep them only in a separate scale-check still).
+Then finish the rest of the job below.
+JOB sets3d — reusable 3D SET LIBRARY for the HYBRID look (3D Blender sets + 2D IFN cast). First user: film "backpack".
+Write ONLY in longform3d/hybrid/lib (new) and longform25/backpack/out3d (new). READ: longform3d/hybrid (approved test: NOTES.md,
+scene.py, chars.py), longform3d/lib3d.py + sets3d.py, longform3d/colab (+ memory note below), longform3d/hybrid/yt (an
+unfinished earlier attempt: plate.py / export_shots.py / ysets3d.py — reuse ideas if useful), longform25/ifn, AGENTS.md,
+.claude/skills/story-longform/SKILL.md §12, longform25/backpack/lines.py (story). Another Codex job writes longform25/backpack
+2D files at the same time — do not touch them.
+
+GOAL: the owner approved longform3d/hybrid/out/hybrid_test.mp4 (soft AO, no outlines, flat soft colours, DOF, camera dolly/orbit
+with real perspective change, the 2D black-ball-head cast standing in it). Like the big channels we build a LIBRARY: each 3D set
+is built once and reused in every future film. Only key shots per film use 3D (hook, establishing shots, climax, camera moves);
+other shots stay in our 2D pipeline. So build these two sets to a high standard and a generic tool to use them.
+
+1. lib/sets_home.py — a family HOUSE, real scale in metres, IFNation light (day bright warm / night navy + one warm pool):
+   kid's bedroom (bed, desk, shelves, posters, window, rug, door) ABOVE the kitchen (wooden family table "Grandpa built", stove,
+   fridge with drawings, window); the bedroom floor must be able to show a broken hole with planks + dust (variant flag) and the
+   kitchen a broken table (variant); bathroom (sink, mirror, tub, a round analog bathroom scale on the floor with a readable dial
+   whose needle/number can be set); garage (concrete floor, car-free, one bulb, tools, shelves, roll-up door, camping mat).
+   Every room deep enough for full-body shots (camera ~4 m) and full of props (10–20 each). day/night variants.
+2. lib/sets_bridge.py — an old river bridge in a small town: concrete deck on stone PILLARS (pillars must be clearly visible
+   lines across the deck — the story says "walk on the pillars"), railing with a broken gap, river below, riverbanks with trees,
+   a crowd area on the bank, a yellow SCHOOL BUS (real size ~12 m) whose front can hang over the edge through the railing gap
+   (param tilt), fire-truck road in the distance, sky. Variants: normal / bus hanging / bus fallen (splash).
+3. lib/hybrid.py — generic tool, documented in lib/NOTES.md:
+   a) shot(set, variant, tod, camera move keys, frames, fps=30, res) → renders the SET PLATE (no cast) + optional FOREGROUND RGBA
+      pass (objects in front of the cast) with EEVEE, Standard view transform, DOF on the subject plane, camera always moving in 3D
+      (dolly / orbit / crane / truck, 28–35 mm);
+   b) exports per frame the screen projection of named floor/seat MARKS (x, y, px-per-metre scale) to JSON;
+   c) composite(plate, fg, marks.json, draw_cast(frame, x, y, scale)) → 1920×1080 frames: plate → soft contact shadow → 2D cast at
+      the projected point/scale (feet glued to the 3D floor, no slide) with depth blur matching the DOF → foreground → vignette/grain.
+   d) Colab batch: lines for longform3d/colab JOBS.txt + the exact files to upload listed in out3d/colab_upload.txt (Claude uploads
+      with rclone; owner presses run). Local GPU is weak (~5 s/frame 720p) → locally only stills and 50 % tests.
+4. Proof: out3d/stills/*.jpg (4 stills per room/variant, check them yourself: buried/colliding props, blown light, empty areas,
+   real scale vs a 1.45 m kid and a 1.75 m adult marker) + out3d/demo_bedroom.mp4 and out3d/demo_bridge.mp4 (~4 s each, 50 % res
+   ok): a 2D ifn kid with a backpack composited at a mark while the camera dollies/orbits — feet must not slide.
+5. Report out3d/report_sets3d.txt; then touch longform25/backpack/out/.sets3d_done

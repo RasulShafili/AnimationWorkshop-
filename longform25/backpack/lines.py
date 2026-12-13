@@ -105,3 +105,8 @@ if __name__ == "__main__":
     w = sum(len(re.findall(r"[\w']+", t)) for *_, t in L)
     d = sum(len(re.findall(r"[\w']+", t)) for _, _, s, t in L if s != "N")
     print(f"{len(L)} lines, {w} words, dialogue {d} ({100*d/w:.0f} %), ~{w/170:.1f} min at real pace")
+
+VOICES = {"N": dict(ref="narrator.wav", exag=.6), "BEN": dict(ref="max.wav", exag=.65), "JAY": dict(ref="kai.wav", exag=.6),
+          "LILY": dict(ref="lily.wav", exag=.7, fx="kid"), "DAD": dict(ref="doctor.wav", exag=.6),
+          "HOST": dict(ref="host.wav", exag=.8), "COLE": dict(ref="principal.wav", exag=.55, fx="old")}
+LINE_TEMPO = {}

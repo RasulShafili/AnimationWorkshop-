@@ -1,0 +1,3218 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a26b10-bc5b-7b43-943b-3a12b2567e9e
+--------
+user
+CONTINUE (attempt 2): your previous run of this job stopped early (usage limit or crash). Read ONLY the last 60 lines of codex_sets3d2_try1.log (tail -60) and out/report files to see where you were; do not re-read old logs or redo finished work, keep all finished work, and complete the job below.
+CONTINUE sets3d: the previous run was KILLED because the PC (7 GB RAM) ran out of memory (Chatterbox voices + Blender + 2 Codex at once). Keep everything already in longform3d/hybrid/lib and out3d (stills, demo_bedroom.mp4, configs). RAM RULE: only ONE Blender process at a time, no parallel renders, 50 % res for tests, close Blender between renders.
+Claude's review of out3d/stills (bedroom_normal_day, bridge_hanging_day):
+ - Heavy grain/fireflies on walls and floor: raise EEVEE samples / use soft shadows + denoise so surfaces are clean flat colour like hybrid_test.mp4.
+ - Bedroom is too empty for the IFNation look: add rug detail, toys, backpack hook, laundry, lamp on desk, wall shelf items, curtains, poster frames, plant, clock; a ceiling light.
+ - Owner 2026-12-12: the bus must look REAL (type C American school bus: hood, grille, black rub rails + bumpers, framed windows, warning lights, stop arm, mirrors, dual rear wheels, emergency door) — match longform25/backpack bus_test.jpg once it exists.
+ - Bus pivot: rear 55-60 % of the bus ON the deck, rear wheels ON the deck, underside resting on the deck edge (pivot), front wheels in the air, nose 15-20° down.
+ - Bridge: the bus does NOT go through the railing gap — it sits diagonally ACROSS the railing, wheels floating, intersecting the rail. Correct staging: railing broken with a gap, bent rail pieces; bus BACK wheels on the deck, front wheels over the edge, the front tilted down over the water; nothing intersects. Bus needs details: black bumpers (back bumper is where Ben sits), stop-sign arm, lights, wheels with hubs, SCHOOL BUS lettering, door.
+ - Bridge world is empty: add riverbank crowd area with fences, trees, lamp posts, a small town behind, road signs, fire-truck road; water with soft waves; pillar lines visible on the deck (lighter concrete strips over each pillar).
+ - Remove the coloured scale-marker poles from final stills (keep them only in a separate scale-check still).
+Then finish the rest of the job below.
+JOB sets3d — reusable 3D SET LIBRARY for the HYBRID look (3D Blender sets + 2D IFN cast). First user: film "backpack".
+Write ONLY in longform3d/hybrid/lib (new) and longform25/backpack/out3d (new). READ: longform3d/hybrid (approved test: NOTES.md,
+scene.py, chars.py), longform3d/lib3d.py + sets3d.py, longform3d/colab (+ memory note below), longform3d/hybrid/yt (an
+unfinished earlier attempt: plate.py / export_shots.py / ysets3d.py — reuse ideas if useful), longform25/ifn, AGENTS.md,
+.claude/skills/story-longform/SKILL.md §12, longform25/backpack/lines.py (story). Another Codex job writes longform25/backpack
+2D files at the same time — do not touch them.
+
+GOAL: the owner approved longform3d/hybrid/out/hybrid_test.mp4 (soft AO, no outlines, flat soft colours, DOF, camera dolly/orbit
+with real perspective change, the 2D black-ball-head cast standing in it). Like the big channels we build a LIBRARY: each 3D set
+is built once and reused in every future film. Only key shots per film use 3D (hook, establishing shots, climax, camera moves);
+other shots stay in our 2D pipeline. So build these two sets to a high standard and a generic tool to use them.
+
+1. lib/sets_home.py — a family HOUSE, real scale in metres, IFNation light (day bright warm / night navy + one warm pool):
+   kid's bedroom (bed, desk, shelves, posters, window, rug, door) ABOVE the kitchen (wooden family table "Grandpa built", stove,
+   fridge with drawings, window); the bedroom floor must be able to show a broken hole with planks + dust (variant flag) and the
+   kitchen a broken table (variant); bathroom (sink, mirror, tub, a round analog bathroom scale on the floor with a readable dial
+   whose needle/number can be set); garage (concrete floor, car-free, one bulb, tools, shelves, roll-up door, camping mat).
+   Every room deep enough for full-body shots (camera ~4 m) and full of props (10–20 each). day/night variants.
+2. lib/sets_bridge.py — an old river bridge in a small town: concrete deck on stone PILLARS (pillars must be clearly visible
+   lines across the deck — the story says "walk on the pillars"), railing with a broken gap, river below, riverbanks with trees,
+   a crowd area on the bank, a yellow SCHOOL BUS (real size ~12 m) whose front can hang over the edge through the railing gap
+   (param tilt), fire-truck road in the distance, sky. Variants: normal / bus hanging / bus fallen (splash).
+3. lib/hybrid.py — generic tool, documented in lib/NOTES.md:
+   a) shot(set, variant, tod, camera move keys, frames, fps=30, res) → renders the SET PLATE (no cast) + optional FOREGROUND RGBA
+      pass (objects in front of the cast) with EEVEE, Standard view transform, DOF on the subject plane, camera always moving in 3D
+      (dolly / orbit / crane / truck, 28–35 mm);
+   b) exports per frame the screen projection of named floor/seat MARKS (x, y, px-per-metre scale) to JSON;
+   c) composite(plate, fg, marks.json, draw_cast(frame, x, y, scale)) → 1920×1080 frames: plate → soft contact shadow → 2D cast at
+      the projected point/scale (feet glued to the 3D floor, no slide) with depth blur matching the DOF → foreground → vignette/grain.
+   d) Colab batch: lines for longform3d/colab JOBS.txt + the exact files to upload listed in out3d/colab_upload.txt (Claude uploads
+      with rclone; owner presses run). Local GPU is weak (~5 s/frame 720p) → locally only stills and 50 % tests.
+4. Proof: out3d/stills/*.jpg (4 stills per room/variant, check them yourself: buried/colliding props, blown light, empty areas,
+   real scale vs a 1.45 m kid and a 1.75 m adult marker) + out3d/demo_bedroom.mp4 and out3d/demo_bridge.mp4 (~4 s each, 50 % res
+   ok): a 2D ifn kid with a backpack composited at a mark while the camera dollies/orbits — feet must not slide.
+5. Report out3d/report_sets3d.txt; then touch longform25/backpack/out/.sets3d_done
+
+codex
+I’ll read the last 60 lines of the attempt log and the existing report to identify what’s unfinished, then continue with one Blender process at a time.
+exec
+/bin/bash -lc 'tail -60 codex_sets3d2_try1.log; ls longform25/backpack/out3d; cat longform25/backpack/out3d/report*' in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+tail: cannot open 'codex_sets3d2_try1.log' for reading: No such file or directory
+JOBS_backpack.txt
+check_bridge_contact.py
+check_projection.py
+colab_upload.txt
+configs
+demo_bedroom.mp4
+demo_bridge.mp4
+first.log
+foreground_smoke
+make_configs.py
+noao.log
+pose_check.jpg
+previous_review
+proof.py
+qa
+reference_frame.jpg
+render.log
+render_local.py
+render_priority.log
+render_review.sh
+render_wide.log
+renders
+review_bridge_hanging_day.log
+review_configs
+review_logs
+review_plates
+review_renders
+stills
+cat: 'longform25/backpack/out3d/report*': No such file or directory
+
+exec
+/bin/bash -lc "rg --files --hidden -g 'codex_sets3d2_try1.log' -g '*report_sets3d*' -g '"'!**/.git/**'"'; ls -lt longform3d/hybrid/lib; ls -lt longform25/backpack/out3d/stills | head -30; ls -lt longform25/backpack/out3d | head -30; pgrep -x blender" in /home/rasul/Desktop/Animations
+ exited 1 in 71ms:
+longform25/backpack/codex_sets3d2_try1.log
+total 60
+-rw-rw-r-- 1 rasul rasul  5902 Dec 12 17:19 NOTES.md
+-rw-rw-r-- 1 rasul rasul 16232 Dec 12 17:19 sets_home.py
+-rw-rw-r-- 1 rasul rasul 12411 Dec 12 17:13 hybrid.py
+-rw-rw-r-- 1 rasul rasul 15504 Dec 12 17:11 sets_bridge.py
+-rw-rw-r-- 1 rasul rasul  1538 Dec 12 15:36 set_tools.py
+total 616
+-rw-rw-r-- 1 rasul rasul 88231 Dec 12 17:15 bridge_hanging_day_0004.jpg
+-rw-rw-r-- 1 rasul rasul 86089 Dec 12 17:15 bridge_hanging_day_0003.jpg
+-rw-rw-r-- 1 rasul rasul 71985 Dec 12 17:15 bridge_hanging_day_0002.jpg
+-rw-rw-r-- 1 rasul rasul 75339 Dec 12 17:15 bridge_hanging_day_0001.jpg
+-rw-rw-r-- 1 rasul rasul 70684 Dec 12 17:15 bedroom_normal_day_0004.jpg
+-rw-rw-r-- 1 rasul rasul 72244 Dec 12 17:15 bedroom_normal_day_0003.jpg
+-rw-rw-r-- 1 rasul rasul 73652 Dec 12 17:15 bedroom_normal_day_0002.jpg
+-rw-rw-r-- 1 rasul rasul 75198 Dec 12 17:15 bedroom_normal_day_0001.jpg
+total 1372
+-rw-rw-r-- 1 rasul rasul   1668 Dec 12 17:19 check_projection.py
+-rw-rw-r-- 1 rasul rasul   4819 Dec 12 17:19 proof.py
+-rw-rw-r-- 1 rasul rasul 600387 Dec 12 17:18 demo_bridge.mp4
+drwxrwxr-x 6 rasul rasul   4096 Dec 12 17:18 review_plates
+drwxrwxr-x 2 rasul rasul   4096 Dec 12 17:18 review_logs
+drwxrwxr-x 4 rasul rasul   4096 Dec 12 17:17 qa
+-rw-rw-r-- 1 rasul rasul   2803 Dec 12 17:17 check_bridge_contact.py
+-rw-rw-r-- 1 rasul rasul   5327 Dec 12 17:16 make_configs.py
+-rw-rw-r-- 1 rasul rasul  40671 Dec 12 17:14 pose_check.jpg
+drwxrwxr-x 3 rasul rasul   4096 Dec 12 17:13 previous_review
+-rw-rw-r-- 1 rasul rasul   2023 Dec 12 17:12 colab_upload.txt
+-rw-rw-r-- 1 rasul rasul    479 Dec 12 17:12 render_review.sh
+-rw-rw-r-- 1 rasul rasul   1382 Dec 12 17:11 review_bridge_hanging_day.log
+drwxrwxr-x 3 rasul rasul   4096 Dec 12 17:09 review_renders
+drwxrwxr-x 2 rasul rasul   4096 Dec 12 17:09 review_configs
+-rw-rw-r-- 1 rasul rasul    529 Dec 12 17:09 render_local.py
+-rw-rw-r-- 1 rasul rasul  14392 Dec 12 15:40 render.log
+drwxrwxr-x 4 rasul rasul   4096 Dec 12 15:40 foreground_smoke
+-rw-rw-r-- 1 rasul rasul     59 Dec 12 15:40 render_wide.log
+-rw-rw-r-- 1 rasul rasul 621276 Dec 12 15:40 demo_bedroom.mp4
+drwxrwxr-x 2 rasul rasul   4096 Dec 12 15:40 configs
+-rw-rw-r-- 1 rasul rasul  20043 Dec 12 15:39 reference_frame.jpg
+drwxrwxr-x 2 rasul rasul   4096 Dec 12 15:38 stills
+-rw-rw-r-- 1 rasul rasul   2139 Dec 12 15:38 render_priority.log
+-rw-rw-r-- 1 rasul rasul    985 Dec 12 15:37 JOBS_backpack.txt
+drwxrwxr-x 6 rasul rasul   4096 Dec 12 15:37 renders
+-rw-rw-r-- 1 rasul rasul    405 Dec 12 15:35 noao.log
+-rw-rw-r-- 1 rasul rasul    405 Dec 12 15:35 first.log
+
+exec
+/bin/bash -lc 'tail -60 longform25/backpack/codex_sets3d2_try1.log
+find longform25/backpack/out3d/{review_plates,qa,review_configs} -maxdepth 2 -type d
+cat longform25/backpack/out3d/{render_review.sh,proof.py}' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+adult {'x': 843.24, 'y': 469.51, 'scale': 202.51, 'z': 3.95}
+desk_seat {'x': 713.3, 'y': 325.16, 'scale': 155.34, 'z': 5.15}
+32
+hero {'x': 404.02, 'y': 572.45, 'scale': 283.14, 'z': 2.83}
+adult {'x': 847.09, 'y': 461.83, 'scale': 202.62, 'z': 3.95}
+desk_seat {'x': 690.82, 'y': 321.66, 'scale': 156.95, 'z': 5.1}
+Time: 00:05.23 (Saving: 00:00.04)
+
+Fra:4 Mem:97.74M (Peak 99.59M) | Time:00:03.00 | Rendering 1 / 6 samples
+Fra:4 Mem:97.74M (Peak 99.59M) | Time:00:05.52 | Rendering 6 / 6 samples
+Saved: '/home/rasul/Desktop/Animations/longform25/backpack/out3d/review_plates/bedroom_demo/plate/pending_0004.png'
+Time: 00:05.57 (Saving: 00:00.04)
+
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+import numpy as np,json
+from pathlib import Path
+c=json.loads(Path('longform25/backpack/out3d/review_configs/bedroom_demo.json').read_text())
+for frame,eye,aim in c['camera_keys']:
+ eye=np.array(eye); d=np.array(aim)-eye; d/=np.linalg.norm(d); r=np.cross(d,(0,0,1));r/=np.linalg.norm(r);u=np.cross(r,d)
+ for P in ((-.23,-.56,2.869),(-.23,-.49,2.869),(-.23,-.23,2.85),(.20,-.32,2.85)):
+  p=np.array(P)-eye; f=800/(p@d); print(frame,P,np.round([480+(p@r)*f,270-(p@u)*f,f],1))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 80ms:
+1 (-0.23, -0.56, 2.869) [416.6 486.  209.8]
+1 (-0.23, -0.49, 2.869) [421.9 480.5 206.2]
+1 (-0.23, -0.23, 2.85) [440.  465.2 193.7]
+1 (0.2, -0.32, 2.85) [516.5 481.2 204.1]
+32 (-0.23, -0.56, 2.869) [448.6 525.6 250.2]
+32 (-0.23, -0.49, 2.869) [449.9 518.  244.9]
+32 (-0.23, -0.23, 2.85) [454.1 496.7 226.8]
+32 (0.2, -0.32, 2.85) [553.1 506.6 233.7]
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('longform3d/hybrid/lib/sets_home.py')
+s=p.read_text().replace(\"'adult':(1.68,.26,z),\",\"'adult':(1.68,.26,z), 'rug_back':(-.23,-.49,z+.019),\")
+p.write_text(s)
+p=Path('longform25/backpack/out3d/proof.py')
+p.write_text(p.read_text().replace(\"'pier_3' if room=='bridge' else 'hero'\",\"'pier_3' if room=='bridge' else 'rug_back'\"))
+p=Path('longform25/backpack/out3d/check_projection.py')
+p.write_text(p.read_text().replace(\"('bedroom','hero')\",\"('bedroom','rug_back')\"))
+p=Path('longform3d/hybrid/lib/NOTES.md')
+s=p.read_text().replace('the rug’s "'`hero` mark'"','the "'`rug_back` mark'"').replace('"'`hero`, `adult`, `desk_seat`'"','"'`hero`, `adult`, `rug_back`, `desk_seat`'"')
+p.write_text(s)
+PY
+date; ls longform25/backpack/out3d/review_plates/bedroom_demo/plate | tail -3; cat longform25/backpack/out3d/review_logs/batch.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sat Dec 12 17:19:17 +04 2026
+0007.png
+0008.png
+0009.png
+
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 8:14 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 8:14 PM.
+tokens used
+134.803
+codex failed with exit status 1.
+longform25/backpack/out3d/review_plates
+longform25/backpack/out3d/review_plates/bedroom_demo
+longform25/backpack/out3d/review_plates/bedroom_demo/plate
+longform25/backpack/out3d/review_plates/bridge_hanging_day
+longform25/backpack/out3d/review_plates/bridge_hanging_day/plate
+longform25/backpack/out3d/review_plates/bridge_demo
+longform25/backpack/out3d/review_plates/bridge_demo/clean_plate
+longform25/backpack/out3d/review_plates/bridge_demo/comp
+longform25/backpack/out3d/review_plates/bridge_demo/plate
+longform25/backpack/out3d/review_plates/bedroom_normal_day
+longform25/backpack/out3d/review_plates/bedroom_normal_day/plate
+longform25/backpack/out3d/qa
+longform25/backpack/out3d/qa/bridge_demo_first
+longform25/backpack/out3d/qa/bedroom_normal_day
+longform25/backpack/out3d/qa/bedroom_normal_day/plate
+longform25/backpack/out3d/review_configs
+#!/usr/bin/env bash
+set -eu
+out=$(cd "$(dirname "$0")" && pwd)
+blender_bin=${BLENDER_BIN:-blender}
+export LP_NUM_THREADS=${LP_NUM_THREADS:-6}
+mkdir -p "$out/review_logs"
+exec 9>/tmp/sets3d-proof-blender.lock
+flock 9
+for name in "$@"; do
+    printf 'START %s %s\n' "$name" "$(date +%T)"
+    "$blender_bin" -b -t "$LP_NUM_THREADS" --python-exit-code 1 \
+        -P "$out/render_local.py" -- "$name" > "$out/review_logs/$name.log" 2>&1
+    tail -3 "$out/review_logs/$name.log"
+done
+"""Local QA stills and IFN demo composition for backpack."""
+import argparse
+import io
+import json
+import math
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import cairo
+from PIL import Image
+
+OUT = Path(__file__).resolve().parent
+ROOT = OUT.parents[2]
+sys.dont_write_bytecode = True
+sys.path[:0] = [str(ROOT/'longform3d/hybrid/lib'),str(ROOT/'longform25/ifn'),str(OUT.parent)]
+
+import acting
+import autoqa
+import bcast
+import hybrid
+import ifnlib as ifn
+
+
+def cast(frame, x, y, scale, width, height, facing=1, fps=8, tagged=True):
+    surface = ifn.surf(width,height)
+    ctx = cairo.Context(surface)
+    hs = 1.45*scale
+    t = (frame-1)/fps
+    yaw = .53
+    blink = max(0,1-abs(t-1.65)*8)
+    pose = acting._base(facing,yaw, emo='neutral', blink=blink,
+                        reach={'l':(-.155,-.38),'r':(.153,-.58+.012*math.sin(t*2))},
+                        look=(.45*facing,-.04))
+    bcast.draw(ctx,'BEN',x,y,pose,scale=hs/bcast.HEIGHT['BEN'],tagged=tagged)
+    buffer = io.BytesIO()
+    surface.write_to_png(buffer)
+    buffer.seek(0)
+    return Image.open(buffer).convert('RGBA')
+
+
+def stills():
+    out = OUT/'stills'
+    out.mkdir(exist_ok=True)
+    archive = OUT/'previous_review'
+    archive.mkdir(exist_ok=True)
+    previous = archive/'stills'
+    if not previous.exists():
+        shutil.copytree(out,previous)
+    for source in sorted((OUT/'review_plates').iterdir()):
+        if 'demo' in source.name or source.name=='foreground_smoke':
+            continue
+        target = OUT/'scale_checks' if source.name.endswith('_scale_check') else out
+        target.mkdir(exist_ok=True)
+        for plate in sorted((source/'plate').glob('[0-9]*.png')):
+            still = target/f'{source.name}_{plate.stem}.jpg'
+            if still.exists() and still.stat().st_mtime >= plate.stat().st_mtime:
+                continue
+            with Image.open(plate) as image:
+                hybrid.denoise_plate(image).save(still,quality=94)
+
+
+def demo(room):
+    source = OUT/'review_plates'/f'{room}_demo'
+    meta = json.loads((source/'marks.json').read_text())
+    width,height = meta['res']
+    mark = 'pier_3' if room=='bridge' else 'rug_back'
+    frames = [int(p.stem) for p in sorted((source/'plate').glob('[0-9]*.png'))]
+    if len(frames)!=len(meta['frames']):
+        raise RuntimeError(f'{room}: {len(frames)} of {len(meta["frames"])} plates')
+    for frame in frames:
+        point = meta['frames'][str(frame)][mark]
+        x,y,scale = (point[key] for key in ('x','y','scale'))
+        if not (.27*scale < x < width-.27*scale and 1.49*scale < y < height-3):
+            raise AssertionError(f'{room} frame {frame}: cast clipped at {(x,y,scale)}')
+    cleaned = source/'clean_plate'
+    cleaned.mkdir(exist_ok=True)
+    for frame in frames:
+        name = f'{frame:04d}.png'
+        clean = cleaned/name
+        if not clean.exists():
+            hybrid.denoise_plate(Image.open(source/'plate'/name)).save(clean)
+    hybrid.composite(cleaned, source/'fg' if (source/'fg').exists() else None,
+                     source/'marks.json',lambda f,x,y,s:cast(f,x,y,s,width,height,fps=meta['fps'],
+                                                       tagged=room=='bridge'),
+                     out=source/'comp',mark=mark,res=(width,height),frame_numbers=frames)
+    path = OUT/f'demo_{room}.mp4'
+    archive = OUT/'previous_review'
+    archive.mkdir(exist_ok=True)
+    if path.exists() and not (archive/path.name).exists():
+        shutil.copy2(path,archive/path.name)
+    pending = path.with_name(f'pending_{path.name}')
+    subprocess.run(['ffmpeg','-v','error','-y','-framerate',str(meta['fps']),
+                    '-start_number','1','-i',str(source/'comp'/'%04d.png'),
+                    '-vf','fps=24','-c:v','libx264','-crf','17','-pix_fmt','yuv420p',
+                    '-threads','2','-movflags','+faststart',str(pending)],check=True)
+    pending.replace(path)
+
+
+def pose_check():
+    autoqa.watch(ifn)
+    sheet = Image.new('RGB',(800,540),'#d9ded9')
+    faults = []
+    for i,d in enumerate((-1,1)):
+        for frame in range(1,33):
+            autoqa.begin(f'{d}/{frame}',size=(400,540))
+            image = cast(frame,200,502,290,400,540,d)
+            faults.extend(item for item in autoqa.end() if item[0] in ('HANDS_LOW','ELBOW'))
+            if frame==12:
+                sheet.paste(image,(i*400,0),image)
+    sheet.save(OUT/'pose_check.jpg',quality=93)
+    print('HANDS_LOW and ELBOW:', faults)
+    if faults:
+        raise AssertionError(faults)
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('mode',choices=['stills','bedroom','bridge','pose'])
+    mode = parser.parse_args().mode
+    if mode=='stills':
+        stills()
+    elif mode=='pose':
+        pose_check()
+    else:
+        demo(mode)
+
+exec
+/bin/bash -lc 'cd longform25/backpack/out3d
+cat render_local.py
+ls review_configs
+for d in review_plates/*; do echo "$d" $(find "$d/plate" -name '"'[0-9]*.png' | wc -l); done
+command -v blender
+cat ../../../longform3d/hybrid/lib/NOTES.md | tail -35
+ls /opt; free -m" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Render one local recipe, then exit so Blender releases its memory."""
+from pathlib import Path
+import json
+import sys
+
+OUT = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+sys.path.insert(0,str(OUT.parents[2]/'longform3d/hybrid/lib'))
+from hybrid import shot
+
+names = sys.argv[sys.argv.index('--')+1:]
+if len(names) != 1:
+    raise SystemExit('Supply one local recipe per Blender process')
+path = OUT/'review_configs'/f'{names[0]}.json'
+print('PROOF',path.stem,flush=True)
+shot(**json.loads(path.read_text()))
+bathroom_normal_day.json
+bathroom_normal_night.json
+bathroom_scale_check.json
+bedroom_broken_day.json
+bedroom_broken_night.json
+bedroom_demo.json
+bedroom_normal_day.json
+bedroom_normal_night.json
+bedroom_scale_check.json
+bridge_demo.json
+bridge_fallen_day.json
+bridge_fallen_night.json
+bridge_hanging_day.json
+bridge_hanging_night.json
+bridge_normal_day.json
+bridge_normal_night.json
+bridge_scale_check.json
+colab_c01_hook.json
+colab_c02_bedroom.json
+colab_c02_scale.json
+colab_c09_floor.json
+colab_c09_table.json
+colab_c10_garage.json
+colab_c11_bridge.json
+colab_c12_splash.json
+colab_c13_scale.json
+foreground_smoke.json
+garage_normal_day.json
+garage_normal_night.json
+garage_scale_check.json
+kitchen_broken_day.json
+kitchen_broken_night.json
+kitchen_normal_day.json
+kitchen_normal_night.json
+kitchen_scale_check.json
+review_plates/bedroom_demo 32
+review_plates/bedroom_normal_day 4
+review_plates/bridge_demo 32
+review_plates/bridge_hanging_day 4
+     (120, (0, -3.60, 4.28), (-.14, .47, 3.77))],
+    120, fps=30, res=(1920, 1080), out="bedroom_plate",
+    focus="hero", lens=30, aperture=2.2,
+)
+```
+
+Camera keys give the frame, eye and aim. A dolly changes eye-to-target distance, a truck offsets both eye and aim, a crane changes eye Z and an orbit follows several eye keys around the subject. Keys are linearly interpolated. Choose enough orbit keys to keep the desired distance. Aim and focus are independent. A focus mark uses a point 0.72 m above it, or pass an explicit `(x, y, z)` point for an insert. The lens range is 28–35 mm. Full-resolution renders default to 48 EEVEE samples with the Standard transform, soft shadow jitter, AO and a finite aperture. Use `frame_numbers=[1, 40, 80, 120]` for sparse stills. You can turn off AO and shadow jitter and lower `res` and `samples` for a lightweight check.
+
+`plate/0001.png` and `marks.json` share a one-based frame index. Each mark has screen `x` and `y` in top-left pixels, projected `scale` in px/m, camera depth `z` in metres, blur diameter in pixels and four projected floor points for a contact ellipse. `world_marks` contains the original coordinates. `foreground=["railing", "rail stanchion"]` renders matching object name prefixes in `fg/0001.png`. All other meshes act as holdouts in this pass so parts of the foreground hidden by the set stay hidden. Use prefixes that select scenery intended to occlude the cast at the chosen mark throughout the shot. Use a new output directory when changing a recipe because existing PNGs are reused.
+
+## Composite
+
+```python
+from hybrid import composite
+
+composite(
+    "bedroom_plate/plate", None, "bedroom_plate/marks.json",
+    draw_cast, out="bedroom_composite", denoise=True,
+)
+```
+
+`draw_cast(frame, x, y, scale)` returns a full-output-sized straight-alpha Pillow RGBA image. Pass the callback or a dictionary of callbacks keyed by mark. Default output is 1920×1080. Multiply 1.45 m or 1.75 m by `scale` when drawing the kid or the adult. For a seated rig, treat the screen coordinates as the seat contact and offset the rig’s own origin accordingly. The optional edge-aware plate denoiser reduces isolated highlights and sampling noise before the compositor draws the contact shadow, blurs the cast using the same focus distance and aperture as the plate, applies optional foreground RGBA, then adds a light vignette and grain. Camera movement comes from Blender and the cast callback receives the matching projection each frame. Ground motion can be authored by updating world marks and reprojecting them each frame before composition.
+
+## Backpack handoff
+
+`longform25/backpack/out3d/colab_upload.txt` maps local source files to Drive. `JOBS_backpack.txt` contains the job lines for the existing notebook. Only the Blender plate and mark projection run in Colab. Download each shot’s output into the film’s 3D folder and composite with the film’s IFN cast. The local proof uses the Backpack film’s Ben and canvas backpack through the existing IFN character rig. The bedroom uses the `rug_back` mark and the bridge uses `pier_3`. Scale rods appear only in the separate `scale_checks/` proof stills.
+
+For a 7 GB local machine, use 960×540 proof recipes and open one Blender process per recipe. The runner locks the batch and waits for each Blender process to close before starting the next. For example, from the workspace root:
+
+```sh
+BLENDER_BIN=/path/to/blender bash longform25/backpack/out3d/render_review.sh bedroom_normal_day bridge_hanging_day
+python3 longform25/backpack/out3d/proof.py stills
+```
+
+The `review_configs/` recipes render into `review_plates/`. The proof script denoises plates when preparing JPEGs and MP4s. For the motion checks, render `bedroom_demo` and `bridge_demo` with the same runner, then run `proof.py bedroom` and `proof.py bridge`. The demo recipes produce 32 plate samples over four seconds. Encoding at 24 fps holds each source sample for three video frames.
+google
+               total        used        free      shared  buff/cache   available
+Mem:            7147        1854        2948         296        2945        5292
+Swap:           4095         867        3228
+
+exec
+/bin/bash -lc "find /tmp /home/rasul -iname blender -type f 2>/dev/null | head
+ls longform25/backpack/out; cat longform25/backpack/out3d/check_projection.py
+cat longform25/backpack/out3d/review_configs/bathroom_normal_day.json
+rg -n 'resume|exists|samples|plate' longform3d/hybrid/lib/hybrid.py" in /home/rasul/Desktop/Animations
+ succeeded in 12432ms:
+/home/rasul/Applications/blender-4.5.16-linux-x64/blender
+buildA_final_qa.log
+buildA_final_qa_c06_c08.log
+buildA_last_sample.log
+buildA_poseqa.log
+buildA_qa.log
+buildA_sample.log
+bus_test.jpg
+c03_sheet.jpg
+c04_sheet.jpg
+c05_sheet.jpg
+c06_sheet.jpg
+c07_sheet.jpg
+c08_sheet.jpg
+cast_test.jpg
+env.json
+fixA2_poseqa.log
+fixA2_poses_c03.jpg
+fixA2_poses_c04.jpg
+fixA2_poses_c05.jpg
+fixA2_poses_c06.jpg
+fixA2_poses_c07.jpg
+fixA2_poses_c08.jpg
+fixA2_qa.log
+fixA2_qa_final.log
+fixA2_sample.log
+fixA2_timeline.log
+fixA_poseqa.log
+fixA_qa.log
+fixA_qa_c05.log
+fixA_qa_c06.log
+fixA_qa_c06_c07.log
+fixA_qa_r2.log
+fixA_qa_r3.log
+global.json
+motion_c03.jpg
+motion_c04.jpg
+motion_c05.jpg
+motion_c06.jpg
+motion_c07.jpg
+motion_c08.jpg
+poses_c03.jpg
+poses_c04.jpg
+poses_c05.jpg
+poses_c06.jpg
+poses_c07.jpg
+poses_c08.jpg
+report_buildA.txt
+report_fixA.txt
+report_fixA2.txt
+report_sbfix1.txt
+report_sbfix2.txt
+storyboard.jpg
+words.json
+"""Check each demo's saved marks against an independent perspective projection."""
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+
+sys.dont_write_bytecode = True
+out = Path(__file__).resolve().parent
+from proof import hybrid
+
+for room, mark in (('bedroom','rug_back'),('bridge','pier_3')):
+    recipe = json.loads((out/'review_configs'/f'{room}_demo.json').read_text())
+    meta = json.loads((Path(recipe['out'])/'marks.json').read_text())
+    width,height = recipe['res']
+    focal = recipe['lens']*width/36
+    target = np.array(meta['world_marks'][mark])
+    worst = 0.0
+    positions = []
+    assert len(meta['frames']) == recipe['frames']
+    for frame in range(1,recipe['frames']+1):
+        values = hybrid.camera_pose(recipe['camera_keys'],frame)
+        eye, aim = np.array(values[:3]), np.array(values[3:])
+        forward = aim-eye
+        forward /= np.linalg.norm(forward)
+        right = np.cross(forward,(0,0,1))
+        right /= np.linalg.norm(right)
+        up = np.cross(right,forward)
+        offset = target-eye
+        scale = focal/(offset@forward)
+        x = width/2+(offset@right)*scale
+        y = height/2-(offset@up)*scale
+        actual = meta['frames'][str(frame)][mark]
+        worst = max(worst,*(abs(actual[key]-value) for key,value in
+                            (('x',x),('y',y),('scale',scale))))
+        positions.append((x,y))
+    move = np.linalg.norm(np.subtract(positions[-1],positions[0]))
+    assert move > 5 and worst < .015, (room,move,worst)
+    print(f'{room}: {len(positions)} marks at {target.tolist()}, '
+          f'{move:.1f}px of camera-induced motion, maximum projection error {worst:.5f}px')
+{
+  "set": "bathroom",
+  "variant": "normal",
+  "tod": "day",
+  "out": "/home/rasul/Desktop/Animations/longform25/backpack/out3d/review_plates/bathroom_normal_day",
+  "frames": 4,
+  "fps": 30,
+  "res": [
+    960,
+    540
+  ],
+  "lens": 30,
+  "samples": 10,
+  "ao": false,
+  "shadow_jitter": false,
+  "camera_keys": [
+    [
+      1,
+      [
+        7.15,
+        -3.83,
+        1.71
+      ],
+      [
+        5.59,
+        0.66,
+        0.82
+      ]
+    ],
+    [
+      3,
+      [
+        5.0,
+        -3.51,
+        1.6
+      ],
+      [
+        5.64,
+        0.64,
+        0.78
+      ]
+    ],
+    [
+      4,
+      [
+        5.73,
+        -1.12,
+        0.96
+      ],
+      [
+        5.72,
+        -0.43,
+        0.1
+      ]
+    ]
+  ],
+  "focus": [
+    5.72,
+    -0.47,
+    0.1
+  ]
+}
+1:"""Render Blender plates and composite projected IFN cast layers."""
+30:         out, focus='hero', foreground=(), lens=32, aperture=2.2, samples=48,
+49:    for directory in ('plate','fg') if foreground else ('plate',):
+67:    L.setup('final',res=res,samples=samples,frames=(1,frames))
+68:    scene.eevee.taa_render_samples = samples
+107:    plate_layer = scene.view_layers[0]
+147:        if path.exists() and path.stat().st_size:
+163:        for directory, layer, alpha in [('plate',plate_layer,False),('fg',holdout_layer,True)]:
+169:def denoise_plate(image):
+196:def composite(plate, fg, marks_json, draw_cast, *, out, mark='hero',
+213:        raise ValueError('Use the same aspect ratio for plates and composite')
+220:        with Image.open(Path(plate)/name) as source:
+221:            background = denoise_plate(source) if denoise else source
+
+exec
+/bin/bash -lc "type -a blender; ls /tmp | rg -i 'blend|sets'; ls -a ~ | head -45; ls longform25/backpack/out; cat longform25/backpack/out3d/check_projection.py; cat longform25/backpack/out3d/review_configs/bathroom_normal_day.json" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+/bin/bash: line 1: type: blender: not found
+blender_IQlhRk
+blender_Wi3qpt
+sets3d-proof-blender.lock
+sets3d_bedroom_add.py
+sets3d_bus_rewrite.py
+.
+..
+.android
+.bash_history
+.bash_logout
+.bashrc
+.cache
+.claude
+.claude.json
+.codex
+.config
+.emulator_console_auth_token
+.gemini
+.gnupg
+.gphoto
+.gradle
+.icons
+.local
+.npm
+.pki
+.profile
+.snap
+.ssh
+.steam
+.steampath
+.steampid
+.themes
+Applications
+Cavanshir muellimALQORITMLARNAZARIYYASI.pdf
+Desktop
+Documents
+Downloads
+Music
+Obsidian
+Pictures
+Public
+Templates
+Videos
+android-toolchain
+sehm-komekci
+snap
+sql_lab_work
+buildA_final_qa.log
+buildA_final_qa_c06_c08.log
+buildA_last_sample.log
+buildA_poseqa.log
+buildA_qa.log
+buildA_sample.log
+bus_test.jpg
+c03_sheet.jpg
+c04_sheet.jpg
+c05_sheet.jpg
+c06_sheet.jpg
+c07_sheet.jpg
+c08_sheet.jpg
+cast_test.jpg
+env.json
+fixA2_poseqa.log
+fixA2_poses_c03.jpg
+fixA2_poses_c04.jpg
+fixA2_poses_c05.jpg
+fixA2_poses_c06.jpg
+fixA2_poses_c07.jpg
+fixA2_poses_c08.jpg
+fixA2_qa.log
+fixA2_qa_final.log
+fixA2_sample.log
+fixA2_timeline.log
+fixA_poseqa.log
+fixA_qa.log
+fixA_qa_c05.log
+fixA_qa_c06.log
+fixA_qa_c06_c07.log
+fixA_qa_r2.log
+fixA_qa_r3.log
+global.json
+motion_c03.jpg
+motion_c04.jpg
+motion_c05.jpg
+motion_c06.jpg
+motion_c07.jpg
+motion_c08.jpg
+poses_c03.jpg
+poses_c04.jpg
+poses_c05.jpg
+poses_c06.jpg
+poses_c07.jpg
+poses_c08.jpg
+report_buildA.txt
+report_fixA.txt
+report_fixA2.txt
+report_sbfix1.txt
+report_sbfix2.txt
+storyboard.jpg
+words.json
+"""Check each demo's saved marks against an independent perspective projection."""
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+
+sys.dont_write_bytecode = True
+out = Path(__file__).resolve().parent
+from proof import hybrid
+
+for room, mark in (('bedroom','rug_back'),('bridge','pier_3')):
+    recipe = json.loads((out/'review_configs'/f'{room}_demo.json').read_text())
+    meta = json.loads((Path(recipe['out'])/'marks.json').read_text())
+    width,height = recipe['res']
+    focal = recipe['lens']*width/36
+    target = np.array(meta['world_marks'][mark])
+    worst = 0.0
+    positions = []
+    assert len(meta['frames']) == recipe['frames']
+    for frame in range(1,recipe['frames']+1):
+        values = hybrid.camera_pose(recipe['camera_keys'],frame)
+        eye, aim = np.array(values[:3]), np.array(values[3:])
+        forward = aim-eye
+        forward /= np.linalg.norm(forward)
+        right = np.cross(forward,(0,0,1))
+        right /= np.linalg.norm(right)
+        up = np.cross(right,forward)
+        offset = target-eye
+        scale = focal/(offset@forward)
+        x = width/2+(offset@right)*scale
+        y = height/2-(offset@up)*scale
+        actual = meta['frames'][str(frame)][mark]
+        worst = max(worst,*(abs(actual[key]-value) for key,value in
+                            (('x',x),('y',y),('scale',scale))))
+        positions.append((x,y))
+    move = np.linalg.norm(np.subtract(positions[-1],positions[0]))
+    assert move > 5 and worst < .015, (room,move,worst)
+    print(f'{room}: {len(positions)} marks at {target.tolist()}, '
+          f'{move:.1f}px of camera-induced motion, maximum projection error {worst:.5f}px')
+{
+  "set": "bathroom",
+  "variant": "normal",
+  "tod": "day",
+  "out": "/home/rasul/Desktop/Animations/longform25/backpack/out3d/review_plates/bathroom_normal_day",
+  "frames": 4,
+  "fps": 30,
+  "res": [
+    960,
+    540
+  ],
+  "lens": 30,
+  "samples": 10,
+  "ao": false,
+  "shadow_jitter": false,
+  "camera_keys": [
+    [
+      1,
+      [
+        7.15,
+        -3.83,
+        1.71
+      ],
+      [
+        5.59,
+        0.66,
+        0.82
+      ]
+    ],
+    [
+      3,
+      [
+        5.0,
+        -3.51,
+        1.6
+      ],
+      [
+        5.64,
+        0.64,
+        0.78
+      ]
+    ],
+    [
+      4,
+      [
+        5.73,
+        -1.12,
+        0.96
+      ],
+      [
+        5.72,
+        -0.43,
+        0.1
+      ]
+    ]
+  ],
+  "focus": [
+    5.72,
+    -0.47,
+    0.1
+  ]
+}
+
+exec
+/bin/bash -lc 'export BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender
+cd longform25/backpack/out3d
+bash render_review.sh bedroom_demo bathroom_normal_day bathroom_normal_night bedroom_broken_day bedroom_broken_night bedroom_normal_night kitchen_normal_day kitchen_normal_night kitchen_broken_day kitchen_broken_night garage_normal_day garage_normal_night bridge_normal_day bridge_normal_night bridge_hanging_night bridge_fallen_day bridge_fallen_night bedroom_scale_check kitchen_scale_check bathroom_scale_check garage_scale_check bridge_scale_check foreground_smoke' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/backpack/out3d
+python3 proof.py bedroom
+python3 check_projection.py
+python3 proof.py pose
+cat colab_upload.txt
+cat JOBS_backpack.txt' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cat longform25/backpack/out3d/check_bridge_contact.py
+cat longform25/backpack/out3d/review_configs/foreground_smoke.json
+ls -l longform25/backpack/out3d/previous_review
+sed -n '1,175p' longform3d/hybrid/lib/hybrid.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Measure the hanging bus against the deck and rail using Blender meshes."""
+from pathlib import Path
+import sys
+
+import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+sys.dont_write_bytecode = True
+root_dir = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(root_dir/'longform3d'),str(root_dir/'longform3d/hybrid/lib')]
+import lib3d
+import sets_bridge
+
+
+def mesh_tree(obj, depsgraph):
+    return BVHTree.FromPolygons(
+        [obj.matrix_world @ vertex.co for vertex in obj.data.vertices],
+        [tuple(face.vertices) for face in obj.data.polygons],
+    ) if not obj.modifiers else evaluated_tree(obj, depsgraph)
+
+
+def evaluated_tree(obj, depsgraph):
+    evaluated = obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh()
+    try:
+        return BVHTree.FromPolygons(
+            [evaluated.matrix_world @ vertex.co for vertex in mesh.vertices],
+            [tuple(face.vertices) for face in mesh.polygons],
+        )
+    finally:
+        evaluated.to_mesh_clear()
+
+
+for tilt in (15, 19, 20):
+    lib3d.fresh()
+    marks = sets_bridge.build('hanging', tilt=tilt)
+    root = bpy.data.objects['School bus pivot']
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    rail_trees = [(obj.name, mesh_tree(obj,depsgraph)) for obj in bpy.context.scene.objects
+                  if obj.name.startswith(('railing','rail stanchion','bent torn railing','torn rail tip'))]
+    for obj in root.children:
+        if obj.type != 'MESH':
+            continue
+        tree = mesh_tree(obj,depsgraph)
+        for name, rail in rail_trees:
+            assert not tree.overlap(rail), (tilt,obj.name,name)
+    tires = {'rear':[], 'front':[]}
+    for obj in root.children:
+        if not obj.name.startswith(('tire','inner rear tire')):
+            continue
+        world = [obj.matrix_world @ v.co for v in obj.data.vertices]
+        axle = 'rear' if obj.location.x < 0 else 'front'
+        tires[axle].append((min(p.z for p in world), min(p.y for p in world), max(p.y for p in world)))
+    assert len(tires['rear']) == 4 and len(tires['front']) == 2
+    top = sets_bridge.TOP
+    assert all(abs(z-top)<.006 and -3.71<y<3.71 for z,_,y in tires['rear']), tires
+    assert all(z<top and y>3.71 for z,y,_ in tires['front']), tires
+    pad = bpy.data.objects['underside crossmember']
+    tip = pad.matrix_world @ Vector((-.125,-1.23,-.08))
+    assert abs(tip.z-top)<.003 and abs(tip.y-3.71)<.003, tip
+    trans = root.matrix_world
+    fraction = (3.71-(trans @ Vector((-6,0,sets_bridge.FLOOR))).y) / (
+        (trans @ Vector((6,0,sets_bridge.FLOOR))).y-(trans @ Vector((-6,0,sets_bridge.FLOOR))).y)
+    assert .55 <= fraction <= .60, fraction
+    print(f'{tilt} degrees: {fraction:.1%} on deck, rear tires grounded, no rail overlap, pad at lip')
+{
+  "set": "bedroom",
+  "variant": "normal",
+  "tod": "day",
+  "out": "/home/rasul/Desktop/Animations/longform25/backpack/out3d/review_plates/foreground_smoke",
+  "frames": 120,
+  "fps": 30,
+  "res": [
+    960,
+    540
+  ],
+  "lens": 30,
+  "camera_keys": [
+    [
+      1,
+      [
+        1.12,
+        -3.96,
+        4.39
+      ],
+      [
+        -0.2,
+        0.38,
+        3.79
+      ]
+    ],
+    [
+      120,
+      [
+        0.0,
+        -3.6,
+        4.28
+      ],
+      [
+        -0.14,
+        0.47,
+        3.77
+      ]
+    ]
+  ],
+  "samples": 12,
+  "frame_numbers": [
+    1
+  ],
+  "foreground": [
+    "bed frame",
+    "mattress",
+    "quilt",
+    "pillow"
+  ]
+}
+total 4
+drwxrwxr-x 2 rasul rasul 4096 Dec 12 15:38 stills
+"""Render Blender plates and composite projected IFN cast layers."""
+import argparse
+import json
+import math
+import os
+from pathlib import Path
+import sys
+
+LIB = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+
+
+def atomic_json(path, data):
+    temp = path.with_suffix('.tmp')
+    temp.write_text(json.dumps(data, separators=(',', ':')))
+    temp.replace(path)
+
+
+def camera_pose(keys, frame):
+    """Piecewise linear motion in world metres. Keys are (frame, eye, aim)."""
+    for first, second in zip(keys, keys[1:]):
+        if frame <= second[0]:
+            weight = (frame-first[0])/(second[0]-first[0])
+            return [(1-weight)*a+weight*b for p,q in zip(first[1:],second[1:])
+                    for a,b in zip(p,q)]
+    return [*keys[-1][1], *keys[-1][2]]
+
+
+def shot(set, variant, tod, camera_keys, frames, fps=30, res=(1920,1080), *,
+         out, focus='hero', foreground=(), lens=32, aperture=2.2, samples=48,
+         frame_numbers=None, scale_markers=False, ao=True, shadow_jitter=True, **set_options):
+    """Run inside Blender. Render full scenery and optional occluder RGBA."""
+    sys.path[:0] = [str(LIB), str(LIB.parents[1])]
+    import bpy
+    from bpy_extras.object_utils import world_to_camera_view
+    import lib3d as L
+    from mathutils import Vector
+    from set_tools import box
+    import sets_bridge
+    import sets_home
+
+    if tod not in ('day','night') or not 28 <= lens <= 35 or aperture <= 0:
+        raise ValueError('Use day/night, 28–35 mm lens and positive f-stop')
+    keys = camera_keys
+    if (len(keys)<2 or keys[0][0]!=1 or keys[-1][0]<frames
+            or any(b[0]<=a[0] or a[1]==b[1] for a,b in zip(keys,keys[1:]))):
+        raise ValueError('Provide moving eye keys with ascending frames covering the shot')
+    out = Path(out)
+    for directory in ('plate','fg') if foreground else ('plate',):
+        (out/directory).mkdir(parents=True,exist_ok=True)
+    L.fresh()
+    scene = bpy.context.scene
+    scene['toon'] = 1
+    if set=='bridge':
+        marks = sets_bridge.build(variant,tod,**set_options)
+    else:
+        marks = sets_home.build(set,variant,tod,**set_options)
+    if scale_markers:
+        for name,height,color in (('hero',1.45,'c48169'),('adult',1.75,'768d78')):
+            x,y,z = marks[name]
+            box(f'{height} m height rod',(.038,.038,height),(x,y,z+height/2),color,.005)
+            for dz in (.0,height):
+                box('height marker crossbar',(.20,.032,.023),(x,y,z+max(.012,dz-.012)),color,.004)
+    for light in bpy.data.lights:
+        if hasattr(light, 'use_shadow_jitter'):
+            light.use_shadow_jitter = shadow_jitter
+    L.setup('final',res=res,samples=samples,frames=(1,frames))
+    scene.eevee.taa_render_samples = samples
+    scene.render.fps = fps
+    scene.view_settings.view_transform = 'Standard'
+    scene.view_settings.look = 'None'
+    scene.render.image_settings.file_format = 'PNG'
+    scene.render.image_settings.color_mode = 'RGB'
+    if hasattr(scene.eevee,'use_gtao'):
+        scene.eevee.use_gtao = ao
+    # Eevee Next uses screen-traced fast GI for ambient occlusion.
+    if hasattr(scene.eevee,'use_fast_gi'):
+        scene.eevee.use_raytracing = ao
+        scene.eevee.use_fast_gi = ao
+        scene.eevee.fast_gi_method = 'AMBIENT_OCCLUSION_ONLY'
+        scene.eevee.fast_gi_distance = .75
+        scene.eevee.fast_gi_quality = .25
+        scene.eevee.ray_tracing_options.resolution_scale = '4'
+    camera = L.camera('Hybrid camera', keys[0][1], keys[0][2], lens=lens)
+    camera.constraints.clear()
+    camera.data.sensor_fit = 'HORIZONTAL'
+    camera.data.sensor_width = 36
+    camera.data.clip_end = 240
+    camera.data.dof.use_dof = True
+    camera.data.dof.aperture_fstop = aperture
+    scene.camera = camera
+    holdout_layer = None
+    if foreground:
+        meshes = [o for o in scene.objects if o.type in ('MESH','CURVE','FONT')]
+        matches = [o for o in meshes if any(o.name.startswith(p) for p in foreground)]
+        if not matches:
+            raise ValueError('No objects match foreground prefixes')
+        holdouts = bpy.data.collections.new('Background holdouts')
+        scene.collection.children.link(holdouts)
+        for obj in meshes:
+            if obj not in matches:
+                for collection in tuple(obj.users_collection):
+                    collection.objects.unlink(obj)
+                holdouts.objects.link(obj)
+        holdout_layer = scene.view_layers.new('Occluder RGBA')
+        holdout_layer.layer_collection.children[holdouts.name].holdout = True
+    plate_layer = scene.view_layers[0]
+    width,height = res
+    points = {k:Vector(v) for k,v in marks.items()}
+    focus_point = points[focus]+Vector((0,0,.72)) if isinstance(focus,str) else Vector(focus)
+    all_frames = {}
+    for f in range(1,frames+1):
+        eye_x,eye_y,eye_z,aim_x,aim_y,aim_z = camera_pose(keys,f)
+        scene.frame_set(f)
+        camera.location = (eye_x,eye_y,eye_z)
+        forward = (Vector((aim_x,aim_y,aim_z))-camera.location).normalized()
+        camera.rotation_euler = forward.to_track_quat('-Z','Y').to_euler()
+        camera.data.dof.focus_distance = max(.10,(focus_point-camera.location).dot(forward))
+        bpy.context.view_layer.update()
+
+        def project(point):
+            view = world_to_camera_view(scene,camera,point)
+            return view.x*width, (1-view.y)*height, view.z
+
+        frame = {}
+        for name,point in points.items():
+            x,y,depth = project(point)
+            horizontal = camera.matrix_world.to_3x3().col[0]
+            metre = project(point+horizontal)[0]-x
+            focus_distance = camera.data.dof.focus_distance
+            focal = lens/1000
+            blur = metre*focal*abs(depth-focus_distance)/(aperture*max(.01,focus_distance-focal))
+            floor = [project(point+Vector((a,b,0)))[:2] for a,b in
+                     ((-.26,0),(.26,0),(0,-.16),(0,.16))]
+            frame[name] = dict(x=x,y=y,scale=metre,z=depth,blur=min(24,blur),floor=floor)
+        all_frames[str(f)] = frame
+
+    metadata = dict(res=list(res),fps=fps,world_marks=marks,frames=all_frames)
+    atomic_json(out/'marks.json',metadata)
+    selected = sorted(range(1,frames+1) if frame_numbers is None else frame_numbers)
+    if os.environ.get('ONLY_FRAMES'):
+        low,high = map(int,os.environ['ONLY_FRAMES'].split('-'))
+        selected = [f for f in selected if low<=f<=high]
+    print('JOB_ENGINE',scene.render.engine,1,frames,flush=True)
+
+    def write(layer, path, alpha):
+        if path.exists() and path.stat().st_size:
+            return
+        pending = path.with_name('pending_'+path.name)
+        scene.render.film_transparent = alpha
+        scene.render.image_settings.color_mode = 'RGBA' if alpha else 'RGB'
+        scene.render.filepath = str(pending)
+        bpy.ops.render.render(layer=layer.name,write_still=True)
+        pending.replace(path)
+
+    for f in selected:
+        values = camera_pose(keys,f)
+        scene.frame_set(f)
+        camera.location = values[:3]
+        forward = (Vector(values[3:])-camera.location).normalized()
+        camera.rotation_euler = forward.to_track_quat('-Z','Y').to_euler()
+        camera.data.dof.focus_distance = max(.10,(focus_point-camera.location).dot(forward))
+        for directory, layer, alpha in [('plate',plate_layer,False),('fg',holdout_layer,True)]:
+            if layer is not None:
+                write(layer,out/directory/f'{f:04d}.png',alpha)
+    return metadata
+
+
+def denoise_plate(image):
+    """Suppress isolated hotspots and average EEVEE noise along surface colours."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    image = image.convert('RGB')
+    rgb = np.asarray(image,dtype=np.float32)
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from PIL import Image
+from pathlib import Path
+p=Path('longform25/backpack/out3d/stills')
+s=Image.new('RGB',(960,540))
+for i,x in enumerate(['bedroom_normal_day_0001','bedroom_normal_day_0004','bridge_hanging_day_0001','bridge_hanging_day_0004']):
+ s.paste(Image.open(p/(x+'.jpg')).resize((480,270)),(i%2*480,i//2*270))
+s.save('/tmp/sets3d-first.jpg')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 45ms:
+exec
+/bin/bash -lc "rg -n 'stop|mirrors|district|emergency|wheel|bumper|rail' longform3d/hybrid/lib/sets_bridge.py
+rg -n '"'^##|''^###'"' .claude/skills/story-longform/SKILL.md | tail -15
+ls -a longform25/backpack/out | rg sets3d
+ls longform3d/colab" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+16:def railing(x0, x1, y):
+19:        box('railing', (length,.095,.092), ((x0+x1)/2,y,TOP+z), '82908a')
+22:        box('rail stanchion', (.14,.14,1.10), (x,y,TOP+.55), '6e7c78')
+41:def wheel(x, y, dual=False):
+47:              rot=(math.pi/2,0,0),name='wheel hub')
+59:    # The skirts are split around the wheel openings. The hanging chassis
+77:            box('black rub rail',(9.75,.063,.053),(-1.05,side*1.273,z),BLACK,.012)
+80:        wheel(REAR_AXLE,side*1.06,dual=True)
+81:        wheel(FRONT_AXLE,side*.99)
+89:    box('stop arm bracket',(.27,.11,.12),(.39,1.34,1.87),BLACK)
+91:          verts=8,name='stop sign border')
+93:          verts=8,name='folded stop arm')
+110:        box('black bumper',(.25,2.53,.23),(x,0,.79),BLACK,.042)
+111:    box('emergency door',(.066,1.05,1.90),(-5.995,0,1.98),'cf8e22',.045)
+112:    box('emergency window seal',(.071,.84,.76),(-6.036,0,2.34),BLACK,.038)
+113:    box('emergency window',(.045,.75,.67),(-6.078,0,2.34),'92bccb',.032)
+114:    box('emergency latch',(.052,.16,.055),(-6.065,.47,1.67),BLACK)
+152:            L.cyl(.45,.34,(x,y,TOP+.45),L.mat('3f4244'),rot=(math.pi/2,0,0),name='fire engine wheel')
+234:    railing(-12,12,-EDGE)
+236:        railing(-12,12,EDGE)
+239:        railing(-12,1.72,EDGE)
+240:        railing(5.82,12,EDGE)
+244:                beam('bent torn railing',(x,EDGE,TOP+height),corner,.094,.093,'7d8883')
+245:                beam('torn rail tip',corner,(x+direction*.51,EDGE+.49,TOP+height-.36),
+276:            box('crowd fence rail',(5.56,.061,.062),(-15.19,y,TOP+z),'887d68')
+300:        marks['bumper_seat'] = tuple(root.matrix_world @ Vector((-6.11,0,.905)))
+18:## 1. Numbers
+25:## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+43:## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+53:## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+59:## 5. Sets, light, graphics
+76:## 5b. Engine modules (sprint 2026-12-10 — engine CLOSED after this, bugs only)
+112:## 6. Story — follow `refs_watch/ifnation/STORY_STUDY.md` §10 "SCRIPT RECIPE v1" (word targets + 20-item checklist)
+132:## 7. Audio (measured on separated stems, `refs_watch/ifnation/audio/`)
+143:## 8. Thumbnails (differ from the video art)
+149:## 9. Engine: `longform25/ifn/ifnlib.py`
+160:## 10. Lean film engine (first used on grandma, 2026-12-08)
+168:## 11. Codex workflow + ifnlib v2/v3 (first used on invisible, 2026-12-09; film 10:57 built in one evening)
+183:## Acting library (engine sprint 2026-12-10) — use it for EVERY character pose
+199:## 12. Hybrid 3D sets (owner APPROVED 2026-12-12) — `longform3d/hybrid/` (read its NOTES.md)
+209:## Description rule (owner, 2026-12-12)
+JOBS.txt
+make_nb.py
+render3d.ipynb
+run_job.py
+run_job2.py
+
+ succeeded in 44064ms:
+bedroom: 32 marks at [-0.23, -0.49, 2.869], 46.8px of camera-induced motion, maximum projection error 0.00031px
+bridge: 32 marks at [3.0, -2.1, 4.3759999999999994], 49.3px of camera-induced motion, maximum projection error 0.00035px
+HANDS_LOW and ELBOW: []
+Local path -> destination under MyDrive/colab3d/
+longform3d/lib3d.py -> longform3d/lib3d.py
+longform3d/sets3d.py -> longform3d/sets3d.py
+longform3d/colab/run_job2.py -> longform3d/colab/run_job2.py
+longform3d/colab/render3d.ipynb -> render3d.ipynb (existing notebook, if absent on Drive)
+longform3d/hybrid/lib/set_tools.py -> longform3d/hybrid/lib/set_tools.py
+longform3d/hybrid/lib/sets_home.py -> longform3d/hybrid/lib/sets_home.py
+longform3d/hybrid/lib/sets_bridge.py -> longform3d/hybrid/lib/sets_bridge.py
+longform3d/hybrid/lib/hybrid.py -> longform3d/hybrid/lib/hybrid.py
+longform25/backpack/out3d/JOBS_backpack.txt -> JOBS.txt
+longform25/backpack/out3d/review_configs/colab_c01_hook.json -> longform3d/hybrid/out/backpack_jobs/colab_c01_hook.json
+longform25/backpack/out3d/review_configs/colab_c02_bedroom.json -> longform3d/hybrid/out/backpack_jobs/colab_c02_bedroom.json
+longform25/backpack/out3d/review_configs/colab_c02_scale.json -> longform3d/hybrid/out/backpack_jobs/colab_c02_scale.json
+longform25/backpack/out3d/review_configs/colab_c09_floor.json -> longform3d/hybrid/out/backpack_jobs/colab_c09_floor.json
+longform25/backpack/out3d/review_configs/colab_c09_table.json -> longform3d/hybrid/out/backpack_jobs/colab_c09_table.json
+longform25/backpack/out3d/review_configs/colab_c10_garage.json -> longform3d/hybrid/out/backpack_jobs/colab_c10_garage.json
+longform25/backpack/out3d/review_configs/colab_c11_bridge.json -> longform3d/hybrid/out/backpack_jobs/colab_c11_bridge.json
+longform25/backpack/out3d/review_configs/colab_c12_splash.json -> longform3d/hybrid/out/backpack_jobs/colab_c12_splash.json
+longform25/backpack/out3d/review_configs/colab_c13_scale.json -> longform3d/hybrid/out/backpack_jobs/colab_c13_scale.json
+
+Claude uploads with rclone to gdrive:colab3d, then the owner runs all cells in the existing T4 notebook.
+Download longform3d/hybrid/out/backpack/ from Drive. Each shot has plate/*.png and marks.json.
+The notebook smoke test uses ONLY_FRAMES=1-1. The full run reuses that first PNG.
+hybrid/lib/hybrid.py /content/drive/MyDrive/colab3d/longform3d/hybrid/out/backpack_jobs/colab_c01_hook.json
+hybrid/lib/hybrid.py /content/drive/MyDrive/colab3d/longform3d/hybrid/out/backpack_jobs/colab_c02_bedroom.json
+hybrid/lib/hybrid.py /content/drive/MyDrive/colab3d/longform3d/hybrid/out/backpack_jobs/colab_c02_scale.json
+hybrid/lib/hybrid.py /content/drive/MyDrive/colab3d/longform3d/hybrid/out/backpack_jobs/colab_c09_floor.json
+hybrid/lib/hybrid.py /content/drive/MyDrive/colab3d/longform3d/hybrid/out/backpack_jobs/colab_c09_table.json
+hybrid/lib/hybrid.py /content/drive/MyDrive/colab3d/longform3d/hybrid/out/backpack_jobs/colab_c10_garage.json
+hybrid/lib/hybrid.py /content/drive/MyDrive/colab3d/longform3d/hybrid/out/backpack_jobs/colab_c11_bridge.json
+hybrid/lib/hybrid.py /content/drive/MyDrive/colab3d/longform3d/hybrid/out/backpack_jobs/colab_c12_splash.json
+hybrid/lib/hybrid.py /content/drive/MyDrive/colab3d/longform3d/hybrid/out/backpack_jobs/colab_c13_scale.json
+
+codex
+Both demos’ saved marks agree with an independent projection to within 0.001 pixels across all 32 samples. The bedroom demo now uses the final rug mark. The remaining stills are rendering in sequence, and I’ll check the demo frames and set stills visually.
+exec
+/bin/bash -lc "sed -n '199,208p' .claude/skills/story-longform/SKILL.md
+cd longform25/backpack/out3d
+for f in demo_*.mp4; do ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames,duration -of csv=p=0 \""'$f"; ffmpeg -v error -y -i "$f" -vf "fps=1,scale=480:270,tile=2x2" -frames:v 1 "/tmp/${f%.mp4}_sets3d.jpg"; done
+ls review_plates' in /home/rasul/Desktop/Animations
+ succeeded in 166ms:
+## 12. Hybrid 3D sets (owner APPROVED 2026-12-12) — `longform3d/hybrid/` (read its NOTES.md)
+IFNation's sets are real 3D: dolly/orbit shots change perspective, flat soft colours, AO, no outlines, DOF on the
+foreground. Our version: the 2D cast stays exactly as in ifnlib/acting (rendered as transparent PNG sequences by
+`hybrid/chars.py`), the set is built in Blender (`hybrid/scene.py`: billboards = emission+alpha image sequence,
+LOCKED_TRACK to the camera, floor-shadow decal, Standard view transform, 28 mm, f/2.2, camera always dollies/orbits).
+Full-body shots need ~4 m camera distance → rooms ~7 m deep; walkers move H_m × pose['travel'] per frame (no foot slide).
+Render on Colab T4 (memory colab-render: ~1.4 s/frame at 1080p; upload with rclone `gdrive:colab3d`, owner clicks
+"Tümünü çalıştır"). Check 4 stills locally first (`blender -b -P scene.py -- still`): buried wall props, colliding props,
+characters cut by the frame, blown-out light.
+
+960,540,24/1,4.000000,96
+960,540,24/1,4.000000,96
+bathroom_normal_day
+bathroom_normal_night
+bedroom_demo
+bedroom_normal_day
+bridge_demo
+bridge_hanging_day
+
+exec
+/bin/bash -lc "sed -n '1,180p' longform25/backpack/out3d/make_configs.py
+cat longform3d/hybrid/NOTES.md | tail -35
+rg -n 'hybrid|ONLY_FRAMES|cwd' longform3d/colab/run_job2.py
+ls -a longform25/backpack/out | rg sets3d" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+"""Camera recipes for the backpack proof and Colab plates."""
+import json
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent
+PROFILES = {
+    'bedroom': ((1.12,-3.96,4.39),(-.2,.38,3.79),(.00,-3.60,4.28),(-.14,.47,3.77)),
+    'kitchen': ((1.38,-3.97,1.55),(-.10,.87,.91),(-.91,-3.66,1.63),(.04,.88,.92)),
+    'bathroom': ((7.15,-3.83,1.71),(5.59,.66,.82),(5.00,-3.51,1.60),(5.64,.64,.78)),
+    'garage': ((-4.4,-3.93,1.59),(-5.8,.40,.91),(-6.73,-3.55,1.41),(-5.76,.50,.85)),
+    'bridge': ((-7.59,-3.17,5.91),(-1.9,-.37,5.05),(-6.89,-2.64,6.05),(-1.55,-.30,5.08)),
+}
+WIDE = ((-13,19,10.8),(0,1.4,3.56),(-15,-16,10.0),(0,1.2,3.8))
+AERIAL = ((-7.8,11.1,12.6),(3.4,2.6,4.4),(12,16,14),(2.3,2.6,3.72))
+
+
+def config(room, variant, tod, output, *, proof=None, qa_profile=None):
+    start,target,end,target_end = qa_profile or PROFILES[room]
+    options = dict(set=room,variant=variant,tod=tod,out=str(output),frames=120,
+                   fps=30,res=[1920,1080],lens=30)
+    if proof == 'stills':
+        options.update(frames=4,res=[960,540],samples=10,ao=False,shadow_jitter=False)
+    elif proof == 'demo':
+        options.update(frames=32,fps=8,res=[960,540],samples=6,ao=False,shadow_jitter=False)
+    end_frame = options['frames']
+    options['camera_keys'] = [[1,start,target],[end_frame,end,target_end]]
+    if room=='bridge' and proof=='demo':
+        options['camera_keys'] = [[1,[-8.3,-3.1,5.95],[.1,1.2,5.42]],
+                                  [end_frame,[-7.4,-2.28,6.30],[.45,1.58,5.42]]]
+    if room=='bridge' and proof=='stills':
+        options['camera_keys'] = [[1,*WIDE[:2]],[2,*WIDE[2:]],
+                                  [3,*AERIAL[:2]],[4,[11.6,11.4,8.6],[3.5,4.15,4.75]]]
+        options['focus'] = [1.0,0,4.6]
+        options['out'] = str(OUT/'review_plates'/Path(output).name)
+    if room=='bedroom' and variant=='broken' and proof=='stills':
+        options['camera_keys'] = [[1,start,target],[2,end,target_end],
+                                  [3,[1.03,-2.2,5.04],[0,.55,2.86]],
+                                  [4,[-.88,-1.82,5.05],[0,.80,2.83]]]
+    if room=='bathroom' and proof=='stills':
+        options['camera_keys'] = [[1,start,target],[3,end,target_end],
+                                  [4,[5.73,-1.12,.96],[5.72,-.43,.10]]]
+        options['focus'] = [5.72,-.47,.10]
+    return options
+
+
+def write(name, data):
+    path = OUT/'review_configs'/name
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(data,indent=2)+'\n')
+
+
+def main():
+    for room,variants in (('bedroom',('normal','broken')),('kitchen',('normal','broken')),
+                          ('bathroom',('normal',)),('garage',('normal',)),
+                          ('bridge',('normal','hanging','fallen'))):
+        for variant in variants:
+            for tod in ('day','night'):
+                name = f'{room}_{variant}_{tod}'
+                data = config(room,variant,tod,OUT/'review_plates'/name,proof='stills')
+                if name in ('bedroom_normal_day','bridge_hanging_day'):
+                    data['shadow_jitter'] = True
+                write(name+'.json',data)
+    for room, variant in (('bedroom','normal'),('bridge','hanging')):
+        write(f'{room}_demo.json',config(room,variant,'day',OUT/'review_plates'/f'{room}_demo',proof='demo'))
+    for room, variant in (('bedroom','normal'),('kitchen','normal'),('bathroom','normal'),
+                          ('garage','normal'),('bridge','hanging')):
+        name = f'{room}_scale_check'
+        data = config(room,variant,'day',OUT/'review_plates'/name,proof='stills')
+        data.update(scale_markers=True,frame_numbers=[1])
+        if room=='bridge':
+            data['camera_keys'] = [[1,*PROFILES[room][:2]],[4,*PROFILES[room][2:]]]
+        write(name+'.json',data)
+    for name,room,variant,tod in (
+        ('c01_hook','bridge','hanging','day'),('c02_bedroom','bedroom','normal','day'),
+        ('c02_scale','bathroom','normal','day'),('c09_floor','bedroom','broken','night'),
+        ('c09_table','kitchen','broken','night'),('c10_garage','garage','normal','night'),
+        ('c11_bridge','bridge','hanging','day'),('c12_splash','bridge','fallen','day'),
+        ('c13_scale','bathroom','normal','day')):
+        qa_profile = None
+        if name=='c01_hook':
+            qa_profile = (*WIDE[:2],(-11.7,17.5,10.25),(1.4,1.6,3.86))
+        if name=='c12_splash':
+            qa_profile = (*AERIAL[:2],(-7.9,14.3,14.6),(3.4,3.5,3.1))
+        if room=='bathroom':
+            qa_profile = ((5.50,-1.30,1.01),(5.72,-.45,.10),(5.78,-1.06,.89),(5.72,-.46,.10))
+        data = config(room,variant,tod,'/content/drive/MyDrive/colab3d/longform3d/hybrid/out/backpack/'+name,
+                      qa_profile=qa_profile)
+        if room=='bathroom':
+            data['focus'] = [5.72,-.47,.10]
+            data['scale_value'] = 10 if name=='c02_scale' else 0
+        if name=='c12_splash':
+            data['focus'] = [4.05,7.45,2.7]
+        if name=='c01_hook':
+            data['focus'] = [3.3,4.4,4.8]
+        write('colab_'+name+'.json',data)
+    fg = config('bedroom','normal','day',OUT/'review_plates'/'foreground_smoke')
+    fg.update(res=[960,540],samples=12,frame_numbers=[1],
+              foreground=['bed frame','mattress','quilt','pillow'])
+    write('foreground_smoke.json',fg)
+
+
+if __name__=='__main__':
+    main()
+# Hybrid 2D/3D test (2026-12-12) — IFNation look: real 3D set + 2D IFN cast as billboards
+Reference studied: youtu.be/vPH0iWGX3OY (IFNation 1096, refs_watch/vPH0iWGX3OY). Their sets are real 3D (perspective
+changes on dolly shots, 3D desks/cars), flat soft colours, AO, NO outlines, DOF blur on foreground; cast = flat 2D
+cut-outs standing in the 3D set (glossy ball heads give the "3D face" feel).
+Pipeline: chars.py (ifnlib draw_char -> transparent PNG per frame, 800x1200, HS 900 px, feet y 1140) ->
+scene.py (Blender: sets3d bedroom rebuilt 4x7 m with a door on the right, billboards = emission+alpha image sequences
+with LOCKED_TRACK to camera, soft floor-shadow decals, Standard view transform so 2D colours stay exact, camera
+dolly+orbit 28 mm f/2.2) -> Colab T4 (1.36 s/frame at 1080p, 288 frames in 6.5 min) -> ffmpeg vignette + light grain.
+Walk: plane moves H_m * pose['travel'] per frame (feet locked). Full-body shots need ~4 m camera distance -> rooms 7 m deep.
+Lessons: posters/window at y 1.73 were buried in the back wall face (1.70) -> keep wall props in front of the face;
+props from bedroom_dressed collide with new layouts -> check stills first (blender -- still renders 4 frames at 50 %).
+Output: out/hybrid_test.mp4 (12 s, no audio). Owner verdict 2026-12-12: APPROVED ("əla, mükəmməl, super") — use for the next films.
+2:# env ONLY_FRAMES=a-b limits the frame range (used for the 1-frame engine test).
+9:    if os.environ.get("ONLY_FRAMES"):
+10:        s, e = map(int, os.environ["ONLY_FRAMES"].split("-")); sc.frame_start, sc.frame_end = s, e; sc.render.use_overwrite = True; sc.render.use_placeholder = False
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+import json
+n=json.load(open('longform3d/colab/render3d.ipynb'))
+for c in n['cells']:
+ for l in c.get('source',[]):
+  if any(t in l for t in ['job','JOBS','chdir','Popen','subprocess','BLENDER']): print(l.rstrip())
+PY
+sed -n '245,320p' longform3d/hybrid/lib/hybrid.py
+git status --short -- longform3d/hybrid/lib longform25/backpack/out3d longform25/backpack/out/.sets3d_done | head -20
+pgrep -x blender" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+            blur = p['blur']*sx/3
+            if blur>.22:
+                bands = [b.filter(ImageFilter.GaussianBlur(blur)) for b in cast.convert('RGBa').split()]
+                cast = Image.merge('RGBa',bands).convert('RGBA')
+            image.alpha_composite(cast)
+        if fg is not None:
+            image.alpha_composite(Image.open(Path(fg)/name).convert('RGBA').resize(res,Image.Resampling.LANCZOS))
+        image = image.convert('RGB')
+        if finish:
+            grain = np.random.default_rng(f).normal(0,.78,(height,width,1))
+            image = Image.fromarray(np.clip(np.asarray(image)*vignette+grain,0,255).astype('uint8'))
+        target = out/name
+        pending = out/('pending_'+name)
+        image.save(pending)
+        pending.replace(target)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('config',type=Path)
+    parser.add_argument('--out',type=Path)
+    args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else None)
+    config = json.loads(args.config.read_text())
+    if args.out:
+        config['out'] = args.out
+    shot(**config)
+
+
+if __name__=='__main__':
+    main()
+?? longform25/backpack/out3d/
+?? longform3d/hybrid/lib/
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+import json
+n=json.load(open('longform3d/colab/render3d.ipynb'))
+for c in n['cells']:
+ s=''.join(c.get('source',[]))
+ print(s[:180])
+PY
+which ffmpeg
+ls longform25/backpack/out3d/review_plates
+cat /sys/fs/cgroup/memory.max
+ps -C blender -o pid,rss,etime,comm" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+# 3D render (Colab T4)
+**Etməli olduğunuz yeganə iş:** yuxarıdakı menyudan **Runtime → Run all** (və ya `Ctrl+F9`) basın.
+Google Drive icazəsi soruşsa: **Connect to Google Drive → 
+import os, subprocess, time, glob, shlex, datetime
+def sh(c, **k): return subprocess.run(c, shell=True, text=True, capture_output=True, **k)
+LOG = []
+def say(*a):
+    s = " ".join(
+/home/rasul/.local/bin/ffmpeg
+bathroom_normal_day
+bathroom_normal_night
+bedroom_demo
+bedroom_normal_day
+bridge_demo
+bridge_hanging_day
+cat: /sys/fs/cgroup/memory.max: No such file or directory
+    PID   RSS     ELAPSED COMMAND
+
+exec
+/bin/bash -lc "date; ls -lt longform25/backpack/out3d/review_plates/bathroom_normal_night/plate; python3 - <<'PY'
+import json
+s=''.join(json.load(open('longform3d/colab/render3d.ipynb'))['cells'][-1]['source'])
+for l in s.splitlines():
+ if any(t in l for t in ['job','JOBS','chdir','Popen','subprocess','BLENDER']): print(l)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sat Dec 12 20:25:27 +04 2026
+total 1388
+-rw-rw-r-- 1 rasul rasul 703561 Dec 12 20:25 0002.png
+-rw-rw-r-- 1 rasul rasul 714584 Dec 12 20:25 0001.png
+import os, subprocess, time, glob, shlex, datetime
+def sh(c, **k): return subprocess.run(c, shell=True, text=True, capture_output=True, **k)
+JOBS = [l.split() for l in open(f"{ROOT}/JOBS.txt") if l.strip() and not l.startswith("#")]
+W = "/home/rasul/Desktop/Animations/longform3d/colab/run_job2.py"
+def blender(prefix, job, frames=None, timeout=None):
+    scene = "/home/rasul/Desktop/Animations/longform3d/" + job[0]
+    cmd = f"{prefix} {BL} -b -P {W} -- {scene} {' '.join(job[1:])}"
+    return subprocess.run(cmd, shell=True, text=True, capture_output=True, env=env, timeout=timeout)
+job0 = JOBS[0]; chosen = None
+    try: r = blender(pre, job0, frames="1-1", timeout=900)
+    except subprocess.TimeoutExpired: say("TEST", name, "TIMEOUT"); continue
+for job in JOBS:
+    t = time.time(); say("RENDER", " ".join(job))
+    p = subprocess.Popen(f"{chosen[1]} {BL} -b -P {W} -- /home/rasul/Desktop/Animations/longform3d/{job[0]} {' '.join(job[1:])}",
+                         shell=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    p.wait(); say("DONE", " ".join(job), f"rc={p.returncode}", f"{n} yeni kadr", f"{time.time()-t:.0f}s")
+
+exec
+/bin/bash -lc "cat longform3d/colab/run_job2.py; sed -n '1,70p' longform3d/hybrid/lib/NOTES.md; ls -l longform25/backpack/out3d/demo_bedroom.mp4 longform25/backpack/out3d/previous_review/demo_bedroom.mp4" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# Colab wrapper: blender -b -P run_job.py -- <scene.py> <scene args...>
+# env ONLY_FRAMES=a-b limits the frame range (used for the 1-frame engine test).
+import sys, os, runpy
+sys.path.insert(0, "/home/rasul/Desktop/Animations/longform3d")
+import bpy, lib3d as L
+_orig = L.setup
+def setup(*a, **k):
+    _orig(*a, **k); sc = bpy.context.scene
+    if os.environ.get("ONLY_FRAMES"):
+        s, e = map(int, os.environ["ONLY_FRAMES"].split("-")); sc.frame_start, sc.frame_end = s, e; sc.render.use_overwrite = True; sc.render.use_placeholder = False
+    print("JOB_ENGINE", sc.render.engine, sc.frame_start, sc.frame_end, flush=True)
+L.setup = setup
+i = sys.argv.index("--"); script = sys.argv[i + 1]
+sys.argv = [sys.argv[0], "--"] + sys.argv[i + 2:]
+runpy.run_path(script, run_name="__main__")
+try:
+    import gpu; print("JOB_GL", gpu.platform.vendor_get(), gpu.platform.renderer_get(), flush=True)
+except Exception as e: print("JOB_GL ?", e)
+# IFN hybrid set library
+
+Use Blender 4.5 LTS for the plate and Python with Pillow and NumPy for the composite. The Blender side uses `longform3d/lib3d.py` and `longform3d/sets3d.py`. No scene files or external assets are needed. Coordinates and prop dimensions are in metres, Z is up, and indoor cameras look in from −Y.
+
+| Set | Variants | Named marks |
+| --- | --- | --- |
+| `bedroom` | `normal`, `broken` | `hero`, `adult`, `rug_back`, `desk_seat` |
+| `kitchen` | `normal`, `broken` | `hero`, `adult`, `table_seat` |
+| `bathroom` | `normal` | `hero`, `adult`, `scale` |
+| `garage` | `normal` | `hero`, `adult`, `mat_seat` |
+| `bridge` | `normal`, `hanging`, `fallen` | `hero`, `adult`, `pier_1` through `pier_4`, `crowd`, and `bumper_seat` when hanging |
+
+Each set accepts `day` and `night`. The bedroom stands 2.85 m above the kitchen. Either set builds both stacked rooms and exports both prefixed mark groups, such as `bedroom_hero`. The `broken` state opens the same slab over Grandpa’s broken table. Bathroom options are `scale_value` and `scale_max` in lb. Supply a positive maximum and choose a range suitable for the shot. The `hanging` bridge accepts `tilt` from 15 to 20 degrees nose down, with 19 as the default. The rear axle bears on the deck while the chassis contacts the broken lip. `bumper_seat` follows the rear bumper in world space. The `fallen` splash is a single impact state intended for a cut or a short crane shot. Each band over the deck follows the axis of its corresponding stone pier.
+
+## Plate
+
+Run an authored JSON recipe from the workspace root.
+
+```sh
+blender -b --python-exit-code 1 -P longform3d/hybrid/lib/hybrid.py -- \
+  longform25/backpack/out3d/configs/colab_c02_bedroom.json --out /path/to/shot
+```
+
+Or import and call `shot` from a Blender Python script.
+
+```python
+from hybrid import shot
+
+shot(
+    "bedroom", "normal", "day",
+    [(1, (1.12, -3.96, 4.39), (-.2, .38, 3.79)),
+     (120, (0, -3.60, 4.28), (-.14, .47, 3.77))],
+    120, fps=30, res=(1920, 1080), out="bedroom_plate",
+    focus="hero", lens=30, aperture=2.2,
+)
+```
+
+Camera keys give the frame, eye and aim. A dolly changes eye-to-target distance, a truck offsets both eye and aim, a crane changes eye Z and an orbit follows several eye keys around the subject. Keys are linearly interpolated. Choose enough orbit keys to keep the desired distance. Aim and focus are independent. A focus mark uses a point 0.72 m above it, or pass an explicit `(x, y, z)` point for an insert. The lens range is 28–35 mm. Full-resolution renders default to 48 EEVEE samples with the Standard transform, soft shadow jitter, AO and a finite aperture. Use `frame_numbers=[1, 40, 80, 120]` for sparse stills. You can turn off AO and shadow jitter and lower `res` and `samples` for a lightweight check.
+
+`plate/0001.png` and `marks.json` share a one-based frame index. Each mark has screen `x` and `y` in top-left pixels, projected `scale` in px/m, camera depth `z` in metres, blur diameter in pixels and four projected floor points for a contact ellipse. `world_marks` contains the original coordinates. `foreground=["railing", "rail stanchion"]` renders matching object name prefixes in `fg/0001.png`. All other meshes act as holdouts in this pass so parts of the foreground hidden by the set stay hidden. Use prefixes that select scenery intended to occlude the cast at the chosen mark throughout the shot. Use a new output directory when changing a recipe because existing PNGs are reused.
+
+## Composite
+
+```python
+from hybrid import composite
+
+composite(
+    "bedroom_plate/plate", None, "bedroom_plate/marks.json",
+    draw_cast, out="bedroom_composite", denoise=True,
+)
+```
+
+`draw_cast(frame, x, y, scale)` returns a full-output-sized straight-alpha Pillow RGBA image. Pass the callback or a dictionary of callbacks keyed by mark. Default output is 1920×1080. Multiply 1.45 m or 1.75 m by `scale` when drawing the kid or the adult. For a seated rig, treat the screen coordinates as the seat contact and offset the rig’s own origin accordingly. The optional edge-aware plate denoiser reduces isolated highlights and sampling noise before the compositor draws the contact shadow, blurs the cast using the same focus distance and aperture as the plate, applies optional foreground RGBA, then adds a light vignette and grain. Camera movement comes from Blender and the cast callback receives the matching projection each frame. Ground motion can be authored by updating world marks and reprojecting them each frame before composition.
+
+## Backpack handoff
+
+`longform25/backpack/out3d/colab_upload.txt` maps local source files to Drive. `JOBS_backpack.txt` contains the job lines for the existing notebook. Only the Blender plate and mark projection run in Colab. Download each shot’s output into the film’s 3D folder and composite with the film’s IFN cast. The local proof uses the Backpack film’s Ben and canvas backpack through the existing IFN character rig. The bedroom uses the `rug_back` mark and the bridge uses `pier_3`. Scale rods appear only in the separate `scale_checks/` proof stills.
+
+For a 7 GB local machine, use 960×540 proof recipes and open one Blender process per recipe. The runner locks the batch and waits for each Blender process to close before starting the next. For example, from the workspace root:
+
+```sh
+BLENDER_BIN=/path/to/blender bash longform25/backpack/out3d/render_review.sh bedroom_normal_day bridge_hanging_day
+python3 longform25/backpack/out3d/proof.py stills
+```
+
+The `review_configs/` recipes render into `review_plates/`. The proof script denoises plates when preparing JPEGs and MP4s. For the motion checks, render `bedroom_demo` and `bridge_demo` with the same runner, then run `proof.py bedroom` and `proof.py bridge`. The demo recipes produce 32 plate samples over four seconds. Encoding at 24 fps holds each source sample for three video frames.
+-rw-rw-r-- 1 rasul rasul 834578 Dec 12 20:24 longform25/backpack/out3d/demo_bedroom.mp4
+-rw-rw-r-- 1 rasul rasul 621276 Dec 12 15:40 longform25/backpack/out3d/previous_review/demo_bedroom.mp4
+
+apply patch
+patch: completed
+/home/rasul/Desktop/Animations/longform3d/hybrid/lib/NOTES.md
+diff --git a/longform3d/hybrid/lib/NOTES.md b/longform3d/hybrid/lib/NOTES.md
+index 49d7e3f16c996af1a5aa025f9f804b854192f944..1d1af98fead56af104c47b35951c6b3e6f1c1193
+--- a/longform3d/hybrid/lib/NOTES.md
++++ b/longform3d/hybrid/lib/NOTES.md
+@@ -18,7 +18,7 @@
+ 
+ ```sh
+ blender -b --python-exit-code 1 -P longform3d/hybrid/lib/hybrid.py -- \
+-  longform25/backpack/out3d/configs/colab_c02_bedroom.json --out /path/to/shot
++  longform25/backpack/out3d/review_configs/colab_c02_bedroom.json --out /path/to/shot
+ ```
+ 
+ Or import and call `shot` from a Blender Python script.
+
+exec
+/bin/bash -lc "cd longform25/backpack/out3d
+python3 proof.py stills
+python3 - <<'PY'
+from PIL import Image
+from pathlib import Path
+files=sorted(Path('stills').glob('bathroom*.jpg'))
+s=Image.new('RGB',(960,270*((len(files)+1)//2)))
+for i,p in enumerate(files):
+ s.paste(Image.open(p).resize((480,270)),(i%2*480,i//2*270))
+s.save('/tmp/sets3d-bath.jpg')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 4598ms:
+exec
+/bin/bash -lc "rg -n '"'^def|light'"\\(' longform3d/hybrid/lib/sets_home.py
+sed -n '174,310p' longform3d/hybrid/lib/sets_home.py
+sed -n '45,145p' longform3d/hybrid/lib/sets_bridge.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+16:def shell(x, z, walls, floor, hole=False):
+34:def window(x, z, night):
+47:def door(x, z):
+55:def lights(x, z, night, pool):
+67:def broken_debris(z, seed, dust=True):
+81:def bedroom(night, broken):
+151:def table(broken):
+178:def kitchen(night, broken):
+207:def vessel_sink(x, y):
+231:def bathroom(night, value, maximum):
+276:def garage(night):
+306:def build(room, variant='normal', tod='day', scale_value=10, scale_max=300, **options):
+    L.chair((-1.53,.68,0), 90)
+    L.chair((1.48,.72,0), -90)
+
+
+def kitchen(night, broken):
+    window(.48,1.77,night)
+    S.fridge(2.16,2.19)
+    for x,z,w,h in ((2.03,1.50,.23,.20),(2.28,1.16,.19,.24)):
+        box('fridge drawing paper', (w,.012,h), (x,1.812,z), 'faf0d7', .005)
+        box('crayon house', (.071,.008,.061), (x,1.80,z-.022), '79a29a', .002)
+        roof = box('crayon roof', (.059,.008,.059), (x,1.799,z+.025), 'c17563', .002)
+        roof.rotation_euler.y = math.pi/4
+        L.sph(.021,(x+.06,1.797,z+.054),L.mat('e6af61'),scale=(1,.3,1),seg=12)
+    box('green base cabinetry', (2.35,.61,.86), (.19,2.24,.43), '819a83')
+    box('stone worktop', (2.42,.64,.055), (.19,2.24,.89), CREAM)
+    for xx in (-.57,.20,.97):
+        box('cabinet door', (.71,.04,.69), (xx,1.912,.46), '9bb09a')
+        box('cabinet pull', (.16,.039,.027), (xx,1.878,.68), 'd7b994')
+    box('range body', (.74,.65,.9), (-1.43,2.20,.45), CREAM)
+    box('oven glass', (.59,.036,.48), (-1.43,1.859,.43), INK)
+    box('oven handle', (.52,.08,.037), (-1.43,1.813,.68), 'a9a8a2')
+    for x in (-1.61,-1.25):
+        for y in (2.05,2.35):
+            L.cyl(.107,.023,(x,y,.91),L.mat(INK),name='burner')
+    S.wall_clock(-1.35,2.55,1.90)
+    S.plant(1.12,2.19,.923,.34)
+    door(-2.25,0)
+    table(broken)
+    box('striped runner', (1.42,.64,.014), (.03,-1.13,.007), 'b38167', .01)
+    return {'hero':(-.43,-.95,.014),'adult':(1.70,-.35,0),
+            'table_seat':(1.48,.72,.47)}
+
+
+def vessel_sink(x, y):
+    # The counter closes the base. Concentric profiles shape the glazed rim
+    # and the shallow interior so it reads as a basin from the overhead camera.
+    profile = ((.17,.895),(.25,.918),(.28,.973),(.28,.992),(.25,.992),
+               (.229,.964),(.166,.924),(.067,.913),(.019,.910))
+    segments = 32
+    vertices = [(x+radius*math.cos(angle),y+.68*radius*math.sin(angle),height)
+                for radius,height in profile
+                for angle in (math.tau*i/segments for i in range(segments))]
+    faces = []
+    for row in range(len(profile)-1):
+        for i in range(segments):
+            j = (i+1)%segments
+            faces.append((row*segments+i,row*segments+j,(row+1)*segments+j,(row+1)*segments+i))
+    mesh = bpy.data.meshes.new('ceramic sink profile')
+    mesh.from_pydata(vertices,[],faces)
+    mesh.materials.append(L.mat('f7efe4',.52))
+    for face in mesh.polygons:
+        face.use_smooth = True
+    sink = bpy.data.objects.new('vessel sink',mesh)
+    bpy.context.scene.collection.objects.link(sink)
+    L.cyl(.020,.007,(x,y,.910),L.mat('7d8887',.4),name='sink drain')
+
+
+def bathroom(night, value, maximum):
+    x = 5.72
+    window(x-1.7,1.97,night)
+    door(x+2.17,0)
+    for y in range(-4,3):
+        for col in range(-2,3):
+            box('ceramic floor tile', (1.092,.986,.012), (x+col*1.11,y+.09,.006),
+                ('b9c6bd','c8d1c6')[(y+col)%2], .004)
+    box('vanity', (1.15,.55,.82), (x+.83,2.28,.422), '72948b')
+    box('vanity top', (1.23,.61,.07), (x+.83,2.26,.86), CREAM)
+    vessel_sink(x+.83,2.23)
+    beam('faucet riser',(x+.83,2.44,.90),(x+.83,2.44,1.05),.036,.036,'909b9d')
+    beam('faucet neck',(x+.83,2.44,1.05),(x+.83,2.30,1.05),.036,.036,'909b9d')
+    box('mirror frame', (.91,.055,.79), (x+.83,2.55,1.52), CREAM)
+    box('mirror glass', (.82,.025,.70), (x+.83,2.506,1.52), 'a6c3c9')
+    box('tub base', (1.83,.84,.39), (x-1.50,1.25,.207), 'e9e2d6', .105)
+    box('tub basin', (1.59,.61,.028), (x-1.50,1.25,.405), 'a4c1c5', .013)
+    for y in (.87,1.63):
+        box('tub rim long', (1.82,.11,.14), (x-1.50,y,.447), CREAM, .044)
+    for xx in (-2.35,-.65):
+        box('tub rim end', (.13,.70,.14), (x+xx,1.25,.447), CREAM, .044)
+    beam('towel rail',(x-2.43,2.46,1.32),(x-1.44,2.46,1.32),.036,.036,'a6a19b')
+    box('folded towel', (.57,.08,.51), (x-2.0,2.43,1.09), 'ba7769', .037)
+    box('bath mat', (.84,.61,.024), (x-1.31,.33,.024), '79a69d', .016)
+    S.plant(x+1.83,1.7,.012,.52)
+    L.cyl(.26,.071,(x,-.47,.048),L.mat('708d87'),name='scale housing')
+    L.cyl(.217,.012,(x,-.47,.089),L.mat(CREAM),name='analog dial')
+    for i in range(31):
+        a = math.radians(-135+270*i/30)
+        tick = box('dial tick', (.006,.025 if i%5==0 else .010,.002),
+                   (x+.188*math.sin(a),-.47+.188*math.cos(a),.097), INK, 0)
+        tick.rotation_euler.z = -a
+        if i%10==0:
+            label(f'{maximum*i/30:g}',(x+.15*math.sin(a),-.47+.15*math.cos(a),.098),
+                  .036,rot=(0,0,0))
+    a = math.radians(-135+270*min(max(value/maximum,0),1))
+    needle = box('dial needle', (.011,.147,.005),
+                 (x+.069*math.sin(a),-.47+.069*math.cos(a),.103),'ae514b', .003)
+    needle.rotation_euler.z = -a
+    L.cyl(.015,.008,(x,-.47,.105),L.mat(INK),name='needle hub')
+    label(f'{value:g} lb',(x,-.568,.10),.045,rot=(0,0,0))
+    return {'hero':(x+.53,-.32,.012),'adult':(x+1.46,.13,.012),
+            'scale':(x,-.47,.093)}
+
+
+def garage(night):
+    x = -5.72
+    for k in range(-2,3):
+        box('roll-up door track', (.055,.095,2.27), (x+k*1.11,2.51,1.145), '858e93')
+    for i in range(13):
+        box('roll-up door slat', (4.51,.085,.162), (x,2.47,.20+i*.166), 'aab0af', .009)
+    box('garage door bottom rail', (4.56,.12,.10), (x,2.41,.105), INK)
+    S.shelf(x-1.93,1.93,w=1.10,h=1.50,d=.39,rows=3,seed=8)
+    box('workbench top', (1.35,.55,.07), (x+1.81,1.88,.92), WOOD)
+    for xx in (1.24,2.36):
+        box('workbench leg', (.11,.42,.88), (x+xx,1.88,.44), '75675b')
+    box('toolbox', (.39,.24,.20), (x+1.72,1.92,1.058), 'a74f45')
+    box('tool pegboard', (1.13,.046,.54), (x+1.83,2.20,1.38), 'a38569')
+    for i in range(5):
+        xx = x+1.43+i*.18
+        beam('tool handle',(xx,2.161,1.20),(xx,2.161,1.53),.035,.035,INK)
+        box('tool head', (.13 if i%2 else .084,.057,.051), (xx,2.15,1.52), 'bbc0b9')
+    box('camping mat', (.75,1.85,.072), (x-.43,.27,.036), '738b72', .034)
+    box('sleeping pillow', (.59,.34,.13), (x-.43,.92,.134), 'd2b58b', .062)
+    box('folded camping blanket', (.60,.58,.08), (x-.43,-.14,.108), 'a98771', .03)
+    L.cyl(.066,.31,(x-.37,.1,2.52),L.mat(INK),name='pendant cord')
+    L.sph(.082,(x-.37,.1,2.33),L.mat('ffe0a6',emit=.8 if night else .05),seg=20,name='bare bulb')
+    L.cyl(.076,.019,(x+.22,-.39,.01),L.mat(CREAM),name='cupcake saucer')
+    L.cyl(.042,.047,(x+.22,-.39,.041),L.mat('ae775b'),name='cupcake wrapper')
+    L.sph(.045,(x+.22,-.39,.074),L.mat('e5a28c'),scale=(1,1,.6),seg=16,name='icing')
+    L.cyl(.008,.061,(x+.22,-.39,.117),L.mat('d2a95d'),name='candle')
+    L.sph(.011,(x+.22,-.39,.155),L.mat('ffb453',emit=2),scale=(.7,.7,1.65),seg=12,name='candle flame')
+    return {'hero':(x+.54,-.3,0),'adult':(x+1.67,.42,0),'mat_seat':(x-.43,.32,.073)}
+
+
+def build(room, variant='normal', tod='day', scale_value=10, scale_max=300, **options):
+    if options or room not in ('bedroom','kitchen','bathroom','garage'):
+        raise ValueError(f'Unknown home set or options: {room}, {options}')
+    if variant not in ('normal','broken') or (variant=='broken' and room not in ('bedroom','kitchen')):
+        raise ValueError(f'Invalid variant {variant} for {room}')
+                                           (.095,.032,.034,'777a81')):
+        L.cyl(radius,width,(x,outer+math.copysign(distance,y),TIRE),L.mat(color),
+              rot=(math.pi/2,0,0),name='wheel hub')
+    if dual:
+        L.cyl(TIRE,.26,(x,y-math.copysign(.29,y),TIRE),L.mat('363641'),
+              rot=(math.pi/2,0,0),name='inner rear tire')
+
+
+def bus(position, heading, pitch, roll=0, *, skirt=True):
+    before = set(bpy.data.objects)
+    yellow = 'eba81d'
+    box('passenger lower body',(9.86,2.50,1.91-FLOOR),(-1.04,0,(FLOOR+1.91)/2),yellow,.045)
+    box('passenger cabin',(9.86,2.50,1.17),(-1.04,0,2.495),yellow,.056)
+    box('rounded roof',(9.95,2.54,.24),(-1.04,0,3.18),'f5c64e',.113)
+    # The skirts are split around the wheel openings. The hanging chassis
+    # carries the body on the deck lip while the rear tire pair bears on the road.
+    for y in (-1.23,1.23):
+        panels = [(-5.94,-3.39,.83),(-2.25,-.60,.90)]
+        if skirt:
+            panels.append((-.60,3.85,.90))
+        for left,right,bottom in panels:
+            box('rear skirt',(right-left,.095,FLOOR-bottom+.04),
+                ((left+right)/2,y,(bottom+FLOOR+.04)/2),yellow,.021)
+        side = math.copysign(1,y)
+        for x in (-5.38,-4.41,-3.44,-2.47,-1.50,-.53,.44,1.41,2.38,3.34):
+            if y<0 and x in (1.41,2.38):
+                continue
+            box('window gasket',(.88,.055,.85),(x,side*1.254,2.47),BLACK,.034)
+            box('bus side glass',(.782,.026,.755),(x,side*1.285,2.47),'95bfcd',.027)
+            box('window sash',(.79,.019,.031),(x,side*1.302,2.48),'57575a',.006)
+            box('glass glint',(.63,.008,.032),(x,side*1.303,2.77),'c4dce0',.004)
+        for z in (1.40,1.56,1.93):
+            box('black rub rail',(9.75,.063,.053),(-1.05,side*1.273,z),BLACK,.012)
+        label('PINEWOOD SCHOOL DISTRICT',(-1.95,side*1.31,1.73),.128,
+              rot=(math.pi/2,0,0 if y<0 else math.pi))
+        wheel(REAR_AXLE,side*1.06,dual=True)
+        wheel(FRONT_AXLE,side*.99)
+        beam('mirror arm',(4.01,side*1.05,1.86),(4.54,side*1.48,2.19),.038,.038,BLACK)
+        box('mirror casing',(.15,.095,.27),(4.54,side*1.48,2.19),BLACK,.037)
+        box('mirror glass',(.022,.072,.212),(4.466,side*1.48,2.19),'a5b4bc',.009)
+    for x in (1.73,2.18):
+        box('folding entry door',(.42,.085,1.49),(x,-1.327,2.02),BLACK,.023)
+        for z in (1.60,2.36):
+            box('entry door glass',(.32,.033,.61),(x,-1.379,z),'8bb1bf',.017)
+    box('stop arm bracket',(.27,.11,.12),(.39,1.34,1.87),BLACK)
+    L.cyl(.251,.052,(.08,1.365,1.87),L.mat('efe3cd'),rot=(math.pi/2,0,math.pi/8),
+          verts=8,name='stop sign border')
+    L.cyl(.227,.054,(.08,1.38,1.87),L.mat('c74d42'),rot=(math.pi/2,0,math.pi/8),
+          verts=8,name='folded stop arm')
+    label('STOP',(.08,1.411,1.87),.107,'ffffff',rot=(math.pi/2,0,math.pi))
+    box('windshield gasket',(.099,2.19,.81),(3.917,0,2.44),BLACK,.045)
+    for y in (-.538,.538):
+        box('split windshield',(.06,1.017,.717),(3.96,y,2.44),'95bfcd',.040)
+    box('engine hood',(2.045,1.70,.57),(4.96,0,1.54),yellow,.135)
+    for y in (-.99,.99):
+        box('front fender',(1.00,.48,.24),(4.31,y,1.12),yellow,.05)
+        box('front wing',(1.03,.49,.53),(5.46,y,1.31),yellow,.106)
+        box('headlight bezel',(.061,.30,.24),(5.99,y,1.40),BLACK,.036)
+        box('headlight',(.063,.239,.177),(6.009,y,1.40),'f9e4b6',.031)
+        for z in (1.16,1.53):
+            box('rear lamp',(.075,.23,.19),(-6.005,y,z),'ba4e42',.051)
+    box('grille',(.078,1.27,.43),(5.989,0,1.51),BLACK,.034)
+    for z in (1.36,1.43,1.50,1.57,1.64):
+        box('grille louver',(.025,1.12,.017),(6.039,0,z),'84838b',.005)
+    for x in (-6.02,5.99):
+        box('black bumper',(.25,2.53,.23),(x,0,.79),BLACK,.042)
+    box('emergency door',(.066,1.05,1.90),(-5.995,0,1.98),'cf8e22',.045)
+    box('emergency window seal',(.071,.84,.76),(-6.036,0,2.34),BLACK,.038)
+    box('emergency window',(.045,.75,.67),(-6.078,0,2.34),'92bccb',.032)
+    box('emergency latch',(.052,.16,.055),(-6.065,.47,1.67),BLACK)
+    label('EMERGENCY DOOR',(-6.038,0,1.84),.082,BLACK,rot=(math.pi/2,0,-math.pi/2))
+    for x,sign in ((3.97,1),(-6.033,-1)):
+        box('school bus header',(.045,1.44,.243),(x,0,2.978),BLACK,.020)
+        label('SCHOOL BUS',(x+sign*.028,0,2.978),.172,'ffdc61',rot=(math.pi/2,0,sign*math.pi/2))
+        for y in (-1.024,-.794,.794,1.024):
+            L.cyl(.086,.040,(x,y,2.98),L.mat('af473a' if abs(y)>.9 else 'f2a53b'),
+                  rot=(0,math.pi/2,0),name='warning light')
+    box('underside crossmember',(.25,2.46,.16),(.68,0,FLOOR-.049),BLACK,.012)
+    root = bpy.data.objects.new('School bus pivot',None)
+    bpy.context.scene.collection.objects.link(root)
+    for obj in set(bpy.data.objects)-before-{root}:
+        obj.parent = root
+    root.matrix_world = (Matrix.Translation(Vector(position)) @ Matrix.Rotation(heading,4,'Z')
+                         @ Matrix.Rotation(pitch,4,'Y') @ Matrix.Rotation(roll,4,'X'))
+    return root
+
+
+def town():
+    for x in (-18,18):
+        box('approach road',(12,7.0,.22),(x,0,TOP-.11),'777b78')
+        box('approach line',(9.0,.10,.012),(x,0,TOP+.008),'e2c784')
+        for i in range(4):
+            xx = x+(i-1.5)*3.3
+            y = 10 + (i%2)*3.5
+            color = ('dfc4a5','d0a395','b1bcb1','d5c9ad')[i]
+            box('town house',(2.72,2.47,2.45),(xx,y,TOP+1.22),color,.055)
+            roof = box('roof left',(1.71,2.77,.13),(xx-.69,y,TOP+2.77),'865f57')
+            roof.rotation_euler.y = -.45
+            roof = box('roof right',(1.71,2.77,.13),(xx+.69,y,TOP+2.77),'865f57')
+            roof.rotation_euler.y = .45
+            for dx in (-.73,.73):
+
+exec
+/bin/bash -lc 'flock /tmp/sets3d-proof-blender.lock /home/rasul/Applications/blender-4.5.16-linux-x64/blender -b -t 6 --python-exit-code 1 -P longform25/backpack/out3d/check_bridge_contact.py' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "date; find longform25/backpack/out3d/review_plates -maxdepth 1 -mindepth 1 -printf '%f\\n' | sort; du -sh longform25/backpack/out3d; df -h . | tail -1" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sat Dec 12 20:25:58 +04 2026
+bathroom_normal_day
+bathroom_normal_night
+bedroom_broken_day
+bedroom_demo
+bedroom_normal_day
+bridge_demo
+bridge_hanging_day
+158M	longform25/backpack/out3d
+/dev/nvme0n1p2  233G  133G   88G  61% /home/rasul/Desktop/Animations
+
+ exited 143 in 136014ms:
+START bedroom_demo 20:23:52
+Blender 4.5.16 LTS (hash 3f6797307da5 built 2026-11-10 01:31:21)
+
+Blender quit
+START bathroom_normal_day 20:23:55
+
+
+Blender quit
+START bathroom_normal_night 20:24:48
+
+
+Blender quit
+START bedroom_broken_day 20:25:39
+
+exec
+/bin/bash -lc "cat > /tmp/sets3d-montage.py <<'PY'
+from pathlib import Path
+from sys import argv
+
+from PIL import Image, ImageDraw
+
+out = Path('longform25/backpack/out3d')
+for prefix in argv[1:]:
+    folder = out / ('scale_checks' if prefix == 'scale' else 'stills')
+    files = sorted(folder.glob('*.jpg' if prefix == 'scale' else prefix+'*.jpg'))
+    if not files:
+        continue
+    width, height = 320, 201
+    columns = 4
+    sheet = Image.new('RGB', (width*columns,height*((len(files)+columns-1)//columns)), '#24252a')
+    draw = ImageDraw.Draw(sheet)
+    for i,file in enumerate(files):
+        x, y = i%columns*width, i//columns*height
+        with Image.open(file) as img:
+            sheet.paste(img.resize((width,180),Image.Resampling.LANCZOS),(x,y))
+        draw.text((x+6,y+183),file.stem,fill='white')
+    sheet.save('/tmp/sets3d-review-'+prefix+'.jpg',quality=91)
+PY
+python3 - <<'PY'
+import json
+from pathlib import Path
+out=Path('longform25/backpack/out3d')
+uploads={}
+for line in (out/'colab_upload.txt').read_text().splitlines()[1:]:
+ if ' -> ' not in line:
+  continue
+ src,dst=line.split(' -> ')
+ assert Path(src).is_file(),src
+ uploads[dst]=src
+root='/content/drive/MyDrive/colab3d/'
+for line in (out/'JOBS_backpack.txt').read_text().splitlines():
+ script,config=line.split()
+ assert 'longform3d/'+script in uploads and config.startswith(root)
+ recipe=json.loads(Path(uploads[config[len(root):]]).read_text())
+ assert recipe['out'].startswith(root) and recipe['res']==[1920,1080] and recipe['fps']==30
+print('Verified all nine Colab job paths, upload sources, and 1080p/30fps recipes.')
+PY
+tail -6 longform25/backpack/out3d/review_logs/bedroom_broken_day.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Verified all nine Colab job paths, upload sources, and 1080p/30fps recipes.
+PROOF bedroom_broken_day
+JOB_ENGINE BLENDER_EEVEE_NEXT 1 4
+Blender 4.5.16 LTS (hash 3f6797307da5 built 2026-11-10 01:31:21)
+Fra:1 Mem:92.90M (Peak 94.85M) | Time:00:22.52 | Rendering 1 / 10 samples
+
+exec
+/bin/bash -lc "ps -ef | rg 'blender|render_review' | cut -c1-190
+fuser /tmp/sets3d-proof-blender.lock
+free -m
+date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+rasul          1       0 33 20:26 ?        00:00:00 codex-linux-sandbox --sandbox-policy-cwd /home/rasul/Desktop/Animations --command-cwd /home/rasul/Desktop/Animations --permission-profile 
+rasul          2       1  0 20:26 ?        00:00:00 /bin/bash -c ps -ef | rg 'blender|render_review' | cut -c1-190 fuser /tmp/sets3d-proof-blender.lock free -m date
+rasul          4       2  0 20:26 ?        00:00:00 rg blender|render_review
+Cannot open a network socket.
+Cannot open a network socket.
+               total        used        free      shared  buff/cache   available
+Mem:            7147        4329         831         297        2589        2817
+Swap:           4095         857        3238
+Sat Dec 12 20:26:25 +04 2026
+
+exec
+/bin/bash -lc 'BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh bedroom_broken_day' in /home/rasul/Desktop/Animations
+ exited 1 in 55805ms:
+Traceback (most recent call last):
+  File "/home/rasul/Desktop/Animations/longform25/backpack/out3d/check_bridge_contact.py", line 66, in <module>
+Blender 4.5.16 LTS (hash 3f6797307da5 built 2026-11-10 01:31:21)
+    assert .55 <= fraction <= .60, fraction
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0.5490823593668301
+
+Error: script failed, file: 'longform25/backpack/out3d/check_bridge_contact.py', exiting.
+
+Blender quit
+
+ succeeded in 19027ms:
+START bedroom_broken_day 20:26:49
+Blender 4.5.16 LTS (hash 3f6797307da5 built 2026-11-10 01:31:21)
+
+Blender quit
+
+exec
+/bin/bash -lc 'BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh bedroom_broken_night' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/backpack/out3d
+python3 proof.py stills
+cd ../../..
+python3 /tmp/sets3d-montage.py bedroom' in /home/rasul/Desktop/Animations
+ succeeded in 4171ms:
+exec
+/bin/bash -lc "sed -n '180,235p;282,315p' longform3d/hybrid/lib/sets_bridge.py
+ls -l longform25/backpack/out3d/review_plates/bedroom_broken_day/plate" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+        bpy.context.object.scale.y = .74
+        bpy.context.object.data.materials.append(L.mat('a7c9c7',.4))
+
+
+def build(variant='normal', tod='day', tilt=19, **options):
+    if options or variant not in ('normal','hanging','fallen'):
+        raise ValueError(f'Unknown bridge variant or options: {variant}, {options}')
+    night = tod == 'night'
+    L.world(L.hexc('283650' if night else 'b6cedb'), .87)
+    box('river',(35,310,.24),(0,0,-.12),'739fa6',.02)
+    rng = random.Random(5)
+    for i in range(98):
+        width = rng.uniform(.35,2.0)
+        x,y = rng.uniform(-11.5,11.5),rng.uniform(-36,44)
+        L.sph(1,(x,y,-.019),L.mat(rng.choice(('7aa6ad','7ca7ad','82abb0')),.64),
+              scale=(width*.50,rng.uniform(.12,.21),.030),seg=12,name='river ripple')
+    for side in (-1,1):
+        box('river bank',(146,300,TOP+.4),(side*85,2,(TOP-.4)/2),'a5ab82',.19)
+        # An inclined cut bank joins the floodplain to the water surface.
+        profile = [(side*9.87,.02),(side*10.56,.51),(side*11.34,2.19),(side*12.04,TOP)]
+        mesh = bpy.data.meshes.new('cut bank')
+        vertices = [(x,y,z) for x,z in profile for y in (-148,152)]
+        faces = [(2*i,2*i+1,2*i+3,2*i+2) for i in range(3)]
+        mesh.from_pydata(vertices,[],faces if side<0 else [tuple(reversed(f)) for f in faces])
+        for color in ('a7a183','a89b81','929e7e'):
+            mesh.materials.append(L.mat(color,.88))
+        for polygon in mesh.polygons:
+            polygon.material_index = polygon.index
+        bank = bpy.data.objects.new('cut bank',mesh)
+        bpy.context.scene.collection.objects.link(bank)
+        for k in range(15):
+            xx = side*rng.uniform(13.3,27)
+            yy = rng.choice((rng.uniform(-29,-4.8),rng.uniform(6.4,37)))
+            if abs(xx)<20 and 7.5<yy<16.0:
+                continue
+            tree(xx,yy,TOP,rng.uniform(2.1,4.4),k)
+    for x,y,sx,sy,h,color in (
+            (-31,39,19,15,7,'98a883'),(32,48,19,20,9,'9fac88'),
+            (-37,-40,22,19,8,'a1ad8a'),(40,-39,24,18,10,'a5ad87'),
+            (-28,72,20,18,13,'9aab91'),(28,-69,20,19,11,'a0ac89')):
+        L.sph(1,(x,y,TOP-.35),L.mat(color,.95),scale=(sx,sy,h),seg=24,name='distant low hill')
+    for i, x in enumerate(PIERS):
+        box('pier foundation',(1.64,7.78,.67),(x,0,.21),'85897f',.08)
+        for row in range(6):
+            for j in range(7):
+                box('stone pier block',(1.26,.991,.58),(x,(j-3)*1.015,.53+row*.57),
+                    STONE[(j+row*3+i)%len(STONE)],.055)
+        box('pier capital',(1.62,7.73,.32),(x,0,3.85),'aea99c',.045)
+        box('transverse pier band',(1.26,7.38,.027),(x,0,TOP+.012),'bbb8ad',.003)
+        for dx in (-.65,.65):
+            box('deck joint',( .033,7.27,.006),(x+dx,0,TOP+.013),'777d79',.002)
+    box('concrete deck',(24,7.42,.39),(0,0,TOP-.195),'919690',.035)
+    for x in range(-11,12,2):
+        box('faded centreline',(.75,.076,.008),(x,0,TOP+.026),'dac186',.003)
+    railing(-12,12,-EDGE)
+    if variant=='normal':
+    for x,y,title in ((-12.85,4.10,'RIVER BRIDGE'),(14.1,3.88,'SLOW')):
+        L.cyl(.045,1.62,(x,y,TOP+.81),L.mat('777e76'),verts=12,name='road sign post')
+        box('road sign',(.94,.082,.34),(x,y,TOP+1.55),'e8c47e')
+        label(title,(x,y-.045,TOP+1.55),.106,'4e4d4b')
+    if night:
+        area('moon wash',(-10,-8,19),(1,1,0),3400,(.42,.55,1),16)
+        area('warm rescue pool',(10,3,11),(3,0,TOP),2400,(1,.67,.38),6)
+    else:
+        sun = bpy.data.lights.new('warm afternoon','SUN')
+        sun.energy,sun.angle,sun.color = 1.85,.08,(1,.88,.75)
+        obj = bpy.data.objects.new('warm afternoon',sun)
+        bpy.context.scene.collection.objects.link(obj)
+        obj.rotation_euler = (.45,-.54,-.36)
+        area('river sky bounce',(-5,-6,16),(0,0,TOP),1800,(.75,.84,1),18)
+    marks = {'hero':(-3,-2.00,TOP+.026),'adult':(3,-1.7,TOP+.026),
+             'crowd':(-15,-5.0,TOP+.052)}
+    marks.update({f'pier_{i+1}':(x,-2.1,TOP+.026) for i,x in enumerate(PIERS)})
+    if variant=='hanging':
+        marks['bumper_seat'] = tuple(root.matrix_world @ Vector((-6.11,0,.905)))
+    return marks
+total 3020
+-rw-rw-r-- 1 rasul rasul 831511 Dec 12 20:26 0001.png
+-rw-rw-r-- 1 rasul rasul 788477 Dec 12 20:26 0002.png
+-rw-rw-r-- 1 rasul rasul 760083 Dec 12 20:26 0003.png
+-rw-rw-r-- 1 rasul rasul 700810 Dec 12 20:26 0004.png
+
+ succeeded in 60805ms:
+START bedroom_broken_night 20:26:53
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh bedroom_normal_night' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "sed -n '235,273p' longform3d/hybrid/lib/sets_bridge.py; head -20 longform3d/hybrid/lib/sets_bridge.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    if variant=='normal':
+        railing(-12,12,EDGE)
+        bus((.7,.96,TOP),0,0)
+    else:
+        railing(-12,1.72,EDGE)
+        railing(5.82,12,EDGE)
+        for x, direction in ((1.72,1),(5.82,-1)):
+            for height in (.48,.98):
+                corner = (x+direction*.35,EDGE+.16,TOP+height-.10)
+                beam('bent torn railing',(x,EDGE,TOP+height),corner,.094,.093,'7d8883')
+                beam('torn rail tip',corner,(x+direction*.51,EDGE+.49,TOP+height-.36),
+                     .090,.085,'7d8883')
+        if variant=='hanging':
+            if not 15 <= tilt <= 20:
+                raise ValueError('Hanging tilt must be 15–20 degrees')
+            pitch = math.radians(tilt)
+            heading = math.radians(84)
+            # Tire tangency and crossmember contact are solved independently.
+            pivot_z = TOP + TIRE*(1-math.cos(pitch)) + REAR_AXLE*math.sin(pitch)
+            lip_x = .83
+            underside = (TOP-pivot_z+lip_x*math.sin(pitch))/math.cos(pitch)
+            # The variable position of the contact pad models where the
+            # broken deck edge bears on the underside at the chosen tilt.
+            side = -1.23
+            edge_y = 3.71
+            y = edge_y - math.sin(heading)*(lip_x*math.cos(pitch)+underside*math.sin(pitch)) - math.cos(heading)*side
+            root = bus((3.72,y,pivot_z),heading,pitch,skirt=False)
+            pad = next(obj for obj in root.children if obj.name.startswith('underside crossmember'))
+            pad.location.x = lip_x+.125
+            pad.location.z = underside+.08
+        else:
+            bus((4.05,7.2,-1.92),math.radians(84),math.radians(67),.14)
+            splash(4.05,7.45)
+    town()
+    box('crowd turnout',(6,3.0,.057),(-15,-5.2,TOP+.023),'b3ad99')
+    for x in (-17.35,-12.95):
+        box('bank bollard',(.21,.21,.79),(x,-6.37,TOP+.42),'7e847a')
+    for y in (-7.05,-3.91):
+        for x in (-17.95,-16.57,-15.19,-13.81,-12.43):
+"""River crossing with deck joints aligned above the stone piers."""
+import math
+import random
+
+import bpy
+import lib3d as L
+from mathutils import Matrix, Vector
+from set_tools import area, beam, box, label
+
+TOP = 4.35
+EDGE = 3.65
+PIERS = (-9, -3, 3, 9)
+STONE = ('a2a197', '95988f', 'b2ada0', 'a5a89e')
+
+
+def railing(x0, x1, y):
+    length = x1-x0
+    for z in (.48, .98):
+        box('railing', (length,.095,.092), ((x0+x1)/2,y,TOP+z), '82908a')
+    for i in range(math.ceil(length/1.5)+1):
+
+exec
+/bin/bash -lc "rg 'REAR_AXLE|FLOOR|TIRE' longform3d/hybrid/lib/sets_bridge.py | head -10
+python3 - <<'PY'
+import math
+for a in (15,19,20):
+ q=math.radians(a); s,c=math.sin(q),math.cos(q)
+ for lip in (.83,.88):
+  f=(6+lip+(lip*s-.5*(1-c)+2.8*s)/c*math.tan(q)-1.23/math.tan(math.radians(84))/c-1.15*math.tan(q))/12
+  print(a,lip,f)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+REAR_AXLE = -2.82
+TIRE = .51
+FLOOR = 1.36
+    L.cyl(TIRE,.265,(x,y,TIRE),L.mat('363641'),rot=(math.pi/2,0,0),name='tire')
+        L.cyl(radius,width,(x,outer+math.copysign(distance,y),TIRE),L.mat(color),
+        L.cyl(TIRE,.26,(x,y-math.copysign(.29,y),TIRE),L.mat('363641'),
+    box('passenger lower body',(9.86,2.50,1.91-FLOOR),(-1.04,0,(FLOOR+1.91)/2),yellow,.045)
+            box('rear skirt',(right-left,.095,FLOOR-bottom+.04),
+                ((left+right)/2,y,(bottom+FLOOR+.04)/2),yellow,.021)
+        wheel(REAR_AXLE,side*1.06,dual=True)
+15 0.83 0.5536596616636494
+15 0.88 0.5581254815375014
+19 0.83 0.5598128337651994
+19 0.88 0.5644735067038401
+20 0.83 0.5619218047804709
+20 0.88 0.5666404478281034
+
+apply patch
+patch: completed
+/home/rasul/Desktop/Animations/longform3d/hybrid/lib/sets_bridge.py
+diff --git a/longform3d/hybrid/lib/NOTES.md b/longform3d/hybrid/lib/NOTES.md
+index 49d7e3f16c996af1a5aa025f9f804b854192f944..1d1af98fead56af104c47b35951c6b3e6f1c1193
+--- a/longform3d/hybrid/lib/NOTES.md
++++ b/longform3d/hybrid/lib/NOTES.md
+@@ -18,7 +18,7 @@
+ 
+ ```sh
+ blender -b --python-exit-code 1 -P longform3d/hybrid/lib/hybrid.py -- \
+-  longform25/backpack/out3d/configs/colab_c02_bedroom.json --out /path/to/shot
++  longform25/backpack/out3d/review_configs/colab_c02_bedroom.json --out /path/to/shot
+ ```
+ 
+ Or import and call `shot` from a Blender Python script.
+diff --git a/longform3d/hybrid/lib/sets_bridge.py b/longform3d/hybrid/lib/sets_bridge.py
+index 358ae725ee8da290d907b91f1536899fcf558969..a5580d6381099f1ae978740b93ce5b9fd3f16246
+--- a/longform3d/hybrid/lib/sets_bridge.py
++++ b/longform3d/hybrid/lib/sets_bridge.py
+@@ -251,7 +251,7 @@
+             heading = math.radians(84)
+             # Tire tangency and crossmember contact are solved independently.
+             pivot_z = TOP + TIRE*(1-math.cos(pitch)) + REAR_AXLE*math.sin(pitch)
+-            lip_x = .83
++            lip_x = .83 + .012*max(0, 17-tilt)
+             underside = (TOP-pivot_z+lip_x*math.sin(pitch))/math.cos(pitch)
+             # The variable position of the contact pad models where the
+             # broken deck edge bears on the underside at the chosen tilt.
+
+exec
+/bin/bash -lc 'flock /tmp/sets3d-proof-blender.lock /home/rasul/Applications/blender-4.5.16-linux-x64/blender -b -t 6 --python-exit-code 1 -P longform25/backpack/out3d/check_bridge_contact.py' in /home/rasul/Desktop/Animations
+apply patch
+patch: completed
+/home/rasul/Desktop/Animations/longform3d/hybrid/lib/sets_bridge.py
+diff --git a/longform3d/hybrid/lib/NOTES.md b/longform3d/hybrid/lib/NOTES.md
+index 49d7e3f16c996af1a5aa025f9f804b854192f944..1d1af98fead56af104c47b35951c6b3e6f1c1193
+--- a/longform3d/hybrid/lib/NOTES.md
++++ b/longform3d/hybrid/lib/NOTES.md
+@@ -18,7 +18,7 @@
+ 
+ ```sh
+ blender -b --python-exit-code 1 -P longform3d/hybrid/lib/hybrid.py -- \
+-  longform25/backpack/out3d/configs/colab_c02_bedroom.json --out /path/to/shot
++  longform25/backpack/out3d/review_configs/colab_c02_bedroom.json --out /path/to/shot
+ ```
+ 
+ Or import and call `shot` from a Blender Python script.
+diff --git a/longform3d/hybrid/lib/sets_bridge.py b/longform3d/hybrid/lib/sets_bridge.py
+index 358ae725ee8da290d907b91f1536899fcf558969..d5d63f39f2c130459614f674cf97d5fdabf88ca3
+--- a/longform3d/hybrid/lib/sets_bridge.py
++++ b/longform3d/hybrid/lib/sets_bridge.py
+@@ -251,7 +251,8 @@
+             heading = math.radians(84)
+             # Tire tangency and crossmember contact are solved independently.
+             pivot_z = TOP + TIRE*(1-math.cos(pitch)) + REAR_AXLE*math.sin(pitch)
+-            lip_x = .83
++            # At shallow angles, move the contact forward to keep 55% on deck.
++            lip_x = .83 + .012*max(0, 17-tilt)
+             underside = (TOP-pivot_z+lip_x*math.sin(pitch))/math.cos(pitch)
+             # The variable position of the contact pad models where the
+             # broken deck edge bears on the underside at the chosen tilt.
+
+exec
+/bin/bash -lc "date; ls longform25/backpack/out3d/review_plates
+python3 - <<'PY'
+import math
+for a in (15,19,20):
+ s,c=math.sin(math.radians(a)),math.cos(math.radians(a))
+ sh,ch=math.sin(math.radians(84)),math.cos(math.radians(84))
+ lip=.83+.012*max(0,17-a)
+ z=(lip*s-.51*(1-c)+2.82*s)/c
+ y=3.71-sh*(lip*c+z*s)+ch*1.23
+ print(a,(3.71-(y+sh*(-6*c+1.36*s)))/(sh*12*c))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sat Dec 12 20:28:23 +04 2026
+bathroom_normal_day
+bathroom_normal_night
+bedroom_broken_day
+bedroom_broken_night
+bedroom_demo
+bedroom_normal_day
+bedroom_normal_night
+bridge_demo
+bridge_hanging_day
+15 0.5512259287650504
+19 0.5539681693817289
+20 0.5557536505674632
+
+ succeeded in 53242ms:
+START bedroom_normal_night 20:27:54
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh kitchen_normal_day' in /home/rasul/Desktop/Animations
+ succeeded in 51667ms:
+15 degrees: 55.1% on deck, rear tires grounded, no rail overlap, pad at lip
+19 degrees: 55.4% on deck, rear tires grounded, no rail overlap, pad at lip
+20 degrees: 55.6% on deck, rear tires grounded, no rail overlap, pad at lip
+Blender 4.5.16 LTS (hash 3f6797307da5 built 2026-11-10 01:31:21)
+
+Blender quit
+
+exec
+/bin/bash -lc 'python3 longform25/backpack/out3d/proof.py stills
+python3 /tmp/sets3d-montage.py bedroom' in /home/rasul/Desktop/Animations
+ succeeded in 3182ms:
+codex
+The bus passed the mesh check at 15°, 19°, and 20°. The rear tires contact the deck, the underside meets the lip, and the bus clears the broken rails. I adjusted the pivot at the shallow end of the range so at least 55% of the bus stays over the deck. The default 19° staging stays as rendered.
+ exited 143 in 56383ms:
+START kitchen_normal_day 20:29:07
+
+exec
+/bin/bash -lc 'date; tail -12 longform25/backpack/out3d/review_logs/kitchen_normal_day.log; free -m; ls longform25/backpack/out3d/review_plates/kitchen_normal_day/plate
+cat /proc/pressure/memory | head -2' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sat Dec 12 20:29:48 +04 2026
+PROOF kitchen_normal_day
+JOB_ENGINE BLENDER_EEVEE_NEXT 1 4
+Blender 4.5.16 LTS (hash 3f6797307da5 built 2026-11-10 01:31:21)
+Fra:1 Mem:89.82M (Peak 91.64M) | Time:00:21.95 | Rendering 1 / 10 samples
+Fra:1 Mem:89.82M (Peak 91.64M) | Time:00:27.94 | Rendering 10 / 10 samples
+Saved: '/home/rasul/Desktop/Animations/longform25/backpack/out3d/review_plates/kitchen_normal_day/plate/pending_0001.png'
+Time: 00:28.04 (Saving: 00:00.08)
+
+Fra:2 Mem:97.74M (Peak 99.59M) | Time:00:04.17 | Rendering 1 / 10 samples
+Fra:2 Mem:97.74M (Peak 99.59M) | Time:00:10.16 | Rendering 10 / 10 samples
+               total        used        free      shared  buff/cache   available
+Mem:            7147        4250        2185         241        1257        2896
+Swap:           4095         944        3151
+0001.png
+pending_0002.png
+some avg10=0.97 avg60=0.49 avg300=0.34 total=23854200
+full avg10=0.97 avg60=0.49 avg300=0.34 total=22931933
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh kitchen_normal_day' in /home/rasul/Desktop/Animations
+ succeeded in 13290ms:
+START kitchen_normal_day 20:30:07
+Blender 4.5.16 LTS (hash 3f6797307da5 built 2026-11-10 01:31:21)
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh kitchen_normal_night' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "date
+for d in longform25/backpack/out3d/review_plates/*; do printf '%s ' \""'${d##*/}"; find "$d/plate" -name '"'[0-9]*.png' | wc -l; done
+free -m
+tail -8 longform25/backpack/out3d/review_logs/kitchen_normal_night.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sat Dec 12 20:31:07 +04 2026
+bathroom_normal_day 4
+bathroom_normal_night 4
+bedroom_broken_day 4
+bedroom_broken_night 4
+bedroom_demo 32
+bedroom_normal_day 4
+bedroom_normal_night 4
+bridge_demo 32
+bridge_hanging_day 4
+kitchen_normal_day 4
+kitchen_normal_night 3
+               total        used        free      shared  buff/cache   available
+Mem:            7147        4702        1737         240        1252        2444
+Swap:           4095         947        3148
+Saved: '/home/rasul/Desktop/Animations/longform25/backpack/out3d/review_plates/kitchen_normal_night/plate/pending_0002.png'
+Time: 00:12.23 (Saving: 00:00.06)
+
+Fra:3 Mem:97.74M (Peak 99.59M) | Time:00:03.32 | Rendering 1 / 10 samples
+Fra:3 Mem:97.74M (Peak 99.59M) | Time:00:10.44 | Rendering 10 / 10 samples
+Saved: '/home/rasul/Desktop/Animations/longform25/backpack/out3d/review_plates/kitchen_normal_night/plate/pending_0003.png'
+Time: 00:10.52 (Saving: 00:00.06)
+
+
+exec
+/bin/bash -lc 'python3 longform25/backpack/out3d/proof.py stills
+python3 /tmp/sets3d-montage.py kitchen' in /home/rasul/Desktop/Animations
+ succeeded in 4134ms:
+ succeeded in 68850ms:
+START kitchen_normal_night 20:30:10
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh kitchen_broken_day' in /home/rasul/Desktop/Animations
+ succeeded in 72282ms:
+START kitchen_broken_day 20:31:19
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh kitchen_broken_night' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cat > longform25/backpack/out3d/report_sets3d.txt <<'EOF'
+Backpack hybrid set library and render proof
+2026-12-12
+
+The reusable library is in longform3d/hybrid/lib. sets_home.py builds the stacked bedroom and kitchen, bathroom and garage. sets_bridge.py builds the river crossing, town approaches and Type C bus. set_tools.py provides shared prop helpers. hybrid.py renders EEVEE plates and optional foreground RGBA, exports camera-projected marks, and composites the IFN cast. NOTES.md documents the entry points and names the local and Colab recipes.
+
+This continuation kept the existing library, configs, plates and rendered bridge demo. It adjusted the hanging bus contact point at shallow angles in sets_bridge.py and corrected the example recipe path in NOTES.md. The default 19-degree pose was preserved. With the completed bedroom plates, proof.py generated the updated bedroom demo using the rug_back mark and saved the original at previous_review/demo_bedroom.mp4. It also exported pose_check.jpg. The original review stills are under previous_review/stills.
+
+Verified locally
+- Independent perspective projection for 32 source samples per shot. Bedroom camera movement displaced the fixed rug_back mark by 46.8 pixels, with maximum projection error 0.00031 pixels. Bridge motion displaced the fixed pier_3 mark by 49.3 pixels, with maximum error 0.00035 pixels.
+- Both demos are 960x540, four seconds, with 96 encoded frames at 24 fps. Each of the 32 source samples is held for three output frames. I inspected four moments in each clip for planted feet, perspective change, cast scale and clipping.
+- Ben's pose passed HANDS_LOW and ELBOW in both facings for all 32 source samples. I inspected the large two-facing pose sheet.
+- The Blender contact check measured 55.1%, 55.4% and 55.6% of the bus on the deck at 15, 19 and 20 degrees. At each tilt all four rear tires met the deck, both front tires cleared the edge, the crossmember contacted the lip and the bus meshes cleared the railing. I also compared the local default pose and Type C bus details with out/bus_test.jpg.
+- All nine JOBS_backpack.txt entries match their JSON upload paths and 1920x1080, 30 fps settings. All manifest source files exist. The Colab T4 run is pending Claude's upload and the owner's run.
+EOF" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+ succeeded in 71054ms:
+START kitchen_broken_night 20:32:31
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh garage_normal_day' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 longform25/backpack/out3d/proof.py stills
+python3 /tmp/sets3d-montage.py kitchen' in /home/rasul/Desktop/Animations
+ succeeded in 6270ms:
+codex
+The bedroom, bathroom, and kitchen stills are ready. I checked the floor opening, broken table, fridge drawings, and scale dial in both lighting setups. The garage and remaining bridge views are rendering now.
+ succeeded in 58775ms:
+START garage_normal_day 20:33:42
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh garage_normal_night' in /home/rasul/Desktop/Animations
+ succeeded in 55750ms:
+START garage_normal_night 20:34:41
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh bridge_normal_day' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 longform25/backpack/out3d/proof.py stills
+python3 /tmp/sets3d-montage.py garage' in /home/rasul/Desktop/Animations
+ succeeded in 4630ms:
+exec
+/bin/bash -lc "sed -n '50,69p;306,350p' longform3d/hybrid/lib/sets_home.py; sed -n '1,100p' longform3d/hybrid/lib/set_tools.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    for h in (.50, 1.55):
+        box('door panel', (.68, .018, .74), (x, 2.48, z+h), 'bf916b')
+    L.sph(.035, (x-.33, 2.43, z+1.01), L.mat('d1b276', metal=.5), seg=16)
+
+
+def lights(x, z, night, pool):
+    if night:
+        area('navy fill', (x, -.9, z+2.53), (x, .7, z), 68, (.29, .46, 1), 4.2)
+        area('warm pool', (x+pool[0], pool[1], z+2.38), (x+pool[0], pool[1]-.3, z),
+             85, (1, .64, .34), .85)
+    else:
+        area('warm window wash', (x+.6, 1.98, z+2.5), (x-1.2, -.6, z+.1),
+             165, (1, .86, .70), 2.7)
+        area('soft interior fill', (x-.4, -2, z+2.52), (x, 1.1, z+.9),
+             175, (1, .96, .89), 4.2)
+
+
+def broken_debris(z, seed, dust=True):
+    rng = random.Random(seed)
+    for i in range(11):
+def build(room, variant='normal', tod='day', scale_value=10, scale_max=300, **options):
+    if options or room not in ('bedroom','kitchen','bathroom','garage'):
+        raise ValueError(f'Unknown home set or options: {room}, {options}')
+    if variant not in ('normal','broken') or (variant=='broken' and room not in ('bedroom','kitchen')):
+        raise ValueError(f'Invalid variant {variant} for {room}')
+    if scale_max <= 0:
+        raise ValueError('Scale maximum must be positive')
+    night = tod == 'night'
+    broken = variant == 'broken'
+    L.world(L.hexc('1d294c' if night else 'dde6ec'), .38)
+    if room in ('bedroom','kitchen'):
+        shell(0,0,'c9b695','aa7b58')
+        shell(0,UP,'9eb8ca','a17a5d',broken)
+        marks = {'kitchen_'+k:v for k,v in kitchen(night,broken).items()}
+        marks.update({'bedroom_'+k:v for k,v in bedroom(night,broken).items()})
+        lights(0,0,night,(.12,.56))
+        lights(0,UP,night,(-1.65,.18))
+    elif room == 'bathroom':
+        shell(5.72,0,'a6bdb5','80948e')
+        marks = {'bathroom_'+k:v for k,v in bathroom(night,scale_value,scale_max).items()}
+        lights(5.72,0,night,(.73,1.24))
+    else:
+        shell(-5.72,0,'aea89d','898986')
+        marks = {'garage_'+k:v for k,v in garage(night).items()}
+        lights(-5.72,0,night,(-.37,.1))
+    marks.update({k.removeprefix(room+'_'):v for k,v in tuple(marks.items()) if k.startswith(room+'_')})
+    return marks
+"""Shared metre-scale primitives for the hybrid sets."""
+import math
+import bpy
+import lib3d as L
+from mathutils import Vector
+
+
+def box(name, size, point, color, bevel=.025):
+    x, y, z = (value / 2 for value in size)
+    verts = [(-x,-y,-z),(x,-y,-z),(x,y,-z),(-x,y,-z),
+             (-x,-y,z),(x,-y,z),(x,y,z),(-x,y,z)]
+    faces = [(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.materials.append(L.mat(color,.75))
+    obj = bpy.data.objects.new(name,mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.location = point
+    if bevel:
+        edge = obj.modifiers.new('Rounded edges','BEVEL')
+        edge.width, edge.segments = bevel, 3
+    return obj
+
+
+def area(name, point, aim, watts, color, size):
+    data = bpy.data.lights.new(name, 'AREA')
+    data.energy, data.color, data.size = watts, color, size
+    obj = bpy.data.objects.new(name, data)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.location = point
+    obj.rotation_euler = (Vector(aim) - obj.location).to_track_quat('-Z', 'Y').to_euler()
+    return obj
+
+
+def beam(name, start, end, width, depth, color):
+    a, b = Vector(start), Vector(end)
+    obj = box(name, (width, depth, (b-a).length), (a+b)/2, color, .008)
+    obj.rotation_euler = (b-a).to_track_quat('Z', 'Y').to_euler()
+    return obj
+
+
+def label(body, point, size, color='342c36', rot=(math.pi/2, 0, 0)):
+    return L.text3d(str(body), point, size, L.mat(color, .8), rot, extrude=0)
+
+ succeeded in 78930ms:
+START bridge_normal_day 20:35:37
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh bridge_normal_night' in /home/rasul/Desktop/Animations
+apply patch
+patch: completed
+/home/rasul/Desktop/Animations/longform3d/hybrid/lib/sets_home.py
+diff --git a/longform3d/hybrid/lib/NOTES.md b/longform3d/hybrid/lib/NOTES.md
+index 49d7e3f16c996af1a5aa025f9f804b854192f944..1d1af98fead56af104c47b35951c6b3e6f1c1193
+--- a/longform3d/hybrid/lib/NOTES.md
++++ b/longform3d/hybrid/lib/NOTES.md
+@@ -18,7 +18,7 @@
+ 
+ ```sh
+ blender -b --python-exit-code 1 -P longform3d/hybrid/lib/hybrid.py -- \
+-  longform25/backpack/out3d/configs/colab_c02_bedroom.json --out /path/to/shot
++  longform25/backpack/out3d/review_configs/colab_c02_bedroom.json --out /path/to/shot
+ ```
+ 
+ Or import and call `shot` from a Blender Python script.
+diff --git a/longform3d/hybrid/lib/sets_bridge.py b/longform3d/hybrid/lib/sets_bridge.py
+index 358ae725ee8da290d907b91f1536899fcf558969..d5d63f39f2c130459614f674cf97d5fdabf88ca3
+--- a/longform3d/hybrid/lib/sets_bridge.py
++++ b/longform3d/hybrid/lib/sets_bridge.py
+@@ -251,7 +251,8 @@
+             heading = math.radians(84)
+             # Tire tangency and crossmember contact are solved independently.
+             pivot_z = TOP + TIRE*(1-math.cos(pitch)) + REAR_AXLE*math.sin(pitch)
+-            lip_x = .83
++            # At shallow angles, move the contact forward to keep 55% on deck.
++            lip_x = .83 + .012*max(0, 17-tilt)
+             underside = (TOP-pivot_z+lip_x*math.sin(pitch))/math.cos(pitch)
+             # The variable position of the contact pad models where the
+             # broken deck edge bears on the underside at the chosen tilt.
+diff --git a/longform3d/hybrid/lib/sets_home.py b/longform3d/hybrid/lib/sets_home.py
+index f82e7d34fd36f43ce95607ff490170cf1f623655..01239d08166f06c3cf6f769cdb5b9ba8dbb2a303
+--- a/longform3d/hybrid/lib/sets_home.py
++++ b/longform3d/hybrid/lib/sets_home.py
+@@ -52,10 +52,10 @@
+     L.sph(.035, (x-.33, 2.43, z+1.01), L.mat('d1b276', metal=.5), seg=16)
+ 
+ 
+-def lights(x, z, night, pool):
++def lights(x, z, night, pool, *, warm_height=2.38):
+     if night:
+         area('navy fill', (x, -.9, z+2.53), (x, .7, z), 68, (.29, .46, 1), 4.2)
+-        area('warm pool', (x+pool[0], pool[1], z+2.38), (x+pool[0], pool[1]-.3, z),
++        area('warm pool', (x+pool[0], pool[1], z+warm_height), (x+pool[0], pool[1]-.3, z),
+              85, (1, .64, .34), .85)
+     else:
+         area('warm window wash', (x+.6, 1.98, z+2.5), (x-1.2, -.6, z+.1),
+@@ -327,6 +327,6 @@
+     else:
+         shell(-5.72,0,'aea89d','898986')
+         marks = {'garage_'+k:v for k,v in garage(night).items()}
+-        lights(-5.72,0,night,(-.37,.1))
++        lights(-5.72,0,night,(-.37,.1),warm_height=2.20)
+     marks.update({k.removeprefix(room+'_'):v for k,v in tuple(marks.items()) if k.startswith(room+'_')})
+     return marks
+
+exec
+/bin/bash -lc 'cd longform25/backpack/out3d
+mv review_plates/garage_normal_night previous_review/garage_normal_night_plates
+LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash render_review.sh garage_normal_night' in /home/rasul/Desktop/Animations
+ succeeded in 74114ms:
+START bridge_normal_night 20:36:56
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh bridge_hanging_night' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 longform25/backpack/out3d/proof.py stills
+python3 /tmp/sets3d-montage.py bridge_normal_day
+date' in /home/rasul/Desktop/Animations
+ succeeded in 3370ms:
+Sat Dec 12 20:38:15 +04 2026
+
+ exited 143 in 16998ms:
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh bridge_hanging_night' in /home/rasul/Desktop/Animations
+ succeeded in 119425ms:
+START garage_normal_night 20:38:11
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'python3 longform25/backpack/out3d/proof.py stills
+python3 /tmp/sets3d-montage.py garage_normal_night bridge_normal_night' in /home/rasul/Desktop/Animations
+ succeeded in 2494ms:
+codex
+The garage night stills showed the pendant bulb blocking its warm fill. I moved the light below the bulb and rerendered that variant. The four updated views show a warm pool around the camping mat against the navy room.
+ succeeded in 112788ms:
+START bridge_hanging_night 20:39:07
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh bridge_fallen_day' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 longform25/backpack/out3d/proof.py stills
+python3 /tmp/sets3d-montage.py bridge_hanging
+ls longform25/backpack/out3d/stills | wc -l' in /home/rasul/Desktop/Animations
+ succeeded in 3522ms:
+66
+
+exec
+/bin/bash -lc "sed -n '81,153p' longform3d/hybrid/lib/sets_home.py
+find longform25/backpack/out3d/stills -name '*.jpg' | awk -F/ '{print "'$NF}'"' | sed 's/_[0-9]*\\.jpg//' | sort | uniq -c" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def bedroom(night, broken):
+    z = UP
+    window(-.44, z+1.78, night)
+    door(2.14, z)
+    box('bed frame', (1.14, 2.04, .24), (-2.09,.97,z+.16), WOOD, .055)
+    box('headboard', (1.14,.12,.9), (-2.09,1.98,z+.45), WOOD, .05)
+    box('mattress', (1.08,1.91,.19), (-2.09,.96,z+.34), CREAM, .078)
+    box('quilt', (1.10,1.24,.11), (-2.09,.64,z+.46), 'c27766', .047)
+    for yy in (.18,.44,.70,.96):
+        box('quilt seam', (1.02,.024,.009), (-2.09,yy,z+.514), 'd8967b', .004)
+    box('pillow', (.74,.44,.14), (-2.09,1.61,z+.49), 'fbf0d4', .062)
+    S.poster(-2.09,2.566,z+1.65,.63,.79,7)
+    S.poster(-1.50,2.565,z+2.13,.35,.42,12)
+    box('desk top', (1.24,.57,.065), (.73,2.20,z+.75), WOOD)
+    for xx in (.18,1.28):
+        for yy in (1.98,2.42):
+            box('desk leg', (.06,.06,.72), (xx,yy,z+.36), WOOD)
+    L.chair((1.17,1.46,z), 90)
+    S.shelf(1.15,2.4,z+1.25,w=.86,h=1.06,d=.30,rows=3)
+    box('notebook', (.23,.29,.02), (.52,2.0,z+.795), 'e5ad63', .007)
+    S.plant(.99,2.23,z+.784,.28)
+    S.lamp(-2.45,-.52,z,1.40)
+    box('woven rug', (2.07,1.27,.018), (-.36,-1.04,z+.009), '719d91', .013)
+    for yy in (-1.56,-.52):
+        box('rug border', (1.97,.04,.006), (-.36,yy,z+.02), 'dbc49a', .003)
+    S.plant(2.34,-1.6,z,.66)
+    for x in (-1.24,.39):
+        for i in range(6):
+            box('curtain fold', (.056,.079,1.17), (x+(i-2.5)*.049,2.41-(i%2)*.022,z+1.77),
+                ('d7ab80','e1b78e')[i%2],.023)
+    beam('curtain rod',(-1.46,2.42,z+2.38),(.59,2.42,z+2.38),.028,.028,WOOD)
+    for x, h, w, d in ((-2.09,1.65,.63,.79),(-1.50,2.13,.35,.42)):
+        box('poster backing frame',(w+.065,.034,d+.065),(x,2.591,z+h),WOOD,.008)
+    S.wall_clock(1.49,2.55,z+2.47,.109)
+    S.lamp(.32,2.19,z+.784,.31,'f4c78f')
+    L.cyl(.24,.069,(-.33,.23,z+2.65),L.mat(CREAM),name='ceiling light base')
+    L.sph(.205,(-.33,.23,z+2.60),L.mat('f8dfac',emit=.27 if night else .04),
+          scale=(1,1,.26),name='ceiling light diffuser')
+    for x in (-1.31,.59):
+        box('rug side binding',(.037,1.04,.006),(x,-1.04,z+.020),'dbc49a',.003)
+        for y in (-1.37,-.71):
+            patch = box('woven rug diamond',(.11,.11,.006),(x+(.16 if x<0 else -.16),y,z+.020),
+                        'b8c0a0',.003)
+            patch.rotation_euler.z = math.pi/4
+    for i in range(16):
+        for y in (-1.69,-.39):
+            box('rug fringe',(.019,.064,.009),(-1.30+i*.125,y,z+.006),'cdb797',.003)
+    box('toy wagon',(.36,.23,.12),(-1.67,-.61,z+.105),'bc7159')
+    for x in (-1.80,-1.54):
+        for y in (-.731,-.489):
+            L.cyl(.046,.034,(x,y,z+.046),L.mat(INK),rot=(math.pi/2,0,0),name='wagon wheel')
+    for x,y,color in ((-1.57,-.85,'dfb269'),(-1.72,-.93,'9d9c7c'),(-1.55,-1.02,'be8b76')):
+        box('wooden toy block',(.089,.087,.087),(x,y,z+.044),color,.009)
+    box('laundry hamper',(.41,.39,.4),(2.42,.63,z+.20),'b99e7a',.046)
+    for i,color in enumerate(('cec0a7','a78c91','a4ae94')):
+        box('laundry',(.26,.27,.052),(2.41+i*.025,.62,z+.396+i*.032),color,.023)
+    box('backpack hook plate',(.025,.35,.10),(2.763,1.19,z+1.72),WOOD)
+    beam('backpack hook',(2.75,1.19,z+1.70),(2.67,1.19,z+1.75),.026,.026,INK)
+    for x,color in ((.88,'c59578'),(1.14,'dfc48e')):
+        L.cyl(.049,.11,(x,2.39,z+2.353),L.mat(color),name='shelf trinket jar')
+    if broken:
+        for a,b in (((-.79,.14,z-.05),(-.18,.49,z-.24)),
+                    ((.78,1.16,z-.06),(.15,.84,z-.32)),
+                    ((-.82,.83,z-.05),(-.47,1.34,z-.16))):
+            beam('snapped joist', a,b,.15,.10,WOOD)
+        broken_debris(z, 15)
+    return {'hero':(-.36,-.94,z+.019), 'adult':(1.68,.26,z), 'rug_back':(-.23,-.49,z+.019),
+            'desk_seat':(1.17,1.46,z+.47)}
+
+
+def table(broken):
+    if broken:
+        for x, y, z, angle in ((-.46,.65,.30,-.47),(.48,.84,.42,.56)):
+      4 bathroom_normal_day
+      4 bathroom_normal_night
+      4 bedroom_broken_day
+      4 bedroom_broken_night
+      4 bedroom_normal_day
+      4 bedroom_normal_night
+      2 bridge_fallen_day
+      4 bridge_hanging_day
+      4 bridge_hanging_night
+      4 bridge_normal_day
+      4 bridge_normal_night
+      4 garage_normal_day
+      4 garage_normal_night
+      4 kitchen_broken_day
+      4 kitchen_broken_night
+      4 kitchen_normal_day
+      4 kitchen_normal_night
+
+ succeeded in 84338ms:
+START bridge_fallen_day 20:40:21
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh bridge_fallen_night' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 longform25/backpack/out3d/proof.py stills
+python3 /tmp/sets3d-montage.py bridge_fallen_day' in /home/rasul/Desktop/Animations
+ succeeded in 1627ms:
+ succeeded in 80124ms:
+START bridge_fallen_night 20:41:45
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh bedroom_scale_check' in /home/rasul/Desktop/Animations
+ succeeded in 32429ms:
+START bedroom_scale_check 20:43:05
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh kitchen_scale_check' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "python3 longform25/backpack/out3d/proof.py stills
+python3 /tmp/sets3d-montage.py bridge_fallen_night
+find longform25/backpack/out3d/stills -name '*.jpg' | wc -l" in /home/rasul/Desktop/Animations
+ succeeded in 2372ms:
+72
+
+codex
+I’ve reviewed all 72 set stills, four per room, variant, and lighting combination. The separate scale-check stills and the foreground RGBA test are the last local checks in the render queue.
+ succeeded in 33195ms:
+START kitchen_scale_check 20:43:38
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh bathroom_scale_check' in /home/rasul/Desktop/Animations
+ succeeded in 28827ms:
+START bathroom_scale_check 20:44:11
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh garage_scale_check' in /home/rasul/Desktop/Animations
+ succeeded in 28913ms:
+START garage_scale_check 20:44:40
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh bridge_scale_check' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 longform25/backpack/out3d/proof.py stills
+python3 /tmp/sets3d-montage.py scale
+date' in /home/rasul/Desktop/Animations
+ succeeded in 1899ms:
+Sat Dec 12 20:45:48 +04 2026
+
+2026-12-12T16:45:49.164366Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+ succeeded in 40880ms:
+START bridge_scale_check 20:45:10
+
+
+Blender quit
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh foreground_smoke' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'python3 longform25/backpack/out3d/proof.py stills
+python3 /tmp/sets3d-montage.py scale
+ls -l longform25/backpack/out3d/review_plates/foreground_smoke/{plate,fg}' in /home/rasul/Desktop/Animations
+ succeeded in 860ms:
+longform25/backpack/out3d/review_plates/foreground_smoke/fg:
+total 0
+
+longform25/backpack/out3d/review_plates/foreground_smoke/plate:
+total 0
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+import json
+from pathlib import Path
+from PIL import Image
+out = Path('longform25/backpack/out3d')
+for folder, count in [('stills',72),('scale_checks',5)]:
+ files = list((out/folder).glob('*.jpg'))
+ assert len(files)==count, (folder,len(files))
+ for file in files:
+  with Image.open(file) as img:
+   assert img.size==(960,540),file
+   img.verify()
+for file in (out/'review_configs').glob('*.json'):
+ recipe=json.loads(file.read_text())
+ if 'demo' in file.stem or 'colab' in file.stem or file.stem=='foreground_smoke':
+  continue
+ frames=recipe.get('frame_numbers',range(1,5))
+ folder='scale_checks' if recipe.get('scale_markers') else 'stills'
+ for frame in frames:
+  assert (out/folder/f'{file.stem}_{frame:04d}.jpg').is_file(), (file,frame)
+print('Verified 72 set JPEGs and 5 scale-check JPEGs against the proof recipes.')
+PY
+ffmpeg -v error -i longform25/backpack/out3d/demo_bedroom.mp4 -f null -
+ffmpeg -v error -i longform25/backpack/out3d/demo_bridge.mp4 -f null -
+tail -7 longform25/backpack/out3d/review_logs/foreground_smoke.log" in /home/rasul/Desktop/Animations
+ succeeded in 227ms:
+Verified 72 set JPEGs and 5 scale-check JPEGs against the proof recipes.
+PROOF foreground_smoke
+JOB_ENGINE BLENDER_EEVEE_NEXT 1 120
+Blender 4.5.16 LTS (hash 3f6797307da5 built 2026-11-10 01:31:21)
+Fra:1 Mem:104.10M (Peak 105.85M) | Time:00:33.04 | Rendering 1 / 12 samples
+Fra:1 Mem:104.10M (Peak 105.85M) | Time:01:00.19 | Rendering 12 / 12 samples
+Fra:1 Mem:119.93M (Peak 119.93M) | Time:01:06.03 | Rendering 1 / 12 samples
+
+ exited 143 in 83299ms:
+START foreground_smoke 20:45:51
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh foreground_smoke' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ls -l longform25/backpack/out3d/review_plates/foreground_smoke/{plate,fg}
+tail -10 longform25/backpack/out3d/review_logs/foreground_smoke.log
+python3 - <<'PY'
+from PIL import Image
+from pathlib import Path
+for p in Path('longform25/backpack/out3d').glob('*foreground*/**/*.png'):
+ im=Image.open(p)
+ print(p,im.mode,im.getchannel('A').getextrema() if im.mode=='RGBA' else '')
+PY
+date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+longform25/backpack/out3d/review_plates/foreground_smoke/fg:
+total 0
+
+longform25/backpack/out3d/review_plates/foreground_smoke/plate:
+total 636
+-rw-rw-r-- 1 rasul rasul 647559 Dec 12 20:47 0001.png
+Fra:1 Mem:104.10M (Peak 105.85M) | Time:00:33.04 | Rendering 1 / 12 samples
+Fra:1 Mem:104.10M (Peak 105.85M) | Time:01:00.19 | Rendering 12 / 12 samples
+Fra:1 Mem:119.93M (Peak 119.93M) | Time:01:06.03 | Rendering 1 / 12 samples
+Fra:1 Mem:119.93M (Peak 119.93M) | Time:01:31.53 | Rendering 12 / 12 samples
+Saved: '/home/rasul/Desktop/Animations/longform25/backpack/out3d/review_plates/foreground_smoke/plate/pending_0001.png'
+Time: 01:31.62 (Saving: 00:00.08)
+
+Fra:1 Mem:119.94M (Peak 121.72M) | Time:00:03.75 | Rendering 1 / 12 samples
+Fra:1 Mem:119.94M (Peak 121.72M) | Time:00:29.08 | Rendering 12 / 12 samples
+Fra:1 Mem:135.76M (Peak 135.76M) | Time:00:33.60 | Rendering 1 / 12 samples
+Sat Dec 12 20:48:05 +04 2026
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from PIL import Image
+from pathlib import Path
+out=Path('longform25/backpack/out3d/review_plates/foreground_smoke')
+for x in ['plate','fg']:
+ p=out/x/'0001.png'
+ if p.is_file():
+  im=Image.open(p)
+  print(x,im.mode,im.getbbox(),im.getchannel('A').getextrema() if im.mode=='RGBA' else '')
+  im.thumbnail((480,270))
+  im.save('/tmp/sets3d-'+x+'.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 90ms:
+plate RGB (0, 0, 960, 540) 
+
+apply patch
+patch: completed
+/home/rasul/Desktop/Animations/longform3d/hybrid/lib/hybrid.py
+diff --git a/longform3d/hybrid/lib/NOTES.md b/longform3d/hybrid/lib/NOTES.md
+index 49d7e3f16c996af1a5aa025f9f804b854192f944..1d1af98fead56af104c47b35951c6b3e6f1c1193
+--- a/longform3d/hybrid/lib/NOTES.md
++++ b/longform3d/hybrid/lib/NOTES.md
+@@ -18,7 +18,7 @@
+ 
+ ```sh
+ blender -b --python-exit-code 1 -P longform3d/hybrid/lib/hybrid.py -- \
+-  longform25/backpack/out3d/configs/colab_c02_bedroom.json --out /path/to/shot
++  longform25/backpack/out3d/review_configs/colab_c02_bedroom.json --out /path/to/shot
+ ```
+ 
+ Or import and call `shot` from a Blender Python script.
+diff --git a/longform3d/hybrid/lib/hybrid.py b/longform3d/hybrid/lib/hybrid.py
+index 0aa9c5c3d8db860c558ce0908456fc7a45a5efb9..35880e5538ee0714cc1d96f060de8a0503f8bdef
+--- a/longform3d/hybrid/lib/hybrid.py
++++ b/longform3d/hybrid/lib/hybrid.py
+@@ -150,6 +150,8 @@
+         scene.render.film_transparent = alpha
+         scene.render.image_settings.color_mode = 'RGBA' if alpha else 'RGB'
+         scene.render.filepath = str(pending)
++        for view_layer in scene.view_layers:
++            view_layer.use = view_layer == layer
+         bpy.ops.render.render(layer=layer.name,write_still=True)
+         pending.replace(path)
+ 
+diff --git a/longform3d/hybrid/lib/sets_bridge.py b/longform3d/hybrid/lib/sets_bridge.py
+index 358ae725ee8da290d907b91f1536899fcf558969..d5d63f39f2c130459614f674cf97d5fdabf88ca3
+--- a/longform3d/hybrid/lib/sets_bridge.py
++++ b/longform3d/hybrid/lib/sets_bridge.py
+@@ -251,7 +251,8 @@
+             heading = math.radians(84)
+             # Tire tangency and crossmember contact are solved independently.
+             pivot_z = TOP + TIRE*(1-math.cos(pitch)) + REAR_AXLE*math.sin(pitch)
+-            lip_x = .83
++            # At shallow angles, move the contact forward to keep 55% on deck.
++            lip_x = .83 + .012*max(0, 17-tilt)
+             underside = (TOP-pivot_z+lip_x*math.sin(pitch))/math.cos(pitch)
+             # The variable position of the contact pad models where the
+             # broken deck edge bears on the underside at the chosen tilt.
+diff --git a/longform3d/hybrid/lib/sets_home.py b/longform3d/hybrid/lib/sets_home.py
+index f82e7d34fd36f43ce95607ff490170cf1f623655..01239d08166f06c3cf6f769cdb5b9ba8dbb2a303
+--- a/longform3d/hybrid/lib/sets_home.py
++++ b/longform3d/hybrid/lib/sets_home.py
+@@ -52,10 +52,10 @@
+     L.sph(.035, (x-.33, 2.43, z+1.01), L.mat('d1b276', metal=.5), seg=16)
+ 
+ 
+-def lights(x, z, night, pool):
++def lights(x, z, night, pool, *, warm_height=2.38):
+     if night:
+         area('navy fill', (x, -.9, z+2.53), (x, .7, z), 68, (.29, .46, 1), 4.2)
+-        area('warm pool', (x+pool[0], pool[1], z+2.38), (x+pool[0], pool[1]-.3, z),
++        area('warm pool', (x+pool[0], pool[1], z+warm_height), (x+pool[0], pool[1]-.3, z),
+              85, (1, .64, .34), .85)
+     else:
+         area('warm window wash', (x+.6, 1.98, z+2.5), (x-1.2, -.6, z+.1),
+@@ -327,6 +327,6 @@
+     else:
+         shell(-5.72,0,'aea89d','898986')
+         marks = {'garage_'+k:v for k,v in garage(night).items()}
+-        lights(-5.72,0,night,(-.37,.1))
++        lights(-5.72,0,night,(-.37,.1),warm_height=2.20)
+     marks.update({k.removeprefix(room+'_'):v for k,v in tuple(marks.items()) if k.startswith(room+'_')})
+     return marks
+
+exec
+/bin/bash -lc 'LP_NUM_THREADS=3 flock /tmp/sets3d-proof-blender.lock /home/rasul/Applications/blender-4.5.16-linux-x64/blender -b -t 3 --python-exit-code 1 -P longform3d/hybrid/lib/hybrid.py -- longform25/backpack/out3d/review_configs/foreground_smoke.json --out longform25/backpack/out3d/qa/foreground_layers' in /home/rasul/Desktop/Animations
+ succeeded in 73345ms:
+START foreground_smoke 20:48:24
+Blender 4.5.16 LTS (hash 3f6797307da5 built 2026-11-10 01:31:21)
+
+Blender quit
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from PIL import Image
+from pathlib import Path
+out=Path('longform25/backpack/out3d/review_plates/foreground_smoke')
+p=out/'fg/0001.png'
+im=Image.open(p)
+print(im.mode,im.getbbox(),im.getchannel('A').getextrema())
+im.thumbnail((480,270))
+im.save('/tmp/sets3d-fg.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 19ms:
+RGBA (84, 283, 383, 421) (0, 255)
+
+exec
+/bin/bash -lc "sed -n '196,259p' longform3d/hybrid/lib/hybrid.py
+ls -l longform25/backpack/out3d/qa/foreground_layers/*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+
+def composite(plate, fg, marks_json, draw_cast, *, out, mark='hero',
+              frame_numbers=None, res=(1920,1080), finish=True, denoise=False):
+    """draw_cast(frame, x, y, pixels_per_metre) returns a full-frame RGBA PIL image.
+
+    A mapping of mark names to callbacks draws multiple cast members in depth order.
+    Callback coordinates, including scale, are given at the output resolution.
+    """
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    metadata = json.loads(Path(marks_json).read_text())
+    out = Path(out)
+    out.mkdir(parents=True,exist_ok=True)
+    callbacks = draw_cast if isinstance(draw_cast,dict) else {mark:draw_cast}
+    width,height = res
+    sx,sy = width/metadata['res'][0],height/metadata['res'][1]
+    if abs(sx-sy)>1e-6:
+        raise ValueError('Use the same aspect ratio for plates and composite')
+    frames = (map(int,metadata['frames']) if frame_numbers is None else frame_numbers)
+    if finish:
+        gy,gx = np.ogrid[-1:1:complex(height),-1:1:complex(width)]
+        vignette = (1-.105*np.clip((gx*gx+gy*gy-.17)/1.83,0,1))[...,None]
+    for f in frames:
+        name = f'{f:04d}.png'
+        with Image.open(Path(plate)/name) as source:
+            background = denoise_plate(source) if denoise else source
+            image = background.convert('RGBA').resize(res,Image.Resampling.LANCZOS)
+        marks = metadata['frames'][str(f)]
+        for key,callback in sorted(callbacks.items(),key=lambda item:-marks[item[0]]['z']):
+            p = marks[key]
+            if p['z']<=0:
+                continue
+            x,y,scale = p['x']*sx,p['y']*sy,p['scale']*sx
+            pts = np.asarray(p['floor'])*[sx,sy]
+            axis = np.column_stack(((pts[1]-pts[0])*.5,(pts[3]-pts[2])*.5))
+            if abs(np.linalg.det(axis))>.001:
+                radius = np.abs(axis).sum(axis=1)*1.3
+                x0,y0 = np.maximum(0,np.floor([x,y]-radius)).astype(int)
+                x1,y1 = np.minimum([width,height],np.ceil([x,y]+radius)).astype(int)
+                if x1>x0 and y1>y0:
+                    yy,xx = np.mgrid[y0:y1,x0:x1]
+                    uv = np.linalg.inv(axis) @ np.array([xx.ravel()-x,yy.ravel()-y])
+                    opacity = (42*np.maximum(0,1-(uv*uv).sum(axis=0))**1.6).reshape(xx.shape)
+                    shadow = Image.new('RGBA',(x1-x0,y1-y0),(25,24,31))
+                    shadow.putalpha(Image.fromarray(opacity.astype('uint8')))
+                    image.alpha_composite(shadow,(x0,y0))
+            cast = callback(f,x,y,scale)
+            if cast.mode!='RGBA' or cast.size!=res:
+                raise ValueError('Cast callback must return a full output-sized RGBA image')
+            blur = p['blur']*sx/3
+            if blur>.22:
+                bands = [b.filter(ImageFilter.GaussianBlur(blur)) for b in cast.convert('RGBa').split()]
+                cast = Image.merge('RGBa',bands).convert('RGBA')
+            image.alpha_composite(cast)
+        if fg is not None:
+            image.alpha_composite(Image.open(Path(fg)/name).convert('RGBA').resize(res,Image.Resampling.LANCZOS))
+        image = image.convert('RGB')
+        if finish:
+            grain = np.random.default_rng(f).normal(0,.78,(height,width,1))
+            image = Image.fromarray(np.clip(np.asarray(image)*vignette+grain,0,255).astype('uint8'))
+        target = out/name
+        pending = out/('pending_'+name)
+-rw-rw-r-- 1 rasul rasul 396783 Dec 12 20:48 longform25/backpack/out3d/qa/foreground_layers/marks.json
+
+longform25/backpack/out3d/qa/foreground_layers/fg:
+total 0
+
+longform25/backpack/out3d/qa/foreground_layers/plate:
+total 0
+
+exec
+/bin/bash -lc "cat >> longform25/backpack/out3d/report_sets3d.txt <<'EOF'
+- I reviewed 72 set stills (four frames for each of 18 room, variant and lighting combinations) and five separate scale-check stills, using the 1.45 m and 1.75 m rods. I inspected furnishings, visible wall props, floor and table damage, the scale dial, the garage mat, pier bands, the gap and water impact. The proof JPEGs are 960x540. The swing around the bridge includes tighter views that crop part of the bus, alongside wide views of the entire bus. The fallen variant represents one fixed point in the splash. Some low-sample stills show fine shading noise, especially in dark areas. The Colab recipes retain the 48-sample production default.
+- The first garage night pass showed little warm light on the camping mat. I lowered the warm source beneath the visible bulb in sets_home.py and rendered all four night views again. The replaced plates are in previous_review/garage_normal_night_plates.
+
+Local commands
+- tail -60 longform25/backpack/codex_sets3d2_try1.log
+- BLENDER_BIN=/home/rasul/Applications/blender-4.5.16-linux-x64/blender bash longform25/backpack/out3d/render_review.sh <recipe>. Each local recipe used 960x540. The resumed batch used LP_NUM_THREADS=3. A few Blender invocations exited with status 143. The runner lock kept retries serial and the recipes reused completed PNGs.
+- python3 longform25/backpack/out3d/proof.py bedroom
+- python3 longform25/backpack/out3d/proof.py pose
+- python3 longform25/backpack/out3d/proof.py stills
+- python3 longform25/backpack/out3d/check_projection.py
+- flock /tmp/sets3d-proof-blender.lock /home/rasul/Applications/blender-4.5.16-linux-x64/blender -b -t 6 --python-exit-code 1 -P longform25/backpack/out3d/check_bridge_contact.py
+- ffprobe verified both MP4 streams. ffmpeg decoded both to null with no errors and generated four-frame review sheets. Pillow generated the still contact sheets and verified each JPEG. Python checked the recipe names and Colab upload manifest.
+EOF
+date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sat Dec 12 20:49:02 +04 2026
+
+codex
+The five scale-check stills are separate from the 72 presentation stills. The foreground test produced a transparent bed layer. I found Blender was processing both view layers on each pass, so I restricted each pass to its intended layer and am verifying the result.
+ succeeded in 96419ms:
+JOB_ENGINE BLENDER_EEVEE_NEXT 1 120
+Blender 4.5.16 LTS (hash 3f6797307da5 built 2026-11-10 01:31:21)
+Fra:1 Mem:104.10M (Peak 105.85M) | Time:00:33.23 | Rendering 1 / 12 samples
+Fra:1 Mem:104.10M (Peak 105.85M) | Time:01:00.54 | Rendering 12 / 12 samples
+Saved: 'longform25/backpack/out3d/qa/foreground_layers/plate/pending_0001.png'
+Time: 01:00.68 (Saving: 00:00.08)
+
+Fra:1 Mem:112.03M (Peak 113.80M) | Time:00:05.15 | Rendering 1 / 12 samples
+Fra:1 Mem:112.03M (Peak 113.80M) | Time:00:30.45 | Rendering 12 / 12 samples
+Saved: 'longform25/backpack/out3d/qa/foreground_layers/fg/pending_0001.png'
+Time: 00:30.50 (Saving: 00:00.03)
+
+
+Blender quit
+
+exec
+/bin/bash -lc "cd longform25/backpack/out3d
+PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from proof import cast, hybrid
+
+root = Path('qa/foreground_layers')
+plate, fg = root/'plate', root/'fg'
+with Image.open(plate/'0001.png') as img:
+    assert img.mode == 'RGB' and img.size == (960,540)
+with Image.open(fg/'0001.png') as img:
+    assert img.mode == 'RGBA' and img.getchannel('A').getextrema() == (0,255)
+    for point in [(0,0),(600,300),(950,500)]:
+        assert img.getpixel(point)[3] == 0, point
+    assert img.getbbox()[2] < 430, img.getbbox()
+    layer = img.resize((1920,1080),Image.Resampling.LANCZOS)
+marks = root/'marks.json'
+meta = json.loads(marks.read_text())
+point = meta['frames']['1']['rug_back']
+def draw(frame,x,y,scale):
+    assert np.allclose((x,y,scale),[point[key]*2 for key in ('x','y','scale')])
+    return cast(frame,x,y,scale,1920,1080)
+for dest,mask in [('composite',fg),('without_foreground',None)]:
+    hybrid.composite(plate,mask,marks,draw,out=root/dest,mark='rug_back',
+                     frame_numbers=[1],finish=False,denoise=True)
+with Image.open(root/'composite/0001.png') as img, Image.open(root/'without_foreground/0001.png') as before:
+    assert img.size == (1920,1080)
+    alpha = np.asarray(layer)[...,3]
+    pixels, original, over = np.asarray(img), np.asarray(before), np.asarray(layer)[...,:3]
+    assert np.array_equal(pixels[alpha==255],over[alpha==255])
+    assert np.array_equal(pixels[alpha==0],original[alpha==0])
+print('RGB plate and isolated bed RGBA verified. The 1080p CPU composite applies opaque and transparent pixels correctly.')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 2667ms:
+RGB plate and isolated bed RGBA verified. The 1080p CPU composite applies opaque and transparent pixels correctly.
+
+exec
+/bin/bash -lc "cat >> longform25/backpack/out3d/report_sets3d.txt <<'EOF'
+- LP_NUM_THREADS=3 flock /tmp/sets3d-proof-blender.lock /home/rasul/Applications/blender-4.5.16-linux-x64/blender -b -t 3 --python-exit-code 1 -P longform3d/hybrid/lib/hybrid.py -- longform25/backpack/out3d/review_configs/foreground_smoke.json --out longform25/backpack/out3d/qa/foreground_layers
+- The foreground smoke test confirmed that hybrid.py now renders only the view layer needed for each pass. I verified a full RGB room plate, an RGBA bed cutout with transparent scenery, and an independent opaque/transparent pixel comparison in the 1920x1080 CPU composite. Blender still rendered at 960x540 for this test.
+
+Delivery
+- out3d/stills contains the 72 presentation stills. out3d/scale_checks contains the five marked views. out3d/demo_bedroom.mp4 and out3d/demo_bridge.mp4 are the motion proofs.
+- out3d/colab_upload.txt and out3d/JOBS_backpack.txt contain the upload instructions and job lines.
+- out/.sets3d_done marks completion of the local handoff.
+EOF
+touch longform25/backpack/out/.sets3d_done
+test -s longform25/backpack/out3d/report_sets3d.txt && test -f longform25/backpack/out/.sets3d_done
+git status --short -- longform3d/hybrid/lib longform25/backpack/out3d longform25/backpack/out/.sets3d_done" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+?? longform25/backpack/out3d/
+?? longform3d/hybrid/lib/
+
+codex
+Finished the Backpack hybrid set library and local proof. Wrote the [QA report](/home/rasul/Desktop/Animations/longform25/backpack/out3d/report_sets3d.txt) and created the [.sets3d_done marker](/home/rasul/Desktop/Animations/longform25/backpack/out/.sets3d_done).
+
+- Reviewed 72 presentation stills and five separate scale-check stills. Adjusted the garage’s night lighting after the first pass.
+- Verified both four-second demos. Ben’s feet stayed planted as the camera moved, and his poses passed `HANDS_LOW` and `ELBOW` in both facings. [Bedroom demo](/home/rasul/Desktop/Animations/longform25/backpack/out3d/demo_bedroom.mp4) · [Bridge demo](/home/rasul/Desktop/Animations/longform25/backpack/out3d/demo_bridge.mp4)
+- Checked the hanging bus at 15°, 19°, and 20°. At each tilt, 55.1–55.6% of the bus stayed over the deck, with the rear tires grounded, the underside at the lip, and the bus clear of the broken rail.
+- Verified the foreground RGBA pass and a 1920×1080 CPU composite. Some low-sample night stills retain fine shading noise.
+
+The nine Colab job recipes are ready. The T4 render is pending upload and the owner’s run. [Upload manifest](/home/rasul/Desktop/Animations/longform25/backpack/out3d/colab_upload.txt)
+tokens used
+115.325
+Finished the Backpack hybrid set library and local proof. Wrote the [QA report](/home/rasul/Desktop/Animations/longform25/backpack/out3d/report_sets3d.txt) and created the [.sets3d_done marker](/home/rasul/Desktop/Animations/longform25/backpack/out/.sets3d_done).
+
+- Reviewed 72 presentation stills and five separate scale-check stills. Adjusted the garage’s night lighting after the first pass.
+- Verified both four-second demos. Ben’s feet stayed planted as the camera moved, and his poses passed `HANDS_LOW` and `ELBOW` in both facings. [Bedroom demo](/home/rasul/Desktop/Animations/longform25/backpack/out3d/demo_bedroom.mp4) · [Bridge demo](/home/rasul/Desktop/Animations/longform25/backpack/out3d/demo_bridge.mp4)
+- Checked the hanging bus at 15°, 19°, and 20°. At each tilt, 55.1–55.6% of the bus stayed over the deck, with the rear tires grounded, the underside at the lip, and the bus clear of the broken rail.
+- Verified the foreground RGBA pass and a 1920×1080 CPU composite. Some low-sample night stills retain fine shading noise.
+
+The nine Colab job recipes are ready. The T4 render is pending upload and the owner’s run. [Upload manifest](/home/rasul/Desktop/Animations/longform25/backpack/out3d/colab_upload.txt)

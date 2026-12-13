@@ -1,8 +1,9 @@
 ---
 name: backpack-project
-description: "Backpack 10 lb Heavier Every Day" — script v1 written 2026-12-12 (7.4 min, hybrid look), PAUSED unapproved; longform25/backpack
+description: "Backpack 10 lb Heavier Every Day" — hybrid film FINISHED 2026-12-13 (6:44 + 45-s Short), package YouTube_uzun_videolar/backpack; SFX synthetic
 metadata:
   type: project
 ---
-Next hybrid film (3D Blender sets + 2D cast). Script v1 in longform25/backpack/lines.py; owner paused it 2026-12-12 to fix youtuber first.
-**How to apply:** resume from longform25/backpack/NOTES.md; get script approval before voices/storyboard. Related: [[hybrid-2d3d-test]], [[youtuber-project]].
+Hybrid film (3D Blender sets + 2D cast), longform25/backpack. Finished 2026-12-13 02:45 after fixA1–6, fixB1–3 subagent QA rounds; final 6:44, -14.1 LUFS, Short with hook text + "WOULD YOU SURVIVE?" end card.
+SFX are synthetic placeholders: sfx_library empty, no ~/.config/freesound_key, Codex sandbox has no network.
+**How to apply:** if the owner gives a Freesound key, fetch real SFX (skill real-sfx) and rerun yaudio.py + assemble.py + short.py. Codex finish jobs: check short.py adds burned-in hook + CTA text (it forgot here). Related: [[hybrid-2d3d-test]], [[owner-away-autonomy]].

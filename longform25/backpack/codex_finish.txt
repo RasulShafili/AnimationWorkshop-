@@ -1,0 +1,23 @@
+JOB finish — film "backpack" ("What If Your Backpack Got 10 Pounds Heavier Every Day?"): final render, audio, short.
+Folder longform25/backpack (write). READ: longform25/youtuber (render.py, yaudio.py, assemble.py, short.py, verify_finish.py =
+the finish pipeline of the last film — copy + adapt), longform25/ifn, AGENTS.md, .claude/skills (story-longform, cartoon-longform
+finish/audio sections), sfx_library, NOTES.md. Do not edit ifn/*.py, vo/, vo16/, bsh_a.py/bsh_b.py shot content (only real bugs).
+RAM 7 GB: ONE render process at a time, no pools, threads = 1; no Blender needed (3D plates are cached in out3d/buildB — do not
+rerender them; if one is missing, render only that one with render_bplates.sh).
+
+1. Timeline: out/global.json MUST be mode "real" (Claude re-ran `../../tools/whisper-venv/bin/python timeline.py real`). Check
+   it; if it says fake, run that command again. Never run timeline.py fake in this job.
+2. Render all 13 chapters (c01–c13) at 1920x1080 30 fps from bcore.render_frame, resumable (skip existing nonzero frames,
+   chapter mp4s), with autoqa.watch + static_check on every frame; log fps and counts.
+3. Audio (yaudio.py adapted): voices from vo/ on the real timeline; real SFX from sfx_library (CC0) for the big beats (bus tilt,
+   piano thud, mud splash, crowd cheers, fire-truck pull, elevator cable snap + brakes, gym crack, floor crash into the kitchen,
+   garage night quiet, tire burst, railing smash, helicopter, crowd on the bank, axe chops, the big splash, silence beat, morning
+   birds); a calm, quiet ORIGINAL music bed under the middle only — NO synth music at the start or the end (cold open = voice +
+   SFX, ending = voice + room tone). Duck under voice. Master -14 LUFS integrated, true peak <= -1 dBTP.
+4. assemble → out/backpack_final.mp4 (H.264 high, yuv420p, AAC 192k), plus out/backpack_final.srt from the real word timings
+   (English, sentence-level). verify_finish adapted: duration, black/frozen frames, loudness, A/V sync on 3 dialogue lines;
+   contact sheet out/final_sheet.jpg (1 frame / 10 s, <= 1600 px wide).
+5. Short (short.py adapted): ~45 s 1080x1920 teaser = the c01 hook + the c11/c12 climax beats (cold open, no music at start), the
+   same audio rules, ends on the question; out/backpack_short.mp4 + out/short_text.txt (title + 3 hashtags).
+Report out/report_finish.txt (files, durations, LUFS, QA counts, doubts). Last step: touch out/.finish_done
+No posting.

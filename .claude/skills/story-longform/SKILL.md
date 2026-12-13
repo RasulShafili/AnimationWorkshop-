@@ -205,3 +205,8 @@ Full-body shots need ~4 m camera distance → rooms ~7 m deep; walkers move H_m 
 Render on Colab T4 (memory colab-render: ~1.4 s/frame at 1080p; upload with rclone `gdrive:colab3d`, owner clicks
 "Tümünü çalıştır"). Check 4 stills locally first (`blender -b -P scene.py -- still`): buried wall props, colliding props,
 characters cut by the frame, blown-out light.
+
+## Description rule (owner, 2026-12-12)
+YouTube description = 2–3 hook sentences + one "Would you…? Tell us in the comments." line + hashtags. NO chapters/timestamps
+(the niche channels don't use them; chapters let viewers skip the middle). Since 2026-12-12 long videos go to the new channel
+(planned @WhatIfVille), old whatif.lab_daily keeps Shorts only.

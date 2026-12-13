@@ -46,3 +46,9 @@ Audience (28 d): 97.6 % new viewers, 0 % regular, subscribers −72 (old pixel/3
 Age on Videos 35–44 53 % / 25–34 36 % but devices TV 28 % (co-view 1.48) + tablet 19 % → kids watching on parents' accounts.
 US 51 %. Old Shorts still bring the most new viewers (Speed x2 1.6K, Andromeda 1.5K, Mafia baby 1.3K, Molasses 1.2K, Gravity dunk 1.0K).
 Advice given: 1 video/day, 7–8 min, winner-type topics, a teaser Short per long video (owner decides; see [[no-shorts]]), end screens + playlist, recurring hero.
+
+Niche scan 2026-12-12 (yt-dlp, last 40 videos): IFNation 63k subs, 2 uploads/day, 18–20 min, median 326k (21k–2.2M within 1–3 days);
+Real Aside 13k subs, daily ~10 min, median 183k ("Reborn as X's baby" 1.1M); DOOMPERK 34k: "Infinite IQ in PRISON/ISLAND" 2M;
+IFopposite 9k: "Infinite IQ in Kindergarten" 610k; What If Effect 7k: "Born With Infinite IQ" 2.1M. Winning formulas: Infinite IQ in <place>,
+Reborn as <relation>'s baby, secret rich/crush, "every language". Ours: 32.7k subs (old Shorts audience), long videos median 107 views.
+Advice given: packaging + retention first, consider a clean long-form-only channel, series formula titles.

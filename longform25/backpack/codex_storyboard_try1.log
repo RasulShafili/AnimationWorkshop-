@@ -1,0 +1,3037 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.175.0
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a26a03-0e05-72f2-8e93-c71b71bf841c
+--------
+user
+JOB storyboard — film "What If Your Backpack Got 10 Pounds Heavier Every Day?" (folder longform25/backpack). Work ONLY inside
+longform25/backpack (READ allowed: longform25/ifn, longform25/money, longform25/youtuber, .claude/skills, AGENTS.md).
+Do not edit ifn/*.py (engine closed). Voices are being generated in backpack/vo + vo16 by another process — do not touch them.
+Another Codex job builds the 3D Blender sets (home + river bridge) in longform3d/hybrid/lib — do not touch that folder.
+
+READ FIRST: AGENTS.md (rules + owner error lists), .claude/skills/story-longform/SKILL.md §5b + "Acting library",
+backpack/lines.py (docstring = cast, world rules, number track, big images; the EMO line above each scene = what faces/bodies
+must act), youtuber/storyboard.py + youtuber/out/storyboard.jpg (the approved storyboard pattern), ifn/sets_kit.py.
+
+BUILD
+1. backpack/bcast.py: cast from the lines.py docstring with the ifn rig. BEN (12, BLUE hoodie — house hero, nobody else blue)
+   wearing THE BACKPACK: an old canvas hiking backpack (olive/khaki, leather patches, two shoulder straps over the hoodie, buckles,
+   side pockets), drawn as part of Ben (behind the body in front view, visible on the back in turns/side view, straps on the chest
+   in front view). It must look heavier over time: param `load` 0..1 → deeper strap dents, slightly bigger/fuller bag, Ben's body
+   a little broader and stronger (subtle, still a kid). Lily's small plastic STAR keychain (yellow) hangs from the bag strap.
+   LILY (7, red hoodie, two hair puffs), JAY (12, green hoodie, glasses ON the head at eye level, following the face turn),
+   MOM (teal cardigan, ponytail), DAD (grey sweater, builder), MR. COLE (old man, cane, flat cap, brown coat), TV HOST (gold
+   jacket), extras in neutral greys/browns. Test sheet out/cast_test.jpg (each character front + both turns + close-up, Ben at
+   load 0 / .5 / 1 incl. side view with the bag) BEFORE the storyboard.
+2. backpack/bsets.py: 2D sets in the IFNation look (bright, clean, FULL of props), reuse ifn/sets_kit where it fits
+   (main_street, studio, bedroom, kitchen, garage…): school hallway with lockers; school gym (wood floor that can show a long crack);
+   school field with 200-kid tug of war; neighbors' stairwell with a grand piano; school bus interior/exterior (bus can tilt);
+   TV studio with a giant scale + LIVE scoreboard + fire truck; mall top floor + glass elevator (sign MAX 2,500 LB); nurse office
+   with a scale; principal's office. Home (bedroom/bathroom/kitchen/garage) and the river bridge will be 3D later — for the
+   storyboard draw them in 2D (sets_kit / simple versions) so the story can be approved now.
+   In-world number only (no captions): bathroom scale dial, nurse scale, TV scoreboard, elevator sign, news lower-third.
+3. backpack/storyboard.py → out/storyboard.jpg: ONE keyframe per scene (c01–c13), the strongest moment of the scene, real camera
+   choice per panel (camera.py), emotions as the EMO line says, speech bubble where the panel has dialogue, the weight number
+   visible in the world where it matters. Sheet ~1600 px wide, scene id + one-line caption under each.
+4. Self-check (owner error lists): real scale (bus, piano, elevator, doors vs kids), sitters ON real seats, nothing floating,
+   hands touch what they hold (rope, piano, axe, cane), the backpack attached to Ben in every view, no empty backgrounds, light blur
+   only, elbows right on both facings, no hands low together in front, glasses correct, no real logos/people.
+5. Report out/report_storyboard.txt (files, choices, doubts). Last step: touch out/.storyboard_done
+No shots, no render, no audio, no posting.
+
+codex
+I’ll read the cast brief, acting notes, and approved storyboard first. Then I’ll build and inspect the cast sheet before assembling the 13 panels.
+exec
+/bin/bash -lc "ls longform25/backpack; cat AGENTS.md; rg -n '5b|Acting library' .claude/skills/story-longform/SKILL.md; cat longform25/backpack/lines.py; cat longform25/youtuber/storyboard.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+NOTES.md
+__pycache__
+codex_sets3d.txt
+codex_sets3d_try1.log
+codex_storyboard.txt
+codex_storyboard_try1.log
+lines.py
+out
+out3d
+run_job.sh
+run_s3.out
+run_sb.out
+vo
+vo16
+# AGENTS.md — rules for Codex in this workspace
+
+You are a helper. Claude Code is the lead on every video: it writes the story, decides the look and checks your
+work before the owner sees it. Do only the task you are given, and stay inside the folder it names.
+
+## Channel and format
+- Channel `whatif.lab_daily`. Everything shown on screen is in English.
+- The only format is a long 16:9 YouTube story video, "What If You…?", in the IFNation look. The full spec is in
+  `.claude/skills/story-longform/SKILL.md`. Pipeline, QA and the owner's error lists are in
+  `.claude/skills/cartoon-longform/SKILL.md`. Read the parts that matter for your task.
+- Drawing engine: `longform25/ifn/ifnlib.py` (characters, bubbles, power disc). Lean film engine: copy
+  `longform25/grandma/gcore.py` + `gprops.py`.
+
+## Look rules you must keep
+- Characters: glossy black ball head, face drawn in white, pink blush, hoodie, navy trousers, white sneakers.
+  The hero always wears the BLUE hoodie, and nobody else wears blue. Skin tones are mixed, never near-black.
+- ifnlib arm signs: to raise or point an arm outward, `la` upper is NEGATIVE and `ra` upper is POSITIVE.
+- Anyone who is sitting needs a real chair or bed under them. Nothing floats. No limbs drawn twice.
+  Real-world scale. No empty backgrounds.
+- No captions, stat panels or title cards. All text lives inside the world (speech bubbles, screens, paper, signs).
+- The camera always moves slightly (push-in 2–4 %/s or a lateral drift).
+
+## Working rules
+- Never edit another film's folder, `memory/`, `.claude/`, or files you were not told to change.
+- Never publish, post, push to git or delete renders.
+- Keep command output short (`| tail -20`, `ffmpeg -v error`).
+- When you finish, report in plain text: the files you changed or created, the commands you ran, what you checked
+  yourself, and anything you are unsure about. Do not claim something works unless you ran it.
+
+## Owner error list (2026-12-10) — check before finishing any cast/shot job
+- GLASSES: sit ON the black head ball at eye level, a lens ring around each eye, bridge between them, arms to the head sides;
+  they follow the face turn (eyes slide → glasses slide with them), scale with the head, never float, offset or hide the pupils.
+  Check every glasses wearer in a close-up AND a wide.
+- ANIMAL TAILS (and ears/legs): attached to the body, move with it, never detached, floating or drawn through the body.
+
+- POSES: never both hands together low in front of the body (groin height), least of all moving — reads obscene (owner 2026-12-10). Shy = hands at chest. autoqa HANDS_LOW must be clean.
+- ELBOWS (owner 2026-12-11): check every arm pose on BOTH facings (d=+1 and d=-1) large; never an elbow bent forward
+  (toward the face) or pointing up with the hand below the head. autoqa ELBOW must be clean. Don't pass `elbow=` unless
+  auto is visibly wrong — the rig drops forward-bending explicit signs anyway.
+76:## 5b. Engine modules (sprint 2026-12-10 — engine CLOSED after this, bugs only)
+183:## Acting library (engine sprint 2026-12-10) — use it for EVERY character pose
+"""What If Your Backpack Got 10 Pounds Heavier Every Day? — IFNation house format (story-longform), HYBRID look
+(3D Blender sets + 2D IFN cast billboards, longform3d/hybrid). Script v1, 2026-12-12.
+Topic picked by the owner from the 2026-12-12 outlier scan ("1,000-Pound Weights for 10 Years" 7.3M / 100x,
+"Backpack Got 1 Pound Heavier Every Day" 233k / 38x). Our own angle: a kid, a backpack that won't come off, a family heart.
+RULES OF THE WORLD (never explained on screen):
+ 1. Day 1: an old backpack appears on your back. The buckles won't open. Nobody else can lift it.
+ 2. Every midnight it gets exactly 10 pounds heavier. Your body gets just strong enough to carry it.
+ 3. Nobody ever tries to CUT the straps — until the climax.
+THE NUMBER (in-world only, never a caption): bathroom scale every morning, school nurse scale, gym scale, TV scoreboard,
+truck scale. Day 1 = 10 lb · Day 30 = 300 · Day 100 = 1,000 · Day 180 = 1,800 · Day 250 = 2,500 · Day 365 = 3,650.
+Cast: YOU = BEN (12, BLUE hoodie — house hero, nobody else wears blue), LILY (7, little sister, red hoodie, two puffs,
+gives you a small plastic STAR keychain), JAY (12, best friend, green hoodie, glasses, science nerd, knows facts),
+MOM (teal cardigan), DAD (grey sweater, builder; the house is the one Grandpa built), MR. COLE (old man in the elevator, cane),
+TV HOST (gold jacket), crowds, firefighters.
+Heart object: Lily's star keychain clipped on the bag (c02 → c04 → c10 → c12 → c13).
+Big images (new set every 60–90 s): bedroom + bathroom scale; school street + bus that tilts; stairs + piano;
+tug of war vs 200 kids; TV studio + fire truck pull; mall glass elevator; cracked gym floor; bedroom floor crashing into
+the kitchen; garage at night; old river bridge + tilting school bus + fire axe; morning bathroom (mirror of c02).
+L = [(chapter, id, speaker, text)]"""
+L = [
+# c01 HOOK — EMO: panic, tension. Day 365. Old river bridge cracking, a yellow school bus hanging over the edge, Lily inside,
+# you on the bus's back bumper, a 3,650-lb backpack, Jay running with a red fire axe.
+("c01", "c01_n1", "N", "Your backpack weighs as much as a car. You're sitting on the back of a school bus that's hanging off a bridge."),
+("c01", "c01_n2", "N", "The only thing keeping it from falling into the river is you. And the heaviest backpack in the world. Your little sister is still inside."),
+("c01", "c01_n3", "N", "Your best friend is running at you with an axe. And you're the one who told him to do it. A year ago, this backpack weighed ten pounds."),
+# c02 DAY 1 — EMO: confusion, comedy. Your bedroom morning, an old canvas backpack on your back, buckles won't open, bathroom scale.
+("c02", "c02_n1", "N", "Your name is Ben. You're twelve. One morning you wake up, and there's an old backpack on your back. You didn't put it there."),
+("c02", "c02_n2", "N", "The buckles won't open. Dad tries pliers. Mom tries butter. Your little sister Lily clips a plastic star on it."),
+("c02", "c02_lily1", "LILY", "For good luck."),
+("c02", "c02_dad1", "DAD", "Okay. Nobody panic. It's just a backpack."),
+("c02", "c02_n3", "N", "You step on the bathroom scale. The backpack weighs ten pounds. The next morning, twenty. The morning after that, thirty."),
+# c03 AT FIRST — EMO: fun, jokes. School hallway, nurse's office, lunchroom, PE class.
+("c03", "c03_n1", "N", "At first, it's amazing. Doctors say a kid's backpack should weigh less than fifteen percent of his body. By day five, yours is already illegal."),
+("c03", "c03_n2", "N", "But your body is weird. Every night, your muscles grow back a little thicker. Just enough. In PE, you climb the rope in four seconds. The coach checks his stopwatch twice."),
+("c03", "c03_n3", "N", "Your best friend Jay tries to lift the backpack. He can't even move it. He lies on the floor for a while."),
+("c03", "c03_jay1", "JAY", "I'm fine. I live here now."),
+# c04 DAY 30 — EMO: warmth, comedy. Morning street, school bus tilting when you step in, walking to school with Lily on your shoulders.
+("c04", "c04_n1", "N", "On day thirty, it's three hundred pounds. You step onto the school bus, and the whole bus leans to one side. The driver points at the door."),
+("c04", "c04_n2", "N", "So you walk. Every morning, you carry Lily to school on top of your backpack. She calls it the throne. She waves at people like a queen."),
+("c04", "c04_lily2", "LILY", "Faster, horse! The queen is late!"),
+("c04", "c04_n3", "N", "Your bed starts to creak. You sleep on the floor. Jay looks at your arms."),
+("c04", "c04_jay2", "JAY", "Cool. But I like being normal."),
+# c05 DAY 100 — EMO: triumph, crowd joy. Neighbor's stairs + grand piano; school field tug of war, you vs 200 kids.
+("c05", "c05_n1", "N", "Day one hundred. A thousand pounds. That's about what a grand piano weighs. The new neighbors need theirs on the third floor. You carry it up. On top of the backpack."),
+("c05", "c05_n2", "N", "At field day, it's you against the entire school in tug of war. Two hundred kids. You don't even pull. You just sit down. Two hundred kids slide across the grass into the mud."),
+("c05", "c05_n2b", "N", "The principal gives you a medal. It's the first time anyone has ever been happy to see you sit down."),
+("c05", "c05_n3", "N", "Somebody films it. Ten million views by dinner. The internet calls you Backpack Boy."),
+# c06 THEN BIGGER — EMO: glamour, excitement. TV studio, live audience 500, LIVE scoreboard; pulling a fire truck; signing posters.
+("c06", "c06_n1", "N", "Then it gets bigger. A TV show flies you to the city. Five hundred people in the audience. A scale the size of a car."),
+("c06", "c06_host1", "HOST", "Fifteen hundred pounds! On a twelve year old! Is he even human?"),
+("c06", "c06_n2", "N", "You pull a fire truck across the stage with one rope. The audience screams your name. A sneaker company sends you a check with five zeros. Mom cries. Dad frames it."),
+("c06", "c06_dad2", "DAD", "That's my boy! Backpack Boy!"),
+("c06", "c06_n3", "N", "But you're so busy, you stop carrying Lily to school. She walks next to you now, holding the star on your strap."),
+# c07 THE TURN — EMO: pride, then horror. Day 180, mall glass elevator, sign MAX 2,500 LB, fans pile in, cable snaps, brakes.
+("c07", "c07_n1", "N", "Not everybody is happy that your backpack keeps getting heavier. Day one eighty. You're signing posters at the mall, on the top floor."),
+("c07", "c07_n2", "N", "There's a glass elevator. A sign says, maximum twenty five hundred pounds. Your backpack is eighteen hundred. Twelve fans squeeze in with you. You do the math. You get in anyway."),
+("c07", "c07_cole1", "COLE", "Room for one more, son?"),
+("c07", "c07_ben0", "BEN", "Sure. Get in."),
+("c07", "c07_n3", "N", "The cable snaps. The elevator falls two floors before the safety brakes catch it. Elevators have had those brakes for a hundred and seventy years. They still can't stop everything. An old man, Mr. Cole, breaks his wrist."),
+# c08 COST WAVE 1 — EMO: guilt, then lying. News lower third, school gym, floor cracking under you, principal's office, Jay suspended.
+("c08", "c08_n1", "N", "The news asks how much the backpack weighs. You lie. You say twelve hundred."),
+("c08", "c08_n2", "N", "Two weeks later, the school gym floor cracks under you in a long line. The principal wants to know why. Jay had a science project on that floor. A box of baking soda volcanoes."),
+("c08", "c08_ben1", "BEN", "It was Jay's volcano."),
+("c08", "c08_jay4", "JAY", "Ben. Tell them. Please."),
+("c08", "c08_n2b", "N", "You look at the floor. The crack runs right under your feet."),
+("c08", "c08_n3", "N", "Jay gets suspended for a week. When he comes back, he sits at a different table."),
+# c09 COST WAVE 2 — EMO: shock, shame. Day 250, your bedroom at night, the floor gives way, you crash into the kitchen; garage.
+("c09", "c09_n1", "N", "Day two fifty. Twenty five hundred pounds. At three in the morning, your bedroom floor gives up. You fall straight into the kitchen. On top of the table Grandpa built."),
+("c09", "c09_n2", "N", "Dad stands in the dust in his pajamas. He doesn't yell. He just picks up a piece of the table."),
+("c09", "c09_dad3", "DAD", "Grandpa built this with his own hands. You knew it was too heavy."),
+("c09", "c09_n3", "N", "The sneaker money goes to fixing the house. You sleep in the garage now, on the concrete. It's the only floor that holds you."),
+# c10 LOW POINT — EMO: loneliness. Garage at night, one bulb, a cupcake with one candle, phone with zero new messages; the star.
+("c10", "c10_n1", "N", "On your thirteenth birthday, the TV show sends a text. Sorry. Old news. Jay doesn't text at all."),
+("c10", "c10_n2", "N", "You sit in the garage with one cupcake and one candle. You can lift a car. But you can't lift the garage door without waking everybody up."),
+("c10", "c10_n2b", "N", "Through the wall, you hear Lily ask Mom if Ben is still Backpack Boy. Mom doesn't answer."),
+("c10", "c10_n3", "N", "You look at the plastic star on your strap. Lily doesn't ask for the throne anymore. Nobody asks you for anything anymore."),
+# c11 CLIMAX — EMO: danger, courage. Day 365, field trip, old river bridge, bus breaks the railing, front hangs over the water,
+# 20 kids inside incl. Lily, crowd of 300 on the bank, news helicopter LIVE, fire trucks 20 minutes away.
+("c11", "c11_n1", "N", "Day three sixty five. Lily's class goes on a field trip. You walk behind the bus, like always. On the old river bridge, a tire bursts."),
+("c11", "c11_n2", "N", "The bus smashes through the railing. The front wheels hang over the river. Twenty kids inside. Lily is in the back window, holding her star sticker against the glass."),
+("c11", "c11_n3", "N", "The fire trucks are twenty minutes away. Three hundred people on the riverbank. A news helicopter, live. The bus tips a little more."),
+("c11", "c11_n4", "N", "You weigh more than a car now. If you step on the bridge, it might break. Then Jay is next to you. Out of breath."),
+("c11", "c11_jay3", "JAY", "Bridges are strongest over the pillars! Walk on the pillars!"),
+("c11", "c11_ben3", "BEN", "I'm too heavy, Jay."),
+("c11", "c11_jay3b", "JAY", "Then be heavy in the right place."),
+("c11", "c11_n5", "N", "You walk on the pillars. The bridge groans. You sit on the back bumper of the bus, and the back of the bus slams down. The front lifts out of the air."),
+("c11", "c11_n6", "N", "Kids climb out over your shoulders, one by one. Nineteen. Lily is last. You grab her. And then the bridge under the bus cracks. The bus slides. The strap of your backpack is caught on the bumper. It's taking you with it."),
+# c12 DECISION — EMO: sacrifice. Fire axe, Jay swings, straps cut, the backpack + empty bus fall into the river, splash, silence.
+("c12", "c12_n1", "N", "Nobody ever tried to cut the straps. Because without the backpack, you're just a kid again."),
+("c12", "c12_ben2", "BEN", "Jay. Cut the straps."),
+("c12", "c12_n2", "N", "Jay swings the axe. One strap. Two. The empty bus and the heaviest backpack in the world go over the edge together. The splash is taller than the bridge."),
+("c12", "c12_n2b", "N", "For one second, everything is quiet. Three hundred people. A helicopter. And nobody says a word."),
+("c12", "c12_n3", "N", "You fall backward with Lily on your chest. The star keychain is in her fist. She pulled it off just in time."),
+# c13 RESOLUTION + MIRROR — EMO: relief, warmth. Hospital visit, school lunch table, house rebuilt, morning bathroom scale.
+("c13", "c13_n1", "N", "Now, your muscles start shrinking after a couple of weeks without the weight. You don't mind. You visit Mr. Cole and carry his groceries. Normal groceries."),
+("c13", "c13_n2", "N", "You tell the principal the truth about the gym. Jay sits at your table again. He brings two volcanoes."),
+("c13", "c13_n3", "N", "You and Dad build a new kitchen table. It's a little crooked. Dad says Grandpa's was too."),
+("c13", "c13_n4", "N", "On Monday, you step on the bathroom scale. Just you. Lily clips her star on your new school bag. It weighs nothing. You carry her to school anyway."),
+("c13", "c13_lily3", "LILY", "The throne is back!"),
+("c13", "c13_n5", "N", "So would you want a backpack that got ten pounds heavier every day?"),
+]
+
+if __name__ == "__main__":
+    import re
+    w = sum(len(re.findall(r"[\w']+", t)) for *_, t in L)
+    d = sum(len(re.findall(r"[\w']+", t)) for _, _, s, t in L if s != "N")
+    print(f"{len(L)} lines, {w} words, dialogue {d} ({100*d/w:.0f} %), ~{w/170:.1f} min at real pace")
+
+VOICES = {"N": dict(ref="narrator.wav", exag=.6), "BEN": dict(ref="max.wav", exag=.65), "JAY": dict(ref="kai.wav", exag=.6),
+          "LILY": dict(ref="lily.wav", exag=.7, fx="kid"), "DAD": dict(ref="doctor.wav", exag=.6),
+          "HOST": dict(ref="host.wav", exag=.8), "COLE": dict(ref="principal.wav", exag=.55, fx="old")}
+LINE_TEMPO = {}
+"""One staged keyframe per chapter. Run with python3 -B storyboard.py."""
+import math
+
+import cairo
+from PIL import Image, ImageDraw, ImageFont
+
+from ycast import A, HERE, HEIGHT, I, K, draw, lying, relaxed
+import autoqa as QA
+import camera as CM
+from lines import L
+import ysets as S
+from ysets import box, label, line, oval, poly
+
+F = S.FLOOR
+T = S.TOP
+DIALOGUE = {key: words for _, key, speaker, words in L if speaker != "N"}
+
+
+def actor(c, who, x, floor, pose, **options):
+    return draw(c, who, x, floor, pose, **options)
+
+
+def reach(pose, who, x, floor, **targets):
+    return A.merge(pose, reach={side: A.to_reach(x, floor, HEIGHT[who], target)
+                                for side, target in targets.items()})
+
+
+def seated(c, who, x, top, floor, pose):
+    return actor(c, who, x, floor, K.seated_pose((x, top), floor, HEIGHT[who], pose))
+
+
+def bubble(c, key, rig, x, y):
+    hx, hy, r = rig["head"]
+    tail = c.user_to_device(hx + (.77*r if x > hx else -.77*r), hy+r*.62)
+    c.save()
+    c.identity_matrix()
+    words = DIALOGUE[key]
+    I.bubble(c, words, len(words.split()), x, y, tail, 5, size=50, maxw=750)
+    c.restore()
+
+
+def vlog(c, x, y, on=True):
+    box(c,x-23,y-35,100,53,"362b44",9)
+    box(c,x-39,y-29,23,35,"55405e",5)
+    box(c,x+8,y-29,58,28,"1b1728",4)
+    oval(c,x+20,y-15,4,4,"ff4165" if on else "615a6a")
+    label(c,"REC" if on else "OFF",x+44,y-10,13,
+          "fff2ef" if on else "c8c1cf")
+    oval(c,x+10,y-38,18,8,"665a70")
+
+
+def baby_pose(d=0, emo="smile"):
+    return A.merge(relaxed(d, emo), reach={"l": (-.23,-.14), "r": (.23,-.14)})
+
+
+def pointing_baby(d):
+    near, far = ("l", "r") if d < 0 else ("r", "l")
+    return A.merge(baby_pose(d), reach={near: (d*.37,-.32), far: (-d*.20,-.16)})
+
+
+def chest_carrier(c, x, floor, dad_pose, baby_pose):
+    rig = actor(c,"DAD",x,floor,dad_pose)
+    for side in (-1, 1):
+        line(c, ((x+side*40,floor-265),(x+side*39,floor-227),
+                 (x+side*25,floor-161)), "41304a", 15)
+        line(c, ((x+side*40,floor-264),(x+side*39,floor-227),
+                 (x+side*25,floor-161)), "b48b9a", 8)
+    actor(c,"LEO",x+3,floor-136,baby_pose,mode="sit")
+    c.move_to(x-35,floor-183)
+    c.curve_to(x-13,floor-168,x+17,floor-169,x+38,floor-183)
+    c.curve_to(x+34,floor-141,x+19,floor-153,x+12,floor-146)
+    c.curve_to(x-10,floor-137,x-32,floor-151,x-35,floor-183)
+    c.close_path()
+    I.fill_line(c, I.C("956e87"), 3, I.C("4a364d"))
+    return rig
+
+
+def c01(c):
+    S.maze(c, True)
+    dad = reach(A.merge(A.recoil(1), emo="scared"),"DAD",900,T,r=(1017,T-180))
+    chest_carrier(c,900,T,dad,baby_pose(0, "scared"))
+    actor(c,"MIA",1285,T-13,A.recoil(-1))
+    vlog(c,1490,T-102)
+    box(c,1485,T-94,11,94,"534561",4)
+
+
+def c02(c):
+    S.editing(c)
+    rig = seated(c,"SAM",1130,1002,F,A.merge(A.slump(1),look=(.8,.3)))
+    bubble(c,"c02_sam1",rig,620,365)
+
+
+def c03(c):
+    S.delivery(c)
+    S.bassinet(c, 1115, 977)
+    lying(c, "LEO", 1294, 962, 138, A.merge(relaxed(emo="scared"), look=(0,-.7)))
+    S.bassinet(c, 1115, 977, front=True)
+    dad = A.merge(relaxed(-1, "smile"), lean=-.35, look=(-.85,.5))
+    rig = actor(c, "DAD", 1540, F, A.merge(dad, reach={"r": (-.26,-.50)}),
+                scale=1.15)
+    vlog(c, *rig["hands"]["r"])
+    bubble(c,"c03_dad1",rig,1500,115)
+
+
+def c04(c):
+    S.beds(c)
+    dad = A.merge(relaxed(1, "smile"), reach={"r": (.22,-.51)})
+    rig = actor(c, "DAD", 815, F, dad)
+    vlog(c, *rig["hands"]["r"])
+    actor(c, "LEO", 1149, 1032,
+          A.merge(baby_pose(1), look=(.95,0), blink=0), mode="sit")
+
+
+def c05(c):
+    S.mall(c)
+    rig = chest_carrier(c,1188,F,A.cheer(.1,1),pointing_baby(-1))
+    bubble(c,"c05_dad3",rig,497,279)
+    vlog(c,1060,905)
+    box(c,1053,911,14,189,"594965",4)
+    box(c,843,1077,206,45,"52526f",5)
+    label(c,"99 FOUND",946,1108,26)
+
+
+def c06(c):
+    S.track(c)
+    S.kart(c,997,1060,"dc639e",wide=True)
+    S.kart(c,1465,1080,"f79457")
+    seated(c,"DAD",1045,961,1030,reach(relaxed(1),"DAD",1045,1030,r=(1093,896)))
+    seated(c,"MOM",922,967,1030,A.merge(relaxed(1, "laugh"), reach={"l": (-.16,-.36), "r": (.28,-.61)}))
+    actor(c,"LEO",1083,943,baby_pose(1, "scared"),mode="sit")
+    rocco = seated(c,"ROCCO",1465,981,1050,reach(A.merge(A.talk(.2,-1),emo="shock"),"ROCCO",1465,1050,r=(1547,915)))
+    S.kart(c,997,1060,"dc639e",True,wide=True)
+    S.kart(c,1465,1080,"f79457",True)
+    mia = actor(c,"MIA",1746,1170,A.merge(A.offer(-1),emo="sad"))
+    vlog(c,*mia["hands"]["l"])
+    bubble(c,"c06_rocco1",rocco,1480,315)
+    hx,hy,r = rocco["head"]
+    impact = (hx-r*.55,hy-r*.71)
+    x,y = impact
+    poly(c, ((x-28,y+6),(x-13,y-7),(x-39,y-25),(x-7,y-20),
+             (x+1,y-46),(x+13,y-16),(x+42,y-28),(x+25,y-5),
+             (x+47,y+13),(x+18,y+11),(x+12,y+32),(x-3,y+13)),
+         "9adbea")
+    for dx,dy in ((-54,-22),(-41,-46),(-20,-64),(27,-47),(51,-23),(39,36),(25,58)):
+        line(c, ((x+dx*.86,y+dy*.86),(x+dx,y+dy)), "c4f2fa", 5)
+    for dx,dy in ((-24,-8),(-11,-21),(19,-11)):
+        line(c, ((x+dx-7,y+dy+5),(x+dx,y+dy),(x+dx+6,y+dy+3)), "e975ac", 5)
+    # The torn pink skin and tied neck remain visible through the splash.
+    poly(c, ((x-55,y-14),(x-38,y-21),(x-27,y-15),(x-38,y-12),
+             (x-35,y-5),(x-50,y-7),(x-60,y+1),(x-58,y-7)), "ee78ac")
+    for dx,dy in ((-25,69),(-14,81),(24,63)):
+        oval(c,x+dx,y+dy,4,8,"8ecfe5")
+
+
+def c07(c):
+    S.nursery(c)
+    rig = seated(c,"MIA",1035,1008,F,A.merge(A.hug_self(.1,1,"sad"),hold="book",look=(.9,.2)))
+    S.comic(c,1040,930,.53)
+    actor(c,"LEO",1315,991,A.merge(baby_pose(-1, "sad"),look=(-.9,-.4)),mode="sit")
+    S.crib_rail(c)
+    bubble(c,"c07_mia2",rig,560,286)
+
+
+def c08(c):
+    S.castle(c)
+    S.comic(c,1132,894,.94)
+    for y in (819,966):
+        box(c,1104,y,56,17,"e3b997",2)
+    actor(c,"LEO",1114,1094,A.merge(A.fists_clenched(.1,1),emo="angry"),mode="crawl")
+    box(c,1497,1001,15,94,"59425b",3)
+    box(c,1864,1001,15,94,"59425b",3)
+    box(c,1498,858,389,154,"342944",13)
+    for i,words in enumerate(("Who drew this?","More Super Leo!","Mia made it!")):
+        label(c,words,1693,893+i*43,27,("f2d5ee","b6e6d3","f6dc99")[i])
+
+
+def c09(c):
+    S.laundry(c)
+    mom = seated(c,"MOM",1275,1007,F,A.merge(relaxed(-1, "sad"), look=(-.5,.65), reach={"l": (-.21,-.22)}))
+    x,y = mom["hands"]["l"]
+    box(c,x-18,y-42,37,61,"4f415a",7)
+    box(c,x-14,y-37,29,44,"c4aecb",4)
+    rig = actor(c,"TOM",1568,F,A.merge(A.talk(.2,-1),hold="book",emo="neutral"))
+    bubble(c,"c09_tom1",rig,1350,160)
+
+
+def c10(c):
+    S.kitchen(c)
+    poly(c,((995,882),(1301,882),(1360,959),(970,959)),"fff0d6")
+    label(c,"THE MAZE   /   PAGE 4",1162,914,23,"53425b")
+    label(c,"MIA: TRAPDOOR. REAL TEARS.",1162,946,19,"a5465c")
+    actor(c,"LEO",930,964,A.merge(baby_pose(1, "scared"),look=(1,.75)),mode="sit")
+
+
+def c11(c):
+    S.maze(c)
+    box(c,1690,541,122,265,"817193",4)
+    for y in range(563,797,34):
+        line(c,((1711,y),(1790,y)),"bea8c2",8)
+    chest_carrier(c,1141,1098,A.merge(I.run(.16,facing=1),emo="shock"),
+                  pointing_baby(1))
+    actor(c,"MIA",1435,1115,A.merge(I.run(.28,facing=1),emo="laugh"))
+    actor(c,"ROCCO",800,936,A.merge(A.recoil(1),emo="scared"),scale=.75)
+    box(c,782,962,226,64,"75bad0",6)
+
+
+def c12(c):
+    S.maze(c,True)
+    crouch = A.crouch(1, "sad", hands={"l": (-.15,-.30), "r": (.20,-.26)})
+    dad = actor(c,"DAD",1110,T,A.merge(crouch,look=(.85,.9)))
+    x,y = dad["hands"]["l"]
+    box(c,x-56,y-14,59,73,"fff0d6",4)
+    mia = actor(c,"MIA",1380,T,A.merge(relaxed(-1, "sad"),
+                reach={"l": (-.16,-.47), "r": (.05,-.47)}))
+    x,y = mia["hands"]["l"]
+    S.comic(c,x+15,y-4,.40)
+    steps = A.merge(relaxed(1,"scared"), reach={"l": (-.27,-.43), "r": (.25,-.43)})
+    rig = actor(c,"LEO",1230,T,steps,mode="wobble")
+    x,y = rig["hands"]["r"]
+    line(c,((x-6,y+17),(x+9,y-15)),"4c3952",8)
+    oval(c,x+11,y-19,10,12,"5c4d67")
+    vlog(c,1505,T-105,False)
+    box(c,1510,T-94,11,94,"534561",4)
+    bubble(c,"c12_leo1",rig,1090,460)
+
+
+def c13(c):
+    S.park(c)
+    seated(c,"DAD",988,1011,F,A.merge(A.hug_self(.1,1,"laugh"),look=(1,.1)))
+    seated(c,"MOM",1295,1011,F,A.merge(A.talk(.1,-1),emo="smile",hold="phone"))
+    rig = seated(c,"MIA",1136,1011,F,A.merge(A.talk(.1,1),emo="smile",hold="book"))
+    S.comic(c,1140,964,.53)
+    actor(c,"LEO",1215,1100,relaxed(-1, "smile"),mode="wobble")
+    bubble(c,"c13_mia3",rig,820,210)
+
+
+PANELS = [
+    ("c01","Dad's finger hovers over the trapdoor button.", c01, CM.cam(1190,690,1.04)),
+    ("c02","Sam lets Mom's call wait at 2 a.m.", c02, CM.cam(1225,819,1.66)),
+    ("c03","Leo wakes up in the middle of a vlog.", c03, CM.cam(1185,800,1.75)),
+    ("c04","Leo outlasts the last adult.", c04, CM.cam(1210,715,1.32)),
+    ("c05","Leo points out the mall's last hiding spots.", c05, CM.cam(1210,798,1.46)),
+    ("c06","A water balloon catches Rocco at the turn.", c06, CM.cam(1250,815,1.42)),
+    ("c07","Mia tells Leo how it feels to be left out.", c07, CM.cam(1292,863,1.83)),
+    ("c08","Leo puts Mia's comic on the castle gate.", c08, CM.cam(1325,861,1.61)),
+    ("c09","Tom calls Jenna back to set.", c09, CM.cam(1340,850,1.63)),
+    ("c10","Leo reads what Dad plans to do to Mia.", c10, CM.cam(1210,892,2.03)),
+    ("c11","Leo guides Dad through the stadium maze.", c11, CM.cam(1230,708,1.15)),
+    ("c12","Leo says his first word. Dad switches off REC.", c12, CM.cam(1200,595,1.78)),
+    ("c13","Mia asks Leo to be in her next comic.", c13, CM.cam(1280,876,1.64)),
+]
+
+
+def sheet():
+    QA.watch(I, heights=HEIGHT)
+    width, height, gap = 512, 288, 12
+    result = Image.new("RGB", (3*width+4*gap, 44+math.ceil(len(PANELS)/3)*334), "#211d2b")
+    labels = ImageDraw.Draw(result)
+    font = ImageFont.truetype("DejaVuSans-Bold.ttf",17)
+    labels.text((gap,12), "WHAT IF YOU WERE REBORN AS A FAMOUS YOUTUBER'S BABY?", font=font)
+    caption_font = ImageFont.truetype("DejaVuSans-Bold.ttf",15)
+    failures = []
+    for i,(sid, caption, scene, camera) in enumerate(PANELS):
+        sf = I.surf(CM.OW,CM.OH)
+        c = cairo.Context(sf)
+        CM.apply(c,camera)
+        QA.begin(sid,wide=sid in {"c01","c04","c08","c10","c11"})
+        scene(c)
+        issues = QA.end()
+        if issues:
+            failures.extend((sid, code, detail) for code, detail in issues)
+        row,col = divmod(i,3)
+        x,y = gap+col*(width+gap),44+row*334
+        result.paste(I.to_pil(sf).convert("RGB").resize((width,height),Image.Resampling.LANCZOS),(x,y))
+        labels.text((x+3,y+height+8), f"{sid}  {caption}",font=caption_font)
+    result.save(HERE/"out/storyboard.jpg",quality=94)
+    for sid, code, detail in failures:
+        print(sid, code, detail)
+    print("Storyboard",result.size,len(PANELS),"panels",f"— {len(failures)} autoqa issues")
+    return not failures
+
+
+if __name__ == "__main__":
+    raise SystemExit(0 if sheet() else 1)
+
+exec
+/bin/bash -lc "sed -n '76,105p;183,245p' .claude/skills/story-longform/SKILL.md
+rg -n '"'^(def|class) |''^[A-Z]+ ?='"' longform25/ifn/{sets_kit,ifnlib,acting,camera,blocking,autoqa}.py
+head -160 longform25/youtuber/ycast.py
+ls longform25/backpack/out" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## 5b. Engine modules (sprint 2026-12-10 — engine CLOSED after this, bugs only)
+All in `longform25/ifn/`; every film imports these, never rebuilds sets/camera per film.
+- `acting.py` — 30 poses (talk, shout, plead, offer, kneel, kneel_cry, dig, hammer_overhead, cower, cheer…) + contact
+  helpers (hug_pair, hold_hands, grab_collar, hand_on_shoulder). Merge with face params via `A.merge`.
+- `sets_kit.py` — 12 sets × day/dusk/night in a 2400×1350 world: kitchen, bedroom, bakery(+lemonade), bank, bike_shop,
+  grocery_checkout, main_street, warehouse(pile=0..1), garage(pig), studio, car_interior, car_exterior. `bake(name,tod)`
+  cached image; `MARKS[name]` = floor_y, stand spots, seats (+ seat_floors), table/counter tops, hand props, door;
+  `seated_pose(seat, floor, Hs, pose)` puts a sitter ON the seat; `pile_crest(amount)` = top of the penny pile.
+  Place people ONLY from MARKS (no guessed y). New places: add them to the kit, not to the film.
+- `camera.py` — grammar in its docstring (shot sizes, look room, eyes on upper third, 180° rule, every shot moves).
+  `frame(x,floor,Hs,size,face)`, `frame_head(head,Hs,size)` for sitting/kneeling people (use the rig's real head),
+  `two_shot(xa,xb,floor,Ha,Hb=…)` (frames the taller), `ots`, `insert`, moves `push/pull/shake/handheld/lerp_cam`,
+  `render_shot(set_img, cam, draw_cast, size, fg)` with depth blur + blurred OTS foreground.
+- `emotion.py` — `arc(t, [(t,emo,{…}),…])`: emotions never snap (cover blink + head beat, shock take squash, cry shake,
+  laughcry bounce); `blink_track` idle blinks; `held(c,ch,r,"r","hammer",Hs,angle)` props gripped in the mitten:
+  hammer, cash, bill, coin, cup, necklace, notice, jar, bell, calculator, phone_flat (×1.35 readability scale).
+  Forced/brave smile = smile with mouth 0 (talking with mouth>0 on "smile" reads as surprise).
+- `autoqa.py` — `watch(ifnlib, shotmodule, heights=HT)`, `begin(label, wide, allow_touch)` … `end()` → HEAD_CUT,
+  FACE_CLASH, BUBBLE_FACE, BUBBLE_OUT, SUBJECT_LOST, TINY_CAST, DEPTH_SCALE; `static_check(frames,fps)` for the
+  motion-every-second rule. Run it on EVERY rendered frame of a film; fix all hits before any visual QA.
+  HANDS_LOW: never both hands together low in front of the body (groin height), least of all moving — owner
+  2026-12-10: it reads obscene. Shy/nervous = hands at chest; shame = hands at belly, still.
+  ARMS (rig fix 2026-12-10, owner: arms_crossed/clap/nervous looked broken, hand 'behind the back'): the rig now
+  picks the elbow itself (hand below shoulder → elbow hangs low; above → elbow out); a far-side hand ON the torso
+  (|x| ≤ .14 Hs) is drawn in front; raised-over-head arms use pose flag `arms_back` so they don't cover the face.
+  Only pass `elbow=` when auto is wrong. Check new poses LARGE (380 px) on both facings, never only on a sheet.
+  ELBOW FIX 2026-12-11 (owner, money film: arms looked swapped / elbows reversed): (1) `_limb_order` was reversed —
+  facing right, the screen-LEFT arm/leg is the NEAR one (drawn in front); a back-side arm reaching forward used to
+  vanish behind the torso. (2) Hand below head height → `_natural_elbow`: lowest elbow, forearm may foreshorten
+  (no forward/up 'wing'). (3) Explicit `elbow=` signs that bend FORWARD in a turned view (|sin yaw|>.25) are ignored.
+## Acting library (engine sprint 2026-12-10) — use it for EVERY character pose
+`longform25/ifn/acting.py` (test sheet: `ifn/test_acting.py` → `ifn/out/acting_test.jpg`). Never hand-write arm angles for
+emotions again; pick a pose and override face keys with `A.merge(pose, emo=..., look=...)`.
+- Single poses (d = facing ±1, t = seconds for loops): talk, shout(at=True points at the other), plead, offer, refuse,
+  arms_crossed, hands_on_hips, shrug, hands_on_head, cover_face, wipe_tears, hug_self, fists_clenched, slump,
+  look_down_shame, nervous (crush), cheer, dance, fist_pump, clap, throw_money, cower, recoil, kneel, kneel_cry, dig,
+  crouch, reach_up, pull, hammer_overhead(k).
+- Contact between two people (any heights): hug_pair (tall one bends — parent+child hug works), hold_hands, grab_collar,
+  hand_on_shoulder, to_reach(world point → reach target).
+- New faces in ifnlib: emo blush / laughcry / scared / shame.
+- Rig facts: `reach`, `ankles`, `lean`, `root_y` only work with `motion_yaw` set (every acting pose sets it).
+  Reach units = fraction of Hs from the floor point, y up negative: head -.85, shoulders -.665, chest -.55, hips -.36.
+  A hand target inside the head circle draws OVER the face — keep hands at |x| ≥ .16 near head height.
+- Lesson (money storyboard v1 → v2): wide shots with standing figures read "flat"; every keyframe needs a body pose from
+  this library + a medium/close camera (per-shot zoom), bubbles drawn in screen space so zoom never crops them.
+
+## 12. Hybrid 3D sets (owner APPROVED 2026-12-12) — `longform3d/hybrid/` (read its NOTES.md)
+IFNation's sets are real 3D: dolly/orbit shots change perspective, flat soft colours, AO, no outlines, DOF on the
+foreground. Our version: the 2D cast stays exactly as in ifnlib/acting (rendered as transparent PNG sequences by
+`hybrid/chars.py`), the set is built in Blender (`hybrid/scene.py`: billboards = emission+alpha image sequence,
+LOCKED_TRACK to the camera, floor-shadow decal, Standard view transform, 28 mm, f/2.2, camera always dollies/orbits).
+Full-body shots need ~4 m camera distance → rooms ~7 m deep; walkers move H_m × pose['travel'] per frame (no foot slide).
+Render on Colab T4 (memory colab-render: ~1.4 s/frame at 1080p; upload with rclone `gdrive:colab3d`, owner clicks
+"Tümünü çalıştır"). Check 4 stills locally first (`blender -b -P scene.py -- still`): buried wall props, colliding props,
+characters cut by the frame, blown-out light.
+rg: longform25/ifn/blocking.py: No such file or directory (os error 2)
+longform25/ifn/autoqa.py:26:HEIGHTS = {}
+longform25/ifn/autoqa.py:27:EXTRAS = {"CROWD", "X", "EXTRA"}   # background people: skipped by the checks
+longform25/ifn/autoqa.py:30:def watch(*modules, heights=None):
+longform25/ifn/autoqa.py:47:def _sleeve(c, ch, sh, el, wr, Hs, lw, front):
+longform25/ifn/autoqa.py:53:def _elbow_issue(arms, yaw, head_y, Hs):
+longform25/ifn/autoqa.py:72:def _draw_char(c, ch, x, y, Hs, p=None, t=0., *a, **k):
+longform25/ifn/autoqa.py:91:def _bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+longform25/ifn/autoqa.py:113:def begin(label, wide=False, allow_touch=(), size=(FW, FH)):
+longform25/ifn/autoqa.py:119:def end():
+longform25/ifn/autoqa.py:125:def check(rec):
+longform25/ifn/autoqa.py:173:def static_check(frames, fps=30, thresh=.6):
+longform25/ifn/acting.py:13:TAU = math.tau
+longform25/ifn/acting.py:16:def _base(d, yaw=.35, **kw):
+longform25/ifn/acting.py:22:def _wob(t, f=1., a=1.):
+longform25/ifn/acting.py:26:def merge(*poses, **over):
+longform25/ifn/acting.py:36:def talk(t, d=1, energy=.5):
+longform25/ifn/acting.py:44:def shout(t=0., d=1, at=None):
+longform25/ifn/acting.py:54:def plead(t=0., d=1):
+longform25/ifn/acting.py:61:def offer(d=1, height=-.55, dist=.34):
+longform25/ifn/acting.py:67:def refuse(t=0., d=1):
+longform25/ifn/acting.py:73:def arms_crossed(d=1, emo="angry"):
+longform25/ifn/acting.py:79:def hands_on_hips(d=1, emo="angry"):
+longform25/ifn/acting.py:85:def shrug(d=1):
+longform25/ifn/acting.py:91:def hands_on_head(t=0., d=1, emo="shock"):
+longform25/ifn/acting.py:98:def cover_face(t=0., d=1):
+longform25/ifn/acting.py:106:def wipe_tears(t=0., d=1):
+longform25/ifn/acting.py:113:def hug_self(t=0., d=1, emo="scared"):
+longform25/ifn/acting.py:120:def fists_clenched(t=0., d=1):
+longform25/ifn/acting.py:127:def slump(d=1):
+longform25/ifn/acting.py:133:def look_down_shame(d=1):
+longform25/ifn/acting.py:139:def nervous(t=0., d=1):
+longform25/ifn/acting.py:149:def cheer(t=0., d=1):
+longform25/ifn/acting.py:156:def dance(t=0., d=1):
+longform25/ifn/acting.py:164:def fist_pump(t=0., d=1):
+longform25/ifn/acting.py:170:def clap(t=0., d=1):
+longform25/ifn/acting.py:177:def throw_money(t=0., d=1):
+longform25/ifn/acting.py:185:def cower(t=0., d=1):
+longform25/ifn/acting.py:195:def recoil(d=1):
+longform25/ifn/acting.py:201:def kneel(d=1, emo="sad", hands=None):
+longform25/ifn/acting.py:213:def kneel_cry(t=0., d=1):
+longform25/ifn/acting.py:222:def dig(t=0., d=1):
+longform25/ifn/acting.py:238:def crouch(d=1, emo="neutral", hands=None):
+longform25/ifn/acting.py:246:def reach_up(d=1, emo="angry", height=-1.05):
+longform25/ifn/acting.py:253:def pull(t=0., d=1, emo="angry"):
+longform25/ifn/acting.py:260:def hammer_overhead(k=0., d=1):
+longform25/ifn/acting.py:269:def stomp_off(t=0., d=1):
+longform25/ifn/acting.py:275:def to_reach(me_x, me_floor, Hs, target_xy):
+longform25/ifn/acting.py:280:def hug_pair(xa, xb, floor, Ha, Hb, k=1.):
+longform25/ifn/acting.py:311:def hold_hands(xa, xb, floor, Ha, Hb):
+longform25/ifn/acting.py:320:def grab_collar(xa, xb, floor, Ha, Hb, d=None):
+longform25/ifn/acting.py:328:def hand_on_shoulder(xa, xb, floor, Ha, Hb):
+longform25/ifn/acting.py:336:LIBRARY = {
+longform25/ifn/camera.py:24:SIZES = {"wide": .32, "full": .70, "medium": 1.35, "mcu": 1.9, "cu": 2.4, "ecu": 4.0}
+longform25/ifn/camera.py:26:EYE = .87
+longform25/ifn/camera.py:29:def cam(cx, cy, z, rot=0.):
+longform25/ifn/camera.py:33:def clamp_cam(k, ww=WW, wh=WH):
+longform25/ifn/camera.py:44:def frame(x, floor, Hs, size="medium", face=0, rot=0.):
+longform25/ifn/camera.py:57:def headroom(k, floor, Hs, margin=.06):
+longform25/ifn/camera.py:66:def frame_head(head, Hs, size="mcu", face=0, rot=0.):
+longform25/ifn/camera.py:72:def two_shot(xa, xb, floor, Hs, size="medium", rot=0., Hb=None):
+longform25/ifn/camera.py:86:def ots(listener_x, speaker_x, floor, Hs, size="mcu"):
+longform25/ifn/camera.py:94:def insert(x, y, w):
+longform25/ifn/camera.py:99:def lerp_cam(a, b, k):
+longform25/ifn/camera.py:106:def push(k0, t, dur, rate=.03):
+longform25/ifn/camera.py:112:def pull(k0, t, dur, rate=.05):
+longform25/ifn/camera.py:117:def shake(k0, t, t_hit, amp=18., dur=.25, seed=1):
+longform25/ifn/camera.py:126:def handheld(k0, t, amp=4., seed=0):
+longform25/ifn/camera.py:133:def apply(c, k):
+longform25/ifn/camera.py:144:def world_to_screen(k, x, y):
+longform25/ifn/camera.py:151:def depth_blur(size):
+longform25/ifn/camera.py:156:def render_shot(set_img, k, draw_cast, size="medium", fg=None):
+longform25/ifn/sets_kit.py:18:FLOOR = 1120
+longform25/ifn/sets_kit.py:20:SEAT = round(.45 * PX_PER_METRE)
+longform25/ifn/sets_kit.py:21:TABLE = round(.75 * PX_PER_METRE)
+longform25/ifn/sets_kit.py:22:COUNTER = round(.90 * PX_PER_METRE)
+longform25/ifn/sets_kit.py:23:TIMES = ("day", "dusk", "night")
+longform25/ifn/sets_kit.py:26:def marks(stand, seats, tops, hands, door, floor=FLOOR):
+longform25/ifn/sets_kit.py:31:MARKS = {
+longform25/ifn/sets_kit.py:64:SETS = list(MARKS)
+longform25/ifn/sets_kit.py:66:INK = "34334a"
+longform25/ifn/sets_kit.py:67:CREAM = "fff3db"
+longform25/ifn/sets_kit.py:68:WOOD = "cd986e"
+longform25/ifn/sets_kit.py:69:WALNUT = "97634b"
+longform25/ifn/sets_kit.py:70:TEAL = "3f9388"
+longform25/ifn/sets_kit.py:73:def box(c, x, y, w, h, color, r=8):
+longform25/ifn/sets_kit.py:78:def oval(c, x, y, rx, ry, color):
+longform25/ifn/sets_kit.py:83:def finish(c, color, width=3):
+longform25/ifn/sets_kit.py:88:def poly(c, points, color):
+longform25/ifn/sets_kit.py:96:def line(c, points, color, width=3):
+longform25/ifn/sets_kit.py:107:def gradient(c, x, y, w, h, top, bottom):
+longform25/ifn/sets_kit.py:116:def label(c, text, x, y, size=32, color=INK):
+longform25/ifn/sets_kit.py:124:def halo(c, x, y, rx, ry, color, strength):
+longform25/ifn/sets_kit.py:137:def sky(c, x, y, w, h, tod):
+longform25/ifn/sets_kit.py:149:def room(c, wall, base, floor="d9ab80", seam=1000):
+longform25/ifn/sets_kit.py:160:def window(c, x, y, w, h, tod, trim=CREAM, lit=True):
+longform25/ifn/sets_kit.py:170:def door(c, x, ground=1000, color="a77b60", glass=False):
+longform25/ifn/sets_kit.py:179:def shadow(c, x, y, w):
+longform25/ifn/sets_kit.py:183:def seat(c, x, y, ground=FLOOR, w=155, color=TEAL, back=True):
+longform25/ifn/sets_kit.py:194:def table(c, x, y, w, ground=FLOOR, color=WOOD):
+longform25/ifn/sets_kit.py:202:def cabinet(c, x, top, w, ground, color, count=3):
+longform25/ifn/sets_kit.py:212:def plant(c, x, y, s=1):
+longform25/ifn/sets_kit.py:221:def cup(c, x, y, color="f7cf68", s=1):
+longform25/ifn/sets_kit.py:226:def books(c, x, y, palette=("e5987a", "80aba3", "eac56f", "b492af")):
+longform25/ifn/sets_kit.py:233:def frame(c, x, y, w=140, h=130):
+longform25/ifn/sets_kit.py:241:def clock(c, x, y):
+longform25/ifn/sets_kit.py:250:def pendant(c, x, y, tod):
+longform25/ifn/sets_kit.py:256:def rug(c, x, y, w, color):
+longform25/ifn/sets_kit.py:261:def I_color(a, b, amount):
+longform25/ifn/sets_kit.py:265:def poster(c, x, y, w, h, title, color):
+longform25/ifn/sets_kit.py:273:def _kitchen(c, tod, opts):
+longform25/ifn/sets_kit.py:328:def kitchen_table(c, tod="day"):
+longform25/ifn/sets_kit.py:348:def _bedroom(c, tod, opts):
+longform25/ifn/sets_kit.py:394:def pavement(c, tod):
+longform25/ifn/sets_kit.py:405:def facade(c, x, w, name, wall, awning, tod, ground=988):
+longform25/ifn/sets_kit.py:422:def streetlamp(c, x, y):
+longform25/ifn/sets_kit.py:429:def lemonade(c):
+longform25/ifn/sets_kit.py:444:def _bakery(c, tod, opts):
+longform25/ifn/sets_kit.py:467:def _main_street(c, tod, opts):
+longform25/ifn/sets_kit.py:484:def _bank(c, tod, opts):
+longform25/ifn/sets_kit.py:526:def bank_counter(c):
+longform25/ifn/sets_kit.py:542:def bicycle(c, x, ground, s=1, color="c95655"):
+longform25/ifn/sets_kit.py:561:def helicopter(c, x, y, s=1, tod="day", rotor_t=0., door_open=True, rider=None):
+longform25/ifn/sets_kit.py:666:def crowd_layers(c, x0, x1, floor_y, rows=3, seed=0, tod="day", mood="cheer", t=0.):
+longform25/ifn/sets_kit.py:718:def _bike_shop(c, tod, opts):
+longform25/ifn/sets_kit.py:761:def _grocery_checkout(c, tod, opts):
+longform25/ifn/sets_kit.py:825:def pile_crest(amount):
+longform25/ifn/sets_kit.py:830:def penny_pile(c, amount):
+longform25/ifn/sets_kit.py:860:def _warehouse(c, tod, opts):
+longform25/ifn/sets_kit.py:894:def piggy(c, x, y, s=1):
+longform25/ifn/sets_kit.py:913:def _garage(c, tod, opts):
+longform25/ifn/sets_kit.py:959:def _studio(c, tod, opts):
+longform25/ifn/sets_kit.py:993:def _car_street(c, tod):
+longform25/ifn/sets_kit.py:1018:def _car_seat(c, x, y, floor):
+longform25/ifn/sets_kit.py:1033:def _car_interior(c, tod, opts):
+longform25/ifn/sets_kit.py:1071:def car_controls(c):
+longform25/ifn/sets_kit.py:1091:def _car_exterior(c, tod, opts):
+longform25/ifn/sets_kit.py:1142:def draw_set(c, name, tod="day", **opts):
+longform25/ifn/sets_kit.py:1173:def _bake(name, tod, blur, options):
+longform25/ifn/sets_kit.py:1180:def bake(name, tod, blur=0, **opts):
+longform25/ifn/sets_kit.py:1193:def seated_pose(point, floor_y, height, pose=None):
+longform25/ifn/ifnlib.py:13:FONT = "Nunito Heavy"   # static wght-900 instance made from Nunito[wght].ttf (~/.local/share/fonts)
+longform25/ifn/ifnlib.py:16:def C(h, a=None):
+longform25/ifn/ifnlib.py:21:def mix(a, b, t): return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))
+longform25/ifn/ifnlib.py:22:def dark(col, t=.25): return mix(col, (0, 0, 0), t)
+longform25/ifn/ifnlib.py:23:def clamp(x, a=0., b=1.): return max(a, min(b, x))
+longform25/ifn/ifnlib.py:24:def ease(t): t = clamp(t); return t * t * (3 - 2 * t)
+longform25/ifn/ifnlib.py:27:def rrect(c, x, y, w, h, r):
+longform25/ifn/ifnlib.py:33:def fill_line(c, col, lw, line_col=None, a=1.):
+longform25/ifn/ifnlib.py:38:def ell(c, x, y, rx, ry, rot=0.):
+longform25/ifn/ifnlib.py:42:def tube(c, p0, p1, w, col, lw):
+longform25/ifn/ifnlib.py:49:def glossy_ball(c, x, y, r, base=(.105, .094, .125), rim=True, shine_dir=1, lw=None):
+longform25/ifn/ifnlib.py:74:class Ch:
+longform25/ifn/ifnlib.py:83:def _hair(c, ch, hx, hy, R, f, front):
+longform25/ifn/ifnlib.py:111:def _face(c, ch, hx, hy, R, p, t):
+longform25/ifn/ifnlib.py:240:def _arm(c, ch, sh, ang, Hs, lw, front):
+longform25/ifn/ifnlib.py:251:def _seam(c, start, end, col, width):
+longform25/ifn/ifnlib.py:256:def _sleeve(c, ch, sh, el, wr, Hs, lw, front):
+longform25/ifn/ifnlib.py:281:def _mitten(c, ch, x, y, Hs, angle, grip=False):
+longform25/ifn/ifnlib.py:287:def _carry_arm(c, ch, shoulder, contact, side, Hs, lw):
+longform25/ifn/ifnlib.py:295:def _prop_shape(c, hold, x, y, h, turn, lw):
+longform25/ifn/ifnlib.py:351:def _draw_hold(c, ch, hold, x, y, Hs, f, lw, shoulders):
+longform25/ifn/ifnlib.py:375:def _leg(c, ch, hip, ang, Hs, lw, side, sit=False):
+longform25/ifn/ifnlib.py:383:def _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+longform25/ifn/ifnlib.py:418:LAP = {"la": (.0, .5), "ra": (.0, -.5)}              # seated hands resting in the lap
+longform25/ifn/ifnlib.py:421:def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+longform25/ifn/ifnlib.py:634:def _rotate_at(point, pivot, angle):
+longform25/ifn/ifnlib.py:640:def _joint(start, end, length, bend):
+longform25/ifn/ifnlib.py:649:def _natural_elbow(shoulder, hand, Hs, f, side):
+longform25/ifn/ifnlib.py:676:def _limb_order(yaw):
+longform25/ifn/ifnlib.py:683:def _rest_ankles(yaw):
+longform25/ifn/ifnlib.py:688:def _gait(t, speed, running, view, facing):
+longform25/ifn/ifnlib.py:725:def walk(t, speed=1., *, view="three_quarter", facing=1):
+longform25/ifn/ifnlib.py:730:def run(t, speed=1., *, view="three_quarter", facing=1):
+longform25/ifn/ifnlib.py:735:def feet_lock(pose, height, x=0., *, camera_x=0.):
+longform25/ifn/ifnlib.py:744:def sit_down(k):
+longform25/ifn/ifnlib.py:757:def stand_up(k):
+longform25/ifn/ifnlib.py:766:def _between(a, b, k):
+longform25/ifn/ifnlib.py:770:def _pickup(k):
+longform25/ifn/ifnlib.py:785:def pick_up(k):
+longform25/ifn/ifnlib.py:797:def put_down(k):
+longform25/ifn/ifnlib.py:802:def hand_off(k, giver, taker):
+longform25/ifn/ifnlib.py:834:def turn(k):
+longform25/ifn/ifnlib.py:848:def jump(k):
+longform25/ifn/ifnlib.py:867:def wave(t):
+longform25/ifn/ifnlib.py:873:def point(dir):
+longform25/ifn/ifnlib.py:881:def hug(k):
+longform25/ifn/ifnlib.py:908:def cry_shake(t):
+longform25/ifn/ifnlib.py:916:def laugh_bounce(t):
+longform25/ifn/ifnlib.py:925:def bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+longform25/ifn/ifnlib.py:959:def power_disc(c, x, y, k, new_draw=None, old_draw=None, max_r=600, s=1.):
+longform25/ifn/ifnlib.py:980:def sparkles(c, x, y, k, n=7, spread=120, seed=3):
+longform25/ifn/ifnlib.py:993:def surf(w, h): return cairo.ImageSurface(cairo.FORMAT_ARGB32, int(w), int(h))
+longform25/ifn/ifnlib.py:996:def to_pil(sf):
+longform25/ifn/ifnlib.py:1001:def from_pil(im):
+longform25/ifn/ifnlib.py:1007:def vignette(im, corner=.85):
+longform25/ifn/ifnlib.py:1015:def push_cam(k, n, rate=.03, fps=30, cx=W / 2, cy=H / 2):
+"""Film-local cast and scale tests for Baby Leo."""
+import math
+from pathlib import Path
+import sys
+
+import cairo
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "ifn"))
+import ifnlib as I
+import acting as A
+import sets_kit as K
+
+CAST = {
+    "LEO": I.Ch("LEO", "ffd22b", pants="ffc92a", shoes="fff4db"),  # yellow onesie = owner thumbnail (overrides AGENTS blue-hero rule)
+    "DAD": I.Ch("DAD", "191820"),
+    "MOM": I.Ch("MOM", "32a99c", hair="bun", hair_col="584038"),
+    "MIA": I.Ch("MIA", "9259cf", hair_col="61402f"),
+    "SAM": I.Ch("SAM", "777982"),
+    "TOM": I.Ch("TOM", "894957", hair="curly", hair_col="493026"),
+    "ROCCO": I.Ch("ROCCO", "f78131", pants="eb682e"),
+}
+HEIGHT = dict(LEO=143, DAD=380, MOM=355, MIA=264, SAM=372, TOM=366, ROCCO=378)
+
+
+PAJAMAS = tuple(I.Ch("SLEEPER", top, pants=top, shoes="fff3e6")
+                for top in ("bd688b", "779d6a", "ad83b5", "cf925b"))
+
+def relaxed(d=0, emo="neutral"):
+    return A.merge(A.slump(d), motion_yaw=d*.42, lean=0, emo=emo,
+                   reach={"l": (-.13, -.40), "r": (.13, -.40)})
+
+
+def lying(c, who, x, y, height, pose):
+    """Place a rig on a mattress, with its pillow at the left end."""
+    c.save()
+    c.translate(x, y)
+    c.rotate(-math.pi/2)
+    if isinstance(who, int):
+        I.draw_char(c, PAJAMAS[who % len(PAJAMAS)], 0, 0, height, pose, .2)
+    else:
+        draw(c, who, 0, 0, pose, scale=height/HEIGHT[who])
+    c.restore()
+
+
+def stroke(c, start, curves, color, width):
+    c.move_to(*start)
+    for curve in curves:
+        c.curve_to(*curve)
+    c.set_source_rgb(*I.C(color))
+    c.set_line_width(width)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.stroke()
+
+
+def mini_oval(c, x, y, rx, ry, color):
+    I.ell(c, x, y, rx, ry)
+    I.fill_line(c, I.C(color), .034, I.C("382932"))
+
+
+def accessories(c, who, rig, pose):
+    x, y, radius = rig["head"]
+    c.save()
+    c.translate(x, y)
+    c.scale(radius, radius)
+    head_details(c, who, pose)
+    c.restore()
+
+
+def head_details(c, who, pose):
+    yaw = pose.get("face_yaw", pose.get("motion_yaw", 0))
+    turn = max(-1.23, min(1.23, math.sin(yaw) * 1.28))
+    c.save()
+    if who == "DAD":
+        if not pose.get("helmet"):
+            c.move_to(-1.01, -.34)
+            c.curve_to(-1.18, -.87, -.76, -1.23, -.10, -1.16)
+            c.curve_to(.28, -1.22, .69, -1.13, .95, -1.32)
+            c.curve_to(1.15, -.82, .90, -.64, .66, -.58)
+            c.curve_to(.16, -.79, -.58, -.76, -1.01, -.34)
+            c.close_path()
+            I.fill_line(c, I.C("75462c"), .037, I.C("352119"))
+            for i in range(4):
+                offset = i * .10
+                stroke(c, (-.92 + offset, -.46 - offset), [(-.66, -1-offset, .48, -.72-offset, .88, -1.14)], "ac7047", .035)
+        c.save()
+        I.ell(c, 0, 0, .99, .99)
+        c.clip()
+        if abs(yaw) < math.pi*.68:
+            mouth_x = math.sin(turn*1.11)*.85
+            # A close-cropped jawline leaves the cheeks and mouth exposed.
+            c.push_group()
+            c.move_to(-.80,.50)
+            c.curve_to(-.61,.72,-.30,.85,.02,.86)
+            c.curve_to(.35,.86,.65,.71,.80,.50)
+            c.curve_to(.76,.82,.42,1.00,.02,1.01)
+            c.curve_to(-.42,1.00,-.76,.83,-.80,.50)
+            c.close_path()
+            I.fill_line(c,I.C("845137"),.031,I.C("4a2c25"))
+            c.translate(mouth_x,0)
+            c.scale(1-.32*abs(turn),1)
+            for side in (-1,1):
+                stroke(c,(side*.025,.247),
+                       [(side*.080,.220,side*.148,.249,side*.177,.275)],"996140",.051)
+            c.pop_group_to_source()
+            c.paint_with_alpha(I.ease((math.pi*.68-abs(yaw))/.4))
+        c.restore()
+    elif who == "LEO":
+        stroke(c, (-.12, -.95), [(-.40,-1.25,.01,-1.36,.13,-1.16),(.22,-1.01,.04,-1.00,.01,-1.12)], "673d28", .12)
+        stroke(c, (-.18, -1.08), [(-.25,-1.24,.01,-1.28,.08,-1.17)], "ac7450", .035)
+        px = turn * .13
+        mini_oval(c, px, 1.30, .19, .094, "fff6db")
+        mini_oval(c, px, 1.38, .094, .092, "a77131")
+        mini_oval(c, px, 1.38, .053, .050, "ffe58c")
+    elif who == "MIA":
+        rear = abs(yaw) > 1.7
+        for side in (-1, 1):
+            if not rear and side*turn > 1.04:
+                continue
+            root = side * (.70 if rear else .90) - .10*turn
+            depth = 1 - .28*max(0, side*turn)
+            swing = pose.get("braid_swing", 0)
+            for j in range(6):
+                xx = root + side*(.045*j-.005*j*j) + swing*(j/5)**2
+                mini_oval(c, xx, -.25+j*.235, .17*depth, .163,
+                          ("63412e","795139")[j%2])
+            box_y = .96
+            mini_oval(c, xx, box_y, .141*depth, .057, "e5a0c8")
+            mini_oval(c, xx+swing*.08, 1.08, .10*depth, .145, "63412e")
+        c.save()
+        I.ell(c,0,0,1.012,1.012)
+        c.clip()
+        c.move_to(-1.03,.18 if rear else -.08)
+        c.curve_to(-.51,-.47,.53,-.42,1.03,.14 if rear else -.15)
+        c.line_to(1.08,-1.12)
+        c.line_to(-1.08,-1.12)
+        c.close_path()
+        I.fill_line(c,I.C("64432f"),.045,I.C("39261f"))
+        for j in range(3):
+            stroke(c,(-.83+j*.18,-.51),[(-.63+j*.13,-.84,.24,-.93,.74,-.59)],"936546",.027)
+        c.restore()
+    elif who == "MOM":
+        side = -1 if turn >= 0 else 1
+        stroke(c, (side*.76, -.54), [(side*1.11,-.30,side*1.11,.53,side*1.04,.85)], "584038", .25)
+        stroke(c, (side*.88, -.45), [(side*1.06,-.19,side*1.02,.34,side*1.07,.66)], "8b6050", .04)
+    elif who == "ROCCO":
+        ey = -.093 + abs(turn)*.042
+        lenses = []
+        for side in (-1,1):
+            angle = turn*.93 + side*.35
+            if abs(angle) < math.pi/2 and abs(yaw) < 1.94:
+                lenses.append((side,.95*math.sin(angle),.272*math.cos(angle)))
+        for side, ex, rx in lenses:
+            K.line(c, ((side*.97,ey-.10),(ex+side*rx,ey-.025)), "504662", .045)
+        if len(lenses)==2:
+            (_,left,lr),(_,right,rr)=lenses
+            stroke(c,(left+lr,ey-.015),
+                   [(left+lr+.05,ey-.085,right-rr-.05,ey-.085,right-rr,ey-.015)],
+                   "685778",.061)
+
+exec
+/bin/bash -lc "sed -n '74,151p;421,479p;495,634p' longform25/ifn/ifnlib.py
+sed -n '1,63p;1142,1171p;1193,1220p' longform25/ifn/sets_kit.py
+rg -n 'QA|storyboard' .claude/skills/cartoon-longform/SKILL.md | head -20
+python3 -B -c 'import cairo,PIL'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+class Ch:
+    def __init__(s, name, top, pants="2b2b41", shoes="ece9ea", hair=None, hair_col="5a3a24", head="1b1820", kind="kid",
+                 laces=None, extra=None):
+        s.name, s.top, s.pants, s.shoes = name, C(top), C(pants), C(shoes)
+        s.hair, s.hair_col, s.head, s.kind = hair, C(hair_col), C(head), kind
+        s.laces = C(laces) if laces else None
+        s.extra = extra or {}
+
+
+def _hair(c, ch, hx, hy, R, f, front):
+    """hair/hat shapes sit ON the ball (bun, buns, curly, beanie, cap, braids); front=False draws the parts behind the head"""
+    k = ch.hair; col = ch.hair_col; lw = R * .03
+    if not k: return
+    if k == "beanie" and front:
+        c.new_path(); c.arc(hx, hy - .05 * R, R * 1.0, math.pi * 1.05, math.pi * 1.95); c.close_path(); fill_line(c, col, lw)
+        rrect(c, hx - R * .98, hy - .32 * R, R * 1.96, R * .22, R * .1); fill_line(c, dark(col, .1), lw)
+    if k == "cap" and front:
+        c.new_path(); c.arc(hx, hy - .1 * R, R * .98, math.pi * 1.08, math.pi * 1.92); c.close_path(); fill_line(c, col, lw)
+        ell(c, hx + f * R * .75, hy - .32 * R, R * .55, R * .12, .1 * f); fill_line(c, dark(col, .1), lw)
+    if k in ("bun", "buns") and not front:
+        pts = [(0, -1.08)] if k == "bun" else [(-.62, -.86), (.62, -.86)]
+        for px, py in pts:
+            c.new_path(); c.arc(hx + px * R, hy + py * R, R * (.32 if k == "bun" else .26), 0, 7); fill_line(c, col, lw)
+    if k in ("bun", "buns", "long") and front:
+        c.new_path(); c.arc(hx, hy, R * 1.0, math.pi * 1.1, math.pi * 1.9); c.arc_negative(hx, hy + .05 * R, R * .9, math.pi * 1.85, math.pi * 1.15)
+        c.close_path(); fill_line(c, col, lw)
+    if k == "long" and not front:
+        rrect(c, hx - R * 1.05, hy - R * .2, R * 2.1, R * 1.75, R * .5); fill_line(c, col, lw)
+    if k == "curly" and front:
+        for i in range(9):
+            a = math.pi * (1.08 + .84 * i / 8); c.new_path(); c.arc(hx + math.cos(a) * R * .92, hy + math.sin(a) * R * .92, R * .2, 0, 7); fill_line(c, col, lw * .7)
+    if k == "braids" and not front:
+        for sgn in (-1, 1):
+            for j in range(4):
+                c.new_path(); c.arc(hx + sgn * R * 1.02, hy + R * (-.1 + j * .28), R * .14, 0, 7); fill_line(c, col, lw * .7)
+
+
+def _face(c, ch, hx, hy, R, p, t):
+    """Project the white facial features around the curved head."""
+    f = clamp(p.get("face", 0.), -1., 1.)
+    emo = p.get("emo", "neutral")
+    extra = emo                                    # money film: blush / laughcry / scared / shame map onto a base emotion
+    emo = {"blush": "smile", "laughcry": "laugh", "scared": "shock", "shame": "sad"}.get(emo, emo)
+    mo = clamp(p.get("mouth", 0.))
+    laughing = emo == "laugh" or (emo == "happy" and mo > 0)
+    look_x, look_y = (clamp(v, -1., 1.) for v in p.get("look", (f * .4, 0)))
+    openness = 1 - clamp(p.get("blink", 0.))
+    c.save(); c.translate(hx, hy); c.scale(R, R)
+    ell(c, 0, 0, .97, .97); c.clip()
+
+    def line(start, controls, width=.041):
+        c.new_path(); c.move_to(*start); c.curve_to(*controls)
+        c.set_source_rgb(*C("fff9ff")); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_width(width); c.stroke()
+
+    yaw = p.get("face_yaw", p.get("motion_yaw"))
+    if yaw is not None:
+        f = clamp(math.sin(yaw) * 1.28, -1.23, 1.23)
+        visibility = ease((math.pi * .68 - abs(yaw)) / .4)
+        c.push_group()
+
+    for side in (-1, 1):
+        # The eye on the silhouette recedes while the near eye stays readable.
+        angle = f * .93 + side * .35
+        ex, ey = math.sin(angle) * .95, -.093 + abs(f) * .042
+        if yaw is not None and abs(angle) >= math.pi / 2:
+            continue
+        rx = .240 * math.cos(angle)
+        ry = (.336 if emo == "shock" else .274) * (1 - .11 * abs(angle))
+        cheek_x, cheek_y = ex + side * rx * .42, ey + .32
+        bk = 1.45 if extra == "blush" else 1.
+        c.save(); c.translate(cheek_x, cheek_y); c.scale(rx * .83 * bk, .104 * bk)
+        blush = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+        blush.add_color_stop_rgba(0, .95, .42, .56, .85 if extra == "blush" else .40)
+        blush.add_color_stop_rgba(1, .95, .42, .56, 0)
+        ell(c, 0, 0, 1, 1); c.set_source(blush); c.fill(); c.restore()
+
+        brow = ey - ry - (.115 if emo == "shock" else .075)
+def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+    """Draw at floor point (x, y) with standing height Hs.
+
+    A hold pose (phone, phone_out, box, cup, book) overrides the carrying
+    arm angles. Motion poses also support floor-relative ankle and hand
+    targets. The returned hands mapping keeps the l/r keys.
+    """
+    p = p or {}; lw = max(.65, Hs * .0042)
+    yaw = p.get("motion_yaw")
+    floor_x, floor_y = x, y
+    y += p.get("bob", 0.)
+    if yaw is not None:
+        x += Hs * p.get("root_x", 0.)
+        y += Hs * p.get("root_y", 0.)
+    D = .30 * Hs * p.get("headk", 1.); R = D / 2
+    sit = p.get("sit", False); drop = .127 * Hs if sit else 0.               # front-view sitting: upper body drops onto the seat
+    feet = y; y = y + drop; hip_y = y - .36 * Hs; top_y = y - Hs + D - .015 * Hs   # measured: hem at .36 H above the floor
+    f = p.get("face", 0.) if yaw is None else math.sin(yaw)
+    width = 1. if yaw is None else .62 + .38 * abs(math.cos(yaw))
+    front_detail = 1. if yaw is None else ease((math.cos(yaw) + .08) / .62)
+    # contact shadow
+    c.save(); c.translate(x if yaw is None else floor_x, (feet if yaw is None else floor_y) + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
+    g.add_color_stop_rgba(0, 0, 0, 0, .28); g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .2 * Hs, 0, 7); c.fill(); c.restore()
+    hx, hy = x + p.get("hx", 0.) + p.get("head_x", 0.) * Hs, y - Hs + R
+    lean = p.get("lean", 0.)
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+    _hair(c, ch, hx, hy, R, f, front=False)
+    c.restore()
+    # legs
+    hipsp = .057 * Hs
+    legs = lambda: (_leg(c, ch, (x - hipsp, hip_y), p.get("ll", (0, 0)), Hs, lw, -1 if f <= 0 else 1, sit),
+                    _leg(c, ch, (x + hipsp, hip_y), p.get("rl", (0, 0)), Hs, lw, 1 if f >= 0 else -1, sit))
+    if yaw is not None:
+        order = _limb_order(yaw)
+        ankles = p.get("ankles") or _rest_ankles(yaw)
+
+        def legs():
+            for label in order:
+                side = -1 if label == "l" else 1
+                far = label == order[0]
+                hip = (x + side * .057 * Hs * math.cos(yaw), hip_y)
+                dx, dy = ankles[label]
+                ankle = (floor_x + dx * Hs, floor_y + dy * Hs)
+                bend = f + side * (1 - abs(f)) * .30
+                knee = _joint(hip, ankle, .162 * Hs, bend)
+                if "seat_contact" in p:
+                    # As the thighs settle, put the knees over the planted
+                    # ankles and at the same height as the supported hips.
+                    knee = _between(knee, (ankle[0], hip_y), p["seat_contact"])
+                toe = side * math.cos(yaw) * (1 - abs(f)) + f
+                _leg_shape(c, ch, hip, knee, ankle, Hs, lw, toe,
+                           shade=.21 * abs(f) if far else 0.)
+    if not sit: legs()
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+    # far arm (behind body) when turned
+    tw_top, tw_bot = .224 * Hs * width, .215 * Hs * width
+    shL = (x - tw_top * .5, top_y + .05 * Hs); shR = (x + tw_top * .5, top_y + .05 * Hs)
+    la = p.get("la", (-.05, .0)); ra = p.get("ra", (.05, .0))   # (upper, lower) rad from straight down; − = screen left
+    arms_behind = []
+    arms_behind = [side for side in arms_behind if side not in holding]
+    # a far arm whose hand reaches across/in front of the torso is drawn IN FRONT (owner 2026-12-10: hands vanished
+    # behind the body in arms_crossed / clap / nervous / hug_self)
+    arms_behind = [side for side in arms_behind
+                   if (p.get("reach", {}).get(side) is None
+                       or abs(p["reach"][side][0]) > .14 or p["reach"][side][1] < -.75)]  # hand ON the torso → front
+    if p.get("arms_back"):                     # arms raised over the head: draw both behind head + body
+        arms_behind = ["l", "r"]
+    hands = {}
+
+    def arm(label, shoulder, angles, front):
+        target = p.get("reach", {}).get(label)
+        if yaw is None:
+            return _rotate_at(_arm(c, ch, shoulder, angles, Hs, lw, front), (x, hip_y), lean)
+        if target is None:
+            wrist = _arm(c, ch, shoulder, angles, Hs, lw, front)
+            if label == p.get("pointing"):
+                angle = sum(angles)
+                tip = (wrist[0] + .059 * Hs * math.sin(angle),
+                       wrist[1] + .059 * Hs * math.cos(angle))
+                tube(c, wrist, tip, .022 * Hs, ch.head, lw * .55)
+            return _rotate_at(wrist, (x, hip_y), lean)
+        # Targets are measured from the standing floor point. Convert them
+        # to the torso's space so the grip stays put as the torso tilts.
+        hand = (floor_x + target[0] * Hs, floor_y + target[1] * Hs)
+        local = _rotate_at(hand, (x, hip_y), -lean)
+        sign = p.get("elbow", {}).get(label)
+        overhead = local[1] < shoulder[1] - .22 * Hs      # hand above the head centre
+        if sign is not None and not overhead and abs(f) > .25:
+            # owner 2026-12-11: explicit screen-space signs written for one facing bent the elbow FORWARD
+            # (toward the face direction) after the character turned -> drop them, use the natural elbow
+            e = _joint(shoulder, local, .157 * Hs, sign)
+            mid = ((shoulder[0] + local[0]) / 2, (shoulder[1] + local[1]) / 2)
+            if (e[0] - mid[0]) * math.copysign(1, f) > .5 * math.hypot(e[0] - mid[0], e[1] - mid[1]):
+                sign = None
+        if sign is None:
+            if overhead:                                   # hand over the head: elbow out, away from the body
+                e1, e2 = _joint(shoulder, local, .157 * Hs, 1), _joint(shoulder, local, .157 * Hs, -1)
+                elbow = max(e1, e2, key=lambda e: abs(e[0] - x) - f * (e[0] - x) * .5)
+            else:
+                elbow = _natural_elbow(shoulder, local, Hs, f, 1 if shoulder[0] >= x else -1)
+        else:
+            elbow = _joint(shoulder, local, .157 * Hs, sign)
+        wrist = tuple(a + .11 * (b - a) for a, b in zip(local, elbow))
+        _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, front)
+        if label == p.get("grip"):
+            px, py = p["prop_center"]
+            c.save(); c.translate(*local); c.rotate(-lean)
+            _prop_shape(c, hold, px * Hs, py * Hs, Hs * p.get("prop_scale", 1.), 1, lw)
+            c.restore()
+        _mitten(c, ch, *local, Hs, 0, grip=label == p.get("grip"))
+        return hand
+
+    if "l" in arms_behind: hands["l"] = arm("l", shL, la, False)
+    if "r" in arms_behind: hands["r"] = arm("r", shR, ra, False)
+    # hoodie body
+    bot = hip_y + .02 * Hs
+    c.new_path(); c.move_to(x - tw_top / 2, top_y + .05 * Hs)
+    c.curve_to(x - tw_top / 2, top_y, x - tw_top * .3, top_y - .005 * Hs, x, top_y - .005 * Hs)
+    c.curve_to(x + tw_top * .3, top_y - .005 * Hs, x + tw_top / 2, top_y, x + tw_top / 2, top_y + .05 * Hs)
+    c.line_to(x + tw_bot / 2, bot - .02 * Hs); c.curve_to(x + tw_bot / 2, bot, x + tw_bot / 2 - .02 * Hs, bot, x + tw_bot / 2 - .03 * Hs, bot)
+    c.line_to(x - tw_bot / 2 + .03 * Hs, bot); c.curve_to(x - tw_bot / 2 + .02 * Hs, bot, x - tw_bot / 2, bot, x - tw_bot / 2, bot - .02 * Hs)
+    c.close_path()
+    g = cairo.LinearGradient(x - tw_bot / 2, 0, x + tw_bot / 2, 0)
+    g.add_color_stop_rgb(0, *dark(ch.top, .14))
+    g.add_color_stop_rgb(.31, *mix(ch.top, (1, 1, 1), .105))
+    g.add_color_stop_rgb(.69, *ch.top); g.add_color_stop_rgb(1, *dark(ch.top, .19))
+    c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(ch.top, .35)); c.set_line_width(lw); c.stroke()
+    # hem band + pocket
+    c.new_path(); c.move_to(x - tw_bot / 2 + lw, bot - .025 * Hs); c.line_to(x + tw_bot / 2 - lw, bot - .025 * Hs)
+    c.set_source_rgba(*dark(ch.top, .3), .7); c.set_line_width(lw); c.stroke()
+    pk_t, pk_b = bot - .13 * Hs, bot - .058 * Hs
+    c.new_path(); c.move_to(x - tw_bot * .30, pk_t + .012 * Hs)
+    c.curve_to(x - tw_bot * .15, pk_t - .005 * Hs, x + tw_bot * .15, pk_t - .005 * Hs,
+               x + tw_bot * .30, pk_t + .012 * Hs)
+    c.line_to(x + tw_bot * .24, pk_b); c.line_to(x - tw_bot * .24, pk_b)
+    c.close_path(); c.set_source_rgba(*dark(ch.top, .11), front_detail); c.fill()
+    if sit:
+        c.save()
+        if p.get("plant_seated_feet"):
+            c.translate(x, hip_y); c.rotate(-lean); c.translate(-x, -hip_y)
+        legs()
+        c.restore()
+    # Draw the collar underneath the sphere so its ends tuck behind the head.
+    ell(c, hx, hy + R * .87, R * .72, .035 * Hs)
+    fill_line(c, dark(ch.top, .17), lw, dark(ch.top, .48))
+    glossy_ball(c, hx, hy, R, ch.head)
+    # drawstrings
+    if yaw is not None:
+        c.push_group()
+    for sgn in (-1, 1):
+        sx = x + sgn * .03 * Hs + f * .01 * Hs; sy = hy + R * .93
+        c.new_path(); c.move_to(sx, sy); c.line_to(sx + sgn * .002 * Hs, sy + .07 * Hs); c.set_source_rgb(.96, .96, .97); c.set_line_width(lw * 1.3); c.stroke()
+        rrect(c, sx - .005 * Hs, sy + .068 * Hs, .01 * Hs, .016 * Hs, .003 * Hs); fill_line(c, C("c9c9cf"), lw * .6, C("8a8a90"))
+    if yaw is not None:
+        c.pop_group_to_source(); c.paint_with_alpha(front_detail)
+    _hair(c, ch, hx, hy, R, f, front=True)
+    face_pose = dict(p, look=p.get("look", (.55, 1))) if hold == "phone" else p
+    _face(c, ch, hx, hy, R, face_pose, t)
+    head_overlay = p.get("head_overlay")
+    if head_overlay is not None:
+        c.save()
+        c.translate(hx, hy)
+        c.scale(R, R)
+        head_overlay(c)
+        c.restore()
+    # near arms
+    if "l" not in arms_behind and "l" not in holding: hands["l"] = arm("l", shL, la, True)
+    if "r" not in arms_behind and "r" not in holding: hands["r"] = arm("r", shR, ra, True)
+    if holding:
+        prop_x = x + .018 * Hs * f
+        prop_y = top_y + {"phone": .083, "phone_out": .134, "box": .151,
+                          "cup": .144, "book": .117}[hold] * Hs
+        if hold in ("phone", "phone_out", "cup"):
+            prop_x += {"phone": .027, "phone_out": .035, "cup": -.007}[hold] * Hs
+        if hold == "phone":
+            prop_y = max(prop_y, hy + R + .071 * Hs)
+        hands.update(_draw_hold(c, ch, hold, prop_x, prop_y, Hs, f, lw, (shL, shR)))
+    c.restore()
+    hx, hy = _rotate_at((hx, hy), (x, hip_y), lean)
+    collar = _rotate_at((x, top_y), (x, hip_y), lean)
+    feet_world = {}
+    if yaw is not None:
+        for side, (dx, dy) in ankles.items():
+            point = floor_x + dx * Hs, floor_y + dy * Hs
+            if sit and not p.get("plant_seated_feet"):
+                point = _rotate_at(point, (x, hip_y), lean)
+            feet_world[side] = point
+    return {"head": (hx, hy, R), "hands": hands, "collar": collar, "ankles": feet_world}
+
+
+# Motion poses use seconds or normalized progress, and distances in units
+# of standing height. The draw point stays on the floor throughout.
+_SOLE = .0385
+SEAT_HEIGHT = .27
+SEAT_DEPTH = .20
+SEAT_BACK_X = -.197
+
+
+def _rotate_at(point, pivot, angle):
+"""Reusable IFNation sets in world pixels. Treat cached bake images as read-only.
+
+Stand marks are shoe contact points. Seats are cushion-top centers. Surfaces
+are top edges, and hand points are suggested prop contacts. Coordinates are
+shared by the drawing and blocking code.
+"""
+from functools import lru_cache
+import math
+import random
+
+import cairo
+from PIL import ImageFilter
+
+import ifnlib as I
+
+PX_PER_METRE = 560 / 2.1
+W, H = 2400, 1350
+FLOOR = 1120
+PILE_RISE = 675
+SEAT = round(.45 * PX_PER_METRE)
+TABLE = round(.75 * PX_PER_METRE)
+COUNTER = round(.90 * PX_PER_METRE)
+TIMES = ("day", "dusk", "night")
+
+
+def marks(stand, seats, tops, hands, door, floor=FLOOR):
+    return dict(floor_y=floor, stand={key: (x, floor) for key, x in stand.items()},
+                seats=seats, tops=tops, hands=hands, door_x=door)
+
+
+MARKS = {
+    "kitchen": marks(dict(left=310, mother=1170, child=1510, right=1810),
+                     dict(chair=(1170, FLOOR-SEAT), spare=(2010, FLOOR-SEAT)),
+                     dict(table=FLOOR-TABLE, counter=1000-COUNTER),
+                     dict(calculator=(1325, 893), notice=(414, 660)), 2190),
+    "bedroom": marks(dict(left=760, right=1510), dict(bed=(1110, 975), stool=(1870, FLOOR-SEAT)),
+                     dict(desk=FLOOR-TABLE), dict(clock=(1740, 892)), 2170),
+    "bakery": marks(dict(left=685, center=1050, seller=1480, right=1930),
+                    dict(bench=(1010, FLOOR-SEAT)), dict(stand=FLOOR-210),
+                    dict(cup=(1575, 868), jug=(1718, 858)), 1040),
+    "bank": marks(dict(customer=830, teller=1510), dict(bench=(400, FLOOR-SEAT)),
+                  dict(counter=FLOOR-COUNTER), dict(tray=(1215, 866)), 2030),
+    "bike_shop": marks(dict(left=1030, right=1460), dict(stool=(1890, FLOOR-SEAT), display_saddle=(554, 809)),
+                       dict(workbench=FLOOR-COUNTER), dict(bell=(1970, 833)), 2200),
+    "grocery_checkout": marks(dict(left=950, center=1280, right=1760), dict(stool=(2020, FLOOR-SEAT)),
+                              dict(belt=FLOOR-COUNTER), dict(milk=(729, 828)), 2160),
+    "main_street": marks(dict(left=740, center=1130, right=1550), dict(bench=(470, FLOOR-SEAT)),
+                         {}, dict(call_button=(2025, 775)), 1890),
+    "warehouse": marks(dict(left=765, center=1200, right=1620), dict(bench=(375, FLOOR-SEAT)),
+                       dict(workbench=FLOOR-COUNTER), dict(switch=(701, 785)), 550),
+    "garage": marks(dict(left=820, center=1090, right=1760), dict(stool=(500, FLOOR-SEAT)),
+                    dict(workbench=FLOOR-COUNTER), dict(wrench=(1910, 866)), 2200),
+    "studio": marks(dict(left=975, right=1370), dict(sofa_left=(600, FLOOR-SEAT), sofa_right=(833, FLOOR-SEAT),
+                                                      host=(1660, FLOOR-SEAT)),
+                    dict(desk=FLOOR-TABLE), dict(mug=(1800, 881)), 2180),
+    "car_interior": marks(dict(aisle=1200, outside=1826), dict(driver=(970, 977), passenger=(1405, 871)),
+                          dict(dashboard=795), dict(wheel=(1124, 779), letter=(1150, 805)), 1780,
+                          floor=1076),
+    "car_exterior": marks(dict(left=520, right=1840), dict(bench=(470, FLOOR-SEAT),
+                                                            driver=(1180, 838), passenger=(1050, 838)),
+                          {}, dict(handle=(1215, 836)), 1310),
+}
+MARKS["car_interior"]["stand"]["outside"] = (1826, 882)
+def draw_set(c, name, tod="day", **opts):
+    """Paint the set at 2400 × 1350 without changing the caller's transform."""
+    draw = _DRAW[name]
+    if tod not in TIMES:
+        raise ValueError(f"Unknown time of day: {tod!r}")
+    c.save()
+    try:
+        c.rectangle(0, 0, W, H)
+        c.clip()
+        draw(c, tod, opts)
+        if tod != "day":
+            color, opacity = ("1c2654", .59) if tod == "night" else ("aa645f", .14)
+            c.set_source_rgba(*I.C(color), opacity)
+            c.paint()
+        if tod == "night":
+            x, y = _LIGHTS[name]
+            if name == "warehouse" and "lamp_x" in opts:
+                x, y = opts["lamp_x"], 453
+                halo(c, x, 335, 142, 127, "ffd598", .64)
+                oval(c, x, 335, 62, 8, "ffe3b3")
+            halo(c, x, y, 520, 590, "f9b567", .49)
+        edge = cairo.RadialGradient(W/2, H*.50, 445, W/2, H*.50, 1400)
+        edge.add_color_stop_rgba(0, 0, 0, 0, 0)
+        edge.add_color_stop_rgba(1, .07, .08, .16, .15 if tod == "day" else .28)
+        c.set_source(edge)
+        c.paint()
+    finally:
+        c.restore()
+
+
+def seated_pose(point, floor_y, height, pose=None):
+    """Anchor the current rig's hips to a seat and plant both soles."""
+    _, seat_y = point
+    hip = seat_y - .027*height
+    return dict(pose or {}, sit=True, motion_yaw=0., bob=0., root_x=0.,
+                root_y=(hip-floor_y)/height+.233, seat_contact=1.,
+                ankles={"l": (-.080, -.038), "r": (.080, -.038)})
+3:description: Make a long (6–10 min) 16:9 YouTube "what if" story in cinematic 2D cartoon style with our own engine (Remotion + SVG). Use for any long-form/animated-story request, a Part 2/3 of a series, or when improving the 2D engine. Covers story recipe, shot design learned from the Ifverse reference channel, the engine API, audio, QA and upload.
+7:> the engine, pipeline, voices, QA and every owner error list; ignore its "Infinite IQ" look section for new films.
+11:Reference project (complete, working): `longform/hearing-100x/` (script, engine, 8 chapters, audio, QA, thumbnail,
+111:## 6. Render, assemble, QA
+112:**Owner rejected a checkpoint QA'd on tiny 320 px 8×6 sheets ("xətalar çoxdur"). Use the strict QA below, always.**
+123:- **QA is mandatory before showing:** 1-fps contact sheets with timestamps
+188:  build scenes/QA previews (scale 0.4) while it runs; fix Whisper-BAD lines in a second small batch.
+298:- QA for draw order: on the 1-fps sheets look at every overlap and ask "which is nearer the camera?" — not only "is the frame empty".
+307:The owner found 25 errors my own QA had passed. Root causes, and the rule that prevents each:
+333:- **QA must include the owner's eye**: after the 1-fps overlap read, read every sheet again asking (1) does each object look like
+410:## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+432:QA = motion strips (8 frames at 0.1–0.4 s) at 960 px for every action beat + the full sheets; I missed all of these with stills alone.
+445:- QA: `show.py stills` (2 frames per shot) + `strips.py` for every action; check camera stays inside the set.
+451:### iq_alien QA lessons (2026-12-03) — check these too
+486:   `phone_chat`, `news`, `split`, `flash`, `shake`, `tint`. Name shots with a chapter prefix (a01_, b05_, c09_) so QA can filter.
+490:Errors the first QA pass of frozen caught (check these first next time): text label/stamp cut by the top edge; held prop drawn at a fixed point instead of
+500:Lessons from "parentskid" (2026-12-04), the 2nd film on the pipeline — check these while writing shots, they were the first-pass QA errors:
+509:- Voices run ~2.6 min/line when QA renders run in parallel (68 lines ≈ 3 h) — keep parallel renders small (`--sp 3`, `nice`).
+517:Lessons from "reaction" (2026-12-04), 3rd film on the pipeline — first-pass QA errors and their fixes (check these while writing shots):
+537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+
+exec
+/bin/bash -lc "sed -n '270,287p' longform25/ifn/ifnlib.py
+sed -n '30,91p' longform25/ifn/autoqa.py
+sed -n '298,331p' .claude/skills/cartoon-longform/SKILL.md
+sed -n '106,151p' longform25/ifn/camera.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+        else:
+            c.set_source(source)
+        for start, end, width in ((sh, el, upper_width), (el, wr, lower_width)):
+            c.new_path(); c.move_to(*start); c.line_to(*end)
+            c.set_line_width(width + border); c.stroke()
+    angle = math.atan2(wr[1] - el[1], wr[0] - el[0])
+    cuff = (wr[0] - math.cos(angle) * .012 * Hs, wr[1] - math.sin(angle) * .012 * Hs)
+    ell(c, *cuff, .031 * Hs, .019 * Hs, angle + math.pi / 2)
+    fill_line(c, dark(col, .27), lw * .73, dark(col, .57))
+
+
+def _mitten(c, ch, x, y, Hs, angle, grip=False):
+    c.save(); c.translate(x, y); c.rotate(angle); c.scale(1, .84 if grip else .94)
+    glossy_ball(c, 0, 0, Hs * (.036 if grip else .035), ch.head, rim=False)
+    c.restore()
+
+
+def _carry_arm(c, ch, shoulder, contact, side, Hs, lw):
+def watch(*modules, heights=None):
+    import ifnlib as I
+    if heights:
+        HEIGHTS.update(heights)
+    if not _orig:
+        _orig["draw_char"], _orig["bubble"], _orig["sleeve"] = I.draw_char, I.bubble, I._sleeve
+        I._sleeve = _sleeve
+    for m in (I,) + modules:
+        if hasattr(m, "draw_char"):
+            m.draw_char = _draw_char
+        if hasattr(m, "bubble"):
+            m.bubble = _bubble
+
+
+_arms = None
+
+
+def _sleeve(c, ch, sh, el, wr, Hs, lw, front):
+    if _arms is not None:
+        _arms.append(tuple(c.user_to_device(*q) for q in (sh, el, wr)))
+    return _orig["sleeve"](c, ch, sh, el, wr, Hs, lw, front)
+
+
+def _elbow_issue(arms, yaw, head_y, Hs):
+    """Return a reason if one IK arm bends forward / up in a turned view."""
+    if yaw is None or abs(math.sin(yaw)) <= .25:
+        return None
+    f = math.copysign(1, math.sin(yaw))
+    for sh, el, wr in arms:
+        vx, vy = wr[0] - sh[0], wr[1] - sh[1]; L = math.hypot(vx, vy) or 1e-9
+        ux, uy = vx / L, vy / L
+        ex, ey = el[0] - sh[0], el[1] - sh[1]; pr = ex * ux + ey * uy
+        bx, by = ex - pr * ux, ey - pr * uy; bm = math.hypot(bx, by)
+        if bm < .03 * Hs or wr[1] < head_y:          # straight arm, or hand over the head (elbow out is fine)
+            continue
+        if bx * f > .6 * bm and by < .2 * bm:
+            return "elbow bent forward"
+        if by < -.6 * bm and wr[1] > sh[1] - .05 * Hs:
+            return "elbow pointing up"
+    return None
+
+
+def _draw_char(c, ch, x, y, Hs, p=None, t=0., *a, **k):
+    global _arms
+    _arms = [] if _rec is not None else None
+    r = _orig["draw_char"](c, ch, x, y, Hs, p, t, *a, **k)
+    arms, _arms = _arms, None
+    if _rec is not None and r and "head" in r:
+        hx, hy, R = r["head"]
+        sx, sy = c.user_to_device(hx, hy)
+        fx, fy = c.user_to_device(x, y)
+        ux, _ = c.user_to_device(hx + R, hy)
+        _rec["chars"].append(dict(name=ch.name, head=(sx, sy, abs(ux - sx)), foot=(fx, fy),
+                                  Hs=abs(ux - sx) / R * Hs, nominal=HEIGHTS.get(ch.name),
+                                  sit=bool((p or {}).get("sit")), root_y=(p or {}).get("root_y", 0.),
+                                  elbow=_elbow_issue(arms or [], (p or {}).get("motion_yaw"), sy,
+                                                     abs(ux - sx) / R * Hs),
+                                  hands_rel=[((hx_ - x) / Hs, (hy_ - y) / Hs) for hx_, hy_ in r.get("hands", {}).values()]))
+    return r
+
+
+def _bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+- QA for draw order: on the 1-fps sheets look at every overlap and ask "which is nearer the camera?" — not only "is the frame empty".
+- Build a project prop file (`a_lib.py`) + 3 scene files; reuse sets25/water25/proto sets (street, klass + `S25.BOARD`, living/tv, bedroom, kitchen `KIT.kitchen(sc, .3)`).
+- While Chatterbox runs only ~1 GB RAM is free and stills slow it down: `SP=3 python3 show.py stills …`, no motion scan/render until it ends.
+- `shot()` cues: always a rare word; a cue on "The",1 jumped ahead of the later cues.
+- Cameras inside a box (bus body, closet, market wall) give a one-colour frame or a giant head; check every new shot on a still. Over-the-shoulder: keep the near head at the frame edge.
+- Split screen: truck each camera so its subject sits at W/4 or 3W/4 (dx = 480·dist/f).
+- Full 1-fps read of the draft found ~20 small issues (static 5-s inserts, label under the caption, missing glyphs ✓ ⚡ ♥, crowd without shadows = floating); fix, re-render only those chapters, sample-check the final.
+
+### Owner's 25-screenshot review of adults_gone (2026-11-26 evening) — rules for every new film
+The owner found 25 errors my own QA had passed. Root causes, and the rule that prevents each:
+- **Never draw a character twice in one frame.** `kid()` queues a draw; changing `ch.hands` after `sc.flush()` and calling
+  `ch.draw()` again gave 3–4 arms. Pose (reach/hands) BEFORE the flush, never redraw. Grep new scenes for `flush(); … .draw(sc)`.
+- **Parts that touch must touch**: a mug handle is a 3-D curve from the wall (`mug`), not a 2-D arc beside it; a car door hangs
+  on its FRONT hinge at the opening, the opening shows the cabin (`car_open`); a speaker/clock stands INSIDE the stand's top;
+  nothing floats (no air freshener without a mirror).
+- **Text on a surface lies in that surface**: `wtx(..., n=normal)` in a_lib maps text into the wall/table plane (foreshortens,
+  hidden from behind); screens/posters/windows use `onplane(O, U, D, w, h, fn)`. Flat screen-space text on a tilted phone = error.
+- **One object = one shape**: a duvet is one box over the body (`quilt`), not a lump box + a quilt box ("two blankets").
+- **Wheels and pedals turn the way they move**: angle grows from +f toward +z, so rolling forward is NEGATIVE; wheels by distance
+  (`roll=dist`, `-v·t/R`). A moving bus must pass `roll`.
+- **Lying people**: no bent necks — sleepers lie along the camera axis in a sleeping bag, only the head on a pillow shows,
+  drawn after the bag (`sleeper`). Babies are long swaddled bundles with a face + fists (`baby(ax=…)`), held across the CHEST
+  (`hold()`), not balls at the waist.
+- **Animals must read as the animal**: deer = deep chest, thick thighs → thin legs with hock bend, neck growing from the
+  shoulders, long muzzle, ears, branching antlers, white tail; goats = shaggy fringe, curved horns, beard. Dogs: every dog a
+  different coat/size/collar (`dog2`, 6 coats).
+- **Depth-sort EVERYTHING that repeats**: field rows (soil far→near, plants via sc.at with the kids), houses in a row (also in
+  sets25.street), cribs (far side → baby → near side), plant parts. A long fence is queued in pieces.
+- **Windows of people inside a bus**: clip to the real window polygons, kids' heads + shoulders inside the frame.
+- **Detail budget per set (no bare boxes)**: every location gets a foreground, a middle and a background layer:
+  store = parking lot (lines, cars, carts, lamps, planters) + side shops + trees behind + shelves/posters painted in the windows;
+  power plant = hyperbolic towers, turbine hall, striped chimney, coal pile + conveyor, transformer yard, lattice pylons + wires,
+  road, trees, gatehouse; town hall = paved square, flower beds, benches, lamps, trees, shops, buildings across;
+  rooms = furniture + pictures + rug + a light; roads = trees, fence posts, a farm, a sign. Night towns = houses with roofs.
+def push(k0, t, dur, rate=.03):
+    """Slow push-in (rate = zoom gain per second), eased over the shot."""
+    e = min(1., t / max(dur, 1e-6)); e = e * e * (3 - 2 * e)
+    return dict(k0, z=k0["z"] * (1 + rate * dur * e))
+
+
+def pull(k0, t, dur, rate=.05):
+    e = min(1., t / max(dur, 1e-6)); e = e * e * (3 - 2 * e)
+    return dict(k0, z=k0["z"] / (1 + rate * dur * e))
+
+
+def shake(k0, t, t_hit, amp=18., dur=.25, seed=1):
+    """Impact shake in output px, decaying over dur seconds after t_hit."""
+    u = t - t_hit
+    if u < 0 or u > dur:
+        return k0
+    a = amp * (1 - u / dur) ** 2 / k0["z"]
+    return dict(k0, cx=k0["cx"] + a * math.sin(71 * u + seed), cy=k0["cy"] + a * math.cos(53 * u + 2 * seed))
+
+
+def handheld(k0, t, amp=4., seed=0):
+    """Gentle drift for tension scenes (output px)."""
+    a = amp / k0["z"]
+    return dict(k0, cx=k0["cx"] + a * (math.sin(.7 * t + seed) + .5 * math.sin(1.9 * t + 2 * seed)),
+                cy=k0["cy"] + a * .6 * math.sin(1.1 * t + 3 * seed))
+
+
+def apply(c, k):
+    """Set a cairo context (OW×OH surface) so world drawing lands through camera k."""
+    k = clamp_cam(k)
+    c.translate(OW / 2, OH / 2)
+    if k.get("rot"):
+        c.rotate(k["rot"])
+    c.scale(k["z"], k["z"])
+    c.translate(-k["cx"], -k["cy"])
+    return k
+
+
+def world_to_screen(k, x, y):
+    k = clamp_cam(k)
+    dx, dy = (x - k["cx"]) * k["z"], (y - k["cy"]) * k["z"]
+    r = k.get("rot", 0.)
+    return OW / 2 + dx * math.cos(r) - dy * math.sin(r), OH / 2 + dx * math.sin(r) + dy * math.cos(r)
+
+
+def depth_blur(size):
+
+exec
+/bin/bash -lc "cd longform25/backpack
+cat > bcast.py <<'PY'
+\"\"\"Backpack cast and the film-local costume layers for the closed IFN rig.\"\"\"
+import math
+from pathlib import Path
+import sys
+
+import cairo
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / \"ifn\"))
+import acting as A
+import ifnlib as I
+import sets_kit as K
+
+CAST = {
+    \"BEN\": I.Ch(\"BEN\", \"2479ef\"),
+    \"LILY\": I.Ch(\"LILY\", \"e65058\", hair=\"buns\", hair_col=\"53312b\"),
+    \"JAY\": I.Ch(\"JAY\", \"579749\", hair=\"curly\", hair_col=\"49352b\"),
+    \"MOM\": I.Ch(\"MOM\", \"388e7c\", hair_col=\"754633\"),
+    \"DAD\": I.Ch(\"DAD\", \"83838e\", hair=\"curly\", hair_col=\"594337\"),
+    \"COLE\": I.Ch(\"COLE\", \"905f43\"),
+    \"HOST\": I.Ch(\"HOST\", \"d79e37\", hair=\"curly\", hair_col=\"76512d\"),
+    \"EXTRA\": I.Ch(\"EXTRA\", \"8a7770\"),
+}
+HEIGHT = dict(BEN=395, LILY=316, JAY=385, MOM=440, DAD=475, COLE=435, HOST=455, EXTRA=380)
+SKIN = dict(BEN=\"cc916c\", LILY=\"dba17d\", JAY=\"ad7354\", MOM=\"d5a17f\",
+            DAD=\"c28967\", COLE=\"e3b38d\", HOST=\"b98260\", EXTRA=\"bd8e70\")
+
+
+def relaxed(d=0, emo=\"neutral\"):
+    return A.merge(A.slump(d), motion_yaw=d*.55, lean=0, emo=emo,
+                   reach={\"l\": (-.15, -.40), \"r\": (.15, -.40)})
+
+
+def star(c, x, y, r):
+    K.poly(c, [(x + math.sin(i*math.pi/5)*r*(1 if i%2 == 0 else .48),
+                y - math.cos(i*math.pi/5)*r*(1 if i%2 == 0 else .48))
+               for i in range(10)], \"ffda4c\")
+    K.oval(c, x-1, y-2, r*.16, r*.15, \"fff4b2\")
+
+
+def head_details(c, who, yaw, emo):
+    turn = I.clamp(math.sin(yaw)*1.28, -1.23, 1.23)
+    if who == \"JAY\":
+        ey = -.093 + abs(turn)*.042
+        c.save()
+        I.ell(c, 0, 0, .986, .986)
+        c.clip()
+        lenses = []
+        for side in (-1, 1):
+            angle = turn*.93 + side*.35
+            if abs(angle) < math.pi/2:
+                ex = math.sin(angle)*.95
+                rx = .302*math.cos(angle)
+                ry = (.387 if emo in {\"shock\", \"scared\"} else .329)*(1-.11*abs(angle))
+                lenses.append((ex, rx))
+                K.line(c, ((side*.98, ey-.15), (ex+side*rx, ey-.04)), \"c29054\", .045)
+                I.ell(c, ex, ey, rx, ry)
+                c.set_source_rgb(*I.C(\"f2c786\"))
+                c.set_line_width(.047)
+                c.stroke()
+        if len(lenses) == 2:
+            (lx, lr), (rx, rr) = lenses
+            K.line(c, ((lx+lr, ey), ((lx+rx)/2, ey-.047), (rx-rr, ey)), \"f2c786\", .042)
+        c.restore()
+    elif who == \"COLE\":
+        K.oval(c, -.05*turn, -.76, .93, .41, \"614d40\")
+        K.oval(c, turn*.22, -.52, .90, .105, \"463a36\")
+        K.line(c, ((-.60,-.87), (0,-.98), (.51,-.86)), \"9b8068\", .039)
+    elif who == \"MOM\":
+        K.line(c, ((-.41,-.91), (.05,-1.01), (.49,-.83)), \"a37152\", .06)
+
+
+def backpack(c, f, width, load, front=False, tagged=True, replacement=False):
+    \"\"\"Draw in torso space with one height unit and the shoulder line at y=0.\"\"\"
+    canvas = \"55758a\" if replacement else \"85824c\"
+    if not front:
+        bw = .276 + .036*load
+        x = -.139*f - bw/2
+        K.box(c, x, -.026, bw, .292+.023*load, \"454631\", .047)
+        K.gradient(c, x+.011, .022, bw-.022, .206+.023*load, canvas, \"656641\")
+        K.box(c, x+.006, -.022, bw-.012, .091, \"a3a075\" if not replacement else \"789bad\", .036)
+        K.box(c, x+.027, .111, bw-.054, .083, \"696640\", .025)
+        K.box(c, x+.040, .117, bw-.080, .052, \"969165\", .017)
+        for side in (-1, 1):
+            px = x+.025 if side < 0 else x+bw-.049
+            K.box(c, px, .114, .025, .029, \"a27654\", .004)
+            K.box(c, px-.01, .162, .046, .076+.012*load, \"77744c\", .012)
+        K.line(c, ((x+bw*.29,.055),(x+bw*.70,.055)), \"d2c094\", .004)
+        return
+    for side in (-1, 1):
+        sx = side*.083*width
+        if side*f > .84:
+            continue
+        points = ((sx, -.015), (sx+f*.014, .025), (sx*.83+f*.028, .101),
+                  (sx*.91+f*.025, .187))
+        K.line(c, points, \"15417e\", .036+.014*load)
+        K.line(c, points, \"4d4935\", .026+.005*load)
+        K.line(c, points, \"b5aa78\" if not replacement else \"91aabc\", .014+.004*load)
+        bx = points[2][0]
+        K.box(c, bx-.014, .089, .028, .030, \"47352e\", .006)
+        K.box(c, bx-.009, .096, .018, .012, \"cfb387\", .003)
+        if tagged and (side == -1 or f < -.84):
+            K.line(c, ((bx,.116),(bx-.004,.143)), \"e0d2a2\", .006)
+            star(c, bx-.004, .151, .024)
+
+
+def draw(c, who, x, floor, pose=None, *, load=0, bag=True, tagged=True,
+         replacement=False, scale=1):
+    p = dict(pose or relaxed())
+    h = HEIGHT[who]*scale
+    load = I.clamp(load) if who == \"BEN\" else 0
+    spread = 1+.055*load
+    if \"reach\" in p and spread "'!= 1:
+        p["reach"] = {side: (dx/spread, dy) for side, (dx, dy) in p["reach"].items()}
+    yaw = p.get("motion_yaw", 0)
+    f = math.sin(yaw)
+    tx = x+p.get("root_x", 0)*h
+    ty = floor+p.get("bob", 0)+(p.get("root_y", 0)+(.127 if p.get("sit") else 0))*h
+    r = .15*h*p.get("headk", 1)
+    shoulder = ty-h+2*r+.035*h
+    head_x = tx+p.get("hx", 0)+p.get("head_x", 0)*h
+    head_y = ty-h+r
+    width = .62+.38*abs(math.cos(yaw))
+    has_bag = who == "BEN" and bag
+
+    def overlay(ctx):
+        head_details(ctx, who, p.get("face_yaw", yaw), p.get("emo"))
+        ctx.save()
+        ctx.scale(1/r, 1/r)
+        ctx.translate(tx-head_x, shoulder-head_y)
+        ctx.scale(h, h)
+        if has_bag and abs(yaw) < 1.65:
+            backpack(ctx, f, width, load, True, tagged, replacement)
+        if who in {"MOM", "DAD", "COLE", "HOST"}:
+            K.line(ctx, ((0,.043),(0,.27)), {"MOM":"225d52","DAD":"595c66",
+                   "COLE":"603e32","HOST":"976023"}[who], .014)
+            for y in (.105,.16,.215):
+                K.oval(ctx, .016, y, .006, .006, "e6ca95")
+        ctx.restore()
+
+    p["head_overlay"] = overlay
+    c.save()
+    c.translate(x, 0)
+    c.scale(spread, 1)
+    c.translate(-x, 0)
+    if has_bag or who == "MOM":
+        c.save()
+        hip = ty-.36*h
+        c.translate(tx, hip)
+        c.rotate(p.get("lean", 0))
+        c.translate(-tx, -hip)
+        if has_bag:
+            c.save()
+            c.translate(tx, shoulder)
+            c.scale(h, h)
+            backpack(c, f, width, load, replacement=replacement)
+            c.restore()
+        if who == "MOM":
+            side = -1 if f >= 0 else 1
+            K.line(c, ((head_x+side*r*.62,head_y-r*.48),(head_x+side*r*.98,head_y),
+                       (head_x+side*r*1.01,head_y+r*.71)), "754633", r*.33)
+        c.restore()
+    rig = I.draw_char(c, CAST[who], x, floor, h, p, .17)
+    for hx, hy in rig["hands"].values():
+        K.oval(c, hx, hy, h*.029, h*.028, SKIN[who])
+    c.restore()
+
+    def widen(point):
+        return x+(point[0]-x)*spread, point[1]
+
+    hx, hy, radius = rig["head"]
+    rig["head"] = (*widen((hx, hy)), radius)
+    for key in ("hands", "ankles"):
+        rig[key] = {side: widen(point) for side, point in rig[key].items()}
+    return rig
+
+
+def cane(c, hand, floor):
+    x, y = hand
+    K.line(c, ((x-12,y+4),(x-12,y-4),(x-5,y-8),(x+7,y-5),(x+9,floor-5)), "594031", 9)
+    K.box(c, x+4, floor-12, 11, 12, "4a454d", 3)
+
+
+def cast_sheet():
+    rows = [(who, 0) for who in CAST if who != "BEN"] + [("BEN", load) for load in (0,.5,1)]
+    w, h = 320, 307
+    canvas = Image.new("RGB", (5*w, 48+len(rows)*h), "#252235")
+    labels = ImageDraw.Draw(canvas)
+    title = ImageFont.truetype("DejaVuSans-Bold.ttf", 19)
+    font = ImageFont.truetype("DejaVuSans-Bold.ttf", 14)
+    labels.text((16,13), "BACKPACK  /  CAST AND COSTUME STUDIES", font=title)
+    views = (("Front",0),("Turn left",-.58),("Turn right",.58),("Side",1.49),("Close-up",.30))
+    for row,(who,load) in enumerate(rows):
+        for col,(view,yaw) in enumerate(views):
+            sf = I.surf(w, h-32)
+            c = cairo.Context(sf)
+            K.gradient(c, 0, 0, w, h-32, "e6ddd0", "c8b8b2")
+            K.box(c, 0, 245, w, 40, "b9a79d", 0)
+            scale = .56 if col < 4 else 1.8
+            floor = 245 if col < 4 else 137 + .85*HEIGHT[who]*scale
+            pose = A.merge(relaxed(0,"smile"), motion_yaw=yaw)
+            if who == "COLE":
+                pose = A.merge(pose, reach={"r":(.199,-.43)})
+            rig = draw(c, who, 160, floor, pose, load=load, scale=scale)
+            if who == "COLE":
+                cane(c, rig["hands"]["r"], floor)
+            px, py = col*w, 48+row*h
+            canvas.paste(I.to_pil(sf).convert("RGB"), (px,py))
+            name = f"{who} {load:g}" if who == "BEN" else who
+            labels.text((px+10,py+h-25), f"{name}   /   {view}", font=font)
+    canvas.save(HERE/"out/cast_test.jpg", quality=94)
+
+
+if __name__ == "__main__":
+    cast_sheet()
+PY
+python3 -B bcast.py' in /home/rasul/Desktop/Animations
+ succeeded in 938ms:
+exec
+/bin/bash -lc "cd longform25/backpack && python3 -B -c 'from PIL import Image; i=Image.open(\"out/cast_test.jpg\"); i.resize((960,1871)).save(\"/tmp/backpack-cast-inspect.jpg\")'" in /home/rasul/Desktop/Animations
+ succeeded in 253ms:
+exec
+/bin/bash -lc "sed -n '73,117p' longform25/ifn/sets_kit.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def box(c, x, y, w, h, color, r=8):
+    I.rrect(c, x, y, w, h, min(r, w/2, h/2))
+    finish(c, color)
+
+
+def oval(c, x, y, rx, ry, color):
+    I.ell(c, x, y, rx, ry)
+    finish(c, color)
+
+
+def finish(c, color, width=3):
+    rgb = I.C(color)
+    I.fill_line(c, rgb, width, I.mix(rgb, I.C(INK), .44))
+
+
+def poly(c, points, color):
+    c.move_to(*points[0])
+    for point in points[1:]:
+        c.line_to(*point)
+    c.close_path()
+    finish(c, color)
+
+
+def line(c, points, color, width=3):
+    c.move_to(*points[0])
+    for point in points[1:]:
+        c.line_to(*point)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.set_source_rgb(*I.C(color))
+    c.set_line_width(width)
+    c.stroke()
+
+
+def gradient(c, x, y, w, h, top, bottom):
+    paint = cairo.LinearGradient(0, y, 0, y+h)
+    paint.add_color_stop_rgb(0, *I.C(top))
+    paint.add_color_stop_rgb(1, *I.C(bottom))
+    c.rectangle(x, y, w, h)
+    c.set_source(paint)
+    c.fill()
+
+
+def label(c, text, x, y, size=32, color=INK):
+    c.select_font_face("Nunito", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+
+exec
+/bin/bash -lc "cd longform25/backpack
+python3 -B - <<'PY'
+from pathlib import Path
+p=Path(\"bcast.py\")
+s=p.read_text()
+a=s.index(\"def star\")
+b=s.index(\"def head_details\")
+s=s[:a]+'''def tiny_box(c, x, y, w, h, color, radius):
+    I.rrect(c, x, y, w, h, min(radius, w/2, h/2))
+    K.finish(c, color, .006)
+
+
+def tiny_oval(c, x, y, rx, ry, color):
+    I.ell(c, x, y, rx, ry)
+    K.finish(c, color, .009)
+
+
+def star(c, x, y, r):
+    for i in range(10):
+        angle = i*math.pi/5
+        distance = r*(1 if i%2 == 0 else .48)
+        c.line_to(x+math.sin(angle)*distance, y-math.cos(angle)*distance)
+    c.close_path()
+    K.finish(c, \"ffda4c\", r*.12)
+    I.ell(c, x-r*.08, y-r*.18, r*.16, r*.15)
+    c.set_source_rgb(*I.C(\"fff4b2\"))
+    c.fill()
+
+
+'''+s[b:]
+a=s.index('def head_details')
+b=s.index('    rig = I.draw_char')
+s=s[:a]+s[a:b].replace('K.box(', 'tiny_box(').replace('K.oval(', 'tiny_oval(')+s[b:]
+p.write_text(s)
+PY
+python3 -B bcast.py
+python3 -B -c 'from PIL import Image; Image.open(\"out/cast_test.jpg\").resize((960,1871)).save(\"/tmp/backpack-cast-inspect.jpg\")'" in /home/rasul/Desktop/Animations
+ succeeded in 847ms:
+exec
+/bin/bash -lc "cd longform25/backpack
+sed -i 's/scale = .56 if col < 4 else 1.8/scale = 220\\/HEIGHT[who] if col < 4 else 1.62/' bcast.py
+python3 -B bcast.py
+cat > bsets.py <<'PY'
+\"\"\"Storyboard environments and props. Positions use the IFN world pixel scale.\"\"\"
+import math
+import random
+
+from bcast import I, K, draw, relaxed, star
+from sets_kit import box, oval, poly, line, label
+
+F = K.FLOOR
+W, H = K.W, K.H
+
+
+def screen(c, x, y, w, title, value, color=\"273043\"):
+    box(c, x, y, w, 132, \"464154\", 13)
+    box(c, x+8, y+8, w-16, 116, color, 9)
+    label(c, title, x+w/2, y+42, 26, \"f4d7a6\")
+    label(c, value, x+w/2, y+101, 48, \"fff7e2\")
+
+
+def bathroom(c):
+    K.room(c, \"b9d6d0\", \"729c98\", \"b6a99c\", seam=1000)
+    for y in range(250, 1000, 92):
+        line(c, ((0,y),(W,y)), \"94bab4\", 2)
+        for x in range(0, W, 130):
+            line(c, ((x,y),(x,y+92)), \"9dc1bd\", 2)
+    K.window(c, 560, 287, 310, 298, \"day\")
+    K.door(c, 1650, 1000, \"b67855\")
+    K.rug(c, 1260, 1155, 660, \"d8957c\")
+    K.cabinet(c, 715, 865, 340, 1050, \"5f9388\", 2)
+    box(c, 692, 830, 383, 45, \"fff4dd\", 14)
+    oval(c, 880, 844, 98, 14, \"c6ded9\")
+    line(c, ((886,845),(886,801),(903,792),(917,814)), \"606c74\", 10)
+    box(c, 753, 510, 253, 288, \"fbefce\", 50)
+    box(c, 767, 525, 225, 258, \"a6cece\", 44)
+    line(c, ((799,657),(905,545)), \"d5eddf\", 7)
+    K.plant(c, 685, 1000, .8)
+    line(c, ((1440,720),(1586,720)), \"887364\", 11)
+    box(c, 1460, 715, 106, 126, \"dd9678\", 7)
+    line(c, ((1468,816),(1556,816)), \"f5bf96\", 6)
+
+
+def scale(c, x, y, value, wide=218):
+    \"\"\"The face of the scale slopes toward camera, below the standing surface.\"\"\"
+    poly(c, ((x-wide/2,y),(x+wide/2,y),(x+wide*.60,y+38),(x-wide*.60,y+38)), \"d3ddd7\")
+    box(c, x-wide*.60,y+35,wide*1.2,40,\"62747a\",8)
+    box(c, x-61,y+39,122,29,\"26383d\",11)
+    label(c, value,x,y+63,26,\"ffedb9\")
+
+
+def hallway(c):
+    K.room(c, \"e4cda9\", \"9f735c\", \"bc9f8a\")
+    for i,x in enumerate(range(66, 2230, 130)):
+        box(c,x,470,126,525,(\"657e76\",\"678786\",\"7b8b83\")[i%3],4)
+        for y in (505,522,539,822,839,856):
+            line(c,((x+22,y),(x+88,y)),\"b6c7af\",3)
+        box(c,x+97,670,12,58,\"ede0b6\",3)
+    K.poster(c, 990, 330, 365, 115, \"FIELD DAY\", \"bc683e\")
+
+
+def gym(c, cracked=False):
+    K.room(c,\"edce9b\",\"b98057\",\"ce9d62\",seam=855)
+    for i in range(14):
+        x = i*205-150
+        line(c,((1200+(x-1200)*.57,855),(x,1350)),\"ba884f\",3)
+    for y in (913,976,1063,1184,1320):
+        line(c,((0,y),(W,y)),\"b78555\",3)
+    for x in (235, 1710):
+        K.window(c,x,245,415,345,\"day\")
+    for y in (688,738,788):
+        box(c,1690,y,620,34,\"b8754c\",5)
+    K.poster(c, 1060, 374, 282, 110, \"SCHOOL GYM\", \"997353\")
+    oval(c,1190,1160,560,69,\"d8ab76\")
+    line(c,((0,1120),(W,1120)),\"f6dcaf\",4)
+    if cracked:
+        crack(c, ((465,1295),(695,1218),(775,1227),(924,1122),(1041,1129),
+                  (1165,1076),(1290,1102),(1455,1000),(1610,980)), 11)
+
+
+def crack(c, points, weight=8):
+    line(c, points, \"e7b38b\", weight+8)
+    line(c, points, \"45353a\", weight)
+    x,y = points[len(points)//2]
+    line(c, ((x,y),(x+39,y+52),(x+110,y+64)), \"604544\", max(3,weight*.5))
+
+
+def nurse(c):
+    K.room(c,\"cce1d7\",\"77a69d\",\"b6abab\")
+    K.window(c,505,312,380,360,\"day\")
+    K.door(c,1750,1000,\"83a69c\")
+    K.cabinet(c,1450,828,270,1020,\"7ca69d\")
+    K.poster(c, 1045,435,275,116,\"NURSE\",\"699888\")
+    box(c,552,913,470,103,\"668f88\",14)
+    box(c,555,889,465,47,\"edf6df\",13)
+    box(c,580,989,23,108,\"777b75\")
+    box(c,967,989,23,108,\"777b75\")
+    box(c,621,869,128,34,\"fff9ec\",12)
+    box(c,1575,749,97,79,\"f6ebd8\",6)
+    box(c,1614,760,19,57,\"bf6d6a\",3)
+    box(c,1594,779,57,19,\"bf6d6a\",3)
+    scale(c,1170,1090,\"50 LB\")
+
+
+def principal(c):
+    K.room(c,\"d7cab3\",\"ae8764\")
+    K.window(c,470,360,415,430,\"day\")
+    K.poster(c,1060,405,385,118,\"PRINCIPAL\",\"877862\")
+    K.seat(c,1330,1000,1120,180,\"76595d\")
+    K.table(c,1110,913,520)
+    K.books(c,1250,909)
+    K.plant(c,1700,1000)
+    K.door(c,1840,1000)
+
+
+def trees(c, y, step=186):
+    for i,x in enumerate(range(-120,2500,step)):
+        r=80+17*(i%4)
+        box(c,x-11,y-116,22,120,\"85694f\",8)
+        oval(c,x,y-147,r,r*.90,(\"8db27b\",\"9cbb79\",\"86a976\")[i%3])
+        oval(c,x-29,y-175,r*.47,r*.45,\"aac38b\")
+
+
+def field(c):
+    K.sky(c,0,0,W,H,\"day\")
+    poly(c,((0,590),(300,430),(562,476),(815,415),(1350,550),(1940,401),(2400,539),(2400,880),(0,880)),\"9db799\")
+    trees(c,725)
+    K.gradient(c,0,714,W,H-714,\"a6be71\",\"698e58\")
+    for x in range(-100,2500,310):
+        line(c,((1200+(x-1200)*.49,741),(x,1350)),\"d3d5a1\",4)
+    for y in (785,851,1100,1280):
+        line(c,((0,y),(W,y)),\"cbd39a\",3)
+    K.poster(c,135,580,361,105,\"FIELD DAY\",\"ad6847\")
+    oval(c,1570,1130,490,100,\"8c6e53\")
+    oval(c,1660,1132,315,66,\"9e7956\")
+    for y in (1109,1141,1167):
+        line(c,((1425,y),(1490,y-5),(1537,y)),\"bb946b\",4)
+
+
+def stairwell(c):
+    K.room(c,\"dcc4a8\",\"b38971\",\"b28771\")
+    K.window(c,835,370,485,428,\"day\")
+    K.door(c,450,1000,\"ac765a\")
+    for i in range(11):
+        x,y=780+i*112,1130-i*47
+        box(c,x,y,190,46+i*47,\"ad7862\",1)
+        box(c,x,y,191,15,\"d5aa81\",2)
+        line(c,((x+22,y),(x+22,y-196)),\"614c4d\",9)
+    line(c,((790,938),(1936,454)),\"694d4e\",17)
+    K.frame(c,1478,280,232,170)
+    K.plant(c,555,1130)
+
+
+def piano(c, x, y):
+    for dx in (-215,195):
+        poly(c, ((x+dx-13,y-185),(x+dx+15,y-186),(x+dx+8,y),(x+dx-7,y)), \"403035\")
+        oval(c,x+dx,y,12,7,\"8c6e55\")
+    poly(c, ((x-256,y-192),(x+250,y-192),(x+220,y-281),(x-192,y-312),(x-256,y-267)), \"2f2833\")
+    line(c,((x-242,y-258),(x+188,y-299),(x+219,y-281)),\"856673\",8)
+    box(c,x-251,y-226,161,30,\"efe3d6\",4)
+    for dx in range(-241,-95,12):
+        line(c,((x+dx,y-223),(x+dx,y-206)),\"48373d\",3)
+
+
+def bus(c, x, ground, *, tilt=0, passengers=0, fire=False):
+    \"\"\"Broadside vehicle with a rear bumper at local (-30, -75).\"\"\"
+    c.save()
+    c.translate(x, ground)
+    c.rotate(tilt)
+    base, shade = (\"ba4949\",\"923839\") if fire else (\"f2b947\",\"cb8730\")
+    box(c, -7,-420,1267,348,base,34)
+    box(c, 1200,-301,205,227,base,30)
+    box(c, 63,-392,1119,135,\"61797b\",13)
+    for i in range(7):
+        wx=79+i*156
+        box(c,wx,-378,137,108,\"c1dacc\",6)
+        if i < passengers:
+            c.save()
+            c.rectangle(wx+3,-375,131,102)
+            c.clip()
+            who = \"LILY\" if i == 0 else \"EXTRA\"
+            draw(c,who,wx+64,-156,relaxed(.25,\"scared\"),scale=.65)
+            if i == 0:
+                star(c, wx+108,-295,12)
+            c.restore()
+        line(c,((wx+7,-364),(wx+51,-364)),\"eef1d8\",3)
+    box(c,1235,-273,137,109,\"aac8c0\",11)
+    box(c,1008,-253,150,165,shade,5)
+    box(c,1024,-252,120,89,\"96b9b7\",8)
+    line(c,((1084,-247),(1084,-102)),\"624a42\",5)
+    for y in (-236,-142):
+        line(c,((53,y),(967,y)),\"54474a\",9)
+    box(c,268,-219,443,54,base,6)
+    label(c,\"FIRE RESCUE\" if fire else \"SCHOOL BUS\",489,-181,37,\"493238\")
+    for wx in (251,1103):
+        oval(c,wx,-82,85,85,\"36313e\")
+        oval(c,wx,-82,47,47,\"76727a\")
+        oval(c,wx,-82,23,23,\"a9a29f\")
+    box(c,-46,-91,145,25,\"514653\",5)
+    box(c,1311,-99,120,26,\"514653\",5)
+    box(c,-8,-195,31,43,\"a9413a\",5)
+    box(c,1366,-183,27,36,\"fff1bb\",5)
+    if fire:
+        for dx in range(545,981,35):
+            line(c,((dx,-417),(dx+13,-452)),\"d0c1ad\",5)
+        line(c,((521,-450),(1000,-450)),\"e8dace\",10)
+        box(c, 1172,-429,68,24,\"d75550\")
+    c.restore()
+
+
+def bus_interior(c):
+    K.room(c,\"edca83\",\"98724c\",\"9b8f86\",seam=899)
+    for i,x in enumerate(range(320,2000,335)):
+        K.window(c,x,386,298,265,\"day\",\"b88744\")
+        K.seat(c,x+125,963,1120,206,\"757b63\")
+        line(c,((x+295,654),(x+295,1010)),\"ae834a\",11)
+    line(c,((170,255),(2240,255)),\"77584c\",15)
+    box(c,2010,400,280,597,\"aa8051\",17)
+    box(c,2035,430,230,290,\"a6c8bd\",14)
+    label(c,\"EXIT\",2150,378,46,\"8d3f38\")
+
+
+def studio(c):
+    K.draw_set(c,\"studio\")
+    for y in (270,337,404,471):
+        box(c,47,y,2306,66,\"635875\",3)
+        for x in range(57,2350,67):
+            oval(c,x+(y%2)*24,y+33,12,11,(\"ccab9d\",\"b78691\",\"a4a4aa\")[(x+y)%3])
+    for x in (545,1240,1890):
+        poly(c,((x-39,237),(x+44,237),(x+210,1041),(x-242,1041)),\"d1b7c8\")
+    screen(c, 542, 398, 400, \"LIVE  /  SCALE\", \"1,500 LB\")
+    scale(c,657,1095,\"1,500 LB\",380)
+
+
+def elevator(c, front=False):
+    x,y,w,h=735,420,1055,678
+    if front:
+        c.set_source_rgba(*I.C(\"c2e7de\"),.22)
+        c.rectangle(x,y,w,h)
+        c.fill()
+        for dx in (0,13,w*.51,w-14,w):
+            line(c,((x+dx,y),(x+dx,y+h)),\"647a7e\",9)
+        line(c,((x,y+h),(x+w,y+h)),\"63737a\",13)
+        line(c,((x+31,y+265),(x+201,y+95)),\"daeee0\",5)
+        line(c,((x+w-211,y+270),(x+w-63,y+121)),\"daeee0\",5)
+        return
+    K.room(c,\"dfc6ad\",\"a38a83\",\"bca5a1\",seam=977)
+    for xx in (106,1879):
+        box(c,xx,384,407,496,\"748986\",18)
+        K.poster(c,xx+26,398,355,90,\"TOP FLOOR\",\"ba8064\")
+        for i in range(3):
+            line(c,((xx+18,564+i*90),(xx+387,564+i*90)),\"bcd1bc\",6)
+    box(c,x-38,y-35,w+76,h+66,\"747d80\",18)
+    box(c,x,y,w,h,\"a4c2bb\",6)
+    box(c,x+23,y+114,w-46,h-128,\"acc9bd\",2)
+    screen(c, 953, 299, 405, \"ELEVATOR CAPACITY\", \"MAX 2,500 LB\")
+    line(c,((1270,173),(1270,256),(1256,270)),\"514957\",8)
+    line(c,((1277,277),(1270,289),(1270,298)),\"514957\",8)
+    K.plant(c,550,1082)
+    K.plant(c,1900,1082)
+
+
+def bridge(c, fractured=False):
+    K.sky(c,0,0,W,H,\"day\")
+    poly(c,((0,765),(190,554),(425,591),(645,511),(985,598),(1285,550),(1560,604),(1950,505),(2400,656),(2400,1000),(0,1000)),\"b2c393\")
+    trees(c,749,225)
+    K.gradient(c,0,820,W,530,\"79b7bb\",\"5195a8\")
+    rng=random.Random(21)
+    for _ in range(90):
+        x,y=rng.randrange(W),rng.randrange(855,1350)
+        line(c,((x,y),(x+rng.randrange(22,135),y)),\"96c9c5\",3)
+    poly(c,((0,928),(366,840),(602,925),(564,1003),(0,1128)),\"839a6e\")
+    for x in (396,1120):
+        poly(c,((x,1030),(x+165,1030),(x+187,1320),(x-21,1320)),\"796f69\")
+        for y in (1100,1177,1248):
+            line(c,((x-4,y),(x+171,y)),\"a49181\",5)
+    edge = 1450 if fractured else 1515
+    poly(c,((0,872),(edge,872),(edge+37,972),(edge-9,1040),(0,1040)),\"a49a88\")
+    line(c,((0,983),(edge+26,983)),\"746a65\",13)
+    line(c,((0,929),(edge-10,929)),\"d4ba83\",8)
+    for x in range(40,edge-150,160):
+        box(c,x,755,29,125,\"827966\",5)
+    for y in (770,816):
+        line(c,((0,y),(edge-143,y),(edge-87,y+43)),\"8d806a\",11)
+    if fractured:
+        crack(c,((edge-229,1008),(edge-193,968),(edge-118,973),(edge-81,909),(edge+13,913)),8)
+        for i in range(6):
+            x,y=edge+19+i*18,1007+i*25
+            poly(c,((x,y),(x+24,y+4),(x+9,y+16)),\"8d7b71\")
+
+
+def news(c, x, y):
+    box(c,x,y,392,220,\"514657\",12)
+    box(c,x+12,y+12,368,181,\"9cb6aa\",8)
+    box(c,x+23,y+23,69,29,\"b3484c\",4)
+    label(c,\"LIVE\",x+57,y+45,21,\"fff2d8\")
+    box(c,x+14,y+144,365,46,\"ece0ca\",2)
+    label(c,\"BEN CLAIMS 1,200 LB\",x+194,y+177,25,\"463642\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 865ms:
+exec
+/bin/bash -lc "head -30 longform25/ifn/camera.py
+sed -n '125,172p' longform25/ifn/autoqa.py
+sed -n '925,959p' longform25/ifn/ifnlib.py
+sed -n '467,484p;913,959p' longform25/ifn/sets_kit.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Camera grammar for the IFNation engine (engine sprint step 3, 2026-12-10).
+
+World = sets_kit world (2400×1350). Output frame 1920×1080. A camera is a dict
+{cx, cy, z, rot} = world point at frame centre, zoom (output px per world px), roll in radians.
+
+GRAMMAR (house rules; also in story-longform SKILL §5b):
+- Shot sizes by how tall the character (height Hs) is on screen:  WIDE ≤ .35 of frame height, FULL ≈ .75 (feet in),
+  MEDIUM = waist up, MCU = chest up, CU = head fills a third, ECU = eyes. Eyes sit on the upper third line.
+- Look room: put the face 1/3 from the side it looks AWAY from (facing right → face at x = 1/3).
+- Mix per scene: wide 25 %, medium 40 %, CU 12 %, insert 10–15 %, OTS 10 %, Dutch ≤ 3 % (climax only).
+- Open a scene WIDE (where are we), go closer as emotion rises, CU on the line that hurts, cut back WIDE for a
+  reveal / scale gag. Reaction cut: after a big line cut to the LISTENER's MCU/CU for 0.8–1.5 s.
+- 180° rule: in a two-person scene keep A on the left, B on the right for every angle (OTS included).
+- Every shot moves: default slow push 3 %/s; emotional line push 6–8 %/s; reveal = pull out; impact = shake .25 s;
+  tension = slow handheld drift. Never a dead static frame.
+- Time jump / place change: whip pan (blur 6 frames) or match cut, never a title card.
+"""
+import math
+import cairo
+from PIL import Image, ImageFilter
+
+OW, OH = 1920, 1080
+WW, WH = 2400, 1350
+SIZES = {"wide": .32, "full": .70, "medium": 1.35, "mcu": 1.9, "cu": 2.4, "ecu": 4.0}
+# world y of the point that sits on the upper-third line, as a fraction of Hs above the floor
+EYE = .87
+
+
+def cam(cx, cy, z, rot=0.):
+    return {"cx": cx, "cy": cy, "z": z, "rot": rot}
+def check(rec):
+    W, H = rec["size"]
+    out = []
+    chars = [ch for ch in rec["chars"] if ch["name"] not in EXTRAS]
+    for ch in chars:
+        hx, hy, R = ch["head"]
+        if R < .2 * H and hy - R < -2 and -R < hx < W + R:
+            out.append(("HEAD_CUT", f"{ch['name']} head top {hy - R:.0f}px above frame"))
+    for i, a in enumerate(chars):
+        for b in chars[i + 1:]:
+            (ax, ay, ar), (bx, by, br) = a["head"], b["head"]
+            if frozenset((a["name"], b["name"])) in rec["allow"]:
+                continue
+            if math.hypot(ax - bx, ay - by) < .92 * (ar + br):
+                out.append(("FACE_CLASH", f"{a['name']} + {b['name']} heads overlap"))
+    for bb in rec["bubbles"]:
+        x0, y0, x1, y1 = bb["box"]
+        if x0 < 0 or y0 < 0 or x1 > W or y1 > H:
+            out.append(("BUBBLE_OUT", f"'{bb['text'][:24]}' leaves frame"))
+        for ch in chars:
+            hx, hy, R = ch["head"]
+            nx, ny = min(max(hx, x0), x1), min(max(hy, y0), y1)
+            if math.hypot(hx - nx, hy - ny) < .8 * R and 0 < hx < W:
+                out.append(("BUBBLE_FACE", f"'{bb['text'][:24]}' covers {ch['name']}"))
+    for ch in chars:                                   # owner 2026-12-10: hands together low in front read as obscene
+        hr = ch.get("hands_rel") or []
+        if (len(hr) == 2 and not ch["sit"] and abs(ch["root_y"]) < .05 and abs(hr[0][0] - hr[1][0]) < .13
+                and all(-.47 < hy_ < -.22 and abs(hx_) < .16 for hx_, hy_ in hr)):
+            out.append(("HANDS_LOW", f"{ch['name']} both hands together low in front (groin height) — raise to chest"))
+    for ch in chars:
+        if ch.get("elbow"):
+            out.append(("ELBOW", f"{ch['name']} {ch['elbow']} (reversed-looking arm) — fix reach/elbow"))
+    vis = [ch for ch in chars if 0 < ch["head"][0] < W and 0 < ch["head"][1] < H]
+    if chars and not rec["wide"] and not any(ch["head"][2] * .6 < ch["head"][1] < H - ch["head"][2] * .6
+                                             and 0 < ch["head"][0] < W for ch in chars):
+        out.append(("SUBJECT_LOST", "no face fully inside the frame"))
+    if vis and not rec["wide"] and max(ch["Hs"] for ch in vis) < .30 * H:
+        out.append(("TINY_CAST", f"biggest character {max(ch['Hs'] for ch in vis):.0f}px (< 30% of frame)"))
+    std = [ch for ch in vis if ch["nominal"] and not ch["sit"] and abs(ch["root_y"]) < .05]
+    for a in std:
+        for b in std:
+            if a["foot"][1] > b["foot"][1] + 25:                  # a is nearer the camera
+                sa, sb = a["Hs"] / a["nominal"], b["Hs"] / b["nominal"]
+                if sa < .85 * sb:
+                    out.append(("DEPTH_SCALE", f"{a['name']} in front is smaller ({sa:.2f}) than {b['name']} behind ({sb:.2f})"))
+    return sorted(set(out))
+
+
+def bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+    """bubble sized for the full text; pops 0.87→1.03→1.00 over 6 frames (t_in = frames since shot start);
+    words_shown = how many words of text_full are visible (from voice word times)."""
+    c.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+    words = text_full.split(); lines, cur = [], []
+    for w_ in words:
+        test = " ".join(cur + [w_])
+        if cur and c.text_extents(test).x_advance > maxw: lines.append(cur); cur = [w_]
+        else: cur.append(w_)
+    lines.append(cur)
+    lh = size * 1.22; bw = max(c.text_extents(" ".join(l)).x_advance for l in lines) + size * 1.3; bh = lh * len(lines) + size * .75
+    k = [0.87, .93, .99, 1.03, 1.01, 1.0][min(int(t_in), 5)]
+    c.save(); c.translate(x, y); c.scale(k, k); c.translate(-x, -y)
+    bx, by = x - bw / 2, y - bh / 2
+    # tail
+    tx, ty = tail_to; ax = clamp(tx, bx + 30, bx + bw - 30)
+    c.new_path(); c.move_to(ax - 18, by + bh - 2); c.line_to(tx, ty); c.line_to(ax + 10, by + bh - 2); c.close_path()
+    c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.set_source_rgb(.1, .1, .12); c.set_line_width(2.5); c.stroke()
+    rrect(c, bx, by, bw, bh, 14); c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.set_source_rgb(.1, .1, .12); c.set_line_width(2.5); c.stroke()
+    c.new_path(); c.move_to(ax - 16, by + bh - 1.5); c.line_to(ax + 8, by + bh - 1.5); c.set_source_rgb(1, 1, 1); c.set_line_width(4); c.stroke()
+    n = 0
+    for i, l in enumerate(lines):
+        lw_ = c.text_extents(" ".join(l)).x_advance; xx = x - lw_ / 2; yy = by + size * .38 + lh * (i + .78)
+        for w_ in l:
+            if n < words_shown:
+                c.move_to(xx, yy); c.set_source_rgb(.08, .08, .1); c.show_text(w_)
+            xx += c.text_extents(w_ + " ").x_advance; n += 1
+    c.restore()
+
+
+# ---------- upgrade / power effect (MOTION_STUDY rule 12) ----------
+PINK, GOLD = C("ff3c8c"), C("e8b84a")
+
+
+def power_disc(c, x, y, k, new_draw=None, old_draw=None, max_r=600, s=1.):
+def _main_street(c, tod, opts):
+    pavement(c, tod)
+    for x, w, name, wall, trim in (
+        (-188, 733, "ELM BOOKS", "c2bad4", "897198"),
+        (575, 850, "PINEWOOD MARKET", "ebc991", "9c7356"),
+        (1450, 880, "BOWLING", "bfcbd9", "5b788d"),
+    ):
+        facade(c, x, w, name, wall, trim, tod)
+    seat(c, *MARKS["main_street"]["seats"]["bench"], w=259, color="b28a65")
+    streetlamp(c, 120, FLOOR)
+    streetlamp(c, 2040, FLOOR)
+    for x, s in ((653, 1.0), (1460, 1.23), (2315, .93)):
+        plant(c, x, 1075, s)
+    box(c, 2180, 976, 66, 119, "779384", 9)
+    box(c, 2175, 974, 76, 16, "648071", 4)
+
+
+def _bank(c, tod, opts):
+def _garage(c, tod, opts):
+    m = MARKS["garage"]
+    room(c, "eff0e6", "bdc6bc", "b8beb8")
+    box(c, 187, 340, 1176, 660, "889b9b", 9)
+    for y in range(363, 973, 65):
+        box(c, 210, y, 1130, 61, "a9b9b7", 3)
+    for x in range(250, 1280, 218):
+        box(c, x, 435, 188, 53, "cfe0dc", 5)
+    door(c, m["door_x"], color="8e9b8e")
+    box(c, 1477, 435, 550, 363, "d7b18b", 8)
+    for x in (1560, 1670, 1780, 1890):
+        oval(c, x, 520, 15, 16, "70858d")
+        line(c, ((x, 534), (x, 604)), "70858d", 11)
+        box(c, x-9, 584, 18, 43, "bd705d", 4)
+    box(c, 91, 613, 248, 420, "8f7867", 5)
+    for y in (720, 840, 960):
+        box(c, 106, y-89, 218, 89, "686774", 2)
+        for j in range(3):
+            x = 122+j*66
+            if y == 840:
+                box(c, x, y-52, 48, 52, ("aa8877", "849c95", "c3a375")[j], 8)
+                oval(c, x+24, y-52, 24, 6, "a7aba7")
+                box(c, x+7, y-33, 34, 16, CREAM, 2)
+            else:
+                box(c, x, y-63+j*6, 53, 63-j*6, "bc9874", 4)
+                box(c, x+19, y-63+j*6, 15, 28, "d8b893", 2)
+        box(c, 101, y, 228, 11, WOOD, 3)
+    bicycle(c, 639, 1017, .63, "b79666")
+    line(c, ((1372,972),(1413,674)), "836247", 9)
+    poly(c, [(1345,965),(1389,968),(1400,1002),(1333,1002)], "af8e51")
+    box(c, 1994, 996, 110, 78, "a28274", 8)
+    box(c, 2028, 980, 43, 22, "555b62", 5)
+    table(c, 1460, m["tops"]["workbench"], 545)
+    box(c, 1481, 803, 126, 77, "c97661", 5)
+    box(c, 1521, 789, 46, 16, "805b58", 4)
+    line(c, ((1861, 873), (1953, 873)), "839198", 10)
+    seat(c, *m["seats"]["stool"], w=135, color="c58663", back=False)
+    pendant(c, 1050, 327, tod)
+    if opts.get("pig", False):
+        shadow(c, 1670, FLOOR, 255)
+        piggy(c, 1665, FLOOR, 2.85)
+    else:
+        box(c, 1360, 924, 78, 139, "a8906b", 8)
+        box(c, 1356, 918, 86, 15, "c1a57b", 4)
+
+
+def _studio(c, tod, opts):
+
+codex
+The cast sheet is in place. I checked Jay’s glasses across the wide views and close-up, and Ben’s straps and pack silhouette across the three load levels. I’m now staging the panels around the script’s strongest visual beats.
+exec
+/bin/bash -lc "cd longform25/backpack
+cat > storyboard.py <<'PY'
+\"\"\"One approval still per scene. Run with python3 -B storyboard.py.\"\"\"
+import math
+import random
+
+import cairo
+from PIL import Image, ImageDraw, ImageFont
+
+from bcast import A, HERE, HEIGHT, I, K, cane, draw, relaxed, star
+import autoqa as QA
+import camera as CM
+from lines import L
+import bsets as S
+from bsets import box, label, line, oval, poly
+
+F = S.F
+DIALOGUE = {key: words for _,key,speaker,words in L if speaker "'!= "N"}
+
+
+def reach(pose, who, x, floor, **targets):
+    return A.merge(pose, reach={side:A.to_reach(x,floor,HEIGHT[who],point)
+                                for side,point in targets.items()})
+
+
+def sit(c, who, x, seat, floor, pose, **options):
+    p = K.seated_pose((x,seat),floor,HEIGHT[who],pose)
+    p.update(motion_yaw=pose.get("motion_yaw",0), plant_seated_feet=True)
+    return draw(c,who,x,floor,p,**options)
+
+
+def say(c, key, rig, x, y, maxw=625):
+    hx,hy,r = rig["head"]
+    target = c.user_to_device(hx+math.copysign(r*.79,y*0+x-c.user_to_device(hx,hy)[0]),hy+r*.43)
+    c.save()
+    c.identity_matrix()
+    words=DIALOGUE[key]
+    I.bubble(c,words,len(words.split()),x,y,target,5,size=47,maxw=maxw)
+    c.restore()
+
+
+def axe(c, hand, angle):
+    x,y=hand
+    c.save()
+    c.translate(x,y)
+    c.rotate(angle)
+    line(c,((0,55),(0,-100)),"8e623d",12)
+    line(c,((3,42),(3,-77)),"d2a575",3)
+    poly(c,((-11,-117),(42,-121),(51,-84),(-12,-90)),"af4642")
+    line(c,((42,-118),(50,-86)),"e3dad0",8)
+    c.restore()
+
+
+def ben_on_bus(c, x, ground, tilt):
+    c.save()
+    c.translate(x,ground)
+    c.rotate(tilt)
+    pose=A.merge(A.recoil(1),emo="scared",reach={"l":(-.27,-.46),"r":(.16,-.48)})
+    sit(c,"BEN",8,-89,37,pose,load=1)
+    c.restore()
+
+
+def c01(c):
+    S.bridge(c,True)
+    S.bus(c,822,872,tilt=.34,passengers=7)
+    ben_on_bus(c,822,872,.34)
+    rig=draw(c,"JAY",465,913,A.merge(I.run(.16,facing=1),emo="scared",
+                                      reach={"l":(-.20,-.41),"r":(.25,-.56)}))
+    axe(c,rig["hands"]["r"],.75)
+
+
+def bathroom_pair(c, ending=False):
+    S.bathroom(c)
+    S.scale(c,1220,1094,"87 LB" if ending else "10 LB",wide=279)
+    ben=A.merge(relaxed(1,"smile" if ending else "shock"),motion_yaw=.83,look=(.8,.55))
+    ben=reach(ben,"BEN",1220,1116,l=(1161,904),r=(1286,961))
+    draw(c,"BEN",1220,1116,ben, tagged=not ending,replacement=ending)
+    lily=reach(A.offer(-1),"LILY",1428,F,l=(1326,943),r=(1470,990))
+    rig=draw(c,"LILY",1428,F,A.merge(lily,emo="smile",look=(-.83,-.2)))
+    if ending:
+        x,y=rig["hands"]["l"]
+        line(c,((x,y),(x-6,y+18)),"ead3a5",4)
+        star(c,x-6,y+23,12)
+    else:
+        say(c,"c02_lily1",rig,1380,397)
+
+
+def c02(c):
+    bathroom_pair(c)
+
+
+def c03(c):
+    S.nurse(c)
+    draw(c,"BEN",1170,1110,A.merge(A.shrug(-1),emo="laugh",look=(-1,.49),motion_yaw=-.83))
+    c.save()
+    c.translate(1334,1110)
+    c.rotate(math.pi/2)
+    pose=A.merge(relaxed(0,"smile"),face_yaw=-.18,
+                 reach={"l":(-.13,-.57),"r":(.13,-.48)})
+    draw(c,"JAY",0,0,pose,scale=.96)
+    c.restore()
+    say(c,"c03_jay1",{"head": (1650,1110,53)},1510,413)
+
+
+def c04(c):
+    K.draw_set(c,"main_street")
+    S.bus(c,835,1133,tilt=-.055)
+    ben=A.merge(I.walk(.17,facing=1),motion_yaw=1.21,emo="laugh",look=(.7,-.34))
+    ben=reach(ben,"BEN",644,1185,l=(550,940),r=(607,921))
+    draw(c,"BEN",644,1185,ben,load=.11)
+    lily=A.merge(A.cheer(.12,1),emo="laugh",motion_yaw=.34,
+                 reach={"l":(-.13,-.50),"r":(.34,-.88)})
+    sit(c,"LILY",544,927,1027,lily,scale=.95)
+    say(c,"c04_lily2",{"head":(538,765,45)},735,237)
+
+
+def rope(c,points):
+    line(c,points,"573c35",17)
+    line(c,points,"bc9464",10)
+    line(c,[(x,y-2) for x,y in points],"d6b286",3)
+
+
+def c05(c):
+    S.field(c)
+    rng=random.Random(44)
+    for row in range(10):
+        for col in range(19):
+            x=1270+col*52+(row%2)*22+rng.randrange(-13,13)
+            y=780+row*28+rng.randrange(-9,10)
+            draw(c,"EXTRA",x,y,A.merge(A.pull(.13,-1),emo="shock"),scale=.12+row*.012)
+    team=(("EXTRA",1115,1139),("EXTRA",1234,1144),("EXTRA",1353,1148),
+          ("EXTRA",1472,1152),("EXTRA",1591,1154),("EXTRA",1710,1157),
+          ("EXTRA",1829,1159),("EXTRA",1948,1160),("EXTRA",2067,1161),("EXTRA",2186,1161))
+    rope(c,[(733,982),(1115,1013),(1630,1042),(2250,1057)])
+    for _,x,y in team:
+        grip_y=1013+(x-1115)*.049
+        p=A.merge(A.pull(.19,-1),emo="shock",lean=.13,
+                  reach={"l":(-.20,(grip_y-y)/250),"r":(-.02,(grip_y-y)/250)})
+        draw(c,"EXTRA",x,y,p,scale=250/HEIGHT["EXTRA"])
+    c.save()
+    c.translate(637,1178)
+    c.rotate(.08)
+    oval(c,6,-2,168,25,"7e9958")
+    c.restore()
+    p=reach(A.merge(relaxed(1,"laugh"),look=(1,0)),"BEN",650,1163,l=(696,975),r=(764,985))
+    sit(c,"BEN",650,1150,1163,p,load=.27)
+
+
+def c06(c):
+    S.studio(c)
+    S.bus(c,1050,1120,fire=True)
+    p=reach(A.merge(A.pull(.18,-1),emo="laugh"),"BEN",686,1127,
+            l=(755,951),r=(803,960))
+    rope(c,((755,951),(803,960),(893,1013),(1004,1041)))
+    draw(c,"BEN",686,1127,p,load=.41)
+    p=A.merge(A.talk(.24,1,energy=.9),emo="laugh",look=(.8,.4))
+    rig=draw(c,"HOST",442,1104,p)
+    x,y=rig["hands"]["r"]
+    line(c,((x-3,y+14),(x+4,y-27)),"524354",12)
+    oval(c,x+4,y-31,10,13,"39323d")
+    say(c,"c06_host1",rig,580,180,maxw=715)
+
+
+def c07(c):
+    S.elevator(c)
+    rng=random.Random(73)
+    for i in range(12):
+        row,col=divmod(i,6)
+        x=836+col*159+(row%2)*32
+        y=971+row*56+rng.randrange(-10,10)
+        draw(c,"EXTRA",x,y,A.merge(A.recoil((-1)**i),emo="shock"),scale=.71)
+    ben=A.merge(A.recoil(1),emo="scared",look=(.8,-.72))
+    draw(c,"BEN",1154,1084,ben,load=.49)
+    p=reach(A.merge(A.recoil(-1),emo="scared"),"COLE",1516,1084,r=(1588,901))
+    rig=draw(c,"COLE",1516,1084,p)
+    cane(c,rig["hands"]["r"],1084)
+    S.elevator(c,True)
+
+
+def c08(c):
+    S.gym(c,True)
+    for x,y in ((1255,1127),(1320,1115),(1368,1149)):
+        poly(c,((x-34,y),(x-12,y-44),(x+12,y-43),(x+42,y)),"906e58")
+        line(c,((x-8,y-40),(x+1,y-29),(x+11,y-37)),"cb796a",7)
+    ben=draw(c,"BEN",1035,1123,A.merge(A.look_down_shame(1),look=(.38,.9)),load=.53)
+    jay=draw(c,"JAY",1465,1121,A.merge(A.plead(.2,-1),emo="sad"))
+    draw(c,"EXTRA",1690,1095,A.merge(A.hands_on_hips(-1),emo="angry"))
+    say(c,"c08_ben1",ben,649,415)
+    say(c,"c08_jay4",jay,1359,367)
+
+
+def c09(c):
+    K.draw_set(c,"kitchen","night")
+    hole=((778,365),(875,347),(926,292),(1014,306),(1095,242),(1259,278),
+          (1302,324),(1434,335),(1517,393),(1460,453),(1360,440),(1292,470),
+          (1180,448),(1060,473),(970,449),(898,467))
+    poly(c,hole,"8d746d")
+    poly(c,tuple((1200+(x-1200)*.9,370+(y-370)*.77) for x,y in hole),"302d40")
+    for x,y,a in ((923,442,50),(1043,453,26),(1350,438,-38),(1389,402,-85)):
+        line(c,((x,y),(x+a,y+43)),"a38a74",10)
+    for x,y,dx in ((904,1149,108),(1088,1094,156),(1173,1190,92),(1323,1142,116)):
+        poly(c,((x,y),(x+dx,y-18),(x+dx+44,y+19),(x-16,y+44)),"b08061")
+        line(c,((x+8,y+15),(x+dx,y-3)),"d2a07b",4)
+    rng=random.Random(8)
+    for _ in range(85):
+        x,y=rng.uniform(815,1510),rng.uniform(455,1180)
+        c.set_source_rgba(.98,.81,.65,.20)
+        c.arc(x,y,rng.uniform(1,6),0,math.tau)
+        c.fill()
+    draw(c,"BEN",1060,F,A.merge(A.crouch(1,"shame"),look=(.36,.83)),load=.69)
+    p=reach(A.merge(A.look_down_shame(-1),emo="sad"),"DAD",1538,F,l=(1452,903),r=(1598,953))
+    rig=draw(c,"DAD",1538,F,p)
+    x,y=rig["hands"]["l"]
+    poly(c,((x-98,y+14),(x-85,y-12),(x+6,y-11),(x+23,y+10),(x-16,y+25)),"b38d67")
+    line(c,((x-83,y+6),(x-2,y)),"e0b993",4)
+    say(c,"c09_dad3",rig,1502,318,maxw=620)
+
+
+def c10(c):
+    K.draw_set(c,"garage","night")
+    K.halo(c,1096,870,510,380,"f7d8a6",.38)
+    K.seat(c,1070,1000,F,171,"76605b",back=False)
+    K.table(c,1212,1001,250, F,"946951")
+    x,y=1341,984
+    box(c,x-26,y-21,52,24,"bd6462",6)
+    oval(c,x,y-21,29,17,"f7cfad")
+    line(c,((x,y-25),(x,y-61)),"e49969",7)
+    K.halo(c,x,y-73,59,88,"ffdf90",.47)
+    oval(c,x,y-72,6,13,"ffdc80")
+    pose=reach(A.merge(A.slump(1),look=(.69,.90)),"BEN",1070,F,l=(1012,1003),r=(1150,968))
+    rig=sit(c,"BEN",1070,1000,F,pose,load=.80)
+    x,y=rig["hands"]["r"]
+    box(c,x-10,y-24,108,38,"3e3a4a",7)
+    box(c,x-5,y-20,98,30,"aab9aa",5)
+    label(c,"0 MESSAGES",x+44,y+2,14,"38434c")
+
+
+def river_crowd(c):
+    for row in range(6):
+        for i in range(50):
+            x=5+i*9+(row%2)*4
+            y=950+row*12+int(x*.05)
+            color=("7f6c65","968273","9d8a74","6e6c65")[(i*7+row)%4]
+            oval(c,x,y-10,3.5,4,"51474a")
+            box(c,x-2.8,y-6,5.6,9,color,2)
+
+
+def c11(c):
+    S.bridge(c)
+    river_crowd(c)
+    S.bus(c,955,873,tilt=.29,passengers=7)
+    K.helicopter(c,1910,354,.39,door_open=False)
+    box(c,1848,395,98,41,"a64647",8)
+    label(c,"LIVE",1897,424,25,"fff1d7")
+    p=reach(A.merge(A.shout(.1,1,at=True),emo="scared"),"JAY",585,912,r=(721,678))
+    rig=draw(c,"JAY",585,912,p)
+    draw(c,"BEN",806,909,A.merge(I.walk(.12,facing=1),emo="scared",motion_yaw=1.11),load=1)
+    say(c,"c11_jay3",rig,700,300,maxw=720)
+
+
+def c12(c):
+    S.bridge(c,True)
+    S.bus(c,910,895,tilt=.38)
+    pose=reach(A.merge(A.crouch(1,"scared"),motion_yaw=.71),"BEN",844,947,
+               l=(774,746),r=(975,783))
+    rig=draw(c,"BEN",844,947,pose,load=1)
+    lpose=reach(A.merge(A.recoil(-1),emo="scared"),"LILY",1048,913,
+                l=(963,782),r=(1115,762))
+    draw(c,"LILY",1048,913,lpose)
+    jay=A.merge(A.plead(.1,1),emo="scared",
+                reach={"l":(-.16,-.51),"r":(.23,-.66)})
+    jr=draw(c,"JAY",576,939,jay)
+    axe(c,jr["hands"]["r"],.15)
+    # The snag is visible along the inner edge of the bus bumper.
+    line(c,((792,809),(835,836),(898,826)),"8b855b",10)
+    say(c,"c12_ben2",rig,868,256)
+
+
+def c13(c):
+    bathroom_pair(c,True)
+
+
+PANELS = [
+    ("c01","Ben braces the bus. Jay runs toward him.",c01,CM.cam(1200,774,.88,.015)),
+    ("c02","Lily gives the ten-pound pack a lucky star.",c02,CM.cam(1230,817,1.66)),
+    ("c03","Jay tries to lift the pack at the nurse’s office.",c03,CM.cam(1250,822,1.49)),
+    ("c04","Lily rides her throne to school.",c04,CM.cam(1013,820,1.35)),
+    ("c05","Ben sits down. The whole school slides.",c05,CM.cam(1300,878,.98)),
+    ("c06","Ben pulls a fire truck on live TV.",c06,CM.cam(1148,777,.95)),
+    ("c07","The glass elevator drops.",c07,CM.cam(1250,682,1.17)),
+    ("c08","Ben blames Jay while the floor cracks.",c08,CM.cam(1246,834,1.55)),
+    ("c09","Dad picks up a piece of Grandpa’s table.",c09,CM.cam(1220,763,1.27)),
+    ("c10","Ben spends his birthday in the garage.",c10,CM.cam(1149,865,2.10)),
+    ("c11","Jay points Ben toward the bridge pillars.",c11,CM.cam(1200,758,.89)),
+    ("c12","Ben tells Jay to cut the straps.",c12,CM.cam(1040,735,1.52)),
+    ("c13","Lily clips the star onto a new school bag.",c13,CM.cam(1230,817,1.66)),
+]
+
+
+def sheet():
+    QA.watch(I,heights=HEIGHT)
+    w,h,gap,row_height=512,288,12,334
+    result=Image.new("RGB",(3*w+4*gap,44+math.ceil(len(PANELS)/3)*row_height),"#242032")
+    labels=ImageDraw.Draw(result)
+    title=ImageFont.truetype("DejaVuSans-Bold.ttf",18)
+    caption=ImageFont.truetype("DejaVuSans-Bold.ttf",15)
+    labels.text((gap,12),"WHAT IF YOUR BACKPACK GOT 10 POUNDS HEAVIER EVERY DAY?",font=title)
+    issues=[]
+    for i,(sid,caption_text,scene,camera) in enumerate(PANELS):
+        sf=I.surf(CM.OW,CM.OH)
+        c=cairo.Context(sf)
+        CM.apply(c,CM.push(camera,.4,2))
+        QA.begin(sid,wide=sid in {"c01","c05","c06","c11"})
+        scene(c)
+        issues.extend((sid,code,detail) for code,detail in QA.end())
+        row,col=divmod(i,3)
+        x,y=gap+col*(w+gap),44+row*row_height
+        result.paste(I.to_pil(sf).convert("RGB").resize((w,h),Image.Resampling.LANCZOS),(x,y))
+        labels.text((x+3,y+h+8),f"{sid}  {caption_text}",font=caption)
+    result.save(HERE/"out/storyboard.jpg",quality=94)
+    for issue in issues:
+        print(*issue)
+    print(f"{result.size[0]} × {result.size[1]}, {len(PANELS)} panels, {len(issues)} autoqa issues")
+    return not issues
+
+
+if __name__ == "__main__":
+    raise SystemExit(0 if sheet() else 1)
+PY
+python3 -B storyboard.py | tail -20' in /home/rasul/Desktop/Animations
+ succeeded in 4175ms:
+c08 BUBBLE_FACE 'Ben. Tell them. Please.' covers JAY
+c08 BUBBLE_FACE 'It was Jay's volcano.' covers BEN
+c09 BUBBLE_FACE 'Grandpa built this with ' covers DAD
+c11 BUBBLE_FACE 'Bridges are strongest ov' covers BEN
+c11 BUBBLE_FACE 'Bridges are strongest ov' covers JAY
+1584 × 1714, 13 panels, 5 autoqa issues
+
+exec
+/bin/bash -lc "sed -n '273,348p;959,994p' longform25/ifn/sets_kit.py
+sed -n '14,36p' longform25/ifn/acting.py
+cd longform25/backpack
+ls -la out" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def _kitchen(c, tod, opts):
+    m = MARKS["kitchen"]
+    room(c, "fff1d2", "eac8aa")
+    for x in range(675, 1880, 85):
+        for y in range(602, 760, 54):
+            box(c, x, y, 85, 54, "f5e5d6", 1)
+    window(c, 1160, 340, 445, 262, tod)
+    door(c, m["door_x"], color="a98368")
+    cabinet(c, 672, m["tops"]["counter"], 1210, 1000, "80a594", 6)
+    for x in (678, 946, 1650):
+        box(c, x, 420, 218, 178, "8aaf9c", 5)
+        for dx in (12, 112):
+            box(c, x+dx, 434, 94, 149, "a1beaa", 5)
+            box(c, x+dx+69, 511, 8, 30, WALNUT, 4)
+    box(c, 360, 424, 260, 576, "e6ede5", 23)
+    line(c, ((365, 574), (615, 574)), "a2aaa5", 4)
+    for y in (507, 607):
+        box(c, 575, y, 13, 51, "afbdba", 6)
+    box(c, 386, 623, 100, 79, "efa6bc", 3)
+    label(c, "FINAL", 436, 650, 20)
+    label(c, "NOTICE", 436, 678, 20)
+    oval(c, 435, 626, 8, 8, "cc7568")
+    box(c, 1330, 746, 148, 22, "9cacaa", 8)
+    line(c, ((1407, 750), (1407, 712), (1438, 712), (1438, 725)), "758b91", 8)
+    plant(c, 1785, 760, .62)
+    for dx, h in ((0, 54), (42, 70), (89, 46)):
+        box(c, 920+dx, 760-h, 37, h, "dba56c", 6)
+        box(c, 917+dx, 755-h, 43, 10, CREAM, 3)
+    # Each small appliance and dish rests on the counter.
+    y = m["tops"]["counter"]
+    box(c, 688, y-54, 105, 54, "b7aa9e", 11)
+    line(c, ((709,y-46),(771,y-46)), "777382", 4)
+    box(c, 800, y-22, 49, 22, "bb765e", 5)
+    for i in range(4):
+        oval(c, 1509+i*13, y-30, 14, 29, ("e9dfc8", "acbfb2")[i%2])
+    box(c, 1490, y-18, 89, 18, "969fa2", 4)
+    for x in (1502, 1522, 1542, 1562):
+        line(c, ((x,y-18),(x,y)), "606d75", 3)
+    for x, dy, color in ((1630,29,"db9863"), (1651,38,"c77b69"), (1671,25,"d8b667")):
+        oval(c, x, y-dy, 13, 13, color)
+    poly(c, [(1611,y-22),(1690,y-22),(1676,y),(1625,y)], "a0869e")
+    poster(c, 1914, 499, 111, 153, "JUNE", "967755")
+    for x, yy, color in ((517,649,"c4786c"), (548,704,"7d9e8d"), (412,760,"c7a05e"),
+                         (451,785,"9b87a5"), (489,752,"93a996")):
+        oval(c, x, yy, 10, 8, color)
+    box(c, 1727, y-37, 28, 37, "d0af7e", 5)
+    if opts.get("pendant", True):
+        clock(c, 1075, 316)
+        pendant(c, 1210, 420, tod)
+    for point in m["seats"].values():
+        seat(c, *point, color="c87f60")
+    if opts.get("table", True):
+        kitchen_table(c)
+
+
+def kitchen_table(c, tod="day"):
+    """Foreground table pass for a character seated behind the table."""
+    if tod == "night":
+        c.push_group()
+    y = MARKS["kitchen"]["tops"]["table"]
+    table(c, 944, y, 487)
+    poly(c, [(997,y), (1069,y), (1090,y-24), (1016,y-24)], CREAM)
+    poly(c, [(1080,y-2), (1143,y-2), (1156,y-16), (1102,y-16)], "edb9b8")
+    box(c, 1289, y-38, 72, 38, "545668", 5)
+    box(c, 1297, y-34, 56, 8, "b8d4be", 2)
+    for dx in range(1300, 1352, 12):
+        box(c, dx, y-19, 7, 8, "9ea1aa", 1)
+    if tod == "night":
+        mask = c.pop_group()
+        c.set_source(mask)
+        c.paint()
+        c.set_source_rgba(*I.C("272e54"), .34)
+        c.mask(mask)
+
+
+def _bedroom(c, tod, opts):
+def _studio(c, tod, opts):
+    m = MARKS["studio"]
+    room(c, "53617f", "3d536c", "a8a4aa")
+    for x in (295, 1848):
+        box(c, x, 164, 253, 807, "766986", 9)
+        for dx in range(16, 247, 26):
+            box(c, x+dx, 170, 5, 792, "8c7890", 2)
+    door(c, m["door_x"], color="667482")
+    box(c, 675, 364, 938, 349, "393b57", 21)
+    gradient(c, 695, 385, 898, 306, "84b5c5", "536c97")
+    for i in range(19):
+        h = 41 + i*47%147
+        box(c, 697+i*47, 691-h, 39, h, "687f9d", 2)
+    box(c, 764, 435, 165, 68, "be5c66", 8)
+    label(c, "LIVE", 847, 485, 52, CREAM)
+    label(c, "PINEWOOD TONIGHT", 1160, 579, 59, CREAM)
+    rug(c, 1170, 1150, 1590, "7b8ba7")
+    for x in (536, 886):
+        box(c, x, 1034, 30, FLOOR-1034, WALNUT, 4)
+    box(c, 498, 826, 442, 223, "ae677e", 24)
+    for x in (516, 720):
+        box(c, x, 849, 202, 150, "c28499", 17)
+        box(c, x, FLOOR-SEAT, 202, 49, "d296a8", 14)
+    for x in (470, 925):
+        box(c, x, 930, 67, 125, "b97d93", 18)
+    seat(c, *m["seats"]["host"], w=160, color="837ca4")
+    table(c, 1505, m["tops"]["desk"], 412)
+    cup(c, 1800, 920, "a1bca7")
+    box(c, 1540, 900, 115, 20, "a1b2bc", 6)
+    for x in (625, 1785):
+        pendant(c, x, 303, tod)
+    plant(c, 1036, 1050, 1.15)
+
+
+def _car_street(c, tod):
+    sky(c, 0, 175, W, 650, tod)
+
+
+def _base(d, yaw=.35, **kw):
+    p = {"motion_yaw": yaw * d, "look": (.6 * d, 0.)}
+    p.update(kw)
+    return p
+
+
+def _wob(t, f=1., a=1.):
+    return math.sin(TAU * f * t) * a
+
+
+def merge(*poses, **over):
+    """Combine poses left to right (later wins), then apply keyword overrides."""
+    out = {}
+    for p in poses:
+        out.update(p)
+    out.update(over)
+    return out
+
+
+# ------------------------------------------------------------ talking & arguing
+def talk(t, d=1, energy=.5):
+total 1480
+drwxrwxr-x 2 rasul rasul   4096 Dec 12 15:34 .
+drwxrwxr-x 7 rasul rasul   4096 Dec 12 15:34 ..
+-rw-rw-r-- 1 rasul rasul 822110 Dec 12 15:32 cast_test.jpg
+-rw-rw-r-- 1 rasul rasul 682508 Dec 12 15:34 storyboard.jpg
+
+exec
+/bin/bash -lc "cd longform25/backpack
+python3 -B - <<'PY'
+from pathlib import Path
+p=Path(\"storyboard.py\")
+s=p.read_text()
+s=s.replace('target = c.user_to_device(hx+math.copysign(r*.79,y*0+x-c.user_to_device(hx,hy)[0]),hy+r*.43)', 'direction = x-c.user_to_device(hx,hy)[0]\\n    target = c.user_to_device(hx+math.copysign(r*.79,direction),hy+r*.43)')
+s=s.replace('pose=A.merge(A.recoil(1),emo=\"scared\",reach={\"l\":(-.27,-.46),\"r\":(.16,-.48)})\\n    sit(c,\"BEN\",8,-89,37,pose,load=1)', 'pose=A.merge(relaxed(1,\"scared\"),motion_yaw=.83,lean=.08,\\n                 reach={\"l\":(-.20,-.44),\"r\":(.20,-.52)})\\n    sit(c,\"BEN\",13,-89,26,pose,load=1)')
+a=s.index('    S.scale(c,1220')
+b=s.index('\\n\\ndef c02',a)
+s=s[:a]+'''    S.scale(c,1220,1094,\"87 LB\" if ending else \"10 LB\",wide=279)
+    ben=A.merge(relaxed(-1,\"smile\" if ending else \"shock\"), motion_yaw=-.57,
+                face_yaw=.45,look=(.6,.64))
+    ben=reach(ben,\"BEN\",1220,1116,l=(1148,907),r=(1238,990))
+    draw(c,\"BEN\",1220,1116,ben,tagged=False,replacement=ending)
+    lily=reach(A.offer(-1),\"LILY\",1370,F,l=(1263,924),r=(1423,983))
+    rig=draw(c,\"LILY\",1370,F,A.merge(lily,emo=\"smile\",look=(-.83,-.2)))
+    x,y=rig[\"hands\"][\"l\"]
+    line(c,((x,y+2),(x-5,y+19)),\"ead3a5\",4)
+    star(c,x-5,y+24,12)
+    if not ending:
+        say(c,\"c02_lily1\",rig,1420,366)
+'''+s[b:]
+s=s.replace('    draw(c,\"JAY\",0,0,pose,scale=.96)\\n    c.restore()\\n    say(c,\"c03_jay1\",{\"head\": (1650,1110,53)},1510,413)', '''    rig=draw(c,\"JAY\",0,0,pose,scale=.96)
+    hx,hy,r=rig[\"head\"]
+    c.restore()
+    say(c,\"c03_jay1\",{\"head\":(1334-hy,1110+hx,r)},1545,425)''')
+s=s.replace('    S.bus(c,835,1133,tilt=-.055)', '    S.bus(c,890,1185,tilt=-.035)')
+s=s.replace('644,1185,l=(550,940),r=(607,921)', '660,1205,l=(569,961),r=(619,942)').replace('\"BEN\",644,1185,ben','\"BEN\",660,1205,ben').replace('    sit(c,\"LILY\",544,927,1027,lily,scale=.95)\\n    say(c,\"c04_lily2\",{\"head\":(538,765,45)},735,237)','    rig=sit(c,\"LILY\",582,943,1052,lily)\\n    say(c,\"c04_lily2\",rig,735,209)')
+s=s.replace('    team=((\"EXTRA\",1115,1139),(\"EXTRA\",1234,1144),(\"EXTRA\",1353,1148),\\n          (\"EXTRA\",1472,1152),(\"EXTRA\",1591,1154),(\"EXTRA\",1710,1157),\\n          (\"EXTRA\",1829,1159),(\"EXTRA\",1948,1160),(\"EXTRA\",2067,1161),(\"EXTRA\",2186,1161))', '    team=((1115,1139),(1234,1144),(1353,1148),(1472,1152),(1591,1154),\\n          (1710,1157),(1829,1159),(1948,1160),(2067,1161),(2186,1161))')
+s=s.replace('    for _,x,y in team:', '    for i,(x,y) in enumerate(team):').replace('emo=\"shock\",lean=.13,\\n                  reach','emo=\"shock\",lean=.18+.06*(i%3),\\n                  ankles={\"l\":(-.16,-.039),\"r\":(.15,-.039)},\\n                  reach')
+s=s.replace('    S.bus(c,1050,1120,fire=True)','    S.bus(c,954,1120,fire=True)')
+s=s.replace('l=(755,951),r=(803,960)','l=(737,978),r=(780,988)').replace('((755,951),(803,960),(893,1013),(1004,1041))','((737,978),(780,988),(855,1019),(908,1041))')
+s=s.replace('rig,580,180,maxw=715','rig,570,164,maxw=715')
+s=s.replace('say(c,\"c08_ben1\",ben,649,415)','say(c,\"c08_ben1\",ben,649,275)').replace('say(c,\"c08_jay4\",jay,1359,367)','say(c,\"c08_jay4\",jay,1359,247)')
+s=s.replace('K.draw_set(c,\"kitchen\",\"night\")','K.draw_set(c,\"kitchen\",\"night\",table=False,pendant=False)')
+s=s.replace('draw(c,\"BEN\",1060,F,A.merge(A.crouch(1,\"shame\"),look=(.36,.83)),load=.69)', '''ben=reach(A.merge(A.crouch(1,\"shame\"),look=(.36,.83)),\"BEN\",1060,F,
+              l=(997,958),r=(1155,981))
+    draw(c,\"BEN\",1060,F,ben,load=.69)''')
+s=s.replace('rig,1502,318,maxw=620','rig,1502,230,maxw=620')
+s=s.replace('S.bus(c,955,873,tilt=.29,passengers=7)','S.bus(c,941,873,tilt=.30,passengers=7)').replace('1910,354,.39','1810,387,.31').replace('box(c,1848,395,98,41','box(c,1767,420,98,41').replace('1897,424','1816,449').replace('rig,700,300,maxw=720','rig,676,188,maxw=720')
+s=s.replace('CM.cam(1230,817,1.66)','CM.cam(1230,843,1.55)').replace('CM.cam(1148,777,.95)','CM.cam(1200,763,.83)').replace('CM.cam(1013,820,1.35)','CM.cam(1070,837,1.26)')
+p.write_text(s)
+
+p=Path(\"bsets.py\")
+s=p.read_text().replace('    screen(c, 542, 398, 400, \"LIVE  /  SCALE\", \"1,500 LB\")', '''    box(c,0,752,W,598,\"777188\",0)
+    poly(c,((87,1053),(2290,1053),(2400,1268),(0,1268)),\"a59eab\")
+    line(c,((0,1268),(2400,1268)),\"ddd1c2\",7)
+    for x in range(100,2400,265):
+        line(c,((x,1056),(1200+(x-1200)*1.25,1268)),\"b6aab6\",3)
+    screen(c, 1101, 508, 422, \"LIVE  /  SCALE\", \"1,500 LB\")''')
+s=s.replace('scale(c,657,1095,\"1,500 LB\",380)','scale(c,686,1105,\"1,500 LB\",380)')
+p.write_text(s)
+PY
+python3 -B storyboard.py" in /home/rasul/Desktop/Animations
+ succeeded in 3303ms:
+1584 × 1714, 13 panels, 0 autoqa issues
+
+exec
+/bin/bash -lc "cd longform25/backpack
+python3 -B - <<'PY'
+from pathlib import Path
+p=Path(\"storyboard.py\")
+s=p.read_text()
+s=s.replace('S.scale(c,1220,1094,\"87 LB\" if ending else \"10 LB\",wide=279)','S.bathroom_scale(c,1220,1094,ending)')
+s=s.replace('    K.draw_set(c,\"main_street\")\\n    S.bus', '    S.school_street(c)\\n    S.bus')
+s=s.replace('    sit(c,\"BEN\",13,-89,26,pose,load=1)','    sit(c,\"BEN\",-17,-89,27,pose,load=1)')
+s=s.replace('    p=reach(A.merge(A.shout(.1,1,at=True),emo=\"scared\"),\"JAY\",585,912,r=(721,678))','    p=reach(A.merge(A.shout(.1,1,at=True),emo=\"scared\"),\"JAY\",548,912,\\n            l=(490,749),r=(681,712))')
+s=s.replace('rig=draw(c,\"JAY\",585,912,p)','rig=draw(c,\"JAY\",548,912,p)')
+s=s.replace('CM.cam(1300,878,.98)','CM.cam(1330,878,.92)').replace('CM.cam(1200,758,.89)','CM.cam(1200,758,.83)')
+p.write_text(s)
+p=Path(\"bsets.py\")
+s=p.read_text()
+at=s.index('\\ndef hallway')
+s=s[:at]+'''
+def bathroom_scale(c, x, y, ending):
+    poly(c, ((x-141,y),(x+141,y),(x+167,y+38),(x-167,y+38)), \"dee8de\")
+    box(c,x-167,y+33,334,41,\"637579\",10)
+    oval(c,x,y+52,65,19,\"f9f0d8\")
+    for i in range(-3,4):
+        line(c,((x+i*13,y+40+abs(i)),(x+i*13,y+45+abs(i))),\"778a82\",2)
+    if ending:
+        line(c,((x,y+63),(x+30,y+43)),\"a45f56\",3)
+        label(c,\"LB\",x-22,y+65,15,\"384b4a\")
+    else:
+        line(c,((x-49,y+58),(x-39,y+43)),\"a45f56\",3)
+        label(c,\"10 LB\",x+8,y+66,23,\"384b4a\")
+
+
+def school_street(c):
+    K.pavement(c,\"day\")
+    K.facade(c,-105,770,\"ELM BOOKS\",\"cfc3cf\",\"9f7882\",\"day\")
+    K.facade(c,695,848,\"PINEWOOD MARKET\",\"edcfaa\",\"9f7657\",\"day\")
+    K.facade(c,1570,830,\"SCHOOL LIBRARY\",\"bbd1c2\",\"6f9689\",\"day\")
+    K.streetlamp(c,290,1110)
+    K.streetlamp(c,2140,1110)
+    for x in (441, 1545, 2260):
+        K.plant(c,x,1075,.95)
+    for x in (1780,1890,2000):
+        box(c,x,1240,72,12,\"f4dbab\",4)
+
+'''+s[at:]
+s=s.replace('    box(c,x+23,y+23,69,29,\"b3484c\",4)', '''    c.save()
+    c.rectangle(x+12,y+12,368,181)
+    c.clip()
+    draw(c,\"BEN\",x+169,y+308,relaxed(.37,\"sad\"),load=.53,scale=.70)
+    c.restore()
+    box(c,x+23,y+23,69,29,\"b3484c\",4)''')
+p.write_text(s)
+PY
+python3 -B storyboard.py" in /home/rasul/Desktop/Animations
+ succeeded in 2037ms:
+1584 × 1714, 13 panels, 0 autoqa issues
+
+exec
+/bin/bash -lc "cd longform25/backpack
+cat > /tmp/backpack_pose_review.py <<'PY'
+import sys
+from pathlib import Path
+import math
+sys.path.insert(0,str(Path.cwd()))
+import cairo
+from PIL import Image,ImageDraw
+import storyboard as sb
+from bcast import I,K,HEIGHT,draw
+import autoqa as QA
+
+poses=[]
+active=None
+
+def record(ctx,who,x,y,pose,**options):
+    if who"'!="EXTRA":
+        poses.append((active,who,pose,options))
+    return draw(ctx,who,x,y,pose,**options)
+
+sb.draw=record
+sb.S.draw=record
+for active,_,scene,_ in sb.PANELS:
+    scene(cairo.Context(I.surf(32,32)))
+QA.watch(I)
+def mirrored(p):
+    p=dict(p)
+    for k in ("motion_yaw","face_yaw","lean","root_x","head_x","hx","face"):
+        if k in p:
+            p[k]=-p[k]
+    for k in ("reach","ankles"):
+        if k in p:
+            p[k]={("r" if side=="l" else "l"):(-x,y) for side,(x,y) in p[k].items()}
+    if "look" in p:
+        x,y=p["look"]
+        p["look"]=(-x,y)
+    return p
+
+for page in range(math.ceil(len(poses)/8)):
+    result=Image.new("RGB",(4*320,4*462),"#e2d2ba")
+    labels=ImageDraw.Draw(result)
+    for slot,(scene,who,p,options) in enumerate(poses[page*8:page*8+8]):
+        for i,q in enumerate((p,mirrored(p))):
+            sf=I.surf(320,436)
+            c=cairo.Context(sf)
+            K.gradient(c,0,0,320,436,"e9dacf","bbb0a4")
+            QA.begin(scene,wide=True,size=(320,436))
+            draw(c,who,160,412,q,**dict(options,scale=380/HEIGHT[who]))
+            for code,detail in QA.end():
+                if code in {"ELBOW","HANDS_LOW"}:
+                    print(scene,who,i,code,detail)
+            row,col=divmod(slot,2)
+            x,y=(col*2+i)*320,row*462
+            result.paste(I.to_pil(sf).convert("RGB"),(x,y))
+            labels.text((x+10,y+440),f"{scene} {who}  {'"'mirror' if i else 'panel'}\",fill=\"#292539\")
+    result.save(f\"/tmp/backpack-pose-{page}.jpg\",quality=92)
+print(len(poses),\"staged named-character poses, checked twice\")
+PY
+python3 -B /tmp/backpack_pose_review.py
+python3 -B - <<'PY'
+import cairo
+from PIL import Image,ImageDraw
+import bsets as s
+from bcast import I,K
+from pathlib import Path
+sets=[(\"bedroom\",lambda c:K.draw_set(c,\"bedroom\")),(\"hallway\",s.hallway),(\"gym\",lambda c:s.gym(c,True)),(\"field\",s.field),(\"piano\",lambda c:(s.stairwell(c),s.piano(c,1285,932))),(\"bus interior\",s.bus_interior),(\"principal\",s.principal),(\"news monitor\",lambda c:(s.gym(c),s.news(c,950,530)))]
+canvas=Image.new(\"RGB\",(960,618),\"#241f31\")
+labels=ImageDraw.Draw(canvas)
+for j,(name,fn) in enumerate(sets):
+    sf=I.surf(320,180)
+    c=cairo.Context(sf)
+    c.scale(320/2400,180/1350)
+    fn(c)
+    row,col=divmod(j,3)
+    x,y=col*320,row*206
+    canvas.paste(I.to_pil(sf).convert(\"RGB\"),(x,y))
+    labels.text((x+5,y+185),name)
+canvas.save(\"/tmp/backpack-set-review.jpg\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 1771ms:
+27 staged named-character poses, checked twice
+
+exec
+/bin/bash -lc "cd longform25/backpack && python3 -B - <<'PY'
+from PIL import Image
+im=Image.open(\"out/storyboard.jpg\")
+checks=Image.new(\"RGB\",(1024,864))
+for i,num in enumerate((1,4,5,6,11,12)):
+    r,c=divmod(num-1,3)
+    x,y=12+c*524,44+r*334
+    checks.paste(im.crop((x,y,x+512,y+288)),((i%2)*512,(i//2)*288))
+checks.save(\"/tmp/backpack-contact.jpg\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 214ms:
+exec
+/bin/bash -lc "cd longform25/backpack
+python3 -B - <<'PY'
+from pathlib import Path
+p=Path(\"storyboard.py\")
+s=p.read_text().replace('    rope(c,[(733,982),(1115,1013),(1630,1042),(2250,1057)])','    rope(c,[(696,1005),(764,1015),(1115,1024),(1630,1049),(2250,1079)])').replace('grip_y=1013+(x-1115)*.049','grip_y=1024+(x-1115)*.049').replace('l=(696,975),r=(764,985)','l=(696,1005),r=(764,1015)').replace('l=(737,978),r=(780,988)','l=(729,945),r=(784,965)').replace('((737,978),(780,988),(855,1019),(908,1041))','((729,945),(784,965),(855,1019),(908,1041))')
+s=s.replace('    S.bus(c,822,872,tilt=.34,passengers=7)','    S.bus(c,822,872,tilt=.34,passengers=7)')  # retain seating coordinate
+s=s.replace('    for i in range(12):\\n        row,col=divmod(i,6)\\n        x=836+col*159+(row%2)*32','    for i in range(12):\\n        row,col=divmod(i,6)\\n        x=910+col*108+(row%2)*21').replace('\"BEN\",1154,1084','\"BEN\",1111,1084').replace('\"COLE\",1516,1084,r=(1588,901)','\"COLE\",1418,1084,r=(1496,901)').replace('\"COLE\",1516,1084,p','\"COLE\",1418,1084,p').replace('CM.cam(1250,682,1.17)','CM.cam(1212,690,1.20)')
+p.write_text(s)
+p=Path(\"bsets.py\")
+s=p.read_text().replace('from bcast import I, K, draw, relaxed, star','from bcast import HEIGHT, I, K, draw, relaxed, star')
+s=s.replace('    x,y,w,h=735,420,1055,678','    x,y,w,h=862,420,756,678')
+s=s.replace('    K.poster(c, 990, 330, 365, 115, \"FIELD DAY\", \"bc683e\")','''    K.poster(c,990,330,365,115,\"FIELD DAY\",\"bc683e\")
+    K.poster(c,1760,347,270,96,\"SCIENCE FAIR\",\"8c776f\")
+    K.seat(c,445,1054,1170,310,\"ad7f61\",back=False)
+    K.plant(c,2110,1085,.82)''')
+s=s.replace('    K.books(c,1250,909)\\n    K.plant','''    K.books(c,1250,909)
+    K.cabinet(c,666,810,220,1012,\"b0886d\",3)
+    K.frame(c,1480,406,141,132)
+    K.clock(c,1475,300)
+    K.plant''')
+s=s.replace('            draw(c,who,wx+64,-156,relaxed(.25,\"scared\"),scale=.65)','''            box(c,wx+16,-302,107,63,\"80958a\",14)
+            floor=-132
+            pose=K.seated_pose((wx+64,-216),floor,HEIGHT[who]*.65,relaxed(.25,\"scared\"))
+            draw(c,who,wx+64,floor,pose,scale=.65)''')
+p.write_text(s)
+p=Path(\"bcast.py\")
+s=p.read_text().replace('    canvas = \"55758a\" if replacement else \"85824c\"','''    if replacement and not front:
+        tiny_box(c,-.13*f-.121,-.010,.242,.258,\"496e80\",.049)
+        tiny_box(c,-.13*f-.107,.007,.214,.207,\"80a2ae\",.048)
+        tiny_box(c,-.13*f-.093,.134,.186,.093,\"628793\",.029)
+        K.line(c,((-.13*f-.067,.16),(-.13*f+.063,.16)),\"c1d0c8\",.006)
+        return
+    canvas = \"85824c\"''').replace('\"a3a075\" if not replacement else \"789bad\"','\"a3a075\"')
+p.write_text(s)
+PY
+python3 -B bcast.py && python3 -B storyboard.py && python3 -B /tmp/backpack_pose_review.py" in /home/rasul/Desktop/Animations
+ succeeded in 4943ms:
+1584 × 1714, 13 panels, 0 autoqa issues
+27 staged named-character poses, checked twice
+
+ERROR: Reconnecting... 1/5
+turn interrupted
+tokens used
+115.613
