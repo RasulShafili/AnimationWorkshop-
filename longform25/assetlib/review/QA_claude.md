@@ -22,3 +22,4 @@
 13_interact: 2 subagents QA → 15_fixinteract queued (seated height, small drivers, passengers, hand targets, props)
 14_fixanimals: Claude checked dog sheet — taller, paws fixed, friendly, OK.
 15_fixinteract: Claude checked p — seated chars lost torso + zombie arms → 16_fixsit queued (seat height fits rig, full torso, hands on knees)
+16_fixsit: Claude full-size check a+p — full torso, hands apart on knees, seat fitted (head 84 % of standing). Only error: sofa/armchair sitter on front edge, gap to backrest → 18_fixsofa queued.

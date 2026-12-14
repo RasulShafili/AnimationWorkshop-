@@ -2,6 +2,7 @@
 All public anchors are in pixels. Internal contacts use metres, positive up.
 """
 import math
+import cairo
 from ..luck import lcast as cast
 from .core import _save, _line, _path, _box, _oval, _grad
 
@@ -19,18 +20,20 @@ def _name(asset):
 
 
 def _person(c, ch, h, scale, d, x, *, seat=None, hands=(), yaw=1.12,
-            pose=None, ankles=None, floor=0, lean=0, crown=None, garment=None, lap=False):
+            pose=None, ankles=None, floor=0, lean=0, crown=None, garment=None):
     """x and hands are in facing-local metres. Solve both limbs from the floor."""
     H = h*scale
     p = dict(expr='happy')
     p.update(pose or {})
     p.update(motion_yaw=d*yaw, lean=d*lean)
     if seat is not None:
-        # Fold the lower hoodie behind the lap. Keep head, sleeves and
-        # shoulders at full Hs. The standard seated crown is .873 H above
-        # the rig origin, before applying root_y.
-        crown=crown or .739*h
-        p.update(sit=True, root_y=.873-crown/h, seat_contact=1)
+        # Vehicles have a separate roof constraint. For furniture, place
+        # the stock hip joint on the contact, retaining the full .64 H.
+        if crown is None:
+            p.update(sit=True, plant_seated_feet=True, seat_contact=1,
+                     root_y=.36-.127-(seat-floor)/h, root_x=0, bob=0)
+        else:
+            p.update(sit=True, root_y=.873-crown/h, seat_contact=1)
     labels = ('l','r') if d>0 else ('r','l')
     def targets(points):
         return {side:(d*u/h,(floor-v)/h) for side,pt in zip(labels,points)
@@ -38,67 +41,52 @@ def _person(c, ch, h, scale, d, x, *, seat=None, hands=(), yaw=1.12,
     if ankles:
         p['ankles']=targets(ankles)
     p['reach']=targets(hands)
-    if lap:
-        # Keep the stock arms tucked completely inside the jacket.
-        # The overlay draws the foreshortened sleeves in front of it.
-        p.update(arms_back=True,la=(0,0),ra=(0,0),reach={})
-    camera=c.get_matrix()
     def overlay(ctx):
         if ch.name in ('MOM','DAD','HOST','VANCE'):
             cast.tailored_top(ctx,ch.name,ch,p)
         if garment:
             garment(ctx)
         cast.head_details(ctx,ch.name,p.get('face_yaw',d*yaw))
-        if lap:
-            # Return to floor space from the head overlay, preserving the
-            # parent camera. Shoulders follow lean, elbows clear the lap.
-            with _save(ctx):
-                ctx.set_matrix(camera)
-                ctx.translate(d*x*scale,0)
-                hip_y=-(floor+crown-.64*h)*scale
-                for i in (1,0):
-                    side=1 if i else -1
-                    shoulder=I._rotate_at((d*side*.038*H,hip_y-.305*H),(0,hip_y),d*lean)
-                    tx,ty=hands[i]
-                    hand=(d*tx*scale,-ty*scale)
-                    elbow=(hand[0]-d*.124*H,-(seat+.067*h)*scale)
-                    wrist=I._between(hand,elbow,.11)
-                    I._sleeve(ctx,ch,shoulder,elbow,wrist,H,max(.65,.0042*H),not i)
-                    I._mitten(ctx,ch,*hand,H,0)
     p['head_overlay']=overlay
     with _save(c):
-        if seat is not None:
+        if crown is not None:
             c.new_path()
             c.rectangle((d*x-2*h)*scale,-(seat+2*h)*scale,4*H,1.98*H)
             c.clip()
-        result=I.draw_char(c,ch,d*x*scale,-floor*scale,H,p,.24)
-        if lap:
-            result['hands']={side:(d*(x+tx)*scale,-ty*scale)
-                             for side,(tx,ty) in zip(labels,hands)}
-        return result
+        return I.draw_char(c,ch,d*x*scale,-floor*scale,H,p,.24)
 
 
-def _lap(c,ch,h,s,d,u,seat,floor,board):
-    """Use the standing rig's two .162 H links. Reach a tread by
-    bending at the knee, never by extending either segment."""
-    link=.162*h
-    hip_y=seat+.032*h
-    drop=hip_y-floor-.0385*h
-    with _save(c):
-        c.scale(d*s,s)
-        for sign in (1,-1):
-            hx=u+sign*.057*h*math.cos(1.12)
-            hip=(hx,-hip_y)
-            if board:
-                dx=min(.12*h,math.sqrt(max(0,4*link**2-drop**2)))
-                ankle=(hx+dx,-hip_y+min(drop,2*link))
-                knee=I._joint(hip,ankle,link,1)
-            else:
-                knee=(hx+link,-hip_y)
-                ankle=(knee[0],-hip_y+min(link,drop))
-            I._leg_shape(c,ch,hip,knee,ankle,h,.0042*h,.94,
-                         shade=.19 if sign>0 else 0)
+def seat_height_for(ch, height=None):
+    """Hip height in metres above the tread, including the sneaker sole."""
+    return (.162+.0385)*_actor(ch,height)[1]
 
+
+def _fit_supports(c,asset,s,d,st,original,target,floor=0):
+    """Stretch only the support band. Keep the upper assembly and casters rigid."""
+    name=_name(asset)
+    margin={'sofa':.15,'armchair':.15,'desk_chair':.12,
+            'desk':.22,'dining_table':.17}.get(name,.08)
+    base=floor+(.09 if name=='desk_chair' else 0)
+    margin=min(margin,.72*(min(original,target)-base))
+    split=target-margin
+    ratio=(split-base)/(original-margin-base)
+    # Each band maps source height z to k*z - offset. Use hard clip
+    # edges at their shared boundary to avoid translucent hairlines.
+    bands=[(base,split,ratio,base*(ratio-1)),(split,10,1,original-target)]
+    if base:
+        bands.insert(0,(-10,base,1,0))
+    else:
+        bands[0]=(-10,split,ratio,0)
+    for lo,hi,k,offset in bands:
+        with _save(c):
+            aa=c.get_antialias()
+            c.set_antialias(cairo.ANTIALIAS_NONE)
+            c.rectangle(-5*s,-hi*s,10*s,(hi-lo)*s)
+            c.clip()
+            c.set_antialias(aa)
+            c.translate(0,offset*s)
+            c.scale(1,k)
+            asset.draw(c,0,0,s,d,st)
 
 
 def sit_on(asset,c,x,ground_y,px_per_m,ch='BEN',facing=1,*,height=None,
@@ -127,36 +115,50 @@ def sit_on(asset,c,x,ground_y,px_per_m,ch='BEN',facing=1,*,height=None,
             seat+=.09*min(1,max(0,st.get('height',0)))
         if name=='class_desk':
             top=a['table_top'][1]
+    original=seat
+    seat=floor+seat_height_for(ch,h)
     if table:
-        top=table.meta['contacts']['top'][1]
-    # Slide forward on deep cushions until both shins clear the lip.
-    lip={'sofa':.44,'armchair':.44,'chair':.247,'bench':.29,'desk_chair':.235}
+        table_height=table.meta['contacts']['top'][1]
+        top=min(table_height,seat+.20*h)
+    elif top:
+        top+=seat-original
+    lip={'chair':.247,'bench':.29,'desk_chair':.235}
+    stride=.162*h
+    if name in ('sofa','armchair'):
+        # Shared side profile: back pad face at -.13 m, cushion lip at .43 m.
+        u=-.13+.12
+        stride=.43-u+.045*h  # knees over ankles, with clearance for the near shin
     if name in lip:
         u=lip[name]-.105*h
     if name=='bleachers':
-        u+=.116
+        u+=.18-.105*h
     if top:
-        hands=((.222*h,top+.029*h),(.289*h,top+.041*h))
+        edge=u+.158*h if table else (0 if name=='class_desk' else -.41)
+        hands=((edge-u+.034*h,top+.029*h),(edge-u+.126*h,top+.034*h))
     else:
-        hands=((.176*h,seat+.096*h),(.251*h,seat+.105*h))
+        hands=((.093*h,seat+.062*h),(.188*h,seat+.063*h))
+    ankles=tuple((stride+side*.057*math.cos(1.12)*h,floor+.0385*h)
+                 for side in (-1,1))
     with _save(c):
         c.translate(x,ground_y)
-        asset.draw(c,0,0,s,d,st)
-        _lap(c,ch,h,s,d,u,seat,floor,name=="bleachers")
+        def furniture():
+            _fit_supports(c,asset,s,d,st,original,seat,floor)
+        furniture()
         _person(c,ch,h,s,d,u,seat=seat,hands=hands,floor=floor,pose=pose,
-                lean=.035 if top else 0,lap=True)
+                lean=.115 if top else .055,ankles=ankles)
         if top:
             # Repaint the foreground only below the working surface.
             with _save(c):
                 c.scale(d,1)
-                edge=u+.158*h if table else (0 if name=='class_desk' else -.415)
-                c.rectangle(edge*s,-top*s,3*s,(top+.02)*s)
+                depth=.08 if name=='picnic_table' else top+.02
+                c.rectangle(edge*s,-top*s,3*s,depth*s)
                 c.clip()
                 c.scale(d,1)
                 if table:
-                    table.draw(c,d*(edge+table.meta['size_m'][0]/2)*s,0,s,d)
+                    c.translate(d*(edge+table.meta['size_m'][0]/2)*s,0)
+                    _fit_supports(c,table,s,d,{},table_height,top)
                 else:
-                    asset.draw(c,0,0,s,d,st)
+                    furniture()
 
 
 def lie_in_bed(bed,c,x,ground_y,px_per_m,ch='BEN',facing=1,*,height=None,
@@ -177,9 +179,11 @@ def lie_in_bed(bed,c,x,ground_y,px_per_m,ch='BEN',facing=1,*,height=None,
                 u=edge-.103
                 c.rectangle(-2*s,-3*s,4*s,(3-a['mattress'][1])*s)
                 c.clip()
-                _person(c,ch,h,s,d,u,seat=a['mattress'][1]-.055,crown=.75*h,
-                        hands=((-.084*h,.53+.031*h),None),
-                        lean=-.12,pose=pose)
+                mattress=a['mattress'][1]
+                _person(c,ch,h,s,d,u,seat=mattress,
+                        ankles=((.16*h,mattress-.16*h),(.20*h,mattress-.16*h)),
+                        hands=((-.102*h,mattress+.031*h),(.216*h,lift+.033*h)),
+                        lean=-.08,pose=pose)
             else:
                 # Sink the torso into the mattress, raising only the head
                 # onto the pillow. Mask the hidden limbs inside the quilt.
@@ -201,14 +205,6 @@ def lie_in_bed(bed,c,x,ground_y,px_per_m,ch='BEN',facing=1,*,height=None,
                 c.scale(.963 if h<1.55 else .944,1)
                 c.translate(-d*.97*s,0)
             bed.draw_quilt(c,0,0,s,d,st)
-        if sitting:
-            # The far sleeve emerges from behind the torso and lies
-            # across the folded quilt, with the cuff behind the mitten.
-            shoulder=(d*(u+.031*h)*s,-.406*h*s)
-            elbow=(d*(u+.093*h)*s,-.585*s)
-            hand=(d*(u+.214*h)*s,-(lift+.02*h)*s)
-            I._sleeve(c,ch,shoulder,elbow,I._between(hand,elbow,.12),h*s,.0042*h*s,False)
-            I._mitten(c,ch,*hand,h*s,0)
         if arms_out and not sitting:
             shoulder=(d*(edge+.095)*s,-(lift-.035)*s)
             elbow=(shoulder[0]+d*.14*h*s,-(lift-.13)*s)

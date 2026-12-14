@@ -1,0 +1,1216 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27455-2f9b-7902-8ce2-9b08f91aa7b7
+--------
+user
+You are building assets for our approved asset library (longform25/assetlib). Read longform25/assetlib/SPEC.md first.
+THE QUALITY BAR = the approved box truck: longform25/assetlib/vehicles/box_truck.py and its sheet
+longform25/assetlib/approved/box_truck_v1.png (look at it). Same flat-vector IFNation style: clean shapes, 2-tone cel shading
++ soft gradient, thin outline in a darker tone of each shape's own colour, NO black outlines, no noise. Detailed and REAL
+(owner: "detailed is good, but not extreme detail"): every part a real object has (handles, hinges, legs, screws where visible,
+wheels on the ground), real-world proportions in metres. NO shadow ellipse under objects.
+Shared helpers: import from longform25/assetlib/core.py (style primitives: _save,_grad,_shape,_line,_box,_oval,_word ... and
+the review-sheet helper review.py). If core.py / review.py do not exist yet, create them by COPYING the helper functions out of
+box_truck.py (do NOT edit box_truck.py or anything in approved/).
+Each asset = one module <folder>/<name>.py with `meta` (name, size_m, contacts in metres: seat height, table top, hand grip,
+door..., animatable parts) and `draw(c, x, ground_y, px_per_m, facing=1, state=None)` anchored at the floor/ground contact
+point (hand props: anchored at their bottom centre; also give meta["grip"]). Side view required; also the extra views listed.
+Review sheet: 1920x1080 PNG per job in longform25/assetlib/review/<job>.png, each item BIG (>= 400 px for furniture/vehicles,
+hand props >= 250 px), on a neutral floor/street, with a 1.45 m kid + 1.75 m adult silhouette (same as box truck sheet) next
+to furniture/vehicles for scale, and a facing=-1 copy where it matters. If too many items for one sheet, make <job>_a.png,
+<job>_b.png. Run every module, look at your sheet at full size, fix what is wrong (floating parts, missing legs, wrong scale,
+wheels not touching ground, text errors) before finishing.
+Work ONLY inside longform25/assetlib (new files). Write a short report to longform25/assetlib/review/<job>_report.txt
+(files, sizes, choices, known limits). Last step: touch longform25/assetlib/review/<job>.done
+
+JOB 17_harbor_airport — new assets for the next film (due tomorrow). Codex weekly budget is almost gone: be efficient, ONE sheet pass + ONE fix pass.
+1. animals/whale.py — HUMPBACK whale, `state={"size":"adult"|"calf","pose":"swim"|"surface"|"sing"}`. Real anatomy: long white-edged
+   pectoral fins (~1/3 body length), knobbly tubercles on the head, throat grooves under the jaw, small dorsal fin on a hump, wide
+   fluke with a notch, blowholes. Dark blue-grey back, lighter belly. Adult 14 m, calf 4.5 m. FRIENDLY face: small kind eye, slight
+   smile line — never creepy. Anchor = the waterline centre (meta["waterline"] tells how much of the body is above water in "surface").
+2. vehicles/fishing_boat.py — small harbor motor boat 6.5 m: hull with waterline + rub rail, open deck where 2 kids stand (meta deck
+   height + stand points), small wheelhouse with steering wheel (meta grip for a hand), a brass SHIP'S BELL on a post (meta bell grip),
+   rope coils, 2 fenders, outboard motor. state {"rock": -1..1 tilt}. Anchor = waterline centre.
+3. street/harbor.py — `draw_pier(c, x, ground_y, px_per_m, length_m, facing)`: wooden pier deck on pilings, railing, mooring bollards,
+   cleats, rope, lamp posts, ladder down to the water; `draw_sea(c, x0, x1, water_y, px_per_m, tide=0..1)` calm harbor water with a clean
+   waterline, light ripples, darker deep tone (tide lowers the water and shows wet mud/rocks + piling algae line);
+   `draw_net(c, x, water_y, px_per_m, width_m)` fishing net hanging from a float line (orange floats) into the water.
+4. street/airport_hall.py — `draw_hall(c, W, H, px_per_m, floor_y)` a full wide background SET 1920x1080: big glass wall with a parked
+   airliner (side, generic white + blue stripe, no real logo) and sky, departure board (rows: time, city, gate, status in English;
+   one row "GATE 12 BOARDING"), gate sign "12" on a pole, rows of linked airport seats (meta seat height), check-in counter, rolling
+   suitcases (separate draw_suitcase), potted plants, floor tiles in perspective. Bright, clean, full of props (10–20), real scale.
+5. props/letter.py — envelope + folded letter: cream paper, blue airmail stamp + stripes, handwritten-looking Greek lines (abstract
+   squiggles allowed + the word «Λέων» readable on the envelope). states closed / open / held. meta grip.
+Sheet(s): review/17_harbor_airport_a.png (whale adult+calf all poses next to the boat and pier for scale, both facings, tide 0 and 1),
+review/17_harbor_airport_b.png (airport hall full set + suitcase + letter). Kid 1.45 m + adult 1.75 m silhouettes as usual.
+
+codex
+I’ll read the asset spec and inspect the approved truck sheet first, then build the five modules and use the two review sheets for one inspection and one fix pass.
+exec
+/bin/bash -lc 'cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat SPEC.md; ls; head -120 core.py; cat review.py' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# Asset library (owner 2026-12-13: "200 ədəd hazırla, keyfiyyət əsasdır")
+Goal: every film composes from APPROVED assets; nothing is drawn ad hoc in a film folder again. Each asset is approved once
+by the owner on a large review sheet (≥ 640 px per item), then frozen (bug fixes only, version bump + re-approval).
+
+## Rules for every asset
+- Style = IFNation-like flat vector: clean shapes, 2-tone cel shading + soft gradient, thin outline in a darker tone of its own
+  colour, no black outlines, no noise. Real-world proportions; each asset declares its real size in metres (`size_m`) so films
+  scale it against people (kid 12 y = 1.45 m, adult 1.75 m).
+- API: `draw(c, x, ground_y, px_per_m, facing=±1, state={...})` in cairo, anchored at the floor contact point; `meta` dict with
+  size_m, contact points (seat height, table top, hand grip, door), animatable parts (wheels angle, door open 0..1, lights on).
+- NO shadow ellipse under vehicles/large props (owner). People keep their contact shadow. Small floor props: optional faint AO.
+- Complete objects only: two goalposts, four table legs (visible ones), all wheels, handles, hinges. Views: side (required),
+  3/4 front where listed.
+- Review sheet per batch: each item big, on neutral floor, with a kid + adult silhouette for scale, both facings.
+
+## Categories (≈ 200)
+1. Vehicles (24): box truck (delivery/news/ladder-fire/ambulance variants), pickup, sedan ×3 colours, SUV, hatchback, sports car,
+   limo, taxi, police car, school bus, city bus, van, motorbike, bicycle (kid/adult), scooter, skateboard, go-kart, tractor,
+   helicopter, small plane (side), sailboat, rowboat.
+2. Street & city (26): lamp post, traffic light, crosswalk, fire hydrant, bench, bin, mailbox, bus stop, phone booth, news stand,
+   kiosk, ATM, vending machine, parking meter, manhole, street sign, billboard, shop fronts ×6 (bakery, flowers, market, cafe,
+   pharmacy, toy shop), gas pump + canopy, construction cone/barrier, police tape, crowd barrier.
+3. Home (40): sofa, armchair, coffee table, TV + stand, bookshelf, floor lamp, table lamp (soft glow, never a cone), dining table,
+   chairs ×2, kitchen counter run, fridge, stove, sink, microwave, toaster, kettle, bed (single/double) with quilt that people lie
+   UNDER, crib, wardrobe, desk + chair, nightstand, alarm clock, rug, curtains, window (day/night), door (open 0..1), stairs,
+   bathtub, toilet, bathroom sink + mirror, washing machine, garage workbench, pegboard tools, shelves + paint cans, bucket,
+   stool, cardboard box, vase, potted plants ×3, picture frames, wall calendar.
+4. School & sports (28): classroom desk + chair, teacher desk, chalkboard, lockers, cafeteria table + bench, serving counter,
+   tray, school bell, globe, books stack, backpack, soccer goal (2 posts + crossbar + net, perspective views), soccer ball,
+   basketball hoop, basketball, bleachers, scoreboard, trophy, medal/ribbon, science-fair board, gym mats, rope, whistle,
+   stopwatch, cones, jersey rack, water bottle, bench.
+5. Shops & work (22): supermarket shelf, checkout + till, shopping cart, lottery terminal + ticket, bank counter, office desk +
+   monitor, office chair, stock-exchange screen wall, trader desk, lab bench + coat, hospital bed, IV stand, monitor, doctor desk,
+   reception desk, cash register, safe, server rack, TV studio camera, stage light rig, ladder, microphone stand.
+6. Hand props (34): phone (flat/out), coin (heads/tails), banknote, wallet, ice cream, cupcake + candle, birthday cake, pancake
+   stack, toast, cup, plate, notebook (open/closed), pencil, paper sheet, envelope/letter, newspaper, book, key + fob, ticket,
+   magnifying glass, camera, umbrella, flashlight, toolbox, hammer, teddy bear, ball, balloon, gift box, sign board, megaphone,
+   remote, glasses, cast + sling.
+7. Nature & fair (16): trees ×3, bush, flowers, grass patch, pond, rocks, clouds, Ferris wheel (A-frame, equal cabins, cabin
+   detail, broken state), carousel, fair tents, food stall, string lights, fence, picnic table.
+8. Animals (10): dog, cat (sitting/walking), pigeon (flying/standing), duck, bird, horse, cow, fish, hamster, squirrel —
+   real anatomy (tail from the rear, four legs, right joints).
+## Backgrounds (separate track)
+Master sets generated with an image model (Codex `image_generation`) from a fixed style prompt + our reference frame, then
+cleaned (perspective, floor line, no text errors), with a MARKS file (floor_y, seats, tables, doors). Test first on kitchen,
+classroom, main street; compare side by side with the code-drawn set before adopting.
+APPROVED.md
+SPEC.md
+_review13.py
+animals
+approved
+astra.pid
+astra.status
+astra2.status
+astra_try1.log
+astra_try2.log
+codex_astra_truck.txt
+core.py
+done_jobs
+driver.log
+driver.sh
+gallery.html
+gen_gallery.py
+home
+interact.py
+jobs
+nature
+props
+review
+review.py
+run_astra.sh
+run_astra2.sh
+school
+shutdown_watch.sh
+street
+test_astra
+vehicles
+watchdog.sh
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+@contextmanager
+def _save(c):
+    c.save()
+    try:
+        yield
+    finally:
+        c.restore()
+
+
+@lru_cache(maxsize=256)
+def _rgb(col):
+    return tuple(b / 255 for b in bytes.fromhex(col if len(col) == 8 else col + "ff"))
+
+
+def _paint(c, color):
+    if isinstance(color, str):
+        c.set_source_rgba(*_rgb(color))
+    else:
+        c.set_source(color)
+
+
+def _grad(y0, y1, *colors):
+    g = cairo.LinearGradient(0, y0, 0, y1)
+    for n, color in enumerate(colors):
+        g.add_color_stop_rgba(n / (len(colors) - 1), *_rgb(color))
+    return g
+
+
+def _finish(c, fill, edge=None, lw=1):
+    _paint(c, fill)
+    if edge is None:
+        c.fill()
+    else:
+        c.fill_preserve()
+        _paint(c, edge)
+        c.set_line_width(lw)
+        c.stroke()
+
+
+def _path(c, pts, closed=True):
+    c.new_path()
+    c.move_to(*pts[0])
+    for p in pts[1:]:
+        if len(p) == 2:
+            c.line_to(*p)
+        else:
+            c.curve_to(*p)
+    if closed:
+        c.close_path()
+
+
+def _shape(c, pts, *style):
+    _path(c, pts)
+    _finish(c, *style)
+
+
+def _line(c, pts, col, w=1):
+    _path(c, pts, False)
+    _paint(c, col)
+    c.set_line_width(w)
+    c.stroke()
+
+
+def _rect(c, x, y, w, h, r):
+    r = min(r, w/2, h/2)
+    c.new_path()
+    if r == 0:
+        c.rectangle(x, y, w, h)
+        return
+    for i, (cx, cy) in enumerate(((x+w-r, y+r), (x+w-r, y+h-r),
+                                  (x+r, y+h-r), (x+r, y+r))):
+        c.arc(cx, cy, r, (i-1)*pi/2, i*pi/2)
+    c.close_path()
+
+
+def _box(c, x, y, w, h, r, *style):
+    _rect(c, x, y, w, h, r)
+    _finish(c, *style)
+
+
+def _oval(c, x, y, rx, ry, *style):
+    with _save(c):
+        c.translate(x, y)
+        c.scale(rx, ry)
+        c.new_path()
+        c.arc(0, 0, 1, 0, tau)
+    _finish(c, *style)
+
+
+def _word(c, text, x, y, w, h, col, tracking=0):
+    """Fit vector glyph outlines by ink bounds, independent of screen scale."""
+    with _save(c):
+        matrix = c.get_matrix()
+        c.identity_matrix()
+        c.select_font_face("Montserrat XB", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        opts = cairo.FontOptions()
+        opts.set_hint_metrics(cairo.HINT_METRICS_OFF)
+        opts.set_hint_style(cairo.HINT_STYLE_NONE)
+        c.set_font_options(opts)
+        c.set_font_size(100)
+        c.new_path()
+        cursor = 0
+        for ch in text:
+            c.move_to(cursor, 0)
+            c.text_path(ch)
+            cursor += c.text_extents(ch).x_advance + tracking
+        l, t, r, b = c.fill_extents()
+        path = c.copy_path()
+        c.set_matrix(matrix)
+        c.new_path()
+        c.translate(x, y)
+        c.scale(w / (r-l), h / (b-t))
+        c.translate(-l, -t)
+from .core import _save, _box, _grad, _shape, _line, _oval
+
+def _street(c, scale, ground, offset, lane_y):
+    with _save(c):
+        c.translate(offset, ground)
+        c.scale(scale, scale)
+        _box(c,-600,-800,5000,860,0,"d9d3ca")
+        for x in range(-495,4000,495):
+            _box(c,x,-770,495,603,0,_grad(-700,-167,"d8d0c8","ede2d6"),"b8adb0",2)
+            _box(c,x+26,-640,443,410,3,"f4ede0","bcb1ac",2)
+            _box(c,x+38,-625,419,384,2,_grad(-625,-241,"adc5d0","d7e5e4"),"9fa6a9",2)
+            # Glazing, transom and reflections of the buildings opposite.
+            with _save(c):
+                c.rectangle(x+40,-624,415,381)
+                c.clip()
+                _shape(c,[(x+36,-351),(x+124,-351),(x+124,-328),
+                          (x+245,-328),(x+245,-386),(x+328,-386),
+                          (x+328,-346),(x+455,-346),(x+455,-241),(x+36,-241)],"a7bdc15e")
+                for dx,w in ((116,57),(193,18),(407,108)):
+                    _shape(c,[(x+dx,-630),(x+dx+w,-630),(x+dx+w-197,-232),
+                              (x+dx-197,-232)],"f9ffff51")
+            _box(c,x+237,-625,17,384,0,"f7ede0","bbc0bc",1.6)
+            _box(c,x+35,-526,425,14,0,"f6ecdf","b3b6b4",1.6)
+            _box(c,x+19,-240,456,16,2,"fff4e2","b8afa9",1.8)
+            _box(c,x+19,-225,456,10,0,"c6b9b455")
+            _box(c,x,-185,495,19,1,"bbb2b2","9d989c",1.3)
+            _box(c,x+25,-627,444,11,1,"87838e36")
+        # Flagstones, curb, and neutral asphalt.
+        _box(c,-600,-166,5000,68,0,_grad(-166,-98,"d5c9bf","eee2d5"),"aba1a1",2)
+        for x in range(-495,4000,165):
+            _line(c,[(x,-164),(x+(x-1000)*.035,-102)],"c3b9b3",1.7)
+        _box(c,-600,-99,5000,22,0,_grad(-99,-77,"fff4e1","c4bcbb"),"a59e9e",1.8)
+        for x in range(-450,4000,225):
+            _line(c,[(x,-97),(x,-79)],"b0a6a5",1.6)
+        _box(c,-600,-77,5000,330,0,_grad(-77,66,"9a98a2","aaa7ae"))
+        _box(c,-600,-77,5000,6,0,"69677639")
+        for x in range(-310,4000,352):
+            _box(c,x,(lane_y-ground)/scale,157,4.5,1.3,"f7eacaaf")
+
+def _silhouette(c, x, base, height, child):
+    # A single ink silhouette, measured crown to sole. Feet share the
+    # same floor as the three tyre patches in the elevation.
+    with _save(c):
+        c.translate(x,base)
+        c.scale(height/100,height/100)
+        col = "4b4958" if child else "393948"
+        r = 15 if child else 13.8
+        _oval(c,-1,.1,20,1.5,"47465438")
+        _oval(c,-1,0,16,.85,"3734434a")
+        for d in (-1,1):
+            _line(c,[(d*5,-38),(d*6.5,-22),(d*8.1,-5)],col,8.5)
+            _box(c,8.1*d-8,-6.7,13,6.7,3.1,col)
+            _box(c,8.1*d-8,-2.8,13,2.8,1.1,col)
+            _line(c,[(8*d,-63),(13.7*d,-51),(15.6*d,-39)],col,7)
+            _oval(c,15.6*d,-36,3.85,4.15,col)
+        _box(c,-11,-70,22,36,5.5,col)
+        _oval(c,1,-69,12,5.3,col)
+        _oval(c,-1,-100+r,r,r,col)
+
+
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && head -28 vehicles/box_truck.py; grep -n '"'^def '"' vehicles/box_truck.py | tail; ls animals/whale.py vehicles/fishing_boat.py street/{harbor,airport_hall}.py props/letter.py; python -c 'import cairo'; grep -iE 'whale|animal|assets|масштаб' ../../.claude/skills/{story-longform,cartoon-longform}/SKILL.md | cut -c1-155 | head -10" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Keys & Cargo medium-duty delivery truck. Only pycairo is required.
+
+draw(c, x, ground_y, px_per_m, facing=1, state=None)
+The anchor is the midpoint of the near tyre contact line. Positive wheel
+angles roll toward the cab. Set state["view"] to "3/4" for the front view.
+All artwork uses centimetres, +x toward the bonnet, -y up, +z away.
+"""
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+_AXLES = (103, 202, 663)
+_R = 41
+_PIVOT = (393, -62)
+_PITCH = radians(2.08)
+
+meta = {
+    "name": "Keys & Cargo",
+    "size_m": (7.5, 3.4),
+    "width_m": 2.4,
+    "anchor": "middle of near ground line",
+    "views": ("side", "3/4", "rear"),
+    # Metres relative to anchor, right facing, height positive up, at rest.
+    "contacts": {
+        "tyres": tuple(((a - 375) / 100, 0.) for a in _AXLES),
+485:def _window(c, driver):
+522:def _mirror(c,x,y,far=False):
+539:def _side_cab(c, view, driver):
+632:def _bumper(c, view):
+641:def _windshield(c, driver):
+665:def _nose(c, view, driver):
+732:def _puff(c, x, y, rx, ry, tilt, alpha):
+744:def _smoke(c, view, amount):
+757:def _rear(c, view, angle, facing):
+842:def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+ls: cannot access 'animals/whale.py': No such file or directory
+ls: cannot access 'vehicles/fishing_boat.py': No such file or directory
+ls: cannot access 'street/harbor.py': No such file or directory
+ls: cannot access 'street/airport_hall.py': No such file or directory
+ls: cannot access 'props/letter.py': No such file or directory
+/bin/bash: line 1: python: command not found
+../../.claude/skills/story-longform/SKILL.md:  around the eyes, follow the face turn, same scale as the head; animal tails attached to the body rear. Close
+../../.claude/skills/cartoon-longform/SKILL.md:  `assets/refs/design/sheet_*.jpg`. Never draw a car as one blob path with circles on it.
+../../.claude/skills/cartoon-longform/SKILL.md:  Make 2 variants for YouTube Studio "Test & compare". Reference sheet: `assets/refs/thumbs/sheet.jpg`.
+../../.claude/skills/cartoon-longform/SKILL.md:  recurring visual language for the power, 15+ locations per video (IFNation reference, `assets/refs/ifnatio
+../../.claude/skills/cartoon-longform/SKILL.md:- **Animals must read as the animal**: deer = deep chest, thick thighs → thin legs with hock bend, neck grow
+../../.claude/skills/cartoon-longform/SKILL.md:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+../../.claude/skills/cartoon-longform/SKILL.md:- **Animals**: `shift/beasts.py` has a generic `quad()` (bean body, tapered 2-joint legs, distance-phased ga
+../../.claude/skills/cartoon-longform/SKILL.md:- Every morph/animal shot gets a big strip (`strips2.py`, 8 frames at 960 px). Check: legs on the ground (ro
+../../.claude/skills/cartoon-longform/SKILL.md:- An animal or object sitting ON a hand: draw it at `r["hands"]["ra"]` (the `draw_char` result), never at gu
+
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && python3 -c 'import cairo'; ls -d ../../*venv* ../../.*venv*; tail -5 core.py; head -20 _review13.py" in /home/rasul/Desktop/Animations
+ succeeded in 12ms:
+ls: cannot access '../../*venv*': No such file or directory
+ls: cannot access '../../.*venv*': No such file or directory
+        c.translate(-l, -t)
+        c.append_path(path)
+        _finish(c, col)
+
+
+"""Run from repository root with python3 -m longform25.assetlib._review13."""
+from pathlib import Path
+import sys
+import cairo
+from . import interact as it
+from .home import sofa,armchair,chair,desk_chair,desk,dining_table,bed,fridge,wardrobe,door
+from .school import bleachers,class_desk
+from .nature import picnic_table
+from .street import bench
+from .props import phone,cup,coin,banknote,book,notebook,soccer_ball,backpack
+from .vehicles import sedan,taxi,police_car,suv,pickup,box_truck,school_bus,city_bus
+from .core import _box,_grad,_save
+from .review import _silhouette
+import autoqa
+
+OUT=Path(__file__).parent/'review'
+autoqa.watch(it.I)
+
+
+def sample(c,fn,item,x,y,s,ch,d,**options):
+
+codex
+The shared helpers are in place, and I’ve checked the truck reference. I’ll use a common metre scale for the harbor scenes and reserve a vertical panel for the singing whales. The airport sheet will include enlarged luggage and letter views below the hall.
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat > animals/whale.py <<'PY'
+\"\"\"Humpback elevation. Surface crown height is measured to the blowholes.\"\"\"
+from ..core import _save, _grad, _shape, _line, _box, _oval, _word, _path
+from math import sin, cos, radians, pi
+
+meta = dict(name=\"Humpback whale\", size_m=(14, 3.25), calf_m=(4.5, 1.045),
+            anchor=\"waterline centre\", waterline={\"adult\":1.05,\"calf\":.3375},
+            contacts={\"blowholes\":(3.75,1.05)}, animatable={\"size\":(\"adult\",\"calf\"),\"pose\":(\"swim\",\"surface\",\"sing\")})
+
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    st=state or {}
+    pose=st.get(\"pose\",\"swim\")
+    s=px_per_m/100*(4.5/14 if st.get(\"size\")==\"calf\" else 1)
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(facing*s,s)
+        c.set_line_join(1)
+        c.set_line_cap(1)
+        if pose==\"sing\":
+            c.rotate(-pi/2)
+        elif pose==\"swim\":
+            c.translate(0,-44)
+        ink=\"273f56\"
+        # Far flipper and banked flukes, joined at the caudal peduncle.
+        _shape(c,[(305,95),(210,240,55,304,-60,313),(-101,310,-4,266,62,208),(173,98)],\"93b6c4\",ink,3)
+        _shape(c,[(-532,27),(-590,-13,-608,-115,-699,-149),
+                  (-682,-101,-703,-43,-645,15),(-635,23),(-662,30),
+                  (-716,74,-662,161,-690,194),(-603,169,-601,86,-526,67)],
+               _grad(-140,190,\"628699\",\"344f6b\",\"698fa3\"),ink,3)
+        _line(c,[(-678,180),(-622,150,-604,79,-561,62)],\"cee4e7\",8)
+        body=[(-589,22),(-451,25,-424,-25,-363,-34),
+              (-347,-38,-353,-58,-379,-78),(-332,-80,-326,-56,-293,-54),
+              (-178,-53,50,-84,295,-90),(347,-92,349,-106,390,-102),
+              (492,-99,680,-46,696,6),(708,44,680,102,621,139),
+              (533,207,374,232,180,211),(-110,186,-322,74,-588,64)]
+        _shape(c,body,_grad(-100,204,\"527893\",\"304b67\",\"263e57\"),ink,3)
+        with _save(c):
+            _path(c,body)
+            c.clip()
+            _shape(c,[(-560,60),(-180,36,8,186,263,119),(400,94,574,103,703,19),(706,265),(-590,260)],\"7296a9\")
+            belly=[(-392,80),(10,135,206,229,357,64),(431,103,626,89,698,25),(719,262),(-402,260)]
+            _shape(c,belly,_grad(65,220,\"f3f7ef\",\"b9d7de\"))
+            with _save(c):
+                _path(c,belly)
+                c.clip()
+                for i in range(13):
+                    _line(c,[(130,167+i*5),(368+i*17,159+i*11,483+i*19,77+i*9,704,30+i*3)],\"88acb9\",2.4)
+            _line(c,[(-265,-44),(-78,-44,193,-90,312,-76)],\"87abba\",6)
+            for i in range(14):
+                _oval(c,-320+i*26,69+i*4+sin(i*4)*8,3+i%5,2+i%3,\"aed0d7\")
+        # Mouth tapers up at the corner.
+        _line(c,[(374,49),(406,100,624,84,694,27)],ink,5)
+        _line(c,[(365,60),(363,51,371,44,382,45)],ink,3)
+        _oval(c,337,35,18,15,\"7599ac\")
+        _oval(c,339,34,14,14,\"edf7f6\")
+        _oval(c,342,33,11,12,\"182f44\")
+        _oval(c,346,28,4,4,\"ffffff\")
+        _line(c,[(315,12),(322,5,336,3,345,7)],\"203950\",4)
+        for a,b in [(354,-100),(380,-102)]:
+            _oval(c,a,b,11,3,ink)
+        for a,b in [(457,-91),(507,-79),(557,-65),(602,-48),(646,-28),(678,-5),
+                    (490,-53),(546,-35),(604,-17),(655,4),(582,6),(626,20)]:
+            _oval(c,a,b,9,7,\"658ca4\",\"41647e\",2)
+            _oval(c,a-2,b-3,4,2,\"a7c7d3\")
+        # Scalloped leading edge and white ventral margin.
+        with _save(c):
+            c.translate(248,113)
+            c.rotate({\"surface\":.29,\"sing\":-.41}.get(pose,0))
+            fin=[(21,28),(-21,73,-30,58,-52,84),(-80,110,-96,94,-121,123),
+                 (-152,147,-163,133,-200,159),(-273,192,-427,206,-440,177),
+                 (-401,153,-338,158,-262,110),(-156,47,-75,-48,5,-33)]
+            _shape(c,fin,_grad(-32,200,\"365573\",\"7499ad\",\"dae9e7\"),ink,3)
+            with _save(c):
+                _path(c,fin)
+                c.clip()
+                _shape(c,[(-445,175),(-158,196,-105,52,25,9),(33,217),(-450,220)],\"f6faf3\")
+                for i in range(10):
+                    _oval(c,-354+32*i,167-i*i*1.3,5+i%4,3+i%3,\"e0eded\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat > vehicles/fishing_boat.py <<'PY'
+\"\"\"Contacts in metres above still water. Rotate with hull for rock.\"\"\"
+from ..core import _save, _grad, _shape, _line, _box, _oval, _word, _path
+from math import sin, cos, radians, pi
+
+meta=dict(name=\"Harbor fishing boat\",size_m=(6.5,3.95),anchor=\"waterline centre\",
+          contacts=dict(deck=.54,stand=((-2,.54),(-1.12,.54)),grip=(.85,1.79),bell_grip=(-.63,1.57)),
+          animatable={\"rock\":(-1,1)})
+
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(facing*px_per_m/100,px_per_m/100)
+        c.rotate(radians(4*max(-1,min(1,(state or {}).get(\"rock\",0)))))
+        c.set_line_join(1)
+        c.set_line_cap(1)
+        steel=\"46536a\"
+        trim=\"897d70\"
+        cream=\"fff4db\"
+        brass=\"99612f\"
+        def rod(pts,w=6):
+            _line(c,pts,steel,w)
+            _line(c,pts,\"ccd6d6\",w*.48)
+        # Outboard, swivel bracket, skeg and propeller.
+        _shape(c,[(-311,-24),(-276,-24),(-289,37),(-300,59),(-305,23)],steel,\"303d52\",2)
+        _box(c,-319,21,33,10,5,\"77879a\",steel,2)
+        for d in (-1,1):
+            _oval(c,-318,26+d*10,5,12,\"abbcc1\",steel,2)
+        rod([(-298,-32),(-275,-57),(-254,-46)],13)
+        _box(c,-325,-82,55,61,13,_grad(-82,-20,\"7788a0\",\"344059\"),\"283345\",2)
+        _box(c,-324,-53,52,7,2,\"ff8351\")
+        for y in (-70,-64):
+            _line(c,[(-317,y),(-294,y)],\"313c51\",3)
+        _box(c,-263,-54,486,12,2,\"c38955\",brass,2)
+        for a in (-249,-151,-52,187,254):
+            rod([(a,-55),(a,-115)])
+        rod([(-249,-115),(-25,-115)])
+        rod([(154,-115),(254,-115),(293,-91)])
+        # Wheelhouse with open sliding side.
+        _shape(c,[(-33,-58),(-24,-246),(133,-246),(174,-132),(178,-57)],
+               _grad(-246,-58,cream,\"dcccb2\"),trim,2)
+        _shape(c,[(-16,-233),(124,-233),(156,-136),(-20,-136)],_grad(-235,-130,\"44708a\",\"a3d6db\"),steel,3)
+        for a in (17,36,101):
+            _shape(c,[(a,-230),(a+10,-230),(a-22,-140),(a-32,-140)],\"f5ffff54\")
+        _box(c,59,-235,9,102,1,cream,trim,1.5)
+        _box(c,-16,-133,79,77,3,\"f9edd5\",trim,1.5)
+        _box(c,-10,-124,24,5,2,steel)
+        for b in (-118,-80):
+            _box(c,55,b,12,7,1,\"afbac0\",steel,1)
+        _shape(c,[(105,-134),(119,-164),(151,-167),(165,-134)],steel)
+        rod([(130,-149),(89,-159)],9)
+        with _save(c):
+            c.translate(89,-159)
+            c.rotate(.23)
+            _oval(c,0,0,10,21,\"00000000\",\"303c50\",5)
+            for a,b in ((0,-20),(-9,9),(9,9)):
+                _line(c,[(0,0),(a,b)],steel,3)
+            _oval(c,0,0,5,5,\"deded3\",steel,2)
+        rod([(20,-244),(11,-336)],4)
+        _box(c,71,-277,21,25,8,_grad(-277,-252,\"ffe793\",\"ff8033\"),brass,2)
+        _box(c,65,-261,33,9,3,steel)
+        _box(c,-43,-258,198,15,6,_grad(-258,-243,\"ff9861\",\"dc5432\"),\"a33f2b\",2)
+        _line(c,[(-36,-254),(145,-254)],\"ffce93\",3)
+        # Brass bell and knotted pull.
+        rod([(-39,-68),(-39,-219),(-64,-219),(-64,-208)],7)
+        _line(c,[(-63,-186),(-63,-157)],brass,4)
+        _oval(c,-63,-157,5,6,\"e9ac4d\",brass,2)
+        _shape(c,[(-83,-177),(-71,-188,-82,-207,-63,-208),(-44,-207,-55,-188,-43,-177)],
+               _grad(-209,-177,\"ffed98\",\"efa635\",\"ffda66\"),brass,2)
+        _box(c,-85,-181,44,6,2,\"ffd675\",brass,2)
+        _line(c,[(-69,-201),(-72,-187)],\"fff6bc\",4)
+        hull=[(-267,-75),(30,-65,199,-83,325,-107),(297,-36,257,10,200,34),(-235,34)]
+        _shape(c,hull,_grad(-95,34,\"fffdf0\",\"eee3ce\",\"c1b3a6\"),trim,2)
+        with _save(c):
+            _path(c,hull)
+            c.clip()
+            _shape(c,[(-277,-37),(60,-29,197,-44,330,-80),(320,42),(-276,42)],_grad(-74,21,\"35889a\",\"13506c\"))
+            _box(c,-270,0,600,45,0,\"ab4837\")
+            _box(c,-270,-4,600,7,0,\"ffc266\")
+            _line(c,[(-259,-45),(53,-36,200,-51,321,-86)],\"e87741\",5)
+        _line(c,hull[:2],steel,10)
+        _line(c,hull[:2],\"a6b6be\",3)
+        for a,b in [(-212,-74),(235,-92)]:
+            rod([(a-13,b-7),(a+13,b-7)])
+            rod([(a,b),(a,b-7)])
+        for a,b in [(-163,-73),(159,-84)]:
+            _line(c,[(a,-115),(a,b+14)],brass,4)
+            _box(c,a-11,b+9,22,61,10,_grad(b+8,b+70,\"fffef3\",\"c0d6e2\"),steel,2)
+            for j in (10,59):
+                _box(c,a-9,b+j,18,11,5,\"355572\")
+            _line(c,[(a-6,b+25),(a-6,b+51)],\"ffffff\",3)
+        for a,b in [(-105,-77),(202,-88)]:
+            for i in range(4):
+                _oval(c,a,b,20-4*i,26-4*i,\"00000000\",brass,6)
+                _oval(c,a,b,20-4*i,26-4*i,\"00000000\",\"f6ca83\",3)
+            _line(c,[(a-7,b-19),(a+7,b-19)],brass,6)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+The whale and boat are drawn. I’ve placed the boat’s standing points, helm grip, and bell pull in metres relative to the waterline. I’ll check those against the rendered artwork along with the whale’s fin and tail attachments.
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat > street/harbor.py <<'PY'
+\"\"\"Pier anchor is mid-deck. Pass sea the high-water y (deck + 1.15 m).
+Its return value is the current water y for boat, whale and net.
+\"\"\"
+from ..core import _save, _grad, _shape, _line, _box, _oval, _word, _path
+from math import sin, cos, radians, pi
+
+meta=dict(name=\"Timber pier\",size_m=(6,6.1),anchor=\"deck centre\",
+          contacts=dict(deck=0,rail=1.05,high_water=-1.15,low_water=-2.05),
+          animatable=dict(length_m=6,tide=(0,1)))
+
+
+def draw_sea(c,x0,x1,water_y,px_per_m,tide=0):
+    tide=max(0,min(1,tide))
+    y=water_y+px_per_m*.9*tide
+    with _save(c):
+        bottom=c.clip_extents()[3]
+        c.translate(x0,y)
+        c.scale(px_per_m/100,px_per_m/100)
+        w=(x1-x0)*100/px_per_m
+        h=max(1,(bottom-y)*100/px_per_m)
+        c.rectangle(0,-90*tide,w,h+90*tide)
+        c.clip()
+        if tide:
+            _box(c,0,-90,w,91,0,_grad(-90,0,\"bbb29a\",\"827968\"))
+            for i in range(int(w/57)+1):
+                a=i*57
+                b=-15-(i*37)%53
+                _oval(c,a,b,35,6,\"645f5555\")
+                _shape(c,[(a-22,b),(a-13,b-15),(a+6,b-18),(a+22,b-3),(a+12,b+2)],\"716d67\",\"625d57\",1)
+                _shape(c,[(a-22,b),(a-13,b-15),(a+6,b-18),(a-1,b-7)],\"a29d8a\")
+        _box(c,0,0,w,h,0,_grad(0,max(h,420),\"91dedd\",\"53aec5\",\"286686\"))
+        for i in range(int(w/45)+1):
+            a=(i*193)%w
+            b=8+(i*31)%105
+            _line(c,[(a,b),(a+16,b-3,a+34,b+3,a+53,b)],\"efffff92\",2.5)
+        _line(c,[(0,1),(w,1)],\"efffff\",3)
+    return y
+
+
+def draw_pier(c,x,ground_y,px_per_m,length_m=6,facing=1):
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(facing*px_per_m/100,px_per_m/100)
+        c.set_line_cap(1)
+        c.set_line_join(1)
+        w=length_m*100
+        c.translate(-w/2,0)
+        wood=\"774c39\"
+        iron=\"405062\"
+        n=max(1,round(w/180))
+        for i in range(n+1):
+            a=22+(w-44)*i/n
+            for d in (-1,1):
+                if 0<a+d*78<w:
+                    _line(c,[(a,89),(a+d*78,14)],wood,15)
+                    _line(c,[(a,89),(a+d*78,14)],\"ac7552\",10)
+            _box(c,a-14,5,28,304,4,_grad(5,308,\"734b38\",\"b37f59\",\"426768\"),wood,2)
+            _box(c,a-11,29,5,85,2,\"daa16e\")
+            _shape(c,[(a-14,108),(a-4,115),(a+6,106),(a+14,111),(a+14,304),(a-14,304)],
+                   _grad(110,300,\"778346\",\"43635a\",\"33657b\"))
+            for j in (38,96,163):
+                _box(c,a-15,j,30,8,2,\"677278\",iron,1)
+            _box(c,a-6,-109,12,111,2,\"c38e60\",wood,2)
+        for b in (-105,-54):
+            _box(c,0,b,w,10,2,_grad(b,b+10,\"f1bb7e\",\"aa6e48\"),wood,2)
+        _box(c,0,0,w,27,2,_grad(0,27,\"cf9262\",\"91583e\"),wood,2)
+        for i in range(max(1,int(w/38))):
+            width=w/max(1,int(w/38))
+            _box(c,i*width,0,width,9,1,\"edba80\",wood,1.2)
+            _oval(c,i*width+10,18,2.6,2.6,\"d2bd9c\",wood,1)
+        for a in range(47,int(w-35),520):
+            _box(c,a-5,-248,10,248,2,\"64758a\",iron,2)
+            _box(c,a-12,-43,24,43,4,iron)
+            _shape(c,[(a-16,-241),(a-24,-287),(a+24,-287),(a+16,-241)],_grad(-283,-241,\"fff9cd\",\"ffc86b\"),iron,5)
+            _line(c,[(a,-285),(a,-242)],iron,3)
+            _shape(c,[(a-30,-286),(a,-308),(a+30,-286)],iron)
+            _oval(c,a,-307,5,6,iron)
+        for a in (24,w-25):
+            _box(c,a-11,-28,22,28,3,iron)
+            _box(c,a-17,-33,34,10,4,\"728399\",iron,2)
+            _box(c,a-17,-6,34,6,2,\"657384\",iron,1)
+        for a in (82,w-84):
+            _line(c,[(a,-3),(a,-14)],iron,10)
+            _line(c,[(a-18,-17),(a,-10),(a+18,-17)],iron,6)
+        for color,lw in [(wood,6),(\"f2c484\",3)]:
+            _line(c,[(24,-18),(42,-18,46,44,84,-13)],color,lw)
+        for b in range(18,255,29):
+            _line(c,[(w-163,b),(w-117,b)],iron,7)
+            _line(c,[(w-163,b),(w-117,b)],\"c0cfcf\",4)
+        for a in (w-163,w-117):
+            for col,lw in [(iron,9),(\"d7dfdd\",5)]:
+                _line(c,[(a-14,0),(a-14,-40,a,-40,a,0),(a,259)],col,lw)
+
+
+def draw_net(c,x,water_y,px_per_m,width_m):
+    with _save(c):
+        c.translate(x-width_m*px_per_m/2,water_y)
+        c.scale(px_per_m/100,px_per_m/100)
+        w=width_m*100
+        net=[(0,0),(w,0),(w*.95,143),(w*.75,189,w*.25,189,w*.05,143)]
+        _shape(c,net,\"20537244\",\"28556b\",3)
+        with _save(c):
+            _path(c,net)
+            c.clip()
+            for a in range(-200,int(w)+200,19):
+                for d in (-1,1):
+                    _line(c,[(a,0),(a+d*160,185)],\"295871\",1.4)
+        n=max(1,round(w/37))
+        for i in range(n+1):
+            a=i*w/n
+            _oval(c,a,0,12,9,\"fa7836\",\"ac4425\",2)
+            _oval(c,a-3,-4,5,2,\"ffcc77\")
+
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    draw_pier(c,x,ground_y,px_per_m,(state or {}).get(\"length_m\",6),facing)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat > street/airport_hall.py <<'PY'
+\"\"\"Stage at 155 px/m for a 1920 wide crop. Floor y is the seating baseline.\"\"\"
+from ..core import _save, _grad, _shape, _line, _box, _oval, _word, _path
+from math import sin, cos, radians, pi
+
+meta=dict(name=\"Gate 12\",size_m=(12.39,6.97),contacts=dict(seat=.46,counter=1.08,
+          seats=tuple(((a-960)/155,.46) for a in (682,790,898,1006,1192,1300,1408))),
+          suitcase_m=(.46,1.05),animatable=(\"suitcase\",))
+metal=\"53677c\"
+navy=\"253950\"
+silver=\"dce6ea\"
+
+
+def draw_suitcase(c,x,ground_y,px_per_m,facing=1,state=None):
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(facing*px_per_m/100,px_per_m/100)
+        for d in (-1,1):
+            _box(c,8*d-1.4,-101,2.8,39,.5,silver,metal,.7)
+            _box(c,16*d-3,-9,6,6,1,metal,navy,.6)
+            _oval(c,16*d,-3.3,3.2,3,navy,metal,.5)
+            _oval(c,16*d,-3.3,1.3,1.3,\"94a7b6\")
+        _box(c,-11,-105,22,6,2,metal,navy,.8)
+        _box(c,-8,-75,16,6,2,metal,navy,.7)
+        _box(c,-23,-71,46,64,7,_grad(-71,-7,\"ffaf60\",\"ed6438\",\"c74b30\"),\"993f30\",.9)
+        _box(c,-21,-69,37,59,6,_grad(-69,-10,\"ffbb6a\",\"ef6f3f\"),\"c95431\",.8)
+        for i in range(-15,15,7):
+            _box(c,i,-62,3,45,1.5,\"dd6034\")
+            _box(c,i,-62,1,44,.5,\"ffce86\")
+        _box(c,17,-66,2,53,1,metal)
+        _box(c,16,-52,4,8,1,silver,metal,.6)
+        _line(c,[(7,-74),(13,-63)],navy,1)
+        c.translate(12,-64)
+        c.rotate(-.24)
+        _box(c,-4,0,8,13,1,\"fff5d2\",\"aa723f\",.5)
+        _oval(c,0,2,1,1,metal)
+        for i in (5,7,9):
+            _line(c,[(-2,i),(2,i)],metal,.5)
+
+
+def _plane(c):
+    edge=\"798fa4\"
+    for a in (195,615,645):
+        _box(c,a-6,84,12,61,1,silver,metal,3)
+        _line(c,[(a,131),(a+22,90)],metal,5)
+        _oval(c,a,144,15,15,\"394659\",navy,2)
+        _oval(c,a,144,7,7,\"aebcc9\")
+    _shape(c,[(838,24),(1004,-142),(1057,-142),(1023,43)],_grad(-140,30,\"358fc5\",\"22518e\"),\"285887\",3)
+    _shape(c,[(929,-37),(1047,-105),(1040,-75)],\"9ce0eb\")
+    body=[(0,69),(0,50,49,41,85,12),(111,-6,150,-7,198,-7),(835,-7),
+          (939,-7,998,12,1095,32),(1006,73,849,102,762,102),(145,102),(70,101,0,95,0,69)]
+    _shape(c,body,_grad(-5,100,\"ffffff\",\"f4f7fa\",\"a4bccb\"),edge,2)
+    _shape(c,[(10,57),(780,57),(880,57,996,41,1084,31),(929,70),(750,73),(2,68)],\"307bbb\")
+    _shape(c,[(53,36),(87,13),(136,13),(124,34)],navy)
+    _line(c,[(98,11),(87,37)],\"f6fcff\",5)
+    for a in range(216,866,21):
+        if not 492<a<555:
+            _box(c,a,22,11,18,5,metal,edge,1)
+    for a in (158,503,875):
+        _box(c,a,10,32,73,5,\"edf3f6\",edge,2)
+        _box(c,a+9,21,13,16,4,metal)
+        _box(c,a+19,47,8,3,1,edge)
+    _shape(c,[(928,41),(1102,-9),(1145,-9),(1018,47)],silver,edge,2)
+    _shape(c,[(421,77),(827,17),(858,-5),(848,24),(588,88)],silver,edge,2)
+    _shape(c,[(435,79),(583,79),(685,60),(581,95)],edge)
+    _shape(c,[(390,73),(482,74),(546,97),(533,120),(402,133)],_grad(73,133,\"ffffff\",\"79a0bd\"),metal,2)
+    _oval(c,394,103,20,31,silver,edge,2)
+    _oval(c,394,103,14,25,navy)
+    _oval(c,397,103,5,8,edge)
+
+
+def _plant(c,x,y,s):
+    with _save(c):
+        c.translate(x,y)
+        c.scale(s,s)
+        for i in range(-3,4):
+            a=i*12
+            b=-141+abs(i)*19
+            _line(c,[(0,-40),(a,b)],\"397566\",2)
+            _shape(c,[(0,-50),(a-19,b+27,a-12,b+24,a,b),(a+20,b+20,a+13,b+31,0,-50)],
+                   \"54a879\" if i%2 else \"338b73\",\"29725d\",1)
+            _line(c,[(0,-50),(a,b+9)],\"a3d583\",1)
+        _shape(c,[(-27,-51),(27,-51),(20,0),(-20,0)],_grad(-51,0,\"bbcbd1\",\"fdf9eb\"),\"92a6ac\",1)
+        _box(c,-29,-54,58,8,2,\"fffdf0\",\"9cadb1\",1)
+
+
+def draw_hall(c,W,H,px_per_m,floor_y):
+    with _save(c):
+        c.set_line_join(1)
+        c.set_line_cap(1)
+        s=px_per_m/155
+        c.translate(W/2,floor_y)
+        c.scale(s,s)
+        c.translate(-960,-755)
+        left,top,right,bottom=c.clip_extents()
+        bottom=max(bottom,755+(H-floor_y)/s)
+        _box(c,left,top,right-left,580-top,0,_grad(35,540,\"73bde9\",\"fff8e2\"))
+        for a,b in [(1230,198),(630,319),(1820,266)]:
+            for dx,r in [(-90,39),(-36,68),(33,54),(98,31)]:
+                _oval(c,a+dx,b-r*.4,r,r*.62,\"fffdf5\")
+        _box(c,left,448,right-left,141,0,\"aebec8\")
+        for a in range(int(left),int(right),137):
+            _box(c,a,408+a%31,130,46,0,\"9fb8c7\")
+            _box(c,a,421+a%31,130,7,0,\"7995ae\")
+            _box(c,a,481,95,6,0,\"fff8df\")
+        _line(c,[(0,545),(1920,545)],\"ffdf83\",6)
+        with _save(c):
+            c.translate(663,357)
+            _plane(c)
+        for a in range(-2130,4000,363):
+            _shape(c,[(a+190,50),(a+264,50),(a+27,580),(a-47,580)],\"ffffff29\")
+            _box(c,a,0,17,590,0,silver,metal,1.6)
+            _box(c,a+12,0,5,590,0,\"91a6b6\")
+        for b,h in [(0,60),(264,12),(562,24)]:
+            _box(c,left,b,right-left,h,0,_grad(b,b+h,\"f5faf8\",\"b3c4cc\"),metal,2)
+        for a in range(55,1950,370):
+            _box(c,a,16,238,14,6,\"fffdea\",\"aabcc7\",2)
+        _box(c,left,586,right-left,bottom-586,0,_grad(586,bottom,\"bdcdd3\",\"f2efe4\"))
+        for a in range(-3100,5100,190):
+            _line(c,[(a,586),(a+(a-960)*(bottom-586)/440,bottom)],\"95acb9\",1.6)
+        for b in (608,649,713,813,970):
+            _line(c,[(left,b),(right,b)],\"95acb9\",2)
+        # Suspended departures display.
+        for a in (131,604):
+            _box(c,a,0,12,118,1,metal,navy,2)
+        _box(c,45,91,649,290,12,metal,navy,3)
+        _box(c,54,100,631,271,6,\"172e46\")
+        _word(c,\"DEPARTURES\",78,117,243,25,\"ffd566\")
+        for a,t,w in zip((80,212,417,529),(\"TIME\",\"CITY\",\"GATE\",\"STATUS\"),(51,48,52,76)):
+            _word(c,t,a,157,w,13,\"97bed5\")
+        for i,row in enumerate([(\"09:10\",\"LONDON\",\"08\",\"ON TIME\"),(\"09:35\",\"ATHENS\",\"12\",\"BOARDING\"),
+                                (\"10:00\",\"PARIS\",\"04\",\"ON TIME\"),(\"10:45\",\"ROME\",\"16\",\"ON TIME\")]):
+            b=180+i*46
+            _box(c,64,b,611,41,3,\"167c74\" if i==1 else \"273f59\")
+            for a,t,w in zip((79,211,418,530),row,(79,len(row[1])*16,82,len(row[3])*15)):
+                _word(c,t if a"'!=418 else "GATE "+t,a,b+11,w,18,"ffdc73" if i==1 else "f4fafb")
+        # Gate marker and staffed counter.
+        _box(c,1822,186,18,503,2,silver,metal,2)
+        _box(c,1795,680,72,10,4,metal)
+        _box(c,1738,97,184,132,10,navy,metal,4)
+        _word(c,"12",1777,122,103,78,"ffdb63")
+        _box(c,57,555,445,165,9,_grad(555,720,"b0c0c8","f3f7f3"),metal,2)
+        _box(c,69,579,421,102,6,"277487","235066",2)
+        _word(c,"CHECK-IN",181,615,196,29,"ffffff")
+        _box(c,50,545,460,21,6,navy)
+        _box(c,67,710,425,10,2,metal)
+        _box(c,159,491,18,55,2,metal)
+        _box(c,81,430,176,99,7,navy,metal,3)
+        _box(c,144,473,52,8,4,metal)
+        for i in range(3):
+            _box(c,372,512+11*i,81,10,2,"fff4d6","b09e83",1)
+        _plant(c,551,696,1.32)
+        _plant(c,1803,755,1.1)
+        for start,n in [(682,4),(1192,3)]:
+            for a in (start,start+108*(n-1)):
+                _box(c,a-9,683,18,67,3,silver,metal,2)
+                _box(c,a-39,746,78,9,4,metal)
+            _box(c,start-48,682,108*n-12,17,4,metal,navy,2)
+            for a in range(start,start+n*108,108):
+                _box(c,a-49,594,98,83,12,_grad(594,677,"5386ac","284d78"),navy,2)
+                _line(c,[(a-40,613),(a-40,608,a-38,603,a-32,603),(a+33,603)],"8abbce",3)
+                _box(c,a-50,674,100,15,6,"42769d",navy,2)
+            for a in range(start-54,start+n*108,108):
+                _box(c,a-4,641,8,53,2,silver,metal,2)
+                _box(c,a-8,637,16,10,4,navy)
+        draw_suitcase(c,1534,756,155)
+        draw_suitcase(c,1624,737,135,-1)
+
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with _save(c):
+        c.translate(x,ground_y)
+        if facing<0:
+            c.scale(-1,1)
+        draw_suitcase(c,0,0,px_per_m)
+PY' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+The airport set now has the parked airliner, departure board, linked seats, counter, and luggage. I’ll finish the letter and render both sheets, then check the small text, water levels, and floor contacts at full size.
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat > props/letter.py <<'PY'
+\"\"\"Airmail. The held state shows the extracted sheet, ready to grip.\"\"\"
+from ..core import _save, _grad, _shape, _line, _box, _oval, _word, _path
+from math import sin, cos, radians, pi
+
+import cairo
+
+meta=dict(name=\"Letter for Leon\",size_m=(.22,.11),grip=(-.091,.034),
+          contacts=dict(grip=(-.091,.034)),animatable={\"pose\":(\"closed\",\"open\",\"held\")})
+ink=\"305e90\"
+edge=\"bd9f72\"
+
+
+def _paper(c,y):
+    _box(c,-10.4,y,20.8,14.8,.13,_grad(y,y+15,\"fffef0\",\"ffedc5\"),edge,.09)
+    _line(c,[(-10.3,y+7.4),(10.3,y+7.4)],\"dfc9a2\",.11)
+    _line(c,[(-10.3,y+7.55),(10.3,y+7.55)],\"fffdf2\",.1)
+    for j,n in enumerate([8,19,17,20,15,19,16,7]):
+        a=2 if j==7 else -8.4
+        b=y+2+j*1.42
+        for i in range(n):
+            h=.48+.23*sin(i*7+j)
+            _line(c,[(a,b),(a+.12,b-h,a+.39,b-h,a+.31,b),(a+.45,b+.18,a+.55,b-.44,a+.77,b-.2)],ink,.085)
+            a+=.78+(.34 if i%5==3 else 0)
+
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    pose=state if isinstance(state,str) else (state or {}).get(\"pose\",\"closed\")
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(px_per_m/100,px_per_m/100)
+        c.set_line_join(1)
+        c.set_line_cap(1)
+        if pose==\"held\":
+            _paper(c,-14.8)
+            return
+        if pose==\"open\":
+            _shape(c,[(-11,-10.9),(-1,-18),(0,-18.8,0,-18.8,1,-18),(11,-10.9),(11,0),(-11,0)],\"e6c899\",edge,.12)
+            _paper(c,-19.3)
+            _shape(c,[(-11,-11),(0,-4.6),(11,-11),(11,0),(-11,0)],\"fff3d5\",edge,.11)
+            _shape(c,[(-11,0),(-1,-5.9),(0,-6.4,0,-6.4,1,-5.9),(11,0)],_grad(-6,0,\"fffcec\",\"f5dfb7\"),edge,.09)
+            return
+        _box(c,-11,-11,22,11,.18,_grad(-11,0,\"fffdf0\",\"fbe7c0\"),edge,.11)
+        for d in (-1,1):
+            for i in range(14):
+                a=-10.65+1.51*i
+                b=-5.5+d*4.9
+                _shape(c,[(a,b+.3),(a+.47,b-.3),(a+1.41,b-.3),(a+.94,b+.3)],ink if i%2 else \"df6350\")
+            for i in range(6):
+                a=d*10.42
+                b=-9.9+i*1.51
+                _shape(c,[(a-.3,b+.4),(a+.3,b),(a+.3,b+.94),(a-.3,b+1.34)],ink if i%2 else \"df6350\")
+        _box(c,6.1,-9.65,3.4,3.1,.04,\"fffdfa\",edge,.07)
+        _box(c,6.34,-9.43,2.92,2.62,.04,_grad(-9.4,-6.8,\"83c9ec\",ink))
+        _shape(c,[(6.6,-8),(7.46,-8.18),(7.98,-9.19),(8.27,-9.19),(8.04,-8.22),(9,-8),(8,-7.87),(7.63,-7.11),(7.37,-7.11),(7.51,-7.87)],\"ffffff\")
+        for i in range(3):
+            b=-8.4+i*.36
+            _line(c,[(3.4,b),(4.3,b-.6,5,b+.6,6.9,b)],\"354c6599\",.09)
+        c.select_font_face(\"DejaVu Serif\",cairo.FONT_SLANT_ITALIC)
+        c.set_font_size(2.25)
+        c.translate(-3,-3.85)
+        c.rotate(-.071)
+        c.move_to(0,0)
+        c.text_path(\"Λέων\")
+        c.set_source_rgb(.16,.31,.52)
+        c.fill()
+        _line(c,[(-.3,.57),(1,.2,4,.48,6.6,.29)],ink,.07)
+PY
+cat > _review17.py <<'PY'
+\"\"\"python3 -m longform25.assetlib._review17\"\"\"
+from pathlib import Path
+import cairo
+from .core import _box,_grad,_save
+from .review import _silhouette
+from .animals import whale
+from .vehicles import fishing_boat
+from .street import airport_hall as hall, harbor
+from .props import letter
+
+
+def sheet():
+    surface=cairo.ImageSurface(cairo.FORMAT_RGB24,1920,1080)
+    c=cairo.Context(surface)
+    c.set_line_cap(1)
+    c.set_line_join(1)
+    return c
+
+
+def write(c,id):
+    c.get_target().write_to_png(str(Path(__file__).parent/'review'/f'17_harbor_airport_{id}.png'))
+
+
+def people(c,x,y,s):
+    _silhouette(c,x,y,s*1.45,True)
+    _silhouette(c,x+.76*s,y,s*1.75,False)
+
+
+c=sheet()
+for i in (0,1):
+    with _save(c):
+        c.translate(0,542*i)
+        c.rectangle(0,0,1670,538)
+        c.clip()
+        _box(c,0,0,1670,538,0,_grad(0,310,\"bfd6e4\",\"ffefd8\"))
+        d=1-2*i
+        s=63
+        deck=210
+        y=harbor.draw_sea(c,0,1670,deck+1.15*s,s,i)
+        harbor.draw_pier(c,177,deck,s,5.5,d)
+        people(c,144,deck,s)
+        harbor.draw_net(c,192,y+12,s,4)
+        fishing_boat.draw(c,577,y,s,d,{\"rock\":i})
+        pose=\"swim\" if i else \"surface\"
+        whale.draw(c,1196 if not i else 914,y+97*i,s,d,dict(pose=pose))
+        whale.draw(c,583 if not i else 1510,y+140-57*i,s,-d,dict(pose=pose,size=\"calf\"))
+_box(c,1670,0,250,1080,0,_grad(0,1080,\"a2e6e3\",\"4789ab\"))
+whale.draw(c,1750,540,64,1,dict(pose=\"sing\"))
+whale.draw(c,1844,880,64,-1,dict(pose=\"sing\",size=\"calf\"))
+_box(c,1667,0,5,1080,0,\"fffaf0\")
+_box(c,0,538,1667,4,0,\"fffaf0\")
+write(c,'a')
+c=sheet()
+with _save(c):
+    c.rectangle(0,0,1920,778)
+    c.clip()
+    hall.draw_hall(c,1920,778,155,755)
+    people(c,876,754,155)
+_box(c,0,778,1920,302,0,_grad(778,1080,\"ddd5ce\",\"f4eee5\"))
+_box(c,0,1005,1920,75,0,\"c3c0be\")
+hall.draw_suitcase(c,147,1061,252)
+hall.draw_suitcase(c,346,1061,252,-1)
+for a,p,s in [(747,\"closed\",2310),(1260,\"open\",1380),(1682,\"held\",1770)]:
+    letter.draw(c,a,1063,s,state={\"pose\":p})
+write(c,'b')
+PY
+cd ../.. && python3 -m longform25.assetlib._review17" in /home/rasul/Desktop/Animations
+ succeeded in 472ms:
+exec
+/bin/bash -lc 'cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && tail -35 _review17.py' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    with _save(c):
+        c.translate(0,542*i)
+        c.rectangle(0,0,1670,538)
+        c.clip()
+        _box(c,0,0,1670,538,0,_grad(0,310,"bfd6e4","ffefd8"))
+        d=1-2*i
+        s=63
+        deck=210
+        y=harbor.draw_sea(c,0,1670,deck+1.15*s,s,i)
+        harbor.draw_pier(c,177,deck,s,5.5,d)
+        people(c,144,deck,s)
+        harbor.draw_net(c,192,y+12,s,4)
+        fishing_boat.draw(c,577,y,s,d,{"rock":i})
+        pose="swim" if i else "surface"
+        whale.draw(c,1196 if not i else 914,y+97*i,s,d,dict(pose=pose))
+        whale.draw(c,583 if not i else 1510,y+140-57*i,s,-d,dict(pose=pose,size="calf"))
+_box(c,1670,0,250,1080,0,_grad(0,1080,"a2e6e3","4789ab"))
+whale.draw(c,1750,540,64,1,dict(pose="sing"))
+whale.draw(c,1844,880,64,-1,dict(pose="sing",size="calf"))
+_box(c,1667,0,5,1080,0,"fffaf0")
+_box(c,0,538,1667,4,0,"fffaf0")
+write(c,'a')
+c=sheet()
+with _save(c):
+    c.rectangle(0,0,1920,778)
+    c.clip()
+    hall.draw_hall(c,1920,778,155,755)
+    people(c,876,754,155)
+_box(c,0,778,1920,302,0,_grad(778,1080,"ddd5ce","f4eee5"))
+_box(c,0,1005,1920,75,0,"c3c0be")
+hall.draw_suitcase(c,147,1061,252)
+hall.draw_suitcase(c,346,1061,252,-1)
+for a,p,s in [(747,"closed",2310),(1260,"open",1380),(1682,"held",1770)]:
+    letter.draw(c,a,1063,s,state={"pose":p})
+write(c,'b')
+
+codex
+The first sheet showed the boat overlapping a fluke, two cropped whale fins, and a visible seam at the tail. I’ll adjust the spacing and join the tail contours in the fix pass. The airport board and «Λέων» are readable. I’ll also inset the gate sign so its right edge clears the frame.
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && python3 - <<'PY'
+from pathlib import Path
+def edit(file,*pairs):
+    p=Path(file+'.py')
+    s=p.read_text()
+    for a,b in pairs:
+        assert a in s,a
+        s=s.replace(a,b)
+    p.write_text(s)
+edit('_review17',('1670','1570'),('1667','1567'),('250,1080','350,1080'),('s=63','s=62'),('deck=210','deck=202'),
+('177,deck,s,5.5','125,deck,s,3.9'),('144,deck','57 if not i else 146,deck'),('192,y+12,s,4','125,y,s,3.5'),
+('577,y','464,y'),('1196 if not i else 914,y+97*i','1117,y+27*i'),('583 if not i else 1510,y+140-57*i','460,y+117'),
+('1750,540,64','1675,540,62'),('1844,880,64','1880,659,62'),('876,754','818,755'))
+edit('animals/whale',('(-589,22)','(-589,22)'),('(-588,64)]','(-588,64)]'),
+('_shape(c,body,_grad(-100,204,\"527893\",\"304b67\",\"263e57\"),ink,3)','_shape(c,body,_grad(-100,204,\"527893\",\"304b67\",\"263e57\"))\\n        _line(c,body,ink,3)'),
+('(-392,80),(10,135','(-392,111),(10,135'),('\"sing\":-.41','\"sing\":-.09'),
+('(-532,27)','(-532,39)'),('(-526,67)','(-526,48)'),
+('(-589,22),(-451,25','(-565,23),(-451,25'),('(-588,64)','(-565,64)'),
+('(-560,60)','(-565,64)'),('(-392,111)','(-392,114)'))
+edit('vehicles/fishing_boat',('grip=(.85','grip=(.94'))
+edit('street/harbor',('w-163','w-145'),('w-117','w-99'),('82,w-84','67,w-67'),('46,44,84,-13','46,44,67,-13'),
+('a-14,5,28,304','a-14,5,28,655'),('a+14,304),(a-14,304','a+14,660),(a-14,660'),('6,6.1','6,9.68'))
+edit('street/airport_hall',('1822,186','1801,186'),('1795,680','1774,680'),('1738,97','1717,97'),('1777,122','1756,122'),
+('draw_suitcase(c,0,0,px_per_m)','draw_hall(c,12.39*px_per_m,6.97*px_per_m,px_per_m,0)'),
+('        if facing<0:\\n            c.scale(-1,1)\\n        draw_hall(c,12.39*px_per_m,6.97*px_per_m,px_per_m,0)','        width=12.39*px_per_m\\n        c.translate(-width/2,0)\\n        draw_hall(c,width,6.97*px_per_m,px_per_m,0)'),
+('def draw_suitcase(c,x,ground_y,px_per_m,facing=1,state=None):\\n    with _save(c):','def draw_suitcase(c,x,ground_y,px_per_m,facing=1,state=None):\\n    with _save(c):'),
+('c.scale(facing*px_per_m/100,px_per_m/100)','c.scale(facing*px_per_m/100,px_per_m/100)'))
+PY
+cd ../.. && python3 -m longform25.assetlib._review17" in /home/rasul/Desktop/Animations
+ succeeded in 682ms:
+Traceback (most recent call last):
+  File "<stdin>", line 13, in <module>
+  File "<stdin>", line 6, in edit
+AssertionError: (-588,64)]
+
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && grep -nE '589|588|565|body|392' animals/whale.py; tail -10 street/airport_hall.py; grep -n 'scale(' street/airport_hall.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+31:        body=[(-589,22),(-451,25,-424,-25,-363,-34),
+35:              (533,207,374,232,180,211),(-110,186,-322,74,-588,64)]
+36:        _shape(c,body,_grad(-100,204,"527893","304b67","263e57"),ink,3)
+38:            _path(c,body)
+41:            belly=[(-392,80),(10,135,206,229,357,64),(431,103,626,89,698,25),(719,262),(-402,260)]
+        draw_suitcase(c,1534,756,155)
+        draw_suitcase(c,1624,737,135,-1)
+
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with _save(c):
+        c.translate(x,ground_y)
+        if facing<0:
+            c.scale(-1,1)
+        draw_suitcase(c,0,0,px_per_m)
+16:        c.scale(facing*px_per_m/100,px_per_m/100)
+74:        c.scale(s,s)
+92:        c.scale(s,s)
+173:            c.scale(-1,1)
+
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && python3 - <<'PY'
+from pathlib import Path
+p=Path('animals/whale.py')
+s=p.read_text()
+s=s[:s.index('        _shape(c,[(-532')] + s[s.index('        body='):]
+s=s.replace('(-589,22)','(-554,22)').replace('-588,64)]','''-554,64),
+              (-601,86,-603,169,-690,194),(-662,161,-716,74,-662,30),
+              (-635,23),(-645,15),(-703,-43,-682,-101,-699,-149),
+              (-608,-115,-590,-13,-554,22)]''').replace('(-392,80)','(-392,114)').replace('\"sing\":-.41','\"sing\":-.09')
+s=s.replace('        # Mouth','        _line(c,[(-678,180),(-622,150,-604,79,-561,62)],\"cee4e7\",8)\\n        # Mouth')
+p.write_text(s)
+p=Path('street/airport_hall.py')
+s=p.read_text().replace('1822,186','1801,186').replace('1795,680','1774,680').replace('1738,97','1717,97').replace('1777,122','1756,122')
+p.write_text(s[:s.index('        if facing<0:')]+'''        width=12.39*px_per_m
+        c.translate(-width/2,0)
+        draw_hall(c,width,6.97*px_per_m,px_per_m,0)
+''')
+PY
+sed -i 's/grip=(.85/grip=(.94/' vehicles/fishing_boat.py
+sed -i 's/w-163/w-145/g;s/w-117/w-99/g;s/82,w-84/67,w-67/;s/46,44,84,-13/46,44,67,-13/;s/a-14,5,28,304/a-14,5,28,655/;s/a+14,304),(a-14,304/a+14,660),(a-14,660/;s/6,6.1/6,9.68/' street/harbor.py
+cd ../.. && python3 -m longform25.assetlib._review17" in /home/rasul/Desktop/Animations
+ succeeded in 593ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && (cd ../.. && python3 - <<'PY'
+import cairo,itertools
+from longform25.assetlib.animals import whale
+from longform25.assetlib.vehicles import fishing_boat
+from longform25.assetlib.street import airport_hall,harbor
+from longform25.assetlib.props import letter
+c=cairo.Context(cairo.ImageSurface(cairo.FORMAT_RGB24,1920,1080))
+for d in [-1,1]:
+ for size,pose in itertools.product(('calf','adult'),('swim','surface','sing')):
+  whale.draw(c,960,540,62,d,dict(size=size,pose=pose))
+ for rock in [-1,0,1]: fishing_boat.draw(c,960,540,140,d,dict(rock=rock))
+ for pose in ('open','closed','held'): letter.draw(c,960,540,1600,d,dict(pose=pose))
+ harbor.draw(c,960,540,140,d)
+ airport_hall.draw(c,960,755,155,d)
+ assert tuple(c.get_matrix())==(1,0,0,1,0,0)
+airport_hall.draw_hall(c,1920,1080,155,755)
+print(\"Smoke checks passed\")
+PY
+) && file review/17_harbor_airport_*.png" in /home/rasul/Desktop/Animations
+ succeeded in 263ms:
+Smoke checks passed
+review/17_harbor_airport_a.png: PNG image data, 1920 x 1080, 8-bit/color RGB, non-interlaced
+review/17_harbor_airport_b.png: PNG image data, 1920 x 1080, 8-bit/color RGB, non-interlaced
+
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat > review/17_harbor_airport_report.txt <<'EOF'
+17_harbor_airport — review candidates, all paths under longform25/assetlib
+animals/whale.py — 14 m adult and 4.5 m calf. Surface crown heights 1.05 and 0.3375 m. Use state size and pose. Swim and sing rotate/place the body around the supplied centre. Place that centre at the desired depth.
+vehicles/fishing_boat.py — 6.5 m overall, 0.54 m deck. Stand and grip contacts are at rest, +y up. Apply the same 4 degrees times rock to contacts in screen coordinates before mirroring.
+street/harbor.py — 6 m default deck. Sea returns current water y. High water is 1.15 m below deck, low water 2.05 m. The review uses 3.9 m of deck and 3.5 m of net.
+street/airport_hall.py — 12.39 m wide at 155 px/m, floor_y 755. Seat 0.46 m. Separate suitcase 0.46 x 1.05 m. Gate text stays upright.
+props/letter.py — envelope 0.22 x 0.11 m. pose closed/open/held. Held shows the paper alone. Abstract script and readable Λέων stay upright.
+_review17.py — python3 -m longform25.assetlib._review17 from workspace root.
+review/17_harbor_airport_a.png and review/17_harbor_airport_b.png — 1920 x 1080. Inspected both full size before and after corrections. Sheet A uses 62 px/m throughout, so calves are 279 px. Singing calf overlaps the adult fin tip. Water is a cutaway with the submerged parts visible. Sheet B reserves the lower 302 px for enlarged props at independent scales.
+Ran Python Cairo smoke tests for both facings, all whale and letter states, boat rock -1/0/1, pier and full 1920 x 1080 hall. Verified PNG dimensions with file. No film rig or animation tested.
+EOF
+touch review/17_harbor_airport.done" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+Completed **17_harbor_airport** inside `longform25/assetlib`.
+
+- [Harbor and whale review sheet](longform25/assetlib/review/17_harbor_airport_a.png)
+- [Airport and letter review sheet](longform25/assetlib/review/17_harbor_airport_b.png)
+- [Technical report](longform25/assetlib/review/17_harbor_airport_report.txt)
+
+Created all five asset modules and `_review17.py`. Ran the review renderer, inspected both sheets at full resolution, completed the fix pass, and smoke-tested all requested states and facings.
+
+Both sheets are 1920×1080. The report records the remaining review-sheet limitations, including the singing calf overlapping the adult fin tip.
+
+Created `review/17_harbor_airport.done` as the final step.
+tokens used
+40.241
+Completed **17_harbor_airport** inside `longform25/assetlib`.
+
+- [Harbor and whale review sheet](longform25/assetlib/review/17_harbor_airport_a.png)
+- [Airport and letter review sheet](longform25/assetlib/review/17_harbor_airport_b.png)
+- [Technical report](longform25/assetlib/review/17_harbor_airport_report.txt)
+
+Created all five asset modules and `_review17.py`. Ran the review renderer, inspected both sheets at full resolution, completed the fix pass, and smoke-tested all requested states and facings.
+
+Both sheets are 1920×1080. The report records the remaining review-sheet limitations, including the singing calf overlapping the adult fin tip.
+
+Created `review/17_harbor_airport.done` as the final step.

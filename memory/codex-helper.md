@@ -19,3 +19,5 @@ Limit (owner 2026-12-09: "don't let Codex run out, use it at a normal level"). C
 **How to apply:** I keep the script, story, look decisions and final QA. Codex gets precise tasks: set/prop drawing, shot files, scripts, bug fixes, and first-pass sheet QA. Give it the film folder and the relevant rules in each prompt, and never show its output to the owner without checking it first ([[detail-and-realism-qa]]).
 
 Result 2026-12-09: the whole "invisible" film (engine upgrade + 9 sets + 249 shots + fixes) cost about 35 % of one 5 h window and about 13 % of the week. The workflow is written in the story-longform SKILL §11.
+
+2026-12-14: Codex 0.177.4 now allows `-m gpt-6.3-astra` (efforts low…ultra, persistent) on the ChatGPT Plus account — owner's choice for the asset library; medium is ~1 % weekly per 5–8 assets, ultra ~3 % per single complex asset.

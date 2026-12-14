@@ -78,3 +78,6 @@
 - [Luck long video](luck-project.md) — FINISHED 2026-12-13 (8:18 + Except Ben Short), package YouTube_uzun_videolar/luck, real Freesound SFX
 - [Except Ben Shorts](except-ben-shorts.md) — since 2026-12-13 every Short opens 'In this town, everybody… Except Ben.' and closes with it
 - [Quality program](quality-program.md) — 2026-12-13: 200-asset approved library, AI backgrounds via Codex image_generation, dialogue scripts, full-size QA; no paid voice
+- [Asset library status](asset-library-status.md) — 2026-12-14: ~80 assets approved; seated-pose fix job 16 pending; driver.sh queue + gallery.html
+- [Seated torso error](owner-error-seated-torso.md) — sitters look shorter/torso shrinks; same torso as standing, seat fitted to rig, compare with standing twin
+- [Language long video](language-project.md) — FINISHED 2026-12-14 (7:28 + Short), package YouTube_uzun_videolar/language, awaiting owner review
