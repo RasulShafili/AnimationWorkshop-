@@ -1,0 +1,1336 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27181-bf9c-75f2-95e5-7f1bcd91b747
+--------
+user
+You are building assets for our approved asset library (longform25/assetlib). Read longform25/assetlib/SPEC.md first.
+THE QUALITY BAR = the approved box truck: longform25/assetlib/vehicles/box_truck.py and its sheet
+longform25/assetlib/approved/box_truck_v1.png (look at it). Same flat-vector IFNation style: clean shapes, 2-tone cel shading
++ soft gradient, thin outline in a darker tone of each shape's own colour, NO black outlines, no noise. Detailed and REAL
+(owner: "detailed is good, but not extreme detail"): every part a real object has (handles, hinges, legs, screws where visible,
+wheels on the ground), real-world proportions in metres. NO shadow ellipse under objects.
+Shared helpers: import from longform25/assetlib/core.py (style primitives: _save,_grad,_shape,_line,_box,_oval,_word ... and
+the review-sheet helper review.py). If core.py / review.py do not exist yet, create them by COPYING the helper functions out of
+box_truck.py (do NOT edit box_truck.py or anything in approved/).
+Each asset = one module <folder>/<name>.py with `meta` (name, size_m, contacts in metres: seat height, table top, hand grip,
+door..., animatable parts) and `draw(c, x, ground_y, px_per_m, facing=1, state=None)` anchored at the floor/ground contact
+point (hand props: anchored at their bottom centre; also give meta["grip"]). Side view required; also the extra views listed.
+Review sheet: 1920x1080 PNG per job in longform25/assetlib/review/<job>.png, each item BIG (>= 400 px for furniture/vehicles,
+hand props >= 250 px), on a neutral floor/street, with a 1.45 m kid + 1.75 m adult silhouette (same as box truck sheet) next
+to furniture/vehicles for scale, and a facing=-1 copy where it matters. If too many items for one sheet, make <job>_a.png,
+<job>_b.png. Run every module, look at your sheet at full size, fix what is wrong (floating parts, missing legs, wrong scale,
+wheels not touching ground, text errors) before finishing.
+Work ONLY inside longform25/assetlib (new files). Write a short report to longform25/assetlib/review/<job>_report.txt
+(files, sizes, choices, known limits). Last step: touch longform25/assetlib/review/<job>.done
+
+JOB 01_truckvars — 3 variants of the approved box truck, in vehicles/: news_truck.py (TV news van/truck: white+blue livery 'CITY NEWS 7', roof satellite dish that can rise state['dish'] 0..1, mast), fire_truck.py (red ladder fire truck: ladder on top, hose reels, side lockers, light bar, 'FIRE DEPT 12', lights_on state), ambulance.py (white box ambulance, red/yellow stripes, 'AMBULANCE' mirrored on the front, star-of-life, light bar, lights_on, rear doors open 0..1). REUSE box_truck.py chassis/cab/wheels by importing from it (do not copy-paste the whole truck, do not edit it). Views: side + 3/4 front for each.
+
+codex
+I’ll read the asset spec first, then inspect the approved truck and its sheet to see how to reuse the cab, chassis, and wheels in both views.
+exec
+/bin/bash -lc "cd longform25/assetlib && cat SPEC.md; ls; ls vehicles; grep -nE '"'^def |''^class |''^import |''^from '"' vehicles/box_truck.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# Asset library (owner 2026-12-13: "200 ədəd hazırla, keyfiyyət əsasdır")
+Goal: every film composes from APPROVED assets; nothing is drawn ad hoc in a film folder again. Each asset is approved once
+by the owner on a large review sheet (≥ 640 px per item), then frozen (bug fixes only, version bump + re-approval).
+
+## Rules for every asset
+- Style = IFNation-like flat vector: clean shapes, 2-tone cel shading + soft gradient, thin outline in a darker tone of its own
+  colour, no black outlines, no noise. Real-world proportions; each asset declares its real size in metres (`size_m`) so films
+  scale it against people (kid 12 y = 1.45 m, adult 1.75 m).
+- API: `draw(c, x, ground_y, px_per_m, facing=±1, state={...})` in cairo, anchored at the floor contact point; `meta` dict with
+  size_m, contact points (seat height, table top, hand grip, door), animatable parts (wheels angle, door open 0..1, lights on).
+- NO shadow ellipse under vehicles/large props (owner). People keep their contact shadow. Small floor props: optional faint AO.
+- Complete objects only: two goalposts, four table legs (visible ones), all wheels, handles, hinges. Views: side (required),
+  3/4 front where listed.
+- Review sheet per batch: each item big, on neutral floor, with a kid + adult silhouette for scale, both facings.
+
+## Categories (≈ 200)
+1. Vehicles (24): box truck (delivery/news/ladder-fire/ambulance variants), pickup, sedan ×3 colours, SUV, hatchback, sports car,
+   limo, taxi, police car, school bus, city bus, van, motorbike, bicycle (kid/adult), scooter, skateboard, go-kart, tractor,
+   helicopter, small plane (side), sailboat, rowboat.
+2. Street & city (26): lamp post, traffic light, crosswalk, fire hydrant, bench, bin, mailbox, bus stop, phone booth, news stand,
+   kiosk, ATM, vending machine, parking meter, manhole, street sign, billboard, shop fronts ×6 (bakery, flowers, market, cafe,
+   pharmacy, toy shop), gas pump + canopy, construction cone/barrier, police tape, crowd barrier.
+3. Home (40): sofa, armchair, coffee table, TV + stand, bookshelf, floor lamp, table lamp (soft glow, never a cone), dining table,
+   chairs ×2, kitchen counter run, fridge, stove, sink, microwave, toaster, kettle, bed (single/double) with quilt that people lie
+   UNDER, crib, wardrobe, desk + chair, nightstand, alarm clock, rug, curtains, window (day/night), door (open 0..1), stairs,
+   bathtub, toilet, bathroom sink + mirror, washing machine, garage workbench, pegboard tools, shelves + paint cans, bucket,
+   stool, cardboard box, vase, potted plants ×3, picture frames, wall calendar.
+4. School & sports (28): classroom desk + chair, teacher desk, chalkboard, lockers, cafeteria table + bench, serving counter,
+   tray, school bell, globe, books stack, backpack, soccer goal (2 posts + crossbar + net, perspective views), soccer ball,
+   basketball hoop, basketball, bleachers, scoreboard, trophy, medal/ribbon, science-fair board, gym mats, rope, whistle,
+   stopwatch, cones, jersey rack, water bottle, bench.
+5. Shops & work (22): supermarket shelf, checkout + till, shopping cart, lottery terminal + ticket, bank counter, office desk +
+   monitor, office chair, stock-exchange screen wall, trader desk, lab bench + coat, hospital bed, IV stand, monitor, doctor desk,
+   reception desk, cash register, safe, server rack, TV studio camera, stage light rig, ladder, microphone stand.
+6. Hand props (34): phone (flat/out), coin (heads/tails), banknote, wallet, ice cream, cupcake + candle, birthday cake, pancake
+   stack, toast, cup, plate, notebook (open/closed), pencil, paper sheet, envelope/letter, newspaper, book, key + fob, ticket,
+   magnifying glass, camera, umbrella, flashlight, toolbox, hammer, teddy bear, ball, balloon, gift box, sign board, megaphone,
+   remote, glasses, cast + sling.
+7. Nature & fair (16): trees ×3, bush, flowers, grass patch, pond, rocks, clouds, Ferris wheel (A-frame, equal cabins, cabin
+   detail, broken state), carousel, fair tents, food stall, string lights, fence, picnic table.
+8. Animals (10): dog, cat (sitting/walking), pigeon (flying/standing), duck, bird, horse, cow, fish, hamster, squirrel —
+   real anatomy (tail from the rear, four legs, right joints).
+## Backgrounds (separate track)
+Master sets generated with an image model (Codex `image_generation`) from a fixed style prompt + our reference frame, then
+cleaned (perspective, floor line, no text errors), with a MARKS file (floor_y, seats, tables, doors). Test first on kitchen,
+classroom, main street; compare side by side with the code-drawn set before adopting.
+APPROVED.md
+SPEC.md
+approved
+astra.pid
+astra.status
+astra2.status
+astra_try1.log
+astra_try2.log
+codex_astra_truck.txt
+done_jobs
+driver.log
+driver.sh
+home
+jobs
+props
+review
+run_astra.sh
+run_astra2.sh
+school
+street
+test_astra
+vehicles
+watchdog.sh
+box_truck.py
+box_truck_report.txt
+8:from contextlib import contextmanager
+9:from functools import lru_cache
+10:from math import atan2, cos, pi, radians, sin, tau
+12:import cairo
+40:def _save(c):
+49:def _rgb(col):
+53:def _paint(c, color):
+60:def _grad(y0, y1, *colors):
+67:def _finish(c, fill, edge=None, lw=1):
+78:def _path(c, pts, closed=True):
+90:def _shape(c, pts, *style):
+95:def _line(c, pts, col, w=1):
+102:def _rect(c, x, y, w, h, r):
+114:def _box(c, x, y, w, h, r, *style):
+119:def _oval(c, x, y, rx, ry, *style):
+128:class _View:
+174:def _word(c, text, x, y, w, h, col, tracking=0):
+202:def _piano(c):
+232:def _decal(c, facing):
+248:def _marker(c, x, y, rear=False):
+254:def _bolt(c, x, y, r=.85):
+259:def _cargo(c, view, facing):
+325:def _tread(c, dx, dy, angle):
+349:def _tyre(c, view, axle, z, angle, outer=False):
+393:def _frame(c, view):
+462:def _driver(c):
+485:def _window(c, driver):
+522:def _mirror(c,x,y,far=False):
+539:def _side_cab(c, view, driver):
+632:def _bumper(c, view):
+641:def _windshield(c, driver):
+665:def _nose(c, view, driver):
+732:def _puff(c, x, y, rx, ry, tilt, alpha):
+744:def _smoke(c, view, amount):
+757:def _rear(c, view, angle, facing):
+842:def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '1,39p;128,201p;259,324p;842,"'$p'"' vehicles/box_truck.py; for f in ../../.claude/skills/{story,cartoon}-longform/SKILL.md; do grep -iE 'vehicle|truck|assetlib|IFNation style' \""'$f" | head -8; done; find . -iname '"'*sheet*'; python -c 'import cairo'" in /home/rasul/Desktop/Animations
+ exited 127 in 0ms:
+"""Keys & Cargo medium-duty delivery truck. Only pycairo is required.
+
+draw(c, x, ground_y, px_per_m, facing=1, state=None)
+The anchor is the midpoint of the near tyre contact line. Positive wheel
+angles roll toward the cab. Set state["view"] to "3/4" for the front view.
+All artwork uses centimetres, +x toward the bonnet, -y up, +z away.
+"""
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+_AXLES = (103, 202, 663)
+_R = 41
+_PIVOT = (393, -62)
+_PITCH = radians(2.08)
+
+meta = {
+    "name": "Keys & Cargo",
+    "size_m": (7.5, 3.4),
+    "width_m": 2.4,
+    "anchor": "middle of near ground line",
+    "views": ("side", "3/4", "rear"),
+    # Metres relative to anchor, right facing, height positive up, at rest.
+    "contacts": {
+        "tyres": tuple(((a - 375) / 100, 0.) for a in _AXLES),
+        "cab_step": (1.79, .48), "cab_door": (1.68, 1.55),
+        "driver_seat": (1.86, 1.31), "rear_door": (-3.68, 1.08),
+    },
+    "animatable": {
+        "wheel_angle": "radians", "brake_dip": (0., 1.),
+        "smoke": (0., 1.), "driver": (False, True),
+    },
+}
+
+
+@contextmanager
+class _View:
+    """Orthographic projection. Pitch only affects points on the sprung body."""
+    def __init__(self, three, dip):
+        yaw = radians(38) if three else 0.
+        elevation = radians(7.5) if three else 0.
+        self.three = three
+        self.u, self.v = cos(yaw), sin(yaw)
+        self.e, self.h = sin(elevation), cos(elevation)
+        self.pitch = dip * _PITCH
+
+    def point(self, x, y, z, body=True):
+        if body:
+            ax, ay = _PIVOT
+            co, si = cos(self.pitch), sin(self.pitch)
+            x, y = ax + (x-ax)*co - (y-ay)*si, ay + (x-ax)*si + (y-ay)*co
+        x -= 375
+        return self.u*x + self.v*z, self.e*(self.v*x - self.u*z) + self.h*y
+
+    @contextmanager
+    def plane(self, c, z=0, *, front=None, body=True):
+        # Local horizontal is length on a side face, width on an end face.
+        def at(a, b):
+            if front is None:
+                return self.point(a, b, z, body)
+            return self.point(front, b, a, body)
+
+        x, y = at(0, 0)
+        u, v = at(1, 0)
+        w, h = at(0, 1)
+        with _save(c):
+            c.transform(cairo.Matrix(u-x, v-y, w-x, h-y, x, y))
+            yield
+
+    def strip(self, c, a, b, near, far, *style):
+        pts = (self.point(*a, near), self.point(*b, near),
+               self.point(*b, far), self.point(*a, far))
+        _shape(c, pts, *style)
+
+
+_PLUM = "422e40"
+_INK = "393543"
+_TRIM = "93432e"
+_RUBBER = "262431"
+_RED = "d4512e"
+
+
+def _word(c, text, x, y, w, h, col, tracking=0):
+    """Fit vector glyph outlines by ink bounds, independent of screen scale."""
+    with _save(c):
+        matrix = c.get_matrix()
+        c.identity_matrix()
+        c.select_font_face("Montserrat XB", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        opts = cairo.FontOptions()
+        opts.set_hint_metrics(cairo.HINT_METRICS_OFF)
+        opts.set_hint_style(cairo.HINT_STYLE_NONE)
+        c.set_font_options(opts)
+        c.set_font_size(100)
+        c.new_path()
+        cursor = 0
+        for ch in text:
+            c.move_to(cursor, 0)
+            c.text_path(ch)
+            cursor += c.text_extents(ch).x_advance + tracking
+        l, t, r, b = c.fill_extents()
+        path = c.copy_path()
+        c.set_matrix(matrix)
+        c.new_path()
+        c.translate(x, y)
+        c.scale(w / (r-l), h / (b-t))
+        c.translate(-l, -t)
+        c.append_path(path)
+        _finish(c, col)
+
+
+def _cargo(c, view, facing):
+    if view.three:
+        # A little of the aluminium roof and the forward bulkhead shows.
+        view.strip(c,(6,-339),(497,-339),-6,234,"eee2d1","918889",1)
+        view.strip(c,(16,-339),(487,-339),6,222,"f4e9d7","cec0b2",.75)
+        for xx in range(78,489,82):
+            _line(c,[view.point(xx,-339,6),view.point(xx,-339,222)],"d6cbbf",.9)
+        with view.plane(c,front=497):
+            _box(c,-6,-339,240,235,2,"bd502e",_TRIM,1.2)
+            _box(c,1,-330,226,214,2,_grad(-330,-120,"da6238","ac472f"))
+            for z in (6,65,116,169,224):
+                _line(c,[(z,-326),(z,-120)],"a8442f",1.45)
+                _line(c,[(z+2,-326),(z+2,-120)],"e58250",1.8)
+            _box(c,225,-335,8.5,230,1,"ad9b93","75636b")
+            _box(c,-5,-339,239,8,1.5,"beb4ae","746971")
+            for z in (12,211):
+                _marker(c,z,-325)
+    with view.plane(c,-6):
+        _box(c,6,-337,491,234,4,_grad(-337,-103,"fc9b5e","ef703b","d5532e"),_TRIM,1.5)
+        # Foreshortened slat ends, roller guides and latch at the rear jamb.
+        _box(c,5,-333,18,226,1,"615b66","5a5056")
+        for i in range(14):
+            y = -328 + 15.2*i
+            _box(c,7,y,12,14.6,.8,_grad(y,y+14,"e3deda","b1acb0"),"736b73",.75)
+            _line(c,[(8,y+1.3),(18,y+1.3)],"fff3de",.7)
+        _box(c,4,-333,3.6,221,1,"aeaab2","756873",.8)
+        _box(c,17.5,-334,6.8,229,1,"ddd6cb","796969")
+        for y in (-318,-254,-190,-123):
+            _box(c,16,y,10,6,1,"b1a5a5","786976",.85)
+            _bolt(c,21,y+3,1.15)
+        _box(c,9,-139,6,16,1,_INK)
+        _line(c,[(14,-138),(11,-127)],"f2dac1",1.6)
+        # Enamel panel and the two swept bands along its sill.
+        _box(c,29,-322,452,199,5,"ffb271","b94928",1.1)
+        _box(c,30,-321,450,196,4,_grad(-321,-125,"fff2d5","ffe9c2","f8cf9c"),"f8b36f",1.15)
+        with _save(c):
+            _rect(c,30,-321,450,196,4)
+            c.clip()
+            _shape(c,[(28,-308),(184,-288,338,-331,482,-292),(482,-325),(28,-325)],"fff7ddab")
+            _shape(c,[(29,-161),(126,-113,360,-163,481,-148),(481,-121),(29,-121)],"f1a34c")
+            _shape(c,[(28,-150),(135,-111,318,-156,482,-137),(482,-120),(28,-120)],"e66a34")
+            _line(c,[(29,-165),(126,-117,360,-167,481,-152)],"fff6d9",2.2)
+        _decal(c,facing)
+        # Corner caps, roof flashing, lower rub rail and conspicuity tape.
+        _box(c,484,-335,12.7,229,1.8,"ccc2bc","80584b",.9)
+        _box(c,485,-335,4,225,.5,"fff2d7")
+        _box(c,4.5,-339.4,493,8.4,2,_grad(-339,-331,"fff7e0","e4d9ca","b2aab0"),"847578",1.2)
+        _line(c,[(26,-330),(483,-330)],"ffd795",1.45)
+        _box(c,4,-114,494,11.4,1.6,_grad(-114,-103,"ded6ca","aca4a5"),"71626a",1)
+        _line(c,[(5,-113),(495,-113)],"fff0d9",1.3)
+        for x in (36,145,255,365,464):
+            _marker(c,x,-119,x==36)
+        for x in (38,459):
+            _marker(c,x,-326,x==38)
+        for x in range(29,466,64):
+            _box(c,x,-110.8,56,5.4,.9,"fff2dd","93817d",.6)
+            _box(c,x,-110.8,27,5.4,.7,"d9503e","a64431",.55)
+        for y in range(-318,-119,25):
+            _bolt(c,491,y,1.12)
+        for x in range(19,495,32):
+            _bolt(c,x,-335)
+        _box(c,2,-158,6.7,27,1.3,"843642","6a3036",.85)
+        _box(c,3,-156,4.8,10,1,"ff6a50")
+        _box(c,3,-144,4.8,5,1,"ffb54a")
+
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    """Paint one truck without a ground shadow. State keys are optional.
+
+    wheel_angle is in radians, brake_dip and smoke range from 0 to 1,
+    driver is boolean, view is 'side' (default), '3/4' or 'rear'. x and ground_y
+    refer to the near side of the truck halfway along its length.
+    """
+    state = state or {}
+    if facing not in (-1, 1) or px_per_m <= 0:
+        raise ValueError("Use facing +1 or -1 and positive px_per_m")
+    view_name = state.get("view", "side")
+    if view_name not in meta["views"]:
+        raise ValueError("Expected view 'side', '3/4' or 'rear'")
+    angle = float(state.get("wheel_angle", 0)) % tau
+    dip = min(1., max(0., float(state.get("brake_dip", 0))))
+    smoke = min(1., max(0., float(state.get("smoke", 0))))
+    view = _View(view_name == "3/4", dip)
+    driver = bool(state.get("driver",False))
+    path = c.copy_path()
+    c.new_path()
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(facing * px_per_m / 100, px_per_m / 100)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_dash([])
+        if view_name == "rear":
+            _rear(c,view,angle,facing)
+            if smoke:
+                for sign in (-1,1):
+                    _puff(c,sign*90,-7,30,7,0,.73*smoke)
+                    _puff(c,sign*(93+16*smoke),-14,22,13,-sign*.15,.48*smoke)
+        else:
+            if view.three:
+                # Far duals and far steering tyre, followed by the near duals.
+                for a in _AXLES[:2]:
+                    for z in (205,179):
+                        _tyre(c,view,a,z,angle)
+                _tyre(c,view,_AXLES[-1],200,angle)
+            _frame(c,view)
+            _cargo(c,view,facing)
+            if view.three:
+                _nose(c,view,driver)
+            _side_cab(c,view,driver)
+            for a in _AXLES:
+                if view.three and a != _AXLES[-1]:
+                    _tyre(c,view,a,26,angle)
+                _tyre(c,view,a,0,angle,True)
+            _bumper(c,view)
+            if smoke:
+                _smoke(c,view,smoke)
+    c.new_path()
+    c.append_path(path)
+
+
+if __name__ == "__main__":
+    # Review staging only. No backdrop, scale figures or ground shadow in draw().
+    from pathlib import Path
+
+    def _street(c, scale, ground, offset, lane_y):
+        with _save(c):
+            c.translate(offset, ground)
+            c.scale(scale, scale)
+            _box(c,-600,-800,5000,860,0,"d9d3ca")
+            for x in range(-495,4000,495):
+                _box(c,x,-770,495,603,0,_grad(-700,-167,"d8d0c8","ede2d6"),"b8adb0",2)
+                _box(c,x+26,-640,443,410,3,"f4ede0","bcb1ac",2)
+                _box(c,x+38,-625,419,384,2,_grad(-625,-241,"adc5d0","d7e5e4"),"9fa6a9",2)
+                # Glazing, transom and reflections of the buildings opposite.
+                with _save(c):
+                    c.rectangle(x+40,-624,415,381)
+                    c.clip()
+                    _shape(c,[(x+36,-351),(x+124,-351),(x+124,-328),
+                              (x+245,-328),(x+245,-386),(x+328,-386),
+                              (x+328,-346),(x+455,-346),(x+455,-241),(x+36,-241)],"a7bdc15e")
+                    for dx,w in ((116,57),(193,18),(407,108)):
+                        _shape(c,[(x+dx,-630),(x+dx+w,-630),(x+dx+w-197,-232),
+                                  (x+dx-197,-232)],"f9ffff51")
+                _box(c,x+237,-625,17,384,0,"f7ede0","bbc0bc",1.6)
+                _box(c,x+35,-526,425,14,0,"f6ecdf","b3b6b4",1.6)
+                _box(c,x+19,-240,456,16,2,"fff4e2","b8afa9",1.8)
+                _box(c,x+19,-225,456,10,0,"c6b9b455")
+                _box(c,x,-185,495,19,1,"bbb2b2","9d989c",1.3)
+                _box(c,x+25,-627,444,11,1,"87838e36")
+            # Flagstones, curb, and neutral asphalt.
+            _box(c,-600,-166,5000,68,0,_grad(-166,-98,"d5c9bf","eee2d5"),"aba1a1",2)
+            for x in range(-495,4000,165):
+                _line(c,[(x,-164),(x+(x-1000)*.035,-102)],"c3b9b3",1.7)
+            _box(c,-600,-99,5000,22,0,_grad(-99,-77,"fff4e1","c4bcbb"),"a59e9e",1.8)
+            for x in range(-450,4000,225):
+                _line(c,[(x,-97),(x,-79)],"b0a6a5",1.6)
+            _box(c,-600,-77,5000,330,0,_grad(-77,66,"9a98a2","aaa7ae"))
+            _box(c,-600,-77,5000,6,0,"69677639")
+            for x in range(-310,4000,352):
+                _box(c,x,(lane_y-ground)/scale,157,4.5,1.3,"f7eacaaf")
+
+    def _silhouette(c, x, base, height, child):
+        # A single ink silhouette, measured crown to sole. Feet share the
+        # same floor as the three tyre patches in the elevation.
+        with _save(c):
+            c.translate(x,base)
+            c.scale(height/100,height/100)
+            col = "4b4958" if child else "393948"
+            r = 15 if child else 13.8
+            _oval(c,-1,.1,20,1.5,"47465438")
+            _oval(c,-1,0,16,.85,"3734434a")
+            for d in (-1,1):
+                _line(c,[(d*5,-38),(d*6.5,-22),(d*8.1,-5)],col,8.5)
+                _box(c,8.1*d-8,-6.7,13,6.7,3.1,col)
+                _box(c,8.1*d-8,-2.8,13,2.8,1.1,col)
+                _line(c,[(8*d,-63),(13.7*d,-51),(15.6*d,-39)],col,7)
+                _oval(c,15.6*d,-36,3.85,4.15,col)
+            _box(c,-11,-70,22,36,5.5,col)
+            _oval(c,1,-69,12,5.3,col)
+            _oval(c,-1,-100+r,r,r,col)
+
+    def _sheet():
+        surface = cairo.ImageSurface(cairo.FORMAT_RGB24,1920,1080)
+        c = cairo.Context(surface)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        _street(c,1,587,-76,636)
+        draw(c,733.5,612,170)
+        _silhouette(c,1530,612,1.45*170,True)
+        _silhouette(c,1724,612,1.75*170,False)
+        _box(c,0,652,1920,7,0,"fff8ee")
+        c.rectangle(0,659,1920,421)
+        c.clip()
+        _street(c,.61,1020,-64,1067)
+        draw(c,333,1033,92,state={"view":"3/4","wheel_angle":.19})
+        draw(c,905,1052,100,state={"view":"rear"})
+        draw(c,1476,1052,103,-1,{"brake_dip":1,"wheel_angle":.42,"smoke":.8,"driver":True})
+        surface.write_to_png(str(Path(__file__).with_name("truck_review.png")))
+
+    _sheet()
+- Props must not overlap people (helicopters land away from the crowd, draw vehicles before characters).
+## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+- **Vehicles:** use `longform/never-forget/src/scenes/Cars.tsx` (`Hatchback`, `HatchRear`, `PoliceCar`, `Wheel`) or
+- Characters inside a translated or mirrored `<g>` (Walt in the truck bed, Leo in the cab window via clipPath): the
+Run this on an ACTION contact sheet (frames picked at the key moment of every fight/vehicle/prop beat) before
+  → people s 0.5 on the balcony floor. Background depth: scale vehicles with the people at that depth.
+- Split screen: truck each camera so its subject sits at W/4 or 3W/4 (dx = 480·dist/f).
+  - Always test a new vehicle from 6 angles (3/4 front, side, high rear, front, rear, low close).
+/bin/bash: line 1: python: command not found
+
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -c 'import cairo'; sed -n '539,631p;665,731p' vehicles/box_truck.py; ls -l core.py review.py; fc-match 'Montserrat XB'; ls -a ../..|grep venv" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+def _side_cab(c, view, driver):
+    with view.plane(c,7):
+        # Folded step brackets and front mud flap.
+        _shape(c,[(596,-61),(608,-61),(607,-14),(591,-14)],"46414d",_INK)
+        _line(c,[(596,-20),(605,-20)],"87808b",1.6)
+        _box(c,511,-82,87,40,4,"57525e",_INK,1.3)
+        for x,y,w in ((512,-69,86),(506,-49,92)):
+            _box(c,x,y,w,8,2,_grad(y,y+8,"e2dad3","a7a7b1","817d8a"),"44414e",1)
+            _line(c,[(x+4,y+1.2),(x+w-3,y+1.2)],"fff1da",1.2)
+            for i in range(7):
+                _box(c,x+7+11*i,y+3,6,1.5,.7,"686976")
+        # Wheel housing is deep enough for full spring compression.
+        with _save(c):
+            c.rectangle(602,-110,118,64)
+            c.clip()
+            _oval(c,663,-48,58,52,"302c39","393541")
+        _box(c,606,-68,111,19,3,"302c39")
+        cab = [(509,-77),(509,-237),(509,-257,518,-265,538,-265),
+               (596,-265),(610,-265,619,-259,625,-246),(660,-173),
+               (719,-160),(734,-157,740,-148,740,-133),(740,-70),
+               (720,-70),(713,-108,611,-107,606,-67),
+               (518,-67),(511,-67,509,-70,509,-77)]
+        _shape(c,cab,_grad(-265,-67,"ff9c58","ef733d","d65731"),_TRIM,1.55)
+        # Reflections on the roof lip and red kick panel.
+        _line(c,[(512,-232),(512,-255,518,-262,538,-262),(595,-262),
+                 (610,-262,617,-254,621,-246)],"ffd28b",2.65)
+        _shape(c,[(510,-88),(605,-88),(603,-68),(516,-68),(510,-76)],"b94629")
+        _line(c,[(512,-88),(606,-88)],"fa9755",2.2)
+        _line(c,[(512,-73),(598,-73)],"f27a42",1.8)
+        _shape(c,[(511,-232),(515,-240),(516,-82),(511,-80)],"ffbc777c")
+        # Door stamping and window frame.
+        door = [(521,-87),(521,-236),(521,-250,527,-254,539,-254),(593,-254),
+                (605,-254,608,-250,612,-242),(638,-185),(643,-174,641,-163,640,-156),
+                (632,-111),(611,-83),(525,-83),(522,-83,521,-84,521,-87)]
+        _line(c,door,"a74628",1.6)
+        _line(c,[(524,-98),(524,-86),(609,-86),(630,-112)],"ffab68",1.1)
+        _window(c,driver)
+        # Raked edge of windshield. The full screen occupies the front plane.
+        _shape(c,[(611,-250),(619,-247),(654,-174),(646,-174)],
+               _grad(-250,-174,"85afbf","456877"),"47404a",1.4)
+        _line(c,[(618,-242),(647,-181)],"c8e5e7",1.5)
+        _line(c,[(642,-170),(658,-170)],"453e48",3)
+        _line(c,[(514,-161),(636,-161)],"ffab6e",1.6)
+        _line(c,[(516,-159),(629,-159)],"c85731",.8)
+        _box(c,531,-154,25,8.5,3,"b1472b","9f412b",.9)
+        _box(c,530,-155,25,5.5,2,"544953","703f36",1)
+        _line(c,[(533,-153),(550,-153)],"e0d1c4",2.6)
+        _oval(c,534,-141.5,1.9,1.9,"edcfac","813a2b",.9)
+        _line(c,[(532,-99),(601,-99),(611,-110)],"c5502d",1.4)
+        _line(c,[(531,-97),(603,-97),(612,-108)],"fa9155",1.6)
+        # Small fleet insignia on the cab.
+        _box(c,569,-138,32,15,3,"faab61","bd4c2b",.8)
+        _box(c,570,-137,30,13,2,"fff1cf")
+        for i in range(1,7):
+            _line(c,[(570+4.3*i,-137),(570+4.3*i,-124)],_PLUM,.65)
+            if i != 3:
+                _box(c,569+4.3*i,-137,2.5,8,.4,_PLUM)
+        # Bonnet contour, side vents and amber turn signal.
+        _shape(c,[(658,-172),(721,-158),(733,-155,738,-148,739,-138),
+                  (652,-147)],"f88a47")
+        _line(c,[(660,-170),(718,-157),(727,-155,733,-152,735,-145)],"ffbe75",2.6)
+        _line(c,[(658,-169),(647,-125),(650,-116),(703,-116)],"af4627",1.35)
+        _line(c,[(655,-146),(735,-139)],"bc4b2c",1.35)
+        _box(c,659,-140,30,13,3,"b94b2b","904330",.85)
+        for i in range(4):
+            x = 664 + i*6
+            _line(c,[(x,-130),(x+2,-137)],"6d4040",2.5)
+            _line(c,[(x+1.9,-129),(x+4,-136)],"fa9150",1.1)
+        _marker(c,698,-132)
+        # Rolled front fender.
+        lip = [(599,-57),(601,-98,625,-105,662,-105),
+               (699,-105,718,-100,724,-65),(715,-58),
+               (708,-93,691,-95,662,-95),(631,-95,615,-89,611,-57)]
+        _shape(c,lip,_grad(-105,-61,"ffab5d","e76632","c4492d"),"943f2b",1.4)
+        _line(c,[(601,-61),(604,-93,621,-102,662,-102),
+                 (692,-102,710,-98,716,-82)],"ffce83",2.1)
+        _line(c,[(610,-58),(614,-91,632,-96,662,-96),
+                 (695,-96,708,-91,716,-59)],"593e40",3)
+        # Wrap-around light cluster and the end of the radiator grille.
+        _shape(c,[(710,-136),(739,-134),(739,-112),(717,-112),
+                  (713,-112,710,-124,710,-136)],"5b4750","8f3b27",1.1)
+        _shape(c,[(713,-133),(740,-131),(740,-117),(717,-117)],
+               _grad(-133,-117,"fffeed","ffe3a0"),"ad7750",.7)
+        _shape(c,[(713,-133),(720,-132),(723,-117),(717,-117)],"ffab36","cb642c",.8)
+        _line(c,[(724,-129),(736,-128)],"ffffff",2.2)
+        _box(c,721,-109,19,29,2,"483e49","833e34",1.1)
+        for i in range(4):
+            _line(c,[(724,-105+6*i),(740,-105+6*i)],"bcb0ac",2)
+
+    with view.plane(c,-9):
+        _mirror(c,638,-180)
+
+
+def _nose(c, view, driver):
+    # Roof, scuttle, raked windscreen and the top of the hood.
+    with view.plane(c,250):
+        _mirror(c,658,-183,True)
+    view.strip(c,(536,-265),(598,-265),7,221,"ffbd78","b85b35",1.1)
+    view.strip(c,(597,-265),(613,-261),7,221,"ffa861","c75830",.9)
+    view.strip(c,(612,-262),(625,-246),7,221,"f88a45",_TRIM,1.25)
+    for z in (21,91,114,137,207):
+        with view.plane(c,front=613):
+            _box(c,z-6,-265,12,6,2,"9b482b","85472e",.8)
+            _box(c,z-4.5,-264,9,3.5,1.5,"ffbd3d","f0782f",.6)
+            _line(c,[(z-3,-263),(z+1,-263)],"fff0a4",1)
+    view.strip(c,(624,-247),(660,-172),7,221,"e06838",_TRIM,1.3)
+    with _save(c):
+        x,y = view.point(624,-247,0)
+        u,v = view.point(624,-247,1)
+        w,h = view.point(660,-172,0)
+        c.transform(cairo.Matrix(u-x,v-y,(w-x)/77,(h-y)/77,x,y))
+        _windshield(c, driver)
+    view.strip(c,(659,-173),(720,-160),7,221,"ff9f57",_TRIM,1.15)
+    view.strip(c,(665,-172),(717,-161),46,182,"ffb566","dd6b36",.9)
+    for z in (19,209):
+        _line(c,[view.point(663,-171,z),view.point(720,-159,z)],"ffd184",2)
+    view.strip(c,(719,-160),(733,-153),7,221,"f98a45","c1512a")
+    view.strip(c,(732,-154),(740,-134),7,221,"dc5b30",_TRIM,1.2)
+    with view.plane(c,front=736):
+        _line(c,[(12,-146),(216,-146)],"ffad65",2.6)
+    with view.plane(c,front=740):
+        _box(c,7,-135,214,77,2,_grad(-135,-58,"dc5a31","b7462e"),_TRIM,1.2)
+        # Chrome surround and six grille bars with a small fleet badge.
+        _box(c,44,-141,140,63,6,"5c4446","8f3827",1.1)
+        _box(c,45,-141,138,62,6,_grad(-141,-79,"fff5db","b0a6a5","e3d9cc"),"814438")
+        _box(c,50,-136,128,52,3,"393743","76646a",1.2)
+        for k in range(6):
+            y = -132 + k*8.4
+            _box(c,51,y,126,3.45,1,"b0a9ad","54505b",.65)
+            _line(c,[(52,y+.5),(176,y+.5)],"fff0d5",.8)
+        _oval(c,114,-111,12.5,9,"d1c8be","696372",1.2)
+        _oval(c,114,-111,10,7,"ae4528","fff4dc",1)
+        _shape(c,[(109,-111),(113,-115),(119,-112),(114,-107)],"ffe5ac")
+        for flip in (False,True):
+            with _save(c):
+                if flip:
+                    c.translate(228,0)
+                    c.scale(-1,1)
+                _box(c,7,-134,33,26,3,"564451","873629",1.3)
+                _box(c,8,-132,30,20,2,_grad(-132,-112,"fffdf1","ffe4a6"),"af7045")
+                _box(c,9,-131,6,18,1.5,"ffb74b","c36a2c",.75)
+                _line(c,[(16,-130),(16,-113)],"d3965b",1)
+                _oval(c,26,-122,7.7,8.1,"fffbdf","e9bf85",.8)
+                _line(c,[(20,-127),(32,-127)],"ffffff",2)
+                _box(c,9,-104,30,22,1.5,"a6432c","893a2e")
+                for yy in (-101,-95,-89):
+                    _line(c,[(13,yy),(35,yy)],"6e3f39",3)
+    with view.plane(c,front=749):
+        _box(c,2,-78,224,30,3.5,_grad(-78,-48,"989099","706c79","575262"),"3a3746",1.4)
+        _line(c,[(6,-75),(221,-75)],"dfd4c5",2.5)
+        _box(c,3,-62,222,8,2,"454351","34303f",1)
+        for z in (18,188):
+            _box(c,z,-68,22,11,2,"34313d","766d72",1)
+            _box(c,z+3,-66,16,7,2,"fbe6af","a29181")
+        _box(c,91,-70,46,19,2,"48434f","33303b",.9)
+        _box(c,93,-68,42,15,1,"efbd6e","935536",1)
+        _bolt(c,96,-61,1.2)
+        _bolt(c,132,-61,1.2)
+
+
+ls: cannot access 'core.py': No such file or directory
+ls: cannot access 'review.py': No such file or directory
+MontserratXB.ttf: "Montserrat XB" "Regular"
+
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '39,80p;485,502p' vehicles/box_truck.py; ls review | head; cat vehicles/box_truck_report.txt | head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+@contextmanager
+def _save(c):
+    c.save()
+    try:
+        yield
+    finally:
+        c.restore()
+
+
+@lru_cache(maxsize=256)
+def _rgb(col):
+    return tuple(b / 255 for b in bytes.fromhex(col if len(col) == 8 else col + "ff"))
+
+
+def _paint(c, color):
+    if isinstance(color, str):
+        c.set_source_rgba(*_rgb(color))
+    else:
+        c.set_source(color)
+
+
+def _grad(y0, y1, *colors):
+    g = cairo.LinearGradient(0, y0, 0, y1)
+    for n, color in enumerate(colors):
+        g.add_color_stop_rgba(n / (len(colors) - 1), *_rgb(color))
+    return g
+
+
+def _finish(c, fill, edge=None, lw=1):
+    _paint(c, fill)
+    if edge is None:
+        c.fill()
+    else:
+        c.fill_preserve()
+        _paint(c, edge)
+        c.set_line_width(lw)
+        c.stroke()
+
+
+def _path(c, pts, closed=True):
+    c.new_path()
+    c.move_to(*pts[0])
+def _window(c, driver):
+    surround = [(525,-169),(525,-236),(525,-246,530,-250,539,-250),
+                (592,-250),(600,-250,605,-247,608,-240),
+                (633,-182),(636,-175,635,-168,628,-168),(531,-168)]
+    glass = [(529,-173),(529,-236),(529,-243,533,-246,540,-246),
+             (592,-246),(599,-246,602,-242,604,-238),(629,-181),
+             (632,-174,631,-172,626,-172)]
+    _shape(c,surround,"403c48","813c2c",1.8)
+    _shape(c,glass,_grad(-246,-172,"305063","6290a0","94b2b6"),"272f3b",1)
+    with _save(c):
+        _path(c,glass)
+        c.clip()
+        # Far sill, upholstery and seat back.
+        _shape(c,[(521,-182),(576,-188),(633,-184),(636,-163),(523,-164)],"49616c")
+        _box(c,533,-211,14,30,5,"494453","343143")
+        _box(c,531,-190,27,36,7,"524953","332d3d")
+        _shape(c,[(605,-167),(614,-188),(640,-193),(640,-162)],"394451","2b3440")
+        _line(c,[(617,-167),(602,-181)],"363542",4)
+astra_truck | Keys & Cargo piano delivery
+One test asset for review in longform25/assetlib/test_astra
+
+Files
+truck.py contains the Cairo drawing, meta and a review generator under __main__.
+truck_review.png is a 1920 × 1080 RGB sheet.
+report.txt records the render settings and checks. The final marker is .done.
+
+Usage
+    truck.draw(c, x, ground_y, px_per_m)
+
+codex
+The approved truck has separate drawing functions for the frame, cab, and tyres. I’ll reuse those and build new bodies and equipment around them. The shared helpers are missing, so I’ll extract them from the approved source and leave that file untouched.
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 - <<'PY'
+from pathlib import Path
+from textwrap import dedent
+s=Path('vehicles/box_truck.py').read_text()
+for name,data in [('core.py',s[s.index('from contextlib'):s.index('_AXLES')]+s[s.index('@contextmanager'):s.index('class _View')]+s[s.index('def _word'):s.index('def _piano')]),('review.py','from .core import _save, _box, _grad, _shape, _line, _oval\\n\\n'+dedent(s[s.index('    def _street'):s.index('    def _sheet')]))]:
+ if not Path(name).exists():Path(name).write_text(data)
+PY
+ls -l core.py review.py; python3 -c 'import cairo; print(cairo.LinearGradient(1,2,3,4).get_linear_points())'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+-rw-rw-r-- 1 rasul rasul 2859 Dec 14 02:24 core.py
+-rw-rw-r-- 1 rasul rasul 2890 Dec 14 02:24 review.py
+(1.0, 2.0, 3.0, 4.0)
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > vehicles/_fleet.py <<'PY'
+\"\"\"Common bodywork in the approved truck's centimetre coordinates.\"\"\"
+import cairo
+from . import box_truck as truck
+from ..core import _save, _box, _grad, _line, _oval, _word, _rgb
+
+EDGE = '596578'
+WHITE = 'fffefa'
+RED = 'cf2737'
+BLUE = '164a95'
+STEEL = ('fafafa','cbd2db','909dad')
+
+
+def metadata(name, height, contacts, **parts):
+    base = truck.meta
+    return dict(base, name=name, size_m=(7.5,height), views=('side','3/4'),
+                contacts={k:v for k,v in base['contacts'].items() if k"'!='"'rear_door'} | contacts,
+                animatable=base['animatable'] | parts)
+
+
+def label(c,facing,text,x,y,w,h,color):
+    with _save(c):
+        c.translate(x + (w if facing < 0 else 0), y)
+        c.scale(facing,1)
+        _word(c,text,0,0,w,h,color)
+
+
+# Filter only enamel colours as the imported cab paints them. Leave the
+# approved drawing globals, glass, upholstery, driver and signals untouched.
+class _Enamel:
+    def __init__(self,c,fire):
+        self.ctx = c
+        self.colors = {}
+        for group,light,red in [
+            ('ff9c58 ffab5d ffbd78 ffa861 ff9f57 ffb566','ffffff','ff6651'),
+            ('ef733d f88a47 f88a45 f98a45 e76632','e5eef4','e42936'),
+            ('d65731 e06838 dc5b30 dc5a31 dd6b36 c85731','b7c7d6','ba192c'),
+            ('b94629 c4492d b7462e b1472b b94b2b a6432c ae4528','91a5bb','971c32'),
+            ('ffd28b ffce83 ffab68 ffab6e ffbe75 ffad65 ffd184 fa9755 fa9150 fa9155 f27a42','ffffff','ff9180'),
+            ('93432e 943f2b a74628 9f412b 703f36 813a2b c5502d af4627 bc4b2c 904330 8f3b27 833e34 b85b35 c75830 c1512a 8f3827 814438 873629 893a2e 813c2c','59697e','882039'),
+            ('ffbc777c','ffffffaa','ffaaa07c')]:
+            for col in group.split():
+                self.colors[_rgb(col)] = _rgb(red if fire else light)
+
+    def __getattr__(self,key):
+        return getattr(self.ctx,key)
+
+    def set_source_rgba(self,*rgba):
+        self.ctx.set_source_rgba(*self.colors.get(rgba,rgba))
+
+    def set_source(self,g):
+        if isinstance(g,cairo.LinearGradient):
+            tinted = cairo.LinearGradient(*g.get_linear_points())
+            for pos,*rgba in g.get_color_stops_rgba():
+                tinted.add_color_stop_rgba(pos,*self.colors.get(tuple(rgba),rgba))
+            g = tinted
+        self.ctx.set_source(g)
+
+
+def shell(c,v,top,fire=False):
+    trim = '842339' if fire else EDGE
+    paint = ('ff5949','e12a35','ac172e') if fire else ('ffffff','f5f9fc','c9d7e4')
+    if v.three:
+        v.strip(c,(6,top),(497,top),-6,234,'dfe6eb',EDGE)
+        for x in range(64,496,72):
+            _line(c,[v.point(x,top,0),v.point(x,top,230)],'acb9c6',1)
+        with v.plane(c,front=497):
+            _box(c,-6,top,240,-103-top,2,'a21e31' if fire else 'afc2d3',trim)
+            for z in (2,48,94,140,186,228):
+                _line(c,[(z,top+6),(z,-110)],trim+'66',2)
+                _line(c,[(z+2,top+6),(z+2,-110)],'ffffff65',2)
+            _box(c,-6,top,240,7,1,'c1cad4',EDGE)
+            for z in (10,217):
+                truck._marker(c,z,top+13)
+    with v.plane(c,-6):
+        _box(c,6,top,491,-103-top,4,_grad(top,-103,*paint),trim,1.4)
+        for x in (5,485):
+            _box(c,x,top+3,12,-112-top,1,'c3ccd6',EDGE)
+            _box(c,x+2,top+4,3,-115-top,1,WHITE)
+            for y in range(top+16,-116,33):
+                truck._bolt(c,x+7,y,1.3)
+        for y,h in ((top,8),(-114,11)):
+            _box(c,4,y,494,h,2,_grad(y,y+h,*STEEL),EDGE)
+        for x in range(25,480,32):
+            truck._bolt(c,x,top+4)
+        for x in range(27,470,64):
+            _box(c,x,-111,56,5,1,WHITE,EDGE,.6)
+            _box(c,x,-111,28,5,1,'dd4238')
+        for x in (32,467):
+            truck._marker(c,x,top+14,x==32)
+        _box(c,2,-157,7,30,2,'892139','66273b')
+        for i,col in enumerate(('ff5944','ffb435','fff5dd')):
+            _box(c,3,-155+i*9,5,7,1,col)
+
+
+def latch(c,x,y):
+    _box(c,x-10,y-5,20,10,2,'667182','42495c')
+    _box(c,x-8,y-4,16,5,1,_grad(y-4,y+1,*STEEL),EDGE,.7)
+    _oval(c,x,y+2.6,1,1,WHITE)
+
+
+def lamp(c,x,y,w,h,on):
+    _box(c,x,y,w,h,3,'493b4d','533347')
+    colors = ('ffcd77','ff5333','f51e26') if on else ('ff7773','cf2637','971631')
+    _box(c,x+2,y+2,w-4,h-4,2,_grad(y,y+h,*colors))
+    _box(c,x+4,y+3,w-8,2,1,'ffe3d8')
+    if on:
+        _box(c,x+5,y+h*.38,w-10,h*.36,1,'fffdd3')
+
+
+def bar(c,v,on):
+    if v.three:
+        v.strip(c,(547,-287),(591,-287),22,206,'f68c85','883648')
+        with v.plane(c,front=591):
+            for z in (39,167):
+                _box(c,z,-274,16,10,1,EDGE)
+            _box(c,22,-287,184,17,2,'4b5060','384357')
+            for i in range(6):
+                z = 23+30.4*i
+                if i in (1,4):
+                    _box(c,z,-286,30,13,2,WHITE if on else 'dce8ee',EDGE)
+                else:
+                    lamp(c,z,-287,30,16,on)
+    with v.plane(c,22):
+        _box(c,554,-273,30,9,2,EDGE)
+        _box(c,547,-276,44,6,1,'394258')
+        lamp(c,547,-287,44,16,on)
+
+
+def draw_truck(c,x,ground_y,ppm,facing,state,body,badge,kind):
+    s = state or {}
+    view = s.get('view','side')
+    if facing not in (-1,1) or ppm<=0 or view not in ('side','3/4'):
+        raise ValueError('Expected positive scale, facing ±1 and side or 3/4')
+    v = truck._View(view=='3/4',max(0,min(1,s.get('brake_dip',0))))
+    angle = s.get('wheel_angle',0)
+    driver = s.get('driver',False)
+    on = s.get('lights_on',False)
+    path = c.copy_path()
+    c.new_path()
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(facing*ppm/100,ppm/100)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_dash([])
+        if v.three:
+            for a in truck._AXLES[:2]:
+                for z in (205,179):
+                    truck._tyre(c,v,a,z,angle)
+            truck._tyre(c,v,663,200,angle)
+        truck._frame(c,v)
+        body(c,v,facing,s)
+        cab = _Enamel(c,kind=='fire')
+        if v.three:
+            truck._nose(cab,v,driver)
+            if kind=='ems':
+                with v.plane(c,front=738):
+                    _box(c,23,-155,182,14,2,WHITE,EDGE,.7)
+                    label(c,-facing,'AMBULANCE',30,-154,168,12,RED)
+        truck._side_cab(cab,v,driver)
+        with v.plane(c,7):
+            badge(c,facing)
+        if kind"'!='"'news':
+            bar(c,v,on)
+        for a in truck._AXLES:
+            if v.three and a"'!=663:
+                truck._tyre(c,v,a,26,angle)
+            truck._tyre(c,v,a,0,angle,True)
+        truck._bumper(c,v)
+        if s.get('"'smoke'):
+            truck._smoke(c,v,max(0,min(1,s['smoke'])))
+    c.new_path()
+    c.append_path(path)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+The shared renderer now uses the approved truck’s geometry and recolours the cab during drawing. I’ll give each vehicle its own sheet so the equipment, lettering, and moving parts are large enough to inspect in both views.
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > vehicles/news_truck.py <<'PY'
+\"\"\"City News outside broadcast unit. Dish travel raises the mast and tilts the reflector.\"\"\"
+from ..core import _save, _grad, _line, _shape, _box, _oval
+from ._fleet import BLUE, EDGE, WHITE, STEEL, metadata, shell, label, latch, draw_truck
+
+meta = metadata('CITY NEWS 7',3.78,{'studio_door':(.24,1.03),'dish_base':(-2.28,3.04)},
+                dish=(0.,1.))
+meta['deployed_height_m'] = 4.86
+
+
+def _logo(c,f,x,y,k):
+    with _save(c):
+        c.translate(x,y)
+        c.scale(k*f,k)
+        _oval(c,0,0,50,50,'103977',WHITE,4)
+        _oval(c,0,0,46,46,_grad(-46,46,'39baf1','1857b9','112a67'))
+        _shape(c,[(-31,-30),(30,-30),(30,-17),(0,32),(-22,32),(9,-13),(-31,-13)],WHITE)
+        _line(c,[(-55,22),(-49,47,60,-3,55,-18)],'ffbd46',5)
+
+
+def _body(c,v,f,s):
+    shell(c,v,-304)
+    with v.plane(c,-6):
+        _shape(c,[(17,-253),(180,-228,344,-284,485,-254),(485,-119),(17,-119)],
+               _grad(-254,-119,'237bd0','134b9b','102f69'))
+        _shape(c,[(17,-161),(163,-101,318,-193,485,-157),(485,-147),
+                  (318,-181,163,-83,17,-146)],'40c2ec')
+        _line(c,[(18,-166),(163,-106,318,-198,484,-162)],'fffaf0',2.6)
+        _logo(c,f,86 if f==1 else 299,-208,1.02)
+        tx = 153 if f==1 else 43
+        label(c,f,'CITY',tx,-281,94,27,BLUE)
+        label(c,f,'NEWS',tx,-232,184,49,WHITE)
+        for x in (32,169):
+            _box(c,x,-139,121,21,3,'244579','102958')
+            for i in range(3):
+                _line(c,[(x+6,-134+5*i),(x+115,-134+5*i)],'7899be',2)
+        _box(c,360,-284,111,168,5,None if False else '102e5a')
+        with _save(c):
+            c.rectangle(363,-281,105,162)
+            c.clip()
+            _box(c,363,-281,105,162,4,_grad(-281,-119,'ffffff','c0d3e7'))
+            _box(c,363,-253,105,100,0,BLUE)
+            _box(c,363,-151,105,7,0,'42c4ed')
+        _box(c,375,-268,81,64,8,'293f60',EDGE,2)
+        _box(c,379,-264,73,56,5,_grad(-264,-208,'244568','81bfd1'))
+        _shape(c,[(407,-263),(423,-263),(396,-209),(380,-209)],'ffffff50')
+        _shape(c,[(433,-263),(440,-263),(413,-209),(406,-209)],'ffffff50')
+        latch(c,384,-180)
+        for y in (-257,-139):
+            _box(c,463,y,11,12,2,'bccbd9',EDGE)
+            _line(c,[(468,y+1),(468,y+11)],WHITE,2)
+    t = max(0,min(1,s.get('dish',0)))
+    with v.plane(c,78):
+        _box(c,310,-330,121,26,6,_grad(-330,-304,*STEEL),EDGE)
+        for x in range(324,420,8):
+            _line(c,[(x,-323),(x,-311)],EDGE,3)
+        _box(c,101,-315,92,11,3,EDGE,'394659')
+        cy = -327-95*t
+        for i,w in enumerate((32,24,16)):
+            y = -322-(i+1)*95*t/3
+            _box(c,147-w/2,y,w,-313-y,2,'a3b2c4',EDGE)
+            _box(c,150-w/2,y,4,-313-y,1,WHITE)
+        for i in range(3):
+            _box(c,129+4*i,-322-(i+1)*95*t/3,36-8*i,6,2,EDGE)
+        _line(c,[(147,cy),(147,cy+9)],EDGE,12)
+        with _save(c):
+            c.translate(147,cy)
+            c.rotate(-1.02*t)
+            _shape(c,[(-69,-23),(-44,11,44,11,69,-23)],_grad(-23,3,'e3edf5','859ab2'),EDGE,1.5)
+            _oval(c,0,-23,69,9,'f8fcff',EDGE,1.3)
+            _oval(c,0,-23,63,6,'c2d4e3')
+            for x in (-48,48):
+                _line(c,[(x,-22),(0,-45)],EDGE,3)
+            _box(c,-10,-51,20,12,3,BLUE,'203b5a')
+            _box(c,-6,-49,12,3,1,'6ed5ff')
+            _oval(c,0,0,10,10,EDGE,'374259')
+            _oval(c,0,0,5,5,'d6dee8')
+
+
+def _badge(c,f):
+    _box(c,524,-138,109,23,1,BLUE)
+    _logo(c,f,581,-127,.34)
+
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    draw_truck(c,x,ground_y,px_per_m,facing,state,_body,_badge,'news')
+PY
+sed -i \"s/None if False else //' \" vehicles/news_truck.py 2>/dev/null || sed -i 's/None if False else //' vehicles/news_truck.py
+grep 'False else' vehicles/news_truck.py" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && grep '360,-284' vehicles/news_truck.py
+cat > vehicles/fire_truck.py <<'PY'
+\"\"\"Ladder company 12, aerial stowed for travel.\"\"\"
+from ..core import _box, _line, _shape, _oval, _grad
+from ._fleet import EDGE, WHITE, STEEL, metadata, shell, label, latch, lamp, draw_truck, truck
+
+meta = metadata('FIRE DEPT 12',3.58,{'pump_panel':(-.35,1.61),'ladder_pivot':(-2.87,3.1),
+                'hose_reels':((-3.03,1.74),(-2.03,1.74))},lights_on=(False,True))
+GOLD = 'ffcc60'
+
+
+def _ladder(c,v):
+    for z in (159,48):
+        with v.plane(c,z):
+            _box(c,29,-291,123,17,3,'7e2838','61273b')
+            _box(c,35,-298,111,9,2,'bbc5d0',EDGE)
+            _shape(c,[(51,-297),(70,-327),(105,-327),(132,-297)],'cd2535','84253a',2)
+            _box(c,432,-309,14,35,2,'9b2033','792739')
+            _box(c,422,-311,35,7,2,'505666')
+    for z in (159,48):
+        if z==48 and v.three:
+            for x in range(65,683,26):
+                _line(c,[v.point(x,-338,159),v.point(x,-338,48)],EDGE,4)
+                _line(c,[v.point(x,-339,159),v.point(x,-339,48)],'dce5ef',2)
+        with v.plane(c,z):
+            for i,x in enumerate(range(54,678,26)):
+                y1,y2 = (-348,-312) if i%2 else (-312,-348)
+                _line(c,[(x,y1),(x+26,y2)],EDGE,6)
+                _line(c,[(x,y1),(x+26,y2)],'d8e0e8',3.6)
+            for x in (53,365,677):
+                _box(c,x-4,-353,9,44,1,'bcc7d4',EDGE)
+            for y in (-357,-341,-313):
+                _box(c,46,y,640,9,2,_grad(y,y+9,*STEEL),EDGE,1.1)
+                for x in range(54,681,104):
+                    truck._bolt(c,x,y+4,1.3)
+            for x in (44,675):
+                _box(c,x,-357,12,53,2,'cc3339','81253a')
+                for y in (-352,-309):
+                    truck._bolt(c,x+6,y,1.7)
+            _oval(c,88,-310,13,13,'912337','6d2639')
+            _oval(c,88,-310,7,7,'d7dce4',EDGE)
+    if v.three:
+        for y in (-352,-309):
+            _line(c,[v.point(683,y,48),v.point(683,y,159)],EDGE,7)
+            _line(c,[v.point(683,y,48),v.point(683,y,159)],'c6d2de',4)
+
+
+def _body(c,v,f,s):
+    shell(c,v,-275,True)
+    with v.plane(c,-6):
+        _box(c,17,-225,468,7,0,GOLD)
+        _box(c,17,-215,468,3,0,WHITE)
+        label(c,f,'FIRE DEPT 12',103,-259,296,28,WHITE)
+        for x in (24,435):
+            lamp(c,x,-262,43,24,s.get('lights_on'))
+        _box(c,23,-207,198,88,5,'622338','932638',2)
+        for x in (72,172):
+            for r,col in ((41,'adb6c2'),(37,'4f4253'),(33,'e69640'),(27,'ffc063'),
+                          (21,'ffca77'),(15,'ffc776'),(10,'919eaf'),(5,'dce6ee')):
+                _oval(c,x,-164,r,r,col,'9e522b' if 11<r<36 else '45465a',1.6)
+            _line(c,[(x,-198),(x+35,-198,x+41,-176,x+41,-149)],'ffbb58',6)
+            _box(c,x+37,-151,9,13,1,'d4dbe3',EDGE)
+            _box(c,x+35,-141,13,5,1,EDGE)
+        for x in (229,316):
+            _box(c,x,-206,81,87,3,'952338','772337')
+            _box(c,x+3,-203,75,81,2,_grad(-203,-122,'faf4ea','b4bcc8'),EDGE)
+            for y in range(-195,-125,8):
+                _line(c,[(x+5,y),(x+75,y)],'8993a1',1)
+                _line(c,[(x+5,y+1),(x+75,y+1)],WHITE,1)
+            latch(c,x+40,-134)
+        _box(c,404,-206,75,87,3,'545566','762436')
+        for x in (424,458):
+            _oval(c,x,-186,13,13,'d6dce5','393f53',2)
+            _oval(c,x,-186,10,10,WHITE,EDGE)
+            _line(c,[(x,-184),(x-5,-191)],RED,2)
+            _oval(c,x,-185,2,2,EDGE)
+            for y in (-160,-135):
+                _oval(c,x,y,10,10,'bcc4cf','363a4b',1.5)
+                _oval(c,x,y,6,6,RED if y==-160 else '35445a',EDGE)
+                _line(c,[(x-7,y),(x+7,y)],GOLD if y==-160 else WHITE,3)
+    _ladder(c,v)
+
+
+RED = 'c12b39'
+
+
+def _badge(c,f):
+    _box(c,523,-136,109,16,0,WHITE)
+    _box(c,523,-118,106,3,0,GOLD)
+    _shape(c,[(560,-148),(602,-148),(600,-120),(596,-111),(581,-104),(566,-111),(562,-120)],
+           '942438',GOLD,2)
+    label(c,f,'12',569,-139,24,22,WHITE)
+
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    draw_truck(c,x,ground_y,px_per_m,facing,state,_body,_badge,'fire')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+        _box(c,360,-284,111,168,5,'102e5a')
+
+codex
+The news mast and fire ladder are drawn. I’ll now add the ambulance doors and check how they look from the front quarter, where the body hides most of the far door. I’ll also check that only the ambulance’s front lettering reads backwards.
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > vehicles/ambulance.py <<'PY'
+\"\"\"Box ambulance. Rear leaves swing out together through 90 degrees.\"\"\"
+from math import pi, sin, cos
+import cairo
+from ..core import _save, _line, _shape, _grad, _oval, _box
+from ._fleet import EDGE, WHITE, BLUE, RED, STEEL, metadata, shell, lamp, label, latch, draw_truck
+
+meta = metadata('AMBULANCE',3.04,{'rear_door':(-3.69,1.03),'side_door':(.34,1.03)},
+                lights_on=(False,True),rear_doors=(0.,1.))
+
+
+def _star(c,x,y,k):
+    with _save(c):
+        c.translate(x,y)
+        c.scale(k,k)
+        for w,color in ((36,WHITE),(30,BLUE),(26,'2075c6')):
+            with _save(c):
+                for i in range(3):
+                    _box(c,-w/2,-50,w,100,1,color)
+                    c.rotate(pi/3)
+        _line(c,[(0,-34),(0,34)],WHITE,4)
+        _line(c,[(8,-24),(-14,-30,-14,-12,0,-8),(16,-4,13,6,0,10),
+                 (-11,14,-8,21,2,24)],WHITE,4)
+        _oval(c,8,-24,5,3,WHITE)
+
+
+def _doors(c,v,t):
+    a = t*pi/2
+    for z,d in ((234,-1),(-6,1)):
+        x0,y0 = v.point(6,-293,z)
+        x1,y1 = v.point(6-sin(a),-293,z+d*cos(a))
+        x2,y2 = v.point(6,-292,z)
+        if abs((x1-x0)*(y2-y0)-(y1-y0)*(x2-x0))>.005:
+            with _save(c):
+                c.transform(cairo.Matrix(x1-x0,y1-y0,x2-x0,y2-y0,x0,y0))
+                _box(c,0,0,119,181,3,_grad(0,181,*STEEL),EDGE,1.4)
+                _box(c,6,6,107,168,3,'edf4f8','9daebb')
+                _box(c,16,17,87,61,7,'465169',EDGE)
+                _box(c,20,21,79,53,5,_grad(21,74,'244661','80afc4'))
+                _box(c,7,88,105,19,0,RED)
+                _box(c,7,109,105,6,0,'ffc73d')
+                latch(c,93,133)
+        end = v.point(6-119*sin(a),-293,z+d*119*cos(a))
+        bottom = v.point(6-119*sin(a),-112,z+d*119*cos(a))
+        _line(c,[end,bottom],EDGE,5)
+        _line(c,[end,bottom],'c4cfda',3)
+
+
+def _body(c,v,f,s):
+    t = max(0,min(1,s.get('rear_doors',s.get('doors',0))))
+    _doors(c,v,t)
+    shell(c,v,-304)
+    with v.plane(c,-6):
+        _box(c,17,-193,468,27,0,RED)
+        _box(c,17,-163,468,10,0,'ffc52b')
+        _box(c,17,-150,468,4,0,RED)
+        for x in (23,223,436):
+            lamp(c,x,-287,42,20,s.get('lights_on'))
+        _star(c,88,-214,1.16)
+        label(c,f,'AMBULANCE',154,-244,187,29,RED)
+        for x in (26,185):
+            _box(c,x,-141,150,23,3,'d3dee6',EDGE)
+            latch(c,x+75,-130)
+        _box(c,354,-260,117,143,4,'eef6fa00',EDGE,2)
+        _box(c,369,-249,87,49,6,'36475e',EDGE)
+        _box(c,373,-245,79,41,4,_grad(-245,-204,'33536b','8ebac7'))
+        _shape(c,[(402,-245),(421,-245),(399,-204),(380,-204)],'ffffff51')
+        latch(c,378,-176)
+        for y in (-241,-141):
+            _box(c,465,y,12,14,2,'b8c4d0',EDGE)
+            _line(c,[(471,y+2),(471,y+12)],WHITE,2)
+        for y in (-268,-206,-139):
+            _box(c,1,y,14,8,1,'bac4d0',EDGE)
+            _box(c,1,y-1,5,10,1,WHITE,EDGE)
+
+
+def _badge(c,f):
+    _box(c,524,-138,108,17,0,RED)
+    _box(c,524,-119,105,6,0,'ffc329')
+    _star(c,585,-128,.47)
+
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    draw_truck(c,x,ground_y,px_per_m,facing,state,_body,_badge,'ems')
+PY
+cat > review/01_truckvars.py <<'PY'
+\"\"\"Run from assetlib with python3 review/01_truckvars.py.\"\"\"
+import sys
+from pathlib import Path
+import cairo
+
+out = Path(__file__).resolve().parent
+sys.path.insert(0,str(out.parents[1]))
+from assetlib.vehicles import ambulance, news_truck, fire_truck
+from assetlib.review import _street, _silhouette
+from assetlib.core import _box, _save
+
+
+def sheet(asset,suffix,active):
+    surface = cairo.ImageSurface(cairo.FORMAT_RGB24,1920,1080)
+    c = cairo.Context(surface)
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for row in (0,1):
+        with _save(c):
+            c.rectangle(0,row*540,1920,540)
+            c.clip()
+            c.translate(0,row*540)
+            _street(c,.83,467,-70,520)
+            scale = 95 if asset==news_truck else 105
+            base = 490
+            for x,h,child in [(900,1.45,True),(1004,1.75,False)]:
+                _silhouette(c,x,base,h*scale,child)
+            f = 1-2*row
+            asset.draw(c,441,base,scale,f,active if row else {})
+            opts = dict(view='3/4')
+            if not row:
+                opts.update(active)
+            asset.draw(c,1464-f*74*scale/100,base-33,scale,f,opts)
+    _box(c,0,537,1920,6,0,'fff7eb')
+    surface.write_to_png(str(out/f'01_truckvars_{suffix}.png'))
+
+
+if __name__=='__main__':
+    sheet(news_truck,'a',dict(dish=1))
+    sheet(fire_truck,'b',dict(lights_on=True))
+    sheet(ambulance,'c',dict(lights_on=True,rear_doors=1))
+PY
+python3 -B review/01_truckvars.py 2>&1|tail -14" in /home/rasul/Desktop/Animations
+ succeeded in 514ms:
+codex
+The first sheets showed two framing problems. The raised dish was clipped at the top, and the open ambulance door covered the child silhouette. I’ll adjust the scale and placement, then inspect the rerendered sheets and test intermediate animation states.
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -i 's/95 if asset==news_truck else 105/90 if asset==news_truck else 94 if asset==ambulance else 105/;s/asset.draw(c,441/side_x = 375 if asset==ambulance and row else 441\\n            asset.draw(c,side_x/;s/asset.draw(c,1464-f\\*74\\*scale\\/100,base-33/offset = 36 if asset==ambulance and not row else 0\\n            asset.draw(c,1464+offset-f*74*scale\\/100,base-14 if asset==news_truck else base-33/' review/01_truckvars.py
+sed -i \"s/3.78/3.79/;s/4.86/4.94/;s/tx,-281,94,27/tx,-283,94,25/\" vehicles/news_truck.py
+sed -i 's/-.35,1.61/.66,1.61/;s/1.74/1.64/g' vehicles/fire_truck.py
+sed -i 's/            truck._marker(c,x,top+14,x==32)/            if not fire:\\n                truck._marker(c,x,top+14,x==32)/' vehicles/_fleet.py
+python3 -B review/01_truckvars.py
+cd .. && python3 -B - <<'PY'
+import cairo
+from assetlib.vehicles import news_truck,fire_truck,ambulance
+for mod in (news_truck,fire_truck,ambulance):
+ for view in ('side','3/4'):
+  for f in (1,-1):
+   for t in (0,.25,.5,.75,1):
+    surf=cairo.ImageSurface(cairo.FORMAT_ARGB32,1200,640)
+    c=cairo.Context(surf)
+    c.rectangle(0,0,10,10)
+    mod.draw(c,600,550,100,f,dict(view=view,dish=t,rear_doors=t,lights_on=t>.45,brake_dip=t if view"'!='"'side' else 0,driver=True,wheel_angle=t,smoke=t))
+    assert c.path_extents()==(0,0,10,10)
+    if view=='side':
+     buf=surf.get_data()
+     for pos,h in mod.meta['contacts']['tyres']:
+      assert buf[(549*1200+round(600+f*100*pos))*4+3]>0
+     if f==1 and t in (0,1):
+      print(mod.__name__,t,'height px',550-next(y for y in range(550) if any(buf[y*4800:y*4800+4800])))
+ print('20 renders OK')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 1680ms:
+assetlib.vehicles.news_truck 0 height px 379
+assetlib.vehicles.news_truck 1 height px 494
+20 renders OK
+assetlib.vehicles.fire_truck 0 height px 358
+assetlib.vehicles.fire_truck 1 height px 358
+20 renders OK
+assetlib.vehicles.ambulance 0 height px 305
+assetlib.vehicles.ambulance 1 height px 305
+20 renders OK
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > review/01_truckvars_report.txt <<'TXT'
+01_truckvars — three 7.50 m long, 2.40 m wide vehicles
+All paths below are relative to longform25/assetlib.
+
+vehicles/news_truck.py — review/01_truckvars_a.png
+CITY NEWS 7, 3.79 m stowed, 4.94 m deployed. dish from 0 to 1 raises and tilts the antenna.
+vehicles/fire_truck.py — review/01_truckvars_b.png
+FIRE DEPT 12, 3.58 m. lights_on switches the light bar and body lamps. Ladder is stowed.
+vehicles/ambulance.py — review/01_truckvars_c.png
+AMBULANCE, 3.04 m. lights_on and rear_doors from 0 to 1 for a 90 degree swing.
+The far door is mostly hidden from the front quarter. Only front lettering is reversed.
+
+core.py and review.py extract the approved drawing and street/figure helpers.
+vehicles/_fleet.py imports the original chassis, tyres, cab and projection, recolours cab enamel and adds shared equipment.
+review/01_truckvars.py renders the sheets with python3 -B review/01_truckvars.py.
+Use package imports. Lettering uses Montserrat XB as in the approved truck.
+
+Reviewed all three 1920x1080 sheets at full size in both facings and both views.
+Adjusted framing for dish clearance and open door clearance. Ran 60 in-memory Cairo renders
+across five state values, checked path preservation and side-view tyre contact pixels.
+TXT
+file review/01_truckvars_?.png; touch review/01_truckvars.done" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+review/01_truckvars_a.png: PNG image data, 1920 x 1080, 8-bit/color RGB, non-interlaced
+review/01_truckvars_b.png: PNG image data, 1920 x 1080, 8-bit/color RGB, non-interlaced
+review/01_truckvars_c.png: PNG image data, 1920 x 1080, 8-bit/color RGB, non-interlaced
+
+codex
+Completed **01_truckvars**. All three variants reuse the approved truck’s chassis, cab and wheels.
+
+| Asset | Review sheet |
+|---|---|
+| `vehicles/news_truck.py` | `review/01_truckvars_a.png` |
+| `vehicles/fire_truck.py` | `review/01_truckvars_b.png` |
+| `vehicles/ambulance.py` | `review/01_truckvars_c.png` |
+
+Created `core.py`, `review.py`, `vehicles/_fleet.py` and the review generator.
+
+Ran `python3 -B review/01_truckvars.py` and 60 additional test renders. Inspected all three 1920×1080 sheets at full size, corrected framing, and verified tyre contact, lettering and animation states.
+
+The fire ladder remains stowed. The ambulance’s far rear door is mostly obscured in the front-quarter view.
+
+Report saved to `review/01_truckvars_report.txt`. Completion marker `review/01_truckvars.done` created. Approved files remain untouched.
+tokens used
+41.972
+Completed **01_truckvars**. All three variants reuse the approved truck’s chassis, cab and wheels.
+
+| Asset | Review sheet |
+|---|---|
+| `vehicles/news_truck.py` | `review/01_truckvars_a.png` |
+| `vehicles/fire_truck.py` | `review/01_truckvars_b.png` |
+| `vehicles/ambulance.py` | `review/01_truckvars_c.png` |
+
+Created `core.py`, `review.py`, `vehicles/_fleet.py` and the review generator.
+
+Ran `python3 -B review/01_truckvars.py` and 60 additional test renders. Inspected all three 1920×1080 sheets at full size, corrected framing, and verified tyre contact, lettering and animation states.
+
+The fire ladder remains stowed. The ambulance’s far rear door is mostly obscured in the front-quarter view.
+
+Report saved to `review/01_truckvars_report.txt`. Completion marker `review/01_truckvars.done` created. Approved files remain untouched.

@@ -46,3 +46,16 @@ Codex 0.177.4 now allows gpt-6.3-astra (ultra effort). Box truck test (assetlib/
 assetlib/vehicles/box_truck.py v1, sheet assetlib/approved/box_truck_v1.png, registry assetlib/APPROVED.md.
 Cost: ~3 % weekly / 17 % of 5 h window. Weekly Codex resets Sat 2026-12-19 15:14; at 69 % now → remaining vehicles with `high`, not ultra.
 Next: other 23 vehicles (variants of box_truck: news / ladder-fire / ambulance first).
+
+## 2026-12-14 02:24 — overnight asset run (owner asleep, "sual vermə, özün gör", medium OK, detailed but not extreme)
+assetlib/driver.sh runs jobs/01..12 (≈80 assets: truck variants, cars, buses/bikes, street, shops, living, kitchen, bedroom,
+school, 10 hand props, nature, animals) with gpt-6.3-astra medium (animals high). Stops at weekly 97 %, waits if 5 h ≥ 88 %.
+Log: assetlib/driver.log; sheets: assetlib/review/<job>.png; finished prompts/logs: assetlib/done_jobs/. Re-run = put job txt back in jobs/.
+I QA each sheet at full size; fix jobs are added to jobs/ as 0Nb_fix_*.txt.
+
+## 2026-12-14 11:25 — asset run status
+Done + QA'd + fixed: jobs 01–14 (≈80 assets: vehicles, street, shops, living, kitchen, bedroom, school, props, nature, animals) and 13 interact.py
+(cast ↔ asset: sit_on, lie_in_bed, open_door, hold, drive). Gallery: assetlib/gallery.html (python3 gen_gallery.py). QA log: assetlib/review/QA_claude.md.
+Open: 16_fixsit queued (seated chars lost torso after 15_fixinteract) — waits for Codex 5 h window (~15:15). Weekly Codex 93 %, resets Sat 2026-12-19 15:14.
+Owner has NOT yet approved items individually (only box_truck v1). Next after reset: cast motion library (walk/run/jump/sit-stand, both facings) + gestures.
+driver.sh bug fixed: stale rate_limits after reset (resets_at < now → P=0).

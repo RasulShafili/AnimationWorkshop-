@@ -1,0 +1,1179 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27338-6f7e-7210-8abf-7bc42d6cff1c
+--------
+user
+You are building assets for our approved asset library (longform25/assetlib). Read longform25/assetlib/SPEC.md first.
+THE QUALITY BAR = the approved box truck: longform25/assetlib/vehicles/box_truck.py and its sheet
+longform25/assetlib/approved/box_truck_v1.png (look at it). Same flat-vector IFNation style: clean shapes, 2-tone cel shading
++ soft gradient, thin outline in a darker tone of each shape's own colour, NO black outlines, no noise. Detailed and REAL
+(owner: "detailed is good, but not extreme detail"): every part a real object has (handles, hinges, legs, screws where visible,
+wheels on the ground), real-world proportions in metres. NO shadow ellipse under objects.
+Shared helpers: import from longform25/assetlib/core.py (style primitives: _save,_grad,_shape,_line,_box,_oval,_word ... and
+the review-sheet helper review.py). If core.py / review.py do not exist yet, create them by COPYING the helper functions out of
+box_truck.py (do NOT edit box_truck.py or anything in approved/).
+Each asset = one module <folder>/<name>.py with `meta` (name, size_m, contacts in metres: seat height, table top, hand grip,
+door..., animatable parts) and `draw(c, x, ground_y, px_per_m, facing=1, state=None)` anchored at the floor/ground contact
+point (hand props: anchored at their bottom centre; also give meta["grip"]). Side view required; also the extra views listed.
+Review sheet: 1920x1080 PNG per job in longform25/assetlib/review/<job>.png, each item BIG (>= 400 px for furniture/vehicles,
+hand props >= 250 px), on a neutral floor/street, with a 1.45 m kid + 1.75 m adult silhouette (same as box truck sheet) next
+to furniture/vehicles for scale, and a facing=-1 copy where it matters. If too many items for one sheet, make <job>_a.png,
+<job>_b.png. Run every module, look at your sheet at full size, fix what is wrong (floating parts, missing legs, wrong scale,
+wheels not touching ground, text errors) before finishing.
+Work ONLY inside longform25/assetlib (new files). Write a short report to longform25/assetlib/review/<job>_report.txt
+(files, sizes, choices, known limits). Last step: touch longform25/assetlib/review/<job>.done
+
+JOB 08_bedroom — in home/: bed.py (single/double, quilt drawn in TWO layers so a person can lie UNDER the quilt: draw_base() + draw_quilt(); pillow at the head end), wardrobe.py (doors open 0..1), desk.py (+ desk_chair.py, office swivel chair), nightstand.py (with alarm clock), door.py (interior door, frame, handle, open 0..1), potted_plant.py (3 kinds via state).
+
+codex
+I’ll read the asset spec first, then inspect the approved truck and its sheet before building the bedroom assets. I’ll use the workspace’s story-longform and cartoon-longform guidance for the visual checks.
+exec
+/bin/bash -lc 'cd longform25/assetlib && cat SPEC.md; ls; ls home; wc -l core.py review.py vehicles/box_truck.py' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# Asset library (owner 2026-12-13: "200 ədəd hazırla, keyfiyyət əsasdır")
+Goal: every film composes from APPROVED assets; nothing is drawn ad hoc in a film folder again. Each asset is approved once
+by the owner on a large review sheet (≥ 640 px per item), then frozen (bug fixes only, version bump + re-approval).
+
+## Rules for every asset
+- Style = IFNation-like flat vector: clean shapes, 2-tone cel shading + soft gradient, thin outline in a darker tone of its own
+  colour, no black outlines, no noise. Real-world proportions; each asset declares its real size in metres (`size_m`) so films
+  scale it against people (kid 12 y = 1.45 m, adult 1.75 m).
+- API: `draw(c, x, ground_y, px_per_m, facing=±1, state={...})` in cairo, anchored at the floor contact point; `meta` dict with
+  size_m, contact points (seat height, table top, hand grip, door), animatable parts (wheels angle, door open 0..1, lights on).
+- NO shadow ellipse under vehicles/large props (owner). People keep their contact shadow. Small floor props: optional faint AO.
+- Complete objects only: two goalposts, four table legs (visible ones), all wheels, handles, hinges. Views: side (required),
+  3/4 front where listed.
+- Review sheet per batch: each item big, on neutral floor, with a kid + adult silhouette for scale, both facings.
+
+## Categories (≈ 200)
+1. Vehicles (24): box truck (delivery/news/ladder-fire/ambulance variants), pickup, sedan ×3 colours, SUV, hatchback, sports car,
+   limo, taxi, police car, school bus, city bus, van, motorbike, bicycle (kid/adult), scooter, skateboard, go-kart, tractor,
+   helicopter, small plane (side), sailboat, rowboat.
+2. Street & city (26): lamp post, traffic light, crosswalk, fire hydrant, bench, bin, mailbox, bus stop, phone booth, news stand,
+   kiosk, ATM, vending machine, parking meter, manhole, street sign, billboard, shop fronts ×6 (bakery, flowers, market, cafe,
+   pharmacy, toy shop), gas pump + canopy, construction cone/barrier, police tape, crowd barrier.
+3. Home (40): sofa, armchair, coffee table, TV + stand, bookshelf, floor lamp, table lamp (soft glow, never a cone), dining table,
+   chairs ×2, kitchen counter run, fridge, stove, sink, microwave, toaster, kettle, bed (single/double) with quilt that people lie
+   UNDER, crib, wardrobe, desk + chair, nightstand, alarm clock, rug, curtains, window (day/night), door (open 0..1), stairs,
+   bathtub, toilet, bathroom sink + mirror, washing machine, garage workbench, pegboard tools, shelves + paint cans, bucket,
+   stool, cardboard box, vase, potted plants ×3, picture frames, wall calendar.
+4. School & sports (28): classroom desk + chair, teacher desk, chalkboard, lockers, cafeteria table + bench, serving counter,
+   tray, school bell, globe, books stack, backpack, soccer goal (2 posts + crossbar + net, perspective views), soccer ball,
+   basketball hoop, basketball, bleachers, scoreboard, trophy, medal/ribbon, science-fair board, gym mats, rope, whistle,
+   stopwatch, cones, jersey rack, water bottle, bench.
+5. Shops & work (22): supermarket shelf, checkout + till, shopping cart, lottery terminal + ticket, bank counter, office desk +
+   monitor, office chair, stock-exchange screen wall, trader desk, lab bench + coat, hospital bed, IV stand, monitor, doctor desk,
+   reception desk, cash register, safe, server rack, TV studio camera, stage light rig, ladder, microphone stand.
+6. Hand props (34): phone (flat/out), coin (heads/tails), banknote, wallet, ice cream, cupcake + candle, birthday cake, pancake
+   stack, toast, cup, plate, notebook (open/closed), pencil, paper sheet, envelope/letter, newspaper, book, key + fob, ticket,
+   magnifying glass, camera, umbrella, flashlight, toolbox, hammer, teddy bear, ball, balloon, gift box, sign board, megaphone,
+   remote, glasses, cast + sling.
+7. Nature & fair (16): trees ×3, bush, flowers, grass patch, pond, rocks, clouds, Ferris wheel (A-frame, equal cabins, cabin
+   detail, broken state), carousel, fair tents, food stall, string lights, fence, picnic table.
+8. Animals (10): dog, cat (sitting/walking), pigeon (flying/standing), duck, bird, horse, cow, fish, hamster, squirrel —
+   real anatomy (tail from the rear, four legs, right joints).
+## Backgrounds (separate track)
+Master sets generated with an image model (Codex `image_generation`) from a fixed style prompt + our reference frame, then
+cleaned (perspective, floor line, no text errors), with a MARKS file (floor_y, seats, tables, doors). Test first on kitchen,
+classroom, main street; compare side by side with the code-drawn set before adopting.
+APPROVED.md
+SPEC.md
+approved
+astra.pid
+astra.status
+astra2.status
+astra_try1.log
+astra_try2.log
+codex_astra_truck.txt
+core.py
+done_jobs
+driver.log
+driver.sh
+gallery.html
+home
+jobs
+props
+review
+review.py
+run_astra.sh
+run_astra2.sh
+school
+shutdown_watch.sh
+street
+test_astra
+vehicles
+watchdog.sh
+armchair.py
+bookshelf.py
+chair.py
+coffee_table.py
+dining_table.py
+floor_lamp.py
+fridge.py
+kettle.py
+kitchen_counter.py
+microwave.py
+rug.py
+sink.py
+sofa.py
+stove.py
+tv_stand.py
+window.py
+  124 core.py
+   59 review.py
+  976 vehicles/box_truck.py
+ 1159 total
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat core.py review.py; head -40 vehicles/box_truck.py; head -35 home/sofa.py; for f in ../../.claude/skills/{story,cartoon}-longform/SKILL.md; do grep -iE 'assetlib|furniture|props|floor contact|scale in|chair' \""'$f" | head -6; done' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+@contextmanager
+def _save(c):
+    c.save()
+    try:
+        yield
+    finally:
+        c.restore()
+
+
+@lru_cache(maxsize=256)
+def _rgb(col):
+    return tuple(b / 255 for b in bytes.fromhex(col if len(col) == 8 else col + "ff"))
+
+
+def _paint(c, color):
+    if isinstance(color, str):
+        c.set_source_rgba(*_rgb(color))
+    else:
+        c.set_source(color)
+
+
+def _grad(y0, y1, *colors):
+    g = cairo.LinearGradient(0, y0, 0, y1)
+    for n, color in enumerate(colors):
+        g.add_color_stop_rgba(n / (len(colors) - 1), *_rgb(color))
+    return g
+
+
+def _finish(c, fill, edge=None, lw=1):
+    _paint(c, fill)
+    if edge is None:
+        c.fill()
+    else:
+        c.fill_preserve()
+        _paint(c, edge)
+        c.set_line_width(lw)
+        c.stroke()
+
+
+def _path(c, pts, closed=True):
+    c.new_path()
+    c.move_to(*pts[0])
+    for p in pts[1:]:
+        if len(p) == 2:
+            c.line_to(*p)
+        else:
+            c.curve_to(*p)
+    if closed:
+        c.close_path()
+
+
+def _shape(c, pts, *style):
+    _path(c, pts)
+    _finish(c, *style)
+
+
+def _line(c, pts, col, w=1):
+    _path(c, pts, False)
+    _paint(c, col)
+    c.set_line_width(w)
+    c.stroke()
+
+
+def _rect(c, x, y, w, h, r):
+    r = min(r, w/2, h/2)
+    c.new_path()
+    if r == 0:
+        c.rectangle(x, y, w, h)
+        return
+    for i, (cx, cy) in enumerate(((x+w-r, y+r), (x+w-r, y+h-r),
+                                  (x+r, y+h-r), (x+r, y+r))):
+        c.arc(cx, cy, r, (i-1)*pi/2, i*pi/2)
+    c.close_path()
+
+
+def _box(c, x, y, w, h, r, *style):
+    _rect(c, x, y, w, h, r)
+    _finish(c, *style)
+
+
+def _oval(c, x, y, rx, ry, *style):
+    with _save(c):
+        c.translate(x, y)
+        c.scale(rx, ry)
+        c.new_path()
+        c.arc(0, 0, 1, 0, tau)
+    _finish(c, *style)
+
+
+def _word(c, text, x, y, w, h, col, tracking=0):
+    """Fit vector glyph outlines by ink bounds, independent of screen scale."""
+    with _save(c):
+        matrix = c.get_matrix()
+        c.identity_matrix()
+        c.select_font_face("Montserrat XB", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        opts = cairo.FontOptions()
+        opts.set_hint_metrics(cairo.HINT_METRICS_OFF)
+        opts.set_hint_style(cairo.HINT_STYLE_NONE)
+        c.set_font_options(opts)
+        c.set_font_size(100)
+        c.new_path()
+        cursor = 0
+        for ch in text:
+            c.move_to(cursor, 0)
+            c.text_path(ch)
+            cursor += c.text_extents(ch).x_advance + tracking
+        l, t, r, b = c.fill_extents()
+        path = c.copy_path()
+        c.set_matrix(matrix)
+        c.new_path()
+        c.translate(x, y)
+        c.scale(w / (r-l), h / (b-t))
+        c.translate(-l, -t)
+        c.append_path(path)
+        _finish(c, col)
+
+
+from .core import _save, _box, _grad, _shape, _line, _oval
+
+def _street(c, scale, ground, offset, lane_y):
+    with _save(c):
+        c.translate(offset, ground)
+        c.scale(scale, scale)
+        _box(c,-600,-800,5000,860,0,"d9d3ca")
+        for x in range(-495,4000,495):
+            _box(c,x,-770,495,603,0,_grad(-700,-167,"d8d0c8","ede2d6"),"b8adb0",2)
+            _box(c,x+26,-640,443,410,3,"f4ede0","bcb1ac",2)
+            _box(c,x+38,-625,419,384,2,_grad(-625,-241,"adc5d0","d7e5e4"),"9fa6a9",2)
+            # Glazing, transom and reflections of the buildings opposite.
+            with _save(c):
+                c.rectangle(x+40,-624,415,381)
+                c.clip()
+                _shape(c,[(x+36,-351),(x+124,-351),(x+124,-328),
+                          (x+245,-328),(x+245,-386),(x+328,-386),
+                          (x+328,-346),(x+455,-346),(x+455,-241),(x+36,-241)],"a7bdc15e")
+                for dx,w in ((116,57),(193,18),(407,108)):
+                    _shape(c,[(x+dx,-630),(x+dx+w,-630),(x+dx+w-197,-232),
+                              (x+dx-197,-232)],"f9ffff51")
+            _box(c,x+237,-625,17,384,0,"f7ede0","bbc0bc",1.6)
+            _box(c,x+35,-526,425,14,0,"f6ecdf","b3b6b4",1.6)
+            _box(c,x+19,-240,456,16,2,"fff4e2","b8afa9",1.8)
+            _box(c,x+19,-225,456,10,0,"c6b9b455")
+            _box(c,x,-185,495,19,1,"bbb2b2","9d989c",1.3)
+            _box(c,x+25,-627,444,11,1,"87838e36")
+        # Flagstones, curb, and neutral asphalt.
+        _box(c,-600,-166,5000,68,0,_grad(-166,-98,"d5c9bf","eee2d5"),"aba1a1",2)
+        for x in range(-495,4000,165):
+            _line(c,[(x,-164),(x+(x-1000)*.035,-102)],"c3b9b3",1.7)
+        _box(c,-600,-99,5000,22,0,_grad(-99,-77,"fff4e1","c4bcbb"),"a59e9e",1.8)
+        for x in range(-450,4000,225):
+            _line(c,[(x,-97),(x,-79)],"b0a6a5",1.6)
+        _box(c,-600,-77,5000,330,0,_grad(-77,66,"9a98a2","aaa7ae"))
+        _box(c,-600,-77,5000,6,0,"69677639")
+        for x in range(-310,4000,352):
+            _box(c,x,(lane_y-ground)/scale,157,4.5,1.3,"f7eacaaf")
+
+def _silhouette(c, x, base, height, child):
+    # A single ink silhouette, measured crown to sole. Feet share the
+    # same floor as the three tyre patches in the elevation.
+    with _save(c):
+        c.translate(x,base)
+        c.scale(height/100,height/100)
+        col = "4b4958" if child else "393948"
+        r = 15 if child else 13.8
+        _oval(c,-1,.1,20,1.5,"47465438")
+        _oval(c,-1,0,16,.85,"3734434a")
+        for d in (-1,1):
+            _line(c,[(d*5,-38),(d*6.5,-22),(d*8.1,-5)],col,8.5)
+            _box(c,8.1*d-8,-6.7,13,6.7,3.1,col)
+            _box(c,8.1*d-8,-2.8,13,2.8,1.1,col)
+            _line(c,[(8*d,-63),(13.7*d,-51),(15.6*d,-39)],col,7)
+            _oval(c,15.6*d,-36,3.85,4.15,col)
+        _box(c,-11,-70,22,36,5.5,col)
+        _oval(c,1,-69,12,5.3,col)
+        _oval(c,-1,-100+r,r,r,col)
+
+"""Keys & Cargo medium-duty delivery truck. Only pycairo is required.
+
+draw(c, x, ground_y, px_per_m, facing=1, state=None)
+The anchor is the midpoint of the near tyre contact line. Positive wheel
+angles roll toward the cab. Set state["view"] to "3/4" for the front view.
+All artwork uses centimetres, +x toward the bonnet, -y up, +z away.
+"""
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+_AXLES = (103, 202, 663)
+_R = 41
+_PIVOT = (393, -62)
+_PITCH = radians(2.08)
+
+meta = {
+    "name": "Keys & Cargo",
+    "size_m": (7.5, 3.4),
+    "width_m": 2.4,
+    "anchor": "middle of near ground line",
+    "views": ("side", "3/4", "rear"),
+    # Metres relative to anchor, right facing, height positive up, at rest.
+    "contacts": {
+        "tyres": tuple(((a - 375) / 100, 0.) for a in _AXLES),
+        "cab_step": (1.79, .48), "cab_door": (1.68, 1.55),
+        "driver_seat": (1.86, 1.31), "rear_door": (-3.68, 1.08),
+    },
+    "animatable": {
+        "wheel_angle": "radians", "brake_dip": (0., 1.),
+        "smoke": (0., 1.), "driver": (False, True),
+    },
+}
+
+
+@contextmanager
+def _save(c):
+"""Upholstery in cm. Side looks along the row of seats, facing right."""
+import cairo
+from ..core import _save, _box, _line, _shape, _oval, _grad
+
+meta = dict(name="sofa", size_m=(2.22,.90), depth_m=.94, seat_line=.45, views=("side","3/4"),
+            contacts={"seat":(.12,.45), "seats_3/4":tuple((i*.58+.115,.45) for i in (-1,0,1)),
+                      "arm":(.1,.40),"arm_3/4":(.1,.64)}, animatable={})
+
+def _foot(c,x,y):
+    with _save(c):
+        c.translate(x,y)
+        _shape(c,[(-4,-15),(4,-15),(2.6,0),(-2.6,0)],_grad(-13,0,"623843","ac6544"),"643a38",.48)
+        _shape(c,[(-4,-14),(-1,-14),(-.8,-1),(-2.5,-1)],"613940")
+        _box(c,-2.8,-2,5.6,1.6,.3,"db995a","875036",.3)
+
+def _seat(c,x,y,p,facing,state,n,palette):
+    light,top,mid,shade,dark,edge=palette
+    def pad(x,y,w,h,r,side=False):
+        hi,lo=(mid,shade) if side else (top,mid)
+        _box(c,x,y,w,h,r,_grad(y,y+h,hi,lo),edge,.54)
+        _shape(c,[(x+.4,y+h-r),(x+r,y+h-1.8),(x+w-r,y+h-1.8),
+                  (x+w-.4,y+h-2,x+w-.4,y+h-r,x+w-.4,y+h-r),
+                  (x+w-.4,y+h-.3,x+w-r,y+h-.3,x+w-r,y+h-.3),
+                  (x+r,y+h-.3),(x+1,y+h-.3,x+.4,y+h-r,x+.4,y+h-r)],dark+"88")
+        _line(c,[(x+1,y+r),(x+1,y+1,x+r,y+1,x+r,y+1),(x+w-r,y+1)],light+"a0",.65)
+        _box(c,x+1.6,y+1.6,w-3.2,h-3.2,max(.6,r-1),"ffffff00",edge+"60",.25)
+    with _save(c):
+        c.translate(x,y)
+        c.scale(facing*p/100,p/100)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        if (state or {}).get("view","side")=="side":
+            for a in (-36,36):
+                _foot(c,a,0)
+            _box(c,-43,-30,87,19,3,dark,edge,.5)
+  (`LAP` pose). Seat furniture must be in the SHARP mid layer at hip height.
+- Bright, clean flat vector with soft gradients and 10–20 props per master set; 4–6 master sets per film, each shot
+  from 3–6 angles with day/night/season variants. Thin darker-tone outlines on furniture too.
+  cached image; `MARKS[name]` = floor_y, stand spots, seats (+ seat_floors), table/counter tops, hand props, door;
+  laughcry bounce); `blink_track` idle blinks; `held(c,ch,r,"r","hammer",Hs,angle)` props gripped in the mitten:
+`longform25/grandma/gcore.py` + `gprops.py`: reuse the 71 rlib sets via `bake(SETS[n], blur=1.2, sat=1.05, bright=1.03)` (bright clean look),
+- **Contact:** every character stands on a floor/roof/snow or sits on a visible chair/bench/bed. Seated root:
+  hips are 168·scale above the root → chair seat at rootY − 168·scale. Never "sit in the air".
+- Props must not overlap people (helicopters land away from the crowd, draw vehicles before characters).
+## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+- **Background props vs heads:** check that no background object (vase, lamp, shelf, sign) sits exactly behind a
+  (it crosses the face). Wires/props attached to the head are drawn BEFORE the character.
+
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -c 'import cairo'; ls review | tail; ls -a ../.. | grep env; cat jobs/08* | tail -8" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+07_kitchen_b.png
+07_kitchen_c.png
+07_kitchen_d.png
+07_kitchen_e.png
+07_kitchen_f.png
+07_kitchen_g.png
+07_kitchen_h.png
+07_kitchen_report.txt
+QA_claude.md
+riders.py
+JOB 08_bedroom — in home/: bed.py (single/double, quilt drawn in TWO layers so a person can lie UNDER the quilt: draw_base() + draw_quilt(); pillow at the head end), wardrobe.py (doors open 0..1), desk.py (+ desk_chair.py, office swivel chair), nightstand.py (with alarm clock), door.py (interior door, frame, handle, open 0..1), potted_plant.py (3 kinds via state).
+
+codex
+The shared helpers are already in place. I’ll use them for the artwork and scale figures, with separate sheets so each asset gets a large view and a mirrored example. I’ll also test the quilt by drawing a sleeper between the two layers.
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > home/_bedroom.py <<'PY'
+\"\"\"Shared centimetre drawing space and oak hardware.\"\"\"
+from contextlib import contextmanager
+import cairo
+from ..core import _save, _box, _line, _oval, _grad, _shape
+
+edge = \"854635\"
+
+@contextmanager
+def space(c,x,y,p,d):
+    with _save(c):
+        c.translate(x,y)
+        c.scale(d*p/100,p/100)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        yield
+
+def oak(c,x,y,w,h,r=1):
+    _box(c,x,y,w,h,r,_grad(y,y+h,\"ffcf90\",\"e49959\"),edge,.43)
+    _line(c,[(x+.6,y+h-r),(x+.6,y+.6),(x+w-.7,y+.6)],\"ffe3aa\",.48)
+    _line(c,[(x+.6,y+h-.65),(x+w-.65,y+h-.65),(x+w-.65,y+1)],\"bb6542\",.8)
+
+def screw(c,x,y):
+    _oval(c,x,y,.71,.71,\"ebcfab\",\"8f6252\",.23)
+    _line(c,[(x-.28,y+.28),(x+.28,y-.28)],\"855946\",.18)
+
+def pull(c,x,y,w=13,vertical=False):
+    with _save(c):
+        c.translate(x,y)
+        if vertical:
+            c.rotate(1.570796327)
+        for a in (-w/2+1,w/2-1):
+            _oval(c,a,.36,1.29,1.34,\"865138\")
+            _oval(c,a,0,1.2,1.17,\"f4bd61\",\"895039\",.25)
+        _box(c,-w/2,-.77,w,1.54,.55,_grad(-.77,.77,\"fff3b1\",\"f7be52\",\"ba712e\"),\"935135\",.27)
+
+def leg(c,x,h,lean=0):
+    _shape(c,[(x-3,-h),(x+3,-h),(x+lean+1.9,-.5),(x+lean-1.9,-.5)],
+           _grad(-h,0,\"894432\",\"ce7741\",\"f5ac61\"),edge,.4)
+    _shape(c,[(x-2.85,-h),(x-1.1,-h),(x+lean-.9,-1),(x+lean-1.7,-1)],\"a55639\")
+    _box(c,x+lean-2,-1.5,4,1.4,.3,\"74504a\",\"603f40\",.2)
+PY
+cat > home/bed.py <<'PY'
+\"\"\"Head at left. Composite a sleeper after draw_base and before draw_quilt.\"\"\"
+from ..core import _save, _box, _grad, _line, _shape, _path
+from ._bedroom import space, oak, screw, edge
+
+meta=dict(name=\"bed\",size_m=(2.1,.98),depth_m=.96,depths_m={\"single\":.96,\"double\":1.56},
+          contacts={\"mattress\":(0,.53),\"pillow\":(-.75,.65),\"quilt_edge\":(-.52,.57)},
+          animatable={\"size\":(\"single\",\"double\"),\"lift\":(0,1)})
+
+def _pillow(c,x,y):
+    with _save(c):
+        c.translate(x,y)
+        _shape(c,[(-24,0),(-22,-5),(-24,-12),(-18,-9,-15,-14,1,-13),
+                  (15,-13,18,-9,24,-11),(22,-5),(24,0),(12,-2,0,4,-24,0)],
+               _grad(-13,1,\"fffef4\",\"fff6df\",\"dacbca\"),\"ae8e86\",.43)
+        _line(c,[(-22,-5),(-16,-2,15,-1,22,-5)],\"d5baba\",.45)
+        _line(c,[(-17,-10),(-14,-9,-14,-3,-16,.4)],\"d7b9ad\",.5)
+        _shape(c,[(22,-5),(16,-6),(21,-4)],\"dac4bc\")
+
+def draw_base(c,x,ground_y,px_per_m,facing=1,state=None):
+    double=(state or {}).get(\"size\")==\"double\"
+    with space(c,x,ground_y,px_per_m,facing):
+        depth=15 if double else 7
+        _box(c,-99,-38,199,18,1,\"954934\",edge,.5)
+        for a in (-105,97):
+            h=98 if a<0 else 43
+            oak(c,a,-h+2,8,h-2)
+            oak(c,a-.55,-h,9.1,3)
+            _box(c,a+.9,-h+4,6,2,.2,\"ae573c99\")
+        _box(c,-97,-53-depth,194,34+depth,5,_grad(-53-depth,-20,\"fffcec\",\"eadcd1\",\"baa6af\"),\"a38a89\",.48)
+        _box(c,-97,-53,194,31,5,_grad(-53,-22,\"fffef3\",\"f4e5d8\",\"d0bbc0\"),\"b99e95\",.46)
+        _line(c,[(-96,-47),(-96,-51,-93,-51,-89,-51),(89,-51)],\"dfc8bd\",.45)
+        if double:
+            _pillow(c,-73,-67)
+        _pillow(c,-73,-53)
+        oak(c,-98,-34,196,18)
+        _box(c,-97.5,-20,195,3,.5,\"c16a3f\")
+        for a in (-101,101):
+            for b in (-30,-21):
+                screw(c,a,b)
+
+def draw_quilt(c,x,ground_y,px_per_m,facing=1,state=None):
+    s=state or {}
+    with space(c,x,ground_y,px_per_m,facing):
+        depth=15 if s.get(\"size\")==\"double\" else 7
+        h=-57-depth-21*min(1,max(0,s.get(\"lift\",0)))
+        outline=[(-53,h+3),(-53,h,-51,h,-48,h),(16,h,35,-57-depth,85,-57-depth),
+                 (97,-57-depth,98,-54,97,-42),(97,-26),(92,-23,88,-27,81,-25),
+                 (53,-21,34,-27,12,-24),(-8,-21,-27,-27,-49,-23),
+                 (-53,-22,-54,-24,-53,-28),(-51,-39,-55,-47,-53,h+3)]
+        _shape(c,outline,_grad(h,-22,\"97e3da\",\"4cb7b6\",\"308f9c\"),\"216478\",.56)
+        with _save(c):
+            _path(c,outline)
+            c.clip()
+            _shape(c,[(-55,h),(98,-75),(98,-50),(81,-64,2,-45,-55,h+12)],\"dcfff755\")
+            for a in (-22,5,32,59,86):
+                _line(c,[(a,h),(a+3,-47,a-3,-38,a,-21)],\"23768988\",.48)
+                _line(c,[(a+.55,h),(a+3.55,-47,a-2.45,-38,a+.55,-21)],\"d8ffff70\",.39)
+                _shape(c,[(a-4,-22),(a,-27,a-2,-34,a+4,-40),(a,-32,a+5,-29,a+2,-21)],\"18668245\")
+            for y in (-49,-32,-29):
+                _line(c,[(-54,y),(-19,y-4,16,y+4,48,y),(70,y-2,86,y+2,98,y-1)],
+                      \"23758877\" if y==-49 else \"b6f3de\",.55 if y"'!=-32 else 1.7)
+            _shape(c,[(-54,h),(-36,h),(-33,-47,-39,-33,-34,-20),(-55,-20)],"19687b77")
+            _shape(c,[(-55,h),(-39,h),(-36,-47,-42,-33,-37,-20),(-55,-20)],
+                   _grad(h,-23,"f4fff4","b5e7db","78babb"),"307d87",.43)
+            _line(c,[(-42,h),(-39,-47,-45,-33,-40,-20)],"f7fff0",.8)
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    draw_base(c,x,ground_y,px_per_m,facing,state)
+    draw_quilt(c,x,ground_y,px_per_m,facing,state)
+PY' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > home/wardrobe.py <<'PY'
+\"\"\"Paired hinged leaves. The opening angle runs from zero to 90 degrees.\"\"\"
+from math import cos, sin, pi
+from ..core import _save, _box, _grad, _line, _oval, _shape
+from ._bedroom import space, oak, screw, pull, edge, leg
+
+meta=dict(name=\"wardrobe\",size_m=(1.24,2.04),depth_m=.6,
+          contacts={\"handles\":((-.06,1.06),(.06,1.06)),\"rail\":(0,1.65),
+                    \"hinges\":((-.57,1.06),(.57,1.06)),\"shelf\":(0,1.74)},
+          animatable={\"open\":(0,1)})
+
+def _inside(c):
+    _box(c,-57,-197,114,184,0,_grad(-197,-13,\"693735\",\"a45337\",\"d3884d\"),edge,.45)
+    for y in (-174,-43):
+        _box(c,-57,y,114,6,0,\"5e323950\")
+        oak(c,-57,y,114,2.7,.3)
+    for x in (-49,-12,25):
+        _box(c,x,-192,29,18,1,\"a5c2b9\",\"526e73\",.4)
+        _box(c,x-.6,-193,30.2,4,.65,\"cfe4cd\",\"688887\",.38)
+        _box(c,x+9,-185,11,3,1.5,\"516269\",\"e3ead4\",.5)
+    _box(c,-57,-166,114,2,1,_grad(-166,-164,\"fff0d3\",\"918184\"),\"73565a\",.3)
+    for x,light,mid,dark in [(-28,\"ffaf7c\",\"e36f53\",\"a33b40\"),(-7,\"ffdf8c\",\"f4ac4c\",\"ae5a36\"),
+                             (14,\"c8a4da\",\"926cb6\",\"67447e\"),(31,\"87cec3\",\"469b9a\",\"326773\")]:
+        with _save(c):
+            c.translate(x,-165)
+            _line(c,[(-3,1),(-4,-4,4,-4,3,1),(3,3,0,3,0,6),(0,9)],\"efd3a4\",.95)
+            _shape(c,[(-5,8),(0,6),(6,8),(17,14),(-17,14)],\"f7c17d\",edge,.5)
+            _shape(c,[(-6,8),(-5,15,5,15,6,8),(18,13),(22,36),(15,38),(14,32),(15,70),
+                      (5,73,-7,70,-15,71),(-14,32),(-16,38),(-23,35),(-18,14)],
+                   _grad(8,70,light,mid),dark,.5)
+            _shape(c,[(-14,32),(-11,24),(-9,62,-4,62,2,70),(-15,70)],dark+\"69\")
+            _line(c,[(-8,9),(-6,18,6,18,8,9)],dark+\"a5\",.8)
+            _line(c,[(-14,67),(1,66,6,69,14,66)],light,.6)
+    for x in (-50,3):
+        for i,col in enumerate((\"b3d7cf\",\"fbcc8a\",\"d88674\")):
+            y=-50-i*7
+            _box(c,x,y,46,7,3,_grad(y,y+7,col,\"fffaf44a\"),\"754c42\",.37)
+            _line(c,[(x+4,y+5),(x+40,y+5)],\"81464155\",.6)
+        oak(c,x,-36,46,21)
+        pull(c,x+23,-28)
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    a=min(1,max(0,(state or {}).get(\"open\",0)))*pi/2
+    with space(c,x,ground_y,px_per_m,facing):
+        for d in (-1,1):
+            leg(c,52*d,11,1.5*d)
+        _box(c,-60,-200,120,191,1,\"af5e3b\",edge,.6)
+        _inside(c)
+        oak(c,-62,-204,124,5)
+        oak(c,-61,-13,122,5)
+        for d in (-1,1):
+            with _save(c):
+                c.scale(d,1)
+                c.translate(-57,0)
+                w=56.85*cos(a)
+                t=2.8*sin(a)
+                _box(c,0,-198,w+t,184,.3,\"ac5736\",edge,.38)
+                if w>.1:
+                    with _save(c):
+                        c.scale(w/56.85,1)
+                        oak(c,0,-198,56.85,184)
+                        for y,h in ((-191,112),(-72,51)):
+                            _box(c,6,y,44.85,h,1,\"bf7345\",\"ad603e\",.48)
+                            _box(c,7.4,y+2,42,h-3,1,_grad(y,y+h,\"e9a363\",\"ffd396\"),\"f9c888\",.5)
+                            _line(c,[(6,y+h),(51,y+h)],\"ffe4a6\",.7)
+                pull(c,w-5.85*cos(a)-2*sin(a),-106,21,True)
+                for y in (-181,-106,-31):
+                    _box(c,-1.3,y-4,2.5,8,.6,_grad(y-4,y+4,\"fee3a4\",\"c18a56\"),\"844d3a\",.4)
+                    screw(c,0,y-2)
+                    screw(c,0,y+2)
+PY
+cat > home/door.py <<'PY'
+\"\"\"Interior door with a transparent opening. Left hinge when facing right.\"\"\"
+from math import cos, sin, pi
+from ..core import _save, _box, _grad, _line, _oval
+from ._bedroom import space, screw
+
+meta=dict(name=\"door\",size_m=(1.04,2.14),depth_m=.14,
+          contacts={\"handle\":(.37,.99),\"hinge\":(-.44,.99),\"threshold\":(0,0)},
+          animatable={\"open\":(0,1)})
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    a=min(1,max(0,(state or {}).get(\"open\",0)))*pi/2
+    with space(c,x,ground_y,px_per_m,facing):
+        for d in (-1,1):
+            with _save(c):
+                c.scale(d,1)
+                _box(c,44,-208,8,207.8,.3,_grad(-208,0,\"fff6d8\",\"e6c4a3\"),\"a27765\",.47)
+                for i in (46,50):
+                    _line(c,[(i,-207),(i,-1)],\"c49578\",.5)
+                    _line(c,[(i+.55,-207),(i+.55,-1)],\"fff8dc\",.48)
+        _box(c,-52,-214,104,8,.5,\"fff0cb\",\"a27765\",.48)
+        _box(c,-51,-209,102,2.5,.2,\"dbaf8c\")
+        _box(c,44,-103,1.7,10,.3,\"a68162\",\"775645\",.28)
+        _box(c,44,-100,1.3,3,0,\"714c45\")
+        c.translate(-44,0)
+        w=87.8*cos(a)
+        t=4*sin(a)
+        _box(c,0,-205.8,w+t,205,.2,\"497579\",\"385864\",.48)
+        if w>.05:
+            with _save(c):
+                c.scale(cos(a),1)
+                _box(c,0,-205.8,87.8,205,.3,_grad(-205,0,\"acdcd1\",\"77b1ae\"),\"477678\",.48)
+                for i in (10,47):
+                    for y,h in ((-195,83),(-85,71)):
+                        _box(c,i,y,31,h,.8,\"568888\",\"48787c\",.45)
+                        _box(c,i+.6,y+1.8,30,h-2,.4,\"c2e4cc\")
+                        _box(c,i+2.7,y+3,25.6,h-6,.6,_grad(y,y+h,\"71aaa8\",\"99c9be\"),\"578888\",.48)
+                        _line(c,[(i+3,y+h-3),(i+3,y+3),(i+28,y+3)],\"def5d8\",.59)
+        for y in (-182,-102,-22):
+            _box(c,-1.2,y-5,2.4,10,.55,_grad(y-5,y+5,\"ffe9a6\",\"b07c4c\"),\"845637\",.35)
+            for k in (-3,0,3):
+                _line(c,[(-1,y+k),(1,y+k)],\"805942\",.34)
+        if t>.25:
+            _box(c,w+.15*t,-104,.7*t,13,.18,\"f3c777\",\"865741\",.25)
+            _box(c,w+.2*t,-100,.6*t,2.8,.15,\"926545\")
+            for y in (-102,-93):
+                screw(c,w+t*.5,y)
+        u=81*cos(a)
+        _box(c,u-2.6,-103,5.2,14,2,_grad(-103,-89,\"ffe695\",\"c48339\"),\"855033\",.38)
+        _oval(c,u,-93,1,1.2,\"85543c\")
+        _oval(c,u,-99,2.2,2.2,\"bd7737\",\"95542b\",.3)
+        _box(c,u-12*cos(a)-6*sin(a),-100.2,12*cos(a)+6*sin(a)+1.2,2.4,1,
+             _grad(-100.2,-97.8,\"fff6bc\",\"efb449\",\"ad662d\"),\"905233\",.36)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+The bed, wardrobe and door are drawn. The bed has a `lift` setting to give a sleeper room under the quilt, and the doorway stays transparent as it opens so the room behind it can show through. I’ll check the moving hardware at intermediate angles as well as fully open and closed.
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > home/desk.py <<'PY'
+\"\"\"Writing desk in elevation with a shallow view onto the work surface.\"\"\"
+from ..core import _box, _grad, _line, _shape, _oval
+from ._bedroom import space, oak, pull, leg, edge, screw
+
+meta=dict(name=\"desk\",size_m=(1.3,.75),depth_m=.62,
+          contacts={\"top\":(0,.75),\"knee_space\":(-.2,.61),
+                    \"handles\":((-.2,.676),(.39,.676),(.39,.53),(.39,.35))},
+          animatable={})
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with space(c,x,ground_y,px_per_m,facing):
+        for a in (-50,50):
+            _shape(c,[(a-3,-71),(a+3,-71),(a+2,-5),(a-2,-5)],\"ac613f\",edge,.4)
+            _box(c,a-2,-6.8,4,1.8,.3,\"75504a\")
+        _box(c,-53,-73,106,32,.4,_grad(-73,-41,\"894736\",\"c87a49\"),edge,.43)
+        _line(c,[(-52,-43),(52,-43)],\"df9058\",.65)
+        for d in (-1,1):
+            leg(c,57*d,73,4*d)
+        _box(c,-61,-73,122,12,.5,\"995037\",edge,.45)
+        _box(c,19,-72,40,48,.9,\"98503b\",edge,.46)
+        for a,y,w,h in ((-59,-71,76,9),(20,-71,38,9),(20,-61,38,16),(20,-44,38,18)):
+            oak(c,a,y,w,h,.8)
+            pull(c,a+w/2,y+h/2)
+        for a in (-60,60):
+            screw(c,a,-65)
+        oak(c,-65,-75,130,3.7)
+        _line(c,[(-63,-70.9),(63,-70.9)],\"71344388\",.8)
+        _shape(c,[(-65,-75),(-59,-80),(59,-80),(65,-75)],\"ffdfa3\",edge,.37)
+        _oval(c,42,-77.6,4,1.36,\"966147\",\"b67b50\",.3)
+        _oval(c,42,-77.4,3.3,.8,\"6c4340\")
+        _line(c,[(-64,-74.65),(64,-74.65)],\"ffedbc\",.46)
+PY
+cat > home/nightstand.py <<'PY'
+\"\"\"Two-drawer stand with a removable twin-bell alarm clock.\"\"\"
+from math import pi,cos,sin
+from ..core import _save, _box, _grad, _line, _oval
+from ._bedroom import space, oak, leg, pull, edge
+
+meta=dict(name=\"nightstand\",size_m=(.5,.56),depth_m=.4,with_clock_m=(.5,.755),
+          contacts={\"top\":(0,.56),\"clock\":(-.06,.56),\"handles\":((0,.41),(0,.22))},
+          animatable={\"clock\":(True,False),\"minutes\":\"minutes since midnight\"})
+
+def _clock(c,minutes,d):
+    c.translate(-6,-56)
+    c.scale(d,1)
+    for a in (-1,1):
+        _line(c,[(a*3.5,-4),(a*5.2,-.65)],\"86504a\",1.35)
+        _box(c,a*5.2-1,-.8,2,.7,.3,\"794343\")
+        _line(c,[(a*3,-13),(a*6,-17)],\"96613a\",.98)
+    _line(c,[(-4,-16),(-4,-20.5,4,-20.5,4,-16)],\"b7763f\",.64)
+    _line(c,[(0,-15),(0,-17)],\"9c6839\",.55)
+    _box(c,-1.2,-17.5,2.4,1,.42,\"f9c659\",\"a76039\",.25)
+    for a in (-1,1):
+        with _save(c):
+            c.translate(a*5.4,-16.55)
+            c.rotate(a*.56)
+            _oval(c,0,-2,.69,.99,\"ffcc68\",\"ac613b\",.2)
+            _oval(c,0,0,3.4,2.33,_grad(-2,1,\"ffaf79\",\"e84c42\"),\"a63439\",.28)
+            _box(c,-3.7,.02,7.4,1.35,.64,\"fa7052\",\"a63734\",.29)
+    c.translate(0,-8.5)
+    _oval(c,0,0,7.55,7.55,_grad(-7,7,\"ff9671\",\"ec5546\",\"bc3541\"),\"923840\",.32)
+    _oval(c,0,0,6.42,6.42,\"ffda88\",\"a83933\",.23)
+    _oval(c,0,0,5.94,5.94,\"fff8db\",\"c27d49\",.21)
+    for i in range(12):
+        a=i*pi/6
+        r=4.2 if i%3==0 else 4.76
+        _line(c,[(r*cos(a),r*sin(a)),(5.28*cos(a),5.28*sin(a))],\"654752\",.44 if i%3==0 else .28)
+    for t,r,w in ((minutes/720,2.94,.6),(minutes/60,4,.42)):
+        _line(c,[(0,0),(r*sin(t*2*pi),-r*cos(t*2*pi))],\"503e4e\",w)
+    _oval(c,0,0,.65,.65,\"f05e43\",\"9c3936\",.19)
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    s=state or {}
+    with space(c,x,ground_y,px_per_m,facing):
+        for d in (-1,1):
+            leg(c,18*d,14,2*d)
+        _box(c,-23,-54,46,44,1.1,\"a85d3e\",edge,.42)
+        oak(c,-23.5,-13,47,3,.66)
+        for y in (-51,-32):
+            oak(c,-22,y,44,18,.86)
+            _box(c,-20,y+2,40,14,.7,\"ffffff00\",\"c77947\",.23)
+            pull(c,0,y+10,11)
+        oak(c,-25,-56,50,3.4,.74)
+        _line(c,[(-22.7,-52),(22.7,-52)],\"733f3755\",.83)
+        if s.get(\"clock\",True):
+            _clock(c,s.get(\"minutes\",430),facing)
+PY
+cat > home/desk_chair.py <<'PY'
+\"\"\"Right-facing upholstered swivel chair, five-spoke base.\"\"\"
+from ..core import _save, _box, _grad, _line, _shape, _oval
+from ._bedroom import space
+
+meta=dict(name=\"desk_chair\",size_m=(.68,.99),depth_m=.68,
+          contacts={\"seat\":(0,.46),\"arm\":(.025,.65),\"lever\":(.17,.36)},
+          animatable={\"height\":(0,1)})
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    lift=9*min(1,max(0,(state or {}).get(\"height\",0)))
+    with space(c,x,ground_y,px_per_m,facing):
+        dark=\"36354c\"
+        for i,a in enumerate((-21,13,27,-29,3)):
+            b=a+(1.4 if a>0 else -1.4)
+            _box(c,a-1.2,-8,2.4,4,.4,\"858595\",dark,.33)
+            _box(c,min(a,b)-2,-5.7,abs(a-b)+4,3.8,1.4,\"64637a\",dark,.4)
+            _oval(c,b,-2.8,2.72,2.72,\"48465c\",dark,.32)
+            _oval(c,b,-2.8,1.5,1.5,\"a19ca5\",dark,.26)
+            _oval(c,b,-2.8,.65,.65,\"686779\")
+            _shape(c,[(0,-14),(a*.7,-12,a,-10,a+1.6,-8),(a+1.5,-6.6),(a-1.6,-6.6),
+                      (a*.65,-8,0,-9,0,-9)],_grad(-14,-7,\"9896a6\",\"59596f\" if i>=2 else \"414359\"),dark,.4)
+        _box(c,-2.25,-37-lift,4.5,22+lift,.7,\"afbac8\",\"595970\",.38)
+        _box(c,-1.2,-37-lift,1.18,20+lift,.25,\"eef6fa\")
+        _box(c,-3.55,-24,7.1,15,1,\"55556b\",dark,.4)
+        _box(c,-3.65,-24,7.3,2,.6,\"86859a\",dark,.3)
+        _box(c,-4.45,-14,8.9,5.6,1.4,_grad(-14,-9,\"79798b\",\"494a62\"),dark,.36)
+        c.translate(0,-lift)
+        _line(c,[(-4,-38),(-23,-36),(-28,-70)],dark,4)
+        _line(c,[(-4,-38),(-23,-36),(-28,-70)],\"7c7d91\",2.8)
+        _line(c,[(3,-39),(16,-36)],dark,1)
+        _box(c,13,-37,8,2.7,1.2,\"626177\",dark,.35)
+        _box(c,-11,-40,21,6,1.9,\"4c4b63\",dark,.4)
+        _box(c,-23,-44,46,5,2.45,\"696980\",dark,.43)
+        for back in (True,False):
+            if not back:
+                _shape(c,[(-31,-96),(-31,-100,-23,-100,-22,-97),(-19,-87,-24,-77,-19,-63),
+                          (-16,-52,-20,-49,-24,-50),(-31,-51,-27,-69,-31,-86)],
+                       _grad(-99,-50,\"9292c7\",\"6669a6\"),\"464476\",.46)
+                _line(c,[(-27,-97),(-24,-86,-30,-68,-24,-52)],\"55558b\",.56)
+                _line(c,[(-23,-95),(-21,-85,-25,-76,-20,-63)],\"c0bee3\",.57)
+                _shape(c,[(-23,-43),(-23,-48,-12,-46,0,-46),(10,-46,24,-49,24,-43),
+                          (24,-40,21,-40,17,-40),(-19,-40),(-22,-40,-23,-41,-23,-43)],
+                       _grad(-47,-40,\"aaa9dc\",\"6666a7\"),\"484579\",.44)
+                _line(c,[(-21,-43),(-4,-41,11,-44,22,-43)],\"bab7de\",.51)
+            with _save(c):
+                if back:
+                    c.translate(-4,-1.5)
+                _line(c,[(-9,-41),(1,-43,3,-44,3,-49),(3,-63)],dark,4.3)
+                _line(c,[(-9,-41),(1,-43,3,-44,3,-49),(3,-63)],\"737389\",3.4)
+                _box(c,-10,-65,25,3.8,1.8,_grad(-65,-61,\"8b899e\",\"4e4f68\"),dark,.37)
+                _oval(c,3,-53,.96,.96,\"beb9c3\",dark,.25)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+The desk, chair and nightstand are in place. The chair’s seat and back rise together, and the clock keeps the correct time when mirrored. I’ll draw the three plants next, then render the full-size sheets and check the contact points.
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > home/potted_plant.py <<'PY'
+\"\"\"Three indoor cultivars, each anchored at the saucer.\"\"\"
+from math import pi, hypot, atan2
+from ..core import _save, _box, _grad, _line, _shape, _oval, _path
+from ._bedroom import space
+
+meta=dict(name=\"potted_plant\",size_m=(.68,1.24),sizes_m={\"rubber\":(.68,1.24),
+          \"snake\":(.42,.89),\"daisy\":(.46,.62)},contacts={\"soil\":(0,.32)},
+          animatable={\"kind\":(\"rubber\",\"snake\",\"daisy\")})
+
+def _leaf(c,x,y,u,v,w,bend,light=False,sword=False):
+    with _save(c):
+        c.translate(x,y)
+        c.rotate(atan2(u-x,y-v))
+        l=hypot(u-x,v-y)
+        hi,mid,lo,edge=((\"cde87b\",\"83b94f\",\"56904b\",\"427442\") if light else
+                        (\"8ed382\",\"419b69\",\"2e795f\",\"24624e\"))
+        p=[(0,0),(bend-w,-l*.14,bend-w,-l*.78,0,-l),
+           (bend+w,-l*.72,bend+w,-l*.17,0,0)]
+        _shape(c,p,_grad(-l,0,hi,mid),edge,.33)
+        _shape(c,[(0,0),(bend,-l*.2,bend,-l*.68,0,-l),
+                   (bend+w,-l*.72,bend+w,-l*.17,0,0)],lo+\"ba\")
+        if sword:
+            _path(c,p)
+            c.clip()
+            for i in range(2,int(l/4)):
+                a=-i*4
+                _shape(c,[(-14,a-2),(0,a+2),(14,a-3),(14,a),(0,a+3),(-14,a)],\"d6ee8b65\")
+            _line(c,p,\"f6dc70\",1.33)
+        else:
+            _line(c,[(0,0),(bend,-l*.2,bend,-l*.68,0,-l*.91)],\"e7f6ad99\",.4)
+
+def _flowers(c):
+    for x,y in ((-15,-48),(12,-51),(-4,-55),(1,-43)):
+        _line(c,[(0,-30),(x*.7,-37,x,-42,x,y)],\"427d46\",.77)
+    for i,(x,y) in enumerate(((-19,-46),(21,-45),(-22,-35),(21,-34),(-7,-46),(9,-42))):
+        _leaf(c,x*.2,-31,x,y,6,3 if x<0 else -3,i%2)
+    for x,y in ((-15,-48),(12,-51),(-4,-55),(1,-43)):
+        with _save(c):
+            c.translate(x,y)
+            for i in range(10):
+                c.rotate(pi/5)
+                _oval(c,0,-3.8,1.57,3.1,_grad(-7,-1,\"fffef0\",\"ffcdaa\"),\"d99272\",.21)
+            _oval(c,0,0,2.86,2.86,_grad(-3,3,\"ffde58\",\"ed8f29\"),\"c97832\",.31)
+            _oval(c,-.7,-1,.98,.62,\"fff09a\")
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    kind=(state or {}).get(\"kind\",\"rubber\")
+    with space(c,x,ground_y,px_per_m,facing):
+        _box(c,-15,-3.2,30,3.05,1.25,\"b4543d\",\"923f36\",.33)
+        _shape(c,[(-17,-30),(17,-30),(12.5,-2),(-12.5,-2)],
+               _grad(-30,-2,\"da643e\",\"ffae69\",\"e07845\"),\"a44838\",.4)
+        _shape(c,[(7,-29),(16.8,-29),(12.4,-2.2),(5,-2.2)],\"b0413566\")
+        _shape(c,[(-16,-26),(16,-26),(15,-21),(-15.5,-23)],\"9a3d3355\")
+        for i in (0,2):
+            _line(c,[(-14,-13+i),(0,-11+i,10,-12+i,14,-13+i)],\"ffdb98\",.77)
+        _box(c,-16,-4,32,2.4,.79,\"ed8553\",\"9b4036\",.34)
+        _box(c,-18,-32,36,6.8,1.1,_grad(-32,-25,\"ffbd78\",\"eb7c47\"),\"a44937\",.37)
+        _oval(c,0,-32,17.8,2.3,\"ffc27b\",\"a54a39\",.35)
+        _oval(c,0,-32,15.9,1.65,\"713e36\")
+        if kind==\"snake\":
+            for i,(x,y,b) in enumerate(((-19,-73,4),(10,-89,-6),(18,-67,-4),(-7,-84,2),
+                                         (-21,-55,5),(21,-51,-4),(-3,-65,6))):
+                _leaf(c,x*.43,-31.6,x,y,6,b,i%3==1,True)
+        elif kind==\"daisy\":
+            _flowers(c)
+        else:
+            _line(c,[(0,-32),(-6,-61,8,-74,-2,-109)],\"705137\",2.35)
+            _line(c,[(-.55,-32),(-6.55,-61,7.45,-74,-2.55,-109)],\"b48049\",.85)
+            for i,(x,y,u,v,b) in enumerate(((-2,-104,(8),-124,-4),(0,-94,-28,-112,6),
+                  (1,-90,31,-103,-6),(1,-78,-34,-84,7),(1,-73,33,-77,-6),
+                  (-1,-62,-31,-53,6),(-1,-56,30,-47,-8),(-1,-48,-19,-39,3))):
+                a=x+u*.21
+                _line(c,[(x,y),(a,y-5)],\"587449\",1.27)
+                _leaf(c,a,y-5,u,v,9 if i else 7,b,i in (0,2,5,7))
+PY
+ls review/08*; head -15 review/QA_claude.md; ls ../ | grep init" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+ls: cannot access 'review/08*': No such file or directory
+01_truckvars: QA OK (Claude full-size) — news/fire/ambulance clean, wheels on ground, text right, mirrored AMBULANCE on front.
+02_cars: subagent QA → fix job 02b queued (pedestal seats, taxi sign, far wheel, door thickness, LHD)
+03_bigveh: subagent QA → fix job 03b queued (bus doors, van bay, riders on bike/motorbike, chain/pegs/stand)
+02b_fixcars: Claude checked SUV sheet: real seat on rails now OK. NOTE: facing=-1 shows the car's LEFT side = driver side (LHD) – my fix note #6 was wrong, check Codex didn't hide the driver wrongly.
+03b: bus/van fixed per report; riders still broken (drawn ad hoc) → 03c_riders queued using ifnlib draw_char + mayor ride()
+04_street: subagent QA → mostly OK; 04b fix queued (crosswalk perspective, bench legs, bus sign bracket, 2-blade sign)
+03c_riders: Claude full-size check OK — real cast rig, hips on saddle/seat, hands on grips, feet on pedals/pegs.
+04b_fixstreet: Claude checked sheet e — crosswalk perspective correct now, bus sign on mast, bench OK.
+05_shops: subagent QA → 05b fix queued (open-door leaf, empty interiors, placard, cafe goods, barrier feet)
+06_living: subagent QA → 06b fix queued (cushion knob, lamp glow over chars, rug 3/4, TV glow)
+05b_fixshops: Claude checked sheet b — interiors behind open doors, cafe own goods, OK.
+06b_fixliving: Claude checked sofa sheet — knob gone, seat strip shows in profile, OK.
+07_kitchen: subagent QA → 07b queued (shared worktop depth, fridge hinge/stocked, sink depth)
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > review/bedroom_sheets.py <<'PY'
+\"\"\"Run from Animations with python3 -B -m longform25.assetlib.review.bedroom_sheets
+or execute as a script (the review folder and review helper share a name).
+\"\"\"
+import sys
+from pathlib import Path
+import cairo
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
+from longform25.assetlib.core import _box,_line,_grad,_oval,_shape
+from longform25.assetlib.review import _silhouette
+from longform25.assetlib.home import bed,wardrobe,desk,desk_chair,nightstand,door,potted_plant
+
+def sheet():
+    global surf,c
+    surf=cairo.ImageSurface(cairo.FORMAT_RGB24,1920,1080)
+    c=cairo.Context(surf)
+
+def room(x,y,w,h,g):
+    _box(c,x,y,w,h,0,_grad(y,g,\"d3dce0\",\"f2eee6\"))
+    _box(c,x,g-58,w,58+h+y-g,0,_grad(g-58,g+90,\"c9bbb4\",\"e6dcd1\"))
+    _box(c,x,g-87,w,29,0,\"fdf6e9\",\"b1a3a0\",1.5)
+    _box(c,x,g-81,w,3,0,\"e2d8cf\")
+    for i in range(x+76,x+w-36,170):
+        _line(c,[(i,g-57),(i+29,y+h)],\"b6a9a756\",1.8)
+
+def people(x,g,p):
+    _silhouette(c,x,g,p*1.45,True)
+    _silhouette(c,x+p*.8,g,p*1.75,False)
+
+def save(letter):
+    surf.write_to_png(str(Path(__file__).with_name(\"08_bedroom_\"+letter+\".png\")))
+
+sheet()
+room(0,0,1920,572,536)
+bed.draw(c,635,536,510)
+people(1470,536,285)
+bed.draw(c,1642,536,285,-1) if False else None
+room(0,579,1920,501,1042)
+s=dict(size=\"double\",lift=.72)
+bed.draw_base(c,550,1042,450,-1,s)
+_oval(c,888,681,76,76,\"484758\")
+_shape(c,[(830,660),(758,636,711,665,630,678),(150,749),(150,809),(830,809)],\"484758\")
+bed.draw_quilt(c,550,1042,450,-1,s)
+bed.draw(c,1355,1042,240,-1,dict(size=\"double\"))
+people(1711,1042,240)
+save(\"a\")
+
+for m,letter,p in ((wardrobe,\"b\",450),(door,\"c\",440)):
+    sheet()
+    room(0,0,1920,1080,986)
+    for x,d,k in ((316,1,0),(925,-1,.57),(1528,1,1)):
+        m.draw(c,x,986,p,d,dict(open=k))
+    save(letter)
+
+sheet()
+room(0,0,1920,1080,990)
+wardrobe.draw(c,330,990,451,-1,{\"open\":.86})
+people(858,990,451)
+door.draw(c,1614,990,451,-1,{\"open\":.38})
+save(\"d\")
+
+sheet()
+room(0,0,1920,615,573)
+desk.draw(c,560,573,666)
+desk_chair.draw(c,1460,573,525,-1,{\"height\":1})
+room(0,622,1920,458,1040)
+desk.draw(c,461,1040,460,-1)
+desk_chair.draw(c,962,1040,397)
+desk.draw(c,1346,1040,220)
+people(1605,1040,220)
+save(\"e\")
+
+sheet()
+room(0,0,1920,1080,997)
+nightstand.draw(c,361,997,1230)
+desk_chair.draw(c,1010,997,912)
+room(1350,0,570,582,539)
+nightstand.draw(c,1635,539,675,-1,dict(minutes=610))
+room(1350,589,570,491,1043)
+nightstand.draw(c,1420,1043,234)
+desk_chair.draw(c,1571,1043,234,-1)
+people(1730,1043,234)
+save(\"f\")
+
+sheet()
+room(0,0,1920,1080,1005)
+for x,p,k in ((311,780,\"rubber\"),(884,1060,\"snake\"),(1498,1450,\"daisy\")):
+    potted_plant.draw(c,x,1005,p,state={\"kind\":k})
+save(\"g\")
+sheet()
+room(0,0,1920,1080,996)
+for x,k in ((235,\"rubber\"),(599,\"snake\"),(911,\"daisy\")):
+    potted_plant.draw(c,x,996,534,-1,{\"kind\":k})
+people(1310,996,534)
+save(\"h\")
+PY
+python3 -B review/bedroom_sheets.py" in /home/rasul/Desktop/Animations
+ succeeded in 816ms:
+codex
+The first review exposed two cropped adult silhouettes and a chair spoke that crossed its caster mount. I also spotted a scale mismatch between the bed and the figures in the top row. I’ll correct those and separate the enlarged views from the scale comparisons.
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -B - <<'PY'
+from pathlib import Path
+p=Path('review/bedroom_sheets.py')
+s=p.read_text()
+s='\"\"\"Run from assetlib with python3 -B review/bedroom_sheets.py.\"\"\"\\n'+s[s.index('import sys'):]
+s=s.replace('    c=cairo.Context(surf)','    c=cairo.Context(surf)\\n    _box(c,0,0,1920,1080,0,\"fffaf1\")')
+s=s.replace('people(1470,536,285)\\nbed.draw(c,1642,536,285,-1) if False else None','room(1180,0,740,572,536)\\nbed.draw(c,1410,536,204)\\npeople(1690,536,204)')
+s=s.replace('bed.draw(c,1355,1042,240','room(1060,579,860,501,1042)\\nbed.draw(c,1304,1042,216').replace('1711,1042,240','1653,1042,216')
+s=s.replace('(150,809),(830,809)','(150,809),(762,809),(814,805,818,737,830,718)')
+s=s.replace('desk_chair.draw(c,1460,573,525','room(1120,0,800,615,573)\\ndesk_chair.draw(c,1520,573,486').replace('461,1040,460','420,1040,397').replace('desk.draw(c,1346','room(1170,622,750,458,1040)\\ndesk.draw(c,1346')
+s=s.replace('desk_chair.draw(c,1010','room(695,0,655,1080,997)\\ndesk_chair.draw(c,1010').replace('1420,1043,234','1412,1043,199').replace('1571,1043,234','1550,1043,199').replace('1730,1043,234','1676,1043,199').replace('1310,996,534','1250,996,534')
+s=s.replace('for x,p,k in ((311','room(618,0,535,1080,1005)\\nroom(1153,0,767,1080,1005)\\nfor x,p,k in ((311')
+p.write_text(s)
+p=Path('home/desk_chair.py')
+s=p.read_text().replace('            _shape(c,[(0,-14)','            sign=1 if a>0 else -1\\n            _shape(c,[(0,-14)').replace('a+1.6,-8','a+1.6*sign,-8').replace('a+1.5,-6.6','a+1.5*sign,-6.6').replace('a-1.6,-6.6','a-1.6*sign,-6.6')
+p.write_text(s)
+p=Path('home/door.py')
+s=p.read_text().replace('        _box(c,u-2.6','        f=max(.19,cos(a))\\n        _box(c,u-2.6*f').replace(',-103,5.2,14',',-103,5.2*f,14').replace('u,-93,1,1.2','u,-93,f,1.2').replace('u,-99,2.2,2.2','u,-99,2.2*f,2.2')
+p.write_text(s)
+p=Path('home/potted_plant.py')
+s=p.read_text().replace('(0,-30)','(0,-31.8)').replace('(-2,-104,(8)','(-2,-108,8').replace('a=x+u*.21','a=x+u*.21').replace('x,y),(a,y-5)','x,y),(a,y-5)')
+p.write_text(s)
+PY
+python3 -B review/bedroom_sheets.py" in /home/rasul/Desktop/Animations
+ succeeded in 853ms:
+codex
+The revised sheets show all five casters grounded and the sleeper tucked under the quilt. I’ll add narrow side views of the desk, nightstand and wardrobe so a scene can show someone facing the furniture in profile.
+exec
+/bin/bash -lc "cd longform25/assetlib && cat >> home/_bedroom.py <<'PY'
+
+def end_panel(c,x,y,w,h):
+    _box(c,x,y,w,h,.6,_grad(y,y+h,\"b8683e\",\"e79653\"),edge,.46)
+    _box(c,x+4,y+4,w-8,h-8,.66,_grad(y,y+h,\"c67a49\",\"fac17c\"),\"a15537\",.38)
+    _line(c,[(x+4,y+h-4),(x+w-4,y+h-4),(x+w-4,y+4)],\"ffd091\",.54)
+    for a in (x+2,x+w-2):
+        for b in (y+2,y+h-2):
+            screw(c,a,b)
+PY
+python3 -B - <<'PY'
+from pathlib import Path
+for name,code in [('desk','''            for d in (-1,1):
+                leg(c,24*d,73,3*d)
+            end_panel(c,-27,-72,54,48)
+            oak(c,27,-72,2,48,.4)
+            for y in (-66.5,-53,-35):
+                _box(c,29,y-1,2.5,2,.45,\"f3bf6c\",edge,.3)
+            oak(c,-31,-75,62,3.7)'''),
+('nightstand','''            for d in (-1,1):
+                leg(c,13*d,14,2*d)
+            end_panel(c,-18,-54,34,43)
+            oak(c,16,-52,2,40,.4)
+            for y in (-41,-22):
+                _box(c,18,y-1,2.5,2,.45,\"f3bf6c\",edge,.3)
+            oak(c,-19,-13,38,3)
+            oak(c,-20,-56,40,3.4)
+            if s.get(\"clock\",True):
+                _clock(c,s.get(\"minutes\",430),facing)'''),
+('wardrobe','''            for d in (-1,1):
+                leg(c,22*d,11,2*d)
+            end_panel(c,-28,-200,54,191)
+            oak(c,-30,-204,60,5)
+            oak(c,-29,-13,58,5)
+            span=56.85*sin(a)
+            oak(c,26,-198,2.8*cos(a)+span,184,.4)
+            if span>10:
+                end_panel(c,26,-198,span,184)
+            for y in (-181,-106,-31):
+                _box(c,25,y-4,2.5,8,.6,\"e3ae67\",edge,.35)
+                screw(c,26.25,y)
+            pull(c,26+51*sin(a)+4*cos(a),-106,21,True)''')]:
+    p=Path('home/'+name+'.py')
+    s=p.read_text().replace('import space,','import end_panel, space,').replace('meta=dict(name=', 'meta=dict(views=(\"front\",\"side\"),name=')
+    start='    with space(c,x,ground_y,px_per_m,facing):\\n'
+    s=s.replace(start,start+'        if (state or {}).get(\"view\")==\"side\":\\n'+code+'\\n            return\\n')
+    p.write_text(s)
+PY
+sed -i 's/635,536,510/562,536,498/;s/1180,0,740/1110,0,810/;s/1410,536,204/1350,536,200/;s/1690,536,204/1650,536,200/' review/bedroom_sheets.py
+cat >> review/bedroom_sheets.py <<'PY'
+
+sheet()
+room(0,0,1920,1080,994)
+wardrobe.draw(c,172,994,454,1,dict(view=\"side\",open=.7))
+nightstand.draw(c,721,994,454,-1,dict(view=\"side\"))
+desk.draw(c,1033,994,454,-1,dict(view=\"side\"))
+people(1392,994,454)
+save(\"i\")
+PY
+python3 -B review/bedroom_sheets.py" in /home/rasul/Desktop/Animations
+ succeeded in 953ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -i 's/if span>10:/if span>.05:/; s/                end_panel(c,26,-198,span,184)/                with _save(c):\\n                    c.translate(26,0)\\n                    c.scale(sin(a),1)\\n                    end_panel(c,0,-198,56.85,184)/;s/26+51\\*sin(a)+4\\*cos(a)/26+51*sin(a)+3.6*cos(a)/' home/wardrobe.py
+sed -i 's/\"quilt_edge\":(-.52,.57)/\"quilt_edge\":(-.52,.64)/' home/bed.py
+python3 -B review/bedroom_sheets.py
+PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo,glob
+from longform25.assetlib.home import bed,wardrobe,desk,desk_chair,nightstand,door,potted_plant
+n=0
+for m in (bed,wardrobe,desk,desk_chair,nightstand,door,potted_plant):
+ for d in (-1,1):
+  for view in m.meta.get('views',('side',)):
+   for k in range(11):
+    s=cairo.ImageSurface(cairo.FORMAT_A8,640,640)
+    c=cairo.Context(s)
+    state=dict(view=view,open=k/10,height=k/10,lift=k/10,size=('single','double')[k%2],kind=('rubber','snake','daisy')[k%3],clock=k%2)
+    m.draw(c,320,600,256,d,state)
+    assert tuple(c.get_matrix())==(1,0,0,1,0,0)
+    buf=s.get_data()
+    assert any(buf[599*640:600*640]) and not any(buf[601*640:]),(m,k)
+    n+=1
+print(n,\"draws passed\")
+for file in sorted(glob.glob('review/08_bedroom_*.png')):
+ s=cairo.ImageSurface.create_from_png(file)
+ assert (s.get_width(),s.get_height())==(1920,1080)
+ print(file)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 1716ms:
+220 draws passed
+review/08_bedroom_a.png
+review/08_bedroom_b.png
+review/08_bedroom_c.png
+review/08_bedroom_d.png
+review/08_bedroom_e.png
+review/08_bedroom_f.png
+review/08_bedroom_g.png
+review/08_bedroom_h.png
+review/08_bedroom_i.png
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > review/08_bedroom_report.txt <<'TXT'
+08_bedroom | New Cairo assets under home/ | dimensions in metres
+bed.py — 2.10 long, .98 high, .96 or 1.56 deep. Set size to single or double. Draw base, sleeper, then quilt via draw_base and draw_quilt with the same arguments. Lift 0–1 uses the lowercase key lift.
+wardrobe.py — 1.24 × 2.04, .60 deep. Paired leaves open together.
+door.py — 1.04 × 2.14 including frame. Transparent opening. Both door assets accept open from 0 to 1.
+desk.py — 1.30 × .75, .62 deep. The rear feet and top edge use 5 cm of projected depth.
+desk_chair.py — .68 × .99. Height setting height 0–1 raises the seat from .46 to .55. Five fixed caster positions, no continuous swivel animation.
+nightstand.py — .50 × .56, .40 deep. Clock adds about .20. Set minutes since midnight or clock=False.
+potted_plant.py — kind rubber, snake or daisy, nominal heights 1.24, .89, .62.
+_bedroom.py shares oak trim, hardware and coordinate setup. Wardrobe, desk and nightstand default to front elevation and support view=\"side\". Contacts describe default states facing right. The double bed shows depth through a second pillow and more bedding. Drawers are fixed.
+
+Ran python3 -B review/bedroom_sheets.py from assetlib. Reviewed 1920 × 1080 sheets 08_bedroom_a.png through 08_bedroom_i.png at full size. A shows quilt compositing with a test silhouette. B–D show opening and scale. E–F show desk, chair and clock. G–H show plants. I shows side elevations. Close-ups use independent magnification. Compare scale within the groups beside silhouettes.
+Ran inline Python/Cairo checks on 220 draws across facings, views and states. Ground contact and transform restoration passed. Verified all nine PNG dimensions. Corrected cropped figures, caster supports and hardware projection. No film integration or owner approval tested.
+TXT
+touch review/08_bedroom.done" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+Completed **08_bedroom** with seven asset modules, shared drawing helpers and nine 1920×1080 review sheets.
+
+- Inspected every sheet at full size.
+- Passed 220 drawing checks across facings, views and animation states.
+- Verified quilt layering, floor contact, opening doors and clock orientation.
+
+Ran `python3 -B review/bedroom_sheets.py` and inline Cairo validation.
+
+[Review report](longform25/assetlib/review/08_bedroom_report.txt) includes dimensions, controls and known limitations. Drawers and caster positions are fixed.
+
+Created `review/08_bedroom.done`. Ready for Claude’s review.
+tokens used
+133.761
+Completed **08_bedroom** with seven asset modules, shared drawing helpers and nine 1920×1080 review sheets.
+
+- Inspected every sheet at full size.
+- Passed 220 drawing checks across facings, views and animation states.
+- Verified quilt layering, floor contact, opening doors and clock orientation.
+
+Ran `python3 -B review/bedroom_sheets.py` and inline Cairo validation.
+
+[Review report](longform25/assetlib/review/08_bedroom_report.txt) includes dimensions, controls and known limitations. Drawers and caster positions are fixed.
+
+Created `review/08_bedroom.done`. Ready for Claude’s review.

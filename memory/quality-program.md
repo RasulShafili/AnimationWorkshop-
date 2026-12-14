@@ -16,3 +16,4 @@ sound before delivery. NO paid voice (no money) — improve free TTS instead. No
 State 2026-12-14: luck film done; next = vehicles batch (assetlib/SPEC.md), then image-gen background test. Steps in longform25/luck/NOTES.md "NEXT SESSION".
 
 2026-12-14: Codex gpt-6.3-astra (ultra) now works; FIRST APPROVED ASSET = box truck v1 (assetlib/vehicles/box_truck.py, registry assetlib/APPROVED.md). Owner: "mükəmməldir". Astra-ultra quality = the bar for the library; use `high` when weekly Codex limit is tight.
+2026-12-14: ~80 library assets built overnight+morning by Codex astra medium via assetlib/driver.sh (jobs/*.txt queue), each sheet QA'd by subagents + fix jobs; gallery assetlib/gallery.html; interact.py = cast↔asset helpers (seated pose still being fixed). Lesson: always render the same cast member standing next to a seated one — seated legs/torso errors are invisible otherwise.

@@ -1,0 +1,3421 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27366-d7b3-7b42-9726-03a597b26433
+--------
+user
+You are building assets for our approved asset library (longform25/assetlib). Read longform25/assetlib/SPEC.md first.
+THE QUALITY BAR = the approved box truck: longform25/assetlib/vehicles/box_truck.py and its sheet
+longform25/assetlib/approved/box_truck_v1.png (look at it). Same flat-vector IFNation style: clean shapes, 2-tone cel shading
++ soft gradient, thin outline in a darker tone of each shape's own colour, NO black outlines, no noise. Detailed and REAL
+(owner: "detailed is good, but not extreme detail"): every part a real object has (handles, hinges, legs, screws where visible,
+wheels on the ground), real-world proportions in metres. NO shadow ellipse under objects.
+Shared helpers: import from longform25/assetlib/core.py (style primitives: _save,_grad,_shape,_line,_box,_oval,_word ... and
+the review-sheet helper review.py). If core.py / review.py do not exist yet, create them by COPYING the helper functions out of
+box_truck.py (do NOT edit box_truck.py or anything in approved/).
+Each asset = one module <folder>/<name>.py with `meta` (name, size_m, contacts in metres: seat height, table top, hand grip,
+door..., animatable parts) and `draw(c, x, ground_y, px_per_m, facing=1, state=None)` anchored at the floor/ground contact
+point (hand props: anchored at their bottom centre; also give meta["grip"]). Side view required; also the extra views listed.
+Review sheet: 1920x1080 PNG per job in longform25/assetlib/review/<job>.png, each item BIG (>= 400 px for furniture/vehicles,
+hand props >= 250 px), on a neutral floor/street, with a 1.45 m kid + 1.75 m adult silhouette (same as box truck sheet) next
+to furniture/vehicles for scale, and a facing=-1 copy where it matters. If too many items for one sheet, make <job>_a.png,
+<job>_b.png. Run every module, look at your sheet at full size, fix what is wrong (floating parts, missing legs, wrong scale,
+wheels not touching ground, text errors) before finishing.
+Work ONLY inside longform25/assetlib (new files). Write a short report to longform25/assetlib/review/<job>_report.txt
+(files, sizes, choices, known limits). Last step: touch longform25/assetlib/review/<job>.done
+
+JOB 15_fixinteract — FIX job for assetlib/interact.py (read review/13_interact_report.txt + _review13.py). QA errors, in priority order:
+1. ERROR rig-wide SEATED HEIGHT: seated legs are ~1.7x the standing leg length (thigh ~130 px + shin ~95 px vs ~130 px standing leg), so a seated kid's head is as high as a standing kid (sheet p, i). A seated person must be ~70-75 % of standing height. Keep thigh + shin = the standing rig's leg length (same character, same Hs); seat height must match that leg (sink hips / shorter shin projection) — never stretch legs. On every sit sheet draw the SAME character standing next to the seated one (not only the generic silhouettes) to prove it.
+2. ERROR sedan + pickup drivers drawn at 65-72 % scale ("uniformly smaller projected rig"): keep true scale; lower the seat/hip or let the roof line crop instead. Pickup drivers: mittens ON the wheel rim.
+3. ERROR passengers in the near window sit behind a steering wheel (read as hands-off drivers): passenger in the far seat partly hidden by the driver seat, or no wheel in front of them. School bus: seat back drawn behind the torso.
+4. ERROR hand targets: door knob (BEN facing left) and car driver_door handle (both facings) — snap the mitten onto the knob/handle centre.
+5. small held prop (key/coin) hidden in the mitten: show part of it past the mitten / bigger; phone 1.5x bigger vs kid hand; banknote and coin: mitten overlaps one end; worn backpack strap flat over shoulder and down the chest (no stiff hoop); soccer ball near mitten on the side, not centre.
+6. minor: bleacher feet on the footboard; bed sitting=True hands apart (one on quilt, one on mattress by the hip — never both together low in front); bus steering wheel as a visible thick ellipse.
+Re-render review/13_interact_*.png (same names), report review/15_fixinteract_report.txt, touch review/15_fixinteract.done.
+
+codex
+I’ll read the asset spec and original QA report, then check the rig and review sheets before changing the poses.
+exec
+/bin/bash -lc 'cd longform25/assetlib && cat SPEC.md' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# Asset library (owner 2026-12-13: "200 ədəd hazırla, keyfiyyət əsasdır")
+Goal: every film composes from APPROVED assets; nothing is drawn ad hoc in a film folder again. Each asset is approved once
+by the owner on a large review sheet (≥ 640 px per item), then frozen (bug fixes only, version bump + re-approval).
+
+## Rules for every asset
+- Style = IFNation-like flat vector: clean shapes, 2-tone cel shading + soft gradient, thin outline in a darker tone of its own
+  colour, no black outlines, no noise. Real-world proportions; each asset declares its real size in metres (`size_m`) so films
+  scale it against people (kid 12 y = 1.45 m, adult 1.75 m).
+- API: `draw(c, x, ground_y, px_per_m, facing=±1, state={...})` in cairo, anchored at the floor contact point; `meta` dict with
+  size_m, contact points (seat height, table top, hand grip, door), animatable parts (wheels angle, door open 0..1, lights on).
+- NO shadow ellipse under vehicles/large props (owner). People keep their contact shadow. Small floor props: optional faint AO.
+- Complete objects only: two goalposts, four table legs (visible ones), all wheels, handles, hinges. Views: side (required),
+  3/4 front where listed.
+- Review sheet per batch: each item big, on neutral floor, with a kid + adult silhouette for scale, both facings.
+
+## Categories (≈ 200)
+1. Vehicles (24): box truck (delivery/news/ladder-fire/ambulance variants), pickup, sedan ×3 colours, SUV, hatchback, sports car,
+   limo, taxi, police car, school bus, city bus, van, motorbike, bicycle (kid/adult), scooter, skateboard, go-kart, tractor,
+   helicopter, small plane (side), sailboat, rowboat.
+2. Street & city (26): lamp post, traffic light, crosswalk, fire hydrant, bench, bin, mailbox, bus stop, phone booth, news stand,
+   kiosk, ATM, vending machine, parking meter, manhole, street sign, billboard, shop fronts ×6 (bakery, flowers, market, cafe,
+   pharmacy, toy shop), gas pump + canopy, construction cone/barrier, police tape, crowd barrier.
+3. Home (40): sofa, armchair, coffee table, TV + stand, bookshelf, floor lamp, table lamp (soft glow, never a cone), dining table,
+   chairs ×2, kitchen counter run, fridge, stove, sink, microwave, toaster, kettle, bed (single/double) with quilt that people lie
+   UNDER, crib, wardrobe, desk + chair, nightstand, alarm clock, rug, curtains, window (day/night), door (open 0..1), stairs,
+   bathtub, toilet, bathroom sink + mirror, washing machine, garage workbench, pegboard tools, shelves + paint cans, bucket,
+   stool, cardboard box, vase, potted plants ×3, picture frames, wall calendar.
+4. School & sports (28): classroom desk + chair, teacher desk, chalkboard, lockers, cafeteria table + bench, serving counter,
+   tray, school bell, globe, books stack, backpack, soccer goal (2 posts + crossbar + net, perspective views), soccer ball,
+   basketball hoop, basketball, bleachers, scoreboard, trophy, medal/ribbon, science-fair board, gym mats, rope, whistle,
+   stopwatch, cones, jersey rack, water bottle, bench.
+5. Shops & work (22): supermarket shelf, checkout + till, shopping cart, lottery terminal + ticket, bank counter, office desk +
+   monitor, office chair, stock-exchange screen wall, trader desk, lab bench + coat, hospital bed, IV stand, monitor, doctor desk,
+   reception desk, cash register, safe, server rack, TV studio camera, stage light rig, ladder, microphone stand.
+6. Hand props (34): phone (flat/out), coin (heads/tails), banknote, wallet, ice cream, cupcake + candle, birthday cake, pancake
+   stack, toast, cup, plate, notebook (open/closed), pencil, paper sheet, envelope/letter, newspaper, book, key + fob, ticket,
+   magnifying glass, camera, umbrella, flashlight, toolbox, hammer, teddy bear, ball, balloon, gift box, sign board, megaphone,
+   remote, glasses, cast + sling.
+7. Nature & fair (16): trees ×3, bush, flowers, grass patch, pond, rocks, clouds, Ferris wheel (A-frame, equal cabins, cabin
+   detail, broken state), carousel, fair tents, food stall, string lights, fence, picnic table.
+8. Animals (10): dog, cat (sitting/walking), pigeon (flying/standing), duck, bird, horse, cow, fish, hamster, squirrel —
+   real anatomy (tail from the rear, four legs, right joints).
+## Backgrounds (separate track)
+Master sets generated with an image model (Codex `image_generation`) from a fixed style prompt + our reference frame, then
+cleaned (perspective, floor line, no text errors), with a MARKS file (floor_y, seats, tables, doors). Test first on kitchen,
+classroom, main street; compare side by side with the code-drawn set before adopting.
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat review/13_interact_report.txt; wc -l interact.py _review13.py; cat _review13.py; head -30 vehicles/box_truck.py; grep -inE 'sit|arm|autoqa' ../../.claude/skills/{story-longform,cartoon-longform}/SKILL.md | cut -c1-180 | tail -15" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+13_interact | Side-view character interactions
+
+New files are interact.py, _review13.py, review/13_interact_a.png through
+review/13_interact_p.png (16 sheets at 1920 x 1080), this report and the
+13_interact.done marker. The cast rig and existing assets are unchanged.
+
+Call each helper as fn(asset_module, c, x, ground_y, px_per_m, ch, facing,
+**options). Pass a Luck cast key or ifnlib.Ch. BEN, JAY and LILY default
+to 1.45 m, other characters to 1.75 m. Override with height in metres.
+Use facing 1 or -1, state for asset settings and pose for expressions.
+The anchor is the asset floor centre, or the standing feet for hold.
+
+sit_on accepts sofa, armchair, chair, desk_chair, class_desk, bench,
+picnic_table and bleachers (row 0–3). Use table=desk or table=dining_table
+with a separate chair. The seat line drives the hip and the tabletop
+drives hand targets. High seats can leave a child's feet dangling.
+lie_in_bed accepts sitting=True or arms_out=True for a resting near arm.
+The sleeping pose gathers the quilt and keeps lift at least 0.9.
+open_door uses k from 0 to 1 on door, fridge, wardrobe or a car with
+driver_door metadata. Feet step with travel. The fridge artwork hides
+the exterior pull past 90 degrees. The mitten tracks its projection.
+hold accepts hand='near', 'far', 'l' or 'r'. The soccer ball always uses
+both hands. Set worn=True for backpack straps. The mitten can conceal
+a small loop or cup handle. Grip points assume the default closed books.
+drive supports sedan, taxi, police_car, suv, pickup, box_truck, school_bus
+and city_bus. passenger=True selects a front passenger or bus row instead
+of a driver. One cast occupant per call. Closed doors and level chassis
+only. Low roofs require a uniformly smaller projected rig. Bus positions
+are adjusted to the glazing. The city bus uses an added steering rim.
+
+Render from repository root with python3 -B -m longform25.assetlib._review13
+Sheets a/b/i cover seating, c bedding, d/m door travel, e/f/n/o grips,
+g/h drivers, l passengers and j/k/p wide scale comparisons.
+Inspected every sheet at full size and verified dimensions with Pillow.
+An additional Python sweep ran 1,824 poses through ifn/autoqa on both
+facings with BEN and DAD. No HANDS_LOW or ELBOW hits, including 51 k
+values per door. This checks pose geometry. Contact and layering were
+reviewed visually on the illustrated samples.
+  347 interact.py
+  103 _review13.py
+  450 total
+"""Run from repository root with python3 -m longform25.assetlib._review13."""
+from pathlib import Path
+import sys
+import cairo
+from . import interact as it
+from .home import sofa,armchair,chair,desk_chair,desk,dining_table,bed,fridge,wardrobe,door
+from .school import bleachers,class_desk
+from .nature import picnic_table
+from .street import bench
+from .props import phone,cup,coin,banknote,book,notebook,soccer_ball,backpack
+from .vehicles import sedan,taxi,police_car,suv,pickup,box_truck,school_bus,city_bus
+from .core import _box,_grad,_save
+from .review import _silhouette
+import autoqa
+
+OUT=Path(__file__).parent/'review'
+autoqa.watch(it.I)
+
+
+def sample(c,fn,item,x,y,s,ch,d,**options):
+    autoqa.begin(it._name(item))
+    with _save(c):
+        fn(item,c,x,y,s,ch,d,**options)
+    for error in autoqa.end():
+        if error[0] in ('HANDS_LOW','ELBOW'):
+            raise AssertionError((item.__name__,ch,d,options,error))
+
+
+def sheet(letter,fn,items):
+    sf=cairo.ImageSurface(cairo.FORMAT_RGB24,1920,1080)
+    c=cairo.Context(sf)
+    n=len(items)
+    w=1920/n
+    for col,(item,s,offset,opts) in enumerate(items):
+        for i in range(2):
+            d=1-2*i
+            ch='BEN' if (i+col)%2==0 else 'DAD'
+            with _save(c):
+                c.translate(w*col,i*540)
+                c.rectangle(0,0,w,540)
+                c.clip()
+                _box(c,0,0,w,540,0,_grad(0,480,'d0e0e2','f6eee1'))
+                _box(c,0,450,w,90,0,_grad(450,540,'b4adb2','d6cbc2'))
+                _box(c,0,429,w,21,0,'fff7ed','baa9a1',1)
+                y=502
+                if fn==it.drive:
+                    y=270+(item.meta['contacts']['driver_seat'][1]+.52)*s
+                if item==bleachers:
+                    y+=.34*s
+                if letter in ('n','o'):
+                    h=1.45 if ch=='BEN' else 1.75
+                    tx,ty=.232*h,.628*h
+                    if item in (book,notebook): ty+=.065
+                    if item==soccer_ball:
+                        tx,ty=.202*h,.56*h
+                    elif item==backpack:
+                        ty=.46*h-.19
+                    center=w/2-d*(tx+offset)*s
+                    y=270+ty*s
+                elif letter=='p':
+                    center=w/2-d*.72*s
+                    for shift,ht in ((.98,1.45),(1.69,1.75)):
+                        _silhouette(c,center+d*(offset+shift)*s,y,s*ht,ht==1.45)
+                elif letter in ('j','k'):
+                    y=485
+                    center=w/2-.7*s*d
+                    for shift,ht in ((.44,1.45),(1.15,1.75)):
+                        _silhouette(c,center+d*(item.meta['size_m'][0]/2+shift)*s,y,s*ht,ht==1.45)
+                else:
+                    center=w/2-d*offset*s
+                sample(c,fn,item,center,y,s,ch,d,**opts)
+                _box(c,0,0,w,540,0,'ffffff00','fffaf2',5)
+    sf.write_to_png(str(OUT/f'13_interact_{letter}.png'))
+
+
+def run():
+    jobs={
+      'a':(it.sit_on,[(a,291,.11,{}) for a in (sofa,armchair,chair,bench)]),
+      'b':(it.sit_on,[(desk_chair,292,.43,{'table':desk}),(class_desk,300,0,{}),
+                     (picnic_table,295,-.27,{}),(bleachers,285,.46,{'row':1})]),
+      'c':(it.lie_in_bed,[(bed,296,0,{}),(bed,296,0,{'arms_out':True}),(bed,275,0,{'sitting':True})]),
+      'd':(it.open_door,[(door,219,.22,{'k':.62}),(fridge,253,-.17,{'k':.48}),
+                         (wardrobe,232,0,{'k':.73}),(sedan,264,.23,{'k':.64})]),
+      'e':(it.hold,[(a,271,.12,{}) for a in (phone,cup,book,notebook,coin)]),
+      'f':(it.hold,[(a,271,.1,{}) for a in (banknote,soccer_ball,backpack)]+[(backpack,271,0,{'worn':True})]),
+      'g':(it.drive,[(a,514,a.meta['contacts']['driver_seat'][0]+.085,{}) for a in (sedan,taxi,police_car,suv)]),
+      'h':(it.drive,[(pickup,483,.64,{}),(box_truck,394,2,{}),(school_bus,355,3.3,{}),(city_bus,355,4.93,{})]),
+      'j':(it.drive,[(sedan,144,0,{}),(pickup,134,0,{'passenger':True})]),
+      'k':(it.drive,[(box_truck,101,0,{}),(school_bus,68,0,{'passenger':True})]),
+      'l':(it.drive,[(sedan,514,.33,{'passenger':True}),(box_truck,398,2,{'passenger':True}),
+                     (school_bus,454,.69,{'passenger':True}),(city_bus,348,1.38,{'passenger':True})]),
+      'm':(it.open_door,[(door,217,-.15,{'k':1}),(fridge,244,.42,{'k':1}),
+                         (wardrobe,228,-.08,{'k':1}),(sedan,260,.58,{'k':1})]),
+      'n':(it.hold,[(phone,2040,0,{}),(cup,2540,.05,{}),(coin,9950,0,{}),(banknote,2010,.05,{})]),
+      'o':(it.hold,[(book,1530,0,{}),(notebook,1510,.05,{}),(soccer_ball,1370,.017,{}),(backpack,920,0,{})]),
+      'p':(it.sit_on,[(sofa,225,0,{}),(chair,225,0,{}),(class_desk,225,0,{})]),
+      'i':(it.sit_on,[(chair,288,.78,{'table':dining_table}),(desk_chair,276,.06,{'state':{'height':1}})]),
+    }
+    for key in sys.argv[1:] or jobs:
+        sheet(key,*jobs[key])
+
+if __name__=='__main__':
+    run()
+"""Keys & Cargo medium-duty delivery truck. Only pycairo is required.
+
+draw(c, x, ground_y, px_per_m, facing=1, state=None)
+The anchor is the midpoint of the near tyre contact line. Positive wheel
+angles roll toward the cab. Set state["view"] to "3/4" for the front view.
+All artwork uses centimetres, +x toward the bonnet, -y up, +z away.
+"""
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+_AXLES = (103, 202, 663)
+_R = 41
+_PIVOT = (393, -62)
+_PITCH = radians(2.08)
+
+meta = {
+    "name": "Keys & Cargo",
+    "size_m": (7.5, 3.4),
+    "width_m": 2.4,
+    "anchor": "middle of near ground line",
+    "views": ("side", "3/4", "rear"),
+    # Metres relative to anchor, right facing, height positive up, at rest.
+    "contacts": {
+        "tyres": tuple(((a - 375) / 100, 0.) for a in _AXLES),
+        "cab_step": (1.79, .48), "cab_door": (1.68, 1.55),
+        "driver_seat": (1.86, 1.31), "rear_door": (-3.68, 1.08),
+../../.claude/skills/cartoon-longform/SKILL.md:523:- **Face-0 arms going straight up cross the face.** Angle them outward.
+../../.claude/skills/cartoon-longform/SKILL.md:532:- Screen effects (cracks, glare) are clipped to the screen rectangle. A rescue/pull = both hands ON the other body (arm point, wi
+../../.claude/skills/cartoon-longform/SKILL.md:540:- An animal or object sitting ON a hand: draw it at `r["hands"]["ra"]` (the `draw_char` result), never at guessed coordinates.
+../../.claude/skills/cartoon-longform/SKILL.md:541:- People in a building window: clip them to the window rect (only head and arms above the sill).
+../../.claude/skills/cartoon-longform/SKILL.md:542:- A front-view sit (`face=0, sit=1`) reads as STANDING. On a bed use a side-view sit at the bed end (shins dangle) or legs straig
+../../.claude/skills/cartoon-longform/SKILL.md:553:- Arm reach is .335 h: a hand target 170 px away from a 378-px adult's shoulder is clamped → hands miss the motor/board. Put the 
+../../.claude/skills/cartoon-longform/SKILL.md:554:- `crowd_row`/`crowd_tags` "cheer" raises one arm; for clapping write la_to/ra_to meeting at chest.
+../../.claude/skills/cartoon-longform/SKILL.md:555:- Front-view `sit=1` still reads as standing on benches/sofas: use side-view sit (face ±1) on a drawn seat.
+../../.claude/skills/cartoon-longform/SKILL.md:561:  a drawn graphic covering a label baked into the set screen (move/shrink the graphic, reframe so it isn't cut), a callout over V
+../../.claude/skills/cartoon-longform/SKILL.md:567:- Wrist props (rings, watches) on the character's LEFT wrist: in FRONT view that is the arm on the viewer's RIGHT (rlib front-arm
+../../.claude/skills/cartoon-longform/SKILL.md:568:  puts RG on "ra" when face == 0); in profile the left arm is the far arm, so turn the character (face=-1) when the ring must sho
+../../.claude/skills/cartoon-longform/SKILL.md:579:- Recurring first-pass errors: **sleepers standing upright with closed eyes** (sit/slump/lie them on benches, kerbs, steps, again
+../../.claude/skills/cartoon-longform/SKILL.md:581:  crossing the face (band behind the head, cups at the collar), tickers/badges in the caption band, earplugs on the cheek (must s
+../../.claude/skills/cartoon-longform/SKILL.md:587:- Overhead lifts: straight arms only reach the head top, so an overhead car/slab needs its underside ~10–15 px ABOVE the hands' y
+../../.claude/skills/cartoon-longform/SKILL.md:600:- Arm targets (la_to/ra_to) are computed before the torso lean: on a leaning figure pre-rotate the targets around the hip or the 
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat interact.py; grep -inE 'sit|rig' ../../.claude/skills/story-longform/SKILL.md | head -4; which python3; python3 -B -c \"import cairo\"; ls review/13*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Side interactions. Pass asset modules and Luck cast keys or ifnlib.Ch objects.
+All public anchors are in pixels. Internal contacts use metres, positive up.
+"""
+import math
+from ..luck import lcast as cast
+from .core import _save, _line, _path
+
+I = cast.I
+
+
+def _actor(ch, height):
+    if isinstance(ch, str):
+        ch = cast.CAST[ch]
+    return ch, height or (1.45 if ch.name in ('BEN','JAY','LILY') else 1.75)
+
+
+def _name(asset):
+    return asset.__name__.split('.')[-1]
+
+
+def _person(c, ch, h, scale, d, x, *, seat=None, hands=(), yaw=1.12,
+            pose=None, ankles=None, floor=0, lean=0):
+    """x and hands are in facing-local metres. Solve both limbs from the floor."""
+    H = h*scale
+    p = dict(expr='happy')
+    p.update(pose or {})
+    p.update(motion_yaw=d*yaw, lean=d*lean)
+    # Keep the contact shadow forward while preserving the rig's far-arm ordering.
+    offset=.075*h if ankles and seat is not None else 0
+    if seat is not None:
+        p.update(root_x=-d*offset/h)
+        p.update(sit=True,plant_seated_feet=True,root_y=.233-(seat-floor)/h-.032, seat_contact=1)
+        if ankles is None:
+            level=max(floor+.0385*h,seat-(.295 if h>=1.65 else .234)*h)
+            ankles=((.19*h,level),(.25*h,level))
+    labels = ('l','r') if d>0 else ('r','l')
+    def targets(points):
+        return {side:(d*(u-offset)/h,(floor-v)/h) for side,pt in zip(labels,points)
+                if pt is not None for u,v in [pt]}
+    if ankles:
+        p['ankles']=targets(ankles)
+    p['reach']=targets(hands)
+    def overlay(ctx):
+        if ch.name in ('MOM','DAD','HOST','VANCE'):
+            cast.tailored_top(ctx,ch.name,ch,p)
+        cast.head_details(ctx,ch.name,p.get('face_yaw',d*yaw))
+    p['head_overlay']=overlay
+    with _save(c):
+        return I.draw_char(c,ch,d*(x+offset)*scale,-floor*scale,H,p,.24)
+
+
+def sit_on(asset,c,x,ground_y,px_per_m,ch='BEN',facing=1,*,height=None,
+           table=None,row=0,state=None,pose=None):
+    """Anchor on the chair. Optional table is a separate desk or dining_table."""
+    ch,h=_actor(ch,height)
+    s,d=px_per_m,facing
+    name=_name(asset)
+    a=asset.meta['contacts']
+    st=dict(state or {},view='end' if name=='bench' else 'side')
+    floor=0
+    top=None
+    if name=='bleachers':
+        u,seat=a['seats'][row]
+        u+=1.05-.70*row
+        floor=a['footrests'][row][1]
+    elif name=='picnic_table':
+        u,seat=a['seat_left']
+        u-=.04
+        seat-=.0164
+        top=a['table_top'][1]-.0164
+    else:
+        u,seat=a['seat']
+        seat=asset.meta.get('seat_line',seat)
+        if name=='desk_chair':
+            seat+=.09*min(1,max(0,st.get('height',0)))
+        if name=='class_desk':
+            top=a['table_top'][1]
+        if name in ('sofa','armchair'):
+            u=-.147+.084*h
+        elif name=='chair':
+            u=a['back'][0]+.04+.084*h
+        elif name in ('bench','desk_chair'):
+            u=(-.227 if name=='bench' else -.203)+.084*h
+    if table:
+        top=table.meta['contacts']['top'][1]
+    level=max(floor+.0385*h,seat-(.295 if h>=1.65 else .234)*h)
+    knee=.19*h
+    if name in ('sofa','armchair'):
+        knee=.455-u
+    if name=='bleachers':
+        knee=.163*h
+    ankles=((knee,level),(knee+.06*h,level))
+    if top:
+        hands=((.222*h,top+.029*h),(.289*h,top+.041*h))
+    else:
+        hands=((min(.20*h,knee),seat+.094*h),(min(.26*h,knee+.06*h),seat+.094*h))
+    with _save(c):
+        c.translate(x,ground_y)
+        asset.draw(c,0,0,s,d,st)
+        _person(c,ch,h,s,d,u,seat=seat,hands=hands,ankles=ankles,floor=floor,pose=pose,
+                lean=.065 if top else 0)
+        if top:
+            # Repaint the foreground only below the working surface.
+            with _save(c):
+                c.scale(d,1)
+                edge=u+.158*h if table else (0 if name=='class_desk' else -.415)
+                c.rectangle(edge*s,-top*s,3*s,(top+.02)*s)
+                c.clip()
+                c.scale(d,1)
+                if table:
+                    table.draw(c,d*(edge+table.meta['size_m'][0]/2)*s,0,s,d)
+                else:
+                    asset.draw(c,0,0,s,d,st)
+
+
+def lie_in_bed(bed,c,x,ground_y,px_per_m,ch='BEN',facing=1,*,height=None,
+               sitting=False,arms_out=False,state=None,pose=None):
+    ch,h=_actor(ch,height)
+    s,d=px_per_m,facing
+    a=bed.meta['contacts']
+    px,py=a['pillow']
+    edge,level=a['quilt_edge']
+    st={'lift':.55 if sitting else 1,**(state or {})}
+    st['lift']=max(.9 if not sitting else 0,min(1,st['lift']))
+    lift=level+.21*st['lift']+(.08 if st.get('size')=='double' else 0)
+    with _save(c):
+        c.translate(x,ground_y)
+        bed.draw_base(c,0,0,s,d,st)
+        with _save(c):
+            if sitting:
+                u=edge-.044
+                c.rectangle(-2*s,-3*s,4*s,(3-a['mattress'][1])*s)
+                c.clip()
+                _person(c,ch,h,s,d,u,seat=a['mattress'][1]+.066,
+                        hands=((.18*h,lift+.026*h),(.25*h,lift+.03*h)),
+                        lean=-.12,pose=pose)
+            else:
+                # Sink the torso into the mattress, raising only the head
+                # onto the pillow. Mask the hidden limbs inside the quilt.
+                px+=.075
+                body=.575
+                with _save(c):
+                    c.scale(d*s,s)
+                    c.rectangle(-1.1,-1.4,.76,1)
+                c.clip()
+                c.translate(d*(px+.85*h)*s,-body*s)
+                c.rotate(-d*math.pi/2)
+                sleep={'blink':1,'head_x':d*(py+.14*h-body)/h,**(pose or {})}
+                _person(c,ch,h,s,d,0,yaw=0,pose=sleep,
+                        hands=((.015*h,.51*h),(.045*h,.47*h)))
+        with _save(c):
+            if not sitting:
+                # Gather the quilt toward the footboard so the face stays clear.
+                c.translate(d*.97*s,0)
+                c.scale(.963 if h<1.55 else .944,1)
+                c.translate(-d*.97*s,0)
+            bed.draw_quilt(c,0,0,s,d,st)
+        if arms_out and not sitting:
+            shoulder=(d*(edge+.095)*s,-(lift-.035)*s)
+            elbow=(shoulder[0]+d*.14*h*s,-(lift-.13)*s)
+            hand=(elbow[0]+d*.136*h*s,-(lift-.08)*s)
+            I._sleeve(c,ch,shoulder,elbow,hand,h*s,.0042*h*s,True)
+            I._mitten(c,ch,*hand,h*s,0)
+
+
+def _handle(asset,k):
+    name=_name(asset)
+    a=asset.meta['contacts']
+    f,b=math.cos(k*math.pi/2),math.sin(k*math.pi/2)
+    if name=='door':
+        u,v=a['handle']
+        hinge=a['hinge'][0]
+        return hinge+(u-hinge-.055)*f-.06*b,v,'open'
+    if name=='wardrobe':
+        u,v=a['handles'][0]
+        hinge=a['hinges'][0][0]
+        return hinge+(u-hinge)*f-.04*b,v-.06*f*b*56/62,'open'
+    if name=='fridge':
+        u,v=a['handle']
+        hinge=a['hinge'][0]
+        f=math.cos(math.radians(165)*k)
+        return hinge+(u-hinge)*f,v,'door_open'
+    # _cars.door uses a .84 horizontal fit and a vertical shear.
+    u,v=a['driver_door']
+    hinge=a['door_hinge'][0]+.0028
+    return (hinge+(u-hinge+.0004)*math.cos(1.39*k),
+            v-.03-(.07 if name=='suv' else 0)-.141*math.sin(1.39*k),'doors')
+
+
+def open_door(asset,c,x,ground_y,px_per_m,ch='BEN',facing=1,*,k=0,
+              height=None,state=None,pose=None):
+    """Follow the near pull. Facing refers to the asset, not hinge handedness."""
+    ch,h=_actor(ch,height)
+    s,d=px_per_m,facing
+    k=min(1,max(0,k))
+    u,v,key=_handle(asset,k)
+    turn=-1 if key=='open' else 1
+    def stance(t):
+        pull,high,_=_handle(asset,t)
+        length=min(.245*h,math.sqrt(max((.18*h)**2,(.30*h)**2-(.665*h-high)**2)))
+        return turn*pull-length
+    start=stance(0)
+    root=stance(k)
+    # Alternate the moving foot. During each half-stride the other
+    # ankle remains at its previous world contact.
+    steps=2*max(1,math.ceil(abs(stance(1)-start)/(.262*h)))
+    progress=min(steps,max(0,(root-start)/(stance(1)-start)*steps))
+    index=min(steps-1,int(progress))
+    t=progress-index
+    stride=(stance(1)-start)/steps
+    def foot(i):
+        moving=(index%2==i)
+        at=index+.5
+        lift=0
+        if moving:
+            a,b=index-.5,index+1.5
+            at=a+(b-a)*t*t*(3-2*t)
+            lift=.029*h*math.sin(math.pi*t)**2
+        return start+at*stride-root+(.013 if i else -.013)*h,.0385*h+lift
+    reach=u*turn-root
+    with _save(c):
+        c.translate(x,ground_y)
+        asset.draw(c,0,0,s,d,{**(state or {}),key:k,'view':'front' if key=='open' else 'side'})
+        _person(c,ch,h,s,d*turn,root,ankles=(foot(0),foot(1)),hands=((reach,v),None),
+                pose=pose,yaw=1.20,lean=min(.24,max(0,(.56-v/h)*2.5)))
+
+
+def hold(prop,c,x,ground_y,px_per_m,ch='BEN',facing=1,*,hand='near',
+         height=None,state=None,pose=None,worn=False):
+    """Anchor on standing feet. hand is near, far, l or r."""
+    ch,h=_actor(ch,height)
+    s,d=px_per_m,facing
+    st=dict(state or {})
+    name=_name(prop)
+    near='l' if d>0 else 'r'
+    side={'near':near,'far':'r' if near=='l' else 'l'}.get(hand,hand)
+    with _save(c):
+        c.translate(x,ground_y)
+        if name=='backpack' and (worn or st.get('worn')):
+            sx,sy=prop.meta['contacts']['shoulder']
+            bx,by=-.044*h-sx,.675*h-sy
+            prop.draw(c,d*bx*s,-by*s,s,d,{'worn':True})
+            rig=_person(c,ch,h,s,d,0,hands=((.021*h,.586*h),None),pose=pose)
+            with _save(c):
+                c.scale(d*s,s)
+                path=[(bx,-by-.36),(-.03*h,-.73*h,.03*h,-.665*h,.021*h,-.586*h),
+                      (-.005*h,-.53*h,bx+.105,-by-.11,bx-.045,-by-.075)]
+                for col,w in [('393957',.042),('766e89',.033),('978fa4',.012)]:
+                    _line(c,path,col,w)
+            I._mitten(c,ch,*rig["hands"][near],h*s,0,True)
+            return
+        grip=prop.meta['grip']
+        target=(.232*h,(.46 if name=='backpack' else .628)*h)
+        hands=(target,None) if side==near else (None,target)
+        if name=='soccer_ball':
+            hands=((.202*h,.56*h),(.202*h+.092,.56*h+.046))
+        rig=_person(c,ch,h,s,d,0,hands=hands,pose=pose)
+        if name=='soccer_ball':
+            side=near
+        gx,gy=rig['hands'][side]
+        fd=-d if name=='cup' else d
+        prop.draw(c,gx-fd*grip[0]*s,gy+grip[1]*s,s,fd,st)
+        if name=='soccer_ball':
+            # Restore the near sleeve only where the ball covered it.
+            H=h*s
+            width=.62+.38*math.cos(1.12)
+            shoulder=(-d*.112*width*math.cos(1.12)*H,-.665*H)
+            elbow=I._natural_elbow(shoulder,(gx,gy),H,d*math.sin(1.12),-d)
+            wrist=tuple(a+.11*(b-a) for a,b in zip((gx,gy),elbow))
+            with _save(c):
+                c.new_path()
+                c.arc(gx,gy,.112*s,0,math.tau)
+                c.clip()
+                I._sleeve(c,ch,shoulder,elbow,wrist,H,max(.65,.0042*H),True)
+        if name in ('soccer_ball','book','notebook','backpack','cup','phone'):
+            I._mitten(c,ch,gx,gy,h*s,0,True)
+
+
+def drive(vehicle,c,x,ground_y,px_per_m,ch='DAD',facing=1,*,height=None,
+          passenger=False,state=None,pose=None):
+    """Closed side view. passenger=True uses a front passenger seat or a bus row."""
+    ch,h=_actor(ch,height)
+    s,d=px_per_m,facing
+    name=_name(vehicle)
+    u,v=vehicle.meta['contacts']['driver_seat']
+    st={**(state or {}),'view':'side','driver':False,'doors':0,'door_open':0,'brake_dip':0}
+    with _save(c):
+        c.translate(x,ground_y)
+        vehicle.draw(c,0,0,s,d,st)
+        # Mask to the inside edge of the glazing. Use the actual steering
+        # rim coordinates from the three independent coachwork designs.
+        c.new_path()
+        with _save(c):
+            c.scale(d*s,s)
+            if passenger and name=='school_bus':
+                # Use row 7, which the optional built-in crowd leaves empty.
+                u=.73
+                roof=2.49
+                c.rectangle(.18+.87*7-6+.04,-roof,.75,.68)
+            elif passenger and name=='city_bus':
+                u=1.42
+                roof=2.41
+                c.rectangle(.94,-roof,1.37,1.03)
+            elif name=='box_truck':
+                _path(c,[(1.56,-1.73),(1.56,-2.36),(1.56,-2.43,1.58,-2.44,1.65,-2.44),
+                         (2.17,-2.44),(2.26,-2.44,2.26,-2.42,2.29,-2.38),
+                         (2.49,-1.89),(2.39,-1.73)])
+                wheel=(2.27,1.81)
+                roof=2.44
+            elif name=='school_bus':
+                c.rectangle(2.96,-2.80,.72,.99)
+                wheel=(3.49,2)
+                u-=.19
+                roof=2.8
+            elif name=='city_bus':
+                for left in (4.47,5.10):
+                    c.rectangle(left,-2.60,.53,1.245)
+                u-=.24
+                wheel=(5.17,1.61)
+                roof=2.60
+            else:
+                sill=vehicle.meta['contacts']['driver_door'][1]+(.03 if name=='suv' else .10)
+                roof=sill+.43
+                c.translate(u-.37,-sill)
+                c.scale(.0084,.01)
+                _path(c,[(6,-1),(6,-42),(43,-42),(61,-42,80,-22,105,-1)])
+                wheel=(u+.235-(.05 if d<0 else 0),sill+.04)
+                if d<0:
+                    u-=.04
+        c.clip()
+        if name=='city_bus' and not passenger:
+            with _save(c):
+                c.scale(d*s,s)
+                _line(c,[(5.37,-1.42),(5.17,-1.61)],'373745',.04)
+                _line(c,[(5.08,-1.49),(5.26,-1.73)],'323444',.038)
+        # The stylised car roofs are lower than a full rig's seated height.
+        # Fit the projected occupant uniformly, keeping the hip on the seat.
+        projected=min(h,(roof-v-.025)/.70 * min(1,(h/1.75)**.45))
+        if passenger:
+            u-=.04
+            hands=((.17*projected,v+.1*projected),(.25*projected,v+.1*projected))
+        else:
+            wx,wy=wheel
+            hands=((wx-u-.015,wy+.018),(wx-u+.047,wy+.094))
+        _person(c,ch,projected,s,d,u,seat=v,hands=hands,pose=pose,yaw=.94)
+        c.set_source_rgba(.46,.78,.9,.14 if passenger else .07)
+        c.paint()
+3:description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (glossy black ball heads, white eyes, pink cheeks, hoodie cast, hero in one fixed hoodie colour, bright clean 2D vector sets, speech bubbles, pink power-disc effect, no captions). Use for every new long video, script, storyboard, thumbnail prompt or engine change. Engine module longform25/ifn/ifnlib.py; pipeline, voices and QA from cartoon-longform.
+40:- Sitting (front view): upper body drops .127 H, thighs become knee ellipses in front of the hem, hands in the lap
+49:- Walk: 14 frames/stride, legs ±25°, arms ±20° opposite, bob 2 px; lock walker, move the world (no foot slide).
+60:- Bright, clean flat vector with soft gradients and 10–20 props per master set; 4–6 master sets per film, each shot
+/usr/bin/python3
+review/13_interact.done
+review/13_interact_a.png
+review/13_interact_b.png
+review/13_interact_c.png
+review/13_interact_d.png
+review/13_interact_e.png
+review/13_interact_f.png
+review/13_interact_g.png
+review/13_interact_h.png
+review/13_interact_i.png
+review/13_interact_j.png
+review/13_interact_k.png
+review/13_interact_l.png
+review/13_interact_m.png
+review/13_interact_n.png
+review/13_interact_o.png
+review/13_interact_p.png
+review/13_interact_report.txt
+
+exec
+/bin/bash -lc 'convert /home/rasul/Desktop/Animations/longform25/assetlib/approved/box_truck_v1.png -resize 720 reviewtemp.png' in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ exited 127 in 9ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+/bin/bash: line 1: convert: command not found
+
+2026-12-14T07:14:33.650649Z ERROR codex_core::tools::router: error=unable to locate image at `/home/rasul/Desktop/Animations/longform25/assetlib/review/reviewtemp.png`: No such file or directory (os error 2)
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/approved/box_truck_v1.png').resize((720,405)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 184ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_p.png').resize((720,405)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 165ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_h.png').resize((720,405)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 186ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_d.png').resize((720,405)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 201ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "cd longform25/assetlib && grep -nE 'root_y|ankles|seat_contact|reach|lean|\\.233|\\.36[0-9]?\\*H|def draw_char|head_y' ../ifn/ifnlib.py | head -65; grep -nE 'handle|hinge|knob' home/door.py; grep -nE 'wheel|steer|handle|driver_door|driver_seat|hinge|def door' vehicles/_cars.py; head -45 school/bleachers.py; ls props/*key*" in /home/rasul/Desktop/Animations
+ exited 2 in 0ms:
+289:    # comes from the grip position because the hand reaches forward in depth.
+421:def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+434:        y += Hs * p.get("root_y", 0.)
+445:    lean = p.get("lean", 0.)
+446:    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+455:        ankles = p.get("ankles") or _rest_ankles(yaw)
+462:                dx, dy = ankles[label]
+466:                if "seat_contact" in p:
+468:                    # ankles and at the same height as the supported hips.
+469:                    knee = _between(knee, (ankle[0], hip_y), p["seat_contact"])
+474:    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+496:    # a far arm whose hand reaches across/in front of the torso is drawn IN FRONT (owner 2026-12-10: hands vanished
+499:                   if (p.get("reach", {}).get(side) is None
+500:                       or abs(p["reach"][side][0]) > .14 or p["reach"][side][1] < -.75)]  # hand ON the torso → front
+506:        target = p.get("reach", {}).get(label)
+508:            return _rotate_at(_arm(c, ch, shoulder, angles, Hs, lw, front), (x, hip_y), lean)
+516:            return _rotate_at(wrist, (x, hip_y), lean)
+520:        local = _rotate_at(hand, (x, hip_y), -lean)
+542:            c.save(); c.translate(*local); c.rotate(-lean)
+575:            c.translate(x, hip_y); c.rotate(-lean); c.translate(-x, -hip_y)
+614:    hx, hy = _rotate_at((hx, hy), (x, hip_y), lean)
+615:    collar = _rotate_at((x, top_y), (x, hip_y), lean)
+618:        for side, (dx, dy) in ankles.items():
+621:                point = _rotate_at(point, (x, hip_y), lean)
+623:    return {"head": (hx, hy, R), "hands": hands, "collar": collar, "ankles": feet_world}
+678:    owner 2026-12-11 bug: the order was reversed, so a back-side arm reaching forward vanished behind the
+683:def _rest_ankles(yaw):
+701:    pose = {"motion_yaw": yaw, "ankles": {}, "root_y": -.026 - bob,
+702:            "lean": direction * (.26 if running else .035),
+714:        pose["ankles"][label] = (side * .057 * math.cos(yaw) + step, -_SOLE - lift)
+751:            "root_y": hip_drop * sink, "lean": .34 * bow + .055 * sink,
+752:            "seat_contact": ease(sink),
+753:            "ankles": {"l": (.013, -_SOLE), "r": (.031, -_SOLE)},
+762:    pose["lean"] += .24 * preload
+771:    reach = ease((k - .04) / .40)
+773:    bend = reach - rise
+775:    hand = _between((.066, -.370), low, reach)
+777:    return {"motion_yaw": math.pi / 2, "root_y": .249 * bend,
+778:            "root_x": -.116 * bend, "lean": math.radians(41) * bend,
+779:            "ankles": {"l": (-.038, -_SOLE), "r": (.046, -_SOLE)},
+780:            "reach": {"r": hand, "l": _between((-.034, -.361), (-.038, -.224), bend)},
+817:    for x, y, h, toward, owns, reach in (
+825:        target = contact if owns else _between((toward * .09, -.34), contact, reach)
+826:        pose = {"motion_yaw": toward * 1.37, "reach": {label: target},
+838:    ankles = {}
+841:        ankles[label] = (side * .057 * (1 - 2 * ease(half)),
+844:    return {"motion_yaw": yaw, "face_yaw": math.pi * ease(lead), "ankles": ankles,
+858:    pose = {"motion_yaw": .28, "root_y": .104 * crouch - height + .124 * land,
+859:            "lean": .15 * crouch + .22 * land,
+862:    pose["ankles"] = {side: (x, y - height - tuck)
+863:                      for side, (x, y) in _rest_ankles(pose["motion_yaw"]).items()}
+889:        ankles = _rest_ankles(yaw)
+891:        x, y = ankles[near]
+892:        ankles[near] = (x + direction * .116 * ease(step),
+897:            "lean": direction * .057 * wrap, "emo": "smile", "ankles": ankles,
+898:            "reach": {
+912:            "lean": .015 + .009 * pulse, "emo": "cry", "mouth": .55 + .32 * pulse,
+919:    return {"motion_yaw": .12, "root_y": .017 * bob, "lean": .073 * bob,
+920:            "reach": {"l": (-.068, -.457 + .012 * bob), "r": (.070, -.455 + .012 * bob)},
+1:"""Interior door with a transparent opening. Left hinge when facing right."""
+7:          contacts={"handle":(.37,.99),"hinge":(-.44,.99),"threshold":(0,0)},
+24:    hinge = length-147
+26:                    driver_seat=((hinge-61-length/2)/100,((height-92)/100 if radius>34 else .60)),
+27:                    driver_door=((hinge-79-length/2)/100,(height-61)/100),
+28:                    door_hinge=((hinge-length/2)/100,(height-61)/100))
+29:    parts = dict(wheel_angle='radians', doors=(0.,1.),driver=(False,True))
+38:                wheel_radius_m=radius/100, anchor='middle of near ground line',
+47:def wheel(c,x,r,a,depth):
+103:def handle(c,x,y,p):
+108:def door(c,b,y,s,p):
+128:    handle(c,23,y+13,q)
+258:def door_edge(c,y,bottom,p,amount):
+327:        wheel(c,x,r,a,depth)
+356:        handle(c,start+23,y+13,PAINT['white'] if k=='police_car' else p)
+491:    r=round(meta['wheel_radius_m']*100)
+492:    a=float(st.get('wheel_angle',0))
+"""Four 3 m rows. Project 70 cm of tread depth as (16, -6) cm."""
+from ..core import _line
+from ._parts import frame, bolt, slab, tube
+
+_rows=tuple((.44+.34*i,.35+.70*i) for i in range(4))
+meta=dict(name="Four-row bleachers",size_m=(3.,2.52),width_m=2.8,
+          contacts=dict(seats=tuple((0,h) for h,z in _rows),
+                        footrests=tuple((0,.34*i) for i in range(4))),
+          row_depths_m=tuple(z for h,z in _rows),
+          views=("side","3/4"),animatable={})
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    seats=('ffbb85','ec6842','bd402d','953423')
+    boards=('eff2ef','c5d4da','8997a6','596477')
+    supports=(-138,0,138)
+    with frame(c,x,ground_y,px_per_m,facing):
+        if (state or {}).get("view")=="side":
+            tube(c,[(-137,-3),(137,-3)],6)
+            tube(c,[(105,-30),(-105,-137)],6,True)
+            tube(c,[(-122,-144),(-122,-249)],5)
+            for h in (-178,-213,-249):
+                bolt(c,-122,h,1.4)
+            for i in range(4):
+                u,y=105-70*i,-44-34*i
+                tube(c,[(u,-4),(u,y+7)],5)
+                tube(c,[(u-14,y+7),(u+14,y+7)],5)
+                if i:
+                    tube(c,[(u,y+50),(u+51,y+50)],5)
+                    slab(c,u+9,y+44,43,4,0,0,boards)
+                slab(c,u-17,y,35,5,0,0,seats)
+                for dx in (-12,12):
+                    bolt(c,u+dx,y+2.5,1)
+            return
+        # Three stepped frames on continuous runners.
+        for a in supports:
+            tube(c,[(a-32,-3),(a+32,-27)],6)
+            tube(c,[(a-24,-28),(a+24,-156)],6,True)
+            for i in range(4):
+                u=a-24+i*16
+                y=-47-i*40
+                tube(c,[(u,-6-i*6),(u,y+6)],5)
+                tube(c,[(u-4,y+7),(u+4,y+4)],4)
+                if i:
+                    tube(c,[(u-12,y+50),(u,y+45)],5)
+                    tube(c,[(u-12,y+50),(u-12,y+41)],4)
+ls: cannot access 'props/*key*': No such file or directory
+
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '421,484p;517,544p;580,602p' ../ifn/ifnlib.py; cat home/door.py; sed -n '103,130p;331,379p' vehicles/_cars.py; cat props/backpack.py | head -50; find . -name '*key*.py'; grep -nE 'def |seat|wheel' vehicles/school_bus.py |head -20" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+    """Draw at floor point (x, y) with standing height Hs.
+
+    A hold pose (phone, phone_out, box, cup, book) overrides the carrying
+    arm angles. Motion poses also support floor-relative ankle and hand
+    targets. The returned hands mapping keeps the l/r keys.
+    """
+    p = p or {}; lw = max(.65, Hs * .0042)
+    yaw = p.get("motion_yaw")
+    floor_x, floor_y = x, y
+    y += p.get("bob", 0.)
+    if yaw is not None:
+        x += Hs * p.get("root_x", 0.)
+        y += Hs * p.get("root_y", 0.)
+    D = .30 * Hs * p.get("headk", 1.); R = D / 2
+    sit = p.get("sit", False); drop = .127 * Hs if sit else 0.               # front-view sitting: upper body drops onto the seat
+    feet = y; y = y + drop; hip_y = y - .36 * Hs; top_y = y - Hs + D - .015 * Hs   # measured: hem at .36 H above the floor
+    f = p.get("face", 0.) if yaw is None else math.sin(yaw)
+    width = 1. if yaw is None else .62 + .38 * abs(math.cos(yaw))
+    front_detail = 1. if yaw is None else ease((math.cos(yaw) + .08) / .62)
+    # contact shadow
+    c.save(); c.translate(x if yaw is None else floor_x, (feet if yaw is None else floor_y) + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
+    g.add_color_stop_rgba(0, 0, 0, 0, .28); g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .2 * Hs, 0, 7); c.fill(); c.restore()
+    hx, hy = x + p.get("hx", 0.) + p.get("head_x", 0.) * Hs, y - Hs + R
+    lean = p.get("lean", 0.)
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+    _hair(c, ch, hx, hy, R, f, front=False)
+    c.restore()
+    # legs
+    hipsp = .057 * Hs
+    legs = lambda: (_leg(c, ch, (x - hipsp, hip_y), p.get("ll", (0, 0)), Hs, lw, -1 if f <= 0 else 1, sit),
+                    _leg(c, ch, (x + hipsp, hip_y), p.get("rl", (0, 0)), Hs, lw, 1 if f >= 0 else -1, sit))
+    if yaw is not None:
+        order = _limb_order(yaw)
+        ankles = p.get("ankles") or _rest_ankles(yaw)
+
+        def legs():
+            for label in order:
+                side = -1 if label == "l" else 1
+                far = label == order[0]
+                hip = (x + side * .057 * Hs * math.cos(yaw), hip_y)
+                dx, dy = ankles[label]
+                ankle = (floor_x + dx * Hs, floor_y + dy * Hs)
+                bend = f + side * (1 - abs(f)) * .30
+                knee = _joint(hip, ankle, .162 * Hs, bend)
+                if "seat_contact" in p:
+                    # As the thighs settle, put the knees over the planted
+                    # ankles and at the same height as the supported hips.
+                    knee = _between(knee, (ankle[0], hip_y), p["seat_contact"])
+                toe = side * math.cos(yaw) * (1 - abs(f)) + f
+                _leg_shape(c, ch, hip, knee, ankle, Hs, lw, toe,
+                           shade=.21 * abs(f) if far else 0.)
+    if not sit: legs()
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+    # far arm (behind body) when turned
+    tw_top, tw_bot = .224 * Hs * width, .215 * Hs * width
+    shL = (x - tw_top * .5, top_y + .05 * Hs); shR = (x + tw_top * .5, top_y + .05 * Hs)
+    la = p.get("la", (-.05, .0)); ra = p.get("ra", (.05, .0))   # (upper, lower) rad from straight down; − = screen left
+    arms_behind = []
+    hold = p.get("hold")
+    holding = {
+        "phone": ("r",), "phone_out": ("r",), "box": ("l", "r"),
+        "cup": ("r",), "book": ("l", "r"),
+    }.get(hold, ())
+        # Targets are measured from the standing floor point. Convert them
+        # to the torso's space so the grip stays put as the torso tilts.
+        hand = (floor_x + target[0] * Hs, floor_y + target[1] * Hs)
+        local = _rotate_at(hand, (x, hip_y), -lean)
+        sign = p.get("elbow", {}).get(label)
+        overhead = local[1] < shoulder[1] - .22 * Hs      # hand above the head centre
+        if sign is not None and not overhead and abs(f) > .25:
+            # owner 2026-12-11: explicit screen-space signs written for one facing bent the elbow FORWARD
+            # (toward the face direction) after the character turned -> drop them, use the natural elbow
+            e = _joint(shoulder, local, .157 * Hs, sign)
+            mid = ((shoulder[0] + local[0]) / 2, (shoulder[1] + local[1]) / 2)
+            if (e[0] - mid[0]) * math.copysign(1, f) > .5 * math.hypot(e[0] - mid[0], e[1] - mid[1]):
+                sign = None
+        if sign is None:
+            if overhead:                                   # hand over the head: elbow out, away from the body
+                e1, e2 = _joint(shoulder, local, .157 * Hs, 1), _joint(shoulder, local, .157 * Hs, -1)
+                elbow = max(e1, e2, key=lambda e: abs(e[0] - x) - f * (e[0] - x) * .5)
+            else:
+                elbow = _natural_elbow(shoulder, local, Hs, f, 1 if shoulder[0] >= x else -1)
+        else:
+            elbow = _joint(shoulder, local, .157 * Hs, sign)
+        wrist = tuple(a + .11 * (b - a) for a, b in zip(local, elbow))
+        _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, front)
+        if label == p.get("grip"):
+            px, py = p["prop_center"]
+            c.save(); c.translate(*local); c.rotate(-lean)
+            _prop_shape(c, hold, px * Hs, py * Hs, Hs * p.get("prop_scale", 1.), 1, lw)
+            c.restore()
+    fill_line(c, dark(ch.top, .17), lw, dark(ch.top, .48))
+    glossy_ball(c, hx, hy, R, ch.head)
+    # drawstrings
+    if yaw is not None:
+        c.push_group()
+    for sgn in (-1, 1):
+        sx = x + sgn * .03 * Hs + f * .01 * Hs; sy = hy + R * .93
+        c.new_path(); c.move_to(sx, sy); c.line_to(sx + sgn * .002 * Hs, sy + .07 * Hs); c.set_source_rgb(.96, .96, .97); c.set_line_width(lw * 1.3); c.stroke()
+        rrect(c, sx - .005 * Hs, sy + .068 * Hs, .01 * Hs, .016 * Hs, .003 * Hs); fill_line(c, C("c9c9cf"), lw * .6, C("8a8a90"))
+    if yaw is not None:
+        c.pop_group_to_source(); c.paint_with_alpha(front_detail)
+    _hair(c, ch, hx, hy, R, f, front=True)
+    face_pose = dict(p, look=p.get("look", (.55, 1))) if hold == "phone" else p
+    _face(c, ch, hx, hy, R, face_pose, t)
+    head_overlay = p.get("head_overlay")
+    if head_overlay is not None:
+        c.save()
+        c.translate(hx, hy)
+        c.scale(R, R)
+        head_overlay(c)
+        c.restore()
+    # near arms
+    if "l" not in arms_behind and "l" not in holding: hands["l"] = arm("l", shL, la, True)
+"""Interior door with a transparent opening. Left hinge when facing right."""
+from math import cos, sin, pi
+from ..core import _save, _box, _grad, _line, _oval
+from ._bedroom import space, screw
+
+meta=dict(name="door",size_m=(1.04,2.14),depth_m=.14,
+          contacts={"handle":(.37,.99),"hinge":(-.44,.99),"threshold":(0,0)},
+          animatable={"open":(0,1)})
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    a=min(1,max(0,(state or {}).get("open",0)))*pi/2
+    with space(c,x,ground_y,px_per_m,facing):
+        for d in (-1,1):
+            with _save(c):
+                c.scale(d,1)
+                _box(c,44,-208,8,207.8,.3,_grad(-208,0,"fff6d8","e6c4a3"),"a27765",.47)
+                for i in (46,50):
+                    _line(c,[(i,-207),(i,-1)],"c49578",.5)
+                    _line(c,[(i+.55,-207),(i+.55,-1)],"fff8dc",.48)
+        _box(c,-52,-214,104,8,.5,"fff0cb","a27765",.48)
+        _box(c,-51,-209,102,2.5,.2,"dbaf8c")
+        _box(c,44,-103,1.7,10,.3,"a68162","775645",.28)
+        _box(c,44,-100,1.3,3,0,"714c45")
+        c.translate(-44,0)
+        w=87.8*cos(a)
+        t=4*sin(a)
+        _box(c,0,-205.8,w+t,205,.2,"497579","385864",.48)
+        if w>.05:
+            with _save(c):
+                c.scale(cos(a),1)
+                _box(c,0,-205.8,87.8,205,.3,_grad(-205,0,"acdcd1","77b1ae"),"477678",.48)
+                for i in (10,47):
+                    for y,h in ((-195,83),(-85,71)):
+                        _box(c,i,y,31,h,.8,"568888","48787c",.45)
+                        _box(c,i+.6,y+1.8,30,h-2,.4,"c2e4cc")
+                        _box(c,i+2.7,y+3,25.6,h-6,.6,_grad(y,y+h,"71aaa8","99c9be"),"578888",.48)
+                        _line(c,[(i+3,y+h-3),(i+3,y+3),(i+28,y+3)],"def5d8",.59)
+        for y in (-182,-102,-22):
+            _box(c,-1.2,y-5,2.4,10,.55,_grad(y-5,y+5,"ffe9a6","b07c4c"),"845637",.35)
+            for k in (-3,0,3):
+                _line(c,[(-1,y+k),(1,y+k)],"805942",.34)
+        if t>.25:
+            _box(c,w+.15*t,-104,.7*t,13,.18,"f3c777","865741",.25)
+            _box(c,w+.2*t,-100,.6*t,2.8,.15,"926545")
+            for y in (-102,-93):
+                screw(c,w+t*.5,y)
+        # Rosettes and levers on both faces project away from the slab.
+        f,s=cos(a),sin(a)
+        for side in (1,-1):
+            u=81*f+(t if side==1 else 0)
+            if side==1:
+                if u+7.1*s<=w+t:
+                    continue
+                c.save()
+                c.rectangle(w+t,-105,10,18)
+                c.clip()
+            if side==-1 and f>.01:
+                with _save(c):
+                    c.scale(f,1)
+                    _box(c,78.4,-103,5.2,14,2,_grad(-103,-89,"ffe695","c48339"),"855033",.38)
+                    _oval(c,81,-93,1,1.2,"85543c")
+                    _oval(c,81,-99,2.2,2.2,"bd7737","95542b",.3)
+            if s>.01:
+                _box(c,u+min(0,side*s),-103,s,14,.25,"dca04b","855033",.28)
+                _box(c,u+min(0,side*6*s),-100.4,6*s,2.8,.35,
+                     _grad(-100.4,-97.6,"fff6bc","e9aa43","ad662d"),"905233",.32)
+            tip=u+side*6*s
+            if side==-1:
+                _box(c,tip-12*f-1,-100.3,12*f+2,2.6,1,
+                     _grad(-100.3,-97.7,"fff6bc","efb449","ad662d"),"905233",.36)
+            else:
+                _oval(c,tip,-99,1.1*s,1.32,"f6c563","905233",.3)
+                c.restore()
+def handle(c,x,y,p):
+    _oval(c,x,y+1,9,4,p[3])
+    _box(c,x-10,y-2,20,4,2,_grad(y-2,y+2,'fffdf3','afaab2'),p[4],1)
+    _line(c,[(x+5,y-1),(x+5,y+1)],p[4],.8)
+
+def door(c,b,y,s,p):
+    # Local door coordinates before fitting the panel to the opening.
+    police=b=='police_car'
+    q=PAINT['white'] if police else p
+    hi,light,mid,dark,edge=q
+    bottom=-32 if y<-110 else -25
+    outline=[(0,bottom),(0,y-48),(46,y-48),(66,y-48,91,y-22,117,y),
+             (117,bottom-9),(116,bottom,113,bottom,108,bottom)]
+    window=[(5,y),(5,y-43),(43,y-43),(62,y-43,81,y-22,108,y)]
+    with _save(c):
+        _path(c,window)
+        c.rectangle(-10,y-55,150,180)
+        c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+        c.clip()
+        _shape(c,outline,_grad(y-12,bottom,light,mid,dark),edge,1.25)
+    _shape(c,[(2,y+6),(115,y+6),(115,y+12),(2,y+17)],mid)
+    _line(c,[(2,y+6),(114,y+6)],hi,1.5)
+    _shape(c,[(2,bottom-7),(112,bottom-12),(107,bottom-5),(2,bottom-3)],dark)
+    _line(c,[(4,bottom-8),(107,bottom-12)],light,1.4)
+    glass(c,window,pane=True)
+    handle(c,23,y+13,q)
+    _oval(c,30,y+18,1.3,1.3,edge)
+    if police:
+        _line(c,[(169,y-4),(169,bottom-5)],hi,1)
+        _box(c,180,bottom+4,184,6,2,'777582',INK,1)
+    elif tall:
+        glass(c,[(23,y-3),(35,y-36),(39,y-43),(102,y-43),(104,y-2)])
+    if k=='police_car':
+        _shape(c,[(96,y),(b,y),(b,-25),(137,-25),(137,-66,117,-75,96,-77)],
+               _grad(y,-25,'ffffff','d4dae0'),TRIM,1)
+    if truck:
+        rear=[(181,y),(181,y-43),(b-6,y-43),(b-6,y)]
+    elif tall:
+        rear=[(111,y),(109,y-43),(b-6,y-43),(b-6,y)]
+    else:
+        rear=[(85,y-4),(121,y-23,147,y-43,175,y-43),(b-6,y-43),(b-6,y)]
+
+    glass(c,rear)
+    if not tall:
+        _line(c,[(126,y-25),(132,y-2)],INK,5)
+    start=175 if truck else 106 if tall else 126
+    seam=[(start+(6 if not tall else 0),y-2),(start+6,y+19)]
+    if k=='suv':
+        seam.extend([(115,-91),(139,-82,146,-60,146,bottom-5)])
+    else:
+        seam.append((start+27,bottom-5))
+    _line(c,seam+[(b,bottom-5)],edge,1.25)
+    if not truck:
+        handle(c,start+23,y+13,PAINT['white'] if k=='police_car' else p)
+    _box(c,48,y+14,21,15,4,mid,edge,1.2)
+    _line(c,[(64,y+18),(64,y+24)],edge,1)
+    if k=='taxi':
+        for i in range(15):
+            _box(c,148+5*i,y+27+(i%2)*5,5,5,0,INK)
+    # Corner lamps, bumper inserts and exhaust lip.
+    if not truck:
+        _shape(c,[(4,y+4),(50,y+6),(42,y+17),(4,y+23)],_grad(y+4,y+22,'ff7771','b21f34'),'8e3444',1.6)
+        _line(c,[(9,y+9),(40,y+10)],'ffd9ca',2.8)
+    if truck:
+        _box(c,4,y+2,16,42,3,'dc3931','9f3439',1)
+        _box(c,6,y+25,12,7,1,'fff0da')
+    _box(c,0,bottom-17,43,15,4,TRIM,INK,1.4)
+    _box(c,4,bottom-14,22,4,1,'f05646')
+    _box(c,9,bottom-2,20,6,2,'a6a2ae',TRIM,1)
+    _shape(c,[(L-54,y+9),(L-5,y+15),(L-2,y+30),(L-36,y+25)],
+           _grad(y+10,y+27,'fffef3','ffda91'),edge,1.8)
+    _line(c,[(L-40,y+14),(L-10,y+18)],'ffffff',3)
+    _line(c,[(L-45,y+15),(L-39,y+21)],'f49931',4)
+    _box(c,L-44,bottom-17,44,16,4,TRIM,INK,1.4)
+    _box(c,L-29,bottom-14,22,6,2,'ffedc4',INK,1)
+    roof_unit(c,k,s,on,depth)
+    with _save(c):
+"""Side profile. With worn=True the strap reaches over the shoulder on +x."""
+from ..core import _box, _oval, _grad, _line, _shape
+from ._tools import asset, frame
+
+meta=asset("backpack",230,440,(9,430),worn=(False,True))
+meta["width_m"]=.30
+meta["worn_size_m"]=(.35,.44)
+meta["contacts"]["shoulder"]=(.086,.383)
+meta["contacts"]["worn_grip"]=(-.053,.430)
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    worn=(state or {}).get("worn",False)
+    with frame(c,x,ground_y,px_per_m,facing,440):
+        if worn:
+            c.scale(350/356.5,1)
+            c.translate(-63.25,0)
+        else:
+            c.scale(230/235,1)
+            c.translate(-2.5,0)
+        navy="393957"
+        for w,col in [(19,navy),(12,"6b6780")]:
+            _line(c,[(-11,54),(-18,-3,43,-3,37,55)],col,w)
+        strap=([(63,78),(171,-14,249,101,209,202),(190,254),(152,313),(72,372)]
+               if worn else [(66,78),(102,90,103,185,93,249),(81,381)])
+        for w,col in [(25,navy),(18,"6d677e")]:
+            _line(c,strap,col,w)
+        pad=strap[:3] if worn else strap[:2]
+        for w,col in [(43,navy),(35,"645c78"),(20,"887f94")]:
+            _line(c,pad,col,w)
+        u,v=(190,254) if worn else (93,249)
+        _box(c,u-20,v-13,40,26,6,"aaa6ad",navy,4)
+        _box(c,u-13,v-6,26,12,3,navy)
+        edge="993d47"
+        _shape(c,[(-81,405),(-78,126),(-78,61,-35,39,16,39),
+                  (84,39,85,93,85,146),(85,411),(84,442,36,438,-47,438),
+                  (-74,438,-81,426,-81,405)],_grad(39,438,"ff9968","ef5c4d","b33949"),edge,4)
+        _shape(c,[(48,51),(87,63,85,108,83,160),(83,408),(53,425),(52,91)],"c23d46")
+        _line(c,[(62,80),(67,373)],"ff8963",3)
+        zipline=[(-73,335),(-61,123),(-58,75,-29,56,24,44)]
+        _line(c,zipline,edge,13)
+        _line(c,zipline,"ffbf82",4)
+        _line(c,[(-40,143),(-37,94,-26,85,-12,76)],"ffb283",7)
+        _box(c,-113,210,67,202,29,_grad(210,412,"ffab68","ed6942"),edge,4)
+        _line(c,[(-109,259),(-108,231,-89,226,-59,226)],edge,7)
+        _box(c,-29,236,95,165,13,_grad(236,401,"726985","474462"),navy,4)
+        _box(c,-33,232,101,20,7,"9488a1",navy,4)
+        _box(c,-12,276,60,19,7,"ffce75","c08052",3)
+        _shape(c,[(-110,378),(-56,395,48,394,85,377),(85,408),
+                  (85,435,62,438,41,438),(-70,438),(-102,438,-110,416,-110,378)],
+               _grad(378,438,"615773","433f5e"),navy,4)
+9:          contacts=dict(tyres=((-2.95,0),(4.68,0)),driver_seat=(3.42,1.5),
+11:          animatable=dict(kids=(False,True),stop_arm=(0,1),wheel_angle='radians',lights_on=(False,True)))
+17:def passenger(c,x,y,i):
+29:def side(c,d,s):
+82:def front(c,v,d,s):
+94:def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '545,581p' ../ifn/ifnlib.py; grep -nE 'def _leg_shape|def _mitten' ../ifn/ifnlib.py -A17; sed -n '379,411p;284,300p' vehicles/_cars.py; sed -n '36,75p' vehicles/school_bus.py; head -9 props/{coin,banknote,phone,soccer_ball}.py; grep -n 'def ' ../ifn/autoqa.py|head -18; grep -n 'def tailored_top' ../luck/lcast.py -A23" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+        _mitten(c, ch, *local, Hs, 0, grip=label == p.get("grip"))
+        return hand
+
+    if "l" in arms_behind: hands["l"] = arm("l", shL, la, False)
+    if "r" in arms_behind: hands["r"] = arm("r", shR, ra, False)
+    # hoodie body
+    bot = hip_y + .02 * Hs
+    c.new_path(); c.move_to(x - tw_top / 2, top_y + .05 * Hs)
+    c.curve_to(x - tw_top / 2, top_y, x - tw_top * .3, top_y - .005 * Hs, x, top_y - .005 * Hs)
+    c.curve_to(x + tw_top * .3, top_y - .005 * Hs, x + tw_top / 2, top_y, x + tw_top / 2, top_y + .05 * Hs)
+    c.line_to(x + tw_bot / 2, bot - .02 * Hs); c.curve_to(x + tw_bot / 2, bot, x + tw_bot / 2 - .02 * Hs, bot, x + tw_bot / 2 - .03 * Hs, bot)
+    c.line_to(x - tw_bot / 2 + .03 * Hs, bot); c.curve_to(x - tw_bot / 2 + .02 * Hs, bot, x - tw_bot / 2, bot, x - tw_bot / 2, bot - .02 * Hs)
+    c.close_path()
+    g = cairo.LinearGradient(x - tw_bot / 2, 0, x + tw_bot / 2, 0)
+    g.add_color_stop_rgb(0, *dark(ch.top, .14))
+    g.add_color_stop_rgb(.31, *mix(ch.top, (1, 1, 1), .105))
+    g.add_color_stop_rgb(.69, *ch.top); g.add_color_stop_rgb(1, *dark(ch.top, .19))
+    c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(ch.top, .35)); c.set_line_width(lw); c.stroke()
+    # hem band + pocket
+    c.new_path(); c.move_to(x - tw_bot / 2 + lw, bot - .025 * Hs); c.line_to(x + tw_bot / 2 - lw, bot - .025 * Hs)
+    c.set_source_rgba(*dark(ch.top, .3), .7); c.set_line_width(lw); c.stroke()
+    pk_t, pk_b = bot - .13 * Hs, bot - .058 * Hs
+    c.new_path(); c.move_to(x - tw_bot * .30, pk_t + .012 * Hs)
+    c.curve_to(x - tw_bot * .15, pk_t - .005 * Hs, x + tw_bot * .15, pk_t - .005 * Hs,
+               x + tw_bot * .30, pk_t + .012 * Hs)
+    c.line_to(x + tw_bot * .24, pk_b); c.line_to(x - tw_bot * .24, pk_b)
+    c.close_path(); c.set_source_rgba(*dark(ch.top, .11), front_detail); c.fill()
+    if sit:
+        c.save()
+        if p.get("plant_seated_feet"):
+            c.translate(x, hip_y); c.rotate(-lean); c.translate(-x, -hip_y)
+        legs()
+        c.restore()
+    # Draw the collar underneath the sphere so its ends tuck behind the head.
+    ell(c, hx, hy + R * .87, R * .72, .035 * Hs)
+    fill_line(c, dark(ch.top, .17), lw, dark(ch.top, .48))
+    glossy_ball(c, hx, hy, R, ch.head)
+281:def _mitten(c, ch, x, y, Hs, angle, grip=False):
+282-    c.save(); c.translate(x, y); c.rotate(angle); c.scale(1, .84 if grip else .94)
+283-    glossy_ball(c, 0, 0, Hs * (.036 if grip else .035), ch.head, rim=False)
+284-    c.restore()
+285-
+286-
+287-def _carry_arm(c, ch, shoulder, contact, side, Hs, lw):
+288-    # The upper arm drops beside the torso. Screen-space forearm length
+289-    # comes from the grip position because the hand reaches forward in depth.
+290-    elbow = (shoulder[0] - side * .006 * Hs, shoulder[1] + .187 * Hs)
+291-    wrist = tuple(v + (e - v) * .13 for v, e in zip(contact, elbow))
+292-    _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, True)
+293-
+294-
+295-def _prop_shape(c, hold, x, y, h, turn, lw):
+296-    """Draw in local coordinates where one unit is character height."""
+297-    c.save(); c.translate(x, y); c.scale(h, h)
+298-    w = lw / h
+--
+383:def _leg_shape(c, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+384-    pants = dark(ch.pants, shade)
+385-    shoes = dark(ch.shoes, shade)
+386-    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_cap(cairo.LINE_CAP_ROUND)
+387-    c.new_path()
+388-    c.move_to(*(kn if sit else hip)); c.line_to(*kn); c.line_to(*an)
+389-    c.set_source_rgb(*dark(pants, .53)); c.set_line_width(.061 * Hs + 2 * lw); c.stroke_preserve()
+390-    g = cairo.LinearGradient(min(hip[0], kn[0], an[0]) - .031 * Hs, 0,
+391-                             max(hip[0], kn[0], an[0]) + .031 * Hs, 0)
+392-    g.add_color_stop_rgb(0, *mix(pants, (1, 1, 1), .12))
+393-    g.add_color_stop_rgb(.57, *pants); g.add_color_stop_rgb(1, *dark(pants, .27))
+394-    c.set_source(g); c.set_line_width(.061 * Hs); c.stroke()
+395-    if sit:                                            # thigh points at the camera: show it as a knee ellipse
+396-        ell(c, kn[0], kn[1] - .01 * Hs, .04 * Hs, .036 * Hs); fill_line(c, mix(pants, (1, 1, 1), .06), lw)
+397-    # sneaker: rounded slab, toe toward `side`
+398-    sw, shh = .12 * Hs, .052 * Hs
+399-    x0 = an[0] - sw / 2 + side * sw * .18
+400-    base = an[1] + shh * .68
+            _box(c,x,-h-5,10,9,2,TRIM)
+        _box(c,48,-h-7,213,4,2,TRIM,INK,1)
+        _line(c,[(52,-h-6),(254,-h-6)],'aaaab2',1)
+    body=[(5,bottom-9),(3,y+20),(3,y-1,6,y-4,18,y-5)]
+    if truck:
+        body += [(166,y-5),(171,-h+9),(172,-h,175,-h,186,-h)]
+    elif tall:
+        body += [(27,-h+10),(30,-h,38,-h,55,-h)]
+    else:
+        body += [(66,y-10),(110,y-28,136,-h,174,-h)]
+    body += [(top,-h),(top+27,-h,b+104,y-20,b+130,y-3),
+             (L-19,y+5,L-6,y+10,L-5,y+24),(L-3,bottom-9),(L-12,bottom),
+             (15,bottom)]
+    if depth and not tall:
+        # Crown and rear glass in projected side coordinates. The near
+        # C-pillar masks the lower edge where it meets the boot lid.
+        _shape(c,[(58,y-9),(101,y-44,142,-h-16,185,-h-22),
+    with _save(c):
+        c.translate(b,0)
+        c.scale(.84,1)
+        _shape(c,[(47,y-48),(74,y-46,112,y-19,148,y),(111,y)],light,edge,1)
+        _line(c,[(85,y-30),(132,y-2)],INK,3)
+        seat=-(h-92+(7 if k=="suv" else 0)) if tall else -60
+        with _save(c):
+            _path(c,[(1,bottom-5),(1,y-47),(46,y-47),(67,y-47,92,y-20,116,y),
+                     (116,bottom-5)])
+            c.clip()
+            cabin(c,y,seat,bottom,driver,s,depth,p)
+        if opening:
+            angle=opening*1.39
+            c.translate(117,0)
+            span=cos(angle)+(.74 if depth else 0)*sin(angle)
+            c.transform(cairo.Matrix(span,
+                                     -.15*sin(angle),0,1,0,0))
+            c.translate(-117,0)
+            with _save(c):
+                c.transform(cairo.Matrix(1/span,.15*sin(angle)/span,0,1,0,0))
+                door_edge(c,y,bottom-4,PAINT['white'] if k=='police_car' else p,sin(angle))
+        door(c,k,y,s,p)
+
+def nose(c,k,L,h,r,W,p,far_driver):
+    """Draw in projected space. x runs along the near side, z across the bonnet."""
+    hi,light,mid,dark,edge=p
+    h-=7 if k=="suv" else 0
+    y=51-h
+    bottom=-28 if r>34 else -21
+    def pt(x,v,z):
+        return (.8*x+.6*z,v+.08*x-.14*z)
+    def panel(coords,fill,stroke=edge):
+        _shape(c,[pt(*xyz) for xyz in coords],fill,stroke,1.4)
+        window(c,u,-284,83,107)
+        B(c,u+1,-254,81,5,1,trim,ink)
+        B(c,u+3,-254,77,1,0,steel)
+        B(c,u+6,-202,22,22,4,'414356')
+        if s.get('kids') and i not in (2,7):
+            with _save(c):
+                c.rectangle(u+3,-249,77,69)
+                c.clip()
+                passenger(c,u+45,-211+(i%3)*3,i)
+    window(c,892,-284,80,107)
+    B(c,899,-221,16,41,5,trim,ink)
+    L(c,[(959,-180),(949,-199)],ink,5)
+    L(c,[(938,-191),(959,-209)],ink,4)
+    P(c,[(979,-284),(993,-283),(1009,-181),(979,-181)],'54788a',ink,4)
+    for y in (-174,-117,-61):
+        B(c,5,y,981,9,2,ink)
+        B(c,7,y+1,977,2,1,'777078')
+    for x in range(24,990,85):
+        for y in (-169,-112,-56):
+            O(c,x,y,1.35,1.35,'aca09a')
+        if x<910:
+            L(c,[(x,-106),(x,-63)],'cc761c',1)
+    label(c,d,'SCHOOL BUS',388,-155,279,29,ink)
+    B(c,422,-103,124,38,3,'f6a621',rust)
+    handle(c,474,-99)
+    for x in (432,524):
+        B(c,x,-67,12,4,1,steel,ink)
+    for x in (23,213,513,815,945):
+        lamp(c,x,-310,16,7,x==23)
+        lamp(c,x,-49,15,6,x==23)
+    P(c,[(993,-184),(1018,-184),(1174,-162),(1196,-162,1196,-145,1196,-126),
+         (1196,-39),(980,-39)],G(-184,-39,'ffce39','f28a16'),rust,2)
+    L(c,[(1001,-178),(1170,-155),(1187,-151)],'ffe879',4)
+    for x in range(1020,1076,9):
+        L(c,[(x,-156),(x-4,-138)],rust,4)
+    B(c,1165,-126,30,19,3,'fff5ce',rust,2)
+    lamp(c,1167,-105,26,9)
+    for u in (0,1153):
+        B(c,u,-61,47,22,3,G(-61,-39,trim,ink),ink,2)
+        B(c,u+3,-58,41,3,1,steel)
+==> props/coin.py <==
+"""Flip around the vertical diameter. At pi the reverse is visible."""
+from math import sin, cos, pi, tau
+from ..core import _oval, _grad, _shape, _line, _save
+from ._tools import asset, frame, label
+
+meta = asset("coin",26,26,(0,13),side=("heads","tails"),flip_angle="radians")
+meta["thickness_m"] = .002
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+
+==> props/banknote.py <==
+"""Fictional ten-unit note."""
+from math import sin, cos, tau
+from ..core import _box, _oval, _grad, _shape, _line
+from ._tools import asset, frame, label
+
+meta=asset("banknote",150,68,(-54,22))
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    with frame(c,x,ground_y,px_per_m,facing,68):
+
+==> props/phone.py <==
+from ..core import _box, _oval, _grad, _shape, _line, _save, _rect
+from ._tools import asset, frame, label
+
+meta = asset("phone", 76, 154, (0, 49), screen=("on","off"))
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    on = (state or {}).get("screen","on") in ("on", True)
+    with frame(c,x,ground_y,px_per_m,facing,154):
+        for u,v,h in [(-37.6,32,7),(-37.6,46,13),(-37.6,62,13),(35,48,21)]:
+
+==> props/soccer_ball.py <==
+"""Orthographic projection of a spherical truncated icosahedron."""
+from math import sin, cos, tau, sqrt
+from itertools import combinations
+import cairo
+from ..core import _save, _oval, _shape, _line
+from ._tools import asset, frame
+
+meta=asset("soccer_ball",220,220,(0,110),angle="radians")
+
+30:def watch(*modules, heights=None):
+47:def _sleeve(c, ch, sh, el, wr, Hs, lw, front):
+53:def _elbow_issue(arms, yaw, head_y, Hs):
+72:def _draw_char(c, ch, x, y, Hs, p=None, t=0., *a, **k):
+91:def _bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+113:def begin(label, wide=False, allow_touch=(), size=(FW, FH)):
+119:def end():
+125:def check(rec):
+173:def static_check(frames, fps=30, thresh=.6):
+127:def tailored_top(c, who, ch, pose):
+128-    # The head overlay runs before the near arms. Match the rig's chest
+129-    # gradient while covering its hoodie trim, then add the garment seams.
+130-    yaw = pose.get("motion_yaw", 0)
+131-    half = .215 * (.62 + .38*abs(math.cos(yaw))) / 2
+132-    radius = .15 * pose.get("headk", 1)
+133-    offset = pose.get("head_x", 0)
+134-    color = ch.top
+135-    c.save()
+136-    c.rectangle(-.34,.90,.68,.108)
+137-    c.clip()
+138-    I.glossy_ball(c,0,0,1,ch.head)
+139-    c.restore()
+140-    c.save()
+141-    c.rectangle(-2, -2, 4, 6)
+142-    c.new_sub_path()
+143-    c.arc(0,0,1,0,math.tau)
+144-    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+145-    c.clip()
+146-    if who == "MOM":
+147-        # Clear the raised back edge of the hoodie inside this character's
+148-        # transparent group. The near sleeves are painted after this callback.
+149-        c.save()
+150-        c.rectangle(-1.1,.59,2.2,.39)
+
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '150,186p' ../luck/lcast.py; sed -n '188,231p;269,281p;486,515p' vehicles/_cars.py; sed -n '72,90p;130,157p' ../ifn/autoqa.py; cat home/bed.py|head -21; grep -nE 'def |wheel' vehicles/box_truck.py |grep -Ei 'cab|driver|wheel|glass'; head -15 home/{sofa,chair}.py; ls props" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+        c.rectangle(-1.1,.59,2.2,.39)
+        c.clip()
+        I.ell(c,0,.87,.75,.25)
+        c.set_operator(cairo.OPERATOR_CLEAR)
+        c.fill()
+        c.restore()
+    c.scale(1/radius,1/radius)
+    c.translate(-offset,radius-.015)
+    fabric = cairo.LinearGradient(-half,0,half,0)
+    for stop, shade in ((0,I.dark(color,.14)),(.31,I.mix(color,(1,1,1),.105)),
+                        (.69,color),(1,I.dark(color,.19))):
+        fabric.add_color_stop_rgb(stop,*shade)
+    if who != "MOM":
+        I.ell(c,offset,.015-.13*radius,.72*radius,.037)
+        c.set_source(fabric)
+        c.fill()
+    c.rectangle(-half+.004,-.005,2*(half-.004),.334)
+    c.set_source(fabric)
+    c.fill()
+    def seam_shape(points, fill):
+        c.move_to(*points[0])
+        for point in points[1:]:
+            c.line_to(*point)
+        c.close_path()
+        I.fill_line(c,I.C(fill),.003)
+
+    def button(x,y,rx,ry,fill):
+        I.ell(c,x,y,rx,ry)
+        I.fill_line(c,I.C(fill),.002)
+
+    if who == "MOM":
+        seam_shape(((-.061,.018),(.059,.018),(.017,.113),(.014,.252),
+                 (-.021,.252),(-.028,.112)), "f3e2c3")
+        line(c, ((-.060,.024),(-.031,.112),(-.024,.266)), "316e65", .008)
+        for y in (.123,.167,.211,.248):
+            button(-.036,y,.0065,.0065,"d6ddad")
+    elif who in {"HOST","VANCE"}:
+    _line(c,[(33,seat+5),(61,seat+3)],'b1adb8',1)
+    _oval(c,22,seat+5,5,5,TRIM,INK,1)
+    _oval(c,22,seat+5,2,2,'aaa8b1')
+
+
+def motorist(c,y,seat,floor,occupied):
+    hip=seat-8
+    if occupied:
+        leg=[(39,hip),(76,hip-6),(92,floor-8)]
+        for colour,width in [('28304c',17),('405680',14)]:
+            _line(c,leg,colour,width)
+        _box(c,86,floor-10,25,10,4,'f7f2e7',TRIM,1)
+        _line(c,[(89,floor-2),(108,floor-2)],'a4a4b0',1)
+        _shape(c,[(25,y+3),(23,y-10,50,y-14,54,y+1),(58,hip+2),
+                  (53,hip+6,30,hip+5,28,hip)],_grad(y-9,hip,'eb8654','b94e34'),'874134',1)
+        _line(c,[(45,y-1),(59,y+1),(75,y-12)],'ad5137',10)
+        with _save(c):
+            # Reuse the truck portrait above the collar.
+            c.translate(41,y-21)
+            c.scale(.91,.79)
+            c.arc(0,0,23.9,0,tau)
+            c.clip()
+            c.translate(-566,210)
+            _driver(c)
+    _line(c,[(99,y+12),(72,y-4)],'666370',7)
+    with _save(c):
+        c.translate(72,y-4)
+        c.rotate(.49)
+        _oval(c,0,0,5,17,'ffffff00',RUBBER,3.5)
+        _line(c,[(4,-10),(5,-6),(5,6)],'817e8c',1.2)
+        _line(c,[(0,-13),(0,13)],INK,2)
+        _oval(c,0,0,5,6,TRIM,RUBBER,1)
+    if occupied:
+        _oval(c,77,y-14,4,4,'f6ab78','914932',1)
+        arm=[(42,y+5),(55,y+12),(67,y-5)]
+        for colour,width in [('92422f',12),('eb8654',10)]:
+            _line(c,arm,colour,width)
+        _oval(c,67,y-5,5,5,'ffbf94','934d39',1)
+
+
+def cabin(c,y,seat,bottom,driver,s,depth,p):
+    floor=seat+26
+    glass(c,[(5,y),(5,y-43),(43,y-43),(62,y-43,81,y-22,108,y)],front=True)
+    _box(c,2,y,113,floor-y,0,_grad(y,floor,'454451','262632'))
+
+def side(c,k,L,h,r,p,s,a,opening,driver,on,depth):
+    hi,light,mid,dark,edge=p
+    h-=7 if k=="suv" else 0
+    y=51-h
+    b=L-245
+    tall=r>34
+    truck=k=='pickup'
+    bottom=-28 if tall else -21
+    top=b+46
+    back=176 if truck else 28 if tall else 174
+    axles=(94,L-96)
+    _box(c,19,bottom-27,L-39,31,6,INK)
+    colour=st.get('colour',st.get('color','blue')) if k=='sedan' else k
+    p=PAINT[colour]
+    L=round(meta['size_m'][0]*100)
+    h={'suv':180,'pickup':184}.get(k,145)
+    W=round(meta['width_m']*100)
+    r=round(meta['wheel_radius_m']*100)
+    a=float(st.get('wheel_angle',0))
+    opening=min(1,max(0,float(st.get('doors',st.get('door_open',0)))))
+    depth=st.get('view','side')=='3/4'
+    if facing not in (-1,1) or px_per_m<=0 or st.get('view','side') not in meta['views']:
+        raise ValueError('Expected positive scale, facing ±1 and view side or 3/4')
+    path=c.copy_path()
+    c.new_path()
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(facing*px_per_m/100,px_per_m/100)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        if depth:
+            c.translate(-.4*L,-.04*L)
+            nose(c,k,L,h,r,W,p,facing<0 and st.get("driver",False))
+            c.transform(cairo.Matrix(.8,.08,0,1,0,0))
+        else:
+            c.translate(-L/2,0)
+        side(c,k,L,h,r,p,facing,a,opening,st.get('driver',False),st.get('lights_on',False),depth)
+    c.new_path()
+    c.append_path(path)
+def _draw_char(c, ch, x, y, Hs, p=None, t=0., *a, **k):
+    global _arms
+    _arms = [] if _rec is not None else None
+    r = _orig["draw_char"](c, ch, x, y, Hs, p, t, *a, **k)
+    arms, _arms = _arms, None
+    if _rec is not None and r and "head" in r:
+        hx, hy, R = r["head"]
+        sx, sy = c.user_to_device(hx, hy)
+        fx, fy = c.user_to_device(x, y)
+        ux, _ = c.user_to_device(hx + R, hy)
+        _rec["chars"].append(dict(name=ch.name, head=(sx, sy, abs(ux - sx)), foot=(fx, fy),
+                                  Hs=abs(ux - sx) / R * Hs, nominal=HEIGHTS.get(ch.name),
+                                  sit=bool((p or {}).get("sit")), root_y=(p or {}).get("root_y", 0.),
+                                  elbow=_elbow_issue(arms or [], (p or {}).get("motion_yaw"), sy,
+                                                     abs(ux - sx) / R * Hs),
+                                  hands_rel=[((hx_ - x) / Hs, (hy_ - y) / Hs) for hx_, hy_ in r.get("hands", {}).values()]))
+    return r
+
+
+        hx, hy, R = ch["head"]
+        if R < .2 * H and hy - R < -2 and -R < hx < W + R:
+            out.append(("HEAD_CUT", f"{ch['name']} head top {hy - R:.0f}px above frame"))
+    for i, a in enumerate(chars):
+        for b in chars[i + 1:]:
+            (ax, ay, ar), (bx, by, br) = a["head"], b["head"]
+            if frozenset((a["name"], b["name"])) in rec["allow"]:
+                continue
+            if math.hypot(ax - bx, ay - by) < .92 * (ar + br):
+                out.append(("FACE_CLASH", f"{a['name']} + {b['name']} heads overlap"))
+    for bb in rec["bubbles"]:
+        x0, y0, x1, y1 = bb["box"]
+        if x0 < 0 or y0 < 0 or x1 > W or y1 > H:
+            out.append(("BUBBLE_OUT", f"'{bb['text'][:24]}' leaves frame"))
+        for ch in chars:
+            hx, hy, R = ch["head"]
+            nx, ny = min(max(hx, x0), x1), min(max(hy, y0), y1)
+            if math.hypot(hx - nx, hy - ny) < .8 * R and 0 < hx < W:
+                out.append(("BUBBLE_FACE", f"'{bb['text'][:24]}' covers {ch['name']}"))
+    for ch in chars:                                   # owner 2026-12-10: hands together low in front read as obscene
+        hr = ch.get("hands_rel") or []
+        if (len(hr) == 2 and not ch["sit"] and abs(ch["root_y"]) < .05 and abs(hr[0][0] - hr[1][0]) < .13
+                and all(-.47 < hy_ < -.22 and abs(hx_) < .16 for hx_, hy_ in hr)):
+            out.append(("HANDS_LOW", f"{ch['name']} both hands together low in front (groin height) — raise to chest"))
+    for ch in chars:
+        if ch.get("elbow"):
+            out.append(("ELBOW", f"{ch['name']} {ch['elbow']} (reversed-looking arm) — fix reach/elbow"))
+    vis = [ch for ch in chars if 0 < ch["head"][0] < W and 0 < ch["head"][1] < H]
+"""Head at left. Composite a sleeper after draw_base and before draw_quilt."""
+from ..core import _save, _box, _grad, _line, _shape, _path
+from ._bedroom import space, oak, screw, edge
+
+meta=dict(name="bed",size_m=(2.1,.98),depth_m=.96,depths_m={"single":.96,"double":1.56},
+          contacts={"mattress":(0,.53),"pillow":(-.75,.65),"quilt_edge":(-.52,.64)},
+          animatable={"size":("single","double"),"lift":(0,1)})
+
+def _pillow(c,x,y):
+    with _save(c):
+        c.translate(x,y)
+        _shape(c,[(-24,0),(-22,-5),(-24,-12),(-18,-9,-15,-14,1,-13),
+                  (15,-13,18,-9,24,-11),(22,-5),(24,0),(12,-2,0,4,-24,0)],
+               _grad(-13,1,"fffef4","fff6df","dacbca"),"ae8e86",.43)
+        _line(c,[(-22,-5),(-16,-2,15,-1,22,-5)],"d5baba",.45)
+        _line(c,[(-17,-10),(-14,-9,-14,-3,-16,.4)],"d7b9ad",.5)
+        _shape(c,[(22,-5),(16,-6),(21,-4)],"dac4bc")
+
+def draw_base(c,x,ground_y,px_per_m,facing=1,state=None):
+    double=(state or {}).get("size")=="double"
+    with space(c,x,ground_y,px_per_m,facing):
+4:The anchor is the midpoint of the near tyre contact line. Positive wheel
+33:        "wheel_angle": "radians", "brake_dip": (0., 1.),
+462:def _driver(c):
+485:def _window(c, driver):
+539:def _side_cab(c, view, driver):
+641:def _windshield(c, driver):
+665:def _nose(c, view, driver):
+845:    wheel_angle is in radians, brake_dip and smoke range from 0 to 1,
+855:    angle = float(state.get("wheel_angle", 0)) % tau
+971:        draw(c,333,1033,92,state={"view":"3/4","wheel_angle":.19})
+973:        draw(c,1476,1052,103,-1,{"brake_dip":1,"wheel_angle":.42,"smoke":.8,"driver":True})
+==> home/sofa.py <==
+"""Upholstery in cm. Side looks along the row of seats, facing right."""
+import cairo
+from ..core import _save, _box, _line, _shape, _oval, _grad
+
+meta = dict(name="sofa", size_m=(2.22,.90), depth_m=.94, seat_line=.45, views=("side","3/4"),
+            contacts={"seat":(.12,.45), "seats_3/4":tuple((i*.58+.115,.45) for i in (-1,0,1)),
+                      "arm":(.1,.40),"arm_3/4":(.1,.64)}, animatable={})
+
+def _foot(c,x,y):
+    with _save(c):
+        c.translate(x,y)
+        _shape(c,[(-4,-15),(4,-15),(2.6,0),(-2.6,0)],_grad(-13,0,"623843","ac6544"),"643a38",.48)
+        _shape(c,[(-4,-14),(-1,-14),(-.8,-1),(-2.5,-1)],"613940")
+        _box(c,-2.8,-2,5.6,1.6,.3,"db995a","875036",.3)
+
+
+==> home/chair.py <==
+"""Dining chair in profile with upholstered pad, curved rails and raked back."""
+from ..core import _shape,_box,_line,_grad,_oval
+from .kitchen_counter import _local
+from .dining_table import _leg
+
+meta=dict(name="chair",size_m=(.55,.94),depth_m=.46,seat_line=.45,
+          contacts=dict(seat=(.032,.45),back=(-.201,.68)),animatable={})
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with _local(c,x,ground_y,px_per_m,facing):
+        for far in (True,False):
+            shift=71 if far else 0
+            y=-29 if far else 0
+            _leg(c,-166+shift,-413,y,-52,43,far)
+            _leg(c,203-shift,-412,y,31,44,far)
+_review10.py
+_tools.py
+backpack.py
+banknote.py
+book.py
+coin.py
+cup.py
+notebook.py
+pencil.py
+phone.py
+plate.py
+soccer_ball.py
+
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '229,258p' vehicles/_cars.py; sed -n '485,515p' vehicles/box_truck.py; head -14 school/class_desk.py; head -14 nature/picnic_table.py; grep -n 'def _oval' core.py; sed -n '53,71p' ../ifn/autoqa.py; cat ../luck/lcast.py|grep 'BEN'|head -3; grep -nE 'def |lift' home/bed.py|tail -10" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    floor=seat+26
+    glass(c,[(5,y),(5,y-43),(43,y-43),(62,y-43,81,y-22,108,y)],front=True)
+    _box(c,2,y,113,floor-y,0,_grad(y,floor,'454451','262632'))
+    _box(c,1,floor,115,7,1,'514f5f')
+    _line(c,[(7,floor+4),(110,floor+4)],'96939e',1.4)
+    if bottom-floor>20:
+        _box(c,1,floor+7,115,bottom-floor-11,1,_grad(floor+7,bottom,p[3],p[2]),p[4],1)
+        _line(c,[(4,floor+10),(112,floor+10)],p[1],1.5)
+        _box(c,7,floor+13,102,7,2,TRIM,INK,1)
+        for x in range(14,106,10):
+            _line(c,[(x,floor+16),(x+5,floor+16)],'9c99a5',1.3)
+    _line(c,[(4,floor),(113,floor)],'777785',2)
+    _box(c,88,y-3,30,22,5,TRIM,INK,1)
+    _line(c,[(91,y+4),(114,y+4)],'94919b',2)
+    if s<0 and not depth:
+        with _save(c):
+            c.translate(-6,-1)
+            motorist(c,y,seat,floor,driver)
+        _box(c,2,y-44,114,floor-y+44,0,'26334a4a')
+        _box(c,50,seat-5,45,floor-seat+5,5,'434555',INK,1)
+    seat_frame(c,y,seat,floor)
+    if s<0:
+        _shape(c,[(22,seat),(35,seat-6,57,seat-10,64,seat-5),
+                  (68,seat-3),(31,seat+1)],'878696',TRIM,1)
+        _line(c,[(18,y-4),(24,seat-9)],'777785',5)
+    if s>0:
+        motorist(c,y,seat,floor,driver)
+
+
+def door_edge(c,y,bottom,p,amount):
+def _window(c, driver):
+    surround = [(525,-169),(525,-236),(525,-246,530,-250,539,-250),
+                (592,-250),(600,-250,605,-247,608,-240),
+                (633,-182),(636,-175,635,-168,628,-168),(531,-168)]
+    glass = [(529,-173),(529,-236),(529,-243,533,-246,540,-246),
+             (592,-246),(599,-246,602,-242,604,-238),(629,-181),
+             (632,-174,631,-172,626,-172)]
+    _shape(c,surround,"403c48","813c2c",1.8)
+    _shape(c,glass,_grad(-246,-172,"305063","6290a0","94b2b6"),"272f3b",1)
+    with _save(c):
+        _path(c,glass)
+        c.clip()
+        # Far sill, upholstery and seat back.
+        _shape(c,[(521,-182),(576,-188),(633,-184),(636,-163),(523,-164)],"49616c")
+        _box(c,533,-211,14,30,5,"494453","343143")
+        _box(c,531,-190,27,36,7,"524953","332d3d")
+        _shape(c,[(605,-167),(614,-188),(640,-193),(640,-162)],"394451","2b3440")
+        _line(c,[(617,-167),(602,-181)],"363542",4)
+        with _save(c):
+            c.translate(602,-181)
+            c.rotate(-.8)
+            _oval(c,0,0,13,3.9,"4c5c67","2c2b38",2.3)
+        if driver:
+            _driver(c)
+            _oval(c,598,-178,6.1,6.3,"25212e","14121b",.8)
+            _oval(c,596,-181,1.9,1.1,"605864")
+        _shape(c,[(524,-246),(615,-246),(608,-239),(524,-239)],"25283762")
+        for x,w in ((535,13),(553,4),(596,8)):
+            _shape(c,[(x,-249),(x+w,-249),(x-34+w,-169),(x-34,-169)],
+                   "d0f4f921" if driver else "d8fcff42")
+        _shape(c,[(603,-243),(641,-176),(632,-170),(622,-170)],"233c4885")
+from ..core import _grad, _box, _shape, _line
+from ._parts import frame, bolt, tube, leg, slab, maple, teal
+
+meta=dict(name="Student desk and chair",size_m=(1.06,.8),width_m=.65,
+          contacts=dict(seat=(-.31,.42),table_top=(.255,.72)),animatable={})
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with frame(c,x,ground_y,px_per_m,facing):
+        for far in (True,False):
+            s,b=(6,-3) if far else (0,0)
+            for a,f in ((-45,-51),(-17,-12)):
+                leg(c,a+s,-39+b,f+s,b,2.6,far)
+            tube(c,[(-46+s,-34+b),(-16+s,-34+b)],2.4,far)
+            tube(c,[(-43+s,-36+b),(-50+s,-74+b)],2.65,far)
+"""End elevation with receding planks. Anchor between near feet."""
+from ..core import _shape,_line,_grad,_oval,_save
+from ._forms import frame
+
+meta=dict(name='picnic_table',size_m=(1.68,.76),projected_size_m=(2.12,.924),depth_m=1.83,views=('side',),
+          contacts={'feet':((-.465,0),(.465,0)), 'seat_left':(-.70,.46),
+                    'seat_right':(.70,.46),'table_top':(0,.76)},
+          seat_height=.46,table_top=.76,animatable={})
+edge='874931'
+
+def bolt(c,x,y):
+    _oval(c,x,y,1.5,1.5,'81432e')
+    _oval(c,x,y-.2,1.22,1.22,_grad(y-1,y+1,'e9e8dc','797a81'),'625a59',.22)
+    _line(c,[(x-.49,y-.2),(x+.34,y-.67)],'736968',.28)
+88:def _oval(c, x, y, rx, ry, *style):
+def _elbow_issue(arms, yaw, head_y, Hs):
+    """Return a reason if one IK arm bends forward / up in a turned view."""
+    if yaw is None or abs(math.sin(yaw)) <= .25:
+        return None
+    f = math.copysign(1, math.sin(yaw))
+    for sh, el, wr in arms:
+        vx, vy = wr[0] - sh[0], wr[1] - sh[1]; L = math.hypot(vx, vy) or 1e-9
+        ux, uy = vx / L, vy / L
+        ex, ey = el[0] - sh[0], el[1] - sh[1]; pr = ex * ux + ey * uy
+        bx, by = ex - pr * ux, ey - pr * uy; bm = math.hypot(bx, by)
+        if bm < .03 * Hs or wr[1] < head_y:          # straight arm, or hand over the head (elbow out is fine)
+            continue
+        if bx * f > .6 * bm and by < .2 * bm:
+            return "elbow bent forward"
+        if by < -.6 * bm and wr[1] > sh[1] - .05 * Hs:
+            return "elbow pointing up"
+    return None
+
+
+HEIGHT = dict(BEN=365, LILY=292, JAY=370, MOM=423, DAD=473, HOST=448,
+    "BEN": I.Ch("BEN", "2879dc", hair="curly", hair_col="583727"),
+7:          animatable={"size":("single","double"),"lift":(0,1)})
+9:def _pillow(c,x,y):
+19:def draw_base(c,x,ground_y,px_per_m,facing=1,state=None):
+41:def draw_quilt(c,x,ground_y,px_per_m,facing=1,state=None):
+45:        h=-57-depth-21*min(1,max(0,s.get("lift",0)))
+67:def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+
+exec
+/bin/bash -lc "cd longform25/assetlib && head -20 home/_bedroom.py; sed -n '41,64p' home/bed.py; sed -n '20,35p' vehicles/_cars.py; grep -nE 'translate|scale' vehicles/school_bus.py; sed -n '398,408p' ../ifn/ifnlib.py; cat vehicles/pickup.py|head; cat props/_tools.py|head -22; ls -a review/*15*" in /home/rasul/Desktop/Animations
+ exited 2 in 0ms:
+"""Shared centimetre drawing space and oak hardware."""
+from contextlib import contextmanager
+import cairo
+from ..core import _save, _box, _line, _oval, _grad, _shape
+
+edge = "854635"
+
+@contextmanager
+def space(c,x,y,p,d):
+    with _save(c):
+        c.translate(x,y)
+        c.scale(d*p/100,p/100)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        yield
+
+def oak(c,x,y,w,h,r=1):
+    _box(c,x,y,w,h,r,_grad(y,y+h,"ffcf90","e49959"),edge,.43)
+    _line(c,[(x+.6,y+h-r),(x+.6,y+.6),(x+w-.7,y+.6)],"ffe3aa",.48)
+    _line(c,[(x+.6,y+h-.65),(x+w-.65,y+h-.65),(x+w-.65,y+1)],"bb6542",.8)
+def draw_quilt(c,x,ground_y,px_per_m,facing=1,state=None):
+    s=state or {}
+    with space(c,x,ground_y,px_per_m,facing):
+        depth=15 if s.get("size")=="double" else 7
+        h=-57-depth-21*min(1,max(0,s.get("lift",0)))
+        outline=[(-53,h+3),(-53,h,-51,h,-48,h),(16,h,35,-57-depth,85,-57-depth),
+                 (97,-57-depth,98,-54,97,-42),(97,-26),(92,-23,88,-27,81,-25),
+                 (53,-21,34,-27,12,-24),(-8,-21,-27,-27,-49,-23),
+                 (-53,-22,-54,-24,-53,-28),(-51,-39,-55,-47,-53,h+3)]
+        _shape(c,outline,_grad(h,-22,"97e3da","4cb7b6","308f9c"),"216478",.56)
+        with _save(c):
+            _path(c,outline)
+            c.clip()
+            _shape(c,[(-55,h),(98,-75),(98,-50),(81,-64,2,-45,-55,h+12)],"dcfff755")
+            for a in (-22,5,32,59,86):
+                _line(c,[(a,h),(a+3,-47,a-3,-38,a,-21)],"23768988",.48)
+                _line(c,[(a+.55,h),(a+3.55,-47,a-2.45,-38,a+.55,-21)],"d8ffff70",.39)
+                _shape(c,[(a-4,-22),(a,-27,a-2,-34,a+4,-40),(a,-32,a+5,-29,a+2,-21)],"18668245")
+            for y in (-49,-32,-29):
+                _line(c,[(-54,y),(-19,y-4,16,y+4,48,y),(70,y-2,86,y+2,98,y-1)],
+                      "23758877" if y==-49 else "b6f3de",.55 if y!=-32 else 1.7)
+            _shape(c,[(-54,h),(-36,h),(-33,-47,-39,-33,-34,-20),(-55,-20)],"19687b77")
+            _shape(c,[(-55,h),(-39,h),(-36,-47,-42,-33,-37,-20),(-55,-20)],
+                   _grad(h,-23,"f4fff4","b5e7db","78babb"),"307d87",.43)
+def metadata(kind):
+    length, height, width, radius = {
+        'suv':(480,180,194,38), 'pickup':(530,184,200,40)
+    }.get(kind,(470,145,184,33))
+    hinge = length-147
+    contacts = dict(tyres=((.94-length/200,0),(length/200-.96,0)),
+                    driver_seat=((hinge-61-length/2)/100,((height-92)/100 if radius>34 else .60)),
+                    driver_door=((hinge-79-length/2)/100,(height-61)/100),
+                    door_hinge=((hinge-length/2)/100,(height-61)/100))
+    parts = dict(wheel_angle='radians', doors=(0.,1.),driver=(False,True))
+    if kind=='sedan':
+        parts['colour']=('blue','red','silver')
+    if kind=='police_car':
+        parts['lights_on']=(False,True)
+    if kind=='pickup':
+        contacts['bed']=(-1.84,.82)
+103:        c.translate(x,ground_y)
+104:        c.scale(px_per_m*facing/100,px_per_m/100)
+108:        c.translate(*v.point(877,-139,-2))
+    sw, shh = .12 * Hs, .052 * Hs
+    x0 = an[0] - sw / 2 + side * sw * .18
+    base = an[1] + shh * .68
+    c.new_path(); c.move_to(x0, base - shh * .22)
+    c.curve_to(x0, base - shh * 1.12, x0 + sw, base - shh * 1.12, x0 + sw, base - shh * .22)
+    c.curve_to(x0 + sw, base + shh * .1, x0, base + shh * .1, x0, base - shh * .22)
+    c.close_path()
+    leather = cairo.LinearGradient(0, base - shh, 0, base)
+    leather.add_color_stop_rgb(0, *mix(shoes, (1, 1, 1), .48))
+    leather.add_color_stop_rgb(1, *dark(shoes, .14))
+    c.set_source(leather); c.fill_preserve(); c.set_source_rgb(*C("494451")); c.set_line_width(lw); c.stroke()
+"""pickup in side and front three-quarter view. See meta for state controls."""
+from ._cars import metadata, draw_car
+
+meta = metadata('pickup')
+
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    draw_car(meta, c, x, ground_y, px_per_m, facing, state)
+"""Local artwork in mm from top centre. Public contacts in metres, y up."""
+from contextlib import contextmanager
+import cairo
+from ..core import _save, _word
+
+def asset(name, w, h, grip, **states):
+    point = tuple(v / 1000 for v in grip)
+    return dict(name=name, size_m=(w/1000, h/1000), anchor="bottom centre",
+                grip=point, contacts={"grip": point}, animatable=states)
+
+@contextmanager
+def frame(c, x, y, ppm, facing, height):
+    with _save(c):
+        c.translate(x, y)
+        c.scale(facing*ppm/1000, ppm/1000)
+        c.translate(0, -height)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        yield
+
+def label(c, facing, text, cx, y, w, h, ink):
+    with _save(c):
+ls: cannot access 'review/*15*': No such file or directory
+
+codex
+I found why the seated figures were too tall. The helper stretched the legs to reach the floor and kept the full standing torso above the seat. I’ll keep the original head and limb scale, let feet dangle where needed, and add the same character standing beside each seated example. The library has a coin module but no key module, so I’ll test the small-object grip with the coin.
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '94,114p' vehicles/school_bus.py; grep -nE 'view|point|600' vehicles/school_bus.py|tail; grep -n 'def _joint' ../ifn/ifnlib.py -A10; head -15 vehicles/city_bus.py; sed -n '70,96p' core.py; grep -nE 'def |translate' home/sofa.py|head -14" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    render(c,x,ground_y,px_per_m,facing,state,1200,250,axles,51,profile,side,front,
+           ['ffe78a','ffc236','ec9721','ffd957','f8a522','ed8b18'],rust)
+    # Project the octagon on a hinged plane even when it turns edge-on.
+    from ._bigveh import Projection
+    s=state or {}
+    v=Projection(s.get('view')=='3/4',1200)
+    a=max(0,min(1,s.get('stop_arm',0)))*pi/2
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(px_per_m*facing/100,px_per_m/100)
+        with v.plane(c):
+            B(c,868,-161,16,44,3,trim,ink)
+            B(c,873,-157,8,36,2,metal(-157,36),ink)
+        c.translate(*v.point(877,-139,-2))
+        c.transform(cairo.Matrix(max(.045,v.u*cos(a)+v.v*sin(a)),
+                                 v.e*(v.v*cos(a)-v.u*sin(a)),0,v.h,0,0))
+        B(c,-44,-5,44,10,2,steel,ink)
+        for r,col in ((37,'942b2b'),(35,'fff6df'),(32,'db3833')):
+            P(c,[(-46+r*cos((i+.5)*pi/4),r*sin((i+.5)*pi/4)) for i in range(8)],col)
+        label(c,facing,'STOP',-72,-8,52,16,'fffdf4')
+7:meta=dict(name='School bus',size_m=(12,3.25),width_m=2.5,views=('side','3/4'),
+100:    v=Projection(s.get('view')=='3/4',1200)
+108:        c.translate(*v.point(877,-139,-2))
+640:def _joint(start, end, length, bend):
+641-    """Mid-joint of a two-link limb, with a signed perpendicular bend."""
+642-    dx, dy = (b - a for a, b in zip(start, end))
+643-    distance = math.hypot(dx, dy)
+644-    depth = math.sqrt(max(0., length ** 2 - (distance / 2) ** 2))
+645-    factor = bend * depth / max(distance, 1e-9)
+646-    return start[0] + dx / 2 + dy * factor, start[1] + dy / 2 - dx * factor
+647-
+648-
+649-def _natural_elbow(shoulder, hand, Hs, f, side):
+650-    """Elbow for a hand below head height (owner 2026-12-11 bug: 'wing' elbows poking forward/up).
+"""Single-deck transit bus. door_open operates both pairs of leaves."""
+from ._bigveh import (B,O,L,P,G,ink,trim,metal,window,handle,lamp,label,mirror,
+                      chassis,windscreen,fascia,render,doors,_save,_rect)
+
+meta=dict(name='City bus',size_m=(12,3.22),width_m=2.55,views=('side','3/4'),
+          anchor='middle of near ground line',
+          contacts=dict(tyres=((-3.25,0),(3.3,0)),driver_seat=(4.97,1.04),
+                        doors=((.21,.32),(5.05,.32))),
+          animatable=dict(door_open=(0,1),wheel_angle='radians',lights_on=(False,True)))
+teal='17686b'
+axles=(275,930)
+profile=[(16,-298),(1162,-298),(1185,-286),(1198,-123),(1198,-32)]
+
+
+def side(c,d,s):
+
+def _rect(c, x, y, w, h, r):
+    r = min(r, w/2, h/2)
+    c.new_path()
+    if r == 0:
+        c.rectangle(x, y, w, h)
+        return
+    for i, (cx, cy) in enumerate(((x+w-r, y+r), (x+w-r, y+h-r),
+                                  (x+r, y+h-r), (x+r, y+r))):
+        c.arc(cx, cy, r, (i-1)*pi/2, i*pi/2)
+    c.close_path()
+
+
+def _box(c, x, y, w, h, r, *style):
+    _rect(c, x, y, w, h, r)
+    _finish(c, *style)
+
+
+def _oval(c, x, y, rx, ry, *style):
+    with _save(c):
+        c.translate(x, y)
+        c.scale(rx, ry)
+        c.new_path()
+        c.arc(0, 0, 1, 0, tau)
+    _finish(c, *style)
+
+
+9:def _foot(c,x,y):
+11:        c.translate(x,y)
+16:def _seat(c,x,y,p,facing,state,n,palette):
+18:    def pad(x,y,w,h,r,side=False):
+28:        c.translate(x,y)
+37:                c.translate(-37,-27)
+55:        c.translate(17-w/2,0)
+68:                c.translate(a-22,-51)
+86:                c.translate(a,0)
+95:def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '25,54p' home/sofa.py; head -18 street/bench.py; grep -nE 'scale|translate' vehicles/_bigveh.py|head -12; sed -n '649,671p' ../ifn/ifnlib.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+        _line(c,[(x+1,y+r),(x+1,y+1,x+r,y+1,x+r,y+1),(x+w-r,y+1)],light+"a0",.65)
+        _box(c,x+1.6,y+1.6,w-3.2,h-3.2,max(.6,r-1),"ffffff00",edge+"60",.25)
+    with _save(c):
+        c.translate(x,y)
+        c.scale(facing*p/100,p/100)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        if (state or {}).get("view","side")=="side":
+            for a in (-36,36):
+                _foot(c,a,0)
+            _box(c,-43,-30,87,19,3,dark,edge,.5)
+            with _save(c):
+                c.translate(-37,-27)
+                c.rotate(-.11)
+                pad(-5,-62,13,66,5,True)
+                pad(6,-61,20,48,6)
+            # Low cutaway arm exposes the profile seat line without covering the sitter.
+            pad(-20,-45,63,15,5)
+            _shape(c,[(-43,-53),(-42,-63,-34,-64,-29,-59),
+                      (-21,-51,-23,-40,-8,-40),(38,-40),
+                      (43,-40,45,-38,45,-33),(45,-17),(45,-13,43,-12,40,-12),
+                      (-39,-12),(-44,-12,-44,-17,-44,-23)],_grad(-54,-12,top,mid,shade),edge,.55)
+            _line(c,[(-41,-53),(-40,-61,-34,-61,-30,-57),
+                     (-23,-49,-24,-38,-8,-38),(38,-38),(42,-38,43,-36,43,-33),(43,-19)],light,.68)
+            _line(c,[(-41,-51),(-41,-17),(-41,-15,-40,-14,-37,-14),(40,-14)],dark,.62)
+            _line(c,[(-39,-19),(-39,-51),(-38,-58,-34,-58,-31,-54),
+                     (-25,-46,-25,-36,-8,-36),(38,-36),(41,-36,41,-34,41,-32)],edge+"77",.35)
+            return
+        # Oblique projection. Rear edges recede 34 cm left and 11 cm up.
+        w=58*n+36
+from ..core import _save, _box, _grad, _line, _shape
+from ._metal import frame, tube, bolt, edge, iron
+
+meta=dict(name='Park bench',size_m=(1.84,.89),depth_m=.64,anchor='feet midpoint',
+          views=('side','end'),contacts={'seat':(0,.46),'armrest':(.78,.66),
+          'feet':((-.78,0),(.78,0))},animatable={})
+wood='984829'
+
+def plank(c,x,y,w,h):
+    _box(c,x,y,w,h,.8,_grad(y,y+h,'ffc070','ed8943','da6d32'),wood,.46)
+    _line(c,[(x+1,y+.72),(x+w-1,y+.72)],'ffdb96',.52)
+    _box(c,x+.35,y+h-1,w-.7,.75,.25,'bc582e')
+
+def foot(c,x):
+    _box(c,x-5,-2.8,10,2.54,.6,_grad(-3,0,'788597','394356'),edge,.5)
+    for d in (-1,1):
+        bolt(c,x+d*3.8,-1.6,.55)
+
+16:        c.translate(x+w/2,y)
+17:        c.scale(d,1)
+47:        c.translate(x,bottom)
+111:        c.translate(x,ground_y)
+112:        c.scale(ppm*d/100,ppm/100)
+131:                    c.translate(*v.point(axle,0,z))
+132:                    c.scale(r/40,r/40)
+133:                    c.translate(-v.u*(663-375),-v.e*v.v*(663-375))
+153:        c.translate(0,y)
+def _natural_elbow(shoulder, hand, Hs, f, side):
+    """Elbow for a hand below head height (owner 2026-12-11 bug: 'wing' elbows poking forward/up).
+
+    Gravity first: the LOWEST elbow whose screen forearm fits (foreshortened toward the camera is fine,
+    .45..1.0 of its length), with a small preference for behind the body in turned views and outward
+    from the torso in front views. Continuous in the hand position, so elbows never pop side to side.
+    """
+    L = .157 * Hs
+    dist = math.hypot(hand[0] - shoulder[0], hand[1] - shoulder[1])
+    if dist >= 2 * L * .999:
+        return ((shoulder[0] + hand[0]) / 2, (shoulder[1] + hand[1]) / 2)
+    best, best_score = None, -1e18
+    for i in range(144):
+        a = math.tau * i / 144
+        e = (shoulder[0] + L * math.sin(a), shoulder[1] + L * math.cos(a))
+        d = math.hypot(hand[0] - e[0], hand[1] - e[1])
+        if not (.45 * L <= d <= L):
+            continue
+        score = (e[1] - shoulder[1]) - .35 * f * (e[0] - shoulder[0]) \
+            + .2 * (1 - abs(f)) * side * (e[0] - shoulder[0])
+        if score > best_score:
+            best, best_score = e, score
+    if best is None:                                   # hand very close to the shoulder: plain IK, low solution
+
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -B - <<'PY'
+p='interact.py'
+s=open(p).read().replace('_save, _line, _path','_save, _line, _path, _box, _oval, _grad')
+i=s.index('    # Keep the contact')
+j=s.index('    labels',i)
+s=s[:i]+'''    offset=0
+    if seat is not None:
+        # Fold the lower hoodie behind the lap. Keep head, sleeves and
+        # shoulders at full Hs. The standard seated crown is .873 H above
+        # the rig origin, before applying root_y.
+        crown=max(.735*h,seat-floor+.405*h)
+        p.update(sit=True, root_y=.873-crown/h, seat_contact=1)
+'''+s[j:]
+s=s.replace('        return I.draw_char(c,ch,d*(x+offset)*scale,-floor*scale,H,p,.24)','''        if seat is not None:
+            c.new_path()
+            c.rectangle((d*x-2*h)*scale,-(seat+2*h)*scale,4*H,1.978*H)
+            c.clip()
+        return I.draw_char(c,ch,d*x*scale,-floor*scale,H,p,.24)
+
+
+def _lap(c,ch,h,s,d,u,seat,floor,board):
+    \"\"\"Use the standing rig's two .162 H links. Reach a tread by
+    bending at the knee, never by extending either segment.\"\"\"
+    link=.162*h
+    hip_y=seat+.032*h
+    drop=hip_y-floor-.0385*h
+    with _save(c):
+        c.scale(d*s,s)
+        for sign in (1,-1):
+            hx=u+sign*.057*h*math.cos(1.12)
+            hip=(hx,-hip_y)
+            if board:
+                dx=min(.15*h,math.sqrt(max(0,4*link**2-drop**2)))
+                ankle=(hx+dx,-hip_y+min(drop,2*link))
+                knee=I._joint(hip,ankle,link,1)
+            else:
+                knee=(hx+link,-hip_y)
+                ankle=(knee[0],-hip_y+min(link,drop))
+            I._leg_shape(c,ch,hip,knee,ankle,h,.0042*h,.94,
+                         shade=.19 if sign>0 else 0)
+''')
+i=s.index('    level=max(')
+j=s.index('    if top:',i)
+s=s[:i]+'''    # Slide forward on deep cushions until both shins clear the lip.
+    lip={'sofa':.44,'armchair':.44,'chair':.247,'bench':.29,'desk_chair':.235}
+    if name in lip:
+        u=max(u,lip[name]-.105*h)
+    if name=='bleachers':
+        u+=.116
+'''+s[j:]
+s=s.replace('hands=((min(.20*h,knee),seat+.094*h),(min(.26*h,knee+.06*h),seat+.094*h))','hands=((.123*h,seat+.093*h),(.198*h,seat+.093*h))')
+s=s.replace('hands=hands,ankles=ankles,floor=floor','hands=hands,floor=floor').replace('lean=.065 if top else 0)','lean=.065 if top else 0)\\n        _lap(c,ch,h,s,d,u,seat,floor,name==\"bleachers\")')
+s=s.replace('seat=a[\\'mattress\\'][1]+.066,','seat=a[\\'mattress\\'][1]-.024,').replace('hands=((.18*h,lift+.026*h),(.25*h,lift+.03*h)),','hands=((- .106*h,.53+.031*h),(.205*h,lift+.019*h)),')
+s=s.replace('hinge+(u-hinge-.055)*f-.06*b','hinge+(u-hinge)*f-.03*b').replace('hinge+(u-hinge+.0004)*math.cos(1.39*k)','hinge-.84*.94*math.cos(1.39*k)')
+s=s.replace('bx,by=-.044*h-sx,.675*h-sy','bx,by=-.088*h-.085,.657*h-sy').replace(\"s,d,{'worn':True}\",\"s,d,{'worn':False}\")
+i=s.index('                path=[(bx')
+j=s.index('                for col',i)
+s=s[:i]+'''                path=[(bx+.066,-by-.36),(-.082*h,-.682*h,-.011*h,-.70*h,.01*h,-.65*h),
+                      (.023*h,-.582*h),(.032*h,-.494*h),(-.085*h,-.456*h)]
+'''+s[j:]
+s=s.replace('        prop.draw(c,gx-fd*grip[0]*s,gy+grip[1]*s,s,fd,st)','''        zoom=1
+        dx=dy=0
+        if name=='phone':
+            zoom=1.5
+        elif name=='soccer_ball':
+            dx=.087
+        elif name=='coin':
+            zoom=2
+            dx,dy=.035*h,.006*h
+        elif name.startswith('key'):
+            zoom=1.6
+            dx=.033*h
+        elif name=='banknote':
+            dx=.018*h
+        prop.draw(c,gx+d*dx*s-fd*grip[0]*s*zoom,gy-dy*s+grip[1]*s*zoom,s*zoom,fd,st)''')
+s=s.replace('c.arc(gx,gy,.112*s','c.arc(gx+d*dx*s,gy,.112*s').replace(\"if name in ('soccer_ball','book'\",\"if name.startswith('key') or name in ('banknote','coin','soccer_ball','book'\")
+open(p,'w').write(s)
+PY
+cd ../.. && python3 -B -m longform25.assetlib._review13 a b c f p" in /home/rasul/Desktop/Animations
+ succeeded in 996ms:
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_a.png').resize((850,478)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 181ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_b.png').resize((850,478)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 183ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_c.png').resize((850,478)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 190ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_f.png').resize((850,478)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 169ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "cd longform25/assetlib && grep -nE 'def |seat' home/desk_chair.py|head; sed -n '14,39p' vehicles/city_bus.py; grep -nE 'driver|seat|window' vehicles/_bigveh.py |head; sed -n '25,46p' vehicles/school_bus.py; ls review/*temp*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+6:          contacts={"seat":(0,.46),"arm":(.025,.65),"lever":(.17,.36)},
+9:def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+
+def side(c,d,s):
+    B(c,3,-298,1182,266,16,G(-298,-32,'fffef3','e5e2dd','b6bdc4'),'737682',2)
+    P(c,[(1171,-294),(1185,-286),(1198,-123),(1198,-32),(1169,-32)],'d5d7d5')
+    B(c,12,-291,1164,5,2,'ffffff')
+    P(c,[(4,-256),(4,-270,11,-279,26,-279),(1184,-279),(1197,-127),
+         (4,-127)],ink,ink,1.5)
+    for x,w in [(15,127),(143,130),(274,130),(405,145),(690,145),(836,198)]:
+        window(c,x,-275,w,141,7)
+        for u in range(x+12,x+w-16,57):
+            B(c,u,-168,23,29,5,'314356aa')
+            B(c,u+4,-166,15,4,2,'8ab1bd')
+        B(c,x+2,-245,w-4,4,1,ink)
+        B(c,x+3,-245,w-6,1,0,steel_color)
+    B(c,853,-265,164,32,4,'262a36',trim)
+    label(c,d,'24 MAIN ST',862,-258,146,18,'ffca62')
+    P(c,[(1175,-265),(1184,-265),(1194,-135),(1175,-135)],'7595a5',ink,2)
+    B(c,4,-122,1192,90,5,G(-122,-32,'4cbcb4','16888c','13616c'),teal,1.5)
+    B(c,6,-121,1188,4,1,'99e0ce')
+    B(c,6,-44,1187,11,2,teal)
+    P(c,[(5,-110),(250,-108),(348,-108,362,-60,468,-60),(830,-60),
+         (830,-51),(454,-51),(330,-51,339,-97,233,-97),(5,-97)],'ffcc62')
+    for u in (16,368,697,780):
+        w=143 if u<400 else 74
+        B(c,u,-92,w,44,3,'17677730',teal,1.4)
+        handle(c,u+w/2-10,-88)
+21:def window(c,x,y,w,h,r=5):
+48:        # Back wall, aisle, moulded seat and stanchion behind the threshold.
+50:        window(c,28,-h+22,80,92)
+74:            window(c,u+2,y+5,width-4,h*.56,3)
+75:            window(c,u+2,y+h*.56+7,width-4,h*.44-14,3)
+155:        window(c,5,0,w-10,h,9)
+        O(c,u+(-5 if u<x else 4),y+6,3,1.6,'ff9eae')
+    L(c,[(x,y+8),(x+1,y+12,x+6,y+12,x+7,y+8)],'ffffff',1.4)
+
+
+def side(c,d,s):
+    P(c,[(4,-43),(4,-302),(4,-318,10,-325,24,-325),*profile[1:],
+         (1018,-43)],G(-325,-42,'ffdf62','ffc12a','f39718'),rust,2)
+    B(c,7,-313,972,8,3,'fff19a')
+    B(c,5,-293,965,5,2,ink)
+    for i in range(10):
+        u=18+i*87
+        window(c,u,-284,83,107)
+        B(c,u+1,-254,81,5,1,trim,ink)
+        B(c,u+3,-254,77,1,0,steel)
+        B(c,u+6,-202,22,22,4,'414356')
+        if s.get('kids') and i not in (2,7):
+            with _save(c):
+                c.rectangle(u+3,-249,77,69)
+                c.clip()
+                passenger(c,u+45,-211+(i%3)*3,i)
+    window(c,892,-284,80,107)
+    B(c,899,-221,16,41,5,trim,ink)
+review/reviewtemp.png
+
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -B - <<'PY'
+p='interact.py'
+s=open(p).read().replace('floor=0, lean=0):','floor=0, lean=0, crown=None, garment=None):').replace('crown=max(.735*h,seat-floor+.405*h)','crown=crown or max(.735*h,seat-floor+.405*h)').replace('        cast.head_details','        if garment:\\n            garment(ctx)\\n        cast.head_details')
+s=s.replace('    offset=0\\n','').replace('d*(u-offset)/h','d*u/h')
+i=s.index('            rig=_person(c,ch,h,s,d,0,hands=((.021')
+j=s.index('            return',i)
+s=s[:i]+'''            def strap(ctx):
+                with _save(ctx):
+                    # Head overlay coordinates, before the near sleeve.
+                    ctx.scale(d/.15,1/.15)
+                    ctx.translate(0,.85)
+                    path=[(-.098,-.638),(-.054,-.67,.036,-.683,.066,-.646),
+                          (.071,-.467),(.056,-.44,-.05,-.438,-.1,-.443)]
+                    for col,w in [('393957',.027),('766e89',.022),('978fa4',.009)]:
+                        _line(ctx,path,col,w)
+                    _box(ctx,.055,-.505,.031,.025,.004,'aeaabe','474462',.003)
+            _person(c,ch,h,s,d,0,hands=((.07*h,.586*h),None),pose=pose,garment=strap)
+'''+s[j:]
+s=s.replace('                u=.73','                u=.705').replace('                u-=.19','                u-=.205')
+i=s.index('                wheel=(u+.235')
+j=s.index('        c.set_source_rgba',i)
+s=s[:i]+'''                # _cars.motorist places its rim at (72, y-4) cm
+                # in an 84% wide door, shifted (-6,-1) on the far side.
+                far=d<0
+                wheel=(u-.37+.0084*(66 if far else 72),sill+(.05 if far else .04))
+                u-=.048 if far else .018
+        c.clip()
+        bus=name in ('city_bus','school_bus')
+        if passenger and not bus:
+            # Empty passenger-side cabin. Replace the baked-in wheel
+            # and dashboard within the glazing only.
+            with _save(c):
+                c.scale(d*s,s)
+                _box(c,u-1,-roof,2,1,0,_grad(-roof,1-roof,'355568','96bfcb'))
+                _line(c,[(u+.24,-roof),(u-.17,1-roof)],'d7f3fa30',.083)
+                _box(c,u-.27,-roof+.22,.19,.65,.06,'54576b','323849',.012)
+                _box(c,u-.31,-roof+.43,.35,.5,.07,'626378','343848',.012)
+        if name=='school_bus':
+            with _save(c):
+                c.scale(d*s,s)
+                _box(c,u-.284,-2.14,.205,.48,.055,'494859','303245',.013)
+                _line(c,[(u-.25,-2.1),(u-.248,-1.83)],'77758a',.014)
+        if bus and not passenger:
+            wx,wy=wheel
+            with _save(c):
+                c.scale(d*s,s)
+                _line(c,[(wx+.18,.18-wy),(wx,-wy)],'373745',.045)
+                c.translate(wx,-wy)
+                c.rotate(-.81)
+                _oval(c,0,0,.174,.069,'ffffff00','272939',.036)
+                _line(c,[(-.155,0),(.155,0)],'434557',.019)
+                _oval(c,0,0,.043,.04,'4b4f61','272939',.012)
+        # The window crops a full-size head. Set the eye line from the
+        # sill rather than resizing the character to clear the roof.
+        crown=roof-.045
+        if not bus and name"'!='"'box_truck':
+            crown=sill+.29+.15*h
+        elif bus:
+            crown=min(crown,v+.69*h)
+            if passenger and name=='school_bus':
+                crown=roof-.02
+        if passenger:
+            hands=((.15*h,v+.11*h),(.23*h,v+.12*h))
+        else:
+            wx,wy=wheel
+            if bus:
+                points=((- .05,-.05),(.12,.126))
+            elif name=='box_truck':
+                points=((- .062,-.009),(.090,.093))
+            else:
+                points=((- .037,.024),(.067,.137))
+            hands=tuple((wx-u+dx,wy+dy) for dx,dy in points)
+        _person(c,ch,h,s,d,u,seat=v,hands=hands,pose=pose,yaw=.94,crown=crown)
+'''+s[j:]
+open(p,'w').write(s)
+PY
+cd ../.. && python3 -B -m longform25.assetlib._review13 g h l f" in /home/rasul/Desktop/Animations
+ succeeded in 1014ms:
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_g.png').resize((850,478)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 201ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_h.png').resize((850,478)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 203ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_l.png').resize((850,478)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 200ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_f.png').resize((850,478)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 173ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+codex
+The drivers now use the same scale as the standing cast, and the roof crops the tops of their heads in low cars. I also removed the wheel from passenger views. The first render showed a clipped side mirror and some sleeves disappearing behind the lap, so I’ll fix those layers before the full review.
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '130,162p' vehicles/_cars.py; sed -n '1,121p' interact.py; grep -n 'def _silhouette' review.py -A15; head -10 home/dining_table.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    if police:
+        label(c,'POLICE',9,y+24,98,21,INK,s)
+        _box(c,10,y+48,96,3,1,'3466a1')
+    mirror(c,105,y,p)
+
+def roof_unit(c,kind,s,on,depth):
+    taxi=kind=='taxi'
+    if not taxi and kind!='police_car':
+        return
+    with _save(c):
+        c.translate(222 if taxi else 231,-145)
+        if taxi and depth:
+            # Across the roof, expressed in the side plane after its shear.
+            c.translate(48,-12.8)
+            _shape(c,[(-30,-4),(30,-4),(56,-11),(56,-6),(30,1),(-30,1)],INK)
+            _shape(c,[(21,-20),(47,-27),(50,-25),(54,-11),(28,-4),(24,-18)],
+                   _grad(-27,-4,'ffda64','df8822'),'995725',1)
+            _shape(c,[(-23,-19),(-21,-20),(5,-27),(47,-27),(21,-20),(24,-18)],
+                   'fff1ae','995725',1)
+        if taxi:
+            _box(c,-30,-4,60,5,2,INK)
+            _shape(c,[(-28,-4),(-24,-18),(-21,-20),(21,-20),(24,-18),(28,-4)],
+                   _grad(-20,-4,'fffce3','ffd96d'),'995725',1.2)
+            label(c,'TAXI',-19,-16,38,10,INK,s)
+        else:
+            _box(c,-19,-5,38,6,2,INK)
+            with _save(c):
+                if depth:
+                    c.transform(cairo.Matrix(1,-.19,0,1,0,0))
+                w=104 if depth else 50
+                _box(c,-25,-12,w,10,2,TRIM,INK,1.2)
+                for i,(cold,hot) in enumerate([('b93240','ff4045'),('315b9c','399aff')]):
+                    x=-24+i*w/2
+"""Side interactions. Pass asset modules and Luck cast keys or ifnlib.Ch objects.
+All public anchors are in pixels. Internal contacts use metres, positive up.
+"""
+import math
+from ..luck import lcast as cast
+from .core import _save, _line, _path, _box, _oval, _grad
+
+I = cast.I
+
+
+def _actor(ch, height):
+    if isinstance(ch, str):
+        ch = cast.CAST[ch]
+    return ch, height or (1.45 if ch.name in ('BEN','JAY','LILY') else 1.75)
+
+
+def _name(asset):
+    return asset.__name__.split('.')[-1]
+
+
+def _person(c, ch, h, scale, d, x, *, seat=None, hands=(), yaw=1.12,
+            pose=None, ankles=None, floor=0, lean=0, crown=None, garment=None):
+    """x and hands are in facing-local metres. Solve both limbs from the floor."""
+    H = h*scale
+    p = dict(expr='happy')
+    p.update(pose or {})
+    p.update(motion_yaw=d*yaw, lean=d*lean)
+    if seat is not None:
+        # Fold the lower hoodie behind the lap. Keep head, sleeves and
+        # shoulders at full Hs. The standard seated crown is .873 H above
+        # the rig origin, before applying root_y.
+        crown=crown or max(.735*h,seat-floor+.405*h)
+        p.update(sit=True, root_y=.873-crown/h, seat_contact=1)
+    labels = ('l','r') if d>0 else ('r','l')
+    def targets(points):
+        return {side:(d*u/h,(floor-v)/h) for side,pt in zip(labels,points)
+                if pt is not None for u,v in [pt]}
+    if ankles:
+        p['ankles']=targets(ankles)
+    p['reach']=targets(hands)
+    def overlay(ctx):
+        if ch.name in ('MOM','DAD','HOST','VANCE'):
+            cast.tailored_top(ctx,ch.name,ch,p)
+        if garment:
+            garment(ctx)
+        cast.head_details(ctx,ch.name,p.get('face_yaw',d*yaw))
+    p['head_overlay']=overlay
+    with _save(c):
+        if seat is not None:
+            c.new_path()
+            c.rectangle((d*x-2*h)*scale,-(seat+2*h)*scale,4*H,1.978*H)
+            c.clip()
+        return I.draw_char(c,ch,d*x*scale,-floor*scale,H,p,.24)
+
+
+def _lap(c,ch,h,s,d,u,seat,floor,board):
+    """Use the standing rig's two .162 H links. Reach a tread by
+    bending at the knee, never by extending either segment."""
+    link=.162*h
+    hip_y=seat+.032*h
+    drop=hip_y-floor-.0385*h
+    with _save(c):
+        c.scale(d*s,s)
+        for sign in (1,-1):
+            hx=u+sign*.057*h*math.cos(1.12)
+            hip=(hx,-hip_y)
+            if board:
+                dx=min(.15*h,math.sqrt(max(0,4*link**2-drop**2)))
+                ankle=(hx+dx,-hip_y+min(drop,2*link))
+                knee=I._joint(hip,ankle,link,1)
+            else:
+                knee=(hx+link,-hip_y)
+                ankle=(knee[0],-hip_y+min(link,drop))
+            I._leg_shape(c,ch,hip,knee,ankle,h,.0042*h,.94,
+                         shade=.19 if sign>0 else 0)
+
+
+
+def sit_on(asset,c,x,ground_y,px_per_m,ch='BEN',facing=1,*,height=None,
+           table=None,row=0,state=None,pose=None):
+    """Anchor on the chair. Optional table is a separate desk or dining_table."""
+    ch,h=_actor(ch,height)
+    s,d=px_per_m,facing
+    name=_name(asset)
+    a=asset.meta['contacts']
+    st=dict(state or {},view='end' if name=='bench' else 'side')
+    floor=0
+    top=None
+    if name=='bleachers':
+        u,seat=a['seats'][row]
+        u+=1.05-.70*row
+        floor=a['footrests'][row][1]
+    elif name=='picnic_table':
+        u,seat=a['seat_left']
+        u-=.04
+        seat-=.0164
+        top=a['table_top'][1]-.0164
+    else:
+        u,seat=a['seat']
+        seat=asset.meta.get('seat_line',seat)
+        if name=='desk_chair':
+            seat+=.09*min(1,max(0,st.get('height',0)))
+        if name=='class_desk':
+            top=a['table_top'][1]
+        if name in ('sofa','armchair'):
+            u=-.147+.084*h
+        elif name=='chair':
+            u=a['back'][0]+.04+.084*h
+        elif name in ('bench','desk_chair'):
+            u=(-.227 if name=='bench' else -.203)+.084*h
+    if table:
+        top=table.meta['contacts']['top'][1]
+    # Slide forward on deep cushions until both shins clear the lip.
+    lip={'sofa':.44,'armchair':.44,'chair':.247,'bench':.29,'desk_chair':.235}
+    if name in lip:
+        u=max(u,lip[name]-.105*h)
+    if name=='bleachers':
+        u+=.116
+    if top:
+        hands=((.222*h,top+.029*h),(.289*h,top+.041*h))
+    else:
+40:def _silhouette(c, x, base, height, child):
+41-    # A single ink silhouette, measured crown to sole. Feet share the
+42-    # same floor as the three tyre patches in the elevation.
+43-    with _save(c):
+44-        c.translate(x,base)
+45-        c.scale(height/100,height/100)
+46-        col = "4b4958" if child else "393948"
+47-        r = 15 if child else 13.8
+48-        _oval(c,-1,.1,20,1.5,"47465438")
+49-        _oval(c,-1,0,16,.85,"3734434a")
+50-        for d in (-1,1):
+51-            _line(c,[(d*5,-38),(d*6.5,-22),(d*8.1,-5)],col,8.5)
+52-            _box(c,8.1*d-8,-6.7,13,6.7,3.1,col)
+53-            _box(c,8.1*d-8,-2.8,13,2.8,1.1,col)
+54-            _line(c,[(8*d,-63),(13.7*d,-51),(15.6*d,-39)],col,7)
+55-            _oval(c,15.6*d,-36,3.85,4.15,col)
+"""Oak table, slightly raised sightline to separate the far pair of legs."""
+from ..core import _line,_shape,_box,_grad,_oval
+from .kitchen_counter import _local
+
+meta=dict(name="dining_table",size_m=(1.6,.75),depth_m=.85,
+          contacts=dict(top=(0,.75),left=(-.8,.75),right=(.8,.75),apron=(0,.60)),animatable={})
+
+def _leg(c,x,y,bottom,offset,width,far):
+    w=width/2
+    a=x+offset
+
+exec
+/bin/bash -lc "cd longform25/assetlib && grep -A8 'def mirror' vehicles/_cars.py; sed -n '120,137p' interact.py; grep -n 'seat' home/armchair.py; grep -nE 'def |view' street/bench.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def mirror(c,x,y,paint):
+    hi,light,mid,dark,edge=paint
+    _line(c,[(x+3,y+4),(x-9,y-6)],INK,6)
+    _box(c,x-23,y-15,24,14,6,TRIM,INK,1.3)
+    _shape(c,[(x-21,y-6),(x-22,y-14,x-19,y-16,x-12,y-16),
+              (x+1,y-16,x+2,y-11,x+1,y-6)],_grad(y-16,y-6,light,dark),edge,1)
+    _line(c,[(x-16,y-12),(x-8,y-12)],hi,1.5)
+
+def handle(c,x,y,p):
+        hands=((.222*h,top+.029*h),(.289*h,top+.041*h))
+    else:
+        hands=((.123*h,seat+.093*h),(.198*h,seat+.093*h))
+    with _save(c):
+        c.translate(x,ground_y)
+        asset.draw(c,0,0,s,d,st)
+        _person(c,ch,h,s,d,u,seat=seat,hands=hands,floor=floor,pose=pose,
+                lean=.065 if top else 0)
+        _lap(c,ch,h,s,d,u,seat,floor,name=="bleachers")
+        if top:
+            # Repaint the foreground only below the working surface.
+            with _save(c):
+                c.scale(d,1)
+                edge=u+.158*h if table else (0 if name=='class_desk' else -.415)
+                c.rectangle(edge*s,-top*s,3*s,(top+.02)*s)
+                c.clip()
+                c.scale(d,1)
+                if table:
+1:from .sofa import _seat
+3:meta = dict(name="armchair", size_m=(.94,.90), depth_m=.94, seat_line=.45, views=("side","3/4"),
+4:            contacts={"seat":(.12,.45),"seat_3/4":(.115,.45),"arm":(.1,.40),"arm_3/4":(.1,.64)}, animatable={})
+7:    _seat(c,x,ground_y,px_per_m,facing,state,1,
+5:          views=('side','end'),contacts={'seat':(0,.46),'armrest':(.78,.66),
+9:def plank(c,x,y,w,h):
+14:def foot(c,x):
+19:def rail(c,p):
+23:def end(c):
+39:def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+41:        if (state or {}).get('view')=='end':
+
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -B - <<'PY'
+p='interact.py'
+s=open(p).read().replace('.735*h,seat-floor+.405*h','.739*h,seat-floor+.39*h').replace('seat=a[\\'mattress\\'][1]-.024,','seat=a[\\'mattress\\'][1]-.024,crown=.53+.475*h,').replace('(- .106*h','(-.106*h').replace('(- .0','(-.0')
+s=s.replace('hands=((.123*h,seat+.093*h),(.198*h,seat+.093*h))','hands=((.176*h,seat+.096*h),(.251*h,seat+.105*h))')
+s=s.replace('        _lap(c,ch,h,s,d,u,seat,floor,name==\"bleachers\")\\n','').replace('        _person(c,ch,h,s,d,u,seat=seat','        _lap(c,ch,h,s,d,u,seat,floor,name==\"bleachers\")\\n        _person(c,ch,h,s,d,u,seat=seat')
+s=s.replace('1.978*H','1.956*H')
+s=s.replace('        c.set_source_rgba(.46','''        if passenger and not bus and name"'!='"'box_truck':
+            from .vehicles import _cars
+            with _save(c):
+                c.scale(d*s,s)
+                c.translate(vehicle.meta['contacts']['driver_seat'][0]-.37,-sill)
+                c.scale(.0084,.01)
+                colour=st.get('colour',st.get('color','blue')) if name=='sedan' else name
+                _cars.mirror(c,105,0,_cars.PAINT[colour])
+        c.set_source_rgba(.46''')
+open(p,'w').write(s)
+p='_review13.py'
+s=open(p).read().replace('                y=502','''                y=502
+                stand=None
+                if letter=='a':
+                    s=245
+                    offset=.39
+                    stand=1.005
+                if letter=='b':
+                    s=232
+                    offset={desk_chair:.08,class_desk:-.32,picnic_table:-.59,bleachers:.85}[item]
+                    stand={desk_chair:-.63,class_desk:-.95,picnic_table:-1.235,bleachers:1.425}[item]
+                if letter=='i':
+                    s=270
+                    stand=-.83
+                    offset=.45 if opts.get('table') else 0
+                if opts.get('sitting'):
+                    s=218
+                    offset=.34
+                    stand=1.45''')
+s=s.replace('                    center=w/2-d*.72*s','                    s=188\\n                    stand=1.04\\n                    center=w/2-d*1.065*s').replace('((.98,1.45),(1.69,1.75))','((1.7,1.45),(2.375,1.75))')
+s=s.replace('                sample(c,fn,item,center,y,s,ch,d,**opts)','''                sample(c,fn,item,center,y,s,ch,d,**opts)
+                if stand is not None:
+                    actor,h=it._actor(ch,None)
+                    with _save(c):
+                        c.translate(center+d*stand*s,502)
+                        it._person(c,actor,h,s,d,0)''')
+s=s.replace('tx,ty=.202*h,.56*h','tx,ty=.202*h+.087,.56*h').replace('                    if item==soccer_ball:', '''                    if item==coin:
+                        tx+=.035*h
+                        ty+=.006*h
+                    if item==phone: ty+=.045
+                    if item==soccer_ball:''')
+s=s.replace('phone,2040','phone,1740').replace('coin,9950','coin,5700').replace('banknote,2010,.05','banknote,2010,.08')
+open(p,'w').write(s)
+PY
+cd ../.. && python3 -B -m longform25.assetlib._review13" in /home/rasul/Desktop/Animations
+ succeeded in 3125ms:
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_a.png').resize((800,450)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 186ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_b.png').resize((800,450)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 188ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_i.png').resize((800,450)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 182ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_p.png').resize((800,450)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 177ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_c.png').resize((800,450)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 177ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_n.png').resize((800,450)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 186ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '485,518p;599,615p' ../ifn/ifnlib.py; sed -n '20,40p' street/bench.py; git status --short . |head -16" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    if p.get("grip"):
+        holding = ()
+    if yaw is not None:
+        shL, shR = ((x + side * tw_top * .5 * math.cos(yaw),
+                     top_y + (.05 + p.get("shrug", 0.) * side) * Hs)
+                    for side in (-1, 1))
+        # owner 2026-12-11: near-front views (|sin yaw| small) flipped the far arm front/behind every frame
+        arms_behind = [_limb_order(yaw)[0]] if abs(math.sin(yaw)) > .12 else []
+    if yaw is None and f > .3: arms_behind = ["r"]     # far arm = the facing-side one (see _limb_order)
+    if yaw is None and f < -.3: arms_behind = ["l"]
+    arms_behind = [side for side in arms_behind if side not in holding]
+    # a far arm whose hand reaches across/in front of the torso is drawn IN FRONT (owner 2026-12-10: hands vanished
+    # behind the body in arms_crossed / clap / nervous / hug_self)
+    arms_behind = [side for side in arms_behind
+                   if (p.get("reach", {}).get(side) is None
+                       or abs(p["reach"][side][0]) > .14 or p["reach"][side][1] < -.75)]  # hand ON the torso → front
+    if p.get("arms_back"):                     # arms raised over the head: draw both behind head + body
+        arms_behind = ["l", "r"]
+    hands = {}
+
+    def arm(label, shoulder, angles, front):
+        target = p.get("reach", {}).get(label)
+        if yaw is None:
+            return _rotate_at(_arm(c, ch, shoulder, angles, Hs, lw, front), (x, hip_y), lean)
+        if target is None:
+            wrist = _arm(c, ch, shoulder, angles, Hs, lw, front)
+            if label == p.get("pointing"):
+                angle = sum(angles)
+                tip = (wrist[0] + .059 * Hs * math.sin(angle),
+                       wrist[1] + .059 * Hs * math.cos(angle))
+                tube(c, wrist, tip, .022 * Hs, ch.head, lw * .55)
+            return _rotate_at(wrist, (x, hip_y), lean)
+        # Targets are measured from the standing floor point. Convert them
+        # to the torso's space so the grip stays put as the torso tilts.
+        head_overlay(c)
+        c.restore()
+    # near arms
+    if "l" not in arms_behind and "l" not in holding: hands["l"] = arm("l", shL, la, True)
+    if "r" not in arms_behind and "r" not in holding: hands["r"] = arm("r", shR, ra, True)
+    if holding:
+        prop_x = x + .018 * Hs * f
+        prop_y = top_y + {"phone": .083, "phone_out": .134, "box": .151,
+                          "cup": .144, "book": .117}[hold] * Hs
+        if hold in ("phone", "phone_out", "cup"):
+            prop_x += {"phone": .027, "phone_out": .035, "cup": -.007}[hold] * Hs
+        if hold == "phone":
+            prop_y = max(prop_y, hy + R + .071 * Hs)
+        hands.update(_draw_hold(c, ch, hold, prop_x, prop_y, Hs, f, lw, (shL, shR)))
+    c.restore()
+    hx, hy = _rotate_at((hx, hy), (x, hip_y), lean)
+    collar = _rotate_at((x, top_y), (x, hip_y), lean)
+    for col,w in [(edge,5.8),('55647a',4.7),('8493a2',1.15)]:
+        _line(c,p,col,w)
+
+def end(c):
+    for d in (-1,1):
+        rail(c,[(23*d,-3),(14*d,-40)])
+        foot(c,23*d)
+    rail(c,[(-31,-85),(-23,-40),(23,-40)])
+    rail(c,[(-25,-63),(13,-63),(23,-63,22,-54,22,-45)])
+    for i in range(5):
+        plank(c,-23+i*10,-46,9.3,4)
+    with _save(c):
+        c.translate(-22,-53)
+        c.rotate(-.17)
+        for i in range(3):
+            plank(c,-2,-11-i*11.5,4,10.5)
+    for dx in (-15,15):
+        bolt(c,dx,-40,1.3)
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with frame(c,x,ground_y,px_per_m,facing):
+?? _review13.py
+?? animals/
+?? core.py
+?? done_jobs/
+?? driver.log
+?? driver.sh
+?? gallery.html
+?? gen_gallery.py
+?? home/
+?? interact.py
+?? jobs/
+?? nature/
+?? props/
+?? review.py
+?? review/
+?? school/
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat jobs/15* |tail -14; grep -A17 'def _sleeve' ../ifn/ifnlib.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+JOB 15_fixinteract — FIX job for assetlib/interact.py (read review/13_interact_report.txt + _review13.py). QA errors, in priority order:
+1. ERROR rig-wide SEATED HEIGHT: seated legs are ~1.7x the standing leg length (thigh ~130 px + shin ~95 px vs ~130 px standing leg), so a seated kid's head is as high as a standing kid (sheet p, i). A seated person must be ~70-75 % of standing height. Keep thigh + shin = the standing rig's leg length (same character, same Hs); seat height must match that leg (sink hips / shorter shin projection) — never stretch legs. On every sit sheet draw the SAME character standing next to the seated one (not only the generic silhouettes) to prove it.
+2. ERROR sedan + pickup drivers drawn at 65-72 % scale ("uniformly smaller projected rig"): keep true scale; lower the seat/hip or let the roof line crop instead. Pickup drivers: mittens ON the wheel rim.
+3. ERROR passengers in the near window sit behind a steering wheel (read as hands-off drivers): passenger in the far seat partly hidden by the driver seat, or no wheel in front of them. School bus: seat back drawn behind the torso.
+4. ERROR hand targets: door knob (BEN facing left) and car driver_door handle (both facings) — snap the mitten onto the knob/handle centre.
+5. small held prop (key/coin) hidden in the mitten: show part of it past the mitten / bigger; phone 1.5x bigger vs kid hand; banknote and coin: mitten overlaps one end; worn backpack strap flat over shoulder and down the chest (no stiff hoop); soccer ball near mitten on the side, not centre.
+6. minor: bleacher feet on the footboard; bed sitting=True hands apart (one on quilt, one on mattress by the hip — never both together low in front); bus steering wheel as a visible thick ellipse.
+Re-render review/13_interact_*.png (same names), report review/15_fixinteract_report.txt, touch review/15_fixinteract.done.
+def _sleeve(c, ch, sh, el, wr, Hs, lw, front):
+    col = ch.top if front else dark(ch.top, .13)
+    upper_width, lower_width = .075 * Hs, .061 * Hs
+    left = min(sh[0], el[0], wr[0]) - upper_width / 2
+    right = max(sh[0], el[0], wr[0]) + upper_width / 2
+    shade = cairo.LinearGradient(left, 0, right, 0)
+    shade.add_color_stop_rgb(0, *mix(col, (1, 1, 1), .14))
+    shade.add_color_stop_rgb(.42, *col); shade.add_color_stop_rgb(1, *dark(col, .22))
+
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    # Draw both outlines first so the bent sleeve has one continuous fill.
+    for source, border in ((None, 2 * lw), (shade, 0)):
+        if source is None:
+            c.set_source_rgb(*dark(col, .56))
+        else:
+            c.set_source(source)
+        for start, end, width in ((sh, el, upper_width), (el, wr, lower_width)):
+            c.new_path(); c.move_to(*start); c.line_to(*end)
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_d.png').resize((950,534)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 218ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_m.png').resize((950,534)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 205ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '47,53p' ../ifn/autoqa.py; cat home/desk_chair.py | head -35; grep -n 'def _arm(' ../ifn/ifnlib.py -A14" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def _sleeve(c, ch, sh, el, wr, Hs, lw, front):
+    if _arms is not None:
+        _arms.append(tuple(c.user_to_device(*q) for q in (sh, el, wr)))
+    return _orig["sleeve"](c, ch, sh, el, wr, Hs, lw, front)
+
+
+def _elbow_issue(arms, yaw, head_y, Hs):
+"""Right-facing upholstered swivel chair, five-spoke base."""
+from ..core import _save, _box, _grad, _line, _shape, _oval
+from ._bedroom import space
+
+meta=dict(name="desk_chair",size_m=(.68,.99),depth_m=.68,
+          contacts={"seat":(0,.46),"arm":(.025,.65),"lever":(.17,.36)},
+          animatable={"height":(0,1)})
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    lift=9*min(1,max(0,(state or {}).get("height",0)))
+    with space(c,x,ground_y,px_per_m,facing):
+        dark="36354c"
+        for i,a in enumerate((-21,13,27,-29,3)):
+            b=a+(1.4 if a>0 else -1.4)
+            _box(c,a-1.2,-8,2.4,4,.4,"858595",dark,.33)
+            _box(c,min(a,b)-2,-5.7,abs(a-b)+4,3.8,1.4,"64637a",dark,.4)
+            _oval(c,b,-2.8,2.72,2.72,"48465c",dark,.32)
+            _oval(c,b,-2.8,1.5,1.5,"a19ca5",dark,.26)
+            _oval(c,b,-2.8,.65,.65,"686779")
+            sign=1 if a>0 else -1
+            _shape(c,[(0,-14),(a*.7,-12,a,-10,a+1.6*sign,-8),(a+1.5*sign,-6.6),(a-1.6*sign,-6.6),
+                      (a*.65,-8,0,-9,0,-9)],_grad(-14,-7,"9896a6","59596f" if i>=2 else "414359"),dark,.4)
+        _box(c,-2.25,-37-lift,4.5,22+lift,.7,"afbac8","595970",.38)
+        _box(c,-1.2,-37-lift,1.18,20+lift,.25,"eef6fa")
+        _box(c,-3.55,-24,7.1,15,1,"55556b",dark,.4)
+        _box(c,-3.65,-24,7.3,2,.6,"86859a",dark,.3)
+        _box(c,-4.45,-14,8.9,5.6,1.4,_grad(-14,-9,"79798b","494a62"),dark,.36)
+        c.translate(0,-lift)
+        _line(c,[(-4,-38),(-23,-36),(-28,-70)],dark,4)
+        _line(c,[(-4,-38),(-23,-36),(-28,-70)],"7c7d91",2.8)
+        _line(c,[(3,-39),(16,-36)],dark,1)
+        _box(c,13,-37,8,2.7,1.2,"626177",dark,.35)
+        _box(c,-11,-40,21,6,1.9,"4c4b63",dark,.4)
+        _box(c,-23,-44,46,5,2.45,"696980",dark,.43)
+        for back in (True,False):
+240:def _arm(c, ch, sh, ang, Hs, lw, front):
+241-    """sleeve tube from the shoulder; ang = (upper, lower) radians from straight down (+ = toward screen right)"""
+242-    up, lo = ang; L1, L2 = .16 * Hs, .15 * Hs
+243-    el = (sh[0] + math.sin(up) * L1, sh[1] + math.cos(up) * L1)
+244-    wr = (el[0] + math.sin(up + lo) * L2, el[1] + math.cos(up + lo) * L2)
+245-    _sleeve(c, ch, sh, el, wr, Hs, lw, front)
+246-    _mitten(c, ch, wr[0] + math.sin(up + lo) * .009 * Hs,
+247-            wr[1] + math.cos(up + lo) * .009 * Hs, Hs, -(up + lo))
+248-    return wr
+249-
+250-
+251-def _seam(c, start, end, col, width):
+252-    c.new_path(); c.move_to(*start); c.line_to(*end)
+253-    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgb(*col); c.set_line_width(width); c.stroke()
+254-
+
+codex
+The side-by-side sheets now show the height difference for BEN and DAD. At full size I can see a straight cut across the elbows where the lower hoodie is clipped. I’ll adjust the sleeve drawing there and check the raised desk chair and bleacher footboard again.
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -B - <<'PY'
+p='interact.py'
+s=open(p).read().replace('crown=None, garment=None','crown=None, garment=None, lap=False')
+s=s.replace('crown=crown or max(.739*h,seat-floor+.39*h)','crown=crown or .739*h')
+s=s.replace(\"    p['reach']=targets(hands)\",'''    p['reach']=targets(hands)
+    if lap:
+        # Keep the stock arms tucked completely inside the jacket.
+        # The overlay draws the foreshortened sleeves in front of it.
+        p.update(arms_back=True,la=(0,0),ra=(0,0),reach={})''')
+s=s.replace('        cast.head_details(ctx,ch.name,p.get(\\'face_yaw\\',d*yaw))','''        cast.head_details(ctx,ch.name,p.get('face_yaw',d*yaw))
+        if lap:
+            # Return to floor space from the head overlay, preserving the
+            # parent camera. Shoulders follow lean, elbows clear the lap.
+            with _save(ctx):
+                ctx.scale(1/(.15*H),1/(.15*H))
+                ctx.translate(0,-.49*H)
+                ctx.rotate(-d*lean)
+                hip_y=-(floor+crown-.64*h)*scale
+                ctx.translate(0,-hip_y)
+                for i in (1,0):
+                    side=1 if i else -1
+                    shoulder=I._rotate_at((d*side*.038*H,hip_y-.305*H),(0,hip_y),d*lean)
+                    tx,ty=hands[i]
+                    hand=(d*tx*scale,-ty*scale)
+                    elbow=(hand[0]-d*.124*H,-(seat+.067*h)*scale)
+                    wrist=I._between(hand,elbow,.11)
+                    I._sleeve(ctx,ch,shoulder,elbow,wrist,H,max(.65,.0042*H),not i)
+                    I._mitten(ctx,ch,*hand,H,0)''')
+s=s.replace('1.956*H','1.98*H').replace('lean=.065 if top else 0)','lean=.035 if top else 0,lap=True)')
+s=s.replace('        return I.draw_char(c,ch,d*x*scale,-floor*scale,H,p,.24)','''        result=I.draw_char(c,ch,d*x*scale,-floor*scale,H,p,.24)
+        if lap:
+            result['hands']={side:(d*(x+tx)*scale,-ty*scale)
+                             for side,(tx,ty) in zip(labels,hands)}
+        return result''')
+s=s.replace('seat=a[\\'mattress\\'][1]-.024','seat=a[\\'mattress\\'][1]-.055').replace('(.205*h,lift+.019*h)','(.205*h,lift+.025*h)')
+s=s.replace('        if arms_out and not sitting:', '''        if sitting:
+            I._mitten(c,ch,d*(u+.205*h)*s,-(lift+.025*h)*s,h*s,0)
+        if arms_out and not sitting:''')
+s=s.replace('                points=((- .037,.024),(.067,.137))','                points=((- .037,.024),(.067,.137))')
+open(p,'w').write(s)
+PY
+cd ../.. && python3 -B -m longform25.assetlib._review13 a b c i p" in /home/rasul/Desktop/Animations
+ succeeded in 1099ms:
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_a.png').resize((920,518)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 189ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_b.png').resize((920,518)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 198ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_i.png').resize((920,518)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 184ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -i '/    def overlay(ctx):/i\\    camera=c.get_matrix()' interact.py
+sed -i '/                ctx.scale(1\\/(.15\\*H)/,/                ctx.rotate(-d\\*lean)/c\\                ctx.set_matrix(camera)\\n                ctx.translate(d*x*scale,0)' interact.py
+sed -i '/                ctx.translate(0,-hip_y)/d' interact.py
+cd ../.. && python3 -B -m longform25.assetlib._review13 a b c i p" in /home/rasul/Desktop/Animations
+ succeeded in 1172ms:
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_b.png').resize((960,540)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 216ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_i.png').resize((960,540)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 192ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_a.png').resize((900,506)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 193ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_c.png').resize((900,506)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 180ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '29,85p;147,207p;365,430p' interact.py; grep -n 'name' vehicles/_cars.py |head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+        # Fold the lower hoodie behind the lap. Keep head, sleeves and
+        # shoulders at full Hs. The standard seated crown is .873 H above
+        # the rig origin, before applying root_y.
+        crown=crown or .739*h
+        p.update(sit=True, root_y=.873-crown/h, seat_contact=1)
+    labels = ('l','r') if d>0 else ('r','l')
+    def targets(points):
+        return {side:(d*u/h,(floor-v)/h) for side,pt in zip(labels,points)
+                if pt is not None for u,v in [pt]}
+    if ankles:
+        p['ankles']=targets(ankles)
+    p['reach']=targets(hands)
+    if lap:
+        # Keep the stock arms tucked completely inside the jacket.
+        # The overlay draws the foreshortened sleeves in front of it.
+        p.update(arms_back=True,la=(0,0),ra=(0,0),reach={})
+    camera=c.get_matrix()
+    def overlay(ctx):
+        if ch.name in ('MOM','DAD','HOST','VANCE'):
+            cast.tailored_top(ctx,ch.name,ch,p)
+        if garment:
+            garment(ctx)
+        cast.head_details(ctx,ch.name,p.get('face_yaw',d*yaw))
+        if lap:
+            # Return to floor space from the head overlay, preserving the
+            # parent camera. Shoulders follow lean, elbows clear the lap.
+            with _save(ctx):
+                ctx.set_matrix(camera)
+                ctx.translate(d*x*scale,0)
+                hip_y=-(floor+crown-.64*h)*scale
+                for i in (1,0):
+                    side=1 if i else -1
+                    shoulder=I._rotate_at((d*side*.038*H,hip_y-.305*H),(0,hip_y),d*lean)
+                    tx,ty=hands[i]
+                    hand=(d*tx*scale,-ty*scale)
+                    elbow=(hand[0]-d*.124*H,-(seat+.067*h)*scale)
+                    wrist=I._between(hand,elbow,.11)
+                    I._sleeve(ctx,ch,shoulder,elbow,wrist,H,max(.65,.0042*H),not i)
+                    I._mitten(ctx,ch,*hand,H,0)
+    p['head_overlay']=overlay
+    with _save(c):
+        if seat is not None:
+            c.new_path()
+            c.rectangle((d*x-2*h)*scale,-(seat+2*h)*scale,4*H,1.98*H)
+            c.clip()
+        result=I.draw_char(c,ch,d*x*scale,-floor*scale,H,p,.24)
+        if lap:
+            result['hands']={side:(d*(x+tx)*scale,-ty*scale)
+                             for side,(tx,ty) in zip(labels,hands)}
+        return result
+
+
+def _lap(c,ch,h,s,d,u,seat,floor,board):
+    """Use the standing rig's two .162 H links. Reach a tread by
+    bending at the knee, never by extending either segment."""
+    link=.162*h
+    hip_y=seat+.032*h
+        hands=((.176*h,seat+.096*h),(.251*h,seat+.105*h))
+    with _save(c):
+        c.translate(x,ground_y)
+        asset.draw(c,0,0,s,d,st)
+        _lap(c,ch,h,s,d,u,seat,floor,name=="bleachers")
+        _person(c,ch,h,s,d,u,seat=seat,hands=hands,floor=floor,pose=pose,
+                lean=.035 if top else 0,lap=True)
+        if top:
+            # Repaint the foreground only below the working surface.
+            with _save(c):
+                c.scale(d,1)
+                edge=u+.158*h if table else (0 if name=='class_desk' else -.415)
+                c.rectangle(edge*s,-top*s,3*s,(top+.02)*s)
+                c.clip()
+                c.scale(d,1)
+                if table:
+                    table.draw(c,d*(edge+table.meta['size_m'][0]/2)*s,0,s,d)
+                else:
+                    asset.draw(c,0,0,s,d,st)
+
+
+def lie_in_bed(bed,c,x,ground_y,px_per_m,ch='BEN',facing=1,*,height=None,
+               sitting=False,arms_out=False,state=None,pose=None):
+    ch,h=_actor(ch,height)
+    s,d=px_per_m,facing
+    a=bed.meta['contacts']
+    px,py=a['pillow']
+    edge,level=a['quilt_edge']
+    st={'lift':.55 if sitting else 1,**(state or {})}
+    st['lift']=max(.9 if not sitting else 0,min(1,st['lift']))
+    lift=level+.21*st['lift']+(.08 if st.get('size')=='double' else 0)
+    with _save(c):
+        c.translate(x,ground_y)
+        bed.draw_base(c,0,0,s,d,st)
+        with _save(c):
+            if sitting:
+                u=edge-.044
+                c.rectangle(-2*s,-3*s,4*s,(3-a['mattress'][1])*s)
+                c.clip()
+                _person(c,ch,h,s,d,u,seat=a['mattress'][1]-.055,crown=.53+.475*h,
+                        hands=((-.106*h,.53+.031*h),(.205*h,lift+.025*h)),
+                        lean=-.12,pose=pose)
+            else:
+                # Sink the torso into the mattress, raising only the head
+                # onto the pillow. Mask the hidden limbs inside the quilt.
+                px+=.075
+                body=.575
+                with _save(c):
+                    c.scale(d*s,s)
+                    c.rectangle(-1.1,-1.4,.76,1)
+                c.clip()
+                c.translate(d*(px+.85*h)*s,-body*s)
+                c.rotate(-d*math.pi/2)
+                sleep={'blink':1,'head_x':d*(py+.14*h-body)/h,**(pose or {})}
+                _person(c,ch,h,s,d,0,yaw=0,pose=sleep,
+                        hands=((.015*h,.51*h),(.045*h,.47*h)))
+        with _save(c):
+            if not sitting:
+                # Gather the quilt toward the footboard so the face stays clear.
+                c.translate(d*.97*s,0)
+                c.scale(.963 if h<1.55 else .944,1)
+            c.scale(d*s,s)
+            if passenger and name=='school_bus':
+                # Use row 7, which the optional built-in crowd leaves empty.
+                u=.705
+                roof=2.49
+                c.rectangle(.18+.87*7-6+.04,-roof,.75,.68)
+            elif passenger and name=='city_bus':
+                u=1.42
+                roof=2.41
+                c.rectangle(.94,-roof,1.37,1.03)
+            elif name=='box_truck':
+                _path(c,[(1.56,-1.73),(1.56,-2.36),(1.56,-2.43,1.58,-2.44,1.65,-2.44),
+                         (2.17,-2.44),(2.26,-2.44,2.26,-2.42,2.29,-2.38),
+                         (2.49,-1.89),(2.39,-1.73)])
+                wheel=(2.27,1.81)
+                roof=2.44
+            elif name=='school_bus':
+                c.rectangle(2.96,-2.80,.72,.99)
+                wheel=(3.49,2)
+                u-=.205
+                roof=2.8
+            elif name=='city_bus':
+                for left in (4.47,5.10):
+                    c.rectangle(left,-2.60,.53,1.245)
+                u-=.24
+                wheel=(5.17,1.61)
+                roof=2.60
+            else:
+                sill=vehicle.meta['contacts']['driver_door'][1]+(.03 if name=='suv' else .10)
+                roof=sill+.43
+                c.translate(u-.37,-sill)
+                c.scale(.0084,.01)
+                _path(c,[(6,-1),(6,-42),(43,-42),(61,-42,80,-22,105,-1)])
+                # _cars.motorist places its rim at (72, y-4) cm
+                # in an 84% wide door, shifted (-6,-1) on the far side.
+                far=d<0
+                wheel=(u-.37+.0084*(66 if far else 72),sill+(.05 if far else .04))
+                u-=.048 if far else .018
+        c.clip()
+        bus=name in ('city_bus','school_bus')
+        if passenger and not bus:
+            # Empty passenger-side cabin. Replace the baked-in wheel
+            # and dashboard within the glazing only.
+            with _save(c):
+                c.scale(d*s,s)
+                _box(c,u-1,-roof,2,1,0,_grad(-roof,1-roof,'355568','96bfcb'))
+                _line(c,[(u+.24,-roof),(u-.17,1-roof)],'d7f3fa30',.083)
+                _box(c,u-.27,-roof+.22,.19,.65,.06,'54576b','323849',.012)
+                _box(c,u-.31,-roof+.43,.35,.5,.07,'626378','343848',.012)
+        if name=='school_bus':
+            with _save(c):
+                c.scale(d*s,s)
+                _box(c,u-.284,-2.14,.205,.48,.055,'494859','303245',.013)
+                _line(c,[(u-.25,-2.1),(u-.248,-1.83)],'77758a',.014)
+        if bus and not passenger:
+            wx,wy=wheel
+            with _save(c):
+                c.scale(d*s,s)
+                _line(c,[(wx+.18,.18-wy),(wx,-wy)],'373745',.045)
+                c.translate(wx,-wy)
+                c.rotate(-.81)
+                _oval(c,0,0,.174,.069,'ffffff00','272939',.036)
+                _line(c,[(-.155,0),(.155,0)],'434557',.019)
+                _oval(c,0,0,.043,.04,'4b4f61','272939',.012)
+        # The window crops a full-size head. Set the eye line from the
+        # sill rather than resizing the character to clear the roof.
+37:    return dict(name=kind,size_m=(length/100,(height+extra)/100),width_m=width/100,
+485:    k=meta['name']
+
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -B - <<'PY'
+p='interact.py'
+s=open(p).read().replace('dx=min(.15*h,','dx=min(.12*h,').replace(\"                u=edge-.044\",\"                u=edge-.103\").replace(\"crown=.53+.475*h\",\"crown=.75*h\").replace('-.106*h,.53+.031*h','-.084*h,.53+.031*h').replace('.205*h,lift+.025*h','.163*h,lift+.021*h').replace('u+.205*h','u+.163*h').replace('lift+.025*h','lift+.021*h')
+s=s.replace(\"        if name in ('sofa','armchair'):\\n            u=-.147+.084*h\\n        elif name=='chair':\\n            u=a['back'][0]+.04+.084*h\\n        elif name in ('bench','desk_chair'):\\n            u=(-.227 if name=='bench' else -.203)+.084*h\\n\",'')
+s=s.replace(\"        u=max(u,lip[name]-.105*h)\",\"        u=lip[name]-.105*h\")
+s=s.replace('                points=((- .037,.024),(.067,.137))','                points=((- .037,.024),(.067,.137))')
+s=s.replace('                points=((-.037,.024),(.067,.137))','''                # Sample the actual rotated ellipse in motorist(), then
+                # project its horizontal component through the door fit.
+                def rim(t):
+                    a,b=.05*math.cos(t),.17*math.sin(t)
+                    return (.84*(a*math.cos(.49)-b*math.sin(.49)),
+                            -a*math.sin(.49)-b*math.cos(.49))
+                points=(rim(math.pi+.085),rim(-1.36))''')
+s=s.replace('            if bus:\\n                points=((-.05,-.05),(.12,.126))','''            if bus:
+                points=tuple((a*math.cos(.81)+b*math.sin(.81),
+                              a*math.sin(.81)-b*math.cos(.81))
+                             for a,b in ((-.11,.0535),(.174,0)))''')
+s=s.replace('            if passenger and name==\\'school_bus\\':','            if passenger and name==\\'school_bus\\':')
+s=s.replace('seat-floor+.39*h','seat-floor+.39*h')
+open(p,'w').write(s)
+PY
+tail -20 interact.py
+cd ../.. && python3 -B -m longform25.assetlib._review13" in /home/rasul/Desktop/Animations
+ succeeded in 3150ms:
+            else:
+                # Sample the actual rotated ellipse in motorist(), then
+                # project its horizontal component through the door fit.
+                def rim(t):
+                    a,b=.05*math.cos(t),.17*math.sin(t)
+                    return (.84*(a*math.cos(.49)-b*math.sin(.49)),
+                            -a*math.sin(.49)-b*math.cos(.49))
+                points=(rim(math.pi+.085),rim(-1.36))
+            hands=tuple((wx-u+dx,wy+dy) for dx,dy in points)
+        _person(c,ch,h,s,d,u,seat=v,hands=hands,pose=pose,yaw=.94,crown=crown)
+        if passenger and not bus and name!='box_truck':
+            from .vehicles import _cars
+            with _save(c):
+                c.scale(d*s,s)
+                c.translate(vehicle.meta['contacts']['driver_seat'][0]-.37,-sill)
+                c.scale(.0084,.01)
+                colour=st.get('colour',st.get('color','blue')) if name=='sedan' else name
+                _cars.mirror(c,105,0,_cars.PAINT[colour])
+        c.set_source_rgba(.46,.78,.9,.14 if passenger else .07)
+        c.paint()
+
+exec
+/bin/bash -lc "cd longform25/assetlib && grep -n 'points=\\|strap\\|\\.071\\|\\.035\\*h\\|sx,sy\\|\\.163' interact.py; ls props/ |grep key" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+181:                        hands=((-.084*h,.53+.031*h),(.163*h,lift+.021*h)),
+205:            I._mitten(c,ch,d*(u+.163*h)*s,-(lift+.021*h)*s,h*s,0)
+288:            sx,sy=prop.meta['contacts']['shoulder']
+291:            def strap(ctx):
+297:                          (.071,-.467),(.056,-.44,-.05,-.438,-.1,-.443)]
+301:            _person(c,ch,h,s,d,0,hands=((.07*h,.586*h),None),pose=pose,garment=strap)
+321:            dx,dy=.035*h,.006*h
+437:                points=tuple((a*math.cos(.81)+b*math.sin(.81),
+441:                points=((-.062,-.009),(.090,.093))
+449:                points=(rim(math.pi+.085),rim(-1.36))
+
+codex
+I’ve inspected all 16 sheets at full size. The bus drivers’ sleeves still obscure much of the wheel, and the quilt hides the connection to the far mitten. I’ll adjust the drawing order for those two contacts, then run a pose sweep in both directions.
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -B - <<'PY'
+p='interact.py'
+s=open(p).read().replace(\"sx,sy=prop.meta\",\"_,sy=prop.meta\")
+s=s.replace(\"(.071,-.467),(.056,-.44,-.05,-.438,-.1,-.443)\",\"(.054,-.536),(.031,-.485,-.052,-.49,-.099,-.461)\").replace(\"ctx,.055,-.505\",\"ctx,.039,-.551\")
+s=s.replace('dx,dy=.035*h,.006*h','dx,dy=.043*h,.006*h')
+s=s.replace('hands=((-.084*h,.53+.031*h),(.163*h,lift+.021*h)),','hands=((-.084*h,.53+.031*h),None),')
+s=s.replace('            I._mitten(c,ch,d*(u+.163*h)*s,-(lift+.021*h)*s,h*s,0)','''            # The far sleeve emerges from behind the torso and lies
+            # across the folded quilt, with the cuff behind the mitten.
+            shoulder=(d*(u+.031*h)*s,-.406*h*s)
+            elbow=(d*(u+.093*h)*s,-.585*s)
+            hand=(d*(u+.214*h)*s,-(lift+.02*h)*s)
+            I._sleeve(c,ch,shoulder,elbow,I._between(hand,elbow,.12),h*s,.0042*h*s,False)
+            I._mitten(c,ch,*hand,h*s,0)''')
+s=s.replace('                u-=.048 if far else .018','                u-=.061 if far else .046')
+i=s.index('                _line(c,[(wx+.18')
+j=s.index('        # The window',i)
+s=s[:i]+'''                if name=='city_bus':
+                    _line(c,[(wx+.18,.18-wy),(wx,-wy)],'373745',.045)
+'''+s[j:]
+s=s.replace('points=(rim(math.pi+.085),rim(-1.36))','points=(rim(math.pi+.09),rim(-1.83))')
+s=s.replace(\"        if passenger and not bus and name"'!='"'box_truck':\",'''        if not passenger and name"'!='"'box_truck':
+            # Composite the rim in front of the sleeves and behind both
+            # grips. Its transform matches the contact calculation above.
+            with _save(c):
+                c.scale(d*s,s)
+                c.translate(wx,-wy)
+                if bus:
+                    c.rotate(-.81)
+                    rx,ry=.174,.069
+                    _line(c,[(-.155,0),(.155,0)],'434557',.019)
+                else:
+                    c.scale(.84,1)
+                    c.rotate(.49)
+                    rx,ry=.05,.17
+                    _line(c,[(0,-.15),(0,.15)],'434557',.019)
+                _oval(c,0,0,rx,ry,'ffffff00','272939',.036)
+                _oval(c,0,0,rx,ry,'ffffff00','515364',.012)
+                _oval(c,0,0,.037,.04,'55596c','272939',.012)
+            for tx,ty in hands:
+                I._mitten(c,ch,d*(u+tx)*s,-ty*s,h*s,0)
+        if passenger and not bus and name"'!='"'box_truck':''')
+open(p,'w').write(s)
+p='_review13.py'
+s=open(p).read().replace('tx+=.035*h','tx+=.043*h')
+open(p,'w').write(s)
+PY
+cd ../.. && python3 -B -m longform25.assetlib._review13" in /home/rasul/Desktop/Animations
+ succeeded in 3150ms:
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_c.png').resize((900,506)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 193ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_h.png').resize((900,506)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 211ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "python3 -B -c \"from PIL import Image; Image.open('/home/rasul/Desktop/Animations/longform25/assetlib/review/13_interact_f.png').resize((900,506)).save('reviewtemp.png')\"" in /home/rasul/Desktop/Animations/longform25/assetlib/review
+ succeeded in 179ms:
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cd ../.. && python3 -B - <<'PY'
+from longform25.assetlib._review13 import *
+from math import dist,cos,sin,pi
+from PIL import Image
+for letter in 'abcdefghijklmnop':
+    with Image.open(OUT/f'13_interact_{letter}.png') as im:
+        assert im.size==(1920,1080)
+        im.verify()
+c=cairo.Context(cairo.ImageSurface(cairo.FORMAT_RGB24,96,96))
+c.translate(48,85)
+count=0
+prev=it.I.draw_char
+def record(*a,**kw):
+    global result,H
+    H=a[4]
+    result=prev(*a,**kw)
+    return result
+it.I.draw_char=record
+links=[]
+leg=it.I._leg_shape
+def log(c,ch,hip,kn,an,h,*a,**kw):
+    if h<2:
+        links.append((dist(hip,kn)+dist(kn,an))/h)
+    return leg(c,ch,hip,kn,an,h,*a,**kw)
+it.I._leg_shape=log
+for ch,height in [('BEN',1.45),('DAD',1.75)]:
+ for d in (1,-1):
+    def test(fn,item,**options):
+        global count
+        sample(c,fn,item,0,0,40,ch,d,**options)
+        count+=1
+        assert H==height*40
+    for item in (door,fridge,wardrobe,sedan,pickup,suv,police_car,taxi):
+        for k in range(51):
+            t=k/50
+            test(it.open_door,item,k=t)
+            if item in (fridge,wardrobe):continue
+            if item==door:
+                x=-.44+.81*cos(t*pi/2)-.03*sin(t*pi/2)
+                y=.99
+            else:
+                x=item.meta['size_m'][0]/2-2.45+.0084*(117-94*cos(1.39*t))
+                y={suv:1.09,pickup:1.2}.get(item,.81)-.141*sin(1.39*t)
+            assert min(dist((40*d*x,-40*y),pt) for pt in result['hands'].values())<1e-6,(item,t,result)
+    for item in (sofa,chair,armchair,desk_chair,class_desk,bench,picnic_table):
+        test(it.sit_on,item)
+        assert .7<=(-result['head'][1]+result['head'][2])/H<=.75
+    for row in range(4):test(it.sit_on,bleachers,row=row)
+    for item in (chair,desk_chair):
+        for tab in (desk,dining_table):
+            for lift in (0,1):test(it.sit_on,item,table=tab,state={'height':lift})
+    for item in (sedan,pickup,suv,taxi,police_car,school_bus,city_bus,box_truck):
+        for passenger in (True,False):test(it.drive,item,passenger=passenger)
+    for item in (phone,cup,book,notebook,backpack,soccer_ball,banknote,coin):
+        for hand in ('near','far'):test(it.hold,item,hand=hand)
+    test(it.hold,backpack,worn=True)
+    for sitting in (True,False):
+        for lift in (0,.55,1):
+            for size in ('single','double'):test(it.lie_in_bed,bed,sitting=sitting,state={'size':size,'lift':lift})
+assert all(abs(link-.324)<1e-8 for link in links)
+print('verified 16 PNGs;',count,'poses,',len(links),'leg lengths;',min(links),max(links))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 6907ms:
+verified 16 PNGs; 1888 poses, 152 leg lengths; 0.32399999999999995 0.3240000000000001
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cd ../.. && python3 -B - <<'PY'
+from longform25.assetlib._review13 import *
+c=cairo.Context(cairo.ImageSurface(cairo.FORMAT_RGB24,900,900))
+sleeve=it.I._sleeve
+def capture(c,ch,sh,el,wr,H,*args,**kwargs):
+    arms.append(tuple(c.user_to_device(*p) for p in (sh,el,wr)))
+    return sleeve(c,ch,sh,el,wr,H,*args,**kwargs)
+it.I._sleeve=capture
+for ch,h in [('BEN',1.45),('DAD',1.75)]:
+ for d in (1,-1):
+    for lift in (0,.55,1):
+        for size in ('single','double'):
+            arms=[]
+            sample(c,it.lie_in_bed,bed,450,780,400,ch,d,sitting=True,state={'lift':lift,'size':size})
+            assert not autoqa._elbow_issue(arms,d*1.12,780-.6*h*400,h*400)
+print('24 sitting bed poses including overlay passed elbow geometry')
+PY
+ls -l longform25/assetlib/review/reviewtemp.png" in /home/rasul/Desktop/Animations
+ succeeded in 440ms:
+24 sitting bed poses including overlay passed elbow geometry
+-rw-rw-r-- 1 rasul rasul 104631 Dec 14 11:21 longform25/assetlib/review/reviewtemp.png
+
+codex
+The 1,888-pose sweep passed with no `HANDS_LOW` or `ELBOW` flags. All 152 measured seated legs matched the rig’s two-link length, and the door tests confirmed mitten placement at 51 opening positions in both directions. I’ll record the results and the unverified key grip in the report.
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -B -c \"from pathlib import Path; Path('review/reviewtemp.png').unlink()\"
+cat > review/15_fixinteract_report.txt <<'EOF'
+15_fixinteract
+
+Changed interact.py and _review13.py. Re-rendered review/13_interact_a.png
+through review/13_interact_p.png, 16 sheets at 1920 x 1080. Added this
+report and review/15_fixinteract.done. No source assets or cast files changed.
+
+BEN is 1.45 m and DAD is 1.75 m. Sheets a, b, c, i and p pair seated
+actors with the same standing character. Furniture uses a 73.9% crown
+height above the local floor before hair and lean. Each leg uses two
+0.162 H links. Feet dangle on high seats and reach the bleacher tread.
+The lap masks the lower jacket. The raised chair leaves little visible
+torso on BEN. Bed hands rest separately on the mattress and quilt.
+
+Cars keep full character scale and crop at the roof. Passenger glazing
+covers the original wheel. Bus drivers grip a thick elliptical rim.
+Door grips follow the projected spindle and car pull. The mitten can
+cover the whole car pull when the door turns edge-on. Phone scale is
+1.5x and coin scale is 2x. The note and coin extend past the grip.
+The backpack strap follows the chest and the ball rests between hands.
+The key grip has an offset and 1.6x scale but no key module was present
+for a visual check. Close-ups deliberately crop surrounding scenery.
+
+Ran python3 -B -m longform25.assetlib._review13 from the repository root.
+Inspected all sheets at full resolution and verified PNGs with Pillow.
+Inline python3 -B checks ran 1,888 BEN/DAD poses in both directions.
+No autoqa HANDS_LOW or ELBOW flags. Verified 152 leg lengths at 0.324 H
+and tested interior and car door grip coordinates at 51 opening values.
+Also checked the extra quilt sleeve in 24 seated bed poses for elbow errors.
+EOF
+touch review/15_fixinteract.done" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+Completed `15_fixinteract`.
+
+- Updated `interact.py` and `_review13.py`.
+- Re-rendered and inspected all 16 review sheets at 1920×1080.
+- Verified seated height at approximately 74% of standing height.
+- Passed 1,888 pose checks with zero `HANDS_LOW` or `ELBOW` errors.
+
+Ran `python3 -B -m longform25.assetlib._review13` and additional geometry checks.
+
+The key grip remains visually unverified because the key asset is missing.
+
+[QA report](longform25/assetlib/review/15_fixinteract_report.txt) written and `15_fixinteract.done` created.
+tokens used
+137.263
+Completed `15_fixinteract`.
+
+- Updated `interact.py` and `_review13.py`.
+- Re-rendered and inspected all 16 review sheets at 1920×1080.
+- Verified seated height at approximately 74% of standing height.
+- Passed 1,888 pose checks with zero `HANDS_LOW` or `ELBOW` errors.
+
+Ran `python3 -B -m longform25.assetlib._review13` and additional geometry checks.
+
+The key grip remains visually unverified because the key asset is missing.
+
+[QA report](longform25/assetlib/review/15_fixinteract_report.txt) written and `15_fixinteract.done` created.

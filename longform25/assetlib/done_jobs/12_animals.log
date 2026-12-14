@@ -1,0 +1,1666 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: high
+reasoning summaries: none
+session id: 01a27352-aff6-7bc1-8a52-7a54869193ad
+--------
+user
+You are building assets for our approved asset library (longform25/assetlib). Read longform25/assetlib/SPEC.md first.
+THE QUALITY BAR = the approved box truck: longform25/assetlib/vehicles/box_truck.py and its sheet
+longform25/assetlib/approved/box_truck_v1.png (look at it). Same flat-vector IFNation style: clean shapes, 2-tone cel shading
++ soft gradient, thin outline in a darker tone of each shape's own colour, NO black outlines, no noise. Detailed and REAL
+(owner: "detailed is good, but not extreme detail"): every part a real object has (handles, hinges, legs, screws where visible,
+wheels on the ground), real-world proportions in metres. NO shadow ellipse under objects.
+Shared helpers: import from longform25/assetlib/core.py (style primitives: _save,_grad,_shape,_line,_box,_oval,_word ... and
+the review-sheet helper review.py). If core.py / review.py do not exist yet, create them by COPYING the helper functions out of
+box_truck.py (do NOT edit box_truck.py or anything in approved/).
+Each asset = one module <folder>/<name>.py with `meta` (name, size_m, contacts in metres: seat height, table top, hand grip,
+door..., animatable parts) and `draw(c, x, ground_y, px_per_m, facing=1, state=None)` anchored at the floor/ground contact
+point (hand props: anchored at their bottom centre; also give meta["grip"]). Side view required; also the extra views listed.
+Review sheet: 1920x1080 PNG per job in longform25/assetlib/review/<job>.png, each item BIG (>= 400 px for furniture/vehicles,
+hand props >= 250 px), on a neutral floor/street, with a 1.45 m kid + 1.75 m adult silhouette (same as box truck sheet) next
+to furniture/vehicles for scale, and a facing=-1 copy where it matters. If too many items for one sheet, make <job>_a.png,
+<job>_b.png. Run every module, look at your sheet at full size, fix what is wrong (floating parts, missing legs, wrong scale,
+wheels not touching ground, text errors) before finishing.
+Work ONLY inside longform25/assetlib (new files). Write a short report to longform25/assetlib/review/<job>_report.txt
+(files, sizes, choices, known limits). Last step: touch longform25/assetlib/review/<job>.done
+
+JOB 12_animals — in animals/: dog.py (medium dog: sitting/standing/walking pose state, real anatomy: 4 legs with right joints, tail from the REAR end, ears, collar), cat.py (sitting/walking), pigeon.py (standing/flying). Friendly faces, not creepy. Sheet with both facings and all poses, next to kid silhouette.
+
+codex
+I’ll read the asset spec first, then check the approved truck sheet and shared helpers before drawing the animals.
+exec
+/bin/bash -lc 'cd longform25/assetlib && cat SPEC.md' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# Asset library (owner 2026-12-13: "200 ədəd hazırla, keyfiyyət əsasdır")
+Goal: every film composes from APPROVED assets; nothing is drawn ad hoc in a film folder again. Each asset is approved once
+by the owner on a large review sheet (≥ 640 px per item), then frozen (bug fixes only, version bump + re-approval).
+
+## Rules for every asset
+- Style = IFNation-like flat vector: clean shapes, 2-tone cel shading + soft gradient, thin outline in a darker tone of its own
+  colour, no black outlines, no noise. Real-world proportions; each asset declares its real size in metres (`size_m`) so films
+  scale it against people (kid 12 y = 1.45 m, adult 1.75 m).
+- API: `draw(c, x, ground_y, px_per_m, facing=±1, state={...})` in cairo, anchored at the floor contact point; `meta` dict with
+  size_m, contact points (seat height, table top, hand grip, door), animatable parts (wheels angle, door open 0..1, lights on).
+- NO shadow ellipse under vehicles/large props (owner). People keep their contact shadow. Small floor props: optional faint AO.
+- Complete objects only: two goalposts, four table legs (visible ones), all wheels, handles, hinges. Views: side (required),
+  3/4 front where listed.
+- Review sheet per batch: each item big, on neutral floor, with a kid + adult silhouette for scale, both facings.
+
+## Categories (≈ 200)
+1. Vehicles (24): box truck (delivery/news/ladder-fire/ambulance variants), pickup, sedan ×3 colours, SUV, hatchback, sports car,
+   limo, taxi, police car, school bus, city bus, van, motorbike, bicycle (kid/adult), scooter, skateboard, go-kart, tractor,
+   helicopter, small plane (side), sailboat, rowboat.
+2. Street & city (26): lamp post, traffic light, crosswalk, fire hydrant, bench, bin, mailbox, bus stop, phone booth, news stand,
+   kiosk, ATM, vending machine, parking meter, manhole, street sign, billboard, shop fronts ×6 (bakery, flowers, market, cafe,
+   pharmacy, toy shop), gas pump + canopy, construction cone/barrier, police tape, crowd barrier.
+3. Home (40): sofa, armchair, coffee table, TV + stand, bookshelf, floor lamp, table lamp (soft glow, never a cone), dining table,
+   chairs ×2, kitchen counter run, fridge, stove, sink, microwave, toaster, kettle, bed (single/double) with quilt that people lie
+   UNDER, crib, wardrobe, desk + chair, nightstand, alarm clock, rug, curtains, window (day/night), door (open 0..1), stairs,
+   bathtub, toilet, bathroom sink + mirror, washing machine, garage workbench, pegboard tools, shelves + paint cans, bucket,
+   stool, cardboard box, vase, potted plants ×3, picture frames, wall calendar.
+4. School & sports (28): classroom desk + chair, teacher desk, chalkboard, lockers, cafeteria table + bench, serving counter,
+   tray, school bell, globe, books stack, backpack, soccer goal (2 posts + crossbar + net, perspective views), soccer ball,
+   basketball hoop, basketball, bleachers, scoreboard, trophy, medal/ribbon, science-fair board, gym mats, rope, whistle,
+   stopwatch, cones, jersey rack, water bottle, bench.
+5. Shops & work (22): supermarket shelf, checkout + till, shopping cart, lottery terminal + ticket, bank counter, office desk +
+   monitor, office chair, stock-exchange screen wall, trader desk, lab bench + coat, hospital bed, IV stand, monitor, doctor desk,
+   reception desk, cash register, safe, server rack, TV studio camera, stage light rig, ladder, microphone stand.
+6. Hand props (34): phone (flat/out), coin (heads/tails), banknote, wallet, ice cream, cupcake + candle, birthday cake, pancake
+   stack, toast, cup, plate, notebook (open/closed), pencil, paper sheet, envelope/letter, newspaper, book, key + fob, ticket,
+   magnifying glass, camera, umbrella, flashlight, toolbox, hammer, teddy bear, ball, balloon, gift box, sign board, megaphone,
+   remote, glasses, cast + sling.
+7. Nature & fair (16): trees ×3, bush, flowers, grass patch, pond, rocks, clouds, Ferris wheel (A-frame, equal cabins, cabin
+   detail, broken state), carousel, fair tents, food stall, string lights, fence, picnic table.
+8. Animals (10): dog, cat (sitting/walking), pigeon (flying/standing), duck, bird, horse, cow, fish, hamster, squirrel —
+   real anatomy (tail from the rear, four legs, right joints).
+## Backgrounds (separate track)
+Master sets generated with an image model (Codex `image_generation`) from a fixed style prompt + our reference frame, then
+cleaned (perspective, floor line, no text errors), with a MARKS file (floor_y, seats, tables, doors). Test first on kitchen,
+classroom, main street; compare side by side with the code-drawn set before adopting.
+
+exec
+/bin/bash -lc "cd longform25/assetlib && ls -la; ls -la animals review 2>/dev/null | tail -20; wc -l vehicles/box_truck.py core.py review.py; grep -inE 'animal|tail|asset|vector' ../../.claude/skills/{story-longform,cartoon-longform}/SKILL.md | cut -c 1-210 | tail -20" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 760
+drwxrwxr-x 13 rasul rasul   4096 Dec 14 10:47 .
+drwxrwxr-x 33 rasul rasul   4096 Dec 13 21:54 ..
+-rw-rw-r--  1 rasul rasul    473 Dec 14 02:15 APPROVED.md
+-rw-rw-r--  1 rasul rasul   4591 Dec 13 21:54 SPEC.md
+drwxrwxr-x  2 rasul rasul   4096 Dec 14 02:15 approved
+-rw-rw-r--  1 rasul rasul      6 Dec 13 23:34 astra.pid
+-rw-rw-r--  1 rasul rasul      7 Dec 14 00:49 astra.status
+-rw-rw-r--  1 rasul rasul      7 Dec 14 02:12 astra2.status
+-rw-rw-r--  1 rasul rasul   2478 Dec 14 00:49 astra_try1.log
+-rw-rw-r--  1 rasul rasul 643423 Dec 14 02:12 astra_try2.log
+-rw-rw-r--  1 rasul rasul   1580 Dec 13 23:34 codex_astra_truck.txt
+-rw-rw-r--  1 rasul rasul   2859 Dec 14 02:24 core.py
+drwxrwxr-x  2 rasul rasul   4096 Dec 14 10:52 done_jobs
+-rw-rw-r--  1 rasul rasul   1702 Dec 14 10:52 driver.log
+-rwxrwxr-x  1 rasul rasul   1593 Dec 14 10:13 driver.sh
+-rw-rw-r--  1 rasul rasul   3539 Dec 14 10:52 gallery.html
+-rw-rw-r--  1 rasul rasul   1015 Dec 14 10:24 gen_gallery.py
+drwxrwxr-x  2 rasul rasul   4096 Dec 14 10:33 home
+drwxrwxr-x  2 rasul rasul   4096 Dec 14 10:52 jobs
+drwxrwxr-x  2 rasul rasul   4096 Dec 14 10:51 nature
+drwxrwxr-x  2 rasul rasul   4096 Dec 14 10:44 props
+drwxrwxr-x  2 rasul rasul   4096 Dec 14 10:52 review
+-rw-rw-r--  1 rasul rasul   2890 Dec 14 02:24 review.py
+-rwxrwxr-x  1 rasul rasul    345 Dec 13 23:34 run_astra.sh
+-rwxrwxr-x  1 rasul rasul    308 Dec 14 01:57 run_astra2.sh
+drwxrwxr-x  2 rasul rasul   4096 Dec 14 10:45 school
+-rwxrwxr-x  1 rasul rasul    467 Dec 14 02:25 shutdown_watch.sh
+drwxrwxr-x  2 rasul rasul   4096 Dec 14 10:15 street
+drwxrwxr-x  2 rasul rasul   4096 Dec 14 02:12 test_astra
+drwxrwxr-x  2 rasul rasul   4096 Dec 14 02:44 vehicles
+-rwxrwxr-x  1 rasul rasul    381 Dec 14 01:58 watchdog.sh
+-rw-rw-r--  1 rasul rasul 179359 Dec 14 10:46 09_school_c.png
+-rw-rw-r--  1 rasul rasul 437818 Dec 14 10:46 09_school_d.png
+-rw-rw-r--  1 rasul rasul 235403 Dec 14 10:46 09_school_e.png
+-rw-rw-r--  1 rasul rasul   1423 Dec 14 10:39 09_school_report.txt
+-rw-rw-r--  1 rasul rasul      0 Dec 14 10:46 09b_fixschool.done
+-rw-rw-r--  1 rasul rasul   1408 Dec 14 10:46 09b_fixschool_report.txt
+-rw-rw-r--  1 rasul rasul      0 Dec 14 10:44 10_props.done
+-rw-rw-r--  1 rasul rasul 354865 Dec 14 10:44 10_props_a.png
+-rw-rw-r--  1 rasul rasul 356194 Dec 14 10:44 10_props_b.png
+-rw-rw-r--  1 rasul rasul   1566 Dec 14 10:44 10_props_report.txt
+-rw-rw-r--  1 rasul rasul      0 Dec 14 10:52 11_nature.done
+-rw-rw-r--  1 rasul rasul   1985 Dec 14 10:51 11_nature.py
+-rw-rw-r--  1 rasul rasul 328760 Dec 14 10:51 11_nature_a.png
+-rw-rw-r--  1 rasul rasul 334353 Dec 14 10:51 11_nature_b.png
+-rw-rw-r--  1 rasul rasul  84818 Dec 14 10:51 11_nature_c.png
+-rw-rw-r--  1 rasul rasul 253002 Dec 14 10:51 11_nature_d.png
+-rw-rw-r--  1 rasul rasul   1439 Dec 14 10:52 11_nature_report.txt
+-rw-rw-r--  1 rasul rasul   2033 Dec 14 10:47 QA_claude.md
+-rw-rw-r--  1 rasul rasul   3158 Dec 14 10:33 bedroom_sheets.py
+-rw-rw-r--  1 rasul rasul   3290 Dec 14 02:52 riders.py
+  976 vehicles/box_truck.py
+  124 core.py
+   59 review.py
+ 1159 total
+../../.claude/skills/cartoon-longform/SKILL.md:62:  `assets/refs/design/sheet_*.jpg`. Never draw a car as one blob path with circles on it.
+../../.claude/skills/cartoon-longform/SKILL.md:153:  powers with social/emotional stakes. Details: `longform/never-forget/NOTES.md`.
+../../.claude/skills/cartoon-longform/SKILL.md:162:  Make 2 variants for YouTube Studio "Test & compare". Reference sheet: `assets/refs/thumbs/sheet.jpg`.
+../../.claude/skills/cartoon-longform/SKILL.md:163:- **Look:** glossy soft-shaded heads + mitten hands, bright detailed sets, crowds of extras with depth blur, one
+../../.claude/skills/cartoon-longform/SKILL.md:164:  recurring visual language for the power, 15+ locations per video (IFNation reference, `assets/refs/ifnation`).
+../../.claude/skills/cartoon-longform/SKILL.md:198:  detail circled in red (a phone saying 28,000 B.C.; a phone in a 30,000-year-old painting), ≤3 words + "?!".
+../../.claude/skills/cartoon-longform/SKILL.md:227:- Rim light: draw only the outer silhouette in the rim colour, not inner details (every rib in orange looked heavy).
+../../.claude/skills/cartoon-longform/SKILL.md:321:- **Animals must read as the animal**: deer = deep chest, thick thighs → thin legs with hock bend, neck growing from the
+../../.claude/skills/cartoon-longform/SKILL.md:322:  shoulders, long muzzle, ears, branching antlers, white tail; goats = shaggy fringe, curved horns, beard. Dogs: every dog a
+../../.claude/skills/cartoon-longform/SKILL.md:327:- **Detail budget per set (no bare boxes)**: every location gets a foreground, a middle and a background layer:
+../../.claude/skills/cartoon-longform/SKILL.md:388:### Owner review #2 of mafia_baby (2026-11-27 night): 28 timestamps, "details extremely low, many errors"
+../../.claude/skills/cartoon-longform/SKILL.md:473:- **Props named in the narration must be detailed:** microwave keypad, bike spokes and chain, hearing aid; the karaoke
+../../.claude/skills/cartoon-longform/SKILL.md:506:- Props held at chest height, never above the head (cassette); hands-on-map shots put the map below the chin.
+../../.claude/skills/cartoon-longform/SKILL.md:513:- **Water, dam break, flood were too plain.** Big beats need layered detail: foam crest, spray, floating debris, splashes, reflections, light rays, 2–3 depth l
+../../.claude/skills/cartoon-longform/SKILL.md:533:- Props named in the narration get real detail (the stroller first came out as a plain blob). If a line says "last/first/next car", show the whole row.
+../../.claude/skills/cartoon-longform/SKILL.md:537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+../../.claude/skills/cartoon-longform/SKILL.md:538:- **Animals**: `shift/beasts.py` has a generic `quad()` (bean body, tapered 2-joint legs, distance-phased gallop) plus species dicts (cheetah, elephant, horse,
+../../.claude/skills/cartoon-longform/SKILL.md:539:- Every morph/animal shot gets a big strip (`strips2.py`, 8 frames at 960 px). Check: legs on the ground (rotate to slopes), a bird that has landed has FOLDED 
+../../.claude/skills/cartoon-longform/SKILL.md:540:- An animal or object sitting ON a hand: draw it at `r["hands"]["ra"]` (the `draw_char` result), never at guessed coordinates.
+../../.claude/skills/cartoon-longform/SKILL.md:560:  end walkers ≥ 120 px from the queue), a ponytailed extra used for "a man" (`extra(i)` is a girl when `EXTRA_HAIR[i % 8]` is pony/bun/pigtails),
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat core.py review.py; head -55 vehicles/box_truck.py; cat review/11_nature.py; sed -n '321,324p;537,540p' ../../.claude/skills/cartoon-longform/SKILL.md; grep -inE 'animal|tail|vector' ../../.claude/skills/story-longform/SKILL.md | cut -c1-250 | tail -8; which python3; python3 -B -c \"import cairo\"" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+@contextmanager
+def _save(c):
+    c.save()
+    try:
+        yield
+    finally:
+        c.restore()
+
+
+@lru_cache(maxsize=256)
+def _rgb(col):
+    return tuple(b / 255 for b in bytes.fromhex(col if len(col) == 8 else col + "ff"))
+
+
+def _paint(c, color):
+    if isinstance(color, str):
+        c.set_source_rgba(*_rgb(color))
+    else:
+        c.set_source(color)
+
+
+def _grad(y0, y1, *colors):
+    g = cairo.LinearGradient(0, y0, 0, y1)
+    for n, color in enumerate(colors):
+        g.add_color_stop_rgba(n / (len(colors) - 1), *_rgb(color))
+    return g
+
+
+def _finish(c, fill, edge=None, lw=1):
+    _paint(c, fill)
+    if edge is None:
+        c.fill()
+    else:
+        c.fill_preserve()
+        _paint(c, edge)
+        c.set_line_width(lw)
+        c.stroke()
+
+
+def _path(c, pts, closed=True):
+    c.new_path()
+    c.move_to(*pts[0])
+    for p in pts[1:]:
+        if len(p) == 2:
+            c.line_to(*p)
+        else:
+            c.curve_to(*p)
+    if closed:
+        c.close_path()
+
+
+def _shape(c, pts, *style):
+    _path(c, pts)
+    _finish(c, *style)
+
+
+def _line(c, pts, col, w=1):
+    _path(c, pts, False)
+    _paint(c, col)
+    c.set_line_width(w)
+    c.stroke()
+
+
+def _rect(c, x, y, w, h, r):
+    r = min(r, w/2, h/2)
+    c.new_path()
+    if r == 0:
+        c.rectangle(x, y, w, h)
+        return
+    for i, (cx, cy) in enumerate(((x+w-r, y+r), (x+w-r, y+h-r),
+                                  (x+r, y+h-r), (x+r, y+r))):
+        c.arc(cx, cy, r, (i-1)*pi/2, i*pi/2)
+    c.close_path()
+
+
+def _box(c, x, y, w, h, r, *style):
+    _rect(c, x, y, w, h, r)
+    _finish(c, *style)
+
+
+def _oval(c, x, y, rx, ry, *style):
+    with _save(c):
+        c.translate(x, y)
+        c.scale(rx, ry)
+        c.new_path()
+        c.arc(0, 0, 1, 0, tau)
+    _finish(c, *style)
+
+
+def _word(c, text, x, y, w, h, col, tracking=0):
+    """Fit vector glyph outlines by ink bounds, independent of screen scale."""
+    with _save(c):
+        matrix = c.get_matrix()
+        c.identity_matrix()
+        c.select_font_face("Montserrat XB", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        opts = cairo.FontOptions()
+        opts.set_hint_metrics(cairo.HINT_METRICS_OFF)
+        opts.set_hint_style(cairo.HINT_STYLE_NONE)
+        c.set_font_options(opts)
+        c.set_font_size(100)
+        c.new_path()
+        cursor = 0
+        for ch in text:
+            c.move_to(cursor, 0)
+            c.text_path(ch)
+            cursor += c.text_extents(ch).x_advance + tracking
+        l, t, r, b = c.fill_extents()
+        path = c.copy_path()
+        c.set_matrix(matrix)
+        c.new_path()
+        c.translate(x, y)
+        c.scale(w / (r-l), h / (b-t))
+        c.translate(-l, -t)
+        c.append_path(path)
+        _finish(c, col)
+
+
+from .core import _save, _box, _grad, _shape, _line, _oval
+
+def _street(c, scale, ground, offset, lane_y):
+    with _save(c):
+        c.translate(offset, ground)
+        c.scale(scale, scale)
+        _box(c,-600,-800,5000,860,0,"d9d3ca")
+        for x in range(-495,4000,495):
+            _box(c,x,-770,495,603,0,_grad(-700,-167,"d8d0c8","ede2d6"),"b8adb0",2)
+            _box(c,x+26,-640,443,410,3,"f4ede0","bcb1ac",2)
+            _box(c,x+38,-625,419,384,2,_grad(-625,-241,"adc5d0","d7e5e4"),"9fa6a9",2)
+            # Glazing, transom and reflections of the buildings opposite.
+            with _save(c):
+                c.rectangle(x+40,-624,415,381)
+                c.clip()
+                _shape(c,[(x+36,-351),(x+124,-351),(x+124,-328),
+                          (x+245,-328),(x+245,-386),(x+328,-386),
+                          (x+328,-346),(x+455,-346),(x+455,-241),(x+36,-241)],"a7bdc15e")
+                for dx,w in ((116,57),(193,18),(407,108)):
+                    _shape(c,[(x+dx,-630),(x+dx+w,-630),(x+dx+w-197,-232),
+                              (x+dx-197,-232)],"f9ffff51")
+            _box(c,x+237,-625,17,384,0,"f7ede0","bbc0bc",1.6)
+            _box(c,x+35,-526,425,14,0,"f6ecdf","b3b6b4",1.6)
+            _box(c,x+19,-240,456,16,2,"fff4e2","b8afa9",1.8)
+            _box(c,x+19,-225,456,10,0,"c6b9b455")
+            _box(c,x,-185,495,19,1,"bbb2b2","9d989c",1.3)
+            _box(c,x+25,-627,444,11,1,"87838e36")
+        # Flagstones, curb, and neutral asphalt.
+        _box(c,-600,-166,5000,68,0,_grad(-166,-98,"d5c9bf","eee2d5"),"aba1a1",2)
+        for x in range(-495,4000,165):
+            _line(c,[(x,-164),(x+(x-1000)*.035,-102)],"c3b9b3",1.7)
+        _box(c,-600,-99,5000,22,0,_grad(-99,-77,"fff4e1","c4bcbb"),"a59e9e",1.8)
+        for x in range(-450,4000,225):
+            _line(c,[(x,-97),(x,-79)],"b0a6a5",1.6)
+        _box(c,-600,-77,5000,330,0,_grad(-77,66,"9a98a2","aaa7ae"))
+        _box(c,-600,-77,5000,6,0,"69677639")
+        for x in range(-310,4000,352):
+            _box(c,x,(lane_y-ground)/scale,157,4.5,1.3,"f7eacaaf")
+
+def _silhouette(c, x, base, height, child):
+    # A single ink silhouette, measured crown to sole. Feet share the
+    # same floor as the three tyre patches in the elevation.
+    with _save(c):
+        c.translate(x,base)
+        c.scale(height/100,height/100)
+        col = "4b4958" if child else "393948"
+        r = 15 if child else 13.8
+        _oval(c,-1,.1,20,1.5,"47465438")
+        _oval(c,-1,0,16,.85,"3734434a")
+        for d in (-1,1):
+            _line(c,[(d*5,-38),(d*6.5,-22),(d*8.1,-5)],col,8.5)
+            _box(c,8.1*d-8,-6.7,13,6.7,3.1,col)
+            _box(c,8.1*d-8,-2.8,13,2.8,1.1,col)
+            _line(c,[(8*d,-63),(13.7*d,-51),(15.6*d,-39)],col,7)
+            _oval(c,15.6*d,-36,3.85,4.15,col)
+        _box(c,-11,-70,22,36,5.5,col)
+        _oval(c,1,-69,12,5.3,col)
+        _oval(c,-1,-100+r,r,r,col)
+
+"""Keys & Cargo medium-duty delivery truck. Only pycairo is required.
+
+draw(c, x, ground_y, px_per_m, facing=1, state=None)
+The anchor is the midpoint of the near tyre contact line. Positive wheel
+angles roll toward the cab. Set state["view"] to "3/4" for the front view.
+All artwork uses centimetres, +x toward the bonnet, -y up, +z away.
+"""
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+_AXLES = (103, 202, 663)
+_R = 41
+_PIVOT = (393, -62)
+_PITCH = radians(2.08)
+
+meta = {
+    "name": "Keys & Cargo",
+    "size_m": (7.5, 3.4),
+    "width_m": 2.4,
+    "anchor": "middle of near ground line",
+    "views": ("side", "3/4", "rear"),
+    # Metres relative to anchor, right facing, height positive up, at rest.
+    "contacts": {
+        "tyres": tuple(((a - 375) / 100, 0.) for a in _AXLES),
+        "cab_step": (1.79, .48), "cab_door": (1.68, 1.55),
+        "driver_seat": (1.86, 1.31), "rear_door": (-3.68, 1.08),
+    },
+    "animatable": {
+        "wheel_angle": "radians", "brake_dip": (0., 1.),
+        "smoke": (0., 1.), "driver": (False, True),
+    },
+}
+
+
+@contextmanager
+def _save(c):
+    c.save()
+    try:
+        yield
+    finally:
+        c.restore()
+
+
+@lru_cache(maxsize=256)
+def _rgb(col):
+    return tuple(b / 255 for b in bytes.fromhex(col if len(col) == 8 else col + "ff"))
+
+
+def _paint(c, color):
+    if isinstance(color, str):
+        c.set_source_rgba(*_rgb(color))
+"""From assetlib run PYTHONPATH=../.. python3 -B review/11_nature.py."""
+from pathlib import Path
+import cairo
+from longform25.assetlib.core import _box,_grad,_line
+from longform25.assetlib.review import _silhouette
+from longform25.assetlib.nature import tree,bush,flowers,grass_patch,rocks,fence,picnic_table,clouds
+
+def sheet():
+    global surface,c
+    surface=cairo.ImageSurface(cairo.FORMAT_RGB24,1920,1080)
+    c=cairo.Context(surface)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    _box(c,0,0,1920,1080,0,'fffaf2')
+
+def floor(top,base,end,depth=24):
+    _box(c,0,top,1920,base-top-depth,0,_grad(top,base,'c7dce4','f8f5e9'))
+    _box(c,0,base-depth,1920,end-base+depth,0,_grad(base-depth,end,'d6cabe','eee6da'))
+    _line(c,[(0,base-depth),(1920,base-depth)],'bdb3ad',1.4)
+
+def people(x,y,s):
+    _silhouette(c,x,y,1.45*s,True)
+    _silhouette(c,x+.76*s,y,1.75*s,False)
+
+def save(letter):
+    surface.write_to_png(str(Path(__file__).with_name('11_nature_'+letter+'.png')))
+
+sheet()
+floor(0,744,774)
+floor(781,1057,1080)
+for x,k,s in [(328,'round',136),(894,'pine',113),(1570,'palm',121)]:
+    tree.draw(c,x,744,s,state={'kind':k})
+    people(x+(254 if k=="pine" else 130),744,s)
+    tree.draw(c,x,1057,43,-1,{'kind':k})
+    people(x+122,1057,43)
+save('a')
+
+sheet()
+for top,y,end in [(0,488,535),(542,1029,1080)]:
+    floor(top,y,end)
+bush.draw(c,465,488,466)
+rocks.draw(c,1430,488,508)
+flowers.draw(c,465,1029,535)
+grass_patch.draw(c,1430,1029,685)
+save('b')
+
+sheet()
+for i,k in enumerate(clouds.sizes):
+    top=i*362
+    _box(c,0,top,1920,356,0,_grad(top,top+356,'8ebbd5','c5e2ed'))
+    for x,d in [(478,1),(1442,-1)]:
+        clouds.draw(c,x,top+177+clouds.sizes[k][1]*3.8,7.6,d,{'shape':k})
+save('c')
+
+sheet()
+floor(0,592,642,72)
+floor(649,1047,1080)
+people(841,592,318)
+people(899,1047,212)
+for d in (1,-1):
+    picnic_table.draw(c,960-d*654,592,318,d)
+    fence.draw(c,960-d*550,1047,212,d,{'length':3.4 if d==1 else 3.1})
+save('d')
+- **Animals must read as the animal**: deer = deep chest, thick thighs → thin legs with hock bend, neck growing from the
+  shoulders, long muzzle, ears, branching antlers, white tail; goats = shaggy fringe, curved horns, beard. Dogs: every dog a
+  different coat/size/collar (`dog2`, 6 coats).
+- **Depth-sort EVERYTHING that repeats**: field rows (soil far→near, plants via sc.at with the kids), houses in a row (also in
+### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+- **Animals**: `shift/beasts.py` has a generic `quad()` (bean body, tapered 2-joint legs, distance-phased gallop) plus species dicts (cheetah, elephant, horse, wolf, bear, lion, rhino, skunk, dog, `CAT(col)`), `wing_bird()` (eagle/condor/hawk/falcon/pigeon; rounded primaries, `tuck=1` + `talons=1` = standing/landed bird), `morph()` swirl. Reuse it.
+- Every morph/animal shot gets a big strip (`strips2.py`, 8 frames at 960 px). Check: legs on the ground (rotate to slopes), a bird that has landed has FOLDED wings, sleeping animals have closed eyes (`eye="shut"`), a snake that "wraps" really coils round the leg (`snake_wrap`), a held animal is level in the holder's hands.
+- An animal or object sitting ON a hand: draw it at `r["hands"]["ra"]` (the `draw_char` result), never at guessed coordinates.
+3:description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (glossy black ball heads, white eyes, pink cheeks, hoodie cast, hero in one fixed hoodie colour, bright clean 2D vector 
+60:- Bright, clean flat vector with soft gradients and 10–20 props per master set; 4–6 master sets per film, each shot
+69:- Speech bubble (`ifnlib.bubble`): white rounded box, 2.5 px dark outline, tail to the mouth, Nunito Heavy ~30–36 px,
+108:  It does not judge realism/acting — the human-eye QA list (detail-and-realism) still applies.
+177:  Owner 2026-12-10 (invisible): GLASSES drawn wrong and the DOG TAIL wrong — glasses must sit on the head at eye level, lenses
+178:  around the eyes, follow the face turn, same scale as the head; animal tails attached to the body rear. Close-up QA of every glasses wearer and animal.
+/usr/bin/python3
+
+exec
+/bin/bash -lc "cd longform25/assetlib && ls jobs | tail; cat jobs/12_animals* 2>/dev/null | tail -8; python3 -B -c 'import PIL, numpy; import scipy' ; ls -d animals || mkdir animals" in /home/rasul/Desktop/Animations
+ succeeded in 221ms:
+12_animals.txt
+_common.txt
+JOB 12_animals — in animals/: dog.py (medium dog: sitting/standing/walking pose state, real anatomy: 4 legs with right joints, tail from the REAR end, ears, collar), cat.py (sitting/walking), pigeon.py (standing/flying). Friendly faces, not creepy. Sheet with both facings and all poses, next to kid silhouette.
+ls: cannot access 'animals': No such file or directory
+
+codex
+The shared helpers are already in place. I’ll give each pose its own sheet with large views in both directions and a separate row at true scale beside the kid and adult silhouettes. That keeps the pigeon and cat large enough to inspect.
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > animals/_paws.py <<'PY'
+\"\"\"Side-view canine and feline leg contours. Local units are dog millimetres.\"\"\"
+from math import cos, pi, sin
+
+from ..core import _grad, _line, _path, _save, _shape
+
+
+def step(phase, reach, clearance):
+    \"\"\"Fore/aft displacement and clearance. Stance lasts 56% of a cycle.\"\"\"
+    t = phase % 1
+    if t < .56:
+        return reach * (1 - 2*t/.56), 0
+    u = (t-.56)/.44
+    return -reach*cos(pi*u), clearance*sin(pi*u)**2
+
+
+def leg(c, x, ground, scale, coat, stride=(0, 0), *, rear=False, far=False, stripe=None):
+    \"\"\"Draw a continuous outline from shoulder/hip to toes, leaving the root open.
+
+    The elbow trails the shoulder. The stifle projects forward and the hock
+    back. The wrist folds back on recovery. Distances are relative to the paw.
+    \"\"\"
+    top, low, shade, edge = coat
+    d, lift = stride
+    with _save(c):
+        c.translate(x, ground)
+        c.scale(*scale)
+        y = -lift
+        # P is the base of the pastern. The sole is flat through stance.
+        p = d - (36 if rear else 0)
+        w = p*.90 - lift*.42
+        if rear:
+            k = 40 + d*.47 + lift*.63
+            h = -55 + d*.78 + lift*.15
+            b = -142 - lift*.69
+            a = -246 - lift*.35
+            left = [(-70,-409),(-106,-315,k-98,a-30,k-80,a+10),
+                    (k-64,a+47,h-28,b-27,h-23,b),
+                    (h-20,b+28,p-18,y-76,p-21,y-41)]
+            right = [(p+19,y-76,h+14,b+27,h+24,b+8),
+                     (h+36,b-15,k+33,a+43,k+36,a+10),
+                     (k+44,a-25,81,-330,54,-388)]
+            shadow = [(h+3,b+20),(h-4,b-14,k-27,a+36,k-13,a+15),
+                      (k-76,a-12,-62,-327,-56,-382)]
+            bands = [(-52,-300), (k-43,a-9)]
+        else:
+            e = -18 + d*.39 - lift*.54
+            a = -238 - lift*.27
+            b = y-78
+            left = [(-42,-388),(-66,-338,e-47,a-38,e-36,a),
+                    (e-26,a+40,w-22,b-36,w-24,b),
+                    (w-25,b+15,p-20,y-50,p-21,y-41)]
+            right = [(p+19,y-54,w+24,b+15,w+23,b),
+                     (w+21,b-33,e+35,a+56,e+42,a+1),
+                     (e+51,a-37,75,-328,48,-389)]
+            shadow = [(w-5,b),(w-9,b-42,e+3,a+27,e-7,a),
+                      (e-25,a-48,-18,-298,-32,-364)]
+            bands = [(e-13,a+26),(w-3,b-65)]
+        paw = [(p-22,y-19,p-24,y-3,p-9,y-2),(p+50,y-2),
+               (p+64,y-2,p+66,y-17,p+58,y-29),
+               (p+51,y-41,p+41,y-42,p+31,y-43),
+               (p+23,y-44,p+22,y-47,p+21,y-50)]
+        contour = left + paw + right
+        _shape(c, contour, _grad(-360,-60,top,low))
+        with _save(c):
+            _path(c, contour)
+            c.clip()
+            _shape(c, [(-270,-415),(-270,0),(p+2,0),*shadow],shade)
+            if stripe:
+                for u,v in bands:
+                    _shape(c,[(u-58,v-30),(u-17,v-18,u+5,v-5,u+28,v-13),
+                              (u+12,v+9,u-28,v+9,u-58,v+5)],stripe)
+            sock = 'd1c3bd' if far else 'fff4de'
+            _shape(c,[(p-112,y-92),(p-55,y-58,p+3,y-59,p+12,y-81),
+                      (p+14,y-73),(p+33,y-76,p+52,y-101,p+111,y-118),
+                      (p+123,y+5),(p-110,y+6)],sock)
+            _shape(c,[(p-42,y-101),(p-9,y-98),(p-10,y-27,p-2,y-14,p+22,y-13),
+                      (p+74,y-11),(p+73,y+5),(p-45,y+5)],'ad918d' if far else 'ebceb2')
+        _line(c,contour,edge,3.6)
+        for t in (25,44):
+            _line(c,[(p+t,y-3),(p+t-2,y-10,p+t,y-17,p+t+6,y-21)],'ad8b7e',2.9)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > animals/dog.py <<'PY'
+\"\"\"Honey and white spaniel mix. Side elevations in mm, nose toward +x.\"\"\"
+from math import sin, tau
+
+import cairo
+
+from ..core import _grad, _line, _oval, _path, _save, _shape
+from ._paws import leg, step
+
+meta = {
+    \"name\": \"dog\", \"size_m\": (1.04, .66), \"views\": (\"side\",),
+    \"anchor\": \"ground below mid-body, +x toward nose, heights up\",
+    \"contacts\": {\"front_paw\": (.20, 0), \"rear_paw\": (-.23, 0),
+                 \"collar\": (.29, .44), \"nose\": (.45, .535),
+                 \"tail_root\": (-.27, .411)},
+    \"sitting_contacts\": {\"front_paw\": (.12, 0), \"rump\": (-.18, 0),
+                         \"collar\": (.185, .464), \"nose\": (.345, .559)},
+    \"animatable\": {\"pose\": (\"standing\", \"sitting\", \"walking\"),
+                   \"phase\": \"stride cycles, 0..1\", \"wag\": (-1., 1.), \"blink\": (0., 1.)},
+}
+
+EDGE = \"99502e\"
+COAT = (\"f5ad50\", \"e98a35\", \"c9682e\", EDGE)
+FAR = (\"cf7232\", \"be5d29\", \"a84e29\", \"864429\")
+IVORY = \"fff2d9\"
+
+
+def _tail(c, sit, wag):
+    with _save(c):
+        if sit:
+            c.translate(-212,-76)
+            c.rotate(.045*wag)
+            path = [(16,-43),(-82,-19,-112,20,-196,12),
+                    (-229,10,-268,-6,-281,7),(-266,17,-274,24,-263,30),
+                    (-216,78,-127,79,-71,61),(-75,70),
+                    (-22,58,10,34,29,15)]
+        else:
+            c.translate(-269,-411)
+            c.rotate(.20*wag)
+            path = [(22,-30),(-48,-40,-121,-48,-193,-146),
+                    (-226,-190,-262,-216,-304,-205),
+                    (-284,-192,-277,-173,-267,-151),(-282,-158),
+                    (-253,-98,-202,-56,-162,-37),(-180,-36),
+                    (-127,4,-76,21,-34,20),(-47,27),(-17,34,5,31,28,22)]
+        _shape(c,path,_grad(-172,46,\"ffc664\",\"ed953c\"),EDGE,4)
+        with _save(c):
+            _path(c,path)
+            c.clip()
+            _shape(c,[(-335,-243),(-146,-216),(-149,-95),(-158,-50,-213,5,-150,91),
+                      (-355,96)],IVORY)
+            rim = ([(-305,6),(-215,55,-129,64,6,-26),(42,89),(-322,94)] if sit else
+                   [(-318,-224),(-265,-185,-209,-8,17,-4),(18,57),(-322,51)])
+            _shape(c,rim,\"a7442145\")
+
+
+def _body(c, sit):
+    if sit:
+        path = [(-257,-87),(-276,-224,-152,-289,-111,-381),
+                (-60,-486,-24,-476,109,-585),(217,-491),
+                (241,-440,226,-382,194,-326),(206,-335),
+                (202,-273,154,-243,137,-229),(148,-230),
+                (109,-169,6,-133,-67,-52),(-191,-28)]
+        bib = [(-5,-483),(94,-439,7,-344,66,-288),(47,-298),
+               (41,-232,100,-214,57,-140),(268,-193),(276,-530)]
+        shadow = [(-287,-205),(-107,-337,-23,-283,19,-222),
+                  (55,-250,130,-216,233,-368),(218,-23),(-255,8)]
+    else:
+        path = [(-295,-332),(-321,-418,-272,-476,-195,-473),
+                (-75,-469,6,-443,103,-485),(132,-498,175,-551,210,-592),
+                (325,-514),(345,-460,330,-391,301,-355),(314,-364),
+                (310,-318,282,-275,248,-259),(262,-260),
+                (188,-200,104,-219,12,-254),(-117,-302,-154,-260,-214,-269),
+                (-254,-272,-282,-294,-295,-332)]
+        bib = [(126,-499),(213,-426,123,-361,192,-310),(173,-320),
+               (197,-257,144,-228,106,-203),(375,-201),(382,-532)]
+        shadow = [(-306,-382),(-192,-273,-103,-338,31,-296),
+                  (153,-252,248,-251,339,-411),(339,-148),(-321,-144)]
+    _shape(c,path,_grad(-525,-252,\"ffc15f\",\"ed8e36\"),EDGE,4)
+    with _save(c):
+        _path(c,path)
+        c.clip()
+        _shape(c,bib,_grad(-445,-226,IVORY,\"ffe2b7\"))
+        _shape(c,shadow,\"af492435\")
+    if sit:
+        _line(c,[(-171,-290),(-105,-354,-99,-430,1,-484)],\"ffce78\",9)
+    else:
+        _line(c,[(-262,-438),(-191,-502,-55,-418,71,-463)],\"ffcf78\",9)
+
+
+def _collar(c):
+    _shape(c,[(137,-529),(182,-467,251,-443,329,-451),(333,-411),
+              (252,-396,165,-435,125,-497)],_grad(-499,-411,\"f95848\",\"d62e35\"),\"9e3033\",4)
+    _line(c,[(177,-480),(215,-454,263,-436,322,-443)],\"ff9075\",5)
+    _line(c,[(267,-444),(264,-411)],\"a72d31\",14)
+    _line(c,[(267,-444),(264,-411)],\"ffd080\",8)
+    _oval(c,299,-406,7,12,None if False else \"fcd27e\",\"995328\",3)
+    _oval(c,299,-379,23,23,_grad(-402,-357,\"ffe883\",\"ee9425\"),\"a44f1f\",3.6)
+    _oval(c,299,-379,18,18,\"ffca44\",\"fff0a3\",2)
+    for x,y in [(291,-382),(299,-387),(307,-382)]:
+        _oval(c,x,y,3.2,4,\"b56226\")
+    _shape(c,[(291,-374),(299,-388,307,-374,307,-371),
+              (306,-367,292,-367,291,-374)],\"b56226\")
+
+
+def _head(c, blink):
+    # Far ear, lower jaw, skull, blaze and lip.
+    _shape(c,[(268,-619),(333,-653,399,-589,374,-518),
+              (355,-464,291,-511,268,-619)],\"ab512d\",EDGE,4)
+    _shape(c,[(272,-527),(331,-514),(423,-508),(419,-465,384,-439,325,-452),
+              (294,-458,276,-490,272,-527)],\"f6ce9f\",EDGE,4)
+    _shape(c,[(293,-522),(428,-524),(414,-479,378,-450,328,-473),
+              (307,-484,298,-500,293,-522)],\"673638\",\"803e31\",3)
+    _shape(c,[(355,-477),(365,-498,388,-506,399,-487),
+              (410,-471,406,-432,381,-431),(360,-430,368,-460,355,-477)],
+           _grad(-485,-431,\"da515a\",\"ff8b84\"),\"ac4248\",3.6)
+    _line(c,[(383,-484),(385,-474,388,-469,385,-459)],\"c44453\",3)
+    face = [(182,-559),(182,-641,246,-681,330,-648),
+            (373,-632,367,-588,393,-572),(415,-557,471,-578,461,-532),
+            (452,-486,426,-477,391,-483),(363,-489,340,-474,307,-501),
+            (292,-457,226,-438,181,-483)]
+    _shape(c,face,_grad(-662,-468,\"ffbf5f\",\"ee8636\"),EDGE,4)
+    with _save(c):
+        _path(c,face)
+        c.clip()
+        _shape(c,[(301,-677),(377,-620,340,-553,370,-543),
+                  (323,-551,325,-518,285,-516),(221,-514),(190,-422),
+                  (477,-420),(490,-669)],_grad(-606,-470,\"fff9e9\",\"ffdfb7\"))
+        _shape(c,[(266,-543),(278,-500,303,-487,328,-478),
+                  (317,-430,205,-429,188,-490)],\"ce72264c\")
+        _line(c,[(240,-641),(262,-650,291,-650,310,-644)],\"ffda88\",7)
+    _line(c,[(297,-506),(326,-476,367,-484,389,-483)],\"813e2d\",4)
+    _line(c,[(289,-498),(290,-507,298,-512,306,-513)],\"a64e27\",4)
+    _shape(c,[(424,-555),(436,-569,473,-566,472,-547),
+              (471,-531,453,-516,443,-523),(429,-532,417,-546,424,-555)],
+           _grad(-562,-520,\"55404a\",\"372836\"),\"59323a\",3.5)
+    _oval(c,446,-550,12,5,\"93828a\")
+    for x,y in ((383,-516),(400,-523),(404,-506)):
+        _oval(c,x,y,3,3,\"c28156\")
+    _line(c,[(283,-603),(293,-617,308,-621,321,-614)],\"a34d29\",7)
+    _oval(c,293,-529,20,8,\"f38157\")
+    if blink < .95:
+        with _save(c):
+            c.translate(315,-566)
+            c.scale(1,1-blink)
+            _oval(c,0,0,22,25,\"fff9ea\",\"a54c2a\",3)
+            _oval(c,4,1,17,22,_grad(-18,22,\"412732\",\"9e5825\"))
+            _oval(c,5,-3,14,17,\"392735\")
+            _oval(c,9,-10,6.5,6.5,\"fffefa\")
+            _oval(c,0,5,3.3,3.3,\"fff2da\")
+    else:
+        _line(c,[(296,-561),(303,-576,324,-577,334,-562)],\"653135\",5)
+    # Velvet drop ear with a rolled leading edge.
+    _shape(c,[(257,-623),(201,-653,176,-577,138,-545),
+              (104,-515,121,-455,166,-442),(212,-428,252,-448,257,-498),
+              (261,-539,241,-549,258,-580)],
+           _grad(-628,-439,\"ce692e\",\"a14328\"),\"803d28\",4)
+    _shape(c,[(239,-615),(185,-609,186,-571,149,-535),
+              (119,-503,147,-468,167,-466),(146,-511,225,-551,239,-615)],\"df7835\")
+    _line(c,[(164,-539),(185,-561,192,-590,212,-598)],\"f6964c\",7)
+
+
+def _haunch(c, far):
+    with _save(c):
+        if far:
+            c.translate(61,0)
+        path = [(-241,-184),(-303,-100,-255,-3,-183,-2),(-8,-2),
+                (14,-2,10,-42,-21,-46),(-42,-49),(-102,-55),
+                (-33,-111,40,-141,-34,-213),(-87,-265,-178,-270,-213,-225)]
+        _shape(c,path,_grad(-244,-33,*FAR[:2] if far else COAT[:2]),EDGE,4)
+        with _save(c):
+            _path(c,path)
+            c.clip()
+            _shape(c,[(-262,-176),(-256,-48,-171,-51,-20,-45),
+                      (28,20),(-292,20)],\"bb562947\")
+            _shape(c,[(-69,-65),(-50,-36,-88,-29,-76,2),(45,8),(34,-64)],
+                   \"d1b6a4\" if far else IVORY)
+            for x in (-34,-14):
+                _line(c,[(x,-2),(x-2,-12,x,-20,x+6,-23)],\"bb8a69\",3)
+        _line(c,[(-101,-54),(-122,-51,-146,-48,-155,-34)],EDGE,3.5)
+
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    state = state or {}
+    pose = state.get(\"pose\",\"standing\")
+    sit, walk = pose == \"sitting\", pose == \"walking\"
+    t = state.get(\"phase\",0.)
+    wag = state.get(\"wag\", .45*sin(tau*t) if walk else 0)
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(facing*px_per_m/1000,px_per_m/1000)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        _tail(c,sit,max(-1,min(1,wag)))
+        for far in (True,False):
+            coat = FAR if far else COAT
+            u = t + .5*far
+            if not far:
+                _body(c,sit)
+            if sit:
+                _haunch(c,far)
+            else:
+                rear = step(u+.46,119,64) if walk else (96*far,0)
+                leg(c,-209,0,(1,1),coat,rear,rear=True,far=far)
+            fore = step(u,125,70) if walk else ((88 if sit else -99)*far,0)
+            leg(c,99 if sit else 182,0,(.94,1),coat,fore,far=far)
+        if sit:
+            c.translate(-105,-24)
+        _collar(c)
+        _head(c,max(0,min(1,state.get(\"blink\",0))))
+PY
+sed -i 's/None if False else \"fcd27e\"/\"fcd27e\"/' animals/dog.py
+PYTHONPATH=../.. python3 -B -c 'from longform25.assetlib.animals import dog; print(dog.meta[\"name\"])'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+dog
+
+exec
+/bin/bash -lc "cd longform25/assetlib && PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo
+from longform25.assetlib.animals import dog
+s=cairo.ImageSurface(cairo.FORMAT_RGB24,2020,485)
+c=cairo.Context(s)
+c.set_source_rgb(.84,.90,.91)
+c.paint()
+c.set_source_rgb(.73,.69,.67)
+c.rectangle(0,485-30,2020,30)
+c.fill()
+for i,pose in enumerate([\"standing\",\"walking\",\"sitting\"]):
+    dog.draw(c,(i+.5)*673.3333333333334,485-30,624,1,dict(pose=pose,phase=0))
+s.write_to_png(\"review/12_animals_a.png\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 15ms:
+codex
+The dog’s first render showed a hard edge where the front leg meets the chest, and the first walking frame looked too much like standing. I’ll soften that joint and show the walk mid-stride so the lifted paw is clear.
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -i -e 's/contour = left + paw + right/contour = left + paw + right\\n        cap = [(0,-428,-30,-421,*left[0])] if rear else [(24,-430,-23,-433,*left[0])]\\n        outline = contour + cap/' -e 's/_shape(c, contour,/_shape(c, outline,/' -e 's/_path(c, contour)/_path(c, outline)/' -e 's/(-270,-415)/(-270,-236)/' -e 's/-56,-382/-77,-344/' -e 's/-32,-364/-50,-335/' animals/_paws.py
+sed -i 's/\\.045\\*wag/.019*wag/' animals/dog.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo
+from longform25.assetlib.animals import dog
+s=cairo.ImageSurface(cairo.FORMAT_RGB24,1920,660)
+c=cairo.Context(s)
+c.set_source_rgb(.84,.90,.91)
+c.paint()
+c.set_source_rgb(.73,.69,.67)
+c.rectangle(0,660-30,1920,30)
+c.fill()
+for i,pose in enumerate([\"walking\",\"sitting\"]):
+    dog.draw(c,(i+.5)*960,660-30,840,1,dict(pose=pose,phase=0.755))
+s.write_to_png(\"review/12_animals_a.png\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 18ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > animals/cat.py <<'PY'
+\"\"\"Silver mackerel tabby. Metre contacts refer to the seated default.\"\"\"
+from math import sin, tau
+
+import cairo
+
+from ..core import _grad, _line, _oval, _path, _save, _shape
+from ._paws import leg, step
+
+meta = {
+    \"name\": \"cat\", \"size_m\": (.34, .39), \"views\": (\"side\",),
+    \"anchor\": \"ground under trunk, +x toward nose, heights up\",
+    \"contacts\": {\"front_paw\": (.079, 0), \"rump\": (-.09, 0), \"nose\": (.132, .287),
+                 \"tail_root\": (-.135, .066)},
+    \"walking_size_m\": (.57, .46),
+    \"walking_contacts\": {\"nose\": (.241, .242), \"tail_root\": (-.154, .235)},
+    \"animatable\": {\"pose\": (\"sitting\", \"walking\"), \"phase\": \"stride cycles, 0..1\",
+                   \"sway\": (-1., 1.), \"blink\": (0., 1.)},
+}
+
+EDGE = \"505269\"
+STRIPE = \"5d6078\"
+COAT = (\"a4adc1\",\"8893ac\",\"747e9b\",EDGE)
+FAR = (\"747c97\",\"636d89\",\"575e7b\",\"464861\")
+WHITE = \"fff9ec\"
+
+
+def _tail(c, sit, sway):
+    with _save(c):
+        if sit:
+            # Starts behind the haunch and returns along the floor in front.
+            path = [(-137,-81),(-198,-73,-203,-9,-131,-4),
+                    (-84,0,-29,-1,10,-5),(37,-8,32,-39,8,-38),
+                    (-38,-36,-96,-26,-138,-39),(-153,-44,-154,-55,-133,-58)]
+            rings = [[(u,-56),(u-17,-32,u-11,-3,u+7,9),(u+26,7),
+                      (u+11,-5,u+7,-36,u+18,-59)] for u in (-139,-97,-54,-13)]
+        else:
+            c.translate(-154,-235)
+            c.rotate(.105*sway)
+            path = [(17,-16),(-45,-42,-18,-130,-74,-195),
+                    (-100,-225,-147,-242,-177,-205),
+                    (-193,-184,-171,-168,-154,-183),
+                    (-130,-203,-102,-175,-90,-149),
+                    (-63,-94,-88,-4,6,18)]
+            rings = [[(-111,v),(-76,v+6,-45,v-5,-20,v-26),(-19,v-6),
+                      (-39,v+14,-72,v+23,-105,v+20)] for v in (-47,-88,-128)]
+            rings += [[(-116,-189),(-97,-187,-79,-207,-76,-227),(-55,-212),
+                       (-59,-184,-83,-167,-106,-170)],
+                      [(-130,-165),(-151,-183,-144,-217,-118,-236),(-196,-237),(-201,-167)]]
+        _shape(c,path,_grad(-202 if not sit else -82,0,\"b9c6d7\",\"8693ac\"),EDGE,2.3)
+        with _save(c):
+            _path(c,path)
+            c.clip()
+            for ring in rings:
+                _shape(c,ring,STRIPE)
+            if sit:
+                _shape(c,[(-5,-47),(11,-27,-3,-6,19,2),(45,0),(40,-50)],EDGE)
+                _shape(c,[(-185,-57),(-180,-9,-52,-12,41,-18),(29,8),(-188,6)],\"3a446734\")
+            else:
+                _shape(c,[(-192,-185),(-149,-240,-83,-194,-68,-127),
+                          (-51,-46,-43,-18,11,12),(-17,41),(-196,-83)],\"37395e32\")
+
+
+def _body(c, sit):
+    if sit:
+        path = [(-149,-84),(-151,-162,-79,-166,-51,-230),
+                (-23,-290,15,-303,84,-302),(115,-268,106,-238,96,-216),
+                (104,-224),(103,-184,86,-154,70,-135),(80,-139),
+                (49,-98,30,-72,-27,-32),(-132,-36)]
+        bib = [(8,-282),(39,-239,-2,-217,26,-181),(15,-186),
+               (13,-169,37,-134,68,-99),(130,-138),(142,-283)]
+        shade = [(-166,-110),(-102,-183,-8,-133,10,-88),(54,-129,83,-156,117,-236),
+                 (109,-11),(-157,-7)]
+        stripes = [(-127,-152,66,24),(-99,-181,61,31),(-72,-212,55,32),(-43,-250,49,35)]
+    else:
+        path = [(-174,-194),(-183,-239,-151,-267,-102,-266),
+                (-48,-266,-11,-252,54,-263),(82,-268,109,-291,162,-274),
+                (213,-238),(185,-185,161,-154,135,-143),(146,-145),
+                (110,-122,49,-124,1,-142),(-87,-174,-160,-114,-174,-194)]
+        bib = [(125,-263),(123,-224,91,-200,119,-170),(107,-176),
+               (120,-152,89,-138,70,-120),(217,-119),(237,-251)]
+        shade = [(-182,-206),(-107,-161,-50,-191,22,-163),
+                 (109,-132,165,-182,207,-242),(191,-91),(-177,-108)]
+        stripes = [(-97,-283,20,60),(-56,-277,21,78),(-11,-280,25,55),
+                   (32,-276,18,79),(77,-292,16,66)]
+    _shape(c,path,_grad(-294,-136,\"c2cddd\",\"8c99b4\"),EDGE,2.4)
+    with _save(c):
+        _path(c,path)
+        c.clip()
+        _shape(c,bib,_grad(-251,-120,WHITE,\"eadfd9\"))
+        _shape(c,shade,\"49496840\")
+        for x,y,dx,dy in stripes:
+            _shape(c,[(x-12,y-8),(x-15,y+dy*.6,x+dx*.69,y+dy,x+dx,y+dy),
+                      (x+dx*.48,y+dy*.53,x+24,y+13,x+16,y-18)],STRIPE)
+        if not sit:
+            _line(c,[(-118,-258),(-78,-266,-4,-242,54,-257)],\"e2edf278\",4)
+
+
+def _haunch(c,far):
+    with _save(c):
+        if far:
+            c.translate(35,0)
+        path = [(-136,-121),(-172,-68,-144,-1,-92,-1),(-7,-1),
+                (10,-1,6,-23,-9,-25),(-48,-30),
+                (-6,-63,2,-98,-36,-123),(-61,-139,-100,-140,-118,-131)]
+        _shape(c,path,_grad(-129,-20,*(FAR if far else COAT)[:2]),EDGE,2.3)
+        with _save(c):
+            _path(c,path)
+            c.clip()
+            _shape(c,[(-149,-92),(-126,-114,-111,-70,-74,-69),
+                      (-92,-63,-129,-75,-157,-67)],STRIPE)
+            _shape(c,[(-159,-136),(-134,-131,-91,-107,-78,-93),
+                      (-127,-96,-124,-114,-169,-102)],STRIPE)
+            _shape(c,[(-28,-42),(-38,-29,-26,-16,-41,9),(15,8),(12,-41)],WHITE)
+
+
+def _head(c,blink):
+    _shape(c,[(8,-47),(15,-64,47,-97,52,-92),
+              (59,-88,56,-42,49,-21)],\"79839c\",EDGE,2.4)
+    _shape(c,[(26,-52),(38,-69,45,-77,48,-77),
+              (51,-73,48,-53,45,-39)],\"f09e98\")
+    face = [(-58,-21),(-46,-60,30,-77,56,-28),
+            (64,-16,61,-3,77,7),(85,22,65,42,50,45),
+            (23,52,-13,48,-36,32),(-34,38),
+            (-55,28,-68,13,-69,-6),(-62,-2)]
+    _shape(c,face,_grad(-57,36,\"becada\",\"8d99b3\"),EDGE,2.4)
+    with _save(c):
+        _path(c,face)
+        c.clip()
+        _shape(c,[(-76,-12),(-55,4,-35,7,-17,3),
+                  (-31,16,-48,17,-76,13)],STRIPE)
+        _shape(c,[(-64,21),(-38,19,-29,27,-11,18),
+                  (-22,35,-41,35,-68,31)],STRIPE)
+        for x in (-2,17,36):
+            _shape(c,[(x-7,-66),(x-6,-51,x-2,-41,x+13,-36),
+                      (x+6,-46,x+10,-53,x+9,-65)],STRIPE)
+        _shape(c,[(-55,39),(-28,37,-3,36,17,18),
+                  (32,4,46,14,56,6),(65,-4,62,-15,62,-23),
+                  (102,-10),(91,56),(-24,64)],WHITE)
+        _shape(c,[(-55,19),(-15,43,43,52,78,23),
+                  (71,58,-20,69,-55,19)],\"56578027\")
+    _shape(c,[(-54,-8),(-66,-22,-77,-90,-66,-93),
+              (-58,-97,-15,-65,-6,-43)],
+           _grad(-96,-9,\"bac6d5\",\"a6b2c6\"),EDGE,2.4)
+    _shape(c,[(-48,-19),(-57,-30,-66,-71,-61,-79),
+              (-58,-83,-22,-54,-18,-42),(-32,-41,-42,-31,-48,-19)],
+           _grad(-79,-23,\"db757e\",\"ffb7a6\"),\"945c70\",1.8)
+    _shape(c,[(-51,-23),(-40,-41),(-42,-31),(-29,-39),(-33,-28),(-47,-14)],\"f0d7d2\")
+    _line(c,[(16,-27),(20,-32,30,-35,36,-32)],EDGE,3.2)
+    if blink < .95:
+        with _save(c):
+            c.translate(36,-9)
+            c.scale(1,1-blink)
+            _oval(c,0,0,14.5,16,_grad(-25,15,\"337367\",\"a3e9ac\"),\"424458\",2.4)
+            _oval(c,2,-1,10.6,14,\"302c40\")
+            _oval(c,6,-7,4.4,4.4,\"ffffff\")
+            _oval(c,-1,3,2.2,2.2,\"defae8\")
+    else:
+        _line(c,[(22,-6),(30,-17,41,-17,49,-7)],\"454052\",3)
+    _oval(c,8,10,11,4,\"f3948c\")
+    _shape(c,[(67,7),(67,3,81,3,81,7),(81,11,76,15,73,15),
+              (69,14,67,10,67,7)],\"ed8990\",\"a75566\",1.8)
+    _line(c,[(73,15),(73,21,60,33,49,22)],\"805263\",2)
+    _line(c,[(70,22),(71,24,73,25,76,24)],\"805263\",1.7)
+    for i in range(3):
+        _line(c,[(41-i*2,16+4*i),(28,14+6*i,-6,14+12*i,-19,17+i*14)],\"685c71\",1.4)
+
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    state = state or {}
+    sit = state.get(\"pose\",\"sitting\") "'!= "walking"
+    t = state.get("phase",0.)
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(facing*px_per_m/1000,px_per_m/1000)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        if not sit:
+            _tail(c,False,max(-1,min(1,state.get("sway",sin(tau*t)))))
+        for far in (True,False):
+            if not far:
+                _body(c,sit)
+            coat = FAR if far else COAT
+            u = t + .5*far
+            if sit:
+                _haunch(c,far)
+            else:
+                leg(c,-121,0,(.54,.56),coat,step(u+.455,145,78),
+                    rear=True,far=far,stripe=STRIPE)
+            fore = (106*far,0) if sit else step(u,159,86)
+            leg(c,70 if sit else 106,0,(.46,.56),coat,fore,far=far,stripe=STRIPE)
+        if sit:
+            _tail(c,True,0)
+        c.translate(55,-297) if sit else c.translate(164,-252)
+        _head(c,max(0,min(1,state.get("blink",0))))
+PY' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo
+from longform25.assetlib.animals import cat
+s=cairo.ImageSurface(cairo.FORMAT_RGB24,1920,780)
+c=cairo.Context(s)
+c.set_source_rgb(.84,.90,.91)
+c.paint()
+c.set_source_rgb(.73,.69,.67)
+c.rectangle(0,780-30,1920,30)
+c.fill()
+for i,pose in enumerate([\"walking\",\"sitting\"]):
+    cat.draw(c,(i+.5)*960,780-30,1550,1,dict(pose=pose,phase=0.88))
+s.write_to_png(\"review/12_animals_a.png\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 32ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -i -e 's/(-137,-81),(-198,-73,-203,-9,-131,-4)/(-136,-81),(-195,-77,-210,-9,-131,-4)/' -e 's/(-84,0,-29,-1,10,-5),(37,-8,32,-39,8,-38)/(-95,0,-50,-1,-24,-3),(3,-6,1,-39,-24,-38)/' -e 's/(-139,-97,-54,-13)/(-139,-97,-54)/' -e 's/(-5,-47),(11,-27,-3,-6,19,2)/(-36,-47),(-44,-27,-29,-6,-34,2)/' -e 's/_shape(c,path,_grad(-202 if not sit else -82,0,\"b9c6d7\",\"8693ac\"),EDGE,2.3)/_shape(c,path,_grad(-202 if not sit else -82,0,\"b9c6d7\",\"8693ac\"))\\n        _line(c,path,EDGE,2.3)/' -e 's/(-136,-81),(-195,-77,-210,-9,-131,-4)/(-149,-80),(-198,-69,-204,-9,-131,-4)/' -e 's/(-153,-44,-154,-55,-133,-58)/(-153,-44,-154,-51,-148,-60)/' -e 's/c.translate(55,-297) if sit else c.translate(164,-252)/c.translate(*((55,-297) if sit else (164,-252)))/' animals/cat.py
+sed -i -e 's/p\\*\\.90 - lift\\*\\.42/p*.91 - lift*.21/' -e 's/(w-25,b+15,p-20,y-50,p-21,y-41)/(w-24,b+15,p-21,y-57,p-21,y-41)/' -e 's/(p+19,y-54,w+24,b+15,w+23,b)/(p+20,y-59,w+24,b+14,w+23,b)/' -e 's/(e-25,a-48,-18,-298,-50,-335)/(e-25,a-48,e-25,-310,e-42,-327)/' animals/_paws.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo
+from longform25.assetlib.animals import cat
+s=cairo.ImageSurface(cairo.FORMAT_RGB24,1920,710)
+c=cairo.Context(s)
+c.set_source_rgb(.84,.90,.91)
+c.paint()
+c.set_source_rgb(.73,.69,.67)
+c.rectangle(0,710-30,1920,30)
+c.fill()
+for i,pose in enumerate([\"walking\",\"sitting\"]):
+    cat.draw(c,(i+.5)*960,710-30,1390,1,dict(pose=pose,phase=0.935))
+s.write_to_png(\"review/12_animals_a.png\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 19ms:
+codex
+The tabby now has an upright, curved tail for walking and a wrapped tail for sitting. I spotted a small seam where the seated tail meets the haunch. I’ll draw that section behind the body and keep the tip in front of the paws.
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -B - <<'PY'
+p='animals/cat.py'
+s=open(p).read().replace('(-149,-80),(-198,-69,-204,-9,-131,-4)','(-125,-82),(-207,-82,-209,-8,-131,-4)').replace('(-153,-44,-154,-51,-148,-60)','(-158,-44,-158,-58,-131,-58)')
+s=s.replace('        if not sit:\\n            _tail(c,False','        if sit:\\n            _tail(c,True,0)\\n        else:\\n            _tail(c,False').replace('            _tail(c,True,0)\\n        c.translate','            with _save(c):\\n                c.rectangle(-158,-40,180,43)\\n                c.clip()\\n                _tail(c,True,0)\\n        c.translate')
+open(p,'w').write(s)
+PY
+cat > animals/pigeon.py <<'PY'
+\"\"\"Rock pigeon. Side profile, with a cyclic upstroke/downstroke for flight.
+
+All coordinates in mm. Flight is relative to the same ground line as perching.
+Set altitude (metres) to move the shoulder vertically.
+\"\"\"
+from math import cos, tau
+
+import cairo
+
+from ..core import _grad, _line, _oval, _path, _save, _shape
+
+meta = {
+    \"name\": \"pigeon\", \"size_m\": (.33,.24), \"views\": (\"side\",),
+    \"anchor\": \"ground between feet, +x toward beak, heights up\",
+    \"contacts\": {\"near_foot\": (-.022,0), \"far_foot\": (.022,0),
+                 \"beak\": (.148,.184), \"wing_root\": (.031,.158)},
+    \"wingspan_m\": .65,
+    \"animatable\": {\"pose\": (\"standing\",\"flying\"), \"phase\": \"wing cycles, 0..1\",
+                   \"altitude\": \"shoulder height in metres, default 0.34\",
+                   \"blink\": (0.,1.)},
+}
+EDGE = \"454762\"
+
+
+def _foot(c,x,far):
+    edge = \"934254\"
+    color = \"cf6570\" if far else \"f28383\"
+    with _save(c):
+        c.translate(x,0)
+        # Three toes forward, one rear; small curved claws terminate at ground.
+        for dx,h in ((-26,4),(37,5),(29,8),(17,6)):
+            s = 1 if dx>0 else -1
+            toe = [(0,-11),(dx*.45,-13,dx*.68,-h,dx,-h)]
+            _line(c,toe,edge,7.8)
+            _line(c,toe,color,4.8)
+            _shape(c,[(dx,-h-2),(dx+5*s,-h-3,dx+7*s,-3,dx+7*s,-.35),
+                      (dx+3*s,-2,dx+2*s,-2,dx,-h+2)],\"62445b\")
+        path = [(7,-71),(-8,-44),(-6,-38,1,-21,0,-11)]
+        _line(c,path,edge,11)
+        _line(c,path,color,7.5)
+        _oval(c,-7,-42,6,7,color,edge,1.4)
+        for y in (-32,-24,-16):
+            _line(c,[(y*.23-2,y),(y*.23+4,y-1)],\"b4505e\",1.4)
+        _line(c,[(1,-13),(6,-12,11,-10,15,-10)],\"ffb19a\",1.6)
+        _shape(c,[(-15,-46),(-10,-65,-20,-75,8,-87),
+                  (31,-70,13,-60,0,-46)],\"656981\" if far else \"9ca3bb\",EDGE,1.8)
+
+
+def _head(c,blink):
+    # Cere, upper mandible and shorter lower mandible.
+    _shape(c,[(22,5),(43,7,57,11,68,18),(64,24,43,22,29,20)],
+           \"8a8095\",EDGE,1.8)
+    _shape(c,[(25,-4),(47,0,69,8,70,18),(57,14,51,18,26,11)],
+           _grad(-5,17,\"978ca1\",\"544c63\"),EDGE,1.8)
+    _shape(c,[(24,-8),(32,-11,46,-4,49,4),(41,2,36,10,28,11)],
+           \"f3ebe6\",\"787288\",1.6)
+    _oval(c,39,2,3.3,1.6,\"a599a7\")
+    _line(c,[(-6,-14),(-1,-19,9,-21,15,-18)],\"969ab2\",2.7)
+    if blink < .95:
+        with _save(c):
+            c.translate(7,-2)
+            c.scale(1,1-blink)
+            _oval(c,0,0,12,12.7,\"ffd69a\",\"493e5b\",1.8)
+            _oval(c,0,0,10.3,11,_grad(-12,11,\"d96532\",\"ffc454\"))
+            _oval(c,1,-.3,8.1,9.3,\"302c43\")
+            _oval(c,3,-4,3,3,\"fffdf8\")
+            _oval(c,-2,2,1.3,1.3,\"fff0d5\")
+    else:
+        _line(c,[(-3,-1),(0,5,12,6,18,-1)],\"3c374f\",2.2)
+
+
+def _body(c,flying,blink):
+    if flying:
+        head = (113,-38)
+        path = [(-111,-12),(-62,-48,28,-21,69,-53),
+                (89,-77,136,-83,145,-44),(149,-27,137,-17,130,-10),
+                (117,34,69,62,6,56),(-55,53,-90,27,-111,-12)]
+        throat = [(44,-48),(38,-10,75,35,120,21),(95,22),
+                  (115,31,123,29,137,25),(175,-56),(107,-104)]
+        gloss = [(76,-44),(104,-50,117,-31,144,-36),
+                 (129,-8,109,4,80,-10),(86,-5),(67,-10,56,-28,63,-41)]
+        shade = [(-123,-25),(-63,26,74,68,128,-8),(150,70),(-111,67)]
+    else:
+        head = (79,-201)
+        path = [(-122,-96),(-65,-127,-46,-149,9,-160),
+                (46,-171,29,-213,52,-230),(73,-248,110,-236,111,-208),
+                (113,-186,94,-187,105,-161),(138,-90,88,-45,22,-46),
+                (-52,-47,-84,-91,-122,-96)]
+        throat = [(6,-193),(18,-143,54,-96,102,-101),(95,-106),
+                  (110,-104,116,-107,125,-116),(134,-248),(50,-251)]
+        gloss = [(37,-201),(59,-176,80,-167,109,-188),
+                 (117,-150),(100,-138,84,-133,63,-144),(69,-137),
+                 (39,-145,28,-164,24,-181)]
+        shade = [(-129,-104),(-41,-90,61,-31,113,-119),(115,-24),(-99,-40)]
+    _shape(c,path,_grad(head[1],head[1]+152,\"6f7694\",\"b6bdd0\"),EDGE,2)
+    with _save(c):
+        _path(c,path)
+        c.clip()
+        _shape(c,shade,\"5e608059\")
+        _shape(c,throat,_grad(head[1]-36,head[1]+94,\"727c99\",\"515474\",\"915b91\"))
+        _shape(c,gloss,_grad(head[1]+10,head[1]+69,\"39667e\",\"3aafab\",\"426792\"))
+        with _save(c):
+            c.translate(*head)
+            _line(c,[(-25,-22),(-15,-33,9,-34,18,-26)],\"a1acc6\",3.3)
+            if not flying:
+                for x,y in ((-24,39),(-9,46),(7,44),(-8,33)):
+                    _line(c,[(x,y),(x+3,y+3,x+7,y+3,x+10,y+1)],\"85dad0\",2)
+    with _save(c):
+        c.translate(*head)
+        _head(c,blink)
+
+
+def _tail(c,flying):
+    with _save(c):
+        if not flying:
+            c.translate(0,-121)
+            c.rotate(-.32)
+        path = [(-68,-22),(-142,-23,-180,-33,-189,-23),
+                (-192,-15,-189,-8,-181,-8),(-190,4,-187,12,-179,12),
+                (-183,22,-175,25,-161,25),(-128,24,-98,18,-60,24)]
+        _shape(c,path,_grad(-28,23,\"828ca7\",\"686d87\"),EDGE,2)
+        with _save(c):
+            _path(c,path)
+            c.clip()
+            _shape(c,[(-193,-35),(-160,-38),(-149,-3,-154,15,-146,32),(-199,30)],EDGE)
+            for y in (-8,12):
+                _line(c,[(-187,y),(-143,y*.7,-119,y*.5,-78,y*.7)],\"a5a9bd\",1.3)
+
+
+def _folded(c):
+    _shape(c,[(-158,-90),(-133,-109,-77,-132,-29,-145),(4,-112),
+              (-45,-102,-129,-79,-158,-90)],\"565c79\",EDGE,2)
+    for k in range(3):
+        x,y = -153+k*12,-92-k*8
+        _line(c,[(x,y),(x+19,y+3,x+68,y-10,x+94,y-15)],\"9098b5\",1.9)
+    wing = [(-130,-104),(-81,-133,-53,-169,8,-163),
+            (56,-160,65,-110,19,-91),(-2,-81,-55,-78,-88,-90),
+            (-110,-92,-137,-94,-130,-104)]
+    _shape(c,wing,_grad(-166,-83,\"d1d9eb\",\"919bb6\"),\"565d7e\",2)
+    with _save(c):
+        _path(c,wing)
+        c.clip()
+        _shape(c,[(-137,-104),(-91,-113,-49,-120,-37,-139),
+                  (-43,-109,-10,-81,40,-122),(29,-74),(-140,-78)],\"717c99\")
+        for x in (-101,-71):
+            _shape(c,[(x,-159),(x+4,-132,x+5,-103,x+41,-80),
+                      (x+56,-82),(x+28,-110,x+23,-137,x+19,-164)],EDGE)
+        for x,y in ((-32,-141),(-13,-145),(7,-143),(-22,-129),(-2,-131)):
+            _line(c,[(x,y),(x+2,y+5,x+9,y+6,x+13,y+1)],\"8c96b2\",2)
+        _line(c,[(-43,-148),(-21,-159,14,-161,27,-147)],\"e4eaf6\",3)
+
+
+def _wing(c,phase,far):
+    # Foreshortening through the horizontal stroke. Primaries sweep aft.
+    z = cos(tau*phase)
+    with _save(c):
+        c.translate(26 if far else 21,-18 if far else -9)
+        c.transform(cairo.Matrix(.84 if far else 1,0,
+                                 (.53*(1-z*z) + (-.39 if far else 0)),
+                                 (.85 if far else 1)*(.94*z + (.06 if z >= 0 else -.06)),
+                                 0,0))
+        edge = \"484e6c\"
+        # Fan of overlapping, round-ended flight feathers.
+        for i,(x,y) in enumerate([(-112,-99),(-132,-122),(-142,-148),(-150,-174),
+                                   (-150,-203),(-140,-229),(-122,-253),(-99,-270),(-72,-283)]):
+            start = -27 + i*7
+            feather = [(start,-62),(x+60,y+40,x+12,y+25,x-3,y+8),
+                       (x-13,y-5,x-2,y-12,x+10,y-4),
+                       (x+47,y+13,start+36,-153,start+16,-62)]
+            col = \"68718c\" if far else _grad(y,-67,\"626b87\",\"a8b2cd\")
+            _shape(c,feather,col,edge,1.9)
+            _line(c,[(x+6,y+4),(x+19,y+19,x+45,y+42,start,-95)],
+                  \"919bb3\" if far else \"c2cbdf\",1.4)
+        path = [(-36,14),(-82,-8,-116,-79,-109,-105),(-105,-113,-96,-114,-91,-111),
+                (-97,-126,-86,-132,-78,-129),(-81,-141,-67,-150,-61,-145),
+                (-66,-163,-49,-168,-42,-161),(-54,-183,-41,-191,-32,-183),
+                (-57,-201,-89,-292,-70,-287),
+                (-39,-275,27,-178,44,-117),(56,-75,56,-22,25,4),
+                (11,17,-18,18,-36,14)]
+        _shape(c,path,_grad(-241,10,*((\"919bb1\",\"69758e\") if far else (\"adb9d3\",\"d4dced\"))),edge,2)
+        with _save(c):
+            _path(c,path)
+            c.clip()
+            for x in (-89,-57):
+                _shape(c,[(x-23,-176),(x+21,-141,x+10,-81,x+55,-6),
+                          (x+36,-12),(x+7,-40,x-10,-110,x-23,-111)],edge)
+            if not far:
+                _line(c,[(-51,-258),(-9,-200,58,-115,38,-43)],\"edf3ff\",4)
+                for x,y in ((-8,-125),(10,-106),(-12,-95),(8,-77),(-11,-64),(12,-48)):
+                    _line(c,[(x,y),(x-5,y+7,x-3,y+13,x+4,y+15)],\"929fbc\",2)
+
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    state = state or {}
+    flying = state.get(\"pose\",\"standing\") == \"flying\"
+    phase = state.get(\"phase\",0.)
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(facing*px_per_m/1000,px_per_m/1000)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        if flying:
+            c.translate(0,9-1000*state.get(\"altitude\",.34))
+            _wing(c,phase,True)
+            for x in (-84,-64):
+                _line(c,[(x+43,13),(x+18,34),(x,36)],\"954b5d\",7)
+                _line(c,[(x+43,13),(x+18,34),(x,36)],\"e5787d\",4)
+                _line(c,[(x+18,34),(x+1,41)],\"b7556c\",3)
+        else:
+            _foot(c,22,True)
+            _foot(c,-22,False)
+        _tail(c,flying)
+        _body(c,flying,max(0,min(1,state.get(\"blink\",0))))
+        if flying:
+            _wing(c,phase,False)
+        else:
+            _folded(c)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo
+from longform25.assetlib.animals import pigeon
+s=cairo.ImageSurface(cairo.FORMAT_RGB24,1180,930)
+c=cairo.Context(s)
+c.set_source_rgb(.84,.90,.91)
+c.paint()
+c.set_source_rgb(.73,.69,.67)
+c.rectangle(0,930-30,1180,30)
+c.fill()
+for i,pose in enumerate([\"standing\",\"flying\"]):
+    pigeon.draw(c,(i+.5)*590,930-30,1370,1,dict(pose=pose,phase=0))
+s.write_to_png(\"review/12_animals_a.png\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo
+from longform25.assetlib.animals import pigeon
+s=cairo.ImageSurface(cairo.FORMAT_RGB24,1540,870)
+c=cairo.Context(s)
+c.set_source_rgb(.84,.90,.91)
+c.paint()
+c.set_source_rgb(.73,.69,.67)
+c.rectangle(0,870-30,1540,30)
+c.fill()
+for i,pose in enumerate([\"flying\",\"flying\"]):
+    pigeon.draw(c,(i+.5)*770,870-30,1770,1,dict(pose=pose,phase=0.42))
+s.write_to_png(\"review/12_animals_a.png\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 29ms:
+codex
+All seven poses now render. I’ll adjust the pigeon’s toes and wing tips, then check the walk and flight cycles frame by frame for detached parts and ground contact.
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -B - <<'PY'
+p='animals/pigeon.py'
+s=open(p).read().replace('((-26,4),(37,5),(29,8),(17,6))','((-22,4),(37,4),(26,6),(15,5))').replace('(22,5),(43,7','(30,5),(43,7').replace('26,11','31,11').replace('(25,-4)','(31,-4)').replace('(24,-8)','(29,-8)').replace('28,11','31,11').replace('(-72,-283)','(-68,-272)').replace('(-57,-201,-89,-292,-70,-287)','(-57,-201,-90,-294,-70,-287)').replace('(-84,-64)','(-102,-90)').replace('_foot(c,22,True)','_foot(c,33,True)').replace('_foot(c,-22,False)','_foot(c,-34,False)').replace('(-.022,0)','(-.034,0)').replace('(.022,0)','(.033,0)')
+s=s.replace('    with _save(c):\\n        c.translate(26 if far','    if abs(z) < .055:\\n        # Edge-on at mid-stroke.\\n        with _save(c):\\n            c.translate(26 if far else 21,-18 if far else -9)\\n            tip = -102 if far else -260\\n            _shape(c,[(-46,7),(tip,-5),(tip+16,-15,2,-16,39,-9),\\n                      (57,0,34,15,-46,7)],\"929fba\",EDGE,1.6)\\n        return\\n    with _save(c):\\n        c.translate(26 if far')
+s=s.replace('(.94*z + (.06 if z >= 0 else -.06))','z')
+s=s.replace('(-111,-12),(-62,-48','(-98,-21),(-62,-48').replace('(-55,53,-90,27,-111,-12)','(-55,53,-90,27,-112,4)')
+s=s.replace('    _shape(c,path,_grad(head[1],head[1]+152,\"6f7694\",\"b6bdd0\"),EDGE,2)','    _shape(c,path,_grad(head[1],head[1]+152,\"6f7694\",\"b6bdd0\"))\\n    _line(c,path,EDGE,2)')
+open(p,'w').write(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo
+from longform25.assetlib.animals import pigeon
+s=cairo.ImageSurface(cairo.FORMAT_RGB24,1000,690)
+c=cairo.Context(s)
+c.set_source_rgb(.84,.90,.91)
+c.paint()
+c.set_source_rgb(.73,.69,.67)
+c.rectangle(0,690-30,1000,30)
+c.fill()
+for i,pose in enumerate([\"standing\"]):
+    pigeon.draw(c,(i+.5)*1000,690-30,2600,1,dict(pose=pose,phase=0))
+s.write_to_png(\"review/12_animals_a.png\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo
+from longform25.assetlib.animals import dog,cat,pigeon
+s=cairo.ImageSurface(cairo.FORMAT_RGB24,1840,1810)
+c=cairo.Context(s)
+c.set_source_rgb(.86,.9,.93)
+c.paint()
+for i in range(8):
+    for j,(m,ppm,off,y) in enumerate([(dog,380,248,280),(cat,595,257,280),(pigeon,485,237,322)]):
+        x = 460*(i%4)
+        g = 900*(i//4)+290*j+y
+        c.set_source_rgb(.76,.73,.7)
+        c.rectangle(x,g,460,10)
+        c.fill()
+        m.draw(c,x+off,g,ppm,1,dict(pose=\"flying\" if j==2 else \"walking\",phase=i/8))
+s.write_to_png('review/12_animals_a.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 214ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -i -e 's/u+\\.46,119/u+.33,117.5/' -e 's/phase\",0\\./phase\",.885/' animals/dog.py
+sed -i -e 's/u+\\.455,145/u+.33,135.45/' -e 's/phase\",0\\./phase\",.885/' animals/cat.py
+sed -i -e 's/dx+7\\*s,-\\.35/dx+7*s,0/' -e 's/_foot(c,33,True)/_foot(c,35,True)/' -e 's/_foot(c,-34,False)/_foot(c,-35,False)/' -e 's/(-\\.034,0)/(-.035,0)/' -e 's/(\\.033,0)/(.035,0)/' animals/pigeon.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo
+from longform25.assetlib.animals import dog
+s=cairo.ImageSurface(cairo.FORMAT_RGB24,1090,675)
+c=cairo.Context(s)
+c.set_source_rgb(.84,.90,.91)
+c.paint()
+c.set_source_rgb(.73,.69,.67)
+c.rectangle(0,675-30,1090,30)
+c.fill()
+for i,pose in enumerate([\"walking\"]):
+    dog.draw(c,(i+.5)*1090,675-30,901,1,dict(pose=pose,phase=0.885))
+s.write_to_png(\"review/12_animals_a.png\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo
+from longform25.assetlib.animals import cat
+s=cairo.ImageSurface(cairo.FORMAT_RGB24,880,670)
+c=cairo.Context(s)
+c.set_source_rgb(.84,.90,.91)
+c.paint()
+c.set_source_rgb(.73,.69,.67)
+c.rectangle(0,670-30,880,30)
+c.fill()
+for i,pose in enumerate([\"walking\"]):
+    cat.draw(c,(i+.5)*880,670-30,1330,1,dict(pose=pose,phase=0.385))
+s.write_to_png(\"review/12_animals_a.png\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > review/12_animals.py <<'PY'
+\"\"\"Run from assetlib with PYTHONPATH=../.. python3 -B review/12_animals.py.\"\"\"
+from pathlib import Path
+
+import cairo
+
+from longform25.assetlib.animals import dog, cat, pigeon
+from longform25.assetlib.core import _box, _grad, _line, _save
+from longform25.assetlib.review import _silhouette, _street
+
+# Per-pose enlargements. The lower street is at one uniform scale throughout.
+PLATES = (
+    (\"a\",dog,\"standing\",835,43),
+    (\"b\",dog,\"sitting\",916,59),
+    (\"c\",dog,\"walking\",824,45),
+    (\"d\",cat,\"sitting\",1590,32),
+    (\"e\",cat,\"walking\",1360,53),
+    (\"f\",pigeon,\"standing\",2580,14),
+    (\"g\",pigeon,\"flying\",1810,2),
+)
+
+
+def street(c):
+    base, ppm = 1050, 174
+    with _save(c):
+        c.rectangle(0,725,1920,355)
+        c.clip()
+        _street(c,.55,base,-41,1069)
+        _silhouette(c,895,base,ppm*1.45,True)
+        _silhouette(c,1059,base,ppm*1.75,False)
+        for m,x,pose in (
+            (dog,202,\"standing\"), (dog,457,\"walking\"), (dog,699,\"sitting\"),
+            (cat,1220,\"sitting\"), (cat,1407,\"walking\"),
+            (pigeon,1584,\"standing\"), (pigeon,1765,\"flying\")
+        ):
+            m.draw(c,x,base,ppm,1 if x < 900 else -1,
+                   {\"pose\":pose,\"altitude\":.98})
+
+
+def sheet(letter,module,pose,ppm,offset):
+    surface = cairo.ImageSurface(cairo.FORMAT_RGB24,1920,1080)
+    c = cairo.Context(surface)
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    _box(c,0,0,1920,725,0,\"fffcf5\")
+    _box(c,0,0,1920,608,0,_grad(0,608,\"c6dbe3\",\"eff2ee\"))
+    _box(c,0,608,1920,110,0,_grad(608,718,\"ccc1bc\",\"e6dcd1\"))
+    _line(c,[(0,608),(1920,608)],\"b5acae\",2)
+    for facing in (1,-1):
+        state = {\"pose\":pose}
+        if pose == \"walking\":
+            state[\"phase\"] = .885 if facing==1 else .385
+        if pose == \"flying\":
+            state.update(phase=.104 if facing==1 else .396,
+                         altitude=.111 if facing==1 else .308)
+        module.draw(c,960-facing*(480-offset),664,ppm,facing,state)
+    street(c)
+    surface.write_to_png(str(Path(__file__).with_name(f\"12_animals_{letter}.png\")))
+
+
+if __name__ == \"__main__\":
+    for plate in PLATES:
+        sheet(*plate)
+PY
+PYTHONPATH=../.. python3 -B review/12_animals.py" in /home/rasul/Desktop/Animations
+ succeeded in 892ms:
+codex
+Full-size review caught a clipped crown on the flying pigeon and two claws touching in the standing view. I’ll adjust the framing and toe spacing, then run a pixel check for clipping, detached shapes and floor contact in both directions.
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -i 's/2580,14/2510,46/;s/else .308/else .272/' review/12_animals.py
+sed -i 's/(-22,4),(37,4),(26,6),(15,5)/(-19,4),(32,4),(21,6),(11,5)/;s/(-15,-46),(-10,-65,-20,-75,8,-87)/(-15,-46),(-10,-65,-20,-75,8,-87)/;s/(-34,False)/(-35,False)/' animals/pigeon.py
+sed -i 's/(-158,-44,-158,-51,-131,-58)/(-150,-43,-144,-51,-131,-58)/;s/(-158,-44,-158,-58,-131,-58)/(-150,-43,-144,-51,-131,-58)/;s/c.rectangle(-158,-40,180,43)/c.rectangle(-160,-45,180,48)/' animals/cat.py
+grep '138,-39\\|150,-43' animals/cat.py
+PYTHONPATH=../.. python3 -B review/12_animals.py" in /home/rasul/Desktop/Animations
+ succeeded in 901ms:
+                    (-38,-36,-96,-26,-138,-39),(-150,-43,-144,-51,-131,-58)]
+
+exec
+/bin/bash -lc "cd longform25/assetlib && PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo,numpy as np,runpy
+from scipy import ndimage
+from PIL import Image
+from longform25.assetlib.animals import cat,dog,pigeon
+for m in dog,cat,pigeon:
+    for pose in m.meta['animatable']['pose']:
+        sizes=[]
+        errors=[]
+        for i in range(32):
+            for f in [-1,1]:
+                s=cairo.ImageSurface(cairo.FORMAT_A8,840,555)
+                c=cairo.Context(s)
+                matrix=c.get_matrix()
+                m.draw(c,420,523,640,f,dict(pose=pose,phase=i/32,wag=i/15.5-1,sway=i/15.5-1,blink=i/31))
+                assert matrix == c.get_matrix()
+                a=np.frombuffer(s.get_data(),np.uint8).reshape(555,840)>80
+                rr,cc=np.where(a)
+                sizes.append([(np.ptp(cc)+1)/640,np.ptp(rr)/640])
+                parts,n=ndimage.label(a,np.ones((3,3)))
+                if n>1 or (pose"'!='"'flying' and abs(rr.max()-522)>1) or (pose=='flying' and rr.max()>521):
+                    errors.append((i,f,n,rr.max(),np.bincount(parts.ravel())[1:].tolist()))
+                assert rr.min()>1 and cc.min()>1 and cc.max()<837
+        print(m.meta['name'],pose,'bounds m',np.round(np.min(sizes,axis=0),3),np.round(np.max(sizes,axis=0),3),'errors',len(errors),errors[:1])
+for letter,*rest in runpy.run_path('review/12_animals.py')['PLATES']:
+    im=Image.open('review/12_animals_'+letter+'.png')
+    assert im.size==(1920,1080)
+    a=np.array(im)[:710]
+    for half in [a[:,:960],a[:,960:]]:
+        r,k=np.where((half"'!=a[:,0:1]).any(2))
+        assert r.min()>10 and k.min()>10 and k.max()<950,(letter,r.min(),k.min(),k.max())
+        assert max(np.ptp(r),np.ptp(k))>=640,(letter,np.ptp(r),np.ptp(k))
+print('"'All seven sheets passed dimensions, content size and margins.')
+PY" in /home/rasul/Desktop/Animations
+ exited 1 in 5157ms:
+dog standing bounds m [1.002 0.661] [1.083 0.673] errors 0 []
+dog sitting bounds m [0.864 0.684] [0.864 0.684] errors 0 []
+dog walking bounds m [1.002 0.661] [1.083 0.673] errors 0 []
+cat sitting bounds m [0.338 0.391] [0.338 0.391] errors 0 []
+cat walking bounds m [0.564 0.445] [0.603 0.473] errors 0 []
+pigeon standing bounds m [0.338 0.238] [0.338 0.238] errors 0 []
+pigeon flying bounds m [0.375 0.13 ] [0.43  0.353] errors 0 []
+Traceback (most recent call last):
+  File "<stdin>", line 31, in <module>
+AssertionError: ('d', np.int64(623), np.int64(536))
+
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -i 's/1590,32/1650,32/' review/12_animals.py
+sed -i 's/(.33,.24)/(.34,.24)/' animals/pigeon.py
+sed -i 's/\"walking_size_m\": (.57, .46)/\"walking_size_m\": (.58, .46)/' animals/cat.py
+sed -i 's/\"sitting_contacts\":/\"sitting_size_m\": (.86, .68),\\n    \"sitting_contacts\":/;s/_grad(-244,-33,\\*FAR\\[:2\\] if far else COAT\\[:2\\])/_grad(-244,-33,*(FAR if far else COAT)[:2])/' animals/dog.py
+PYTHONPATH=../.. python3 -B review/12_animals.py" in /home/rasul/Desktop/Animations
+ succeeded in 901ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && PYTHONPATH=../.. python3 -B - <<'PY'
+import cairo,numpy as np,runpy
+from scipy import ndimage
+from PIL import Image
+from longform25.assetlib.animals import cat,dog,pigeon
+for m in dog,cat,pigeon:
+    for pose in m.meta['animatable']['pose']:
+        sizes=[]
+        errors=[]
+        for i in range(32):
+            for f in [-1,1]:
+                s=cairo.ImageSurface(cairo.FORMAT_A8,840,555)
+                c=cairo.Context(s)
+                matrix=c.get_matrix()
+                m.draw(c,420,523,640,f,dict(pose=pose,phase=i/32,wag=i/15.5-1,sway=i/15.5-1,blink=i/31))
+                assert matrix == c.get_matrix()
+                a=np.frombuffer(s.get_data(),np.uint8).reshape(555,840)>80
+                rr,cc=np.where(a)
+                sizes.append([(np.ptp(cc)+1)/640,np.ptp(rr)/640])
+                parts,n=ndimage.label(a,np.ones((3,3)))
+                if n>1 or (pose"'!='"'flying' and abs(rr.max()-522)>1) or (pose=='flying' and rr.max()>521):
+                    errors.append((i,f,n,rr.max(),np.bincount(parts.ravel())[1:].tolist()))
+                assert rr.min()>1 and cc.min()>1 and cc.max()<837
+        print(m.meta['name'],pose,'bounds m',np.round(np.min(sizes,axis=0),3),np.round(np.max(sizes,axis=0),3),'errors',len(errors),errors[:1])
+for letter,*rest in runpy.run_path('review/12_animals.py')['PLATES']:
+    im=Image.open('review/12_animals_'+letter+'.png')
+    assert im.size==(1920,1080)
+    a=np.array(im)[:710]
+    for half in [a[:,:960],a[:,960:]]:
+        r,k=np.where((half"'!=a[:,0:1]).any(2))
+        assert r.min()>10 and k.min()>10 and k.max()<950,(letter,r.min(),k.min(),k.max())
+        assert max(np.ptp(r),np.ptp(k))>=640,(letter,np.ptp(r),np.ptp(k))
+print('"'All seven sheets passed dimensions, content size and margins.')
+PY
+ls -l animals review/12_animals* | tail -16" in /home/rasul/Desktop/Animations
+ succeeded in 5113ms:
+dog standing bounds m [1.002 0.661] [1.083 0.673] errors 0 []
+dog sitting bounds m [0.864 0.684] [0.864 0.684] errors 0 []
+dog walking bounds m [1.002 0.661] [1.083 0.673] errors 0 []
+cat sitting bounds m [0.338 0.391] [0.338 0.391] errors 0 []
+cat walking bounds m [0.564 0.445] [0.603 0.473] errors 0 []
+pigeon standing bounds m [0.338 0.238] [0.338 0.238] errors 0 []
+pigeon flying bounds m [0.375 0.13 ] [0.43  0.353] errors 0 []
+All seven sheets passed dimensions, content size and margins.
+-rw-rw-r-- 1 rasul rasul   2164 Dec 14 11:01 review/12_animals.py
+-rw-rw-r-- 1 rasul rasul 280862 Dec 14 11:01 review/12_animals_a.png
+-rw-rw-r-- 1 rasul rasul 285091 Dec 14 11:01 review/12_animals_b.png
+-rw-rw-r-- 1 rasul rasul 280655 Dec 14 11:01 review/12_animals_c.png
+-rw-rw-r-- 1 rasul rasul 280811 Dec 14 11:01 review/12_animals_d.png
+-rw-rw-r-- 1 rasul rasul 290380 Dec 14 11:01 review/12_animals_e.png
+-rw-rw-r-- 1 rasul rasul 270517 Dec 14 11:01 review/12_animals_f.png
+-rw-rw-r-- 1 rasul rasul 320172 Dec 14 11:01 review/12_animals_g.png
+
+animals:
+total 40
+-rw-rw-r-- 1 rasul rasul 3563 Dec 14 10:57 _paws.py
+-rw-rw-r-- 1 rasul rasul 8737 Dec 14 11:01 cat.py
+-rw-rw-r-- 1 rasul rasul 9348 Dec 14 11:01 dog.py
+-rw-rw-r-- 1 rasul rasul 9693 Dec 14 11:01 pigeon.py
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > review/12_animals_report.txt <<'TXT'
+12_animals — side views for review
+
+New files in animals/
+dog.py       Honey spaniel mix with red collar and paw tag. Standing 1.04 × 0.66 m, sitting 0.86 × 0.68 m.
+cat.py       Silver tabby. Sitting 0.34 × 0.39 m, walking about 0.58 × 0.46 m including the raised tail.
+pigeon.py    Rock pigeon with two wing bars. Standing 0.34 × 0.24 m, wingspan 0.65 m.
+_paws.py     Shared leg contours, paw placement and gait timing for dog and cat.
+
+New files in review/
+12_animals.py renders 12_animals_a.png through 12_animals_g.png at 1920 × 1080.
+a–c dog standing, sitting, walking. d–e cat sitting, walking. f–g pigeon standing, flying.
+Top pairs are enlarged in both directions. The street below uses 174 px/m throughout with a 1.45 m kid and 1.75 m adult.
+12_animals_report.txt and 12_animals.done record the review handoff.
+
+Rebuild from longform25/assetlib with PYTHONPATH=../.. python3 -B review/12_animals.py
+I inspected all sheets at full resolution and sampled movement in a frame strip. Inline Python checks covered
+448 renders (7 poses × 2 facings × 32 states). Each silhouette stayed connected and every grounded pose
+reached the floor within one pixel. Both enlargements on each sheet passed the 640 px and framing checks.
+
+Limits and use
+Only side views. Sizes include tails and vary with pose. Contact coordinates are in metres at rest, +y up.
+Set state[\"pose\"] to a name above and cycle phase from 0 to 1 for walking or flying. Translate x separately
+by about 0.42 m per dog stride or 0.26 m per cat stride. Pigeon altitude sets shoulder height in metres.
+The flight pair uses selected heights for framing. For a full wing cycle use at least 0.31 m of clearance.
+TXT
+touch review/12_animals.done" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+Completed **12_animals** and created the `.done` marker.
+
+- **Dog** — standing, sitting, walking
+- **Cat** — sitting, walking
+- **Pigeon** — standing, flying
+
+Created three asset modules, shared `_paws.py`, the review generator, and seven 1920×1080 review sheets.
+
+[Review sheets](longform25/assetlib/review/) · [Report](longform25/assetlib/review/12_animals_report.txt)
+
+Ran `PYTHONPATH=../.. python3 -B review/12_animals.py`, inspected every sheet at full resolution, and checked 448 renders for attachment and ground contact. All checks passed.
+
+Side views only, as requested. Ready for Claude review.
+tokens used
+71.522
+Completed **12_animals** and created the `.done` marker.
+
+- **Dog** — standing, sitting, walking
+- **Cat** — sitting, walking
+- **Pigeon** — standing, flying
+
+Created three asset modules, shared `_paws.py`, the review generator, and seven 1920×1080 review sheets.
+
+[Review sheets](longform25/assetlib/review/) · [Report](longform25/assetlib/review/12_animals_report.txt)
+
+Ran `PYTHONPATH=../.. python3 -B review/12_animals.py`, inspected every sheet at full resolution, and checked 448 renders for attachment and ground contact. All checks passed.
+
+Side views only, as requested. Ready for Claude review.

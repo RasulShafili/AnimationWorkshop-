@@ -1,0 +1,658 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2719b-7bd0-78c3-96c2-db4921fc203c
+--------
+user
+You are building assets for our approved asset library (longform25/assetlib). Read longform25/assetlib/SPEC.md first.
+THE QUALITY BAR = the approved box truck: longform25/assetlib/vehicles/box_truck.py and its sheet
+longform25/assetlib/approved/box_truck_v1.png (look at it). Same flat-vector IFNation style: clean shapes, 2-tone cel shading
++ soft gradient, thin outline in a darker tone of each shape's own colour, NO black outlines, no noise. Detailed and REAL
+(owner: "detailed is good, but not extreme detail"): every part a real object has (handles, hinges, legs, screws where visible,
+wheels on the ground), real-world proportions in metres. NO shadow ellipse under objects.
+Shared helpers: import from longform25/assetlib/core.py (style primitives: _save,_grad,_shape,_line,_box,_oval,_word ... and
+the review-sheet helper review.py). If core.py / review.py do not exist yet, create them by COPYING the helper functions out of
+box_truck.py (do NOT edit box_truck.py or anything in approved/).
+Each asset = one module <folder>/<name>.py with `meta` (name, size_m, contacts in metres: seat height, table top, hand grip,
+door..., animatable parts) and `draw(c, x, ground_y, px_per_m, facing=1, state=None)` anchored at the floor/ground contact
+point (hand props: anchored at their bottom centre; also give meta["grip"]). Side view required; also the extra views listed.
+Review sheet: 1920x1080 PNG per job in longform25/assetlib/review/<job>.png, each item BIG (>= 400 px for furniture/vehicles,
+hand props >= 250 px), on a neutral floor/street, with a 1.45 m kid + 1.75 m adult silhouette (same as box truck sheet) next
+to furniture/vehicles for scale, and a facing=-1 copy where it matters. If too many items for one sheet, make <job>_a.png,
+<job>_b.png. Run every module, look at your sheet at full size, fix what is wrong (floating parts, missing legs, wrong scale,
+wheels not touching ground, text errors) before finishing.
+Work ONLY inside longform25/assetlib (new files). Write a short report to longform25/assetlib/review/<job>_report.txt
+(files, sizes, choices, known limits). Last step: touch longform25/assetlib/review/<job>.done
+
+JOB 04b_fixstreet — FIX job for street/ assets from job 04 (read review/04_street_report.txt + review/04_street.py). QA found:
+1. crosswalk perspective view: far stripes too wide for the horizon (looks like a ramp up a wall). Project properly: width AND thickness of stripes and gaps scale with (y - horizon); stripes and gaps about equal (0.5 m / 0.5 m), ~7 stripes for 7 m. Side view: same equal stripe/gap rhythm with depth foreshortening (not 11 thin blinds).
+2. bench front view: remove the extra inward diagonal legs (rear leg hides behind front leg), keep foot plates.
+3. bus stop: BUS sign needs a visible bracket/short mast on the roof.
+4. street sign: option state['blades']=2 (two crossed blades, second one foreshortened), blade length ~0.95 m.
+Re-render review/04_street_*.png (same names), report review/04b_fixstreet_report.txt, touch review/04b_fixstreet.done.
+
+codex
+I’ll read the asset spec and original review notes, then check the approved truck sheet before making the four street fixes.
+exec
+/bin/bash -lc 'cd longform25/assetlib && cat SPEC.md; cat review/04_street_report.txt review/04_street.py' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# Asset library (owner 2026-12-13: "200 ədəd hazırla, keyfiyyət əsasdır")
+Goal: every film composes from APPROVED assets; nothing is drawn ad hoc in a film folder again. Each asset is approved once
+by the owner on a large review sheet (≥ 640 px per item), then frozen (bug fixes only, version bump + re-approval).
+
+## Rules for every asset
+- Style = IFNation-like flat vector: clean shapes, 2-tone cel shading + soft gradient, thin outline in a darker tone of its own
+  colour, no black outlines, no noise. Real-world proportions; each asset declares its real size in metres (`size_m`) so films
+  scale it against people (kid 12 y = 1.45 m, adult 1.75 m).
+- API: `draw(c, x, ground_y, px_per_m, facing=±1, state={...})` in cairo, anchored at the floor contact point; `meta` dict with
+  size_m, contact points (seat height, table top, hand grip, door), animatable parts (wheels angle, door open 0..1, lights on).
+- NO shadow ellipse under vehicles/large props (owner). People keep their contact shadow. Small floor props: optional faint AO.
+- Complete objects only: two goalposts, four table legs (visible ones), all wheels, handles, hinges. Views: side (required),
+  3/4 front where listed.
+- Review sheet per batch: each item big, on neutral floor, with a kid + adult silhouette for scale, both facings.
+
+## Categories (≈ 200)
+1. Vehicles (24): box truck (delivery/news/ladder-fire/ambulance variants), pickup, sedan ×3 colours, SUV, hatchback, sports car,
+   limo, taxi, police car, school bus, city bus, van, motorbike, bicycle (kid/adult), scooter, skateboard, go-kart, tractor,
+   helicopter, small plane (side), sailboat, rowboat.
+2. Street & city (26): lamp post, traffic light, crosswalk, fire hydrant, bench, bin, mailbox, bus stop, phone booth, news stand,
+   kiosk, ATM, vending machine, parking meter, manhole, street sign, billboard, shop fronts ×6 (bakery, flowers, market, cafe,
+   pharmacy, toy shop), gas pump + canopy, construction cone/barrier, police tape, crowd barrier.
+3. Home (40): sofa, armchair, coffee table, TV + stand, bookshelf, floor lamp, table lamp (soft glow, never a cone), dining table,
+   chairs ×2, kitchen counter run, fridge, stove, sink, microwave, toaster, kettle, bed (single/double) with quilt that people lie
+   UNDER, crib, wardrobe, desk + chair, nightstand, alarm clock, rug, curtains, window (day/night), door (open 0..1), stairs,
+   bathtub, toilet, bathroom sink + mirror, washing machine, garage workbench, pegboard tools, shelves + paint cans, bucket,
+   stool, cardboard box, vase, potted plants ×3, picture frames, wall calendar.
+4. School & sports (28): classroom desk + chair, teacher desk, chalkboard, lockers, cafeteria table + bench, serving counter,
+   tray, school bell, globe, books stack, backpack, soccer goal (2 posts + crossbar + net, perspective views), soccer ball,
+   basketball hoop, basketball, bleachers, scoreboard, trophy, medal/ribbon, science-fair board, gym mats, rope, whistle,
+   stopwatch, cones, jersey rack, water bottle, bench.
+5. Shops & work (22): supermarket shelf, checkout + till, shopping cart, lottery terminal + ticket, bank counter, office desk +
+   monitor, office chair, stock-exchange screen wall, trader desk, lab bench + coat, hospital bed, IV stand, monitor, doctor desk,
+   reception desk, cash register, safe, server rack, TV studio camera, stage light rig, ladder, microphone stand.
+6. Hand props (34): phone (flat/out), coin (heads/tails), banknote, wallet, ice cream, cupcake + candle, birthday cake, pancake
+   stack, toast, cup, plate, notebook (open/closed), pencil, paper sheet, envelope/letter, newspaper, book, key + fob, ticket,
+   magnifying glass, camera, umbrella, flashlight, toolbox, hammer, teddy bear, ball, balloon, gift box, sign board, megaphone,
+   remote, glasses, cast + sling.
+7. Nature & fair (16): trees ×3, bush, flowers, grass patch, pond, rocks, clouds, Ferris wheel (A-frame, equal cabins, cabin
+   detail, broken state), carousel, fair tents, food stall, string lights, fence, picnic table.
+8. Animals (10): dog, cat (sitting/walking), pigeon (flying/standing), duck, bird, horse, cow, fish, hamster, squirrel —
+   real anatomy (tail from the rear, four legs, right joints).
+## Backgrounds (separate track)
+Master sets generated with an image model (Codex `image_generation`) from a fixed style prompt + our reference frame, then
+cleaned (perspective, floor line, no text errors), with a MARKS file (floor_y, seats, tables, doors). Test first on kitchen,
+classroom, main street; compare side by side with the code-drawn set before adopting.
+04_street — ready for review. All files new under assetlib.
+street/ modules, nominal width × height in metres
+lamp_post.py       2.28 × 5.18   on 0–1, radial glow extends beyond fixture
+traffic_light.py   0.46 × 3.48   color red/yellow/green, default red
+street_sign.py     1.28 × 2.86   text defaults to MAIN ST, short names fit best
+fire_hydrant.py    0.56 × 0.82   fixed caps and chains
+trash_bin.py       0.63 × 1.06   fixed hood
+bench.py           1.84 × 0.89   seat 0.46, depth 0.64, side and end
+bus_stop.py        3.80 × 2.73   seat 0.46, depth 1.48, fixed route 12
+crosswalk.py       3.00 × 0.00   7 m depth, paint only, near edge anchor.
+Side and perspective projections use fixed foreshortening.
+street/_metal.py shares fittings and readable mirrored labels. Uses existing core and review helpers.
+review/04_street.py generates 1920 × 1080 review/04_street_a.png through
+04_street_e.png. Each panel uses its own scale. Sheet E includes smaller
+mirrored and scale comparisons. Completion marker review/04_street.done.
+Ran python3 -B review/04_street.py from assetlib and inline Cairo tests.
+36 draws passed ground bounds and transform checks across both facings.
+Inspected all five sheets full size. Fixed layout, road coverage and chain spacing.
+"""Run with python3 -B longform25/assetlib/review/04_street.py."""
+from pathlib import Path
+import sys
+import cairo
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
+from longform25.assetlib.review import _silhouette
+from longform25.assetlib.core import _box, _grad, _line
+from longform25.assetlib.street import (bench, bus_stop, lamp_post, traffic_light,
+                                      street_sign, trash_bin, fire_hydrant, crosswalk)
+
+def start():
+    global c,s
+    s=cairo.ImageSurface(cairo.FORMAT_RGB24,1920,1080)
+    c=cairo.Context(s)
+    _box(c,0,0,1920,1080,0,'fff7e8')
+
+def floor(x,y,w,h,base,road=False):
+    curb=base-(h*.08 if not road else h*.87)
+    _box(c,x,y,w,h,0,_grad(y,curb,'cad6dd','f1eae0'))
+    _box(c,x,curb-22,w,22,0,_grad(curb-22,curb,'d7cbc0','baaeb0'))
+    _box(c,x,curb,w,h+y-curb,0,_grad(curb,y+h,'9595a0','afadb5'))
+    _line(c,[(x,curb),(x+w,curb)],'857f8b',2)
+
+def pair(x,y,p):
+    _silhouette(c,x,y,p*1.45,True)
+    _silhouette(c,x+.75*p,y,p*1.75,False)
+
+def finish(letter):
+    s.write_to_png(str(Path(__file__).with_name('04_street_'+letter+'.png')))
+
+start()
+floor(0,0,817,1080,990)
+for d,xx in [(1,65),(-1,752)]:
+    lamp_post.draw(c,xx,990,153,d,{'on':int(d==1)})
+pair(337,990,153)
+floor(824,0,480,1080,990)
+for i,col in enumerate(('red','yellow','green')):
+    traffic_light.draw(c,908+i*156,990,265,(-1)**i,{'color':col})
+floor(1311,0,609,1080,990)
+street_sign.draw(c,1464,990,220)
+street_sign.draw(c,1762,990,220,-1,{'text':'OAK AVE'})
+finish('a')
+
+start()
+floor(0,0,615,1080,970)
+fire_hydrant.draw(c,307,970,1060)
+floor(622,0,584,1080,970)
+trash_bin.draw(c,914,970,840)
+floor(1213,0,707,1080,970)
+fire_hydrant.draw(c,1324,970,222,-1)
+trash_bin.draw(c,1496,970,222,-1)
+pair(1644,970,222)
+finish('b')
+
+start()
+floor(0,0,1920,1080,972)
+bench.draw(c,450,972,452)
+bench.draw(c,1040,972,452,-1,{'view':'end'})
+pair(1360,972,452)
+finish('c')
+
+start()
+floor(0,0,1920,1080,977)
+bus_stop.draw(c,692,977,332)
+pair(1504,977,332)
+finish('d')
+
+start()
+floor(0,0,950,665,616,True)
+crosswalk.draw(c,475,616,288)
+floor(957,0,963,665,616,True)
+crosswalk.draw(c,1438,616,240,-1,{'view':'perspective'})
+floor(0,672,1160,408,1042)
+floor(1167,672,753,408,1042)
+bus_stop.draw(c,305,1042,130,-1)
+bench.draw(c,765,1042,130,-1)
+pair(981,1042,130)
+traffic_light.draw(c,1245,1042,98)
+street_sign.draw(c,1410,1042,98)
+pair(1560,1042,98)
+finish('e')
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat street/{crosswalk,street_sign,bench,bus_stop,_metal}.py; head -45 vehicles/box_truck.py; grep -inE 'assetlib|street|props' ../../.claude/skills/{story-longform,cartoon-longform}/SKILL.md | cut -c1-180 | head -10; python3 -c 'import cairo'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Paint only. Anchor at the middle of the near edge of the crossing."""
+from ..core import _shape, _grad
+from ._metal import frame
+
+meta=dict(name='Crosswalk',size_m=(3.,0.),depth_m=7.,anchor='near edge centre',
+          views=('side','perspective'),contacts={'near':(0,0),'far_xz':(0,7.)},
+          animatable={'view':('side','perspective')})
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    perspective=(state or {}).get('view','side')=='perspective'
+    def project(u,z):
+        k=1/(1+z/1150) if perspective else 1
+        return ((u+.09*z)*k if perspective else u,-z*k*(.53 if perspective else .135))
+    with frame(c,x,ground_y,px_per_m,facing):
+        for z in range(650,-1,-65):
+            pts=[project(u,v) for u,v in [(-150,z),(150,z),(150,z+50),(-150,z+50)]]
+            _shape(c,pts,_grad(pts[2][1],pts[0][1],'fffdf0','eeeade'),'d4d0c8',.4)
+from ..core import _box, _grad
+from ._metal import frame, pole, tube, bolt, label
+
+meta=dict(name='Street sign',size_m=(1.28,2.86),anchor='pole base',views=('side',),
+          contacts={'base':(0,0),'plate':(0,2.62)},animatable={'text':'MAIN ST'})
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    text=str((state or {}).get('text','MAIN ST')).strip()
+    with frame(c,x,ground_y,px_per_m,facing):
+        pole(c,283,7)
+        tube(c,-5,-285.6,10,6,2)
+        for y in (-282,-245):
+            tube(c,-5,y,10,4,1)
+        _box(c,-63.6,-279,127.2,34,3,_grad(-279,-245,'34a57f','087164'),'195953',.8)
+        _box(c,-61,-276.5,122,29,2,'ffffff00','fffde9',1)
+        for d in (-1,1):
+            bolt(c,58*d,-262,1.15)
+        label(c,facing,text,0,-262,min(106,15*len(text)),16)
+from ..core import _save, _box, _grad, _line, _shape
+from ._metal import frame, tube, bolt, edge, iron
+
+meta=dict(name='Park bench',size_m=(1.84,.89),depth_m=.64,anchor='feet midpoint',
+          views=('side','end'),contacts={'seat':(0,.46),'armrest':(.78,.66),
+          'feet':((-.78,0),(.78,0))},animatable={})
+wood='984829'
+
+def plank(c,x,y,w,h):
+    _box(c,x,y,w,h,.8,_grad(y,y+h,'ffc070','ed8943','da6d32'),wood,.46)
+    _line(c,[(x+1,y+.72),(x+w-1,y+.72)],'ffdb96',.52)
+    _box(c,x+.35,y+h-1,w-.7,.75,.25,'bc582e')
+
+def foot(c,x):
+    _box(c,x-5,-2.8,10,2.54,.6,_grad(-3,0,'788597','394356'),edge,.5)
+    for d in (-1,1):
+        bolt(c,x+d*3.8,-1.6,.55)
+
+def rail(c,p):
+    for col,w in [(edge,5.8),('55647a',4.7),('8493a2',1.15)]:
+        _line(c,p,col,w)
+
+def end(c):
+    for d in (-1,1):
+        rail(c,[(23*d,-3),(14*d,-40)])
+        foot(c,23*d)
+    rail(c,[(-31,-85),(-23,-40),(23,-40)])
+    rail(c,[(-25,-63),(13,-63),(23,-63,22,-54,22,-45)])
+    for i in range(5):
+        plank(c,-23+i*10,-46,9.3,4)
+    with _save(c):
+        c.translate(-22,-53)
+        c.rotate(-.17)
+        for i in range(3):
+            plank(c,-2,-11-i*11.5,4,10.5)
+    for dx in (-15,15):
+        bolt(c,dx,-40,1.3)
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with frame(c,x,ground_y,px_per_m,facing):
+        if (state or {}).get('view')=='end':
+            return end(c)
+        _box(c,-78,-30,156,4,1,_grad(-30,-26,'798899','38435a'),edge,.45)
+        for d in (-1,1):
+            dx=d*78
+            rail(c,[(dx,-86),(dx,-36),(dx-10*d,-4)])
+            foot(c,dx-10*d)
+            tube(c,dx-3.5,-41,7,39,1,iron)
+            foot(c,dx)
+            _box(c,dx-6,-42,12,6,1.2,'546277',edge,.5)
+            bolt(c,dx,-39,1.2)
+        for y in (-88.7,-76.7,-64.7):
+            plank(c,-91.7,y,183.4,10.6)
+            for dx in (-78,78):
+                bolt(c,dx,y+5.3,1.05)
+        for i in range(4):
+            _box(c,-91.7,-52+i*1.5,183.4,1.5,.4,'ffb561',wood,.32)
+        plank(c,-91.7,-46,183.4,5)
+        for dx in (-78,78):
+            bolt(c,dx,-43.5,.85)
+            tube(c,dx-2.6,-64,5.2,17.8,1,iron)
+            _box(c,dx-4.3,-66,8.6,4,1.6,_grad(-66,-62,'8596a6','414a60'),edge,.45)
+            bolt(c,dx,-50,1)
+from ..core import _save, _box, _line, _shape, _grad, _oval
+from ._metal import frame, bolt, tube, label, iron, edge
+from .bench import plank, foot
+
+meta=dict(name='Bus shelter',size_m=(3.8,2.73),depth_m=1.48,anchor='roof centre projected to ground',
+          views=('side',),contacts={'seat':(-.38,.46),'sign':(1.48,2.44),
+          'timetable':(1.05,1.48),'entrance':(.85,0)},animatable={})
+
+def transit(c,d):
+    _box(c,119,-272.5,58,58,6,_grad(-272,-215,'3776aa','244477'),'233d62',1)
+    _box(c,121,-270.5,54,54,5,'ffffff00','fff6de',.85)
+    for dx in (139,157):
+        _box(c,dx-2.3,-243,4.6,7,1.5,'fff8e3')
+        _box(c,148+(dx-148)*1.7-1.4,-256,2.8,7,1,'fff8e3')
+    _box(c,134.5,-265,27,26.5,4,'fff8e3')
+    _box(c,137,-259,22,12,2,'315985')
+    _box(c,143,-263,10,2,.6,'315985')
+    for dx in (139,157):
+        _oval(c,dx,-242.8,1.8,1.8,'315985')
+    label(c,d,'BUS',148,-226.5,22,9)
+
+def schedule(c,d):
+    _box(c,82,-181,46,66,2,'727f91',edge,.65)
+    _box(c,84,-179,42,62,1,'fff9e4',edge,.4)
+    _box(c,84,-179,42,13,1,'315985')
+    label(c,d,'12',93,-172.5,9,6)
+    label(c,d,'PARK',113,-172.5,17,5)
+    pts=[(90,-159),(90,-150),(102,-138),(119,-138),(119,-125)]
+    _line(c,pts,'d77137',1.8)
+    for xx,yy in pts:
+        _oval(c,xx,yy,1.7,1.7,'fffbea','b75732',.72)
+    for xx,yy in [(96,-159),(96,-150),(88,-131),(88,-125)]:
+        _line(c,[(xx,yy),(xx+13,yy)],'819099',1.4)
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with frame(c,x,ground_y,px_per_m,facing):
+        for start in (-166,-54,58):
+            _box(c,start,-215,108,201,0,_grad(-215,-14,'57869eba','b6e6e970','72aaba99'),'578095',.8)
+            with _save(c):
+                c.rectangle(start,-215,108,201)
+                c.clip()
+                for dx,w in [(46,24),(78,7),(137,14)]:
+                    a=start+dx
+                    _shape(c,[(a,-215),(a+w,-215),(a+w-84,-14),(a-84,-14)],'f1ffff55')
+            for j in range(9):
+                _box(c,start+6+j*11,-110,7,3,.6,'fffce3ca')
+        for y in (-219,-19):
+            _box(c,-169,y,338,6,1,_grad(y,y+6,'708398','3e485f'),edge,.7)
+        for dx in (-168,-56,56,168):
+            tube(c,dx-4,-222,8,219,.8,iron)
+            _box(c,dx-7,-5,14,4.6,.8,'536175',edge,.75)
+            for y in (-209,-16):
+                bolt(c,dx,y,1.25)
+            for s in (-1,1):
+                bolt(c,dx+s*5,-3,1)
+        for dx in (-116,40):
+            tube(c,dx-3.3,-83,6.6,80.5,1,iron)
+            foot(c,dx)
+        for y,h in [(-86,11),(-73,11),(-50,4),(-46,6)]:
+            plank(c,-137,y,198,h)
+            for dx in (-116,40):
+                bolt(c,dx,y+h/2,.95)
+        schedule(c,facing)
+        _box(c,-185,-230,370,16,2,_grad(-230,-214,'6b778b','343849'),edge,.8)
+        _box(c,-189.5,-240,379,19,4,_grad(-240,-221,'ffc568','f38036'),'ae5126',1)
+        _line(c,[(-186,-237),(186,-237)],'ffe5a3',1.4)
+        _box(c,-187,-225,374,3,1,'d7612d')
+        for dx in (-168,-56,56,168):
+            bolt(c,dx,-230,1.15)
+        transit(c,facing)
+"""Street fittings in centimetres. Contacts use metres, positive up."""
+from contextlib import contextmanager
+import cairo
+from ..core import _save, _box, _line, _oval, _grad, _word
+
+edge = '414556'
+steel = ('8993a3','cdd6d8','939dab','64687c')
+iron = ('52657a','74869a','47536a','343a50')
+
+@contextmanager
+def frame(c,x,y,ppm,d):
+    if d not in (-1,1) or ppm <= 0:
+        raise ValueError('Expected facing ±1 and positive px_per_m')
+    with _save(c):
+        c.translate(x,y)
+        c.scale(ppm*d/100,ppm/100)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        yield
+
+def tube(c,x,y,w,h,r=0,colors=steel,rim=edge,lw=.45):
+    g = cairo.LinearGradient(x,0,x+w,0)
+    for i,col in enumerate(colors):
+        g.add_color_stop_rgb(i/(len(colors)-1),*[v/255 for v in bytes.fromhex(col)])
+    _box(c,x,y,w,h,r,g,rim,lw)
+
+def bolt(c,x,y,r=.72):
+    _oval(c,x,y,r,r,_grad(y-r,y+r,'fffcdf','8d94a4'),edge,r*.33)
+    _line(c,[(x-r*.4,y),(x+r*.4,y)],'63667a',r*.25)
+
+def pole(c,h,w=9):
+    tube(c,-w/2,-h,w,h-6,1)
+    tube(c,-w*.78,-39,w*1.56,36,2,iron)
+    tube(c,-w*.88,-40,w*1.76,3,1)
+    _box(c,-w*1.5,-4,w*3,3.75,.8,_grad(-4,0,'808899','414457'),edge,.5)
+    for d in (-1,1):
+        tube(c,w*d*1.16-1.3,-5.5,2.6,1.6,.3)
+    _box(c,-4,-32,8,22,2,'444d62',edge,.5)
+    for y in (-30,-12):
+        bolt(c,0,y)
+
+def label(c,d,text,x,y,w,h,col='fffef1'):
+    if text.strip():
+        with _save(c):
+            c.translate(x,y)
+            c.scale(d,1)
+            _word(c,text,-w/2,-h/2,w,h,col,3)
+"""Keys & Cargo medium-duty delivery truck. Only pycairo is required.
+
+draw(c, x, ground_y, px_per_m, facing=1, state=None)
+The anchor is the midpoint of the near tyre contact line. Positive wheel
+angles roll toward the cab. Set state["view"] to "3/4" for the front view.
+All artwork uses centimetres, +x toward the bonnet, -y up, +z away.
+"""
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+_AXLES = (103, 202, 663)
+_R = 41
+_PIVOT = (393, -62)
+_PITCH = radians(2.08)
+
+meta = {
+    "name": "Keys & Cargo",
+    "size_m": (7.5, 3.4),
+    "width_m": 2.4,
+    "anchor": "middle of near ground line",
+    "views": ("side", "3/4", "rear"),
+    # Metres relative to anchor, right facing, height positive up, at rest.
+    "contacts": {
+        "tyres": tuple(((a - 375) / 100, 0.) for a in _AXLES),
+        "cab_step": (1.79, .48), "cab_door": (1.68, 1.55),
+        "driver_seat": (1.86, 1.31), "rear_door": (-3.68, 1.08),
+    },
+    "animatable": {
+        "wheel_angle": "radians", "brake_dip": (0., 1.),
+        "smoke": (0., 1.), "driver": (False, True),
+    },
+}
+
+
+@contextmanager
+def _save(c):
+    c.save()
+    try:
+        yield
+    finally:
+        c.restore()
+../../.claude/skills/story-longform/SKILL.md:60:- Bright, clean flat vector with soft gradients and 10–20 props per master set; 4–6 master sets per film, each shot
+../../.claude/skills/story-longform/SKILL.md:81:  grocery_checkout, main_street, warehouse(pile=0..1), garage(pig), studio, car_interior, car_exterior. `bake(name,tod)`
+../../.claude/skills/story-longform/SKILL.md:82:  cached image; `MARKS[name]` = floor_y, stand spots, seats (+ seat_floors), table/counter tops, hand props, door;
+../../.claude/skills/story-longform/SKILL.md:90:  laughcry bounce); `blink_track` idle blinks; `held(c,ch,r,"r","hammer",Hs,angle)` props gripped in the mitten:
+../../.claude/skills/story-longform/SKILL.md:161:`longform25/grandma/gcore.py` + `gprops.py`: reuse the 71 rlib sets via `bake(SETS[n], blur=1.2, sat=1.05, bright=1.03)` (bright cl
+../../.claude/skills/story-longform/SKILL.md:166:Copy gcore/gprops to the next film and keep improving them.
+../../.claude/skills/story-longform/SKILL.md:206:"Tümünü çalıştır"). Check 4 stills locally first (`blender -b -P scene.py -- still`): buried wall props, colliding props,
+../../.claude/skills/cartoon-longform/SKILL.md:52:- Props must not overlap people (helicopters land away from the crowd, draw vehicles before characters).
+../../.claude/skills/cartoon-longform/SKILL.md:57:## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+../../.claude/skills/cartoon-longform/SKILL.md:74:- **Background props vs heads:** check that no background object (vase, lamp, shelf, sign) sits exactly behind a
+
+codex
+The old crossing used 50 cm stripes with 15 cm gaps, and its far edge stayed over half as wide as the near edge. I’ll use seven stripes with matching gaps and project both edges toward one vanishing point. The BUS panel overlaps the roof, so I’ll raise it onto a short mast and update the shelter height.
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -n '57,65p' ../../.claude/skills/cartoon-longform/SKILL.md; grep -A16 'def _word' core.py; ls review/04*; git status --short -- street review/04* | head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+- **Vehicles:** use `longform/never-forget/src/scenes/Cars.tsx` (`Hatchback`, `HatchRear`, `PoliceCar`, `Wheel`) or
+  build new ones the same way: wheel arches cut into the body, big tyres with multi-spoke silver rims, a shoulder
+  crease splitting a light upper / dark lower body, dark bumpers + sills, tinted glass with a reflection streak,
+  black pillars, side mirror, swept headlight, corner tail light, ground shadow. References:
+  `assets/refs/design/sheet_*.jpg`. Never draw a car as one blob path with circles on it.
+- **Never mirror anything that carries text** (POLICE, plates, signs): `scale(-1,1)` writes it backwards. Draw the
+  object facing the other way or counter-flip the text. Side views can't show a plate → use a rear-view insert.
+- **Hands touching things:** use the character's own rig hand (same style as the film), not a separate drawn hand,
+def _word(c, text, x, y, w, h, col, tracking=0):
+    """Fit vector glyph outlines by ink bounds, independent of screen scale."""
+    with _save(c):
+        matrix = c.get_matrix()
+        c.identity_matrix()
+        c.select_font_face("Montserrat XB", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        opts = cairo.FontOptions()
+        opts.set_hint_metrics(cairo.HINT_METRICS_OFF)
+        opts.set_hint_style(cairo.HINT_STYLE_NONE)
+        c.set_font_options(opts)
+        c.set_font_size(100)
+        c.new_path()
+        cursor = 0
+        for ch in text:
+            c.move_to(cursor, 0)
+            c.text_path(ch)
+            cursor += c.text_extents(ch).x_advance + tracking
+review/04_street.done
+review/04_street.py
+review/04_street_a.png
+review/04_street_b.png
+review/04_street_c.png
+review/04_street_d.png
+review/04_street_e.png
+review/04_street_report.txt
+?? review/04_street.done
+?? review/04_street.py
+?? review/04_street_a.png
+?? review/04_street_b.png
+?? review/04_street_c.png
+?? review/04_street_d.png
+?? review/04_street_e.png
+?? review/04_street_report.txt
+?? street/
+
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -B - <<'PY'
+from pathlib import Path
+p=Path('street/bench.py')
+p.write_text(p.read_text().replace(',(dx-10*d,-4)','').replace('            foot(c,dx-10*d)\\n',''))
+p=Path('street/bus_stop.py')
+p.write_text(p.read_text().replace('3.8,2.73','3.8,3.11').replace('1.48,2.44','1.48,2.815').replace('        transit(c,facing)','''        tube(c,144,-256,8,16,1)
+        tube(c,139,-244,18,4,1,iron)
+        for dx in (142,154):
+            bolt(c,dx,-242,.85)
+        with _save(c):
+            c.translate(0,-38)
+            transit(c,facing)'''))
+p=Path('street/crosswalk.py')
+p.write_text(p.read_text().split('        k=')[0]+'''        if not perspective:
+            return u,-.135*z
+        # Ground plane in cm. Width and distance below the horizon share
+        # the same depth factor. Project each boundary at its own depth.
+        k=235/(235+z)
+        return u*k,-255*(1-k)
+    with frame(c,x,ground_y,px_per_m,facing):
+        # Seven half-metre bars, six equal gaps and two 25 cm margins.
+        for z in range(625,0,-100):
+            pts=[project(u,v) for u,v in [(-150,z),(150,z),(150,z+50),(-150,z+50)]]
+            _shape(c,pts,_grad(pts[2][1],pts[0][1],'fffdf0','eeeade'),'d4d0c8',.4)
+''')
+p=Path('review/04_street.py')
+p.write_text(p.read_text().replace(\"{'text':'OAK AVE'}\",\"{'text':'OAK AVE','blades':2,'cross_text':'MAIN ST'}\").replace('977,332','977,300').replace('road=False','road_depth=None').replace('h*.08 if not road else h*.87','road_depth if road_depth is not None else h*.08').replace('616,True','616,288*7*.135',1).replace('616,True','616,240*2.55*7/(2.35+7)').replace('305,1042,130','305,1042,113').replace('765,1042,130','765,1042,113').replace('981,1042,130','981,1042,113'))
+PY
+cat > street/street_sign.py <<'PY'
+import cairo
+from ..core import _box, _grad, _save
+from ._metal import frame, pole, tube, bolt, label
+
+meta=dict(name='Street sign',size_m=(.95,2.86),anchor='pole base',views=('side',),
+          contacts={'base':(0,0),'plate':(0,2.62),'cross_plate':(0,2.28)},
+          animatable={'text':'MAIN ST','blades':(1,2),'cross_text':'OAK AVE'})
+
+def blade(c,facing,text,y,width,rise):
+    # Orthographic projection of a 95 cm blade about its centre clamp.
+    with _save(c):
+        c.translate(0,y)
+        c.transform(cairo.Matrix(width,rise,0,1,0,0))
+        _box(c,-47.1,-13,94.2,26,2.2,_grad(-13,13,'34a57f','087164'),'195953',.8)
+        _box(c,-45,-11,90,22,1.4,'ffffff00','fffde9',.85)
+        for d in (-1,1):
+            bolt(c,42*d,0,.9)
+        label(c,facing,text,0,0,min(77,11*len(text)),12)
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    state=state or {}
+    crossed=state.get('blades',1)==2
+    with frame(c,x,ground_y,px_per_m,facing):
+        pole(c,283,7)
+        tube(c,-5,-285.6,10,6,2)
+        for y in (-262,-228) if crossed else (-262,):
+            tube(c,-5,y-16,10,32,1)
+        if crossed:
+            blade(c,facing,str(state.get('cross_text','OAK AVE')).strip(),-228,.48,.0877)
+        blade(c,facing,str(state.get('text','MAIN ST')).strip(),-262,
+              .877 if crossed else 1,-.048 if crossed else 0)
+PY
+python3 -B review/04_street.py" in /home/rasul/Desktop/Animations
+ succeeded in 263ms:
+codex
+I inspected all five sheets at full size. The bench now shows two grounded foot plates from the front, the mast is visible in both shelter views, and the mirrored street names read correctly. I’ll check both facings in Cairo and measure the stripe spacing before writing the report.
+exec
+/bin/bash -lc "cd longform25/assetlib && cd ../.. && python3 -B - <<'PY'
+import cairo
+from longform25.assetlib.street import bench,bus_stop,crosswalk,street_sign
+for mod,state in [(bench,{}),(bench,{'view':'end'}),(bus_stop,{}),(street_sign,{}),(street_sign,{'blades':2}),(crosswalk,{}),(crosswalk,{'view':'perspective'})]:
+ for d in (-1,1):
+    s=cairo.RecordingSurface(cairo.CONTENT_COLOR_ALPHA,None)
+    c=cairo.Context(s)
+    mod.draw(c,0,0,300,d,state)
+    x,y,w,h=s.ink_extents()
+    assert c.get_matrix()==cairo.Matrix() and w>0 and y+h<=1
+    if mod"'!=crosswalk: assert y+h>=-1
+for view in ('"'side','perspective'):
+ s=cairo.ImageSurface(cairo.FORMAT_A8,1000,900)
+ crosswalk.draw(cairo.Context(s),500,850,300,1,{'view':view})
+ data=bytes(s.get_data())
+ rows=[data[y*1000+500]>127 for y in range(900)]
+ edges=[850-i for i in range(1,900) if rows[i]"'!=rows[i-1]][::-1]
+ assert len(edges)==14
+ for i,e in enumerate(edges):
+    z=.25+i*.5
+    assert abs(e-(300*.135*z if view=='"'side' else 765*z/(2.35+z)))<1.5
+print('14 draws passed, 28 stripe edges verified')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+14 draws passed, 28 stripe edges verified
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > review/04b_fixstreet_report.txt <<'EOF'
+04b_fixstreet — ready for review
+street/crosswalk.py — 3 × 7 m paint. Seven 0.50 m stripes, 0.50 m gaps and
+0.25 m margins. Fixed side depth factor 0.135. Perspective uses a fixed
+horizon 2.55 × px_per_m above the anchor and a 2.35 m near distance.
+street/bench.py — 1.84 × 0.89 m, seat 0.46 m. Rear legs hidden in front
+view. Retained both visible foot plates and the original end view.
+street/bus_stop.py — 3.80 × 3.11 m including the bolted mast and raised
+BUS panel. Sign centre now 2.815 m above ground. Route remains fixed.
+street/street_sign.py — 0.95 × 2.86 m. Set blades=2 for crossed blades.
+text and cross_text fit short names best. Default is one blade.
+review/04_street.py — adjusted road edges and shelter scale, showed both
+sign variants. Ran python3 -B review/04_street.py from assetlib and inspected
+review/04_street_a.png through 04_street_e.png at 1920 × 1080 each.
+Inline python3 -B Cairo checks passed for 14 draws across both facings
+(ground bounds and transform restoration) and all 28 stripe edges.
+EOF
+touch review/04b_fixstreet.done" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+Completed **04b_fixstreet**. All four QA fixes are applied.
+
+- Crosswalk has seven evenly spaced stripes with corrected perspective.
+- Bench has two visible front legs and foot plates.
+- BUS sign has a bolted roof mast.
+- Street sign supports `blades=2` with 0.95 m blades.
+
+Updated the four asset modules and `review/04_street.py`. Re-rendered and inspected all five 1920×1080 sheets at full size.
+
+Ran `python3 -B review/04_street.py` and inline Cairo tests. All 14 draw checks and 28 stripe-edge checks passed.
+
+The shelter height is now 3.11 m. Crosswalk perspective uses a fixed horizon.
+
+Report saved to `review/04b_fixstreet_report.txt`. Completion marker `review/04b_fixstreet.done` created.
+tokens used
+31.587
+Completed **04b_fixstreet**. All four QA fixes are applied.
+
+- Crosswalk has seven evenly spaced stripes with corrected perspective.
+- Bench has two visible front legs and foot plates.
+- BUS sign has a bolted roof mast.
+- Street sign supports `blades=2` with 0.95 m blades.
+
+Updated the four asset modules and `review/04_street.py`. Re-rendered and inspected all five 1920×1080 sheets at full size.
+
+Ran `python3 -B review/04_street.py` and inline Cairo tests. All 14 draw checks and 28 stripe-edge checks passed.
+
+The shelter height is now 3.11 m. Crosswalk perspective uses a fixed horizon.
+
+Report saved to `review/04b_fixstreet_report.txt`. Completion marker `review/04b_fixstreet.done` created.

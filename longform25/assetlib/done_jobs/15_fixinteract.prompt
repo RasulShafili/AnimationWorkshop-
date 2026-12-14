@@ -1,0 +1,28 @@
+You are building assets for our approved asset library (longform25/assetlib). Read longform25/assetlib/SPEC.md first.
+THE QUALITY BAR = the approved box truck: longform25/assetlib/vehicles/box_truck.py and its sheet
+longform25/assetlib/approved/box_truck_v1.png (look at it). Same flat-vector IFNation style: clean shapes, 2-tone cel shading
++ soft gradient, thin outline in a darker tone of each shape's own colour, NO black outlines, no noise. Detailed and REAL
+(owner: "detailed is good, but not extreme detail"): every part a real object has (handles, hinges, legs, screws where visible,
+wheels on the ground), real-world proportions in metres. NO shadow ellipse under objects.
+Shared helpers: import from longform25/assetlib/core.py (style primitives: _save,_grad,_shape,_line,_box,_oval,_word ... and
+the review-sheet helper review.py). If core.py / review.py do not exist yet, create them by COPYING the helper functions out of
+box_truck.py (do NOT edit box_truck.py or anything in approved/).
+Each asset = one module <folder>/<name>.py with `meta` (name, size_m, contacts in metres: seat height, table top, hand grip,
+door..., animatable parts) and `draw(c, x, ground_y, px_per_m, facing=1, state=None)` anchored at the floor/ground contact
+point (hand props: anchored at their bottom centre; also give meta["grip"]). Side view required; also the extra views listed.
+Review sheet: 1920x1080 PNG per job in longform25/assetlib/review/<job>.png, each item BIG (>= 400 px for furniture/vehicles,
+hand props >= 250 px), on a neutral floor/street, with a 1.45 m kid + 1.75 m adult silhouette (same as box truck sheet) next
+to furniture/vehicles for scale, and a facing=-1 copy where it matters. If too many items for one sheet, make <job>_a.png,
+<job>_b.png. Run every module, look at your sheet at full size, fix what is wrong (floating parts, missing legs, wrong scale,
+wheels not touching ground, text errors) before finishing.
+Work ONLY inside longform25/assetlib (new files). Write a short report to longform25/assetlib/review/<job>_report.txt
+(files, sizes, choices, known limits). Last step: touch longform25/assetlib/review/<job>.done
+
+JOB 15_fixinteract — FIX job for assetlib/interact.py (read review/13_interact_report.txt + _review13.py). QA errors, in priority order:
+1. ERROR rig-wide SEATED HEIGHT: seated legs are ~1.7x the standing leg length (thigh ~130 px + shin ~95 px vs ~130 px standing leg), so a seated kid's head is as high as a standing kid (sheet p, i). A seated person must be ~70-75 % of standing height. Keep thigh + shin = the standing rig's leg length (same character, same Hs); seat height must match that leg (sink hips / shorter shin projection) — never stretch legs. On every sit sheet draw the SAME character standing next to the seated one (not only the generic silhouettes) to prove it.
+2. ERROR sedan + pickup drivers drawn at 65-72 % scale ("uniformly smaller projected rig"): keep true scale; lower the seat/hip or let the roof line crop instead. Pickup drivers: mittens ON the wheel rim.
+3. ERROR passengers in the near window sit behind a steering wheel (read as hands-off drivers): passenger in the far seat partly hidden by the driver seat, or no wheel in front of them. School bus: seat back drawn behind the torso.
+4. ERROR hand targets: door knob (BEN facing left) and car driver_door handle (both facings) — snap the mitten onto the knob/handle centre.
+5. small held prop (key/coin) hidden in the mitten: show part of it past the mitten / bigger; phone 1.5x bigger vs kid hand; banknote and coin: mitten overlaps one end; worn backpack strap flat over shoulder and down the chest (no stiff hoop); soccer ball near mitten on the side, not centre.
+6. minor: bleacher feet on the footboard; bed sitting=True hands apart (one on quilt, one on mattress by the hip — never both together low in front); bus steering wheel as a visible thick ellipse.
+Re-render review/13_interact_*.png (same names), report review/15_fixinteract_report.txt, touch review/15_fixinteract.done.

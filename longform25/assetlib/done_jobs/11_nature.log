@@ -1,0 +1,1074 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2734d-f64a-7ce1-966c-e3dae06ab9e9
+--------
+user
+You are building assets for our approved asset library (longform25/assetlib). Read longform25/assetlib/SPEC.md first.
+THE QUALITY BAR = the approved box truck: longform25/assetlib/vehicles/box_truck.py and its sheet
+longform25/assetlib/approved/box_truck_v1.png (look at it). Same flat-vector IFNation style: clean shapes, 2-tone cel shading
++ soft gradient, thin outline in a darker tone of each shape's own colour, NO black outlines, no noise. Detailed and REAL
+(owner: "detailed is good, but not extreme detail"): every part a real object has (handles, hinges, legs, screws where visible,
+wheels on the ground), real-world proportions in metres. NO shadow ellipse under objects.
+Shared helpers: import from longform25/assetlib/core.py (style primitives: _save,_grad,_shape,_line,_box,_oval,_word ... and
+the review-sheet helper review.py). If core.py / review.py do not exist yet, create them by COPYING the helper functions out of
+box_truck.py (do NOT edit box_truck.py or anything in approved/).
+Each asset = one module <folder>/<name>.py with `meta` (name, size_m, contacts in metres: seat height, table top, hand grip,
+door..., animatable parts) and `draw(c, x, ground_y, px_per_m, facing=1, state=None)` anchored at the floor/ground contact
+point (hand props: anchored at their bottom centre; also give meta["grip"]). Side view required; also the extra views listed.
+Review sheet: 1920x1080 PNG per job in longform25/assetlib/review/<job>.png, each item BIG (>= 400 px for furniture/vehicles,
+hand props >= 250 px), on a neutral floor/street, with a 1.45 m kid + 1.75 m adult silhouette (same as box truck sheet) next
+to furniture/vehicles for scale, and a facing=-1 copy where it matters. If too many items for one sheet, make <job>_a.png,
+<job>_b.png. Run every module, look at your sheet at full size, fix what is wrong (floating parts, missing legs, wrong scale,
+wheels not touching ground, text errors) before finishing.
+Work ONLY inside longform25/assetlib (new files). Write a short report to longform25/assetlib/review/<job>_report.txt
+(files, sizes, choices, known limits). Last step: touch longform25/assetlib/review/<job>.done
+
+JOB 11_nature — in nature/: tree.py (3 kinds: round leafy, pine, palm via state), bush.py, flowers.py (bed), grass_patch.py, fence.py (wooden picket, length param), clouds.py (3 shapes), rocks.py, picnic_table.py (with attached benches). Detailed but calm backgrounds-friendly.
+
+codex
+I’ll read the asset spec first, then compare the truck code and sheet so the nature assets match the approved style and scale.
+exec
+/bin/bash -lc 'cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat SPEC.md; ls; ls nature; wc -l vehicles/box_truck.py core.py review.py' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# Asset library (owner 2026-12-13: "200 ədəd hazırla, keyfiyyət əsasdır")
+Goal: every film composes from APPROVED assets; nothing is drawn ad hoc in a film folder again. Each asset is approved once
+by the owner on a large review sheet (≥ 640 px per item), then frozen (bug fixes only, version bump + re-approval).
+
+## Rules for every asset
+- Style = IFNation-like flat vector: clean shapes, 2-tone cel shading + soft gradient, thin outline in a darker tone of its own
+  colour, no black outlines, no noise. Real-world proportions; each asset declares its real size in metres (`size_m`) so films
+  scale it against people (kid 12 y = 1.45 m, adult 1.75 m).
+- API: `draw(c, x, ground_y, px_per_m, facing=±1, state={...})` in cairo, anchored at the floor contact point; `meta` dict with
+  size_m, contact points (seat height, table top, hand grip, door), animatable parts (wheels angle, door open 0..1, lights on).
+- NO shadow ellipse under vehicles/large props (owner). People keep their contact shadow. Small floor props: optional faint AO.
+- Complete objects only: two goalposts, four table legs (visible ones), all wheels, handles, hinges. Views: side (required),
+  3/4 front where listed.
+- Review sheet per batch: each item big, on neutral floor, with a kid + adult silhouette for scale, both facings.
+
+## Categories (≈ 200)
+1. Vehicles (24): box truck (delivery/news/ladder-fire/ambulance variants), pickup, sedan ×3 colours, SUV, hatchback, sports car,
+   limo, taxi, police car, school bus, city bus, van, motorbike, bicycle (kid/adult), scooter, skateboard, go-kart, tractor,
+   helicopter, small plane (side), sailboat, rowboat.
+2. Street & city (26): lamp post, traffic light, crosswalk, fire hydrant, bench, bin, mailbox, bus stop, phone booth, news stand,
+   kiosk, ATM, vending machine, parking meter, manhole, street sign, billboard, shop fronts ×6 (bakery, flowers, market, cafe,
+   pharmacy, toy shop), gas pump + canopy, construction cone/barrier, police tape, crowd barrier.
+3. Home (40): sofa, armchair, coffee table, TV + stand, bookshelf, floor lamp, table lamp (soft glow, never a cone), dining table,
+   chairs ×2, kitchen counter run, fridge, stove, sink, microwave, toaster, kettle, bed (single/double) with quilt that people lie
+   UNDER, crib, wardrobe, desk + chair, nightstand, alarm clock, rug, curtains, window (day/night), door (open 0..1), stairs,
+   bathtub, toilet, bathroom sink + mirror, washing machine, garage workbench, pegboard tools, shelves + paint cans, bucket,
+   stool, cardboard box, vase, potted plants ×3, picture frames, wall calendar.
+4. School & sports (28): classroom desk + chair, teacher desk, chalkboard, lockers, cafeteria table + bench, serving counter,
+   tray, school bell, globe, books stack, backpack, soccer goal (2 posts + crossbar + net, perspective views), soccer ball,
+   basketball hoop, basketball, bleachers, scoreboard, trophy, medal/ribbon, science-fair board, gym mats, rope, whistle,
+   stopwatch, cones, jersey rack, water bottle, bench.
+5. Shops & work (22): supermarket shelf, checkout + till, shopping cart, lottery terminal + ticket, bank counter, office desk +
+   monitor, office chair, stock-exchange screen wall, trader desk, lab bench + coat, hospital bed, IV stand, monitor, doctor desk,
+   reception desk, cash register, safe, server rack, TV studio camera, stage light rig, ladder, microphone stand.
+6. Hand props (34): phone (flat/out), coin (heads/tails), banknote, wallet, ice cream, cupcake + candle, birthday cake, pancake
+   stack, toast, cup, plate, notebook (open/closed), pencil, paper sheet, envelope/letter, newspaper, book, key + fob, ticket,
+   magnifying glass, camera, umbrella, flashlight, toolbox, hammer, teddy bear, ball, balloon, gift box, sign board, megaphone,
+   remote, glasses, cast + sling.
+7. Nature & fair (16): trees ×3, bush, flowers, grass patch, pond, rocks, clouds, Ferris wheel (A-frame, equal cabins, cabin
+   detail, broken state), carousel, fair tents, food stall, string lights, fence, picnic table.
+8. Animals (10): dog, cat (sitting/walking), pigeon (flying/standing), duck, bird, horse, cow, fish, hamster, squirrel —
+   real anatomy (tail from the rear, four legs, right joints).
+## Backgrounds (separate track)
+Master sets generated with an image model (Codex `image_generation`) from a fixed style prompt + our reference frame, then
+cleaned (perspective, floor line, no text errors), with a MARKS file (floor_y, seats, tables, doors). Test first on kitchen,
+classroom, main street; compare side by side with the code-drawn set before adopting.
+APPROVED.md
+SPEC.md
+approved
+astra.pid
+astra.status
+astra2.status
+astra_try1.log
+astra_try2.log
+codex_astra_truck.txt
+core.py
+done_jobs
+driver.log
+driver.sh
+gallery.html
+gen_gallery.py
+home
+jobs
+props
+review
+review.py
+run_astra.sh
+run_astra2.sh
+school
+shutdown_watch.sh
+street
+test_astra
+vehicles
+watchdog.sh
+ls: cannot access 'nature': No such file or directory
+  976 vehicles/box_truck.py
+  124 core.py
+   59 review.py
+ 1159 total
+
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat core.py review.py; head -48 vehicles/box_truck.py; sed -n '230,255p' vehicles/box_truck.py; for f in ../../.claude/skills/{story,cartoon}-longform/SKILL.md; do grep -iE 'prop|nature|palette|asset|outline' "'$f | cut -c1-180 | head -8; done; python -c '"'import core'" in /home/rasul/Desktop/Animations
+ exited 127 in 0ms:
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+@contextmanager
+def _save(c):
+    c.save()
+    try:
+        yield
+    finally:
+        c.restore()
+
+
+@lru_cache(maxsize=256)
+def _rgb(col):
+    return tuple(b / 255 for b in bytes.fromhex(col if len(col) == 8 else col + "ff"))
+
+
+def _paint(c, color):
+    if isinstance(color, str):
+        c.set_source_rgba(*_rgb(color))
+    else:
+        c.set_source(color)
+
+
+def _grad(y0, y1, *colors):
+    g = cairo.LinearGradient(0, y0, 0, y1)
+    for n, color in enumerate(colors):
+        g.add_color_stop_rgba(n / (len(colors) - 1), *_rgb(color))
+    return g
+
+
+def _finish(c, fill, edge=None, lw=1):
+    _paint(c, fill)
+    if edge is None:
+        c.fill()
+    else:
+        c.fill_preserve()
+        _paint(c, edge)
+        c.set_line_width(lw)
+        c.stroke()
+
+
+def _path(c, pts, closed=True):
+    c.new_path()
+    c.move_to(*pts[0])
+    for p in pts[1:]:
+        if len(p) == 2:
+            c.line_to(*p)
+        else:
+            c.curve_to(*p)
+    if closed:
+        c.close_path()
+
+
+def _shape(c, pts, *style):
+    _path(c, pts)
+    _finish(c, *style)
+
+
+def _line(c, pts, col, w=1):
+    _path(c, pts, False)
+    _paint(c, col)
+    c.set_line_width(w)
+    c.stroke()
+
+
+def _rect(c, x, y, w, h, r):
+    r = min(r, w/2, h/2)
+    c.new_path()
+    if r == 0:
+        c.rectangle(x, y, w, h)
+        return
+    for i, (cx, cy) in enumerate(((x+w-r, y+r), (x+w-r, y+h-r),
+                                  (x+r, y+h-r), (x+r, y+r))):
+        c.arc(cx, cy, r, (i-1)*pi/2, i*pi/2)
+    c.close_path()
+
+
+def _box(c, x, y, w, h, r, *style):
+    _rect(c, x, y, w, h, r)
+    _finish(c, *style)
+
+
+def _oval(c, x, y, rx, ry, *style):
+    with _save(c):
+        c.translate(x, y)
+        c.scale(rx, ry)
+        c.new_path()
+        c.arc(0, 0, 1, 0, tau)
+    _finish(c, *style)
+
+
+def _word(c, text, x, y, w, h, col, tracking=0):
+    """Fit vector glyph outlines by ink bounds, independent of screen scale."""
+    with _save(c):
+        matrix = c.get_matrix()
+        c.identity_matrix()
+        c.select_font_face("Montserrat XB", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        opts = cairo.FontOptions()
+        opts.set_hint_metrics(cairo.HINT_METRICS_OFF)
+        opts.set_hint_style(cairo.HINT_STYLE_NONE)
+        c.set_font_options(opts)
+        c.set_font_size(100)
+        c.new_path()
+        cursor = 0
+        for ch in text:
+            c.move_to(cursor, 0)
+            c.text_path(ch)
+            cursor += c.text_extents(ch).x_advance + tracking
+        l, t, r, b = c.fill_extents()
+        path = c.copy_path()
+        c.set_matrix(matrix)
+        c.new_path()
+        c.translate(x, y)
+        c.scale(w / (r-l), h / (b-t))
+        c.translate(-l, -t)
+        c.append_path(path)
+        _finish(c, col)
+
+
+from .core import _save, _box, _grad, _shape, _line, _oval
+
+def _street(c, scale, ground, offset, lane_y):
+    with _save(c):
+        c.translate(offset, ground)
+        c.scale(scale, scale)
+        _box(c,-600,-800,5000,860,0,"d9d3ca")
+        for x in range(-495,4000,495):
+            _box(c,x,-770,495,603,0,_grad(-700,-167,"d8d0c8","ede2d6"),"b8adb0",2)
+            _box(c,x+26,-640,443,410,3,"f4ede0","bcb1ac",2)
+            _box(c,x+38,-625,419,384,2,_grad(-625,-241,"adc5d0","d7e5e4"),"9fa6a9",2)
+            # Glazing, transom and reflections of the buildings opposite.
+            with _save(c):
+                c.rectangle(x+40,-624,415,381)
+                c.clip()
+                _shape(c,[(x+36,-351),(x+124,-351),(x+124,-328),
+                          (x+245,-328),(x+245,-386),(x+328,-386),
+                          (x+328,-346),(x+455,-346),(x+455,-241),(x+36,-241)],"a7bdc15e")
+                for dx,w in ((116,57),(193,18),(407,108)):
+                    _shape(c,[(x+dx,-630),(x+dx+w,-630),(x+dx+w-197,-232),
+                              (x+dx-197,-232)],"f9ffff51")
+            _box(c,x+237,-625,17,384,0,"f7ede0","bbc0bc",1.6)
+            _box(c,x+35,-526,425,14,0,"f6ecdf","b3b6b4",1.6)
+            _box(c,x+19,-240,456,16,2,"fff4e2","b8afa9",1.8)
+            _box(c,x+19,-225,456,10,0,"c6b9b455")
+            _box(c,x,-185,495,19,1,"bbb2b2","9d989c",1.3)
+            _box(c,x+25,-627,444,11,1,"87838e36")
+        # Flagstones, curb, and neutral asphalt.
+        _box(c,-600,-166,5000,68,0,_grad(-166,-98,"d5c9bf","eee2d5"),"aba1a1",2)
+        for x in range(-495,4000,165):
+            _line(c,[(x,-164),(x+(x-1000)*.035,-102)],"c3b9b3",1.7)
+        _box(c,-600,-99,5000,22,0,_grad(-99,-77,"fff4e1","c4bcbb"),"a59e9e",1.8)
+        for x in range(-450,4000,225):
+            _line(c,[(x,-97),(x,-79)],"b0a6a5",1.6)
+        _box(c,-600,-77,5000,330,0,_grad(-77,66,"9a98a2","aaa7ae"))
+        _box(c,-600,-77,5000,6,0,"69677639")
+        for x in range(-310,4000,352):
+            _box(c,x,(lane_y-ground)/scale,157,4.5,1.3,"f7eacaaf")
+
+def _silhouette(c, x, base, height, child):
+    # A single ink silhouette, measured crown to sole. Feet share the
+    # same floor as the three tyre patches in the elevation.
+    with _save(c):
+        c.translate(x,base)
+        c.scale(height/100,height/100)
+        col = "4b4958" if child else "393948"
+        r = 15 if child else 13.8
+        _oval(c,-1,.1,20,1.5,"47465438")
+        _oval(c,-1,0,16,.85,"3734434a")
+        for d in (-1,1):
+            _line(c,[(d*5,-38),(d*6.5,-22),(d*8.1,-5)],col,8.5)
+            _box(c,8.1*d-8,-6.7,13,6.7,3.1,col)
+            _box(c,8.1*d-8,-2.8,13,2.8,1.1,col)
+            _line(c,[(8*d,-63),(13.7*d,-51),(15.6*d,-39)],col,7)
+            _oval(c,15.6*d,-36,3.85,4.15,col)
+        _box(c,-11,-70,22,36,5.5,col)
+        _oval(c,1,-69,12,5.3,col)
+        _oval(c,-1,-100+r,r,r,col)
+
+"""Keys & Cargo medium-duty delivery truck. Only pycairo is required.
+
+draw(c, x, ground_y, px_per_m, facing=1, state=None)
+The anchor is the midpoint of the near tyre contact line. Positive wheel
+angles roll toward the cab. Set state["view"] to "3/4" for the front view.
+All artwork uses centimetres, +x toward the bonnet, -y up, +z away.
+"""
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+_AXLES = (103, 202, 663)
+_R = 41
+_PIVOT = (393, -62)
+_PITCH = radians(2.08)
+
+meta = {
+    "name": "Keys & Cargo",
+    "size_m": (7.5, 3.4),
+    "width_m": 2.4,
+    "anchor": "middle of near ground line",
+    "views": ("side", "3/4", "rear"),
+    # Metres relative to anchor, right facing, height positive up, at rest.
+    "contacts": {
+        "tyres": tuple(((a - 375) / 100, 0.) for a in _AXLES),
+        "cab_step": (1.79, .48), "cab_door": (1.68, 1.55),
+        "driver_seat": (1.86, 1.31), "rear_door": (-3.68, 1.08),
+    },
+    "animatable": {
+        "wheel_angle": "radians", "brake_dip": (0., 1.),
+        "smoke": (0., 1.), "driver": (False, True),
+    },
+}
+
+
+@contextmanager
+def _save(c):
+    c.save()
+    try:
+        yield
+    finally:
+        c.restore()
+
+
+@lru_cache(maxsize=256)
+
+
+def _decal(c, facing):
+    # Sign painter's layout is independent of vehicle facing.
+    with _save(c):
+        c.translate(255, -227)
+        c.scale(facing, 1)
+        with _save(c):
+            c.translate(-204,-58)
+            _piano(c)
+        _word(c, "KEYS", -78, -36, 100, 34, _PLUM)
+        _word(c, "&", 30, -33, 26, 31, "d45930")
+        _word(c, "CARGO", 64, -36, 136, 34, _PLUM)
+        _word(c, "PIANO DELIVERY", -47, 14, 216, 17.5, "974632", 12)
+        for x in (-77,178):
+            _line(c,[(x,23),(x+21,23)],"df803d",2.6)
+
+
+def _marker(c, x, y, rear=False):
+    _box(c,x-6,y-2.6,12,5.2,2.3,"753e38","883d2c",.65)
+    _box(c,x-4.8,y-1.9,9.6,3.65,1.7,"f85c41" if rear else "ffb537")
+    _line(c,[(x-3,y-.8),(x+2.7,y-.8)],"ffe6a3",.85)
+
+
+def _bolt(c, x, y, r=.85):
+    _oval(c,x,y,r,r,"817984")
+- Head = glossy black ball (#1b1820 centre → darker edge), thin grey ring outline, oval specular highlight top side.
+  slight horizontal shading; every shape outlined in a darker tone of its own colour (~.0045 H).
+- Jump/fall/land and prop-drop timings: MOTION_STUDY §6–7.
+## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+- Bright, clean flat vector with soft gradients and 10–20 props per master set; 4–6 master sets per film, each shot
+  from 3–6 angles with day/night/season variants. Thin darker-tone outlines on furniture too.
+- Speech bubble (`ifnlib.bubble`): white rounded box, 2.5 px dark outline, tail to the mouth, Nunito Heavy ~30–36 px,
+  cached image; `MARKS[name]` = floor_y, stand spots, seats (+ seat_floors), table/counter tops, hand props, door;
+- Props must not overlap people (helicopters land away from the crowd, draw vehicles before characters).
+## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+  `assets/refs/design/sheet_*.jpg`. Never draw a car as one blob path with circles on it.
+- **Background props vs heads:** check that no background object (vase, lamp, shelf, sign) sits exactly behind a
+  character's head or neck — it reads as a hat/pom-pom or a stick through the head. Move the prop.
+  (it crosses the face). Wires/props attached to the head are drawn BEFORE the character.
+  `< /dev/null`. Thumbnail text: outline with 4 hard text-shadows, not WebkitTextStroke (inner-stroke artefacts).
+- Checklist per tile: hands actually touch what they hold/lean on; props attached to something (no plate floating
+/bin/bash: line 1: python: command not found
+
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && python3 -c 'import cairo'; ls review | head; mkdir -p nature; ls ../ | grep venv" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+01_truckvars.done
+01_truckvars.py
+01_truckvars_a.png
+01_truckvars_b.png
+01_truckvars_c.png
+01_truckvars_report.txt
+02_cars.done
+02_cars.py
+02_cars_a.png
+02_cars_b.png
+
+codex
+The shared helpers are already in place. I’ll use them for four sheets covering trees, low plants and rocks, clouds, and the fence and picnic table. That leaves room to inspect the smaller details at full size.
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat > nature/_forms.py <<'PY'
+\"\"\"Local drawing space in centimetres, with the baseline at zero.\"\"\"
+from contextlib import contextmanager
+import cairo
+from ..core import _save, _shape, _grad, _path, _line
+
+@contextmanager
+def frame(c,x,y,ppm,facing):
+    with _save(c):
+        c.translate(x,y)
+        c.scale(facing*ppm/100,ppm/100)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        yield
+
+def leaf(c,x,y,dx,dy,w,light,dark):
+    # Normal to the midrib
+    k=w/(dx*dx+dy*dy)**.5
+    def p(t,s):
+        return x+t*dx-s*dy*k,y+t*dy+s*dx*k
+    _shape(c,[(x,y),(*p(.18,1),*p(.72,.68),*p(1,0)),
+              (*p(.66,-.73),*p(.23,-1),x,y)],light,dark,w*.07)
+    _shape(c,[(x,y),(*p(.18,1),*p(.72,.68),*p(1,0)),p(.39,.12)],dark)
+
+def crown(c,x,y,w,h,palette):
+    \"\"\"Layered sprays, bounded by x +/- w/2 and y-h .. y.\"\"\"
+    with _save(c):
+        c.translate(x,y)
+        c.scale(w/100,h/80)
+        hi,light,mid,low,edge=palette
+        rim=[(-38,-10),(-52,-13,-54,-36,-41,-41),
+             (-42,-52,-35,-60,-25,-59),(-20,-78,4,-88,17,-72),
+             (31,-75,40,-61,38,-50),(50,-47,54,-29,46,-22),
+             (47,-11,35,-4,25,-6),(18,2,5,2,-2,-2),
+             (-12,2,-20,0,-24,-4),(-30,-3,-36,-5,-38,-10)]
+        _shape(c,rim,_grad(-78,0,light,mid),edge,.57)
+        with _save(c):
+            _path(c,rim)
+            c.clip()
+            _shape(c,[(-52,-32),(-49,-22,-40,-18,-33,-21),
+                (-29,-12,-18,-11,-12,-15),(-4,-9,7,-12,10,-20),
+                (22,-17,30,-25,30,-33),(39,-33,44,-43,39,-54),
+                (54,-54),(55,4),(-55,4)],low)
+            _shape(c,[(-42,-39),(-39,-53,-31,-57,-23,-56),
+                (-17,-75,4,-85,17,-70),(25,-73,32,-67,33,-61),
+                (25,-66,17,-63,14,-59),(2,-65,-12,-58,-15,-50),
+                (-26,-53,-36,-47,-42,-39)],hi)
+        for a,b,d,col in [(-27,-39,1,hi),(2,-48,-1,hi),(17,-28,1,light),
+                           (-18,-23,-1,light),(33,-19,-1,mid)]:
+            leaf(c,a,b,6*d,-5,2.2,col,col)
+            leaf(c,a-d,b,-3*d,-4,1.6,col,col)
+        _line(c,[(-9,-33),(-6,-38,-1,-40,4,-38),(6,-41,10,-42,13,-41)],low,.68)
+
+green=('c4e77b','a4d75e','69b953','469557','397e49')
+deep=('9bd86c','74c863','43a361','36835a','307550')
+PY
+cat > nature/tree.py <<'PY'
+from ..core import _save, _grad, _shape, _line, _oval, _path
+from ._forms import frame, crown, green, deep
+
+sizes={'round':(4.4,5.2),'pine':(3.6,6.2),'palm':(4.35,5.7)}
+meta=dict(name='tree',size_m=sizes['round'],sizes_m=sizes,views=('side',),
+          contacts={'roots':(0,0)},animatable={'kind':tuple(sizes)})
+
+def _round(c):
+    crown(c,0,-179,368,255,deep)
+    wood='754736'
+    bark=[(-50,-1),(-16,-15,-18,-65,-21,-128),
+          (-22,-166,-96,-173,-111,-259),(-99,-262),
+          (-84,-207,-53,-204,-46,-202),(-55,-234),(-48,-240),
+          (-32,-199,-29,-198,-14,-190),(-4,-230,-19,-290,-31,-324),
+          (-5,-328),(11,-286,11,-244,13,-220),
+          (42,-231,71,-273,79,-316),(93,-303),
+          (85,-261,63,-229,45,-211),(99,-230,118,-250,134,-284),
+          (150,-274),(110,-184,26,-211,19,-153),
+          (14,-89,8,-24,51,-1),(18,-1),(4,-9),(-8,-1)]
+    _shape(c,bark,_grad(-260,0,'976047','ca8951'),wood,1.8)
+    with _save(c):
+        _path(c,bark)
+        c.clip()
+        _shape(c,[(-155,-350),(160,-350),(156,-185),(8,-174),
+                  (-4,-115,-8,-25,16,1),(70,5),(26,-163),
+                  (-24,-146),(-140,-211)],'8b533d')
+        _shape(c,[(1,-177),(-2,-95,-1,-21,-17,1),(60,1),(37,-188)],'945739')
+        _line(c,[(-16,-149),(-10,-92,-13,-33,-27,-10)],'edb16e',4)
+    _oval(c,-6,-83,5,11,'a0603f','894e35',1)
+    _oval(c,-6,-83,2,6,'754836')
+    _line(c,[(8,-132),(5,-108,4,-83,7,-66)],wood,1.6)
+    for x,y,w,h,p in [(-108,-223,223,189,deep),(99,-228,243,198,deep),
+                      (-14,-320,287,200,green),(-118,-258,194,155,green),
+                      (119,-267,173,147,green),(13,-245,224,164,green)]:
+        crown(c,x,y,w,h,p)
+
+def _pine(c):
+    _shape(c,[(-31,-1),(-13,-12,-15,-54,-11,-171),(13,-171),
+              (14,-60,10,-16,30,-1)],_grad(-110,0,'754737','bf7c47'),'764837',1.8)
+    _shape(c,[(0,-119),(13,-119),(11,-18),(27,-2),(4,-2)],'85523d')
+    _line(c,[(-9,-63),(-10,-24)],'df9c60',2.5)
+    for i,(y,w,h) in enumerate([(-71,180,254),(-170,153,233),(-267,129,217),
+                                 (-358,101,183),(-439,72,180)]):
+        with _save(c):
+            c.translate(0,y)
+            c.scale(w/100,h/140)
+            rim=[(0,-140),(-9,-111,-46,-66,-65,-56),(-54,-57),
+                 (-62,-39,-86,-24,-100,-18),(-80,-13,-65,-14,-50,-20),
+                 (-53,-14),(-46,-14,-37,-16,-32,-19),(-38,-9),
+                 (-22,-9,-9,-14,-5,-18),(-9,-8),(1,0),
+                 (17,-3,27,-12,33,-19),(31,-12),(50,-12,61,-14,64,-18),
+                 (60,-12),(76,-11,88,-13,100,-19),
+                 (77,-31,65,-49,60,-58),(69,-55),(42,-76,17,-103,0,-140)]
+            _shape(c,rim,_grad(-110,-6,'81c883' if i<4 else '99d680','328967'),'296950',1.25)
+            with _save(c):
+                _path(c,rim)
+                c.clip()
+                _shape(c,[(-101,-22),(-77,-20,-52,-39,-41,-49),(-46,-39),
+                      (-27,-44,-16,-55,-9,-66),(-12,-51),(4,-55,12,-69,15,-81),
+                      (30,-71,44,-64,55,-67),(102,-50),(102,1),(-102,1)],'247456')
+                _shape(c,[(-78,-49),(-25,-70),(-32,-60),(-3,-76),(3,-102),
+                          (25,-94),(-6,-147)],'b7e58265')
+            for a,b in [(-59,-33),(-21,-78),(19,-42),(49,-32)]:
+                d=1 if a>0 else -1
+                _line(c,[(a,b),(a+8*d,b-7)],'a4dac180',1.6)
+
+def _palm(c):
+    trunk=[(-37,-1),(8,-130,24,-308,-16,-447),(9,-450),
+           (58,-297,43,-155,28,-1)]
+    _shape(c,trunk,_grad(-430,0,'b17348','dfa96b'),'8f583c',1.9)
+    with _save(c):
+        _path(c,trunk)
+        c.clip()
+        _shape(c,[(0,-450),(37,-279,26,-148,3,0),(62,0),(62,-450)],'ae7048')
+        for j in range(14):
+            y=-16-j*30
+            _line(c,[(-40,y-8),(2,y+2,20,y+6,54,y-7)],'925b41',3)
+            _line(c,[(-40,y-4),(2,y+6,20,y+10,54,y-3)],'f5c789',2)
+    for d,w,h,angle,p in [(-1,177,96,-.56,green),(1,166,98,-.48,green),
+                           (-1,218,76,.16,deep),(1,218,83,.07,deep),
+                           (-1,185,83,.78,green),(1,170,83,.91,deep)]:
+        with _save(c):
+            c.translate(0,-441)
+            c.scale(d,1)
+            c.rotate(angle)
+            c.scale(w/200,h/80)
+            hi,light,mid,low,edge=p
+            _shape(c,[(0,0),(34,-97,164,-91,200,13),
+                (177,-3),(156,-16),(140,-36),(147,-15),(119,-21),
+                (107,-43),(110,-21),(88,-20),(79,-40),(80,-18),
+                (46,-10),(50,-29),(39,-8)],_grad(-67,0,light,mid),edge,1.6)
+            _shape(c,[(1,0),(68,-69,143,-53,199,12),
+                (173,-18,135,-77,48,-38),(17,-23)],low)
+            _line(c,[(2,-1),(48,-53,135,-64,192,3)],hi,2)
+    for x,y in [(-19,-427),(17,-429),(0,-412)]:
+        _oval(c,x,y,15,18,_grad(y-16,y+14,'be894c','885636'),'754735',1.6)
+        _oval(c,x-5,y-8,4,3,'e4b773')
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with frame(c,x,ground_y,px_per_m,facing):
+        {'round':_round,'pine':_pine,'palm':_palm}[(state or {}).get('kind','round')](c)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+The three tree variants are drawn. I’ll check the branch joins, palm fronds and root contact in the rendered sheet, then measure the painted bounds against each size declaration.
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat > nature/bush.py <<'PY'
+from ._forms import frame,crown,green,deep,leaf
+
+meta=dict(name='bush',size_m=(1.8,.94),contacts={'roots':(0,0)},animatable={},views=('side',))
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with frame(c,x,ground_y,px_per_m,facing):
+        for a,b,w,h,p in [(0,0,144,65,deep),(-46,-6,89,62,green),
+                        (42,-4,97,71,deep),(0,-22,110,73,green),
+                        (-21,-1,87,50,deep),(51,-2,73,45,green)]:
+            crown(c,a,b,w,h,p)
+        for a,d in [(-56,-1),(8,1),(25,-1),(62,1)]:
+            leaf(c,a,-.3,d*12,-9,4,'9bce60','53964c')
+            leaf(c,a,-.3,-d*6,-14,3,'b5da67','629f4d')
+PY
+cat > nature/grass_patch.py <<'PY'
+from ..core import _save,_shape,_grad
+from ._forms import frame
+
+meta=dict(name='grass_patch',size_m=(1.24,.27),contacts={'roots':(0,0)},animatable={},views=('side',))
+
+def tuft(c,x,y,w,h,d,light,dark):
+    with _save(c):
+        c.translate(x,y)
+        c.scale(d*w/40,h/28)
+        _shape(c,[(-12,-.12),(-13,-7,-16,-10,-20,-12),(-15,-12,-10,-8,-8,-6),
+              (-10,-15,-14,-20,-18,-22),(-10,-21,-5,-14,-3,-10),
+              (-4,-17,-2,-24,2,-28),(0,-19,2,-17,3,-10),
+              (5,-16,11,-21,16,-22),(10,-16,8,-11,8,-6),
+              (12,-10,16,-11,20,-11),(14,-8,13,-5,11,-.12)],
+              _grad(-25,0,light,dark),dark,.24)
+        _shape(c,[(-7,-.3),(-12,-8),(-4,-3),(-4,-10),(1,-4),(8,-12),(5,-4),(11,-7),(8,-.3)],dark)
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with frame(c,x,ground_y,px_per_m,facing):
+        for a,w,h,d in [(-42,40,17,1),(-23,36,27,-1),(4,39,20,1),(33,40,24,-1),(47,30,12,1)]:
+            tuft(c,a,0,w,h,d,'9ccc57','488d49')
+        for a,w,h,d in [(-39,28,10,-1),(-14,31,15,1),(16,35,13,-1),(38,26,10,1)]:
+            tuft(c,a,0,w,h,d,'d6e774','80b847')
+PY
+cat > nature/flowers.py <<'PY'
+from math import tau
+from ..core import _save,_line,_oval,_grad,_shape
+from ._forms import frame,leaf
+from .grass_patch import tuft
+
+meta=dict(name='flowers',size_m=(1.6,.51),contacts={'roots':(0,0)},animatable={},views=('side',))
+
+def bloom(c,x,y,r,tilt,tone):
+    pale,base,edge=[('fffdf4','fff1d5','d6ad74'),('ffb89a','fa7561','cc514b'),
+                    ('fff39a','ffbd42','e08a34')][tone]
+    with _save(c):
+        c.translate(x,y)
+        c.rotate(tilt)
+        c.scale(r,r*.91)
+        for j in range(8):
+            c.rotate(tau/8)
+            _oval(c,0,-.59,.245,.43,_grad(-1,-.22,pale,base),edge,.029)
+            _line(c,[(0,-.33),(0,-.57)],edge+'85',.04)
+        _oval(c,0,0,.37,.36,_grad(-.35,.28,'ffdc5a','ed8b29'),'c67129',.038)
+        _oval(c,-.09,-.12,.14,.07,'ffef8a')
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with frame(c,x,ground_y,px_per_m,facing):
+        for i in range(7):
+            tuft(c,i*21-63,0,34,19+4*(i%3),(-1)**i,'83bf54','398455')
+        for i,(a,h,r,t) in enumerate([(-65,25,6,2),(-47,37,8,1),(-31,29,7,0),
+                 (-12,43,8.5,0),(10,32,7,2),(31,39,8,1),(52,32,7,0),
+                 (68,22,5,2),(-54,17,5,0),(-17,21,6,2),(17,18,6,1),(45,15,5,1)]):
+            d=(-1)**i
+            stem=[(a+4*d,-1),(a+2*d,-h*.35,a+6*d,-h*.76,a,-h)]
+            _line(c,stem,'42814b',1.5)
+            _line(c,stem,'91bd55',.68)
+            for q in [-1,1]:
+                leaf(c,a+3.5*d,-h*(.37+.09*q),q*r*1.45,-r,3.7,'96cd5b','519f51')
+            bloom(c,a,-h,r,d*.28,t)
+        for i in range(8):
+            tuft(c,i*19-66,0,26,9+3*(i%3),(-1)**i,'c5e96f','70ac4d')
+PY
+cat > nature/rocks.py <<'PY'
+from ..core import _save,_grad,_shape,_line
+from ._forms import frame
+
+meta=dict(name='rocks',size_m=(1.65,.66),contacts={'base':(0,0),'top':(-.17,.66)},animatable={},views=('side',))
+
+def stone(c,x,w,h,d,p):
+    with _save(c):
+        c.translate(x,0)
+        c.scale(d*w/100,h/65)
+        rim,light,mid,dark,edge=p
+        _shape(c,[(-50,-8),(-44,-35),(-24,-58),(-20,-62),(-1,-65),(26,-59),
+            (43,-41),(50,-14),(47,-5),(35,-.4),(-37,-.4),(-48,-3)],
+            _grad(-57,0,light,mid),edge,.54)
+        _shape(c,[(-49.5,-8),(-43.7,-35),(-23,-43),(-28,-19),(-37,-.7),(-48,-3)],mid)
+        _shape(c,[(-43.6,-35),(-24,-58),(-20,-61.6),(-1,-64.6),(26,-58.7),
+            (36,-48),(11,-43),(-12,-46)],rim)
+        _shape(c,[(11,-43),(36,-48),(42.7,-41),(49.7,-14),(46.7,-5),
+                  (35,-.7),(-37,-.7),(-21,-9),(4,-10),(20,-26)],dark)
+        _shape(c,[(11,-43),(36,-48),(20,-26)],mid)
+        _line(c,[(-19,-55),(-4,-58),(7,-56)],'ffffff75',1)
+        _line(c,[(-12,-46),(-9,-39),(-13,-34),(-11,-27)],dark,.85)
+        _line(c,[(-9,-39),(-4,-38)],dark,.65)
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    warm=('ece0cf','d5c5b4','b4a398','968781','897975')
+    cool=('d8d9da','bec3c7','979ca4','747886','656978')
+    with frame(c,x,ground_y,px_per_m,facing):
+        stone(c,-17,108,66,1,cool)
+        stone(c,42,68,40,-1,warm)
+        stone(c,-63,39,23,1,warm)
+        stone(c,8,41,19,1,cool)
+        stone(c,69,27,12,1,cool)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat > nature/clouds.py <<'PY'
+\"\"\"Place ground_y at cloud base altitude. Sizes describe distant scenery.\"\"\"
+from ..core import _save,_shape,_grad,_path,_line
+from ._forms import frame
+
+sizes={'puff':(100,43),'bank':(100,25),'wisp':(100,15)}
+meta=dict(name='clouds',size_m=sizes['puff'],sizes_m=sizes,anchor='base centre',
+          contacts={'base':(0,0)},animatable={'shape':tuple(sizes)},views=('side',))
+profiles={
+'puff':[(-50,-8),(-49,-15,-44,-18,-38,-17),(-38,-27,-30,-33,-21,-31),
+        (-16,-48,10,-47,14,-31),(25,-34,33,-25,32,-18),
+        (41,-20,50,-14,50,-7),(50,-1,41,0,30,0),(-36,0),(-47,0,-50,-3,-50,-8)],
+'bank':[(-50,-3),(-49,-8,-42,-9,-37,-8),(-34,-15,-26,-17,-21,-14),
+        (-18,-21,-9,-22,-5,-19),(3,-30,21,-25,22,-14),
+        (29,-17,35,-12,35,-8),(42,-9,49,-7,50,-3),(49,0,32,0,17,0),
+        (-34,0),(-42,0,-50,-1,-50,-3)],
+'wisp':[(-50,-1),(-45,-4,-39,-3,-34,-5),(-31,-9,-22,-11,-16,-10),
+        (-7,-17,6,-16,11,-10),(22,-12,26,-6,32,-5),(36,-4,46,-4,50,-1),
+        (36,0,21,0,1,0),(-22,0,-40,0,-50,-1)]}
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    key=(state or {}).get('shape','puff')
+    h=sizes[key][1]
+    with frame(c,x,ground_y,px_per_m,facing):
+        c.scale(100,100)
+        rim=profiles[key]
+        _shape(c,rim,_grad(-h*.7,0,'fffef9','e4eff6'),'9cbaca',.21)
+        _path(c,rim)
+        c.clip()
+        c.scale(1,h/40)
+        _shape(c,[(-52,-11),(-48,-4,-39,-5,-33,-7),(-26,-4,-17,-6,-14,-10),
+                (-8,-6,4,-8,8,-14),(16,-10,25,-14,26,-21),
+                (35,-17,39,-20,42,-28),(54,-20),(54,1),(-52,1)],'cddfec')
+        _shape(c,[(-25,-14),(-23,-23,-13,-26,-8,-23),(-4,-32,8,-34,14,-26),
+               (5,-31,-3,-25,-5,-19),(-12,-23,-20,-20,-25,-14)],'ffffff')
+PY
+cat > nature/fence.py <<'PY'
+\"\"\"Continuous run, length in metres including both end posts.\"\"\"
+from math import ceil
+from ..core import _save,_grad,_shape,_box,_line,_oval
+from ._forms import frame
+
+def dimensions(length=3.2):
+    if length<.35:
+        raise ValueError('Two posts and a picket require at least 0.35 m')
+    n=ceil((length-.1)/1.65)
+    posts=tuple(((length-.1)*(j/n-.5),0) for j in range(n+1))
+    return (length,1.16),{'posts':posts}
+
+size,contacts=dimensions()
+meta=dict(name='fence',size_m=size,contacts=contacts,views=('side',),
+          animatable={'length':'metres >= 0.35'})
+edge='975936'
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    length=(state or {}).get('length',3.2)
+    posts=[100*a for a,_ in dimensions(length)[1]['posts']]
+    with frame(c,x,ground_y,px_per_m,facing):
+        for y in (-87,-32):
+            _box(c,posts[0],y,posts[-1]*2,10,.4,_grad(y,y+10,'c38550','a1603d'),edge,.43)
+            _line(c,[(posts[0],y+.7),(posts[-1],y+.7)],'f2bb79',.8)
+        for left,right in zip(posts,posts[1:]):
+            gap=right-left-10
+            n=max(1,round(gap/14))
+            pitch=gap/n
+            for j in range(n):
+                with _save(c):
+                    c.translate(left+5+pitch*(j+.5),0)
+                    c.scale(min(1,pitch/13),1)
+                    _shape(c,[(-5,-4),(-5,-98),(0,-105),(5,-98),(5,-4)],
+                           _grad(-102,-4,'f8cd87','db9154'),edge,.42)
+                    _shape(c,[(0,-104.6),(4.8,-98),(4.8,-4.2),(3.3,-4.2),(3.3,-97)],'bd7749')
+                    _line(c,[(-4,-6),(-4,-97),(-.4,-102.5)],'ffe3aa',.67)
+                    a=-50-(j*11)%21
+                    _line(c,[(-2,a-10),(-2,a-6,-3,a+4,-2,a+11)],'c77d4777',.43)
+                    if j%3==1:
+                        _oval(c,.35,a,1,2.4,'c5854e')
+                        _oval(c,.35,a,.42,1.4,'a96840')
+                    for y in (-82,-27):
+                        _oval(c,0,y,.91,.91,'877568','945635',.23)
+                        _oval(c,-.18,y-.27,.47,.34,'eee2cc')
+        for a in posts:
+            _box(c,a-5,-109,10,108.8,.25,_grad(-109,0,'eab273','c67846'),edge,.46)
+            _box(c,a+2.4,-109,2.35,108.7,0,'b96c40')
+            _line(c,[(a-4,-105),(a-4,-2)],'ffce87',.75)
+            _box(c,a-5,-109,10,3,0,'9f5936')
+            _box(c,a-6,-111,12,3,.5,'dd9154',edge,.46)
+            _shape(c,[(a-6,-111),(a,-115.8),(a+6,-111)],'ffd598',edge,.45)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+The fence now takes a length in metres and recalculates the post positions and picket spacing. I’ll show two lengths on the sheet. For the picnic table, I’ll use a slight angle so both attached benches and all four legs are visible.
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat > nature/picnic_table.py <<'PY'
+\"\"\"End elevation with receding planks. Anchor between near feet.\"\"\"
+from ..core import _shape,_line,_grad,_oval,_save
+from ._forms import frame
+
+meta=dict(name='picnic_table',size_m=(1.68,.76),depth_m=1.83,views=('side',),
+          contacts={'feet':((-.465,0),(.465,0)), 'seat_left':(-.70,.46),
+                    'seat_right':(.70,.46),'table_top':(0,.76)},
+          seat_height=.46,table_top=.76,animatable={})
+edge='874931'
+
+def bolt(c,x,y):
+    _oval(c,x,y,1.5,1.5,'81432e')
+    _oval(c,x,y-.2,1.22,1.22,_grad(y-1,y+1,'e9e8dc','797a81'),'625a59',.22)
+    _line(c,[(x-.49,y-.2),(x+.34,y-.67)],'736968',.28)
+
+def beam(c,x,y,w,h):
+    _shape(c,[(x,y),(x+w,y),(x+w,y+h),(x,y+h)],
+           _grad(y,y+h,'ca7846','a85737'),edge,.38)
+    _line(c,[(x+1,y+h-1),(x+w-1,y+h-1)],'de8950',.42)
+
+def trestle(c,near):
+    for d in (-1,1):
+        a,b=46.5*d,21*d
+        _shape(c,[(a+5,-.2),(a+6.6,-.9),(b+6.6,-72),(b+5,-71)],'86432f',edge,.37)
+        _shape(c,[(a-5,-.2),(a+5,-.2),(b+5,-72),(b-5,-72)],
+               _grad(-71,0,'a95735','e09658' if near else 'bc6b43'),edge,.4)
+        _line(c,[(a-4,-2),(b-4,-70)],'f6b673',.55)
+        _line(c,[(a+2,-5),(a+2-8*d,-27)],'af6137',.48)
+    beam(c,-31,-72,62,8)
+    _shape(c,[(-81,-42),(81,-42),(74,-33),(-74,-33)],
+           _grad(-42,-33,'bb613d','d88951'),edge,.4)
+    _line(c,[(-78,-40),(78,-40)],'975033',1.2)
+    _line(c,[(-73,-34),(73,-34)],'eda262',.55)
+    for d in (-1,1):
+        for a,b in [(21,-68),(32,-39),(36,-35.7)]:
+            bolt(c,d*a,b)
+
+def board(c,x,y,w,i):
+    dx,dy=44,-18
+    _shape(c,[(x+w,y),(x+w+dx,y+dy),(x+w+dx,y+dy+4),(x+w,y+4)],
+           _grad(y+dy,y+4,'b5643a','9d5033'),edge,.37)
+    _shape(c,[(x,y),(x+dx,y+dy),(x+w+dx,y+dy),(x+w,y)],
+           _grad(y+dy,y,'e59859' if i%2 else 'eda566','ffd18a'),edge,.41)
+    _line(c,[(x+1.4,y-.24),(x+dx+.5,y+dy+.25)],'ffe1a1',.55)
+    _shape(c,[(x,y),(x+w,y),(x+w,y+3.9),(x,y+3.9)],'da8248',edge,.4)
+    _line(c,[(x+.5,y+.56),(x+w-.5,y+.56)],'ffc071',.51)
+    for t in (.09,.91):
+        _oval(c,x+w*.5+t*dx,y+t*dy,.87,.43,'78635a')
+    _line(c,[(x+13,y-4),(x+23,y-8,x+25,y-7.6,x+31,y-11)],'bf723e88',.39)
+
+def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+    with frame(c,x,ground_y,px_per_m,facing):
+        with _save(c):
+            c.translate(36,-14.73)
+            trestle(c,False)
+        # Long stretcher and diagonal knee braces
+        _shape(c,[(0,-40),(36,-54.73),(36,-48),(0,-33)],'985138',edge,.4)
+        for a,b in [(0,18),(36,18)]:
+            _shape(c,[(a-3,-39-a*.409),(a+3,-39-a*.409),
+                      (b+3,-72-b*.409),(b-3,-72-b*.409)],'bd7046',edge,.4)
+        trestle(c,True)
+        c.translate(-4,1.64)
+        for i,a in enumerate((-84,-69.7,56,70.3)):
+            board(c,a,-46,13.7,i)
+        for i in range(5):
+            board(c,-37+14.9*i,-76,14.4,i)
+PY
+cat > review/11_nature.py <<'PY'
+\"\"\"Run from the workspace root with python3 -B -m longform25.assetlib.review... (see report).\"\"\"
+from pathlib import Path
+import cairo
+from longform25.assetlib.core import _box,_grad,_line
+from longform25.assetlib.review import _silhouette
+from longform25.assetlib.nature import tree,bush,flowers,grass_patch,rocks,fence,picnic_table,clouds
+
+def sheet():
+    global surface,c
+    surface=cairo.ImageSurface(cairo.FORMAT_RGB24,1920,1080)
+    c=cairo.Context(surface)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    _box(c,0,0,1920,1080,0,'fffaf2')
+
+def floor(top,base,end):
+    _box(c,0,top,1920,base-top-24,0,_grad(top,base,'c7dce4','f8f5e9'))
+    _box(c,0,base-24,1920,end-base+24,0,_grad(base-24,end,'d6cabe','eee6da'))
+    _line(c,[(0,base-24),(1920,base-24)],'bdb3ad',1.4)
+
+def people(x,y,s):
+    _silhouette(c,x,y,1.45*s,True)
+    _silhouette(c,x+.76*s,y,1.75*s,False)
+
+def save(letter):
+    surface.write_to_png(str(Path(__file__).with_name('11_nature_'+letter+'.png')))
+
+sheet()
+floor(0,744,774)
+floor(781,1057,1080)
+for x,k,s in [(328,'round',136),(970,'pine',113),(1570,'palm',121)]:
+    tree.draw(c,x,744,s,state={'kind':k})
+    people(x+94,744,s*.86 if False else s)
+    tree.draw(c,x,1057,43,-1,{'kind':k})
+    people(x+122,1057,43)
+save('a')
+
+sheet()
+for top,y,end in [(0,488,535),(542,1029,1080)]:
+    floor(top,y,end)
+bush.draw(c,465,488,466)
+rocks.draw(c,1430,488,508)
+flowers.draw(c,465,1029,535)
+grass_patch.draw(c,1430,1029,685)
+save('b')
+
+sheet()
+for i,k in enumerate(clouds.sizes):
+    top=i*362
+    _box(c,0,top,1920,356,0,_grad(top,top+356,'8ebbd5','c5e2ed'))
+    for x,d in [(478,1),(1442,-1)]:
+        clouds.draw(c,x,top+177+clouds.sizes[k][1]*3.8,7.6,d,{'shape':k})
+save('c')
+
+sheet()
+floor(0,485,532)
+floor(540,1028,1080)
+for y,d in [(485,1),(1028,-1)]:
+    fence.draw(c,463,y,248,d,{'length':3.4 if d==1 else 2.65})
+    people(1014,y,246)
+    picnic_table.draw(c,1552-d*53,y,303,d)
+save('d')
+PY
+PYTHONPATH=../.. python3 review/11_nature.py" in /home/rasul/Desktop/Animations
+ succeeded in 463ms:
+codex
+The first sheets showed two scale issues. The silhouettes overlapped the pine and picnic table, and the table used a different scale from the people beside it. I’ll give the table and fence separate rows, move the people clear of the trees, and lower the floor boundary behind the table so the rear feet sit on the floor.
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && python3 - <<'PY'
+p='review/11_nature.py'
+s=open(p).read().replace('Run from the workspace root with python3 -B -m longform25.assetlib.review... (see report).','From assetlib run PYTHONPATH=../.. python3 -B review/11_nature.py.').replace('def floor(top,base,end):','def floor(top,base,end,depth=24):').replace('base-24','base-depth').replace('base-top-24','base-top-depth').replace('970,','894,').replace('people(x+94,744,s*.86 if False else s)','people(x+(254 if k==\"pine\" else 130),744,s)')
+s=s[:s.index('floor(0,485')]+'''floor(0,592,642,72)
+floor(649,1047,1080)
+people(841,592,318)
+people(939,1047,212)
+for d in (1,-1):
+    picnic_table.draw(c,960-d*654,592,318,d)
+    fence.draw(c,960-d*550,1047,212,d,{'length':3.4 if d==1 else 3.1})
+save('d')
+'''
+open(p,'w').write(s)
+p='nature/tree.py'
+s=open(p).read().replace('4.35,5.7','4.31,5.58').replace(\"(-101,-22),(-77,-20,-52,-39,-41,-49),(-46,-39),\",\"(-101,-15),(-77,-14,-52,-24,-41,-34),(-46,-25),\").replace('(-27,-44,-16,-55,-9,-66),(-12,-51),(4,-55,12,-69,15,-81)','(-27,-31,-16,-33,-9,-41),(-12,-29),(4,-33,12,-42,15,-51)').replace('(30,-71,44,-64,55,-67)','(30,-44,44,-38,55,-45)').replace(\"'247456'\",\"'236c52'\").replace('(-59,-33),(-21,-78),(19,-42),(49,-32)','(-59,-33),(-21,-78),(19,-42),(49,-32)').replace('a+8*d,b-7','a-8*d,b-7')
+open(p,'w').write(s)
+p='nature/rocks.py'
+s=open(p).read().replace('        _line(c,[(-12','        if w < 65:\\n            return\\n        _line(c,[(-12')
+open(p,'w').write(s)
+PY
+PYTHONPATH=../.. python3 review/11_nature.py
+PYTHONPATH=../.. python3 - <<'PY'
+import cairo
+from longform25.assetlib.nature import tree,bush,flowers,grass_patch,rocks,fence,picnic_table,clouds
+for m in (tree,bush,flowers,grass_patch,rocks,fence,picnic_table,clouds):
+ for key,sz in m.meta.get('sizes_m',{None:m.meta['size_m']}).items():
+    for d in (1,-1):
+        s=cairo.ImageSurface(cairo.FORMAT_A8,1800,1200)
+        c=cairo.Context(s)
+        p=1000/max(sz)
+        m.draw(c,900,1100,p,d,{'shape':key,'kind':key})
+        assert c.get_matrix()==cairo.Matrix()
+        data=bytes(s.get_data())
+        left,top,w,h=map(int,cairo.Region(cairo.RectangleInt(0,0,1800,1200)).get_extents().__reduce__()[1]) if False else (0,0,0,0)
+        rows=[data[j:j+1800] for j in range(0,len(data),1800) if data[j:j+1800].strip(b'\\0')]
+        w=1800-min(1800-len(a.lstrip(b'\\0')) for a in rows)-min(1800-len(a.rstrip(b'\\0')) for a in rows)
+        if d==1: print(key or m.meta['name'],sz,round(w/p,3),round(len(rows)/p,3),'ground offset px', (len(data.rstrip(b'\\0'))-1)//1800-1099)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 1114ms:
+round (4.4, 5.2) 4.42 5.21 ground offset px 0
+pine (3.6, 6.2) 3.633 6.2 ground offset px 0
+palm (4.31, 5.58) 4.319 5.669 ground offset px 0
+bush (1.8, 0.94) 1.816 0.963 ground offset px 5
+flowers (1.6, 0.51) 1.603 0.509 ground offset px 0
+grass_patch (1.24, 0.27) 1.242 0.272 ground offset px 0
+rocks (1.65, 0.66) 1.653 0.663 ground offset px 0
+fence (3.2, 1.16) 3.226 1.165 ground offset px 1
+picnic_table (1.68, 0.76) 2.127 0.926 ground offset px 0
+puff (100, 43) 100.4 43.7 ground offset px 2
+bank (100, 25) 100.4 25.5 ground offset px 2
+wisp (100, 15) 100.4 15.2 ground offset px 2
+
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && sed -i \"s/4.31,5.58/4.31,5.67/\" nature/tree.py
+sed -i 's/(1.8,.94)/(1.81,.96)/;s/(0,0,144/(0,-1,144/' nature/bush.py
+sed -i 's/(length-.1)/(length-.12)/g;s/10,108.8/10,108.75/' nature/fence.py
+sed -i 's/depth_m=1.83/projected_size_m=(2.12,.924),depth_m=1.83/' nature/picnic_table.py
+PYTHONPATH=../.. python3 review/11_nature.py" in /home/rasul/Desktop/Animations
+ succeeded in 540ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && sed -i 's/end-base+24/end-base+depth/;s/people(939/people(899/' review/11_nature.py
+PYTHONPATH=../.. python3 review/11_nature.py
+PYTHONPATH=../.. python3 - <<'PY'
+import cairo,glob
+from longform25.assetlib.nature import tree,bush,flowers,grass_patch,rocks,fence,picnic_table,clouds
+n=0
+for m in (tree,bush,flowers,grass_patch,rocks,fence,picnic_table,clouds):
+ states=[{}]+[{k:v} for k,vs in m.meta['animatable'].items() for v in ((.35,1,3.1,3.4,8) if k=='length' else vs)]
+ for state in states:
+    for d in (1,-1):
+        s=cairo.ImageSurface(cairo.FORMAT_A8,1800,1200)
+        c=cairo.Context(s)
+        sz=m.meta.get('sizes_m',{}).get(next(iter(state.values()),None),m.meta.get('projected_size_m',m.meta['size_m']))
+        if m==fence: sz=fence.dimensions(**state)[0]
+        p=1000/max(sz)
+        m.draw(c,900,1100,p,d,state)
+        assert c.get_matrix()==cairo.Matrix()
+        data=bytes(s.get_data())
+        rows=[data[j:j+1800] for j in range(0,len(data),1800) if data[j:j+1800].strip(b'\\0')]
+        w=1800-min(1800-len(a.lstrip(b'\\0')) for a in rows)-min(1800-len(a.rstrip(b'\\0')) for a in rows)
+        offset=(len(data.rstrip(b'\\0'))-1)//1800-1099
+        assert abs(offset)<=2 and abs(w-p*sz[0])<15 and abs(len(rows)-p*sz[1])<15,(m,state,w,len(rows),offset)
+        n+=1
+print(n,'bounds and anchor checks passed')
+for f in glob.glob('review/11_nature_*.png'):
+ s=cairo.ImageSurface.create_from_png(f)
+ print(f,s.get_width(),s.get_height())
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 1496ms:
+38 bounds and anchor checks passed
+review/11_nature_c.png 1920 1080
+review/11_nature_d.png 1920 1080
+review/11_nature_b.png 1920 1080
+review/11_nature_a.png 1920 1080
+
+codex
+All 38 render checks passed across both facings, including five custom fence lengths. I verified that all four PNGs are 1920×1080. I’ll make a final full-size check of the revised garden and furniture sheets before writing the report.
+exec
+/bin/bash -lc "cd longform25/assetlib && export PYTHONDONTWRITEBYTECODE=1 && cat > review/11_nature_report.txt <<'TXT'
+11_nature | ready for review
+New files in nature/ and nominal width × height in metres
+tree.py   state[\"kind\"] round 4.40 × 5.20, pine 3.60 × 6.20, palm 4.31 × 5.67
+bush.py   1.81 × 0.96
+flowers.py   1.60 × 0.51
+grass_patch.py   1.24 × 0.27
+rocks.py   1.65 × 0.66
+clouds.py   state[\"shape\"] puff 100 × 43, bank 100 × 25, wisp 100 × 15
+fence.py   3.20 × 1.16 default. state[\"length\"] >= 0.35 m. dimensions(length) gives size and post contacts.
+picnic_table.py   1.68 × 0.76, length 1.83. Bench seats 0.46 high. Slightly oblique end view shows all four legs. Near feet define the baseline. Projected envelope 2.12 × 0.924.
+_forms.py   shared local transforms and foliage using existing core.py
+
+From longform25/assetlib run PYTHONPATH=../.. python3 -B review/11_nature.py
+1920 × 1080 review/11_nature_a.png trees, _b.png garden and rocks, _c.png clouds, _d.png table and fence.
+Cloud baseline is the lower edge in a distant sky layer. Garden details are enlarged individually. Trees use local scale references and share a common scale in the lower strip.
+Checked all sheets at full resolution. Adjusted silhouette clearance, floor depth, bush baseline and pine shading. Inline Python/Cairo tests passed for 38 renders covering defaults, variants and custom lengths in both directions. Checked bounds, baseline within two pixels at 1000 px longest dimension, transform restoration and PNG dimensions. No film integration test.
+TXT
+touch review/11_nature.done" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+Completed **11_nature** with eight asset modules, including three tree variants, three cloud shapes, an adjustable fence and a picnic table with attached benches.
+
+**Review sheets**
+- [Trees](longform25/assetlib/review/11_nature_a.png)
+- [Plants and rocks](longform25/assetlib/review/11_nature_b.png)
+- [Clouds](longform25/assetlib/review/11_nature_c.png)
+- [Picnic table and fence](longform25/assetlib/review/11_nature_d.png)
+
+Inspected all four sheets at full resolution. All 38 Cairo render checks passed across both facings.
+
+Ran `PYTHONPATH=../.. python3 -B review/11_nature.py` and inline bounds and anchor checks.
+
+The picnic table uses a slightly angled view to show all four legs. Film integration remains untested.
+
+[Report](longform25/assetlib/review/11_nature_report.txt) written and `11_nature.done` created.
+tokens used
+48.049
+Completed **11_nature** with eight asset modules, including three tree variants, three cloud shapes, an adjustable fence and a picnic table with attached benches.
+
+**Review sheets**
+- [Trees](longform25/assetlib/review/11_nature_a.png)
+- [Plants and rocks](longform25/assetlib/review/11_nature_b.png)
+- [Clouds](longform25/assetlib/review/11_nature_c.png)
+- [Picnic table and fence](longform25/assetlib/review/11_nature_d.png)
+
+Inspected all four sheets at full resolution. All 38 Cairo render checks passed across both facings.
+
+Ran `PYTHONPATH=../.. python3 -B review/11_nature.py` and inline bounds and anchor checks.
+
+The picnic table uses a slightly angled view to show all four legs. Film integration remains untested.
+
+[Report](longform25/assetlib/review/11_nature_report.txt) written and `11_nature.done` created.

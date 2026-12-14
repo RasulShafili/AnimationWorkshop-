@@ -1,0 +1,13 @@
+JOB 16_fixsit — FIX seated poses in assetlib/interact.py (read review/15_fixinteract_report.txt). Sheet review/13_interact_p.png (and a, b, i) are now WRONG in a new way:
+the seated characters have NO TORSO (head sits directly on the lap: "the lap masks the lower jacket"), and both arms stick straight forward together like a zombie.
+Root cause: our cartoon rig has short legs (2 x 0.162 H) and a big head, so a real 0.45 m seat is higher than the rig's knee. Proper solution:
+- Keep the rig's FULL standing torso + head above the hips when seated (torso length identical to standing; head on top of the torso, never on the lap).
+- Hips exactly on the seat line, thigh along the seat (side view: horizontal thigh), shin down to the floor. Make the seat fit the cast: when a cast member
+  sits, the furniture is drawn at seat height = that rig's shin + shoe length (add a helper seat_height_for(ch) and let sit_on scale/stretch the asset's
+  legs vertically to that height; keep everything else of the asset). A kid on an adult chair may dangle feet slightly.
+- Arms natural: hands resting on the knees/thighs (one slightly ahead of the other) or forearms on the table top when at a table; NEVER both arms straight
+  out, never both hands together low in front.
+- Reuse the proven film pattern: longform25/mayor/shlib.py sit_side() / chair_for() (seat = .2*h of the rig) — that is what our approved films used.
+- Seated head top should be ~70-75 % of the same character's standing height (keep the standing twin next to each sitter on the sheet).
+Re-render review/13_interact_a, b, i, p (and any other sheet using sit_on / lie_in_bed sitting=True), look at them at full size, report review/16_fixsit_report.txt,
+touch review/16_fixsit.done.

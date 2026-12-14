@@ -1,0 +1,25 @@
+You are building assets for our approved asset library (longform25/assetlib). Read longform25/assetlib/SPEC.md first.
+THE QUALITY BAR = the approved box truck: longform25/assetlib/vehicles/box_truck.py and its sheet
+longform25/assetlib/approved/box_truck_v1.png (look at it). Same flat-vector IFNation style: clean shapes, 2-tone cel shading
++ soft gradient, thin outline in a darker tone of each shape's own colour, NO black outlines, no noise. Detailed and REAL
+(owner: "detailed is good, but not extreme detail"): every part a real object has (handles, hinges, legs, screws where visible,
+wheels on the ground), real-world proportions in metres. NO shadow ellipse under objects.
+Shared helpers: import from longform25/assetlib/core.py (style primitives: _save,_grad,_shape,_line,_box,_oval,_word ... and
+the review-sheet helper review.py). If core.py / review.py do not exist yet, create them by COPYING the helper functions out of
+box_truck.py (do NOT edit box_truck.py or anything in approved/).
+Each asset = one module <folder>/<name>.py with `meta` (name, size_m, contacts in metres: seat height, table top, hand grip,
+door..., animatable parts) and `draw(c, x, ground_y, px_per_m, facing=1, state=None)` anchored at the floor/ground contact
+point (hand props: anchored at their bottom centre; also give meta["grip"]). Side view required; also the extra views listed.
+Review sheet: 1920x1080 PNG per job in longform25/assetlib/review/<job>.png, each item BIG (>= 400 px for furniture/vehicles,
+hand props >= 250 px), on a neutral floor/street, with a 1.45 m kid + 1.75 m adult silhouette (same as box truck sheet) next
+to furniture/vehicles for scale, and a facing=-1 copy where it matters. If too many items for one sheet, make <job>_a.png,
+<job>_b.png. Run every module, look at your sheet at full size, fix what is wrong (floating parts, missing legs, wrong scale,
+wheels not touching ground, text errors) before finishing.
+Work ONLY inside longform25/assetlib (new files). Write a short report to longform25/assetlib/review/<job>_report.txt
+(files, sizes, choices, known limits). Last step: touch longform25/assetlib/review/<job>.done
+
+JOB 07b_fixkitchen — FIX job for home/ kitchen assets from job 07 (read review/07_kitchen_report.txt + review/07_kitchen.py). QA found:
+1. ERROR assembled kitchen (sheet f): counter run, sink unit and stove use different top-plane depths (12 / 40 / 35 px) so the cooktop sticks above the worktop line. Use ONE shared worktop top-plane depth (a module constant, e.g. core or kitchen_counter.TOP_DEPTH) for all fitted units at 0.9 m so tops line up exactly.
+2. fridge: sheet b closed and open use different hinge sides — show both in the same facing (label the mirrored one); add state['stocked'] with food on the shelves (milk, bottles, fruit, boxes sitting ON shelves).
+3. sink: deeper basin (inner wall shade) so it reads as a bowl. Counter plinth recessed ~4 cm. Kettle: blend the lower handle joint into the body.
+Re-render review/07_kitchen_*.png (same names), report review/07b_fixkitchen_report.txt, touch review/07b_fixkitchen.done.

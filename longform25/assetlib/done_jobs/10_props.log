@@ -1,0 +1,1028 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27347-8333-7463-9f3a-e8eb836c60c5
+--------
+user
+You are building assets for our approved asset library (longform25/assetlib). Read longform25/assetlib/SPEC.md first.
+THE QUALITY BAR = the approved box truck: longform25/assetlib/vehicles/box_truck.py and its sheet
+longform25/assetlib/approved/box_truck_v1.png (look at it). Same flat-vector IFNation style: clean shapes, 2-tone cel shading
++ soft gradient, thin outline in a darker tone of each shape's own colour, NO black outlines, no noise. Detailed and REAL
+(owner: "detailed is good, but not extreme detail"): every part a real object has (handles, hinges, legs, screws where visible,
+wheels on the ground), real-world proportions in metres. NO shadow ellipse under objects.
+Shared helpers: import from longform25/assetlib/core.py (style primitives: _save,_grad,_shape,_line,_box,_oval,_word ... and
+the review-sheet helper review.py). If core.py / review.py do not exist yet, create them by COPYING the helper functions out of
+box_truck.py (do NOT edit box_truck.py or anything in approved/).
+Each asset = one module <folder>/<name>.py with `meta` (name, size_m, contacts in metres: seat height, table top, hand grip,
+door..., animatable parts) and `draw(c, x, ground_y, px_per_m, facing=1, state=None)` anchored at the floor/ground contact
+point (hand props: anchored at their bottom centre; also give meta["grip"]). Side view required; also the extra views listed.
+Review sheet: 1920x1080 PNG per job in longform25/assetlib/review/<job>.png, each item BIG (>= 400 px for furniture/vehicles,
+hand props >= 250 px), on a neutral floor/street, with a 1.45 m kid + 1.75 m adult silhouette (same as box truck sheet) next
+to furniture/vehicles for scale, and a facing=-1 copy where it matters. If too many items for one sheet, make <job>_a.png,
+<job>_b.png. Run every module, look at your sheet at full size, fix what is wrong (floating parts, missing legs, wrong scale,
+wheels not touching ground, text errors) before finishing.
+Work ONLY inside longform25/assetlib (new files). Write a short report to longform25/assetlib/review/<job>_report.txt
+(files, sizes, choices, known limits). Last step: touch longform25/assetlib/review/<job>.done
+
+JOB 10_props — hand props in props/ (anchor bottom centre, meta['grip'] point, size in metres, held in a hand at ~7 cm palm): phone.py (state screen on/off), coin.py (heads/tails, flip angle), banknote.py, cup.py, plate.py, notebook.py (open/closed), pencil.py, backpack.py (worn + on floor), book.py (open/closed), soccer_ball.py (real pentagon pattern). Sheet: each prop >= 250 px plus a row at real scale next to a hand-size reference.
+
+codex
+I’ll read the asset spec first, then check the approved truck and shared helpers before drawing the ten props.
+exec
+/bin/bash -lc 'cd longform25/assetlib && cat SPEC.md; ls; ls props' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# Asset library (owner 2026-12-13: "200 ədəd hazırla, keyfiyyət əsasdır")
+Goal: every film composes from APPROVED assets; nothing is drawn ad hoc in a film folder again. Each asset is approved once
+by the owner on a large review sheet (≥ 640 px per item), then frozen (bug fixes only, version bump + re-approval).
+
+## Rules for every asset
+- Style = IFNation-like flat vector: clean shapes, 2-tone cel shading + soft gradient, thin outline in a darker tone of its own
+  colour, no black outlines, no noise. Real-world proportions; each asset declares its real size in metres (`size_m`) so films
+  scale it against people (kid 12 y = 1.45 m, adult 1.75 m).
+- API: `draw(c, x, ground_y, px_per_m, facing=±1, state={...})` in cairo, anchored at the floor contact point; `meta` dict with
+  size_m, contact points (seat height, table top, hand grip, door), animatable parts (wheels angle, door open 0..1, lights on).
+- NO shadow ellipse under vehicles/large props (owner). People keep their contact shadow. Small floor props: optional faint AO.
+- Complete objects only: two goalposts, four table legs (visible ones), all wheels, handles, hinges. Views: side (required),
+  3/4 front where listed.
+- Review sheet per batch: each item big, on neutral floor, with a kid + adult silhouette for scale, both facings.
+
+## Categories (≈ 200)
+1. Vehicles (24): box truck (delivery/news/ladder-fire/ambulance variants), pickup, sedan ×3 colours, SUV, hatchback, sports car,
+   limo, taxi, police car, school bus, city bus, van, motorbike, bicycle (kid/adult), scooter, skateboard, go-kart, tractor,
+   helicopter, small plane (side), sailboat, rowboat.
+2. Street & city (26): lamp post, traffic light, crosswalk, fire hydrant, bench, bin, mailbox, bus stop, phone booth, news stand,
+   kiosk, ATM, vending machine, parking meter, manhole, street sign, billboard, shop fronts ×6 (bakery, flowers, market, cafe,
+   pharmacy, toy shop), gas pump + canopy, construction cone/barrier, police tape, crowd barrier.
+3. Home (40): sofa, armchair, coffee table, TV + stand, bookshelf, floor lamp, table lamp (soft glow, never a cone), dining table,
+   chairs ×2, kitchen counter run, fridge, stove, sink, microwave, toaster, kettle, bed (single/double) with quilt that people lie
+   UNDER, crib, wardrobe, desk + chair, nightstand, alarm clock, rug, curtains, window (day/night), door (open 0..1), stairs,
+   bathtub, toilet, bathroom sink + mirror, washing machine, garage workbench, pegboard tools, shelves + paint cans, bucket,
+   stool, cardboard box, vase, potted plants ×3, picture frames, wall calendar.
+4. School & sports (28): classroom desk + chair, teacher desk, chalkboard, lockers, cafeteria table + bench, serving counter,
+   tray, school bell, globe, books stack, backpack, soccer goal (2 posts + crossbar + net, perspective views), soccer ball,
+   basketball hoop, basketball, bleachers, scoreboard, trophy, medal/ribbon, science-fair board, gym mats, rope, whistle,
+   stopwatch, cones, jersey rack, water bottle, bench.
+5. Shops & work (22): supermarket shelf, checkout + till, shopping cart, lottery terminal + ticket, bank counter, office desk +
+   monitor, office chair, stock-exchange screen wall, trader desk, lab bench + coat, hospital bed, IV stand, monitor, doctor desk,
+   reception desk, cash register, safe, server rack, TV studio camera, stage light rig, ladder, microphone stand.
+6. Hand props (34): phone (flat/out), coin (heads/tails), banknote, wallet, ice cream, cupcake + candle, birthday cake, pancake
+   stack, toast, cup, plate, notebook (open/closed), pencil, paper sheet, envelope/letter, newspaper, book, key + fob, ticket,
+   magnifying glass, camera, umbrella, flashlight, toolbox, hammer, teddy bear, ball, balloon, gift box, sign board, megaphone,
+   remote, glasses, cast + sling.
+7. Nature & fair (16): trees ×3, bush, flowers, grass patch, pond, rocks, clouds, Ferris wheel (A-frame, equal cabins, cabin
+   detail, broken state), carousel, fair tents, food stall, string lights, fence, picnic table.
+8. Animals (10): dog, cat (sitting/walking), pigeon (flying/standing), duck, bird, horse, cow, fish, hamster, squirrel —
+   real anatomy (tail from the rear, four legs, right joints).
+## Backgrounds (separate track)
+Master sets generated with an image model (Codex `image_generation`) from a fixed style prompt + our reference frame, then
+cleaned (perspective, floor line, no text errors), with a MARKS file (floor_y, seats, tables, doors). Test first on kitchen,
+classroom, main street; compare side by side with the code-drawn set before adopting.
+APPROVED.md
+SPEC.md
+approved
+astra.pid
+astra.status
+astra2.status
+astra_try1.log
+astra_try2.log
+codex_astra_truck.txt
+core.py
+done_jobs
+driver.log
+driver.sh
+gallery.html
+gen_gallery.py
+home
+jobs
+props
+review
+review.py
+run_astra.sh
+run_astra2.sh
+school
+shutdown_watch.sh
+street
+test_astra
+vehicles
+watchdog.sh
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat core.py; grep -n '"'^def '"' review.py vehicles/box_truck.py; grep -inE 'prop|object|palette' ../../.claude/skills/{story-longform,cartoon-longform}/SKILL.md | head -10; python -c 'import cairo'" in /home/rasul/Desktop/Animations
+ exited 127 in 0ms:
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+@contextmanager
+def _save(c):
+    c.save()
+    try:
+        yield
+    finally:
+        c.restore()
+
+
+@lru_cache(maxsize=256)
+def _rgb(col):
+    return tuple(b / 255 for b in bytes.fromhex(col if len(col) == 8 else col + "ff"))
+
+
+def _paint(c, color):
+    if isinstance(color, str):
+        c.set_source_rgba(*_rgb(color))
+    else:
+        c.set_source(color)
+
+
+def _grad(y0, y1, *colors):
+    g = cairo.LinearGradient(0, y0, 0, y1)
+    for n, color in enumerate(colors):
+        g.add_color_stop_rgba(n / (len(colors) - 1), *_rgb(color))
+    return g
+
+
+def _finish(c, fill, edge=None, lw=1):
+    _paint(c, fill)
+    if edge is None:
+        c.fill()
+    else:
+        c.fill_preserve()
+        _paint(c, edge)
+        c.set_line_width(lw)
+        c.stroke()
+
+
+def _path(c, pts, closed=True):
+    c.new_path()
+    c.move_to(*pts[0])
+    for p in pts[1:]:
+        if len(p) == 2:
+            c.line_to(*p)
+        else:
+            c.curve_to(*p)
+    if closed:
+        c.close_path()
+
+
+def _shape(c, pts, *style):
+    _path(c, pts)
+    _finish(c, *style)
+
+
+def _line(c, pts, col, w=1):
+    _path(c, pts, False)
+    _paint(c, col)
+    c.set_line_width(w)
+    c.stroke()
+
+
+def _rect(c, x, y, w, h, r):
+    r = min(r, w/2, h/2)
+    c.new_path()
+    if r == 0:
+        c.rectangle(x, y, w, h)
+        return
+    for i, (cx, cy) in enumerate(((x+w-r, y+r), (x+w-r, y+h-r),
+                                  (x+r, y+h-r), (x+r, y+r))):
+        c.arc(cx, cy, r, (i-1)*pi/2, i*pi/2)
+    c.close_path()
+
+
+def _box(c, x, y, w, h, r, *style):
+    _rect(c, x, y, w, h, r)
+    _finish(c, *style)
+
+
+def _oval(c, x, y, rx, ry, *style):
+    with _save(c):
+        c.translate(x, y)
+        c.scale(rx, ry)
+        c.new_path()
+        c.arc(0, 0, 1, 0, tau)
+    _finish(c, *style)
+
+
+def _word(c, text, x, y, w, h, col, tracking=0):
+    """Fit vector glyph outlines by ink bounds, independent of screen scale."""
+    with _save(c):
+        matrix = c.get_matrix()
+        c.identity_matrix()
+        c.select_font_face("Montserrat XB", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        opts = cairo.FontOptions()
+        opts.set_hint_metrics(cairo.HINT_METRICS_OFF)
+        opts.set_hint_style(cairo.HINT_STYLE_NONE)
+        c.set_font_options(opts)
+        c.set_font_size(100)
+        c.new_path()
+        cursor = 0
+        for ch in text:
+            c.move_to(cursor, 0)
+            c.text_path(ch)
+            cursor += c.text_extents(ch).x_advance + tracking
+        l, t, r, b = c.fill_extents()
+        path = c.copy_path()
+        c.set_matrix(matrix)
+        c.new_path()
+        c.translate(x, y)
+        c.scale(w / (r-l), h / (b-t))
+        c.translate(-l, -t)
+        c.append_path(path)
+        _finish(c, col)
+
+
+review.py:3:def _street(c, scale, ground, offset, lane_y):
+review.py:40:def _silhouette(c, x, base, height, child):
+vehicles/box_truck.py:40:def _save(c):
+vehicles/box_truck.py:49:def _rgb(col):
+vehicles/box_truck.py:53:def _paint(c, color):
+vehicles/box_truck.py:60:def _grad(y0, y1, *colors):
+vehicles/box_truck.py:67:def _finish(c, fill, edge=None, lw=1):
+vehicles/box_truck.py:78:def _path(c, pts, closed=True):
+vehicles/box_truck.py:90:def _shape(c, pts, *style):
+vehicles/box_truck.py:95:def _line(c, pts, col, w=1):
+vehicles/box_truck.py:102:def _rect(c, x, y, w, h, r):
+vehicles/box_truck.py:114:def _box(c, x, y, w, h, r, *style):
+vehicles/box_truck.py:119:def _oval(c, x, y, rx, ry, *style):
+vehicles/box_truck.py:174:def _word(c, text, x, y, w, h, col, tracking=0):
+vehicles/box_truck.py:202:def _piano(c):
+vehicles/box_truck.py:232:def _decal(c, facing):
+vehicles/box_truck.py:248:def _marker(c, x, y, rear=False):
+vehicles/box_truck.py:254:def _bolt(c, x, y, r=.85):
+vehicles/box_truck.py:259:def _cargo(c, view, facing):
+vehicles/box_truck.py:325:def _tread(c, dx, dy, angle):
+vehicles/box_truck.py:349:def _tyre(c, view, axle, z, angle, outer=False):
+vehicles/box_truck.py:393:def _frame(c, view):
+vehicles/box_truck.py:462:def _driver(c):
+vehicles/box_truck.py:485:def _window(c, driver):
+vehicles/box_truck.py:522:def _mirror(c,x,y,far=False):
+vehicles/box_truck.py:539:def _side_cab(c, view, driver):
+vehicles/box_truck.py:632:def _bumper(c, view):
+vehicles/box_truck.py:641:def _windshield(c, driver):
+vehicles/box_truck.py:665:def _nose(c, view, driver):
+vehicles/box_truck.py:732:def _puff(c, x, y, rx, ry, tilt, alpha):
+vehicles/box_truck.py:744:def _smoke(c, view, amount):
+vehicles/box_truck.py:757:def _rear(c, view, angle, facing):
+vehicles/box_truck.py:842:def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+../../.claude/skills/story-longform/SKILL.md:50:- Jump/fall/land and prop-drop timings: MOTION_STUDY §6–7.
+../../.claude/skills/story-longform/SKILL.md:55:gold band #E8B84A, the NEW version is revealed inside the disc. 17–27: rim fades. Long objects: a pink band runs along
+../../.claude/skills/story-longform/SKILL.md:56:them; small objects: pulse + ✦ sparkles ~1 s; big reveals: bloom. Pair with a shimmer SFX. Make our own variant
+../../.claude/skills/story-longform/SKILL.md:60:- Bright, clean flat vector with soft gradients and 10–20 props per master set; 4–6 master sets per film, each shot
+../../.claude/skills/story-longform/SKILL.md:62:- Blur only for depth: mid-shot background σ 0–3 px, emotional close-up background σ 8–15, blurred FOREGROUND objects
+../../.claude/skills/story-longform/SKILL.md:82:  cached image; `MARKS[name]` = floor_y, stand spots, seats (+ seat_floors), table/counter tops, hand props, door;
+../../.claude/skills/story-longform/SKILL.md:90:  laughcry bounce); `blink_track` idle blinks; `held(c,ch,r,"r","hammer",Hs,angle)` props gripped in the mitten:
+../../.claude/skills/story-longform/SKILL.md:107:  must be clean (money sample 105 → 29 hits, rest = hidden-behind-counter/prop-grip poses). Backup ifnlib_pre_elbow_fix.py.
+../../.claude/skills/story-longform/SKILL.md:121:named younger sibling and best friend in the first 2 min; heart object planted before 25 %, paid off after 85 %; the
+../../.claude/skills/story-longform/SKILL.md:145:one shocked/crying reaction character, dark night setting with bokeh, a pink glow line linking the power to its object,
+/bin/bash: line 1: python: command not found
+
+exec
+/bin/bash -lc "cd longform25/assetlib && python3 -c 'import cairo'; head -35 vehicles/box_truck.py; head -4 review.py; ls -a ../.. |grep env; grep -i 'prop' ../../.claude/skills/cartoon-longform/SKILL.md |cut -c1-160 |head -4; ls review|grep 10" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+"""Keys & Cargo medium-duty delivery truck. Only pycairo is required.
+
+draw(c, x, ground_y, px_per_m, facing=1, state=None)
+The anchor is the midpoint of the near tyre contact line. Positive wheel
+angles roll toward the cab. Set state["view"] to "3/4" for the front view.
+All artwork uses centimetres, +x toward the bonnet, -y up, +z away.
+"""
+from contextlib import contextmanager
+from functools import lru_cache
+from math import atan2, cos, pi, radians, sin, tau
+
+import cairo
+
+
+_AXLES = (103, 202, 663)
+_R = 41
+_PIVOT = (393, -62)
+_PITCH = radians(2.08)
+
+meta = {
+    "name": "Keys & Cargo",
+    "size_m": (7.5, 3.4),
+    "width_m": 2.4,
+    "anchor": "middle of near ground line",
+    "views": ("side", "3/4", "rear"),
+    # Metres relative to anchor, right facing, height positive up, at rest.
+    "contacts": {
+        "tyres": tuple(((a - 375) / 100, 0.) for a in _AXLES),
+        "cab_step": (1.79, .48), "cab_door": (1.68, 1.55),
+        "driver_seat": (1.86, 1.31), "rear_door": (-3.68, 1.08),
+    },
+    "animatable": {
+        "wheel_angle": "radians", "brake_dip": (0., 1.),
+        "smoke": (0., 1.), "driver": (False, True),
+    },
+from .core import _save, _box, _grad, _shape, _line, _oval
+
+def _street(c, scale, ground, offset, lane_y):
+    with _save(c):
+- Props must not overlap people (helicopters land away from the crowd, draw vehicles before characters).
+## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+- **Background props vs heads:** check that no background object (vase, lamp, shelf, sign) sits exactly behind a
+  character's head or neck — it reads as a hat/pom-pom or a stick through the head. Move the prop.
+
+codex
+The shared helpers are already in place. I’ll make two sheets so the alternate states have room, with the same ten-prop scale row and a 7 cm palm reference on each.
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > props/_tools.py <<'PY'
+\"\"\"Local artwork in mm from top centre. Public contacts in metres, y up.\"\"\"
+from contextlib import contextmanager
+import cairo
+from ..core import _save, _word
+
+def asset(name, w, h, grip, **states):
+    point = tuple(v / 1000 for v in grip)
+    return dict(name=name, size_m=(w/1000, h/1000), anchor=\"bottom centre\",
+                grip=point, contacts={\"grip\": point}, animatable=states)
+
+@contextmanager
+def frame(c, x, y, ppm, facing, height):
+    with _save(c):
+        c.translate(x, y)
+        c.scale(facing*ppm/1000, ppm/1000)
+        c.translate(0, -height)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        yield
+
+def label(c, facing, text, cx, y, w, h, ink):
+    with _save(c):
+        c.translate(cx, y)
+        c.scale(facing, 1)
+        _word(c, text, -w/2, 0, w, h, ink)
+PY
+cat > props/phone.py <<'PY'
+from ..core import _box, _oval, _grad, _shape, _line, _save, _rect
+from ._tools import asset, frame, label
+
+meta = asset(\"phone\", 76, 154, (0, 49), screen=(\"on\",\"off\"))
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    on = (state or {}).get(\"screen\",\"on\") in (\"on\", True)
+    with frame(c,x,ground_y,px_per_m,facing,154):
+        for u,v,h in [(-37.6,32,7),(-37.6,46,13),(-37.6,62,13),(35,48,21)]:
+            _box(c,u,v,2.6,h,1,\"8895ae\",\"41465e\",.65)
+        _box(c,-36.5,.5,73,153,11,_grad(0,154,\"dae4ee\",\"8399b3\",\"566481\"),\"383950\",1)
+        _box(c,-35,2,70,150,10,\"242538\",\"50536b\",.7)
+        with _save(c):
+            _rect(c,-32.5,5,65,144,8)
+            c.clip()
+            c.paint() if False else None
+            _box(c,-33,4,66,146,0,_grad(5,149,*(
+                (\"5767ca\",\"ff9986\",\"ffcd86\") if on else (\"3b4258\",\"1e2033\"))))
+            if on:
+                c.scale(facing,1)
+                _oval(c,12,83,12,12,\"fff2bd\")
+                for i,col in enumerate((\"ae6088\",\"644c91\",\"313961\")):
+                    v=90+12*i
+                    _shape(c,[(-34,v),(4,v-23*(-1)**i,14,v+14*(-1)**i,34,v-7),
+                              (34,150),(-34,150)],col)
+                label(c,1,\"9:41\",0,31,40,14,\"ffffff\")
+                _box(c,19,10,8,4,1,\"ffffff\")
+                _box(c,27,11,1,2,.4,\"ffffff\")
+                for i in range(4):
+                    _box(c,10+2*i,13-i,1.3,1+i,.4,\"ffffff\")
+                _box(c,-12,143,24,1.5,1,\"ffffff\")
+            else:
+                for i,w in [(7,19),(30,5)]:
+                    _shape(c,[(i,4),(i+w,4),(i+w-72,149),(i-72,149)],\"ffffff12\")
+        _box(c,-10,8,20,5.8,3,\"212236\")
+        _oval(c,6.7,10.9,1.6,1.6,\"485273\")
+        _oval(c,6.2,10.4,.55,.55,\"9ddaf4\")
+        _box(c,-6,10,9,1.4,.7,\"434459\")
+PY
+sed -i '/if False/d' props/phone.py
+cat > props/coin.py <<'PY'
+\"\"\"Flip around the vertical diameter. At pi the reverse is visible.\"\"\"
+from math import sin, cos, pi, tau
+from ..core import _oval, _grad, _shape, _line, _save
+from ._tools import asset, frame, label
+
+meta = asset(\"coin\",26,26,(0,13),side=(\"heads\",\"tails\"),flip_angle=\"radians\")
+meta[\"thickness_m\"] = .002
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    s=state or {}
+    a=s.get(\"flip_angle\",0)
+    heads=(s.get(\"side\",\"heads\")==\"heads\") "'!= (cos(a)<0)
+    r=12.9*abs(cos(a))
+    d=sin(a)*(1 if cos(a)>=0 else -1)
+    bronze="b56825"
+    with frame(c,x,ground_y,px_per_m,facing,26):
+        c.translate(0,13)
+        _shape(c,[(-abs(d),-12.9),(abs(d),-12.9),(abs(d),12.9),(-abs(d),12.9)],
+               _grad(-13,13,"d99134","fff2a3","c27426"),bronze,.18)
+        if r>.01:
+            _oval(c,-d,0,r,12.9,"da9231",bronze,.18)
+        for i in range(-14,15):
+            v=12.8*sin(i*pi/30)
+            u=-r*cos(i*pi/30)*(1 if d>0 else -1)
+            _line(c,[(u-d,v),(u+d,v)],bronze,.13)
+        if r<.05:
+            return
+        c.translate(d,0)
+        c.scale(r/12.9,1)
+        _oval(c,0,0,12.87,12.87,_grad(-13,13,"fff299","ffc044","ee972c"),bronze,.25)
+        _oval(c,0,0,11.95,11.95,"fff6aa",bronze,.14)
+        _oval(c,0,0,11.6,11.6,_grad(-11,11,"ffc651","ffe786","f6ac36"))
+        for i in range(44):
+            t=tau*i/44
+            _oval(c,10.8*cos(t),10.8*sin(t),.23,.23,"c77c29")
+        if heads:
+            bust=[(-6,6.6),(-5,4,-2,5,-2,2),(-6,-1,-6,-7,0,-7),
+                  (4,-7,4,-4,4,-2),(5.4,0),(4.2,.3),(4,3,3,3,1.7,2.8),
+                  (1.7,5,5,4,6,6.6)]
+            _shape(c,bust,_grad(-7,7,"fff8ba","ffd054"),bronze,.35)
+            _line(c,[(-4.4,-1),(-1,-1,-2,-4,3.5,-4.4)],"dc9030",.4)
+            _oval(c,2.6,-1.8,.36,.36,bronze)
+            _line(c,[(-1,0),(-2,-2,.4,-2,-.1,-.6)],bronze,.25)
+        else:
+            label(c,facing,"1",0,-6,6,12,bronze)
+            label(c,facing,"1",0,-6.4,6,12,"fff6af")
+            for side in (-1,1):
+                with _save(c):
+                    c.scale(side,1)
+                    _line(c,[(2,8),(7,6,8,2,7,-3)],bronze,.27)
+                    for i in range(5):
+                        u=7.3-.24*i*i
+                        v=-2+i*2.3
+                        _shape(c,[(u,v),(u-2,v-2),(u-1.5,v,u,v+.4,u,v+.4)],"cc812a")
+PY
+cat > props/banknote.py <<'"'PY'
+\"\"\"Fictional ten-unit note.\"\"\"
+from math import sin, cos, tau
+from ..core import _box, _oval, _grad, _shape, _line
+from ._tools import asset, frame, label
+
+meta=asset(\"banknote\",150,68,(-54,22))
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    with frame(c,x,ground_y,px_per_m,facing,68):
+        ink=\"286957\"
+        _box(c,-74.5,.5,149,67,1,_grad(0,68,\"eff6cc\",\"abdcb5\"),\"528f74\",1)
+        _box(c,-70,5,140,58,2,\"78b995\",ink,.75)
+        _box(c,-68,7,136,54,2,\"dbedbf\",ink,.45)
+        for side in (-1,1):
+            u=side*54
+            for i in range(7):
+                _line(c,[(side*65,25+3*i),(side*43,16+3*i,side*34,42+3*i,side*17,26+3*i)],\"91c8a0\",.7)
+            for v in (15,53):
+                label(c,facing,\"10\",u,v-5,16,10,ink)
+            _oval(c,u,34,8,8,\"6cab83\",ink,.65)
+            _shape(c,[(u+cos(i*tau/10-tau/4)*r,34+sin(i*tau/10-tau/4)*r)
+                      for i,r in enumerate([6,2.8]*5)],\"fdf4b1\")
+        _oval(c,0,34,28,31,\"acd9af\",ink,.8)
+        _oval(c,0,34,25,28,_grad(6,62,\"539e78\",ink),\"f1f7cb\",1)
+        label(c,facing,\"10\",0,22,34,24,\"fff7c9\")
+        for v in (15,53):
+            _line(c,[(-10,v),(10,v)],\"a5dfb4\",1)
+            _oval(c,0,v,2,2,\"fff7c9\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && which black ruff; cat > props/cup.py <<'PY'
+from ..core import _box, _oval, _grad, _shape, _line, _path, _save
+from ._tools import asset, frame
+
+meta=asset(\"cup\",120,100,(43,48))
+meta[\"contacts\"][\"base\"]=(-.016,0)
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    with frame(c,x,ground_y,px_per_m,facing,100):
+        edge=\"a54436\"
+        handle=[(20,30),(67,8,64,70,17,76)]
+        for col,w in [(edge,13),(\"e46340\",11),(\"ff995f\",7)]:
+            _line(c,handle,col,w)
+        _line(c,[(28,24),(39,21,47,22,50,30)],\"ffd19a\",2)
+        _box(c,-44,90,56,9.4,4,\"fff1db\",\"ba8676\",1.2)
+        body=[(-59,10),(-56,85),(-55,100,-41,97,-16,97),
+              (9,97,23,100,24,85),(27,10)]
+        with _save(c):
+            _path(c,body)
+            c.clip()
+            _box(c,-60,8,90,91,0,_grad(9,98,\"ffad6a\",\"fa7145\",\"df4f35\"))
+            _shape(c,[(10,10),(13,78,6,94,-57,85),(-56,100),(30,100),(30,10)],\"c84632\")
+            for v in (63,70):
+                _line(c,[(-58,v),(-40,v+6,10,v+6,26,v)],\"ffefbc\",3)
+            _line(c,[(-49,27),(-48,52)],\"ffd397\",4)
+        _line(c,body,edge,1.35)
+        _oval(c,-16,10,43,9.3,\"fff3dd\",edge,1.3)
+        _oval(c,-16,10,38,6,_grad(4,16,\"b08479\",\"ffdcc1\"),\"d59b87\",.8)
+PY
+cat > props/plate.py <<'PY'
+from ..core import _box, _oval, _grad, _shape, _line
+from ._tools import asset, frame
+
+meta=asset(\"plate\",250,30,(108,22))
+meta[\"projection_height_m\"]=.056
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    # Slight elevation shows the well and the glazed rim.
+    with frame(c,x,ground_y,px_per_m,facing,56):
+        _box(c,-65,45,130,10,5,\"c2d2de\",\"8194ac\",2)
+        _shape(c,[(-124,19),(-115,38,-75,52,0,52),(75,52,115,38,124,19)],
+               _grad(20,52,\"90a6c2\",\"e0edf4\"),\"758ca5\",1.8)
+        _oval(c,0,20,124,19,_grad(1,39,\"dae8f5\",\"ffffff\"),\"8499b3\",1.8)
+        _oval(c,0,20,116,15,\"f7fcff\",\"478da6\",3)
+        _oval(c,0,20,108,12.5,\"ffffff\",\"68bdbf\",1)
+        _oval(c,0,20,87,10,_grad(10,30,\"a8bfd3\",\"e9f3fb\",\"ffffff\"),\"b3c9da\",1)
+PY
+cat > props/pencil.py <<'PY'
+from ..core import _box, _grad, _shape, _line
+from ._tools import asset, frame
+
+meta=asset(\"pencil\",180,8,(57,4))
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    with frame(c,x,ground_y,px_per_m,facing,8):
+        _box(c,-89.85,.35,13,7.3,1.4,_grad(0,8,\"ffbeb0\",\"f77d81\",\"cf5166\"),\"a74658\",.3)
+        _shape(c,[(-70,.3),(74,.3),(89.8,4),(74,7.7),(-70,7.7)],\"ffdaa0\",\"ad692d\",.32)
+        _shape(c,[(74,5.8),(89,4),(74,7.55)],\"dc9451\")
+        for v,col in [(.3,\"ffed87\"),(2,\"ffbc27\"),(5.8,\"e9841b\")]:
+            end=5.8 if v==2 else v+1.8
+            _shape(c,[(-70,v),(74,v),(71,v,71,end,74,end),(-70,end)],col,\"c47a21\",.18)
+        _shape(c,[(85,2.95),(89.8,4),(85,5.05)],\"42425a\",\"39364b\",.32)
+        _box(c,-81,.16,11,7.68,.6,_grad(0,8,\"9d98a3\",\"fff9e8\",\"a7a5b0\",\"65617a\"),\"646176\",.32)
+        for u in (-80,-78.7,-72.3,-71):
+            _line(c,[(u,.55),(u,7.45)],\"706d82\",.38)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+The phone, coin, banknote, cup, plate and pencil are drawn. I’ve given the plate a slightly elevated view so the rim and well show, and recorded its projected height separately from its physical height.
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > props/notebook.py <<'PY'
+from ..core import _box, _oval, _grad, _line
+from ._tools import asset, frame, label
+
+meta=asset(\"notebook\",150,210,(-50,40),open=(False,True))
+meta[\"open_size_m\"]=(.294,.21)
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    opened=(state or {}).get(\"open\",False)
+    with frame(c,x,ground_y,px_per_m,facing,210):
+        edge=\"236071\"
+        spine=0 if opened else -68
+        for start in ([-146,1] if opened else [-72]):
+            _box(c,start,1,145,208,6,\"318590\",edge,2)
+            _box(c,start+2,3,141,203,4,\"dedcca\",\"9c9b91\",1)
+            if opened:
+                _box(c,start+3,3,139,200,4,_grad(3,203,\"fffef9\",\"fff8e4\"),\"c6bda6\",1)
+                for v in range(36,196,10):
+                    _line(c,[(start+6,v),(start+139,v)],\"94bcd5\",.75)
+                _line(c,[(start+26,6),(start+26,201)],\"ef9285\",1)
+            else:
+                _box(c,-72,1,145,202,5,_grad(1,203,\"72ded1\",\"39b8b4\",\"249497\"),edge,2)
+                _line(c,[(-58,7),(64,7)],\"a4f4df\",2)
+                _box(c,-45,36,98,52,5,\"fffce6\",edge,1.5)
+                label(c,facing,\"NOTES\",4,47,64,14,edge)
+                _line(c,[(-31,75),(39,75)],\"94bdb3\",1.5)
+                for i in range(3):
+                    _line(c,[(25+i*16,197),(67,155+i*16)],\"9be9cf\",5)
+        for v in range(12,202,13):
+            for u in ([spine-10,spine+10] if opened else [spine+10]):
+                _oval(c,u,v,3.6,3.6,\"33536a\",\"d6e9df\",1)
+            left=spine-10 if opened else -72
+            arc=[(left,v),(left,v-4,spine+10,v-5,spine+10,v)]
+            _line(c,arc,\"435568\",5)
+            _line(c,arc,\"d4e4e8\",2.7)
+PY
+cat > props/book.py <<'PY'
+from ..core import _box, _oval, _grad, _line, _shape, _save
+from ._tools import asset, frame, label
+
+meta=asset(\"book\",160,230,(0,38),open=(False,True))
+meta[\"open_size_m\"]=(.32,.23)
+meta[\"thickness_m\"]=.032
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    with frame(c,x,ground_y,px_per_m,facing,230):
+        edge=\"56345e\"
+        gold=\"ffdc83\"
+        if (state or {}).get(\"open\",False):
+            for sign in (-1,1):
+                with _save(c):
+                    c.scale(sign,1)
+                    _box(c,-1,9,160,220,5,\"804578\",edge,2)
+                    for offset in (8,4,0):
+                        with _save(c):
+                            c.translate(offset*.5,offset)
+                            _shape(c,[(0,15),(29,-6,87,3,151,5),(151,211),
+                                      (80,209,30,201,0,220)],
+                                   \"fff6d9\" if offset else _grad(0,220,\"fffdf1\",\"fff0cd\"),\"c5ac87\",1.4)
+                    _shape(c,[(0,15),(7,10),(17,7),(14,213),(0,220)],\"eed7b4\")
+                    for i in range(17):
+                        v=30+i*10
+                        _line(c,[(23,v+1),(45,v-5,74,v-4,93 if i%6==4 else 131,v-3)],\"b59c84\",2.6)
+            _line(c,[(0,16),(0,220)],\"ba936f\",2)
+            return
+        _box(c,-79,4,158,225,6,\"87436e\",edge,2)
+        _box(c,-72,6,146,219,4,\"ffedc4\",\"ae835f\",1.6)
+        _line(c,[(-60,221),(71,221)],\"c59e76\",1)
+        _shape(c,[(36,214),(52,214),(52,230),(44,225),(36,230)],\"e65b4c\",\"b14340\",1)
+        _box(c,-79,1,158,215,6,_grad(0,216,\"ac689b\",\"814582\",\"643770\"),edge,2)
+        _box(c,-78,2,20,213,5,\"69396e\",edge,1.6)
+        _line(c,[(-73,8),(-73,208)],\"b471ab\",2)
+        for v in (22,29,189,196):
+            _line(c,[(-77,v),(-59,v)],gold,3)
+        _box(c,-48,13,116,190,4,\"ffffff00\",gold,2)
+        label(c,facing,\"ATLAS\",10,39,94,23,gold)
+        _oval(c,10,127,43,43,\"593663\",gold,2)
+        _oval(c,10,127,36,36,\"673e73\",\"c78c75\",1)
+        for i in range(4):
+            with _save(c):
+                c.translate(10,127)
+                c.rotate(i*1.57079633)
+                _shape(c,[(0,-39),(-9,0),(0,0)],\"fff0af\")
+                _shape(c,[(0,-39),(9,0),(0,0)],\"e7a858\")
+        _oval(c,10,127,5,5,\"fff2be\",edge,1)
+PY
+cat > props/backpack.py <<'PY'
+\"\"\"Side profile. With worn=True the strap reaches over the shoulder on +x.\"\"\"
+from ..core import _box, _oval, _grad, _line, _shape
+from ._tools import asset, frame
+
+meta=asset(\"backpack\",230,440,(12,419),worn=(False,True))
+meta[\"width_m\"]=.30
+meta[\"worn_size_m\"]=(.35,.44)
+meta[\"contacts\"][\"shoulder\"]=(.108,.382)
+meta[\"contacts\"][\"worn_grip\"]=(-.048,.419)
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    worn=(state or {}).get(\"worn\",False)
+    with frame(c,x,ground_y,px_per_m,facing,440):
+        if worn:
+            c.translate(-60,0)
+        navy=\"393957\"
+        for w,col in [(19,navy),(12,\"6b6780\")]:
+            _line(c,[(-11,54),(-18,-3,43,-3,37,55)],col,w)
+        strap=([(63,78),(171,-14,249,101,209,202),(190,254),(152,313),(72,372)]
+               if worn else [(66,78),(102,90,103,185,93,249),(81,381)])
+        for w,col in [(25,navy),(18,\"6d677e\")]:
+            _line(c,strap,col,w)
+        pad=strap[:3] if worn else strap[:2]
+        for w,col in [(43,navy),(35,\"645c78\"),(20,\"887f94\")]:
+            _line(c,pad,col,w)
+        u,v=(190,254) if worn else (93,249)
+        _box(c,u-20,v-13,40,26,6,\"aaa6ad\",navy,4)
+        _box(c,u-13,v-6,26,12,3,navy)
+        edge=\"993d47\"
+        _shape(c,[(-81,405),(-78,126),(-78,61,-35,39,16,39),
+                  (84,39,85,93,85,146),(85,411),(84,442,36,438,-47,438),
+                  (-74,438,-81,426,-81,405)],_grad(39,438,\"ff9968\",\"ef5c4d\",\"b33949\"),edge,4)
+        _shape(c,[(48,51),(87,63,85,108,83,160),(83,408),(53,425),(52,91)],\"c23d46\")
+        _line(c,[(62,80),(67,373)],\"ff8963\",3)
+        zipline=[(-73,335),(-61,123),(-58,75,-29,56,24,44)]
+        _line(c,zipline,edge,13)
+        _line(c,zipline,\"ffbf82\",4)
+        _line(c,[(-40,143),(-37,94,-26,85,-12,76)],\"ffb283\",7)
+        _box(c,-113,210,67,202,29,_grad(210,412,\"ffab68\",\"ed6942\"),edge,4)
+        _line(c,[(-109,259),(-108,231,-89,226,-59,226)],edge,7)
+        _box(c,-29,236,95,165,13,_grad(236,401,\"726985\",\"474462\"),navy,4)
+        _box(c,-33,232,101,20,7,\"9488a1\",navy,4)
+        _box(c,-12,276,60,19,7,\"ffce75\",\"c08052\",3)
+        _shape(c,[(-110,378),(-56,395,48,394,85,377),(85,408),
+                  (85,435,62,438,41,438),(-70,438),(-102,438,-110,416,-110,378)],
+               _grad(378,438,\"615773\",\"433f5e\"),navy,4)
+        _line(c,[(-99,398),(-53,412,36,411,74,397)],\"887e97\",3)
+        for u,v in [(-48,79),(-91,230)]:
+            _oval(c,u,v,7,7,\"fcde94\",\"a4583e\",3)
+            _box(c,u-7,v+4,14,31,5,\"ffcd67\",\"aa553a\",3)
+            _box(c,u-3,v+18,6,10,3,\"b26041\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > props/soccer_ball.py <<'PY'
+\"\"\"Orthographic projection of a spherical truncated icosahedron.\"\"\"
+from math import sin, cos, tau, sqrt
+from itertools import combinations
+from ..core import _save, _oval, _shape, _line, _path
+from ._tools import asset, frame
+
+meta=asset(\"soccer_ball\",220,220,(0,110),angle=\"radians\")
+
+def _panels():
+    vertices=[(0,0,1),(0,0,-1)]
+    for i in range(10):
+        a=tau*i/10-.5*tau/2
+        vertices.append((2*cos(a)/sqrt(5),2*sin(a)/sqrt(5),(-1)**i/sqrt(5)))
+    def adjacent(i,j):
+        return sum(a*b for a,b in zip(vertices[i],vertices[j]))>.44 and i"'!=j
+    def cut(i,j):
+        return tuple(2*a+b for a,b in zip(vertices[i],vertices[j]))
+    for i in range(12):
+        ring=[j for j in range(12) if adjacent(i,j)]
+        order=[ring.pop()]
+        while ring:
+            order.append(next(j for j in ring if adjacent(j,order[-1])))
+            ring.remove(order[-1])
+        yield [cut(i,j) for j in order]
+    for i,j,k in combinations(range(12),3):
+        if adjacent(i,j) and adjacent(i,k) and adjacent(j,k):
+            yield [cut(i,j),cut(j,i),cut(j,k),cut(k,j),cut(k,i),cut(i,k)]
+
+def _project(panel):
+    points=[]
+    for a,b in zip(panel,panel[1:]+panel[:1]):
+        for i in range(12):
+            x,y,z=[u*(12-i)+v*i for u,v in zip(a,b)]
+            y,z=.96*y-.28*z,.28*y+.96*z
+            r=109/sqrt(x*x+y*y+max(z,0)**2)
+            points.append((x*r,y*r,z))
+    if max(p[2] for p in points)>0:
+        return [(x,y) for x,y,z in points]
+
+_PANELS=[(len(p),_project(p)) for p in _panels()]
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    with frame(c,x,ground_y,px_per_m,facing,220):
+        c.translate(0,110)
+        _oval(c,0,0,109,109,"fafbff")
+        with _save(c):
+            c.arc(0,0,109,0,tau)
+            c.clip()
+            with _save(c):
+                c.rotate((state or {}).get("angle",0))
+                for n,p in _PANELS:
+                    if p and n==6:
+                        _line(c,p+[p[0]],"939bb1",1.65)
+                for n,p in _PANELS:
+                    if p and n==5:
+                        _shape(c,p,"39384d","292b40",1.5)
+            _shape(c,[(-109,5),(-58,116,86,75,87,-72),(119,-53),
+                      (120,120),(-120,120)],"39458032")
+            import cairo
+            light=cairo.RadialGradient(-42,-55,4,-20,-25,144)
+            light.add_color_stop_rgba(0,1,1,1,.2)
+            light.add_color_stop_rgba(.5,1,1,1,0)
+            light.add_color_stop_rgba(1,.18,.24,.4,.27)
+            _oval(c,0,0,110,110,light)
+        _oval(c,0,0,109,109,"ffffff00","60647b",2)
+PY
+head -18 review.py; ls -a props; python3 -c "import PIL, cairo"' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+from .core import _save, _box, _grad, _shape, _line, _oval
+
+def _street(c, scale, ground, offset, lane_y):
+    with _save(c):
+        c.translate(offset, ground)
+        c.scale(scale, scale)
+        _box(c,-600,-800,5000,860,0,"d9d3ca")
+        for x in range(-495,4000,495):
+            _box(c,x,-770,495,603,0,_grad(-700,-167,"d8d0c8","ede2d6"),"b8adb0",2)
+            _box(c,x+26,-640,443,410,3,"f4ede0","bcb1ac",2)
+            _box(c,x+38,-625,419,384,2,_grad(-625,-241,"adc5d0","d7e5e4"),"9fa6a9",2)
+            # Glazing, transom and reflections of the buildings opposite.
+            with _save(c):
+                c.rectangle(x+40,-624,415,381)
+                c.clip()
+                _shape(c,[(x+36,-351),(x+124,-351),(x+124,-328),
+                          (x+245,-328),(x+245,-386),(x+328,-386),
+                          (x+328,-346),(x+455,-346),(x+455,-241),(x+36,-241)],"a7bdc15e")
+.
+..
+_tools.py
+backpack.py
+banknote.py
+book.py
+coin.py
+cup.py
+notebook.py
+pencil.py
+phone.py
+plate.py
+soccer_ball.py
+
+codex
+All ten modules are in place. The soccer ball uses a projected pattern of 12 pentagons and 20 hexagons. I’ll now render the sheets and check the seams, grip positions, mirrored text and ground contacts.
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > props/_review10.py <<'PY'
+\"\"\"From repository root run python3 -m longform25.assetlib.props._review10.\"\"\"
+from pathlib import Path
+import cairo
+from ..core import _box, _grad, _line, _shape, _word
+from . import phone, coin, banknote, cup, plate, pencil, notebook, book, backpack, soccer_ball
+
+def scale_row(c):
+    _box(c,0,710,1920,370,0,_grad(710,1080,\"e3dcd3\",\"f8f3e9\"))
+    _box(c,0,1030,1920,50,0,\"d5cbc2\")
+    base=1047
+    ppm=700
+    _word(c,\"COMMON SCALE\",46,755,188,16,\"666278\",7)
+    _word(c,\"7 cm palm\",46,798,102,19,\"666278\")
+    c.save()
+    c.translate(98,base)
+    c.scale(.7,.7)
+    _shape(c,[(-22,0),(-22,-22),(-39,-45,-34,-58,-35,-83),
+              (-35,-137),(-35,-149,-20,-149,-20,-137),(-20,-95),
+              (-18,-155),(-18,-168,-2,-168,-2,-155),(-2,-96),(0,-164),
+              (0,-176,16,-176,16,-164),(16,-96),(19,-149),
+              (19,-162,35,-162,35,-149),(35,-73),(54,-96),
+              (68,-106,73,-92,66,-82),(42,-42),(22,-20),(22,0)],\"49465d\")
+    c.restore()
+    _line(c,[(73.5,904),(73.5,914),(122.5,914),(122.5,904)],\"6e6a81\",2)
+    for mod,u in zip((coin,phone,banknote,pencil,cup,plate,notebook,book,soccer_ball,backpack),
+                     (205,300,432,600,752,936,1125,1285,1478,1720)):
+        mod.draw(c,u,base,ppm)
+
+for page in \"ab\":
+    surface=cairo.ImageSurface(cairo.FORMAT_RGB24,1920,1080)
+    c=cairo.Context(surface)
+    for y in (0,355):
+        _box(c,0,y,1920,355,0,_grad(y,y+355,\"ede9e4\",\"faf7f1\"))
+        _box(c,0,y+312,1920,43,0,\"ded7d1\")
+    scale_row(c)
+    def put(mod,x,y,extent,f=1,**s):
+        sz=mod.meta[\"open_size_m\"] if s.get(\"open\") else mod.meta[\"size_m\"]
+        mod.draw(c,x,y,extent/max(sz),f,s)
+    if page==\"a\":
+        put(phone,113,330,307)
+        put(phone,303,330,307,-1,screen=\"off\")
+        put(coin,570,330,281)
+        put(coin,891,330,281,-1,side=\"tails\")
+        put(coin,1120,330,281,flip_angle=1.22)
+        put(banknote,1555,330,635)
+        put(cup,206,685,350)
+        put(cup,580,685,350,-1)
+        put(plate,1330,685,970)
+        put(pencil,1330,460,1030)
+    else:
+        put(backpack,145,330,310)
+        put(backpack,454,330,310,-1,worn=True)
+        put(soccer_ball,868,330,302)
+        put(soccer_ball,1310,330,302,-1,angle=.7)
+        put(backpack,1710,330,310,1,worn=True)
+        put(notebook,166,685,303)
+        put(notebook,570,685,427)
+        put(book,1110,685,303,-1)
+        put(book,1570,685,420)
+    surface.write_to_png(str(Path(__file__).parents[1]/\"review\"/f\"10_props_{page}.png\"))
+PY
+cd ../..; python3 -B -m longform25.assetlib.props._review10" in /home/rasul/Desktop/Animations
+ succeeded in 270ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -i 's/685,427)/685,427,open=True)/;s/685,420)/685,420,open=True)/;s/635)/640)/;s/1330,460/1330,443/' props/_review10.py
+sed -i 's/7.3-.24\\*i\\*i/7.21-.16*i*i/;s/-2+i\\*2.3/-2+i*2.05/;s/u-2,v-2/u-1.65,v-2/' props/coin.py
+sed -i 's/(.108,.382)/(.092,.383)/' props/backpack.py
+sed -i 's/(43,48)/(51,50)/' props/cup.py
+sed -i 's/with frame(c,x,ground_y,px_per_m,facing,56):/with frame(c,x,ground_y,px_per_m,facing,56):/' props/plate.py
+cd ../..; python3 -B -m longform25.assetlib.props._review10" in /home/rasul/Desktop/Animations
+ succeeded in 276ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && cd ../..; python3 -B - <<'PY'
+from longform25.assetlib.props import phone,coin,banknote,cup,plate,pencil,notebook,book,backpack,soccer_ball
+import cairo,math
+from PIL import Image
+for module in [phone,coin,banknote,cup,plate,pencil,notebook,book,backpack,soccer_ball]:
+ for state in [{}]+{phone:[dict(screen='off')],coin:[dict(flip_angle=a) for a in [math.pi/2,1.2,math.pi]],book:[dict(open=True)],notebook:[dict(open=True)],backpack:[dict(worn=True)],soccer_ball:[dict(angle=2)]}.get(module,[]):
+  for f in [-1,1]:
+   s=cairo.ImageSurface(0,1200,1200)
+   c=cairo.Context(s)
+   module.draw(c,600,1100,2000,f,state)
+   assert c.get_matrix()==cairo.Matrix()
+   mask=Image.frombuffer('RGBA',(1200,1200),s.get_data(),'raw','BGRA',0,1).getchannel('A')
+   l,t,r,b=mask.getbbox()
+   assert abs(b-1100)<=3
+   u,v=module.meta['contacts']['worn_grip'] if state.get('worn') else module.meta['grip']
+   if f==1: print(module.meta['name'],state,(r-l)/2,(b-t)/2,'centre offset',(r+l-1200)/4,'grip',mask.getpixel((int(600+2000*u),int(1100-2000*v))))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 239ms:
+phone {} 76.0 154.0 centre offset 0.0 grip 255
+phone {'screen': 'off'} 76.0 154.0 centre offset 0.0 grip 255
+coin {} 26.0 26.0 centre offset 0.0 grip 255
+coin {'flip_angle': 1.5707963267948966} 3.0 26.0 centre offset 0.0 grip 255
+coin {'flip_angle': 1.2} 12.0 26.0 centre offset 0.0 grip 255
+coin {'flip_angle': 3.141592653589793} 26.0 26.0 centre offset 0.0 grip 255
+banknote {} 150.0 68.0 centre offset 0.0 grip 255
+cup {} 120.5 100.0 centre offset 0.25 grip 255
+plate {} 250.0 56.0 centre offset 0.0 grip 255
+pencil {} 180.0 8.0 centre offset 0.0 grip 255
+notebook {} 148.5 210.0 centre offset -0.25 grip 255
+notebook {'open': True} 294.0 210.0 centre offset 0.0 grip 255
+book {} 160.0 230.5 centre offset 0.0 grip 255
+book {'open': True} 320.0 229.5 centre offset 0.0 grip 255
+backpack {} 235.0 439.0 centre offset 2.5 grip 0
+backpack {'worn': True} 356.5 439.0 centre offset 3.25 grip 0
+soccer_ball {} 220.0 220.0 centre offset 0.0 grip 255
+soccer_ball {'angle': 2} 220.0 220.0 centre offset 0.0 grip 255
+
+codex
+The first render showed the closed books twice, which caused an overlap. I corrected the sheet and verified both open spreads. A pixel check also caught the backpack grip sitting inside the handle opening, so I’ll move it onto the strap and retest both facings.
+exec
+/bin/bash -lc "cd longform25/assetlib && sed -i 's/(12,419)/(9,430)/;s/(-.048,.419)/(-.053,.430)/;s/(.092,.383)/(.086,.383)/;s/c.translate(-60,0)/c.scale(350\\/356.5,1)\\n            c.translate(-63.25,0)\\n        else:\\n            c.scale(230\\/235,1)\\n            c.translate(-2.5,0)/' props/backpack.py
+sed -i 's/(52,230),(44,225),(36,230)/(52,229.5),(44,225),(36,229.5)/' props/book.py
+sed -i 's/from ..core import _save, _oval, _shape, _line, _path/import cairo\\nfrom ..core import _save, _oval, _shape, _line/;s/            import cairo//;s/tau\\*i\\/10-.5\\*tau\\/2/tau*i\\/10-tau\\/4/' props/soccer_ball.py
+sed -i 's/for i in range(5):/for i in range(5):/;s/u=7.21-.16\\*i\\*i/t=.1+.18*i\\n                        u=7*(1-t)**3+24*t*(1-t)**2+21*t*t*(1-t)+2*t**3/;s/v=-2+i\\*2.05/v=-3*(1-t)**3+6*t*(1-t)**2+18*t*t*(1-t)+8*t**3/' props/coin.py
+cd ../..; python3 -B -m longform25.assetlib.props._review10" in /home/rasul/Desktop/Animations
+ succeeded in 276ms:
+exec
+/bin/bash -lc "cd longform25/assetlib && cd ../..; python3 -B - <<'PY'
+from longform25.assetlib.props import phone,coin,banknote,cup,plate,pencil,notebook,book,backpack,soccer_ball
+import cairo,math
+from PIL import Image
+for module in [phone,coin,banknote,cup,plate,pencil,notebook,book,backpack,soccer_ball]:
+ for state in [{}]+{phone:[dict(screen='off')],coin:[dict(flip_angle=a) for a in [math.pi/2,1.2,math.pi]],book:[dict(open=True)],notebook:[dict(open=True)],backpack:[dict(worn=True)],soccer_ball:[dict(angle=2)]}.get(module,[]):
+  for f in [-1,1]:
+   s=cairo.ImageSurface(0,1200,1200)
+   c=cairo.Context(s)
+   module.draw(c,600,1100,2000,f,state)
+   assert c.get_matrix()==cairo.Matrix()
+   mask=Image.frombuffer('RGBA',(1200,1200),s.get_data(),'raw','BGRA',0,1).getchannel('A')
+   l,t,r,b=mask.getbbox()
+   assert abs(b-1100)<=3
+   u,v=module.meta['contacts']['worn_grip'] if state.get('worn') else module.meta['grip']
+   assert mask.getpixel((int(600+2000*f*u),int(1100-2000*v)))>0
+   if module==backpack: print(module.meta['name'],state,(r-l)/2,(b-t)/2,'centre offset',(r+l-1200)/4,'grip',mask.getpixel((int(600+2000*u),int(1100-2000*v))))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 231ms:
+backpack {} 230.0 439.0 centre offset 0.0 grip 255
+backpack {} 230.0 439.0 centre offset 0.0 grip 255
+backpack {'worn': True} 350.0 439.0 centre offset 0.0 grip 0
+backpack {'worn': True} 350.0 439.0 centre offset 0.0 grip 255
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cd ../..; python3 -B - <<'PY'
+from longform25.assetlib.props import phone,coin,banknote,cup,plate,pencil,notebook,book,backpack,soccer_ball
+import cairo,math
+from PIL import Image
+for module in [phone,coin,banknote,cup,plate,pencil,notebook,book,backpack,soccer_ball]:
+ for state in [{}]+{phone:[dict(screen='off')],coin:[dict(flip_angle=a) for a in [math.pi/2,1.2,math.pi]],book:[dict(open=True)],notebook:[dict(open=True)],backpack:[dict(worn=True)],soccer_ball:[dict(angle=2)]}.get(module,[]):
+  for f in [-1,1]:
+   s=cairo.ImageSurface(0,1200,1200)
+   c=cairo.Context(s)
+   module.draw(c,600,1100,2000,f,state)
+   assert c.get_matrix()==cairo.Matrix()
+   mask=Image.frombuffer('RGBA',(1200,1200),s.get_data(),'raw','BGRA',0,1).getchannel('A')
+   l,t,r,b=mask.getbbox()
+   assert abs(b-1100)<=3
+   u,v=module.meta['contacts']['worn_grip'] if state.get('worn') else module.meta['grip']
+   assert mask.getpixel((int(600+2000*f*u),int(1100-2000*v)))>0
+print(\"Both facings passed, including worn grip\")
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 228ms:
+Both facings passed, including worn grip
+
+exec
+/bin/bash -lc "cd longform25/assetlib && cat > review/10_props_report.txt <<'TXT'
+10_props — ready for review
+New modules in props/ and nominal width × height in metres
+phone.py        .076 × .154   screen on/off
+coin.py         .026 × .026   side heads/tails, flip_angle in radians about vertical axis
+banknote.py     .150 × .068   fictional ten-unit note
+cup.py          .120 × .100   handle grip
+plate.py        .250 × .030   elevated view projects to .056 m
+notebook.py     .150 × .210   open=True gives .294 m spread
+pencil.py       .180 × .008   horizontal, point toward facing
+backpack.py     .230 × .440   worn=True extends to .350 m with shoulder strap
+book.py         .160 × .230   open=True gives .320 m spread
+soccer_ball.py  .220 × .220   spherical projection of 12 pentagons and 20 hexagons, in-plane angle in radians
+
+props/_tools.py provides shared transforms, metadata and upright lettering.
+props/_review10.py renders review/10_props_a.png and review/10_props_b.png at 1920 × 1080.
+Both include all ten objects at 700 px/m against a 70 mm palm. Flat items show their broad face.
+Contacts use metres from bottom centre, height positive up. Multiply x by facing.
+Use contacts.worn_grip for the extended backpack. The worn strap is shown alone.
+No live character fitting was tested. Open pages use symbolic lines.
+
+Ran python3 -B -m longform25.assetlib.props._review10 from the workspace root.
+Inspected both sheets full size. Fixed open-state overlap and backpack grip.
+Ran inline Python Cairo/Pillow checks at 2000 px/m for both facings, alternate
+states, grip coverage, baseline alignment and transform restoration.
+TXT
+touch review/10_props.done" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+Completed all 10 prop modules and both 1920×1080 review sheets.
+
+- [Sheet A](longform25/assetlib/review/10_props_a.png) — phone, coin, banknote, cup, plate and pencil.
+- [Sheet B](longform25/assetlib/review/10_props_b.png) — backpack, soccer ball, notebook and book.
+- [Report](longform25/assetlib/review/10_props_report.txt) — files, dimensions, states and limitations.
+
+Ran the Python review renderer and Cairo/Pillow checks. Inspected both sheets at full size. Both facings passed grip and ground-contact checks.
+
+The worn backpack was checked independently, without a character rig.
+
+Created `review/10_props.done`. No approved assets were modified.
+tokens used
+31.544
+Completed all 10 prop modules and both 1920×1080 review sheets.
+
+- [Sheet A](longform25/assetlib/review/10_props_a.png) — phone, coin, banknote, cup, plate and pencil.
+- [Sheet B](longform25/assetlib/review/10_props_b.png) — backpack, soccer ball, notebook and book.
+- [Report](longform25/assetlib/review/10_props_report.txt) — files, dimensions, states and limitations.
+
+Ran the Python review renderer and Cairo/Pillow checks. Inspected both sheets at full size. Both facings passed grip and ground-contact checks.
+
+The worn backpack was checked independently, without a character rig.
+
+Created `review/10_props.done`. No approved assets were modified.

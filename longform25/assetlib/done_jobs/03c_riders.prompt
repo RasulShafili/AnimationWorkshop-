@@ -1,0 +1,28 @@
+You are building assets for our approved asset library (longform25/assetlib). Read longform25/assetlib/SPEC.md first.
+THE QUALITY BAR = the approved box truck: longform25/assetlib/vehicles/box_truck.py and its sheet
+longform25/assetlib/approved/box_truck_v1.png (look at it). Same flat-vector IFNation style: clean shapes, 2-tone cel shading
++ soft gradient, thin outline in a darker tone of each shape's own colour, NO black outlines, no noise. Detailed and REAL
+(owner: "detailed is good, but not extreme detail"): every part a real object has (handles, hinges, legs, screws where visible,
+wheels on the ground), real-world proportions in metres. NO shadow ellipse under objects.
+Shared helpers: import from longform25/assetlib/core.py (style primitives: _save,_grad,_shape,_line,_box,_oval,_word ... and
+the review-sheet helper review.py). If core.py / review.py do not exist yet, create them by COPYING the helper functions out of
+box_truck.py (do NOT edit box_truck.py or anything in approved/).
+Each asset = one module <folder>/<name>.py with `meta` (name, size_m, contacts in metres: seat height, table top, hand grip,
+door..., animatable parts) and `draw(c, x, ground_y, px_per_m, facing=1, state=None)` anchored at the floor/ground contact
+point (hand props: anchored at their bottom centre; also give meta["grip"]). Side view required; also the extra views listed.
+Review sheet: 1920x1080 PNG per job in longform25/assetlib/review/<job>.png, each item BIG (>= 400 px for furniture/vehicles,
+hand props >= 250 px), on a neutral floor/street, with a 1.45 m kid + 1.75 m adult silhouette (same as box truck sheet) next
+to furniture/vehicles for scale, and a facing=-1 copy where it matters. If too many items for one sheet, make <job>_a.png,
+<job>_b.png. Run every module, look at your sheet at full size, fix what is wrong (floating parts, missing legs, wrong scale,
+wheels not touching ground, text errors) before finishing.
+Work ONLY inside longform25/assetlib (new files). Write a short report to longform25/assetlib/review/<job>_report.txt
+(files, sizes, choices, known limits). Last step: touch longform25/assetlib/review/<job>.done
+
+JOB 03c_riders — FIX the rider demo on review/03_bigveh_d.png (bicycle) and _e.png (motorbike). The bikes themselves are fine; the RIDERS are broken:
+giant heads, no visible torso, arms are one straight thick tube from behind the head, motorbike rider sits on the fuel tank with the torso missing.
+Use OUR REAL CAST RIG, not a hand-made figure: longform25/ifn/ifnlib.py draw_char(c, ch, x, y, Hs, p) with p sit=1, leg IK and la_to/ra_to hand targets —
+copy the proven pattern from longform25/mayor/tpl.py ride() + leg_ik() (hips on the saddle, feet on pedals via IK, hands on the bar, lean), using a cast
+character dict from that film (see mayor/rcast.py) — Hs so a kid is 1.45 m and an adult 1.75 m at the sheet scale. Add to bicycle.py and motorbike.py a helper
+`rider_pose(state)` returning hip/hand/foot points in metres so films can attach any cast member. Motorbike: hips on the SEAT behind the tank, feet on the pegs,
+hands on the grips, slight forward lean. Look at the result at full size: normal body proportions like the film cast, torso and both arms visible, no limb
+through the frame. Re-render 03_bigveh_d.png and _e.png, report review/03c_riders_report.txt, touch review/03c_riders.done.
