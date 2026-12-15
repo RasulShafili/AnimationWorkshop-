@@ -101,7 +101,7 @@ def spider_cam(c, x, y, s=1., anchors=((0, 0), (2400, 0), (60, 560), (2340, 560)
         if i == snapped:
             line(c, ((ax, ay), (ax + (x - ax) * .35, ay + 120), (ax + (x - ax) * .45, ay + 260)), "c9d1dc", 3)
             continue
-        line(c, ((ax, ay), (x, y - 40 * s)), "c9d1dc", 3)
+        line(c, ((ax, ay), (x, y - 40 * s)), "9aa3b3", 2)
     c.save(); c.translate(x, y); c.rotate(ang); c.scale(s, s)
     box(c, -46, -52, 92, 22, "3c4250", 6)                     # rig plate
     box(c, -40, -30, 80, 56, "22262f", 10)                    # camera body

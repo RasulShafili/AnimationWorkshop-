@@ -22,7 +22,7 @@ FPS = 30
 LANG = {}
 RIM = S.hoop_rim(2230, -1)                 # arena rim (world)
 DRIM = S.hoop_rim(S.DRIVE_HOOP_X, 1, F + 40)
-CAMHOME = (1750, 330)                      # spider-cam rest point over the court
+CAMHOME = (1660, 300)                      # spider-cam rest point over the court
 
 
 # ------------------------------------------------------------------ registration
@@ -240,7 +240,7 @@ def running(k, d, speed=1., emo="neutral", **over):
 
 
 def shooter(k, d, emo="neutral", up=1.12, **over):
-    base = dict(look=(.7 * d, -.5), arms_back=True, reach={"l": (-.20 + .06 * d, -up), "r": (.20 + .06 * d, -up)})
+    base = dict(look=(.7 * d, -.5), arms_back=True, reach={"l": (-.075 + .06 * d, -up), "r": (.075 + .06 * d, -up)})
     base.update(over)
     return A.merge(idle(k, d, emo), **base)
 
@@ -267,9 +267,9 @@ def bounce_ball(k, rig, d, floor=F, r=26):
     S.basketball(k.c, hx + 6 * d, floor - r - (floor - r - hy - 20) * ph, r, k.t * 4)
 
 
-def held_ball(k, rig, r=28, up=30, kind="ball"):
+def held_ball(k, rig, r=28, up=None, kind="ball"):
     (lx, ly), (rx, ry) = rig["hands"]["l"], rig["hands"]["r"]
-    x, y = (lx + rx) / 2, min(ly, ry) - up
+    x, y = (lx + rx) / 2, min(ly, ry) - (r * .45 if up is None else up)
     (S.basketball if kind == "ball" else S.sock_ball)(k.c, x, y, r)
     return x, y
 
@@ -523,10 +523,10 @@ def arena(k):
                 swish(k, rim, (q - 1) * 3.3)
         extra(k, "OWL1", "9c7b6a", x0 + 300, F, A.merge(A.reach_up(-1, "shock", -1.1)), .95, head="3a2a24", jersey="12")
     elif a == "ben_eyes":
-        rig = act(k, "BEN", 1180, F, shooter(k, 1, look=(-.5, -.9), emo="neutral"), jersey="23")
+        rig = act(k, "BEN", 1180, F, shooter(k, 1, look=(.5 + .1 * math.sin(t * 1.3), -.9), emo="neutral", up=1.10 + .04 * math.sin(t * 3.1)), jersey="23")
         held_ball(k, rig)
     elif a == "freeze":
-        rig = court_people(k, ben_x=1150, ben_pose=shooter(k, 1), ben_ball="held", tommy_x=1430)
+        rig = court_people(k, ben_x=1150, ben_pose=shooter(k, 1, up=1.10 + .04 * math.sin(t * 3.1)), ben_ball="held", tommy_x=1430)
     elif a == "teams_line":
         for j, x in enumerate((700, 880, 1060)):
             extra(k, f"H{j}", ("8592a8", "7b8699", "8a94a6")[j], x, F, idle(k, 1, "neutral"), .95, jersey=str(5 + j * 3))
@@ -754,8 +754,11 @@ def stands(k):
             line(c, ((120, 620 + j * 85), (480, 620 + j * 85)), "ffd257", 3)
     scared = a in ("cam_swing", "rosie_maya_scared", "slowmo", "cam_hit")
     if a == "rosie_sign":
-        rr = act(k, "ROSIE", rx, F, A.merge(A.cheer(t, 1), emo="happy", look=(.6, -.4)))
-        SB.paper(c, rx - 30, F - 520 + 10 * math.sin(t * 5), 260, 120, ["BEN = MY", "BROTHER"], ang=-.08, size=30)
+        bob = .03 * math.sin(t * 5)
+        rr = act(k, "ROSIE", rx, F, A.merge(idle(k, 1, "happy"), look=(.6, -.4),
+                 reach={"l": (-.16, -1.08 - bob), "r": (.16, -1.08 - bob)}))
+        (lx, ly), (rx2, ry2) = rr["hands"]["l"], rr["hands"]["r"]
+        SB.paper(c, (lx + rx2) / 2, min(ly, ry2) - 50, 260, 120, ["BEN = MY", "BROTHER"], ang=0, size=30)
         act(k, "MAYA", mx, F, A.merge(idle(k, -1, "smile"), look=(.6, -.3)))
     elif scared:
         tt = t * slow
@@ -852,15 +855,14 @@ def vip(k):
 # ------------------------------------------------------------------ KITCHEN
 def trophy(c, x, y, s=1.):
     box(c, x - 150 * s, y, 300 * s, 22 * s, "8a6a4f", 4)
-    box(c, x - 46 * s, y - 40 * s, 92 * s, 40 * s, "5d4033", 4)
+    box(c, x - 100 * s, y - 40 * s, 200 * s, 40 * s, "5d4033", 4)
     poly(c, ((x - 50 * s, y - 150 * s), (x + 50 * s, y - 150 * s), (x + 26 * s, y - 80 * s), (x - 26 * s, y - 80 * s)), "e8b84a")
     box(c, x - 10 * s, y - 82 * s, 20 * s, 42 * s, "d6a43a", 3)
     for d in (-1, 1):
         c.new_path(); c.arc(x + d * 56 * s, y - 128 * s, 18 * s, 0, math.tau)
         c.set_source_rgb(*I.C("e8b84a")); c.set_line_width(7 * s); c.stroke()
     S.basketball(c, x, y - 176 * s, 26 * s)
-    c.set_source_rgba(.85, .85, .8, .35); c.rectangle(x - 150 * s, y - 210 * s, 300 * s, 210 * s); c.fill()   # dust
-    label(c, "STATE MVP 1999", x, y - 12 * s, int(15 * s), "f4e4c0")
+    label(c, "STATE MVP 1999", x, y - 28 * s, int(16 * s), "f4e4c0")
 
 
 def flat_contract(c):
@@ -894,7 +896,7 @@ def kitchen(k):
             x, y = bez((1060, F - 520), (hx, hy - r * .6), 90, q)
             oval(c, x, y, 16, 15, "f4f2ea")
         else:
-            oval(c, hx + 30, hy - r - 30 + 200 * seg(p, .55, .8) ** 2, 18, 16, "f4f2ea")
+            oval(c, hx + 30 + 40 * seg(p, .55, .8), hy - r - 30 + (F - 16 - (hy - r - 30)) * seg(p, .55, .8) ** 2, 18, 16, "f4f2ea")
             if p < .7:
                 SB.impact(c, hx + 10, hy - r, 34)
         act(k, "BEN", 1000, F, A.merge(thrower(k, 1, "smile")) if not hit else A.merge(A.cower(t, 1), look=(.9, -.3)))
@@ -1062,11 +1064,14 @@ def driveway(k):
             label(c, "AGAIN?!", 600, 430, 40, "c63c3c") if p > .4 else None
         else:
             q = seg(p, .25, .85)
-            rig = act(k, "BEN", 1250, F, shooter(k, -1, "smile") if q <= 0 else A.merge(thrower(k, -1, "shock")))
+            rig = act(k, "BEN", 1050, F, shooter(k, 1, "smile") if q <= 0 else A.merge(thrower(k, 1, "shock" if q > .45 else "smile")))
+            bb = (rim[0] + 40, rim[1] - 120)                          # backboard edge
             if q <= 0:
                 held_ball(k, rig)
+            elif q < .45:
+                fly(k, (1110, F - 520), bb, 160, q / .45)
             elif q < 1:
-                fly(k, (1190, F - 520), (620, 560), 220, q)
+                fly(k, bb, (620, 560), 120, (q - .45) / .55)
     elif a in ("limo_arrives", "crane_steps", "gold_shoes", "crane_card", "crane_offer"):
         q = ease(seg(p, 0, .75)) if a == "limo_arrives" else 1
         SB.limo(c, -800 + 1440 * q, 1250, .75)
@@ -1100,6 +1105,7 @@ def driveway(k):
         tm = act(k, "TOMMY", 1100, F - jump, A.merge(A.cheer(t, 1), emo="laughcry"), jersey="4", shadow=False)
         x, y = tm["hands"]["r"]
         SB.paper(c, x + 30, y - 40, 140, 100, ["STATE U", "FULL", "SCHOLARSHIP"], size=14)
+        oval(c, x, y, 13, 13, "1b1820")                       # fingers over the paper edge
         act(k, "TMOM", 750, F, A.merge(A.clap(t, 1), emo="laughcry"))
         act(k, "OMAR", 1500, F, A.merge(A.cheer(t + .5, -1), emo="happy"), jersey="7")
     elif a in ("omar_dawn", "omar_miss", "omar_keeps"):
@@ -1482,7 +1488,8 @@ def hotel(k):
     elif a == "ben_reads":
         br = bed_sit(k, "BEN", 760, 1, A.merge(idle(k, 1, "sad"), look=(.7, .6)))
         x, y = br["hands"]["r"]
-        SB.paper(c, x + 60, y + 10, 170, 110, ["CONTRACT", "2 visits/yr"], ang=.1, size=16)
+        poly(c, ((x - 30, y + 6), (x + 170, y + 6), (x + 195, y + 40), (x - 45, y + 40)), "fbfbf6")   # lies flat on the quilt
+        label(c, "CONTRACT · 2 visits/yr", x + 75, y + 28, 15, "2b2b41")
     elif a == "bag_find":
         br = act(k, "BEN", 1250, F, A.merge(A.crouch(1, "shock"), look=(.6, .6), reach={"r": (.30, -.40)}))
         x, y = br["hands"]["r"]

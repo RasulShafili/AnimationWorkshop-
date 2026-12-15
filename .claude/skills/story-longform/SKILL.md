@@ -210,3 +210,10 @@ characters cut by the frame, blown-out light.
 YouTube description = 2–3 hook sentences + one "Would you…? Tell us in the comments." line + hashtags. NO chapters/timestamps
 (the niche channels don't use them; chapters let viewers skip the middle). Since 2026-12-12 long videos go to the new channel
 (planned @WhatIfVille), old whatif.lab_daily keeps Shorts only.
+
+## Lessons 2026-12-15 (nevermiss QA)
+- Held props: a ball held overhead must sit BETWEEN the hands (grip width ≈ ball width), never float above spread hands; signs/papers
+  are positioned from the rig's hand points, or lie flat on a surface — a card with no hand under it reads as floating.
+- Thin set lines (cables, wires) crossing the whole frame read as render glitches: 2 px, muted colour, and keep their props away from the rim/key action.
+- A "miss" gag must still show the character aiming at the target (ball clangs off the backboard), otherwise it reads as a facing error.
+- Semi-transparent "dust/glow" rectangles look like ghost boxes — use specks or a halo, never a flat alpha rectangle.

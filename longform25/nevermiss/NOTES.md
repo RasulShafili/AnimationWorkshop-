@@ -45,3 +45,14 @@
   Music-box phrases only c02_n4–n5, c03_n4b–n4c, c07, c08_n12–n13.
 - out/final.mp4 = 8:41 v1. NEXT: full-size QA first 60 s + realism list (detail-and-realism), owner review, Short (Except Ben),
   thumbnail prompts (neon night, Maya blush), package.
+
+## 2026-12-15 late night — QA v1 → v2 + Short + package
+- Subagent full-size QA of 0–60 s (+ coarse whole film). Fixed in v2: shooter grip narrow + held_ball sits IN the hands (was floating
+  1 ball above spread hands — HIGH in the hook close-up); ben_eyes/freeze breathe (knee dip); CAMHOME (1660,300) away from rim,
+  cables thinner 9aa3b3/2px; Rosie holds her sign (was floating); trophy ghost "dust" box removed + wider plaque; paper ball falls
+  to the floor after hitting Mom; driveway c02_n2 Ben shoots AT the hoop, ball clangs off backboard into Ortiz's window;
+  hotel contract lies flat on the quilt; scholarship paper gets fingers. v1 backup: shots_nm_v1.py, nm_sets_v1.py, out/final_v1.mp4, out/frames_v1/.
+- NOT fixed (left for owner review): kitchen-intro pacing 0:27–0:60 (slow two-shots), scoreboard clock frozen at 0:03 (narrative freeze),
+  Ben half-cut at left edge during Rosie's line (0:52–0:60), Omar on Tommy's shoulders reads stacked (7:12), popcorn label behind head (5:00).
+- Short: short/lines.py (Except Ben, Brian VO, s2_c1 reuses c05_c1), short_nm.py → out/SHORT - Except Ben (Never Missed).mp4 45.6 s -14.3 LUFS.
+- Package texts in ~/Desktop/YouTube_uzun_videolar/nevermiss (title, description w/ facts, tags, short_text, gemini_thumb_prompt A/B/C).
