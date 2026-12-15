@@ -52,9 +52,9 @@ CUES = {
     "year_later": [("whoosh", .0)], "writes": [("paper", .3)], "phone_buzz": [("phonebuzz", .1), ("phonebuzz", .5)],
     "sing_calf": [("whale", .5, 2.0)], "calf_scared": [("splash", .4)],
 }
-BED = {"airport": ("airport",), "kitchen": ("kitchen",), "living": ("kitchen",), "living_dusk": ("kitchen",),
+BED = {"airport": ("airport",), "kitchen": ("roomtone",), "living": ("roomtone",), "living_dusk": ("roomtone",),
        "classroom_fr": ("schoolyard",), "classroom": ("schoolyard",), "cafeteria": ("cafeteria",),
-       "schoolyard": ("schoolyard",), "zoo": ("gulls",), "hospital": ("chatter",), "studio": ("chatter",),
+       "schoolyard": ("schoolyard",), "zoo": ("wind",), "hospital": ("chatter",), "studio": ("chatter",),
        "lab": ("chatter",), "mall": ("chatter", "cafeteria"), "embassy": ("chatter",), "stage": ("chatter",),
        "porch": ("wind",), "porch_day": ("street",), "harbor": ("waves", "gulls"), "bedroom_night": ("wind",),
        "street": ("street",)}
@@ -163,8 +163,18 @@ class Mix:
         if count < SR//10:
             return
         for j, name in enumerate(names):
+            if name == "roomtone":       # quiet indoor air, no events (the old kitchen file had pouring)
+                rng = np.random.default_rng(7)
+                audio = np.cumsum(rng.standard_normal(count)) 
+                audio -= np.convolve(audio, np.ones(4410) / 4410, mode="same")
+                audio *= .006 / max(rms(audio), 1e-6)
+                audio = np.repeat(audio.astype(np.float32)[:, None], 2, axis=1)
+                self.add(self.beds, start, fade(audio, .3))
+                continue
             audio = loop(recording(name, ambient=True), count)
-            target = (.033, .016, .013)[j]
+            # owner 2026-12-14: crowd voices and zoo were far too loud → crowds/gulls much lower
+            target = (.033, .016, .013)[j] * {"chatter": .4, "cafeteria": .4, "schoolyard": .4, "airport": .45,
+                                              "gulls": .55, "wind": .6}.get(name, 1)
             audio *= target/max(rms(audio), 1e-6)
             self.add(self.beds, start, fade(audio, .05))
 
@@ -247,6 +257,8 @@ def main():
             gain = .030
             if name == "shimmer":
                 gain = .022
+            if name in ("chirp", "cheer", "applause", "gasp"):
+                gain = .018
             mix.effect(name, start, length[0] if length else .85, gain)
     # Calm original music-box phrases (owner rule): never in the first or last 60 s.
     end = film.shots[-1].stop/FPS

@@ -59,3 +59,16 @@ Done + QA'd + fixed: jobs 01–14 (≈80 assets: vehicles, street, shops, living
 Open: 16_fixsit queued (seated chars lost torso after 15_fixinteract) — waits for Codex 5 h window (~15:15). Weekly Codex 93 %, resets Sat 2026-12-19 15:14.
 Owner has NOT yet approved items individually (only box_truck v1). Next after reset: cast motion library (walk/run/jump/sit-stand, both facings) + gestures.
 driver.sh bug fixed: stale rate_limits after reset (resets_at < now → P=0).
+
+## NEXT (owner 2026-12-15, after /clear): make NEW Short(s) for Luck
+- Luck long video + its "Except Ben" Short were posted together; the Short got 254 views (channel is brand new, Shorts = the funnel).
+- Task: cut 1+ vertical clip Shorts straight from the finished film, like language/clips_l.py
+  (blurred fill + film band + quoted top text white/yellow + "full story on the channel" last 3 s, loudnorm -14).
+- Source film: ~/Desktop/YouTube_uzun_videolar/luck/"What If Your Luck Doubled Every Day.mp4" (or luck/out final). Line timings: luck out/global.json.
+- Pick the funniest / most shocking / crush moments (10–55 s each); put results in ~/Desktop/YouTube_uzun_videolar/luck/.
+- Owner uploads them one per day with "Related video" = the Luck long video.
+
+## 2026-12-15 — Short 2 (clip cut)
+clips_luck.py → "SHORT 2 - 13 black cats (Luck).mp4" (39.9 s, film 186.5–226.4 = c06 TV show → host in ambulance), -14 LUFS,
+top text "13 black cats / GAVE ME A CAR..", + short2_text.txt in the Desktop package. More candidates for later: c03 claw machine/teddy/pigeons (67.8–101.5), c05 lottery+luck tourists+scientist (138.6–186.5).
+2026-12-15: Short 3 lottery (155.0–186.6, 31.6 s, opens on "We won!") cut; owner reports long video only 5 views after 1 day.

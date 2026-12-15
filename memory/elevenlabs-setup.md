@@ -1,0 +1,14 @@
+---
+name: elevenlabs-setup
+description: ElevenLabs connected 2026-12-15 (free plan, 10k credits/month): key in Animations/.env, helper tools/eleven/eleven_tts.py, eleven_v4 + audio tags
+metadata:
+  type: reference
+---
+Owner ran onboarding 2026-12-15. Key in ~/Desktop/Animations/.env (gitignored; never cat it). SDK `elevenlabs` 2.x via pip --user.
+Helper: tools/eleven/eleven_tts.py → tts(text, voice_id, out, model="eleven_v4", stability) ; `python3 eleven_tts.py voices` lists premade voices.
+Free plan = premade voices only (Voice Library → 402), 1 credit/char on v4, no commercial license (attribution) — Starter $1 first month gives it.
+No kid voices among premade: young adult voice + pitch up (asetrate ×1.22) for kids. Audio tags like [quietly] [shy] are not spoken (checked with Whisper).
+Whisper check: tools/whisper-venv python + numpy array input (file path input breaks on av version).
+UPDATE 2026-12-15: owner bought Starter ($1). Child voices are BLOCKED by ElevenLabs safety even on paid (owner then made the cast 17-year-olds).
+House voices saved in account: Narrator = Brian nPczCjzI2devNBz1zQrb; WIV Ben 7KFuQ6QildjS2Dsxi5Fz; WIV Maya dvnSEVCQ6vDz61zZEfSd, WIV Omar DcrNEA3xSROuf66LiMhp, WIV Rosie LiBiN3P3jwZbBz8WCrA5, WIV Tommy eLBeGGwPEgvI0vLVC1v3 (reuse in next films). No audio player on the PC: play with pw-play (wav).
+Related: [[nevermiss-project]], [[quality-program]].
