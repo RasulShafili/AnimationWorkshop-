@@ -56,3 +56,9 @@
   Ben half-cut at left edge during Rosie's line (0:52–0:60), Omar on Tommy's shoulders reads stacked (7:12), popcorn label behind head (5:00).
 - Short: short/lines.py (Except Ben, Brian VO, s2_c1 reuses c05_c1), short_nm.py → out/SHORT - Except Ben (Never Missed).mp4 45.6 s -14.3 LUFS.
 - Package texts in ~/Desktop/YouTube_uzun_videolar/nevermiss (title, description w/ facts, tags, short_text, gemini_thumb_prompt A/B/C).
+- 2026-12-15 night v3: owner review fixes (hoop faces -1 = pole on garage side, door x=190 off the window, limo s1.0 behind walkers,
+  Mom behind table (table redrawn after sitter), Ben inside bus pane BUSWIN, soccer extras off the goal + purple not pink).
+- v4: subagent full-film QA fixes: teen_crowd (no kids' heights, no puff buns), Omar sits on CHAIR asset (side view), 6:00 lawn box removed,
+  Show-off note lies on Maya's desk, insert without fake hands, locker door hinged at left bank (650–740), Owls card in Tommy's hand,
+  GO OWLS card from fan's hands, real wallet, postcard stamp off the text, Rosie kneel hands apart (no low hands), shoulder ride
+  (Omar clipped above Tommy's shoulders + shins), studio Ben x=470 + popcorn panel covers the old luck meter. Backups shots_nm_v1/v2.py.

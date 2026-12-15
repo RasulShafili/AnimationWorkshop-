@@ -257,8 +257,7 @@ def driveway(c, tod="day"):
     for y in range(380, 960, 40):
         line(c, ((-20, y), (840, y)), "c6ad8e", 2)
     K.window(c, 470, 470, 250, 200, tod)
-    K.window(c, 90, 470, 200, 200, tod)
-    K.door(c, 360, 970, "7b5b4f")
+    K.door(c, 190, 970, "7b5b4f")                                   # door left of the kitchen window, no overlap
     # Ben's house + garage
     box(c, 1700, 300, 760, 680, "c9d3dc", 10)
     poly(c, ((1650, 312), (2080, 120), (2500, 312)), "4e5d78")
@@ -276,7 +275,7 @@ def driveway(c, tod="day"):
         line(c, ((1200 - 60 * k, 970 + 76 * k), (2400, 970 + 76 * k)), "b5afa4", 3)
     for x in (880, 1080):
         BUSH.draw(c, x, 975, S, 1, {})
-    A_(HOOP, c, DRIVE_HOOP_X, F + 40, 1)
+    A_(HOOP, c, DRIVE_HOOP_X, F + 40, -1)                           # pole behind (garage side), rim faces the players
     if tod == "night":
         c.set_source_rgba(*I.C("1c2654"), .55); c.paint()
         box(c, 1990, 520, 80, 30, "3b3f48", 6)                       # floodlight over the garage

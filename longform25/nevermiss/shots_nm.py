@@ -11,17 +11,18 @@ import camera as CM
 import nm_sets as S
 from sets_kit import box, oval, poly, line, label, halo
 from longform25.assetlib import interact as IT
-from longform25.assetlib.home import bed as BED
+from longform25.assetlib.home import bed as BED, chair as CHAIR
 from longform25.assetlib.school import class_desk as CDESK
 from longform25.assetlib.vehicles import sedan as SEDAN, school_bus as BUS
 from longform25.assetlib.animals import cat as CAT
 import storyboard as SB
+import sets_kit as SK
 
 F = K.FLOOR
 FPS = 30
 LANG = {}
 RIM = S.hoop_rim(2230, -1)                 # arena rim (world)
-DRIM = S.hoop_rim(S.DRIVE_HOOP_X, 1, F + 40)
+DRIM = S.hoop_rim(S.DRIVE_HOOP_X, -1, F + 40)
 CAMHOME = (1660, 300)                      # spider-cam rest point over the court
 
 
@@ -50,8 +51,8 @@ def register(r):
         ("c02_n1", [kit(1300, 800, 1.9, "ben_intro", "medium"), kit(1350, 760, 1.25, "paper_hits_mom")], [("you throw", .45)]),
         ("c02_n2", [dw(1350, 720, 1.1, "drive_shot"), dw(700, 640, 1.6, "window_smash", "medium")], [("it goes", .45)]),
         ("c02_n3", [kit(1550, 780, 1.6, "dad_knee"), kit(1765, 330, 2.6, "trophy", "close")], [("his trophy", .5)]),
-        ("c02_n4", [bdn(1350, 760, 1.25, "knock"), bdn(1600, 760, 1.9, "rosie_offer", "medium")], [("she's fourteen", .45)]),
-        ("c02_r1", [bdn(1500, 760, 1.8, "rosie_says", "medium", True)], None),
+        ("c02_n4", [bdn(1350, 760, 1.25, "knock"), bdn(1420, 760, 1.6, "rosie_offer", "medium")], [("she's fourteen", .45)]),
+        ("c02_r1", [bdn(1420, 760, 1.6, "rosie_says", "medium", True)], None),
         ("c02_n5", [bdn(1180, 860, 3.2, "sock_insert", "close")], None),
         ("c02_n6", [bed(1150, 760, 1.15, "toss_nolook")], None),
         ("c02_n7", [bed(1100, 760, 1.15, "from_bed"), bed(1300, 760, 1.05, "from_door", "wide")], [("from the hallway", .4)]),
@@ -367,10 +368,62 @@ def extra(k, name, col, x, floor, pose, scale=1, hair=None, head=None, jersey=No
     return rig
 
 
+def teen_crowd(c, x0, x1, floor_y, rows=3, seed=0, tod="day", mood="cheer", t=0.):
+    """sets_kit.crowd_layers for a high-school crowd: all teen/adult heights, no puff buns (Rosie owns them)."""
+    if x1 <= x0:
+        return
+    rnd = random.Random(seed)
+    tops = ("b96554", "bd8a42", "688958", "a86582", "a78165", "795861")
+    heads = ("1b1820", "1f1a22", "241f27")   # house look: every head a glossy black ball
+    hair = (None, "bun", "curly", "braids", "long", "cap", "beanie")
+    hair_colors = ("563624", "815337", "4a3740", "ab865f")
+    light = {"day": "e4dbd4", "dusk": "d5abb5", "night": "8e9ebd"}[tod]
+    emo, arm, mouth = {
+        "cheer": ("happy", 2.37, .48),
+        "shock": ("shock", 1.8, .64),
+        "sad": ("sad", .55, 0.),
+    }[mood]
+    # Reserve foreground faces first, then draw the accepted rows in reverse.
+    faces, layers = [], []
+    count = max(1, round((x1-x0)/208))
+    gap = (x1-x0)/count
+    for row in range(rows):
+        depth = .88**row
+        y = floor_y - 76*row
+        fade = min(.54, .16*row + (0 if tod == "day" else .10))
+        people = []
+        for i in range(count):
+            x = x0 + gap*(i + (.72 if row % 2 else .28) + rnd.uniform(-.07, .07))
+            height = rnd.choice((343, 352, 365, 372, 381)) * depth
+            r = .19 * height
+            hy = y - .85 * height
+            if any(math.hypot(x-fx, hy-fy) < r+fr+9 for fx, fy, fr in faces):
+                continue
+            faces.append((x, hy, r))
+            colors = [SK.I_color(rnd.choice(palette), light, fade * (.3 if palette is heads else 1))
+                      for palette in (tops, heads, hair_colors)]
+            person = SK.I.Ch("CROWD", colors[0], head=colors[1],
+                          hair=rnd.choice(hair), hair_col=colors[2],
+                          pants=SK.I_color("2b2b41", light, fade))
+            phase = rnd.uniform(0, math.tau)
+            side = rnd.choice(("l", "r", "both"))
+            pose = dict(emo=emo, mouth=mouth, look=(rnd.uniform(-.4, .4), .2 if mood == "sad" else -.7))
+            people.append((x, y, height, person, pose, phase, side))
+        layers.append(people)
+    for people in reversed(layers):
+        for x, y, height, person, pose, phase, side in people:
+            wave = .18 * math.sin(5*t + phase)
+            if side in ("l", "both"):
+                pose["la"] = (-arm-wave, -.4)
+            if side in ("r", "both"):
+                pose["ra"] = (arm+wave, .4)
+            SK.I.draw_char(c, person, x, y, height, pose, t + phase)
+
+
 def stands_people(k, mood="cheer", seed=12, floor=980, sc=.78):
     c = k.c
     c.save(); c.translate(1200, floor); c.scale(sc, sc); c.translate(-1200, -floor)
-    K.crowd_layers(c, -300, 2700, floor, rows=2, seed=seed, tod="night", mood=mood, t=k.t)
+    teen_crowd(c, -300, 2700, floor, rows=2, seed=seed, tod="night", mood=mood, t=k.t)
     c.restore()
 
 
@@ -395,7 +448,7 @@ def scoreboard_for(k):
             return 86, 6, "1:20"
         return 112, 6, "0:00"
     if a in ("crowd_roar", "scoreboard_ins", "ben_ball", "ben_eyes", "freeze"):
-        return 58, 58, "0:03"
+        return 58, 58, f"{3.9 - .9 * k.p:.1f}"                     # last seconds show tenths and keep ticking
     if a in ("final_wide", "teams_line"):
         return 0, 0, "8:00"
     if a in ("ben_scores", "owls_pass", "omar_shot"):
@@ -634,8 +687,19 @@ def arena(k):
             swish(k, rim, (q - .8) / .2)
     elif a == "owls_win":
         stands_people(k, "cheer", 33, 690, .6) if False else None
-        tom = act(k, "TOMMY", 1500, F, A.merge(A.cheer(t, -1), emo="laughcry"), jersey="4")
-        act(k, "OMAR", 1500, F - 110, K.seated_pose((1500, F - 300), F - 110, HEIGHT["OMAR"], A.merge(A.cheer(t, 1), emo="laughcry")), jersey="7", shadow=False)
+        # shoulder ride, front view: Omar behind Tommy's head, his shins hang over Tommy's chest, Tommy holds them
+        c.save(); c.rectangle(0, 0, 2400, F - .70 * HEIGHT["TOMMY"]); c.clip()      # only his upper body shows above Tommy
+        act(k, "OMAR", 1500, F - 150, K.seated_pose((1500, F - 330), F - 150, HEIGHT["OMAR"], A.merge(A.cheer(t, 1), emo="laughcry")), jersey="7", shadow=False)
+        c.restore()
+        tom = act(k, "TOMMY", 1500, F, A.merge(idle(k, 1, "laughcry"), look=(0, -.6), reach={"l": (-.15, -.62), "r": (.15, -.62)}), jersey="4")
+        hx, hy, hr = tom["head"]
+        sy = hy + hr * .95
+        for sd, dx in (("l", -1), ("r", 1)):
+            x0 = hx + dx * hr * .95
+            x0 = hx + dx * hr * .62
+            box(c, x0 - 15, sy - 20, 30, 120, "2b2b3a", 12)           # Omar's shin over Tommy's chest
+            oval(c, x0 + dx * 4, sy + 104, 22, 13, "f4f4f4")          # sneaker
+            oval(c, *tom["hands"][sd], 14, 14, "1b1820")
         extra(k, "OWL2", "a48773", 1150, F, A.merge(A.cheer(t + .4, 1), emo="happy"), .95, jersey="9")
         extra(k, "OWL1", "9c7b6a", 1850, F, A.merge(A.fist_pump(t, -1), emo="happy"), .95, head="3a2a24", jersey="12")
         act(k, "BEN", 900, F, A.merge(A.clap(t, 1), emo="happy"), jersey="23")
@@ -776,8 +840,9 @@ def stands(k):
     elif a == "scout_stands":
         act(k, "SCOUT", 1500, F, A.merge(A.clap(t, -1), emo="happy", look=(-.8, -.1)))
         act(k, "ROSIE", 900, F, A.merge(A.cheer(t, 1), emo="happy"))
-        SB.paper(c, 1900, F - 520, 220, 110, ["GO", "OWLS!"], ang=.06, size=30)
-        extra(k, "FAN", "a48773", 1900, F, A.merge(A.cheer(t + .3, -1), emo="happy"), .9)
+        fr = extra(k, "FAN", "a48773", 1900, F, A.merge(idle(k, -1, "happy"), reach={"l": (-.15, -1.05), "r": (.15, -1.05)}), .9)
+        (lx, ly), (rx3, ry3) = fr["hands"]["l"], fr["hands"]["r"]
+        SB.paper(c, (lx + rx3) / 2, min(ly, ry3) - 45, 220, 110, ["GO", "OWLS!"], ang=0, size=30)
     # the camera pod
     anchors = ((0, -200), (2400, -200), (2400, 200), (-200, 300))
     if a == "cam_swing":
@@ -881,7 +946,7 @@ def kitchen(k):
     seat = K.MARKS["kitchen"]["seats"]["chair"]
     if a == "ben_intro":
         rig = act(k, "BEN", 1300, F, A.merge(idle(k, -1, "smile"), look=(-.8, -.1), reach={"r": (.26, -.7)}))
-        x, y = rig["hands"]["r"]; oval(c, x, y - 16, 16, 15, "f4f2ea")
+        x, y = rig["hands"]["r"]; oval(c, x, y - 16 - 70 * abs(math.sin(t * 3.2)), 16, 15, "f4f2ea")   # tosses the paper ball
     elif a == "paper_hits_mom":
         SB.bin_(c, 1380, F, 1.2)
         for j in range(4):
@@ -902,7 +967,7 @@ def kitchen(k):
         act(k, "BEN", 1000, F, A.merge(thrower(k, 1, "smile")) if not hit else A.merge(A.cower(t, 1), look=(.9, -.3)))
     elif a == "dad_knee":
         dad = act(k, "DAD", 1560, F, A.merge(idle(k, -1, "sad"), look=(.5, -.6), lean=.06,
-                                            reach={"r": (.10, -.30)}))
+                                            reach={"r": (.10 + .03 * math.sin(t * 4), -.30)}))   # rubs the bad knee
         act(k, "BEN", 1150, F, A.merge(idle(k, 1, "neutral"), look=(.8, -.1)))
     elif a == "trophy":
         halo(c, 1765, 300, 240, 160, "fff3c4", .15 + .05 * math.sin(t * 2))
@@ -910,6 +975,7 @@ def kitchen(k):
         flat_contract(c)
         mom = act(k, "MOM", seat[0], F, K.seated_pose(seat, F, HEIGHT["MOM"], A.merge(idle(k, 1, "shock"), look=(.5, .6),
                   reach={"l": (.18, -.50), "r": (.36, -.50)})))
+        S.LS.kitchen_table(c); flat_contract(c)                  # Mom sits BEHIND the table
         act(k, "BEN", 1560, F, A.merge(idle(k, -1, "neutral"), look=(-.8, -.1)))
         act(k, "DAD", 1900, F, A.merge(idle(k, -1, "neutral"), look=(-.8, -.1)))
         if a == "contract_insert":
@@ -918,6 +984,7 @@ def kitchen(k):
         flat_contract(c)
         mom = act(k, "MOM", seat[0], F, K.seated_pose(seat, F, HEIGHT["MOM"], A.merge(idle(k, 1, "smile"), look=(.6, -.3),
                   reach={"l": (.18, -.50), "r": (.36, -.50)})))
+        S.LS.kitchen_table(c); flat_contract(c)                  # Mom sits BEHIND the table
         act(k, "BEN", 1500, F, A.merge(idle(k, 1, "neutral"), look=(.8, -.1)))
         if a == "dad_says":
             act(k, "DAD", 1840, F, A.merge(A.hand_on_shoulder(1840, 1500, F, HEIGHT["DAD"], HEIGHT["BEN"]), emo="sad", look=(-.8, -.1)))
@@ -1007,7 +1074,7 @@ def bedroom(k):
         laughing = a in ("rosie_falls", "end_wide")
         if a == "rosie_falls":
             fall = ease(seg(p, .2, .7))
-            act(k, "ROSIE", 1350 + 120 * fall, F, A.merge(A.kneel(-1, "laughcry") if fall > .5 else A.merge(A.cheer(t, -1)), emo="laughcry"))
+            act(k, "ROSIE", 1350 + 120 * fall, F, A.merge(A.merge(A.kneel(-1, "laughcry"), reach={"l": (-.26, -.80), "r": (.26, -.80)}) if fall > .5 else A.merge(A.cheer(t, -1)), emo="laughcry"))   # holds her belly, hands apart
         else:
             bed_sit(k, "ROSIE", 1150, 1, A.merge(idle(k, 1, "laughcry" if laughing or a == "miss_mile" and p > .5 else "smile"),
                                                 look=(.8, -.1)))
@@ -1065,7 +1132,7 @@ def driveway(k):
         else:
             q = seg(p, .25, .85)
             rig = act(k, "BEN", 1050, F, shooter(k, 1, "smile") if q <= 0 else A.merge(thrower(k, 1, "shock" if q > .45 else "smile")))
-            bb = (rim[0] + 40, rim[1] - 120)                          # backboard edge
+            bb = (rim[0] + 70, rim[1] - 120)                          # backboard edge
             if q <= 0:
                 held_ball(k, rig)
             elif q < .45:
@@ -1074,7 +1141,7 @@ def driveway(k):
                 fly(k, bb, (620, 560), 120, (q - .45) / .55)
     elif a in ("limo_arrives", "crane_steps", "gold_shoes", "crane_card", "crane_offer"):
         q = ease(seg(p, 0, .75)) if a == "limo_arrives" else 1
-        SB.limo(c, -800 + 1440 * q, 1250, .75)
+        SB.limo(c, -1000 + 1330 * q, F - 60, 1.0)                     # real size, parked behind the walkers
         if a == "limo_arrives":
             act(k, "BEN", 1750, F, A.merge(idle(k, -1, "shock"), look=(-.9, -.1)))
             act(k, "DAD", 2050, F, A.merge(idle(k, -1, "shock"), look=(-.9, -.1)))
@@ -1098,13 +1165,13 @@ def driveway(k):
         act(k, "DAD", 2000, F, A.merge(idle(k, -1, "shock"), look=(-.8, -.2)))
     elif a in ("tommy_letter", "postcard"):
         if a == "postcard":
-            SB.paper(c, 1250, 860, 520, 320, ["OMAR —", "college is wild.", "thank you.  — Tommy #4"], ang=-.04, size=32, col="fdf1d8")
-            box(c, 1410, 720, 80, 90, "e8792e", 6)
+            SB.paper(c, 1250, 860, 520, 320, ["OMAR,", "college is wild.", "thank you. Tommy #4"], ang=-.04, size=32, col="fdf1d8")
+            box(c, 1428, 712, 66, 76, "e8792e", 6)                     # stamp in the corner, clear of the text
             return
         jump = abs(math.sin(t * 5)) * 40
         tm = act(k, "TOMMY", 1100, F - jump, A.merge(A.cheer(t, 1), emo="laughcry"), jersey="4", shadow=False)
         x, y = tm["hands"]["r"]
-        SB.paper(c, x + 30, y - 40, 140, 100, ["STATE U", "FULL", "SCHOLARSHIP"], size=14)
+        SB.paper(c, x + 22, y - 28, 140, 100, ["STATE U", "FULL", "SCHOLARSHIP"], size=14)
         oval(c, x, y, 13, 13, "1b1820")                       # fingers over the paper edge
         act(k, "TMOM", 750, F, A.merge(A.clap(t, 1), emo="laughcry"))
         act(k, "OMAR", 1500, F, A.merge(A.cheer(t + .5, -1), emo="happy"), jersey="7")
@@ -1123,8 +1190,6 @@ def driveway(k):
                 S.basketball(c, tgt[0] + 200 * (qq - 1) * 3, tgt[1] - 40 + 300 * ((qq - 1) * 3) ** 2, 24)
             else:
                 swish(k, rim, (qq - 1) * 2.5)
-        if a == "omar_dawn":
-            box(c, 1480, 1000, 120, 70, "3a3f48", 8); label(c, "6:00", 1540, 1045, 34, "ff6b4a")   # alarm clock on the lawn
     elif a in ("hundred", "omar_ball_rolls", "ben_teach", "omar_how", "ben_look", "omar_no"):
         if a == "hundred":
             q = (t * .9) % 1
@@ -1148,11 +1213,10 @@ def driveway(k):
         act(k, "OMAR", 1000, F, opose)
     elif a in ("record_night", "rim_swish", "pass_record", "omar_asleep"):
         sit_x = 520
-        sp = SB.lawn_chair(c, sit_x, F)
-        om = act(k, "OMAR", sit_x, F, K.seated_pose((sit_x, F - 165), F, HEIGHT["OMAR"],
-                 A.merge(idle(k, 1, "neutral"), blink=1 if a in ("pass_record", "omar_asleep") and p > .3 or a == "omar_asleep" else 0,
-                         look=(0, .3), reach={"r": (.20, -.55)})))
-        x, y = om["hands"]["r"]
+        SB.sit(CHAIR, c, sit_x, "OMAR", 1, pose=A.merge(idle(k, 1, "neutral"),
+               blink=1 if a in ("pass_record", "omar_asleep") and p > .3 or a == "omar_asleep" else 0, look=(.3, .3),
+               reach={"r": (.30, -.55)}))
+        x, y = sit_x + .30 * HEIGHT["OMAR"], F - .52 * HEIGHT["OMAR"]       # his hand on the card
         n = {"record_night": 4900 + int(p * 200), "rim_swish": 5100, "pass_record": 5180 + int(p * 60), "omar_asleep": 3000}[a]
         SB.paper(c, x + 20, y - 40, 130, 90, [f"{n:,}"], ang=.2 if a == "omar_asleep" else 0, size=26)
         if a == "omar_asleep" or (a == "pass_record" and p > .45):
@@ -1200,6 +1264,7 @@ def classroom(k):
                 oval(c, x, 900, 18, 8, "e07a2c")
             SB.heart(c, 970, F - 560 - 20 * math.sin(t * 2), 12)
             return
+        hold = a == "plane_lands" and p >= .5
         desk_sit(k, "MAYA", 1560, -1, A.merge(idle(k, -1, memo), look=(-.8, -.1)))
         if a == "plane_fly":
             q = seg(p, .1, .85)
@@ -1208,14 +1273,12 @@ def classroom(k):
         else:
             S.paper_plane(c, 1440, F - 290, .9, .1, "Hi") if a == "plane_lands" and p < .5 else None
             if a == "plane_lands" and p >= .5:
-                SB.paper(c, 1400, F - 360, 160, 80, ["Show off."], ang=-.08, size=24)
-                SB.heart(c, 1458, F - 340, 9)
+                # the note lies on Ben's desk corner, slid over from Maya
+                poly(c, ((1450, 950), (1570, 950), (1585, 974), (1437, 974)), "fbfbf6")
+                label(c, "Show off.", 1510, 967, 15, "2b2b41"); SB.heart(c, 1565, 960, 5)
     elif a == "note_insert":
         SB.paper(c, 1200, 860, 520, 300, ["Show off."], ang=-.05, size=72)
         SB.heart(c, 1390, 900 + 4 * math.sin(t * 4), 26 + 3 * math.sin(t * 4))
-        for side in (-1, 1):
-            oval(c, 1200 + side * 290, 960, 44, 44, "1b1820")             # Ben's mitten hands
-            box(c, 1200 + side * 290 - 50, 990, 100, 200, "2879dc", 30)
 
 
 def gym(k):
@@ -1250,9 +1313,11 @@ def gym(k):
         extra(k, "K0", "9a8f84", 1200, F + 40, A.merge(A.recoil(-1), emo="shock"), .9)
     elif a in ("owls_join", "owls_team"):
         if a == "owls_join":
-            act(k, "TOMMY", 1500, F, A.merge(A.offer(-1), emo="smile", look=(-.8, -.1)), jersey="4")
             act(k, "OMAR", 1150, F, A.merge(A.offer(1), emo="neutral", look=(.8, -.1)), jersey="7")
-            SB.paper(c, 1330, 640, 260, 90, ["EASTSIDE OWLS"], size=26, col="e8792e")
+            tr = act(k, "TOMMY", 1500, F, A.merge(A.offer(-1), emo="smile", look=(-.8, -.1)), jersey="4")
+            x, y = tr["hands"]["r"] if tr["hands"]["r"][0] < tr["hands"]["l"][0] else tr["hands"]["l"]
+            SB.paper(c, x - 110, y + 10, 220, 80, ["EASTSIDE OWLS"], size=22, col="e8792e")
+            oval(c, x, y, 14, 14, "1b1820")
         else:
             for j, (x, col) in enumerate(((600, "9a8f84"), (800, "a48773"), (1650, "8a7f99"), (1850, "7f8a6f"))):
                 extra(k, f"O{j}", col, x, F, A.merge(A.cheer(t + j, 1 if x < 1200 else -1), emo="happy"), .9 + .04 * j, hair=(None, "cap", "curly", None)[j])
@@ -1297,8 +1362,8 @@ def hallway(k):
         q = ease(seg(p, 0, .5))
         bx = 300 + 400 * q
         hit = q >= 1
-        poly(c, ((840, 600), (930, 640), (930, 1080), (840, 1040)), "3fa6a8")       # open locker door sticking out
-        line(c, ((850, 700), (920, 730)), "2f8587", 4); line(c, ((850, 760), (920, 790)), "2f8587", 4)
+        poly(c, ((650, 600), (740, 640), (740, 1080), (650, 1040)), "3fa6a8")       # open locker door sticking out
+        line(c, ((660, 700), (730, 730)), "2f8587", 4); line(c, ((660, 760), (730, 790)), "2f8587", 4)
         if not hit:
             act(k, "BEN", bx, F, walking(k, 1, .9, "blush", look=(-.9, -.2)))     # looking back at Maya
         else:
@@ -1375,6 +1440,9 @@ def locker(k):
         act(k, "BEN", 1000, F + 60, A.merge(idle(k, 1, "sad"), look=(.9, .2)), jersey="23")
 
 
+BUSWIN = (2012, 440, 152, 195)                                  # 2nd bus window pane (world)
+
+
 def parking(k):
     c, a, t, p = k.c, k.a, k.t, k.p
     BUS.draw(c, 2450, 1000, PPM * .8, -1, {})
@@ -1383,7 +1451,7 @@ def parking(k):
         act(k, "TMOM", 820, 1180, A.merge(A.hand_on_shoulder(820, 620, 1180, HEIGHT["TMOM"], HEIGHT["TOMMY"]), emo="sad", look=(-.8, .1)))
         act(k, "TOMMY", 620, 1180, A.merge(talk(k, 1, "cry", .4)) if a == "tommy_says" else A.wipe_tears(t, 1), jersey="4")
         if a == "parking_wide":
-            SB.window_person(c, "BEN", (1960, 560, 200, 150), 2060, 900, A.merge(idle(k, -1, "sad"), look=(-.8, .1)), .8)
+            SB.window_person(c, "BEN", BUSWIN, 2088, 845, A.merge(idle(k, -1, "sad"), look=(-.8, .1)), .8)
     elif a == "scout_leaves":
         q = ease(seg(p, 0, .9))
         sr = act(k, "SCOUT", 1150 + 750 * q, 1180, walking(k, 1, .8, "neutral", reach={"l": (-.24, -.55)}))
@@ -1391,7 +1459,8 @@ def parking(k):
         act(k, "TOMMY", 800, 1180, A.merge(idle(k, 1, "cry"), look=(.9, .1)), jersey="4")
         act(k, "TMOM", 600, 1180, A.merge(idle(k, 1, "sad"), look=(.9, .1)))
     elif a == "bus_window":
-        SB.window_person(c, "BEN", (1960, 560, 200, 150), 2060, 900, A.merge(idle(k, -1, "sad"), look=(-.8, .2)), .8)
+        SB.window_person(c, "BEN", BUSWIN, 2088, 845, A.merge(idle(k, -1, "sad"), look=(-.8, .2)), .8)
+        c.set_source_rgba(.75, .88, .95, .22); c.rectangle(*BUSWIN); c.fill()      # glass
         k.rigs.pop("BEN", None)
 
 
@@ -1400,17 +1469,17 @@ def studio(k):
     box(c, 580, 402, 798, 231, "483651", 16); box(c, 592, 413, 774, 207, "785477", 13)
     label(c, "SATURDAY SHOWTIME", 979, 493, 52, "fbe3bd")
     label(c, "THE KID WHO NEVER MISSES", 979, 566, 40, "ffe8bd")
-    box(c, 635, 676, 364, 115, "2a2533", 10); label(c, "POPCORN: 37/37", 817, 735, 34, "a2dfb0")
+    box(c, 635, 676, 364, 115, "2a2533", 10); label(c, "POPCORN: 37/37", 817, 735, 34, "a2dfb0")   # covers the old luck meter
     host_x = 1900
     open_m = .7
     hr = act(k, "HOST", host_x, F, A.merge(idle(k, -1, "happy"), mouth=open_m, look=(-.8, -.2), lean=-.05))
     hx, hy, r = hr["head"]
     cyc = (t * .8) % 1
-    rig = act(k, "BEN", 650, F, thrower(k, 1, "smile") if cyc > .2 else A.merge(idle(k, 1, "smile"), reach={"r": (.26, -.62)}))
+    rig = act(k, "BEN", 470, F, thrower(k, 1, "smile") if cyc > .2 else A.merge(idle(k, 1, "smile"), reach={"r": (.26, -.62)}))
     if cyc > .2:
         q = (cyc - .2) / .7
         if q <= 1:
-            x, y = bez((720, F - 500), (hx, hy + r * .3), 300, q)
+            x, y = bez((540, F - 500), (hx, hy + r * .3), 300, q)
             for j in range(3):
                 oval(c, x + j * 9, y + (j % 2) * 7, 12, 10, "fff6d8")
     if a == "popcorn":
@@ -1420,11 +1489,10 @@ def studio(k):
 def soccer(k):
     c, a, t, p = k.c, k.a, k.t, k.p
     # kids on the pitch (small, far)
-    for j, x in enumerate((1500, 2000, 2200, 2380)):
-        sc = .5
-        extra(k, f"S{j}", ("ee7fb0", "f3d36b", "ee7fb0", "f3d36b")[j], x + 60 * math.sin(t + j), 940, running(k, -1 if j % 2 else 1, .9, "happy"),
-              .58, hair="buns" if j % 2 == 0 else None, h=400)
-    oval(c, 1800 + 120 * math.sin(t * 1.3), 935, 10, 10, "ffffff")
+    for j, x in enumerate((2090, 2250, 2410, 2570)):                 # far side of the pitch, clear of the goal (1210–1795)
+        extra(k, f"S{j}", ("9b7fd6", "f3d36b", "9b7fd6", "f3d36b")[j], x + 50 * math.sin(t + j), 940, running(k, -1 if j % 2 else 1, .9, "happy"),
+              .58, h=400)
+    oval(c, 2200 + 110 * math.sin(t * 1.3), 935, 10, 10, "ffffff")
     if a in ("empty_bench", "rosie_looks"):
         q = .5 + .5 * math.sin(t * .7)
         act(k, "ROSIE", 1300, F + 40, A.merge(idle(k, -1, "sad"), look=(-.9, .1), reach={"l": (-.18, -.45), "r": (.18, -.45)}), jersey="9")
@@ -1476,8 +1544,13 @@ def hotel(k):
         SB.heart(c, 1290, 960, 18)
         return
     if a == "wallet_plane":
-        box(c, 900, 760, 520, 300, "5a3f30", 20)
-        S.paper_plane(c, 1170, 880, 2.0, -.1, "Hi")
+        box(c, 900, 760, 520, 300, "5a3f30", 20)                     # open leather wallet
+        box(c, 915, 775, 240, 270, "6b4a38", 14); box(c, 1165, 775, 240, 270, "6b4a38", 14)
+        line(c, ((1160, 765), (1160, 1055)), "3e2a20", 6)
+        for j in range(3):
+            box(c, 935, 800 + j * 60, 200, 46, ("d8c7a8", "9fb7d6", "e3b46a")[j], 6)   # cards in the slots
+        line(c, ((920, 1040), (1400, 1040)), "8b6a52", 3)
+        S.paper_plane(c, 1290, 900, 1.6, -.1, "Hi")
         SB.heart(c, 1250, 900, 16)
         return
     if a in ("hotel_wide", "window_city"):
