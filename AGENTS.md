@@ -27,13 +27,7 @@ work before the owner sees it. Do only the task you are given, and stay inside t
 - When you finish, report in plain text: the files you changed or created, the commands you ran, what you checked
   yourself, and anything you are unsure about. Do not claim something works unless you ran it.
 
-## Owner error list (2026-12-10) — check before finishing any cast/shot job
-- GLASSES: sit ON the black head ball at eye level, a lens ring around each eye, bridge between them, arms to the head sides;
-  they follow the face turn (eyes slide → glasses slide with them), scale with the head, never float, offset or hide the pupils.
-  Check every glasses wearer in a close-up AND a wide.
-- ANIMAL TAILS (and ears/legs): attached to the body, move with it, never detached, floating or drawn through the body.
-
-- POSES: never both hands together low in front of the body (groin height), least of all moving — reads obscene (owner 2026-12-10). Shy = hands at chest. autoqa HANDS_LOW must be clean.
-- ELBOWS (owner 2026-12-11): check every arm pose on BOTH facings (d=+1 and d=-1) large; never an elbow bent forward
-  (toward the face) or pointing up with the hand below the head. autoqa ELBOW must be clean. Don't pass `elbow=` unless
-  auto is visibly wrong — the rig drops forward-bending explicit signs anyway.
+## Owner errors — check before finishing any cast/shot job
+Run motionqa (see "Motion QA (auto)" in `.claude/skills/cartoon-longform/SKILL.md`): it must be clean (or every hit waived
+in the film's `motionqa_cfg.py` with a reason). Then go through the VISUAL checklist at the end of
+`research/owner_errors/REGISTRY.md`.

@@ -1,0 +1,41 @@
+Job E is done: the owner error registry is written, linked to motionqa checks, and the hidden film was tested before and after.
+
+**The registry** is in `research/owner_errors/REGISTRY.md`.
+- **In the picture: 73 rows.** 23 are caught automatically by motionqa, but 6 of those work only when the film registers the object in its `motionqa_cfg.py`. 38 need eyes (VISUAL), 3 are story logic (SCRIPT), and 9 are proposed checks not yet built (TODO).
+- **Outside the picture (story, audio, package): 12 rows.** 11 are SCRIPT and 1 is TODO.
+- The 9 picture TODOs are: PROP_SCALE, PROP_UNSUPPORTED (×2), WHEEL_ROLL, BG_EMPTY, SIT_FRONT_OF_TABLE, STAND_IN_FURNITURE, COUNT_CHANGE and ATTACH_DRIFT. Each needs a new registration helper in the film code (vehicle, table, accessory and so on), so I didn't count them as cheap.
+- At the end is the VISUAL checklist for the QA subagent: 23 lines, 11 groups, each with its OE ids.
+
+**8 new checks** in `longform25/ifn/motionqa.py`:
+
+| Check | Catches |
+|---|---|
+| ELBOW | elbows bent forward or pointing up |
+| ARM_DIR | head looks one way, arm reaches the other |
+| DOUBLE_DRAW | a lead drawn twice in one frame |
+| DEPTH_SCALE | someone in front drawn smaller than someone behind (needs heights in the film's config) |
+| EYELINE | the speaker faces away from everyone in the shot |
+| SEAT_TORSO | a sitter shrunk, or as tall as when standing |
+| HEAD_DETACH | the head moves away from the body |
+| WORLD_LOCK | a prop marked `static` moves with the camera or actor |
+
+I also added `--dump`/`--load` to `motionqa_run.py`. They save the frame records so a threshold change can be re-tested in about 1 second without re-rendering.
+
+**Tests**
+- New `longform25/ifn/test_motionqa.py`: 17/17 pass. Each new check fires on a bad case and stays quiet on the correct one.
+- On the current hidden code: **21 hits before, 25 after.** The original 21 lines are identical, so existing behaviour is unchanged.
+- All 4 extra hits are SEAT_TORSO. I checked them on a 4-frame contact sheet:
+  - **Real:** Tyler in the pod (c07_n2_02) and the cousin at the picnic table (c08_n2_01) both sit as tall as when standing. These are real errors for the main session to fix.
+  - **Borderline:** Tyler in c07_n9_01 is drawn standing while his pose says he is sitting.
+- **One false positive removed:** ARM_DIR first flagged Ben's arm swing while walking (c04_n6_01). I excluded walking poses, and it now has 0 hits.
+- ELBOW, DOUBLE_DRAW, DEPTH_SCALE, EYELINE and HEAD_DETACH give 0 hits on hidden. They did see the data (about 19.7k turned-character frames, 1,231 sitter frames, every head–collar distance), so no flood of false positives.
+- WORLD_LOCK was tested only on synthetic data. Hidden has no prop marked `static` yet.
+
+**Other changes**
+- `AGENTS.md`: the owner-error section is now the short "run motionqa — must be clean, then the VISUAL checklist in REGISTRY.md". The look rules section is untouched.
+- `cartoon-longform/SKILL.md`: one paragraph added at the end of "Motion QA (auto)" describing the new checks, the test and `--dump/--load`.
+- `longform25/hidden/motionqa_cfg.py`: added `HEIGHTS` so DEPTH_SCALE runs on hidden.
+- `research/WEEK_PLAN.md`: job E marked DONE.
+- Test output is in `/tmp/mqE/`; hidden's own `out/motionqa.*` files were not overwritten.
+
+Nothing was committed or pushed.

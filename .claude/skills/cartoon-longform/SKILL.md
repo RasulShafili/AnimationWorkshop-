@@ -477,7 +477,7 @@ Study: `refs_watch/INFINITE_IQ_STYLE.md`. Engine: `longform25/aura` (rlib/sets/p
 - Spend longer on every scene: give it 2–3 beats inside (e.g. jets → missiles → birds, each with a tag).
 
 ## Pipeline for 2–3 long videos a day (built 2026-12-03 on "frozen") — USE THIS ORDER
-1. `longform25/pipeline/newfilm.sh <last_project> <new>` copies the engine (rlib/core/show/shlib/tpl/props/cast/sets/timeline/audio/assemble/strips/crop/package/thumb/teaser).
+1. (Old films only — new films use the **filmkit** section at the end.) `longform25/pipeline/newfilm.sh <last_project> <new>` copies the engine (rlib/core/show/shlib/tpl/props/cast/sets/timeline/audio/assemble/strips/crop/package/thumb/teaser).
 2. Write `lines.py` (L + `VOICES = {speaker: dict(ref=, exag=, fx=None|"kid"|"old"|"robot", tempo=)}`), refs in `vo/refs/` (new voice = Kokoro line as ref).
 3. Start voices at once in the background: `python3 pipeline/voices.py <new> all` → Chatterbox → trim/fx → `vo16/` → Whisper check → auto re-take of bad
    lines (split by sentence, new seed, 2 rounds) → `vo/check.txt`. ~100 s per line on this CPU; don't run renders in parallel (it slows to ~2×).
@@ -610,3 +610,77 @@ Owner review of "reaction" (2026-12-05, "əladır" + 6 small errors) — check t
   floor while "hanging", objects teleporting between cuts, split shots replaying, bubbles flipping sides, frozen 4-6 s inserts.
 - After a fix round, diff current-code renders vs frames on disk for unlisted shots (stale-frame check), then re-strip only changed shots.
 - Codex fix rounds work well for long lists, but re-verify: it "fixed" Rosie's crossing twice without real travel.
+
+## Motion QA (auto)
+Numeric, cross-frame gate from rig data (`longform25/ifn/motionqa.py` + runner `motionqa_run.py`; checks defined in
+`research/error_audit.md` §2). Works on any film with the hdcore pattern (`registry()`, `render_frame(f, shot, qa_preview=True)`).
+It only monkey-patches at QA time (draw_char, _sleeve, bubble, camera.apply, jump, assetlib furniture `draw`/`draw_base`,
+listed prop functions); film code and rendered frames stay byte-identical. Hidden film: 176 shots, stride 2, ~40 s with 4 workers.
+```
+python3 longform25/ifn/motionqa_run.py longform25/<film>                       # whole film → out/motionqa.json + .txt
+python3 longform25/ifn/motionqa_run.py longform25/<film> --shots c03_n7 c05 --stride 1   # re-check changed shots
+```
+Output lines: `S<sev> shot f<from>-<to> CHECK who x<samples> numbers`, S1 first. Run it BEFORE strips/visual QA; visual QA then
+looks at the hits + realism. A crash in a frame is reported as RENDER ERRORS.
+Checks: WALK_IN_PLACE / FOOT_SLIDE (world root Δx vs `Hs·Δtravel` per 1-s gait window; ratio < .35 / outside .6–1.6),
+SLIDE_NO_STEPS, RUBBER_ARM (|hand−shoulder| > .58 Hs; rig max is .31, .45–.57 still reads fine), FACE_COVER (an arm segment
+crossing a face circle at < .6 R — a hand only touching the face is a gesture; or a registered prop box drawn over a face),
+PROP_DETACHED (prop near a lead's hand most of the shot, then > .05 Hs away; or `M.prop(..., held_by=)`), FLOATING (lowest foot
+> .045 Hs above the floor point, no jump/AIR_ACTIONS), SEAT_MISSING (`sit`/`seat_contact` rig whose hips are not on a seat line
+of a drawn assetlib asset; floor sitting/kneeling skipped), HANDS_LOW (autoqa rule), POP (track vanishes with its head well
+inside the frame; cross-fade double draws skipped), FROZEN (all visible leads ≥ 80 px move < 2 world px for 3 s), CUT_JUMP
+(same stage AND same line, zoom ratio < 1.3, world x jump > max(200, .4 Hs)), BUBBLE_FLIP (side change inside a shot or across
+cuts of the same speaker within 300 px), EDGE_CUT (lead with head in frame, 15–85 % of the body box width outside at shot end),
+LOOKALIKE (extra ≥ 80 px with a lead's hoodie ±40 RGB + same hair, or the hero's blue).
+Owner-registry checks (2026-12-17, ids in `research/owner_errors/REGISTRY.md`): ELBOW (autoqa elbow rule on every turned
+rig, |face| > .25), ARM_DIR (lead faces one way, a non-gait hand reaches > .24 Hs the other way between head and hip),
+DOUBLE_DRAW (a lead drawn twice in one frame, cross-fade layers skipped), DEPTH_SCALE (cfg `HEIGHTS`: a nearer standing
+person < .85× the scale of one behind), EYELINE (the speaker faces away from every lead in shot), SEAT_TORSO (sitter's head
+top outside .62–.95 Hs above the floor: shrunk / as tall as standing), HEAD_DETACH (head–collar distance > .04 Hs off the
+shot median), WORLD_LOCK (props with `{"static": True}` in cfg PROPS or `M.prop(..., static=True)` move > 3 px in the
+world). Tests: `python3 longform25/ifn/test_motionqa.py`. `--dump rec.pkl` keeps the records; `--load rec.pkl` re-analyses
+in ~1 s (retune THRESH without rendering). Every new owner error gets a REGISTRY row; numeric ones become a check + test.
+Per-film config `<film>/motionqa_cfg.py` (optional, read only by the runner): `LEADS`, `HERO_COL`, `PROPS {"module.func": {"wear":
+True}}` (ink box of each call = the prop), `SEATS {"module.func": spans_fn}` for seats painted by shot code, `STATIC_SEATS
+{stage: [(x0, x1, top_world)]}` for seats baked into a set, `AIR_ACTIONS`, `WAIVE {"CHECK": {action / shot id}}` (comment why),
+`THRESH` overrides. Template: `longform25/hidden/motionqa_cfg.py`.
+Validation (hidden, 2026-12-17): v2 code (git 7d3aad4 shots_hd + *_v2 cast/sets) → 108 hits incl. every known v2 error
+(walk-in-place c02_n7_01/02, c03_n7_01, c05_n5_03; rubber arm c07_n9_01 1.05 Hs; jar lid on Rosie's face c02_n4_02);
+v3 → 21 hits, ~3 false (pod FLOATING, pod CUT_JUMP, one doubtful CUT_JUMP). Not detectable: "feet on the floor while
+hanging from a rope" (logic — needs a `hang` flag from the shot) and seats painted inside set/robot code unless registered.
+
+
+## filmkit — the one shared film pipeline (2026-12-17, use for every new film)
+`longform25/pipeline/filmkit/` replaces the per-film copies of timeline/render/audio/assemble/short/hdcore. A film folder
+holds only `film.toml` + `lines.py`, cast, sets, shots modules, `audio_cfg.py` (CUES/BED/BED_FILE), `motionqa_cfg.py`,
+`vo16/`, `out/`, `NOTES.md`. A bug fixed in filmkit is fixed for every film. Never copy filmkit files into a film.
+```
+longform25/pipeline/newfilm.sh <name>                 # skeleton (renders out of the box: blue HERO + friend in a room)
+FK=longform25/pipeline/fk; F=longform25/<name>        # fk = python3 -m filmkit with the right path
+$FK $F timeline fake|real                             # fake = estimated timing for building shots; real = whisper on vo16/
+$FK $F render [--fake-ok] [--force] [--shots c03_n7 c05] [--dry-run] [--adopt]
+$FK $F qa --changed                                   # motionqa only on the shots the last render changed (or: qa --shots …)
+$FK $F audio ; $FK $F assemble                        # → out/audio.wav (-14 LUFS), out/final.mp4
+$FK $F all                                            # render → qa --changed → audio → assemble
+$FK $F frames 540 2780 --to /tmp/x [--png]            # single frames for spot checks (no keys touched)
+--out DIR (any command)                               # other output folder (needs global.json/env.json there)
+```
+- **Incremental render** (no more `rm -rf out/frames`, no hand-written changed lists): per shot, key = sha1(all Shot fields +
+  line timing/words + mouth envelope) + raw pixels of `key_samples` (default 5) quarter-size qa_preview frames first…last.
+  `out/shotkeys.json` also stores a source hash of every `.py` next to any loaded film/engine module (film, ifn, assetlib,
+  luck, …). Nothing edited → skip in < 1 s. Code edited → previews of all shots (hidden: 176 shots in 8 s) and only shots
+  whose preview pixels or fields changed re-render; the list goes to `out/changed.txt` (`<id> <first>-<last>`), which
+  `qa --changed` and strip QA read. A shot's key is saved only after all its frames are written (crash = re-render); frames
+  past a shortened film's end are deleted. Limit: a change visible only between the sampled frames of a shot is missed —
+  after such an edit use `--shots <id>` (or raise `key_samples`). `--adopt` once for a film rendered before filmkit
+  (trusts complete frames on disk).
+- **Shot module contract** (same as hdcore): `register(r)` with `r.cut(line_id, beats, cues=…)`, `play(c, shot, u, t, rigs)`
+  filling `rigs[who] = rig dict` (head is needed for the speech bubble), optional `overlay`, `move`, `LANG`/`lang_tag`.
+  Import `from filmkit.core import registry, speaking, FPS`. Sets module: `bake(stage) → PIL 2400×1350`.
+- **film.toml**: `[modules]` names (+ `aliases` so legacy `import hdcore/timeline/render_hd` map to filmkit — old films
+  only), `[timeline]` lead_in/gap/long_gap/long_gap_after/dialogue_hold/vo_dir, `[render]` bubble_right/key_samples/workers,
+  `[audio]` sfx_dir/loudness/score phrases (`{first, last, notes}`, 0 = rest), `[short]` (parked). Defaults: `filmkit/film.py`.
+- Proof (2026-12-17, hidden through `longform25/hidden/film.toml`): 8 frames from 8 shots md5-identical old hdcore vs
+  filmkit (and to out/frames on disk); motionqa via filmkit = identical 26 hits; audio premaster + cues md5-identical;
+  short audio identical. Editing one framing entry re-rendered exactly that shot (94 frames, 14 s).
+- Self-test: `python3 longform25/pipeline/filmkit/test_filmkit.py` (~10 s) after any filmkit change.

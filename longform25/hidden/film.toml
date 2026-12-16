@@ -1,0 +1,40 @@
+# filmkit config for "hidden" (run: longform25/pipeline/fk longform25/hidden <command>).
+# The old per-film scripts (render_hd.py, naudio_hd.py, ...) still work; filmkit renders the same pixels (proof in NOTES.md).
+title = "What If You Were the Strongest but Pretended to Be Weak?"
+fps = 30
+
+[modules]
+lines = "lines.py"
+cast = "hd_cast"
+sets = "hd_sets"
+shots = "shots_hd"
+audio = "naudio_hd"        # CUES / BED / BED_FILE data
+short = "short_hd"         # EDIT / PAUSES / NAME / overlay
+qa_cfg = "motionqa_cfg"
+# legacy imports inside shots_hd / naudio_hd / short_hd → the shared filmkit modules
+aliases = { hdcore = "core", timeline = "timeline", render_hd = "render" }
+
+[timeline]
+lead_in = 3.0              # hook: truck slide + impact before Rosie speaks
+gap = 0.18
+long_gap = 0.36
+long_gap_after = ["c01_n4", "c01_n6", "c02_n13", "c03_n9", "c04_n9", "c05_n7", "c06_tv", "c07_n6", "c07_n14", "c08_n6"]
+dialogue_hold = 1.75
+vo_dir = "vo16"
+
+[render]
+bubble_right = ["c01_t1_01", "c07_t1_01"]
+
+[audio]
+sfx_dir = "../../sfx_library/hidden"
+loudness = -14
+score = [
+  { first = "c02_n5", last = "c02_n6", notes = [67, 72, 76, 0, 74, 72, 71, 0, 72] },
+  { first = "c04_n1", last = "c04_n3", notes = [72, 76, 79, 0, 77, 76, 74, 0, 72] },
+  { first = "c06_n2", last = "c06_n7", notes = [69, 67, 64, 0, 65, 64, 62, 0, 60, 62, 64, 0, 57, 0, 60, 64, 62, 0, 57, 60] },
+  { first = "c07_n5", last = "c07_n6", notes = [64, 67, 71, 0, 72, 71, 67, 0, 69] },
+]
+
+[short]
+lines = "short/lines.py"
+vo_dir = "short/vo16"

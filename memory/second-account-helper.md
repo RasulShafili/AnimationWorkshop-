@@ -1,0 +1,12 @@
+---
+name: second-account-helper
+description: Owner's extra Claude accounts logged in at ~/.claude-hesab2 and ~/.claude-hesab3 (2026-12-17); use it via `claude -p` as a helper like Codex to save this account's limit
+metadata:
+  type: reference
+---
+Set up 2026-12-17 by the owner: hesab2 and hesab3 (both separate accounts, tested). Spread jobs between them; when one hits its limit use the other. Call: `cd <project> && CLAUDE_CONFIG_DIR=$HOME/.claude-hesab2 claude -p "<task>" < /dev/null`
+ALWAYS launch via `tools/helper_claude.sh hesab2|hesab3 task.txt log.txt [flag]` (adds --no-chrome: plain claude -p opened Chrome on localhost:9222 each start — owner complained).
+(add `--permission-mode acceptEdits` / allowed tools for edit jobs; run long jobs in background with systemd-inhibit).
+It has no access to this memory — put the needed rules in the prompt (project skills + NOTES.md it can read itself).
+**How to apply:** delegate heavy work (code fixes, renders, bulk frame QA) there or to Codex; keep story + final QA here.
+Related: [[codex-helper]], [[token-budget]], [[verify-background-jobs]].

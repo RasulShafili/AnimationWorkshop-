@@ -1,0 +1,18 @@
+You are a helper on a 2D cartoon YouTube film pipeline (workspace /home/rasul/Desktop/Animations; read AGENTS.md for rules;
+do NOT edit any existing file; write only the report file named below).
+GOAL: find the error classes that keep coming back across our films, and design AUTOMATIC numeric checks that catch them
+before any human/visual QA (visual QA by AI agents costs many tokens and still misses things).
+INPUTS: every longform25/*/NOTES.md (24 films), research/owner_errors/*.md (the owner's error lists), the engine code
+(longform25/ifn/ifnlib.py, the existing autoqa module — find it with grep "HANDS_LOW" — and the latest film engine
+longform25/hidden/{hdcore,shots_hd,hd_cast}.py), and .claude/skills/cartoon-longform/SKILL.md.
+OUTPUT: research/error_audit.md with:
+1. A ranked table of recurring error classes (how many films / owner reports mention each, example quotes with file names).
+2. For each top class: can it be detected numerically from rig data per frame (rig dicts with head/hands/feet/collar positions,
+   pose "travel", shot boundaries, prop positions)? Give a concrete check definition (inputs, rule, threshold), e.g.
+   WALK_IN_PLACE: walk/run gait active but root screen-x + camera-x change < 30% of gait travel over 1 s;
+   RUBBER_ARM: |hand - shoulder| > 0.45*height; PROP_DETACHED: a held prop's anchor > 25 px from the hand; CUT_JUMP: same
+   character's x jumps > 200 px across a cut in the same set; FROZEN: no rig moves > 2 px for > 3 s; BUBBLE_FLIP; FACE_COVER
+   (an arm/prop polygon over a face circle); FLOATING (feet > 10 px above the floor with no jump/seat flag); SEAT_MISSING.
+3. What autoqa already checks vs what is missing, and where in the engine the needed data is (function names, lines).
+4. Other token wasters you notice in how films are built (copied engines per film, re-rendering everything, etc.) with fixes.
+Be concrete and short (≤ 250 lines). No generic advice.

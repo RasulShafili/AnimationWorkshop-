@@ -1,0 +1,41 @@
+Job B (filmkit) is finished. `hidden` now runs through the shared pipeline and its frames, motion QA, audio and short audio all match the old scripts exactly. One step is not done: I had no write permission for `.claude/`, so the filmkit section is not in SKILL.md yet. It is ready in a file for you to paste in.
+
+## Files
+**New: `longform25/pipeline/filmkit/`**
+- `film.py`: reads `film.toml` and fills in defaults. It sets up the import path so stray files can't shadow a film's own modules. Old module names (`hdcore`, `timeline`, `render_hd`) can be pointed at filmkit.
+- `core.py`: shot list and frame drawing, generalized from `hdcore.py`.
+- `timeline.py`, `render.py`, `audio.py`, `assemble.py`, `short.py`: the shared versions of each film's copied scripts.
+- `qa.py`: runs `ifn/motionqa_run.py` through filmkit; `--changed` checks only the shots in `out/changed.txt`.
+- `__main__.py`: the command line. `test_filmkit.py`: a self-test (about 10 s).
+- `SKILL_SECTION.md`: the text for SKILL.md.
+
+**Other files:**
+- `pipeline/fk`: a short wrapper for `python3 -m filmkit` that sets the path.
+- `pipeline/newfilm.sh <name>`: makes a new film folder with `film.toml`, `lines.py`, `cast.py`, `sets.py`, `shots.py`, `audio_cfg.py`, `motionqa_cfg.py` and `NOTES.md`. Nothing is copied. The skeleton renders straight away (a blue-hoodie hero and a friend in a room; I checked a frame). The old two-argument form still works for old films.
+- `hidden/film.toml`: the only change inside `hidden`. No old script was deleted or edited.
+
+## Commands
+```
+longform25/pipeline/fk <film> timeline fake|real | render [--force --shots P.. --dry-run --adopt --fake-ok] | qa [--changed] | audio | assemble | short | all | frames N.. --to DIR [--png]
+--out DIR works with any command
+```
+Each shot gets a fingerprint built from all its shot data, its line timing, words and mouth movement, plus 5 small preview frames spread across the shot. These are stored in `out/shotkeys.json`.
+- If no code changed, the check takes under 1 s and nothing is re-rendered.
+- If code changed, filmkit makes the previews for every shot (8 s for `hidden`'s 176 shots) and re-renders only the shots that look different. It writes those shots to `out/changed.txt`.
+- A shot's fingerprint is saved only after all its frames are written, so an interrupted render redoes that shot.
+- If the film gets shorter, the leftover frames past the new end are deleted.
+
+## Proof (`hidden`)
+- **Frames:** I rendered 8 frames from 8 different shots (frames 60, 540, 2780, 6280, 7420, 9800, 14000 and 16700, including a right-hand speech bubble, a walk, the stadium and the ending) with the old `hdcore` and with filmkit. The md5 sums match, the largest pixel difference is 0, and they also match the frames already in `hidden/out/frames`. All of this went to `/tmp/fkproof`.
+- **Motion QA:** the old runner and `fk hidden qa` give identical output: 26 hits, the same lines.
+- **Audio:** the pre-master WAV and `audio_cues.json` are md5-identical. The short's audio is also identical, and the short video encodes at 1080×1920, 43.3 s.
+- **Incremental render:** I hardlinked `hidden`'s frames into a temporary film copy and changed the framing of one shot (`c03_n4_02`). Only that shot was re-rendered: 94 frames in 14 s. `qa --changed` checked just that shot. `hidden/out/frames` was not changed (still 16,743 frames, `05337.jpg` has the same md5), and the temporary folders were deleted.
+- **Skeleton:** I made a new film with `newfilm.sh`, then ran fake timeline, render, assemble (with a silent WAV) and QA (0 hits). After shortening the script, render deleted the 69 leftover frames. `test_filmkit.py` passes.
+
+## For you to do / limits
+1. Paste `longform25/pipeline/filmkit/SKILL_SECTION.md` into `.claude/skills/cartoon-longform/SKILL.md`, and add the "Old films only" note to line 480 as the comment at the top of that file says.
+2. Run `fk longform25/hidden render --adopt --no-overview` once if you want `hidden` to have fingerprints. This trusts the frames already on disk and draws no new ones. I didn't run it because it writes `shotkeys.json` and `changed.txt` into `hidden/out`.
+3. **Missed-change risk:** a change that shows only between the 5 sampled frames of a shot is not detected. After that kind of edit, use `--shots <id>` or raise `key_samples`.
+4. **Untested:** `timeline real` (Whisper) has the same code as before but I did not run it, because it would overwrite `global.json`.
+5. **Still per film:** the autoqa sheet mode from `hdcore` (`qa`/`sheets`) is not in filmkit.
+6. I did not commit, push or run `sync_github.sh`.

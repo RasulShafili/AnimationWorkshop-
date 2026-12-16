@@ -1,0 +1,25 @@
+You are an engine helper (workspace /home/rasul/Desktop/Animations, read AGENTS.md). Build the automatic numeric QA described in
+research/error_audit.md (read it fully — sections 2 and 3 define the checks and where the data lives).
+
+DELIVERABLE: a reusable module longform25/ifn/motionqa.py (new file) + a runner longform25/ifn/motionqa_run.py that works on ANY
+film built on the hdcore pattern (start with longform25/hidden: hdcore.render_frame(frame, qa_preview=True) fills a rigs dict per
+frame via shots_hd.play; use the fast qa_preview path, no JPEG writing). You may add small, backward-compatible hooks to
+longform25/hidden/hdcore.py / shots_hd.py ONLY if needed to expose data (e.g. record prop anchors, seat flags, gait travel,
+camera per frame) — keep the film's rendered pictures byte-identical (verify on 5 frames by md5 before/after).
+Do NOT touch out/frames or other films.
+
+CHECKS (per frame or per window; names as in the audit): WALK_IN_PLACE / FOOT_SLIDE (gait travel vs root+camera motion),
+RUBBER_ARM (|hand-shoulder| > 0.45 h), PROP_DETACHED (held prop anchor > 25 px from the hand, where props are registered),
+FLOATING (feet above floor w/o jump/seat/lift flag), SEAT_MISSING (sitting pose w/o a seat under the hips), FACE_COVER (hand/arm
+segment through another or own face circle, except allowed gestures), HANDS_LOW (reuse autoqa), CUT_JUMP (same character's x jumps
+> 200 px across a cut in the same stage), POP (a character appears/disappears mid-shot away from frame edges), FROZEN (no rig point
+moves > 2 px for > 3 s), BUBBLE_FLIP, EDGE_CUT (a character's body box 15-85 % outside the frame at shot end), LOOKALIKE optional.
+Output: out/motionqa.json + a short text summary sorted by severity: shot id, frame range, check, numbers.
+
+VALIDATION (important): run it on the hidden film twice — with the v2 code (backups shots_hd_v2walk.py / hd_cast_v2.py /
+hd_sets_v2.py / hdcore_v3b.py… — use a temp copy of the folder in /tmp, never overwrite the live files) and with the current v3
+code. Known v2 errors that MUST be flagged: walking in place in c03_n7_01 hoodies, c02_n7 school_wide/backpack, c05_n5_03; rubber
+arm c07_n9_01; jar lid at the face c02_n4_02; feet on floor while dangling (rope) is a logic case — note if not detectable.
+Report precision: how many v3 hits are real vs false (look at 10 hit frames via a small contact sheet if needed). Tune thresholds.
+Keep runtime reasonable (sample every 3rd frame if needed; full film < 10 min). Write a section "Motion QA (auto)" at the end of
+.claude/skills/cartoon-longform/SKILL.md explaining how to run it. Finish with a plain report: files, commands, results, false-positive rate.

@@ -1,0 +1,24 @@
+I wrote the audit to `research/error_audit.md` (154 lines). It is the only file I created or changed.
+
+**What it found:**
+- **Top recurring errors**, ranked by how many owner reviews and films mention them:
+  1. Sitters with no seat contact (in the air, on or in front of the table, no chair, shrunk torso): 9 owner reviews, 12 films.
+  2. Floating or detached props and body parts: 8 reviews, 13 films.
+  3. Wrong draw order or things passing through each other: 7 reviews, 10 films.
+  4. Hands not on the object or person they hold: 6 reviews, 8 films.
+  5. Broken arms: 6 reviews, 8 films.
+  6. Walking in place or sliding: 4 reviews, 7 films.
+
+  Facing errors, empty backgrounds, scale, pop-ins and the rest follow.
+- **What autoqa checks today:** it only looks at one frame at a time. Nothing compares frames over time, and by default `hdcore.inspect_shot` checks only the middle frame of each shot. So no current check can catch walking in place, sliding, pop-ins, frozen characters or jumps across a cut.
+- **Seated characters are invisible to autoqa.** `shots_hd.sit_chair` (l.313) draws them through `SB.sit` and stores a hand-made rig with no hands, so they never pass through the patched `draw_char`. The seat and hand checks see none of the chair sitters, and the most common error class is about exactly them.
+- **Proposed checks:** the report defines 16 per-frame and 11 over-time checks, each with inputs, rule and threshold. Two thresholds differ from your examples because the rig's real arm is 0.31 × height: RUBBER_ARM uses 0.33 × height (or a segment over 0.17 × height) instead of 0.45. I also added a FOOT_SLIDE check: a planted foot drifting more than 3 px per frame in world space. Most checks only need data the engine already produces (rig outputs, `travel`/`stance`, the arm points autoqa already records). Seat, floor and prop checks need small register calls inside the drawing helpers. The camera inverse (`screen_to_world`) does not exist yet in `ifn/camera.py` and has to be written.
+- **Older prior art:** `gravity/motion_check.py` already did a numeric foot-slide check for the 3D film and was never ported to the 2D engine.
+- **Token wasters:** 39 versioned backup files (5 copies of `shots_hd`), 25–26 copies of `timeline.py` and the assemble scripts, full re-renders (`rm -rf` of 4 GB of frames), and a single 2,200-line shot file that every Codex round reads. The per-shot-id framing and bubble patches also get copied to the next film. Each has a concrete fix in section 4.
+
+**Commands run:** only reads (`grep`, `sed -n`, `wc`, a small Python keyword count over the NOTES), plus one `sed -i` on the report itself to correct two line numbers I had cited wrong.
+
+**Uncertain:**
+- **Counts are approximate.** The owner and film counts come from reading the error lines by hand. Some NOTES mix my own self-check findings with the owner's, so treat them as approximate.
+- **Thresholds are untested.** I wrote no code and did not try any threshold on real frames.
+- **Older films not covered.** The report focuses on the current engine (`ifn` plus the hidden film's files). Older films' engines (`show25`, `shlib`, `rlib`) are only cited as sources of errors, not mapped for the checks.

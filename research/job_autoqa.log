@@ -1,0 +1,48 @@
+Motion QA hazırdır: hidden filmində bütün 176 shot-u 35–40 saniyəyə yoxlayır (hər 2-ci kadr, 4 worker). v2-nin bilinən xətalarının hamısını tapır. v3-də 21 xəbərdarlıq verir, onların təxminən 3-ü yalançıdır.
+
+## Fayllar
+- **`longform25/ifn/motionqa.py`** (yeni): yoxlamaların modulu. Kadr render olunanda personajın, qolların, bubble-ların, oturacaqların və propların koordinatlarını qeyd edir və kameranı tərsinə çevirib dünya koordinatlarını hesablayır.
+- **`longform25/ifn/motionqa_run.py`** (yeni): istənilən hdcore filmi üçün runner. Nəticəni `<film>/out/motionqa.json` və `.txt`-yə yazır, ən ağır xətalar əvvəldə gəlir.
+- **`longform25/hidden/motionqa_cfg.py`** (yeni): hidden üçün config — proplar, havada olan actionlar (ip, tullanma) və səbəbi yazılmış istisnalar. Bu faylı ancaq runner oxuyur.
+- **`.claude/skills/cartoon-longform/SKILL.md`**: sona "Motion QA (auto)" bölməsi əlavə olundu.
+
+`hdcore.py` və `shots_hd.py`-yə toxunmadım: yoxlamalar yalnız QA zamanı engine funksiyalarını əvəz edir. 5 kadrı (100, 3000, 7000, 12000, 16000) render edib md5-ni `out/frames`-dəki JPEG-lərlə müqayisə etdim, hamısı eynidir. `out/frames`-ə və başqa filmlərə toxunulmayıb. Git-ə commit/push etmədim.
+
+## Əmrlər
+```
+python3 longform25/ifn/motionqa_run.py longform25/hidden
+python3 longform25/ifn/motionqa_run.py longform25/hidden --shots c03_n7 c05 --stride 1
+```
+
+## v2 yoxlaması
+v2 üçün `/tmp/mqa/longform25` qovluğunu qurdum (canlı fayllar dəyişməyib). Backup adları çaşdırıcıdır: `shots_hd_v2walk.py` əslində yeriş düzəlişlərindən **sonrakı** versiyadır, ona görə əsl v2 `shots_hd`-ni git commit `7d3aad4`-dən götürdüm. Qalan fayllar `hd_cast_v2`, `hd_sets_v2` və `hdcore_v3b`-dir.
+
+v2-də 108 xəbərdarlıq çıxdı və tələb olunan halların hamısı tapıldı:
+- **Yerində yeriş:** c03_n7_01 (Ben və hoodie geyinmiş ekstralar, nisbət 0.00), c02_n7_01 school_wide, c02_n7_02 backpack (Ben və Omar, 0.08), c05_n5_03 Omar.
+- **Rezin qol:** c07_n9_01, qol 1.05·Hs (rig-də maksimum ~0.31).
+- **Bankanın qapağı Rosie-nin üzündə:** c02_n4_02.
+- **İpdən asılarkən ayaqların yerdə olması:** avtomatik tutula bilmir — bu məntiq xətasıdır, shot-dan `hang` işarəsi lazımdır.
+
+## v3 nəticəsi və dəqiqlik
+Tənzimləmədən əvvəl v3-də 225 xəbərdarlıq var idi, çoxu yalançı. Təxminən 40 kadra kontakt şitlərində baxıb hədləri tənzimlədim, indi 21 qalıb:
+
+| Yoxlama | Say | Nəticə |
+|---|---|---|
+| FACE_COVER (Rosie, c01_r1 və c03_n2–n4) | 5 | Real. İkisini yaxından gördüm (qol üzün üstündən keçir); qalan üçü eyni pozadır, ayrıca baxmamışam. |
+| EDGE_CUT (Ben, Guard, Omar, Mom) | 4 | Real, Ben-dəki 16% kiçikdir |
+| FROZEN (qol güləşi ×3, Ben çarpayıda ×2, c02_n1) | 6 | Real: 3 saniyə tam hərəkətsiz. c02_n1-ə baxmamışam. |
+| BUBBLE_FLIP (Kane, c03_k1) | 1 | Real |
+| LOOKALIKE (tribunada Mom-a oxşar ekstra) | 2 | Baxmamışam |
+| FLOATING (Tyler kapsulda) | 1 | Yalançı |
+| CUT_JUMP | 2 | 1-i yalançı (kapsula keçid), 1-i şübhəli (c02_n7_02) |
+
+Yalançı xəbərdarlıq ~3/21, yəni təxminən 14%.
+
+## Tənzimləmələr
+- RUBBER_ARM həddi 0.58·Hs-dir, siz 0.45 demişdiniz. 0.45–0.57 arası 22 v3 nəticəsinə baxdım (göstərmək, uzanmaq) — hamısı normal görünür.
+- FACE_COVER yalnız qol üzün üstündən **keçəndə** işləyir; əlin üzə toxunması jest sayılır.
+- CUT_JUMP yalnız eyni line daxilindəki kəsimlərdə yoxlanır. Yeni line çox vaxt yeni an olur; baxdığım 4 belə cütün hamısı normal idi.
+- FROZEN və EDGE_CUT yalnız kadrda görünən, 80 px-dən böyük personajlara baxır.
+- Bilərəkdən edilmiş hallar config-də səbəbi ilə istisna olunub: mavi hoodie səhnəsi, kapsul oturacağı, ip və tullanma shot-ları.
+
+Robotun və ya set-in içində çəkilən oturacaqları sistem görmür. Onlar üçün config-də `SEATS` və ya `STATIC_SEATS` yazmaq lazımdır.

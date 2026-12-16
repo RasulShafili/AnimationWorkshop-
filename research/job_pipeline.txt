@@ -1,0 +1,15 @@
+Engine helper job B (workspace /home/rasul/Desktop/Animations, read AGENTS.md and research/WEEK_PLAN.md + research/error_audit.md §4).
+GOAL: ONE shared film pipeline so films stop copying engines, and incremental rendering.
+1. Create longform25/pipeline/filmkit/ (package): timeline (VO alignment, from hidden/timeline.py), render (from hidden/render_hd.py),
+   audio (naudio_hd.py), assemble (assemble_hd.py), short (short_hd.py), core registry/render_frame (hdcore.py) — generalized:
+   a film folder provides only lines.py, cast module, sets module, shots module, film.toml/json config (title, voices, sfx dir,
+   set/cast module names, short config). Command: `python3 -m filmkit <film_dir> timeline|render|audio|assemble|short|qa|all`.
+2. Incremental render: per-shot key = hash(shot fields + hash of the film's shots/cast/sets source + 3 tiny qa_preview frames
+   first/mid/last). Store out/shotkeys.json; `render` re-renders only shots whose key changed and writes out/changed.txt; flag
+   `--force`. Remove the stale-frame risk.
+3. `qa` runs longform25/ifn/motionqa.py (already built — read its SKILL section in .claude/skills/cartoon-longform/SKILL.md).
+4. `longform25/pipeline/newfilm.sh <name>` creates a film folder skeleton (config + empty modules + NOTES.md) using filmkit, no copies.
+5. PROVE IT: make longform25/hidden run through filmkit WITHOUT changing its pictures: render 6 frames (various shots) both ways,
+   md5-identical (or max pixel diff 0). Do not delete hidden's old scripts; don't touch hidden/out/frames (use a temp out dir).
+6. Write a "filmkit" section in .claude/skills/cartoon-longform/SKILL.md (how to start a film, run, incremental render, qa).
+Report: files, commands, proof results. Keep changes outside longform25/pipeline/ minimal.

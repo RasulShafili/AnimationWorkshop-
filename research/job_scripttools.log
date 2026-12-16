@@ -1,0 +1,32 @@
+`check_script.py`, `BANK.md` və skill bölməsi hazırdır. Hər iki film yoxlamadan keçir: **hidden 0 FAIL / 2 WARN, heavyhouse 0 FAIL / 3 WARN**. Qəsdən xətalı yazdığım test ssenarisi isə exit 1 verir.
+
+**Fayllar**
+- `longform25/story/check_script.py`: yeni yoxlama skripti. İşlətmək: `python3 longform25/story/check_script.py longform25/<film> [--premise ID]`.
+- `longform25/story/BANK.md`: yeni. İçində iki bank var:
+  - **Hook bank:** təsdiqlənmiş forma, hidden və heavyhouse müqayisəsi, köhnə 6 açılış (zəif tərəfləri ilə), Miko, Ifverse, IFNation və Ifology hit-ləri, növbədəki mövzuların hook-ları.
+  - **Beat bank:** eskalasiya pilləkənləri, mini-qələbə, xərc spiralı, ən aşağı nöqtə, "qardaş/dost işi bitirir", güzgü sonluqlar, callback-lər.
+- `.claude/skills/story-longform/SKILL.md`: sona "Script tools" bölməsi əlavə olundu. Qayda: ssenari sahibə göstərilməzdən əvvəl `0 FAIL` olmalıdır.
+
+**Test nəticəsi (qısa)**
+```
+hidden: 109 sətir, 1,318 söz, təxmini 9:18 (real film 9:18)
+  ok first narration c01_n1 2.2s sualdır · ok 4 sual 0:20-dən əvvəl · ok premise c01_n4 0:20 · ok promise c01_n6
+  WARN NOTES.md-də "Hook questions — where each is answered" cədvəli yoxdur
+  WARN list-of-3: c05_n1
+  RESULT: 0 FAIL, 2 WARN → exit 0
+
+heavyhouse: 111 sətir, 1,298 söz, təxmini 9:09
+  ok first narration c01_n2 4.9s · ok 3 sual · ok premise c01_n1 0:10 · ok promise c01_n6
+  LOOPS: Q2 40.1% · Q1 45.5% · Q3 74.9% · Q4 78.6% · Promise 87.6% — hamısı ok
+  WARN fact-card? c05_n7 · WARN "Now" ilə başlayan 3 sətir ardıcıl (c08)
+  RESULT: 0 FAIL, 3 WARN → exit 0
+```
+
+**Bilməli olduqların**
+- **Uzunluq modeli:** dəqiqədə 163 söz, sətirlər arası 0.43 s, fəsil dəyişəndə əlavə 1.5 s, qısa dialoq ən azı 1.75 s. Hidden-in real 9:18 uzunluğuna uyğunlaşdırılıb.
+- **Premise sərhədi 0:22-dir**, 0:20 deyil. Səbəb: hidden-də premise təxmini 0:20.4-də düşür və vaxt təxmini ±2 s yanılır. Premise başlıq sözlərindən avtomatik tapılır; tapmasa `--premise ID` ilə göstərmək olar.
+- **Heavyhouse `lines.py` mən işləyərkən dəyişdi** (c01 sətirlərinin sırası). Nəticə ən son versiyadandır. Əvvəlki versiyada ilk narration sətri sual deyil, gücü deyən cümlə idi; skript bunu WARN kimi göstərirdi.
+- **Hidden-in loop-ları yoxlanmır:** hidden-in `NOTES.md`-ində loop cədvəli yoxdur, ona görə bu yoxlama orada yalnız WARN verir. Başqa filmin qovluğuna toxunmadım.
+- **WARN-lar heç vaxt exit 1 vermir:** fact-card, eyni sözlə başlayan sətirlər və 3-lük siyahılar.
+
+Commit və `sync_github.sh` etmədim, onu əsas sessiya edəcək.

@@ -89,3 +89,5 @@
 - [Owner error list (nevermiss)](owner-error-list-nevermiss.md) — hoop facing away, door through window, tiny limo, sitter on table, kid outside bus, Rosie look-alike on goal
 - [Hidden-strength long video](hidden-project.md) — v3 FINISHED 2026-12-16 night (9:18 + Short) after ~90 motion-QA fixes, package YouTube_uzun_videolar/hidden, awaiting owner review
 - [Mystery-first hook](hook-mystery-first.md) — show the unknown first, 4 questions, premise by 0:20, promise the ending, loops close late
+- [Extra account helpers](second-account-helper.md) — Claude accounts at ~/.claude-hesab2 + ~/.claude-hesab3: claude -p helpers like Codex to save limit
+- [Helper week = durable tools](helper-week-durable.md) — extra accounts expire ~12-24: build QA gate, shared pipeline, acting lib, script checker; research/WEEK_PLAN.md

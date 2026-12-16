@@ -225,3 +225,14 @@ YouTube description = 2–3 hook sentences + one "Would you…? Tell us in the c
 - Research basis: Miko 7.9M (flash-forward + visible "1000 LB" band, "3 weeks earlier"), Ifverse 4.7M (impossible act, friend asks "How?").
 - Build lessons: insert shots use camera (1200,675,1.0) and draw full-frame; derive continuity props (sleeve patch → hole → new) from
   story order in code (heart_state), not by hand; a 30 m robot is only whole in far shots with people at true scale.
+
+## Script tools (2026-12-17) — run before showing ANY script to the owner
+- `python3 longform25/story/check_script.py longform25/<film>` must end with `0 FAIL` (exit 0). It prints lines, words,
+  estimated length (163 wpm + pauses, calibrated on hidden: 1,318 w → 9:18), lines over 22 words, narration/dialogue %, speakers,
+  a chapter word-% table, the Hook rule v2 checks (first narration ≤0:05 and a question, ≥3 "?" lines before 0:20, premise ≤0:22
+  found from the title words or `--premise ID`, ending-promise line in c01), and loop answers at 40–90 % read from the NOTES.md table
+  `## Hook questions — where each is answered` (`| Q | asked | answered | % |`, ids in backticks; the first answered id counts).
+  WARNs (fact-card lines, repeated line openings, lists of 3) are for judgement and never fail the run.
+- Write the NOTES.md loop table together with the script. Without it the loop check is only a WARN.
+- `longform25/story/BANK.md`: hook bank (our openings + researched hits) and beat bank (escalation ladders, low points,
+  sibling/friend completes the act, mirror endings, callbacks). Pick patterns from it when drafting c01, the climax and c08.
