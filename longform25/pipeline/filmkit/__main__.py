@@ -9,6 +9,8 @@
   short                                  vertical short (parked format)
   qa      [--changed] [motionqa_run args: --shots P ... --stride N]   numeric motion QA → out/motionqa.txt
   all                                    render → qa --changed → audio → assemble
+  package [--dest DIR] [--force] [--no-copy] [--chapters] [--cfg F]
+                                         upload package → ~/Desktop/YouTube_uzun_videolar/<film>/ (see package.py)
 Global: --out DIR  use another output folder (reads global.json/env.json there; frames in DIR/frames).
 """
 import argparse
@@ -22,6 +24,10 @@ def main(argv=None):
         print(__doc__)
         return
     film_dir, cmd, rest = argv[0], argv[1], argv[2:]
+    if cmd == "package":            # texts + copies only, no film modules needed
+        from . import package
+        package.main([film_dir] + rest)
+        return
     out = None
     if "--out" in rest and cmd != "qa":
         i = rest.index("--out")

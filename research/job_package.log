@@ -1,0 +1,25 @@
+Package aləti hazırdır və `hidden` üzərində yoxlandı. Bir xəbərdarlıq var: config olmadan qaydalara uyğun **qaralama** çıxarır, yayıma hazır mətn yox. Skript yaxşı hook yazmağı, faktları və thumbnail üst yazısını özü tapa bilmir.
+
+**Yaradılan/dəyişdirilən fayllar**
+- `longform25/pipeline/filmkit/package.py` — yeni. Həm `fk <film> package [--dest DIR] [--force] [--no-copy] [--chapters] [--cfg F]`, həm də birbaşa `python3 package.py <film>` ilə işləyir. Yazdığı fayllar: title, description, tags, short_text, gemini_thumb_prompt (neon-night STYLE BLOCK + Hero/Girl + A/B/C), chapters.txt. Kopyaladıqları: final.mp4 → "<title>.mp4", `out/SHORT*.mp4` və final_sheet.jpg (`out/`-da yoxdursa ffmpeg ilə 4 sütunlu sheet qurur). Mövcud faylların üstünə yalnız `--force` ilə yazır.
+- `longform25/pipeline/filmkit/__main__.py` — `package` əmri və help sətri əlavə olundu.
+- `longform25/pipeline/filmkit/examples/hidden_package.toml` — real hidden paketindən çıxarılmış `[package]` şablonu: hook, question, topic, tags, facts, thumb A/B/C.
+- `longform25/pipeline/filmkit/SKILL_PACKAGE.md` — SKILL üçün "Package" abzası (`.claude`-a yazmadım).
+
+**Mətnlər haradan gəlir**
+- Əvvəlcə `film.toml [package]`, `<film>/package.toml` və ya `--cfg` faylına baxır.
+- Orada olmayan sahələri filmdən çıxarır və hesabatda `DRAFT` kimi göstərir: hook `short/lines.py`-dakı pitch-dən, hero və town cümləsi "In this town…/Except X."-dən, görünüşlər `lines.py`-dakı "Cast:" sətrindən, thumb səhnələri fəsil şərhlərindən (HOOK / orta / CLIMAX).
+- Yoxlamalar: başlıq ≤ 60 simvol, ≤ 5 hashtag, qeyri-Latın simvollar, tags ≤ 500 simvol.
+
+**Test (`/tmp/pkgtest.WaWg/`, real paketlə diff)**
+- **Config ilə** (`--cfg examples/hidden_package.toml`): title, description, short_text real paketlə eyni (cmp). Tags-də sözlər eynidir, sıra fərqlidir. Thumb prompt-da məzmun eynidir, yalnız sətir bölgüsü və "Top text" rəng izahının yazılışı fərqlidir.
+- **Config olmadan:** title və short_text-in birinci sətri eynidir. Description hook-u Short-un pitch-indən götürülür (stil yaxındır). Sual "What would you do if you were the strongest but pretended to be weak?" alınır; realda "Would you hide it…?" idi. Topic `#Strongest` alınır, realda `#Superpower`. Faktlar yoxdur, bunu WARN kimi göstərir. Tags yalnız ümumi sözlərdir. Thumb səhnələri qaralamadır, üst yazı boş yer tutucudur.
+- **nevermiss, luck, language** üzərində də çökmədən işlədi. Hər üçündə short_text-in birinci sətri real paketlə eynidir ("everybody misses / is unlucky / speaks just one language. Except Ben.").
+- Bütün qaçışlardan sonra `test_filmkit.py` → OK.
+
+**Fəsillər**
+Tapşırıqda description-a fəsil əlavə etmək deyilirdi. Amma story-longform-dakı "Description rule" (sahib, 2026-12-12) fəsilləri qadağan edir. Ona görə fəsillər description-a yalnız `--chapters` ilə düşür. Hər halda `chapters.txt` ayrıca yazılır, məsələn hidden üçün: 0:00 Hook, 0:45 Three Weeks Earlier, 2:39 The Truck, 3:44 Maya Hires Him, 4:54 The Turn, 5:43 The Past, 6:40 Climax, 8:24 Resolution + Mirror.
+
+**Real paketə toxunuş:** üstünə yazmama yoxlamasını `--dest` vermədən işlətdim. Nəticədə `~/Desktop/YouTube_uzun_videolar/hidden/`-də `title.txt` eyni mətnlə yenidən yazıldı (yalnız tarixi dəyişdi) və əlavə `chapters.txt` yarandı. `chapters.txt`-ni sildim; digər fayllara toxunulmadı və paket əvvəlki fayl siyahısındadır.
+
+Git-ə commit/push etmədim.

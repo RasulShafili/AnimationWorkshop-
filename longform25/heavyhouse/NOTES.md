@@ -51,3 +51,17 @@ Loop chain: Q2 closes as the sinking street opens · Q1 closes as Voss opens · 
 - 2026-12-17 ~02:10: filmkit (job B) DONE + merged into cartoon-longform SKILL. Build phase 1 → hesab2 (research/job_heavy_build1.txt:
   filmkit setup, timeline real, cast, all shots registered, c02-c03 painted, acting2.py shared poses, qa 0, strips) — flag
   research/.done_heavy_build1. Assets for c01/c04-c08 → hesab3 (job_assets_heavy.txt, flag .done_assets_heavy), pending owner review.
+- 2026-12-17 ASSET JOB F done (Claude): new library assets for this film, pending owner review in assetlib/APPROVED.md
+  (sheets assetlib/review/heavy_*.png, gallery "heavy" section). Sets in assetlib/city (ben_street, motel_room,
+  city_night_tv) + machines/basement_room use world 2400x1350 floor 1120 via city/_setkit.place.
+- 02:20 hesab2 hit its 5-h limit (resets 05:20) mid phase 1: done = filmkit setup, timeline real, hh_cast/hh_sets/hh_kit,
+  shots_hh (registry) + shots_c02/c03, ifn/acting2.py, strips c02-c03 (out/strips). qa state unknown. c02-c03 strips → Claude QA subagent.
+  Continuation: hesab3 after job G (package) — phase 1 rest + c01/c04-c08 with the new assets.
+
+## Build phase 2 (hesab3, started 2026-12-17) — progress log (job text: research/job_heavy_build1.txt + phase-2 brief)
+- [x] hh_sets: new stages hallway/_night (door_frame_marks, marks scaled to film heights FRAME_MARKS), basement
+  (basement_room), motel, city, street_morning/day/dusk/night/calm (ben_street STREET_STATES). Animated shots redraw
+  the asset sets per frame over the plate.
+- [ ] A fixes c02/c03 (19 items) · [ ] B paint c01, c04–c08 · [ ] C render/qa/strips/audio/assemble/short
+- 02:31 both helpers hit 5-h limits (hesab2 → 05:20, hesab3 → 05:30). research/relay_heavy2.sh keeps re-running job_heavy_build2
+  as a continuation on whichever account has quota (log research/relay_heavy2.log, done flag research/.done_heavy_build2_full).
