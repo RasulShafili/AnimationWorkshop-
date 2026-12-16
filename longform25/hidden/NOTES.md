@@ -46,3 +46,24 @@ A motion-QA subagent was started at the end of this session (results may be lost
 prompt idea: motion strips for all ~176 shots (walking in place, frozen shots, pops, continuity between cuts, depth order, rope marks,
 hands not on props, picture vs line), output list with code-level fixes; then fix, render v3 (rm -rf out/frames; ./build.sh), re-copy package.
 Owner: weekly limit resets 2026-12-17.
+
+## 2026-12-16 late — v3 session
+- out/strips/strip_NN.jpg = 6-frame motion strips for all 176 shots (scratchpad strips.py); motion-QA subagent re-run on them.
+- Walk fixes done: walk_dx()/kdx() = foot-locked distance from ifnlib gait "travel"; students(mood="walk") travel in a back lane
+  (floor-45, h*.9, wrap); hoodies/school_wide Ben travels; backpack + hired = camera follows (move() follow dict); omar_finds walks in 650→1100 then stops.
+- Rope strand marks now sit on the bent rope line.
+- 2 QA subagents → ~70 items total. Written as codex_v3_fixes.txt (38 items) + codex_v3_fixes2.txt (25 more). Codex round 1 running
+  (codex_v3.log → out/.codex_v3_done), round 2 queued after it (codex_v3b.log → out/.codex_v3b_done). Backups: *_v2walk.py / *_v2.py.
+  qa_grid.py = render any frames from current code into a grid.
+  NEXT: when both done → check Codex reports, motion-strip QA of changed shots (subagent), rm -rf out/frames; ./build.sh; copy package.
+- 2026-12-16 ~23:xx: Codex rounds 1+2 DONE (reports in codex_v3.log / codex_v3b.log, all items "fixed", sampled checks only).
+  v2 film kept as out/final_v2.mp4. Full v3 render started (out/build_v3.log). NEXT: strips.py on new frames → QA subagent → fixes → package.
+- v3 render #1 (out/final_v3a.mp4 after rename) QA'd by subagent: ~145 shots OK, 9 severe + 10 minor left → codex_v3_fixes3.txt,
+  Codex round 3 running (codex_v3c.log → out/.codex_v3c_done, writes out/changed_v3c.txt). Background chain then deletes those
+  shots' frames and runs ./build.sh (out/build_v3c.log). NEXT: re-strip only changed shots → quick QA → copy package.
+- Round-3 QA (subagent on 53 changed shots): all fixes OK except Rosie crossing → I rewrote crossing(): Rosie walks L→R on the
+  crosswalk 1150→1400→1580→1640 (back to the truck), Ben at the bus stop 2080 in rain_wide. Also land_crack drops in tucked from
+  above; curtains = Mom beside window, one hand. Final rebuild running (out/build_v3d.log). Backups shots_hd_v3b/v3c.py.
+  Known minor leftovers (not fixed): rosie_kneel legs slant (c03_n5_01), gym extras cut at frame edges (c01_t1_01, c01_n4_03),
+  Ben's hand at side of Tyler's neck/hood (c07_n9_01).
+- 2026-12-16 23:49: v3 FINAL copied to ~/Desktop/YouTube_uzun_videolar/hidden (film 9:18, Short, final_sheet.jpg). Awaiting owner review.

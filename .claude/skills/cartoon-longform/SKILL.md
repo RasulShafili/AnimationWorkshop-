@@ -600,3 +600,13 @@ Owner review of "reaction" (2026-12-05, "əladır" + 6 small errors) — check t
 - Arm targets (la_to/ra_to) are computed before the torso lean: on a leaning figure pre-rotate the targets around the hip or the hands miss.
 - Token cost: 4 fixers × 2 rounds + QA ≈ 1M subagent tokens — owner said too much. Use ONE fixer for all files, round 2 = HIGH items only, verify myself on one sheet.
 - voices.py `all` re-takes every line still flagged in check.json and OVERWRITES a take you picked by hand (luck 2026-12-13: c03_mom1). After picking an alt, only run `post`; to add new lines, mark picked ones ok in vo/check.json first.
+
+## Motion QA lessons (hidden v3, 2026-12-16)
+- Owner rejects walking in place: every walk/run must travel by the gait's own `travel` (ifnlib `pose["travel"]`):
+  `x = x0 + h*(walk(t)["travel"] - walk(t-u)["travel"])` (helper `walk_dx/kdx` in hidden/shots_hd.py), or the camera follows
+  by the same dx. Never `x0 + N*p` slides with a walk cycle. Background walkers go in a back lane (floor-45, h*.9), one direction per lane.
+- QA = 6-frame motion strips for EVERY shot (scratchpad strips.py pattern: 5 shots/sheet), read by a subagent, not middle frames.
+  It caught ~70 errors in v2 that sheets missed: props not in hands, rubber arms (reach > .45 h), lids/arms over faces, feet on the
+  floor while "hanging", objects teleporting between cuts, split shots replaying, bubbles flipping sides, frozen 4-6 s inserts.
+- After a fix round, diff current-code renders vs frames on disk for unlisted shots (stale-frame check), then re-strip only changed shots.
+- Codex fix rounds work well for long lists, but re-verify: it "fixed" Rosie's crossing twice without real travel.

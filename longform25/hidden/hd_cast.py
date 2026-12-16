@@ -31,7 +31,7 @@ NEW_CAST = {
     "MOM": I.Ch("MOM", "a8668c", hair="bun", hair_col="855338"),
     "DAD": I.Ch("DAD", "77747d"),
     "KANE": I.Ch("KANE", "24252b", pants="1d1e23", shoes="111114"),
-    "COACH": I.Ch("COACH", "c0453b", hair="cap", hair_col="22314f"),
+    "COACH": I.Ch("COACH", "5a6270", hair="cap", hair_col="22314f"),
     "ANCHOR": I.Ch("ANCHOR", "6a3d5c", hair="long", hair_col="2b1e18"),
     "TMOM": I.Ch("TMOM", "9c7b6a", hair="long", hair_col="3a2a22", head="3a2a24"),
     "GUARD": I.Ch("GUARD", "2a2c33", pants="24262c", shoes="111114"),
@@ -112,7 +112,8 @@ def heart_shape(c, x, y, r, col="ff6fa8", edge="b83a72"):
 
 
 def sleeve_point(rig, h):
-    """Upper arm of Ben's left sleeve (a third of the way from shoulder to hand)."""
+    if "patch" in rig:
+        return rig["patch"]
     cx, cy = rig["collar"]
     hx, hy = rig["hands"]["l"]
     sx = cx - .10 * h if hx < cx else cx + .10 * h
@@ -165,10 +166,31 @@ def draw(c, who, x, floor, pose, scale=1, shadow=True, jersey=None, heart="patch
     if hood:                                                  # hood up: ring of hoodie fabric around the head, face open
         hx, hy, r = rig["head"]
         col = "f2c94c" if coat == "rain" else "2879dc"
-        c.save(); c.new_path(); c.arc(hx, hy, r * 1.16, math.pi * .92, math.pi * 2.08)
-        c.arc_negative(hx, hy, r * .93, math.pi * 2.0, math.pi * 1.0); c.close_path()
-        I.fill_line(c, I.C(col), r * .05, I.C("1f2a44")); c.restore()
+        c.save()
+        c.translate(hx,hy)
+        c.rotate(-1.6*(1-hood))
+        c.new_path(); c.arc(0, 0, r * 1.16, math.pi * .92, math.pi * 2.08)
+        c.arc_negative(0, 0, r * (.93+.23*(1-hood)), math.pi * 2.0, math.pi * 1.0); c.close_path()
+        I.fill_line(c, I.C(col), r * .05*hood, I.C("1f2a44")); c.restore()
     if who == "BEN" and heart and coat != "rain":
+        # Match draw_char's local shoulder and elbow before restoring torso lean.
+        cx, cy = rig["collar"]
+        angle = p.get("lean", 0)
+        turn = math.cos(p.get("motion_yaw", 0))
+        sh = (-.112*h*turn*(.62+.38*abs(turn)), (.05-p.get("shrug", 0))*h)
+        if "l" in p.get("reach", {}) and "motion_yaw" in p:
+            hx, hy = rig["hands"]["l"]
+            hand = I._rotate_at((hx-cx, hy-cy), (0, 0), -angle)
+            f = math.sin(p["motion_yaw"])
+            if hand[1] < sh[1] - .22*h:
+                el = max((I._joint(sh, hand, .157*h, s) for s in (-1, 1)),
+                         key=lambda e: abs(e[0]) - f*e[0]*.5)
+            else:
+                el = I._natural_elbow(sh, hand, h, f, -1)
+        else:
+            up = p.get("la", (-.05, 0))[0]
+            el = sh[0]+.16*h*math.sin(up), sh[1]+.16*h*math.cos(up)
+        rig["patch"] = I._rotate_at((cx+.45*sh[0]+.55*el[0], cy+.45*sh[1]+.55*el[1]), (cx, cy), angle)
         sleeve_heart(c, rig, h, heart)
     if who in ("KANE", "GUARD"):                               # white shirt V + tie (black suits)
         cx, cy = rig["collar"]

@@ -1,0 +1,68 @@
+TASK (Codex): fix the motion/logic QA list below in the film "hidden".
+Folder: /home/rasul/Desktop/Animations/longform25/hidden  — edit ONLY shots_hd.py, hd_cast.py, hd_sets.py here.
+Backups exist (*_v2walk.py, *_v2.py). Do NOT render the full film, do NOT touch out/frames, do NOT edit other folders.
+Read AGENTS.md (workspace root) rules first. Frame numbers below are timeline frames (30 fps).
+Helpers already in shots_hd.py: walk_dx()/kdx(k, who, speed, d) = foot-locked walk distance since shot start — use them
+for every walking character instead of `N*p` slides; freeze the walk pose (idle) once a character stops.
+Check your work: `python3 qa_grid.py /tmp/x.jpg F1 F2 ...` renders frames from the current code into a grid; view it.
+Check each fixed shot at its start, middle and end frame. Also run `python3 -c "import shots_hd"` for syntax.
+
+FIX LIST (most severe first):
+1. c07_n8_02 catch_fist (13769-13881): Titan fist stops ~170 px above Ben's raised hand and left of it. Get Ben's rig
+   hand (brig["hands"]["r"]) and land the bottom of the knuckles ON the hand; draw the fist before Ben so his fingers overlap it.
+2. c07_n9_01 pod_open / c07_t1_01 tyler_you / c07_b1_01 sorry_long (13959-14205): Ben fixed at bx=900 while Tyler is lifted to
+   tx=1140 → IT_reach stretches Ben's arm 2-3x. Ben steps in (bx = 900 + 230*lift, walking legs while 0<lift<1), keep collar
+   near Ben's shoulder height; clamp any reach to ≤ 0.45*height.
+3. Jar lid drawn across the mouth: c02_n4_02 jar_open, c02_r2_01 loosened, c08_n6_01 two_fingers, c08_n6_02 eye_roll.
+   Left-hand reach ≈ (±.30,-.70); lid drawn just above/beside the jar mouth, slightly tilted, hand on it. Never at the face.
+4. Rope dangle/climb feet on the floor: c01_t1_01, c01_n3_01, c01_n4_03, c02_n9_01, c02_n9_02 (gym()). Dangle:
+   lift = 150 + 8*sin(t*3) with knees bent (legs dangling, feet clearly off floor); rope_climb lift = 110*ease(...) then slide
+   back; rope_slide slides from high to floor. Rope drawn in front of the body between the legs, hands gripping it.
+5. c05_n4_02 ben_passes repeats c05_n4_01 (Ben teleports back to x=1000). Shot 2 continues from where shot 1 ends; both use kdx.
+6. c07_n10_02 titan_sits (+ arm_cube): Titan's leg/foot lands on the band (x 1520-1880). Move Titan to x≈1050 or band to x≥1800.
+7. Goalpost never visible (c07_n3_02 goalpost, c07_n3_03 toward_band, c07_n6_02 crowd_sees): titan(post=True) holds it above the
+   frame. Carry it at shoulder height angled 30-45° so the full H shape reads in frame.
+8. Titan x jumps between cuts: titan_red x=700; goalpost 700; toward_band 700+550*p ending at crowd_sees' 1250.
+9. Rosie moonwalks: c01_r1_01 truck_slide, c03_n2_01 rosie_cross, c03_n2_02 truck_brakes, c03_n1_01 rain_wide. Use
+   rx = start - kdx(k,"ROSIE",.7) while walking, then idle pose once she stops (when the truck comes). Keep her end x
+   consistent with the next shots.
+10. c02_n7_01 school_wide: Ben in carry_pose hugs empty air → rig = act(...); bag(c, rig).
+11. Walking students bunch: c02_n7_01 + c03_n7_01 hoodies. One direction per lane (d=+1 lane floor-45, d=-1 lane floor-90,
+    smaller) and ≥260 px spacing; no clumps.
+12. c04_n4_01 mall_wide: back-lane shoppers draw over the glass elevator shaft — skip/hide them within ±140 px of the shaft
+    (or draw the shaft after them).
+13. c05_n1_02 black_car: GUARD stands inside the sedan bumper; put him at the rear door (~x 1720) hand on the door handle.
+    Tyler walks with kdx (no foot slide).
+14. c04_n8_01 maya_mud: no torn blue scrap. Draw a blue patch with a small heart lying in one mud puddle, then in Maya's
+    right hand when p>.45. Mud = one puddle shape, not a row of ovals.
+15. c02_n4_01 jar_tap: finger never reaches the lid before "POP!" — finger bottom must touch the lid top at the tap.
+16. Floating sleeve stub: c02_n1_02 alarm_tap, c08_n4_02 one_clock — the arm box must reach the frame edge (no free end).
+17. c03_n5_02 hand_shake: remove Rosie's head poking into the bottom-left corner. c03_r1_01 / c01_r1_02 rosie_who: frame/blur so
+    Ben's bus stop bench is not right behind Rosie (line says he was 40 m away) — e.g. shift the bus stop off-frame in those shots.
+18. c07_n5_01 coat_off: raincoat swaps to hoodie in one frame and a yellow oval flies away. p .15-.4 hands to collar, pull down
+    and out; flying coat = raincoat shape (body + sleeves), not an oval.
+19. Heart patch floats off the sleeve when the left arm is bent (c01_n4_01 bus_lift, c01_n4_02 kitten_out, c03_n5_02):
+    HC.sleeve_point interpolates shoulder→hand in a straight line; place it on the upper arm (shoulder→elbow) instead.
+20. c06_n3_01 kid_pulls: car only rises 60 px, never pulled out. Car moves onto the bank (cx 900→1350, rear wheels on bank),
+    splash fades with q, Ben steps back.
+21. c06_n1_02 curtains: Mom inside the bed's footprint, hands below curtain hems. Mom x≈760, hands on the inner curtain edges.
+22. c08_n2_01 / c08_n2_02 cousins: Tyler + cousin arm-wrestle standing in the air for 5.3 s identical. Seat both at the picnic
+    table (real seats), elbows on top, hands swing slowly toward Tyler's side (he loses); second shot a different size/angle.
+23. c02_c1_01 coach_rope: COACH red like Tyler's jacket → grey tracksuit "5a6270", keep cap and whistle.
+24. c07_n1_02 band_rosie: band members in navy+gold uniforms with plumed caps, holding trumpets/drums (not red, not empty-handed).
+25. c03_k1_01 kane_tv: camera pan pushes "$1,000,000 REWARD" off the left edge — keep it in frame.
+26. Identical back-to-back static shots: c02_n8_02 door_fail, c05_n2_02 tyler_machine, c07_n11_02 kane_smile — give the second
+    shot a different size/angle + new business (door rattles, machine needle flicks, Kane turns the remote).
+27. c07_n7_01 jump_air: make a clear arc (up first, then a clear drop), not a sideways slide.
+28. c02_n2_01 broken_clocks: draw 41 clocks (label says 41).
+29. c08_n1_02 paper_read: papers float beside hips — draw each paper in the extra's hand (extra() returns the rig; reach ≈ (.25,-.6)).
+30. Rosie x consistency: 1640 in c03_n4_01 / c03_n4_02 too.
+31. Frozen inserts — add one moving element each: c06_n6_01 k_pin_old (pin glint), c01_tv_01 (ticker scroll), c01_n6_01
+    titan_tease (eye blink/glow pulse), c06_n7_02 calendar_ins (red pen circling 23), c05_n3_02 flyer_ins (corner flaps),
+    c02_n6_01 heart_ins (sparkle rays pulse).
+Minor: 32 c04_n9_01 maya_pin2 → ~30 photos. 33 c07_n4_01 top_row → nothing/no crowd above Ben+Mom (back wall/sky).
+34 c02_n11_02 wrestle_hard table crack: once it appears it stays. 35 c04_n1_01 hired: spread Maya/Ben apart (no arm overlap).
+36 c06_n5_01 drive_away: head silhouettes in the car windows. 37 c04_n5_02 beam_river: paperclip-shaped beam + small water bob.
+38 c01_n3_02 palm_ins: thumb angled and tapered, not a straight bar.
+
+When done, write a short report: per item fixed / not fixed + why, and the frame numbers you checked.

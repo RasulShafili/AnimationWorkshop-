@@ -1,0 +1,46 @@
+TASK (Codex), round 2: more motion/logic fixes in the film "hidden". Same rules as codex_v3_fixes.txt (read it first —
+folder, allowed files, kdx/walk_dx helpers, qa_grid.py checks, no full render). Round 1 is already done in the code; do not
+undo it. Line numbers are approximate (round 1 moved code) — grep the action names.
+
+1. Repeated beats restart: lines > 5 s with one beat are split into copies (hdcore.py ~:60 count=ceil(len/5s), ~:93) and each
+   copy restarts at u=0 → the action replays/pops. Affects c05_n4_02, c02_n3_02, c02_n8_02, c05_n2_02, c07_n11_02, c08_n2_02.
+   Fix generally: give painters a line-relative time (e.g. Ctx gets k.lu / k.lp = time/progress since the LINE start) and use
+   it for walks/travels in split shots; and for the listed lines write two distinct beats in register() (other size/angle).
+2. Speech bubble flips sides mid-shot (c02_r2_01, c04_b1_01, c04_b2_01): hdcore.py ~:222 recomputes the side every frame.
+   Choose the side once per shot (head position at the shot's first frame), cache by shot.id.
+3. omar_ok / leg_day: carry_pose (a walk cycle) at a fixed x → standing carry pose (idle + same reach) there.
+4. maya_leaves (c05_n7_03): 500 px in 1.7 s = foot skate → x = 1150 + kdx(k,"MAYA",.7,-1) after p>.2.
+5. Titan walk (titan_walks, toward_band): legs lift in place while body slides. In titan() swing each leg's hip/foot x by
+   ±stride*sin(step) and derive body x from steps so feet don't skate.
+6. alarm_tap / one_clock: the hand covers the clock face — aim the finger at the top button.
+7. kid_pulls: Ben's x must stay at the bumper (hands on it) as the car moves — no rubber arm.
+8. News anchor looks like standing on the desk (c03_tv_01, c04_n7_01, c06_tv_01): raise the desk so it hides her from the
+   waist down (desk top ~740, red band ~720). Kane's podium in c03_k1_01 ~330 tall.
+9. c04_n9_01 maya_pin2: q unused — the patch moves from her hand to the board with q.
+10. c02_n5_02 shh: hand hidden behind the head — reach ≈ (.20,-.78) and draw a finger across the lips after act().
+11. c04_n2_01 measure: "hands in pockets" drawn as two black boxes → a real pockets pose, no boxes.
+12. c07_n10_01 arm_cube: arm already a cube at start → arm_cube = p>.5 with impact + short shake; camera so the head is not cut
+    (≈ (1200,560,.86)).
+13. c04_n5_01 beam_drop: beam falls at x 850-1350 then folded beam appears at 1700 → paperclip at ~1100 and a blue streak
+    (the Hoodie) at p .5-.6.
+14. Handprint "dents" seen side-on look like a glove standing up (c02_n11_03, c05_n5_02 table; truck side views c01_r1_02,
+    c03_r1_01, c04_y3, c04_b2, c04_n3 dent_front): for side views squash (scale y .25) or draw a dark groove ellipse.
+15. jar_strain / too_tight: the jar sits at mouth level — hands ≈ -.56 (chest).
+16. c07_n6_01 hood_down: hands on top of the hood look like mouse ears and the hood pops at p .5 — hands at the hood edge,
+    hood slides back over 0.3 s.
+17. c07_n11_01 kane_smile: no VIP box — draw a glass box frame/window around Kane in the stands.
+18. HANDS_LOW: I.laugh_bounce puts both hands together low in front (owner's forbidden pose). Wrap it once (e.g. laugh(k,...))
+    overriding reach: one hand on the belly to the side, one at the mouth, e.g. reach={"l":(-.18,-.60),"r":(.22,-.86)}; use it
+    everywhere laugh_bounce is used (students laugh, Maya c04_n3_01, Mom/Dad c08_n4_01 + c08_n6_02, cousin, Tyler).
+19. Truck jumps backwards between blur (ends TRUCK_STOP) and c03_n4_01 ben_stops (starts STOP-160): make them continuous.
+20. Omar's name card: show it on his first appearance/line (c02_o1_01), not c02_n8_01 (CARDS dict).
+21. porch_day set: dark night window with moon under a day sky (c08_n2, c08_n4, c06_n4) — day window in the day set.
+22. c03_n6_02: phones float next to students → in their hands (use the rig from extra()); add small motion (heads turn).
+23. c06_n3_01: splash crown on for the whole pull looks like teeth → low foam rings fading out; bridge water must read as
+    water (blue, ripples), not a grey road.
+24. Frozen 4-5 s shots with only a push: c02_n13_02, c02_n6_02, c06_n4_01, c07_n12_01, c08_n3_01, c05_n2_01, c02_n10_02 —
+    add one acting beat each (head turn, gesture, blink + look change, pen moving, clasped hands tilt).
+25. Minor: c02_n12_02 tray slides in with no hand (add the hand/arm); c05_n6_01 tray = bare plank → add food;
+    c02_n8 door rattles slightly while Ben pushes; c07_n9_01 seat changes grey → black L when the glass opens (keep one look).
+
+Then run a quick check of ~3 frames for every shot you touched (qa_grid.py) and write the report: per item fixed / not + why.

@@ -219,7 +219,7 @@ def render_frame(frame, shot=None, *, qa_preview=False):
             hx, hy, radius = rigs[line["who"]]["head"]
             px, py = CM.world_to_screen(camera, hx, hy)
             rx, _ = CM.world_to_screen(camera, hx + radius, hy)
-            side = 1 if px <= W * .5 else -1
+            side = 1 if shot.id in ("c01_t1_01","c07_t1_01") or px <= W * .5 else -1
             bx = I.clamp(px + side * (abs(rx - px) + 315), 310, W - 310)
             by = I.clamp(py - 200, 100, H - 110)
             I.bubble(c, line["text"], visible, bx, by,

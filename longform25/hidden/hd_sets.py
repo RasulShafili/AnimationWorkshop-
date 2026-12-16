@@ -49,10 +49,10 @@ def crosswalk(c, x0=980, x1=1560):
         poly(c, ((x0 + 20 + k * 6, y), (x1 - 20 - k * 6, y - 3), (x1 - 14 - k * 6, y + 16), (x0 + 14 + k * 6, y + 19)), "e9e4dc")
 
 
-def street(c, rain=True):
+def street(c, rain=True, stop=True):
     LS.main_street(c)
     crosswalk(c)
-    A_(BSTOP, c, 2050, 1132, -1)
+    if stop: A_(BSTOP, c, 2050, 1132, -1)
     A_(LPOST, c, 1720, 1128, 1)
     A_(TLIGHT, c, 930, 1128, 1)
     A_(TBIN, c, 380, 1128, 1)
@@ -182,9 +182,9 @@ def maya_room(c):
     box(c, 140, 250, 760, 520, "8a5a36", 12)                  # corkboard frame
     box(c, 160, 270, 720, 480, "c99c6a", 6)
     rng = random.Random(5)
-    for k in range(14):
-        x, y = 200 + (k % 5) * 135, 300 + (k // 5) * 150
-        c.save(); c.translate(x + 55, y + 55); c.rotate(rng.uniform(-.15, .15))
+    for k in range(30):
+        x, y = 165 + (k % 6) * 118, 265 + (k // 6) * 93
+        c.save(); c.translate(x + 55, y + 55); c.scale(.88,.84); c.rotate(rng.uniform(-.15, .15))
         box(c, -55, -50, 110, 95, "f3f1ea", 3)
         box(c, -47, -42, 94, 66, ("5d7aa8", "6a6f88", "4f6c99")[k % 3], 2)
         oval(c, 0, -46, 6, 6, "d83b3b")
@@ -225,14 +225,18 @@ def test_machine(c, x=1200, y=F, glow=0.):
     """Strength-test rig: frame + fridge on a press plate."""
     box(c, x - 300, y - 620, 40, 620, "4a5160", 6); box(c, x + 260, y - 620, 40, 620, "4a5160", 6)
     box(c, x - 300, y - 650, 600, 50, "e3a92e", 8)
-    box(c, x - 120, y - 470, 240, 300, "eef2f6", 14); box(c, x - 120, y - 330, 240, 6, "c3cad3", 0)
-    line(c, ((x + 80, y - 450), (x + 80, y - 360)), "c3cad3", 8)
+    box(c,x-120,y-470,240,300,"78879e",14)
     box(c, x - 280, y - 40, 560, 40, "3a3f4c", 6)
     if glow:
         halo(c, x, y - 300, 380, 360, "ff5a5a", .25 * glow)
 
 
 # ------------------------------------------------------------------ flashback bridge (sepia applied by overlay)
+def porch_day(c):
+    LL.porch(c,"day")
+    LL.K.window(c,300,470,300,230,"day",trim="cfc7de",lit=False)
+
+
 def bridge(c):
     gradient(c, 0, 0, W, 760, "c9b89a", "efe3c8")
     for x, y in ((400, 180), (1700, 140)):
@@ -241,9 +245,11 @@ def bridge(c):
     rng = random.Random(9)
     for k in range(24):
         oval(c, k * 105 + rng.uniform(-20, 20), 640, 70, 55, "7f9070")
-    box(c, 0, 760, W, H, "6f8fa0", 0)                         # river
-    for k in range(20):
-        line(c, ((k * 130, 840 + 30 * (k % 4)), (k * 130 + 70, 840 + 30 * (k % 4))), "9fb7c2", 4)
+    gradient(c,0,760,W,H-760,"419ec9","126dae")
+    for _ in range(90):
+        x,y = rng.uniform(0,W),rng.uniform(766,H)
+        w = rng.uniform(22,108)
+        line(c,((x,y),(x+w*.48,y-4),(x+w,y)),rng.choice(("86d6ed","57b6dc","b5e3f3")),3)
     # bridge deck + railing (broken gap)
     box(c, 0, 520, W, 46, "8c8074", 0)
     for x in list(range(0, 1000, 60)) + list(range(1400, W, 60)):
@@ -300,7 +306,7 @@ def bake(name):
      "cafeteria": cafeteria, "news": news, "mall": mall, "parade": parade, "maya_room": maya_room, "lab": lab,
      "bridge": bridge, "stadium": stadium, "stands": stands_hd, "vip": NS.vip, "hallway": NS.hallway, "gym": NS.gym,
      "kitchen": kitchen, "kitchen_night": NS.kitchen_night, "bedroom": lambda c: LS.bedroom(c),
-     "bedroom_night": lambda c: LS.bedroom(c, night=True), "porch": LL.porch, "porch_day": lambda c: LL.porch(c, "day")}[name](c)
+     "bedroom_night": lambda c: LS.bedroom(c, night=True), "porch": LL.porch, "porch_day": porch_day}[name](c)
     return I.to_pil(sf).convert("RGB")
 
 
