@@ -32,3 +32,17 @@ for the middle (matches Studio data: intro OK, middle retention weak). New: loop
   police with badges + cuffs (hands at chest), news screen lowered (headers not cut), anchor in a plum blazer, Kane behind a low podium,
   phone shows rain/truck/blur clip, bridge rail in front of the car + splash, Dad in the car, cage visible, barbecue with grill + family,
   lapel pin inserts, new heart bigger + needle, kitchen calendar DEC, 3 WEEKS EARLIER moved up, under-table jar insert redrawn.
+
+## 2026-12-16 evening — v2 packaged, OWNER REVIEW: "xəta çoxdur" → NEXT SESSION = motion/logic QA + fixes (v3)
+Package copied to ~/Desktop/YouTube_uzun_videolar/hidden (film v2 9:18, Short 43 s, texts, thumb prompts, final_sheet.jpg).
+Owner's complaints (2026-12-16):
+1. Walk cycles that don't travel (walking in place) and the background never pans → characters must move across the set
+   (x = x0 + v*p) and/or camera pans with them (shots_hd move()). Candidates: c03_n7_01 hoodies (Ben walking at fixed x 1200),
+   c02_n7 backpack (Omar walking, Ben carry_pose = walking at fixed x), hallway extras mood="walk" (students() never move),
+   c05_n5_03 omar_finds (Omar walking at fixed 1100), mall_wide / school_wide extras, c04_n1 hired.
+2. Logic/placement errors everywhere — a full MOTION strip QA (6 frames per shot) is needed, not middle frames only.
+3. Rope: the strand/knot marks are drawn at RX±8 vertical while the bent rope runs from (RX+40,120) to (RX,bottom) → draw marks ON the rope line.
+A motion-QA subagent was started at the end of this session (results may be lost by /clear): re-run it first —
+prompt idea: motion strips for all ~176 shots (walking in place, frozen shots, pops, continuity between cuts, depth order, rope marks,
+hands not on props, picture vs line), output list with code-level fixes; then fix, render v3 (rm -rf out/frames; ./build.sh), re-copy package.
+Owner: weekly limit resets 2026-12-17.
