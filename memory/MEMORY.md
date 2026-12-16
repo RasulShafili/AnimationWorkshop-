@@ -87,3 +87,5 @@
 - [Never-miss long video](nevermiss-project.md) — started 2026-12-15, longform25/nevermiss, v2 + Short + package done 2026-12-15 night (8:41), awaiting owner review
 - [ElevenLabs setup](elevenlabs-setup.md) — connected 2026-12-15, free 10k credits, key in Animations/.env, tools/eleven/eleven_tts.py
 - [Owner error list (nevermiss)](owner-error-list-nevermiss.md) — hoop facing away, door through window, tiny limo, sitter on table, kid outside bus, Rosie look-alike on goal
+- [Hidden-strength long video](hidden-project.md) — 2026-12-16 built autonomously (9:18 + Short), mystery-first hook with 4 questions; awaiting owner review
+- [Mystery-first hook](hook-mystery-first.md) — show the unknown first, 4 questions, premise by 0:20, promise the ending, loops close late

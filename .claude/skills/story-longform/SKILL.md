@@ -217,3 +217,11 @@ YouTube description = 2–3 hook sentences + one "Would you…? Tell us in the c
 - Thin set lines (cables, wires) crossing the whole frame read as render glitches: 2 px, muted colour, and keep their props away from the rim/key action.
 - A "miss" gag must still show the character aiming at the target (ball clangs off the backboard), otherwise it reads as a facing error.
 - Semi-transparent "dust/glow" rectangles look like ghost boxes — use specks or a halo, never a flat alpha rectangle.
+
+## Hook rule v2 (owner, 2026-12-16 — hidden film)
+- Second 0–3: SHOW an unexplained result/object (handprint dent in a truck grille) — never say the power in line 1.
+- Then ~4 spoken questions (who? why hunted? why the weak kid has the same mark? what happened last time?), premise ≤0:20,
+  one line that promises the ending ("…see who tells them"). Each question is answered late (40–85 %); close one loop while opening the next.
+- Research basis: Miko 7.9M (flash-forward + visible "1000 LB" band, "3 weeks earlier"), Ifverse 4.7M (impossible act, friend asks "How?").
+- Build lessons: insert shots use camera (1200,675,1.0) and draw full-frame; derive continuity props (sleeve patch → hole → new) from
+  story order in code (heart_state), not by hand; a 30 m robot is only whole in far shots with people at true scale.
