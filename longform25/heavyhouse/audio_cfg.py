@@ -2,10 +2,12 @@
 (film.toml [audio] sfx_dir). CUES: action → [(category, fraction of shot, [seconds])]."""
 CUES = {
     # c01 hook
-    "apple_drop": [("stomp", .24, .6), ("metalcrash", .25, .5)],
+    "apple_drop": [("whoosh", .45, .5)],
+    "apple_close": [("stomp", .22, .7), ("metalcrash", .23, .6)],
     "dial_push": [("drone", .0, 2.5)],
     "padlocks_night": [("keys", .2, .6), ("keys", .45, .6), ("boltsnap", .82, .4)],
     "dial_cracked_ff": [("glassbreak", .4, .8), ("heartbeat", .0, 1.5)],
+    "dial_950": [("heartbeat", .0, 1.5)],
     "apple_premise": [("plate", .4, .4)],
     "dad_stairs_ff": [("drone", .0, 2.5)],
     "recorder_ff": [("drone", .0, 2.0)],

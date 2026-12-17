@@ -49,31 +49,85 @@ def apple_fall(k, x, y0, p0, p1, ground=F):
 
 # ------------------------------------------------------------------ c01_r1
 def apple_drop(k):
+    """Wide for context: the apple slips from Ben's hand and drops (cut on action to apple_close before it lands)."""
     c, p, t = k.c, k.p, k.t
     hb = H("BEN")
-    rig = act(k, "BEN", APPLE_X, F, A.merge(idle(k, 1, "neutral" if p < .3 else "blush"), motion_yaw=.4,
-                                            look=(.5, .2) if p < .2 else (.3, .9),
-                                            reach={"r": (.28, -.56 + .2 * ease(seg(p, .12, .2)))}))
+    slip = .30
+    rig = act(k, "BEN", APPLE_X, F, A.merge(idle(k, 1, "neutral" if p < slip else "blush"), motion_yaw=.4,
+                                            look=(.5, .2) if p < slip else (.3, .9),
+                                            reach={"r": (.28, -.56 + .2 * ease(seg(p, slip - .06, slip + .06)))}))
     hx, hy = rig["hands"]["r"]
     ax = APPLE_X + .28 * hb
-    hit = .24
-    if p < .16:
+    if p < slip:
         SC.apple(c, hx, hy - 10, 24)
         MQ.prop(c, "apple", (hx, hy - 10), held_by=("BEN", "r"))
     else:
-        TCRACK = SC.TCRACK
-        TCRACK.draw(c, ax, F + 6, PPM, 1, dict(amount=ease(seg(p, hit, hit + .1)), width_m=.9, dent=1, material="tile",
-                                               seed=3, dust=seg(p, hit, hit + .3)))
-        if p < hit:
-            _, ay, _ = apple_fall(k, ax, hy - 10, .16, hit)
-            SC.apple(c, ax, ay, 24)
-        else:
-            SC.sunk_apple(k, ax, F + 6, .02 + .10 * ease(seg(p, hit, .6)))
-            impact_lines(c, ax, F - 10, seg(p, hit, hit + .12), 190, 12, "fff4e0", 9)
-            dust(c, ax, F + 6, seg(p, hit, hit + .4), 230, 9, "e2b28a")
+        q = seg(p, slip, .97)
+        ay = hy - 10 + (F - 40 - hy) * q * q
+        for j in range(1, 4):                                 # speed streak
+            c.save(); c.set_source_rgba(.85, .2, .18, .15 * (4 - j)); c.arc(ax, ay - j * 26 * q, 20, 0, math.tau); c.fill(); c.restore()
+        SC.apple(c, ax, ay, 24)
     C02.island(k)
     mom_butter(k, 1300, 1)
-    act(k, "ROSIE", 1520, BACK, A.merge(idle(k, -1, "neutral" if p < hit else "angry"), look=(-.8, .5)))
+    act(k, "ROSIE", 1520, BACK, A.merge(idle(k, -1, "neutral"), look=(-.8, .5)))
+
+
+def apple_close(k):
+    """Floor-level CLOSE: the apple drops into frame and punches into the tiles — crater, chips flying, dust (thud).
+    Ben's sneakers in the background; the camera shakes on the hit (move)."""
+    c, p, t = k.c, k.p, k.t
+    import random
+    hit = .22
+    Z = 7.0                                                   # world scale of the insert (px per m x Z)
+    pp = PPM * Z
+    gy = 900                                                  # floor line on screen
+    gradient(c, 0, 0, 2400, gy, "f3e3b8", "e6cf9c")           # kitchen wall + cabinet kickboard
+    box(c, 0, gy - 330, 2400, 250, "c9a36f"); box(c, 0, gy - 80, 2400, 80, "8e6a44")
+    for x in range(0, 2400, 420):
+        line(c, ((x, gy - 330), (x, gy - 80)), "a98654", 5)
+    gradient(c, 0, gy, 2400, 1350, "c8704a", "a8583a")       # the kitchen's terracotta tiles, in perspective
+    for j in range(-12, 13):
+        line(c, ((1200 + j * 200, gy), (1200 + j * 520, 1350)), "e3a07e", 5)
+    for y in (gy + 40, gy + 110, gy + 210, gy + 350):
+        line(c, ((0, y), (2400, y)), "e3a07e", 5)
+    for sx in (520, 760):                                     # Ben's sneakers + trouser hems (he dropped it)
+        box(c, sx - 40, gy - 420, 120, 360, "2b2b41", 30)
+        oval(c, sx + 30, gy - 30, 120, 52, "f4f4f6"); box(c, sx - 80, gy - 40, 220, 26, "dadbe2", 10)
+    ax, ground = 1350, gy + 140
+    TC = SC.TCRACK
+    if p >= hit:
+        TC.draw(c, ax, ground, pp, 1, dict(amount=ease(seg(p, hit, hit + .08)), width_m=.36, dent=1, material="terracotta",
+                                           seed=3, dust=seg(p, hit, hit + .35)))
+        SC.HFX.sunk(c, ax, ground, pp, SC.apple_asset, .012 + .04 * eout(seg(p, hit, hit + .1)), width_m=.12,
+                    material="terracotta", seed=7, cracks=1., squash=.22)
+        q = seg(p, hit, hit + .45)
+        rnd = random.Random(4)
+        for j in range(14):                                   # tile chips flying out
+            a = math.pi * (.08 + .84 * rnd.random())
+            v = rnd.uniform(500, 1100)
+            cx = ax + math.cos(a) * v * q * (1 if j % 2 else -1)
+            cy = ground - math.sin(a) * v * q + 1500 * q * q
+            if cy < ground + 60 and q < 1:
+                c.save(); c.translate(cx, cy); c.rotate(j + 9 * q)
+                poly(c, ((-14, -8), (16, -10), (10, 12), (-12, 9)), "d47a52" if j % 3 else "9e4f33")
+                c.restore()
+        impact_lines(c, ax, ground - 60, seg(p, hit, hit + .14), 360, 12, "ffffff", 12)
+        dust(c, ax, ground, seg(p, hit, hit + .5), 420, 11, "e2b28a")
+    else:                                                     # falls in from the top of frame (100 G: a blur)
+        q = seg(p, 0, hit)
+        ay = -150 + (ground - .045 * pp * .9 + 150) * q * q
+        for j in range(1, 5):
+            c.save(); c.set_source_rgba(.85, .2, .18, .14 * (5 - j)); c.arc(ax, ay - j * 70 * q, .045 * pp * .8, 0, math.tau)
+            c.fill(); c.restore()
+        SC.apple(c, ax, ay, .045 * pp)
+
+
+def mom_calm(k):
+    """A beat on Mom's calm face: she keeps buttering, doesn't blink (Rosie's 'Mom.' starts off-screen)."""
+    c, t = k.c, k.t
+    C02.island(k)
+    rig = mom_butter(k, 1720, -1)
+    toast_knife(c, rig, -1, t)
 
 
 def rosie_floor(k):
@@ -217,7 +271,7 @@ def dial_1000_ff(k):
 
 
 ACT = {
-    "apple_drop": apple_drop, "rosie_floor": rosie_floor, "mom_toast": mom_toast, "dial_push": dial_push,
+    "apple_drop": apple_drop, "apple_close": apple_close, "mom_calm": mom_calm, "rosie_floor": rosie_floor, "mom_toast": mom_toast, "dial_push": dial_push,
     "padlocks_night": padlocks_night, "dial_cracked_ff": dial_cracked_ff, "apple_premise": apple_premise,
     "house_100g": house_100g, "dad_stairs_ff": dad_stairs_ff, "recorder_ff": recorder_ff,
     "house_glow_ff": house_glow_ff, "dial_1000_ff": dial_1000_ff,
@@ -228,8 +282,10 @@ def move(cam, shot, u):
     import camera as CM
     a = shot.action
     p = u / max(shot.duration, 1e-3)
-    if a == "apple_drop":
-        cam = CM.shake(cam, u, .24 * shot.duration, 16, .3)
+    if a == "apple_close":
+        cam = CM.shake(cam, u, .22 * shot.duration, 26, .35)
+    if a == "mom_calm":
+        cam = dict(cam); cam["z"] = cam["z"] * (1 + .05 * p)
     if a in ("dial_push", "dial_cracked_ff", "dial_1000_ff"):
         cam = dict(cam); cam["z"] = cam["z"] * (1 + .18 * ease(p))
     if a == "dial_cracked_ff":

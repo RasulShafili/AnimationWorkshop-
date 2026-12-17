@@ -20,6 +20,7 @@ landing offset to use as the next shot's floor point.
     crawl(t, d, speed, slope, strain)  hands and knees, hands and knees stepping (travel/stance), slope for stairs
     prone(k, d)                        drops flat on the floor, face down (0 standing → 1 flat)
     strain_hold_up(t, d, height)       pushing something up with both hands over the head (stairs, a lever above)
+    back_brace(t, d, bend, strain)     bent forward under a load, back + shoulders pressing up, hands on the knees
 """
 import math
 
@@ -121,6 +122,22 @@ def strain_hold_up(t=0., d=1, height=1.0, strain=1.):
          "reach": {"l": (-.13 + d * .02, -height + sh), "r": (.13 + d * .02, -height - sh)},
          "emo": "angry", "mouth": .4 + .3 * abs(math.sin(TAU * 1.2 * t)), "look": (.3 * d, -.5)}
     p["ankles"] = {k: (x * 2.2, y) for k, (x, y) in _rest_ankles(p["motion_yaw"]).items()}
+    return p
+
+
+def back_brace(t=0., d=1, bend=1., strain=1.):
+    """Bent forward UNDER a load (a sagging staircase): knees bent, hips back, back + shoulders pressing up,
+    hands braced on the knees, shaking. bend 0 = upright … 1 = full brace (back ≈ 50° from vertical).
+    Draw the load OVER the character so the back meets its underside; `brace_top(pose)` ≈ height of the shoulders."""
+    b, s = clamp(bend), clamp(strain)
+    sh = .004 * s * math.sin(TAU * 8 * t)
+    p = {"motion_yaw": d * math.pi / 2, "root_y": .15 * b + sh, "root_x": -d * .07 * b,
+         "lean": d * math.radians(40) * b, "emo": "angry", "mouth": .35 + .3 * abs(math.sin(TAU * 1.1 * t)),
+         "look": (.7 * d, -.2), "shrug": .03 * s,
+         "ankles": {"l": (-d * .07, -_SOLE), "r": (d * .05, -_SOLE)},
+         "elbow": {"l": d, "r": d},
+         "reach": {"l": (d * (.04 - .02 * (1 - b)), -.33 + .02 * b + sh),
+                   "r": (d * (.08 - .02 * (1 - b)), -.31 + .02 * b - sh)}}
     return p
 
 

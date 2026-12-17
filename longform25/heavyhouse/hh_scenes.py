@@ -21,6 +21,7 @@ from longform25.assetlib.vehicles import science_van as VAN, sinking_car as SCAR
 from longform25.assetlib.props import _hand as HAND
 
 TAU = math.tau
+HFX.MAT.setdefault("terracotta", ("c8704a", "a8583a", "8a4630", "3a2620", "5a3022"))   # the kitchen floor (apple insert)
 
 # ------------------------------------------------------------------ the dial
 def dial_state(value, glow=.5, crack=0., knob="ok", tape=True, wobble=0., counter=None, knob_turn=0.):
@@ -60,6 +61,22 @@ def knob_close(k, state, night=True):
     halo(c, 1200, 200, 1100, 700, "ffcf7a", .30)
     DIAL.draw_at(c, 1200, -360, 600, state)
     return 1200, -360 + 330 * 600 / 250                                 # knob centre on screen
+
+
+def knob_prop(c, x, y, r, rot=0.):
+    """The trim knob once it is OFF the dial: the same dark knurled knob with the white tick as gravity_dial's 'ok'
+    knob (one design everywhere: in Ben's hand, pocket, Dad's hand in the motel)."""
+    c.save(); c.translate(x, y); c.rotate(rot)
+    oval(c, 0, 0, r, r, "1f1714")
+    oval(c, 0, 0, r * .94, r * .94, "3a2c26")
+    for i in range(24):
+        a = math.tau * i / 24
+        line(c, ((math.cos(a) * r * .84, math.sin(a) * r * .84), (math.cos(a) * r * .98, math.sin(a) * r * .98)), "6a554b",
+             max(1., r * .05))
+    oval(c, 0, 0, r * .66, r * .66, "4a3a33")
+    box(c, -r * .11, -r * .94, r * .22, r * .72, "fff3d6", r * .08)
+    oval(c, -r * .25, -r * .33, r * .22, r * .14, "ffffff40")
+    c.restore()
 
 
 def sleeve_hand(c, x, y, ang, length=900, col="2879dc", fist=True, s=1.):
@@ -233,7 +250,7 @@ def pocket_pose(k, d, emo="nervous"):
     far = "l" if d > 0 else "r"
     # near-frontal (yaw .15) so both elbows hang down beside the body (turned views bent them forward: ELBOW)
     return A.merge(idle(k, d, "blush" if emo == "nervous" else emo), motion_yaw=.15 * d, look=(.3 * d, .1),
-                   reach={near: (d * .07, -.50), far: (-d * .06, -.47)})
+                   reach={near: (d * .07, -.50), far: (-d * .14, -.40)})          # one hand on the pocket, other at the side
 
 
 def headphones(c, rig, h):

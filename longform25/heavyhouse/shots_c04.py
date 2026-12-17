@@ -47,7 +47,7 @@ def ben_thinks(k):
     q = ease(seg(p, .1, .3))
     if q <= 0:
         return
-    cx, cy, r = 1600, 360, 230
+    cx, cy, r = 1560, 485, 215                                            # whole cloud inside the frame
     hx, hy, hr = rig["head"]
     thought_cloud(c, cx, cy, r, (hx - hr, hy - hr), q)
     c.save()
@@ -86,8 +86,7 @@ def knob_snap(k):
     back = ease(seg(p, snap, snap + .25))
     hx, hy = kx + 30 + 180 * back, ky + 40 + 160 * back
     if broken:
-        oval(c, hx - 10, hy - 50, 50, 50, "e9b85a"); oval(c, hx - 10, hy - 50, 38, 38, "fbe2a0")   # brass knob in the palm
-        line(c, ((hx - 40, hy - 50), (hx + 20, hy - 50)), "8a5a22", 5)
+        SC.knob_prop(c, hx - 10, hy - 50, 86, .6 + .4 * back)                 # the same dark knob, now in his fingers
         SC.sleeve_hand(c, hx + 20, hy + 10, -2.4, 1100, fist=False, s=.7)
         impact_lines(c, kx, ky, seg(p, snap, snap + .15), 220, 12, "ffffff", 10)
         if p < snap + .06:
@@ -235,14 +234,19 @@ def ben_lie(k):
 def pocket_heavy(k):
     c, p, t = k.c, k.p, k.t
     hum(k)
-    rig = act(k, "BEN", 1060, F, A.merge(SC.pocket_pose(k, 1), look=(.3, .8), emo="sad"))
     h = H("BEN")
     px, py = 1060 + .04 * h, F - .47 * h
     a = .5 + .5 * math.sin(t * 3)
-    halo(c, px, py, 90, 70, "ffcf7a", .25 + .2 * a)
+    halo(c, px, py, 70, 55, "ffcf7a", .12 + .08 * a)                       # faint glow behind (hand stays solid)
+    glance = seg(p, .35, .45) - seg(p, .62, .72)                            # acting: glances off toward Dad, back down
+    press = .015 * ease(seg(p, .1, .25)) - .01 * ease(seg(p, .75, .9))
+    pose = A.merge(SC.pocket_pose(k, 1), look=(.3 + .5 * glance, .8 - .9 * glance), emo="sad" if glance < .5 else "scared")
+    pose["reach"]["r"] = (pose["reach"]["r"][0], pose["reach"]["r"][1] + press)
+    pose["lean"] = pose.get("lean", 0) + .02 * glance
+    rig = act(k, "BEN", 1060, F, pose)
     sag = 6 * ease(seg(p, 0, .5))
     for side in (-1, 1):                                                  # weight ticks beside the hips (not on the legs)
-        x = px + side * .17 * h
+        x = px + side * .24 * h
         for j in range(2):
             y = py + 10 + j * 34 + 8 * a
             line(c, ((x - 10, y), (x, y + 14), (x + 10, y)), "fff4e0", 4)

@@ -181,6 +181,7 @@ def ben_on_parapet(k, x=1500, talking=False):
 
 
 def coach_shout(k):
+    ben_on_parapet(k, 1500)                                                # the roof edge he shouts at is in the shot
     lawn_pair(k, "COACH")
 
 
@@ -556,29 +557,38 @@ def clock_spin(c, x, y, t, speed=30.):
     line(c, ((x, y), (x + 22 * math.sin(a1 / 12), y - 22 * math.cos(a1 / 12))), "2a2533", 6)
 
 
+MAYA_CRAWL = .6                                # crawl speed: she reaches step three as the crawl shot ends
+
+
+def maya_rest_x():
+    """Where maya_crawl leaves her (end of c03_n11_01): the resting shots continue from exactly there."""
+    from filmkit.core import registry, FPS
+    sh = next(s_ for s_ in registry().shots if s_.action == "maya_crawl")
+    t1, u = sh.stop / FPS, sh.duration
+    return S.stair_point(0, .3)[0] + A2.gait_dx(A2.crawl, t1, u, H("MAYA"), d=1, speed=MAYA_CRAWL, slope=.55, strain=1.)
+
+
 def maya_crawl(k):
     c, p, t = k.c, k.p, k.t
     clock_spin(c, 700, 470, t, 8.)
     hm = H("MAYA")
-    x = S.stair_point(0, .3)[0] + A2.gait_dx(A2.crawl, k.t, k.u, hm, d=1, speed=.32, slope=.55, strain=1.)
+    x = S.stair_point(0, .3)[0] + A2.gait_dx(A2.crawl, k.t, k.u, hm, d=1, speed=MAYA_CRAWL, slope=.55, strain=1.)
     fl = S.stair_top(x - .05 * hm)
-    act(k, "MAYA", x, fl, A2.crawl(t, 1, .32, .55, 1.), cam=None)
+    act(k, "MAYA", x, fl, A2.crawl(t, 1, MAYA_CRAWL, .55, 1.), cam=None)
     act(k, "BEN", 820, F, A.merge(A.plead(t, 1), look=(.8, -.4)))
 
 
 def maya_on_step(k, talking=False):
+    """Maya stuck mid crawl-climb on step three (same crawl rig as maya_crawl, stopped): two bent legs, knees on the
+    steps, hands on the step above, breathing hard."""
     c, t = k.c, k.t
     clock_spin(c, 700, 470, t, 8.)
-    x, y = S.stair_point(2, .5)
-    c.save(); c.translate(x, y); c.rotate(-.55); c.translate(-x, -y)
-    pose = A.merge(A2.prone(1., 1), emo="sad", look=(.5, .6))
-    rig = act(k, "MAYA", x, y, pose, cam=None)
-    c.restore()
-    # rig head back to world coordinates (rotated about the tread point)
-    hx, hy, r = rig["head"]
-    ca, sa = math.cos(-.55), math.sin(-.55)
-    dx, dy = hx - x, hy - y
-    k.rigs["MAYA"] = dict(rig, head=(x + dx * ca - dy * sa, y + dx * sa + dy * ca, r))
+    hm = H("MAYA")
+    x = maya_rest_x()
+    pose = A2.crawl(t, 1, 0., .55, 1.)
+    pose = A.merge(pose, root_y=pose["root_y"] + .008 * math.sin(t * 2.4), emo="sad" if not talking else "angry",
+                   mouth=.2 + .15 * abs(math.sin(t * 2.4)), look=(.6, .1))
+    act(k, "MAYA", x, S.stair_top(x - .05 * hm), pose, cam=None)
     act(k, "BEN", 960, F, A.merge(A.plead(t, 1), look=(.8, -.3)))
 
 

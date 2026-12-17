@@ -82,10 +82,16 @@ def rosie_buns(c, yaw, kind):
             I.ell(c, 0, 0, .44, .075); I.fill_line(c, col, .03, edge)
             line(c, ((-.32, -.005), (.32, -.005)), "6a4234", .022)
             c.restore()
-    elif kind == "tall":                                 # c08: buns stand up on their own, big
+    elif kind == "tall" or (isinstance(kind, tuple) and kind[0] == "tall"):   # c08: buns stand UP on their own, springy
+        st = kind[1] if isinstance(kind, tuple) else 1.
         for sd in (-1, 1):
-            I.ell(c, sd * .58 + s, -1.08, .33, .36); I.fill_line(c, col, .03, edge)
-            line(c, ((sd * .58 + s - .18, -1.18), (sd * .58 + s + .1, -1.30)), "6a4234", .025)
+            hgt = .46 * st
+            cy = -.92 - hgt
+            c.save(); c.translate(sd * .55 + s, -.90); c.rotate(sd * (.18 + .06 * (1 - st)))
+            I.ell(c, 0, cy + .90, .27 * (1.15 - .15 * st), hgt); I.fill_line(c, col, .03, edge)
+            line(c, ((-.10, cy + .90 - hgt * .5), (.08, cy + .90 - hgt * .75)), "6a4234", .025)
+            line(c, ((-.12, cy + .90 + hgt * .1), (.1, cy + .90 - hgt * .15)), "6a4234", .022)
+            c.restore()
 
 
 def maya_hair(c, yaw):
@@ -121,7 +127,8 @@ def head_details(c, who, yaw, extra=None):
     elif who == "MAYA":
         maya_hair(c, yaw)
     elif who == "ROSIE":
-        if extra.get("buns") in ("flat", "tall"):
+        b = extra.get("buns")
+        if b in ("flat", "tall") or (isinstance(b, tuple) and b[0] == "tall"):
             rosie_buns(c, yaw, extra["buns"])
     elif who == "GRANDPA":
         grandpa_hair(c, yaw)

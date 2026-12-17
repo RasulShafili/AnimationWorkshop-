@@ -211,6 +211,139 @@ def _aligned_visible(line, t):
     return visible, word_count
 
 
+def _bubble_box(c, text, size=40, maxw=475):
+    """(w, h) of ifnlib.bubble for this text (same wrapping)."""
+    import cairo
+    import ifnlib as I
+    c.save()
+    c.select_font_face(I.FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+    lines, cur = [], []
+    for w_ in text.split():
+        if cur and c.text_extents(" ".join(cur + [w_])).x_advance > maxw:
+            lines.append(cur); cur = [w_]
+        else:
+            cur.append(w_)
+    lines.append(cur)
+    bw = max(c.text_extents(" ".join(l)).x_advance for l in lines) + size * 1.3
+    bh = size * 1.22 * len(lines) + size * .75
+    c.restore()
+    return bw, bh
+
+
+def _bubble_clear(c, text, px, py, prad, side, pinned, others, W, H):
+    """Bubble centre that keeps the bubble off every other head on screen (render.bubble_avoid): lift it above the
+    heads it would cover, else (when the side is not pinned by bubble_left/right) take the other side, else push it
+    outward. Returns (bx, by, side)."""
+    import ifnlib as I
+    bw, bh = _bubble_box(c, text)
+    pad = 18
+
+    def hits(bx, by, extra=()):
+        x0, x1, y0, y1 = bx - bw / 2 - pad, bx + bw / 2 + pad, by - bh / 2 - pad, by + bh / 2 + pad
+        n = 0
+        for hx, hy, r in list(others) + list(extra):
+            nx, ny = I.clamp(hx, x0, x1), I.clamp(hy, y0, y1)
+            if (nx - hx) ** 2 + (ny - hy) ** 2 < (r * 1.15) ** 2:
+                n += 1
+        return n
+
+    me = [(px, py, prad)]
+    top_lim = 100 if bh < 160 else bh / 2 + 20
+
+    def place(sd, push=0.):
+        bx = I.clamp(px + sd * (prad + 315 + push), 310, W - 310)
+        by = I.clamp(py - 200, top_lim, H - 110)
+        if hits(bx, by, me):
+            # lift above the covered heads (and the speaker's own head)
+            tops = [hy - r * 1.15 for hx, hy, r in list(others) + me
+                    if bx - bw / 2 - pad < hx + r and hx - r < bx + bw / 2 + pad]
+            if tops:
+                by = I.clamp(min(by, min(tops) - bh / 2 - pad), top_lim, H - 110)
+        return bx, by
+
+    def cols(bx):                                       # other heads under / over the bubble's column
+        return sum(1 for hx, hy, r in others if abs(hx - bx) < bw / 2 + r)
+
+    sides = [side] if pinned else [side, -side]
+    best = None
+    for push in (0., 160., 320.):
+        for sd in sides:
+            bx, by = place(sd, push)
+            score = 10 * hits(bx, by, me) + cols(bx) + .5 * (push > 0)
+            if best is None or score < best[0]:
+                best = (score, bx, by, sd)
+    return best[1], best[2], best[3]
+
+
+_BUBBLE_REF = {}
+
+
+def _shot_camera(shot, frame):
+    import camera as CM
+    _, _, shots = modules()
+    FPS = _fps()
+    u = (frame - shot.start) / FPS
+    cx, cy, zoom = shot.camera
+    camera = CM.push(CM.cam(cx, cy, zoom), u, shot.duration, .03)
+    camera["cx"] += 60 * shot.drift * u / zoom
+    move = getattr(shots, "move", None)
+    if move:
+        camera = move(camera, shot, u)
+    return CM.clamp_cam(camera)
+
+
+def _bubble_ref(shot, c, side, pinned):
+    """(side, dx, dy) of the bubble centre from the speaker's head, decided on ONE reference frame of the shot (mid
+    dialogue) so every frame / worker agrees: off every other head (lifted above them, else other side, else pushed)."""
+    key = shot.id
+    if key in _BUBBLE_REF:
+        return _BUBBLE_REF[key]
+    import camera as CM
+    import ifnlib as I
+    _, _, shots = modules()
+    FPS = _fps()
+    line = shot.line
+    f0 = max(shot.start, math.ceil(line["t0"] * FPS))
+    f1 = min(shot.stop - 1, math.floor(line["t1"] * FPS))
+    f = (f0 + max(f0, f1)) // 2
+    camera = _shot_camera(shot, f)
+    try:
+        import motionqa as MQ
+    except ImportError:
+        MQ = None
+    saved = MQ._rec if MQ is not None else None
+    if MQ is not None:
+        MQ._rec = None                                   # this scratch render must not enter the QA records
+    try:
+        surface = I.surf(240, 135)
+        surface.set_device_scale(.125, .125)
+        sc = cairo.Context(surface)
+        sc.save(); CM.apply(sc, camera)
+        rigs = {}
+        shots.play(sc, shot, (f - shot.start) / FPS, f / FPS, rigs)
+        sc.restore()
+    finally:
+        if MQ is not None:
+            MQ._rec = saved
+    if line["who"] not in rigs:
+        _BUBBLE_REF[key] = None
+        return None
+    hx, hy, radius = rigs[line["who"]]["head"]
+    px, py = CM.world_to_screen(camera, hx, hy)
+    rx, _ = CM.world_to_screen(camera, hx + radius, hy)
+    others = []
+    for who, rig in rigs.items():
+        if who != line["who"] and isinstance(rig, dict) and rig.get("head"):
+            ox, oy, orad = rig["head"]
+            sx, sy = CM.world_to_screen(camera, ox, oy)
+            sr = abs(CM.world_to_screen(camera, ox + orad, oy)[0] - sx)
+            if -200 < sx < W + 200 and -200 < sy < H + 200:
+                others.append((sx, sy, sr))
+    bx, by, sd = _bubble_clear(c, line["text"], px, py, abs(rx - px), side, pinned, others, W, H)
+    _BUBBLE_REF[key] = (sd, bx - px, by - py)
+    return _BUBBLE_REF[key]
+
+
 def render_frame(frame, shot=None, *, qa_preview=False):
     """One frame as a PIL RGB image (qa_preview: quarter size, same 1920×1080 geometry for QA hooks)."""
     import camera as CM
@@ -253,6 +386,12 @@ def render_frame(frame, shot=None, *, qa_preview=False):
             side = -1 if shot.id in left else 1 if shot.id in right or px <= W * .5 else -1
             bx = I.clamp(px + side * (abs(rx - px) + 315), 310, W - 310)
             by = I.clamp(py - 200, 100, H - 110)
+            if rcfg.get("bubble_avoid"):
+                ref = _bubble_ref(shot, c, side, shot.id in left or shot.id in right)
+                if ref is not None:                  # decided once per shot (no flips): offsets from the speaker's head
+                    side, dbx, dby = ref
+                    bx = I.clamp(px + dbx, 310, W - 310)
+                    by = I.clamp(py + dby, 100, H - 110)
             I.bubble(c, line["text"], visible, bx, by,
                      (px + side * abs(rx - px) * .84, py + 12),
                      (t - max(line["t0"], shot.start / FPS)) * FPS, 40, 475)

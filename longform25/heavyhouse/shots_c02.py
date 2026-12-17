@@ -546,8 +546,9 @@ def omar9_nope(k):
 def gaming(k):
     c, p, t = k.c, k.p, k.t
     for who, x, j in (("BEN", 860, 0), ("OMAR", 1250, 1)):
-        laugh = (math.sin(t * 2 + j) > .4)
-        pose = A.merge({"emo": "laugh" if laugh else "happy", "mouth": .5 if laugh else 0, "look": (.8, .1)})
+        laugh = (math.sin(t * 2 + j) > .75)                 # mostly eyes open on the TV (closed laugh-eyes read as "away")
+        pose = A.merge({"emo": "laugh" if laugh else "happy", "mouth": .5 if laugh else .15, "look": (.95, -.05),
+                        "face_yaw": .62})
         rig = sit(k, ARMCHAIR, who, x, F, 1, pose)
         hands = list(rig.get("hands", {}).values())
         if hands:

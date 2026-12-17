@@ -12,6 +12,7 @@ AIR_ACTIONS = {"shelf_jump", "land_crack", "ben_bounce", "gym_hop", "roof_land",
                "carry_sofa", "set_down", "door_out", "spring_back"}
 
 WAIVE = {
+    # c07_n3 over-the-shoulder: Maya + Omar are big foreground figures framed from behind, cut by the frame on purpose
     # wedding photo / Grandpa photo: people drawn INSIDE a framed picture on the wall (not on a floor of the set)
     "FLOATING": {"wedding_ins", "grandpa_photo", "recorder_play", "storm_memory"},
     "SEAT_MISSING": {"carry_sofa", "set_down"},     # Maya sits on the sofa Ben carries (sofa2 registered at its own height)
@@ -20,7 +21,7 @@ WAIVE = {
     "ELBOW": {"omar9_flat", "omar9_nope", "team_pinned", "step_three", "maya_hates"},
     # thought-cloud Maya fades in with the cloud (c04_n2); Voss appears hidden behind the van body (nearer lane) and
     # walks out from behind it (c05_n7)
-    "POP": {"ben_thinks", "voss_van", "shower_door"},              # + Rosie appears in the opening bathroom door
+    "POP": {"ben_thinks", "voss_van", "shower_door", "maya_rec"},   # + Ben/Dad step through the door (clipped by it)              # + Rosie appears in the opening bathroom door
     # Ben and Dad rest their hands on the kitchen island top (mugs on the counter; the island hides the body below)
     "HANDS_LOW": {"talk_nightly"},
     # arms out for balance while airborne (jump for the shelf, feather-light bounce, hop, float over the fence, wave lift-off)
@@ -31,7 +32,7 @@ WAIVE = {
     # so the head top is as high as a standing child's (the floor-seat height rule does not know beds)
     "SEAT_TORSO": {"dad_leaves", "dad_lied", "ben_confess"},
     # Dad walks out of the motel room past the right frame edge ("he goes outside"): leaving the frame is the action
-    "EDGE_CUT": {"dad_leaves"},
+    "EDGE_CUT": {"dad_leaves", "maya_rec"},
 }
 
 HEIGHTS = dict(_HC.HEIGHT)

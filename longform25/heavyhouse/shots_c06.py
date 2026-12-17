@@ -16,7 +16,7 @@ MF = SC.MOTEL.FLOOR if hasattr(SC.MOTEL, "FLOOR") else 1120
 # ------------------------------------------------------------------ motel
 def knob_in_hand(c, rig, side):
     x, y = rig["hands"][side]
-    oval(c, x, y - 18, 22, 22, "e9b85a"); oval(c, x, y - 18, 16, 16, "fbe2a0"); line(c, ((x - 14, y - 18), (x + 12, y - 18)), "8a5a22", 4)
+    SC.knob_prop(c, x, y - 16, 18, .5)
     MQ.prop(c, "knob", (x, y), held_by=("DAD", side))
 
 
@@ -31,8 +31,18 @@ def rosie_bed(k, phones=0.):
     return rig
 
 
+FAMILY_CASES = (("e0703a", 0), ("2f6fc4", 1), ("ee7fb0", 0), ("3f9a55", 1))     # same four as c05_n8 (Ben's pink, …)
+
+
+def motel_cases(c):
+    """The family's four suitcases (c05_n8 colours) stood against the back wall, behind everyone's path."""
+    for j, (col, alt) in enumerate(FAMILY_CASES):
+        SC.suitcase(c, 1600 + j * 105, MF - 30 - 6 * alt, col, .92)
+
+
 def motel_people(k, dad_pose, ben_pose, knob=True, rosie=True):
     c = k.c
+    motel_cases(c)
     if rosie:
         rosie_bed(k)
     act(k, "MOM", 1560, MF, A.merge(idle(k, -1, "sad"), motion_yaw=-.15, look=(-.8, -.1),        # near-frontal: no ELBOW
@@ -52,7 +62,7 @@ def motel_knob(k):
 
 
 def ben_confess(k):
-    motel_people(k, A.merge(idle(k, -1, "sad"), look=(-.8, .1), reach={"l": (-.16, -.75)}),
+    motel_people(k, A.merge(idle(k, -1, "sad"), look=(-.8, .1), reach={"l": (-.25, -.58)}),
                  A.merge(talk(k, 1, "sad", .4), look=(.8, -.1)))
 
 
@@ -65,6 +75,7 @@ def dad_leaves(k):
     c, p, t = k.c, k.p, k.t
     h = H("DAD")
     x = 1180 + h * (I.walk(k.t, .8, facing=1)["travel"] - I.walk(k.t - k.u, .8, facing=1)["travel"])
+    motel_cases(c)                                                   # back lane: Dad walks in front of them
     rosie_bed(k, ease(seg(p, .25, .7)))
     act(k, "MOM", 650, MF, A.merge(idle(k, -1, "sad"), look=(-.8, .2)))      # by Rosie's bed, out of Dad's path
     act(k, "BEN", 860, MF, A.merge(A.look_down_shame(1), look=(.6, .4)))

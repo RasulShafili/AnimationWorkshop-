@@ -119,3 +119,22 @@ Loop chain: Q2 closes as the sinking street opens · Q1 closes as Voss opens · 
   → Short out/SHORT - Except Ben (100x Gravity House).mp4 (43 s, 1080x1920, -14.2 LUFS). Small leftovers seen by QA (not
   fixed): Voss's bubble over Dad's head in c05_v1; Rosie/Ben heads almost touch at c07_n11_02 frame 1.
   NEXT: owner watches final.mp4 + Short → thumbnail/package (not published).
+
+## Fix round 3 (2026-12-17, job research/job_heavy_fix3.txt) — checklist
+- [x] 1 stair hold (A2.back_brace new pose; shots_c07 flight_over/under_shade redraw the stringer band over Dad; Dad walks in on the floor from the left in stairs_creak; cams z1.0 wides): Dad bent UNDER the flight (flight drawn over him), back on a mid tread; c07_n5/d2/n6/b1/d3 + c01_n4 FF; c07_n4_02 Dad from the floor
+- [x] 2 (climb_down: backwards like a ladder, feet/hands IK on nosing_y) c07_n7_01 Ben crawl on the tread line, clear of Dad's head
+- [x] 3 (lead_in 2.5→3.7: global.json/words.json shifted +1.2 s, 4 beats apple_drop/apple_close/mom_calm/rosie_floor, per-line min_seconds in shots_hh) c01_r1_01 apple close insert (crater/chips/thud) + Mom calm face beat
+- [x] 4 (maya_on_step = stopped crawl at maya_rest_x, crawl speed .6) Maya crawl-climb c03_n11_02 + c03_y3_01 (two bent legs, knees on steps)
+- [x] 5 (back_of_head fake back view, open_door, walker_away; 2 cuts) c07_n3 over-the-shoulder Maya+Omar, Ben+Dad walk in the door
+- [x] 6 bubbles (filmkit render.bubble_avoid: side+lift decided once per shot on a mid-dialogue ref frame, off other heads; pins c03_o1/c05_d1/c05_r1/c05_v1 removed)
+- [x] 7 knob = SC.knob_prop (dark knurled + white tick) in hand/motel   - [x] 8 c06_b1 knob at chest
+- [x] 9 motel plate suitcases=0, motel_cases() 4 family colours in the back lane (Dad walks in front)
+- [x] 10 yard stage uses assetlib suburban_house (12 / front_gable 14)   - [x] 11 car_depth 1.15   - [x] 12 pocket_pose far hand at side + glance acting
+- [x] 13 coach_shout wide with Ben on the parapet   - [x] 14 dial_950 cutaway in c07_g3 (cue 'pull'); dial_990 counter = base → 0990
+- [x] 15 (breakfast_one, voss_notebooks acting + close cut, ben_listens cut, springy tall buns + pose change) static: c08_n1_02 breakfast under dial; c08_n3 Voss acting; c07_g1 cut to Ben's face; c08_n4 Rosie buns
+- [x] 16 (Dad + DAD mark, gaming face_yaw .62, cams carry_sofa/ben_thinks/fridge_squash, thought cloud lower) c08_n5 Dad in shot; c02_n10 boys face TV; edge cuts c03_n12_01, c04_n2 thought bubble, c07_n4_01 dial; c07_n3 Maya lookalike
+- [x] GATE (11:16): full render 176 shots / 17,072 f (timeline +1.2 s) + fix pass (brace elbows flipped in A2.back_brace,
+  camera prop anchor = hand, ben_listens breathes, stair shots in NO_DRIFT, pins c06_b1 right / c05_d2 unpinned,
+  waivers POP+EDGE_CUT maya_rec = door entry / OTS foreground) → qa 0 hits → strips of the severe shots looked at
+  full size → audio → assemble out/final.mp4 (9:29, -14.2 LUFS) → Short (43 s, 1080x1920).
+  NEXT: owner watches final.mp4 + Short → thumbnail/package (not published).

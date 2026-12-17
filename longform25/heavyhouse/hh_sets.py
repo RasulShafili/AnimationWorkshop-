@@ -505,8 +505,9 @@ def yard(c, truck=True):
     Maya's flower bed by the fence, street with the moving truck in front of Maya's house."""
     K.sky(c, 0, 0, W, 760, "day")
     lawn(c, 640, F + 10)
-    suburban_house(c, -260, 760, 1350, "e9d6bd", "7a4a3a", "6b8f71", .8)        # Ben's (same colours as driveway)
-    suburban_house(c, 1340, 760, 1250, "dfe9ef", "4f6a7a", "e0a33a", .8)        # Maya's
+    from longform25.assetlib.city import suburban_house as HOUSE_A                # one design per house, as on the street
+    HOUSE_A.draw(c, 415, 760, 160, 1, dict(number="12", time="day"))              # Ben's (side gable, green door)
+    HOUSE_A.draw(c, 1965, 760, 160, 1, dict(style="front_gable", number="14", time="day"))   # Maya's (teal, red door)
     A_(TREE, c, 1250, 800, 1, {"kind": "round"}, S * .7)
     gradient(c, 0, F + 10, W, 60, "d9d4cc", "cbc5bc")
     box(c, 0, F + 70, W, 14, "a9a39a", 0)
@@ -575,7 +576,7 @@ def street_state(stage):
 
 
 STREET_STATES = {
-    "street_morning": dict(time="day", pull=0., car_depth=.9),                 # c04: car sunk, posts still straight
+    "street_morning": dict(time="day", pull=0., car_depth=1.15),                # c04: car sunk, posts still straight
     "street_day": dict(time="day", pull=.6),                                   # c05 day three, 200
     "street_dusk": dict(time="dusk", pull=.75, tape=True, dial_glow=.6),       # c05 day five + sunset
     "street_night": dict(time="night", pull=1., tape=True, dial_glow=1.),      # c06/c07 600–1000
@@ -635,7 +636,7 @@ def yard_night(c):
 
 STAGES_PHASE2 = {
     "hallway": hallway, "hallway_night": lambda c: hallway(c, True), "basement": basement,
-    "motel": lambda c: MOTEL.draw_set(c, dict(suitcases=4)),
+    "motel": lambda c: MOTEL.draw_set(c, dict(suitcases=0)),       # the family's 4 cases are drawn by the shots (colours)
     "city": lambda c: CITY.draw_set(c, dict(t=.2)),
     "kitchen_crush": lambda c: kitchen(c, True, fridge=False), "bedroom_night": bedroom, "motel_out": motel_out,
     "porch_night": lambda c: porch(c, "night"), "yard_night": yard_night,

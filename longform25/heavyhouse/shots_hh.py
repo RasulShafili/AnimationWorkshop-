@@ -42,15 +42,18 @@ def register(r):
     ins = lambda stage, a, desc="": beat(stage, 1200, 675, 1.0, a, "close", False, desc)
     cuts = [
         # ---------------- c01 HOOK (flash-forwards = the same painters as c06/c07, FLASHFWD tint in overlay)
-        ("c01_r1", [kit(1100, 760, 1.0, "apple_drop", "wide", desc="kitchen morning: apple slips from Ben's hand, BOOM, sinks into the tiles; Mom keeps buttering"),
-                    kit(1450, 780, 1.7, "rosie_floor", "medium", True, desc="Rosie at the island: 'Mom. Ben broke the floor again.'")], [("mom", .45)]),
+        ("c01_r1", [kit(1100, 760, 1.0, "apple_drop", "wide", desc="kitchen morning wide: the apple slips from Ben's hand and drops"),
+                    ins("kitchen", "apple_close", "floor-level CLOSE: the apple punches into the tiles — crater, chips, dust, THUD"),
+                    kit(1700, 700, 2.6, "mom_calm", "close", desc="Mom's calm face, buttering toast; she doesn't blink"),
+                    kit(1450, 780, 1.7, "rosie_floor", "medium", True, desc="Rosie at the island: 'Mom. Ben broke the floor again.'")],
+         [("", .30), ("", .62), ("mom", .7)], 1.1),
         ("c01_m1", [kit(1580, 780, 1.7, "mom_toast", "medium", True, desc="Mom buttering toast, doesn't blink")], None),
         ("c01_n2", [ins("kitchen", "dial_push", "CLOSE push-in: glowing G dial on the kitchen wall, needle steady on 100"),
                     hn(1500, 700, 1.3, "padlocks_night", desc="night: basement door with THREE padlocks; Dad tugs each, hall light off")], [("dad", .3)]),
         ("c01_n3", [ins("kitchen_night", "dial_cracked_ff", "flash-forward: same dial, knob gone, needle shaking past 500, glass cracking")], None),
         ("c01_n1", [kit(1230, 780, 1.6, "apple_premise", "medium", desc="premise: apple vs bowling ball on the kitchen scale"),
                     kit(1500, 700, 1.0, "house_100g", "wide", desc="kitchen wide: the family at breakfast, the dial glows 100, push to the dial")], [("his house", .45)]),
-        ("c01_n4", [base(500, 585, 1.32, "dad_stairs_ff", desc="flash-forward: Dad under the basement stairs, sweating, knees shaking, steps groaning")], None),
+        ("c01_n4", [base(800, 640, 1.08, "dad_stairs_ff", desc="flash-forward: Dad under the basement stairs, sweating, knees shaking, steps groaning")], None),
         ("c01_n5", [ins("basement", "recorder_ff", "flash-forward: dusty voice recorder taped to the humming brass machine, label BEN")], None),
         ("c01_n6", [sn(1200, 640, .95, "house_glow_ff", "wide", desc="exterior night: house glowing, lamp posts bowing toward it, plane trail curving"),
                     ins("kitchen_night", "dial_1000_ff", "flash-forward: the dial needle sweeping toward 1,000")], [("and someone", .5)]),
@@ -90,7 +93,7 @@ def register(r):
                     gym(1250, 750, 1.45, "gym_hop", desc="Ben hops — a little hop — and shoots up out through the skylight"),
                     roof(1550, 250, 2.0, "roof_land", "medium", desc="outside: Ben drops onto the gym roof beside the skylight")],
          [("ben hops", .3), ("he lands", .72)]),
-        ("c03_c1", [roof(1100, 900, 2.0, "coach_shout", "medium", True, desc="Coach on the lawn, whistle, pointing up: 'Get. Down. From. There.'")], None),
+        ("c03_c1", [roof(1250, 590, 1.0, "coach_shout", "wide", True, desc="Coach on the lawn, whistle, pointing up: 'Get. Down. From. There.'")], None),
         ("c03_o1", [roof(1200, 900, 2.0, "omar_how", "medium", True, desc="Omar beside Coach, hands on head, looking up: 'Bro. How?'")], None),
         ("c03_b1", [roof(1600, 250, 2.4, "ben_roof", "medium", True, desc="Ben sitting on the roof parapet, legs dangling, shrug: 'Big trampoline.'")], None),
         ("c03_n4", [caf(1300, 700, 1.15, "chair_tower", desc="Rosie carries a tower of cafeteria chairs on one hand, rows of stacks done"),
@@ -115,13 +118,13 @@ def register(r):
         ("c03_n11", [sta(1250, 800, 1.25, "maya_crawl", desc="Maya crawls up the stairs, inch by inch; Ben hovers at the bottom; wall clock spins"),
                      sta(1300, 860, 1.9, "step_three", "medium", desc="Maya sprawled on step three, exhausted")], [("she reaches", .6)]),
         ("c03_y3", [sta(1180, 860, 1.75, "maya_hates", "medium", True, desc="Maya on step three, face on the tread: 'Your house hates me.'")], None),
-        ("c03_n12", [liv(1150, 640, 1.1, "carry_sofa", desc="Ben carries the sofa with Maya on it over his head toward the door, very gently"),
+        ("c03_n12", [liv(1150, 620, 1.0, "carry_sofa", desc="Ben carries the sofa with Maya on it over his head toward the door, very gently"),
                      por(800, 640, 1.05, "set_down", desc="porch: Ben lowers the sofa gently onto the boards")], [("very gently", .5)]),
         ("c03_y4", [por(760, 820, 1.7, "same_time", "medium", True, desc="Maya on the sofa on the porch, smiling: 'Same time tomorrow?'")], None),
         # ---------------- c04 THE TURN
         ("c04_n1", [kn(1900, 640, 1.7, "knob_night", desc="night kitchen: Ben stares up at the glowing dial"),
                     ins("kitchen_night", "knob_close", "close: the little knob, Grandpa's yellow tape DON'T")], [("under it", .4)]),
-        ("c04_n2", [kn(1800, 650, 1.5, "ben_thinks", desc="Ben in the dark kitchen; thought cloud: Maya climbing the stairs easily")], None),
+        ("c04_n2", [kn(1800, 600, 1.4, "ben_thinks", desc="Ben in the dark kitchen; thought cloud: Maya climbing the stairs easily")], None),
         ("c04_n3", [ins("kitchen_night", "knob_turn", "close: Ben's fingers try the knob; it doesn't turn; harder")], None),
         ("c04_n4", [ins("kitchen_night", "knob_snap", "SNAP: the knob comes off in his hand"),
                     ins("kitchen_night", "needle_climb", "CLOSE: needle ticks 100 → 101 → 103")], [("and the needle", .4)]),
@@ -169,20 +172,23 @@ def register(r):
         ("c07_v2", [sn(1100, 800, 1.7, "voss_stop", "medium", True, desc="Voss: 'Stop that kid!'")], None),
         ("c07_n2", [sn(700, 780, 1.4, "dad_steps", desc="a big shape steps over the tape: Dad")], None),
         ("c07_d1", [pn(800, 780, 1.4, "dad_wait", "medium", True, desc="Dad catches up on the porch: 'Hey. Wait for me.'")], None),
-        ("c07_n3", [sn(900, 760, 1.3, "maya_rec", desc="at the tape: Maya's camera REC, Omar holds the light; the house glows")], None),
-        ("c07_n4", [cr(1200, 700, 1.0, "fridge_squash", desc="900: fridge squashed to a suitcase"),
-                    base(600, 570, 1.18, "stairs_creak", desc="the basement stairs creak and start to fold")], [("the basement", .5)]),
-        ("c07_n5", [base(520, 660, 1.15, "dad_holds", desc="Dad gets under the stairs and pushes up with his back")], None),
-        ("c07_d2", [base(500, 585, 1.32, "dad_i_hold", "medium", True, desc="Dad: 'I hold. You go.'")], None),
-        ("c07_n6", [base(700, 640, 1.1, "why_stairs", desc="wide: Dad holding the folding stairs, Ben above")], None),
-        ("c07_b1", [base(460, 560, 1.4, "ben_sorry", "medium", True, desc="Ben on the stairs: 'Dad, I'm so sorry.'")], None),
-        ("c07_d3", [base(500, 585, 1.32, "dad_go", "medium", True, desc="Dad: 'Tell me later. Go.'")], None),
-        ("c07_n7", [base(800, 640, 1.15, "ben_crawls_down", desc="Ben crawls down step by step"),
+        ("c07_n3", [sn(900, 700, 1.25, "maya_rec", desc="over the shoulder: Maya (REC) + Omar from behind, aimed at the house; Ben + Dad walk in the open door"),
+                    sn(860, 760, 1.5, "maya_rec")], [("four", .5)]),
+        ("c07_n4", [cr(1290, 700, 1.0, "fridge_squash", desc="900: fridge squashed to a suitcase"),
+                    base(960, 600, 1.0, "stairs_creak", desc="the basement stairs creak and start to fold under Ben; Dad steps in on the floor from the left")], [("the basement", .5)]),
+        ("c07_n5", [base(960, 600, 1.0, "dad_holds", desc="Dad ducks in under the folding flight, turns and braces his back against its underside")], None),
+        ("c07_d2", [base(600, 820, 1.6, "dad_i_hold", "medium", True, desc="Dad: 'I hold. You go.'")], None),
+        ("c07_n6", [base(960, 610, 1.0, "why_stairs", desc="wide: Dad holding the folding stairs, Ben above")], None),
+        ("c07_b1", [base(560, 620, 1.25, "ben_sorry", "medium", True, desc="Ben on the stairs: 'Dad, I'm so sorry.'")], None),
+        ("c07_d3", [base(620, 800, 1.5, "dad_go", "medium", True, desc="Dad: 'Tell me later. Go.'")], None),
+        ("c07_n7", [base(840, 640, 1.12, "ben_crawls_down", desc="Ben crawls down step by step"),
                     ins("basement", "recorder_ins", "the recorder labelled BEN taped to the roaring machine")], [("taped", .5)]),
-        ("c07_g1", [ins("basement", "recorder_play", "close: Ben's thumb presses play; Grandpa's photo; Grandpa's voice")], None),
+        ("c07_g1", [ins("basement", "recorder_play", "close: Ben's thumb presses play; Grandpa's photo; Grandpa's voice"),
+                    base(2010, 760, 2.4, "ben_listens", "close", desc="Ben kneeling at the machine, listening, eyes wet")], [("", .5)]),
         ("c07_n8", [base(2000, 760, 2.4, "laugh_cry", "close", desc="Ben laughs and cries at once")], None),
         ("c07_g2", [ins("basement", "storm_memory", "Grandpa's voice over the old storm memory: the first house taken by the wind")], None),
-        ("c07_g3", [base(1750, 720, 1.5, "lever_reveal", desc="'Pull the red lever. Let it go.' — the lever")], None),
+        ("c07_g3", [ins("kitchen_night", "dial_950", "cutaway: the cracked dial reads 950"),
+                    base(1750, 720, 1.5, "lever_reveal", desc="'Pull the red lever. Let it go.' — the lever")], [("pull", .4)]),
         ("c07_n9", [base(1990, 760, 1.6, "lever_pull", desc="990: Ben pulls the lever until his arms shake; it won't move"),
                     ins("kitchen_night", "dial_990", "the dial at 990, cracked, needle shaking")], [("ben pulls", .3)]),
         ("c07_n10", [base(2040, 760, 1.5, "rosie_hands", desc="pink sleeves grab the lever: Rosie, buns flat as pancakes")], None),
@@ -192,10 +198,12 @@ def register(r):
                      base(2030, 720, 1.45, "lever_down", desc="the lever clunks down; the glow fades; silence")], [("the lever", .35)]),
         ("c07_n12", [sn(1200, 640, .95, "spring_back", "wide", desc="outside: lamp posts spring up, Mr. Park's car pops out, planes fly straight, Maya cheers")], None),
         # ---------------- c08 RESOLUTION
-        ("c08_n1", [ins("kitchen", "dial_one", "the dial on the kitchen wall says 1")], None),
+        ("c08_n1", [ins("kitchen", "dial_one", "the dial on the kitchen wall says 1"),
+                    kit(1565, 650, 1.15, "breakfast_one", "wide", desc="morning: the family at breakfast under the dial at 1")], [("", .5)]),
         ("c08_n2", [kn(1250, 760, 1.4, "talk_nightly", desc="Ben and Dad talk at the kitchen island at night")], None),
         ("c08_n2b", [sc(560, 820, 1.6, "park_haunted", desc="Mr. Park circles his clean car with a flashlight")], None),
-        ("c08_n3", [base(1300, 720, 1.2, "voss_notebooks", desc="Voss in the quiet basement with Grandpa's notebooks and a tiny model machine")], None),
+        ("c08_n3", [base(1300, 720, 1.2, "voss_notebooks", desc="Voss picks up Grandpa's notebook, opens it, flips to the machine sketch"),
+                    base(1150, 700, 1.9, "voss_notebooks", "medium")], [("", .5)]),
         ("c08_n4", [up(1300, 780, 1.8, "rosie_hair_up", "medium", desc="Rosie's buns stand up on their own; she hates it, loves it")], None),
         ("c08_o1", [por(1250, 800, 1.6, "omar_in", "medium", True, desc="Omar steps over the doorstep: nothing happens; 'Legs still work. I'm coming in.'")], None),
         ("c08_n5", [hall(1330, 680, 1.05, "new_marks", desc="door frame: Mom draws new marks; Rosie hands Maya the pencil; Ben's ears red")], None),
@@ -204,8 +212,8 @@ def register(r):
         ("c08_m1", [kit(1580, 780, 1.7, "mom_huh", "medium", True, desc="Mom: 'Huh. Look at that.'")], None),
         ("c08_n8", [kit(1200, 700, 1.0, "final_wide", "wide", desc="family + Maya + Omar in the kitchen, the dial at 1, push out")], None),
     ]
-    for lid, beats, cues in cuts:
-        r.cut(lid, beats, cues=cues)
+    for lid, beats, cues, *ms in cuts:
+        r.cut(lid, beats, cues=cues, min_seconds=ms[0] if ms else 2)
 
 
 # ------------------------------------------------------------------ painters
@@ -252,7 +260,8 @@ def overlay(c, shot, u, t, camera):
         c.set_source(g); c.paint(); c.restore()
 
 
-NO_DRIFT = {"dad_leaves", "new_marks", "voss_out"}       # people near both frame edges: cancel core drift (QA EDGE_CUT)
+NO_DRIFT = {"dad_leaves", "new_marks", "voss_out", "stairs_creak", "dad_holds", "dad_i_hold", "why_stairs", "ben_sorry",
+            "dad_go", "ben_crawls_down", "dad_stairs_ff"}            # stairs at the set's left edge (Ben on the treads)       # people near both frame edges: cancel core drift (QA EDGE_CUT)
 
 
 def move(cam, shot, u):
