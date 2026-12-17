@@ -157,3 +157,4 @@ Loop chain: Q2 closes as the sinking street opens · Q1 closes as Voss opens · 
   c07_n7_01 checked full size by Claude) → assemble out/final.mp4 (9:29, -14.2 LUFS, TP -1.2) → Short (43 s, 1080x1920).
   Left as is (not in the list): c06_b1_01 Mom cut by the right edge (camera framing); Maya's bent-leg shoe a little above the step.
   NEXT: owner watches final.mp4 + Short → thumbnail/package (not published).
+- 16:04 v2 (after fix rounds 3+4) copied to ~/Desktop/YouTube_uzun_videolar/heavyhouse with package_draft texts; AWAITING OWNER REVIEW. Known minors: Mom half cut in c06_b1_01, Maya's folded-leg shoe a bit above the step.
