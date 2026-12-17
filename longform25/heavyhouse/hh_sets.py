@@ -24,6 +24,7 @@ from longform25.assetlib.home import (fridge as FRIDGE, kitchen_counter as COUNT
                                       rug as RUG, potted_plant as PLANT, coffee_table as CTABLE, armchair as ARMCHAIR)
 from longform25.assetlib.nature import fence as FENCE, flowers as FLOWERS, bush as BUSH, tree as TREE, grass_patch as GRASS
 from longform25.assetlib.street import lamp_post as LPOST, mailbox as MAILBOX
+from longform25.assetlib.home import gravity_dial as DIAL, bed as BED, nightstand as NSTAND
 from longform25.assetlib.school import bleachers as BLEACH, basketball_hoop as HOOP, cafeteria_table as CAFT, lockers as LOCKERS
 
 W, H, F = K.W, K.H, K.FLOOR
@@ -134,7 +135,7 @@ def lawn(c, y0, y1=H, col="8cc46a", dark="6fa553"):
 
 
 # ------------------------------------------------------------------ stages
-def kitchen(c, night=False):
+def kitchen(c, night=False, fridge=True, dial=None):
     wall(c, "f6e6bd", "f0d79f")
     tiles(c, SEAM)
     for x in range(0, W, 46):                            # backsplash tiles band behind the counter run
@@ -142,7 +143,8 @@ def kitchen(c, night=False):
     A_(WIN, c, 1800, SEAM - 6, 1, {"time": "night" if night else "day", "curtains": .2})
     A_(COUNTER, c, 1000, SEAM)
     A_(STOVE, c, 1420, SEAM)
-    A_(FRIDGE, c, 260, SEAM)
+    if fridge:
+        A_(FRIDGE, c, 260, SEAM)
     # high open shelf (cereal lives up here: 2.9 m) on brackets
     sx, sy = SHELF_TOP
     box(c, sx - 190, sy, 380, 22, "a86b44", 4)
@@ -168,7 +170,20 @@ def kitchen(c, night=False):
             box(c, 2290 + q * 21, 455 + r * 24, 16, 16, "eadfcc", 2)
     if night:
         tint(c, "1b2348", .45)
-        halo(c, DIAL_XY[0], DIAL_XY[1], 240, 240, "ffcf7a", .18)
+    kitchen_dial(c, dict(value=100, glow=.9 if night else .35), night)
+
+
+DIAL_MOUNT = (SEAM - DIAL_XY[1]) / S           # dial centre height (m) on the kitchen wall
+
+
+def kitchen_dial(c, state, night=False):
+    """Grandpa's gravity dial on the kitchen wall at DIAL_XY (front view). Shots redraw it with other values over
+    the baked one (same spot and size)."""
+    st = dict(dict(knob="ok", tape=True), **state)
+    st["mount_h"] = DIAL_MOUNT
+    if night:
+        halo(c, DIAL_XY[0], DIAL_XY[1], 300, 300, "ffcf7a", .14 + .2 * st.get("glow", 0))
+    DIAL.draw(c, DIAL_XY[0], SEAM, S, 1, st)
 
 
 def cereal_box(c, x, y, s=1., rot=0.):
@@ -565,6 +580,7 @@ STREET_STATES = {
     "street_dusk": dict(time="dusk", pull=.75, tape=True, dial_glow=.6),       # c05 day five + sunset
     "street_night": dict(time="night", pull=1., tape=True, dial_glow=1.),      # c06/c07 600–1000
     "street_calm": dict(time="night", pull=0., park_car=True, lights=1),       # c08: everything back
+    "street_day5": dict(time="day", pull=.7, tape=False, van=False),           # c05 day five: van + tape drawn by shots
 }
 
 
@@ -572,10 +588,57 @@ def basement(c):
     BROOM.draw_set(c, dict(fold=0, bulb=1, top_light=.6, machine=dict(glow=1, pulse=.2, recorder=True, photo=True)))
 
 
+def bedroom(c):
+    """Ben's room at night: blue wall, posters, window with the moon, bed (shots lay Ben in it), nightstand + lamp."""
+    wall(c, "4a5a86", "3c4a72")
+    wood_floor(c, "8a6a52", "735641")
+    K.window(c, 1500, 330, 360, 360, "night")
+    for j, (x, col) in enumerate(((420, "e0a33a"), (640, "3f9a55"))):
+        box(c, x, 330, 170, 230, "f6efe2", 4); box(c, x + 14, 344, 142, 202, col, 3)
+    label(c, "SPACE", 505, 445, 26, "ffffff"); label(c, "GO!", 725, 445, 30, "ffffff")
+    A_(SHELF, c, 2150, SEAM)
+    NSTAND.draw(c, 1000, F - 40, S, 1, {"clock": True, "minutes": 2 * 60 + 47})
+    tint(c, "141a3a", .35)
+    halo(c, 1680, 510, 420, 420, "dfe8ff", .16)
+
+
+BED_X = 1380                      # bedroom: bed centre (headboard left), floor F - 40
+
+
+def motel_out(c):
+    """Outside the motel at night: two-storey row of doors, pink neon MOTEL sign, parking lot, a low concrete step."""
+    K.sky(c, 0, 0, W, 700, "night")
+    box(c, 0, 300, W, F - 300, "b98f7a", 0)
+    box(c, 0, 290, W, 24, "8a5a4a", 0); box(c, 0, 660, W, 18, "8a5a4a", 0)
+    for j in range(7):
+        x = 120 + j * 330
+        for y0 in (360, 760):
+            box(c, x, y0, 120, F - 40 - y0 if y0 > 700 else 260, "5d7a8a", 4)
+            label(c, str(100 * (2 if y0 < 700 else 1) + j + 1), x + 60, y0 + 40, 22, "f6efe2")
+            box(c, x + 160, y0 + 40, 120, 100, "ffe2a8", 4)
+    box(c, 0, 640, W, 10, "e8e4dc", 0)
+    for x in range(40, W, 90):
+        line(c, ((x, 650), (x, 700)), "e8e4dc", 4)
+    halo(c, 1900, 200, 380, 180, "ff5fa8", .35)
+    box(c, 1700, 140, 420, 120, "2b1e2e", 12); label(c, "MOTEL", 1910, 200, 80, "ff7fbf")
+    gradient(c, 0, F - 40, W, H - F + 40, "4a4a55", "3a3a44")
+    for x in range(200, W, 420):
+        line(c, ((x, F + 60), (x + 200, F + 200)), "e8e4dc", 6)
+    tint(c, "141a3a", .30)
+
+
+def yard_night(c):
+    yard(c, False)
+    tint(c, "141a3a", .5)
+    halo(c, 300, 600, 600, 500, "ffb060", .25)               # Ben's house glowing (left)
+
+
 STAGES_PHASE2 = {
     "hallway": hallway, "hallway_night": lambda c: hallway(c, True), "basement": basement,
     "motel": lambda c: MOTEL.draw_set(c, dict(suitcases=4)),
     "city": lambda c: CITY.draw_set(c, dict(t=.2)),
+    "kitchen_crush": lambda c: kitchen(c, True, fridge=False), "bedroom_night": bedroom, "motel_out": motel_out,
+    "porch_night": lambda c: porch(c, "night"), "yard_night": yard_night,
 }
 STAGES_PHASE2.update({n: (lambda st: (lambda c: STREET.draw_set(c, dict(st))))(st) for n, st in STREET_STATES.items()})
 

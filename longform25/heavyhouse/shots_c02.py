@@ -1,5 +1,5 @@
 """c02 TWO MONTHS EARLIER — life in the heavy house. Painters keyed by action (see shots_hh.register for the beats).
-The two door-frame shots (frame_marks, frame_words, frame_unpainted) stay placeholders until door_frame_marks lands."""
+Door-frame shots (frame_marks, frame_words, frame_unpainted) use assetlib home/door_frame_marks (stage hallway)."""
 import math
 
 import cairo
@@ -9,7 +9,7 @@ import hh_sets as S
 from hh_kit import (A, A2, I, F, HC, act, idle, talk, walking, wdx, finish, seg, ease, eout, to_reach, sit, extra,
                     dust, impact_lines, floor_crack, steel_spoon, bowl, milk_carton, H, MQ)
 from sets_kit import box, oval, poly, line, label, halo, gradient
-from longform25.assetlib.home import door as DOOR, armchair as ARMCHAIR
+from longform25.assetlib.home import door as DOOR, armchair as ARMCHAIR, door_frame_marks as DFM
 
 BACK = F - 40                       # people standing behind the kitchen island
 ISL = F - 232                       # island top
@@ -94,25 +94,25 @@ def milk_pour(k):
     act(k, "ROSIE", 1500, BACK, A.merge(idle(k, -1, "neutral"), look=(-.7, .5),
                                         reach={"l": (-.16, (ISL - BACK) / H("ROSIE")), "r": (.06, (ISL - BACK) / H("ROSIE") + .02)}))
     rig = act(k, "BEN", bx, BACK, A.merge(idle(k, 1, "neutral"), motion_yaw=.55, look=(.7, .6),
-                                          reach={"r": (.40, -.74), "l": (.33, -.80)}))
+                                          reach={"r": (.44, -.60), "l": (.38, -.64)}))
     island(k)
-    bowl_x = bx + 250
+    (lx, ly), (rx, ry) = rig["hands"]["l"], rig["hands"]["r"]
+    mx, my = (lx + rx) / 2, (ly + ry) / 2
+    sx, sy = mx + 40 * math.sin(tilt), my - 40 * math.cos(tilt)            # carton spout (gable peak) after tilting
+    bowl_x = sx                                                             # the bowl sits under the spout
     clang = seg(p, .38, .42)
     hop = 10 * math.sin(math.pi * seg(p, .40, .5))
     bowl(c, bowl_x, ISL + 2 - hop, 1.0)
     bowl(c, 1500 - 70, ISL + 2, .8, "f6d3e2")
-    (lx, ly), (rx, ry) = rig["hands"]["l"], rig["hands"]["r"]
-    mx, my = (lx + rx) / 2, (ly + ry) / 2
-    milk_carton(c, mx, my, 1.0, tilt)
-    sx, sy = mx + math.cos(tilt - math.pi / 2) * 40 + math.sin(tilt) * 10, my + math.sin(tilt - math.pi / 2) * 40
-    if p > .3:                                                              # the milk: one solid white rod
+    if p > .3:                                                              # the milk: one solid white rod from the spout
         fall = ease(seg(p, .3, .4))
-        top = sy + 4
+        top = sy
         bottom = top + (ISL - 30 - top) * fall
-        box(c, bowl_x - 14, top, 28, max(4, bottom - top), "fdfdfb", 12)
-        line(c, ((bowl_x - 6, top + 6), (bowl_x - 6, bottom - 6)), "e3e7ee", 3)
+        box(c, sx - 14, top, 28, max(4, bottom - top), "fdfdfb", 12)
+        line(c, ((sx - 6, top + 6), (sx - 6, bottom - 6)), "e3e7ee", 3)
         if clang > 0:
             impact_lines(c, bowl_x, ISL - 30, seg(p, .4, .62), 120, 10, "ffffff", 6)
+    milk_carton(c, mx, my, 1.0, tilt)
     MQ.prop(c, "milk_carton", (mx, my), held_by=("BEN", "r"))
 
 
@@ -125,7 +125,7 @@ def cereal_ins(k):
     box(c, -150, -40, 300, 420, "c63c3c", 18); box(c, -115, 60, 230, 130, "fbf3dc", 12)
     label(c, "FLAKES", 0, 125, 48, "4a3322")
     c.restore()
-    box(c, -40, 300, 640, 130, "2879dc", 60); oval(c, 600, 360, 70, 64, "1b1820")          # Ben's sleeve + fist
+    box(c, -40, 300, 880, 130, "2879dc", 60); oval(c, 850, 362, 70, 64, "1b1820")          # Ben's sleeve + fist ON the box edge
     # bowl
     poly(c, ((800, 760), (1600, 760), (1480, 1000), (920, 1000)), "f3f0ea")
     oval(c, 1200, 760, 400, 70, "e6e1d6")
@@ -164,7 +164,7 @@ def steel_spoons(k):
     bowl(c, 1340, ISL + 2, .8)
     bowl(c, 1440, ISL + 2, .8, "f6d3e2")
     hx, hy = drig["hands"]["r"]
-    steel_spoon(c, hx, hy - 6, 1.0, .6)
+    spoon_in_hand(c, hx, hy, 1.0, .35 + .25 * lift)
     MQ.prop(c, "steel_spoon", (hx, hy), held_by=("DAD", "r"))
     rx, ry = rrig["hands"]["l"]
     if not snap:
@@ -176,6 +176,11 @@ def steel_spoons(k):
         fy = ry - 80 + (ISL - 10 - (ry - 80)) * q ** 2
         c.save(); c.translate(rx - 60, fy); c.rotate(2 * q); box(c, -5, -40, 10, 40, "fbfbfb", 4); oval(c, 0, -50, 15, 20, "fbfbfb"); c.restore()
         impact_lines(c, rx - 30, ry - 60, seg(p, .62, .75), 50, 6, "ffffff", 4)
+
+
+def spoon_in_hand(c, hx, hy, s=1., rot=0.):
+    """Steel spoon gripped by its handle end at (hx, hy); head above, tilted by rot."""
+    steel_spoon(c, hx + 100 * s * math.sin(rot), hy - 100 * s * math.cos(rot), s, rot)
 
 
 def plastic_snap(k):
@@ -195,16 +200,17 @@ def plastic_snap(k):
         line(c, (mid, tip), "fbfbfb", 34)
         hx2, hy2, rot = tip[0] - 60, tip[1] + 10, bend
     else:
-        q = seg(p, .55, .85)
-        tip = (mid[0] - 40 - 80 * q, mid[1] + 600 * q * q)
-        line(c, ((tip[0] + 150, tip[1] - 20), tip), "fbfbfb", 34)
-        hx2, hy2, rot = tip[0] - 60, tip[1] + 10, bend + 2.5 * q
+        q = seg(p, .55, .61)                                                # falls in ~0.2 s, thud on the table
+        tip = (mid[0] - 60, mid[1] + (980 - mid[1]) * q * q)
+        hx2, hy2, rot = tip[0] - 60, tip[1] + 10, bend + 1.2 * q
     c.save(); c.translate(hx2, hy2); c.rotate(rot)
     oval(c, 0, 0, 80, 50, "fbfbfb"); oval(c, 0, -4, 62, 32, "eeeeee")
     oval(c, 0, -14, 40, 12, "e7b45a")                                       # the one (flat) cornflake
     c.restore()
     if snap:
-        impact_lines(c, mid[0], mid[1], seg(p, .55, .72), 120, 9, "ffffff", 7)
+        impact_lines(c, mid[0], mid[1], seg(p, .55, .66), 120, 9, "ffffff", 7)
+        impact_lines(c, mid[0] - 120, 1000, seg(p, .61, .74), 150, 10, "fff4e0", 8)      # THUD
+        dust(c, mid[0] - 120, 1004, seg(p, .61, .9), 170, 7, "e9e2d4")
 
 
 # ------------------------------------------------------------------ c02_n4 / c02_r1 (upstairs)
@@ -214,12 +220,27 @@ def bath_door(k, open_):
     box(c, x - 132, S.SEAM - 540, 264, 540, "3d5f79", 4)                    # bathroom behind the door: tiles
     for yy in range(int(S.SEAM - 520), S.SEAM, 40):
         line(c, ((x - 128, yy), (x + 128, yy)), "5a7f9a", 2)
-    if open_ > .05:                                                         # hail-like shower streaks inside
+    for j in range(9):                                                      # dents in the shower floor tiles
+        oval(c, x - 100 + (j * 53) % 200, S.SEAM - 14 + (j % 3) * 4, 12, 4, "2c4a60")
+    if open_ > .05:                                                         # hail-like shower: hard streaks + pellets
         for j in range(18):
             sx = x - 110 + (j * 37) % 220
             sy = S.SEAM - 500 + ((k.t * 2400 + j * 97) % 420)
             line(c, ((sx, sy), (sx - 4, sy + 34)), "dceaf5", 5)
+        hail(c, x, S.SEAM - 8, 220, k.t, 14)
     DOOR.draw(c, x, S.SEAM, S.S, 1, {"open": open_})
+    if open_ > .3:                                                          # pellets bounce out onto the landing
+        hail(c, x - 220, F - 20, 260, k.t + .4, 8, h=60)
+
+
+def hail(c, x, floor, w, t, n, h=110):
+    """Water drops so heavy they bounce like hail pellets: each one hops off the floor and dents it."""
+    for j in range(n):
+        ph = (t * 1.9 + j * .37) % 1
+        px = x - w / 2 + (j * 61) % w + 30 * ph * (1 if j % 2 else -1)
+        py = floor - h * 4 * ph * (1 - ph) * (.5 + .5 * ((j * 7) % 5) / 4)
+        oval(c, px, floor + 2, 9, 3, "2c4a60")
+        oval(c, px, py - 6, 8, 8, "eef6fb"); oval(c, px - 2, py - 8, 3, 3, "ffffff")
 
 
 def steam(c, x, y, k, t, n=6):
@@ -241,7 +262,7 @@ def shower_door(k):
         steam(c, S.BATH_DOOR_X, S.SEAM - 350, open_, t + 1.3, 8)
     q = seg(p, .55, 1.)
     if q > 0:                                                               # Rosie steps out, wet hair, walks left
-        u = k.u - .55 * k.shot.duration
+        u = k.u - .55 * k.dur
         h = H("ROSIE")
         x = S.BATH_DOOR_X - 40 + h * (I.walk(k.t, .8, facing=-1)["travel"] - I.walk(k.t - u, .8, facing=-1)["travel"])
         fl = S.SEAM + 25 + (F - 20 - S.SEAM - 25) * ease(q)
@@ -285,8 +306,12 @@ def jump_pose(k_, d=1):
         p.pop("ra", None) if near == "r" else p.pop("la", None)
         body = (.10, p["root_y"] - 1.12)                                    # arm straight up from the body
         box_t = ((bx - JUMP_X) / h, (by - 60 - F) / h)
-        q = grab if k_ < .52 else 1 - ease(seg(k_, .52, .8)) * .6
-        tgt = (body[0] + (box_t[0] - body[0]) * q, max(box_t[1], body[1]) if k_ < .52 else body[1] + .45 * (1 - q))
+        if k_ < .52:
+            tgt = (body[0] + (box_t[0] - body[0]) * grab, max(box_t[1], body[1]))
+        else:                                                               # box swings OUT to the side, away from the face
+            q = ease(seg(k_, .52, .72))
+            side = (.44, p["root_y"] - .78)
+            tgt = (box_t[0] + (side[0] - box_t[0]) * q, box_t[1] + (side[1] - box_t[1]) * q)
         p["reach"] = {near: tgt}
         p["look"] = (.2, -.9)
     return p
@@ -302,7 +327,7 @@ def shelf_jump(k):
     if has_box:
         hx, hy = rig["hands"]["r"]
         S.cereal_box(c, hx, hy + 60, 1.0, .1)
-        MQ.prop(c, "cereal", (hx, hy + 30), held_by=("BEN", "r"))
+        MQ.prop(c, "cereal", (hx, hy), held_by=("BEN", "r"))       # fist grips the box side
     act(k, "ROSIE", 1250, BACK, A.merge(idle(k, -1, "neutral"), look=(-.8, -.4)))
     island(k)
 
@@ -312,10 +337,12 @@ def land_crack(k):
     kk = .8 + .2 * seg(p, 0, .4)
     amount = ease(seg(p, .08, .3))
     floor_crack(c, JUMP_X, F + 6, amount, 1.3)
-    rig = act(k, "BEN", JUMP_X, F, A.merge(A2.hop(kk, 1, .86, 0.), emo="shock" if p < .6 else "blush",
-                                           reach={"r": (.24, -.55)}, look=(.3, .8)))
+    hp = A2.hop(kk, 1, .86, 0.)
+    rig = act(k, "BEN", JUMP_X, F, A.merge(hp, emo="shock" if p < .6 else "blush",
+                                           reach={"r": (.44, hp["root_y"] - .78)}, look=(.3, .8)))
     hx, hy = rig["hands"]["r"]
-    S.cereal_box(c, hx + 20, hy + 70, 1.0, .25)
+    S.cereal_box(c, hx, hy + 60, 1.0, .1)
+    MQ.prop(c, "cereal", (hx, hy), held_by=("BEN", "r"))       # fist grips the box side
     dust(c, JUMP_X, F + 6, seg(p, .06, .7), 260, 9, "e2b28a")
     impact_lines(c, JUMP_X, F, seg(p, .06, .3), 200, 10, "fff4e0", 8)
 
@@ -383,13 +410,65 @@ def stair_walker(k, who, x, d, speed=.8, emo="smile", hold=None, **over):
 
 
 def mom_stairs(k):
-    stair_walker(k, "MOM", 1860, -1, .95, "happy", hold="box", look=(-.6, .1))
+    """Mom CLIMBS: slow 100-G steps up the flight (heavy_walk travels, floor snaps to the tread), hand on the rail."""
+    h = H("MOM")
+    x = 1120 + A2.gait_dx(A2.heavy_walk, k.t, k.u, h, d=1, speed=.4, strain=.55)
+    fl = S.stair_top(x)
+    pose = A2.heavy_walk(k.t, 1, .4, .55)
+    pose.pop("la", None)
+    rail_y = F - 250 - max(0, x - S.STAIR_X0 + 20) * S.STAIR_RISE / S.STAIR_RUN
+    pose = A.merge(pose, emo="smile", mouth=.15, look=(.7, -.2),
+                   reach={"l": (.10, (rail_y + 6 - fl) / h)})
+    act(k, "MOM", x, fl, pose)
 
 
 def mom_mostly(k):
     c, t = k.c, k.t
     act(k, "DAD", 720, F, A.merge(idle(k, 1, "happy"), look=(.8, 0)))
     act(k, "MOM", 1000, F, A.merge(talk(k, -1, "smile", .3), look=(-.8, 0), hold="box"))
+
+
+# ------------------------------------------------------------------ c02_n7 / n8 (the door frame, heart object)
+def frame_marks(k):
+    """Ben and Rosie stand at their own pencil marks on the hallway door frame (stage hallway: DFM baked in)."""
+    c, p, t = k.c, k.p, k.t
+    g = S.SEAM
+    hb, hr = H("BEN"), H("ROSIE")
+    act(k, "BEN", 955, g, A.merge(idle(k, 1, "happy"), motion_yaw=.12, look=(.6, -.3),
+                                   reach={"r": ((1046 - 955) / hb, -.99), "l": (-.10, -.50)}))
+    act(k, "ROSIE", 1450, g, A.merge(idle(k, -1, "smile"), motion_yaw=-.12, look=(-.6, -.3),
+                                      reach={"l": ((1354 - 1450) / hr, -.99), "r": (.10, -.50)}))
+
+
+def frame_words(k):
+    """Close insert: Grandpa's shaky pencil line on the head casing, the marks below, slow push (camera)."""
+    c, p, t = k.c, k.p, k.t
+    gradient(c, 0, 0, 2400, 1350, "e6dcef", "d8cbe6")
+    s = S.S * 3.4
+    ground = 640 + 2.16 * s
+    DFM.draw(c, 1200, ground, s, 1, {"marks": S.FRAME_MARKS, "wear": .7})
+    q = ease(seg(p, .45, .85))                                              # an old hand-print of light: dust motes drift
+    for j in range(14):
+        ph = (t * .08 + j / 14) % 1
+        c.set_source_rgba(1, .97, .85, .5 * math.sin(math.pi * ph))
+        c.arc(400 + (j * 173) % 1600, 1200 - 900 * ph, 4 + j % 3, 0, math.tau); c.fill()
+
+
+def frame_unpainted(k):
+    """Dad alone at the frame, palm on the casing by Grandpa's words; a closed, dusty paint can + brush beside it."""
+    c, p, t = k.c, k.p, k.t
+    g = S.SEAM
+    x = 1440
+    box(c, x - 40, g - 112, 96, 112, "b9c2cc", 8); box(c, x - 40, g - 112, 96, 16, "8f99a5", 6)          # paint can
+    oval(c, x + 8, g - 112, 48, 8, "a3adb8"); box(c, x - 30, g - 84, 76, 50, "f6efe2", 4)
+    label(c, "WHITE", x + 8, g - 60, 16, "6d4a33")
+    line(c, ((x - 36, g - 114), (x + 8, g - 150), (x + 52, g - 114)), "6a6f78", 4)                       # handle
+    for j in range(5):                                                      # dust on the lid
+        oval(c, x - 20 + j * 14, g - 114, 3, 1.5, "d8d0c0")
+    box(c, x + 70, g - 16, 120, 14, "c08a3e", 5); box(c, x + 180, g - 22, 46, 26, "e9e2d4", 4)            # dry brush
+    hd = H("DAD")
+    act(k, "DAD", 925, g, A.merge(idle(k, 1, "sad"), motion_yaw=.45, look=(.5, -.8),
+                                   reach={"r": ((1046 - 925) / hd, -.80 - .01 * math.sin(t))}))
 
 
 # ------------------------------------------------------------------ c02_n8 (grandpa photo insert)
@@ -433,7 +512,7 @@ def omar9_flat(k):
     c, p, t = k.c, k.p, k.t
     h = H("OMAR", KID)
     walk_end = .32
-    u = min(k.u, walk_end * k.shot.duration)
+    u = min(k.u, walk_end * k.dur)
     x = 1100 + h * (I.walk(k.t - k.u + u, .9, facing=1)["travel"] - I.walk(k.t - k.u, .9, facing=1)["travel"])
     if p < walk_end:
         kid(k, "OMAR", x, F, walking(k, 1, .9, "happy", look=(.7, 0)))
@@ -487,6 +566,7 @@ ACT = {
     "steel_spoons": steel_spoons, "plastic_snap": plastic_snap, "shower_door": shower_door, "rosie_ties": rosie_ties,
     "rosie_glare": rosie_glare, "shelf_jump": shelf_jump, "land_crack": land_crack, "dad_calm": dad_calm,
     "wedding_ins": wedding_ins, "mom_stairs": mom_stairs, "mom_mostly": mom_mostly, "grandpa_photo": grandpa_photo,
+    "frame_marks": frame_marks, "frame_words": frame_words, "frame_unpainted": frame_unpainted,
     "omar9_walk": omar9_walk, "omar9_flat": omar9_flat, "omar9_nope": omar9_nope, "gaming": gaming,
 }
 

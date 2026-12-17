@@ -248,8 +248,9 @@ def render_frame(frame, shot=None, *, qa_preview=False):
             hx, hy, radius = rigs[line["who"]]["head"]
             px, py = CM.world_to_screen(camera, hx, hy)
             rx, _ = CM.world_to_screen(camera, hx + radius, hy)
-            right = _film.current().cfg["render"]["bubble_right"]
-            side = 1 if shot.id in right or px <= W * .5 else -1
+            rcfg = _film.current().cfg["render"]
+            right, left = rcfg["bubble_right"], rcfg.get("bubble_left", [])
+            side = -1 if shot.id in left else 1 if shot.id in right or px <= W * .5 else -1
             bx = I.clamp(px + side * (abs(rx - px) + 315), 310, W - 310)
             by = I.clamp(py - 200, 100, H - 110)
             I.bubble(c, line["text"], visible, bx, by,

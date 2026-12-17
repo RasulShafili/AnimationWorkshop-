@@ -67,3 +67,4 @@ Owner: weekly limit resets 2026-12-17.
   Known minor leftovers (not fixed): rosie_kneel legs slant (c03_n5_01), gym extras cut at frame edges (c01_t1_01, c01_n4_03),
   Ben's hand at side of Tyler's neck/hood (c07_n9_01).
 - 2026-12-16 23:49: v3 FINAL copied to ~/Desktop/YouTube_uzun_videolar/hidden (film 9:18, Short, final_sheet.jpg). Awaiting owner review.
+- 2026-12-17 08:31 v3e via filmkit (incremental, 7 shots/607 frames in 19 s): Rosie cower → hands_on_head (FACE_COVER x5), cousins arm-wrestle seated on chairs (cafeteria pattern). Package updated.

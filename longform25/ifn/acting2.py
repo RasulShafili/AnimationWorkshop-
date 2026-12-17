@@ -54,7 +54,12 @@ def heavy_walk(t, d=1, speed=.45, strain=1.):
     p["shrug"] = .012 * s
     for lab, (x, y) in list(p.get("ankles", {}).items()):
         p["ankles"][lab] = (x, -_SOLE + (y + _SOLE) * (1 - .6 * s))      # feet drag
-    _scale_arms(p, 1 - .55 * s)
+    # arms hang heavy beside the body with a small pump; the hands stay apart (a scaled swing crossed them low in
+    # front = HANDS_LOW, owner rule) — near hand a little ahead, far hand a little behind, both at hip height
+    ph = math.sin(TAU * .5 * speed * t * 2.2)
+    near, far = ("r", "l") if d > 0 else ("l", "r")
+    p.pop("la", None); p.pop("ra", None)
+    p["reach"] = {near: (d * (.12 + .03 * ph), -.42 + .01 * ph), far: (d * (-.06 + .03 * ph), -.43 - .01 * ph)}
     p.update(emo="angry", mouth=.25 * s, look=(.7 * d, .25 * s))
     return p
 
@@ -146,6 +151,12 @@ def hop(k, d=1, height=.25, dist=.30, land_h=0.):
     return p
 
 
+def hop_x(k, dist=.30):
+    """Travel of hop(k, dist=…) as a fraction of Hs. Use hop(k, d, h, 0.) and move the floor point by d*hop_x*Hs so the
+    drop shadow (drawn at the floor point) follows the body instead of staying at the take-off spot."""
+    return dist * ease(clamp((clamp(k) - .24) / .56))
+
+
 def float_over(k, d=1, height=.9, dist=1.6):
     """Slow floating arc (waved too hard, outside = feather-light): up, drift over, windmilling arms, cycling legs,
     lands in a crouch at root_x = d*dist."""
@@ -220,6 +231,8 @@ def prone(k=1., d=1):
     rest = _rest_ankles(p["motion_yaw"])
     p["ankles"] = {s: (ax * (1 - fall) - d * .40 * fall + i * .03 * fall * d, ay - .01 * fall)
                    for i, (s, (ax, ay)) in enumerate(rest.items())}
-    p["reach"] = {"l": (d * (.10 + .48 * fall) - .03, -.40 * (1 - fall) - .02 * fall),
-                  "r": (d * (.14 + .50 * fall) + .03, -.40 * (1 - fall) - .02 * fall)}
+    # arms flat along the body, hands by the hips ("pinned like a sticker"); arms stretched past the head crossed the
+    # face (FACE_COVER), palms under the shoulders pointed the elbows up (ELBOW); hands start apart (HANDS_LOW)
+    p["reach"] = {"l": (d * (-.06 + .08 * fall), -.40 * (1 - fall) - .03 * fall),
+                  "r": (d * (.16 - .10 * fall), -.40 * (1 - fall) - .03 * fall)}
     return p

@@ -20,7 +20,7 @@ DEFAULTS = {
                 "audio": "", "short": "", "aliases": {}},
     "timeline": {"lead_in": 1.0, "gap": .18, "long_gap": .36, "long_gap_after": [], "dialogue_hold": 1.75,
                  "vo_dir": "vo16", "whisper": "base.en"},
-    "render": {"bubble_right": [], "min_shot": 1.6, "min_narr_shot": 1.2, "key_samples": 5, "workers": 4,
+    "render": {"bubble_right": [], "bubble_left": [], "min_shot": 1.6, "min_narr_shot": 1.2, "key_samples": 5, "workers": 4,
                "quality": 90},
     "audio": {"sfx_dir": "", "loudness": -14, "score": []},
     "short": {"lines": "short/lines.py", "vo_dir": "short/vo16", "min_s": 36, "max_s": 50},

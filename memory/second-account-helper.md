@@ -10,3 +10,8 @@ ALWAYS launch via `tools/helper_claude.sh hesab2|hesab3 task.txt log.txt [flag]`
 It has no access to this memory — put the needed rules in the prompt (project skills + NOTES.md it can read itself).
 **How to apply:** delegate heavy work (code fixes, renders, bulk frame QA) there or to Codex; keep story + final QA here.
 Related: [[codex-helper]], [[token-budget]], [[verify-background-jobs]].
+Stopping helpers: killing `claude -p` leaves its children running (2026-12-17: an orphaned filmkit render kept 4 workers / 3 GB RAM
+after the owner said stop). Also kill `filmkit|render_hd|motionqa|ffmpeg` processes, then check `free -h`.
+Helper hang 2026-12-17: helper looped `until ! pgrep -f "filmkit heavyhouse render"` — pgrep matched its own bash → stuck 40 min.
+Check helper transcript mtime (~/.claude-hesabN/projects/*/*.jsonl); if stale, inspect `pstree -p <claude pid>` and kill the stuck child.
+Job prompts now say: use pgrep -f "[f]ilmkit" or wait on a PID/done file.

@@ -62,6 +62,60 @@ Loop chain: Q2 closes as the sinking street opens · Q1 closes as Voss opens · 
 - [x] hh_sets: new stages hallway/_night (door_frame_marks, marks scaled to film heights FRAME_MARKS), basement
   (basement_room), motel, city, street_morning/day/dusk/night/calm (ben_street STREET_STATES). Animated shots redraw
   the asset sets per frame over the plate.
-- [ ] A fixes c02/c03 (19 items) · [ ] B paint c01, c04–c08 · [ ] C render/qa/strips/audio/assemble/short
+- [x] A fixes c02/c03 (19 items, done ~05:20): door-frame painters (frame_marks/words/unpainted), Mom climbs (heavy_walk on
+  the treads), set_down 3-phase (slide → forward → lower, draw order swaps), cereal fist on the box, two-seat sofa =
+  hh_kit.sofa_draw/sofa_sit (assetlib sofa 3/4 view squeezed to 1.78 m + ghost seat for the sitter, MQ seat "sofa2"),
+  box held out to the side, hands on knees / chest, spoon in fist, milk rod from the spout, spoon head thud, hail
+  pellets + dents, chairs .86 m + 9 stacks, palm on the tyre, cookies via heavy_fx.sunk ("living_carpet"), y3 reframed,
+  air_shadow, gym ready stance, lawn props. motionqa_cfg.py filled (was the skeleton importing `cast`).
+  Dev sheet tool: heavyhouse/devsheet.py out.jpg shot@q1,q2 … (live frames, ~0.1 s/frame).
+- [x] B paint c01, c04–c08 (done ~05:45): painters in shots_c01.py, shots_c04.py (c04+c05), shots_c06.py, shots_c07.py
+  (c07+c08); shared helpers hh_scenes.py (dial_close/knob_close/dial_wall, basement + machine_state + lever_grip,
+  street, suitcase, plane/curved_trail, robot, apple + sunk_apple, in_bed, headphones, tears, flashlight).
+  New stages: kitchen_crush (no fridge), bedroom_night, motel_out, porch_night, yard_night, street_day5; the dial is
+  baked on the kitchen wall (kitchen_dial at DIAL_XY). Registry rewritten for c01/c04–c08 (extra beats + cues).
+  Flash-forwards reuse the later painters (dial_crisis, holding, recorder_ins, planes, dial_1000) + FLASHFWD tint.
+  Every frame-checked by contact sheets (devsheet.py), no placeholders left.
+- [x] C render/qa/strips/audio/assemble/short (final pass 2026-12-17 ~10:50)
 - 02:31 both helpers hit 5-h limits (hesab2 → 05:20, hesab3 → 05:30). research/relay_heavy2.sh keeps re-running job_heavy_build2
   as a continuation on whichever account has quota (log research/relay_heavy2.log, done flag research/.done_heavy_build2_full).
+- C in progress (05:50): full render running (`fk … render`, log /tmp/hh/render.log); audio_cfg.py filled (CUES per
+  action, BED per stage, sfx_dir = sfx_library/hidden reused, 3 music-box phrases c06/c07/c08 in film.toml); Short:
+  short/lines.py + short/voices.py (ElevenLabs Brian, VO DONE in short/vo16, s2_o1 = film c02_o1) + short_hh.py
+  (EDIT/PAUSES/overlay), film.toml [modules] short = "short_hh". NEXT: qa → fix → strips → audio → assemble → short.
+- 05:52 PAUSED by owner ("prosesləri hələlik dayandır, mən deyəndə başlayarsan"). hesab2 run 1 worked 05:22-05:52 then killed. Resume = setsid nohup research/relay_heavy2.sh (continuation reads the checklist above).
+- 08:25 RESUMED (relay run on hesab?): qa 100 → 44 hits. Fixed: k.dur (hh_kit.Ctx: p/u span when a split line shares
+  one action — painters used k.shot.duration → walks stopped early = WALK_IN_PLACE; all shots now use k.dur);
+  pocket_pose near-frontal (ELBOW); A2.heavy_walk arms hang apart (HANDS_LOW) + A2.prone palms under shoulders
+  (FACE_COVER); lever: BENX/ROSX 2060/2250, fixed facings, cameras 1950-2010; Voss steps out from behind the van to
+  VOSS_X 1150 (c05_v1 cam 990); duck_under = crouch walk; yard cams 1400; motel Mom/Dad elbows; frozen bed/curb/laugh.
+- 08:55 qa 0 hits (motionqa WAIVE now filters every check; filmkit render.bubble_left added; A2.hop_x so hop shadows follow).
+- 08:36 render running (93 shots / 9,426 frames, --workers 2, log /tmp/hh/render.log). Lever climax: they drag the lever
+  past .3, it clunks down alone, hands fly off (no rubber arms). NEXT after render: strips.py c01..c08 → subagent QA,
+  `fk heavyhouse audio`, `assemble`, `short`.
+- 09:20 render done (351 s); 35 strips regenerated (c01-c08) → subagent visual QA running; audio → assemble → short chained (log /tmp/hh/post.log).
+- 09:30 audio + assemble (out/final.mp4) + short (out/SHORT - Except Ben (100x Gravity House).mp4) DONE on the 08:36 render.
+  Strip QA (subagent) found 27 visual errors → FIX LIST (tick as done, then re-render changed, re-strip, audio/assemble/short):
+  [x] edge cuts: c01_n1_02 push-in crops Dad/Ben; c01_n4_01 + c07_d2/d3/b1 Ben cut at top on the stairs; c03_n4_03 Dad left;
+      c06_d1 Ben left; c08_n5 Ben right; c03_n5_01 Ben drifts out left
+  [x] overlaps: c05_n2_01/02 Ben+Dad; c05_n7_02 worker+Voss; c05_v1 Mom+Dad; c06_n2_01 Dad walks through Mom; c07_n4_01/02
+      Ben+Dad; c07_n10/r1/b2/n11 Rosie+Ben heads at the lever; c07_n12_02 Maya/Omar/Park bunched
+  [x] teleports: c03_n9_02 Maya stand→seated; c07_n2_01 Dad jumps 280 px; c03_n12_02 sofa floats (hands off); c05_n7 Voss pops
+  [x] picture≠line: c03_n3 hop not shown; c03_n5_02 Maya hidden behind truck; c06_n2_01 Rosie+headphones missing;
+      c07_n4_01 squashed fridge out of frame; c07_n5_01 Dad not shown pushing under the stairs
+  [x] c05_n3 close-up: Ben's legs drawn as thin white streaks
+- 10:30 FIX LIST done (devsheet-checked): cams (stairs 1.4 zoom, yoga, motel, hallway, fridge, lever, voss_out, set_down),
+  c01 house_100g gentle push; Ben stops at 1130 in basement_reveal; Mom by Rosie's bed in dad_leaves; Voss hidden by the
+  van until x<1480, worker stops at 860; fridge at 760 + spread walkers; Dad pushes from p .3 (dad_holds); BENX/ROSX
+  2000/2280; spring_back crowd spread; Maya arrives clear of the truck; gym_hop crouch + ease-in + dust, ball later;
+  sofa_drop walk-up + squat; set_down Ben drawn over the sofa, hands visible; pocket weight ticks beside hips.
+  c07_n2_01 "Dad jumps": traced x per frame = continuous (floor moves back in depth while ducking) → no change.
+  NEXT: render → qa → strips → audio → assemble → short.
+- 10:50 PHASE 2 DONE. Strip re-QA (subagent) on the 34 fixed shots: all fixed except Ben's hair at the top of the stair
+  shots → cameras raised (dad_stairs_ff/dad_i_hold/dad_go 585 z1.32, stairs_creak 570 z1.18, gym_hop y 750).
+  QA waivers added (motionqa_cfg): SEAT_TORSO for Rosie sitting up in the motel bed, EDGE_CUT dad_leaves (he walks out).
+  Lever: BENX/ROSX 2035/2255, Ben rides +60 px with the grip. NO_DRIFT set in shots_hh.move (dad_leaves, new_marks, voss_out).
+  Final: render → qa 0 hits → strips c01–c08 → audio → assemble out/final.mp4 (9:28, 1920x1080, -14.2 LUFS, peak -1.3)
+  → Short out/SHORT - Except Ben (100x Gravity House).mp4 (43 s, 1080x1920, -14.2 LUFS). Small leftovers seen by QA (not
+  fixed): Voss's bubble over Dad's head in c05_v1; Rosie/Ben heads almost touch at c07_n11_02 frame 1.
+  NEXT: owner watches final.mp4 + Short → thumbnail/package (not published).

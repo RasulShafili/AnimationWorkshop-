@@ -764,4 +764,7 @@ def analyse(records, shots, cfg=None, stride=2, fps=30):
                 H.add(b.id, "BUBBLE_FLIP", b.line["who"], bb["frame"], abs(x["tail"][0] - y["tail"][0]),
                       f"bubble side {x['side']:+d}->{y['side']:+d} after {a.id}, speaker moved "
                       f"{abs(x['tail'][0] - y['tail'][0]):.0f}px")
-    return H.grouped(fps + 2 * stride)
+    # cfg.WAIVE applies to EVERY check (2026-12-17): checks without their own _waived() call are filtered here
+    by_id = {s.id: s for s in shots}
+    return [h for h in H.grouped(fps + 2 * stride)
+            if not (h["shot"] in by_id and _waived(waive, h["check"], by_id[h["shot"]]))]

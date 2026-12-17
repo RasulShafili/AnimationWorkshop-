@@ -683,9 +683,9 @@ def crossing(k):
         if x < stop:
             pose = walking(k, 1, speed, gait_time=phase)
         else:
-            pose = A.cower(k.t, -1)
+            pose = A.merge(A.hands_on_head(k.t, -1, "shock"), look=(-.8, -.2))
         return act(k, "ROSIE", min(stop, x), ROAD, pose)
-    return act(k, "ROSIE", 1640, ROAD, A.cower(k.t, -1))
+    return act(k, "ROSIE", 1640, ROAD, A.merge(A.hands_on_head(k.t, -1, "shock"), look=(-.8, -.2)))
 
 
 def rosie_kneel():
@@ -740,7 +740,7 @@ def street(k):
         rain_fx(k)
     elif a == "blur":
         truck(k, TRUCK_STOP - 300 + 300 * eout(p), 1, dip=.9, smoke=.9)
-        rig = act(k, "ROSIE", 1640, ROAD, A.merge(A.cower(t, -1), emo="scared"))
+        rig = act(k, "ROSIE", 1640, ROAD, A.merge(A.hands_on_head(t, -1, "scared"), look=(-.8, -.2)))
         headphones(c, rig)
         streak(k, 2080, 1400, ROAD - 40, seg(p, .2, .45) * (1 - seg(p, .7, .9)))
         rain_fx(k)
@@ -758,7 +758,7 @@ def street(k):
         if p < .45:
             SB.impact(c,*rig["hands"]["r"],43+9*p,"ffffff")
         c.set_source(layer); c.paint()
-        rig2 = act(k, "ROSIE", 1640, ROAD, A.merge(A.cower(t, -1), emo="scared", blink=1))
+        rig2 = act(k, "ROSIE", 1640, ROAD, A.merge(A.hands_on_head(t, -1, "scared"), look=(-.8, -.2), blink=1))
         headphones(c, rig2)
         rain_fx(k)
     elif a in ("ben_back", "hand_shake"):
@@ -1727,24 +1727,23 @@ def porch(k):
         for dx,dy in ((r,0),(0,r)):
             line(c,((1780-dx,508-dy),(1780+dx,508+dy)),"ffffff",7)
     elif a == "cousins":
-        S_picnic(c, 1250)
-        top = F - .76 * PPM
+        # seated arm-wrestle, same rig pattern as the cafeteria wrestle; Tyler loses on purpose
+        WX = 1250
+        top = F - .74 * PPM
         second = k.shot.id.endswith("_02")
-        angle = -.16 + 1.45*ease(k.lp)
-        hx,hy = 1250+80*math.sin(angle), top-15-80*math.cos(angle)
-        for who,d,h in (("TYLER",-1,HEIGHT["TYLER"]),("COUSIN",1,300)):
-            x = 1250-d*.70*PPM
-            side = "r" if d>0 else "l"
-            pose = K.seated_pose((x,F-.46*PPM),F,h,idle(k,d,"shock" if second and d<0 else "happy",
-                reach={side:IT_reach(x,F,h,(1250-12*d,top-12))}))
-            if d<0:
-                act(k,who,x,F,pose)
-            else:
-                extra(k,who,"f2a65a",x,F,pose,hair="cap",h=h)
-        extra(k, "COUSIN2", "8fc7e8", 880, F, A.merge(laugh(t + .3), look=(.6, 0)), hair="buns" if False else "braids", h=250)
-        for d,col in ((1,"f2a65a"),(-1,"c23a3a")):
-            line(c,((1250-12*d,top-12),(hx-d*9,hy)),col,29)
-        oval(c,hx,hy,22,20,"1b1820")
+        tilt = -.9 * ease(k.lp) if not second else -.9 * ease(.6 + .4 * k.lp)     # toward Tyler's side
+        ex, ey = WX, top - 14
+        hx, hy = ex - 95 * math.sin(tilt), ey - 95 * math.cos(tilt)
+        chair_sit(k, "TYLER", WX + 250, -1, A.merge(idle(k, -1, "shock" if second else "happy"), look=(-.8, .3), lean=-.10,
+                  reach={"l": (-.44, -.50), "r": (-.30, -.30)}))
+        chair_sit(k, "COUSIN", WX - 190, 1, A.merge(idle(k, 1, "happy"), look=(.8, .3), lean=.10,
+                  reach={"r": (.55, -.72), "l": (.30, -.40)}), scale=.72, extra_ch=I.Ch("COUSIN", "f2a65a", hair="cap"))
+        wrestle_table(c, WX, top)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        line(c, ((ex - 12, ey), (hx - 5, hy)), "f2a65a", 24)
+        line(c, ((ex + 14, ey), (hx + 6, hy)), "c23a3a", 30)
+        oval(c, hx, hy, 26, 23, "1b1820")
+        extra(k, "COUSIN2", "8fc7e8", 820, F, A.merge(laugh(t + .3), look=(.6, 0)), hair="braids", h=250)
     elif a == "barbecue":
         gx = 720
         box(c, gx - 110, F - 300, 220, 200, "2a2d35", 30); box(c, gx - 130, F - 320, 260, 30, "4a4d55", 8)

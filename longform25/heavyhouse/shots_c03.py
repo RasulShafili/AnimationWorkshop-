@@ -8,11 +8,12 @@ import hh_sets as S
 from hh_kit import (A, A2, I, F, HC, act, idle, talk, walking, wdx, finish, seg, ease, eout, sit, extra, extra_n,
                     dust, impact_lines, sunk, cookie_plate, H, MQ, PPM)
 from sets_kit import box, oval, poly, line, label, halo, gradient
-from longform25.assetlib.home import sofa as SOFA, chair as CHAIR
+from longform25.assetlib.home import sofa as SOFA, chair as CHAIR, heavy_fx as HFX
 from longform25.assetlib.nature import fence as FENCE, flowers as FLOWERS
 from longform25.assetlib.street import trash_bin as BIN
 from longform25.assetlib.vehicles import sedan as SEDAN, box_truck as TRUCK
 
+HFX.MAT.setdefault("living_carpet", ("c7a58b", "b38f74", "8e6f58", "3c2c22", "5e4a3a"))   # this film's carpet colours
 SW = 1000                          # sidewalk stage: people floor (on the pavement)
 FENCE_G = 960                      # sidewalk fence ground line (just behind the walkers)
 GS = S.SC["gym"]
@@ -53,9 +54,13 @@ def ben_bounce(k):
     c, p = k.c, k.p
     sidewalk_fence(k)
     kk = seg(p, .05, .95)
-    act(k, "BEN", 760, SW, A2.hop(kk, 1, .55, .55))
+    BIN.draw(c, BOUNCE_X - 230, SW, PPM, 1, {})                             # the bin he just left at the curb
+    act(k, "BEN", BOUNCE_X + A2.hop_x(kk, .55) * H("BEN"), SW, A2.hop(kk, 1, .55, 0.))     # shadow follows
     if .8 < kk:
-        dust(c, 760 + .55 * H("BEN"), SW, seg(kk, .8, 1.), 80, 5, "e8e4dc")
+        dust(c, BOUNCE_X + .55 * H("BEN"), SW, seg(kk, .8, 1.), 80, 5, "e8e4dc")
+
+
+BOUNCE_X = 1180                                                             # where bin_finger's walk ends (no CUT_JUMP)
 
 
 def fence_walk(k):
@@ -77,11 +82,17 @@ def gym_kids(k, look_up=False, seed=0):
     xs_l = (420, 640)
     xs_r = (1640, 1860, 2060)
     for j, x in enumerate(xs_l):
-        extra_n(k, j + seed, x, F, A.merge(A.hands_on_head(k.t, 1) if look_up else idle(k, 1), look=(.3, -.8) if look_up else (.8, 0)),
+        extra_n(k, j + seed, x, F, A.merge(A.hands_on_head(k.t, 1) if look_up else ready(k, 1), look=(.3, -.8) if look_up else (.8, 0)),
                 scale=GS, h=430)
     for j, x in enumerate(xs_r):
-        extra_n(k, j + 3 + seed, x, F, A.merge(A.hands_on_head(k.t, -1) if look_up else idle(k, -1), look=(-.3, -.8) if look_up else (-.8, 0)),
+        extra_n(k, j + 3 + seed, x, F, A.merge(A.hands_on_head(k.t, -1) if look_up else ready(k, -1), look=(-.3, -.8) if look_up else (-.8, 0)),
                 scale=GS, h=430)
+
+
+def ready(k, d):
+    """Dodgeball ready stance: knees soft, both hands up in front at chest height on the facing side."""
+    return A.merge(idle(k, d, "smile"), motion_yaw=.45 * d, root_y=.03,
+                   reach={"l": (d * .17 - .03, -.62), "r": (d * .17 + .03, -.63)})
 
 
 def ball(c, x, y, r=26):
@@ -107,9 +118,16 @@ def dodge_wide(k):
 def gym_hop(k):
     c, p, t = k.c, k.p, k.t
     gym_kids(k, look_up=p > .35, seed=1)
-    kk = .52 * seg(p, .12, .7)
+    # QA "hop not shown": a readable crouch (p .05-.32), then the take-off starts slow (ease-in) and only then rockets up
+    kk = .24 * seg(p, .05, .32) + .28 * seg(p, .32, .9) ** 2.2
     act(k, "BEN", S.SKY_X, F, A2.hop(kk, 1, 5.0, 0.), scale=GS)
-    q = seg(p, 0, .6)                                                       # ball passes where his face was
+    if .3 < p < .6:
+        dust(c, S.SKY_X, F, seg(p, .3, .6), 90, 6, "d9c7a6")
+    if .36 < p < .8:                                                        # speed lines under him
+        for j in range(3):
+            x = S.SKY_X + (j - 1) * 46
+            line(c, ((x, F - 40 - 120 * seg(p, .36, .8)), (x, F - 160 - 160 * seg(p, .36, .8))), "fff4e0", 5)
+    q = seg(p, .2, 1.0)                                                     # ball passes where his face was (after lift-off)
     ball(c, 1900 - 1300 * q, F - .85 * H("BEN", GS) - 10, 26)
     if p > .55:
         box(c, S.SKY_X - 140, 0, 280, 140, "3e4760", 0)                     # skylight popped open
@@ -120,13 +138,32 @@ def roof_land(k):
     c, p, t = k.c, k.p, k.t
     kk = .55 + .45 * seg(p, 0, .7)
     x0 = 1430
-    act(k, "BEN", x0, ROOF_TOP, A.merge(A2.hop(kk, 1, 3.0, .9), look=(.4, .5) if kk > .85 else (.3, .8)), scale=RS)
+    act(k, "BEN", x0 + A2.hop_x(kk, .9) * H("BEN", RS), ROOF_TOP, A.merge(A2.hop(kk, 1, 3.0, 0.), look=(.4, .5) if kk > .85 else (.3, .8)), scale=RS)
     if kk > .84:
         dust(c, x0 + .9 * H("BEN", RS), ROOF_TOP, seg(kk, .84, 1), 70, 5, "c9ccd0")
 
 
+def lawn_props(c):
+    """Outside the gym doors: two bins, a bike rack with bikes, a door sign (scale RS)."""
+    s = PPM * RS
+    for x in (660, 740):
+        BIN.draw(c, x, LAWN, s, 1, {})
+    line(c, ((1330, LAWN - .75 * s), (1660, LAWN - .75 * s)), "8b8f99", 6)          # bike rack
+    for x in range(1350, 1661, 52):
+        line(c, ((x, LAWN), (x, LAWN - .75 * s), (x + 30, LAWN - .75 * s), (x + 30, LAWN)), "8b8f99", 5)
+    for j, (x, col) in enumerate(((1400, "d8453b"), (1560, "3f7fc4"))):
+        for w in (-.5, .5):
+            c.set_source_rgb(.15, .15, .18); c.set_line_width(5)
+            c.arc(x + w * s, LAWN - .33 * s, .33 * s, 0, math.tau); c.stroke()
+        line(c, ((x - .5 * s, LAWN - .33 * s), (x - .1 * s, LAWN - .8 * s), (x + .35 * s, LAWN - .8 * s),
+                 (x + .5 * s, LAWN - .33 * s)), col, 6)
+        line(c, ((x - .1 * s, LAWN - .8 * s), (x, LAWN - .33 * s), (x + .35 * s, LAWN - .8 * s)), col, 6)
+    box(c, 1010, LAWN - 2.3 * s - 64, 150, 54, "f6efe2", 6); label(c, "GYM", 1085, LAWN - 2.3 * s - 37, 30, "26365c")
+
+
 def lawn_pair(k, speaker=None):
     c, t = k.c, k.t
+    lawn_props(c)
     for j, x in enumerate((760, 1480, 1620)):                               # kids at the doors, looking up
         extra_n(k, j + 2, x, LAWN, A.merge(idle(k, 1 if x < 1100 else -1), look=(.2, -.9)), scale=RS, h=430)
     cpose = (A.merge(A.shout(t, 1, at=True), reach={"r": (.18, -1.05), "l": (-.08, -.38)}, look=(.4, -.9))
@@ -156,15 +193,17 @@ def ben_roof(k):
 
 
 # ------------------------------------------------------------------ c03_n4 (Rosie's chairs, Dad's tyre)
-def chair_stack(c, x, ground, n, d=1, s=PPM * .9):
+def chair_stack(c, x, ground, n, d=1, s=PPM * .86):
     for j in range(n):
         CHAIR.draw(c, x + d * j * 3, ground - j * .14 * s, s, d, {})
 
 
 def chair_tower(k):
     c, p, t = k.c, k.p, k.t
-    for j, x in enumerate((240, 420, 600, 780)):
+    for j, x in enumerate((180, 330, 480, 630, 780)):                      # finished stacks along the back wall
         chair_stack(c, x, F - 30, 9 + (j % 2))
+    for j, x in enumerate((1780, 1930, 2080, 2230)):
+        chair_stack(c, x, F - 30, 8 + (j % 3))
     d = 1
     x = 900 + wdx(k, "ROSIE", .7, d)
     pose = walking(k, d, .7, "neutral", look=(.6, -.2))
@@ -172,7 +211,7 @@ def chair_tower(k):
     pose = A.merge(pose, arms_back=True, reach={"r": (.05, -1.08)})
     rig = act(k, "ROSIE", x, F, pose)
     hx, hy = rig["hands"]["r"]
-    chair_stack(c, hx - 10, hy + 6, 10)
+    chair_stack(c, hx - 6, hy - 2, 10)                                      # stack sits ON her raised palm
     MQ.prop(c, "chairs", (hx, hy), held_by=("ROSIE", "r"))
 
 
@@ -203,15 +242,18 @@ def tyre_lift(k, yoga=False):
     dx = bx - 40
     reach_r = ((bx - dx) / h - .02, (by - F) / h + .01)
     if yoga:
-        pose = A.merge(idle(k, 1, "smile"), motion_yaw=.4, blink=1., reach={"r": reach_r, "l": (-.10, -.98)}, arms_back=True)
+        pose = A.merge(idle(k, 1, "smile"), motion_yaw=.4, blink=1., reach={"r": reach_r, "l": (-.10, -.98)}, arms_back=True,
+                       lean=.14, root_y=.06)                                # bends to the low bumper (no rubber arm)
         pose["ankles"] = {"r": (.02, -.0385), "l": (.05, -.20)}
     else:
-        pose = A.merge(idle(k, 1, "neutral"), motion_yaw=.6, look=(.7, .3), reach={"r": reach_r, "l": (-.18, -.36)})
-    rig = act(k, "DAD", dx, F, pose)
+        pose = A.merge(idle(k, 1, "neutral"), motion_yaw=.6, look=(.7, .3), lean=.14, root_y=.08,  # bent to the bumper
+                       reach={"r": reach_r, "l": (-.20, (-2 * .33 * PPM - 4) / h)})      # palm on top of the tyre
     if not yoga:
-        lx, ly = rig["hands"]["l"]
-        tyre(c, lx - 30, ly + 40)
-        MQ.prop(c, "tyre", (lx, ly), held_by=("DAD", "l"))
+        r = .33 * PPM
+        tx = dx - .20 * h
+        tyre(c, tx, F - r)                                                  # new tyre stands on the driveway
+        MQ.prop(c, "tyre", (tx, F - 2 * r), held_by=("DAD", "l"))
+    rig = act(k, "DAD", dx, F, pose)
     if yoga:
         nx = 2050
         rig2 = extra(k, "NEIGHBOUR", "b98a6a", nx, F + 60, A.merge(A.clap(t, -1), look=(-.8, -.1), emo="happy"),
@@ -248,7 +290,7 @@ def truck_arrives(k):
     q = eout(seg(p, 0, .7))
     x = TRUCK_STOP + 1500 * (1 - q)
     truck(k, x, (1500 * (1 - q)) / (.5 * PPM))
-    act(k, "BEN", 760, F, A.merge(idle(k, 1, "neutral"), look=(.9, -.1)))
+    act(k, "BEN", 980, F, A.merge(idle(k, 1, "neutral"), look=(.9, -.1)))
 
 
 def maya_out(k):
@@ -262,9 +304,10 @@ def _maya_out(k):
     c, p, t = k.c, k.p, k.t
     d = -1
     walk_end = .45
-    u = min(k.u, walk_end * k.shot.duration)
+    u = min(k.u, walk_end * k.dur)
     hm = H("MAYA")
-    x = 2150 + hm * (I.walk(k.t - k.u + u, .8, facing=d)["travel"] - I.walk(k.t - k.u, .8, facing=d)["travel"])
+    t0 = k.t - k.u                                  # arrives clear of the truck's nose (QA: she was hidden behind it)
+    x = 1600 - hm * (I.walk(t0 + walk_end * k.dur, .8, facing=d)["travel"] - I.walk(t0 + u, .8, facing=d)["travel"])
     if p < walk_end:
         act(k, "MAYA", x, F, walking(k, d, .8, "happy", look=(-.5, -.1)), cam="chest")
     else:
@@ -284,11 +327,21 @@ def wave_hard(k):
     pose = A.merge(I.wave(t * 1.8), motion_yaw=.3, emo="happy", look=(.8, -.1))
     if lift > 0:
         pose = A2.float_over(lift * .3, 1, .9, 1.25)
-    act(k, "BEN", FLOAT_X0, F, pose)
+    air_shadow(c, FLOAT_X0, pose)
+    act(k, "BEN", FLOAT_X0, F, pose, shadow=False)
     act(k, "MAYA", 1660, F, A.merge(idle(k, -1, "smile"), look=(-.8, -.1)), cam="chest")
 
 
 FLOAT_X0, FLOAT_DIST = 820, 1.06
+
+
+def air_shadow(c, x, pose, who="BEN"):
+    """Ground shadow under a floating body: follows root_x, shrinks and fades with height."""
+    h = H(who)
+    up = max(0., -pose.get("root_y", 0.))
+    c.save(); c.push_group()
+    HC.person_shadow(c, x + pose.get("root_x", 0.) * h, F, h * .28 * (1 - .45 * min(1, up)))
+    c.pop_group_to_source(); c.paint_with_alpha(1 - .6 * min(1, up)); c.restore()
 
 
 def float_fence(k):
@@ -297,7 +350,9 @@ def float_fence(k):
     yard_props(k, crushed=ease(land))
     truck(k, TRUCK_STOP)
     kk = .075 + .925 * seg(p, 0, .95)
-    act(k, "BEN", FLOAT_X0, F, A2.float_over(kk, 1, .95, FLOAT_DIST))
+    fp = A2.float_over(kk, 1, .95, FLOAT_DIST)
+    air_shadow(c, FLOAT_X0, fp)
+    act(k, "BEN", FLOAT_X0, F, fp, shadow=False)
     lx = FLOAT_X0 + FLOAT_DIST * H("BEN")
     if p > .8:
         for j in range(8):                                                  # petals fly up
@@ -315,7 +370,7 @@ BEN_BED = FLOAT_X0 + FLOAT_DIST * 443       # ≈ 1290, in her flower bed
 def maya_fly(k):
     c, t = k.c, k.t
     yard_props(k, crushed=1.)
-    act(k, "BEN", BEN_BED, F, A.merge(A.crouch(1, "blush"), look=(.8, -.4)))
+    act(k, "BEN", BEN_BED, F, A.merge(A.crouch(1, "blush", hands={"l": (.08, -.28), "r": (.20, -.28)}), look=(.8, -.4)))
     act(k, "MAYA", 1560, F, A.merge(talk(k, -1, "shock", .4), look=(-.8, .2)), cam="chest")
 
 
@@ -371,7 +426,7 @@ def knock(k):
     q = seg(p, .3, .7)
     x = 1900 + wdx(k, "BEN", .9, d) if p > .3 else 1900
     if p > .3:
-        u = k.u - .3 * k.shot.duration
+        u = k.u - .3 * k.dur
         hb = H("BEN")
         x = 1900 + hb * (I.walk(k.t, .9, facing=d)["travel"] - I.walk(k.t - u, .9, facing=d)["travel"])
         x = max(x, 1330)
@@ -385,7 +440,7 @@ def ben_panic(k):
     c, t = k.c, k.t
     mrig = act(k, "MAYA", 1000, F, A.merge(idle(k, 1, "happy"), look=(.8, -.1), reach={"l": (.24, -.50), "r": (.30, -.52)}), cam="chest")
     plate_in_hands(c, mrig)
-    act(k, "BEN", 1330, F, A.merge(A.nervous(t, -1), look=(-.8, -.1)))
+    act(k, "BEN", 1330, F, A.merge(A.nervous(t, -1), look=(-.8, -.1), reach={"l": (-.06, -.63), "r": (0., -.635)}))
 
 
 def maya_step(k):
@@ -393,7 +448,7 @@ def maya_step(k):
     d = 1
     hm = H("MAYA")
     cross = .35
-    u0 = min(k.u, cross * k.shot.duration)
+    u0 = min(k.u, cross * k.dur)
     t0 = k.t - k.u
     x = 900 + hm * (I.walk(t0 + u0, .8, facing=d)["travel"] - I.walk(t0, .8, facing=d)["travel"])
     if p < cross:
@@ -417,10 +472,10 @@ SOFA_SINK = 46
 
 def sofa_sunk(k, who, pose, sink, x=S.SOFA_X, cam="lap"):
     c = k.c
-    rig = sit(k, SOFA, who, x, F + sink, 1, pose)
+    rig = KT.sofa_sit(k, who, x, F + sink, pose)
     if sink > 1:                                                            # carpet lip over the sunk sofa feet
-        poly(c, ((x - 330, F + sink + 4), (x - 300, F - 6), (x + 300, F - 6), (x + 330, F + sink + 4)), "bb9a80")
-        line(c, ((x - 300, F - 6), (x + 300, F - 6)), "a8876e", 5)
+        poly(c, ((x - 270, F + sink + 4), (x - 240, F - 6), (x + 240, F - 6), (x + 270, F + sink + 4)), "bb9a80")
+        line(c, ((x - 240, F - 6), (x + 240, F - 6)), "a8876e", 5)
     if who == "MAYA" and cam:
         HC.maya_camera(c, rig, rig["h"], cam, 1.)
     return rig
@@ -429,11 +484,20 @@ def sofa_sunk(k, who, pose, sink, x=S.SOFA_X, cam="lap"):
 def sofa_drop(k):
     c, p, t = k.c, k.p, k.t
     hm = H("MAYA")
-    walk_end = .38
-    if p < walk_end:
-        x = 620 + A2.gait_dx(A2.heavy_walk, k.t, k.u, hm, d=1, speed=.35)
-        act(k, "MAYA", x, F, A2.heavy_walk(k.t, 1, .35, 1.), cam="chest")
-        SOFA.draw(c, S.SOFA_X, F, PPM, 1, {})
+    walk_end, drop = .30, .38                      # QA teleport: she walks up to the seat, then the 100 G drop sits her
+    seat_x = S.SOFA_X - .30 * KT.PPM
+    if p < drop:
+        t0 = k.t - k.u
+        uu = min(k.u, walk_end * k.dur)
+        x = seat_x - hm * (A2.heavy_walk(t0 + walk_end * k.dur, d=1, speed=.35)["travel"]
+                           - A2.heavy_walk(t0 + uu, d=1, speed=.35)["travel"])
+        KT.sofa_draw(c, S.SOFA_X, F)
+        if p < walk_end:
+            act(k, "MAYA", x, F, A2.heavy_walk(k.t, 1, .35, 1.), cam="chest")
+        else:                                                               # knees give: quick squat down onto the seat
+            q = ease(seg(p, walk_end, drop))
+            act(k, "MAYA", x, F, A.merge(idle(k, 1, "shock"), root_y=.22 * q, lean=.08 * q, motion_yaw=.3,
+                                        reach={"l": (.10, -.40), "r": (.22, -.42)}), cam="chest")
     else:
         sink = SOFA_SINK * ease(seg(p, walk_end, walk_end + .12))
         sofa_sunk(k, "MAYA", A2.pinned_sit(t, 1, .6 + .4 * seg(p, .5, 1)), sink)
@@ -446,25 +510,31 @@ def sofa_drop(k):
 def maya_magnetic(k):
     c, t = k.c, k.t
     sofa_sunk(k, "MAYA", A.merge(A2.pinned_sit(t, 1, .5), look=(.2, -.8)), SOFA_SINK)
-    act(k, "BEN", 1620, F, A.merge(A.nervous(t, -1), look=(-.8, .3)))
+    act(k, "BEN", 1620, F, A.merge(A.nervous(t, -1), look=(-.8, .3), reach={"l": (-.06, -.63), "r": (0., -.635)}))
     sunk(k.c, lambda cc: cookie_plate(cc, 1450, F + 4, 1.0), 1450, F + 4, 30, 160)
 
 
 def cookies_sink(k):
-    c, p = k.c, k.p
+    """Insert: the plate of cookies presses down into the carpet (heavy_fx.sunk, carpet material): the pile parts,
+    a ring of carpet dust puffs out, the cookies go under the fibres."""
+    c, p, t = k.c, k.p, k.t
     gradient(c, 0, 0, 2400, 1350, "c7a58b", "b38f74")
     import random
     rnd = random.Random(3)
     for _ in range(900):
         oval(c, rnd.uniform(0, 2400), rnd.uniform(0, 1350), 4, 2.5, "bb9a80")
-    depth = 30 + 150 * ease(p)
+    sc = 4.2
+    ppm = PPM * sc
+    gx, gy = 1200, 820
+    depth_px = 150 * ease(seg(p, .08, .85))
 
-    def plate(cc):
-        cookie_plate(cc, 1200, 760, 4.2, 5)
-    sunk(c, plate, 1200, 760, depth, 300 * 2.2, "a88a70", "7e6450")
-    for j in range(6):                                                      # carpet fibres bent inward around it
-        a = j / 6 * math.tau
-        line(c, ((1200 + 330 * math.cos(a), 760 + 80 * math.sin(a)), (1200 + 300 * math.cos(a), 760 + 70 * math.sin(a))), "8e6f58", 6)
+    def plate(cc, x, y, s_, d_=1, st=None):
+        cookie_plate(cc, x, y - 14 * sc, sc, 5)
+    HFX.sunk(c, gx, gy, ppm, plate, depth_px / ppm, width_m=150 * sc / ppm, material="living_carpet", seed=4, cracks=.6)
+    dust(c, gx - 280, gy, seg(p, .1, .7), 260, 8, "d8c3ae", seed=3)
+    dust(c, gx + 280, gy, seg(p, .14, .74), 260, 8, "d8c3ae", seed=5)
+    if depth_px > 6:                                                        # creak lines as it goes down
+        impact_lines(c, gx, gy - 80, seg(p, .1, .3), 340, 10, "fff4e0", 7)
 
 
 def camera_lap(k):
@@ -526,7 +596,7 @@ def carry_sofa(k):
     x = 1650 + wdx(k, "BEN", .5, d, fn=A2.carry_overhead)
     rig = act(k, "BEN", x, F, A2.carry_overhead(t, d, .5, .2))
     gx, gy = A2.overhead_grip(rig)
-    sit(k, SOFA, "MAYA", gx, gy, 1, A.merge(A2.pinned_sit(t, 1, .3), emo="blush", look=(-.3, .4)))
+    KT.sofa_sit(k, "MAYA", gx, gy, A.merge(A2.pinned_sit(t, 1, .3), emo="blush", look=(-.3, .4)))
     HC.maya_camera(c, k.rigs["MAYA"], k.rigs["MAYA"]["h"], "lap", 1.)
 
 
@@ -535,27 +605,35 @@ SOFA_OFF = 200
 
 
 def set_down(k):
+    """Overhead grip → the sofa slides forward over his hands → hands carry it forward (clear of his head) → lowered
+    to the boards, hands on the near armrest. Draw order: sofa over Ben while overhead, Ben over the sofa after."""
     c, p, t = k.c, k.p, k.t
     d = -1
     h = H("BEN")
-    lower = ease(seg(p, .12, .8))
-    hold_y = F - 1.10 * h - 12
-    sofa_x = SET_X - SOFA_OFF * lower
-    sofa_g = hold_y + (F - hold_y) * lower
-    crouch = .12 * math.sin(math.pi * lower)
-    hx = sofa_x + 118 * lower                                               # sofa's near end (armrest) toward Ben
-    hy = sofa_g - 161 * lower
-    pose = A.merge(A2.carry_overhead(t, d, 0., .2), root_y=crouch, look=(-.6, .5 * lower), arms_back=lower < .45,
-                   emo="blush" if lower > .5 else "smile",
-                   reach={"l": ((hx - 10 - SET_X) / h, (hy - F) / h), "r": ((hx + 10 - SET_X) / h, (hy - 4 - F) / h)})
-    act(k, "BEN", SET_X, F, pose)
-    sit(k, SOFA, "MAYA", sofa_x, sofa_g, 1, A.merge({"emo": "happy", "look": (.4, .2)}))
-    HC.maya_camera(c, k.rigs["MAYA"], k.rigs["MAYA"]["h"], "chest", 1.)
+    a = ease(seg(p, .08, .34))                                              # slide forward overhead
+    f = ease(seg(p, .36, .56))                                              # hands move forward (still high)
+    b = ease(seg(p, .56, .88))                                              # lower to the floor
+    hx = SET_X - 20 - .28 * h * f
+    hy = F - 1.10 * h + .82 * h * b
+    grip = 126 * b                                                          # grip slides from underside to armrest
+    sofa_x = hx - SOFA_OFF * a
+    sofa_g = hy + grip
+    over = f < .5
+    crouch = .14 * b
+    pose = A.merge(A2.carry_overhead(t, d, 0., .2), root_y=crouch, look=(-.6, .5 * b), arms_back=over,
+                   emo="blush" if b > .5 else "smile",
+                   reach={"l": ((hx - 14 - SET_X) / h, (hy - F) / h), "r": ((hx + 14 - SET_X) / h, (hy - 4 - F) / h)})
+
+    def sofa_and_maya():
+        KT.sofa_sit(k, "MAYA", sofa_x, sofa_g, A.merge({"emo": "happy", "look": (.4, .2)}))
+        HC.maya_camera(c, k.rigs["MAYA"], k.rigs["MAYA"]["h"], "chest", 1.)
+    pose["arms_back"] = False                                               # QA: hands must stay visible on the frame
+    sofa_and_maya(); act(k, "BEN", SET_X, F, pose)                          # head stays below the sofa base (hy < head top)
 
 
 def same_time(k):
     c, t = k.c, k.t
-    rig = sit(k, SOFA, "MAYA", SET_X - SOFA_OFF, F, 1, {"emo": "happy", "look": (.6, -.2)})
+    rig = KT.sofa_sit(k, "MAYA", SET_X - 20 - .28 * H("BEN") - SOFA_OFF, F, {"emo": "happy", "look": (.6, -.2)})
     HC.maya_camera(c, rig, rig["h"], "chest", 1.)
     act(k, "BEN", SET_X, F, A.merge(idle(k, -1, "blush"), look=(-.8, .2)))
 

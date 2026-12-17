@@ -1,8 +1,86 @@
-"""Sound data for filmkit audio. Recordings: sfx_library/<film>/<category>/*.wav|mp3 (real-sfx skill, CC0)."""
-CUES = {            # action: [(category, fraction of shot, [seconds]), ...]
-    "hero_wakes": [("whoosh", .1, .6)],
+"""Sound data for filmkit audio. Recordings: sfx_library/hidden (CC0, real-sfx skill) — reused for this film
+(film.toml [audio] sfx_dir). CUES: action → [(category, fraction of shot, [seconds])]."""
+CUES = {
+    # c01 hook
+    "apple_drop": [("stomp", .24, .6), ("metalcrash", .25, .5)],
+    "dial_push": [("drone", .0, 2.5)],
+    "padlocks_night": [("keys", .2, .6), ("keys", .45, .6), ("boltsnap", .82, .4)],
+    "dial_cracked_ff": [("glassbreak", .4, .8), ("heartbeat", .0, 1.5)],
+    "apple_premise": [("plate", .4, .4)],
+    "dad_stairs_ff": [("drone", .0, 2.5)],
+    "recorder_ff": [("drone", .0, 2.0)],
+    "house_glow_ff": [("whoosh", .3, 1.2)],
+    "dial_1000_ff": [("heartbeat", .0, 1.5), ("shimmer", .6, 1.0)],
+    # c02
+    "milk_pour": [("metalcrash", .4, .5)],
+    "plastic_snap": [("boltsnap", .55, .3), ("stomp", .61, .4)],
+    "shower_door": [("rain", .0, 2.5)],
+    "rosie_ties": [("pop", .55, .3)],
+    "shelf_jump": [("whoosh", .2, .5)],
+    "land_crack": [("stomp", .08, .6), ("glassbreak", .1, .5)],
+    "omar9_flat": [("stomp", .44, .6)],
+    "cal_ins": [("paper", .2, .6)],
+    # c03
+    "door_out": [("door", .05, .6)],
+    "ben_bounce": [("bounce", .3, .4)],
+    "dodge_wide": [("whoosh", .4, .5)],
+    "gym_hop": [("whoosh", .2, .8), ("glassbreak", .55, .4)],
+    "roof_land": [("stomp", .7, .4)],
+    "coach_shout": [("whistle", .05, .6)],
+    "truck_arrives": [("engine", .0, 2.0)],
+    "maya_out": [("camera", .72, .4)],
+    "wave_hard": [("whoosh", .65, .8)],
+    "float_fence": [("whoosh", .1, 1.0), ("stomp", .8, .4)],
+    "knock": [("doorknock", .05, .8)],
+    "maya_step": [("stomp", .45, .4)],
+    "sofa_drop": [("stomp", .4, .6)],
+    "cookies_sink": [("stomp", .1, .5)],
+    "set_down": [("stomp", .85, .3)],
+    # c04 / c05
+    "knob_turn": [("keys", .15, .5)],
+    "knob_snap": [("boltsnap", .38, .4)],
+    "needle_climb": [("heartbeat", .0, 2.0)],
+    "car_sunk": [("metalcrash", .05, .6)],
+    "keys_open": [("keys", .1, .6), ("boltsnap", .38, .3), ("boltsnap", .55, .3), ("boltsnap", .72, .3)],
+    "basement_reveal": [("drone", .0, 3.0)],
+    "posts_bend": [("metalcrash", .3, .8)],
+    "maya_porch_cracks": [("glassbreak", .1, .5), ("stomp", .4, .4)],
+    "shop_tv": [("studio", .0, 1.5)],
+    "voss_van": [("engine", .0, 1.5), ("cardoor", .38, .5)],
+    # c06
+    "dad_leaves": [("door", .7, .6)],
+    "planes_bend": [("engine", .1, 2.0)],
+    "robot_folds": [("metalcrash", .5, .7), ("stomp", .7, .5)],
+    "team_pinned": [("stomp", .45, .4), ("stomp", .5, .4), ("crowdgasp", .5, 1.0)],
+    "tv_live": [("studio", .0, 1.5)],
+    # c07
+    "porch_cement": [("stomp", .2, .5), ("stomp", .6, .5)],
+    "voss_stop": [("siren", .0, 1.5)],
+    "maya_rec": [("camera", .1, .4)],
+    "fridge_squash": [("metalcrash", .15, 1.0)],
+    "stairs_creak": [("metalcrash", .3, .8)],
+    "dad_holds": [("stomp", .55, .5)],
+    "recorder_play": [("keys", .1, .3)],
+    "storm_memory": [("thunder", .1, 1.5), ("wind", .0, 3.0)],
+    "lever_reveal": [("shimmer", .45, .8)],
+    "rosie_hands": [("stomp", .1, .4)],
+    "dial_1000": [("heartbeat", .0, 1.5), ("glassbreak", .5, .6)],
+    "lever_down": [("metalcrash", .15, .8)],
+    "spring_back": [("whoosh", .1, 1.0), ("pop", .4, .4), ("crowdcheer", .45, 2.0)],
+    # c08
+    "apple_bounce": [("bounce", .26, .3), ("bounce", .45, .3)],
+    "omar_in": [("door", .0, .5)],
+    "rosie_hair_up": [("pop", .05, .3)],
+    "we_did": [("paper", .15, 1.0)],
 }
-BED = {             # stage: (ambience category, ...)
-    "room": ("roomtone",),          # roomtone is synthesised, needs no file
+BED = {
+    "street_morning": ("street",), "street_day": ("street",), "street_day5": ("street",), "street_dusk": ("street",),
+    "street_night": ("wind",), "street_calm": ("street",), "city": ("street",), "motel_out": ("street",),
+    "sidewalk": ("street",), "yard": ("street",), "driveway": ("street",), "yard_night": ("wind",),
+    "gym": ("schoolyard",), "gym_roof": ("schoolyard",), "cafeteria": ("cafeteria",),
+    "basement": ("roomtone",), "kitchen": ("roomtone",), "kitchen_night": ("roomtone",), "kitchen_crush": ("roomtone",),
+    "living": ("roomtone",), "stairs": ("roomtone",), "hallway": ("roomtone",), "hallway_night": ("roomtone",),
+    "upstairs": ("roomtone",), "omars": ("roomtone",), "motel": ("roomtone",), "bedroom_night": ("roomtone",),
+    "porch": ("street",), "porch_night": ("wind",),
 }
 BED_FILE = {}

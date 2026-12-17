@@ -25,6 +25,7 @@ class Ctx:
     def __init__(self, c, shot, u, t, rigs, cuts=None):
         self.c, self.shot, self.u, self.t, self.rigs = c, shot, u, t, rigs
         self.p = u / max(shot.duration, 1e-3)
+        self.dur = shot.duration                     # always the span p runs over (line span when u/p follow the line)
         self.a = shot.action
         if cuts is None:
             from filmkit.core import registry
@@ -34,6 +35,7 @@ class Ctx:
             self.lp = self.lu * FPS / (cuts[-1].stop - cuts[0].start)
             if len(cuts) > 1 and all(cut.action == self.a for cut in cuts):
                 self.u, self.p = self.lu, self.lp
+                self.dur = (cuts[-1].stop - cuts[0].start) / FPS
         else:
             self.lu, self.lp = u, self.p
 
@@ -61,7 +63,7 @@ def mouth_of(k, who):
 
 def finish(k, who, pose):
     p = dict(pose)
-    p["blink"] = max(p.get("blink", 0), E.blink_track(k.t, len(who) * 7))
+    p["blink"] = p.get("blink", 0) if p.pop("noblink", False) else max(p.get("blink", 0), E.blink_track(k.t, len(who) * 7))
     m = mouth_of(k, who)
     if m is not None:
         p["mouth"] = m
@@ -147,6 +149,37 @@ def sit(k, asset, who, x, ground, d=1, pose=None, scale=1., key=None, state=None
     rig["h"] = H(who, scale)
     k.rigs[key or who] = rig
     return rig
+
+
+class sofa:                                   # ghost: same geometry as assetlib sofa, draws nothing (sitter only)
+    meta = SOFA.meta
+
+    @staticmethod
+    def draw(*a, **kw):
+        pass
+
+
+SOFA_W = 1.78                                 # loveseat: assetlib sofa 3/4 view squeezed to two seats (2.22 m → 1.78 m)
+SOFA_SX = SOFA_W / 2.22
+
+
+def sofa_draw(c, x, ground, who="MAYA", scale=1.):
+    """Two-seat sofa, 3/4 view, centre at (x, ground); seat height fitted to `who` like sit_on. Registers the seat."""
+    s = PPM * scale
+    h = HEIGHT[who] / PPM
+    seat = IT.seat_height_for(who, h)
+    c.save(); c.translate(x, ground); c.scale(SOFA_SX, 1)
+    IT._fit_supports(c, SOFA, s, 1, {"view": "3/4"}, SOFA.meta["seat_line"], seat)
+    c.restore()
+    MQ.seat(c, x - .8 * s, x + .8 * s, ground - seat * s, "sofa2")
+    return seat
+
+
+def sofa_sit(k, who, x, ground, pose=None, scale=1., seat_dx=-.30, key=None, draw_sofa=True, d=1):
+    """Sofa (two seats) + `who` sitting on its left seat (seat_dx m from the centre), profile facing d."""
+    if draw_sofa:
+        sofa_draw(k.c, x, ground, who, scale)
+    return sit(k, sofa, who, x + seat_dx * PPM * scale, ground, d, pose, scale, key)
 
 
 def extra(k, name, col, x, floor, pose, scale=1., hair=None, hair_col="3a2a22", head=None, h=440, pants="2b2b41"):
