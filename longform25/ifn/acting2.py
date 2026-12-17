@@ -18,6 +18,7 @@ landing offset to use as the next shot's floor point.
     hop(k, d, height, dist, land_h)    a tiny preload, a hop that travels and rises (to a roof: land_h)
     float_over(k, d, height, dist)     slow floating arc over a fence, windmilling arms, lands in a crouch
     crawl(t, d, speed, slope, strain)  hands and knees, hands and knees stepping (travel/stance), slope for stairs
+    stair_crawl_down(n, d, run, rise)  head first DOWN a flight on hands and knees, one tread at a time (tread-locked)
     prone(k, d)                        drops flat on the floor, face down (0 standing → 1 flat)
     strain_hold_up(t, d, height)       pushing something up with both hands over the head (stairs, a lever above)
     back_brace(t, d, bend, strain)     bent forward under a load, back + shoulders pressing up, hands on the knees
@@ -236,6 +237,50 @@ def crawl(t, d=1, speed=.5, slope=0., strain=0.):
     if speed <= 0:
         p["travel"], p["stance"] = 0., ["l", "r"]
     return p
+
+
+def stair_crawl_down(n, d=1, run=.11, rise=.14, strain=1., t=0., lead=2, alpha=.6):
+    """Crawling DOWN a flight head first on hands and knees (heavy, one tread at a time), facing down the flight (d).
+    n = treads descended (float; drive it with time, e.g. n = u / seconds_per_tread). Per tread: near hand, far hand
+    step one tread down, the hips slide down one tread, then near knee, far knee. Hands are `lead` treads below the
+    knees (on the LOWER tread), knees on the UPPER tread, toes on the tread above the knees; every contact sits on a
+    tread top (tread-locked, lifted only while it moves). run/rise = tread size (fraction of Hs); alpha = torso angle
+    below horizontal (head down the flight).
+    Floor point to draw at (tread j's top runs x_top+d*run*j .. +d*run*(j+1), top y_top+rise*j):
+        b = p["body_n"];  x = x_top + d*run_px*(b + .5);  y = y_top + rise_px*b
+    p["_contacts"] = {side: (hand tread, knee tread)} for checks."""
+    s = clamp(strain)
+    i = math.floor(n)
+    q = n - i
+    near, far = ("r", "l") if d > 0 else ("l", "r")
+    hand_j = {near: i + ease(seg_(q, .0, .22)), far: i + ease(seg_(q, .18, .4))}
+    knee_j = {near: i + ease(seg_(q, .58, .78)), far: i + ease(seg_(q, .76, .96))}
+    b = i + ease(seg_(q, .3, .72))                            # hips slide down one tread between hand and knee steps
+
+    def at(j, f=.5):
+        """offset of tread j (fractional = moving between two treads) from the floor point, lifted mid-move."""
+        jj = math.floor(j); fr = j - jj
+        hop = .045 * math.sin(math.pi * fr)
+        return d * run * (j + f - .5 - b), rise * (jj - b) + rise * ease(fr) - hop
+    sh = .006 * s * math.sin(TAU * 7 * t)                     # strain tremble
+    p = {"motion_yaw": d * 1.45, "root_y": .17 + .01 * s, "lean": d * (math.pi / 2 + alpha) + sh,
+         "emo": "scared" if s < .5 else "angry", "mouth": .15 + .2 * s * abs(math.sin(TAU * .8 * t)),
+         "look": (.8 * d, .6), "shrug": .012 * s, "elbow": {"l": -d, "r": -d},
+         "travel": run * b, "stance": [], "ankles": {}, "reach": {}, "body_n": b, "_contacts": {}}
+    for lab in ("l", "r"):
+        side = .012 if lab == near else -.012
+        hx, hy = at(hand_j[lab] + lead, .45 if lab == near else .6)
+        p["reach"][lab] = (hx + d * side, hy - .012)
+        kx, ky = at(knee_j[lab], .5)
+        p["ankles"][lab] = (kx - d * .075 + d * side, ky - rise - .012)   # toes on the tread above the knee
+        if knee_j[lab] == math.floor(knee_j[lab]):
+            p["stance"].append(lab)
+        p["_contacts"][lab] = (hand_j[lab] + lead, knee_j[lab])
+    return p
+
+
+def seg_(q, a, b):
+    return clamp((q - a) / (b - a))
 
 
 def prone(k=1., d=1):

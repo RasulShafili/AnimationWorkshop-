@@ -28,7 +28,7 @@ SEV = {"WALK_IN_PLACE": 1, "RUBBER_ARM": 1, "FACE_COVER": 1, "SEAT_MISSING": 1, 
        "SLIDE_NO_STEPS": 2, "BUBBLE_FLIP": 3, "LOOKALIKE": 3,
        # added 2026-12-17 from research/owner_errors/REGISTRY.md (OE ids in the comments of each check)
        "ELBOW": 1, "DOUBLE_DRAW": 1, "ARM_DIR": 2, "DEPTH_SCALE": 2, "EYELINE": 3, "SEAT_TORSO": 2,
-       "HEAD_DETACH": 1, "WORLD_LOCK": 1}
+       "HEAD_DETACH": 1, "WORLD_LOCK": 1, "BUBBLE_OVER_HEAD": 2}
 EXTRAS = {"CROWD", "X", "EXTRA"}
 
 
@@ -110,7 +110,29 @@ def _bubble(c, text, shown, x, y, tail_to, *a, **kw):
     if _rec is not None:
         bx, _ = c.user_to_device(x, y)
         tx, ty = c.user_to_device(*tail_to)
-        _rec["bubbles"].append(dict(x=bx, tail=(tx, ty), side=1 if bx >= tx else -1, order=_tick()))
+        box = None
+        try:
+            import cairo
+            import ifnlib as I
+            size = a[1] if len(a) > 1 else kw.get("size", 34)
+            maxw = a[2] if len(a) > 2 else kw.get("maxw", 520)
+            c.save()
+            c.select_font_face(I.FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+            lines, cur = [], []
+            for w_ in text.split():
+                if cur and c.text_extents(" ".join(cur + [w_])).x_advance > maxw:
+                    lines.append(cur); cur = [w_]
+                else:
+                    cur.append(w_)
+            lines.append(cur)
+            bw = max(c.text_extents(" ".join(l)).x_advance for l in lines) + size * 1.3
+            bh = size * 1.22 * len(lines) + size * .75
+            c.restore()
+            (x0, y0), (x1, y1) = c.user_to_device(x - bw / 2, y - bh / 2), c.user_to_device(x + bw / 2, y + bh / 2)
+            box = (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
+        except Exception:
+            box = None
+        _rec["bubbles"].append(dict(x=bx, tail=(tx, ty), side=1 if bx >= tx else -1, order=_tick(), box=box))
     return _orig["bubble"](c, text, shown, x, y, tail_to, *a, **kw)
 
 
@@ -718,6 +740,24 @@ def analyse(records, shots, cfg=None, stride=2, fps=30):
             if a["side"] != b["side"]:
                 H.add(sid, "BUBBLE_FLIP", shot.line.get("who") or "?", f1, abs(a["tail"][0] - b["tail"][0]),
                       "bubble side flips inside the shot")
+        # BUBBLE_OVER_HEAD: the speech bubble box over another character's head circle (owner round 4, heavyhouse)
+        worst = None
+        who = shot.line.get("who")
+        for r in recs:
+            for bub in r["bubbles"][:1]:
+                if not bub.get("box"):
+                    continue
+                x0, y0, x1, y1 = bub["box"]
+                for ch in r["chars"]:
+                    if ch["name"] == who or ch["name"] in EXTRAS or ch.get("layer"):
+                        continue
+                    hx, hy, R = ch["head"]
+                    d = math.hypot(min(max(hx, x0), x1) - hx, min(max(hy, y0), y1) - hy)
+                    if d < 1.15 * R and (worst is None or d / R < worst[2]):
+                        worst = (r["frame"], ch["name"], d / R)
+        if worst:
+            H.add(sid, "BUBBLE_OVER_HEAD", worst[1], worst[0], round(worst[2], 2),
+                  f"speech bubble box within {worst[2]:.2f} R of {worst[1]}'s head")
         # EDGE_CUT at shot end
         last = [r for r in recs if valid(r)]
         if last:

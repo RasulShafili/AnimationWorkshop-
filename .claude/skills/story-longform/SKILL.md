@@ -35,6 +35,7 @@ We copy the CRAFT, never their characters, names, plots, titles or the yellow he
   Hands = small glossy black balls. Navy tube trousers (#2b2b41). Chunky white sneakers with a sole line.
 - Who-is-who = hoodie colour + ONE hair/hat silhouette (bun, bear-ear buns, curly ring, braids, beanie, cap, long).
   **Hero: one saturated hoodie colour nobody else wears, same in every film** (IFNation = yellow, bald) — ours must differ.
+- Cast ages (owner house cast): Ben/Omar/Maya 17, Rosie 14 — do NOT use the 10–13 hero age for scripts.
 - Ageing: head stays the same size, the body grows (baby .25 of adult height, toddler .35, 7–9 y .55, 12 y .7);
   outfit colour stays (onesie → hoodie).
 - Sitting (front view): upper body drops .127 H, thighs become knee ellipses in front of the hem, hands in the lap

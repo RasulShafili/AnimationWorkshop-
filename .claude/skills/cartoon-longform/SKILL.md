@@ -638,7 +638,8 @@ DOUBLE_DRAW (a lead drawn twice in one frame, cross-fade layers skipped), DEPTH_
 person < .85× the scale of one behind), EYELINE (the speaker faces away from every lead in shot), SEAT_TORSO (sitter's head
 top outside .62–.95 Hs above the floor: shrunk / as tall as standing), HEAD_DETACH (head–collar distance > .04 Hs off the
 shot median), WORLD_LOCK (props with `{"static": True}` in cfg PROPS or `M.prop(..., static=True)` move > 3 px in the
-world). Tests: `python3 longform25/ifn/test_motionqa.py`. `--dump rec.pkl` keeps the records; `--load rec.pkl` re-analyses
+world), BUBBLE_OVER_HEAD (S2, speech-bubble box within 1.15 R of a non-speaker's head; filmkit bubble_avoid places the
+bubble off every drawn head incl. extras, margin 1.3 R). Tests: `python3 longform25/ifn/test_motionqa.py`. `--dump rec.pkl` keeps the records; `--load rec.pkl` re-analyses
 in ~1 s (retune THRESH without rendering). Every new owner error gets a REGISTRY row; numeric ones become a check + test.
 Per-film config `<film>/motionqa_cfg.py` (optional, read only by the runner): `LEADS`, `HERO_COL`, `PROPS {"module.func": {"wear":
 True}}` (ink box of each call = the prop), `SEATS {"module.func": spans_fn}` for seats painted by shot code, `STATIC_SEATS

@@ -138,3 +138,22 @@ Loop chain: Q2 closes as the sinking street opens · Q1 closes as Voss opens · 
   waivers POP+EDGE_CUT maya_rec = door entry / OTS foreground) → qa 0 hits → strips of the severe shots looked at
   full size → audio → assemble out/final.mp4 (9:29, -14.2 LUFS) → Short (43 s, 1080x1920).
   NEXT: owner watches final.mp4 + Short → thumbnail/package (not published).
+
+## Fix round 4 (2026-12-17, job research/job_heavy_fix4.txt) — checklist
+- [x] 1 (A2.stair_crawl_down: head first, hands `lead`=2 treads below on the LOWER tread, knees on the upper, toes one
+  tread up, tread-locked contacts, 1 s/tread; test sheet ifn/test_out/acting2_stairs.jpg; shots_c07.crawl_down snaps
+  each contact onto its sagging tread top) c07_n7_01 real crawl   - [x] 2 (flight_over(spare=Dad rig): even-odd hole
+  round Dad's head in the redrawn stringer band, also in ben_crawls_down) c07_n5_01 Dad head visible
+- [x] 3 (filmkit core._bubble_clear rewritten: candidates other side / straight above the speaker / pushed, head margin
+  1.3 R, score = heads covered ×100 + sitting right above another head ×8 + tail length; c06_b1_01 unpinned; motionqa
+  BUBBLE_OVER_HEAD S2 from the recorded bubble box) c07_r1_01 → right above Rosie, c06_b1_01 → left of Ben
+- [x] 4 (hh_cast rosie_buns "tall": round puffs rooted inside the head under the cap, spring st) c08_n4
+- [x] 5 (maya_on_step: ankles near (-.25, 0) / far (-.07, -.085) = far knee a step higher; root_y +.035) c03_n11_02/y3_01
+- [x] 6 (dial_950 counter reaches 0950 by 20 % of c07_g3_01 → ~3.7 s readable) dial 950
+- [x] GATE (16:00): render (32 shots changed, most = new bubble spots) → qa full film 0 hits (after: _bubble_ref also
+  counts heads of extras drawn with draw_char → c07_v2 bubble off the WORKER; waivers FLOATING ben_crawls_down = toes on the
+  tread above, BUBBLE_FLIP ben_confess = clamped box centre, no visible flip; flight_over spare only during Dad's walk-in,
+  braced shots keep the head under the stringer as in round 3) → strips of changed shots (subagent: no defects; c07_n5_01 +
+  c07_n7_01 checked full size by Claude) → assemble out/final.mp4 (9:29, -14.2 LUFS, TP -1.2) → Short (43 s, 1080x1920).
+  Left as is (not in the list): c06_b1_01 Mom cut by the right edge (camera framing); Maya's bent-leg shoe a little above the step.
+  NEXT: owner watches final.mp4 + Short → thumbnail/package (not published).

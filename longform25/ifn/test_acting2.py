@@ -87,9 +87,44 @@ def sheet():
     return worst
 
 
+def stairs_sheet(phases=(0., .2, .45, .7, .9, 1.)):
+    """stair_crawl_down on a drawn flight (run 48 / rise 61 px at H 443, like heavyhouse): every hand/knee on a tread."""
+    Hs, run, rise = 443, 48, 61
+    cw, rh = 560, 600
+    sf = I.surf(cw * len(phases), rh * 2)
+    c = cairo.Context(sf)
+    c.set_source_rgb(.95, .94, .91); c.paint()
+    bad, worst = [], 0
+    for row, d in enumerate((1, -1)):
+        for j, n in enumerate(phases):
+            x_top = j * cw + (120 if d > 0 else cw - 120)
+            y_top = row * rh + 260
+            c.set_source_rgb(.85, .62, .35)
+            for i in range(-3, 8):                                   # tread i: nosing (x_top+d*i*run, y_top+i*rise)
+                nx, ny = x_top + d * i * run, y_top + i * rise
+                c.rectangle(min(nx, nx + d * run), ny - 8, run, 8); c.fill()
+                c.rectangle(nx + d * run - (2 if d > 0 else 0), ny, 2, rise); c.fill()
+            p = A2.stair_crawl_down(n, d, run / Hs, rise / Hs, 1., n * .9)
+            b = p["body_n"]
+            rig = I.draw_char(c, CH, x_top + d * run * (b + .5), y_top + rise * b - 8, Hs, p, .24)
+            worst = max(worst, max(rig_arm_lengths(rig)) / Hs)
+            for lab, (hj, kj) in p["_contacts"].items():
+                for jj, what in ((hj, "hand"), (kj, "knee")):
+                    if jj == int(jj):
+                        hx, hy = rig["hands"][lab] if what == "hand" else (None, None)
+                        if what == "hand" and abs(hy - (y_top + jj * rise - 8)) > 14:
+                            bad.append(f"stair_crawl_down d={d} n={n}: {lab} hand {hy - (y_top + jj * rise - 8):+.0f} px off tread {jj}")
+            c.set_source_rgb(.2, .2, .25); c.set_font_size(15); c.move_to(j * cw + 10, row * rh + 20)
+            c.show_text(f"stair_crawl_down d={d:+d} n={n:.2f}")
+    I.to_pil(sf).convert("RGB").resize((1600, round(1600 * rh * 2 / (cw * len(phases))))).save(OUT / "acting2_stairs.jpg", quality=88)
+    return bad, worst
+
+
 if __name__ == "__main__":
     bad = check()
     worst = sheet()
+    sb, sw = stairs_sheet()
+    bad += sb; worst = max(worst, sw)
     if worst > .45:
         bad.append(f"rubber arm: collar→hand {worst:.2f} Hs")
     print("\n".join(bad) or "acting2 checks OK", f"(max collar→hand {worst:.2f} Hs)")

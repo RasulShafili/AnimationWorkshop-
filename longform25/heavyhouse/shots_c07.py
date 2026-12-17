@@ -43,7 +43,7 @@ def dial_990(k):
 def dial_950(k):
     """Readable beat: the cracked dial reads 0950 (cutaway while Grandpa's voice plays)."""
     p = k.p
-    base = 940 + 10 * ease(seg(p, .05, .5))
+    base = 940 + 10 * ease(seg(p, .02, .2))                 # 0950 on the counter from 20 % on (readable ~3.7 s)
     SC.dial_close(k, SC.dial_state(base + 2 * math.sin(k.t * 13), 1., crack=.7 + .05 * ease(p), knob="broken",
                                    wobble=2 * math.sin(k.t * 17), counter="%04d" % round(base)), night=True)
 
@@ -282,8 +282,10 @@ def under_y(x, fold):
     return F if x > pts[-1][0] else pts[0][1]
 
 
-def flight_over(c, fold):
-    """Redraw the flight's stringer band (treads + near stringer) OVER whoever stands under the stairs."""
+def flight_over(c, fold, spare=None):
+    """Redraw the flight's stringer band (treads + near stringer) OVER whoever stands under the stairs.
+    spare = a rig whose head stays visible: the band gets a hole round the head (+ hair), so the person under the
+    flight never looks headless (owner round 4: Dad headless for 0.7 s while ducking in)."""
     top = [stair_xy(i / 40, fold, 40, -70) for i in range(41)]
     bot = [stair_xy(i / 40, fold, -64, 124) for i in range(41)]
     c.save()
@@ -291,7 +293,13 @@ def flight_over(c, fold):
     c.new_path(); c.move_to(*top[0])
     for q in top[1:] + bot[::-1]:
         c.line_to(*q)
-    c.close_path(); c.clip()
+    c.close_path()
+    if spare and spare.get("head"):
+        hx, hy, r = spare["head"]
+        c.new_sub_path(); c.arc(hx, hy - .08 * r, 1.16 * r, 0, 2 * math.pi)
+        c.set_fill_rule(1)                                                  # even-odd: the head circle is a hole
+    c.clip()
+    c.set_fill_rule(0)
     SC.BROOM._stairs(c, fold)
     c.restore()
 
@@ -420,7 +428,7 @@ def holding(k, ff=False, talker=None, walk_in=False):
     else:
         dad_brace(k, DADX, talking=(talker == "DAD"), fold=fold)
     under_shade(c, fold)
-    flight_over(c, fold)
+    flight_over(c, fold, spare=k.rigs.get("DAD") if walk_in and k.u < .42 * k.dur + .45 else None)
     ben_clinging(k, fold, "scared", talking=(talker == "BEN"))
     ux = DADX - 70
     uy = under_y(ux, fold)
@@ -480,17 +488,55 @@ def climb_down(k, x0, fold, period=STEP_P, emo="scared"):
     return act(k, "BEN", x, y, pose)
 
 
+CRAWL_P = 1.0                                 # s per tread: heavy, slow head-first crawl (900 G)
+CRAWL_J0 = 3.6                                # tread Ben's knees start on (upper flight, well above Dad under it)
+
+
+def tread_top(j, fold):
+    """(x_left, x_right, top_y) of tread j (assetlib basement_room: tread j runs P(j/N)..P((j+1)/N) at P(j/N).y)."""
+    n = SC.BROOM.N_STEPS
+    x0, y0 = stair_xy(j / n, fold)
+    x1, _ = stair_xy((j + 1) / n, fold)
+    return x0, x1, y0 - 18
+
+
+def crawl_down(k, j0, fold, period=CRAWL_P, emo="scared"):
+    """Ben crawls DOWN the flight head first on hands and knees (A2.stair_crawl_down): hands on the lower tread,
+    knees on the upper one, one tread at a time; every contact is set on its own (sagging) tread top."""
+    hb = H("BEN")
+    n_st = SC.BROOM.N_STEPS
+    run = (SC.BROOM.SX1 - SC.BROOM.SX0) / n_st
+    rise = (SC.BROOM.SY1 - SC.BROOM.SY0) / n_st
+    p = A2.stair_crawl_down(k.u / period, 1, run / hb, rise / hb, 1., k.t)
+    p["emo"] = emo
+    b = j0 + p["body_n"]
+    jb = math.floor(b)
+    xa, xb_, ya = tread_top(jb, fold)
+    _, _, yb = tread_top(jb + 1, fold)
+    x = xa + run * (b - jb + .5)
+    y = ya + (yb - ya) * (b - jb)
+    for key, pts in (("reach", p["reach"]), ("ankles", p["ankles"])):
+        for lab, (dx, dy) in list(pts.items()):
+            wx = x + dx * hb                                         # snap the contact onto its real tread top
+            jj = (wx - SC.BROOM.SX0) / run
+            _, _, ty = tread_top(math.floor(jj), fold)
+            ideal = y + (math.floor(jj) - b) * rise                 # the uniform-stair top the pose assumed
+            pts[lab] = (dx, dy + (ty - ideal) / hb)
+    for drop in ("body_n", "_contacts"):
+        p.pop(drop, None)
+    return act(k, "BEN", x, y, p)
+
+
 def ben_crawls_down(k):
-    """Ben climbs down the treads backwards, hands + feet on the tread line, drawn on top of the flight;
+    """Ben crawls down the treads head first (hands below, knees above), drawn on top of the flight;
     Dad stays braced under it, the stringer between them."""
     c, t = k.c, k.t
     fold = FOLD_HELD + .006 * math.sin(t * 9)
-    x0, _ = SC.stair_at(BEN_T, fold)
     basement_roar(k, 960, fold)
     dad_brace(k, DADX, fold=fold)
     under_shade(c, fold)
     flight_over(c, fold)
-    climb_down(k, x0, fold)
+    crawl_down(k, CRAWL_J0, fold)
 
 
 def recorder_ins(k):

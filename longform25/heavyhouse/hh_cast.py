@@ -84,14 +84,16 @@ def rosie_buns(c, yaw, kind):
             c.restore()
     elif kind == "tall" or (isinstance(kind, tuple) and kind[0] == "tall"):   # c08: buns stand UP on their own, springy
         st = kind[1] if isinstance(kind, tuple) else 1.
-        for sd in (-1, 1):
-            hgt = .46 * st
-            cy = -.92 - hgt
-            c.save(); c.translate(sd * .55 + s, -.90); c.rotate(sd * (.18 + .06 * (1 - st)))
-            I.ell(c, 0, cy + .90, .27 * (1.15 - .15 * st), hgt); I.fill_line(c, col, .03, edge)
-            line(c, ((-.10, cy + .90 - hgt * .5), (.08, cy + .90 - hgt * .75)), "6a4234", .025)
-            line(c, ((-.12, cy + .90 + hgt * .1), (.1, cy + .90 - hgt * .15)), "6a4234", .022)
+        for sd in (-1, 1):                              # rooted IN the head (base inside the circle): no gap (round 4)
+            hgt = .25 + .25 * st                         # half-length; st springs ~.65..1.35
+            wid = .38 * (1.15 - .15 * st)
+            c.save(); c.translate(sd * .50 + s, -.66); c.rotate(sd * (.20 + .06 * (1 - st)))
+            I.ell(c, 0, .06 - hgt, wid, hgt); I.fill_line(c, col, .03, edge)
+            line(c, ((-.10, .06 - hgt * 1.3), (.08, .06 - hgt * 1.55)), "6a4234", .025)
+            line(c, ((-.12, .06 - hgt * .75), (.1, .06 - hgt * .95)), "6a4234", .022)
             c.restore()
+        c.new_path(); c.arc(0, 0, 1.0, math.pi * 1.1, math.pi * 1.9); c.arc_negative(0, .05, .9, math.pi * 1.85, math.pi * 1.15)
+        c.close_path(); I.fill_line(c, col, .03, edge)    # cap over the bun roots
 
 
 def maya_hair(c, yaw):

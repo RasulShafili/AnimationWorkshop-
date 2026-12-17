@@ -238,40 +238,45 @@ def _bubble_clear(c, text, px, py, prad, side, pinned, others, W, H):
     bw, bh = _bubble_box(c, text)
     pad = 18
 
-    def hits(bx, by, extra=()):
-        x0, x1, y0, y1 = bx - bw / 2 - pad, bx + bw / 2 + pad, by - bh / 2 - pad, by + bh / 2 + pad
-        n = 0
-        for hx, hy, r in list(others) + list(extra):
-            nx, ny = I.clamp(hx, x0, x1), I.clamp(hy, y0, y1)
-            if (nx - hx) ** 2 + (ny - hy) ** 2 < (r * 1.15) ** 2:
-                n += 1
-        return n
-
     me = [(px, py, prad)]
     top_lim = 100 if bh < 160 else bh / 2 + 20
+    M = 1.3                                             # head circle + hair / buns margin (owner round 4)
+
+    def over(bx, by, heads):
+        """heads whose circle (×M, +pad) the bubble box touches."""
+        x0, x1, y0, y1 = bx - bw / 2 - pad, bx + bw / 2 + pad, by - bh / 2 - pad, by + bh / 2 + pad
+        return sum(1 for hx, hy, r in heads
+                   if (I.clamp(hx, x0, x1) - hx) ** 2 + (I.clamp(hy, y0, y1) - hy) ** 2 < (r * M) ** 2)
 
     def place(sd, push=0.):
+        if sd == 0:                                     # straight above the speaker's own head
+            bx = I.clamp(px, 310, W - 310)
+            by = I.clamp(py - prad * M - bh / 2 - pad, top_lim, H - 110)
+            return bx, by
         bx = I.clamp(px + sd * (prad + 315 + push), 310, W - 310)
         by = I.clamp(py - 200, top_lim, H - 110)
-        if hits(bx, by, me):
+        if over(bx, by, list(others) + me):
             # lift above the covered heads (and the speaker's own head)
-            tops = [hy - r * 1.15 for hx, hy, r in list(others) + me
-                    if bx - bw / 2 - pad < hx + r and hx - r < bx + bw / 2 + pad]
+            tops = [hy - r * M for hx, hy, r in list(others) + me
+                    if bx - bw / 2 - pad < hx + r * M and hx - r * M < bx + bw / 2 + pad]
             if tops:
                 by = I.clamp(min(by, min(tops) - bh / 2 - pad), top_lim, H - 110)
         return bx, by
 
-    def cols(bx):                                       # other heads under / over the bubble's column
-        return sum(1 for hx, hy, r in others if abs(hx - bx) < bw / 2 + r)
+    def above_other(bx, by):                            # bubble sitting right above someone else's head
+        return sum(1 for hx, hy, r in others
+                   if abs(hx - bx) < bw / 2 + r * .6 and by < hy and hy - by < bh / 2 + 3.2 * r)
 
-    sides = [side] if pinned else [side, -side]
+    sides = [side] if pinned else [side, -side, 0]
     best = None
     for push in (0., 160., 320.):
         for sd in sides:
             bx, by = place(sd, push)
-            score = 10 * hits(bx, by, me) + cols(bx) + .5 * (push > 0)
+            tail = math.hypot(I.clamp(px, bx - bw / 2, bx + bw / 2) - px, I.clamp(py, by - bh / 2, by + bh / 2) - py)
+            score = (100 * over(bx, by, others) + 30 * over(bx, by, me) + 8 * above_other(bx, by)
+                     + tail / 120 + 1.5 * (sd != side) + .5 * (push > 0))
             if best is None or score < best[0]:
-                best = (score, bx, by, sd)
+                best = (score, bx, by, sd or side)
     return best[1], best[2], best[3]
 
 
@@ -314,6 +319,15 @@ def _bubble_ref(shot, c, side, pinned):
     saved = MQ._rec if MQ is not None else None
     if MQ is not None:
         MQ._rec = None                                   # this scratch render must not enter the QA records
+    drawn = []                                           # every draw_char head (extras too, not only rigs{})
+    orig_dc = I.draw_char
+
+    def _dc(*a, **kw):
+        rig = orig_dc(*a, **kw)
+        if isinstance(rig, dict) and rig.get("head"):
+            drawn.append(rig["head"])
+        return rig
+    I.draw_char = _dc
     try:
         surface = I.surf(240, 135)
         surface.set_device_scale(.125, .125)
@@ -323,6 +337,7 @@ def _bubble_ref(shot, c, side, pinned):
         shots.play(sc, shot, (f - shot.start) / FPS, f / FPS, rigs)
         sc.restore()
     finally:
+        I.draw_char = orig_dc
         if MQ is not None:
             MQ._rec = saved
     if line["who"] not in rigs:
@@ -332,13 +347,14 @@ def _bubble_ref(shot, c, side, pinned):
     px, py = CM.world_to_screen(camera, hx, hy)
     rx, _ = CM.world_to_screen(camera, hx + radius, hy)
     others = []
-    for who, rig in rigs.items():
-        if who != line["who"] and isinstance(rig, dict) and rig.get("head"):
-            ox, oy, orad = rig["head"]
-            sx, sy = CM.world_to_screen(camera, ox, oy)
-            sr = abs(CM.world_to_screen(camera, ox + orad, oy)[0] - sx)
-            if -200 < sx < W + 200 and -200 < sy < H + 200:
-                others.append((sx, sy, sr))
+    mine = rigs[line["who"]]["head"]
+    heads = [rig["head"] for who, rig in rigs.items() if who != line["who"] and isinstance(rig, dict) and rig.get("head")]
+    heads += [h_ for h_ in drawn if math.dist(h_[:2], mine[:2]) > .5 * mine[2] and h_ not in heads]
+    for ox, oy, orad in heads:
+        sx, sy = CM.world_to_screen(camera, ox, oy)
+        sr = abs(CM.world_to_screen(camera, ox + orad, oy)[0] - sx)
+        if -200 < sx < W + 200 and -200 < sy < H + 200:
+            others.append((sx, sy, sr))
     bx, by, sd = _bubble_clear(c, line["text"], px, py, abs(rx - px), side, pinned, others, W, H)
     _BUBBLE_REF[key] = (sd, bx - px, by - py)
     return _BUBBLE_REF[key]

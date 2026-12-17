@@ -586,8 +586,10 @@ def maya_on_step(k, talking=False):
     hm = H("MAYA")
     x = maya_rest_x()
     pose = A2.crawl(t, 1, 0., .55, 1.)
-    pose = A.merge(pose, root_y=pose["root_y"] + .008 * math.sin(t * 2.4), emo="sad" if not talking else "angry",
+    pose = A.merge(pose, root_y=pose["root_y"] + .035 + .008 * math.sin(t * 2.4), emo="sad" if not talking else "angry",
                    mouth=.2 + .15 * abs(math.sin(t * 2.4)), look=(.6, .1))
+    # two legs clearly apart (round 4: they overlapped into one): near knee on the lower step, far knee a step higher
+    pose["ankles"] = {"r": (-.25, .005), "l": (-.07, -.085)}
     act(k, "MAYA", x, S.stair_top(x - .05 * hm), pose, cam=None)
     act(k, "BEN", 960, F, A.merge(A.plead(t, 1), look=(.8, -.3)))
 
