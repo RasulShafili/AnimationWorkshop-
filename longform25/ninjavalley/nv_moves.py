@@ -1047,10 +1047,19 @@ def training_pushup(t, x, y, h, d=1, stage=3, outfit="robe", reps=2):
     p = {"motion_yaw": yaw_of(d, .97), "emo": "focused", "hands": {"l": "open", "r": "open"},
          "ankles": {n: (0., -SOLE), f: (d * .01, -SOLE)}, "look": (d * .6, .15),
          "torso_k": .45}                                        # narrow profile torso: both shoulders on the body line
-    # hands: world floor points → local (unrotated) frame
+    # v2 (owner 2026-12-18 "one arm bends wrong in the push-up"): each hand is planted on the floor directly under
+    # ITS OWN shoulder (dry pass finds the shoulders), so both arms are straight at the top and bend together
+    # (elbows back toward the feet) at the bottom. v1 used one hand_x for both + offsets → the far arm folded
+    # while the near one was straight.
+    import cairo as _cairo
+    _c = _cairo.Context(_cairo.ImageSurface(_cairo.FORMAT_RGB24, 1, 1))
+    _c.translate(piv[0], piv[1]); _c.rotate(rot); _c.translate(-piv[0], -piv[1])
+    dry = CA.BB.draw_ben(_c, x, y, h / CA.BB.S[stage]["tall"], dict(p), stage, outfit, 0.)   # not recorded by QA
+    dry = _rig_to_world(dry, rot, piv[0], piv[1])
+    shw = {"l": dry["arms"][0][0], "r": dry["arms"][1][0]}
     grip = {}
-    for lab, dx in ((n, -.02), (f, .03)):
-        w = (hand_x + d * dx * h, y - .03 * h)
+    for lab in (n, f):
+        w = (shw[lab][0] + d * .02 * h, y - .03 * h)
         loc = _rot_pt(w, -rot, piv[0], piv[1])
         p.setdefault("reach", {})[lab] = world_reach(x, y, h, loc)
         grip[lab] = w

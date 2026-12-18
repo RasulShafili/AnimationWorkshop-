@@ -485,6 +485,9 @@ def lantern_hop(k):
         bob = 4 * math.sin(t * 3 + i)                       # big lanterns: their tops are the stepping stones
         paper_lantern(c, cx, cap_y + 27 * 2.6 + bob, 2.6, .03 * math.sin(t * 2 + i))
     KT.play_move(k, m, "warrior_home", drop_under=True)
+    import nv_real as R                                 # v2: the lamp posts stand on the front floor → in front of him
+    for lx in R.LAMPS_X:
+        R.festival_lamp(c, lx)
 
 
 def cart(c, x, floor, s=1., shake=0., name="HOT COCOA"):

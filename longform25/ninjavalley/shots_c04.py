@@ -24,8 +24,8 @@ CUTS = [
     ("c04_n4", [B(MS, 1100, 755, 1.3, "at_first", "full")], None),
     ("c04_n5", [B(K, 1300, 740, 1.8, "jar_easy", "medium"),
                 B(TR, 1200, 900, 1.0, "sprint_win", "wide")], [("he wins", .38)]),
-    ("c04_n6", [B(GY, 1150, 760, 1.25, "dodgeball_catch", "full"),
-                B(GY, 1500, 760, 1.35, "dodgeball_handback", "full")], [("then he", .62)]),
+    ("c04_n6", [B(GY, 1300, 760, 1.25, "dodgeball_catch", "full"),
+                B(GY, 1450, 760, 1.25, "dodgeball_handback", "full")], [("then he", .62)]),
     ("c04_y1", [B(GY, 950, 750, 1.8, "maya_who", "medium", True)], None),
     ("c04_b1", [B(GY, 1110, 720, 1.9, "ben_broom", "medium", True)], None),
     ("c04_n7", [B(GY, 1050, 760, 1.6, "maya_laughs", "medium"),
@@ -156,8 +156,8 @@ def dog_in_bag(k):
     bx = 1550
     jump = seg(p, .25, .55)
     if jump < 1:
-        dx = lerp(1250, bx - 60, jump)
-        dy = GF - 220 * math.sin(math.pi * jump)
+        dx = lerp(880, bx - 60, jump)                       # v2: from the snow left of the bags, a high arc OVER
+        dy = GF - 330 * math.sin(math.pi * jump)            # them (v1 started on bag 2 and skimmed the bag tops)
         dog(c, dx, dy, .9, k.t)
         bag(c, bx, GF, 1.0, True)
     else:
@@ -197,7 +197,7 @@ def sprint_win(k):
     c, p = k.c, k.p
     TF_ = 1135
     sc = .81
-    for j, (x0, fl, s_) in enumerate(((420, 1040, .70), (250, 1190, .80), (80, 1300, .88))):   # one per lane
+    for j, (x0, fl, s_) in enumerate(((780, 1040, .70), (420, 1190, .80), (60, 1300, .88))):   # one per lane (v2: spread, no totem)
         x = KT.walk_from(k, CA.M(1.72) * s_, x0, 1, 1.3, run=True)
         sw = math.sin(k.t * 9 + j)                                 # sprinters pump bent arms at chest height
         KT.extra(k, j + 1, x, fl, A.merge(walking(k, 1, 1.3, "shock", run=True), lean=.10,
@@ -220,8 +220,8 @@ def dodgeball_catch(k):
     h = hb("strong") * sc
     m = MV.dodgeball_catch((k.u * 1.6) % 1.95, 1000, F, h, d=1, stage=5, outfit="hoodie")
     KT.play_move(k, m)
-    for j in range(5):                                      # the other team, throwing
-        x = 1850 + j * 110
+    for j in range(4):                                      # the other team, throwing (v2: 4, spaced, all in frame)
+        x = 1530 + j * 148
         rig = KT.extra(k, j, x, F - 30 + (j % 2) * 20, A.merge(idle(k, -1, "angry"), motion_yaw=-.4,
                                                                reach={"l": (-.30, -.75 + .2 * math.sin(k.t * 8 + j))}), .92)
         hx, hy = rig["hands"]["l"]                          # C5: every thrower has the next ball ready (twenty)
@@ -239,8 +239,8 @@ def dodgeball_handback(k):
     hx, hy = rig["hands"]["r"]
     oval(c, hx + 14, hy - 10, 30, 30, "e34a4a")
     for j in range(4):
-        KT.extra(k, j, 1800 + j * 120, F - 20 + (j % 2) * 15, A.merge(idle(k, -1, "shock"), reach={"l": (-.24, -.55)}), .92)
-        ex, ey = 1800 + j * 120 - .24 * 440 * .92, F - 20 + (j % 2) * 15 - .55 * 440 * .92
+        KT.extra(k, j, 1600 + j * 125, F - 20 + (j % 2) * 15, A.merge(idle(k, -1, "shock"), reach={"l": (-.24, -.55)}), .92)
+        ex, ey = 1600 + j * 125 - .24 * 440 * .92, F - 20 + (j % 2) * 15 - .55 * 440 * .92
         if j < int(p * 6):
             oval(c, ex, ey, 30, 30, ("e34a4a", "f28a3a", "6a5acd", "3aa0e3")[j])
 

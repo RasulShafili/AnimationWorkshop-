@@ -28,7 +28,8 @@ SEV = {"WALK_IN_PLACE": 1, "RUBBER_ARM": 1, "FACE_COVER": 1, "SEAT_MISSING": 1, 
        "SLIDE_NO_STEPS": 2, "BUBBLE_FLIP": 3, "LOOKALIKE": 3,
        # added 2026-12-17 from research/owner_errors/REGISTRY.md (OE ids in the comments of each check)
        "ELBOW": 1, "DOUBLE_DRAW": 1, "ARM_DIR": 2, "DEPTH_SCALE": 2, "EYELINE": 3, "SEAT_TORSO": 2,
-       "HEAD_DETACH": 1, "WORLD_LOCK": 1, "BUBBLE_OVER_HEAD": 2}
+       "HEAD_DETACH": 1, "WORLD_LOCK": 1, "BUBBLE_OVER_HEAD": 2, "ELBOW_BACKWARD": 1,
+       "FEET_OFF_FLOOR": 1, "ON_PROP": 1}   # FEET_OFF_FLOOR / ON_PROP: film cfg.CHECKS (ninjavalley placeqa)
 EXTRAS = {"CROWD", "X", "EXTRA"}
 
 
@@ -96,7 +97,7 @@ def _draw_char(c, ch, x, y, Hs, p=None, t=0., *a, **kw):
         root_y=p.get("root_y", 0.) if yaw is not None else 0., bob=p.get("bob", 0.) * Hss / Hs,
         sit=sit, air=bool(p.get("_mq_air")), hold=p.get("hold"), emo=p.get("emo"),
         col=tuple(round(v, 3) for v in top) if top else None, hair=getattr(ch, "hair", None),
-        x_user=x, face=face, collar=dev(*col_) if col_ else None))
+        x_user=x, face=face, collar=dev(*col_) if col_ else None, back=bool(p.get("_mq_back"))))
     return r
 
 
@@ -374,6 +375,57 @@ def _elbow_issue(arms, face, head_y, Hs):
     return None
 
 
+def torso_down(ch):
+    """torso axis (screen vector shoulders-midpoint → hip); the head may sit forward of the body (slouch)"""
+    a = ch.get("arms") or []
+    if len(a) == 2:
+        mx_, my_ = (a[0][0][0] + a[1][0][0]) / 2, (a[0][0][1] + a[1][0][1]) / 2
+    else:
+        mx_, my_ = ch["head"][0], ch["head"][1]
+    return (ch["hip"][0] - mx_, ch["hip"][1] - my_)
+
+
+def elbow_backward(arms, face, Hs, back=False, tol=12., fold=155., down=None):
+    """ELBOW_BACKWARD (owner 2026-12-18, ninjavalley v2): an anatomically impossible elbow.
+    Turned view (|face| > .25): the forearm must turn from the upper arm in the FLEXION sense for that facing
+    (facing right = screen-counter-clockwise in y-down coords, i.e. cross(upper, fore) < 0); a turn the other way by
+    more than `tol` degrees = hyperextension ("arm folds backward"). Any view: flexion past `fold` degrees.
+    Front view: the elbow pokes inward past BOTH the shoulder and the hand (wing bent the wrong way).
+    The rule is rotation-invariant (lying / rotated bodies) and mirror-safe (face is recorded with the mirror sign);
+    the shoulder band is measured against the torso axis `down` (head → hip, screen vector) when given.
+    Returns [(arm index, degrees, why)]."""
+    out = []
+    if back:
+        return out
+    for i, (sh, el, wr, _front) in enumerate(arms):
+        ux, uy = el[0] - sh[0], el[1] - sh[1]; vx, vy = wr[0] - el[0], wr[1] - el[1]
+        lu, lv = math.hypot(ux, uy), math.hypot(vx, vy)
+        if lu < .03 * Hs or lv < .03 * Hs:                 # foreshortened toward the camera: no readable bend
+            continue
+        ang = math.degrees(math.atan2(ux * vy - uy * vx, ux * vx + uy * vy))
+        if abs(face) > .25:
+            flex = -math.copysign(1, face) * ang
+            if down is not None:                                  # torso frame: rotate so head→hip = +y
+                dl = math.hypot(*down) or 1.; cx_, sy_ = down[1] / dl, down[0] / dl
+                ux_, uy_ = ux * cx_ - uy * sy_, ux * sy_ + uy * cx_
+            else:
+                ux_, uy_ = ux, uy
+            th = math.degrees(math.atan2(ux_ * math.copysign(1, face), uy_))   # upper arm: 0 down, + forward
+            if flex < -tol:
+                out.append((i, -flex, f"bends backward {-flex:.0f}°"))
+            elif -155 < th < -80 and uy_ < 0:          # rig band is -165..-70 (ben_body SH_EXT/SH_FLEX)
+                out.append((i, -th, f"upper arm thrown back {-th:.0f}° (shoulder can't)"))
+            elif flex > fold:
+                out.append((i, flex, f"folded {flex:.0f}° (> {fold:.0f})"))
+        else:
+            if abs(ang) > fold:
+                out.append((i, abs(ang), f"folded {abs(ang):.0f}°"))
+            sd = 1 if sh[0] >= (arms[1 - i][0][0] if len(arms) == 2 else sh[0]) else -1
+            if wr[1] > sh[1] and (el[0] - sh[0]) * sd < -.05 * Hs and (el[0] - wr[0]) * sd < -.05 * Hs:
+                out.append((i, 0., "elbow points inward (front view)"))
+    return out
+
+
 # ------------------------------------------------------------------ analysis
 class Hits:
     def __init__(self):
@@ -463,6 +515,12 @@ def analyse(records, shots, cfg=None, stride=2, fps=30):
                     why = _elbow_issue(ch["arms"], fs, hy, Hs)
                     if why:
                         H.add(sid, "ELBOW", ch["key"], f, abs(fs), why)
+                # ELBOW_BACKWARD (opt-in cfg.ELBOW_BACKWARD = True): hyperextended / over-folded / inward elbow
+                if getattr(cfg, "ELBOW_BACKWARD", False) and not _waived(waive, "ELBOW_BACKWARD", shot):
+                    fb = fs if (ch.get("yaw") is not None or ch["name"] == "BEN") else 0.   # body facing
+                    dn = torso_down(ch)
+                    for i_, deg, why in elbow_backward(ch["arms"], fb, Hs, ch.get("back", False), down=dn):
+                        H.add(sid, "ELBOW_BACKWARD", ch["key"], f, deg, f"arm {i_}: {why}")
                 # ARM_DIR (OE parentskid #2): the face looks one way, an arm reaches far to the other side
                 if lead and abs(fs) > .3 and not ch["stance"] and ch["travel"] is None \
                         and not _waived(waive, "ARM_DIR", shot):            # gait arm swing behind is natural
@@ -804,6 +862,10 @@ def analyse(records, shots, cfg=None, stride=2, fps=30):
                 H.add(b.id, "BUBBLE_FLIP", b.line["who"], bb["frame"], abs(x["tail"][0] - y["tail"][0]),
                       f"bubble side {x['side']:+d}->{y['side']:+d} after {a.id}, speaker moved "
                       f"{abs(x['tail'][0] - y['tail'][0]):.0f}px")
+    # film-specific checks (cfg.CHECKS = [fn(by_shot, shot_of, add, T)], add(shot, code, who, frame, value, detail);
+    # e.g. ninjavalley placeqa FEET_OFF_FLOOR / ON_PROP against the set's walkable zones, 2026-12-18)
+    for fn in getattr(cfg, "CHECKS", None) or ():
+        fn(by_shot, shot_of, H.add, T)
     # cfg.WAIVE applies to EVERY check (2026-12-17): checks without their own _waived() call are filtered here
     by_id = {s.id: s for s in shots}
     return [h for h in H.grouped(fps + 2 * stride)

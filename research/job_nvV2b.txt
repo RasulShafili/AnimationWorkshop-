@@ -1,0 +1,13 @@
+Film longform25/ninjavalley (filmkit), v1 finished (out/final.mp4 11:11). OWNER REVIEW 2026-12-18 → v2. Never ask questions; decide, log in NOTES.md "## v2 log". Read NOTES.md first (Night progress, Run 3, C5, Ben body stages, moves). Script v2 = lines.py (v1 copy lines_v1.py); do not change line texts. RAM 7 GB: render/motionqa workers 2, never leave renders running. WAITING: never loop on pgrep -f "<text>"; wait on a PID or done file. Keep a "## v2 progress" checklist in NOTES.md and tick items (an interrupted run continues from it).
+OWNER FEEDBACK (verbatim summary): film good overall, BUT (1) the hero's arms fold BACKWARD / bend the wrong way, animation errors; in the push-up (gym) animation one arm bends wrong; mostly POSE errors of the main character. (2) Beard is pure white while hair is dark; half the hair is curly, half straight → inconsistent. (3) The master must be a MAN, not a woman: short, wise, normal-looking, holding a wooden staff/stick, not a broom. (4) More TRAINING scenes and more ACTION (less romance/side stuff) — action like a kung-fu animated movie (dynamic, impactful), NOT copying any film's look or characters. (5) Normal world: characters walk ON TOP of things that should be behind or in front (e.g. looks like walking on a tree) — BIG error. (6) A character that looks like a woman speaks with a man's voice (the TV news ANCHOR drawn female but voiced by Daniel). (7) many position errors.
+YOUR PART V2b (depth/placement audit of the existing shots). Helper V2a works at the same time on ben_body.py, nv_moves.py, cast.py and
+voices — do NOT edit those; you own shots_c0*.py, nv_kit.py, sets.py, nv_sets.py, nv_real.py.
+B1 Build a placement check: for every shot, every character's feet must stand on the WALKABLE floor of the set at that depth (floor_y /
+   MARKS from the set, or a seat/step/surface mark), never on a prop or a background object (trees, hedges, fences, cars, beds, tables,
+   lockers, crowd stands) and never in front of a foreground object they should be behind. Make the set modules expose walkable
+   zones (y-range + x-range per depth layer) and add a motionqa check FEET_OFF_FLOOR / ON_PROP. Run it on the v1 frames, then LOOK at
+   strips of every hit (and at all real-world street/garden/school shots) at full size.
+B2 Fix every placement/depth error: correct floor y per depth, scale by depth, draw order (characters behind foreground props are drawn
+   before them), foot shadows on the floor. Also fix framing errors (heads cut, feet cut where unintended, people overlapping).
+B3 Render changed shots → fk qa --changed = 0 → strips of changed shots, look yourself. Do not assemble (V2c does).
+Report with the list of fixed shots.

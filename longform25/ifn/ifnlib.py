@@ -237,11 +237,22 @@ def _face(c, ch, hx, hy, R, p, t):
     c.restore()
 
 
+# Elbow limit hook (ninjavalley v2, owner 2026-12-18 "arms fold backward"): None = old behaviour (other films
+# unchanged). A film sets ELBOW_FIX = fn(shoulder, elbow, wrist, f, keep_hand, side) -> (elbow, wrist); draw_char
+# passes the BODY facing (0 for a front body that only turns its face).
+ELBOW_FIX = None
+_CUR_F = 0.
+_CUR_X = 0.
+
+
 def _arm(c, ch, sh, ang, Hs, lw, front):
     """sleeve tube from the shoulder; ang = (upper, lower) radians from straight down (+ = toward screen right)"""
     up, lo = ang; L1, L2 = .16 * Hs, .15 * Hs
     el = (sh[0] + math.sin(up) * L1, sh[1] + math.cos(up) * L1)
     wr = (el[0] + math.sin(up + lo) * L2, el[1] + math.cos(up + lo) * L2)
+    if ELBOW_FIX is not None:                          # opt-in per film (ninjavalley v2): no impossible elbows
+        el, wr = ELBOW_FIX(sh, el, wr, _CUR_F, False, 1 if sh[0] >= _CUR_X else -1)
+        up = math.atan2(el[0] - sh[0], el[1] - sh[1]); lo = math.atan2(wr[0] - el[0], wr[1] - el[1]) - up
     _sleeve(c, ch, sh, el, wr, Hs, lw, front)
     _mitten(c, ch, wr[0] + math.sin(up + lo) * .009 * Hs,
             wr[1] + math.cos(up + lo) * .009 * Hs, Hs, -(up + lo))
@@ -442,6 +453,8 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
     c.save(); c.translate(x if yaw is None else floor_x, (feet if yaw is None else floor_y) + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
     g.add_color_stop_rgba(0, 0, 0, 0, .28); g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .2 * Hs, 0, 7); c.fill(); c.restore()
     hx, hy = x + p.get("hx", 0.) + p.get("head_x", 0.) * Hs, y - Hs + R
+    global _CUR_F, _CUR_X
+    _CUR_F = f if yaw is not None else 0.; _CUR_X = x
     lean = p.get("lean", 0.)
     c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
     _hair(c, ch, hx, hy, R, f, front=False)
@@ -535,6 +548,8 @@ def draw_char(c, ch, x, y, Hs, p=None, t=0.):
                 elbow = _natural_elbow(shoulder, local, Hs, f, 1 if shoulder[0] >= x else -1)
         else:
             elbow = _joint(shoulder, local, .157 * Hs, sign)
+        if ELBOW_FIX is not None:                      # natural side for the facing, judged on the hand target
+            elbow, local = ELBOW_FIX(shoulder, elbow, local, _CUR_F, True, 1 if shoulder[0] >= x else -1)
         wrist = tuple(a + .11 * (b - a) for a, b in zip(local, elbow))
         _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, front)
         if label == p.get("grip"):

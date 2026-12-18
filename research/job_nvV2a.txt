@@ -1,0 +1,20 @@
+Film longform25/ninjavalley (filmkit), v1 finished (out/final.mp4 11:11). OWNER REVIEW 2026-12-18 → v2. Never ask questions; decide, log in NOTES.md "## v2 log". Read NOTES.md first (Night progress, Run 3, C5, Ben body stages, moves). Script v2 = lines.py (v1 copy lines_v1.py); do not change line texts. RAM 7 GB: render/motionqa workers 2, never leave renders running. WAITING: never loop on pgrep -f "<text>"; wait on a PID or done file. Keep a "## v2 progress" checklist in NOTES.md and tick items (an interrupted run continues from it).
+OWNER FEEDBACK (verbatim summary): film good overall, BUT (1) the hero's arms fold BACKWARD / bend the wrong way, animation errors; in the push-up (gym) animation one arm bends wrong; mostly POSE errors of the main character. (2) Beard is pure white while hair is dark; half the hair is curly, half straight → inconsistent. (3) The master must be a MAN, not a woman: short, wise, normal-looking, holding a wooden staff/stick, not a broom. (4) More TRAINING scenes and more ACTION (less romance/side stuff) — action like a kung-fu animated movie (dynamic, impactful), NOT copying any film's look or characters. (5) Normal world: characters walk ON TOP of things that should be behind or in front (e.g. looks like walking on a tree) — BIG error. (6) A character that looks like a woman speaks with a man's voice (the TV news ANCHOR drawn female but voiced by Daniel). (7) many position errors.
+YOUR PART V2a (rig, cast, voice). Helper V2b works at the same time on shot placement/depth in shots_c0*.py — do NOT edit shots files;
+you own ben_body.py, nv_moves.py, cast.py, voices_eleven.py, vo/, vo16/.
+A1 ARMS: find why arms fold backward (elbow bending the wrong way / hyper-extension / forearm crossing behind the upper arm) in ben_body.py
+   and nv_moves.py; fix in the rig so it can't happen: elbow bends only one natural direction per facing, angle limits 0–150°, forearm
+   never behind the torso unless explicitly hidden. Fix training_pushup (one arm wrong) and every move. Add an automatic check
+   (ELBOW_BACKWARD) to the film's motionqa_cfg/motionqa that flags any frame of any character with an impossible elbow, run it on
+   all frames of the v1 film, list the offending shots in NOTES.md for V2c, and render a sheet of every move at stage 1 and 5 on both
+   facings (out/moves/v2_sheet.png); look at it at full size.
+A2 HAIR/BEARD: beard + long hair = SAME brown as his curly hair (not white); long hair must also be curly (same curl texture as the short
+   hair ring), consistent in every view (front, side, back). Sheet out/moves/v2_hair.png (short, long front/side/back, beard).
+A3 MASTER JUN replaces Hana (male, see lines.py docstring): short (~0.75 of Ben's height), wise, calm, white brows + small white beard on
+   the black ball head, simple earth-tone robe, wooden staff held properly in the mitten (staff touches the hand), faded red bracelet.
+   Staff animations: lean, point, spin, strike/block, sweep, one-swing haircut. Update cast.py (keep the old Hana code unused).
+   News ANCHOR → draw as a MAN (matches Daniel's voice).
+A4 VO for changed/new lines: compute the changed ids vs lines_v1.py (27 ids, ~2.2k chars). JUN = a warm, wise old MAN voice (ElevenLabs
+   library id usable directly; pick, note id), all JUN lines; narrator lines with the same narrator voice. Budget ≤ 3,500 credits total;
+   one take per line, re-take only clear failures. Remove vo for deleted ids (c04_n7b, c08_y1, c08_n5). Then fk timeline real.
+Report.

@@ -362,12 +362,8 @@ def _main_street(L, o):
     K.seat(c, *K.MARKS["main_street"]["seats"]["bench"], w=259, color="b28a65")    # bench + lamps back in front of the glass
     K.streetlamp(c, 120, K.FLOOR)
     K.streetlamp(c, 2040, K.FLOOR)
-    for x, sc in ((653, 1.0), (1460, 1.23), (2315, .93)):      # small snowy firs in the tubs (no summer plants)
-        box(c, x - 40 * sc, 1075 - 60 * sc, 80 * sc, 62 * sc, "a77d50", 8)
-        for k in range(3):
-            yy = 1075 - 60 * sc - k * 46 * sc
-            P(c, ((x - (62 - 14 * k) * sc, yy), (x + (62 - 14 * k) * sc, yy), (x, yy - 70 * sc)), "3f7a5a")
-            P(c, ((x - (30 - 8 * k) * sc, yy - 36 * sc), (x + (30 - 8 * k) * sc, yy - 36 * sc), (x, yy - 70 * sc)), "f4f8ff")
+    for x, sc in FIR_TUBS:                                     # small snowy firs in the tubs (no summer plants)
+        fir_tub(c, x, sc)
     for x0, x1 in ((-20, 560), (760, 1380), (1560, 1980), (2130, 2420)):     # ploughed snow banks at the curb
         snowcap(c, x0, x1, 1186, 30, int(x0) + 50, drip=False)
     for x, w_ in ((-188, 733), (575, 850), (1450, 880)):                     # snow on the shop tops + awnings
@@ -860,6 +856,56 @@ def _vs_picture(c, x, y, w, h):
     label(c, "VS", x + w / 2, y + h * .47, int(h * .2), "ffd65a")
 
 
+def tv_camera(c, x, d):
+    """TV camera on a tripod (front corner of the studio, base y 1330). Shots redraw it over people behind it."""
+    for k in range(3):                                           # cables snaking off-frame
+        c.move_to(x, 1300); c.curve_to(x - d * 120, 1330 - k * 6, x - d * 220, 1260 + k * 20, x - d * 420, 1300 + k * 14)
+        c.set_source_rgb(*I.C("120f22")); c.set_line_width(6); c.stroke()
+    line(c, ((x - 70, 1330), (x, 1220), (x + 70, 1330)), "4b5070", 8)
+    line(c, ((x, 1220), (x, 1330)), "4b5070", 6)
+    box(c, x - 90, 1130, 180, 92, "3b4060", 12)
+    box(c, x - 90, 1130, 180, 16, "565c82", 8)
+    box(c, x + (90 if d > 0 else -136), 1146, 46, 60, "24283c", 8)   # lens towards the mat
+    oval(c, x + (136 if d > 0 else -136), 1176, 10, 24, "6a8acb")
+    oval(c, x - 60 * d, 1150, 8, 8, "ff3b3b")                    # tally light
+    box(c, x - 30 * d - 30, 1094, 60, 36, "24283c", 4)           # viewfinder
+
+
+def tv_light_stand(c, x):
+    """Studio light stand with a soft spot (base y 1340). Shots redraw it over people behind it."""
+    line(c, ((x - 50, 1340), (x, 1180), (x + 50, 1340)), "4b5070", 6)
+    line(c, ((x, 1180), (x, 980)), "4b5070", 6)
+    box(c, x - 40, 950, 80, 50, "565c82", 8)
+    glow(c, x, 975, 120, 60, "fff3d6", .25)
+
+
+FIR_TUBS = ((653, 1.0), (1460, 1.23), (2315, .93))          # main_street tubs (base y 1075)
+
+
+def fir_tub(c, x, sc):
+    """Snowy fir in a wooden tub on the main_street pavement (base y 1075). Shots redraw it over people behind it."""
+    box(c, x - 40 * sc, 1075 - 60 * sc, 80 * sc, 62 * sc, "a77d50", 8)
+    for k in range(3):
+        yy = 1075 - 60 * sc - k * 46 * sc
+        P(c, ((x - (62 - 14 * k) * sc, yy), (x + (62 - 14 * k) * sc, yy), (x, yy - 70 * sc)), "3f7a5a")
+        P(c, ((x - (30 - 8 * k) * sc, yy - 36 * sc), (x + (30 - 8 * k) * sc, yy - 36 * sc), (x, yy - 70 * sc)), "f4f8ff")
+
+
+def festival_lamp(c, x):
+    """festival_square lamp post (base on the front floor F). Shots redraw it over people behind / at its depth."""
+    A_(LPOST, c, x, F, -1 if x < 1200 else 1, {"on": 1}, PPM * .8)
+
+
+def tv_adboards(c):
+    """Ad boards in front of the stands (y 880-936; the front row stands behind them). Shots redraw them over a
+    spectator in the front row."""
+    rect(c, 0, 880, W, 56, "f6efe2")
+    for k, (txt, col) in enumerate((("NATIONAL KARATE NIGHT", "c4543e"), ("NEWS 7", "3e4a7a"), ("SKYLINE ONE", "6b4a8a"),
+                                    ("GRANT FAMILY KARATE", "c4543e"))):
+        label(c, txt, 300 + k * 600, 922, 30, col)
+    line(c, ((0, 880), (W, 880)), "c9b9a5", 3)
+
+
 def _tv_studio(L, o):
     rng = random.Random(71)
     f = L.ctx["far"]
@@ -891,12 +937,7 @@ def _tv_studio(L, o):
         gradient(c, x0 + 12, 262, 276, 146, "b23b6a", "3a1d5e")
         label(c, "LIVE", x0 + 150, 355, 64, "ffffff")
         oval(c, x0 + 40, 300, 12, 12, "ff3b3b")
-    # ad boards in front of the stands (front row seats behind them)
-    rect(c, 0, 880, W, 56, "f6efe2")
-    for k, (txt, col) in enumerate((("NATIONAL KARATE NIGHT", "c4543e"), ("NEWS 7", "3e4a7a"), ("SKYLINE ONE", "6b4a8a"),
-                                    ("GRANT FAMILY KARATE", "c4543e"))):
-        label(c, txt, 300 + k * 600, 922, 30, col)
-    line(c, ((0, 880), (W, 880)), "c9b9a5", 3)
+    tv_adboards(c)                                                   # ad boards in front of the stands
     # floor + the mat
     gradient(c, 0, 936, W, H - 936, "2a2346", "1c1731")
     def mx(u, y):
@@ -918,22 +959,9 @@ def _tv_studio(L, o):
     box(c, 2000, 1010, 330, 22, "c4543e", 6)
     oval(c, 2250, 1000, 22, 14, "e6b84a"); oval(c, 2250, 994, 6, 5, "fff0b0")
     for x, d in ((260, 1), (2160, -1)):                              # TV cameras on tripods (in the front corners)
-        for k in range(3):                                           # cables snaking off-frame
-            c.move_to(x, 1300); c.curve_to(x - d * 120, 1330 - k * 6, x - d * 220, 1260 + k * 20, x - d * 420, 1300 + k * 14)
-            c.set_source_rgb(*I.C("120f22")); c.set_line_width(6); c.stroke()
-        line(c, ((x - 70, 1330), (x, 1220), (x + 70, 1330)), "4b5070", 8)
-        line(c, ((x, 1220), (x, 1330)), "4b5070", 6)
-        box(c, x - 90, 1130, 180, 92, "3b4060", 12)
-        box(c, x - 90, 1130, 180, 16, "565c82", 8)
-        box(c, x + (90 if d > 0 else -136), 1146, 46, 60, "24283c", 8)   # lens towards the mat
-        oval(c, x + (136 if d > 0 else -136), 1176, 10, 24, "6a8acb")
-        oval(c, x - 60 * d, 1150, 8, 8, "ff3b3b")                    # tally light
-        box(c, x - 30 * d - 30, 1094, 60, 36, "24283c", 4)           # viewfinder
+        tv_camera(c, x, d)
     for x in (520, 1880):                                            # light stands with soft spots
-        line(c, ((x - 50, 1340), (x, 1180), (x + 50, 1340)), "4b5070", 6)
-        line(c, ((x, 1180), (x, 980)), "4b5070", 6)
-        box(c, x - 40, 950, 80, 50, "565c82", 8)
-        glow(c, x, 975, 120, 60, "fff3d6", .25)
+        tv_light_stand(c, x)
     for x in (300, 1200, 2100):                                      # spot beams on the mat
         P(L.ctx["near"], ((x - 30, 0), (x + 30, 0), (x + 260, 1200), (x - 260, 1200)), "fff3d6", .05)
 
@@ -1181,7 +1209,7 @@ def _festival_square(L, o):
     for x, name, aw, body in ((330, "HOT COCOA", "e04a3c", "f2c14e"), (2060, "DUMPLINGS", "3a9d8f", "f08a5a")):
         food_cart(c, x, 1010, name, aw, body, .9)
     for x in LAMPS_X:
-        A_(LPOST, c, x, F, -1 if x < 1200 else 1, {"on": 1}, PPM * .8)      # arms point outwards (clock tower stays clear)
+        festival_lamp(c, x)                                          # arms point outwards (clock tower stays clear)
     # lantern strings across the square (to the lamps and buildings)
     r2 = random.Random(7)
     # strings stay above the cart signs, the big screen and the crowd's heads (lowest lantern < y 715, heads >= 740)
@@ -1322,6 +1350,39 @@ MARKS = {
                            screen=(80, 330, 470, 270), clock=(1200, 180)),
     "leo_dojo": _mk(F, dict(left=600, center=1200, right=1700, door=320), dict(left=443, center=443, right=443, door=443),
                     mats=(440, 1960, 1030, 1300), mop=(600, SEAM), bags_x=(1860, 2080), window=(70, 260, 470, 470)),
+}
+
+
+# WALK zones (v2 placement QA, format in nv_sets.WALK): floor polygons + props on the floor baked into far/mid.
+def _rc(x0, x1, y0, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+_ROOM = [_rc(-50, 2450, SEAM - 15, 1400)]
+WALK = {
+    "kitchen": dict(floor=_ROOM, block=[("table", 945, 1425, 920, 1108), ("chair", 1100, 1240, 870, 1115),
+                                        ("spare_chair", 1940, 2080, 870, 1115)]),
+    "bedroom": dict(floor=_ROOM, block=[("bed", 804, 1494, 795, 1108), ("desk", 1614, 1944, 900, 1108),
+                                        ("plant", 339, 459, 930, 1035)]),
+    "main_street": dict(floor=[_rc(-50, 2450, 985, 1400)],
+                        block=[("bench", 340, 600, 860, 1118), ("fir_tub", 590, 716, 880, 1075),
+                               ("fir_tub", 1383, 1537, 830, 1075), ("fir_tub", 2257, 2373, 880, 1075),
+                               ("streetlamp", 100, 140, 600, 1118), ("streetlamp", 2020, 2060, 600, 1118),
+                               ("bin", 2169, 2244, 969, 1074)]),
+    "school_hallway": dict(floor=_ROOM, block=[("backpack", 560, 660, 1000, 1100)]),
+    "gym": dict(floor=_ROOM, block=[("mat_stack", 900, 1128, 866, 1016), ("ball_cart", 1815, 2085, 759, 990)]),
+    "running_track": dict(floor=[_rc(-50, 2450, LANES[0] - 10, 1400)], block=[]),
+    "tv_studio": dict(floor=[_rc(-50, 2450, MAT_BACK - 10, 1400),
+                             _rc(-50, 2450, 880, MAT_BACK)],      # front row of the stands, behind the ad boards
+                      block=[("tv_camera", 170, 350, 1094, 1330), ("tv_camera", 2024, 2296, 1094, 1330),
+                             ("light_stand", 480, 560, 950, 1335), ("light_stand", 1840, 1920, 950, 1335),
+                             ("judges_table", 2000, 2330, 1010, 1130)]),
+    "leo_dojo": dict(floor=_ROOM, block=[]),
+    "festival_square": dict(floor=[_rc(-50, 2450, 950, 1400)],
+                            block=[("food_cart", 195, 465, 659, 1012), ("food_cart", 1925, 2195, 659, 1012),
+                                   ("lamp_post", LAMPS_X[0] - 18, LAMPS_X[0] + 18, 500, F),
+                                   ("lamp_post", LAMPS_X[1] - 18, LAMPS_X[1] + 18, 500, F)]),
+    "roof_night": dict(floor=[_rc(-50, 2450, ROOF_RIDGE - 10, ROOF_EAVE + 10)], block=[]),
 }
 
 

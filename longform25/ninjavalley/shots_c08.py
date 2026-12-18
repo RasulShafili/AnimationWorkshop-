@@ -274,7 +274,7 @@ def cereal_drop_again(k):
                 KT.flake(c, x, F - 6, 11, a)
     lunge = ease(seg(p, slip + .05, slip + .3))
     grab = .5 + .5 * math.sin(k.t * 14)
-    nb(k, BEN_X - 60 * lunge, F, A.merge(idle(k, -1, "shock"), motion_yaw=-.5, lean=-.12 * lunge, look=(-.6, -.1),
+    nb(k, BEN_X - 60 * lunge, F + 22, A.merge(idle(k, -1, "shock"), motion_yaw=-.5, lean=-.12 * lunge, look=(-.6, -.1),
                                           reach={"l": (-.40 * lunge - .1, -.66 + .14 * grab * lunge),   # grabbing at the
                                                  "r": (-.30 * lunge - .05, -.52 - .12 * grab * lunge)},  # falling flakes, below the face
                                           hands={"l": "open", "r": "open"}))

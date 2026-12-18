@@ -1,7 +1,7 @@
 """Motion QA config (read only by motionqa_run via `fk <film> qa`). Keys: cartoon-longform SKILL "Motion QA (auto)"."""
 import cast as _C
 
-LEADS = {"BEN", "ROSIE", "OMAR", "MAYA", "MOM", "LEO", "HANA"}
+LEADS = {"BEN", "ROSIE", "OMAR", "MAYA", "MOM", "LEO", "HANA", "JUN"}
 HERO_COL = tuple(_C.CAST["BEN"].top)          # nobody else wears the hero's blue
 PROPS = {}
 # people legitimately off the floor (jumps, falls, wall run, lantern run, ...)
@@ -29,3 +29,8 @@ WAIVE = {
                  "cart_stop", "reach_post"}   # c07_n8 run montage: three moments at different spots of the square,
 }
 HEIGHTS = dict(_C.HEIGHT)
+# v2 (owner 2026-12-18: arms fold backward): impossible elbows on any character, any frame
+ELBOW_BACKWARD = True
+# v2 (owner 2026-12-18: people walk on top of things): FEET_OFF_FLOOR / ON_PROP against nv_sets.WALK (placeqa.py, V2b)
+import placeqa as _PQ
+CHECKS = [_PQ.check]

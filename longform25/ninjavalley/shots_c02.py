@@ -32,7 +32,7 @@ CUTS = [
                 B(K, 1200, 675, 1.0, "bracelet_match", "close")], [("rosie ties", .3), ("hers", .72)]),
     ("c02_r2", [B(KN, 950, 740, 1.9, "rosie_never_forget", "medium", True)], None),
     ("c02_n6", [B(KN, 1420, 720, 2.1, "ben_promise", "medium")], None),
-    ("c02_n7", [B(BN, 760, 700, 1.25, "midnight_window", "full"),
+    ("c02_n7", [B(BN, 760, 730, 1.25, "midnight_window", "full"),
                 B(GN, 1350, 760, 1.05, "gate_glows_window", "wide")], [("the old gate", .4)]),
     ("c02_n8", [B(BN, 700, 660, 2.3, "window_face", "close"),
                 B(GN, 1420, 1000, 2.0, "petals_snow", "close")], [("and cherry", .45)]),
@@ -74,6 +74,9 @@ def normal_walk(k):
         else:                                             # a paper coffee cup
             box(k.c, px - 14, py - 40, 28, 44, "f3e3c4", 6)
             box(k.c, px - 15, py - 44, 30, 8, "6a4a30", 3)
+    import nv_real as R                                   # v2: the fir tubs stand in FRONT of the far pavement
+    for tx, tsc in R.FIR_TUBS:
+        R.fir_tub(k.c, tx, tsc)
     x, _ = KT.walk_to(k, h, 1150, 1, .8, t_stop=k.dur + .01)
     day0(k, x, F, A.merge(walking(k, 1, .8, "neutral"), slouch=.9))
 

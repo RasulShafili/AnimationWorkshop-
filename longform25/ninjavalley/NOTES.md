@@ -12,7 +12,7 @@ Status: script v1 written, awaiting owner review. Nothing built.
 |---|---|---|---|
 | Q2 Why is the champion on the news with a broken wrist and Ben's photo? | `c01_n3` | `c05_n5` | ~48 % |
 | Q1 Why can't Ben remember his sister's name? | `c01_n1` | `c07_h2` (names go first: Hana forgot her brother) | ~80 % |
-| Q3 Who is the tiny old woman with a bracelet like his? | `c01_n4` | `c07_n12` | ~79 % |
+| Q3 Who is the little old man with a bracelet like his? | `c01_n4` | `c07_n12` | ~79 % |
 | Promise: the gate opens one last time, choose a side | `c01_n5` | `c07_b2` | ~84 % |
 Note: the beard question (c01_n0) is a visual hook answered by the premise (c01_n2) + c04_n2; not a late loop.
 
@@ -285,3 +285,55 @@ moves_sheet.png (all moves). `tools_b/dbg_arms.py <move> <frames>` prints arm ge
   abstract gate burst.
 - Result: out/SHORT - Except Ben (Dragon Warrior).mp4 — 1080x1920, 30 fps, 48.2 s, −14.1 LUFS, TP −1.4 dBFS, 0 black /
   freeze / silence; copied to ~/Desktop/YouTube_uzun_videolar/ninjavalley/. Not published.
+
+## v2 progress — V2a (rig, cast, voice)
+- [ ] A1 arms: root cause in ben_body/nv_moves, rig elbow limits, training_pushup + every move fixed
+- [ ] A1 ELBOW_BACKWARD check in motionqa_cfg/motionqa, run on all v1 frames, offending shots listed below for V2c
+- [ ] A1 out/moves/v2_sheet.png (every move, stage 1 + 5, both facings) looked at full size
+- [ ] A2 beard + long hair brown + curly, every view; out/moves/v2_hair.png
+- [ ] A3 MASTER JUN in cast.py (+ staff moves), Hana code kept unused; ANCHOR drawn as a man
+- [ ] A4 VO: changed ids vs lines_v1, JUN voice chosen, generated, deleted ids' vo removed, fk timeline real
+
+## v2 progress — V2b (depth / placement audit)
+- [x] B1 dump v1 rig records (out/qa_v2b/rec_v1.pkl, stride 6) + feet maps per set (tools_c/feetmap.py → out/qa_v2b/feet_*.jpg)
+- [x] B1 WALK zones in nv_sets/nv_real + motionqa FEET_OFF_FLOOR / ON_PROP (placeqa.py in motionqa_cfg.CHECKS) → v1: 9 hits (out/qa_v2b/place_v1.txt)
+- [x] B1 look at strips (tools_c/placestrips.py → out/qa_v2b/strips/v1, 171 set shots / 35 sheets, 2 subagents: 27 notes)
+- [x] B1 look at strips of every hit + all real-world street/garden/school shots
+- [x] B2 fix placement/depth/draw order/framing (see v2 log: V2b fixes + round 2)
+- [x] B3 render changed shots → fk qa --changed = 0 placement/framing hits → strips looked at (out/qa_v2b/strips/b3, b3b)
+
+## v2 log
+- V2b: placement check = placeqa.py (motionqa cfg.CHECKS) against nv_sets.WALK / nv_real.WALK (floor polygons +
+  baked props on the floor). Props a shot redraws over the cast are listed in placeqa.REDRAWN; lantern_hop is a
+  deliberate stunt (placeqa.PLACE_AIR). downtown_tower / tower_facade have no WALK (climbing shots).
+- V2b fixes: c02_n1_01 fir tubs redrawn over the far-pavement passers-by (nv_real.fir_tub); c03_n1_01 Ben walks INTO
+  the gate opening by depth (y 1040→964, scaled) instead of sliding onto the right post; c03_n8_02 sock check on the
+  pier (x 470) not on the water; c05_y1/b1 Maya x 1790 (clear of the light stand); c05_n7_02 light stand + camera
+  redrawn over Maya walking off.
+- V2b strip review (v1) to fix — HIGH: c02_n1_01 passers-by on the fir tubs (fixed: redraw), c03_n1_02 Ben sunk to the
+  hips at the end, c03_n7_03 Ben too big on the far cliff, c03_n4_03 Hana on the pond water, c07_n8_01 lantern hop
+  floats + too big + over the lamp post. MED: c02_n7_01 Ben too low, c03_n2_01/c03_n5_03 Hana too small for depth,
+  c03_n10_01-03 / c03_n11_01 meditating Ben cut at the waist, c04_n3_02 dog on the bags, c04_n5_02 runners stacked,
+  c04_n6_01/02 kids overlapping + cut at the right edge, c05_n3_02 Maya scale, c05_n5_02 Leo head cut, c08_n7_01 Ben in
+  the table, c06_b1_01 Omar head cut. LOW: c03_n8_01 head behind blossom, c05_n3_01 translucent Hana, c05_b1_01 Maya
+  cut, c06_n9_01 ladder top, c06_n5_02 overlap, c06_n7_01 Rosie on the table end.
+- V2b fixes round 2: valley_wide terrace + waterfall banks moved from the NEAR to the MID layer (v1 drew the ground
+  people stand on OVER them → legs sunk: c03_n1_02, c03_n2_01, c03_n10/11 meditating, Hana in the pond c03_n4_03/
+  c03_n9_02; tools_c/nearcover.py finds such cases from the qa records); Hana c03_n4_03 on the bank (1990, +40);
+  c03_n7_03 Ben shrinks to far-cliff scale; c07_n8_01 lamp posts redrawn over the lantern hop (nv_real.festival_lamp);
+  c05_n3_02 Maya in the front row BEHIND the ad boards (nv_real.tv_adboards redrawn); c05_n5_02 camera x 1360 (Leo's
+  head in frame); c08_n7_01 Ben y F+22 (in front of the table); c06_b1_01 Omar x 960; c02_n7_01 camera y 730 (feet in);
+  c03_n8_01 water run starts x 420 (head clear of the blossom); c04_n3_02 dog jumps from the snow, high arc over the
+  bags; c04_n5_02 runners spread in x; c04_n6_01/02 four throwers spaced and in frame (camera 1300 / 1450 z1.25).
+  Left as is (LOW / intended): c05_n3_01 translucent Hana (voice-in-head), c06_n5_02 overlap (depth right),
+  c06_n9_01 ladder, c06_n7_01 Rosie at the table end, Hana size vs Ben (Hana → Jun is V2a/V2c).
+- V2b B3 (20:50): rendered every changed shot (2 workers; V2a's rig edits re-render more shots, fine). fk qa on all V2b-fixed
+  shots + --changed: FEET_OFF_FLOOR/ON_PROP/EDGE_CUT = 0. Left only ELBOW/ELBOW_BACKWARD hits on BEN (+Rosie c06_n9_01,
+  c07_n13_01) = V2a's arm work (out/qa_v2b/qa_changed_b3.txt lists them). Fixes in B3: tv_studio WALK gets the front row
+  of the stands (y 880–930, behind the ad boards) so Maya c05_n3_02 is legal; c06_b1_01 reframed (Ben x 1400, Omar 1070:
+  Omar no longer cut at the left edge). Waived: c01_m1_01 EDGE_CUT 15 % on the last frame (Ben's arm at the edge of a
+  tight two-shot). Looked at: c07_n8_01 lantern hop lands on the lantern tops (6-frame sample), c04_n3_02 dog arcs over
+  the bags into the last one (as the story says), meditation/haircut Ben on the grass, Hana/Jun on the bank.
+  V2b fixed shots: c02_n1_01, c02_n7_01, c03_n1_01, c03_n1_02, c03_n2_01, c03_n4_03, c03_n7_03, c03_n8_01, c03_n8_02,
+  c03_n9_02, c03_n10_01-03, c03_n11_01, c04_n3_02, c04_n5_02, c04_n6_01, c04_n6_02, c05_y1_01, c05_b1_01, c05_n3_02,
+  c05_n5_02, c05_n7_02, c06_b1_01, c07_n8_01, c08_n7_01 (+ every valley_wide shot through the terrace/bank layer move).

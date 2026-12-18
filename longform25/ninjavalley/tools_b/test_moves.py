@@ -51,8 +51,9 @@ def background(c, floor):
         c.set_source_rgba(*I.C("b89772"), .7); c.set_line_width(3); c.stroke()
 
 
-def render(name, d=1, stride=1, video=True):
-    stage, x, floor, hk, cam = CFG[name]
+def render(name, d=1, stride=1, video=True, stage=None, strip=True):
+    stage0, x, floor, hk, cam = CFG[name]
+    stage = stage or stage0
     fn = MV.MOVES[name]
     h = CA.height("BEN", stage) * hk
     if d < 0:                                        # mirror the layout around the world centre
@@ -108,8 +109,11 @@ def render(name, d=1, stride=1, video=True):
             ff.stdin.write(small.tobytes())
     if ff:
         ff.stdin.close(); ff.wait()
-    cfg = NS(LEADS={"BEN", "LEO", "MOM", "OMAR", "MAYA", "ROSIE"}, AIR_ACTIONS=set(), WAIVE={}, HERO_COL=None)
+    cfg = NS(LEADS={"BEN", "LEO", "MOM", "OMAR", "MAYA", "ROSIE", "JUN"}, AIR_ACTIONS=set(), WAIVE={}, HERO_COL=None,
+             ELBOW_BACKWARD=True)
     hits = MQ.analyse([r for r in recs if r], [shot], cfg, stride=stride, fps=FPS)
+    if not strip:
+        return shot.id, hits, issues, frames
     # strip: 8 frames evenly
     pick = [frames[round(i * (len(frames) - 1) / 7)] for i in range(8)]
     strip = Image.new("RGB", (1600, 450), "white")

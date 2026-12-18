@@ -149,10 +149,94 @@ def _natural_elbow(sh, hand, f, sd, fallback):
         dd = math.hypot(hand[0] - e[0], hand[1] - e[1])
         if not (.45 * L2 <= dd <= L2 * 1.02):
             continue
+        fl = _flex(sh, e, hand, f)                            # v2: only natural, <=150° screen bends
+        if (abs(f) > .2 and not (-.03 <= fl <= FLEX_MAX)) or abs(fl) > FLEX_MAX:
+            continue
+        if abs(f) > .2 and e[1] < sh[1]:                      # v2: upper arm never thrown back above the shoulder
+            th = math.atan2((e[0] - sh[0]) * (1 if f >= 0 else -1), e[1] - sh[1])
+            if -SH_FLEX < th < -SH_EXT:
+                continue
         sc = (e[1] - sh[1]) - .35 * f * (e[0] - sh[0]) + .2 * (1 - abs(f)) * sd * (e[0] - sh[0])
         if sc > best_s:
             best, best_s = e, sc
     return best if best is not None else fallback
+
+
+FLEX_MAX = math.radians(150)          # elbow flexion limit (v2 2026-12-18)
+SH_EXT = math.radians(70)             # shoulder extension limit in turned views (upper arm behind the body)
+SH_FLEX = math.radians(165)           # overhead: at most 15° past vertical (arms up, a little back)
+
+
+def _flex(sh, el, wr, f):
+    """signed elbow flexion (rad) for screen facing f: + = natural bend, - = hyperextension (arm folds backward).
+    Facing right the forearm turns screen-counter-clockwise (y down) from the upper arm when the elbow flexes."""
+    ux, uy = el[0] - sh[0], el[1] - sh[1]; vx, vy = wr[0] - el[0], wr[1] - el[1]
+    return -(1 if f >= 0 else -1) * math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+
+
+def _ik_ok(sh, el, wr, f):
+    """turned view: shoulder outside the extension band and elbow flexion 0..150° for the facing"""
+    sg = 1 if f >= 0 else -1
+    th = math.atan2((el[0] - sh[0]) * sg, el[1] - sh[1])
+    fl = _flex(sh, el, wr, f)
+    return not (-SH_FLEX < th < -SH_EXT) and -.03 <= fl <= FLEX_MAX + .01
+
+
+def _constrained_ik(sh, target, L1, L2, f):
+    """nearest reachable hand to `target` with the shoulder (th outside -165..-70°) and elbow (0..150° natural
+    flexion for facing f) limits; ties → the lower elbow. Coarse grid then a fine pass."""
+    sg = 1 if f >= 0 else -1
+
+    def solve(ths, fls):
+        best = None
+        for th in ths:
+            if -SH_FLEX < th < -SH_EXT:
+                continue
+            ex, ey = sh[0] + math.sin(th) * sg * L1, sh[1] + math.cos(th) * L1
+            for fl in fls:
+                if not (0 <= fl <= FLEX_MAX):
+                    continue
+                a = th + fl                                    # forearm turns forward (flexion) for the facing
+                wx, wy = ex + math.sin(a) * sg * L2, ey + math.cos(a) * L2
+                sc = (wx - target[0]) ** 2 + (wy - target[1]) ** 2 - 1e-4 * (ey - sh[1])
+                if best is None or sc < best[0]:
+                    best = (sc, th, fl, (ex, ey), (wx, wy))
+        return best
+    rd = math.radians
+    b = solve([rd(d) for d in range(-180, 181, 4)], [rd(d) for d in range(0, 151, 5)])
+    b = solve([b[1] + rd(d) for d in range(-4, 5)], [b[2] + rd(d) for d in range(-5, 6)]) or b
+    return b[3], b[4]
+
+
+def _limit_elbow(sh, el, wr, f, keep_hand, sd=0):
+    """v2 rig rule (owner 2026-12-18 "arms fold backward"). Turned view (|f| > .2): the elbow bends ONE way only —
+    natural flexion for the facing, 0..150°, and the upper arm never points back/up-back (shoulder band
+    -165..-70° from 'down', + = forward). A backward bend is first mirrored across the shoulder→wrist line (the hand
+    stays put); if that still breaks a limit, the arm takes the nearest reachable pose (_constrained_ik, the hand
+    moves as little as possible). Front view (|f| <= .2): 150° limit + elbows never poke inward."""
+    ux, uy = el[0] - sh[0], el[1] - sh[1]; vx, vy = wr[0] - el[0], wr[1] - el[1]
+    L1, L2 = math.hypot(ux, uy), math.hypot(vx, vy)
+    if abs(f) > .2:
+        if _ik_ok(sh, el, wr, f):
+            return el, wr
+        if _flex(sh, el, wr, f) < -.03:                             # mirror the elbow across sh→wr
+            dx, dy = wr[0] - sh[0], wr[1] - sh[1]; dd = dx * dx + dy * dy
+            if dd > 1e-12:
+                k = (ux * dx + uy * dy) / dd
+                e2 = (2 * (sh[0] + dx * k) - el[0], 2 * (sh[1] + dy * k) - el[1])
+                if _ik_ok(sh, e2, wr, f):
+                    return e2, wr
+        return _constrained_ik(sh, wr, L1, L2, f)
+    ang = math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)          # screen turn upper → fore
+    if sd and wr[1] > sh[1] and (el[0] - sh[0]) * sd < -.03 and (el[0] - wr[0]) * sd < -.03:
+        dx, dy = wr[0] - sh[0], wr[1] - sh[1]; dd = dx * dx + dy * dy   # front view: elbow poking inward → outward
+        k = (ux * dx + uy * dy) / dd
+        return (2 * (sh[0] + dx * k) - el[0], 2 * (sh[1] + dy * k) - el[1]), wr
+    if abs(ang) > FLEX_MAX:
+        ang = math.copysign(FLEX_MAX, ang)
+        a0 = math.atan2(uy, ux) + ang
+        return el, (el[0] + math.cos(a0) * L2, el[1] + math.sin(a0) * L2)
+    return el, wr
 
 
 def _rot(pt, piv, ang):
@@ -687,6 +771,61 @@ def _contact_shadow(c, stage):
 
 
 
+def _curl_mass(c, circ, col, R, lw=None, hl_y=None):
+    """v2 (owner 2026-12-18: long hair + beard must be the SAME curly brown as the short ring): a curly mass drawn
+    exactly like _hair — merged circles = one bumpy silhouette with one outer outline, a curl stroke inside every
+    circle, warm highlight arcs on the upper curls (y < hl_y)."""
+    if not circ: return
+    lw = lw or LW * .85
+    xs = [p[0] for p in circ]; ys = [p[1] for p in circ]
+    g = cairo.LinearGradient(min(xs) - R * .3, min(ys) - R * .3, max(xs) + R * .3, max(ys))
+    g.add_color_stop_rgb(0, *mix(col, WHITE, .14)); g.add_color_stop_rgb(1, *dark(col, .18))
+
+    def build():
+        c.new_path()
+        for x0, y0, r0 in circ:
+            c.new_sub_path(); c.arc(x0, y0, r0, 0, math.tau)
+    c.set_fill_rule(cairo.FILL_RULE_WINDING)
+    _union(c, [(build, g)], dark(HAIR, .55), lw)
+    for i, (x0, y0, r0) in enumerate(circ):
+        a = 2.2 + (i * 1.7) % 1.6
+        c.new_path(); c.arc(x0 + r0 * .05, y0 + r0 * .1, r0 * .55, a, a + 2.6)
+        c.set_source_rgba(*dark(col, .45), .75); c.set_line_width(lw * .9); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+        if hl_y is None or y0 < hl_y:
+            c.new_path(); c.arc(x0, y0, r0 * .62, math.pi * 1.15, math.pi * 1.55)
+            c.set_source_rgba(1, .88, .76, .30); c.set_line_width(lw * .9); c.stroke()
+
+
+def _curl_fill(x_of, w_of, y0, y1, r):
+    """circles filling a shape between y0..y1 whose centre x and half width are functions of k = 0..1; rows of
+    curls (alternate rows offset), edge curls sit on the outline so the silhouette is bumpy-curly."""
+    out = []; L = max(y1 - y0, 1e-6); nrow = max(1, int(L / (r * 1.25)))
+    for j in range(nrow + 1):
+        k = j / nrow; y = y0 + L * k
+        w = max(w_of(k) - r * .55, 0.)
+        rr = r * (1 - .25 * k ** 2) * (1 + .08 * ((j * 7) % 3 - 1))
+        n = max(1, int(round(2 * w / (rr * 1.35)))) + 1
+        for i in range(n):
+            u = (i + (.5 if j % 2 and n > 1 else 0)) / max(n - 1, 1)
+            if u > 1.001: continue
+            xx = x_of(k) - w + 2 * w * u if n > 1 else x_of(k)
+            out.append((xx, y + rr * .12 * ((i * 5 + j) % 3 - 1), rr * (1 + .06 * ((i * 3 + j * 2) % 3 - 1))))
+    return out
+
+
+def _curl_lock(x0, y0, x1, y1, xm, w0, n=None):
+    """one curly lock (a chain of ringlets) from (x0,y0) to the tip (x1,y1), bending through xm, tapering"""
+    L = math.hypot(x1 - x0, y1 - y0); n = n or max(3, int(L / (w0 * 1.1)))
+    out = []
+    for i in range(n + 1):
+        k = i / n
+        x = (1 - k) ** 2 * x0 + 2 * (1 - k) * k * xm + k * k * x1
+        y = y0 + (y1 - y0) * k
+        r = w0 * (1 - .55 * k)
+        out.append((x + r * .25 * (1 if i % 2 else -1), y, r))
+    return out
+
+
 def _mane(c, hx, hy, R, L, t, f=0., back=False):
     if back and L > .2:
         return _mane_locks(c, hx, hy, R, L, t)
@@ -694,123 +833,67 @@ def _mane(c, hx, hy, R, L, t, f=0., back=False):
 
 
 def _mane_locks(c, hx, hy, R, L, t):
-    """back view of very long hair: 7 separate wavy locks that taper to points at different lengths, with gaps
-    and highlights (one flat fall read as a wooden plank on the back — strip QA 2026-12-18)"""
-    n = 7
+    """back view of very long hair: a curly mass from the crown to the shoulders + 7 curly locks (ringlet chains)
+    that end at different lengths with gaps between them (v2: curly like the short ring, same brown)"""
+    n = 7; circ = []
     for i in range(n):
         k = (i - (n - 1) / 2) / ((n - 1) / 2)              # -1 … 1
         Li = L * (.80 + .20 * math.cos(k * 1.7) - .06 * (i % 2))
         x0 = hx + k * R * .78
         x1 = hx + k * R * (1.05 - .3 * abs(k)) + .02 * math.sin(t * 1.3 + i * .7)
-        w = R * (.30 - .04 * abs(k))
-        ym = hy + Li * .5
         xm = (x0 + x1) / 2 + R * .10 * math.sin(i * 1.9 + t * 1.1)
-        c.new_path()
-        c.move_to(x0 - w, hy - R * .2)
-        c.curve_to(x0 - w * 1.1, ym - Li * .2, xm - w, ym, xm - w * .8, ym + Li * .12)
-        c.curve_to(xm - w * .6, hy + Li * .8, x1 - w * .2, hy + Li * .92, x1, hy + Li)       # tapered tip
-        c.curve_to(x1 + w * .2, hy + Li * .92, xm + w * .6, hy + Li * .8, xm + w * .8, ym + Li * .12)
-        c.curve_to(xm + w, ym, x0 + w * 1.1, ym - Li * .2, x0 + w, hy - R * .2)
-        c.close_path()
-        g = cairo.LinearGradient(x0 - w, 0, x0 + w, 0)
-        g.add_color_stop_rgb(0, *dark(HAIR, .38)); g.add_color_stop_rgb(.45, *mix(HAIR, WHITE, .10))
-        g.add_color_stop_rgb(1, *dark(HAIR, .30))
-        c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(HAIR, .60)); c.set_line_width(LW * .7); c.stroke()
-        _stroke(c, [(x0, hy + R * .2), (xm, ym), (x1, hy + Li * .9)], mix(HAIR, WHITE, .25), LW * .5, .5)
+        circ += _curl_lock(x0, hy + R * .45, x1, hy + Li, xm, R * (.24 - .03 * abs(k)))
+    # the back of the head is covered by hair too (v1 left a black band between the crown ring and the locks)
+    circ = _curl_fill(lambda k: hx, lambda k: R * (.80 + .22 * k), hy - R * .55, hy + R * .5, R * .19) + circ
+    _curl_mass(c, circ, dark(HAIR, .06), R, hl_y=hy + R * .9)
 
 
 def _mane_front(c, hx, hy, R, L, t, f=0.):
-    """front view of long hair (C5 2026-12-18): besides the fall behind the head, two wavy locks on each side come
-    forward over the shoulders onto the chest, outside the beard — so the long hair reads in front views too
-    (the fall alone hid behind the stage-5 shoulders and read as short hair)."""
+    """front view of long hair: two curly locks on each side come forward over the shoulders onto the chest,
+    outside the beard (v2: ringlet chains, same brown + texture as the short ring)"""
     if L < .12: return
     q = min(1., (L - .12) / .3)
     bx = hx - f * R * .25
     for side in (-1, 1):
+        circ = []
         for j in range(2):
             Li = L * (.62 + .10 * j) * (.55 + .45 * q)
             x0 = bx + side * R * (.80 + .14 * j)
             x1 = bx + side * R * (.98 + .26 * j) + .012 * math.sin(t * 1.2 + j + side)
-            w = R * (.22 - .04 * j)
-            ym = hy + Li * .5
             xm = (x0 + x1) / 2 + side * R * .08 * math.sin(j * 2.1 + t * 1.0)
-            c.new_path()
-            c.move_to(x0 - w, hy - R * .1)
-            c.curve_to(x0 - w * 1.1, ym - Li * .2, xm - w, ym, xm - w * .8, ym + Li * .12)
-            c.curve_to(xm - w * .6, hy + Li * .8, x1 - w * .2, hy + Li * .92, x1, hy + Li)
-            c.curve_to(x1 + w * .2, hy + Li * .92, xm + w * .6, hy + Li * .8, xm + w * .8, ym + Li * .12)
-            c.curve_to(xm + w, ym, x0 + w * 1.1, ym - Li * .2, x0 + w, hy - R * .1)
-            c.close_path()
-            g = cairo.LinearGradient(x0 - w, 0, x0 + w, 0)
-            g.add_color_stop_rgb(0, *dark(HAIR, .38)); g.add_color_stop_rgb(.45, *mix(HAIR, WHITE, .08))
-            g.add_color_stop_rgb(1, *dark(HAIR, .32))
-            c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(HAIR, .60)); c.set_line_width(LW * .7); c.stroke()
-            _stroke(c, [(x0, hy + R * .3), (xm, ym), (x1, hy + Li * .88)], mix(HAIR, WHITE, .22), LW * .5, .45)
+            circ += _curl_lock(x0, hy + R * .2, x1, hy + Li, xm, R * (.21 - .03 * j))
+        _curl_mass(c, circ, HAIR, R, hl_y=hy + R * 1.2)
 
 
 def _mane_fall(c, hx, hy, R, L, t, f=0.):
-    """long hair behind the head (pose key mane = length below the head centre, H units): one dark-brown fall,
-    widest at the shoulders, wavy ends, swaying a little"""
+    """long hair behind the head (pose key mane = length below the head centre, H units): a curly mass, widest at
+    the shoulders, swaying a little (v2: curls like the short ring, a touch darker = behind the head)"""
     if L <= 0: return
     sw = .012 * math.sin(t * 1.3)
-    y1 = hy + L
     w0, w1 = R * 1.0, R * (.96 + .12 * min(L, .5))
     bx = hx - f * R * .25
-    pts = [(bx - w0, hy), (bx - w1, hy + L * .45), (bx - w1 * .82 + sw, y1)]
-    n = 6
-    for i in range(1, n):                                   # wavy ragged ends
-        k = i / n
-        pts.append((bx - w1 * .82 + sw + 2 * w1 * .82 * k, y1 + (.018 if i % 2 else -.004)))
-    pts += [(bx + w1 * .82 + sw, y1), (bx + w1, hy + L * .45), (bx + w0, hy)]
-    c.new_path(); c.move_to(*pts[0])
-    for a, b in zip(pts[1:], pts[2:]):
-        c.curve_to(a[0], a[1], a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-    c.line_to(*pts[-1]); c.close_path()
-    g = cairo.LinearGradient(bx - w1, 0, bx + w1, 0)
-    g.add_color_stop_rgb(0, *dark(HAIR, .30)); g.add_color_stop_rgb(.5, *dark(HAIR, .08)); g.add_color_stop_rgb(1, *dark(HAIR, .34))
-    c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(HAIR, .55)); c.set_line_width(LW * .8); c.stroke()
-    for k in (-.55, -.2, .2, .55):                          # strand lines
-        _stroke(c, [(bx + k * w0, hy + R * .3), (bx + k * w1 * .9 + sw * .5, hy + L * .55), (bx + k * w1 * .8 + sw, y1 - .01)],
-                dark(HAIR, .45), LW * .7, .7)
+    circ = _curl_fill(lambda k: bx + sw * k ** 1.5,
+                      lambda k: w0 + (w1 - w0) * min(1, k / .45) - (w1 * .18) * max(0, (k - .7) / .3),
+                      hy, hy + L, R * .19)
+    _curl_mass(c, circ, dark(HAIR, .22), R, hl_y=hy - R)
 
 
-BEARD = C("eeebe6")
+BEARD = HAIR                       # v2 (owner 2026-12-18): beard = the same brown as his curly hair, not white
 
 
 def _beard(c, hx, hy, R, L, t, fh=0.):
-    """long white beard from the jaw (pose key beard = length below the chin, H units; .43 = to the knees);
-    follows the face turn at the top, sways at the tip"""
+    """long curly brown beard from the jaw (pose key beard = length below the chin, H units; .43 = to the knees);
+    follows the face turn at the top, sways at the tip. v2: same brown and curl texture as the hair ring."""
     if L <= 0: return
     sw = .016 * math.sin(t * 1.1 + .6) * min(1, L * 3)
     tx = hx + fh * R * .42
-    y0 = hy + R * .60
-    yc = hy + R * 1.0                                       # jaw line
-    y1 = yc + L
+    yc = hy + R * .92                                       # jaw line
     wj = R * (.80 - .12 * abs(fh))
-    N = 14
-    def edge(sd):
-        pts = []
-        for i in range(N + 1):
-            k = i / N
-            w = wj * (1.10 - .66 * k ** 1.7) + wj * .09 * math.sin(k * 17 + sd) * (1 - .6 * k)
-            pts.append((tx + sd * w + sw * k ** 1.5, yc - R * .05 + L * k))
-        return pts
-    le, ri = edge(-1), edge(1)
-    pts = [(tx - wj, y0 + R * .05)] + le + [(tx + sw, y1 + .012)] + ri[::-1] + [(tx + wj, y0 + R * .05)]
-    c.new_path(); c.move_to(*pts[0])
-    for q0, q1 in zip(pts[1:], pts[2:]):
-        c.curve_to(q0[0], q0[1], q0[0], q0[1], (q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2)
-    c.line_to(*pts[-1])
-    c.curve_to(tx + wj * .6, y0 + R * .16, tx - wj * .6, y0 + R * .16, *pts[0])
-    c.close_path()
-    path = c.copy_path()
-    g = cairo.LinearGradient(tx - wj, 0, tx + wj, 0)
-    g.add_color_stop_rgb(0, *dark(BEARD, .14)); g.add_color_stop_rgb(.45, *BEARD); g.add_color_stop_rgb(1, *dark(BEARD, .18))
-    c.set_source(g); c.fill()
-    c.new_path(); c.append_path(path); c.set_source_rgb(*dark(BEARD, .42)); c.set_line_width(LW * .8); c.stroke()
-    for k in (-.5, -.15, .2, .5):                           # strands
-        _stroke(c, [(tx + k * wj, yc - R * .1), (tx + k * wj * .55 + sw * .4, yc + L * .5), (tx + k * wj * .2 + sw * .9, yc + L * .9)],
-                dark(BEARD, .25), LW * .7, .8)
+    circ = _curl_fill(lambda k: tx + sw * k ** 1.5,
+                      lambda k: wj * (1.06 - .72 * k ** 1.6),
+                      yc, yc + L, R * .17)
+    circ += [(tx + sd * wj * .86, hy + R * .62, R * .15) for sd in (-1, 1)]     # sideburn curls at the jaw
+    _curl_mass(c, circ, BEARD, R, hl_y=yc + R * .3)
 
 def draw_ben(c, x, y, Hs, p=None, stage=1, outfit="hoodie", t=0., view="front"):
     p = dict(p or {}); st = S[int(clamp(stage, 1, 5))]; stage = int(clamp(stage, 1, 5))
@@ -892,6 +975,10 @@ def draw_ben(c, x, y, Hs, p=None, stage=1, outfit="hoodie", t=0., view="front"):
             tx, ty = reach[lab]
             loc = _rot((tx - rx, ty - root), (0, HIP_Y), -lean)
             d = math.hypot(loc[0] - s0[0], loc[1] - s0[1]); Lr = (L1 + L2) / 2 + .004
+            dmin = 2 * Lr * math.sin((math.pi - FLEX_MAX) / 2)   # v2: a target inside the shoulder would fold the
+            if d < dmin:                                         # elbow past 150° (stump arm): push it out
+                u0 = ((loc[0] - s0[0]) / d, (loc[1] - s0[1]) / d) if d > .01 else (sgn_f, 0.)
+                loc = (s0[0] + u0[0] * dmin, s0[1] + u0[1] * dmin); d = dmin
             if d > 2 * Lr * .995:
                 u = ((loc[0] - s0[0]) / d, (loc[1] - s0[1]) / d)
                 el = (s0[0] + u[0] * L1, s0[1] + u[1] * L1); wr = (el[0] + u[0] * L2, el[1] + u[1] * L2)
@@ -899,20 +986,24 @@ def draw_ben(c, x, y, Hs, p=None, stage=1, outfit="hoodie", t=0., view="front"):
                 e1, e2 = _joint(s0, loc, Lr, 1), _joint(s0, loc, Lr, -1)
                 if p.get("elbow", {}).get(lab) is not None:
                     el = _joint(s0, loc, Lr, p["elbow"][lab])
-                elif loc[1] < s0[1] - .16:                     # overhead: elbow out, away from the body
+                elif loc[1] < s0[1] - .16 and abs(f) <= .2:    # overhead (front view): elbow out, away from the body
                     el = max(e1, e2, key=lambda e: abs(e[0] - cx))
                 else:                                          # gravity: lowest elbow, a bit outward
                     # (ifnlib _natural_elbow scoring: behind the body in turned views, outward in front views —
                     # the old '+ outward' term pushed the FAR elbow forward toward the face side)
                     el = _natural_elbow(s0, loc, f, sd, max(e1, e2, key=lambda e: e[1]))
                 hr_ = st["hand"] * .62
+                el, loc = _limit_elbow(s0, el, loc, f, True, sd)   # natural side, judged on the hand target
                 u = (loc[0] - el[0], loc[1] - el[1]); ul = math.hypot(*u) or 1
                 wr = (loc[0] - u[0] / ul * hr_, loc[1] - u[1] / ul * hr_)
             arms[lab] = (s0, el, wr, lab in reach and abs(reach[lab][0] - cx) < .16 and -.8 < reach[lab][1] < -.3)
         else:
             up, lo = p.get(lab + "a", (sd * default_arm, -sd * (.04 + .025 * stage) - (.04 if stage == 1 else 0) * sd))
+            if abs(f) > .2 and up * sgn_f < -SH_EXT:              # v2: the upper arm can't swing back past ~70°
+                up = -SH_EXT * sgn_f
             el = (s0[0] + math.sin(up) * L1, s0[1] + math.cos(up) * L1)
             wr = (el[0] + math.sin(up + lo) * L2, el[1] + math.cos(up + lo) * L2)
+            el, wr = _limit_elbow(s0, el, wr, f, False, sd)
             arms[lab] = (s0, el, wr, False)
     if p.get("crossed"):
         # real crossed arms high on the chest: far forearm lower (its hand tucked under the near upper arm),

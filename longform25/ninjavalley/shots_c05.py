@@ -21,12 +21,12 @@ CUTS = [
     ("c05_n4", [B(TV, 1200, 800, 1.3, "bows", "full"),
                 B(TV, 2000, 880, 2.4, "fight_bell", "close")], [("the bell", .74)]),
     ("c05_n5", [B(TV, 1200, 820, 1.5, "fight_stance", "full"),
-                B(TV, 1250, 840, 1.35, "block_and_fall", "full"),
+                B(TV, 1360, 840, 1.35, "block_and_fall", "full"),
                 B(TV, 1480, 1080, 2.3, "wrist_hurt", "close")], [("but a thousand", .25), ("and his wrist", .74)]),
     ("c05_n6", [B(TV, 1200, 640, .9, "crowd_silent", "wide"),
                 B(TV, 1560, 1060, 2.5, "leo_looks", "close")], [("leo doesn't", .4)]),
     ("c05_tv", [B(K, 1200, 675, 1.0, "tv_news2", "close", True)], None),
-    ("c05_y1", [B(TV, 1750, 780, 1.8, "maya_mean", "medium", True)], None),
+    ("c05_y1", [B(TV, 1660, 780, 1.8, "maya_mean", "medium", True)], None),
     ("c05_b1", [B(TV, 1500, 740, 2.1, "ben_slipped", "medium", True)], None),
     ("c05_n7", [B(TV, 1480, 760, 2.4, "lie_shrug", "close"),
                 B(TV, 1700, 760, 1.3, "lie_easy", "full")], [("it comes", .5)]),
@@ -126,8 +126,10 @@ def hana_whisper(k):
 def maya_waves(k):
     """Front row: Maya jumps up and waves at Ben."""
     wv = math.sin(k.t * 9)
-    act(k, "MAYA", 1460, 1010, A.merge(idle(k, -1, "happy"), motion_yaw=-.2, reach={"r": (.30 + .05 * wv, -.95)},
-                                      elbow={"r": 1}), .68)                    # front row, nearer than the crowd
+    act(k, "MAYA", 1460, 905, A.merge(idle(k, -1, "happy"), motion_yaw=-.2, reach={"r": (.30 + .05 * wv, -.95)},
+                                      elbow={"r": 1}), .62)                    # front row of the stands, nearer than the crowd
+    import nv_real as R                                   # v2: she stands BEHIND the ad boards (v1: legs over them, read
+    R.tv_adboards(k.c)                                    # as on the studio floor at a crowd scale)
     strong(k, 1180, SF, A.merge(idle(k, 1, "blush"), motion_yaw=.4, look=(.6, -.6)))
 
 
@@ -217,13 +219,13 @@ def tv_news2(k):
 
 def maya_mean(k):
     """Off the mat, by the cameras: Maya, serious: 'Ben. Did you mean to do that?'"""
-    act(k, "MAYA", 1900, 1200, A.merge(talk(k, -1, "sad", .35), motion_yaw=-.35, look=(-.7, -.2)))
+    act(k, "MAYA", 1790, 1200, A.merge(talk(k, -1, "sad", .35), motion_yaw=-.35, look=(-.7, -.2)))
     strong(k, 1500, 1200, A.merge(idle(k, 1, "neutral"), motion_yaw=.4, look=(.5, .3)))
 
 
 def ben_slipped(k):
     strong(k, 1500, 1200, A.merge(talk(k, 1, "neutral", .25), motion_yaw=.2, look=(-.3, .5)))
-    act(k, "MAYA", 1900, 1200, A.merge(idle(k, -1, "sad"), look=(-.7, -.2)))
+    act(k, "MAYA", 1790, 1200, A.merge(idle(k, -1, "sad"), look=(-.7, -.2)))
 
 
 def lie_shrug(k):
@@ -241,6 +243,9 @@ def lie_easy(k):
     hm = H("MAYA")
     x = KT.walk_from(k, hm, 1900, 1, .6, t0=.2)
     act(k, "MAYA", x, 1200, A.merge(walking(k, 1, .6, "sad") if k.u > .2 else idle(k, 1, "sad"), face=0.), view="back")
+    import nv_real as R                       # v2: she walks BEHIND the light stand / camera (both stand at y 1330+)
+    R.tv_light_stand(k.c, 1880)
+    R.tv_camera(k.c, 2160, -1)
     strong(k, 1500, 1200, A.merge(idle(k, 1, "neutral"), look=(.6, .4)))
 
 

@@ -105,8 +105,8 @@ def omar_say_sorry(k):
 
 
 def ben_not_wrong(k):
-    strong(k, 1350, F, A.merge(A.arms_crossed(1, "angry"), motion_yaw=.3, look=(.6, -.1)))
-    act(k, "OMAR", 900, F, A.merge(idle(k, 1, "sad"), look=(.7, -.2)))
+    strong(k, 1400, F, A.merge(A.arms_crossed(1, "angry"), motion_yaw=.3, look=(.6, -.1)))
+    act(k, "OMAR", 1070, F, A.merge(idle(k, 1, "sad"), look=(.7, -.2)))       # v2: whole head in frame
 
 
 # ------------------------------------------------------------------ c06_n2 / n3 / n4 second trip

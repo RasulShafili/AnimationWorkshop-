@@ -1249,6 +1249,43 @@ STEPS_FLOAT = [(330, 1162), (620, 1064), (900, 968), (1180, 874), (1460, 784), (
 MARKS["floating_steps"]["steps"] = STEPS_FLOAT
 
 
+# ----------------------------------------------------------------- WALK zones (v2 placement QA, 2026-12-18)
+# Per set (all tods/options share them): floor = polygons (world px) where a foot may stand; block = props baked into
+# the far/mid layers that stand ON that floor, (label, x0, x1, top_y, base_y): a foot inside the box (above the base)
+# is BEHIND the prop, but people are drawn over the baked set → the person reads as standing on/in front of it.
+# Props in the NEAR layer are drawn after the cast (they occlude correctly) and are not listed.
+# Checked by placeqa.py (motionqa cfg.CHECKS: FEET_OFF_FLOOR / ON_PROP). Coordinates read off the baked sets.
+def _rect(x0, x1, y0, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+WALK = {
+    "valley_wide": dict(floor=[_rect(-50, 1720, 1085, 1400)],
+                        block=[("gate_pillar_l", 185, 330, 640, 1165), ("gate_pillar_r", 425, 555, 640, 1165),
+                               ("lantern", 575, 625, 1040, 1122)]),
+    "waterfall": dict(floor=[_rect(1030, 1370, 1020, 1075),                       # the flat stone in front of the fall
+                             [(-50, 1110), (300, 1100), (640, 1160), (820, 1350), (-50, 1350)],   # left bank
+                             [(1600, 1350), (1700, 1150), (2000, 1110), (2450, 1100), (2450, 1350)]],   # right bank
+                      block=[("lantern", 2140, 2220, 990, 1180)]),
+    "lake": dict(floor=[[(-20, 1150), (600, 1100), (625, 1150), (-20, 1250)],     # pier deck
+                        _rect(-50, 520, 1235, 1400)],                             # grassy shore, front left
+                 block=[("cherry_trunk", 140, 270, 700, 1135)]),
+    "floating_steps": dict(floor=[_rect(x - 120, x + 120, y - 25, y + 25) for x, y in STEPS_FLOAT], block=[]),
+    "bamboo": dict(floor=[_rect(-50, 2450, 1080, 1400)],
+                   block=[("pole_bundle", 345, 480, 750, 1170), ("lantern", 655, 740, 980, 1140)]),
+    "dojo_hut": dict(floor=[_rect(-50, 2450, 920, 1400)],
+                     block=[("tea_table", 1854, 2094, 1090, 1195), ("chest", 204, 519, 834, 924)]),
+    "mountain_top": dict(floor=[_rect(-50, 2160, 1080, 1400)],
+                         block=[("boulder", 1550, 1850, 896, 1136), ("pine_trunk", 355, 425, 760, 1090)]),
+    "garden_gate": dict(floor=[[(0, 1305), (450, 1140), (585, 1093), (585, 975), (1360, 975), (1360, 990),
+                                (1590, 990), (1590, 975), (2450, 975), (2450, 1400), (0, 1400)],
+                               _rect(1400, 1545, 930, 990)],                      # standing in the gate opening
+                        block=[("shed", 1700, 2190, 790, 1040), ("bird_table", 1080, 1120, 830, 1015),
+                               ("flower_pots", 715, 835, 935, 1010), ("bare_tree", 2235, 2290, 700, 1100),
+                               ("gate_post_l", 1355, 1400, 730, 975), ("gate_post_r", 1545, 1590, 730, 975)]),
+}
+
+
 # ----------------------------------------------------------------- sets
 def _valley_wide(L, o):
     tod = L.tod
@@ -1364,8 +1401,9 @@ def _valley_wide(L, o):
     MARKS["valley_wide"]["steps"] = [(round(x), round(y)) for x, y in steps]
     petals(c, rng, 120, (0, 1000, 1800, 1140), size=(2, 3.5), flat=True)
 
-    # near: terrace, gate, framing tree/branches, bamboo
-    c = L.ctx["near"]
+    # v2 (placement): the terrace people STAND on is in the mid layer (v1 had it in near, drawn over the cast → feet and
+    # legs sunk in the grass); near keeps only what stands in front: framing tree, gate, lantern, front rocks, bamboo
+    c = L.ctx["mid"]
     ter = [(-20, 1122), (300, 1140), (700, 1156), (1100, 1160), (1450, 1150), (1760, 1138), (1780, 1362), (-20, 1362)]
     c.new_path()
     smooth(c, ter[:6], closed=False)
@@ -1378,19 +1416,21 @@ def _valley_wide(L, o):
     for _ in range(80):
         x = rng.uniform(0, 1760)
         tuft(c, x, 1140+12*math.sin(x/600)+rng.uniform(-2, 8), 1.2, rng)
+    cm = c
+    c = L.ctx["near"]
     cherry(c, 30, 1140, 1.3, seed=7, lean=-.12, spread=1.1, ln0=190, bloom=1.3, depth=5)
     gate(L, "near", 380, 1180, 1.)
     petal_stream(c, rng, [(380, 900), (520, 860), (760, 780), (1050, 720), (1400, 690), (1800, 640)], 240, 120,
                  size=(5, 11))
-    stone_path(c, [(380, 1205), (500, 1222), (640, 1240), (800, 1250), (960, 1246), (1120, 1236)], rng, size=(70, 96))
+    stone_path(cm, [(380, 1205), (500, 1222), (640, 1240), (800, 1250), (960, 1246), (1120, 1236)], rng, size=(70, 96))
     stone_lantern(L, "near", 600, 1176, .92)
     for x, y, w in [(140, 1250, 110), (1180, 1310, 90), (520, 1330, 70), (1500, 1250, 120), (300, 1340, 80),
                     (1400, 1170, 60)]:
-        rock(c, x, y, w, w*.55, rng, moss=.6)
+        rock(c if y > 1200 else cm, x, y, w, w*.55, rng, moss=.6)
     for _ in range(150):
-        tuft(c, rng.uniform(0, 1760), rng.uniform(1170, 1350), 1.4, rng)
-    flowers(c, rng, [(rng.uniform(0, 1740), rng.uniform(1175, 1350)) for _ in range(120)], 1.6)
-    petals(c, rng, 160, (0, 1170, 1760, 1350), size=(3, 6), flat=True)
+        tuft(cm, rng.uniform(0, 1760), rng.uniform(1170, 1350), 1.4, rng)
+    flowers(cm, rng, [(rng.uniform(0, 1740), rng.uniform(1175, 1350)) for _ in range(120)], 1.6)
+    petals(cm, rng, 160, (0, 1170, 1760, 1350), size=(3, 6), flat=True)
     for k in range(30):
         x = 1700 + k*24 + rng.uniform(-8, 8)
         bamboo(c, x, H+20, rng.uniform(640, 900), rng.uniform(18, 30), rng.choice(("8fbf6a", "7fb35d", "9cc777", "6ea852")),
@@ -1606,7 +1646,10 @@ def _waterfall(L, o):
             leaf(c, x, 1000, rng.uniform(50, 80), -math.pi/2+(j-3)*.35, rng.choice(("6ba154", "7fb35d")), .18)
     petals(c, rng, 90, (420, 960, 2000, 1350), size=(3, 6), flat=True)
 
-    c = L.ctx["near"]
+    # v2 (placement): the banks people stand on are in MID (v1: near → Hana's feet sunk behind the bank, read as
+    # standing in the pond); near keeps the front rocks, the lantern, the branch and the falling petals
+    cn = L.ctx["near"]
+    c = L.ctx["mid"]
     for side in (-1, 1):
         pts = ([(-20, 1110), (300, 1130), (600, 1160), (740, 1220), (790, 1362), (-20, 1362)] if side < 0 else
                [(2420, 1112), (2100, 1132), (1800, 1162), (1680, 1220), (1640, 1362), (2420, 1362)])
@@ -1619,7 +1662,7 @@ def _waterfall(L, o):
         c.stroke()
     for x, y, w in [(700, 1300, 150), (620, 1210, 90), (1720, 1300, 160), (1790, 1205, 80), (60, 1330, 90),
                     (2330, 1330, 100)]:
-        rock(c, x, y, w, w*.55, rng, moss=.7)
+        rock(cn if y >= 1290 else c, x, y, w, w*.55, rng, moss=.7)
     rock(c, 250, 1122, 170, 70, rng, moss=.5)
     stone_lantern(L, "near", 2180, 1180, .95)
     for _ in range(140):
@@ -1632,8 +1675,8 @@ def _waterfall(L, o):
             leaf(c, x, y, rng.uniform(50, 80), -math.pi/2+(j-3)*.35, rng.choice(("6ba154", "7fb35d")), .18)
     flowers(c, rng, [(rng.choice((rng.uniform(0, 650), rng.uniform(1750, 2400))), rng.uniform(1170, 1350))
                      for _ in range(80)], 1.6)
-    blossom_branch(c, 2440, 30, math.radians(200), 760, 1.0, seed=13)
-    petals(c, rng, 110, (0, 0, W, 1200), size=(4, 10))
+    blossom_branch(cn, 2440, 30, math.radians(200), 760, 1.0, seed=13)
+    petals(cn, rng, 110, (0, 0, W, 1200), size=(4, 10))
 
 
 def _lake(L, o):
@@ -2733,6 +2776,7 @@ import nv_real as _R                       # real-world town sets (kitchen, scho
 _RD, _RM, NATIVE_NIGHT = _R.attach(_sys.modules[__name__])
 _DRAW.update(_RD)
 MARKS.update(_RM)
+WALK.update(_R.WALK)
 SETS = list(_DRAW)
 
 

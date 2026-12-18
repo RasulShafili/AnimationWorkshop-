@@ -40,7 +40,7 @@ CUTS = [
                 B(BM, 1200, 760, 1.05, "bamboo_grow", "full"),
                 B(VW, 1900, 640, 1.0, "bamboo_forest_jump", "wide")], [("some bamboo", .3), ("by year fifty", .62)]),
     ("c03_n8", [B(LK, 1100, 880, 1.15, "water_run", "full"),
-                B(LK, 900, 880, 1.9, "sock_check", "medium")], [("his socks", .6)]),
+                B(LK, 620, 880, 1.9, "sock_check", "medium")], [("his socks", .6)]),
     ("c03_n8b", [B(MT, 1150, 840, 1.25, "boulder_lift", "full"),
                  B(MT, 430, 880, 2.3, "hoodie_branch", "close")], [("his old", .28)]),
     ("c03_n9", [B(WF, 1200, 760, 1.2, "waterfall_split", "full"),
@@ -76,10 +76,20 @@ def gate_step_through(k):
     c, p = k.c, k.p
     import shots_c01 as C01
     C01.gate_glow(c, k.t, 1.2 + seg(p, .4, 1))
-    h = hb("day0") * .70
-    x = KT.walk_from(k, h, 1420, 1, .4)
-    ben(k, "day0", x, 990 - 30 * seg(p, .2, .9), A.merge(walking(k, 1, .5, "shock"), face=0.,
-                                                       reach={"r": (.25, -.62)}), .70, view="back")
+    # v2 (placement): he walks INTO the opening (depth: y 1040 → the sill 964, scale by depth, horizon ~868) instead of
+    # sideways past it — v1 slid right onto the gate's right post. Fades into the light at the sill.
+    x, w_ = KT.walk_to(k, hb("day0") * .62, 1472, 1, .45, t_stop=k.dur * .85)
+    q = I.clamp((x - 1300) / (1472 - 1300))
+    y = lerp(1040, 964, q)
+    sc = .78 * (y - 868) / (1040 - 868)
+    a = 1 - seg(p, .82, .98)
+    if a < 1:
+        c.push_group()
+    ben(k, "day0", x, y, A.merge(walking(k, 1, .45, "shock") if w_ else idle(k, 1, "shock"), face=0.,
+                                 reach={"r": (.25, -.62)}), sc, view="back")
+    if a < 1:
+        c.pop_group_to_source(); c.paint_with_alpha(a)
+        halo(c, 1472, 880, 160, 170, "ffd6e8", .6 * math.sin(math.pi * seg(p, .78, 1)))
 
 
 def valley_reveal(k):
@@ -297,7 +307,7 @@ def falls_in_pond_x3(k):
     KT.cover_with_set(c, k.shot.stage, x - 3 * h, wl, x + 3 * h, wl + 1.3 * h, .88, "comp")
     d = 1 if int(k.u / per) % 2 == 0 else -1
     _splash_only(c, u * 2.4 / per + .2, x - d * .5 * h, wl, h)
-    rig = hana(k, 1960, WF_FLOOR, A.merge(idle(k, -1, "neutral"), motion_yaw=-.3, look=(-.7, 0),
+    rig = hana(k, 1990, WF_FLOOR + 40, A.merge(idle(k, -1, "neutral"), motion_yaw=-.3, look=(-.7, 0),  # v2: on the bank
                                            reach={"l": (-.30, -.55), "r": (-.22, -.60)}), 1.0)
     hr = rig["hands"]["l"]
     tally(c, hr[0] - 60, hr[1] - 40, 12 + int(p * 9), .8)
@@ -437,8 +447,8 @@ def bamboo_forest_jump(k):
     """Year 50: Ben sails over the whole bamboo grove in one leap — a small figure against the sky."""
     KT.parallax(k)
     p = k.p
-    sc = .75
     q = ease(seg(p, .08, .92))
+    sc = lerp(.75, .30, eout(I.clamp(q * 1.3)))                              # v2: he lands on the FAR cliff top → small there (house scale)
     x = 1640 + 500 * q
     y = lerp(1176, 530, q) - 420 * math.sin(math.pi * q)
     k.fg()                                              # over the bamboo (he sails above the grove)
@@ -451,7 +461,7 @@ def water_run(k):
     KT.parallax(k)
     sc = .95
     h = hb("y200") * sc
-    m = MV.water_run(k.u, 300, 1140, h, d=1, stage=4, speed=1.3)
+    m = MV.water_run(k.u, 420, 1140, h, d=1, stage=4, speed=1.3)   # v2: head clear of the blossom
     KT.play_move(k, m, "y200", drop_under=True)
 
 
@@ -460,7 +470,8 @@ def sock_check(k):
     KT.parallax(k)
     sc = .95
     lift = ease(seg(k.p, .2, .45))
-    ben(k, "y200", 840, 1140, A.merge(idle(k, 1, "happy"), motion_yaw=.5, look=(.4, .8 * lift),
+    # v2: on the pier deck (v1 stood on the open water at x 840 = FEET_OFF_FLOOR)
+    ben(k, "y200", 470, 1140, A.merge(idle(k, 1, "happy"), motion_yaw=.5, look=(.4, .8 * lift),
                                      ankles={"r": (.14, -.0385 - .22 * lift), "l": (-.06, -.0385)},
                                      reach={"r": (.20, -.25 - .1 * lift)}), sc)
 

@@ -4,7 +4,10 @@ on top of collars/belts/straps).
 
 Hoodie colours reserved for the film: BEN blue (house hero; in the valley he wears the pale-pink student robe),
 ROSIE pink + puff buns, OMAR green, MAYA teal + black-belt sports bag, MOM mauve, LEO white gi + black belt,
-HANA tiny old woman, grey bun, faded plum wrap top + straw sash, straw sandals, broom, faded red string bracelet.
+JUN (v2 2026-12-18, replaces HANA — her code is kept but unused: draw("HANA") draws Jun, broom → staff):
+short old man (.75 of Ben), white bushy brows + small white curly beard + white side tufts on the black ball head,
+earth-tone wrap robe, dark sash, straw sandals, wooden staff gripped in the mitten (pose key staff), faded red
+string bracelet. ANCHOR (news) = a man in a slate suit with short hair (v1 was drawn as a woman, voiced by Daniel).
 Extras: greys / browns only (never blue / pink / green / teal / white gi).
 
     rig = draw(c, who, x, floor, pose, t, scale=1., stage=1, outfit="hoodie", view="front", bracelet=None)
@@ -25,6 +28,20 @@ import cairo                                               # noqa: E402
 import ifnlib as I                                         # noqa: E402
 import ben_body as BB                                      # noqa: E402
 
+def _elbow_fix(sh, el, wr, f, keep_hand, sd):
+    """ifnlib.ELBOW_FIX for every non-Ben character (v2): the same rule as Ben's rig (ben_body._limit_elbow),
+    run in body units (upper arm = .16 H) so its thresholds fit any size."""
+    L = math.hypot(el[0] - sh[0], el[1] - sh[1])
+    if L < 1e-6: return el, wr
+    k = .16 / L
+    to = lambda p: ((p[0] - sh[0]) * k, (p[1] - sh[1]) * k)
+    back = lambda p: (sh[0] + p[0] / k, sh[1] + p[1] / k)
+    e2, w2 = BB._limit_elbow((0., 0.), to(el), to(wr), f, keep_hand, sd)
+    return back(e2), back(w2)
+
+
+I.ELBOW_FIX = _elbow_fix
+
 PPM = 365 / 1.45                       # px per metre (same world scale as every film)
 M = lambda m: round(m * PPM)
 
@@ -36,10 +53,14 @@ CAST = {                               # hair: None, "curly", "cap", "bun", "bun
     "MOM": I.Ch("MOM", "a8668c", hair="bun", hair_col="855338"),
     "LEO": I.Ch("LEO", "f4f2ec", pants="ecebe5", shoes="3a2a24", head="3a2a24"),
     "HANA": I.Ch("HANA", "7e6272", pants="54474f", shoes="d9b56c", hair="bun", hair_col="bdb9c2"),
-    "ANCHOR": I.Ch("ANCHOR", "6a3d5c", hair="long", hair_col="2b1e18", head="3a2a24"),
+    "JUN": I.Ch("JUN", "8c6a48", pants="6b5440", shoes="c9a46a", head="1b1820"),
+    # v2: the news anchor is a MAN (voiced by Daniel): short side-parted hair, suit jacket colour (was long hair)
+    "ANCHOR": I.Ch("ANCHOR", "3e4a5e", pants="2a2f3a", shoes="2a2420", hair="cap", hair_col="2b1e18", head="3a2a24"),
+    "ANCHOR_V1": I.Ch("ANCHOR", "6a3d5c", hair="long", hair_col="2b1e18", head="3a2a24"),   # v1 (unused)
 }
 HEIGHT = {"BEN": M(1.76), "ROSIE": M(1.58), "OMAR": M(1.79), "MAYA": M(1.66), "MOM": M(1.80), "LEO": M(1.74),
-          "HANA": M(1.30), "ANCHOR": M(1.75)}
+          "HANA": M(1.30), "ANCHOR": M(1.78),
+          "JUN": round(M(1.76) * .75)}             # v2: Master Jun ≈ .75 of Ben's height
 BEN_ROBE = I.Ch("BEN", "f6c6d6", hair="curly", hair_col="583727")   # what motionqa sees when Ben wears the robe
 
 # extras: greys and browns (hoodie, pants, hair kind, hair colour, head)
@@ -159,6 +180,123 @@ def back_view(c, ch, p):
     I.ell(c, cx, 1.04, .52, .14); c.set_source_rgba(*I.dark(ch.top, .35), .6); c.fill()
 
 
+def _jun_f(p):
+    yaw = p.get("face_yaw", p.get("motion_yaw"))
+    return I.clamp(math.sin(yaw) * 1.28, -1.23, 1.23) if yaw is not None else I.clamp(p.get("face", 0.), -1, 1)
+
+
+JUN_WHITE = I.C("f4f1ea")
+
+
+def _white_tuft(c, circ, lw=.035):
+    """fluffy white mass (merged circles, one grey outline, soft curl strokes) — head units"""
+    def build():
+        c.new_path()
+        for x0, y0, r0 in circ:
+            c.new_sub_path(); c.arc(x0, y0, r0, 0, math.tau)
+    c.set_fill_rule(cairo.FILL_RULE_WINDING)
+    build(); c.set_source_rgb(*I.C("8f8a84")); c.set_line_width(2 * lw); c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.stroke_preserve(); c.fill()
+    build(); c.set_source_rgb(*JUN_WHITE); c.fill()
+    for i, (x0, y0, r0) in enumerate(circ):
+        a = 2.2 + (i * 1.7) % 1.6
+        c.new_path(); c.arc(x0, y0 + r0 * .1, r0 * .55, a, a + 2.4)
+        c.set_source_rgba(*I.C("b9b3aa"), .8); c.set_line_width(lw * .8); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+
+
+def jun_face(c, p):
+    """head overlay (head units, centre 0,0, R = 1): white bushy brows drooping at the outer ends, a small white
+    curly beard under the mouth (follows the face turn), white side tufts above the ears; the top stays bald."""
+    f = _jun_f(p)
+    emo = p.get("emo", "neutral")
+    lift = .10 if emo == "shock" else 0.
+    for side in (-1, 1):                                    # side tufts (the face-side one hides behind the head)
+        if side * f > .55:
+            continue
+        x0 = side * .93 - f * .30
+        _white_tuft(c, [(x0, -.05, .17), (x0 + side * .03, .14, .15), (x0 - side * .02, -.22, .13)])
+    for side in (-1, 1):                                    # bushy brows
+        ang = f * .93 + side * .35
+        if abs(ang) >= math.pi / 2 - .05:
+            continue
+        ex = math.sin(ang) * .95; ey = -.093 + abs(f) * .042
+        rx = .24 * math.cos(ang)
+        by = ey - .36 - lift
+        tilt = {"sad": -.06, "angry": .07}.get(emo, 0.) * side
+        pts = [(ex - side * rx * .55, by - tilt), (ex - side * rx * .1, by - .03), (ex + side * rx * .4, by - .01 + tilt),
+               (ex + side * rx * .85, by + .06 + tilt), (ex + side * rx * 1.15, by + .14 + tilt)]   # droop outward
+        _white_tuft(c, [(x, y, .085 - .01 * i) for i, (x, y) in enumerate(pts)], .03)
+    bx = math.sin(f * 1.11) * .85                           # under the mouth, follows the face
+    circ = []
+    for j, (y, w, r) in enumerate(((.66, .30, .14), (.84, .24, .13), (1.00, .15, .115), (1.13, .0, .10))):
+        n = 1 if w == 0 else 3
+        for i in range(n):
+            u = 0 if n == 1 else (i / (n - 1) * 2 - 1)
+            circ.append((bx + u * w, y + .02 * (i % 2), r))
+    _white_tuft(c, circ)
+
+
+def jun_back(c, p):
+    """back view: a band of white tufts round the back of the bald head, above the collar"""
+    _white_tuft(c, [(u * .82, .12 + .10 * abs(u), .16) for u in (-1, -.6, -.2, .2, .6, 1)])
+
+
+STAFF_LEN = 1.18                                            # × Jun's height: taller than him
+
+
+def staff(c, a, b, Hs):
+    """wooden staff from the bottom a to the top b (world): brown shaft with grain + knots, gnarled round top,
+    dark iron foot ring"""
+    ang = math.atan2(b[1] - a[1], b[0] - a[0]); L = math.hypot(b[0] - a[0], b[1] - a[1])
+    w = .024 * Hs
+    c.save(); c.translate(*a); c.rotate(ang)
+    c.new_path(); c.move_to(0, -w * .45); c.line_to(L, -w * .55); c.line_to(L, w * .55); c.line_to(0, w * .45); c.close_path()
+    g = cairo.LinearGradient(0, -w * .6, 0, w * .6)
+    g.add_color_stop_rgb(0, *I.C("b08458")); g.add_color_stop_rgb(.45, *I.C("8a6238")); g.add_color_stop_rgb(1, *I.C("5e4026"))
+    c.set_source(g); c.fill_preserve(); c.set_source_rgb(*I.C("3a2616")); c.set_line_width(.004 * Hs); c.stroke()
+    for k in (.22, .47, .71):                                # knots
+        I.ell(c, L * k, w * .08, w * .32, w * .22); c.set_source_rgb(*I.C("5a3c22")); c.fill()
+    c.new_path(); c.move_to(L * .05, -w * .12); c.line_to(L * .95, -w * .18)
+    c.set_source_rgba(*I.C("d2a878"), .55); c.set_line_width(.003 * Hs); c.stroke()
+    I.ell(c, L + w * .25, 0, w * .95, w * .8); I.fill_line(c, I.C("8a6238"), .004 * Hs, I.C("3a2616"))   # gnarled top
+    I.ell(c, L + w * .05, -w * .3, w * .4, w * .25); c.set_source_rgba(*I.C("c79a68"), .7); c.fill()
+    I.rrect(c, 0, -w * .55, w * 1.1, w * 1.1, w * .2); I.fill_line(c, I.C("4a4550"), .003 * Hs, I.C("1e1b22"))
+    c.restore()
+
+
+def staff_line(rig, sp, Hs, floor_y):
+    """world (bottom, top) of the staff for pose key staff = {hand, ang, grip, hand2}: grip None = leaning, the foot
+    rests on the floor and the shaft passes through the hand at angle ang (rad from vertical, + = top to the
+    right); grip k = the hand holds the shaft at fraction k from the foot; hand2 = second hand also on the shaft
+    (the shaft then runs through both real hands)."""
+    h1 = rig["hands"][sp.get("hand", "r")]
+    L = STAFF_LEN * Hs
+    if sp.get("hand2") and sp["hand2"] in rig["hands"]:
+        h2 = rig["hands"][sp["hand2"]]
+        dx, dy = h2[0] - h1[0], h2[1] - h1[1]; d = math.hypot(dx, dy) or 1.
+        ux, uy = dx / d, dy / d
+        if uy > 0 or (abs(uy) < 1e-6 and sp.get("ang", 0) < 0): ux, uy = -ux, -uy   # unit vector toward the top
+    else:
+        a = sp.get("ang", .12); ux, uy = math.sin(a), -math.cos(a)
+    k = sp.get("grip")
+    if k is None:                                           # foot on the floor through the hand
+        down = max((floor_y - h1[1]) / max(-uy, .2), .05 * Hs)
+        bot = (h1[0] - ux * down, h1[1] - uy * down)
+        top = (bot[0] + ux * L, bot[1] + uy * L)
+    else:
+        bot = (h1[0] - ux * k * L, h1[1] - uy * k * L); top = (bot[0] + ux * L, bot[1] + uy * L)
+    return bot, top
+
+
+def grip_hand(c, ch, pt, Hs, ang):
+    """mitten redrawn over the shaft so the staff runs THROUGH the fist; one finger line across it"""
+    c.save(); c.translate(*pt); c.rotate(ang)
+    I.glossy_ball(c, 0, 0, .037 * Hs, ch.head, rim=False)
+    c.new_path(); c.arc(0, 0, .024 * Hs, math.pi * .15, math.pi * .85)
+    c.set_source_rgba(*I.C("4a4552"), .9); c.set_line_width(.0035 * Hs); c.stroke()
+    c.restore()
+
+
 # ------------------------------------------------------------------ props on bodies
 def bracelet(c, el, wr, Hs, bead="R", faded=False):
     """Red string bracelet across the wrist (el → wr = forearm), one white bead with a letter."""
@@ -233,6 +371,13 @@ def draw(c, who, x, floor, pose=None, t=0., scale=1., stage=1, outfit="hoodie", 
     bracelet_on: None = story default (BEN 'R', ROSIE 'B', HANA faded), False = none, or a bead letter."""
     p = dict(pose or {})
     stage = int(I.clamp(stage, 1, 5))
+    if who == "HANA":                                      # v2: Master Jun replaces Hana (old calls draw Jun)
+        who = "JUN"
+        if p.get("broom") and "staff" not in p:
+            p["staff"] = {"hand": p["broom"] if p["broom"] in ("l", "r") else "r", "ang": p.get("broom_ang", .18)}
+    p.pop("broom", None)
+    if view == "back":
+        p["_mq_back"] = True                               # motionqa: no facing-based elbow rules from behind
     if who == "BEN":
         Heff = height("BEN", stage, scale)
         rig = _ben_mq(c, ch or (BEN_ROBE if outfit == "robe" else CAST["BEN"]), x, floor, Heff, p, t, stage, outfit,
@@ -249,12 +394,14 @@ def draw(c, who, x, floor, pose=None, t=0., scale=1., stage=1, outfit="hoodie", 
     over = []
     if who == "LEO":
         over = [lambda cc: wrap_top(cc, chr_, p, I.C("16161a"), lapel=I.C("e6e3db")), lambda cc: leo_hair(cc, p)]
-    elif who == "HANA":
+    elif who == "HANA_V1":                                # (unused since v2)
         over = [lambda cc: wrap_top(cc, chr_, p, I.C("c9a86a"), lapel=I.C("6a5060"))]
+    elif who == "JUN":
+        over = [lambda cc: wrap_top(cc, chr_, p, I.C("4e3626"), lapel=I.C("d8c7a5")), lambda cc: jun_face(cc, p)]
     elif who == "MAYA" and view != "back":
         over = [lambda cc: maya_bag(cc, p)]
     if view == "back":
-        over = [lambda cc: back_view(cc, chr_, p)]
+        over = [lambda cc: back_view(cc, chr_, p)] + ([lambda cc: jun_back(cc, p)] if who == "JUN" else [])
         p["face"] = 0.
     if over:
         if "head_overlay" in p:
@@ -265,7 +412,7 @@ def draw(c, who, x, floor, pose=None, t=0., scale=1., stage=1, outfit="hoodie", 
                 cc.save(); fn(cc); cc.restore()
         p["head_overlay"] = overlay
     sleeves = []
-    want = ((who in ("ROSIE", "HANA") and bracelet_on is not False) or bool(bracelet_on)) and view != "back"
+    want = ((who in ("ROSIE", "HANA", "JUN") and bracelet_on is not False) or bool(bracelet_on)) and view != "back"
     if want:
         orig = I._sleeve
 
@@ -292,10 +439,15 @@ def draw(c, who, x, floor, pose=None, t=0., scale=1., stage=1, outfit="hoodie", 
         if near:
             el, wr, _ = near[0]
             el = c.device_to_user(*el); wr = c.device_to_user(*wr)
-            bead = {"ROSIE": "B", "HANA": "H"}.get(who, "R") if bracelet_on in (None, True) else bracelet_on
-            bracelet(c, el, wr, h, bead, faded=who == "HANA")
-    if who == "HANA" and p.get("broom"):
-        side = p["broom"] if p["broom"] in ("l", "r") else "r"
-        if side in rig["hands"]:
-            broom(c, rig["hands"][side], h, floor, p.get("broom_ang", .18))
+            bead = {"ROSIE": "B", "HANA": "H", "JUN": "J"}.get(who, "R") if bracelet_on in (None, True) else bracelet_on
+            bracelet(c, el, wr, h, bead, faded=who in ("HANA", "JUN"))
+    sp = p.get("staff")
+    if who == "JUN" and sp and sp.get("hand", "r") in rig["hands"]:
+        bot, top = staff_line(rig, sp, h, floor if sp.get("floor") is None else sp["floor"])
+        staff(c, bot, top, h)
+        ang = math.atan2(top[1] - bot[1], top[0] - bot[0]) + math.pi / 2
+        for lab in {sp.get("hand", "r"), sp.get("hand2")} - {None}:
+            if lab in rig["hands"]:
+                grip_hand(c, chr_, rig["hands"][lab], h, ang)
+        rig["staff"] = (bot, top)
     return rig
