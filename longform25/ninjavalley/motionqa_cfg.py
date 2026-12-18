@@ -36,3 +36,9 @@ ELBOW_BACKWARD = True
 # v2 (owner 2026-12-18: people walk on top of things): FEET_OFF_FLOOR / ON_PROP against nv_sets.WALK (placeqa.py, V2b)
 import placeqa as _PQ
 CHECKS = [_PQ.check]
+# PANDA pass 2026-12-19: these hits were already in the V2c list (out/v2c/qa_c5a.txt, looked at, left as style) and came
+# back only because the panda re-rendered the shots (Ben/Jun poses unchanged): staff_fight = full-speed staff dodges
+# (Jun's arm passes his face mid-swing, wind-up reaches back), hana_ignores = Ben's talk gesture elbow ("pointing up")
+WAIVE["FACE_COVER"].add("staff_fight")
+WAIVE["ELBOW"].update({"staff_fight", "hana_ignores"})
+WAIVE["ARM_DIR"].add("staff_fight")

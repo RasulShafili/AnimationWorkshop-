@@ -17,6 +17,7 @@ VALLEY = {VW, WF, LK, FS, BM, MT, VWN}
 JUN_S = .97                                   # Master Jun scale at a ~430 px mark (marks' hs / 443)
 HANA_S = JUN_S
 import nv_fight as NF
+import shots_panda as PN
 
 CUTS = [
     ("c03_n1", [B(GN, 1472, 860, 2.0, "gate_step_through", "medium"),
@@ -145,6 +146,7 @@ def hana_sit_sweep(k, emo="neutral", speak=False):
 def valley_walk(k):
     """Ben walks from the gate along the lake shore; on a mossy rock ahead sits a tiny old woman, sweeping."""
     KT.parallax(k)
+    PN.valley_walk(k)                                  # PANDA: background panda beat
     hana_sit_sweep(k)
     h = hb("day0") * .97
     x, w_ = KT.walk_to(k, h, BEN_STOP - 120, 1, .6)
@@ -363,6 +365,7 @@ def hana_nod(k):
 def best_day(k):
     """Ben bounces with joy, the petal held up high; Jun leans on his staff and looks away (a tiny smile)."""
     KT.parallax(k)
+    PN.best_day(k)                                  # PANDA: background panda beat
     hop = abs(math.sin(k.t * 5)) * .06
     ben(k, "y10", LEDGE[0] + 60, LEDGE[1], A.merge(A.fist_pump(k.t, 1), emo="happy", root_y=-hop, _mq_air=hop > .01), .99)
     jun(k, 1180, LEDGE[1] - 4, jlean(k, -1, "smile", hand="l", ang=-.15), .97)
@@ -414,6 +417,7 @@ def bamboo_plant(k):
     """Ben (year 10) kneels in the clearing and pushes a seed into the soil; Jun watches, leaning on his staff."""
     c, p = k.c, k.p
     KT.parallax(k)
+    PN.bamboo_plant(k)                                  # PANDA: background panda beat
     push = ease(seg(p, .3, .6))
     ben(k, "y10", SHOOT[0] - 150, BF, A.merge(A.kneel(1, "focused"), look=(.5, .9),
                                               reach={"r": (.34, -.04 - .06 * (1 - push))}), .95)
@@ -722,6 +726,7 @@ def bead_glow(k):
 def hair_grown(k):
     """Year 1000: Jun forgot — Ben's beard reaches his knees, hair down his back; Jun looks him up and down."""
     KT.parallax(k)
+    PN.hair_grown(k)                                  # PANDA: background panda beat
     ben(k, "y1000", 960, VF, A.merge(idle(k, -1, "confident"), look=(-.6, .2)), .99)
     up = .5 + .5 * math.sin(k.t * 1.3)
     jun(k, 690, VF, A.merge(jlean(k, 1, "shock", hand="l", ang=.15), look=(.6, -.8 + .9 * up)), .97)
@@ -730,6 +735,7 @@ def hair_grown(k):
 def gate_points(k):
     """Jun lifts his staff and points it at the stone gate (left); Ben turns to look."""
     KT.parallax(k)
+    PN.gate_points(k)                                  # PANDA: background panda beat
     ben(k, "y1000", 1000, VF, A.merge(idle(k, -1, "neutral"), motion_yaw=-.5, look=(-.8, -.1)), .99)
     m = MV.jun_point(min(k.u * 1.2, 2.0), 720, VF, H("JUN") * .97, d=-1)
     KT.play_move(k, m)
@@ -759,6 +765,7 @@ def gate_farewell(k):
     """Night, valley: the stone gate glows; Jun by it, leaning on his staff; Ben (year 1000) in front of the gate."""
     c = k.c
     KT.parallax(k)
+    PN.gate_farewell(k)                                  # PANDA: background panda beat
     halo(c, 380, 1000, 300, 360, "ff6fb8", .45)
     ben(k, "y1000", 880, 1176, A.merge(idle(k, -1, "sad"), motion_yaw=-.45, look=(-.7, -.1)), .97)
     jun(k, 640, 1176, A.merge(jlean(k, 1, "neutral", True, hand="l", ang=.12), look=(.7, -.4)), .97)
@@ -916,6 +923,7 @@ def staff_fight(k):
     """Full speed on the floating steps: Jun (step 2) attacks high / low / thrust / overhead, Ben (step 1) dodges
     each at the last instant (duck, hop, lean away). Speed trails on both."""
     KT.parallax(k)
+    PN.staff_fight(k)                                  # PANDA: background panda beat
     look = "y500"
     h = hb(look) * .86
     (bx, by), (jx, jy) = (FSTEPS[0][0] + 20, FSTEPS[0][1]), (FSTEPS[1][0] - 10, FSTEPS[1][1])

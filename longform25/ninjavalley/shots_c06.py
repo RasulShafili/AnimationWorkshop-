@@ -146,6 +146,8 @@ def gate_second_night(k):
 def hana_ignores(k):
     """Valley: Ben (robe) bows and speaks; Hana keeps sweeping past him and doesn't look up."""
     KT.parallax(k)
+    import shots_panda as PN
+    PN.hana_ignores(k)                                # PANDA: the old panda eats beside Jun
     p = k.p
     bow = ease(seg(p, .1, .3)) * (1 - ease(seg(p, .6, .8)))
     ben(k, "strong_robe", 760, 1182, A.merge(talk(k, 1, "sad", .3), motion_yaw=.45, lean=.25 * bow, look=(.6, .4)), .99)

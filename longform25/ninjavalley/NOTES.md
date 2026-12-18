@@ -311,13 +311,23 @@ moves_sheet.png (all moves). `tools_b/dbg_arms.py <move> <frames>` prints arm ge
 - [x] C5a fk render → fk qa --changed = 0
 - [x] C5b strips of changed shots looked at full size
 - [x] C5c fk audio → fk assemble → out/final.mp4 checked
-- [ ] C5d package: Desktop copy ONLY — owner 2026-12-18 21:50: NO Short (skip short.py, do not rebuild the Short)
+- [x] C5d package: Desktop copy ONLY — owner 2026-12-18 21:50: NO Short (skip short.py, do not rebuild the Short)
 - run 1 (hesab3, cut off by limit 21:07, nothing ticked) left: nv_action.py (HITS/SLOWMO/shake/audio_cues),
   nv_kit action kit (hit_u, mt, impact, land_dust, trail, ghost_char, fx_camera, fx_overlay; wired in shots.move/overlay),
   nv_fight.py (spar_round, staff_fight, staff_block, boulder_hop, palm_stop, ice_punch, storm_fight; strips
   out/v2c/ft_*.jpg via tools_c/fight_test.py), c03 new cuts+painters n5b/n8c/n9b, HANA→JUN in c01/c05/c06/c07 calls.
 
 ## v2 log
+- PANDA P1 (2026-12-19): nv_panda.py = original panda (house style: flat fills + radial shade, darker-tone
+  outlines, glossy black parts, pink cheeks; red kung-fu robe with gold standing collar, gold piping, frog buttons,
+  gold hem + cuffs). Modes sit (bamboo eat loop `eat()`, `raise` = bamboo lifted), stand (+stance = copy-a-stance),
+  walk (side view, foot-locked `walk_dx`/`walk_phase`), wave, nod, age 0..1 (grey muzzle speckles, whisker tufts,
+  white brow tufts, greyer fur, droopier lids). Size: `depth_s(y, y_mark, h_mark, horizon)` = sitting panda .50 of a
+  stage-1 Ben at the same depth (never follows Ben's growth). Test sheet: tools_c/panda_test.py → out/panda/poses.jpg
+  (fixed after 1:1 look: stick legs → short thick legs, eye patches slanted up (smug, not sad), bamboo drawn over the
+  face with the cut end in the mouth corner, walk body lower + chunkier legs, thin gold collar on the walker).
+- PANDA P2: shots_panda.py (one function per shot, called right after KT.parallax in the painter). Camera view width
+  = 1920/z world px (NOT 2400/z) — used to keep the panda fully in or fully out of neighbouring cuts.
 - V2b: placement check = placeqa.py (motionqa cfg.CHECKS) against nv_sets.WALK / nv_real.WALK (floor polygons +
   baked props on the floor). Props a shot redraws over the cast are listed in placeqa.REDRAWN; lantern_hop is a
   deliberate stunt (placeqa.PLACE_AIR). downtown_tower / tower_facade have no WALK (climbing shots).
@@ -452,3 +462,22 @@ moves_sheet.png (all moves). `tools_b/dbg_arms.py <move> <frames>` prints arm ge
   Short rebuilt (short_nv: c04_n7b_01 → c04_n7_02 hallway; Jun is in the petal-catch clip; male anchor): 48.2 s,
   −14.1 LUFS, TP −1.5, 0 black/freeze/silence, copied to the Desktop folder. Nothing published.
 - V2c DONE 2026-12-18 22:15.
+- PANDA P4/P5 (2026-12-19 01:38): render --dry-run = 0 to render (P3 frames current); fk audio (voice −20.5 / bed −41.1
+  / foley −43.0) → fk assemble: 1920x1080 30 fps, 702.4 s (11:42), −14.2 LUFS, TP −1.0 dBFS, 0 black/freeze/silence;
+  panda seen in all 8 shots on a sheet from final.mp4. Package: mp4 overwritten (cmp identical) + final_sheet.jpg
+  rebuilt with filmkit.package.make_sheet (not `fk package --force`: it rewrites the texts and adds a "1,000" mp4 copy).
+  No Short, nothing published.
+
+## panda progress
+- [x] P1 panda asset nv_panda.py (sit+bamboo, walk, sit up, stance copy, nod, old/grey) + strips out/panda/*.jpg looked at full size
+- [x] P2 panda in 5–8 valley shots (depth/WALK/scale, behind fg props, clear of faces/bubbles)
+- [x] P3 fk render (changed) → fk qa --changed = 0 → strips of changed shots full size
+- [x] P4 fk audio → fk assemble → out/final.mp4 checked
+- [x] P5 film + final_sheet copied to the package folder
+PANDA DONE (2026-12-19 01:38). Panda shots / timecodes in out/final.mp4:
+  c03_n2_01 2:09.7–2:13.2 walks across the far lawn on all fours · c03_n5_03 2:47.7–2:49.7 sits eating, lifts its
+  bamboo when Ben cheers · c03_n6_02 3:04.3–3:06.7 bamboo grove behind Ben, stops chewing to watch the seed ·
+  c03_n9b_01 3:42.6–3:45.4 copies Ben's stance on the next floating island · c03_n12_01 4:06.5–4:10.6 year 1000,
+  greyer, stares at the beard + slow nod · c03_n12_02 4:10.6–4:12.8 looks where Jun's staff points · c03_h4_01
+  4:18.6–4:24.5 night farewell, waves + nods · c06_n3_01 7:05.2–7:08.9 second trip, old (grey muzzle), keeps eating,
+  one glance at Ben.

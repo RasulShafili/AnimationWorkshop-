@@ -11,3 +11,5 @@ Script v1: 118 lines, 1,549 words, est. 10:43, check_script 0 FAIL. ElevenLabs 2
 left (resets 2027-01-15); one film ≈ 8–9.5k chars → ~2 films per month.
 **How to apply:** next phase = owner script OK → agents build valley sets + cast (pink robe, strong body) → VO. See [[heavyhouse-project]].
 2026-12-18 17:20: film done (helpers, relay chain), C5 fix pass done, package written; Short job running. Night chain was killed once by RAM (motionqa 4 workers) → default 2.
+
+- 2026-12-18 22:15: v2 finished (11:42): Master Jun (man, staff), male anchor, brown curly hair/beard, ELBOW fixes, placement fixes, 5 new action shots + impact kit. No Short (owner). Awaiting owner detailed error list.
