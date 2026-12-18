@@ -1,6 +1,7 @@
 """ElevenLabs VO for ninjavalley. python3 voices_eleven.py [ids...] -> vo/eleven/<id>.mp3, vo/<id>.wav (24k float), vo16/<id>.wav (44.1k s16)
 Same house voices as heavyhouse. HANA = ElevenLabs library voice "Nana Margaret - Little Old Lady" (xIzR6egd3S3LJZbVW0c1,
 warm elderly American/Canadian woman), used directly by id (the API key has no voices_write, so it is not added to the account).
+v2 (2026-12-18): JUN (Master Jun, a man) = "Cornelius - Wise & Heartwarming Old Man" 2baru8J0e15nxuG3bzXy.
 Budget (2026-12-18): ~24k chars left this month; this film ≤ 10k incl. tags. Without ids: generates only missing mp3s.
 Log of every call (chars) -> vo_log.txt."""
 import sys, subprocess, time
@@ -12,10 +13,11 @@ HERE = Path(__file__).resolve().parent
 VID = {"N": "nPczCjzI2devNBz1zQrb",        # Brian (house narrator)
        "MOM": "EXAVITQu4vr4xnSDxMaL",      # Sarah
        "NEWS": "onwK4e9ZLuTAKqWW03F9",     # Daniel
-       "HANA": "xIzR6egd3S3LJZbVW0c1",     # Nana Margaret (library) — tiny old master
+       "HANA": "xIzR6egd3S3LJZbVW0c1",     # Nana Margaret (library) — v1 old master (unused since v2)
+       "JUN": "2baru8J0e15nxuG3bzXy",      # v2: Cornelius - Wise & Heartwarming Old Man (library, used by id)
        "BEN": "7KFuQ6QildjS2Dsxi5Fz", "MAYA": "dvnSEVCQ6vDz61zZEfSd", "OMAR": "DcrNEA3xSROuf66LiMhp",
        "ROSIE": "LiBiN3P3jwZbBz8WCrA5"}
-STAB = {"N": .5, "HANA": .5}
+STAB = {"N": .5, "HANA": .5, "JUN": .5}
 TAGS = {
  # c01 hook
  "c01_n0": "[intrigued] ", "c01_r1": "[shocked, shouting] ", "c01_m1": "[worried, gently] ", "c01_b1": "[calm, proud] ",
@@ -30,18 +32,18 @@ TAGS = {
  "c03_n1": "[awed] ", "c03_n2": "[amused] ", "c03_h1": "[dry, unimpressed] ", "c03_h2": "[wise, firm] ",
  "c03_n3b": "[warmly] ", "c03_n4": "[amused] ", "c03_n5": "[warmly] ", "c03_n6": "[mysterious] ",
  "c03_n7": "[building] ", "c03_n8": "[impressed] ", "c03_n8b": "[amused] ", "c03_n9": "[awed] ", "c03_n10": "[amused] ",
- "c03_n11": "[softly] ", "c03_n12": "[softly] ", "c03_h3": "[proud, warm] ", "c03_h4": "[serious, gently] ",
+ "c03_n11": "[softly] ", "c03_n5b": "[amused] ", "c03_n8c": "[building] ", "c03_n9b": "[amused] ", "c03_n12": "[softly] ", "c03_h3": "[proud, warm] ", "c03_h4": "[serious, gently] ",
  # c04 back home
  "c04_n2": "[amused] ", "c04_n3": "[deadpan] ", "c04_n4": "[excited] ", "c04_n5": "[excited] ", "c04_n6": "[amused] ",
  "c04_y1": "[impressed, suspicious] ", "c04_b1": "[shy] ", "c04_n7": "[warmly] ", "c04_n7b": "[amused] ",
- "c04_n8": "[ominous] ", "c04_n9": "[tense] ", "c04_n10": "[excited] ", "c04_tv": "[excited announcer] ",
+ "c04_n8": "[ominous] ", "c04_n8b": "[tense] ", "c04_n9": "[tense] ", "c04_n10": "[excited] ", "c04_tv": "[excited announcer] ",
  # c05 the turn
  "c05_n1": "[serious] ", "c05_n2": "[serious] ", "c05_n3": "[tense] ", "c05_n4": "[tense] ",
  "c05_n5": "[tense] ", "c05_n6": "[sadly] ", "c05_tv": "[grave] ", "c05_y1": "[shocked, quietly] ",
  "c05_b1": "[cold, defensive] ", "c05_n7": "[sadly] ",
  # c06 cost
  "c06_n1": "[deadpan] ", "c06_o1": "[serious, pleading] ", "c06_b1": "[cold, stubborn] ", "c06_n2": "[ominous] ",
- "c06_n3": "[sadly] ", "c06_n4": "[sadly] ", "c06_n5": "[sadly] ", "c06_o2": "[hopeful, unsure] ",
+ "c06_n3": "[sadly] ", "c06_n4b": "[intense] ", "c06_n4": "[sadly] ", "c06_n5": "[sadly] ", "c06_o2": "[hopeful, unsure] ",
  "c06_b2": "[polite, blank] ", "c06_n6": "[sadly] ", "c06_n7": "[warmly] ", "c06_n8": "[sadly] ",
  "c06_n9": "[sadly] ", "c06_r1": "[hurt, holding back tears] ", "c06_n10": "[sadly] ",
  # c07 low point -> climax

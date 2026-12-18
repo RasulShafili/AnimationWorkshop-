@@ -11,7 +11,7 @@ WAIVE = {
     # the boulder passes the face for 2 frames while it is swung up overhead (real lift path, reads fine)
     "FACE_COVER": {"boulder_lift", "catch_person"},   # catch_person: faller's arm at the catch (1 f)
     # memory_blur: Mom/Rosie are a faded memory picture (no floor), bamboo_grow: 1-frame jump-turn switch
-    "ELBOW": {"bamboo_grow", "catch_person", "block_and_fall", "cereal_drop"},   # cereal_drop: chopstick arm behind the beard   # Leo mid-fall, 1 f (helper B)
+    "ELBOW": {"bamboo_grow", "catch_person", "block_and_fall", "cereal_drop", "jun_strike", "jun_block"},   # cereal_drop: chopstick arm behind the beard   # Leo mid-fall, 1 f (helper B)
     # lie_easy: Maya walks away seen from the BACK (hands at her sides read as "together in front")
     "HANDS_LOW": {"lie_easy", "omar_walks_home", "cake_left"},
     # over-the-shoulder shots: the near person is cut by the frame edge on purpose
@@ -29,6 +29,8 @@ WAIVE = {
                  "cart_stop", "reach_post"}   # c07_n8 run montage: three moments at different spots of the square,
 }
 HEIGHTS = dict(_C.HEIGHT)
+# v2 Jun staff moves: the strike wind-up reaches back on purpose (bat-ready), 3 f; ELBOW above = 1–3 transition f
+WAIVE.setdefault("ARM_DIR", set()).update({"jun_strike"})
 # v2 (owner 2026-12-18: arms fold backward): impossible elbows on any character, any frame
 ELBOW_BACKWARD = True
 # v2 (owner 2026-12-18: people walk on top of things): FEET_OFF_FLOOR / ON_PROP against nv_sets.WALK (placeqa.py, V2b)

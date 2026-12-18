@@ -982,6 +982,7 @@ def draw_ben(c, x, y, Hs, p=None, stage=1, outfit="hoodie", t=0., view="front"):
             if d > 2 * Lr * .995:
                 u = ((loc[0] - s0[0]) / d, (loc[1] - s0[1]) / d)
                 el = (s0[0] + u[0] * L1, s0[1] + u[1] * L1); wr = (el[0] + u[0] * L2, el[1] + u[1] * L2)
+                el, wr = _limit_elbow(s0, el, wr, f, False, sd)     # v2: a straight arm obeys the shoulder too
             else:
                 e1, e2 = _joint(s0, loc, Lr, 1), _joint(s0, loc, Lr, -1)
                 if p.get("elbow", {}).get(lab) is not None:

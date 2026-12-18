@@ -32,8 +32,8 @@ def mk(rr, fn):
     sh.save(TM.OUT / fn)
 if len(names) == len(TM.CFG):
     mk(rows, "v2_sheet.png")
-    for k in range(3):
+    for k in range((len(rows) + 4) // 5):
         mk(rows[k * 5:(k + 1) * 5], f"v2_sheet_{k + 1}.png")
     (TM.OUT / "v2_report.txt").write_text("\n".join(rep) + "\n")
 else:
-    mk(rows, "v2_sheet_partial.png"); (TM.OUT / "v2_report_partial.txt").write_text("\n".join(rep) + "\n")
+    mk(rows, "v2_sheet_partial.png" if not names[0].startswith("jun") else "v2_jun.png"); (TM.OUT / "v2_report_partial.txt").write_text("\n".join(rep) + "\n")

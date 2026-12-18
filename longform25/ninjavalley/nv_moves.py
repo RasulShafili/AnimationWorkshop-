@@ -33,7 +33,8 @@ clamp = I.clamp
 
 DUR = dict(fight_stance=2.0, petal_catch=2.2, bamboo_jump=2.0, water_run=2.0, waterfall_split=2.4, wall_run=2.2,
            catch_person=2.4, dodgeball_catch=2.2, block_and_fall=2.6, lantern_run=2.4, gate_push=2.4,
-           hair_cut=2.4, falls_in_pond=2.4, training_pushup=2.0, meditate=2.0)
+           hair_cut=2.4, falls_in_pond=2.4, training_pushup=2.0, meditate=2.0,
+           jun_lean=2.0, jun_point=2.0, jun_spin=2.0, jun_strike=1.8, jun_block=1.8, jun_sweep=1.8, jun_haircut=2.6)
 
 
 # ------------------------------------------------------------------ small helpers
@@ -1090,8 +1091,187 @@ def meditate(t, x, y, h, d=1, stage=5, outfit="robe"):
                 planted={"BEN": {lab: (x + a[0] * h, y + a[1] * h) for lab, a in p["ankles"].items()}})
 
 
+# ------------------------------------------------------------------ Master Jun + staff (v2 2026-12-18)
+# For the jun_* moves h = JUN's height in px (cast.height("JUN") × world scale); Ben (haircut) is scaled from it.
+# The staff is the pose key "staff" (cast.staff_line): hand = the NEAR hand (drawn over the body), hand2 = second
+# hand on the shaft, grip = fraction from the foot, foot = world point of the shaft foot (sweeps).
+def _jun(x, y, h, p):
+    return char("JUN", x, y, p, scale=h / CA.height("JUN"))
+
+
+def _jun_base(t, d, k_breath=1.):
+    n, f = labs(d)
+    return {"motion_yaw": yaw_of(d, .55), "emo": "neutral", "look": (d * .5, 0),
+            "ankles": {n: mx(d, (-.06, -SOLE)), f: mx(d, (.06, -SOLE))},
+            "bob": 0., "blink": 1. if (t % 2.6) < .1 else 0., "hands": {"l": "fist", "r": "fist"}}
+
+
+def _planted(x, y, h, p):
+    return {"JUN": {lab: (x + a[0] * h, y + a[1] * h) for lab, a in p["ankles"].items()}}
+
+
+def _streak(c, cx, cy, r, a0, a1, h, alpha=.35):
+    """motion arc of a fast staff end (pale, tapering)"""
+    for i in range(5):
+        k = i / 5
+        c.new_path(); c.arc(cx, cy, r, min(a0, a1) + abs(a1 - a0) * k * .2, max(a0, a1))
+        c.set_source_rgba(1, .97, .9, alpha * (1 - k)); c.set_line_width(.03 * h * (1 - k * .8)); c.stroke()
+
+
+def jun_lean(t, x, y, h, d=1, stage=1, outfit="robe"):
+    """Idle: leans on the staff (foot on the floor, near hand at chest height), slow breath, a blink."""
+    n, f = labs(d)
+    p = _jun_base(t, d)
+    p["root_y"] = .004 * math.sin(t * 2.2)
+    p["reach"] = {n: (mx(d, (.20, 0))[0], -.60 + p["root_y"])}
+    p["staff"] = {"hand": n, "ang": d * .10}
+    p["emo"] = "smile"
+    return move([_jun(x, y, h, p)], planted=_planted(x, y, h, p))
+
+
+def jun_point(t, x, y, h, d=1, stage=1, outfit="robe"):
+    """From the lean, lifts the staff and points it straight ahead (arm out, staff level), holds, lowers a bit."""
+    n, f = labs(d)
+    p = _jun_base(t, d)
+    k = ease(seg(t, .25, .75))
+    p["reach"] = {n: (d * lerp(.20, .40, k), lerp(-.60, -.64, k))}
+    p["staff"] = {"hand": n, "ang": d * lerp(.10, 1.48, k), "grip": None if k < .02 else lerp(.62, .22, k)}
+    if k < .02:
+        p["staff"] = {"hand": n, "ang": d * .10}
+    p["lean"] = .03 * d * k
+    p["emo"] = "focused" if k > .5 else "neutral"
+    return move([_jun(x, y, h, p)], planted=_planted(x, y, h, p))
+
+
+def jun_spin(t, x, y, h, d=1, stage=1, outfit="robe"):
+    """Twirls the staff held at its middle in front of the chest — two turns a second, motion arcs."""
+    n, f = labs(d)
+    p = _jun_base(t, d)
+    sp = ease(seg(t, 0, .3)) * (1 - ease(seg(t, 1.6, 2.0)))
+    a = d * (t * 2 * math.tau * sp + .1)
+    p["reach"] = {n: (d * .26, -.56)}
+    p["staff"] = {"hand": n, "ang": a, "grip": .5}
+    p["emo"] = "smile"; p["root_y"] = .03
+
+    def arcs(c, rigs):
+        if sp > .5:
+            hx, hy = rigs["JUN"]["hands"][n]
+            _streak(c, hx, hy, .59 * h, a - d * 1.2, a, h)
+    return move([_jun(x, y, h, p)], over=[arcs], planted=_planted(x, y, h, p))
+
+
+def jun_strike(t, x, y, h, d=1, stage=1, outfit="robe"):
+    """Two-hand overhead strike: guard (0–.3) → wind up over the head (.3–.7) → fast strike down-forward (.7–.85)
+    → hold, staff stopping level at head height of a tall opponent."""
+    n, f = labs(d)
+    p = _jun_base(t, d)
+    # wind-up goes to the BACK shoulder (bat-ready, staff up-back) so the arms never cross the face
+    keys_n = [(0, (.22, -.55)), (.3, (.22, -.55)), (.7, (-.16, -.70)), (.85, (.42, -.66)), (1.8, (.42, -.66))]
+    keys_f = [(0, (.10, -.42)), (.3, (.10, -.42)), (.7, (-.24, -.60)), (.85, (.28, -.58)), (1.8, (.28, -.58))]
+    hn, hf = kf(t, keys_n), kf(t, keys_f)
+    p["reach"] = {n: (d * hn[0], hn[1]), f: (d * hf[0], hf[1])}
+    p["staff"] = {"hand": n, "hand2": f, "grip": .60}
+    st = seg(t, .7, .85)
+    p["lean"] = d * (.10 * ease(st) - .04 * ease(seg(t, .3, .7)) * (1 - st))
+    p["root_y"] = .04 * ease(st)
+    p["emo"] = "focused"
+    n_, f_ = n, f
+
+    def arcs(c, rigs):
+        if .7 < t < .95:
+            hx, hy = rigs["JUN"]["hands"][n_]
+            a0 = -math.pi / 2 - d * .9; a1 = -math.pi / 2 + d * 1.1
+            _streak(c, hx, hy, .55 * h, a0, a1, h, .45)
+    return move([_jun(x, y, h, p)], over=[arcs], planted=_planted(x, y, h, p))
+
+
+def jun_block(t, x, y, h, d=1, stage=1, outfit="robe"):
+    """High block: the staff snaps up level over the head in both hands (.2–.4), a small knee dip on the impact
+    (.6), holds, eases back to the guard."""
+    n, f = labs(d)
+    p = _jun_base(t, d)
+    k = ease(seg(t, .2, .4)) * (1 - ease(seg(t, 1.3, 1.7)))
+    kx = ease(seg(t, .2, .3)) * (1 - ease(seg(t, 1.6, 1.7)))           # sideways first (below the face) …
+    ky = ease(seg(t, .26, .4)) * (1 - ease(seg(t, 1.3, 1.6)))          # … then up beside the head
+    hit = math.exp(-((t - .62) / .08) ** 2)
+    # each hand rises on ITS OWN side of the head (near hand to the back side, far hand to the front): no arm
+    # crosses the face; the staff sits level above the head
+    p["reach"] = {n: (d * lerp(.22, -.20, kx), lerp(-.55, -1.06, ky) + .03 * hit),
+                  f: (d * lerp(.10, .30, kx), lerp(-.42, -1.08, ky) + .03 * hit)}
+    p["staff"] = {"hand": n, "hand2": f, "grip": lerp(.62, .70, k)}
+    p["root_y"] = .05 * hit + .02 * k
+    p["emo"] = "focused"
+    return move([_jun(x, y, h, p)], planted=_planted(x, y, h, p))
+
+
+def jun_sweep(t, x, y, h, d=1, stage=1, outfit="robe"):
+    """Low sweep: drops into a crouch, the staff foot skims along the floor from behind to in front of him
+    (.35–.75, motion streak), then rises."""
+    n, f = labs(d)
+    p = _jun_base(t, d)
+    cr = ease(seg(t, 0, .3)) * (1 - ease(seg(t, 1.2, 1.7)))
+    k = ease(seg(t, .35, .75))
+    p["root_y"] = .14 * cr
+    p["ankles"] = {n: mx(d, (-.13, -SOLE)), f: mx(d, (.14, -SOLE))}          # wide stance from the start (feet locked)
+    p["lean"] = .10 * d * cr
+    hand = (d * lerp(-.05, .30, k), -.42 + .14 * cr)
+    p["reach"] = {n: hand}
+    foot = (x + d * lerp(-.75, .95, k) * h, y - .03 * h)
+    p["staff"] = {"hand": n, "foot": foot} if cr > .3 else {"hand": n, "ang": d * .10}
+    p["emo"] = "focused"
+
+    def dust(c, rigs):
+        if .35 < t < .85:
+            _streak(c, foot[0] - d * .35 * h, y - .03 * h, .35 * h, math.pi / 2 - .3, math.pi / 2 + .3, h, .25)
+    return move([_jun(x, y, h, p)], over=[dust], planted=_planted(x, y, h, p))
+
+
+def jun_haircut(t, x, y, h, d=1, stage=5, outfit="robe"):
+    """'Every spring, Jun cuts it with one swing of his staff': Ben (stage `stage`, long hair) sits cross-legged
+    facing the camera; Jun beside him winds up (.4–.9) and swings the staff once level behind Ben's neck
+    (.9–1.05, streak); the long hair is gone at the swing and the cut locks fall to the ground (1.05–2.0)."""
+    n, f = labs(d)
+    hb = CA.height("BEN", stage) * h / CA.height("JUN")            # Ben at the same world scale as Jun
+    bx = x + d * .75 * h
+    cut = t >= 1.0
+    pb = {"face": 0., "emo": "shock" if 1.0 <= t < 1.6 else "smile", "blink": 1. if not cut else 0.,
+          "root_y": .30, "ankles": {"l": (-.05, -.045), "r": (.05, -.045)}, "knees": "out",
+          "hands": {"l": "open", "r": "open"}, "motion_yaw": 0., "mane": 0. if cut else .50, "beard": 0.}
+    body_reach(pb, {"l": (-.20, -.16), "r": (.20, -.16)})
+    p = _jun_base(t, d)
+    wind = ease(seg(t, .4, .9)); sw = seg(t, .9, 1.05); back = ease(seg(t, 1.5, 2.1))
+    a = d * (lerp(.10, -1.2, wind) + 2.6 * ease(sw) - 1.3 * back) if t >= .4 else d * .10
+    p["reach"] = {n: (d * lerp(lerp(.20, .34, wind), .20, back), lerp(lerp(-.60, -.64, wind), -.60, back))}
+    p["staff"] = ({"hand": n, "ang": d * .10} if t < .4 or t >= 2.1 else {"hand": n, "ang": a, "grip": lerp(.12, .62, back)})
+    p["emo"] = "focused" if .4 < t < 1.3 else "smile"
+    rnd = random.Random(7)
+    locks = [((1 if i % 2 else -1) * rnd.uniform(.24, .40), rnd.uniform(-.05, .15), rnd.uniform(0, 6.28))
+             for i in range(10)]                                   # cut locks fall beside the shoulders, not the face
+
+    def falling(c, rigs):
+        if not cut:
+            return
+        k = seg(t, 1.0, 2.0)
+        hx, hy, R = rigs["BEN"]["head"]
+        for i, (dx, dy, a0) in enumerate(locks):
+            px = hx + dx * hb + .05 * hb * math.sin(t * 3 + a0)
+            py = min(hy + R + dy * hb * .3 + (y - hy) * k ** 1.6, y - .01 * hb)
+            BB._curl_mass(c, BB._curl_lock(px, py - .09 * hb, px + .02 * hb, py, px, .026 * hb, 4), BB.HAIR, R)
+        if t < 1.15:
+            _streak(c, rigs["JUN"]["hands"][n][0], rigs["JUN"]["hands"][n][1], STAFF_R * h, -math.pi / 2 - d * 1.3,
+                    -math.pi / 2 + d * 1.5, h, .5)
+    # Jun is drawn FIRST (a step behind Ben): the staff passes behind Ben's neck, never across his face
+    return move([_jun(x, y - .02 * h, h, p), ben(hb, bx, y, pb, stage, outfit)], over=[falling],
+                planted={"BEN": {lab: (bx + v[0] * hb, y + v[1] * hb) for lab, v in pb["ankles"].items()},
+                         **_planted(x, y - .02 * h, h, p)})
+
+
+STAFF_R = CA.STAFF_LEN * .88
+
+
 MOVES = dict(fight_stance=fight_stance, petal_catch=petal_catch, bamboo_jump=bamboo_jump, water_run=water_run,
              waterfall_split=waterfall_split, wall_run=wall_run, catch_person=catch_person,
              dodgeball_catch=dodgeball_catch, block_and_fall=block_and_fall, lantern_run=lantern_run,
              gate_push=gate_push, hair_cut=hair_cut, falls_in_pond=falls_in_pond, training_pushup=training_pushup,
-             meditate=meditate)
+             meditate=meditate, jun_lean=jun_lean, jun_point=jun_point, jun_spin=jun_spin, jun_strike=jun_strike,
+             jun_block=jun_block, jun_sweep=jun_sweep, jun_haircut=jun_haircut)

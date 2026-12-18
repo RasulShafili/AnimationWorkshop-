@@ -1,8 +1,11 @@
-"""Run ELBOW_BACKWARD on the v1 rig records (out/qa_v2b/rec_v1.pkl, stride 6) -> out/qa_v2a/elbow_v1.txt"""
+"""Run ELBOW_BACKWARD on rig records: python3 tools_b/elbow_v1.py [records.pkl out.txt]
+default = the v1 records (out/qa_v2b/rec_v1.pkl, stride 6) -> out/qa_v2a/elbow_v1.txt"""
 import sys, pickle, collections; from pathlib import Path
 H = Path(__file__).resolve().parent.parent; sys.path[:0] = [str(H), str(H.parent / "ifn")]
 import motionqa as MQ
-recs, shots = pickle.load(open(H / "out/qa_v2b/rec_v1.pkl", "rb"))
+SRC = Path(sys.argv[1]) if len(sys.argv) > 2 else H / "out/qa_v2b/rec_v1.pkl"
+DST = Path(sys.argv[2]) if len(sys.argv) > 2 else H / "out/qa_v2a/elbow_v1.txt"
+recs, shots = pickle.load(open(SRC, "rb"))
 by = collections.defaultdict(list); nback = 0
 for r in recs:
     if not r: continue
@@ -14,7 +17,7 @@ for r in recs:
         for i, deg, why in hs:
             by[r["shot"]].append((r["frame"], ch["name"], why))
 out = H / "out/qa_v2a"; out.mkdir(exist_ok=True)
-with open(out / "elbow_v1.txt", "w") as f:
+with open(DST, "w") as f:
     for s in sorted(by):
         whos = collections.Counter(n for _, n, _ in by[s])
         f.write(f"{s}: {len(by[s])} hits {dict(whos)} e.g. f{by[s][0][0]} {by[s][0][1]} {by[s][0][2]}\n")

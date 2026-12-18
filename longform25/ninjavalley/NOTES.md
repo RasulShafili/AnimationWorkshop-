@@ -287,12 +287,13 @@ moves_sheet.png (all moves). `tools_b/dbg_arms.py <move> <frames>` prints arm ge
   freeze / silence; copied to ~/Desktop/YouTube_uzun_videolar/ninjavalley/. Not published.
 
 ## v2 progress — V2a (rig, cast, voice)
-- [ ] A1 arms: root cause in ben_body/nv_moves, rig elbow limits, training_pushup + every move fixed
-- [ ] A1 ELBOW_BACKWARD check in motionqa_cfg/motionqa, run on all v1 frames, offending shots listed below for V2c
-- [ ] A1 out/moves/v2_sheet.png (every move, stage 1 + 5, both facings) looked at full size
-- [ ] A2 beard + long hair brown + curly, every view; out/moves/v2_hair.png
-- [ ] A3 MASTER JUN in cast.py (+ staff moves), Hana code kept unused; ANCHOR drawn as a man
-- [ ] A4 VO: changed ids vs lines_v1, JUN voice chosen, generated, deleted ids' vo removed, fk timeline real
+- [x] A1 arms: root cause in ben_body/nv_moves, rig elbow limits, training_pushup + every move fixed
+- [x] A1 ELBOW_BACKWARD check in motionqa_cfg/motionqa, run on all v1 frames, offending shots listed below for V2c
+- [x] A1 out/moves/v2_sheet.png (every move, stage 1 + 5, both facings) looked at full size
+- [x] A2 beard + long hair brown + curly, every view; out/moves/v2_hair.png
+- [x] A3 MASTER JUN in cast.py (+ staff moves), Hana code kept unused; ANCHOR drawn as a man
+- [x] A4 VO: changed ids vs lines_v1, JUN voice chosen, generated, deleted ids' vo removed, fk timeline real
+- V2a DONE 2026-12-18 ~21:10 — see "v2 log: V2a" below (incl. the list for V2c).
 
 ## v2 progress — V2b (depth / placement audit)
 - [x] B1 dump v1 rig records (out/qa_v2b/rec_v1.pkl, stride 6) + feet maps per set (tools_c/feetmap.py → out/qa_v2b/feet_*.jpg)
@@ -337,3 +338,61 @@ moves_sheet.png (all moves). `tools_b/dbg_arms.py <move> <frames>` prints arm ge
   V2b fixed shots: c02_n1_01, c02_n7_01, c03_n1_01, c03_n1_02, c03_n2_01, c03_n4_03, c03_n7_03, c03_n8_01, c03_n8_02,
   c03_n9_02, c03_n10_01-03, c03_n11_01, c04_n3_02, c04_n5_02, c04_n6_01, c04_n6_02, c05_y1_01, c05_b1_01, c05_n3_02,
   c05_n5_02, c05_n7_02, c06_b1_01, c07_n8_01, c08_n7_01 (+ every valley_wide shot through the terrace/bank layer move).
+- V2a A1 ARMS — root cause: the rig had no joint limits. (1) IK picked the elbow by a "gravity" score only, so for a
+  hand target in front at chest height in a turned view it could take the solution where the forearm turns the
+  WRONG way (hyperextension = "arm folds backward"); (2) FK pose angles (la/ra) were drawn as given, so an upper arm
+  could swing back/up-back past the shoulder; (3) targets near the shoulder folded the elbow past 150°; (4) ifnlib
+  characters (Leo, Rosie, Maya, extras, cleaner) had the same IK. training_pushup: one hand_x for both hands + offsets
+  while the profile shoulders sit ~.2 H apart → the far arm folded while the near arm was straight.
+  Fix (rig, can't happen any more): ben_body._limit_elbow on EVERY arm (FK, IK, straight IK): turned view (|f| > .2) →
+  natural flexion for the facing only, 0–150°, upper arm never in the shoulder band -165..-70° (0 = down, + = forward);
+  a backward bend is mirrored across shoulder→hand (hand stays), else _constrained_ik = nearest reachable hand inside
+  the limits. Front view: 150° limit + elbow never pokes inward. ifnlib got an opt-in hook ifnlib.ELBOW_FIX (None = old
+  behaviour for other films); cast.py sets it to the same rule in body units (cast._elbow_fix), so every character in
+  this film is limited. training_pushup: dry pass finds each shoulder, each hand is planted under its own shoulder →
+  straight at the top, both bend back toward the feet at the bottom (checked at 3 stages, both facings).
+- V2a ELBOW_BACKWARD (ifn/motionqa.elbow_backward, on via motionqa_cfg.ELBOW_BACKWARD = True, S1): turned view =
+  forearm turned against the facing's flexion > 12°, or upper arm in -155..-80° measured against the TORSO axis
+  (shoulder midpoint → hip, so leaning/rotated bodies are judged right), or fold > 155°; front view = fold > 155° or
+  elbow pointing inward; back views skipped (cast.draw marks _mq_back). Records carry `back`.
+  v1 film (out/qa_v2b/rec_v1.pkl, stride 6 = every 6th frame of all 212 shots; tools_b/elbow_v1.py →
+  out/qa_v2a/elbow_v1.txt): 721 hits in 45 shots — c01_b1_01 c01_n0_02 c01_n1_01 c02_b1_01 c02_n1_01 c02_n1_02
+  c02_n4_02 c02_n6_01 c03_n4_01-03 c03_n7_01-02 c03_n8b_01 c03_n9_01 c04_b1_01 c04_n10_01 c04_n2_01 c04_n5_01-02
+  c04_n7b_01-02 c04_n9_01 c04_n9_03 c05_n4_01 c05_n5_02-03 c05_n6_01-02 c05_n7_01 c06_b2_01 c06_n1_02 c06_n3_01
+  c06_n9_01 c07_b2_01 c07_n11_01 c07_n13_01 c07_n16_02 c07_n4_02 c07_n5_01 c07_n6_02 c07_n8_01 c08_n3_01 c08_n7_01.
+  With the v2 rig (fk qa --stride 6 → out/qa_v2a/motionqa_v2.txt + rec_v2.pkl): 0 ELBOW_BACKWARD after the
+  straight-arm fix (c02_n4_02, c07_n5_01 re-checked). FOR V2c: all 45 shots above change on re-render (rig), so
+  re-render them and LOOK at their strips (the limiter may move a hand that was meant to touch something: grips on
+  props/people in c04_n9 cleaner, c05_n5/n6 Leo, c07_n13 Rosie, c07_n16 gate push). Older ELBOW warnings still on
+  (style, not impossible; check visually): c01_b1_01 c01_n1_01 c02_b1_01 c04_n2_01 c06_b2_01 c06_n1_02 c06_n3_01
+  c07_b2_01 c07_n8_01 ("elbow pointing up", Ben), c02_n1_01 EXTRA2, c04_n5_02 runners, c04_n7b_01 EXTRA5,
+  c04_n10_01 CLEANER, c06_n9_01 / c07_n13_01 ROSIE, c03_n4_02/03, c08_n7_01.
+- V2a move sheet: tools_b/v2_sheet.py → out/moves/v2_sheet.png (+ _1.._5 parts, 400 px cells), every move at stage 1
+  and 5 on both facings, ELBOW_BACKWARD on every 2nd frame: 0 hits on all 22 moves × 4. Looked at full size; push-up
+  also checked at 600 px crops (bottom/top of the rep).
+- V2a A2 HAIR: long hair (_mane_fall / _mane_front / _mane_locks) and the beard are now curly masses drawn exactly like
+  the short ring (_curl_mass: merged circles, one outline, curl stroke + highlight per curl), colour = HAIR (same
+  brown), BEARD = HAIR (was white). Back view of long hair covers the back of the head (no black band). Sheet
+  out/moves/v2_hair.png (tools_b/v2_hair.py): short front/side/back, long front/side R/side L/back, beard close-up.
+- V2a A3 MASTER JUN (cast.py): CAST["JUN"] earth-brown wrap robe, dark sash, cream lapel, straw sandals; height =
+  .75 × Ben (M(1.76)·.75); head overlay jun_face = white bushy brows drooping outward, small white curly beard under
+  the mouth (follows the face turn), white side tufts ON the head edge (bald top); back view jun_back = white tuft
+  band; faded red bracelet with bead "J" on the near wrist. Staff = pose key staff {hand, ang | grip | hand2 | foot}
+  (cast.staff_line / staff / grip_hand): the shaft runs THROUGH the fist (mitten redrawn over it, finger line);
+  leaning (grip None) puts the hand at chest height automatically. draw("HANA", …) now draws Jun (broom → staff);
+  Hana's old code kept (HANA_V1 branch, broom()). motionqa_cfg.LEADS + "JUN".
+  Staff moves (nv_moves, h = Jun's height): jun_lean, jun_point, jun_spin, jun_strike (two-hand, bat-ready wind-up
+  at the back shoulder → strike), jun_block (hands rise each on its own side, staff level over the head),
+  jun_sweep (crouch, staff foot skims the floor back → front, feet locked), jun_haircut (Ben seated with long hair,
+  Jun a step behind him swings once behind Ben's neck, hair gone, cut locks fall beside the shoulders, follow-through
+  back to the lean). Sheet out/moves/v2_jun.png + out/moves/v2_cast.png (Jun front/3⁄4/side/back/point/block next
+  to Ben s1/s5 + the anchor). Waived (motionqa_cfg): ARM_DIR jun_strike (wind-up), ELBOW jun_strike/jun_block (1–3
+  transition frames). ANCHOR = a man: slate suit, white shirt V, dark-red tie, short side-parted hair
+  (cast.anchor_suit/anchor_hair; v1 look kept as CAST["ANCHOR_V1"]).
+- V2a A4 VO: 27 changed/new ids vs lines_v1 (2,180 chars of text). JUN voice = ElevenLabs library "Cornelius - Wise &
+  Heartwarming Old Man" 2baru8J0e15nxuG3bzXy (calm, warm, aged, neutral accent; used by id), stability .5. New tags:
+  c03_n5b amused, c03_n8c building, c03_n9b amused, c04_n8b tense, c06_n4b intense. One take each, 2,460 chars
+  incl. tags (account 12,533 → ~15.0k / 32,907). Whisper small.en on all 27: only number spelling and Jun→"June"
+  (homophone), no re-takes. v1 takes of the 27 ids + deleted c04_n7b, c08_y1, c08_n5 moved to vo/v1, vo16/v1,
+  vo/eleven/v1 (out of the build). fk timeline real (run with tools/whisper-venv/bin/python): 121 lines, 702.4 s
+  (11:42; v1 671.5 s). v1 global.json kept at out/qa_v2a/global_v1.json.

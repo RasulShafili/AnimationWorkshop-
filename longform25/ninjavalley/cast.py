@@ -55,7 +55,7 @@ CAST = {                               # hair: None, "curly", "cap", "bun", "bun
     "HANA": I.Ch("HANA", "7e6272", pants="54474f", shoes="d9b56c", hair="bun", hair_col="bdb9c2"),
     "JUN": I.Ch("JUN", "8c6a48", pants="6b5440", shoes="c9a46a", head="1b1820"),
     # v2: the news anchor is a MAN (voiced by Daniel): short side-parted hair, suit jacket colour (was long hair)
-    "ANCHOR": I.Ch("ANCHOR", "3e4a5e", pants="2a2f3a", shoes="2a2420", hair="cap", hair_col="2b1e18", head="3a2a24"),
+    "ANCHOR": I.Ch("ANCHOR", "3e4a5e", pants="2a2f3a", shoes="2a2420", hair=None, hair_col="2b1e18", head="3a2a24"),
     "ANCHOR_V1": I.Ch("ANCHOR", "6a3d5c", hair="long", hair_col="2b1e18", head="3a2a24"),   # v1 (unused)
 }
 HEIGHT = {"BEN": M(1.76), "ROSIE": M(1.58), "OMAR": M(1.79), "MAYA": M(1.66), "MOM": M(1.80), "LEO": M(1.74),
@@ -130,6 +130,33 @@ def leo_hair(c, p):
     for px, py in pts:
         c.line_to(px + f * .08, py)
     c.close_path(); I.fill_line(c, col, .03, I.dark(col, .5))
+
+
+def anchor_hair(c, p):
+    """news anchor (man): short neat side-parted hair on top of the head, part on the left"""
+    f = I.clamp(p.get("face", 0.) if p.get("motion_yaw") is None else math.sin(p["motion_yaw"]), -1, 1)
+    col = I.C("2b1e18")
+    c.new_path(); c.arc(0, 0, 1.0, math.pi * 1.06, math.pi * 1.94)
+    for px, py in ((.96, -.30), (.75, -.50), (.42, -.58), (.05, -.60), (-.30, -.66), (-.62, -.62), (-.92, -.40)):
+        c.line_to(px + f * .10, py)
+    c.close_path(); I.fill_line(c, col, .03, I.dark(col, .5))
+    c.new_path(); c.move_to(-.34 + f * .1, -.98); c.curve_to(-.20 + f * .1, -.80, .30 + f * .1, -.70, .80 + f * .1, -.55)
+    c.set_source_rgba(*I.C("6b5244"), .8); c.set_line_width(.04); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+
+
+def anchor_suit(c, ch, p):
+    """suit front: white shirt V, dark red tie, lapel lines (hides the hoodie drawstrings/pocket)"""
+    cx, top, by, bot, hw = _torso_units(p)
+    f = I.clamp(p.get("face", 0.) if p.get("motion_yaw") is None else math.sin(p["motion_yaw"]), -1, 1)
+    c.new_path(); c.rectangle(cx - hw * .78, top + .05, hw * 1.56, bot - top - .30); c.set_source_rgb(*ch.top); c.fill()
+    vx = cx + f * .2
+    c.new_path(); c.move_to(vx - .42, top + .02); c.line_to(vx + .42, top + .02); c.line_to(vx, top + .95); c.close_path()
+    I.fill_line(c, I.C("f2f2f4"), .025, I.C("8a8a94"))
+    c.new_path(); c.move_to(vx - .07, top + .10); c.line_to(vx + .07, top + .10); c.line_to(vx + .10, top + .80)
+    c.line_to(vx, top + .92); c.line_to(vx - .10, top + .80); c.close_path(); I.fill_line(c, I.C("9b2b35"), .02, I.C("4a1218"))
+    for sd in (-1, 1):
+        c.new_path(); c.move_to(vx + sd * .45, top + .02); c.line_to(vx + sd * .05, top + 1.0)
+        c.set_source_rgb(*I.dark(ch.top, .35)); c.set_line_width(.03); c.stroke()
 
 
 def maya_bag(c, p):
@@ -213,22 +240,23 @@ def jun_face(c, p):
     for side in (-1, 1):                                    # side tufts (the face-side one hides behind the head)
         if side * f > .55:
             continue
-        x0 = side * .93 - f * .30
-        _white_tuft(c, [(x0, -.05, .17), (x0 + side * .03, .14, .15), (x0 - side * .02, -.22, .13)])
+        x0 = side * .80 - f * .12                           # ON the head edge (inside the ball outline)
+        _white_tuft(c, [(x0, -.02, .16), (x0 + side * .02, .16, .14), (x0 - side * .03, -.20, .13)])
     for side in (-1, 1):                                    # bushy brows
         ang = f * .93 + side * .35
         if abs(ang) >= math.pi / 2 - .05:
             continue
         ex = math.sin(ang) * .95; ey = -.093 + abs(f) * .042
         rx = .24 * math.cos(ang)
-        by = ey - .36 - lift
+        by = ey - .38 - lift
         tilt = {"sad": -.06, "angry": .07}.get(emo, 0.) * side
         pts = [(ex - side * rx * .55, by - tilt), (ex - side * rx * .1, by - .03), (ex + side * rx * .4, by - .01 + tilt),
                (ex + side * rx * .85, by + .06 + tilt), (ex + side * rx * 1.15, by + .14 + tilt)]   # droop outward
-        _white_tuft(c, [(x, y, .085 - .01 * i) for i, (x, y) in enumerate(pts)], .03)
+        _white_tuft(c, [(x, y, .115 - .008 * i) for i, (x, y) in enumerate(pts)]
+                    + [(x, y - .06, .08) for x, y in pts[1:3]], .03)
     bx = math.sin(f * 1.11) * .85                           # under the mouth, follows the face
     circ = []
-    for j, (y, w, r) in enumerate(((.66, .30, .14), (.84, .24, .13), (1.00, .15, .115), (1.13, .0, .10))):
+    for j, (y, w, r) in enumerate(((.66, .34, .15), (.85, .27, .145), (1.03, .17, .13), (1.19, .0, .115))):
         n = 1 if w == 0 else 3
         for i in range(n):
             u = 0 if n == 1 else (i / (n - 1) * 2 - 1)
@@ -238,7 +266,8 @@ def jun_face(c, p):
 
 def jun_back(c, p):
     """back view: a band of white tufts round the back of the bald head, above the collar"""
-    _white_tuft(c, [(u * .82, .12 + .10 * abs(u), .16) for u in (-1, -.6, -.2, .2, .6, 1)])
+    _white_tuft(c, [(u * .80, .05 + .12 * abs(u) ** 2, .20) for u in (-1, -.66, -.33, 0, .33, .66, 1)]
+                + [(u * .62, .26, .17) for u in (-1, -.5, 0, .5, 1)])
 
 
 STAFF_LEN = 1.18                                            # × Jun's height: taller than him
@@ -271,6 +300,10 @@ def staff_line(rig, sp, Hs, floor_y):
     (the shaft then runs through both real hands)."""
     h1 = rig["hands"][sp.get("hand", "r")]
     L = STAFF_LEN * Hs
+    if sp.get("foot") is not None:                          # explicit foot point (world): shaft foot → hand
+        fx, fy = sp["foot"]; dx, dy = h1[0] - fx, h1[1] - fy; d = math.hypot(dx, dy) or 1.
+        bot = (fx, fy); top = (fx + dx / d * L, fy + dy / d * L)
+        return bot, top
     if sp.get("hand2") and sp["hand2"] in rig["hands"]:
         h2 = rig["hands"][sp["hand2"]]
         dx, dy = h2[0] - h1[0], h2[1] - h1[1]; d = math.hypot(dx, dy) or 1.
@@ -376,6 +409,15 @@ def draw(c, who, x, floor, pose=None, t=0., scale=1., stage=1, outfit="hoodie", 
         if p.get("broom") and "staff" not in p:
             p["staff"] = {"hand": p["broom"] if p["broom"] in ("l", "r") else "r", "ang": p.get("broom_ang", .18)}
     p.pop("broom", None)
+    sp = p.get("staff")
+    if who == "JUN" and sp and sp.get("grip") is None:      # leaning on the staff: the hand holds it at chest height
+        if p.get("motion_yaw") is None:                     # (ifnlib reach needs a motion pose)
+            p["motion_yaw"] = math.asin(I.clamp(p.get("face", 0.), -.95, .95)); p["face"] = None
+            p.pop("face")
+        lab = sp.get("hand", "r")
+        if lab not in p.get("reach", {}):
+            sd = 1 if lab == "r" else -1
+            p.setdefault("reach", {})[lab] = (sd * .21 + p.get("root_x", 0.), -.60 + p.get("root_y", 0.))
     if view == "back":
         p["_mq_back"] = True                               # motionqa: no facing-based elbow rules from behind
     if who == "BEN":
@@ -398,6 +440,8 @@ def draw(c, who, x, floor, pose=None, t=0., scale=1., stage=1, outfit="hoodie", 
         over = [lambda cc: wrap_top(cc, chr_, p, I.C("c9a86a"), lapel=I.C("6a5060"))]
     elif who == "JUN":
         over = [lambda cc: wrap_top(cc, chr_, p, I.C("4e3626"), lapel=I.C("d8c7a5")), lambda cc: jun_face(cc, p)]
+    elif who == "ANCHOR" and ch is None:
+        over = [lambda cc: anchor_suit(cc, chr_, p), lambda cc: anchor_hair(cc, p)]
     elif who == "MAYA" and view != "back":
         over = [lambda cc: maya_bag(cc, p)]
     if view == "back":
