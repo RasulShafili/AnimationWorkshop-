@@ -406,6 +406,7 @@ def draw(c, who, x, floor, pose=None, t=0., scale=1., stage=1, outfit="hoodie", 
     stage = int(I.clamp(stage, 1, 5))
     if who == "HANA":                                      # v2: Master Jun replaces Hana (old calls draw Jun)
         who = "JUN"
+    if who == "JUN":
         if p.get("broom") and "staff" not in p:
             p["staff"] = {"hand": p["broom"] if p["broom"] in ("l", "r") else "r", "ang": p.get("broom_ang", .18)}
     p.pop("broom", None)

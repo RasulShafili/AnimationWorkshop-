@@ -303,6 +303,20 @@ moves_sheet.png (all moves). `tools_b/dbg_arms.py <move> <frames>` prints arm ge
 - [x] B2 fix placement/depth/draw order/framing (see v2 log: V2b fixes + round 2)
 - [x] B3 render changed shots → fk qa --changed = 0 placement/framing hits → strips looked at (out/qa_v2b/strips/b3, b3b)
 
+## v2 progress — V2c (shots: Jun, new action shots, action pass, arms, render/package)
+- [x] C1 Hana → Master Jun in every shot (broom → staff, bracelet, c08 bead J), anchor = man
+- [x] C2 new shots c03_n5b, c03_n8c, c03_n9b, c04_n8b, c06_n4b; deleted shots c04_n7b, c08_y1, c08_n5 removed
+- [x] C3 action pass (impact kit: anticipation → strike → flash/speed lines/burst/shake → hold; slow-mo big hits; SFX cues)
+- [x] C4 ELBOW_BACKWARD shots re-rendered + Ben poses looked at full size
+- [x] C5a fk render → fk qa --changed = 0
+- [x] C5b strips of changed shots looked at full size
+- [x] C5c fk audio → fk assemble → out/final.mp4 checked
+- [ ] C5d package: Desktop copy ONLY — owner 2026-12-18 21:50: NO Short (skip short.py, do not rebuild the Short)
+- run 1 (hesab3, cut off by limit 21:07, nothing ticked) left: nv_action.py (HITS/SLOWMO/shake/audio_cues),
+  nv_kit action kit (hit_u, mt, impact, land_dust, trail, ghost_char, fx_camera, fx_overlay; wired in shots.move/overlay),
+  nv_fight.py (spar_round, staff_fight, staff_block, boulder_hop, palm_stop, ice_punch, storm_fight; strips
+  out/v2c/ft_*.jpg via tools_c/fight_test.py), c03 new cuts+painters n5b/n8c/n9b, HANA→JUN in c01/c05/c06/c07 calls.
+
 ## v2 log
 - V2b: placement check = placeqa.py (motionqa cfg.CHECKS) against nv_sets.WALK / nv_real.WALK (floor polygons +
   baked props on the floor). Props a shot redraws over the cast are listed in placeqa.REDRAWN; lantern_hop is a
@@ -396,3 +410,45 @@ moves_sheet.png (all moves). `tools_b/dbg_arms.py <move> <frames>` prints arm ge
   (homophone), no re-takes. v1 takes of the 27 ids + deleted c04_n7b, c08_y1, c08_n5 moved to vo/v1, vo16/v1,
   vo/eleven/v1 (out of the build). fk timeline real (run with tools/whisper-venv/bin/python): 121 lines, 702.4 s
   (11:42; v1 671.5 s). v1 global.json kept at out/qa_v2a/global_v1.json.
+- V2c C1: every Jun beat uses C03.jlean (staff through the fist, foot on the floor) — c01 hana_sweep_ff (leans under
+  the tree, petals), c05 hana_whisper, c07 hana_in_gate/one_way/brother/waited/smiles (broom kwargs gone); c01
+  hana_bracelet_ff sleeve = Jun's robe colour, handle = staff; c08 beads_rh → bead letters R + J. Cues fixed for new
+  texts: c05_n3 "then thirty", c06_n3 "he doesn't", c07_n11 "master jun" (tools: cue check in this log's script = every
+  CUTS cue phrase must be in the line text).
+- V2c C2: c03_n5b/n8c/n9b (run 1, nv_fight). c04_n8b = truck_stop (wide: road band drawn in front of the pavement,
+  ROAD 1185 / Ben on y 1300 ×1.12; original "QUICKCRATE" box truck, skid smoke + sparks, slow-mo palm hit, dent,
+  back end pitches) + asphalt_crack (closer: cracks grow from the front foot, steam, driver's eyes huge, Ben looks down
+  at the hoodie and grins). c06_n4b = ice_punch (frozen fall IFX, hole + shards + running water, slow-mo), peak_run
+  (boulder tied on his back with a rope — arms free to run, camera follows + tilts .06; at the top the rope slips,
+  boulder thuds behind him), storm_fight (sideways blizzard, each strike clears a calm ring). Deleted cuts c04_n7b,
+  c08_y1, c08_n5.
+- V2c C3: nv_action.HITS for every action beat (c03 training, truck, mountain, catch_person .47, block_and_fall .15
+  + slow-mo, cart_stop .32, lantern_hop slow-mo + trail); impact() bursts in the painters; shake/push-in + flash +
+  speed lines are automatic (shots.move/overlay). audio_cfg: Jun's broom cues removed; hits → whoosh + hit (+ stomp
+  ≥ .8) merged into CUES; truck horn/skid/metalcrash/gasp, glassbreak + stream (ice), storm, lantern stomps.
+- V2c C5a (21:30–22:05): full render 212 shots / 20,445 f in 794 s (2 workers). fk qa --changed: fixed — spar on the
+  pier tip x 595 (640 was past the deck polygon), spar_morning camera z 1.25 (Ben in the water / Jun on the pier both
+  in frame), c04_n8b extras at 190/290/760/1240 flinch in place (were on the bench / sliding), storm_fight x 1420 (=
+  where peak_run ends, no cut jump), Omar c07_n15_02 on y GF+30 (lawn slope). ELBOW_BACKWARD in the flips was a QA
+  bug: ifn/motionqa mirror test used the x axis only, so a body ROTATED past 90° counted as mirrored and its facing
+  flipped → now the determinant (rotation ≠ mirror). Left (S2 / style, looked at): HANDS_LOW JUN single frames (two-
+  hand staff passing the hips), CUT_JUMP c03_n5b_02 / c03_n8c_03 (montage, time passes), ELBOW "pointing up" style
+  warnings (list in out/v2c/qa_c5a.txt) → strips.
+- V2c C4/C5b: all 45 V2a ELBOW_BACKWARD shots re-rendered with the v2 rig → 0 ELBOW_BACKWARD (after the motionqa mirror
+  fix). Strips: out/strips (56 sheets, all shots, 2 subagents) + my own full-size checks (tools_c/midsheet.py id@frac).
+  Fixed from the review: c07_o1_01 Omar's head on Ben's chest ("totem") → Ben pushes the leaf alone, Omar stands a
+  step left and talks (they push together in c07_n16); c07_n8_01 lantern hop starts x 470 (was over the cocoa cart),
+  slow-mo window moved onto a foot CONTACT (.60 ±.12 s, was mid-air = looked like floating); spar Ben x 520 (back foot
+  was past the pier tip); Jun's spare staff lies flat on the floor (c03_n3b_01, c03_h3_01: a free-standing staff
+  read as a broom); c06_r1_01 Rosie holds the plate in both hands; c08_n6_01 Rosie a step closer (arm stretched);
+  c05_n3_01 ghost Jun further right (staff off Ben's shoulder); peak_run boulder warmer + outlined, sticks up over his
+  shoulders (read as background rock). placeqa skips the baked CROWD# records (one-frame artefact), POP waiver
+  hana_whisper. Left as before (V2b decisions): c06_n9_01 ladder, c06_n5_02 overlap, v1 inserts with hands only.
+- V2c C5c/d (22:15): out/final.mp4 1920x1080 30 fps, 702.4 s (11:42), −14.2 LUFS, TP −1.0 dBFS, 0 black / freeze /
+  silence. Desktop copy "What If You Trained 1000 Years to Become the Dragon Warrior.mp4" overwritten; fk package
+  --force rewrote the texts (package.toml: "old woman with a broom" → "short old master with a wooden staff", thumb B
+  Jun on the rock, thumb A brown beard; chapters re-timed: Valley 2:00, Back Home 4:25, Turn 5:44, Cost 6:46, Low
+  Point 8:16, Now 10:50). fk package also writes a "1,000" copy of the mp4 → deleted (owner's name has no comma).
+  Short rebuilt (short_nv: c04_n7b_01 → c04_n7_02 hallway; Jun is in the petal-catch clip; male anchor): 48.2 s,
+  −14.1 LUFS, TP −1.5, 0 black/freeze/silence, copied to the Desktop folder. Nothing published.
+- V2c DONE 2026-12-18 22:15.

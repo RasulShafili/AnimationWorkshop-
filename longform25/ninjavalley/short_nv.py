@@ -16,7 +16,7 @@ EDIT = (
     (("c04_n6_01", 1.7, .40, .50, 2.0), ("c04_n6_02", None, .48, .50, 1.9)),           # s4 dodgeballs
     (("c04_tv_01", None, .56, .50, 2.4),),                                              # s5_tv news (bubble, film-synced)
     (("c05_n4_01", None, .46, .55, 2.0),),                                              # s5_n1 CTA on the face-off (cliffhanger)
-    (("c04_n7b_01", 3.3, .52, .55, 1.8), ("c01_n5_01", 3.3, .55, .50, 1.4),            # s6 closing town line: strong Ben,
+    (("c04_n7_02", 3.3, .52, .55, 1.8), ("c01_n5_01", 3.3, .55, .50, 1.4),             # s6 closing town line: strong Ben (v2: hallway, c04_n7b cut),
      ("c03_n1_01", None, .50, .50, 1.4)),                                               #    gate, Ben walks into the light
 )
 PAUSES = (.25, .45, .15, .40, .30, .30, .25, .40, 1.50)

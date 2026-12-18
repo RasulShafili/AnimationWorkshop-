@@ -14,14 +14,16 @@ VW, WF, LK, FS, BM, DJ, MT = "valley_wide", "waterfall", "lake", "floating_steps
 VWN, GN = "valley_wide:night", "garden_gate:night"
 VALLEY = {VW, WF, LK, FS, BM, MT, VWN}
 
-HANA_S = .97                                  # Hana scale at a ~430 px mark (marks' hs / 443)
+JUN_S = .97                                   # Master Jun scale at a ~430 px mark (marks' hs / 443)
+HANA_S = JUN_S
+import nv_fight as NF
 
 CUTS = [
     ("c03_n1", [B(GN, 1472, 860, 2.0, "gate_step_through", "medium"),
                 B(VW, 640, 820, 1.3, "valley_reveal", "wide"),
                 B(FS, 900, 760, .95, "steps_reveal", "wide")], [("a valley", .33), ("and stone", .68)]),
     ("c03_n2", [B(VW, 900, 840, 1.0, "valley_walk", "wide"),
-                B(VW, 1030, 940, 1.9, "hana_broom", "medium")], [("she doesn't", .55)]),
+                B(VW, 1030, 940, 1.9, "hana_broom", "medium")], [("he doesn't", .55)]),
     ("c03_h1", [B(VW, 960, 930, 1.85, "hana_late", "medium", True)], None),
     ("c03_n3", [B(VW, 950, 900, 1.55, "hana_intro", "full")], None),
     ("c03_h2", [B(VW, 1060, 960, 2.5, "hana_rule", "close", True)], None),
@@ -33,7 +35,10 @@ CUTS = [
                 B(WF, 1200, 840, 1.1, "falls_in_pond_x3", "full")], [("he falls", .40), ("four", .72)]),
     ("c03_n5", [B(VW, 820, 900, 1.9, "petal_catch", "medium"),
                 B(VW, 1080, 920, 2.4, "hana_nod", "close"),
-                B(VW, 900, 860, 1.2, "best_day", "full")], [("hana nods", .45), ("best day", .76)]),
+                B(VW, 900, 860, 1.2, "best_day", "full")], [("jun nods", .45), ("best day", .76)]),
+    ("c03_n5b", [B(LK, 640, 930, 1.25, "spar_morning", "full"),
+                 B(LK, 640, 1010, 2.1, "spar_splash", "medium"),
+                 B(LK, 640, 860, 1.0, "spar_tally", "wide")], [("jun is half", .40), ("ben loses", .66)]),
     ("c03_n6", [B(DJ, 1200, 675, 1.0, "seed_story", "close"),
                 B(BM, 1200, 860, 1.6, "bamboo_plant", "medium")], [("as it grows", .55)]),
     ("c03_n7", [B(BM, 1150, 820, 1.25, "bamboo_jump", "full"),
@@ -43,31 +48,33 @@ CUTS = [
                 B(LK, 620, 880, 1.9, "sock_check", "medium")], [("his socks", .6)]),
     ("c03_n8b", [B(MT, 1150, 840, 1.25, "boulder_lift", "full"),
                  B(MT, 430, 880, 2.3, "hoodie_branch", "close")], [("his old", .28)]),
+    ("c03_n8c", [B(FS, 760, 860, 1.05, "boulder_steps", "full"),
+                 B(FS, 1330, 720, 1.5, "boulder_bigger", "full"),
+                 B(FS, 1700, 560, 1.25, "boulder_two", "full")], [("then a bigger", .45), ("then two", .72)]),
     ("c03_n9", [B(WF, 1200, 760, 1.2, "waterfall_split", "full"),
                 B(WF, 1200, 640, .9, "split_minute", "wide")], [("it stays", .5)]),
+    ("c03_n9b", [B(FS, 520, 960, 1.6, "staff_fight", "full"),
+                 B(FS, 500, 900, 2.0, "the_block", "medium"),
+                 B(LK, 720, 930, 1.45, "jun_smiles_sweep", "full")], [("ben blocks", .33), ("then he", .66)]),
     ("c03_n10", [B(VW, 830, 1000, 1.9, "hair_long", "medium"),
-                 B(VW, 850, 980, 1.8, "hair_cut", "medium"),
-                 B(VW, 880, 940, 1.7, "hair_sweep", "medium")], [("hana cuts", .3), ("now he knows", .6)]),
+                 B(VW, 820, 980, 1.8, "hair_cut", "medium")], [("every spring", .45)]),
     ("c03_n11", [B(VWN, 820, 980, 1.6, "meditate", "medium"),
                  B(DJ, 1200, 675, 1.0, "memory_blur", "close"),
                  B(DJ, 1200, 675, 1.0, "bead_glow", "close")], [("ben tries", .22), ("only the bead", .68)]),
     ("c03_n12", [B(VW, 860, 880, 1.6, "hair_grown", "full"),
-                 B(VW, 600, 840, 1.25, "gate_points", "full")], [("then she", .55)]),
+                 B(VW, 600, 840, 1.25, "gate_points", "full")], [("then he points", .55)]),
     ("c03_h3", [B(DJ, 1000, 820, 1.6, "sash_tie", "medium", True)], None),
     ("c03_h4", [B(VWN, 680, 860, 1.35, "gate_farewell", "full", True)], None),
 ]
 
 
-def hana(k, x, floor, pose, scale=HANA_S, **kw):
-    return act(k, "HANA", x, floor, pose, scale, **kw)
+def hana(k, x, floor, pose, scale=HANA_S, **kw):          # v1 name, draws Master Jun
+    return act(k, "JUN", x, floor, pose, scale, **kw)
 
 
 def sweep_pose(k, d=1, emo="neutral", amp=1.):
-    s = math.sin(k.t * 2.4)
-    n, f = ("r", "l") if d > 0 else ("l", "r")
-    return A.merge(idle(k, d, emo), motion_yaw=.35 * d, look=(.5 * d, .7), lean=.04 * d,
-                   reach={n: (d * (.30 + .08 * s * amp), -.42), f: (d * (.20 + .08 * s * amp), -.62)},
-                   broom=n, broom_ang=(.55 + .15 * s * amp) * d)
+    """v2: Jun has no broom — the old sweep beats become a calm lean with a slow staff tap."""
+    return jlean(k, d, emo, ang=.10 + .05 * math.sin(k.t * 2.4) * amp)
 
 
 # ------------------------------------------------------------------ c03_n1
@@ -113,6 +120,9 @@ WF_FLOOR = 1196                            # waterfall set: banks
 VF = 1182                                  # valley_wide floor around the ledge
 ROCK = (1090, 1104)                        # Hana's sitting rock: centre x, seat top
 BEN_STOP = 780
+PIER = (300, 1134)                         # v2 lake pier: Jun's spot (Ben stands nearer the end)
+LAKE_WL = 1146
+FSTEPS = [(330, 1162), (620, 1064), (900, 968), (1180, 874), (1460, 784), (1740, 694), (2010, 604)]
 
 
 def hana_rock(c):
@@ -123,14 +133,13 @@ def hana_rock(c):
 def hana_sit(k, pose, x=ROCK[0]):
     hana_rock(k.c)
     MQ.seat(k.c, x - 70, x + 70, ROCK[1], "rock")
-    return hana(k, x, VF, A.merge(pose, sit=True), .97)
+    return jun(k, x, VF, A.merge(pose, sit=True))
 
 
 def hana_sit_sweep(k, emo="neutral", speak=False):
-    s = math.sin(k.t * 2.0)
-    base = talk(k, -1, emo, .3) if speak else idle(k, -1, emo)
-    return hana_sit(k, A.merge(base, motion_yaw=-.35, look=(-.6, 0), reach={"l": (-.34 - .06 * s, -.30)},
-                               broom="l", broom_ang=-.9 - .15 * s))
+    """Jun on his rock, the staff upright in his far hand, foot on the ground; a slow thumb-tap on the shaft."""
+    p = jlean(k, -1, emo, speak, hand="l", ang=-.06 + .03 * math.sin(k.t * 1.6))
+    return hana_sit(k, A.merge(p, motion_yaw=-.35, look=(-.6, 0)))
 
 
 def valley_walk(k):
@@ -159,26 +168,38 @@ def hana_late(k):
 
 
 def hana_intro(k):
-    """Hana slides off the rock and stands; Ben bows — too low, too fast."""
-    p = k.p
+    """Jun hops off the rock (one quick light leap, the staff plants with a thud, a puff of petals); Ben bows —
+    too low, too fast."""
+    c, p = k.c, k.p
     KT.parallax(k)
-    if p < .3:
+    t0, t1 = .22, .36
+    if p < t0:
         hana_sit_sweep(k, "neutral")
     else:
-        hana_rock(k.c)
-        hana(k, ROCK[0] - 50, VF, A.merge(idle(k, -1, "neutral"), motion_yaw=-.3, look=(-.7, -.2),
-                                           reach={"l": (-.25, -.50)}, broom="l", broom_ang=-.12))
+        hana_rock(c)
+        q = seg(p, t0, t1)
+        jx = lerp(ROCK[0], ROCK[0] - 70, q)
+        jy = VF - 120 * math.sin(math.pi * q)
+        pose = jlean(k, -1, "neutral", hand="l", ang=-.12)
+        if q < 1:
+            pose = A.merge(pose, _mq_air=True, root_y=-.02,
+                           ankles={"l": (-.06, -.0385 - .08), "r": (.06, -.0385 - .06)})
+        jun(k, jx, jy, pose)
+        age = (p - t1) * k.dur
+        KT.land_dust(c, ROCK[0] - 70, VF, H("JUN") * JUN_S, age, .8)
+        if 0 <= age < .7:
+            KT.world_petals(c, k.t, ROCK[0] - 200, VF - 120, ROCK[0] + 60, VF, n=6, seed=4)
     bow = ease(seg(p, .45, .6)) * (1 - ease(seg(p, .85, 1)))
     ben(k, "day0", BEN_STOP, VF, A.merge(idle(k, 1, "blush"), motion_yaw=.45, lean=.30 * bow, look=(.5, .6 * bow)), .97)
 
 
 def hana_rule(k):
-    """Close: Hana raises one finger. 'Train for strength. Never fight for pride.'"""
+    """Close: Jun raises one finger, the other hand on the staff. 'Train for strength. Never fight for pride.'"""
     KT.parallax(k)
     hana_rock(k.c)
-    hana(k, ROCK[0] - 50, VF, A.merge(talk(k, -1, "neutral", .25), motion_yaw=-.3, look=(-.6, -.3),
-                                        reach={"l": (-.36, -.86 + .02 * math.sin(k.t * 3)), "r": (-.18, -.50)},
-                                        broom="r", broom_ang=-.15, hands={"l": "point"}))
+    jun(k, ROCK[0] - 70, VF, A.merge(jlean(k, -1, "neutral", True, hand="r", ang=-.15), motion_yaw=-.3,
+                                     look=(-.6, -.3), reach={"l": (-.36, -.86 + .02 * math.sin(k.t * 3))},
+                                     hands={"l": "point"}))
     ben(k, "day0", BEN_STOP, VF, A.merge(idle(k, 1, "neutral"), look=(.7, .1)), .97)
 
 
@@ -196,9 +217,10 @@ def robe_handover(k):
     c, p = k.c, k.p
     give = .5
     hx_ = 700
-    rig = hana(k, hx_, DF, A.merge(idle(k, 1, "neutral"), motion_yaw=.4, look=(.7, -.4),
-                                    reach={"r": (.40 if p < give else .30, -.55), "l": (.30, -.55)} if p < give + .1 else {}),
-               1.0)
+    jun_prop_staff(c, 640, DF + 14, .16, 1.0)
+    rig = jun(k, hx_, DF, A.merge(idle(k, 1, "neutral"), motion_yaw=.4, look=(.7, -.4),
+                                  reach={"r": (.40 if p < give else .30, -.55), "l": (.30, -.55)} if p < give + .1 else {}),
+              1.0)
     bx = 1060
     take = p > give
     brig = ben(k, "day0", bx, DF, A.merge(idle(k, -1, "shock" if not take else "happy"), motion_yaw=-.45, look=(-.7, .3),
@@ -218,10 +240,10 @@ def robe_wall(k):
 
 
 def only_student(k):
-    """Wide: the big empty dojo; Ben alone in his new robe in the middle; Hana sweeps by the door."""
+    """Wide: the big empty dojo; Ben alone in his new robe in the middle; by the door Jun twirls his staff."""
     ben(k, "y1", 1000, DF, A.merge(idle(k, 1, "neutral"), look=(-.4, -.3)))
-    hx = 1600 + 40 * math.sin(k.t * .6)
-    hana(k, hx, DF, sweep_pose(k, -1), 1.0)
+    m = MV.jun_spin(min(k.u * .9, 1.6) + .0, 1640, DF, H("JUN") * 1.0, d=-1)
+    KT.play_move(k, m)
 
 
 # ------------------------------------------------------------------ c03_n4 year one
@@ -292,7 +314,8 @@ def tally(c, x, y, n, s=1.):
 
 
 def falls_in_pond_x3(k):
-    """The same stone, again and again: three splashes; Hana on the bank adds tally marks to a board (…397)."""
+    """The same stone, again and again: three splashes; Jun on the bank, leaning on his staff, adds a tally mark
+    to the board on its post after each one (…397)."""
     c, p = k.c, k.p
     KT.parallax(k)
     sc = .9
@@ -307,10 +330,13 @@ def falls_in_pond_x3(k):
     KT.cover_with_set(c, k.shot.stage, x - 3 * h, wl, x + 3 * h, wl + 1.3 * h, .88, "comp")
     d = 1 if int(k.u / per) % 2 == 0 else -1
     _splash_only(c, u * 2.4 / per + .2, x - d * .5 * h, wl, h)
-    rig = hana(k, 1990, WF_FLOOR + 40, A.merge(idle(k, -1, "neutral"), motion_yaw=-.3, look=(-.7, 0),  # v2: on the bank
-                                           reach={"l": (-.30, -.55), "r": (-.22, -.60)}), 1.0)
-    hr = rig["hands"]["l"]
-    tally(c, hr[0] - 60, hr[1] - 40, 12 + int(p * 9), .8)
+    bxp, byp = 1830, WF_FLOOR + 40
+    line(c, ((bxp, byp), (bxp, byp - 150)), "7a5634", 10)                   # the tally post
+    n_ = 12 + int(p * 9)
+    tally(c, bxp, byp - 200, n_, .62)
+    nod = math.exp(-(((k.u % per) - per * .75) / .12) ** 2)
+    rig = jun(k, 1990, WF_FLOOR + 40, A.merge(jlean(k, -1, "neutral", hand="r"), look=(-.7, .1 + .4 * nod),
+                                             reach={"l": (-.30, -.62)}, hands={"l": "point"}), 1.0)
 
 
 # ------------------------------------------------------------------ c03_n5 year ten
@@ -323,25 +349,23 @@ def petal_catch(k):
     h = hb("y10") * sc
     m = MV.petal_catch(k.u + .2, LEDGE[0], LEDGE[1], h, d=1, stage=2)
     KT.play_move(k, m, "y10")
-    hana(k, 1180, LEDGE[1] - 4, A.merge(idle(k, -1, "neutral"), look=(-.7, 0), reach={"l": (-.25, -.48)},
-                                        broom="l", broom_ang=-.15), .97)
+    jun(k, 1180, LEDGE[1] - 4, jlean(k, -1, "neutral", hand="l", ang=-.15), .97)
+    KT.impact(k, *_hand_of(k, "BEN"), h)
 
 
 def hana_nod(k):
     KT.parallax(k)
     nod = ease(seg(k.p, .35, .5)) * (1 - ease(seg(k.p, .5, .7)))
-    hana(k, 1180, LEDGE[1] - 4, A.merge(idle(k, -1, "neutral"), look=(-.7, .2 + .6 * nod), lean=-.05 * nod,
-                                        reach={"l": (-.25, -.48)}, broom="l", broom_ang=-.15,
-                                        blink=1. if .4 < k.p < .48 else 0., noblink=True), .97)
+    jun(k, 1180, LEDGE[1] - 4, A.merge(jlean(k, -1, "neutral", hand="l", ang=-.15), look=(-.7, .2 + .6 * nod),
+                                       lean=-.05 * nod, blink=1. if .4 < k.p < .48 else 0., noblink=True), .97)
 
 
 def best_day(k):
-    """Ben bounces with joy, the petal held up high; the valley behind."""
+    """Ben bounces with joy, the petal held up high; Jun leans on his staff and looks away (a tiny smile)."""
     KT.parallax(k)
     hop = abs(math.sin(k.t * 5)) * .06
     ben(k, "y10", LEDGE[0] + 60, LEDGE[1], A.merge(A.fist_pump(k.t, 1), emo="happy", root_y=-hop, _mq_air=hop > .01), .99)
-    hana(k, 1180, LEDGE[1] - 4, A.merge(idle(k, -1, "neutral"), look=(-.7, 0), reach={"l": (-.25, -.48)},
-                                        broom="l", broom_ang=-.15), .97)
+    jun(k, 1180, LEDGE[1] - 4, jlean(k, -1, "smile", hand="l", ang=-.15), .97)
 
 
 # ------------------------------------------------------------------ c03_n6 old stories
@@ -387,17 +411,16 @@ BF = 1150
 
 
 def bamboo_plant(k):
-    """Ben (year 10) kneels in the clearing and pushes a seed into the soil; Hana watches with the broom."""
+    """Ben (year 10) kneels in the clearing and pushes a seed into the soil; Jun watches, leaning on his staff."""
     c, p = k.c, k.p
     KT.parallax(k)
     push = ease(seg(p, .3, .6))
-    rig = ben(k, "y10", SHOOT[0] - 150, BF, A.merge(A.kneel(1, "focused"), look=(.5, .9),
-                                                    reach={"r": (.34, -.04 - .06 * (1 - push))}), .95)
+    ben(k, "y10", SHOOT[0] - 150, BF, A.merge(A.kneel(1, "focused"), look=(.5, .9),
+                                              reach={"r": (.34, -.04 - .06 * (1 - push))}), .95)
     sx, sy = SHOOT
     if p > .6:
         line(c, ((sx, sy), (sx, sy - 30 * seg(p, .6, 1))), "6aa84a", 7)
-    hana(k, 1560, BF, A.merge(idle(k, -1, "neutral"), look=(-.7, .5), reach={"l": (-.25, -.48)}, broom="l",
-                              broom_ang=-.15), .95)
+    jun(k, 1560, BF, A.merge(jlean(k, -1, "neutral", hand="l", ang=-.15), look=(-.7, .5)), .95)
 
 
 def bamboo_jump(k):
@@ -405,9 +428,15 @@ def bamboo_jump(k):
     sc = .95
     h = hb("y50") * sc
     x = SHOOT[0] - .5 * h
-    m = MV.bamboo_jump(k.u % 2.0, x, BF, h, d=1, stage=3)
+    uu = k.u % 2.0
+    m = MV.bamboo_jump(uu, x, BF, h, d=1, stage=3)
     _shoot(k.c, SHOOT[0], BF, h * .30)
+    if .45 < uu < 1.3:
+        KT.trail(k, lambda q: MV.bamboo_jump(max(q, 0.), x, BF, h, d=1, stage=3), uu, 3, .035, .25, "y50")
     KT.play_move(k, m, "y50", drop_under=True)
+    for j in range(3):                                   # launch + landing dust each cycle
+        KT.land_dust(k.c, x, BF, h, (k.u - 2.0 * j) - .42, .8)
+        KT.land_dust(k.c, x + h, BF, h, (k.u - 2.0 * j) - 1.30, 1.)
 
 
 def _shoot(c, x, y, ht):
@@ -461,8 +490,13 @@ def water_run(k):
     KT.parallax(k)
     sc = .95
     h = hb("y200") * sc
-    m = MV.water_run(k.u, 420, 1140, h, d=1, stage=4, speed=1.3)   # v2: head clear of the blossom
+    m = MV.water_run(k.u, 420, 1140, h, d=1, stage=4, speed=1.3)
+    KT.trail(k, lambda q: MV.water_run(max(q, 0.), 420, 1140, h, d=1, stage=4, speed=1.3), k.u, 3, .04, .22, "y200")
     KT.play_move(k, m, "y200", drop_under=True)
+    rig = k.rigs.get("BEN")
+    if rig:
+        ax = max(v[0] for v in rig["ankles"].values())
+        KT.impact(k, ax, 1140, h)
 
 
 def sock_check(k):
@@ -480,32 +514,38 @@ def sock_check(k):
 MF = 1140
 
 
-def boulder(c, x, y, w, ht):
+def boulder(c, x, y, w, ht, col="a39dbd", edge=None):
     pts = [(x - w * .5, y), (x - w * .52, y - ht * .5), (x - w * .3, y - ht), (x + w * .25, y - ht * .95),
            (x + w * .5, y - ht * .45), (x + w * .45, y)]
-    poly(c, pts, "a39dbd")
+    poly(c, pts, col)
+    if edge:
+        line(c, pts + [pts[0]], edge, 6)
     poly(c, [(x - w * .3, y - ht), (x + w * .25, y - ht * .95), (x + w * .1, y - ht * .78), (x - w * .2, y - ht * .82)], "f4f6fb")
 
 
 def boulder_lift(k):
-    """Year 300: Ben (stage 4) lifts a boulder over his head and holds it; snow dust falls off it."""
+    """Year 300: Ben (stage 4) squats (anticipation), then drives the boulder up over his head in one explosive
+    push (impact: snow burst + shake), holds it; snow dust falls off it."""
     c, p = k.c, k.p
     KT.parallax(k)
     sc = .97
     h = hb("y300") * sc
     x = 1150
-    up = ease(seg(p, .15, .55))
+    uh = KT.hit_u(k)
+    sq = ease(seg(k.u, .1, uh - .25))
+    up = seg(k.u, uh - .12, uh); up = up * up * (3 - 2 * up)
     shake = 3 * math.sin(k.t * 30) * up
-    pose = A.merge(idle(k, 1, "focused"), motion_yaw=.0, root_y=.06 * (1 - up),
-                   reach={"l": (-.24, -.30 - .85 * up), "r": (.24, -.30 - .85 * up)}, elbow={"l": -1, "r": 1})
+    pose = A.merge(idle(k, 1, "focused"), motion_yaw=.0, root_y=.12 * sq * (1 - up) + .03 * math.exp(-((k.u - uh) / .1) ** 2),
+                   reach={"l": (-.30, -.24 + .06 * sq - .91 * up), "r": (.30, -.24 + .06 * sq - .91 * up)},
+                   elbow={"l": -1, "r": 1}, ankles={"l": (-.13, -.0385), "r": (.13, -.0385)})
     rig = ben(k, "y300", x, MF, pose, sc)
     hl, hr = rig["hands"]["l"], rig["hands"]["r"]
     bx = (hl[0] + hr[0]) / 2 + shake
-    by = min(hl[1], hr[1]) + 10
-    boulder(c, bx, by, .62 * h, .42 * h)
+    by = min(hl[1], hr[1]) + 10 + (.0 if up > 0 else .0)
+    boulder(c, bx, by + (0 if up > 0 else .30 * h * 0), .62 * h, .42 * h)
     MQ.prop(c, "boulder", hl, held_by=("BEN", "l"))
+    KT.impact(k, x, MF, h)
     if up > .2:
-        KT.world_petals(c, k.t, bx - 100, by, bx + 100, MF, n=0)
         for j in range(12):
             rnd = random.Random(j)
             yy = by + ((k.t * 120 + rnd.uniform(0, 300)) % (MF - by))
@@ -550,30 +590,35 @@ def split_gap(c, t, k_split, top=140, bottom=980, cx=WFX, w=160):
 
 
 def waterfall_split(k):
-    """Year 500: Ben (back view) on the stone in front of the fall raises his hand and chops down: the waterfall
-    splits in two from top to bottom and stays open."""
-    c, p = k.c, k.p
+    """Year 500: Ben (back view) on the stone in front of the fall: wind-up (hand rises, weight sinks), a 3-frame
+    chop, IMPACT (flash, shake, spray), the waterfall splits from top to bottom and stays open — slow motion
+    around the hit (nv_action.SLOWMO)."""
+    c = k.c
     KT.parallax(k)
-    chop = ease(seg(p, .35, .45))
-    split_gap(c, k.t, eout(seg(p, .42, .75)))
+    uh = KT.hit_u(k)
+    mu, mh = KT.mt(k), KT.mt(k, uh)                     # slowed time around the hit
+    raise_ = ease(seg(mu, mh - .9, mh - .25))
+    chop = seg(mu, mh - .09, mh); chop = chop * chop * (3 - 2 * chop)
+    split_gap(c, k.t, eout(seg(mu, mh - .02, mh + .9)))
     sc = .9
-    raise_ = ease(seg(p, .1, .35))
     hand_y = -.62 - .5 * raise_ + .55 * chop
-    ben(k, "y500", WFX, 1046, A.merge(idle(k, 1, "focused"), face=0., root_y=.04 * chop,
+    ben(k, "y500", WFX, 1046, A.merge(idle(k, 1, "focused"), face=0., root_y=.04 * chop + .04 * raise_ * (1 - chop),
                                       reach={"r": (.22 - .1 * chop, hand_y), "l": (-.25, -.40)}, elbow={"r": 1}),
         sc, view="back")
-    if .42 < p < .7:
-        halo(c, WFX, 600, 260, 500, "ffffff", .4 * (1 - seg(p, .42, .7)))
+    h = hb("y500") * sc
+    KT.impact(k, WFX, 1046 - .55 * h, h * 1.4)
+    if mh - .02 < mu < mh + .9:
+        halo(c, WFX, 600, 260, 500, "ffffff", .5 * (1 - seg(mu, mh, mh + .9)))
 
 
 def split_minute(k):
-    """Wide: the fall stays split; Hana turns her little sand-timer; a minute of open rock."""
+    """Wide: the fall stays split; Jun holds a little sand-timer up, staff in the other hand; a minute of open rock."""
     c, p = k.c, k.p
     KT.parallax(k)
     split_gap(c, k.t, 1. - ease(seg(p, .9, 1)))
     ben(k, "y500", WFX, 1046, A.merge(idle(k, -1, "confident"), crossed=True, motion_yaw=-.2), .9)
-    rig = hana(k, 300, WF_FLOOR, A.merge(idle(k, 1, "shock"), motion_yaw=.3, look=(.7, -.4),
-                                          reach={"r": (.28, -.62)}), 1.0)
+    rig = jun(k, 300, WF_FLOOR, A.merge(jlean(k, 1, "shock", hand="l", ang=.12), look=(.7, -.4),
+                                        reach={"r": (.28, -.62)}), 1.0)
     hx, hy = rig["hands"]["r"]
     sand = seg(p, 0, 1)
     box(c, hx - 18, hy - 70, 36, 8, "8a5a34", 3); box(c, hx - 18, hy + 4, 36, 8, "8a5a34", 3)
@@ -603,27 +648,19 @@ def scissors(c, x, y, s, k):
 
 
 def hair_cut(k):
-    """Spring: Ben sits cross-legged; Hana stands behind him and snips; long locks drop onto the grass."""
-    c, p = k.c, k.p
+    """'Every spring, Master Jun cuts it with one swing of his staff': Ben sits cross-legged with long hair; Jun
+    winds up and swings ONCE behind his neck (impact: petal burst, shake) — the hair is gone, the locks fall."""
+    c = k.c
     KT.parallax(k)
-    mane = .48 * (1 - .8 * ease(seg(p, .1, .8)))
-    bx = 900
-    h = hb("y500") * .99
-    hx, hy = bx, VF - .57 * h                     # head centre of the meditate pose (root_y .30)
-    R = .14 * h
-    hsx = bx - .40 * h
-    hs = 327 * .97
-    snip = .5 + .5 * math.sin(k.t * 20)
-    tgt = (hx - R * .75, hy - R * .85 + .03 * h * math.sin(k.t * 3))
-    rig = hana(k, hsx, VF, A.merge(idle(k, 1, "focused"), motion_yaw=.45, look=(.8, -.2),
-                                   reach={"r": ((tgt[0] - hsx) / hs, (tgt[1] - VF) / hs),
-                                          "l": ((tgt[0] - 30 - hsx) / hs, (tgt[1] + 60 - VF) / hs)}))
-    m = MV.meditate(k.u, bx, VF, h, d=1, stage=5)
-    KT.play_move(k, m, "y500", pose_add={"mane": mane, "blink": 1.})
-    scissors(c, tgt[0] - 10, tgt[1], .9, snip)
-    rnd = random.Random(3)
-    for j in range(int(14 * seg(p, .1, 1))):              # locks on the grass
-        _lock(c, bx - 170 + rnd.uniform(-60, 90), VF - 4, rnd.uniform(-.5, .5))
+    hj = H("JUN") * .97
+    uh = KT.hit_u(k)
+    tm = max(0., k.u - (uh - 1.0))                      # the move's swing lands at t = 1.0
+    m = MV.jun_haircut(tm, 640, VF, hj, d=1, stage=5)
+    KT.play_move(k, m, pose_add=None)
+    rig = k.rigs.get("BEN")
+    if rig:
+        hx, hy, R = rig["head"]
+        KT.impact(k, hx - R * .2, hy + R * 1.1, hj)
 
 
 def _lock(c, x, y, ang, s=1.):
@@ -683,48 +720,242 @@ def bead_glow(k):
 
 # ------------------------------------------------------------------ c03_n12 year 1000
 def hair_grown(k):
-    """Year 1000: Hana forgot — Ben's beard reaches his knees, hair down his back; she looks him up and down."""
+    """Year 1000: Jun forgot — Ben's beard reaches his knees, hair down his back; Jun looks him up and down."""
     KT.parallax(k)
     ben(k, "y1000", 960, VF, A.merge(idle(k, -1, "confident"), look=(-.6, .2)), .99)
     up = .5 + .5 * math.sin(k.t * 1.3)
-    hana(k, 690, VF, A.merge(idle(k, 1, "shock"), motion_yaw=.35, look=(.6, -.8 + .9 * up),
-                             reach={"l": (.12, -.50)}, broom="l", broom_ang=.15), .97)
+    jun(k, 690, VF, A.merge(jlean(k, 1, "shock", hand="l", ang=.15), look=(.6, -.8 + .9 * up)), .97)
 
 
 def gate_points(k):
-    """Hana points with the broom at the stone gate (left); Ben turns to look."""
+    """Jun lifts his staff and points it at the stone gate (left); Ben turns to look."""
     KT.parallax(k)
     ben(k, "y1000", 1000, VF, A.merge(idle(k, -1, "neutral"), motion_yaw=-.5, look=(-.8, -.1)), .99)
-    hana(k, 720, VF, A.merge(idle(k, -1, "neutral"), motion_yaw=-.5, look=(-.7, -.2),
-                             reach={"l": (-.44, -.70)}, hands={"l": "point"}), .97)
+    m = MV.jun_point(min(k.u * 1.2, 2.0), 720, VF, H("JUN") * .97, d=-1)
+    KT.play_move(k, m)
 
 
 def sash_tie(k):
-    """In the dojo: Ben holds his arms out; Hana stands on a crate and ties the gold sash (a tiny embroidered dragon)."""
+    """In the dojo: Ben holds his arms out; Jun stands on a crate and ties the gold sash (a tiny embroidered
+    dragon); his staff lies on the floor by the crate."""
     c, p = k.c, k.p
     bx = 1080
     rig = ben(k, "y1000", bx, DF, A.merge(idle(k, -1, "blush"), motion_yaw=-.2, look=(-.5, .6),
                                           reach={"l": (-.44, -.66), "r": (.44, -.66)}, elbow={"l": -1, "r": 1}))
+    jun_prop_staff(c, 790, DF + 14, .10, 1.0)
     box(c, 800, DF - 70, 170, 70, "a9774b", 6)                 # the crate
     hip = rig["hip"]
-    hs = 327 * .97
+    hs = H("JUN") * .97
     pull = .5 + .5 * math.sin(k.t * 3)
     hxs = 890
-    hana(k, hxs, DF - 70, A.merge(talk(k, 1, "smile", .3), motion_yaw=.45, look=(.6, -.3),
-                                  reach={"r": ((hip[0] - 30 - hxs) / hs, (hip[1] - 10 - (DF - 70)) / hs + .02 * pull),
-                                         "l": ((hip[0] - 70 - hxs) / hs, (hip[1] + 4 - (DF - 70)) / hs)}))
+    jun(k, hxs, DF - 70, A.merge(talk(k, 1, "smile", .3), motion_yaw=.45, look=(.6, -.3),
+                                 reach={"r": ((hip[0] - 30 - hxs) / hs, (hip[1] - 10 - (DF - 70)) / hs + .02 * pull),
+                                        "l": ((hip[0] - 70 - hxs) / hs, (hip[1] + 4 - (DF - 70)) / hs)}))
     box(c, hip[0] - 34, hip[1] - 22, 46, 34, "e8b84a", 6)       # the knot + embroidered dragon patch
     poly(c, ((hip[0] - 22, hip[1] - 6), (hip[0] - 6, hip[1] - 16), (hip[0], hip[1] + 2)), "b8322a")
 
 
 def gate_farewell(k):
-    """Night, valley: the stone gate glows; Hana by it, broom in hand; Ben (year 1000) in front of the gate."""
+    """Night, valley: the stone gate glows; Jun by it, leaning on his staff; Ben (year 1000) in front of the gate."""
     c = k.c
     KT.parallax(k)
     halo(c, 380, 1000, 300, 360, "ff6fb8", .45)
     ben(k, "y1000", 880, 1176, A.merge(idle(k, -1, "sad"), motion_yaw=-.45, look=(-.7, -.1)), .97)
-    hana(k, 640, 1176, A.merge(talk(k, 1, "neutral", .3), motion_yaw=.4, look=(.7, -.4),
-                               reach={"l": (.10, -.50)}, broom="l", broom_ang=.12), .97)
+    jun(k, 640, 1176, A.merge(jlean(k, 1, "neutral", True, hand="l", ang=.12), look=(.7, -.4)), .97)
+
+
+def jun(k, x, floor, pose, scale=JUN_S, **kw):
+    return act(k, "JUN", x, floor, pose, scale, **kw)
+
+
+def jlean(k, d=-1, emo="neutral", speak=False, hand=None, ang=.10, **over):
+    """Master Jun leaning on his staff (the shaft runs through his fist, foot on the floor); talk gestures never
+    move the staff hand."""
+    n = hand or ("r" if d < 0 else "l")
+    base = talk(k, d, emo, .3) if speak else idle(k, d, emo)
+    base = A.merge(base, motion_yaw=.35 * d, look=(.6 * d, -.1))
+    base["reach"] = {lab: v for lab, v in base.get("reach", {}).items() if lab != n}
+    base["staff"] = {"hand": n, "ang": ang * d}
+    return A.merge(base, **over)
+
+
+def jun_prop_staff(c, x, floor, lean=.18, scale=JUN_S):
+    """Jun's staff when both his hands are busy: v2c — laid down flat on the floor (x = foot end), never standing
+    on its own (a free-standing staff read as floating / as a broom)."""
+    Hs = H("JUN") * scale
+    L = CA.STAFF_LEN * Hs
+    CA.staff(c, (x, floor - 6), (x - L, floor - 10), Hs)
+
+
+def _hand_of(k, who, lab=None):
+    rig = k.rigs.get(who)
+    if not rig:
+        return (1200, 700)
+    hs = rig["hands"]
+    if lab:
+        return hs[lab]
+    return min(hs.values(), key=lambda v: v[1])
+
+
+def _rounds(k):
+    """(round index, move time) for the splash-aligned spar rounds of this shot (nv_action spray hits)."""
+    spl = [uh for uh, pw, kd in KT.AX.hits(k.a, k.dur) if kd == "spray"]
+    i = next((j for j, s in enumerate(spl) if k.u < s + .55), len(spl) - 1)
+    return i, k.u - spl[i] + 1.28, spl
+
+
+def _spar(k, look, x, h, sc, smile=False, punch=True, t=None, stage=None):
+    st = KT.BEN[look][0] if stage is None else stage
+    hit = .66
+    tt = t
+    mk = lambda q: NF.spar_round(q, x, PIER[1], h, d=-1, stage=st, gap=(x - PIER[0]) / h, wl=LAKE_WL,
+                                 jun_first="smile" if smile else "lean", punch=punch)
+    if .40 < tt < 1.25:
+        KT.trail(k, mk, tt, 2, .04, .22, look)
+    m = mk(tt)
+    KT.play_move(k, m, look)
+    xw, wl, t_in = m["water"]
+    if tt >= t_in - .02:                               # Ben under the surface: only the splash + his head
+        pass
+    return m
+
+
+def spar_morning(k):
+    """Morning after morning on the pier: Ben attacks, tiny Jun ducks and sweeps his ankles with the staff, Ben
+    flips backwards into the lake. Three rounds, the light moves from dawn pink to noon to gold (time passing)."""
+    c = k.c
+    KT.parallax(k)
+    i, tt, spl = _rounds(k)
+    look = ("y10", "y10", "y50")[min(i, 2)]
+    sc = .95
+    h = hb(look) * sc
+    m = _spar(k, look, 520, h, sc, t=tt)
+    KT.impact(k, m["hit_pt"][0], m["hit_pt"][1], h)
+    tints = ((1, .72, .80, .16), (1, 1, 1, 0), (1, .78, .45, .18))
+    r, g, b, a = tints[min(i, 2)]
+    if a:
+        c.save(); c.set_operator(cairo.OPERATOR_SOFT_LIGHT); c.set_source_rgba(r, g, b, a * 2); c.paint(); c.restore()
+
+
+def spar_splash(k):
+    """Low angle, slow motion: tiny Jun under big Ben's punch — ducks, sweeps; Ben's body turns over above the
+    camera and crashes into the lake."""
+    KT.parallax(k)
+    look = "y50"
+    h = hb(look) * .95
+    uh = KT.hit_u(k)
+    tt = KT.mt(k) - KT.mt(k, uh) + .66
+    m = _spar(k, look, 520, h, .95, t=tt)
+    KT.impact(k, m["hit_pt"][0], m["hit_pt"][1], h, i=0)
+    xw, wl, t_in = m["water"]
+    KT.impact(k, xw, wl, h * 1.3, i=1)
+
+
+def spar_tally(k):
+    """Wide time-lapse over the lake: round after round, splash after splash; the sun races across, a tally of
+    lost fights fills the pier post."""
+    c, p = k.c, k.p
+    KT.parallax(k)
+    i, tt, spl = _rounds(k)
+    look = "y50" if i else "y10"
+    h = hb(look) * .95
+    m = _spar(k, look, 520, h, .95, t=tt)
+    xw, wl, t_in = m["water"]
+    KT.impact(k, xw, wl, h)
+    line(c, ((120, 1150), (120, 990)), "7a5634", 12)
+    tally(c, 120, 930, 5 + int(p * 26), .55)
+    sweep = (k.t * .35) % 1.
+    c.save(); c.set_source_rgba(1, .85, .6, .10 * math.sin(math.pi * sweep)); c.paint(); c.restore()
+
+
+def _carry(k, path, h, look, size=1., two=False, hop=.57, rest=.25):
+    """Ben hops up `path` with the boulder(s) over his head; the landings sit on this action's hit times."""
+    c = k.c
+    lands = [uh for uh, pw, kd in KT.AX.hits(k.a, k.dur)]
+    t0 = lands[0] - (rest * .6 + hop)
+    t = max(0., k.u - t0)
+    st = KT.BEN[look][0]
+    mk = lambda q: NF.boulder_hop(max(q, 0.), path, h, stage=st, hop=hop, rest=rest, two=two, wide=1.25 if two else 1.)
+    m = mk(t)
+    if m["air"]:
+        KT.trail(k, mk, t, 2, .045, .2, look)
+    KT.play_move(k, m, look)
+    rig = k.rigs["BEN"]
+    hl, hr = rig["hands"]["l"], rig["hands"]["r"]
+    if two:
+        for hp, s in ((hl, 1.), (hr, 1.05)):
+            boulder(c, hp[0], hp[1] + 14, .40 * h * size * s, .30 * h * size * s)
+    else:
+        boulder(c, (hl[0] + hr[0]) / 2, min(hl[1], hr[1]) + 12, .62 * h * size, .42 * h * size)
+    MQ.prop(c, "boulder", hl, held_by=("BEN", "l"))
+    for j, (tl, lx, ly) in enumerate(m["lands"]):
+        KT.land_dust(c, lx, ly, h, t - tl, 1.2 if two else 1.)
+    fx = rig["ankles"]; ax = sum(v[0] for v in fx.values()) / 2; ay = max(v[1] for v in fx.values())
+    KT.impact(k, ax, ay, h)
+
+
+def boulder_steps(k):
+    KT.parallax(k)
+    look = "y300"
+    _carry(k, FSTEPS[0:4], hb(look) * .86, look, hop=.75, rest=.35)
+
+
+def boulder_bigger(k):
+    KT.parallax(k)
+    look = "y300"
+    _carry(k, FSTEPS[3:5], hb(look) * .86, look, size=1.45, hop=.65)
+
+
+def boulder_two(k):
+    KT.parallax(k)
+    look = "y500"
+    _carry(k, FSTEPS[5:7], hb(look) * .86, look, size=1.15, two=True, hop=.6)
+
+
+def staff_fight(k):
+    """Full speed on the floating steps: Jun (step 2) attacks high / low / thrust / overhead, Ben (step 1) dodges
+    each at the last instant (duck, hop, lean away). Speed trails on both."""
+    KT.parallax(k)
+    look = "y500"
+    h = hb(look) * .86
+    (bx, by), (jx, jy) = (FSTEPS[0][0] + 20, FSTEPS[0][1]), (FSTEPS[1][0] - 10, FSTEPS[1][1])
+    hts = [uh for uh, pw, kd in KT.AX.hits(k.a, k.dur)]
+    mk = lambda q: NF.staff_fight(q, bx, by, h, jx, jy, d=1, stage=5, hit_ts=hts)
+    near = min(abs(k.u - th) for th in hts)
+    if near < .2:
+        KT.trail(k, mk, k.u, 2, .035, .22, look)
+    m = mk(k.u)
+    KT.play_move(k, m, look)
+    KT.impact(k, *m["hit_pt"], h)
+
+
+def the_block(k):
+    """Low angle, slow motion: Jun leaps with the staff high and brings it down — Ben's forearm snaps up and
+    STOPS it. Sparks, flash, shake. They hold. Jun smiles."""
+    KT.parallax(k)
+    look = "y500"
+    h = hb(look) * .86
+    uh = KT.hit_u(k)
+    tm = KT.mt(k) - KT.mt(k, uh) + .8
+    (bx, by), (jx, jy) = (FSTEPS[0][0] + 20, FSTEPS[0][1]), (FSTEPS[1][0] - 10, FSTEPS[1][1])
+    mk = lambda q: NF.staff_block(q, bx, by, h, jx, jy, d=1, stage=5, t_hit=.8)
+    if .45 < tm < .85:
+        KT.trail(k, mk, tm, 2, .03, .22, look)
+    m = mk(tm)
+    KT.play_move(k, m, look)
+    KT.impact(k, *m["hit_pt"], h)
+
+
+def jun_smiles_sweep(k):
+    """On the pier: Jun, still smiling, drops and sweeps Ben's ankles anyway — into the lake he goes."""
+    KT.parallax(k)
+    look = "y500"
+    h = hb(look) * .95
+    uh = KT.hit_u(k)
+    tt = k.u - uh + .66
+    m = _spar(k, look, 520, h, .95, smile=True, punch=False, t=tt)
+    xw, wl, t_in = m["water"]
+    KT.impact(k, xw, wl, h * 1.2)
 
 
 ACT = dict(gate_step_through=gate_step_through, valley_reveal=valley_reveal, steps_reveal=steps_reveal,
@@ -737,7 +968,10 @@ ACT = dict(gate_step_through=gate_step_through, valley_reveal=valley_reveal, ste
            boulder_lift=boulder_lift, hoodie_branch=hoodie_branch, waterfall_split=waterfall_split,
            split_minute=split_minute, hair_long=hair_long, hair_cut=hair_cut, hair_sweep=hair_sweep,
            meditate=meditate, memory_blur=memory_blur, bead_glow=bead_glow, hair_grown=hair_grown,
-           gate_points=gate_points, sash_tie=sash_tie, gate_farewell=gate_farewell)
+           gate_points=gate_points, sash_tie=sash_tie, gate_farewell=gate_farewell,
+           spar_morning=spar_morning, spar_splash=spar_splash, spar_tally=spar_tally, boulder_steps=boulder_steps,
+           boulder_bigger=boulder_bigger, boulder_two=boulder_two, staff_fight=staff_fight, the_block=the_block,
+           jun_smiles_sweep=jun_smiles_sweep)
 
 
 def overlay(c, shot, u, t, camera):

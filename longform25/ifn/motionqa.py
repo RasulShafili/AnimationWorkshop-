@@ -86,7 +86,9 @@ def _draw_char(c, ch, x, y, Hs, p=None, t=0., *a, **kw):
     if p.get("sit"):
         uy += .127 * Hs
     top = getattr(ch, "top", None)
-    mir = 1. if c.user_to_device_distance(1, 0)[0] >= 0 else -1.       # a mirrored group flips the facing on screen
+    _ax, _ay = c.user_to_device_distance(1, 0); _bx, _by = c.user_to_device_distance(0, 1)
+    mir = 1. if _ax * _by - _ay * _bx >= 0 else -1.     # a mirrored group flips the facing on screen (determinant:
+    #                                                      a body ROTATED past 90° (flip) is not a mirror — ninjavalley v2c)
     face = (p.get("face", 0.) if yaw is None else math.sin(yaw)) * mir
     col_ = r.get("collar")
     _rec["chars"].append(dict(

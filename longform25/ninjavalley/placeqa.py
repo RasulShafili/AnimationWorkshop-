@@ -77,8 +77,8 @@ def check(by_shot, shot_of, add, T=None, air_actions=None, waive=None):
             z = r.get("z", 1.)
             cx = cy = None
             for ch in r["chars"]:
-                if ch.get("layer") or ch.get("sit") or ch.get("air"):
-                    continue
+                if ch.get("layer") or ch.get("sit") or ch.get("air") or str(ch.get("key", "")).startswith("CROWD#"):
+                    continue                     # baked stand crowd (recorded once when the set picture is built)
                 hx, hy, R = ch["head"]
                 sx, sy = ch["floor"]
                 if not (-.5 * R < hx < FW + .5 * R and -R < hy < FH) or ch["Hs"] < 40:

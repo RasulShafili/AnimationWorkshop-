@@ -14,7 +14,7 @@ CUES = {
     "rosie_shout": [("plate", .2, .3)],
     "gate_glow_wide": [("chime", .1, 2.5), ("whoosh", .5, 1.0)],
     "tv_leo_ff": [("tvstatic", .0, .5), ("studio", .05, 1.5)],
-    "hana_sweep_ff": [("broom", .1, 1.5)],
+    "hana_sweep_ff": [("breeze", .0, 2.0)],               # v2: Jun leans on his staff (no broom)
     "gate_storm_ff": [("whoosh", .0, 1.2), ("drone", .1, 2.5), ("chime", .5, 1.5)],
     # c02 the night before
     "egg_race": [("starter", .05, .6), ("schoolyard", .0, 2.0), ("bounce", .55, .3)],
@@ -31,7 +31,7 @@ CUES = {
     # c03 the valley
     "gate_step_through": [("gatecreak", .05, 1.5), ("whoosh", .35, 1.0), ("chime", .45, 2.0)],
     "valley_reveal": [("shimmer", .1, 1.5)],
-    "hana_broom": [("broom", .1, 1.5)],
+    "hana_broom": [("snowsteps", .2, .6)],
     "robe_handover": [("paper", .3, .5)],
     "falls_in_pond": [("whoosh", .1, .4), ("splash", .4, 1.0)],
     "falls_in_pond_x3": [("splash", .15, .8), ("splash", .45, .8), ("splash", .75, .8)],
@@ -43,7 +43,7 @@ CUES = {
     "water_run": [("splash", .1, .4), ("splash", .3, .4), ("splash", .5, .4), ("splash", .7, .4)],
     "boulder_lift": [("stomp", .2, .6), ("drone", .3, 2.0)],
     "waterfall_split": [("whoosh", .35, 1.0), ("splash", .4, 1.2), ("shimmer", .55, 1.5)],
-    "hair_cut": [("broom", .2, 1.0), ("swish", .45, .3)],
+    "hair_cut": [("swish", .40, .3)],
     "memory_blur": [("drone", .0, 3.0)],
     "sash_tie": [("paper", .2, .5), ("bell", .6, 1.5)],
     "gate_points": [("chime", .4, 2.0)],
@@ -62,7 +62,7 @@ CUES = {
     "window_cleaner_slip": [("metalcrash", .1, .5), ("crowdscream", .2, 1.5)],
     "wall_run": [("whoosh", .0, .8), ("glassbreak", .0, .1), ("stomp", .3, .2), ("stomp", .45, .2),
                  ("stomp", .6, .2), ("whoosh", .7, .8)],
-    "catch_person": [("catch", .4, .4), ("crowdcheer", .5, 2.0)],
+    "catch_person": [("catch", .45, .4), ("crowdcheer", .55, 2.0)],
     "phone_film": [("camera", .2, .4)],
     "views_counter": [("pop", .2, .3), ("pop", .45, .3), ("pop", .7, .3)],
     "tv_news": [("tvstatic", .0, .4), ("studio", .02, 1.5)],
@@ -72,13 +72,13 @@ CUES = {
     "maya_waves": [("crowdcheer", .1, 1.5)],
     "bows": [("swish", .3, .3), ("swish", .45, .2)],
     "fight_bell": [("bell", .2, 1.5), ("arenacheer", .3, 1.5)],
-    "block_and_fall": [("swish", .2, .3), ("hit", .38, .3), ("bodyfall", .5, .8), ("boltsnap", .55, .3)],
+    "block_and_fall": [("bodyfall", .55, .8), ("boltsnap", .60, .3)],      # v2: block at .15 (nv_action, slow-mo)
     "crowd_silent": [("crowdgasp", .02, 1.2)],
     "leo_stretcher": [("crowdgasp", .1, 1.0)],
     # c06 cost
     "comments_flood": [("phonebuzz", .1, .4), ("phonebuzz", .4, .4), ("phonebuzz", .7, .4)],
     "gate_second_night": [("gatecreak", .1, 1.2), ("whoosh", .4, 1.0)],
-    "hana_ignores": [("broom", .05, 2.0)],
+    "hana_ignores": [],
     "mountain_alone": [("wind", .0, 3.0)],
     "omar_cups_down": [("snowsteps", .2, 1.2), ("plate", .5, .3)],
     "omar_walks_home": [("snowsteps", .1, 2.5)],
@@ -98,7 +98,7 @@ CUES = {
     "rosie_lamp_post": [("skid", .1, .6), ("metalcrash", .6, .4)],
     "ben_runs_out": [("door", .02, .4), ("snowsteps", .1, 1.5), ("whoosh", .4, .8)],
     "lantern_run": [("whoosh", .1, .6), ("stomp", .3, .2), ("stomp", .5, .2), ("stomp", .7, .2)],
-    "cart_stop": [("skid", .1, .8), ("metalcrash", .4, .6)],
+    "cart_stop": [("skid", .05, .6), ("metalcrash", .32, .6)],
     "grandpa_pull": [("skid", .2, .5), ("catch", .55, .3)],
     "hand_grab": [("catch", .3, .3)],
     "name_back": [("chime", .3, 2.0)],
@@ -156,3 +156,28 @@ BED_LEVEL = {"chatter": .35, "schoolyard": .4, "festivalcrowd": .4, "street": .6
              "stream": .55, "birds": .5, "waterfall": .7}
 GAINS = {"chime": .018, "bell": .02, "drone": .02, "storm": .02, "fireworks": .016, "broom": .022, "snowsteps": .022,
          "festivalcrowd": .016, "laugh": .02}
+
+
+# ------------------------------------------------------------------ v2 C3 action pass: every hit in nv_action.HITS gets a
+# whoosh just before + the hit (+ a low stomp for big hits); extra flavour per new action shot below.
+import nv_action as _AX                                   # noqa: E402
+CUES.update({
+    "spar_morning": [("breeze", .0, 1.0)],
+    "spar_splash": [("splash", .74, 1.0)],
+    "staff_fight": [("swish", .10, .3), ("swish", .52, .3)],
+    "the_block": [("drone", .44, 1.2)],
+    "jun_smiles_sweep": [("swish", .62, .3)],
+    "boulder_steps": [("stomp", .10, .3)],
+    "truck_stop": [("truckhorn", .02, 1.0), ("skid", .10, 1.6), ("metalcrash", .40, .8), ("crowdgasp", .48, 1.2)],
+    "asphalt_crack": [("boltsnap", .12, .4), ("crowdcheer", .55, 2.0)],
+    "ice_punch": [("glassbreak", .50, .8), ("stream", .58, 1.4)],
+    "peak_run": [("snowsteps", .0, 2.0)],
+    "storm_fight": [("storm", .0, 2.6)],
+    "lantern_hop": [("stomp", .22, .2), ("stomp", .38, .2), ("stomp", .66, .2), ("stomp", .82, .2)],
+})
+for _a in _AX.HITS:
+    CUES.setdefault(_a, [])
+    _have = {(cat, round(f, 2)) for cat, f, *_ in CUES[_a]}
+    for _cat, _f, _s in _AX.audio_cues(_a):
+        if not any(cat == _cat and abs(f - _f) < .06 for cat, f in _have):
+            CUES[_a].append((_cat, _f, _s))

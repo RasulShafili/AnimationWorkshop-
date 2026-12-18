@@ -67,6 +67,7 @@ def overlay(c, shot, u, t, camera):
         fn = getattr(m, "overlay", None)
         if fn:
             fn(c, shot, u, t, camera)
+    KT.fx_overlay(c, shot, u, camera)                 # v2 C3: impact flash + speed lines (nv_action.HITS)
 
 
 NO_DRIFT = {"mom_sleep", "hana_rule", "lie_shrug"}                  # people near a frame edge (QA EDGE_CUT)
@@ -79,4 +80,4 @@ def move(cam, shot, u):
         cam = dict(cam); cam["cx"] -= 60 * shot.drift * u / cam["z"]
     for m in MODS:
         cam = m.move(cam, shot, u)
-    return cam
+    return KT.fx_camera(cam, shot, u)                 # v2 C3: hit shake + push-in

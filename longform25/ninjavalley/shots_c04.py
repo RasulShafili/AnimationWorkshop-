@@ -30,9 +30,9 @@ CUTS = [
     ("c04_b1", [B(GY, 1110, 720, 1.9, "ben_broom", "medium", True)], None),
     ("c04_n7", [B(GY, 1050, 760, 1.6, "maya_laughs", "medium"),
                 B(HW, 1200, 760, 1.05, "no_locker", "full")], [("ben doesn't", .42)]),
-    ("c04_n7b", [B(HW, 1300, 760, 1.15, "girls_wave", "full"),
-                 B(HW, 700, 740, 1.9, "maya_jealous", "medium")], [("maya notices", .45)]),
     ("c04_n8", [B(DT, 1200, 675, .85, "bigger", "wide")], None),
+    ("c04_n8b", [B(MS, 1300, 930, 1.0, "truck_stop", "full"),
+                 B(MS, 1050, 1000, 1.55, "asphalt_crack", "medium")], [("the asphalt", .6)]),
     ("c04_n9", [B(DT, 800, 300, 1.6, "window_cleaner_slip", "wide"),
                 B(TF, 620, 700, 1.0, "wall_run", "full"),
                 B(MS, 1150, 700, 1.15, "catch_person", "full")], [("ben runs", .33), ("and catches", .72)]),
@@ -376,6 +376,7 @@ def catch_person(k):
         if e["who"] == "CLEANER":
             e["ch"] = CLEANER
     KT.play_move(k, m)
+    KT.impact(k, 1150 + .1 * h, F, h)                         # v2 action: the catch lands (dust + shake)
 
 
 # ------------------------------------------------------------------ c04_n10 viral
@@ -494,13 +495,178 @@ def tv_news(k):
     KT.tv_bezel(c, x, y, w, h, True, "WHO IS THE DRAGON WARRIOR?", "TONIGHT: NATIONAL CHAMPION LEO GRANT — LIVE", t)
 
 
+# ------------------------------------------------------------------ c04_n8b runaway truck (v2 C2)
+ROAD = 1185                                  # kerb line: the road is drawn in front of the shop pavement
+RF_ = 1300                                   # Ben's floor on the road
+TRUCK_S = 1.12                               # people on the road are nearer the camera than the pavement
+
+
+def road(c, cracks=0., cx=0., cy=0., seed=3):
+    """asphalt band in front of the pavement: kerb, lane dashes; `cracks` 0..1 grows cracks from (cx, cy)."""
+    box(c, -100, ROAD, 2600, 260, "5d6170", 0)
+    box(c, -100, ROAD - 8, 2600, 16, "c9ccd6", 0)                                   # kerb stone
+    box(c, -100, ROAD + 8, 2600, 6, "474a57", 0)
+    for j in range(9):
+        box(c, -60 + j * 300, 1345, 160, 12, "eef0f4", 4)                             # lane dashes
+    rnd = random.Random(seed)
+    for j in range(40):                                                               # grit
+        oval(c, rnd.uniform(0, 2400), rnd.uniform(ROAD + 30, 1400), 5, 2, "535766")
+    if cracks <= 0:
+        return
+    rnd = random.Random(seed + 7)
+    c.set_source_rgb(*I.C("26272e")); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for j in range(9):
+        a = math.pi * (j / 8.0) + rnd.uniform(-.15, .15)
+        L = (120 + rnd.uniform(0, 220)) * cracks
+        x, y = cx, cy
+        c.new_path(); c.move_to(x, y)
+        n = 5
+        for i in range(n):
+            x += math.cos(a) * L / n + rnd.uniform(-14, 14); y += abs(math.sin(a)) * L / n * .30 + rnd.uniform(-5, 5)
+            c.line_to(x, y)
+        c.set_line_width(7 * (1 - .4 * j / 8)); c.stroke()
+    c.new_path(); I.ell(c, cx, cy + 4, 70 * cracks, 16 * cracks)
+    c.set_source_rgba(.15, .15, .18, .55); c.fill()
+
+
+def truck(c, xf, g, U, t, pitch=0., brake=False, dent=0., dent_y=0., scared=False):
+    """Original delivery truck heading LEFT: front bumper at xf, wheels on g, U = box height unit."""
+    c.save()
+    c.translate(xf, g - .13 * U); c.rotate(pitch); c.translate(-xf, -(g - .13 * U))
+    # cargo box
+    box(c, xf + .74 * U, g - 1.18 * U, 1.95 * U, 1.0 * U, "f3efe6", .04 * U)
+    box(c, xf + .74 * U, g - .40 * U, 1.95 * U, .10 * U, "2f8f86", 0)
+    label(c, "QUICKCRATE", xf + 1.72 * U, g - .66 * U, .17 * U, "2f8f86")
+    label(c, "fresh to your door", xf + 1.72 * U, g - .50 * U, .07 * U, "7a8a8a")
+    # cab
+    poly(c, [(xf + .04 * U, g - .22 * U), (xf + .04 * U, g - .60 * U), (xf + .22 * U, g - .86 * U),
+             (xf + .76 * U, g - .86 * U), (xf + .76 * U, g - .22 * U)], "e2553b")
+    poly(c, [(xf + .10 * U, g - .60 * U), (xf + .26 * U, g - .80 * U), (xf + .50 * U, g - .80 * U),
+             (xf + .50 * U, g - .60 * U)], "bfe3f2")                                   # windshield / side window
+    hx, hy = xf + .36 * U, g - .66 * U                                                 # driver (black ball head)
+    oval(c, hx, hy, .085 * U, .085 * U, "1b1820")
+    er = (.026 if scared else .018) * U
+    for sx in (-1, 1):
+        oval(c, hx - .025 * U + sx * .028 * U, hy - .01 * U, er, er * 1.1, "ffffff")
+    if scared:
+        oval(c, hx - .03 * U, hy + .045 * U, .018 * U, .022 * U, "ffffff")
+    poly(c, [(xf + .10 * U, g - .60 * U), (xf + .26 * U, g - .80 * U), (xf + .30 * U, g - .80 * U),
+             (xf + .14 * U, g - .60 * U)], "ffffff")                                   # glass glint
+    box(c, xf + .56 * U, g - .55 * U, .14 * U, .03 * U, "a8402e", 4)                   # door handle
+    # bumper + headlight
+    box(c, xf - .02 * U, g - .30 * U, .30 * U, .10 * U, "c9ccd6", .03 * U)
+    oval(c, xf + .07 * U, g - .40 * U, .035 * U, .03 * U, "fff2a8")
+    if dent > 0:                                                                       # crumple where the palm is
+        c.new_path(); I.ell(c, xf + .03 * U, dent_y, .06 * U * dent, .05 * U * dent)
+        c.set_source_rgba(.25, .26, .3, .7); c.fill()
+        for sd in (-1, 1):
+            line(c, ((xf + .01 * U, dent_y + sd * .05 * U * dent), (xf + .12 * U, dent_y + sd * .09 * U * dent)),
+                 "6b6f7c", 4)
+    # wheels
+    for wx in (.24, 1.95, 2.35):
+        cx_, cy_ = xf + wx * U, g - .13 * U
+        oval(c, cx_, cy_, .13 * U, .13 * U, "1e1f25")
+        oval(c, cx_, cy_, .06 * U, .06 * U, "a7abb8")
+        a = -t * 22 if not brake else 0
+        line(c, ((cx_ + math.cos(a) * .02 * U, cy_ + math.sin(a) * .02 * U),
+                 (cx_ + math.cos(a) * .055 * U, cy_ + math.sin(a) * .055 * U)), "5d6170", 5)
+    if brake:
+        oval(c, xf + 2.66 * U, g - .34 * U, .03 * U, .05 * U, "ff3b30")                # brake light
+        halo(c, xf + 2.66 * U, g - .34 * U, .12 * U, .12 * U, "ff6a5c", .5)
+    c.restore()
+
+
+def _skid(c, t, xf, g, U, strength):
+    """brake smoke + sparks streaming back from the locked wheels"""
+    rnd = random.Random(5)
+    for wx in (.24, 1.95, 2.35):
+        for j in range(6):
+            age = (t * 1.6 + j / 6) % 1
+            px = xf + wx * U + age * .9 * U
+            r = (.04 + .12 * age) * U
+            c.new_path(); c.arc(px, g - r * .7, r, 0, math.tau)
+            c.set_source_rgba(.92, .92, .95, .45 * (1 - age) * strength); c.fill()
+        for j in range(5):
+            a = rnd.uniform(-.5, -.1)
+            L = rnd.uniform(.05, .16) * U
+            sx = xf + wx * U - .1 * U
+            line(c, ((sx, g - 4), (sx + math.cos(a) * L * -1, g - 4 + math.sin(a) * L)), "ffd66b", 3)
+
+
+def _truck_scene(k, tm, close=False):
+    """shared state: Ben (palm_stop at move time tm), truck front = palm until the hit, then stopped."""
+    c = k.c
+    h = hb("strong") * TRUCK_S
+    x = 860
+    import nv_fight as NF
+    m = NF.palm_stop(min(tm, 2.6), x, RF_, h, d=1, stage=5, outfit="hoodie")
+    U = h * 1.18
+    px, py = m["hit_pt"]
+    v = 1700.
+    if tm < 1.0:
+        xf = px + v * (1.0 - tm)
+    else:
+        xf = px
+    age = tm - 1.0
+    pitch = -.05 * math.exp(-max(age, 0) * 4.5) * math.sin(max(age, 0) * 9) if age > 0 else 0.
+    return m, h, x, U, xf, pitch, age
+
+
+def truck_stop(k):
+    """Wide, low: the delivery truck screams down Main Street, smoke from the locked wheels, people jump back; Ben
+    steps into the lane, drops into his stance, ONE palm out — slow motion on the impact: the truck stops dead,
+    its back end lifts, the shock ring rolls along the road."""
+    c, t = k.c, k.t
+    uh = KT.hit_u(k)
+    tm = KT.mt(k) - KT.mt(k, uh) + 1.0
+    m, h, x, U, xf, pitch, age = _truck_scene(k, tm)
+    for j, jx in enumerate((190, 290, 1120, 1250)):                       # pavement people flinch (clear of the
+        fl = ease(seg(tm, .3 + .1 * j, .5 + .1 * j))                       # bench / fir tub, no sliding)
+        KT.extra(k, j + 2, jx, F - 50, A.merge(idle(k, 1 if jx < 1000 else -1, "shock" if tm > .3 else "neutral"),
+                 lean=-.06 * fl * (1 if jx < 1000 else -1),
+                 reach={"r": (.18, -.98)} if j % 2 and tm > .5 else {}), .90)
+    road(c, ease(seg(age, 0, .5)) if age > 0 else 0., m["front_foot"][0], RF_)
+    if age < .1:
+        KT.ghost_char(k, lambda i: truck(c, xf + i * 60, RF_ + 40, U, t - i / 30), 3, .25)
+    truck(c, xf, RF_ + 40, U, t, pitch, brake=True, dent=ease(seg(age, 0, .15)) if age > 0 else 0, dent_y=m["hit_pt"][1],
+          scared=True)
+    if age < .2:
+        _skid(c, t, xf, RF_ + 40, U, 1 - seg(age, 0, .2))
+    KT.play_move(k, m)
+    KT.land_dust(c, x - .3 * h, RF_, h, age, 1.)
+    KT.impact(k, m["hit_pt"][0], m["hit_pt"][1], h * 1.2)
+
+
+def asphalt_crack(k):
+    """Closer: the palm flat on the crumpled bumper, the driver's eyes huge; the cracks run out from Ben's front foot;
+    steam from the hood. Ben glances down at his hoodie — not a scratch — and grins."""
+    c, t, p = k.c, k.t, k.p
+    tm = 2.0 + k.u * .3
+    m, h, x, U, xf, pitch, age = _truck_scene(k, tm)
+    uh = KT.hit_u(k)
+    road(c, .6 + .4 * ease(seg(k.u, uh - .05, uh + .4)), m["front_foot"][0], RF_)
+    truck(c, xf, RF_ + 40, U, t, 0., brake=True, dent=1., dent_y=m["hit_pt"][1], scared=True)
+    for j in range(5):                                                       # steam from under the hood
+        a_ = (t * .7 + j / 5) % 1
+        oval(c, xf + .3 * U + 30 * math.sin(j + t), RF_ + 40 - .9 * U - a_ * .5 * U, (.05 + .1 * a_) * U,
+             (.04 + .08 * a_) * U, "f4f6fa")
+    look_down = ease(seg(p, .55, .7))
+    m = dict(m)
+    m["cast"] = [dict(e, pose=dict(e["pose"], look=(.3, .2 + .7 * look_down), emo="happy" if p > .7 else "focused",
+                                   root_y=e["pose"]["root_y"] + .006 * math.sin(t * 3)))
+                 for e in m["cast"]]
+    KT.play_move(k, m)
+    KT.impact(k, m["front_foot"][0], RF_, h)
+
+
 ACT = dict(garden_morning=garden_morning, ben_breath=ben_breath, beard_breakfast=beard_breakfast,
            haircut_backyard=haircut_backyard, dog_in_bag=dog_in_bag, at_first=at_first, jar_easy=jar_easy,
            sprint_win=sprint_win, dodgeball_catch=dodgeball_catch, dodgeball_handback=dodgeball_handback,
            maya_who=maya_who, ben_broom=ben_broom, maya_laughs=maya_laughs, no_locker=no_locker,
            girls_wave=girls_wave, maya_jealous=maya_jealous, bigger=bigger, window_cleaner_slip=window_cleaner_slip,
            wall_run=wall_run, catch_person=catch_person, phone_film=phone_film, views_counter=views_counter,
-           gold_dragon=gold_dragon, trending=trending, tv_news=tv_news)
+           gold_dragon=gold_dragon, trending=trending, tv_news=tv_news, truck_stop=truck_stop,
+           asphalt_crack=asphalt_crack)
 
 
 def overlay(c, shot, u, t, camera):

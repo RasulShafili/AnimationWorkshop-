@@ -24,8 +24,6 @@ CUTS = [
     ("c08_n4", [B(K, 1200, 675, 1.0, "wrist_heals", "close"),
                 B(TV, 1200, 700, 1.0, "leo_champion", "wide"),
                 B(LD, 1200, 760, 1.25, "slow_karate", "full")], [("in spring", .22), ("then he", .58)]),
-    ("c08_y1", [B(LD, 1150, 740, 1.7, "maya_terrible", "medium", True)], None),
-    ("c08_n5", [B(LD, 1150, 720, 2.1, "red_ears", "close")], None),
     ("c08_n6", [B(K, 1250, 760, 1.6, "new_bracelet", "medium"),
                 B(K, 1200, 675, 1.0, "beads_rh", "close")], [("two beads", .42)]),
     ("c08_n7", [B(K, 1190, 760, 1.25, "cereal_drop_again", "full"),
@@ -217,7 +215,7 @@ def new_bracelet(k):
     c, t = k.c, k.t
     h = hb("normal")
     hr = H("ROSIE")
-    bx, rx = 1380, 1060
+    bx, rx = 1380, 1170                                  # v2c: Rosie a step closer (arm was stretched)
     wrist = (bx - .36 * h, F - .58 * h)
     rig = nb(k, bx, F, A.merge(idle(k, -1, "smile"), motion_yaw=-.4, look=(-.4, .6),
                                reach={"l": A.to_reach(bx, F, h, wrist)}), bracelet_on=False)
@@ -230,7 +228,7 @@ def new_bracelet(k):
 
 
 def beads_rh(k):
-    """Insert: his wrist, a new red string, two beads: R and H."""
+    """Insert: his wrist, a new red string, two beads: R and J (for Master Jun)."""
     c, t = k.c, k.t
     gradient(c, 0, 0, 2400, 1350, "f3e6d6", "e8d6c0")
     halo(c, 1200, 700, 800, 500, "ffffff", .3)
@@ -240,7 +238,7 @@ def beads_rh(k):
     oval(c, 560, 0, 140, 130, "1b1820"); oval(c, 520, -40, 40, 26, "3a3542")
     c.new_path(); c.move_to(170, -96); c.curve_to(190, -30, 190, 30, 170, 96)
     c.set_source_rgb(*I.C("d6243a")); c.set_line_width(16); c.stroke()
-    for j, ch in enumerate("RH"):
+    for j, ch in enumerate("RJ"):
         bx, by = 140 + 92 * j, 108 + 10 * j
         oval(c, bx, by + 14, 44, 44, "f5efe2"); label(c, ch, bx, by + 27, 50, "b8322a")
     c.restore()

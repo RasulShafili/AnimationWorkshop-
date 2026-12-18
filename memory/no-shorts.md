@@ -1,9 +1,9 @@
 ---
 name: no-shorts
-description: CHANGED 2026-12-10: one teaser Short per long video again (owner said "hazırla"); 2026-12-06 no-Shorts rule is over
+description: CHANGED again 2026-12-18: NO Shorts ("onsuzda 0 izlenme alir") — long film package only, unless owner asks
 metadata:
   type: feedback
 ---
-2026-12-06 owner stopped Shorts; 2026-12-10 after the Studio analysis (old Shorts bring the most new viewers) they asked me to make a Short for Mayor.
-**Why:** long videos get 97.6 % new viewers and no regulars; Shorts feed new viewers to the channel.
-**How to apply:** every long-video package gets one ~45-s vertical Short via the film's short.py, plus short_text.txt.
+2026-12-06 owner stopped Shorts; 2026-12-10 brought them back (one ~45-s teaser per film); 2026-12-18 (ninjavalley v2) owner: "short olmasin, onsuzda 0 izlenme alir" — Shorts get 0 views.
+**Why:** the teaser Shorts got no views, so they are wasted work and helper limit.
+**How to apply:** don't build a Short or short_text.txt for new films; skip short.py steps in helper jobs. Only make one if the owner asks again. [[except-ben-shorts]] is parked with this.

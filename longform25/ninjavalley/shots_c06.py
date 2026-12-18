@@ -1,9 +1,13 @@
-"""c06 COST — a million comments; Omar says go say sorry, Ben refuses; the second night through the gate; Hana won't
+"""c06 COST — a million comments; Omar says go say sorry, Ben refuses; the second night through the gate; Master Jun won't
 look up; another thousand years alone on the mountain (hair + beard grow, nobody says his name); he walks past Omar
 and his two hot chocolates; Rosie's 15th birthday, Ben on the roof, the bracelet is gone; the cake freezes."""
 import math
 import random
 
+import cairo
+
+import nv_action as AX
+import nv_fight as NF
 import nv_kit as KT
 from nv_kit import (A, I, CA, MQ, MV, B, act, ben, hb, H, idle, talk, walking, seg, ease, eout, lerp,
                     box, oval, poly, line, label, halo, gradient)
@@ -22,10 +26,13 @@ CUTS = [
     ("c06_n2", [B(BN, 1150, 900, 1.5, "training_pushup", "full"),
                 B(GN, 1472, 880, 1.6, "gate_second_night", "full")], [("so on the second", .4)]),
     ("c06_n3", [B(VW, 900, 900, 1.5, "hana_ignores", "full"),
-                B(VW, 820, 1120, 2.6, "broom_feet", "close")], [("she doesn't", .55)]),
+                B(VW, 820, 1120, 2.6, "broom_feet", "close")], [("he doesn't", .55)]),
     ("c06_n4", [B(MT, 1200, 700, .9, "mountain_alone", "wide"),
                 B(MT, 1150, 1100, 1.7, "training_alone", "medium"),
                 B(MT, 1150, 760, 2.5, "nobody_name", "close")], [("another", .3), ("nobody says", .72)]),
+    ("c06_n4b", [B(MT, 1020, 900, 1.6, "ice_punch", "medium"),
+                 B(MT, 1100, 860, 1.15, "peak_run", "full"),
+                 B(MT, 1450, 880, 1.35, "storm_fight", "full")], [("he runs", .33), ("he fights", .66)]),
     ("c06_n5", [B(G, 1250, 820, 1.5, "omar_waits", "full"),
                 B(G, 1250, 800, 1.25, "walks_past", "full")], [("ben walks", .6)]),
     ("c06_o2", [B(G, 1000, 780, 1.7, "omar_its_me", "medium", True)], None),
@@ -144,7 +151,7 @@ def hana_ignores(k):
     ben(k, "strong_robe", 760, 1182, A.merge(talk(k, 1, "sad", .3), motion_yaw=.45, lean=.25 * bow, look=(.6, .4)), .99)
     import shots_c03 as C03
     hx = 1200 - 45 * ease(p)                              # small shuffle while sweeping (no foot slide)
-    act(k, "HANA", hx, 1182, C03.sweep_pose(k, -1, "neutral"), .97)
+    act(k, "JUN", hx, 1182, C03.sweep_pose(k, -1, "neutral"), .97)
 
 
 def broom_feet(k):
@@ -152,7 +159,7 @@ def broom_feet(k):
     KT.parallax(k)
     ben(k, "strong_robe", 700, 1182, A.merge(idle(k, 1, "sad"), look=(.5, .8)), .99)
     import shots_c03 as C03
-    act(k, "HANA", 1000 - 60 * k.p, 1182, A.merge(C03.sweep_pose(k, -1, "neutral", 1.4), look=(-.3, .95)), .97)  # eyes on the floor
+    act(k, "JUN", 1000 - 60 * k.p, 1182, A.merge(C03.sweep_pose(k, -1, "neutral", 1.4), look=(-.3, .95)), .97)  # eyes on the floor
 
 
 def mountain_alone(k):
@@ -378,8 +385,9 @@ def rosie_somebody_else(k):
     """Close: Rosie on the roof with the plate, eyes wet: 'You came back as somebody else.'"""
     c = k.c
     rig = act(k, "ROSIE", 1500, 1170, A.merge(talk(k, -1, "sad", .3), motion_yaw=-.35, look=(-.7, -.25),
-                                              reach={"l": (-.22, -.55)}))
-    hx, hy = rig["hands"]["l"]
+                                              reach={"l": (-.26, -.62), "r": (-.12, -.60)}))   # v2c: both hands
+    hx, hy = rig["hands"]["l"]                                                              # under the plate
+    hx = (hx + rig["hands"]["r"][0]) / 2 + 20
     oval(c, hx - 10, hy + 4, 50, 10, "f3f0ea")
     box(c, hx - 34, hy - 36, 50, 36, "f6e3c4", 6); box(c, hx - 34, hy - 40, 50, 12, "f7a6c4", 5)
     ben(k, "warrior_home", 1150, RFF, A.merge(idle(k, 1, "neutral"), look=(.6, -.1)), bracelet_on=False)
@@ -413,6 +421,141 @@ def cake_frozen(k):
     c.save(); c.set_source_rgba(.75, .8, .9, .25 * p); c.paint(); c.restore()
 
 
+def ice_fall(c, x, top, floor, w, t, hole=0., hy=0., seed=2, hx=None):
+    """A frozen waterfall: a wavy column of blue ice from the cliff edge to the snow; `hole` 0..1 = the punched
+    hole at height hy with cracks running out of it (the fall behind shows through as dark water)."""
+    rnd = random.Random(seed)
+    L, R = [], []
+    n = 14
+    for i in range(n + 1):
+        y = lerp(top, floor, i / n)
+        sw = 1 + .25 * (i / n) ** 2                                          # wider at the foot
+        L.append((x - w * .5 * sw + 18 * math.sin(i * 1.7 + seed), y))
+        R.append((x + w * .5 * sw + 18 * math.sin(i * 1.3 + 2 + seed), y))
+    poly(c, L + R[::-1], "bfe2f2")
+    for j in range(9):                                                         # frozen streaks
+        sx = x + (j / 8 - .5) * w * .85
+        line(c, [(sx + 10 * math.sin(i + j), lerp(top, floor, i / 6)) for i in range(7)],
+             "9fcde6" if j % 2 else "e6f5fc", 8 if j % 2 else 5)
+    poly(c, [(x - w * .75, floor + 6), (x - w * .55, floor - 40), (x - w * .2, floor - 62), (x + w * .15, floor - 50),
+             (x + w * .5, floor - 70), (x + w * .78, floor + 6)], "d6eef8")              # ice mound at the foot
+    if hole <= 0:
+        return
+    r = w * .22 * hole
+    hx = x - w * .1 if hx is None else hx
+    oval(c, hx, hy, r, r * 1.15, "2f6f95")                             # running water inside
+    for j in range(5):
+        yy = hy - r * .9 + ((t * 300 + j * 60) % (r * 1.8))
+        line(c, ((hx - r * .5 + j * r * .25, yy), (hx - r * .5 + j * r * .25, yy + 30)), "8fd0f0", 5)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for j in range(10):
+        a = j / 10 * math.tau + rnd.uniform(-.2, .2)
+        px, py = hx + math.cos(a) * r, hy + math.sin(a) * r * 1.15
+        pts = [(px, py)]
+        for i in range(3):
+            px += math.cos(a) * w * .09 * hole + rnd.uniform(-8, 8); py += math.sin(a) * w * .09 * hole + rnd.uniform(-8, 8)
+            pts.append((px, py))
+        line(c, pts, "ffffff", 5)
+
+
+def ice_shards(c, x, y, h, age, seed=4):
+    if not 0 <= age < 1.2:
+        return
+    rnd = random.Random(seed)
+    for j in range(16):
+        a = rnd.uniform(-1.1, 1.1)
+        sp = rnd.uniform(.4, 1.1) * h
+        px = x + math.cos(a) * sp * age
+        py = y + math.sin(a) * sp * age * .6 + 1.2 * h * age * age
+        s = rnd.uniform(.02, .05) * h
+        rot = age * rnd.uniform(4, 9)
+        pts = [(px + math.cos(rot + q * 2.1) * s * (1 if q else 1.6), py + math.sin(rot + q * 2.1) * s) for q in range(3)]
+        poly(c, pts, "e8f7ff")
+
+
+def ice_punch(k):
+    """Low and close: Ben (2,000 years: hair + beard) in a deep stance at the frozen waterfall, the fist chambered
+    at the hip — a 3-frame punch — slow motion: the ice bursts, shards fly, the water starts to run out of the hole."""
+    c, t = k.c, k.t
+    KT.parallax(k)
+    h = hb("y1000") * 1.0
+    x = 880
+    uh = KT.hit_u(k)
+    tm = KT.mt(k) - KT.mt(k, uh) + .9
+    m = NF.ice_punch(tm, x, 1180, h, d=1, stage=5)
+    hx, hy = m["hit_pt"]
+    age = tm - .9
+    ice_fall(c, hx + .20 * h, -200, 1190, .55 * h, t, ease(seg(age, 0, .12)) if age > 0 else 0., hy, hx=hx + .03 * h)
+    if .5 < tm < .9:
+        KT.trail(k, lambda q: NF.ice_punch(q, x, 1180, h, d=1, stage=5), tm, 2, .03, .22, "y1000")
+    KT.play_move(k, m, look="y1000")
+    ice_shards(c, hx + .05 * h, hy, h, age)
+    KT.impact(k, hx, hy, h)
+
+
+def peak_run(k):
+    """Running up the summit ridge with a boulder on his shoulders (snow kicks up from every step, the camera
+    tilts with the slope); at the top he plants his feet and the boulder drops into the snow: boom."""
+    c, t = k.c, k.t
+    KT.parallax(k)
+    h = hb("y1000") * .97
+    uh = KT.hit_u(k)
+    x, running = KT.walk_to(k, h, 1500, 1, 1.25, t_stop=uh - .15, run=True)
+    MF_ = 1180
+    import shots_c03 as C03
+    if running:
+        pose = A.merge(walking(k, 1, 1.25, "angry", run=True, look=(.6, -.1)), lean=.10)
+        bob = .02 * h * abs(math.sin(k.t * 1.25 * math.pi * 2))
+        C03.boulder(c, x - .16 * h, MF_ - .50 * h - bob, .50 * h, .62 * h, "8f8079", "4a3f45")       # tied on his back, sticks up over
+        #                                                                          his shoulders (reads as carried)
+        rig = ben(k, "y1000", x, MF_, pose, .97)
+        for sx in (-.02, .07):                                                   # the rope over his chest
+            line(c, ((x - .12 * h, MF_ - .80 * h - bob), (x + sx * h, MF_ - .48 * h - bob)), "9a7548", 9)
+        ph = (I.run(k.t, 1.25, facing=1).get("phase", k.t * 2.5))
+        for j in range(3):                                           # snow kicked up behind the feet
+            a_ = ((k.t * 2.5 + j / 3) % 1)
+            oval(c, x - (.2 + .6 * a_) * h, MF_ - 10 - 60 * a_, (.03 + .06 * a_) * h, (.02 + .04 * a_) * h, "ffffff")
+    else:
+        age = k.u - (uh - .15)
+        drop = ease(seg(age, .05, .15))
+        pose = A.merge(idle(k, 1, "angry" if age < .6 else "confident"), motion_yaw=.45, look=(.6, -.1),
+                       root_y=.06 * math.exp(-((age - .15) / .12) ** 2),
+                       ankles={"l": (-.14, -.0385), "r": (.14, -.0385)})
+        bx = x - .16 * h - .45 * h * drop                                     # the rope slips: it rolls off behind
+        by = lerp(MF_ - .50 * h, MF_ + 4, drop * drop)
+        C03.boulder(c, bx, by, .50 * h, .62 * h, "8f8079", "4a3f45")
+        rig = ben(k, "y1000", x, MF_, pose, .97)
+        KT.impact(k, bx, MF_, h)
+        KT.land_dust(c, bx, MF_, h, age - .15, 1.2)
+
+
+def storm_fight(k):
+    """The blizzard: snow streaks sideways across the frame; Ben strikes the wind — palm, rising forearm, double
+    push — and each strike blows a clear hole in the snow (a ring of calm), then the storm closes again."""
+    c, t = k.c, k.t
+    KT.parallax(k)
+    h = hb("y1000") * 1.0
+    x = 1420                                        # where peak_run ended (no cut jump)
+    hs = tuple(u for u, _, _ in AX.hits(k.a, k.dur))
+    m = NF.storm_fight(k.u, x, 1180, h, d=1, stage=5, hit_ts=hs)
+    i = min(range(len(hs)), key=lambda j: abs(k.u - hs[j]))
+    if -.12 < k.u - hs[i] < .02:
+        KT.trail(k, lambda q: NF.storm_fight(q, x, 1180, h, d=1, stage=5, hit_ts=hs), k.u, 2, .03, .22, "y1000")
+    KT.play_move(k, m, look="y1000", pose_add={"mane": .62})
+    KT.impact(k, *m["hit_pt"], h)
+    rnd = random.Random(8)                                          # sideways blizzard (hole after each strike)
+    hx, hy = m["hit_pt"]
+    calm = max([math.exp(-max(k.u - u, 0) * 4) if k.u >= u else 0 for u in hs] + [0])
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for j in range(90):
+        y = rnd.uniform(100, 1300)
+        xx = (rnd.uniform(0, 2600) - t * rnd.uniform(1100, 1700)) % 2600 - 100
+        d_ = math.hypot(xx - hx, (y - hy) * 1.4)
+        a = .75 * (1 - calm * math.exp(-(d_ / 420) ** 2))
+        c.set_source_rgba(1, 1, 1, a)
+        c.set_line_width(rnd.uniform(3, 7)); c.new_path(); c.move_to(xx, y); c.line_to(xx + rnd.uniform(60, 140), y + 8); c.stroke()
+
+
 ACT = dict(comments_flood=comments_flood, ben_scrolls=ben_scrolls, omar_say_sorry=omar_say_sorry,
            ben_not_wrong=ben_not_wrong, training_pushup=training_pushup, gate_second_night=gate_second_night,
            hana_ignores=hana_ignores, broom_feet=broom_feet, mountain_alone=mountain_alone,
@@ -421,7 +564,8 @@ ACT = dict(comments_flood=comments_flood, ben_scrolls=ben_scrolls, omar_say_sorr
            omar_walks_home=omar_walks_home, rosie_bakes=rosie_bakes, candles_lit=candles_lit,
            roof_practice=roof_practice, ben_cant_remember=ben_cant_remember, ladder_climb=ladder_climb,
            bracelet_gone=bracelet_gone, bracelet_snaps=bracelet_snaps, rosie_somebody_else=rosie_somebody_else,
-           cake_left=cake_left, cake_frozen=cake_frozen)
+           cake_left=cake_left, cake_frozen=cake_frozen, ice_punch=ice_punch, peak_run=peak_run,
+           storm_fight=storm_fight)
 
 
 def overlay(c, shot, u, t, camera):
@@ -447,4 +591,9 @@ def move(cam, shot, u):
         cam = dict(cam); cam["z"] *= 1 + .08 * e
     if a == "comments_flood":
         cam = CM.handheld(cam, u, 3)
+    if a == "peak_run":                                  # follow the runner up the ridge, tilted with the slope
+        uh = AX.hits(a, shot.duration)[0][0]
+        cam = dict(cam); cam["cx"] = lerp(700, 1400, ease(seg(u, 0, uh))); cam["rot"] = cam.get("rot", 0.) - .06
+    if a == "ice_punch":
+        cam = dict(cam); cam["z"] *= 1 + .06 * e
     return cam

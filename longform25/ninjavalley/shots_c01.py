@@ -349,23 +349,19 @@ def hana_sweep_ff(k):
     c, t = k.c, k.t
     KT.parallax(k)
     s = math.sin(t * 2.4)
-    act(k, "HANA", 980, 1176, A.merge(idle(k, 1, "neutral"), motion_yaw=.35, look=(.5, .7), lean=.04,
-                                      reach={"r": (.30 + .08 * s, -.42), "l": (.20 + .08 * s, -.62)},
-                                      broom="r", broom_ang=.55 + .15 * s))
-    rnd = random.Random(1)
-    for j in range(9):                                   # petals pushed by the broom
-        bx = 980 + 120 + 70 * s + rnd.uniform(-40, 60)
-        KT._petal(c, bx, 1170 - rnd.uniform(0, 14) - 10 * abs(s), 7, j + t, KT.PETAL_COLS[j % 4], .95)
+    import shots_c03 as C03                              # v2: Master Jun leans on his staff under the tree
+    act(k, "JUN", 980, 1176, C03.jlean(k, 1, "neutral", hand="r", ang=.10 + .03 * s, look=(.5, .2)))
+    KT.world_petals(c, t, 700, 700, 1300, 1176, n=8, seed=3)
 
 
 def hana_bracelet_ff(k):
     c, t, p = k.c, k.t, k.p
     gradient(c, 0, 0, 2400, 1350, "e6d2dc", "c9b3c4")
     c.save(); c.translate(1150, 700); c.rotate(.18 + .015 * math.sin(t))
-    box(c, -1000, -150, 700, 300, "7e6272", 70)                     # plum sleeve
+    box(c, -1000, -150, 700, 300, "8c6a48", 70)                     # Jun's earth-brown sleeve
     box(c, -360, -110, 760, 220, "201b24", 100)                     # thin old wrist
     oval(c, 500, 0, 150, 140, "1b1820")
-    box(c, 430, -420, 70, 900, "b98d56", 30)                       # broom handle in her hand
+    box(c, 430, -420, 70, 900, "b98d56", 30)                       # his staff in his hand
     for j in range(6):
         c.save(); c.translate(120 + j * 5, 0)
         c.new_path(); c.move_to(0, -112); c.curve_to(22, -30, 22, 30, 0, 112)

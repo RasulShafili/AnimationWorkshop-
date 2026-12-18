@@ -17,7 +17,7 @@ CUTS = [
     ("c05_n2", [B(LD, 1200, 675, .9, "leo_dojo_small", "wide"),
                 B(TV, 1200, 675, .85, "studio_wide", "wide")], [("tonight", .5)]),
     ("c05_n3", [B(TV, 1250, 740, 2.2, "hana_whisper", "close"),
-                B(TV, 1460, 700, 1.9, "maya_waves", "medium")], [("then maya", .62)]),
+                B(TV, 1460, 700, 1.9, "maya_waves", "medium")], [("then thirty", .62)]),
     ("c05_n4", [B(TV, 1200, 800, 1.3, "bows", "full"),
                 B(TV, 2000, 880, 2.4, "fight_bell", "close")], [("the bell", .74)]),
     ("c05_n5", [B(TV, 1200, 820, 1.5, "fight_stance", "full"),
@@ -114,11 +114,11 @@ def hana_whisper(k):
     hx, hy, R = rig["head"]
     a = .5 * ease(seg(p, 0, .15)) * (1 - seg(p, .7, 1))
     halo(c, hx + 3.2 * R, hy + .6 * R, 3.2 * R, 3.4 * R, "ffe6f0", .55 * a)       # soft memory glow beside his head
+    import shots_c03 as C03
     c.push_group()
     hs = 1.30
     with KT.no_rec():                                          # a memory, not a person on the mat
-      act(k, "HANA", hx + 3.2 * R, hy + .9 * R + .80 * H("HANA") * hs, A.merge(talk(k, -1, "sad", .25), motion_yaw=-.3, look=(-.7, -.2), reach={"l": (-.2, -.5)},
-                                     broom="l", broom_ang=-.12), hs, key="HANA_GHOST")
+      act(k, "JUN", hx + 4.0 * R, hy + .9 * R + .80 * H("JUN") * hs, C03.jlean(k, -1, "sad", True, hand="l", ang=.08, motion_yaw=-.3, look=(-.7, -.2)), hs, key="HANA_GHOST")
     c.pop_group_to_source(); c.paint_with_alpha(a)
     k.rigs.pop("HANA_GHOST", None)
 
@@ -170,8 +170,15 @@ def fight_stance(k):
 
 
 def block_and_fall(k):
-    m = MV.block_and_fall(k.u + .1, BX, SF, hb("strong"), d=1, stage=5, outfit="hoodie")
+    """v2 action: slow motion on the block (forearm meets Leo's wrist), spark burst + shake, then real speed."""
+    uh = KT.hit_u(k)
+    tm = KT.mt(k) - KT.mt(k, uh) + .72                        # move hit time .72
+    h = hb("strong")
+    m = MV.block_and_fall(tm, BX, SF, h, d=1, stage=5, outfit="hoodie")
+    if .45 < tm < .75:
+        KT.trail(k, lambda q: MV.block_and_fall(q, BX, SF, h, d=1, stage=5, outfit="hoodie"), tm, 2, .03, .22)
     KT.play_move(k, m)
+    KT.impact(k, BX + .62 * h * .5, SF - .62 * h, h)
 
 
 def wrist_hurt(k):

@@ -20,7 +20,7 @@ WAIVE = {
     "SLIDE_NO_STEPS": {"rosie_grabs_post", "grandpa_pull"},
     # time-lapse / montage cuts on the same set (years pass between the shots)
     # baked studio/festival crowd: its heads are recorded on one frame mid-shot → CROWD POP; frames checked, crowd steady
-    "POP": {"bows", "festival_wide"},
+    "POP": {"bows", "festival_wide", "hana_whisper"},
     # sash_tie: bubble pinned left (film.toml) and clamped at the frame edge; QA side flips on 1 frame, image steady
     "BUBBLE_FLIP": {"sash_tie"},
     # a far baked-crowd figure (CROWD#22) vs Mom in the lit front row — different size/depth, reads apart

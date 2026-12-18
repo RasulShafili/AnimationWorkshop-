@@ -49,7 +49,7 @@ CUTS = [
     ("c07_n10", [B(FS, 1250, 720, 2.2, "name_back", "close")], None),
     ("c07_r1", [B(FS, 1360, 740, 1.9, "rosie_took_long", "close", True)], None),
     ("c07_n11", [B(GN, 1060, 790, 1.25, "carry_rosie", "full"),
-                 B(GN, 1400, 840, 1.45, "hana_in_gate", "full")], [("master hana", .5)]),
+                 B(GN, 1400, 840, 1.45, "hana_in_gate", "full")], [("master jun", .5)]),
     ("c07_h1", [B(K, 1200, 675, 1.0, "hana_one_way", "close", True)], None),
     ("c07_n12", [B(GN, 1150, 720, 2.3, "ben_sees_wrist", "close"),
                  B(K, 1200, 675, 1.0, "hana_wrist", "close")], [("a faded", .3)]),
@@ -62,7 +62,7 @@ CUTS = [
                  B(K, 1200, 675, 1.0, "gate_too_heavy", "full")], [("now he's", .42), ("and the gate", .76)]),
     ("c07_n15", [B(K, 1200, 675, 1.0, "hands_grab", "close"),
                  B(GN, 1050, 900, 1.3, "omar_arrives", "full")], [("omar ran", .55)]),
-    ("c07_o1", [B(K, 1480, 760, 1.8, "omar_weve_met", "medium", True)], None),
+    ("c07_o1", [B(K, 1450, 780, 1.55, "omar_weve_met", "medium", True)], None),
     ("c07_n16", [B(K, 1200, 675, 1.0, "hana_smiles", "close"),
                  B(K, 1200, 675, 1.0, "three_push", "full"),
                  B(GN + "+closed", 1300, 760, .95, "gate_shut", "wide")], [("three kids", .38), ("the gate closes", .76)]),
@@ -476,9 +476,11 @@ def lantern_hop(k):
     c, t = k.c, k.t
     sky_lanterns(c, t, 30, tilt=-.6, drift=-420, rise=0, y1=500)
     h = hb("warrior_home")
-    x0 = 300
-    u = k.u * MV.DUR["lantern_run"] / max(k.dur, 1e-3)
+    x0 = 470                                            # v2c: start clear of the cocoa cart (read as standing on it)
+    u = KT.mt(k) * MV.DUR["lantern_run"] / max(k.dur, 1e-3)      # v2: slow-motion moment mid-run
     m = MV.lantern_run(u, x0, F, h, d=1, stage=5, outfit="hoodie")
+    KT.trail(k, lambda q: MV.lantern_run(max(q, 0.), x0, F, h, d=1, stage=5, outfit="hoodie"), u, 3, .035, .22,
+             "warrior_home")
     cap_y = F - .80 * h
     for i in range(8):
         cx = x0 + i * .62 * h
@@ -522,6 +524,7 @@ def cart_stop(k):
                           "r": A.to_reach(bx, F, h, (contact + shake, F - .60 * h))})
     warrior(k, bx, F, pose)
     cart(c, cx, F + 20, 1.1, shake)
+    KT.impact(k, contact, F - .55 * h, h)                    # v2 action: impact on the hands
 
 
 GRANDPA = I.Ch("GRANDPA", "6b5a4e", pants="3a3530", hair="cap", hair_col="b9b9c2", head="2a2420")
@@ -657,47 +660,47 @@ def hana_small(k, x, floor, pose, scale):
 
 
 def hana_in_gate(k):
-    """The gate wide open; in the light, on the valley side, stands Master Hana with her broom."""
+    """The gate wide open; in the light, on the valley side, stands Master Jun with his staff."""
     c, t = k.c, k.t
     storm(c, t, .55)
-    hana_small(k, GATE[0] + 10, 975, A.merge(idle(k, -1, "neutral"), reach={"l": (-.25, -.48)}, broom="l",
-                                             broom_ang=-.15), .62)
+    import shots_c03 as C03
+    hana_small(k, GATE[0] + 10, 975, C03.jlean(k, -1, "neutral", hand="l", ang=.08), .62)
     warrior(k, 1230, GF, A.merge(idle(k, 1, "shock"), face=0.), .97, view="back")     # where the carry ended
     act(k, "ROSIE", 1010, GF + 10, A.merge(idle(k, 1, "scared"), face=0.), .9, view="back")
 
 
-HANA_C = 1.55                               # Hana scale in the gate close-ups
+HANA_C = 1.55                               # Jun scale in the gate close-ups
 
 
 def hana_gate_close(k, pose, ben_back=True, smile=False):
     c, t = k.c, k.t
     gate_frame_bg(c, t, .8)
-    rig = act(k, "HANA", 1260, 1090, pose, HANA_C)
+    rig = act(k, "JUN", 1260, 1090, pose, HANA_C)
     if ben_back:
         warrior(k, 560, 1460, A.merge(idle(k, 1, "neutral"), face=0.), 1.45, view="back")
     return rig
 
 
 def hana_one_way(k):
-    hana_gate_close(k, A.merge(talk(k, -1, "neutral", .3), motion_yaw=-.3, look=(-.6, .1),
-                               reach={"l": (-.25, -.48)}, broom="l", broom_ang=-.15))
+    import shots_c03 as C03
+    hana_gate_close(k, C03.jlean(k, -1, "neutral", True, hand="l", ang=.08, motion_yaw=-.3, look=(-.6, .1)))
 
 
 def ben_sees_wrist(k):
-    """Close: Ben's eyes drop to her wrist."""
+    """Close: Ben's eyes drop to Jun's wrist."""
     c = k.c
     storm(c, k.t, .5)
     warrior(k, 1150, GF, A.merge(idle(k, 1, "shock"), motion_yaw=.4, look=(.6, .8)), 1.)
 
 
 def hana_wrist(k):
-    """Insert: Hana's old wrist — a faded red string, one bead worn smooth, no letter."""
+    """Insert: Jun's old wrist — a faded red string, one bead worn smooth, no letter."""
     import shots_c01 as C01
     C01.hana_bracelet_ff(k)
 
 
 def hana_brother(k):
-    """Close: Hana remembers — a small boy's silhouette fades in beside her in the light, then fades away."""
+    """Close: Jun remembers — a small boy's silhouette fades in beside him in the light, then fades away."""
     c, t, p = k.c, k.t, k.p
     gate_frame_bg(c, t, .6)
     a = ease(seg(p, .15, .45)) * (1 - ease(seg(p, .75, .95)))
@@ -708,14 +711,14 @@ def hana_brother(k):
             I.draw_char(c, boy, 1560, 1090, CA.M(1.10) * HANA_C, A.merge(idle(k, -1, "happy"), look=(-.5, -.3)), t)
         c.pop_group_to_source(); c.paint_with_alpha(.45 * a); c.restore()
         halo(c, 1560, 800, 260, 380, "ffe6c0", .25 * a)
-    act(k, "HANA", 1260, 1090, A.merge(talk(k, -1, "sad", .25), motion_yaw=-.2, look=(-.4, .2),
-                                       reach={"l": (-.25, -.48)}, broom="l", broom_ang=-.15), HANA_C)
+    import shots_c03 as C03
+    act(k, "JUN", 1260, 1090, C03.jlean(k, -1, "sad", True, hand="l", ang=.08, motion_yaw=-.2, look=(-.4, .2)), HANA_C)
     warrior(k, 560, 1460, A.merge(idle(k, 1, "sad"), face=0.), 1.45, view="back")
 
 
 def hana_waited(k):
-    hana_gate_close(k, A.merge(talk(k, -1, "smile", .25), motion_yaw=-.3, look=(-.6, .1),
-                               reach={"l": (-.25, -.48)}, broom="l", broom_ang=-.15))
+    import shots_c03 as C03
+    hana_gate_close(k, C03.jlean(k, -1, "smile", True, hand="l", ang=.08, motion_yaw=-.3, look=(-.6, .1)))
 
 
 # ------------------------------------------------------------------ c07_n13 – n14
@@ -846,9 +849,9 @@ def omar_arrives(k):
     normal(k, 1300, GF - 30, A.merge(idle(k, 1, "angry"), face=0., lean=.08), .9, view="back")
     act(k, "ROSIE", 1500, GF - 30, A.merge(idle(k, 1, "angry"), face=0., lean=.08), .85, view="back")
     if w_:
-        act(k, "OMAR", x, GF, A.merge(walking(k, 1, 1.5, "angry", run=True)))
+        act(k, "OMAR", x, GF + 30, A.merge(walking(k, 1, 1.5, "angry", run=True)), 1.02)   # v2c: on the lawn slope
     else:                                                  # C5: arrives and grabs the gate with them (back view)
-        act(k, "OMAR", x, GF, A.merge(idle(k, 1, "angry"), face=0., lean=.08), view="back")
+        act(k, "OMAR", x, GF + 30, A.merge(idle(k, 1, "angry"), face=0., lean=.08), 1.02, view="back")
 
 
 def omar_weve_met(k):
@@ -860,20 +863,17 @@ def omar_weve_met(k):
     lx = 1950                                               # the leaf surface they push (right)
     ho, hb_ = H("OMAR"), hb("normal")
     # C5: both push the leaf (Omar's hand was on Ben's back): Ben a step farther, Omar nearer the camera
-    for who, fl, sc in (("BEN", 1070, .92), ("OMAR", 1225, 1.04)):      # Omar crouches + pushes LOW (heads apart)
-        h = (hb_ if who == "BEN" else ho) * sc
-        xx = lx - .55 * h
-        reach = {"l": A.to_reach(xx, fl, h, (lx, fl - .55 * h)), "r": A.to_reach(xx, fl, h, (lx, fl - .65 * h))}
-        if who == "OMAR":
-            xx = lx - .50 * h
-            reach = {"l": A.to_reach(xx, fl, h, (lx, fl - .40 * h)), "r": A.to_reach(xx, fl, h, (lx, fl - .48 * h))}
-            pose = A.merge(talk(k, 1, "smile", .4), motion_yaw=.3, look=(-.4, -.1), lean=.26 + .03 * math.sin(t * 4 + .8),
-                           root_y=.12, reach=reach, ankles={"l": (-.34, -.0385), "r": (-.05, -.0385)})
-            act(k, "OMAR", xx, fl, pose, sc)
-        else:
-            pose = A.merge(idle(k, 1, "angry"), motion_yaw=.7, lean=.14 + .03 * math.sin(t * 4), reach=reach,
-                           ankles={"l": (-.30, -.0385), "r": (-.05, -.0385)})
-            normal(k, xx, fl, pose, sc)
+    # v2c: Ben pushes the leaf alone (crouched, straining); Omar has just run up and stands a step to his left,
+    # panting, and introduces himself — the three push in c07_n16. (v1/C5: both pushed at the same x → Omar's head
+    # sat on Ben's chest, a "totem".)
+    h = hb_ * 1.05
+    xx = lx - .52 * h
+    reach = {"l": A.to_reach(xx, 1250, h, (lx, 1250 - .40 * h)), "r": A.to_reach(xx, 1250, h, (lx, 1250 - .48 * h))}
+    hO = ho * .97
+    act(k, "OMAR", xx - .95 * h, 1200, A.merge(talk(k, 1, "smile", .4), motion_yaw=.45, look=(.6, .2),
+                                                 lean=.06 + .02 * math.sin(t * 5), root_y=.01 * math.sin(t * 5)), .97)
+    normal(k, xx, 1250, A.merge(idle(k, 1, "angry"), motion_yaw=.7, lean=.28 + .03 * math.sin(t * 4), root_y=.13,
+                                reach=reach, ankles={"l": (-.34, -.0385), "r": (-.05, -.0385)}), 1.05)
     rb = k.rigs["BEN"]
     lx = max(rb["hands"]["l"][0], rb["hands"]["r"][0]) + .25 * rb["head"][2] * .2   # the leaf sits AT his palms
     box(c, lx, 0, 600, 1350, "6e5240", 0)
@@ -882,9 +882,10 @@ def omar_weve_met(k):
 
 
 def hana_smiles(k):
-    """Close: Hana in the light, broom down — she smiles, for the first time in a thousand years."""
-    hana_gate_close(k, A.merge(idle(k, -1, "neutral" if k.p < .3 else "happy"), motion_yaw=-.2, look=(-.5, .1),
-                               reach={"l": (-.25, -.48)}, broom="l", broom_ang=-.15), ben_back=False)
+    """Close: Jun in the light, leaning on the staff — he smiles, for the first time in a thousand years."""
+    import shots_c03 as C03
+    hana_gate_close(k, C03.jlean(k, -1, "neutral" if k.p < .3 else "happy", hand="l", ang=.08, motion_yaw=-.2,
+                                 look=(-.5, .1)), ben_back=False)
 
 
 def three_push(k):

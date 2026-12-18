@@ -45,7 +45,7 @@
 - [Owner error list (reaction)](owner-error-list-reaction.md) — cracks outside phone, rescuer not touching, plain stroller, show whole train for "last car", rider count after a fall, pillow/fold at the right end
 - [Stats long video](stats-project.md) — finished 2026-12-05 (8:38), package in YouTube_uzun_videolar/stats, nothing posted
 - [Shapeshift long video](shift-project.md) — longform25/shift, finished 2026-12-06 (10:15), package in YouTube_uzun_videolar/shift, nothing posted; owner: motion every second, 30 s hook, NO errors in morphs/animals
-- [Shorts again](no-shorts.md) — since 2026-12-10 one ~45-s teaser Short per long video (short.py)
+- [No Shorts](no-shorts.md) — since 2026-12-18 NO Shorts again (0 views); long film package only unless owner asks
 - [Thumbnail = prompt only](thumbnail-prompt-only.md) — Gemini prompt workflow; 2026-12-13 owner calls AI thumbs slop → engine-drawn thumbs REJECTED ("zibil"); use prompts in flat-2D reference look
 - [Token budget](token-budget.md) — weekly limit: session per phase + NOTES.md handoff, contact sheets, QA images in subagent; three.js skills parked (global: ~/.claude/skills-off, Animations: skills-off/)
 - [See-IQ long video](seeiq-project.md) — "See Everyone's IQ" finished 2026-12-06 (8:54), package in YouTube_uzun_videolar/seeiq, nothing posted

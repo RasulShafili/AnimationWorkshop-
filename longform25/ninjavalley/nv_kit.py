@@ -498,3 +498,160 @@ class no_rec:
 
     def __exit__(self, *a):
         MQ._rec = self.saved
+
+
+# ------------------------------------------------------------------ v2 C3 action grammar (nv_action has the data)
+import nv_action as AX                                # noqa: E402
+
+FX = {"pt": None, "frame": None}                      # impact world point of the current frame (painter → overlay)
+
+
+def hit_u(k, i=0):
+    """shot time (s) of hit i of this action (nv_action.HITS)."""
+    return AX.hits(k.a, k.dur)[i][0]
+
+
+def mt(k, u=None):
+    """move time with the action's slow-motion window applied (nv_action.SLOWMO)."""
+    return AX.slowmo(k.a, k.u if u is None else u, k.dur)
+
+
+def _burst(c, x, y, h, age, kind, power, seed):
+    if kind == "none" or age < 0 or age > .9:
+        return
+    rnd = random.Random(seed)
+    fade = (1 - age / .9) ** 1.3
+    n = int(14 + 16 * power)
+    for j in range(n):
+        a = rnd.uniform(0, math.tau) if kind != "spray" else rnd.uniform(math.pi * 1.05, math.pi * 1.95)
+        sp = rnd.uniform(.35, 1.0) * (.55 + .6 * power) * h
+        dist = sp * (1 - math.exp(-age * 5)) * .9
+        px, py = x + math.cos(a) * dist, y + math.sin(a) * dist * (.55 if kind == "dust" else 1)
+        if kind in ("spray", "snow", "petal"):
+            py += .9 * h * age * age                                  # gravity
+        if kind == "petal":
+            _petal(c, px, py, .016 * h, a + age * 6, PETAL_COLS[j % 4], fade)
+        elif kind == "dust":
+            r = (.025 + .06 * age) * h * rnd.uniform(.7, 1.3)
+            c.new_path(); c.arc(px, py - .02 * h, r, 0, math.tau)
+            c.set_source_rgba(.93, .86, .74, .55 * fade); c.fill()
+        elif kind == "spray":
+            c.new_path(); c.arc(px, py, .010 * h * rnd.uniform(.6, 1.4), 0, math.tau)
+            c.set_source_rgba(.92, .97, 1, .9 * fade); c.fill()
+        elif kind == "snow":
+            c.new_path(); c.arc(px, py, .012 * h * rnd.uniform(.5, 1.5), 0, math.tau)
+            c.set_source_rgba(1, 1, 1, .95 * fade); c.fill()
+        elif kind == "spark":
+            l = .06 * h * fade
+            c.new_path(); c.move_to(px, py); c.line_to(px - math.cos(a) * l, py - math.sin(a) * l)
+            c.set_source_rgba(1, .93, .62, fade); c.set_line_width(.007 * h); c.stroke()
+    if age < .35:                                                     # shock ring
+        k_ = age / .35
+        c.new_path(); I.ell(c, x, y, (.12 + .55 * k_) * h * (.6 + .5 * power), (.05 + .22 * k_) * h * (.6 + .5 * power))
+        c.set_source_rgba(1, 1, 1, .7 * (1 - k_)); c.set_line_width(.012 * h * (1 - k_) + 1); c.stroke()
+
+
+def impact(k, x, y, h, i=None, kind=None):
+    """World-space impact effects at (x, y) for this action's hits (all of them, or hit i): burst + shock ring;
+    records the point so the overlay aims the speed lines at it. Call it every frame after the cast."""
+    for j, (uh, pw, kd) in enumerate(AX.hits(k.a, k.dur)):
+        if i is not None and j != i:
+            continue
+        age = k.u - uh
+        if -1 / FPS <= age < 8 / FPS:
+            FX["pt"] = (x, y); FX["frame"] = round(k.t * FPS)
+        _burst(k.c, x, y, h, age, kind or kd, pw, j * 13 + int(uh * 10))
+
+
+def land_dust(c, x, y, h, age, s=1.):
+    """two puffs that roll out sideways from the feet on landing (age = s since touch-down)"""
+    if not 0 <= age < .7:
+        return
+    f = 1 - age / .7
+    for sd in (-1, 1):
+        for j in range(4):
+            px = x + sd * (.06 + .28 * (1 - math.exp(-age * 6)) * (1 + .25 * j)) * h * s
+            r = (.025 + .03 * j * .4 + .05 * age) * h * s
+            c.new_path(); c.arc(px, y - r * .6, r, 0, math.tau)
+            c.set_source_rgba(.94, .88, .78, .5 * f); c.fill()
+
+
+def trail(k, make, u, n=3, dt=1 / 30, alpha=.30, look=None, min_speed=0.):
+    """Speed trail: ghost copies of a move at u-dt, u-2dt … (pale, behind). make(u) → nv_moves move dict.
+    Drawn BEFORE the real figure; motion QA never sees the ghosts."""
+    with no_rec():
+        for i in range(n, 0, -1):
+            m = make(u - i * dt)
+            if look:
+                m = dict(m); m["cast"] = [dict(e, pose=dict(e["pose"], beard=BEN[look][2], mane=BEN[look][3]))
+                                          if e["who"] == "BEN" else e for e in m["cast"]]
+            m = dict(m, under=[], over=[])
+            k.c.push_group()
+            MV.play(k.c, m, {}, k.t)
+            k.c.pop_group_to_source()
+            k.c.paint_with_alpha(alpha * (1 - (i - 1) / n))
+
+
+def ghost_char(k, draw_fn, n=3, alpha=.28):
+    """Trail for a hand-posed character: draw_fn(i) draws the copy i frames back (no QA recording)."""
+    with no_rec():
+        for i in range(n, 0, -1):
+            k.c.push_group()
+            draw_fn(i)
+            k.c.pop_group_to_source()
+            k.c.paint_with_alpha(alpha * (1 - (i - 1) / n))
+
+
+def fx_camera(cam, shot, u):
+    """8-frame decaying shake + a small push-in at every hit of the shot's action."""
+    hs = AX.hits(shot.action, shot.duration)
+    if not hs:
+        return cam
+    cam = dict(cam)
+    dx, dy = AX.shake(shot.action, u, shot.duration)
+    z = cam["z"]
+    for uh, pw, _ in hs:
+        age = u - uh
+        if age >= 0:
+            z *= 1 + .045 * pw * math.exp(-age * 5) * min(1, age * FPS / 2)
+    cam["z"] = z
+    cam["cx"] += dx / z
+    cam["cy"] += dy / z
+    cam["rot"] = cam.get("rot", 0.) + .004 * dx / 16
+    return cam
+
+
+def fx_overlay(c, shot, u, camera):
+    """1 white flash frame (+1 fading) and radial speed lines toward the impact point for 7 frames."""
+    hs = AX.hits(shot.action, shot.duration)
+    pt = FX["pt"]
+    FX["pt"] = None
+    if not hs:
+        return
+    for j, (uh, pw, _) in enumerate(hs):
+        age = u - uh
+        f = age * FPS
+        if not -0.01 <= f < 7:
+            continue
+        sx, sy = CM.world_to_screen(camera, *pt) if pt else (960, 540)
+        if pw < .5:                                    # light hits: speed lines only, no flash
+            pass
+        elif f < 1:
+            c.set_source_rgba(1, 1, 1, .45 + .4 * pw); c.paint()
+        elif f < 2:
+            c.set_source_rgba(1, .98, .95, .22 * pw); c.paint()
+        a = (1 - f / 7) * (.55 + .4 * pw) * (1 if pw >= .5 else .5)
+        rnd = random.Random(j * 31 + 7)
+        for i in range(int(34 + 30 * pw)):
+            ang = rnd.uniform(0, math.tau)
+            r0 = rnd.uniform(180, 330) * (1 + .1 * f)
+            r1 = r0 + rnd.uniform(260, 760)
+            w = rnd.uniform(2, 7) * (1 - f / 9)
+            c.new_path()
+            c.move_to(sx + math.cos(ang - .006) * r1, sy + math.sin(ang - .006) * r1)
+            c.line_to(sx + math.cos(ang) * r0, sy + math.sin(ang) * r0)
+            c.line_to(sx + math.cos(ang + .006) * r1, sy + math.sin(ang + .006) * r1)
+            c.close_path()
+            c.set_source_rgba(1, 1, 1, a * rnd.uniform(.5, 1)); c.fill()
+            if w < 0:
+                break
