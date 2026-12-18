@@ -1,0 +1,25 @@
+NOTE: this is a CONTINUATION of an interrupted run. Read the progress checklist in longform25/ninjavalley/NOTES.md first; skip done items; keep updating it.
+Film: longform25/ninjavalley — "What If You Trained 1,000 Years to Become the Dragon Warrior?" (script lines.py is APPROVED-for-build;
+do not change line texts). Owner is asleep: never ask questions, decide yourself, log decisions in NOTES.md "## Night log 2026-12-18".
+Read first: longform25/ninjavalley/NOTES.md (incl. Ben body stages + Valley sets), .claude/skills/story-longform/SKILL.md,
+the filmkit + Motion QA sections of .claude/skills/cartoon-longform/SKILL.md, research/error_audit.md (owner error classes).
+Reference film on the same pipeline: longform25/heavyhouse (film.toml, hh_cast.py, hh_sets.py, shots_*.py, motionqa_cfg.py, audio_cfg.py,
+voices_eleven.py) — copy patterns, never edit heavyhouse files. RAM is 7 GB: max 2 render workers, never leave renders running.
+WAITING: never loop on pgrep -f "<text>" (self-match); wait on a PID or a done file. Keep a progress checklist in NOTES.md
+("## Night progress") and tick items as you finish so an interrupted run can continue.
+YOUR PART (B = Ben rig + tested moves). Another helper (A) works at the same time on the skeleton, VO and sets — do not edit nv_sets.py,
+film.toml, voices or audio files.
+B1 Make ben_body.py usable as the film rig: draw_ben(c, x, y_feet, H, pose, stage, outfit) returning the rig dict filmkit needs (head
+   centre/radius for bubbles, hand points for props), compatible with ifn acting poses (A.merge) and motion functions (walk/run cycle).
+   Fix from chief review: in the fighting stance the lead fist covers the eye → fist lower/outside the face. Other cast (Rosie pink hoodie
+   puff buns, Omar green, Maya teal + black-belt bag, Mom, Leo white gi, Hana tiny old woman grey bun + broom + faded red bracelet,
+   extras greys/browns) = normal ifnlib characters like heavyhouse hh_cast.py → ninjavalley/cast.py.
+B2 Moves library ninjavalley/nv_moves.py (frame-accurate functions move(t) -> pose, foot-locked, eased, tested): petal_catch (two
+   fingers), bamboo_jump (crouch-launch-tuck-land), water_run (fast run with splash points), waterfall_split (wind-up, palm strike,
+   hold), wall_run (up a building, vertical), catch_person (arms under a falling body), dodgeball_catch (rapid hand catches),
+   block_and_fall (Leo: block meets strike, Leo falls onto the mat, wrist), lantern_run (hops across lantern tops), gate_push (3 people
+   pushing a heavy gate), hair_cut (Mom cutting), falls_in_pond (year one, splash), training_pushup, meditate. Each: test render of a
+   ~2 s clip at 960x540 into ninjavalley/out/moves/<name>.mp4 + a motion strip PNG; run longform25/ifn/motionqa.py checks; look at
+   the strips yourself: no foot slide, no detached heads/hands, no double limbs, elbows natural on both facings, no hands-low-together.
+   Sheet: ninjavalley/out/moves/moves_sheet.png.
+Report what is done.

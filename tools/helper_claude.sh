@@ -3,6 +3,6 @@
 # usage: tools/helper_claude.sh hesab2|hesab3 task.txt log.txt [done_flag]
 acc=$1; task=$2; log=$3; flag=$4
 cd /home/rasul/Desktop/Animations
-nohup systemd-inhibit --what=sleep:idle sh -c "env CLAUDE_CONFIG_DIR=$HOME/.claude-$acc claude -p --no-chrome \
+nohup systemd-inhibit --what=sleep:idle sh -c "env CLAUDE_CONFIG_DIR=$HOME/.claude-$acc claude -p --no-chrome --strict-mcp-config \
   --permission-mode acceptEdits --allowedTools 'Bash Read Grep Glob Write Edit' < '$task' > '$log' 2>&1; ${flag:+touch '$flag'}" \
   >/dev/null 2>&1 < /dev/null &

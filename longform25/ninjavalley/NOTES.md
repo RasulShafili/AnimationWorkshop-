@@ -1,0 +1,138 @@
+# ninjavalley — "What If You Trained 1,000 Years to Become the Dragon Warrior?" — script notes (v1, 2026-12-18)
+
+Owner idea 2026-12-18: stand out from competitors with a fantasy training world (ninja + cherry trees).
+Evidence: Miko "Simulated 100 YEARS of Training in 1 Day" 2.29M in 4 days (21.5x).
+Owner requirements (2026-12-18): the valley/mountains/nature must look VERY beautiful (hero set of the film);
+not cringe; after his body grows strong, girls like him (innocent: waves, whispers, Maya a bit jealous);
+during training Ben wears the valley's pale-pink student robe; use agents for detail + asset creation.
+Status: script v1 written, awaiting owner review. Nothing built.
+
+## Hook questions — where each is answered
+| Q | asked | answered | % of film |
+|---|---|---|---|
+| Q2 Why is the champion on the news with a broken wrist and Ben's photo? | `c01_n3` | `c05_n5` | ~48 % |
+| Q1 Why can't Ben remember his sister's name? | `c01_n1` | `c07_h2` (names go first: Hana forgot her brother) | ~80 % |
+| Q3 Who is the tiny old woman with a bracelet like his? | `c01_n4` | `c07_n12` | ~79 % |
+| Promise: the gate opens one last time, choose a side | `c01_n5` | `c07_b2` | ~84 % |
+Note: the beard question (c01_n0) is a visual hook answered by the premise (c01_n2) + c04_n2; not a late loop.
+
+## Ben body stages (2026-12-18, fix round 2)
+`ben_body.py` — hand-built body for Ben in 5 strength stages; `ben_sheets.py [A B C D E]` renders the preview sheets in
+`assets/` (A ben_stages_robe, B ben_stages_hoodie, C ben_hero_poses, D ben_closeups, E ben_before_after = Day 0 hoodie vs
+Year 1000 robe at the same scale + a 300 px thumbnail of the pair).
+API: `draw_ben(c, x, y_feet, Hs, pose, stage=1..5, outfit='hoodie'|'robe', t, view='front'|'back')` → rig
+{head (x,y,R), hands, collar, ankles} like `ifnlib.draw_char`. Pose keys: face, look, emo, mouth, blink, la/ra/ll/rl, lean,
+bob + acting-style motion_yaw, reach{l/r}, ankles{l/r}, root_y, elbow{l/r}; extras hands{l/r: fist|open|palm|ball}
+(palm = flat hand standing up, for palm strikes), crossed=True (real crossed arms high on the chest: far forearm lower,
+its hand tucked under the near arm; near forearm on top, hand gripping the far biceps), knees='out', slouch.
+Extra emo values (drawn by `_ben_face` over ifnlib `_face`): 'confident' = half-lidded + small smirk,
+'focused' = level lids + lowered brows + flat mouth. The face is drawn before the front hair (the fringe may cover the brows).
+Proportions (table `S`): shoulder silhouette 2*(sh+.004) = 1.0 / 1.25 / 1.5 / 1.8 / 2.1 x head width; head keeps its
+absolute size on every stage (R = .15 / tall) while the body grows (tall 1.0 → 1.065). Stage 1 = slouch (head forward
+and down, sloped shoulders, stick arms, loose clothes); stage 5 = deep chest, V-taper to a narrow waist, thick arms with
+deltoid caps, arms hang out from the lats, wider stance, head raised (chin up).
+Robe = training gi top ending at the hip (short skirt below the belt, trousers clearly visible), sleeves end mid-forearm.
+The chest/neck inside the collar is BLACK body material (never cream); stages 4–5 open the collar wider and show pecs
+(lit plates + sternum line). Stage 4–5 sleeves (robe and hoodie) hug the biceps with tension folds + a lit ridge.
+No white wrist wraps (they read as bones); stage 5 only has thin pink cloth wraps on the black forearm.
+Checked at full size (round 2): stages differ clearly, also in the 300 px thumbnail; no cream V; crossed arms, fight
+(lead fist forward at chin height, rear fist at the cheek) and palm strike (straight arm, palm, rear fist at the hip)
+on both facings, all inside their slots; heads same size; close-ups framed for the taller body.
+Round 2 (2026-12-18): cherry canopies rewritten in `_paint_tree` — no outlined round blobs any more: each tip spawns 3–5 small petal clusters (solid core + ragged petal-dot edge, no outline), 4 tones (deep underside → shade → mid → light caps, lighter towards the canopy top), twigs drawn between the underside and body so branches show through gaps; applies to every `cherry`/`blossom_branch`. Night grade lifted (`*.33 + lum*.15`, was .25/.12) so night stays readable everywhere; `Layers.post` = callables run after the grade. `valley_wide:night` adds moonlight rims on moon-facing ridges, pink glowing petals along the gate stream, strong pink gate glow, warm lantern glow.
+Known limits: `dojo_hut` floor is in the `far` layer, so stand `window` (1640,1190) is not on mid/near ground (interior is meant to be shot without parallax); pecs show only inside the collar V; stage 3 hoodie pushed-up sleeves are still the old look; a pose with a
+long reach needs room in the frame (the palm strike sheet slots are shifted back). Not yet wired into a film cast module.
+
+## Valley sets (nv_sets.py, 2026-12-18)
+Hero look of the film: always spring, pink + gold + soft jade, morning mist, god rays. All procedural (cairo, seeded → identical every run), house flat-vector + soft gradients + thin dark outlines. Original design: rough stone-monolith gate with carved spirals (no torii / no franchise palace), small slate-roof hut.
+API (sets_kit style): `bake(name, tod="day", blur=0)` → cached PIL RGB 2400×1350 (vignette in); `bake_layers(name, tod)` → `far` (opaque: sky + distance), `mid`, `near` (RGBA) for parallax (move near most, far least; ground with stand marks is always in `mid` or `near`). `TIMES = ("day","night")` — night works on every set (generic navy grade + light pass: lanterns, hut windows, gate glow, moon, stars, glowing petals, fireflies); only `valley_wide:night` is exported. `python3 nv_sets.py [name[:tod] ...]` writes `assets/set_<name>.png`; no args = all + `assets/valley_sets_sheet.png`.
+Sets + MARKS (shoe contact points; `hs` = suggested character height in px at that mark):
+- `valley_wide`: stand gate (380,1176) / ledge (790,1182) / edge (950,1176), hs 430–440; `steps` = 10 floating stones up to the cliff (valley scale, hs ≈ 110); `lake_y` 898, `waterfall_x` (1176,1238), `hut` (2075,468), `gate_opening` (300,460,616 top). Petals blow through the gate.
+- `waterfall`: stand rock (1200,1046, the flat stone in front of the fall, hs 400) / left_bank / right_bank; `waterfall_x` (1005,1395), pool `lake_y` 930.
+- `lake`: pier end (520,1134), shore (255,1262), run lane y 1140 x 700–2150 (`run_a/b/c`), `lake_y` 762 (horizon). Reflections = flipped sky+far with row wobble + blur.
+- `floating_steps`: `steps` = 7 island tops (330,1162)…(2010,604), ~280 px apart and ~95 px up; hs 380. Lantern on step 7 stands to the right of the mark.
+- `bamboo` (round 2: 3 depth layers — faint far grove, middle grove, mid stalks — with mist between; stepping-stone path from the front edge winding past the clearing into the grove; soft light shaft from top onto the shoot + motes, day only): stand left (880,1150) / right (1520,1150); `shoot` (1200,1128) = young bamboo in a ring of stones (jump-over spot).
+- `dojo_hut` (interior; round 2: robes now HANG from pegs — `hanging_robe`: shoulders, wide sleeves, flared hem, crossed collar, ±3° sway, 5 with gold trim; open sliding door at x 1582–1700 with garden light, Hana's broom beside it; knee braces on the posts; stronger blurred window/door light shafts across the floor + ~260 dust specks in the shafts, day only): stand left/center/robes/window at floor 1190, seats hana_cushion (1800,1212) / guest_cushion (2140,1212), `table_top` 1112, `robe_wall` (110,1540,200,860) holds exactly 100 pale-pink robes on 4 rails + 4 empty pegs (`robe_count`), round `window` (1935,470,r225) shows the valley, `broom_hand` (1632,700). Woven mat on the floor follows the vanishing point (1200,560).
+- `mountain_top` (rebuilt 2026-12-18, fix round 2): rocky snowy summit, colder lonelier dawn (2nd trip). Angular rocks with snow caps + sunrise rim light + long cold shadows (`snow_rock`), snow drifts on their lee side (`snow_drift`), snow cornice along the rim, rock slabs/cracks on the plateau, sheer drop on the right at x≈2160 with the cloud sea below, single wind-bent pine at (380,1084) (`_summit_pine`, pads stream right), 3 stone cairns (2000/2085/1300), wind-blown snow in near. No lantern any more. Stand center/tree/boulder_left/edge at ~1140, `boulder` (1700,1136,300,240) to lift, `hoodie_branch` (350,936): the tiny old blue hoodie (#3d7fd9) hangs on a stub branch of the pine (`bake(..., hoodie=False)` hides it).
+- `garden_gate` (new): Ben's real back garden, December snow. Story set = **`garden_gate:night`** (blue-white snow vs warm/pink light); `garden_gate` (day) = snowy morning. House back wall in perspective on the left (brick, lit kitchen window `kitchen_window`, blue back door + lamp + step), Ben's footprints + buried slabs from the door to the gate, bird table, pots, snowy hedge with an arch, old plank gate half open (`gate_opening` 1388–1556 × 770–962) leaking pink light + petals into the snow, wooden shed (1700–2190, 790–1040) with snowy roof, neighbours' roofs + bare trees behind. Stands door (700,1150) / lawn (1000,1200) / gate (1472,990, hs 300) / shed (1640,1060). Night keeps the kitchen glass, door glass, pink spill and pink petals in colour through `L.post` (drawn after the grade).
+Props per set: 10–20 (lanterns, rocks with moss, grass tufts, flowers, stone path, lily pads, reeds, ferns, vines, basin with bamboo spout, cut-pole bundle, cairns, tea set, broom, bucket, staffs, chest, bonsai, andon…).
+Checked at full size (1:1 crops) and fixed: clouds cut into bead rows, horizon tree bands looking like bead strings, cone-only mountains (added sub-peaks), floating steps as funnels → bowls → flowerpots → final jagged islands with grassy lip, grey bean waterfall rock → faceted mesa with cleft, flat grey cliffs with lines crossing them → `cliff_face` (vertical facets, short ledges only), gate glow as a ghost rectangle → soft oval portal, foam blob, flat back-wall box behind the fall, trees/lanterns floating after the cliff line moved, sawtooth reflections, framing branches as sausages / lone pom-poms → `blossom_branch`, framing branch hiding the hut and steps 5–7, hard-edged window light shafts → blurred (`soft()`), broken mini-landscape in the dojo window, mountain facet triangles leaking into the sky (point order), hoodie floating above the tree, pipe-like trickle falls → fade into mist, bamboo ground in the far layer (characters would slide in parallax) → mid. Script check: every stand/step/seat mark sits on opaque mid/near ground.
+Round 2 (2026-12-18): cherry canopies rewritten in `_paint_tree` — no outlined round blobs any more: each tip spawns 3–5 small petal clusters (solid core + ragged petal-dot edge, no outline), 4 tones (deep underside → shade → mid → light caps, lighter towards the canopy top), twigs drawn between the underside and body so branches show through gaps; applies to every `cherry`/`blossom_branch`. Night grade lifted (`*.33 + lum*.15`, was .25/.12) so night stays readable everywhere; `Layers.post` = callables run after the grade. `valley_wide:night` adds moonlight rims on moon-facing ridges, pink glowing petals along the gate stream, strong pink gate glow, warm lantern glow.
+Known limits: `dojo_hut` floor is in the `far` layer, so stand `window` (1640,1190) is not on mid/near ground (interior is meant to be shot without parallax); floating_steps has `floor_y=None` (use the `steps` list); the night grade turns blossoms lavender (intended moonlight); characters are not drawn.
+
+## Night progress (helper A, 2026-12-18)
+- [x] A1 filmkit skeleton (newfilm.sh nv_tmp → moved film.toml, cast.py, sets.py, shots.py, audio_cfg.py, motionqa_cfg.py; title/sfx_dir/workers=2 fixed)
+- [x] A2 voices_eleven.py + HANA voice chosen (library "Nana Margaret - Little Old Lady" xIzR6egd3S3LJZbVW0c1)
+- [x] A2 VO generated: 119 lines, 9,697 chars (+21 test), no re-gens; whisper small.en on ALL lines, no wrong words
+- [x] A2 fk timeline real → 671.5 s (11:11). Run it with tools/whisper-venv/bin/python (system python3 has no faster_whisper)
+- [x] A3 real-world sets (nv_real.py, registered in nv_sets) + assets/realworld_sets_sheet.png; full-size QA round done + fixes (see log)
+- [x] A3 softer cherry canopies (round 2 `_paint_tree`: petal clusters, no outlines — checked 1:1 on valley_wide)
+- [x] A4 audio_cfg.py (103 action cues, BED per set incl. :night/_night keys, GAINS/BED_LEVEL) + film.toml 5 score phrases + sfx_library/ninjavalley (all categories decode, new ones CC0)
+
+## Night log 2026-12-18
+- A4: audio_cfg.CUES action names are the sound vocabulary for shots_*.py — the shot builder should use those names as beat actions (or add a CUES entry for a new name). Valley beds: breeze+stream+birds (waterfall set: waterfall+birds+breeze, mountain: wind only). Linked schoolyard + stomp from hidden. Score (music box, original, D/C pentatonic): valley reveal c03_n1–n2, memory fade c03_n11, bracelet gone c06_n9–r1, name back c07_n9–n10, new bracelet c08_n6 (all inside the 60 s guard).
+
+- A3 full-size QA (subagent, 15 PNGs) → fixed: festival lantern strings raised (no longer cover HOT COCOA / DUMPLINGS /
+  the big screen / crowd faces) + live footage (rising lanterns) in the big screen; dojo SINCE 1991 moved into the banner,
+  5TH ST on a green street sign; gym bleachers at .8 scale (rail under banner), mat stack on the floor, hoop .92 (clears
+  trusses); track: bunting strings, banner posts, cones clear of banner, snow drifts instead of flat green ovals, start line
+  vertical like finish, bleacher shadows; hallway ROOM 12 plate wider, medals+plaque on the empty trophy shelf; tower:
+  full clouds (no cut bottoms), real fire escape (landings/railings/ladders), tree trunks end at the curb; facade: far
+  city in the left strip, crisp ceiling lamps instead of yellow smudges, single corner mullion; TV studio: cameras
+  redrawn in the front corners (lens toward the mat, viewfinder, tally light) + cables + 2 light stands; roof: left
+  neighbour removed (broken gable), garden + snowy hedges below, snowy fence row under the eave, gutter to frame edge;
+  main street: bench + both lamps redrawn in front of the shop glass, alley seam closed, building continues at the right
+  edge, pine garland swags with bows replace the stray berries; kitchen night: deeper blue grade (lift .10), fridge
+  darkened, warm pool on the table.
+  Left as is: locker numbers 201–206 repeat on both banks (hard-coded in the approved assetlib lockers asset); bedroom
+  night pink glow in the window = the garden gate (story); Pinewood facade at night stays sets_kit grey.
+
+### Helper B decisions (2026-12-18 night)
+- B1 `draw_ben` film rig: new pose keys root_x (hips/upper body shift, ankles stay floor-relative), face_yaw (head
+  leads the body), no_shadow; the face now follows motion_yaw (before, `_face` only read "face", so walk/act poses
+  looked straight ahead); rig adds arms [(sh, el, wr, front) l, r], knees, hip, h (effective height), stage, face.
+  Foot sole now follows the ankle (jumps used to stretch the shoe down to the floor). New hand kind "pinch" (two
+  fingers, petal catch). Elbow choice = ported ifnlib `_natural_elbow` (lowest elbow, behind the body in 3/4,
+  forearm may foreshorten) — the old "outward" term pushed the FAR elbow forward toward the face (motionqa ELBOW).
+- Chief fix: fighting stance = `nv_moves.guard(d)` — lead fist forward at shoulder height, rear fist in front of the
+  chest, both below the chin (ben_sheets C uses it; `assets/ben_hero_poses.png` re-rendered).
+- `cast.py` (replaced A's 2-person skeleton, task B1): BEN via draw_ben (stage/outfit/view), everybody else ifnlib
+  Ch + overlays through `head_overlay` (drawn before the near arms): LEO white gi (crossed lapels + black belt,
+  spiky fringe, brown head), HANA 1.30 m, faded plum wrap top + straw sash, grey bun, straw sandals, `broom` pose
+  key (bristles always end on the floor), faded bracelet; MAYA black-belt sports bag on a strap; red string bracelets
+  (Ben bead R on the left wrist, Rosie B, Hana faded) drawn on the NEAR wrist only; `view="back"` for ifnlib people
+  (head ball repainted over the face, hair from behind, hood on the back). `extra(i)` greys/browns.
+  `cast.height(who, stage)` = effective height: use it (or rig["h"]) for gait travel — Ben's body grows with the
+  stage (tall 1.0 → 1.065), else his feet slide.
+  motionqa: Ben is recorded through `_ben_mq` (temporarily routes motionqa's draw_char recorder to draw_ben), so
+  `fk qa` sees him like any ifnlib character (head, hands, ankles, arms, travel, stance).
+- Rig limit found: in 3/4 view Ben's NEAR shoulder stays wide (stage 5 ≈ .29 h behind the centre), so both hands
+  can't reach one flat surface in profile → gate_push is shot FROM BEHIND (also the better picture: gate light ahead);
+  for side-view pushes keep his hips ~.25 h from the surface (`gate_push` formula `gap = .36 - .75*(sh - .146)`).
+- Accepted 1-frame motionqa hits: catch_person f34 (faller's arm passing the chest at the catch, lying body; the
+  ELBOW rule is for standing turned views) and block_and_fall f31 (Leo mid-fall, ifnlib arm).
+
+### nv_moves.py — API (how shots use it)
+`m = MV.<move>(u, x, floor, h=CA.height("BEN", stage), d=±1, stage=…)` → `MV.play(c, m, rigs, t)` draws under-props,
+cast, over-props and fills rigs. `MV.DUR[name]` = clip length; t outside 0..DUR holds the end poses.
+m["air"] → motionqa AIR (set automatically as `_mq_air`); m["planted"] / m["grip"] = world points the test checks.
+Moves: fight_stance, petal_catch (st2), bamboo_jump (shoot at x+d·.5h), water_run (water line = floor), waterfall_split
+(fall at x+d·.78h), wall_run (wall at x+d·.75h; scale h down ~.55 to fit the climb), catch_person (who= faller),
+dodgeball_catch, block_and_fall (Leo at x+d·.62h), lantern_run (x = first cap; caps every .62h, top .80h),
+gate_push (back view, crew=(left, right)), hair_cut (stool at x, Mom behind), falls_in_pond (stone top = floor,
+water .18h lower), training_pushup (x = toes), meditate. Props inside are simple test versions — the real sets come
+from nv_sets (lake, waterfall, bamboo, floating_steps…): pass the set's marks as x/floor and skip/replace the prop.
+Test: `python3 tools_b/test_moves.py [names] [--both]` → out/moves/<name>[_L].mp4, *_strip.png, report.txt,
+moves_sheet.png (all moves). `tools_b/dbg_arms.py <move> <frames>` prints arm geometry + elbow verdict.
+
+## Night progress (helper B, 2026-12-18) — Ben rig + moves
+- [x] B1a draw_ben film-ready (root_x, face_yaw, effective height, motionqa hook, fight fist off the face)
+- [x] B1b cast.py: BEN (draw_ben) + ROSIE, OMAR, MAYA, MOM, LEO, HANA, extras
+- [x] B2 nv_moves.py (written, QA in progress): petal_catch, bamboo_jump, water_run, waterfall_split, wall_run, catch_person, dodgeball_catch,
+      block_and_fall, lantern_run, gate_push, hair_cut, falls_in_pond, training_pushup, meditate
+- [ ] B2 test clips out/moves/<name>.mp4 + strips + motionqa per move
+- [ ] B2 moves_sheet.png + own look at strips
+- A1: newfilm.sh skeleton files moved in; film.toml workers = 2 (7 GB RAM), sfx_dir = ../../sfx_library/ninjavalley. cast.py / sets.py / shots.py are still the skeleton placeholders (HERO+FRIEND in a room) — to be replaced when shots are built.
+- A2 HANA voice: API key lacks voices_write, so library voices cannot be added to the account; TTS with the library voice id works directly (tested). Picked "Nana Margaret - Little Old Lady" (warm elderly, tiny-old-lady character voice) over "Seer Morganna" (too menacing for her dry jokes) and "Carol" (assistant-like). Stability .5.
+- A2 tags: narrator tags cut to one word each to stay under the 10k budget (9,697 total). ElevenLabs counter after the run: 12,385 / 32,907 used (v4 seems billed lower than 1/char).
+- A2 whisper (small.en, every line): only number spelling / homophones (Ben→been, won→one) + a short warm laugh "Heh." before c08_b1 and c08_r1 ("Morning, Rosie/Ben" — tag [warmly, smiling]); kept, fits the mirror scene. c04_n1: small.en dropped 2 phrases, base.en hears the full line → audio OK.
+- A3 real-world sets live in a new module nv_real.py (nv_sets.py is already 2.7k lines); nv_sets imports it at the end and registers the sets, so V.bake / bake_layers / MARKS / SETS cover them. Kitchen/bedroom/main_street wrap sets_kit (JUNE poster → DEC calendar, FINAL NOTICE → Rosie's drawing, windows show the snowy garden).

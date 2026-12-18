@@ -92,3 +92,4 @@
 - [Extra account helpers](second-account-helper.md) — Claude accounts at ~/.claude-hesab2 + ~/.claude-hesab3: claude -p helpers like Codex to save limit
 - [Helper week = durable tools](helper-week-durable.md) — extra accounts expire ~12-24: build QA gate, shared pipeline, acting lib, script checker; research/WEEK_PLAN.md
 - [Heavyhouse film](heavyhouse-project.md) — 100x Gravity House v2 (9:29 + Short) 2026-12-17, package YouTube_uzun_videolar/heavyhouse, awaiting review; next scripts underwater/learnall drafted
+- [Ninja valley film](ninjavalley-project.md) — title "Become the Dragon Warrior" (no dragon); body stages + 10 sets OK 2026-12-18; night build via research/nv_night.sh; beautiful valley, pink robe, strong body, agents for assets

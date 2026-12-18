@@ -1,0 +1,22 @@
+#!/bin/bash
+# Run a job file on whichever helper account has quota until a run ends without a usage limit.
+# usage: tools/relay.sh <job.txt> <name> [first_account]
+cd /home/rasul/Desktop/Animations
+J=$1; N=$2; FIRST=${3:-hesab2}
+[ "$FIRST" = hesab3 ] && ORDER="hesab3 hesab2" || ORDER="hesab2 hesab3"
+log() { echo "$(date +%H:%M) $*" >> research/relay_$N.log; }
+next_ok() { local f=research/limit_$1.txt; [ ! -f $f ] && return 0; [ "$(date +%s)" -ge "$(cat $f)" ]; }
+for i in $(seq 1 15); do
+  acc=""
+  while [ -z "$acc" ]; do for a in $ORDER; do next_ok $a && { acc=$a; break; }; done; [ -z "$acc" ] && sleep 60; done
+  L=research/job_${N}_$i.log; log "run $i on $acc"
+  if [ $i -gt 1 ]; then sed '1i NOTE: this is a CONTINUATION of an interrupted run. Read the progress checklist in longform25/ninjavalley/NOTES.md first; skip done items; keep updating it.' $J > research/job_${N}_cont.txt; T=research/job_${N}_cont.txt; else T=$J; fi
+  env CLAUDE_CONFIG_DIR=$HOME/.claude-$acc claude -p --no-chrome --strict-mcp-config --permission-mode acceptEdits \
+     --allowedTools 'Bash Read Grep Glob Write Edit' < $T > $L 2>&1
+  if grep -qi "hit your\|usage limit" $L; then
+    t=$(grep -o "resets [0-9:apm]*" $L | head -1 | cut -d' ' -f2)
+    ts=$(date -d "$t" +%s 2>/dev/null || echo $(( $(date +%s) + 3600 ))); [ $ts -lt $(date +%s) ] && ts=$((ts+86400))
+    echo $((ts+120)) > research/limit_$acc.txt; log "$acc limited until $t"
+  else log "run $i finished"; touch research/.done_$N; exit 0; fi
+done
+log "gave up after 15 runs"; touch research/.done_$N

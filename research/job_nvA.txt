@@ -1,0 +1,26 @@
+Film: longform25/ninjavalley — "What If You Trained 1,000 Years to Become the Dragon Warrior?" (script lines.py is APPROVED-for-build;
+do not change line texts). Owner is asleep: never ask questions, decide yourself, log decisions in NOTES.md "## Night log 2026-12-18".
+Read first: longform25/ninjavalley/NOTES.md (incl. Ben body stages + Valley sets), .claude/skills/story-longform/SKILL.md,
+the filmkit + Motion QA sections of .claude/skills/cartoon-longform/SKILL.md, research/error_audit.md (owner error classes).
+Reference film on the same pipeline: longform25/heavyhouse (film.toml, hh_cast.py, hh_sets.py, shots_*.py, motionqa_cfg.py, audio_cfg.py,
+voices_eleven.py) — copy patterns, never edit heavyhouse files. RAM is 7 GB: max 2 render workers, never leave renders running.
+WAITING: never loop on pgrep -f "<text>" (self-match); wait on a PID or a done file. Keep a progress checklist in NOTES.md
+("## Night progress") and tick items as you finish so an interrupted run can continue.
+YOUR PART (A = voice + skeleton + extra sets). Another helper (B) works at the same time on ben_body.py / animation moves — do not edit
+ben_body.py, ben_sheets.py or nv_moves*.py.
+A1 filmkit skeleton: longform25/pipeline/newfilm.sh refuses an existing folder → run it as "nv_tmp", move film.toml, cast.py, sets.py,
+   shots.py, audio_cfg.py, motionqa_cfg.py into ninjavalley/ (keep the existing lines.py, NOTES.md, nv_sets.py, ben_body.py, assets/),
+   delete nv_tmp, fix paths/title in film.toml.
+A2 VO with ElevenLabs: ninjavalley/voices_eleven.py like heavyhouse (house narrator Brian, BEN/MAYA/OMAR/ROSIE/MOM/NEWS same voices).
+   HANA = a warm, wise, slightly raspy OLD woman voice (look in the ElevenLabs voice library via the API with the key in .env; pick one,
+   note its id). Emotion tags per line like heavyhouse TAGS. Credit budget: ~24k chars left for the month, this script is ~8.2k —
+   generate each line ONCE, re-generate only clear failures (wrong words, broken audio), total ≤ 10k chars. Check a few lines with whisper.
+   Then fk timeline real.
+A3 sets: ninjavalley real-world sets in the house look (reuse longform25/ifn/sets_kit.py where it fits: kitchen, main_street; add the
+   rest to ninjavalley/nv_sets.py): school hallway with lockers, gym, running track, downtown glass tower (tall, for the wall-run), TV studio
+   karate mat with crowd stands + LIVE screen, Ben's house roof at night in snow, Lantern Festival town square at night (lanterns, food carts,
+   lamp posts, big screen), Leo's small family dojo, motel-free. Also soften the cherry canopies (still look like pink balloons): cloud-like
+   clusters, no outline per blob. Sheet assets/realworld_sets_sheet.png; look at every set at full size and fix empty/flat areas.
+A4 audio_cfg.py: SFX cues per visible action (real-sfx skill, Freesound key ~/.config/freesound_key), quiet calm original underscore,
+   valley = soft wind, water, birds; no pour sounds.
+Report what is done.

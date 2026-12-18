@@ -15,3 +15,6 @@ after the owner said stop). Also kill `filmkit|render_hd|motionqa|ffmpeg` proces
 Helper hang 2026-12-17: helper looped `until ! pgrep -f "filmkit heavyhouse render"` — pgrep matched its own bash → stuck 40 min.
 Check helper transcript mtime (~/.claude-hesabN/projects/*/*.jsonl); if stale, inspect `pstree -p <claude pid>` and kill the stuck child.
 Job prompts now say: use pgrep -f "[f]ilmkit" or wait on a PID/done file.
+2026-12-18: Chrome tabs "threejs-devtools-mcp" kept opening per helper start (project .mcp.json MCP) → removed it from
+Animations/.mcp.json, helpers now run with --strict-mcp-config (no MCPs). Generic relay: tools/relay.sh <job> <name> [first_acc]
+(auto-continues across limits; done flag research/.done_<name>); night chain example research/nv_night.sh.
