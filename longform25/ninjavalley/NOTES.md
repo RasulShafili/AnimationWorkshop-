@@ -263,3 +263,25 @@ moves_sheet.png (all moves). `tools_b/dbg_arms.py <move> <frames>` prints arm ge
   STILL OPEN (low, cosmetic): c06_n7 icing dots land on the plate rim in front of the cake, not on its top;
   c07_n14_02 hands go forward toward the gate more than up "to look at"; c06_n4_02 push-up: hair fall sticks up
   behind the head (reads as hair in the wind); c04_n6 still 2–3 balls in the air at once (+5 held = reads as many).
+
+## Short "Except Ben" (2026-12-18, owner asked despite memory/no-shorts.md — this request overrides it for this film)
+- Files: `short/lines.py` (L + REUSE film lines + JOIN), `short/voices.py` (ElevenLabs Brian = film narrator), `short_nv.py`
+  (EDIT/PAUSES/NAME/overlay), film.toml `[modules] short = "short_nv"`. Run: `longform25/pipeline/fk longform25/ninjavalley short`.
+- Script: s1 town line "In this town, a thousand years of training takes one night. Everybody is too scared to open the
+  gate." + "Except Ben." → film c01_n0 (beard question) + c01_b1 ("Yes. One thousand years.") → new "Year ten, petal /
+  Year two hundred, runs on water / Year five hundred, splits a waterfall" → new "Back at school, he catches all twenty
+  dodgeballs." → film c04_tv NEWS (champion wants to find out, Live) → new CTA "Watch the full video on our channel."
+  → closing s6_n1 = s1_n1 + 0.25 s + s1_n2 joined (same take, no extra chars).
+- ElevenLabs: 370 new chars incl. tags (≤ 400 budget), logged in vo_log.txt as SHORT. Whisper small.en: all words right.
+- DECISION: all short/vo16 wavs silence-trimmed in place (−45 dB, lead .06 / tail .12 s) to get ~48 s instead of ~52 s.
+  Re-running voices.py restores untrimmed copies → re-run the trim (ffmpeg silenceremove … areverse …) after it.
+- Picture: beard breakfast → gate glowing in snow → Ben alone to the gate (EXCEPT BEN) → beard/“One thousand years”
+  (bubble) → petal catch, lake run, waterfall split → dodgeballs → TV news (bubble synced, whole film shot) → face-off on
+  the mat (cliffhanger, cut before the fight) → hallway strong Ben → gate burst → Ben walks into the light.
+  Overlay: ONE NIGHT = 1,000 YEARS / NOBODY OPENS THE GATE… / …EXCEPT BEN. (open + last 2.9 s) / FULL VIDEO ON OUR CHANNEL.
+  Note: a clip always plays its WHOLE film shot (time-stretched), so never split one shot into two clips.
+- Framing fixes after contact sheets: wider bands (crop h 1.8–2.4) where Rosie/Ben/kids were cut at the edges; c04_n6_01
+  x .40 (Ben's face was half out at the end of the shot), c05_n4_01 x .46 h2.0, closing ends on c03_n1_01 (Ben) not the
+  abstract gate burst.
+- Result: out/SHORT - Except Ben (Dragon Warrior).mp4 — 1080x1920, 30 fps, 48.2 s, −14.1 LUFS, TP −1.4 dBFS, 0 black /
+  freeze / silence; copied to ~/Desktop/YouTube_uzun_videolar/ninjavalley/. Not published.

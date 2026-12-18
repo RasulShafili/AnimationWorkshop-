@@ -1,1 +1,42 @@
 Status: the C5 code fixes are all done and peek-checked, and `NOTES.md` is updated (C5 ticked, a Run 5 entry added). The render of the 75 changed shots is running. Next come `fk qa --changed`, strips, audio and assemble.
+
+C5 hazırdır: `out/final.mp4` yenidən yığıldı. Video 11:11.5 uzunluqdadır (1920x1080, 30 fps), səs −14.8 LUFS, pik −1.7 dBFS. Videoda qara kadr, donma və ya səssizlik yoxdur.
+
+**Görülən iş**
+- `NOTES.md`-dəki "OPEN" siyahısının hamısı düzəldildi. Hər qərar NOTES-də "Run 5" bölməsinə yazılıb. Əsas düzəlişlər:
+  - **Qapı və ölçü:** c04_n1-də qapı əvvəl bağlıdır, sonra açılır. c06_n2-də Ben qapıya çatanda uzaqlıq hesabı ilə kiçilir və artıq qapıdan böyük görünmür.
+  - **Personajlar:** Leonun valideynləri indi bir-birinə oxşamır. c07_o1-də Omar əlini Benin kürəyinə qoymur, qapını özü də itələyir.
+  - **Rekvizitlər:** c05_n1-də Leo əsl kisəyə vurur. c06_n9-da tam nərdivan var, Rosie pillə-pillə dırmaşır.
+- **c05_n4:** Leo bir dəfə yavaş əyilir, Ben eyni müddətdə iki dəfə tez əyilir.
+- **Ben-in saçı:** öndən görünən kadrlarda uzun saç əvvəl qısa saç kimi görünürdü. İndi uzun saç çiyinlərin üstündən qabağa düşür (`ben_body._mane_front`), öndən də aydın görünür. Ardıcıllıq belədir:
+  - c04_n1: uzun saç + saqqal.
+  - c04_n3: saç kəsilir, c04_n4-dən qısa saç.
+  - c06_n4: dağda saç yenidən uzanır. Əvvəl şınav kadrında saç sıfır idi, bu da düzəldi.
+  - c07_b2-yə qədər hər görünüşdə uzun saç + saqqal, ondan sonra yoxdur.
+
+**Yoxlama**
+- 75 kadr qrupu yenidən render olundu, 2 worker ilə.
+- `fk qa --changed` 5 real xəta tapdı, hamısı düzəldi, son nəticə 0 xətadır.
+- 3 yalançı xəbərdarlığı `motionqa_cfg.py`-də səbəbi ilə istisna etdim. Kadrlara özüm baxdım, şəkildə problem yoxdur:
+  - c05_n4 və c07_n1-də arxa plandakı izdiham.
+  - c03_h3-də danışıq balonunun tərəfi.
+  - Festival izdihamında uzaqdakı bir fiqurun Moma oxşadılması.
+- Dəyişən bütün kadrların strip-lərinə tam ölçüdə özüm baxdım.
+- Assemble-dan sonra pik −0.9 dBFS idi, ona görə səsi −0.6 dB endirib yenidən yazdım. Bunun hesabına səs −14.2-dən −14.8 LUFS-ə düşdü. Görüntüyə toxunulmadı.
+
+**Hələ açıq qalanlar (kiçik, kosmetik, NOTES-də var):**
+- c06_n7: krem nöqtələri tortun üstünə yox, ön tərəfdə boşqabın kənarına düşür.
+- c07_n14_02: Ben əllərinə baxmaq üçün qaldırmaqdan çox onları qapıya tərəf uzadır.
+- c06_n4_02: şınav zamanı saç başın arxasında yuxarı qalxır. Küləkdə uçan saç kimi oxunur.
+- c04_n6: havada eyni anda 2–3 top var. Atanların hər birinin əlində də top var, ona görə çox top kimi görünür.
+
+Repo yeniləndi (`tools/sync_github.sh`, commit 788eb5c).
+
+C5 artıq tamamdır, bu xatırlatma işə gec düşdü. PID 96828 ilə gedən render çoxdan bitib. Ondan sonra bu addımların hamısı görüldü:
+
+- **`fk qa --changed`:** 5 real xəta tapdı, hamısı düzəldildi. 3 yalançı xəbərdarlıq səbəbi yazılaraq `motionqa_cfg.py`-də istisna edildi. Son yoxlama 0 xəta verdi.
+- **Strip-lər:** dəyişən bütün kadrların strip-lərinə tam ölçüdə özüm baxdım.
+- **`fk audio` və `fk assemble`:** `out/final.mp4` hazırdır. Video 11:11.5 uzunluqdadır, səs −14.8 LUFS, pik −1.7 dBFS. Qara kadr, donma və səssizlik yoxdur.
+- **Qeydlər və repo:** `NOTES.md`-də C5 işarələndi, hələ açıq qalan 4 kiçik kosmetik məsələ də ora yazıldı. Repo sync olundu (commit 788eb5c).
+
+Heç bir render və ya QA prosesi işləmir. Yenidən işə salmalı bir şey qalmayıb.
