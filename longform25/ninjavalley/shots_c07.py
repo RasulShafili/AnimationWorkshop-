@@ -37,7 +37,7 @@ CUTS = [
     ("c07_n6", [B(K, 1200, 675, 1.0, "shed_tv", "close"),
                 B(FS, 1520, 800, 1.6, "rosie_grabs_post", "full")], [("she grabs", .62)]),
     ("c07_n7", [B(K, 1200, 675, 1.0, "ben_doesnt_remember", "close"),
-                B(GN, 1000, 1080, 2.3, "feet_running", "close")], [("but his feet", .5)]),
+                B(GN, 1000, 1110, 3.4, "feet_running", "close")], [("but his feet", .5)]),
     ("c07_n8", [B(FS, 900, 620, 1.05, "lantern_hop", "full"),
                 B(FS, 1150, 800, 1.35, "cart_stop", "full"),
                 B(FS, 1150, 800, 1.35, "grandpa_pull", "full"),
@@ -233,11 +233,14 @@ def festival_wide(k):
     c, t = k.c, k.t
     sky_lanterns(c, t, 50, rise=1.4, y1=700)
     festival_people(k, 4, xs=[160, 560, 1900, 2260])
-    act(k, "MOM", 1000, F + 40, A.merge(idle(k, 1, "smile"), look=(.3, -.9)), 1.02)
-    r = act(k, "ROSIE", 1180, F + 40, A.merge(A.offer(1, -.95, .18), emo="happy", look=(.2, -.9)), 1.02)
-    paper_lantern(c, r["hands"]["r"][0], r["hands"]["r"][1] - 40 - 60 * ease(seg(k.p, .4, 1)), 1.2)
-    act(k, "OMAR", 1420, F + 40, A.merge(A.cheer(t, -1), emo="happy"), 1.02)
-    act(k, "MAYA", 1620, F + 40, A.merge(idle(k, -1, "smile"), look=(-.2, -.9)), 1.02)
+    # C5: the four leads stand nearer + bigger in a warm light pool (in the crowd they read as extras in lead colours)
+    halo(c, 1310, F - 160, 520, 300, "ffd28a", .28)
+    fs = 1.14
+    act(k, "MOM", 990, F + 95, A.merge(idle(k, 1, "smile"), look=(.3, -.9)), fs)
+    r = act(k, "ROSIE", 1170, F + 95, A.merge(A.offer(1, -.95, .18), emo="happy", look=(.2, -.9)), fs)
+    paper_lantern(c, r["hands"]["r"][0], r["hands"]["r"][1] - 40 - 60 * ease(seg(k.p, .4, 1)), 1.3)
+    act(k, "OMAR", 1430, F + 95, A.merge(A.cheer(t, -1), emo="happy"), fs)
+    act(k, "MAYA", 1640, F + 95, A.merge(idle(k, -1, "smile"), look=(-.2, -.9)), fs)
 
 
 def festival_live(k):
@@ -273,7 +276,12 @@ def ben_alone_garden(k):
 
 def gate_third_glow(k):
     """Insert: the plank gate glowing again — the third time, petals drifting out into the snow."""
-    gate_frame_bg(k.c, k.t, .35)
+    gate_frame_bg(k.c, k.t, .85)                           # C5: it GLOWS (was .35 = dull)
+    import shots_c01 as C01
+    c = k.c
+    c.save(); c.translate(1200 - 1472 * 3.2, 640 - 866 * 3.2); c.scale(3.2, 3.2)
+    C01.gate_glow(c, k.t, 1.0)
+    c.restore()
 
 
 def ben_stranger(k):
@@ -316,7 +324,8 @@ def ben_pulled(k):
     storm(c, t, 1.)
     streaks(c, t, GATE[0], GATE[1], 70)
     slide = 30 * math.sin(t * 5)
-    rig = warrior(k, 1100 + 40 * p + slide * .2, GF, A.merge(idle(k, 1, "shock"), motion_yaw=.5, lean=-.26,
+    rig = warrior(k, 1100 + 40 * p + slide * .2, GF, A.merge(idle(k, 1, "shock"), motion_yaw=.5, lean=-.42,   # C5: hard lean back
+                                                           ankles={"l": (-.10, -.0385), "r": (.24, -.0385)},
                                                            look=(.8, -.1), reach={"l": (-.30, -.70), "r": (-.10, -.92)}),
                   1.)
     wind_hair(c, rig, t, d=1, col="5b3a26")
@@ -327,11 +336,11 @@ def garden_slides(k):
     c, p, t = k.c, k.p, k.t
     storm(c, t, .9)
     rnd = random.Random(8)
-    for j in range(14):
+    for j in range(22):                                    # C5: more, bigger debris
         u = (rnd.random() * .6 + t * rnd.uniform(.12, .25)) % 1
         x0 = rnd.choice((rnd.uniform(-100, 700), rnd.uniform(2000, 2500)))
         y0 = rnd.uniform(1050, 1300)
-        x = lerp(x0, GATE[0], u); y = lerp(y0, GATE[1] + 60, u); s = 1 - .6 * u
+        x = lerp(x0, GATE[0], u); y = lerp(y0, GATE[1] + 60, u); s = 2.3 * (1 - .6 * u)
         c.save(); c.translate(x, y); c.rotate(t * rnd.uniform(-3, 3))
         kind = j % 3
         if kind == 0:
@@ -394,9 +403,11 @@ def shed_tv(k):
     c.save(); c.rectangle(tx, ty, tw, th); c.clip()
     sky_lanterns(c, t, 18, tilt=-.6, drift=-300, rise=0, y0=ty, y1=ty + 200, x0=tx, x1=tx + tw, s=.5)
     rx = lerp(tx + tw * .85, tx + tw * .45, ease(seg(p, 0, .8)))       # Rosie slides left across the square
+    fl = math.sin(t * 9)                                   # C5: she flails + wobbles while sliding (was static)
     with KT.no_rec():                                      # Rosie on the TV picture (sliding on the ice)
-        act(k, "ROSIE", rx, ty + th - 30, A.merge(idle(k, 1, "scared"), lean=-.12, motion_yaw=.4,
-                                                  reach={"l": (-.3, -.9), "r": (.25, -.7)}), .5, key="ROSIE_TV")
+        act(k, "ROSIE", rx, ty + th - 30, A.merge(idle(k, 1, "scared"), lean=-.12 + .06 * math.sin(t * 5), motion_yaw=.4,
+                                                  mouth=.6, reach={"l": (-.3 - .08 * fl, -.9 + .12 * fl), "r": (.25 + .06 * fl, -.7 - .15 * fl)}),
+            .5, key="ROSIE_TV")
     c.restore()
     c.save(); c.set_source_rgba(1, 1, 1, .05 + .03 * math.sin(t * 20)); c.rectangle(tx, ty, tw, th); c.fill(); c.restore()
     for j in range(0, th, 8):                              # scan lines
@@ -498,8 +509,8 @@ def cart_stop(k):
     h = hb("warrior_home")
     bx = 1000
     contact = bx + .42 * h
-    hit = .4
-    cx = lerp(2300, contact, ease(seg(p, 0, hit))) if p < hit else contact
+    hit = .32                                              # C5: cart already rolling in frame at the cut
+    cx = lerp(1900, contact, seg(p, 0, hit)) if p < hit else contact
     shake = 8 * math.sin(t * 40) * (1 - seg(p, hit, hit + .2)) if p >= hit else 0
     braced = seg(p, hit - .15, hit)
     pose = A.merge(idle(k, 1, "angry"), motion_yaw=.6, lean=.08 * braced, root_y=.05 * braced,
@@ -519,11 +530,13 @@ def grandpa_pull(k):
     streaks(c, t, -400, 700, 40, a=.45)
     h = hb("warrior_home")
     bx = 950
-    hit = .45
-    gx = lerp(2100, bx + .62 * h, ease(seg(p, 0, hit)))
+    hit = .35                                              # C5: in frame from the start, sliding low + tipping back
+    gx = lerp(1800, bx + .62 * h, seg(p, 0, hit)) if p < hit else bx + .62 * h
     up = ease(seg(p, hit, hit + .3))
-    g_pose = A.merge(idle(k, -1, "scared" if up < .5 else "happy"), motion_yaw=-.4, lean=-.18 * (1 - up),
-                     reach={"r": (-.32, -.62), "l": (.25, -.9 * (1 - up) - .3 * up)})
+    fl = math.sin(t * 10) * (1 - up)
+    g_pose = A.merge(idle(k, -1, "scared" if up < .5 else "happy"), motion_yaw=-.4, lean=-.40 * (1 - up) + .05 * fl,
+                     root_y=.16 * (1 - up), ankles={"l": (-.30 * (1 - up) - .08, -.0385), "r": (-.10 * (1 - up) + .08, -.0385)},
+                     reach={"r": (-.36, -.42 - .20 * up), "l": (.30 + .04 * fl, -.40 * (1 - up) - .3 * up)}, _mq_air=False)
     g = act(k, "GRANDPA", gx, F, g_pose, .95, ch=GRANDPA)
     box(c, g["head"][0] - 60, g["head"][1] + g["head"][2] * .8, 120, 26, "b8322a", 10)      # scarf
     target = g["hands"]["r"] if p > hit - .1 else (bx + .45 * h, F - .55 * h)
@@ -763,8 +776,8 @@ def normal_hands(k):
     """Now he's just Ben: skinny arms, hoodie too big — he looks at his hands."""
     c, t = k.c, k.t
     storm(c, t, .7)
-    normal(k, 1150, GF, A.merge(idle(k, 1, "shock"), motion_yaw=.3, look=(.35, .85),       # palms up in front of him
-                                reach={"l": (.10, -.54 + .02 * math.sin(t * 2)), "r": (.24, -.52)},
+    normal(k, 1150, GF, A.merge(idle(k, 1, "shock"), motion_yaw=.3, look=(.30, .45),       # C5: hands raised to look at
+                                reach={"l": (.24, -.70 + .02 * math.sin(t * 2)), "r": (.34, -.67)},
                                 hands={"l": "open", "r": "open"}))
 
 
@@ -826,10 +839,13 @@ def omar_arrives(k):
     c, t, p = k.c, k.t, k.p
     storm(c, t, .7)
     hr = H("OMAR")
-    x, w_ = KT.walk_to(k, hr, 980, 1, 1.5, run=True)
+    x, w_ = KT.walk_to(k, hr, 1120, 1, 1.5, run=True, t_stop=k.dur * .75)
     normal(k, 1300, GF - 30, A.merge(idle(k, 1, "angry"), face=0., lean=.08), .9, view="back")
     act(k, "ROSIE", 1500, GF - 30, A.merge(idle(k, 1, "angry"), face=0., lean=.08), .85, view="back")
-    act(k, "OMAR", x, GF, A.merge(walking(k, 1, 1.5, "angry", run=True) if w_ else idle(k, 1, "happy")))
+    if w_:
+        act(k, "OMAR", x, GF, A.merge(walking(k, 1, 1.5, "angry", run=True)))
+    else:                                                  # C5: arrives and grabs the gate with them (back view)
+        act(k, "OMAR", x, GF, A.merge(idle(k, 1, "angry"), face=0., lean=.08), view="back")
 
 
 def omar_weve_met(k):
@@ -840,20 +856,21 @@ def omar_weve_met(k):
     halo(c, 2300, 600, 700, 900, "ff6fb8", .5)
     lx = 1950                                               # the leaf surface they push (right)
     ho, hb_ = H("OMAR"), hb("normal")
-    for who, x, sc in (("BEN", 1430, 1.), ("OMAR", 1100, 1.)):
+    # C5: both push the leaf (Omar's hand was on Ben's back): Ben a step farther, Omar nearer the camera
+    for who, fl, sc in (("BEN", 1070, .92), ("OMAR", 1225, 1.04)):      # Omar crouches + pushes LOW (heads apart)
         h = (hb_ if who == "BEN" else ho) * sc
-        xx = lx - .55 * h if who == "BEN" else x
-        reach = {"l": A.to_reach(xx, 1120, h, (lx, 1120 - .55 * h)), "r": A.to_reach(xx, 1120, h, (lx, 1120 - .65 * h))}
+        xx = lx - .55 * h
+        reach = {"l": A.to_reach(xx, fl, h, (lx, fl - .55 * h)), "r": A.to_reach(xx, fl, h, (lx, fl - .65 * h))}
         if who == "OMAR":
-            xx = lx - .55 * hb_ - .50 * h
-            reach = {"r": A.to_reach(xx, 1120, h, (lx - .55 * hb_ - .16 * hb_, 1120 - .60 * hb_))}   # hand on Ben's back
-            pose = A.merge(talk(k, 1, "smile", .4), motion_yaw=.3, look=(.6, -.1), lean=.10 + .03 * math.sin(t * 4 + .8),
-                           reach=reach)
-            act(k, "OMAR", xx, 1120, pose)
+            xx = lx - .50 * h
+            reach = {"l": A.to_reach(xx, fl, h, (lx, fl - .40 * h)), "r": A.to_reach(xx, fl, h, (lx, fl - .48 * h))}
+            pose = A.merge(talk(k, 1, "smile", .4), motion_yaw=.3, look=(-.4, -.1), lean=.26 + .03 * math.sin(t * 4 + .8),
+                           root_y=.12, reach=reach, ankles={"l": (-.34, -.0385), "r": (-.05, -.0385)})
+            act(k, "OMAR", xx, fl, pose, sc)
         else:
             pose = A.merge(idle(k, 1, "angry"), motion_yaw=.7, lean=.14 + .03 * math.sin(t * 4), reach=reach,
                            ankles={"l": (-.30, -.0385), "r": (-.05, -.0385)})
-            normal(k, xx, 1120, pose)
+            normal(k, xx, fl, pose, sc)
     rb = k.rigs["BEN"]
     lx = max(rb["hands"]["l"][0], rb["hands"]["r"][0]) + .25 * rb["head"][2] * .2   # the leaf sits AT his palms
     box(c, lx, 0, 600, 1350, "6e5240", 0)
@@ -884,9 +901,9 @@ def gate_shut(k):
             u = seg(p, 0, .6)
             x = GATE[0] + rnd.uniform(-1, 1) * 600 * u; y = GATE[1] + rnd.uniform(-1, .3) * 300 * u + 300 * u * u
             KT._petal(c, x, y, 9, t * 3 + j, KT.PETAL_COLS[j % 4], a)
-    act(k, "ROSIE", 1080, GF, A.merge(idle(k, 1, "happy"), face=0.), .92, view="back")
-    normal(k, 1260, GF, A.merge(idle(k, 1, "neutral"), face=0.), .97, view="back")
-    act(k, "OMAR", 1440, GF, A.merge(idle(k, -1, "happy"), face=0.), .97, view="back")
+    act(k, "ROSIE", 960, GF, A.merge(idle(k, 1, "happy"), face=0.), .92, view="back")     # C5: kids beside the gate,
+    normal(k, 1150, GF, A.merge(idle(k, 1, "neutral"), face=0.), .97, view="back")         # not in front of it
+    act(k, "OMAR", 1760, GF, A.merge(idle(k, -1, "happy"), face=0.), .97, view="back")
 
 
 def lanterns_back(k):

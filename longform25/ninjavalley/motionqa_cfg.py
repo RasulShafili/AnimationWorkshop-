@@ -19,6 +19,12 @@ WAIVE = {
     # sliding on the ice in the pull (story): Rosie across the square, the grandpa past Ben
     "SLIDE_NO_STEPS": {"rosie_grabs_post", "grandpa_pull"},
     # time-lapse / montage cuts on the same set (years pass between the shots)
+    # baked studio/festival crowd: its heads are recorded on one frame mid-shot → CROWD POP; frames checked, crowd steady
+    "POP": {"bows", "festival_wide"},
+    # sash_tie: bubble pinned left (film.toml) and clamped at the frame edge; QA side flips on 1 frame, image steady
+    "BUBBLE_FLIP": {"sash_tie"},
+    # a far baked-crowd figure (CROWD#22) vs Mom in the lit front row — different size/depth, reads apart
+    "LOOKALIKE": {"festival_wide"},
     "CUT_JUMP": {"bamboo_grow", "falls_in_pond_x3", "split_minute", "hair_sweep", "hair_cut",
                  "cart_stop", "reach_post"}   # c07_n8 run montage: three moments at different spots of the square,
 }

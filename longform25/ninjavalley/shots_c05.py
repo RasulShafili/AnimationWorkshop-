@@ -52,10 +52,22 @@ def punch_pose(k, d=1, rate=2.2):
 def leo_intro(k):
     """Leo, 16, in his white gi, punches the heavy bag in the family dojo; the bag swings."""
     c = k.c
-    leo(k, 1600, F, punch_pose(k, 1))
-    sw = .05 * math.sin(k.t * 2.2 * math.tau)
-    for j in range(4):
-        line(c, ((1860 + 4 * j, 300), (1860 + 4 * j, 360)), "3a3d48", 2)
+    lx = 1330
+    hL = H("LEO")
+    fy = F - .62 * hL
+    bx = lx + .50 * hL                                       # C5: a real heavy bag in front of his fist, swings on hits
+    ph = k.t * 2.2 * math.tau
+    sw = .07 * max(0., math.sin(ph - 1.9)) - .02 * max(0., -math.sin(ph - 1.9))
+    py = 380
+    c.save(); c.translate(bx, py); c.rotate(-sw)
+    for j in range(5):
+        line(c, ((0, j * 34), (0, j * 34 + 26)), "3a3d48", 5)
+    box(c, -70, fy - 220 - py, 140, 360, "b8323a", 46)
+    box(c, -70, fy - 220 - py + 40, 140, 26, "8e2229", 4)
+    box(c, -70, fy - 220 - py + 290, 140, 26, "8e2229", 4)
+    box(c, -46, fy - 220 - py + 70, 22, 200, "d65a60", 10)
+    c.restore()
+    leo(k, lx, F, punch_pose(k, 1))
 
 
 def leo_trophies(k):
@@ -67,15 +79,19 @@ def leo_trophies(k):
     KT.sparkle_motes(c, k.t, 14, 3, (1250, 300, 500, 200), (1, .92, .6), 1)
 
 
+LEO_DAD = I.Ch("LEO_DAD", "4a4e57", pants="2e3138", shoes="3a2a24", head="3a2a24")              # bald, dark grey
+LEO_MOM = I.Ch("LEO_MOM", "a07a5a", pants="5a4636", hair="long", hair_col="241812", head="3a2a24")  # long hair, tan
+
+
 def leo_dojo_small(k):
     """The little dojo: Leo's dad mops the mat, his mom counts a thin envelope at the desk; Leo practises."""
     c = k.c
     leo(k, 1300, F, punch_pose(k, -1, 1.5), .95)
-    KT.extra(k, 7, 700, F, A.merge(idle(k, 1, "sad"), motion_yaw=.4, lean=.06,
-                                   reach={"r": (.30 + .05 * math.sin(k.t * 3), -.45), "l": (.22, -.60)}))
+    KT.blinker(k, LEO_DAD, 700, F, A.merge(idle(k, 1, "sad"), motion_yaw=.4, lean=.06,      # C5: dad ≠ mom
+                                           reach={"r": (.30 + .05 * math.sin(k.t * 3), -.45), "l": (.22, -.60)}), 1.84)
     line(c, ((700 + .30 * 440, F - .45 * 440), (700 + 260, F - 10)), "b98d56", 8)
     box(c, 700 + 220, F - 24, 90, 24, "8ab0c9", 6)
-    KT.extra(k, 3, 1640, F, A.merge(idle(k, -1, "sad"), reach={"l": (-.25, -.55), "r": (-.15, -.55)}))
+    KT.blinker(k, LEO_MOM, 1640, F, A.merge(idle(k, -1, "sad"), reach={"l": (-.25, -.55), "r": (-.15, -.55)}), 1.58)
 
 
 def studio_wide(k):
@@ -118,8 +134,8 @@ def maya_waves(k):
 def bows(k):
     """Leo bows. Ben bows faster — twice."""
     p = k.p
-    lb = ease(seg(p, .1, .3)) * (1 - ease(seg(p, .45, .6)))
-    bb = abs(math.sin(k.t * 9)) * seg(p, .35, .8)
+    lb = ease(seg(p, .1, .3)) * (1 - ease(seg(p, .45, .6)))       # Leo: one slow bow
+    bb = math.sin(2 * math.pi * seg(p, .1, .6)) ** 2                   # C5: Ben: two quick bows in the same time
     strong(k, BX, SF, A.merge(idle(k, 1, "blush"), motion_yaw=.45, lean=.35 * bb, look=(.6, .5 * bb)))
     leo(k, LX, SF, A.merge(idle(k, -1, "focused"), motion_yaw=-.45, lean=-.35 * lb, look=(-.6, .5 * lb),
                            reach={"l": (-.08, -.40), "r": (.08, -.40)}))
@@ -213,7 +229,10 @@ def ben_slipped(k):
 def lie_shrug(k):
     """Close on Ben: a small shrug, eyes down."""
     p = k.p
-    strong(k, 1500, 1200, A.merge(A.shrug(1) if .15 < p < .6 else idle(k, 1, "neutral"), emo="neutral", look=(.2, .7)))
+    s_ = math.sin(math.pi * seg(p, .15, .6))                           # C5: a small smooth shrug (no arm snap)
+    strong(k, 1500, 1200, A.merge(idle(k, 1, "neutral"), emo="neutral", look=(.2, .7), bob=-10 * s_,
+                                  reach={"l": (-.24 - .06 * s_, -.34 - .08 * s_), "r": (.24 + .06 * s_, -.34 - .08 * s_)},
+                                  hands={"l": "open", "r": "open"} if s_ > .3 else {}))
 
 
 def lie_easy(k):

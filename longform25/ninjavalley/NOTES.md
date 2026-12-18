@@ -173,7 +173,7 @@ moves_sheet.png (all moves). `tools_b/dbg_arms.py <move> <frames>` prints arm ge
 - [x] C4b fk audio + assemble → out/final.mp4 (16:20): 1920x1080 30 fps, 20,144 f = 11:11.5, −14.6 LUFS, peak −1.3 dBFS,
   0 silences / freezes / black; contact sheet checked. Beds: garden_gate (+closed/night) and mountain_top got a breeze
   layer (wind alone dipped silent 3×); final audio −0.4 dB remux (AAC peak was −0.9).
-- [ ] C5 open MED/LOW strip notes (list in Run 3b) — next pass (then re-render, qa, re-assemble)
+- [x] C5 open MED/LOW strip notes fixed (Run 5 below) — re-render, qa, audio, assemble
 - Run 3c: c07_n17 split into a LIVE TV beat (lanterns_back_tv) + the wide square; ben_pulled leans back −.26;
   normal_hands palms up in front of his chest; Rosie square to camera while holding Ben's hand (ARM_DIR);
   carry_rosie gait-matched walk 980→1260 and hana_in_gate Ben 1230 / Rosie 1010 (continuity); cereal_drop ELBOW waived
@@ -229,3 +229,37 @@ moves_sheet.png (all moves). `tools_b/dbg_arms.py <move> <frames>` prints arm ge
   nearer the seam), alone=True (Ben only), power (0 = the leaf doesn't move: "too heavy"); feet steps are now
   relative to the start (no backward first step). nv_sets garden_gate option closed=True (sets.py stages
   "garden_gate:night+closed" / "garden_gate+closed"): shut plank door, no pink light/petals — used from c07_n16_03 on.
+- Run 5 (C5, 2026-12-18 evening) — every Run 3b OPEN note fixed:
+  c04: n1 gate shut at the cut, creaks open (`gate_leaf`), Ben fades in out of the pink light; n4 camera 1.3/755
+  (feet in); n6 dodgeball move ×1.6 + every thrower holds the next ball; n7_02 sidestep lane +170 px in front of the
+  locker door; n7b Ben stops at 1290 (no overlap with the girls); n10_01 phone y190/h960 (whole phone in frame, also
+  `trending`), REC pill + bystander hand/thumb.
+  c05: n1 real heavy bag at Leo's fist, swings on hits; n2 Leo's parents are one-off `LEO_DAD` (bald, dark grey, 1.84 m)
+  / `LEO_MOM` (long hair, tan, 1.58 m) via new `nv_kit.blinker`; n4 Leo one slow bow, Ben two quick bows in the same
+  window (sin² over p .1–.6); n7 smooth small shrug (no arm snap).
+  c06: n1 phone in frame; n2_02 depth scale (horizon ~868) so Ben fits the 192 px gate at its sill, fades into the light;
+  n5 Ben passes BEHIND Omar (lane −75 px, scale −.08 near Omar); n6_02 Omar side-walks toward the house (back-view walk
+  barely travelled); n7 piping bag cone + pink icing dots; n9 full ladder (rails+rungs), rung-by-rung climb, free hand on
+  the rail; n9_03 cy 890, n10_01 cy 920 z1.85 (heads in).
+  c07: n1 the four leads nearer/bigger (×1.14, F+95) in a warm light pool; n2_02 gate glow .85 + petals; n4_02 lean −.42,
+  feet planted; n5_01 22 debris ×2.3; n6_01 TV Rosie flails/wobbles; n7_02 feet close z3.4; n8_02/03 cart + grandpa in
+  frame from the cut, grandpa slides low, tipping back, then is pulled up; n14_02 hands raised in front of him;
+  n15_02 Omar arrives at 1120 and joins them (back view); o1 Omar crouches and pushes the leaf LOW (heads apart,
+  no hand on Ben's back); n16_03 kids beside the gate (960/1150/1760); n17 TV beat already done in Run 3c.
+  c08: n3_02 Leo at 1520 in frame, cast + blue sling on the near arm; n4_01 cast slides off and drops (no float);
+  n7_02 flakes close z3.4 cy1130; n8 petal 24 px + glow.
+  HAIR CONTINUITY: ben_body `_mane_front` — with mane ≥ .12 two wavy locks per side fall forward over the shoulders
+  (front views read as short hair before: the fall hid behind the stage-5 shoulders). Checked: c04_n1 (hook) long
+  hair + beard → haircut c04_n3 → short/clean from c04_n4; c06_n4 grows (mountain .2/.25 → push-ups .25→.4 / .3→.45,
+  was mane 0) → warrior/warrior_home .55 in every view until c07_b2 → years_pour → normal.
+
+  C5 pipeline (2026-12-18): fk render 75 shots / 7,068 f (303 s, 2 workers) → fk qa --changed: 5 real hits fixed
+  (c04_n1 Ben POP → drawn at alpha 0 from frame 0; grandpa RUBBER_ARM/FACE_COVER → flail arms lower; o1 Omar
+  RUBBER_ARM → stands closer to the leaf) + 3 re-renders → 0 hits. WAIVED in motionqa_cfg (reasons there): POP bows /
+  festival_wide (baked crowd recorded on one frame), BUBBLE_FLIP sash_tie (pinned left, clamp at the edge, image steady),
+  LOOKALIKE festival_wide (far crowd figure vs Mom). Strips of all changed shots looked at full size.
+  fk audio (voice −20.5 / bed −41.5 / foley −44.3) → fk assemble → audio −0.6 dB remux (AAC peak was −0.9):
+  out/final.mp4 1920x1080 30 fps 20,144 f = 11:11.5, −14.8 LUFS, peak −1.7 dBFS, 0 black / freeze / silence.
+  STILL OPEN (low, cosmetic): c06_n7 icing dots land on the plate rim in front of the cake, not on its top;
+  c07_n14_02 hands go forward toward the gate more than up "to look at"; c06_n4_02 push-up: hair fall sticks up
+  behind the head (reads as hair in the wind); c04_n6 still 2–3 balls in the air at once (+5 held = reads as many).

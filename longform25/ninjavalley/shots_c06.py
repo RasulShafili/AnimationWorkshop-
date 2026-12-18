@@ -38,9 +38,9 @@ CUTS = [
                 B(RF, 1200, 760, 2.3, "ben_cant_remember", "close")], [("he can't", .55)]),
     ("c06_n9", [B(RF, 1650, 900, 1.25, "ladder_climb", "full"),
                 B(K, 1200, 675, 1.0, "bracelet_gone", "close"),
-                B(MT, 1150, 960, 2.4, "bracelet_snaps", "close")], [("she looks", .3), ("it snapped", .72)]),
+                B(MT, 1150, 890, 2.4, "bracelet_snaps", "close")], [("she looks", .3), ("it snapped", .72)]),
     ("c06_r1", [B(RF, 1350, 760, 2.2, "rosie_somebody_else", "close", True)], None),
-    ("c06_n10", [B(RF, 1400, 980, 2.0, "cake_left", "medium"),
+    ("c06_n10", [B(RF, 1400, 920, 1.85, "cake_left", "medium"),
                  B(RF, 1400, 1020, 2.8, "cake_frozen", "close")], [("by morning", .45)]),
 ]
 
@@ -63,7 +63,7 @@ def comments_flood(k):
     """Insert: his phone — comments pouring in, hearts and red flags; the counter rolls past one million."""
     c, p, t = k.c, k.p, k.t
     gradient(c, 0, 0, 2400, 1350, "232838", "151824")
-    x, y, w, h = 860, 120, 680, 1110
+    x, y, w, h = 860, 190, 680, 990                    # C5: whole phone in frame (counter was cut)
     box(c, x - 26, y - 26, w + 52, h + 52, "1e2028", 64)
     box(c, x, y, w, h, "f4f6fa", 30)
     box(c, x, y, w, 130, "1d2a4a", 30)
@@ -121,12 +121,19 @@ def gate_second_night(k):
     import shots_c01 as C01
     c, p = k.c, k.p
     C01.gate_glow(c, k.t, 1.3)
-    sc = .72
-    h = hb("strong") * sc
-    x, w_ = KT.walk_to(k, h, 1472, 1, .55)
-    y = 990 + 80 * I.clamp((1472 - x) / 300)
+    # C5: depth scale (horizon ~868) so he fits the 192 px gate when his feet reach its sill; fades into the light
+    x, w_ = KT.walk_to(k, hb("strong") * .58, 1472, 1, .55, t_stop=k.dur * .8)
+    q = I.clamp((x - 1180) / (1472 - 1180))
+    y = lerp(1075, 964, q)
+    sc = .82 * (y - 868) / (1075 - 868)
+    a = 1 - seg(p, .8, .97)
+    if a < 1:
+        c.push_group()
     ben(k, "strong", x, y, A.merge(walking(k, 1, .55, "neutral") if w_ else idle(k, 1, "neutral"), face=0.),
-        sc + .1 * I.clamp((1472 - x) / 300), view="back")
+        sc, view="back")
+    if a < 1:
+        c.pop_group_to_source(); c.paint_with_alpha(a)
+        halo(c, 1472, 880, 160, 170, "ffd6e8", .6 * math.sin(math.pi * seg(p, .75, 1)))
 
 
 def hana_ignores(k):
@@ -161,7 +168,7 @@ def training_alone(k):
     KT.parallax(k)
     # on the plateau in front of the summit edge (at 1140 he sat on the horizon line against the clouds = floating)
     m = MV.training_pushup((k.u * 1.2) % 2.0, 880, 1270, hb("y1000") * 1.04, d=1, stage=5)
-    KT.play_move(k, m, drop_under=True, pose_add={"beard": .12 + .1 * p, "mane": 0.})
+    KT.play_move(k, m, drop_under=True, pose_add={"beard": .25 + .15 * p, "mane": .3 + .15 * p})   # C5: keeps growing
 
 
 def nobody_name(k):
@@ -204,7 +211,9 @@ def walks_past(k):
     C01.gate_glow(c, k.t, .5 * (1 - p))
     h = hb("warrior") * .95
     x, w_ = KT.walk_to(k, h, BSTOP, -1, .6)
-    ben(k, "warrior", x, GF - 20, A.merge(walking(k, -1, .6, "neutral") if w_ else idle(k, -1, "neutral"), look=(-.6, 0)), .95)
+    dp = math.exp(-((x - OX) / 230) ** 2)                 # C5: passes BEHIND Omar on a farther lane (no overlap)
+    ben(k, "warrior", x, GF - 20 - 75 * dp, A.merge(walking(k, -1, .6, "neutral") if w_ else idle(k, -1, "neutral"),
+                                                    look=(-.6, 0)), .95 - .08 * dp)
     rig = act(k, "OMAR", OX, GF, A.merge(idle(k, 1, "happy" if p < .5 else "shock"), look=(.6, -.2) if p < .5 else (-.6, -.1),
                                          reach={"l": (.10, -.55), "r": (.30, -.55)}))
     cups(c, rig, k.t)
@@ -245,9 +254,9 @@ def omar_walks_home(k):
         box(c, x - 22, GF - 56, 44, 56, "f3e3c4", 8); box(c, x - 22, GF - 42, 44, 16, "8a5a34", 3)
         u = (t * .6 + j * .4) % 1
         halo(c, x + 8 * math.sin(u * 6), GF - 80 - 50 * u, 12, 16, "ffffff", .5 * (1 - u))
-    h = H("OMAR") * .9
-    x = KT.walk_from(k, h, OX - 200, -1, .5)
-    act(k, "OMAR", x, GF + 10, A.merge(walking(k, -1, .5, "sad"), face=0.), .9, view="back")
+    h = H("OMAR") * .9                                    # C5: side walk toward home (back view barely travelled)
+    x = KT.walk_from(k, h, OX - 200, -1, .8)
+    act(k, "OMAR", x, GF + 10, A.merge(walking(k, -1, .8, "sad"), look=(-.7, .3)), .9)
 
 
 # ------------------------------------------------------------------ c06_n7 Rosie's birthday
@@ -259,7 +268,15 @@ def rosie_bakes(k):
     rig = act(k, "ROSIE", 960, F, A.merge(idle(k, 1, "happy"), motion_yaw=.45, look=(.6, .6),
                                            reach={"r": (.44 + .03 * math.sin(k.t * 5), -.55), "l": (.30, -.50)}))
     hx, hy = rig["hands"]["r"]
-    poly(c, ((hx - 10, hy - 30), (hx + 30, hy - 30), (hx + 46, hy + 26), (hx + 30, hy + 30)), "ffffff")
+    tx, ty = hx + 44, hy + 46                             # C5: a real piping bag (cone, tip down) + pink icing dots
+    poly(c, ((hx - 26, hy - 26), (hx + 22, hy - 40), (tx, ty)), "f4f4f8")
+    line(c, ((hx - 26, hy - 26), (hx + 22, hy - 40)), "f7a6c4", 8)
+    oval(c, tx, ty, 6, 6, "f7a6c4")
+    n = int(14 * seg(k.p, .05, .95))
+    for j in range(n):
+        oval(c, tx - 16 * (n - j), ty + 10, 8, 6, "f78fb8")
+    if int(k.t * 6) % 2:
+        oval(c, tx, ty + 7, 5, 5, "f78fb8")
     oval(c, 1000, 800, 12, 8, "ffffff"); oval(c, 960, 760, 8, 6, "ffffff")   # flour dots on her sleeve
 
 
@@ -299,17 +316,23 @@ def ladder_climb(k):
     """Rosie climbs up the ladder at the eave with a plate of cake in one hand."""
     c, p = k.c, k.p
     ben(k, "warrior_home", 1150, RFF, A.merge(MV.guard(1, 1., 5), emo="neutral", look=(.4, -.2)))
-    q = ease(seg(p, 0, .8))
+    # C5: a whole ladder (rails + rungs) and a rung-by-rung climb: rise per step, free hand grips the rail above
+    for j in range(2):                                     # wide ladder, rails stick up above the eave
+        line(c, ((1975 + j * 210, 1420), (1975 + j * 210, 1040)), "8a5a34", 14)
+    for yy in range(1070, 1420, 48):
+        line(c, ((1975, yy), (2185, yy)), "7a4e2c", 10)
     hr = H("ROSIE")
+    steps = 6
+    qq = seg(p, 0, .8) * steps
+    q = (min(int(qq), steps) + (ease(qq - int(qq)) if qq < steps else 0)) / steps
     ry = 1250 + 300 * (1 - q)
+    st = (qq - int(qq)) if qq < steps else 1.
     rig = act(k, "ROSIE", 2080, ry, A.merge(idle(k, -1, "sad"), motion_yaw=-.3, look=(-.8, -.1),
-                                            reach={"l": (-.30, -.62), "r": (.10, -.80 + .05 * math.sin(k.t * 6))},
-                                            _mq_air=q < 1), )
+                                            reach={"l": (-.30, -.62), "r": A.to_reach(2080, ry, hr, (2185, ry - .80 * hr + 40 * st))},
+                                            hands={"r": "fist"}, _mq_air=q < 1), )
     hx, hy = rig["hands"]["l"]
     oval(c, hx - 10, hy + 4, 50, 10, "f3f0ea")
     box(c, hx - 34, hy - 36, 50, 36, "f6e3c4", 6); box(c, hx - 34, hy - 40, 50, 12, "f7a6c4", 5)
-    for j in range(2):                                     # ladder rails above the eave
-        line(c, ((2030 + j * 100, 1250), (2030 + j * 100, 1090)), "8a5a34", 10)
 
 
 def bracelet_gone(k):

@@ -719,6 +719,35 @@ def _mane_locks(c, hx, hy, R, L, t):
         _stroke(c, [(x0, hy + R * .2), (xm, ym), (x1, hy + Li * .9)], mix(HAIR, WHITE, .25), LW * .5, .5)
 
 
+def _mane_front(c, hx, hy, R, L, t, f=0.):
+    """front view of long hair (C5 2026-12-18): besides the fall behind the head, two wavy locks on each side come
+    forward over the shoulders onto the chest, outside the beard — so the long hair reads in front views too
+    (the fall alone hid behind the stage-5 shoulders and read as short hair)."""
+    if L < .12: return
+    q = min(1., (L - .12) / .3)
+    bx = hx - f * R * .25
+    for side in (-1, 1):
+        for j in range(2):
+            Li = L * (.62 + .10 * j) * (.55 + .45 * q)
+            x0 = bx + side * R * (.80 + .14 * j)
+            x1 = bx + side * R * (.98 + .26 * j) + .012 * math.sin(t * 1.2 + j + side)
+            w = R * (.22 - .04 * j)
+            ym = hy + Li * .5
+            xm = (x0 + x1) / 2 + side * R * .08 * math.sin(j * 2.1 + t * 1.0)
+            c.new_path()
+            c.move_to(x0 - w, hy - R * .1)
+            c.curve_to(x0 - w * 1.1, ym - Li * .2, xm - w, ym, xm - w * .8, ym + Li * .12)
+            c.curve_to(xm - w * .6, hy + Li * .8, x1 - w * .2, hy + Li * .92, x1, hy + Li)
+            c.curve_to(x1 + w * .2, hy + Li * .92, xm + w * .6, hy + Li * .8, xm + w * .8, ym + Li * .12)
+            c.curve_to(xm + w, ym, x0 + w * 1.1, ym - Li * .2, x0 + w, hy - R * .1)
+            c.close_path()
+            g = cairo.LinearGradient(x0 - w, 0, x0 + w, 0)
+            g.add_color_stop_rgb(0, *dark(HAIR, .38)); g.add_color_stop_rgb(.45, *mix(HAIR, WHITE, .08))
+            g.add_color_stop_rgb(1, *dark(HAIR, .32))
+            c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(HAIR, .60)); c.set_line_width(LW * .7); c.stroke()
+            _stroke(c, [(x0, hy + R * .3), (xm, ym), (x1, hy + Li * .88)], mix(HAIR, WHITE, .22), LW * .5, .45)
+
+
 def _mane_fall(c, hx, hy, R, L, t, f=0.):
     """long hair behind the head (pose key mane = length below the head centre, H units): one dark-brown fall,
     widest at the shoulders, wavy ends, swaying a little"""
@@ -927,6 +956,8 @@ def draw_ben(c, x, y, Hs, p=None, stage=1, outfit="hoodie", t=0., view="front"):
         g = cairo.LinearGradient(hx - st["nw"], 0, hx + st["nw"], 0)
         g.add_color_stop_rgb(0, *mix(HEAD, WHITE, .08)); g.add_color_stop_rgb(1, *dark(HEAD, .35))
         c.set_source(g); c.fill()
+    if not back:
+        _mane_front(c, hx, hy, R, p.get("mane", 0.), t, fh)
     I.glossy_ball(c, hx, hy, R, HEAD)
     if not back:
         pf = dict(p); pf["face"] = fh

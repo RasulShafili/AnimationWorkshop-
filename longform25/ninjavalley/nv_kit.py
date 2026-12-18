@@ -111,6 +111,13 @@ def extra(k, i, x, floor, pose, scale=1., h_m=1.72):
     return rig
 
 
+def blinker(k, ch, x, floor, pose, h_m=1.72, scale=1.):
+    """A one-off named character (I.Ch) with blinking, like extra()."""
+    p = dict(pose)
+    p["blink"] = max(p.get("blink", 0), E.blink_track(k.t, int(x) % 11))
+    return I.draw_char(k.c, ch, x, floor, CA.M(h_m) * scale, p, k.t)
+
+
 # ------------------------------------------------------------------ Ben's look by story point
 BEN = {   # name: (stage, outfit, beard, mane)
     "hook": (5, "robe", .55, .55),        # c01 / c04 morning: year 1000, robe, knee-long beard

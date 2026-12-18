@@ -21,7 +21,7 @@ CUTS = [
     ("c04_n2", [B(K, 1250, 740, 1.15, "beard_breakfast", "full")], None),
     ("c04_n3", [B(G, 1050, 860, 1.6, "haircut_backyard", "medium"),
                 B(G, 1350, 1000, 1.9, "dog_in_bag", "medium")], [("the neighbour's", .55)]),
-    ("c04_n4", [B(MS, 1100, 740, 1.5, "at_first", "full")], None),
+    ("c04_n4", [B(MS, 1100, 755, 1.3, "at_first", "full")], None),
     ("c04_n5", [B(K, 1300, 740, 1.8, "jar_easy", "medium"),
                 B(TR, 1200, 900, 1.0, "sprint_win", "wide")], [("he wins", .38)]),
     ("c04_n6", [B(GY, 1150, 760, 1.25, "dodgeball_catch", "full"),
@@ -54,13 +54,40 @@ def garden_morning(k):
     petals swirl out behind him."""
     c, p = k.c, k.p
     import shots_c01 as C01
-    C01.gate_glow(c, k.t, .6 * (1 - seg(p, .5, 1)))
+    opn = ease(seg(p, .06, .22))                              # C5: the gate is shut at the start, creaks open
+    C01.gate_glow(c, k.t, .6 * opn * (1 - seg(p, .5, 1)))
     sc = .70
-    x = KT.walk_from(k, hb("hook") * sc * 1.05, 1472, -1, .55, t0=k.dur * .15)
+    t0 = k.dur * .24
+    x = KT.walk_from(k, hb("hook") * sc * 1.05, 1472, -1, .55, t0=t0)
     y = 990 + 120 * I.clamp((1472 - x) / 400)
     sc = .70 + .2 * I.clamp((1472 - x) / 400)
-    pose = walking(k, -1, .55, "happy") if p > .15 else idle(k, -1, "happy")
-    ben(k, "hook", x, y, A.merge(pose, look=(-.6, -.2)), sc)
+    pose = walking(k, -1, .55, "happy") if k.u > t0 else idle(k, -1, "happy")
+    fade = seg(p, .14, .26)                                    # he steps out of the pink light
+    if fade < 1:
+        c.push_group()
+    if True:                                               # drawn from frame 0 (alpha 0): QA sees no POP
+        ben(k, "hook", x, y, A.merge(pose, look=(-.6, -.2)), sc)
+    if fade < 1:
+        c.pop_group_to_source(); c.paint_with_alpha(fade)
+    gate_leaf(c, opn)
+    if 0 < opn < 1 or 0 < fade < 1:
+        halo(c, 1472, 880, 200, 190, "ffd6e8", .55 * math.sin(math.pi * seg(p, .1, .3)))
+
+
+def gate_leaf(c, q):
+    """The garden gate's plank leaf from shut (q=0) to the set's baked half-open pose (q=1, hinge left)."""
+    if q >= 1:
+        return
+    gx0, gx1, gtop, gbase = 1388, 1556, 770, 962
+    xe = lerp(gx1, gx0 + 92, q)
+    yt, yb = lerp(gtop + 2, gtop + 30, q), lerp(gbase, gbase - 8, q)
+    poly(c, ((gx0, gtop + 2 + 6 * q), (xe, yt), (xe, yb), (gx0, gbase)), "8a6a55")
+    for j in range(1, 4):
+        xx = lerp(gx0, xe, j / 4)
+        line(c, ((xx, lerp(gtop + 2, yt, j / 4) + 3), (xx, lerp(gbase, yb, j / 4) - 3)), "5e4a40", 2)
+    line(c, ((gx0 + 4, gtop + 50), (xe - 4, yt + 48)), "5e4a40", 7)
+    line(c, ((gx0 + 4, gbase - 40), (xe - 4, yb - 40)), "5e4a40", 7)
+    line(c, ((gx0 + 2, gtop + 4), (xe, yt + 2)), "f4f7ff", 4)
 
 
 def ben_breath(k):
@@ -191,12 +218,14 @@ def sprint_win(k):
 def dodgeball_catch(k):
     sc = 1.0
     h = hb("strong") * sc
-    m = MV.dodgeball_catch(k.u % 1.95, 1000, F, h, d=1, stage=5, outfit="hoodie")
+    m = MV.dodgeball_catch((k.u * 1.6) % 1.95, 1000, F, h, d=1, stage=5, outfit="hoodie")
     KT.play_move(k, m)
     for j in range(5):                                      # the other team, throwing
         x = 1850 + j * 110
-        KT.extra(k, j, x, F - 30 + (j % 2) * 20, A.merge(idle(k, -1, "angry"), motion_yaw=-.4,
-                                                         reach={"l": (-.30, -.75 + .2 * math.sin(k.t * 5 + j))}), .92)
+        rig = KT.extra(k, j, x, F - 30 + (j % 2) * 20, A.merge(idle(k, -1, "angry"), motion_yaw=-.4,
+                                                               reach={"l": (-.30, -.75 + .2 * math.sin(k.t * 8 + j))}), .92)
+        hx, hy = rig["hands"]["l"]                          # C5: every thrower has the next ball ready (twenty)
+        oval(k.c, hx - 10, hy - 16, 26, 26, ("e34a4a", "f28a3a", "6a5acd", "3aa0e3", "e3c23a")[j])
 
 
 def dodgeball_handback(k):
@@ -242,8 +271,8 @@ def no_locker(k):
     C02.locker_door(c, k, 0)
     h = hb("strong") * .94
     x = KT.walk_from(k, h, 1100, 1, .8)
-    dodge = math.exp(-((x - C02.DOOR_X) / 160) ** 2)
-    strong(k, x, C02.BACK + 60 * dodge, A.merge(walking(k, 1, .8, "confident"), look=(.6, -.2)), .94 + .04 * dodge)
+    dodge = math.exp(-((x - C02.DOOR_X - 40) / 230) ** 2)      # C5: steps well in front of the door's edge
+    strong(k, x, C02.BACK + 170 * dodge, A.merge(walking(k, 1, .8, "confident"), look=(.6, -.2)), .94 + .12 * dodge)
 
 
 GIRLS = ((2, 1640), (5, 1790), (3, 1940))
@@ -259,8 +288,9 @@ def girls_wave(k):
                        elbow={"l": -1})
         KT.extra(k, i, x, F - 40, pose, .93, h_m=1.62)
     h = hb("strong") * .97
-    x = KT.walk_from(k, h, 900, 1, .6)
-    strong(k, x, F, A.merge(walking(k, 1, .6, "blush"), face_yaw=.5, reach={"r": (.28, -.88)}, elbow={"r": 1}), .97)
+    x, w_ = KT.walk_to(k, h, 1290, 1, .6, t_stop=k.dur * .78)   # C5: stops short of the girls (no overlap)
+    strong(k, x, F, A.merge(walking(k, 1, .6, "blush") if w_ else idle(k, 1, "blush"), face_yaw=.5,
+                            reach={"r": (.28, -.88 + .04 * math.sin(k.t * 8))}, elbow={"r": 1}), .97)
 
 
 def maya_jealous(k):
@@ -349,7 +379,7 @@ def catch_person(k):
 
 
 # ------------------------------------------------------------------ c04_n10 viral
-def phone_frame(c, x=860, y=120, w=680, h=1110):
+def phone_frame(c, x=860, y=190, w=680, h=960):
     box(c, x - 26, y - 26, w + 52, h + 52, "1e2028", 64)
     return x, y, w, h
 
@@ -369,9 +399,16 @@ def phone_film(k):
             e["ch"] = CLEANER
     KT.play_move(k, m)
     c.restore()
-    if int(t * 2) % 2:
-        oval(c, x + 60, y + 60, 14, 14, "e0283c")
-    label(c, "REC", x + 120, y + 72, 34, "ffffff")
+    box(c, x + 30, y + 34, 150, 56, "1d1f26", 28)                  # C5: REC pill readable on the bright street
+    if int(t * 2) % 2 == 0:
+        oval(c, x + 62, y + 62, 14, 14, "ff2a40")
+    label(c, "REC", x + 125, y + 74, 32, "ffffff")
+    hx, hy = x + w + 8, y + h - 230                                 # the bystander's hand holding the phone
+    poly(c, ((hx + 40, hy + 40), (hx + 330, hy + 200), (hx + 330, hy + 420), (hx + 10, hy + 220)), "7a8494")
+    oval(c, hx + 22, hy + 110, 62, 120, "15161b")
+    for j in range(3):
+        oval(c, hx - 18, hy + 40 + j * 62, 34, 26, "15161b")
+    oval(c, x + w - 70, y + h + 16, 80, 28, "15161b")               # thumb on the bottom bezel
 
 
 def views_counter(k):

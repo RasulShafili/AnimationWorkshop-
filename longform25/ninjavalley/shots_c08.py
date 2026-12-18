@@ -20,7 +20,7 @@ CUTS = [
     ("c08_n2", [B(TR, 1200, 900, 1.0, "egg_race_again", "wide"),
                 B(TR, 1700, 860, 1.6, "egg_wins_again", "full")], [("the egg", .55)]),
     ("c08_n3", [B(K, 1200, 675, 1.0, "truth_tv", "close"),
-                B(LD, 1100, 760, 1.2, "mop_dojo", "full")], [("every saturday", .45)]),
+                B(LD, 1200, 760, 1.2, "mop_dojo", "full")], [("every saturday", .45)]),
     ("c08_n4", [B(K, 1200, 675, 1.0, "wrist_heals", "close"),
                 B(TV, 1200, 700, 1.0, "leo_champion", "wide"),
                 B(LD, 1200, 760, 1.25, "slow_karate", "full")], [("in spring", .22), ("then he", .58)]),
@@ -29,7 +29,7 @@ CUTS = [
     ("c08_n6", [B(K, 1250, 760, 1.6, "new_bracelet", "medium"),
                 B(K, 1200, 675, 1.0, "beads_rh", "close")], [("two beads", .42)]),
     ("c08_n7", [B(K, 1190, 760, 1.25, "cereal_drop_again", "full"),
-                B(K, 1150, 930, 2.0, "flakes_floor", "close")], [("every single", .62)]),
+                B(K, 1150, 1130, 3.4, "flakes_floor", "close")], [("every single", .62)]),
     ("c08_b1", [B(K, 1250, 820, 1.7, "morning_rosie", "medium", True)], None),
     ("c08_r1", [B(K, 1050, 760, 2.1, "morning_ben", "close", True)], None),
     ("c08_n8", [B(GDC, 1300, 760, 1.0, "the_question", "wide")], None),
@@ -121,9 +121,13 @@ def mop_dojo(k):
                                       "l": A.to_reach(bx, F, h, (bx + .14 * h + 20 * s, F - .72 * h))}))
     mop(c, rig["hands"]["l"], rig["hands"]["r"], fx, F)
     import shots_c05 as C05
-    r = C05.leo(k, 1600, F, A.merge(idle(k, -1, "smile"), look=(-.6, .6), reach={"r": (-.10, -.62)}))
-    hx, hy = k.rigs["LEO"]["hands"]["r"]
-    box(c, hx - 22, hy - 34, 44, 60, "f5f2ea", 10)                 # the white cast
+    # C5: Leo inside the frame; the cast arm held in front of his chest in a sling (was hidden + cut at the edge)
+    r = C05.leo(k, 1520, F, A.merge(idle(k, -1, "smile"), look=(-.6, .6), reach={"l": (-.16, -.60)}))
+    hx, hy = k.rigs["LEO"]["hands"]["l"]
+    hd = k.rigs["LEO"]["head"]
+    line(c, ((hd[0] + hd[2] * .5, hd[1] + hd[2] * 1.1), (hx + 30, hy + 10)), "4a6fa5", 14)    # sling strap
+    box(c, hx - 10, hy - 30, 90, 56, "fbfaf6", 20)                 # the white cast on the forearm
+    line(c, ((hx + 10, hy - 28), (hx + 10, hy + 24)), "d9d4c8", 3)
 
 
 # ------------------------------------------------------------------ c08_n4 Leo
@@ -139,7 +143,9 @@ def wrist_heals(k):
     c.save(); c.translate(160, 0); c.rotate(rot)
     oval(c, 0, 0, 160, 150, "2b1e18"); oval(c, -40, -60, 40, 26, "4a3a30")
     c.restore()
-    box(c, -400 + 900 * off, -140 - 300 * off, 560, 280, "fbfaf6", 60)   # the cast sliding away
+    if off < 1:                                                    # C5: slides off over the hand, then drops away
+        fall = seg(p, .3, .5)
+        box(c, -400 + 700 * off, -140 + 900 * fall * fall, 560, 280, "fbfaf6", 60)
     c.restore()
 
 
@@ -304,12 +310,12 @@ def morning_ben(k):
 def the_question(k):
     """Snowy morning garden, the old gate shut. Pull out slowly… and one single pink petal drifts out under it."""
     c, t, p = k.c, k.t, k.p
-    q = seg(p, .45, 1)
+    q = seg(p, .35, 1)                                             # C5: bigger petal + glow (read as a dot)
     if q > 0:
         x = 1480 - 260 * q + 30 * math.sin(t * 2)
         y = 960 - 60 * math.sin(q * math.pi) + 120 * q
-        KT._petal(c, x, y, 11, t * 2, KT.PETAL_COLS[0], 1.)
-        halo(c, x, y, 26, 26, "ff9ccc", .4)
+        halo(c, x, y, 70, 70, "ff9ccc", .55)
+        KT._petal(c, x, y, 24, t * 2, KT.PETAL_COLS[0], 1.)
 
 
 ACT = dict(gate_check=gate_check, gate_dark=gate_dark, egg_race_again=egg_race_again, egg_wins_again=egg_wins_again,
