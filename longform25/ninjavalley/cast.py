@@ -38,7 +38,7 @@ CAST = {                               # hair: None, "curly", "cap", "bun", "bun
     "HANA": I.Ch("HANA", "7e6272", pants="54474f", shoes="d9b56c", hair="bun", hair_col="bdb9c2"),
     "ANCHOR": I.Ch("ANCHOR", "6a3d5c", hair="long", hair_col="2b1e18", head="3a2a24"),
 }
-HEIGHT = {"BEN": M(1.76), "ROSIE": M(1.58), "OMAR": M(1.79), "MAYA": M(1.66), "MOM": M(1.68), "LEO": M(1.74),
+HEIGHT = {"BEN": M(1.76), "ROSIE": M(1.58), "OMAR": M(1.79), "MAYA": M(1.66), "MOM": M(1.80), "LEO": M(1.74),
           "HANA": M(1.30), "ANCHOR": M(1.75)}
 BEN_ROBE = I.Ch("BEN", "f6c6d6", hair="curly", hair_col="583727")   # what motionqa sees when Ben wears the robe
 

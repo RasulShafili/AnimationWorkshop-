@@ -702,3 +702,4 @@ $FK $F frames 540 2780 --to /tmp/x [--png]            # single frames for spot c
   lines.py "Cast:", thumb scenes ← chapter comments HOOK / middle / CLIMAX) and listed as `DRAFT` — rewrite those,
   especially thumbnail top text (≤ 4 words that ANSWER the title) and facts. Checks: title ≤ 60, ≤ 5 hashtags,
   non-Latin characters. Existing package files are never overwritten without `--force`.
+- 2026-12-18: motionqa workers default 4 → 2 (each worker ~1 GB; 4 workers + render filled the 7 GB RAM and Claude Code killed the night chain).

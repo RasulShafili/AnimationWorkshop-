@@ -111,12 +111,30 @@ Known limits: `dojo_hut` floor is in the `far` layer, so stand `window` (1640,11
 - Accepted 1-frame motionqa hits: catch_person f34 (faller's arm passing the chest at the catch, lying body; the
   ELBOW rule is for standing turned views) and block_and_fall f31 (Leo mid-fall, ifnlib arm).
 
+- Helper B strip-QA fixes (07:30–08:10, subagent strip review + own zooms):
+  - training_pushup: plank raised (shoulder .345→.255 h; .27 put the big head on the board), new ben_body pose key
+    `torso_k` (.45 = true-profile narrow torso — the 3/4-wide near shoulder sat .19 h above the plank and its hand
+    never reached the floor), elbows tucked back toward the feet (forward = ELBOW hit).
+  - wall_run REWRITTEN: sprint → .24 s jump-turn (rotates 90° about the hip) → the same run gait in a frame rotated
+    -d·90° (wall = floor, body perpendicular to the wall, head away — ninja wall-walk). The upright version read as
+    floating. New signature wall_run(..., wall_dx=1.5, speed=1.4, jump=.24); feet world-locked on x = wall_x.
+  - water_run: speed 2.1, gait arm keys la/ra amplified (swing ×1.9, forearm ×1.65), bigger splash + crown sheet.
+  - falls_in_pond: rotation pivot drops with him (fixed pivot slid the body sideways away from the splash); splash,
+    pop-up and rings at land_x = x − d·.50 h; windmill hands kept off the face.
+  - hair_cut: Ben near hand on the stool edge, far hand on the knee (thighs = hands-low-together); stool .21 h and
+    scissors at the back of his head mid-height so Mom's arm stays below her face.
+  - dodgeball_catch: catch → give → flick the ball back out of frame (dropped balls read as fumbling); guard higher.
+  - catch_person: Ben's near arm redrawn over the faller (BB._arm in world coords + bracelet) — it wraps around her;
+    faller's hands rest on her tummy, arms come down via the sides.
+  - gate_push: Ben's palms wider than his shoulders, below shoulder height (hands at the shoulders read as flexing).
+  - Not synced to GitHub from this helper (helper A works in the same tree; the night script / owner syncs).
+
 ### nv_moves.py — API (how shots use it)
 `m = MV.<move>(u, x, floor, h=CA.height("BEN", stage), d=±1, stage=…)` → `MV.play(c, m, rigs, t)` draws under-props,
 cast, over-props and fills rigs. `MV.DUR[name]` = clip length; t outside 0..DUR holds the end poses.
 m["air"] → motionqa AIR (set automatically as `_mq_air`); m["planted"] / m["grip"] = world points the test checks.
 Moves: fight_stance, petal_catch (st2), bamboo_jump (shoot at x+d·.5h), water_run (water line = floor), waterfall_split
-(fall at x+d·.78h), wall_run (wall at x+d·.75h; scale h down ~.55 to fit the climb), catch_person (who= faller),
+(fall at x+d·.78h), wall_run (wall at x+d·wall_dx·h, default 1.5; perpendicular wall-walk after a jump-turn; scale h ~.55 to fit the climb), catch_person (who= faller),
 dodgeball_catch, block_and_fall (Leo at x+d·.62h), lantern_run (x = first cap; caps every .62h, top .80h),
 gate_push (back view, crew=(left, right)), hair_cut (stool at x, Mom behind), falls_in_pond (stone top = floor,
 water .18h lower), training_pushup (x = toes), meditate. Props inside are simple test versions — the real sets come
@@ -129,10 +147,85 @@ moves_sheet.png (all moves). `tools_b/dbg_arms.py <move> <frames>` prints arm ge
 - [x] B1b cast.py: BEN (draw_ben) + ROSIE, OMAR, MAYA, MOM, LEO, HANA, extras
 - [x] B2 nv_moves.py (written, QA in progress): petal_catch, bamboo_jump, water_run, waterfall_split, wall_run, catch_person, dodgeball_catch,
       block_and_fall, lantern_run, gate_push, hair_cut, falls_in_pond, training_pushup, meditate
-- [ ] B2 test clips out/moves/<name>.mp4 + strips + motionqa per move
-- [ ] B2 moves_sheet.png + own look at strips
+- [x] B2 test clips out/moves/<name>.mp4 + strips + motionqa per move (all 15 × 2 facings rendered 07:26)
+- [x] B2 moves_sheet.png
+- [x] B2 visual-QA fixes (strip review 07:30, all re-rendered + sheet 08:10): training_pushup, wall_run, water_run,
+      falls_in_pond, hair_cut, dodgeball_catch, catch_person, gate_push — see "Helper B strip-QA fixes" below
+- B DONE. motionqa: all 30 clips clean except the accepted catch_person MAYA ELBOW f35-36 and block_and_fall LEO f31.
 - A1: newfilm.sh skeleton files moved in; film.toml workers = 2 (7 GB RAM), sfx_dir = ../../sfx_library/ninjavalley. cast.py / sets.py / shots.py are still the skeleton placeholders (HERO+FRIEND in a room) — to be replaced when shots are built.
 - A2 HANA voice: API key lacks voices_write, so library voices cannot be added to the account; TTS with the library voice id works directly (tested). Picked "Nana Margaret - Little Old Lady" (warm elderly, tiny-old-lady character voice) over "Seer Morganna" (too menacing for her dry jokes) and "Carol" (assistant-like). Stability .5.
 - A2 tags: narrator tags cut to one word each to stay under the 10k budget (9,697 total). ElevenLabs counter after the run: 12,385 / 32,907 used (v4 seems billed lower than 1/char).
 - A2 whisper (small.en, every line): only number spelling / homophones (Ben→been, won→one) + a short warm laugh "Heh." before c08_b1 and c08_r1 ("Morning, Rosie/Ben" — tag [warmly, smiling]); kept, fits the mirror scene. c04_n1: small.en dropped 2 phrases, base.en hears the full line → audio OK.
 - A3 real-world sets live in a new module nv_real.py (nv_sets.py is already 2.7k lines); nv_sets imports it at the end and registers the sets, so V.bake / bake_layers / MARKS / SETS cover them. Kitchen/bedroom/main_street wrap sets_kit (JUNE poster → DEC calendar, FINAL NOTICE → Rosie's drawing, windows show the snowy garden).
+
+## Night progress (helper C, 2026-12-18) — shots
+- [x] C0 sets.py (stage → nv_sets bake, options), nv_kit.py (Ctx, act, parallax layers, petals/god rays, beard/long hair), shots.py dispatcher
+- [x] C1 shots_c01.py + shots_c02.py + shots_c03.py written
+- [x] C1 render c01–c03 → fk qa --changed → fix hits (0 hits after fixes)
+- [x] C1 contact strips of every c01–c03 shot, looked at full size, fixed
+- [x] C2/C3 code: shots_c04–c06 (previous run), shots_c07 + shots_c08 written + peeked + first fixes (run 2)
+- [x] C2+C3 render c04–c08 (run 2 rendered all frames 08:36–08:45)
+- [x] C2+C3 fk qa --changed (run 3, 15:30): 124 hits → all fixed or waived with a reason (see Run 3 below)
+- [x] C2+C3 re-render fixes → qa again: 0 hits (15:55)
+- [x] C2+C3 strips c04–c08 → review (2 subagents, 84 notes) → all HIGH fixed + key MED (Run 3b below), peeked 1:1
+- [x] C2+C3 re-render round 3b → full qa (all 212 shots): 0 real hits (only the c07_n1_01 baked-crowd POP/LOOKALIKE false positives) → peeked
+- [x] C4a fk audio (15:36; voice −20.5 / bed −42 / foley −44 dBFS active RMS) — re-run only if cues change
+- [x] C4b fk audio + assemble → out/final.mp4 (16:20): 1920x1080 30 fps, 20,144 f = 11:11.5, −14.6 LUFS, peak −1.3 dBFS,
+  0 silences / freezes / black; contact sheet checked. Beds: garden_gate (+closed/night) and mountain_top got a breeze
+  layer (wind alone dipped silent 3×); final audio −0.4 dB remux (AAC peak was −0.9).
+- [ ] C5 open MED/LOW strip notes (list in Run 3b) — next pass (then re-render, qa, re-assemble)
+- Run 3c: c07_n17 split into a LIVE TV beat (lanterns_back_tv) + the wide square; ben_pulled leans back −.26;
+  normal_hands palms up in front of his chest; Rosie square to camera while holding Ben's hand (ARM_DIR);
+  carry_rosie gait-matched walk 980→1260 and hana_in_gate Ben 1230 / Rosie 1010 (continuity); cereal_drop ELBOW waived
+  (chopstick arm behind the beard, c01).
+- Run 3 (15:20–) qa fixes c04–c08: nv_kit.no_rec() (context manager: people QA must not see — phone-feed photos
+  in c04 trending, Rosie on the shed TV, Hana's brother ghost, the fading copy in the years_pour cross-fade);
+  c04 sprint runners one per lane + faster pump, handback starts where the catch ended (x 1000), garden_morning walk
+  travel ×1.05 (feet slid), ben_broom camera 1110 (Maya cut), Maya/Leo arms-crossed get sway+bob (FROZEN);
+  c05 Leo-on-mat closes re-framed (whole body in) + breathing bob; c06 ben_scrolls hands go down to his sides
+  (no reach snap), Hana shuffles 45 px not 160 (slide), rosie_somebody_else camera 1350; c07 festival extras brace
+  with lean/arm gusts instead of x-sway (slide), Ben walks a few steps in ben_alone_garden, bracing wobble in
+  garden_slides/lanterns_rush/omar_weve_met, Hana gate closes use the c03 broom hand (-.25,-.48)/-.15 (ELBOW),
+  rosie_on_post talking turns her torso to Ben (EYELINE), rosie_took_long camera 1360, hana_in_gate Ben 980/Rosie 1200
+  (carry continuity); c08 cereal_drop_again Ben grabs below his face (FACE_COVER).
+  WAIVED in motionqa_cfg (with reasons): catch_person FACE_COVER/ELBOW + block_and_fall ELBOW (1-frame, helper B),
+  HANDS_LOW for back-view walkers (lie_easy, omar_walks_home, cake_left), EDGE_CUT for OTS shots (shed_tv, hana_*),
+  SLIDE_NO_STEPS for ice slides (rosie_grabs_post, grandpa_pull), CUT_JUMP for the c07_n8 run montage.
+  False positive left: c07_n1_01 66× CROWD POP on one frame (baked crowd recorded once; frames checked, crowd steady).
+- Run 3b strip-review fixes: warrior Ben's BACK-view long hair = 7 tapered wavy locks (ben_body `_mane_locks`; the
+  single fall read as a wooden plank); c07 storm now draws the actual open gate (glowing opening, posts, lintel with
+  snow, both leaves swung out — `open_gate`; before only a white disc floated over the snow); gate_push close=True:
+  palms just outside the shoulders at shoulder height (rs .98, hg .52; crew hg .50) → arms point forward, no more
+  "hands up"; carry_rosie re-staged from behind (Rosie's face peeks over his shoulder, walking to the gate); shed close
+  (ben_doesnt_remember) got planks/tools/shelf + TV flicker on his face; lantern_hop lanterns ×2.6 (tops = stepping
+  stones); two_at_post clasp between the bodies; wind strands from the crown (not over the face); c07_b2 bubble left.
+  c08: truth_tv press wall (NEWS 7 / PINEWOOD) + Ben raised behind a waist-high lectern; real gold cup `trophy()`,
+  WORLD CHAMPION banner moved left of it; closed garden gate at night: no pink motes, no pink spill (c08 "never glows").
+  c04: cleaner = hi-vis + jeans + yellow helmet; views_counter thumbnail shows the catch (no_rec); MOM height 1.68→1.80
+  (read as a second kid next to Rosie). c05: Hana memory ghost at Ben's head height with a soft glow (no_rec),
+  Maya front row ×.68, bell referee arm = sleeve + cuff from frame right, bell off the sign. c06: push-ups on the
+  plateau (floor 1270; at 1140 he sat on the horizon line = floating), Hana eyes down in broom_feet.
+  OPEN (med/low, next pass): c04_n1 gate already open at start; c04_n4 feet cut; c04_n6 only 1–2 balls; c04_n7_02
+  walks across the locker door; c04_n7b Ben overlaps a girl; c04_n10_01 REC dot/hand; c05_n1 heavy bag; c05_n2 parents
+  look alike; c05_n4 Ben doesn't bow twice; c05_n7 shrug arm; c06_n1 comment counter cut; c06_n2_02 Ben vs gate scale;
+  c06_n4_03/n5 front view short hair in "long hair" beats; c06_n5 Ben passes through Omar; c06_n6_02 Omar walks in
+  place; c06_n7 Rosie piping; c06_n9 ladder; c06_n9_03/n10 Ben head cut; c07_n2_02 insert lacks glow; c07_n4_02 no lean;
+  c07_n5_01 debris tiny; c07_n6_01 TV Rosie static; c07_n7_02 feet close too wide; c07_n8_02/03 cart/grandpa enter late,
+  grandpa upright; c07_n14_02 hands not raised to look at; c07_n15_02/o1 Omar hand on Ben's back; c07_n16_03 gate hidden
+  by kids; c07_n17 no TV frame; c08_n3_02 Leo cut + no cast; c08_n4_01 cast floats; c08_n7_02 too wide; c08_n8 petal tiny;
+  c07_n1 festival extras in lead colours (pink/green/teal-with-bag).
+- C0 done (2026-12-18 night): sets.py, nv_kit.py, shots.py (dispatcher; placeholder for lines without beats),
+  ben_body beard/mane pose keys. C1 shots_c01–c03 written + peeked (tools_c/peek.py contact sheets) + first fixes.
+- Run 2 (08:20–): strip review c01–c03 → fixed: c02_n1 passers-by behind Ben on the far pavement (phone / coffee cup,
+  no low hands), c02_n3 jar hand-over (slides Ben→Rosie, her fingers drawn over the glass), c02_n4 Omar/Ben no longer
+  overlap (Omar 960, drawn first), c03_n2 Ben drawn after the near layer (he walks OUT of the stone gate, pillars
+  behind him), c03_h3 Hana's crate moved left (beside Ben, not on top of him), c03_n4 fall windmill arms forward
+  (ARM_DIR), c03_h3 bubble_left (BUBBLE_FLIP). nv_kit.SPEAKS_AS: ANCHOR speaks the NEWS lines (bubble + lips on TV).
+- Run 2 decisions c07/c08: festival pull goes screen-LEFT; Ben = warrior_home until c07_b2, then normal; Hana's gate
+  close-ups are full-frame painted backdrops (gate_frame_bg: open plank gate + valley picture), because the garden
+  set's gate opening is only ~190 px high at its depth (a person can't stand in it at scale); "carries her" = the
+  catch_person hold pose tracked medium (legs barely visible); years_pour = crossfade warrior→normal with petals
+  streaming into the gate. nv_moves.gate_push got close=True (leaves start swung toward us, pushed shut; palms
+  nearer the seam), alone=True (Ben only), power (0 = the leaf doesn't move: "too heavy"); feet steps are now
+  relative to the start (no backward first step). nv_sets garden_gate option closed=True (sets.py stages
+  "garden_gate:night+closed" / "garden_gate+closed"): shut plank door, no pink light/petals — used from c07_n16_03 on.

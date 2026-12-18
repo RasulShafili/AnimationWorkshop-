@@ -1,29 +1,30 @@
-"""Sets: bake(stage) → PIL image of the 2400×1350 world (floor y = sets_kit.FLOOR). Bright, clean, never empty."""
-from functools import lru_cache
+"""Sets for filmkit: stage name → nv_sets (valley + real-world sets). Stage = "<set>[:night][+opt]".
+Options per stage key in OPTS (e.g. the mountain without the hoodie on the branch). bake(stage) → PIL 2400×1350.
+layers(stage) → dict(far RGB, mid RGBA, near RGBA) for parallax (nv_kit.parallax)."""
+import nv_sets as V
 
-import cairo
-import ifnlib as I
-import sets_kit as K
-
-STAGES = {}
-
-
-def stage(name):
-    def wrap(fn):
-        STAGES[name] = fn
-        return fn
-    return wrap
+OPTS = {
+    "mountain_top+nohoodie": dict(hoodie=False),
+    "garden_gate:night+closed": dict(closed=True),
+    "garden_gate+closed": dict(closed=True),
+}
 
 
-@stage("room")
-def room(c):
-    K.room(c, "f3e3c8", "e9cfa8")
-    K.window(c, 1500, 260, 420, 360, "day")
-    K.door(c, 420)
+def split(stage):
+    base = stage.split("+")[0]
+    name, _, tod = base.partition(":")
+    return name, tod or "day", OPTS.get(stage, {})
 
 
-@lru_cache(maxsize=40)
-def bake(name):
-    surface = I.surf(K.W, K.H)
-    STAGES[name](cairo.Context(surface))
-    return I.to_pil(surface).convert("RGB")
+def bake(stage):
+    name, tod, o = split(stage)
+    return V.bake(name, tod, **o)
+
+
+def layers(stage):
+    name, tod, o = split(stage)
+    return V.bake_layers(name, tod, **o)
+
+
+def marks(stage):
+    return V.MARKS[split(stage)[0]]

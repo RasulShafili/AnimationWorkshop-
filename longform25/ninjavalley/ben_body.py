@@ -686,6 +686,103 @@ def _contact_shadow(c, stage):
     g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .24, 0, math.tau); c.fill(); c.restore()
 
 
+
+def _mane(c, hx, hy, R, L, t, f=0., back=False):
+    if back and L > .2:
+        return _mane_locks(c, hx, hy, R, L, t)
+    return _mane_fall(c, hx, hy, R, L, t, f)
+
+
+def _mane_locks(c, hx, hy, R, L, t):
+    """back view of very long hair: 7 separate wavy locks that taper to points at different lengths, with gaps
+    and highlights (one flat fall read as a wooden plank on the back — strip QA 2026-12-18)"""
+    n = 7
+    for i in range(n):
+        k = (i - (n - 1) / 2) / ((n - 1) / 2)              # -1 … 1
+        Li = L * (.80 + .20 * math.cos(k * 1.7) - .06 * (i % 2))
+        x0 = hx + k * R * .78
+        x1 = hx + k * R * (1.05 - .3 * abs(k)) + .02 * math.sin(t * 1.3 + i * .7)
+        w = R * (.30 - .04 * abs(k))
+        ym = hy + Li * .5
+        xm = (x0 + x1) / 2 + R * .10 * math.sin(i * 1.9 + t * 1.1)
+        c.new_path()
+        c.move_to(x0 - w, hy - R * .2)
+        c.curve_to(x0 - w * 1.1, ym - Li * .2, xm - w, ym, xm - w * .8, ym + Li * .12)
+        c.curve_to(xm - w * .6, hy + Li * .8, x1 - w * .2, hy + Li * .92, x1, hy + Li)       # tapered tip
+        c.curve_to(x1 + w * .2, hy + Li * .92, xm + w * .6, hy + Li * .8, xm + w * .8, ym + Li * .12)
+        c.curve_to(xm + w, ym, x0 + w * 1.1, ym - Li * .2, x0 + w, hy - R * .2)
+        c.close_path()
+        g = cairo.LinearGradient(x0 - w, 0, x0 + w, 0)
+        g.add_color_stop_rgb(0, *dark(HAIR, .38)); g.add_color_stop_rgb(.45, *mix(HAIR, WHITE, .10))
+        g.add_color_stop_rgb(1, *dark(HAIR, .30))
+        c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(HAIR, .60)); c.set_line_width(LW * .7); c.stroke()
+        _stroke(c, [(x0, hy + R * .2), (xm, ym), (x1, hy + Li * .9)], mix(HAIR, WHITE, .25), LW * .5, .5)
+
+
+def _mane_fall(c, hx, hy, R, L, t, f=0.):
+    """long hair behind the head (pose key mane = length below the head centre, H units): one dark-brown fall,
+    widest at the shoulders, wavy ends, swaying a little"""
+    if L <= 0: return
+    sw = .012 * math.sin(t * 1.3)
+    y1 = hy + L
+    w0, w1 = R * 1.0, R * (.96 + .12 * min(L, .5))
+    bx = hx - f * R * .25
+    pts = [(bx - w0, hy), (bx - w1, hy + L * .45), (bx - w1 * .82 + sw, y1)]
+    n = 6
+    for i in range(1, n):                                   # wavy ragged ends
+        k = i / n
+        pts.append((bx - w1 * .82 + sw + 2 * w1 * .82 * k, y1 + (.018 if i % 2 else -.004)))
+    pts += [(bx + w1 * .82 + sw, y1), (bx + w1, hy + L * .45), (bx + w0, hy)]
+    c.new_path(); c.move_to(*pts[0])
+    for a, b in zip(pts[1:], pts[2:]):
+        c.curve_to(a[0], a[1], a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    c.line_to(*pts[-1]); c.close_path()
+    g = cairo.LinearGradient(bx - w1, 0, bx + w1, 0)
+    g.add_color_stop_rgb(0, *dark(HAIR, .30)); g.add_color_stop_rgb(.5, *dark(HAIR, .08)); g.add_color_stop_rgb(1, *dark(HAIR, .34))
+    c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(HAIR, .55)); c.set_line_width(LW * .8); c.stroke()
+    for k in (-.55, -.2, .2, .55):                          # strand lines
+        _stroke(c, [(bx + k * w0, hy + R * .3), (bx + k * w1 * .9 + sw * .5, hy + L * .55), (bx + k * w1 * .8 + sw, y1 - .01)],
+                dark(HAIR, .45), LW * .7, .7)
+
+
+BEARD = C("eeebe6")
+
+
+def _beard(c, hx, hy, R, L, t, fh=0.):
+    """long white beard from the jaw (pose key beard = length below the chin, H units; .43 = to the knees);
+    follows the face turn at the top, sways at the tip"""
+    if L <= 0: return
+    sw = .016 * math.sin(t * 1.1 + .6) * min(1, L * 3)
+    tx = hx + fh * R * .42
+    y0 = hy + R * .60
+    yc = hy + R * 1.0                                       # jaw line
+    y1 = yc + L
+    wj = R * (.80 - .12 * abs(fh))
+    N = 14
+    def edge(sd):
+        pts = []
+        for i in range(N + 1):
+            k = i / N
+            w = wj * (1.10 - .66 * k ** 1.7) + wj * .09 * math.sin(k * 17 + sd) * (1 - .6 * k)
+            pts.append((tx + sd * w + sw * k ** 1.5, yc - R * .05 + L * k))
+        return pts
+    le, ri = edge(-1), edge(1)
+    pts = [(tx - wj, y0 + R * .05)] + le + [(tx + sw, y1 + .012)] + ri[::-1] + [(tx + wj, y0 + R * .05)]
+    c.new_path(); c.move_to(*pts[0])
+    for q0, q1 in zip(pts[1:], pts[2:]):
+        c.curve_to(q0[0], q0[1], q0[0], q0[1], (q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2)
+    c.line_to(*pts[-1])
+    c.curve_to(tx + wj * .6, y0 + R * .16, tx - wj * .6, y0 + R * .16, *pts[0])
+    c.close_path()
+    path = c.copy_path()
+    g = cairo.LinearGradient(tx - wj, 0, tx + wj, 0)
+    g.add_color_stop_rgb(0, *dark(BEARD, .14)); g.add_color_stop_rgb(.45, *BEARD); g.add_color_stop_rgb(1, *dark(BEARD, .18))
+    c.set_source(g); c.fill()
+    c.new_path(); c.append_path(path); c.set_source_rgb(*dark(BEARD, .42)); c.set_line_width(LW * .8); c.stroke()
+    for k in (-.5, -.15, .2, .5):                           # strands
+        _stroke(c, [(tx + k * wj, yc - R * .1), (tx + k * wj * .55 + sw * .4, yc + L * .5), (tx + k * wj * .2 + sw * .9, yc + L * .9)],
+                dark(BEARD, .25), LW * .7, .8)
+
 def draw_ben(c, x, y, Hs, p=None, stage=1, outfit="hoodie", t=0., view="front"):
     p = dict(p or {}); st = S[int(clamp(stage, 1, 5))]; stage = int(clamp(stage, 1, 5))
     Hs = Hs * st["tall"]                                     # taller body, same absolute head size (R below)
@@ -703,6 +800,7 @@ def draw_ben(c, x, y, Hs, p=None, stage=1, outfit="hoodie", t=0., view="front"):
     lean = p.get("lean", 0.) + slouch * .05 * (1 if f >= 0 else -1) * min(1, abs(f) * 3)
     sgn_f = 1 if f >= 0 else -1
     kL = 1 - .26 * max(-f, 0.); kR = 1 - .26 * max(f, 0.)
+    tk = p.get("torso_k", 1.); kL *= tk; kR *= tk          # torso_k < 1: true-profile narrow torso (push-up plank)
     cx = .028 * f
     far = "r" if f > .12 else ("l" if f < -.12 else None)
 
@@ -814,6 +912,8 @@ def draw_ben(c, x, y, Hs, p=None, stage=1, outfit="hoodie", t=0., view="front"):
         s0, el, wr, _ = arms[lab]
         hands[lab] = _arm(c, st, stage, outfit, s0, el, wr, hands_k.get(lab, "ball"), True, back)
     _hair(c, hx, hy, R, front=False)
+    if not back:
+        _mane(c, hx, hy, R, p.get("mane", 0.), t, fh)
     span = (min(legs["l"][1][0], legs["r"][1][0], legs["l"][0][0]) - rx - st["leg"] * .8,
             max(legs["l"][1][0], legs["r"][1][0], legs["r"][0][0]) - rx + st["leg"] * .8)
     span = (min(span[0], -.11) if outfit == "robe" else span[0], max(span[1], .11))
@@ -833,6 +933,10 @@ def draw_ben(c, x, y, Hs, p=None, stage=1, outfit="hoodie", t=0., view="front"):
         if "look" not in pf: pf["look"] = (fh * .4, 0)
         _ben_face(c, hx, hy, R, pf, t)              # face first: the fringe may overlap the brows
     _hair(c, hx, hy, R, front=True, back_view=back)
+    if back:
+        _mane(c, hx, hy, R, p.get("mane", 0.), t, 0., back=True)
+    else:
+        _beard(c, hx, hy, R, p.get("beard", 0.), t, fh)
     if not back:
         if outfit == "hoodie":                               # drawstrings
             for sd in (-1, 1):

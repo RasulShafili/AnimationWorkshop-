@@ -130,9 +130,9 @@ _bed = {
     "floating_steps": ("breeze", "birds"),
     "bamboo": ("breeze", "birds"),
     "dojo_hut": ("breeze", "birds"),
-    "mountain_top": ("wind",),
+    "mountain_top": ("wind", "breeze"),            # wind alone dips silent between gusts (reel-qc)
     # home and town (December snow)
-    "garden_gate": ("wind",),
+    "garden_gate": ("wind", "breeze"),           # wind alone dips silent between gusts (reel-qc)
     "kitchen": ("roomtone",),
     "bedroom": ("roomtone",),
     "main_street": ("street",),
@@ -147,9 +147,10 @@ _bed = {
     "leo_dojo": ("roomtone",),
 }
 _night = {"valley_wide": ("breeze", "stream"), "kitchen": ("roomtone",), "bedroom": ("roomtone",),
-          "main_street": ("wind",), "garden_gate": ("wind",)}
+          "main_street": ("wind",), "garden_gate": ("wind", "breeze")}
 # stage keys: plain set name, "name:night" and "name_night" all work
 BED = {**_bed, **{f"{k}{sep}night": _night.get(k, v) for k, v in _bed.items() for sep in (":", "_")}}
+BED.update({"garden_gate+closed": ("wind", "breeze"), "garden_gate:night+closed": ("wind", "breeze")})   # c07 end / c08 shut gate (was silent)
 BED_FILE = {}
 BED_LEVEL = {"chatter": .35, "schoolyard": .4, "festivalcrowd": .4, "street": .6, "wind": .6, "breeze": .8,
              "stream": .55, "birds": .5, "waterfall": .7}

@@ -60,7 +60,7 @@ def main():
     ap.add_argument("film")
     ap.add_argument("--core", default="hdcore")
     ap.add_argument("--stride", type=int, default=2)
-    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--shots", nargs="*", help="shot-id prefixes (default: all)")
     ap.add_argument("--out", default=None, help="output stem (default <film>/out/motionqa)")
     ap.add_argument("--top", type=int, default=60, help="summary lines to print")

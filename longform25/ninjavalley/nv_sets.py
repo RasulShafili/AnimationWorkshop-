@@ -2480,22 +2480,29 @@ def _garden_gate(L, o):
     smooth(c, cap+lo, t=.4)
     c.set_source(vgrad(630, 740, [(0, "ffffff"), (1, "d3dbef")]))
     c.fill()
+    closed = o.get("closed", False)                      # c07 end / c08: the gate is just a gate (shut, no light)
     # gate opening: pink light from the other side
     c.rectangle(gx0, gtop, gx1-gx0, gbase-gtop)
-    c.set_source(vgrad(gtop, gbase, [(0, "ffd3e4"), (.6, "fff0f5"), (1, "ffc2d8")]))
+    c.set_source(vgrad(gtop, gbase, [(0, "ffd3e4"), (.6, "fff0f5"), (1, "ffc2d8")]) if not closed else
+                 vgrad(gtop, gbase, [(0, "7a6252"), (1, "5e4a40")]))
     c.fill()
     c.save()
     c.rectangle(gx0, gtop, gx1-gx0, gbase-gtop)
     c.clip()
-    for _ in range(30):
+    for _ in range(30 if not closed else 0):
         circle(c, rng.uniform(gx0, gx1), rng.uniform(gtop, gtop+90), rng.uniform(8, 18), rng.choice(("f7abc6", "ffcfde")), .8)
-    halo(c, gx1-30, 880, 120, 140, "ffffff", .8)
+    if not closed:
+        halo(c, gx1-30, 880, 120, 140, "ffffff", .8)
+    else:
+        for k in range(1, 4):
+            stroke(c, [(gx0+(gx1-gx0)*k/4, gtop), (gx0+(gx1-gx0)*k/4, gbase)], "4b3a33", 3)
     c.restore()
     # posts + old plank door, swung half open (hinge on the left)
     for px in (gx0-12, gx1+12):
         I_box(c, px-13, gtop-30, 26, gbase-gtop+36, "6e5446", 3)
         oval(c, px, gtop-32, 18, 7, "f4f7ff")
-    door = [(gx0, gtop+8), (gx0+92, gtop+30), (gx0+92, gbase-8), (gx0, gbase)]
+    door = [(gx0, gtop+8), (gx0+92, gtop+30), (gx0+92, gbase-8), (gx0, gbase)] if not closed else \
+        [(gx0, gtop+2), (gx1, gtop+2), (gx1, gbase), (gx0, gbase)]
     poly(c, door)
     fill_out(c, "8a6a55", 2.5, "4b3a33")
     for k in range(1, 4):
@@ -2511,7 +2518,8 @@ def _garden_gate(L, o):
         poly(cc, [(gx0+80, gbase), (gx1+10, gbase), (gx1+300, H), (gx0-150, H)])
         cc.set_source(vgrad(gbase, H, [(0, "ffc6dc", .6), (.6, "ffc6dc", .15), (1, "ffc6dc", 0)]))
         cc.fill()
-    soft(c, _spill, 34)
+    if not closed:
+        soft(c, _spill, 34)
     # shed (right of the gate, in front of the hedge)
     sx0, sx1, sx2, sy0, sy1 = 1700, 2060, 2190, 790, 1040
     halo(c, 1950, 1044, 300, 24, "6b7497", .35)
@@ -2643,13 +2651,14 @@ def _garden_gate(L, o):
         cm = L_.ctx["mid"]
 
         def spill(cc):
-            poly(cc, [(gx0+80, gbase), (gx1+10, gbase), (gx1+340, H), (gx0-180, H)])
-            g = cairo.LinearGradient(0, gbase, 0, H)
-            g.add_color_stop_rgba(0, *rgb("ff8cbc"), .55)
-            g.add_color_stop_rgba(.6, *rgb("ff8cbc"), .18)
-            g.add_color_stop_rgba(1, *rgb("ff8cbc"), 0)
-            cc.set_source(g)
-            cc.fill()
+            if not closed:                                     # shut gate: no pink light on the snow
+                poly(cc, [(gx0+80, gbase), (gx1+10, gbase), (gx1+340, H), (gx0-180, H)])
+                g = cairo.LinearGradient(0, gbase, 0, H)
+                g.add_color_stop_rgba(0, *rgb("ff8cbc"), .55)
+                g.add_color_stop_rgba(.6, *rgb("ff8cbc"), .18)
+                g.add_color_stop_rgba(1, *rgb("ff8cbc"), 0)
+                cc.set_source(g)
+                cc.fill()
             halo(cc, 790, 1190, 330, 110, "ffbf73", .7)       # kitchen light on the snow
         soft(cm, spill, 40)
         quad(.2, .64, .385, .575, cm)                          # warm kitchen glass stays warm after the grade
@@ -2668,29 +2677,31 @@ def _garden_gate(L, o):
         oval(cm, lx_, ly_+6, 22, 12, "fff3cf")
         quad(.745, .855, .65, .76, cm)
         fill(cm, "ffd99a", .9)
-        for _ in range(70):                                  # pink petals on the snow keep their colour
+        for _ in range(70 if not closed else 0):             # pink petals on the snow keep their colour
             t = rng.random()**1.4
             x = gx1-40-t*1000+rng.uniform(-110, 110)*(.3+t)
             y = 975+t*330+rng.uniform(-20, 30)
             petal(cm, x, y, rng.uniform(3, 6)*(.5+t), rng.uniform(0, TAU), rng.choice(("f7abc6", "ff8fbd", "ffcfde")), .9)
-        cm.save()
-        cm.set_operator(cairo.OPERATOR_ADD)
-        halo(cm, (gx0+gx1)/2+30, 880, 260, 220, "ff7fb6", .55)
-        halo(cm, gx1-30, 880, 80, 120, "ffe6f0", .85)
-        cm.restore()
+        if not closed:
+            cm.save()
+            cm.set_operator(cairo.OPERATOR_ADD)
+            halo(cm, (gx0+gx1)/2+30, 880, 260, 220, "ff7fb6", .55)
+            halo(cm, gx1-30, 880, 80, 120, "ffe6f0", .85)
+            cm.restore()
     if night:
         L.post.append(glows)
-    else:
+    elif not closed:
         halo(c, (gx0+gx1)/2+30, 880, 220, 180, "ffb3d1", .35)
     # petals blowing out of the gate across the snow (and lying on it)
     stream = [(gx1-30, 880), (1400, 930), (1220, 990), (1000, 1060), (760, 1150), (480, 1250)]
-    petal_stream(c, rng, stream, 160, 110, size=(4, 10))
-    for _ in range(120):
+    if not closed:
+        petal_stream(c, rng, stream, 160, 110, size=(4, 10))
+    for _ in range(120 if not closed else 0):
         t = rng.random()**1.6
         x = gx1-40-t*1000+rng.uniform(-120, 120)*(.3+t)
         y = 975+t*330+rng.uniform(-20, 30)
         petal(c, x, y, rng.uniform(3, 6)*(.5+t), rng.uniform(0, TAU), rng.choice(("f7abc6", "ea8db0", "ffcfde")))
-    if night:
+    if night and not closed:                             # closed gate: no pink motes (c08 "it never glows")
         for _ in range(60):
             i = rng.randrange(len(stream)-1)
             t = rng.random()

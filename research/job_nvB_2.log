@@ -1,0 +1,22 @@
+Part B is finished. I rendered all 15 moves in both facing directions: clips, motion strips and the sheet `longform25/ninjavalley/out/moves/moves_sheet.png`. I looked at the sheet and zoomed into the frames I changed; a subagent checked all 30 strips one by one.
+
+**B1 (rig and cast)** was done earlier in the night:
+- `draw_ben` returns the rig dict the film needs (head for speech bubbles, hands, arms, knees, effective height).
+- In the fighting stance the fists sit below the chin, so they no longer cover his eyes.
+- `cast.py` has Ben plus Rosie, Omar, Maya, Mom, Leo, Hana and the extras.
+
+**B2 (moves):** all clips pass motionqa except two short hits I accepted, because the rule is written for standing characters:
+- catch_person: 2 frames where Maya's arms fold while she is lying in his arms.
+- block_and_fall: 1 frame on Leo mid-fall.
+
+The visual check found real errors in 8 moves, all now fixed:
+- **training_pushup:** his face was on the board and the near hand couldn't reach the floor. I raised the plank and added a pose key `torso_k` to `ben_body.py` that narrows his torso to a true side view.
+- **wall_run:** rewritten. He used to stand upright beside the wall and looked like he was floating. Now he sprints, jumps and turns, then runs up the wall with his body perpendicular to it. This changes how shots call it: the wall now defaults to 1.5 body heights ahead of him.
+- **water_run:** faster, with stronger arm swing and bigger splashes.
+- **falls_in_pond:** his body slid sideways away from the splash. Now the fall, splash and pop-up happen in the same place.
+- **hair_cut:** Ben's hands are now on the stool and his knee, not together in his lap. Mom's arm no longer crosses her face.
+- **dodgeball_catch:** caught balls used to drop at his feet, which looked like fumbling. He now catches each one and throws it back.
+- **catch_person:** Ben's near arm is now drawn over Maya, so you can see him holding her.
+- **gate_push:** Ben's hands are now on the gate, wider than his shoulders; before, it looked like he was flexing.
+
+All decisions are logged in `NOTES.md` under "Night log" and the progress checklist is ticked. Nothing is still rendering. I did not run the GitHub sync, because helper A is working in the same folder and a sync would commit their unfinished files too.

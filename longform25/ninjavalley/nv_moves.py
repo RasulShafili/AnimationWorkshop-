@@ -324,13 +324,17 @@ def _bamboo_shoot(c, x, y, h):
         I.fill_line(c, I.C("a7a29b"), .003 * h, I.C("6d6861"))
 
 
-def water_run(t, x, y, h, d=1, stage=4, outfit="robe", speed=1.45):
+def water_run(t, x, y, h, d=1, stage=4, outfit="robe", speed=2.1):
     """Fast run across the water surface (y = water line). Travel = gait travel (no slide). A splash at every
     foot strike: the ring + droplets stay where the foot hit (world-locked)."""
     g = I.run(t, speed, facing=d)
     bx = x + h * g["travel"]
     p = dict(g); p.update(emo="focused", hands={"l": "fist", "r": "fist"})
     cyc = 12 / 30 / speed
+    # sprint arms (strip QA: gait arms hung low): bigger shoulder swing, forearm bent up (fists at chest height)
+    for lab in ("l", "r"):
+        up, lo = g[lab + "a"]
+        p[lab + "a"] = (up * 1.9, lo * 1.65)
     hits = []                                                   # (world x, time of strike)
     for k in range(int(t / cyc) + 2):
         for shift in (0., .5):
@@ -365,15 +369,21 @@ def _splash(c, x, y, h, age, seed=0):
     if age < 0 or age > .8:
         return
     a = 1 - age / .8
-    r = (.05 + .35 * age) * h
+    r = (.07 + .50 * age) * h
     I.ell(c, x, y + .005 * h, r, r * .22)
     c.set_source_rgba(1, 1, 1, .8 * a); c.set_line_width(.008 * h * a + 1); c.stroke()
     rnd = random.Random(seed)
-    for _ in range(7):
-        vx = rnd.uniform(-.6, .6) * h; vy = -rnd.uniform(1.2, 2.2) * h
+    # crown sheet: a white fan thrown up at the strike (first .25 s)
+    if age < .25:
+        k = age / .25; hh = .22 * h * math.sin(math.pi * k)
+        c.new_path(); c.move_to(x - .10 * h, y); c.curve_to(x - .12 * h, y - hh, x - .02 * h, y - hh * 1.1, x, y - hh * .6)
+        c.curve_to(x + .02 * h, y - hh * 1.1, x + .12 * h, y - hh, x + .10 * h, y); c.close_path()
+        c.set_source_rgba(*I.C("e9f8fc"), .85 * (1 - k)); c.fill()
+    for _ in range(11):
+        vx = rnd.uniform(-.7, .7) * h; vy = -rnd.uniform(1.4, 2.6) * h
         px = x + vx * age; py = y + vy * age + 4.5 * h * age * age
         if py < y:
-            c.new_path(); c.arc(px, py, .012 * h * (.5 + a), 0, math.tau)
+            c.new_path(); c.arc(px, py, .016 * h * (.5 + a), 0, math.tau)
             c.set_source_rgba(*I.C("e9f8fc"), .9 * a); c.fill()
 
 
@@ -429,74 +439,49 @@ def _waterfall(c, wx, y, h, t, split, d):
     I.ell(c, wx, y + .01 * h, .5 * h, .05 * h); c.set_source_rgba(1, 1, 1, .7); c.fill()
 
 
-def wall_run(t, x, y, h, d=1, stage=5, outfit="robe", wall_dx=.75, speed=1.4):
-    """Sprint to a building (run gait), then run straight UP its wall: upright body leaning into the wall,
-    each foot plants on the wall (world-locked while planted), the body climbs at a steady speed."""
-    n, f = labs(d)
+def wall_run(t, x, y, h, d=1, stage=5, outfit="robe", wall_dx=1.5, speed=1.4, jump=.24):
+    """Ninja wall-run (rewritten 2026-12-18 after strip QA: the upright version read as floating beside the wall).
+    Sprint at the building (run gait), jump-turn (.24 s: body rotates 90° about the hip, hip arcs up), then keep
+    the SAME run gait in a frame rotated -d·90°: the wall is his floor, body perpendicular to it, head away from
+    the wall, running straight up. Wall-phase stance feet are world-locked on the wall (x = wall_x)."""
     wall_x = x + d * wall_dx * h
-    cyc = 12 / 30 / speed
-    # ground sprint until the gait brings the body .28 h from the wall
+    HIPH = .40                                                 # pivot height above the local floor (≈ hip)
+    # take-off when the hip is .80 h from the wall (jump covers .40 h, lands with the hip .40 h off the wall)
     t1 = None
-    for i in range(1, 200):
-        tt = i / 60
-        if abs(I.run(tt, speed, facing=d)["travel"] * h) >= (wall_dx - .30) * h:
+    for i in range(1, 400):
+        tt = i / 120
+        if abs(I.run(tt, speed, facing=d)["travel"]) * h >= (wall_dx - .80) * h:
             t1 = tt; break
-    if t < t1:
-        g = I.run(t, speed, facing=d)
-        p = dict(g); p.update(emo="focused", hands={"l": "fist", "r": "fist"})
+    t1 = t1 or 0.
+    g = I.run(t, speed, facing=d)
+    p = dict(g); p.update(emo="focused", hands={"l": "fist", "r": "fist"})
+    under = [lambda c: _building(c, wall_x, y, h, d)]
+    if t < t1:                                                 # ground sprint
         bx = x + h * g["travel"]
         planted = {"BEN": {lab: (bx + g["ankles"][lab][0] * h, y + g["ankles"][lab][1] * h) for lab in g["stance"]}}
-        return move([ben(h, bx, y, p, stage, outfit)], under=[lambda c: _building(c, wall_x, y, h, d)],
-                    planted=planted)
-    # wall phase
+        return move([ben(h, bx, y, p, stage, outfit)], under=under, planted=planted)
     u = t - t1
-    T, duty = .34, .50
-    vy = .30 * h / (duty * T)                                  # climb speed (contact foot slides .30 h down rel.)
-    hip_x = wall_x - d * .30 * h
-    hip0 = y - .40 * h
-    hip_y = hip0 - vy * u * ease(seg(u, 0, .12)) - vy * max(0, u - .12) * (1 - ease(seg(u, 0, .12)))
-    hip_y = hip0 - vy * (u - .06 * (1 - math.exp(-u / .06)))   # smooth start: speed ramps over ~.1 s
-
-    def hip_at(uu):
-        return hip0 - vy * (uu - .06 * (1 - math.exp(-uu / .06)))
-    ank = {}
+    trav0 = I.run(t1, speed, facing=d)["travel"]
+    a0 = .50 * h                                               # hip height on the wall at landing
+    P0 = (wall_x - d * HIPH * h, y - a0)                       # hip (pivot) when the wall run starts
+    if u < jump:                                               # jump-turn: hip arcs from the ground to the wall
+        k = ease(u / jump)
+        g0 = (x + h * trav0, y - HIPH * h)
+        hip = (lerp(g0[0], P0[0], k), lerp(g0[1], P0[1], k) - .18 * h * math.sin(math.pi * u / jump))
+        ang = -d * (math.pi / 2) * k
+        p["stance"] = ()
+        return move([ben(h, hip[0], hip[1] + HIPH * h, p, stage, outfit, rot=(ang, hip[0], hip[1]))],
+                    under=under, planted={"BEN": {}}, air=("BEN",))
+    # wall phase: gait continues; local forward (d·x) = world up
+    gj = I.run(t1 + jump, speed, facing=d)["travel"]
+    lx = P0[0] + h * (g["travel"] - gj)
+    ang = -d * math.pi / 2
     planted = {}
-    toe = .055 * h
-    g1 = I.run(t1, speed, facing=d)
-    w2 = g1["stance"][0] if g1["stance"] else n                 # foot on the ground at t1 leaves it last
-    w1 = "l" if w2 == "r" else "r"                             # foot already swinging plants on the wall first
-    for lab, ph in ((w1, 0.), (w2, .5)):
-        k = u / T - ph
-        i = math.floor(k); fr = k - i
-        if fr < duty:                                          # planted on the wall at the height chosen at contact
-            uc = (i + ph) * T
-            wy = hip_at(max(uc, 0)) + .12 * h
-            ank[lab] = (wall_x - d * toe, wy)
-            planted[lab] = ank[lab]
-        else:                                                  # swing up to the next contact point, knee away
-            uc0 = (i + ph) * T; uc1 = (i + 1 + ph) * T
-            a = (wall_x - d * toe, hip_at(max(uc0, 0)) + .12 * h)
-            b = (wall_x - d * toe, hip_at(uc1) + .12 * h)
-            s = ease((fr - duty) / (1 - duty))
-            pos = lerp(a, b, s)
-            ank[lab] = (pos[0] - d * .14 * h * math.sin(math.pi * s), pos[1])
-    if u < T * .5:                                             # the ground foot leaves the floor on the first beat
-        a0 = (x + h * g1["travel"] + g1["ankles"][w2][0] * h, y + g1["ankles"][w2][1] * h)
-        s = ease(u / (T * .5))
-        tgt = ank[w2]
-        ank[w2] = lerp(a0, tgt, s)
-        planted.pop(w2, None)
-    if u < T * duty * .4:                                      # the swinging foot finishes its swing onto the wall
-        a1 = (x + h * g1["travel"] + g1["ankles"][w1][0] * h, y + g1["ankles"][w1][1] * h)
-        ank[w1] = lerp(a1, ank[w1], ease(u / (T * duty * .4)))
-        planted.pop(w1, None)
-    fx, fy, base = place((hip_x, hip_y), ank, h)
-    p = {"motion_yaw": yaw_of(d, .85), "emo": "focused", "lean": d * .30, "hands": {"l": "fist", "r": "fist"}}
-    p.update(base)
-    pump = math.sin(math.tau * u / T)
-    body_reach(p, {f: mx(d, (.12 + .10 * pump, -.62 - .14 * pump)), n: mx(d, (.02 - .10 * pump, -.58 + .10 * pump))})
-    return move([ben(h, fx, fy, p, stage, outfit)], under=[lambda c: _building(c, wall_x, y, h, d)],
-                planted={"BEN": planted}, air=("BEN",))
+    for lab in g["stance"]:
+        loc = (lx + g["ankles"][lab][0] * h, P0[1] + HIPH * h + g["ankles"][lab][1] * h)
+        planted[lab] = _rot_pt(loc, ang, P0[0], P0[1])
+    return move([ben(h, lx, P0[1] + HIPH * h, p, stage, outfit, rot=(ang, P0[0], P0[1]))],
+                under=under, planted={"BEN": planted}, air=("BEN",))
 
 
 def _building(c, wall_x, y, h, d):
@@ -589,33 +574,44 @@ def catch_person(t, x, y, h, d=1, stage=5, outfit="robe", who="MAYA"):
     def hands_on_top(c, rigs):                                  # his hands grip the underside of her body
         if t >= tc - .1:
             rig = rigs["BEN"]
-            for lab in (n, f):
-                hp = rig["hands"][lab]
-                I.glossy_ball(c, hp[0], hp[1], .036 * h, I.C("1b1820"), rim=False)
+            # near arm wraps AROUND her (in front of her body) — strip QA: with only the hands on top his arms
+            # were hidden and she read as stuck to his chest. Redraw the whole near arm over her.
+            Hs = rig["h"]; st = BB.S[int(stage)]
+            sh, el, wr, _ = rig["arms"][0 if n == "l" else 1]
+            c.save(); c.scale(Hs, Hs)
+            BB._arm(c, st, int(stage), outfit, (sh[0] / Hs, sh[1] / Hs), (el[0] / Hs, el[1] / Hs),
+                    (wr[0] / Hs, wr[1] / Hs), "open", False)
+            c.restore()
+            if n == "l":
+                CA.bracelet(c, el, wr, Hs, "R")
+            hp = rig["hands"][f]
+            I.glossy_ball(c, hp[0], hp[1], .036 * h, I.C("1b1820"), rim=False)
     return move([ben(h, fx, fy, p, stage, outfit),
                  char(who, fx_, ffloor, fp, scale=wsf(h, stage), rot=rot)], over=[hands_on_top], grip=grip,
                 planted=planted, air=(who,))
 
 
 def dodgeball_catch(t, x, y, h, d=1, stage=4, outfit="robe"):
-    """Four balls fly in fast at different heights; Ben catches each (alternating hands), drops it at his side."""
+    """Four balls fly in fast at different heights; Ben catches each (alternating hands), holds it a beat and
+    flicks it straight back where it came from (strip QA: dropping them at his feet read as fumbling)."""
     n, f = labs(d)
     balls = [(.30, f, (.30, -.66)), (.70, n, (.22, -.48)), (1.05, f, (.34, -.80)), (1.40, n, (.24, -.58))]
     hold, flight = .22, .30
     r = .057 * h
     p = {"motion_yaw": yaw_of(d, .70), "emo": "focused", "root_y": .05, "lean": .04 * d,
          "ankles": {n: mx(d, (-.18, -SOLE)), f: mx(d, (.18, -SOLE))}, "hands": {"l": "open", "r": "open"}}
-    guard_pt = {f: mx(d, (.36, -.56)), n: mx(d, (.24, -.52))}
+    guard_pt = {f: mx(d, (.36, -.62)), n: mx(d, (.20, -.58))}       # ready hands at chest height, apart
     body_reach(p, guard_pt)
     rest = dict(p["reach"])
     state = []
     for i, (tc, lab, cp) in enumerate(balls):
         cw = (x + d * cp[0] * h, y + cp[1] * h)
         # this hand: rest → catch point (arrives at tc) → hold → drop point at the side → rest
-        drop = (x + d * (-.10 if lab == n else .20) * h, y - .40 * h)
+        drop = (cw[0] + d * .12 * h, cw[1] - .04 * h)          # throw-back release point (arm pushes forward)
         if tc - .18 <= t <= tc + hold + .25:
-            hp = kf(t, [(tc - .18, (x + rest[lab][0] * h, y + rest[lab][1] * h)), (tc, cw), (tc + .06, (cw[0] - d * .03 * h, cw[1])),
-                        (tc + hold, drop), (tc + hold + .25, (x + rest[lab][0] * h, y + rest[lab][1] * h))])
+            give = (cw[0] - d * .07 * h, cw[1] + .01 * h)        # hand gives with the impact, then throws
+            hp = kf(t, [(tc - .18, (x + rest[lab][0] * h, y + rest[lab][1] * h)), (tc, cw), (tc + .08, give),
+                        (tc + hold - .06, give), (tc + hold, drop), (tc + hold + .25, (x + rest[lab][0] * h, y + rest[lab][1] * h))])
             p["reach"][lab] = world_reach(x, y, h, hp)
         state.append((tc, lab, cw, drop))
 
@@ -630,15 +626,12 @@ def dodgeball_catch(t, x, y, h, d=1, stage=4, outfit="robe"):
                 bp = lerp(st, cw, k); bp = (bp[0], bp[1] - .08 * h * math.sin(math.pi * k))
             elif t < tc + hold:                                 # held: centred just in front of the palm
                 hp = rig["hands"][lab]; bp = (hp[0] + d * r * .75, hp[1] - r * .1)
-            else:                                               # released: falls to the floor and rolls to rest
+            else:                                               # thrown back: fast, slight upward arc, off screen
                 u = t - (tc + hold)
-                x0, y0 = drop[0] + d * r * .75, drop[1]
-                fall_t = math.sqrt(max(0., (y - r - y0)) / (4.9 * h / 1.76))
-                if u < fall_t:
-                    bp = (x0 - d * .2 * h * u, y0 + 4.9 * h / 1.76 * u * u)
-                else:
-                    roll = .25 * h * (1 - math.exp(-(u - fall_t) * 3))
-                    bp = (x0 - d * .2 * h * fall_t - d * roll, y - r)
+                x0, y0 = drop[0] + d * r * .75, drop[1] - r * .1
+                bp = (x0 + d * 3.6 * h * u, y0 - 1.1 * h * u + 2.2 * h * u * u)
+                if u > .9:
+                    continue
             _ball(c, bp[0], bp[1], r, i)
     return move([ben(h, x, y, p, stage, outfit)], over=[draw_balls],
                 planted={"BEN": {lab: (x + a[0] * h, y + a[1] * h) for lab, a in p["ankles"].items()}})
@@ -797,14 +790,17 @@ def _stone_lantern(c, x, y, cap_y, h):
     c.new_path(); c.rectangle(x - .065 * h, cap_y, .13 * h, .012 * h); I.fill_line(c, I.C("c9c3ba"), .003 * h, gd)
 
 
-def gate_push(t, x, y, h, d=1, stage=5, outfit="robe", crew=("MAYA", "OMAR")):
+def gate_push(t, x, y, h, d=1, stage=5, outfit="robe", crew=("MAYA", "OMAR"), close=False, alone=False, power=1.):
     """Three people push a heavy two-leaf gate, seen FROM BEHIND (side view is impossible for Ben: his wide near
     shoulder cannot reach a flat door in 3/4). Hands stay on the leaves (world-locked to the door surface as it
     swings away), feet take two short world-locked steps forward (up the screen), knees bent. x, y = Ben's feet;
     the crew stands left/right of him on the same depth line. A warm light opens in the seam."""
     gy = y - .10 * h                                           # door base line (a little behind them)
     W_ = 1.05 * h                                              # leaf width
-    a_at = lambda tt: .42 * ease(seg(tt, .35, 2.3))            # leaf swing angle
+    if close:                                                  # c07: leaves start swung TOWARD us, pushed shut
+        a_at = lambda tt: -.42 * (1 - power * ease(seg(tt, .35, 2.3)))
+    else:
+        a_at = lambda tt: .42 * power * ease(seg(tt, .35, 2.3))   # leaf swing angle
     a = a_at(t)
     depth = .24                                                # screen-y per unit depth (perspective squash)
 
@@ -814,7 +810,7 @@ def gate_push(t, x, y, h, d=1, stage=5, outfit="robe", crew=("MAYA", "OMAR")):
         px = hx - sgn * r * h * math.cos(aa)
         py = gy - hgt * h - r * h * math.sin(aa) * depth
         return px, py
-    people = [(crew[0], -.60, .30), ("BEN", 0., 0.), (crew[1], .60, .60)]
+    people = [("BEN", 0., 0.)] if alone else [(crew[0], -.60, .30), ("BEN", 0., 0.), (crew[1], .60, .60)]
     cast, planted, grip = [], {}, {}
     for who, dxk, phase in people:
         sc = 1.
@@ -822,15 +818,22 @@ def gate_push(t, x, y, h, d=1, stage=5, outfit="robe", crew=("MAYA", "OMAR")):
         px0 = x + dxk * h
         # contact points: Ben on both leaves at the seam, crew on their own leaf
         if who == "BEN":
-            spots = {"l": (-1, .80, .64 * hh / h), "r": (1, .80, .64 * hh / h)}
+            # palms wider than his shoulders, just below shoulder height (strip QA: hands at the shoulders read as flexing)
+            # closing (seen from behind): palms just outside his shoulders at shoulder height, so the arms point
+            # straight forward (foreshortened) — wider/lower palms read as a shrug or "hands up" (c07 strip QA)
+            rs = .98 if close else .66
+            hg = .52
+            spots = {"l": (-1, rs, hg * hh / h), "r": (1, rs, hg * hh / h)}
         else:
             sg = -1 if dxk < 0 else 1
             rr = W_ / h - abs(dxk) + .0
-            near_hinge, far_hinge = (sg, rr - .15, .62 * hh / h), (sg, rr + .15, .62 * hh / h)
+            hgc = .50 if close else .62
+            near_hinge, far_hinge = (sg, rr - .10, hgc * hh / h), (sg, rr + .10, hgc * hh / h)
             spots = {"l": near_hinge, "r": far_hinge} if sg < 0 else {"l": far_hinge, "r": near_hinge}
         hands_w = {lab: leaf_pt(sg_, r_, hg_, a) for lab, (sg_, r_, hg_) in spots.items()}
         # step plan: the body follows the mean hand depth; two steps per foot, world-locked between
-        push_up = lambda tt: (sum(leaf_pt(sg_, r_, 0, a_at(tt))[1] for sg_, r_, _ in spots.values()) / 2 - gy)
+        push_up0 = lambda tt: (sum(leaf_pt(sg_, r_, 0, a_at(tt))[1] for sg_, r_, _ in spots.values()) / 2 - gy)
+        push_up = lambda tt: push_up0(tt) - push_up0(0.)       # relative: feet start where they stand
         feet, stance = {}, []
         step_T = .9
         for lab, ph, sx in (("l", phase, -.11), ("r", phase + .5, .11)):
@@ -896,14 +899,15 @@ def hair_cut(t, x, y, h, d=1, stage=3, outfit="robe"):
     """Ben sits on a stool (3/4 profile, facing d); Mom stands behind him, comb hand on his hair, scissors hand
     snipping around the back of his head; curls fall to the floor and stay there."""
     n, f = labs(d)
-    seat_top = y - .25 * h
+    seat_top = y - .21 * h                                     # low stool: Mom's hands work below her face
     hip = (x, seat_top - .02 * h)
     ank = {n: (x + d * .20 * h, y - SOLE * h), f: (x + d * .26 * h, y - SOLE * h)}
     fx, fy, base = place(hip, ank, h, ground_y=y)
     p = {"motion_yaw": yaw_of(d, .90), "emo": "neutral", "lean": d * .04, "hands": {"l": "ball", "r": "ball"},
          "blink": 1. if (t % 1.3) < .08 else 0.}
     p.update(base)
-    body_reach(p, {n: mx(d, (.16, -.37)), f: mx(d, (.22, -.39))})     # hands on the thighs
+    body_reach(p, {n: mx(d, (-.11, -.27)), f: mx(d, (.31, -.37))})    # near hand on the stool edge, far hand on the
+                                                                       # knee (strip QA: both on the thighs = hands low together)
     # head point (approx; the rig head is used for the scissors)
     hm = CA.height("MOM") * .97 * wsf(h, stage)
     mxp = x - d * .34 * h
@@ -911,11 +915,12 @@ def hair_cut(t, x, y, h, d=1, stage=3, outfit="robe"):
     snip = .5 + .5 * math.sin(t * math.tau * 3.2)
     m_n, m_f = labs(d)
     mp = {"motion_yaw": yaw_of(d, .55), "emo": "smile", "ankles": {m_n: mx(d, (-.08, -SOLE)), m_f: mx(d, (.08, -SOLE))}}
-    head_w = (x - d * .02 * h, y - (.86 - .10) * h - .02 * h)
-    path = kf(t, [(0, -1.9), (.8, -1.55), (1.6, -2.25), (2.4, -1.9)])
+    head_w = (x - d * .02 * h, seat_top - .53 * h)
+    path = kf(t, [(0, 3.25), (.8, 3.50), (1.6, 3.10), (2.4, 3.25)])   # back of his head, above mid-height: Mom's
+                                                                       # scissors arm stays below her face (was crossing it)
     R = .16 * h
     sc_w = (head_w[0] + math.cos(path) * R * 1.02 * d, head_w[1] + math.sin(path) * R * 1.02)
-    comb_w = (head_w[0] - d * .05 * h, head_w[1] - .17 * h)
+    comb_w = (head_w[0] - d * .12 * h, head_w[1] - .07 * h)
     mp["reach"] = {m_f: world_reach(mxp, my, hm, comb_w), m_n: world_reach(mxp, my, hm, (sc_w[0] - d * .05 * h, sc_w[1] + .02 * h))}
     cuts = [k * .4 + .2 for k in range(6)]
 
@@ -975,9 +980,11 @@ def falls_in_pond(t, x, y, h, d=1, stage=1, outfit="robe", water_dy=.18):
     p = {"motion_yaw": yaw_of(d, .55), "emo": "scared", "lean": sway * d,
          "ankles": {n: mx(d, (-.06, -SOLE)), f: mx(d, (.06, -SOLE))}, "hands": {"l": "open", "r": "open"}}
     a1 = t * 13; a2 = t * 13 + math.pi
-    body_reach(p, {n: (-.25 * d + .08 * math.cos(a1), -.72 + .11 * math.sin(a1)),
-                   f: (.30 * d + .09 * math.cos(a2), -.72 + .11 * math.sin(a2))})
+    body_reach(p, {n: (-.24 * d + .08 * math.cos(a1), -.70 + .11 * math.sin(a1)),      # circles kept outside the
+                   f: (.38 * d + .09 * math.cos(a2), -.70 + .11 * math.sin(a2))})     # face (strip QA: fist on cheek)
     t_tip, t_in = 1.05, 1.45
+    land_x = x - d * .50 * h                                   # where his back hits the water (body centre at the end of the tip)
+    x_up = x
     rot = None
     yy = y
     air = ()
@@ -985,7 +992,7 @@ def falls_in_pond(t, x, y, h, d=1, stage=1, outfit="robe", water_dy=.18):
         k = seg(t, t_tip, t_in)
         ang = -d * 1.45 * k * k                                # backwards, accelerating
         drop = .6 * h * max(0., k - .5) * 2 if t < t_in else .6 * h + 1.0 * h * seg(t, t_in, t_in + .25)
-        rot = (ang, x, y)
+        rot = (ang, x, y + drop)                               # pivot drops WITH him (a fixed pivot slid the body sideways)
         yy = y + drop
         p["emo"] = "shock"
         air = ("BEN",)
@@ -996,6 +1003,7 @@ def falls_in_pond(t, x, y, h, d=1, stage=1, outfit="robe", water_dy=.18):
         up = ease(seg(t, t_in + .45, t_in + .8))
         rot = None
         yy = wl + .80 * h - .26 * h * up
+        x_up = land_x
         p = {"face": .3 * d, "emo": "sad" if up > .5 else "shock", "mouth": 0., "hands": {"l": "open", "r": "open"},
              "la": (-.4, -.9), "ra": (.4, .9)}
         air = ("BEN",)
@@ -1010,15 +1018,15 @@ def falls_in_pond(t, x, y, h, d=1, stage=1, outfit="robe", water_dy=.18):
         c.new_path(); c.rectangle(x - 4 * h, wl, 8 * h, 2 * h); c.set_source_rgba(*I.C("6fb9cf"), .93); c.fill()
         c.new_path(); c.rectangle(x - 4 * h, wl - .006 * h, 8 * h, .014 * h); c.set_source_rgba(1, 1, 1, .6); c.fill()
         if t > t_in - .05:
-            sx = x - d * .55 * h
+            sx = land_x
             _splash(c, sx, wl, h * 1.6, t - t_in, seed=3)
             if t > t_in + .3:
                 for k in range(3):
                     age = (t - t_in - .3 - k * .25)
                     if 0 < age < 1.2:
-                        I.ell(c, x, wl + .01 * h, (.08 + .3 * age) * h, (.02 + .07 * age) * h)
+                        I.ell(c, land_x, wl + .01 * h, (.08 + .3 * age) * h, (.02 + .07 * age) * h)
                         c.set_source_rgba(1, 1, 1, .6 * (1 - age / 1.2)); c.set_line_width(.006 * h); c.stroke()
-    return move([ben(h, x, yy, p, stage, outfit, rot=rot)], under=[stone] + under_, over=[water],
+    return move([ben(h, x_up, yy, p, stage, outfit, rot=rot)], under=[stone] + under_, over=[water],
                 planted=planted, air=air)
 
 
@@ -1030,13 +1038,15 @@ def training_pushup(t, x, y, h, d=1, stage=3, outfit="robe", reps=2):
     ph = (t % cyc) / cyc
     down = (1 - math.cos(math.tau * ph)) / 2                   # 0 up → 1 down → 0 up
     L_sh = .70 * h                                             # toes → shoulder along the body
-    hand_x = x + d * .62 * h                                   # world hands (under the shoulders)
-    sh_hgt = (.27 - .14 * down) * h                            # shoulder height above the floor
+    hand_x = x + d * .64 * h                                   # world hands (under the shoulders, mid-rep)
+    sh_hgt = (.345 - .09 * down) * h                           # shoulder height: arms straight at the top; the
+                                                               # big head needs this much room (.27 put the face on the board)
     ang_up = math.asin(sh_hgt / L_sh)                          # body angle above the floor
     rot = d * (math.pi / 2 - ang_up)                           # rotate the standing body into the plank
     piv = (x, y - .03 * h)
     p = {"motion_yaw": yaw_of(d, .97), "emo": "focused", "hands": {"l": "open", "r": "open"},
-         "ankles": {n: (0., -SOLE), f: (d * .01, -SOLE)}, "look": (d * .3, .6)}
+         "ankles": {n: (0., -SOLE), f: (d * .01, -SOLE)}, "look": (d * .6, .15),
+         "torso_k": .45}                                        # narrow profile torso: both shoulders on the body line
     # hands: world floor points → local (unrotated) frame
     grip = {}
     for lab, dx in ((n, -.02), (f, .03)):
@@ -1044,7 +1054,7 @@ def training_pushup(t, x, y, h, d=1, stage=3, outfit="robe", reps=2):
         loc = _rot_pt(w, -rot, piv[0], piv[1])
         p.setdefault("reach", {})[lab] = world_reach(x, y, h, loc)
         grip[lab] = w
-    p["elbow"] = {n: -d, f: -d}
+    p["elbow"] = {n: -d, f: -d}                                # elbows tucked back toward the feet
 
     def mat(c):
         c.new_path(); c.rectangle(x - .3 * h, y - .01 * h, 1.3 * h * d if d > 0 else -1.3 * h, .03 * h)
