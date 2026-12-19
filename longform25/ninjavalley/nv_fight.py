@@ -76,7 +76,7 @@ def _popup(t, t_in, x, wl, h, d):
 
 # ------------------------------------------------------------------ c03_n5b / c03_n9b morning spar on the pier
 def spar_round(t, x, y, h, d=-1, stage=2, outfit="robe", gap=.92, wl=None, splash_dx=1.45, t_hit=.66,
-               jun_first="lean", punch=True):
+               jun_first="lean", punch=True, apex=.45):
     """Ben (facing d, toward Jun) on the pier, Jun at x + d·gap·h facing back. Ben: guard → anticipation (rear fist
     pulled back, weight down) → 2-frame straight punch over Jun's head (Jun ducks) → Jun's low staff sweep takes
     his ankles at t_hit → Ben flips backwards into the lake (behind him, -d) → splash → his head pops up.
@@ -96,16 +96,17 @@ def spar_round(t, x, y, h, d=-1, stage=2, outfit="robe", gap=.92, wl=None, splas
     ant = ease(seg(t, t_ant, t_pun)); pun = seg(t, t_pun, t_pun + .07) if punch else 0.
     pun = pun * pun * (3 - 2 * pun)
     if punch:
-        p["lean"] = p["lean"] - d * .08 * ant * (1 - pun) + d * .16 * pun
+        p["lean"] = p["lean"] - d * .08 * ant * (1 - pun) + d * .09 * pun
         p["root_y"] = p["root_y"] + .05 * ant
-        rear = lerp(mx(d, (-.22, -.50)), mx(d, (gap * .78, -.66)), pun)
-        body_reach(p, {n: lerp(mx(d, (-.04, -.54)), rear, max(ant, pun))})
+        rear = lerp(mx(d, (-.22, -.50)), mx(d, (gap * .36, -.74)), pun)   # v5: stops well short of Jun's face (on his staff)
+        body_reach(p, {n: lerp(mx(d, (-.04, -.54)), rear, max(ant, pun)),
+                       f: mx(d, (.06, -.64))})   # v5: guard hand at his own chest (not at Jun's eye; −.16 = ARM_DIR backwards)
     air = ()
     rot = None
     bx, by = x, y
     splash_age = None
     if t >= t_hit:
-        fl = _flip(t, t_hit, t_in, x, y, x_in, wl, h, d)
+        fl = _flip(t, t_hit, t_in, x, y, x_in, wl, h, d, apex=apex)
         if t < t_in:
             (bx, by), q, rot = fl
             p = q
@@ -119,14 +120,19 @@ def spar_round(t, x, y, h, d=-1, stage=2, outfit="robe", gap=.92, wl=None, splas
     duck = ease(seg(t, t_pun - .12, t_pun + .02)) * (1 - ease(seg(t, t_hit + .3, t_hit + .75)))
     sw = seg(t, t_hit - .09, t_hit)
     sw = sw * sw
+    blk = ease(seg(t, t_ant, t_pun)) * (1 - ease(seg(t, t_hit + .3, t_hit + .75)))
+    if sw <= 0:                                         # v5: block — staff tilted up toward Ben, between fist and face
+        q["staff"] = {"hand": jn, "ang": dj * lerp(0., -.50, blk)}
+        q["reach"] = {jn: (dj * lerp(.22, .28, blk), -.42 - .10 * blk)}   # hand forward: staff never crosses his face
     if duck > 0:
         q["root_y"] = .17 * duck
         q["ankles"] = {jn: mx(dj, (-.14, -SOLE)), jf: mx(dj, (.15, -SOLE))}
-        q["lean"] = .14 * dj * duck
+        q["lean"] = .04 * dj * duck                     # v5: ducks straight down (was .14 toward Ben's hands)
         q["emo"] = "focused"
-        foot = (xj + dj * lerp(-.55, (gap * h / hj) * 1.02, sw) * hj, y - .03 * hj)
-        q["reach"] = {jn: (dj * lerp(-.02, .30, sw), -.40 + .16 * duck)}
-        q["staff"] = {"hand": jn, "foot": foot} if duck > .35 else {"hand": jn, "ang": dj * .10}
+        foot = (xj + dj * lerp(.10, (gap * h / hj) * 1.02, sw) * hj, y - .03 * hj)
+        if sw > 0 or blk <= 0:
+            q["reach"] = {jn: (dj * lerp(-.02, .30, sw), -.40 + .16 * duck)}
+            q["staff"] = {"hand": jn, "foot": foot} if duck > .35 else {"hand": jn, "ang": dj * .10}
     if t > t_hit + .5:
         q["emo"] = "smile"
     hit_pt = (x + d * .02 * h, y - .05 * h)

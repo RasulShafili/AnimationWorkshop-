@@ -29,7 +29,7 @@ SEV = {"WALK_IN_PLACE": 1, "RUBBER_ARM": 1, "FACE_COVER": 1, "SEAT_MISSING": 1, 
        # added 2026-12-17 from research/owner_errors/REGISTRY.md (OE ids in the comments of each check)
        "ELBOW": 1, "DOUBLE_DRAW": 1, "ARM_DIR": 2, "DEPTH_SCALE": 2, "EYELINE": 3, "SEAT_TORSO": 2,
        "HEAD_DETACH": 1, "WORLD_LOCK": 1, "BUBBLE_OVER_HEAD": 2, "ELBOW_BACKWARD": 1,
-       "FEET_OFF_FLOOR": 1, "ON_PROP": 1, "LID_OFFSET": 1}   # FEET_OFF_FLOOR / ON_PROP: film cfg.CHECKS (ninjavalley placeqa)
+       "FEET_OFF_FLOOR": 1, "ON_PROP": 1, "LID_OFFSET": 1, "HEAD_EDGE": 1}   # FEET_OFF_FLOOR / ON_PROP: film cfg.CHECKS (ninjavalley placeqa)
 EXTRAS = {"CROWD", "X", "EXTRA"}
 
 
@@ -519,6 +519,12 @@ def analyse(records, shots, cfg=None, stride=2, fps=30):
                     continue
                 Hs, hx, hy, R = ch["Hs"], *ch["head"]
                 lead = _is_lead(ch["name"], cfg)
+                # HEAD_EDGE (opt-in cfg.HEAD_EDGE, ninjavalley v5): head centre in frame, circle cut by a frame edge
+                if getattr(cfg, "HEAD_EDGE", False) and lead and Hs >= T["min_hs"] and 0 < hx < FW and 0 < hy < FH \
+                        and not _waived(waive, "HEAD_EDGE", shot):
+                    out_ = max(R - hy, hy + R - FH, R - hx, hx + R - FW) / R
+                    if out_ > .12:
+                        H.add(sid, "HEAD_EDGE", ch["key"], f, round(out_, 2), f"head {out_:.0%} of R past the frame edge")
                 # RUBBER_ARM
                 for sh, el, wr, front in ch["arms"]:
                     reach = math.hypot(wr[0] - sh[0], wr[1] - sh[1]) / Hs

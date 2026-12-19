@@ -1,0 +1,232 @@
+"""Sound data for filmkit audio — "What If You Could Copy Any Power?" (laC 2026-12-19).
+Recordings: sfx_library/learnall → symlink to sfx_library/ninjavalley (CC0, real-sfx skill).
+CUES: shot action → [(category, fraction of shot, [seconds])] — one sound per visible action, a CHIME on every copy
+moment (at the same fraction the shot uses in KT.copy_t / touch_copy), la_action.HITS add whoosh + hit (+ stomp).
+BED: stage → ambience (≤3 layers). Storm scenes (c04 roof, c07 bridge) = storm + rain bed; homes = roomtone
+(synthesised); no pour sounds anywhere (owner rule)."""
+import la_action as LA
+
+CH = "chime"
+CUES = {
+    # c01 hook
+    "roof_school_front": [("chatter", .0, 2.0), ("camera", .35, .3), ("shimmer", .1, 1.2)],
+    "hook_roof": [("shimmer", .05, 1.5)],
+    "hook_spoon": [("plate", .3, .25)],
+    "hook_bars": [(CH, .2, 1.2)],
+    "ff_bus": [("thunder", .1, 1.5), ("metalcrash", .5, .6)],
+    "roof_launch": [("whoosh", .3, .8), ("whoosh", .55, .9)],
+    "glide_crowd": [("whoosh", .1, 1.0), ("crowdgasp", .3, 1.2), ("camera", .5, .3)],
+    "glide_land": [("bodyfall", .2, .4), ("swish", .45, .4)],
+    "ff_decline": [("phonebuzz", .0, 1.2), ("pop", .55, .2)],
+    "ff_news": [("tvstatic", .0, .4), ("studio", .05, 1.5)],
+    "ff_crack": [("glassbreak", .3, .6), ("thunder", .6, 1.2)],
+    # c02 the town, the kite, SPEED
+    "kitchen_walk_in": [("snowsteps", .1, .6)],
+    "trip_bowl": [("bodyfall", .35, .4), ("plate", .4, .3), ("catch", .6, .3)],
+    "ladder_fear": [("keys", .3, .4)],
+    "bunk_look": [("swish", .3, .3)],
+    "rosie_bunk": [("plate", .4, .25)],
+    "no_bunk": [("pop", .4, .2)],
+    "kite_wall": [("paper", .3, .5)],
+    "kite_flashback": [("paper", .2, .5), ("laugh", .5, .8)],
+    "kite_letters": [("paper", .4, .4)],
+    "ben_kite_alone": [("door", .7, .4)],
+    "mom_phone": [("phonebuzz", .05, 1.2)],
+    "ben_busy": [("plate", .4, .25)],
+    "slow_cereal": [("plate", .2, .2), ("plate", .6, .2)],
+    "dad_truck_city": [("engine", .0, 2.0), ("truckhorn", .6, .5)],
+    "call_log": [("phonebuzz", .1, .6)],
+    "phone_buzz_table": [("phonebuzz", .0, 1.5)],
+    "tv_cheetah": [("tvstatic", .0, .3), ("whoosh", .4, .6)],
+    "ben_watches": [("tvstatic", .0, .3)],
+    "ben_stares": [("heartbeat", .2, 1.0)],
+    "copy_speed": [(CH, .18, 1.5), ("shimmer", .2, 1.2)],
+    "gold_legs": [("shimmer", .1, 1.0)],
+    "bus_leaves": [("engine", .0, 1.8), ("street", .0, 1.5)],
+    "gold_arrive": [("whoosh", .2, .7), ("breeze", .3, .8)],
+    "rosie_who": [("swish", .2, .3)],
+    "ben_faster": [("swish", .2, .3)],
+    "omar_juggle": [("bounce", .2, .25), ("bounce", .5, .25), ("bounce", .75, .25)],
+    "ben_offer_hand": [("swish", .3, .3)],
+    "omar_refuse": [("laugh", .4, .6)],
+    "omar_kick": [("kick", .45, .3), ("bounce", .7, .3)],
+    "omar_comedy": [("laugh", .2, .8)],
+    # c03 wings, wall, fame
+    "park_stroll": [("snowsteps", .1, 1.0)],
+    "pigeons_up": [("birds", .1, 1.5), ("swish", .2, .5)],
+    "copy_wings": [(CH, .1, 1.5), ("whoosh", .35, .8), ("shimmer", .4, 1.0)],
+    "scared_of_sky": [("whoosh", .4, .6)],
+    "first_flight": [("whoosh", .1, .6)],
+    "pond_splash": [("splash", .15, 1.0)],
+    "afternoon_flight": [("whoosh", .2, 1.2), ("breeze", .0, 2.0)],
+    "biology_class": [("paper", .3, .4)],
+    "gecko_close": [("swish", .5, .3)],
+    "copy_wall": [(CH, .3, 1.5), ("shimmer", .32, 1.0)],
+    "sticky_hands": [("pop", .3, .2), ("pop", .6, .2)],
+    "ceiling_walk": [("snowsteps", .1, 1.0), ("crowdgasp", .4, 1.0)],
+    "maya_films": [("camera", .3, .3)],
+    "maya_online": [("pop", .5, .2)],
+    "boy_slips": [("crowdgasp", .2, 1.0)],
+    "speed_wings_in": [("whoosh", .1, .8)],
+    "catch_boy": [("catch", .24, .4), ("cheer", .5, 1.2)],
+    "train_race": [("engine", .0, 2.5), ("whoosh", .2, .8)],
+    "train_wave": [("truckhorn", .3, .6)],
+    "driver_faints": [("bodyfall", .4, .4), ("alarm", .5, 1.0)],
+    "views_phone": [("pop", .25, .2), ("pop", .6, .2)],
+    "copykid_screen": [("pop", .2, .2), ("phonebuzz", .5, .4)],
+    "hallway_fame": [("chatter", .0, 2.0), ("camera", .3, .3), ("camera", .6, .3)],
+    "kyle_can": [("metalcrash", .45, .4)],
+    # c04 storm roof, SPARK, the blackout
+    "storm_rolls": [("thunder", .2, 1.5)],
+    "kyle_door": [("door", .15, .5)],
+    "kyle_points": [("laugh", .4, .6)],
+    "ben_looks_sky": [("thunder", .5, 1.2)],
+    "ben_easy": [("wind", .0, 1.5)],
+    "bolt_mast": [("thunder", .2, 1.6)],
+    "mast_glow": [("drone", .0, 1.5)],
+    "copy_spark": [(CH, .26, 1.5), ("boltsnap", .28, .5)],
+    "kyle_drops_phone": [("plate", .4, .3)],
+    "friends_lower": [("gasp", .3, .6)],
+    "show_off_fist": [("boltsnap", .35, .5)],
+    "spark_lines": [("boltsnap", .12, .4), ("boltsnap", .55, .5)],
+    "town_dark": [("drone", .1, 1.5)],
+    "lights_die": [("pop", .2, .2), ("pop", .45, .2), ("drone", .5, 1.5)],
+    "van_slide": [("skid", .3, 1.2), ("metalcrash", .62, .8)],
+    "wreck_wide": [("cardoor", .2, .5), ("siren", .5, 1.5)],
+    "fruit_road": [("bounce", .2, .3), ("bounce", .5, .3)],
+    "patel_apple": [("wind", .0, 1.5)],
+    "ben_hands": [("rain", .0, 2.0)],
+    "news_hazard": [("studio", .0, 1.5)],
+    # c05 river, GILLS, STONE, INVISIBLE, the missed tryout
+    "dog_in_current": [("stream", .0, 2.0), ("splash", .4, .6)],
+    "copy_gills": [(CH, .35, 1.5), ("shimmer", .37, .8)],
+    "underwater_dog": [("splash", .05, .8)],
+    "dog_shore": [("splash", .2, .6), ("cheer", .5, 1.0)],
+    "copy_stone": [(CH, .3, 1.5), ("stomp", .35, .5)],
+    "beam_breaks": [("metalcrash", .3, .8)],
+    "montage_day": [("camera", .2, .3), ("cheer", .5, 1.0)],
+    "montage_news": [("studio", .0, 1.2)],
+    "phone_flood": [("phonebuzz", .1, .4), ("phonebuzz", .4, .4), ("phonebuzz", .7, .4)],
+    "empty_seat": [("arenacheer", .0, 2.0)],
+    "promise_flashback": [("laugh", .4, .6)],
+    "talk_show": [("applause", .1, 1.5), ("laugh", .5, .8)],
+    "checks_clock": [("heartbeat", .3, 1.0)],
+    "omar_misses": [("kick", .25, .3), ("crowdgasp", .5, 1.0)],
+    "big_screen": [("arenacheer", .0, 1.0)],
+    "omar_bench": [("breeze", .0, 2.0)],
+    "chameleon_leaf": [("swish", .4, .3)],
+    "touch_glass": [("pop", .3, .2)],
+    "copy_invisible": [(CH, .25, 1.5), ("shimmer", .27, 1.0)],
+    # c06 family wave, FIRE, GIANT, low point
+    "floating_spoon": [("plate", .3, .2), ("plate", .7, .2)],
+    "mom_empty_chair": [("plate", .5, .2)],
+    "mom_loud": [("plate", .4, .2)],
+    "dragon_firework": [("fireworks", .1, 2.0), ("crowdcheer", .35, 1.5)],
+    "copy_fire": [(CH, .12, 1.5), ("whoosh", .2, .8)],
+    "breathes_fire": [("whoosh", .1, 1.2), ("crowdcheer", .3, 1.5)],
+    "small_flame": [("pop", .2, .3)],
+    "flame_to_kite": [("whoosh", .2, .5), ("paper", .55, .6)],
+    "kite_burns": [("paper", .05, 1.0)],
+    "rosie_burnt_paper": [("paper", .2, .4)],
+    "copy_giant_touch": [(CH, .62, 1.5), ("shimmer", .64, 1.0)],
+    "copy_giant": [("stomp", .3, .6), ("stomp", .6, .6), ("crowdgasp", .4, 1.0)],
+    "trunk_lifts_keeper": [("laugh", .4, .6)],
+    "truck_out": [("metalcrash", .2, .6), ("stomp", .6, .6), ("crowdcheer", .7, 1.0)],
+    "crowd_chants": [("crowdcheer", .0, 2.0)],
+    "no_rosie": [("crowdcheer", .0, 1.5)],
+    "phone_bed_buzz": [("phonebuzz", .0, 1.5)],
+    "missed_calls": [("phonebuzz", .0, .8)],
+    "decline_again": [("pop", .55, .2)],
+    "burnt_kite_night": [("wind", .0, 2.0)],
+    "low_point_roof": [("breeze", .0, 2.0)],
+    "nine_bars_alone": [("drone", .0, 1.5)],
+    "shop_tv": [("tvstatic", .0, .3), ("studio", .05, 1.2)],
+    "roof_from_far": [("breeze", .0, 2.0)],
+    "touch_grey_bar": [("shimmer", .5, .6)],
+    # c07 the bridge (storm bed under all of it)
+    "news_breaking": [("studio", .0, 1.2), ("siren", .3, 1.5)],
+    "bus_wide": [("thunder", .3, 1.5), ("metalcrash", .6, .5)],
+    "pink_sleeve": [("heartbeat", .2, 1.2)],
+    "rosie_window_close": [("rain", .0, 1.5)],
+    "ben_rosie_shout": [("plate", .3, .3)],
+    "streak_out": [("door", .1, .3), ("whoosh", .15, .8)],
+    "land_bridge": [("whoosh", .0, .6), ("bodyfall", .5, .4)],
+    "final_form": [(CH, .3, 1.8), ("shimmer", .3, 1.5), ("boltsnap", .4, .5), ("whoosh", .5, .8)],
+    "live_counter": [("studio", .0, 1.2)],
+    "bars_crack": [("glassbreak", .2, .4), ("glassbreak", .55, .4), ("heartbeat", .0, 1.5)],
+    "straining": [("metalcrash", .3, .5)],
+    "bus_slides": [("skid", .5, 1.0), ("crowdscream", .65, 1.0)],
+    "on_knees": [("heartbeat", .0, 1.5)],
+    "phone_out": [("rain", .0, 1.0)],
+    "call_dad_insert": [("pop", .6, .2), ("phonebuzz", .7, .6)],
+    "dad_on_bridge": [("engine", .0, 1.5)],
+    "truck_arrives": [("engine", .0, 2.0), ("truckhorn", .5, .6)],
+    "hook_to_ben": [("keys", .3, .5)],
+    "roof_crawl": [("metalcrash", .4, .3)],
+    "cant_reach": [("heartbeat", .2, 1.0)],
+    "cable_short": [("keys", .2, .4)],
+    "helpers_push": [("snowsteps", .1, .8), ("keys", .5, .4)],
+    "maya_one_hand": [("keys", .3, .4), ("camera", .6, .3)],
+    "hook_clip": [("boltsnap", .6, .3)],
+    "got_it": [("boltsnap", .1, .2)],
+    "winch": [("engine", .1, 1.5), ("metalcrash", .5, .4)],
+    "bus_rolls_back": [("engine", .0, 2.0), ("cheer", .7, 1.0)],
+    "everybody_off": [("door", .05, .5), ("cheer", .3, 1.5), ("snowsteps", .2, 1.2)],
+    "dad_hug_rain": [("bodyfall", .1, .3)],
+    "dad_bar_reveal": [(CH, .35, 2.0)],
+    "dad_one_percent": [("shimmer", .1, 1.0)],
+    "after_rain": [("birds", .2, 1.5)],
+    # c08 resolution + mirror
+    "speed_rebuild": [("whoosh", .05, .6), ("whoosh", .35, .6), ("whoosh", .65, .6), ("keys", .5, .4)],
+    "patel_oranges": [("catch", .3, .3), ("bounce", .55, .3), ("laugh", .65, .6)],
+    "front_row_sign": [("arenacheer", .0, 1.5)],
+    "omar_scores": [("kick", .3, .3), ("arenacheer", .48, 1.5), ("whistle", .5, .5)],
+    "omar_funny": [("laugh", .7, .5)],
+    "maya_video": [("laugh", .15, 1.0), ("pop", .55, .2)],
+    "maya_favourite": [("laugh", .2, .8)],
+    "first_ring": [("phonebuzz", .0, .35)],
+    "rebuild_kite": [("paper", .2, .6), ("paper", .5, .4)],
+    "mirror_roof": [("plate", .4, .2)],
+    "mirror_below": [("birds", .1, 1.5)],
+    "kite_above": [("breeze", .0, 2.0)],
+    "dad_three": [(CH, .35, 1.5)],
+}
+for _a in LA.HITS:                                     # action grammar: whoosh + hit (+ stomp) on every hit
+    CUES.setdefault(_a, [])
+    CUES[_a] = CUES[_a] + LA.audio_cues(_a)
+
+STORM = ("storm", "rain", "wind")
+
+
+class _Bed(dict):
+    """stage lookup that ignores shot options (+empty, +notow, …) and falls back to the set name."""
+    def get(self, stage, default=()):
+        if stage in self:
+            return self[stage]
+        name, _, rest = stage.partition("+")
+        if name in self:
+            return self[name]
+        if "+" + rest.split("+")[0] in ("+crash", "+blackout") and name + "+" + rest.split("+")[0] in self:
+            return self[name + "+" + rest.split("+")[0]]
+        base = name.split(":")[0]
+        return dict.get(self, base, default)
+
+
+BED = _Bed({
+    "kitchen": ("roomtone",), "kitchen:night": ("roomtone",), "living_room": ("roomtone",),
+    "living_room:night": ("roomtone", "rain"), "bedroom": ("roomtone",), "bedroom:night": ("roomtone",),
+    "garage": ("roomtone",), "classroom": ("chatter",), "hallway": ("chatter",),
+    "school_front": ("schoolyard", "street"), "field": ("arenacheer", "breeze"), "park": ("birds", "breeze"),
+    "park:dusk": ("breeze", "birds"), "train_track": ("breeze",), "main_street": ("street",),
+    "main_street:dusk": ("wind",), "river": ("stream", "birds"), "river_bridge": ("stream", "birds"),
+    "river_bridge:storm": STORM, "river_bridge:night": ("stream", "wind"), "school_roof:storm": STORM,
+    "school_roof:sunrise": ("breeze", "birds"), "school_roof_edge:sunrise": ("breeze", "birds"),
+    "school_roof_edge:night": ("wind",), "city_hall": ("street",), "construction": ("street",),
+    "tv_studio": ("studio",), "news_desk": ("studio",), "pet_shop": ("roomtone",),
+    "festival_square:night": ("festivalcrowd",), "zoo": ("birds", "chatter"), "stadium": ("arenacheer",),
+})
+BED_FILE = {}
+BED_LEVEL = {"chatter": .35, "schoolyard": .4, "festivalcrowd": .4, "street": .6, "wind": .6, "breeze": .8,
+             "stream": .55, "birds": .5, "arenacheer": .35, "storm": .9, "rain": .8}
+GAINS = {"chime": .022, "drone": .02, "storm": .022, "fireworks": .016, "festivalcrowd": .016, "laugh": .02,
+         "thunder": .03, "phonebuzz": .022, "heartbeat": .025}

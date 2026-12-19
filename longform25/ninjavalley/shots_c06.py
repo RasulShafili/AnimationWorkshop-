@@ -26,7 +26,7 @@ CUTS = [
     ("c06_n2", [B(BN, 1150, 900, 1.5, "training_pushup", "full"),
                 B(GN, 1472, 880, 1.6, "gate_second_night", "full")], [("so on the second", .4)]),
     ("c06_n3", [B(VW, 900, 900, 1.5, "hana_ignores", "full"),
-                B(VW, 820, 1120, 2.6, "broom_feet", "close")], [("he doesn't", .55)]),
+                B(VW, 850, 960, 1.7, "broom_feet", "medium")], [("he doesn't", .55)]),
     ("c06_n4", [B(MT, 1200, 700, .9, "mountain_alone", "wide"),
                 B(MT, 1150, 1100, 1.7, "training_alone", "medium"),
                 B(MT, 1150, 760, 2.5, "nobody_name", "close")], [("another", .3), ("nobody says", .72)]),

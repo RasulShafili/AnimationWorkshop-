@@ -617,3 +617,38 @@ V3 DONE 2026-12-19. Nothing published, no Short.
   TP −1.0, 0 black / freeze / silence.
 - V5: package mp4 overwritten (cmp identical), final_sheet.jpg rebuilt, chapters.txt kept (timeline unchanged).
 V4 DONE 2026-12-19. Nothing published, no Short.
+
+## v5 progress (v4 subagent framing leftovers + whole-film edge sweep)
+- [x] V1 fix c03_n5b_01/02 fist over Jun's eye · c03_n5b_02 flip off top · c03_n8c_01–03 rock/head top cut · c06_n3_02 two-shot heads · c03_n3_01 hand on head
+- [x] V2 whole-film sweep for head/face cut by the frame edge → fix
+- [ ] V3 fk render (changed) → fk qa --changed = 0 → strips full size
+- [ ] V4 fk audio → fk assemble → check
+- [ ] V5 copy film + final_sheet to ~/Desktop/YouTube_uzun_videolar/ninjavalley
+
+## v5 log
+- Backups: out/v5/{nv_fight,shots_c03,shots_c06}_v4.py, out/v5/motionqa_v4.py (ifn/motionqa before HEAD_EDGE).
+- Shot ids checked by frames: "c03_n3_01 hand on head 4:14.5" is really c03_h3_01 sash_tie (4:12.8–4:18.6); c03_n3_01
+  hana_intro (2:19.6) is clean.
+- Spar (nv_fight.spar_round, used by spar_morning/splash/tally + jun_smiles_sweep): the front (guard) hand was at Jun's
+  eye, not only the punch. Now punch target gap·.36 / −.74 (stops short, beside his head), guard hand pulled back to
+  Ben's chest (−.16, −.62), lunge lean .16 → .09; Jun ducks straight (lean .14 → .04); Jun blocks: from the wind-up
+  his staff tilts up toward Ben (ang 0 → −.50·dj), hand forward (.22–.28 hj) so the staff never crosses his own face
+  (v4 idle frame had the staff over his eye); sweep foot starts in front (.10) instead of behind (−.55).
+  Frames 5234–5254 looked at full size.
+- spar_splash: flip apex .45 → .28 (new spar_round/_spar apex param); camera 640/1010/2.1 → 857/900/1.4 (whole flip +
+  splash + Jun inside the frame).
+- boulder_steps/bigger/two: Ben .86 → .78 hb, bigger on FSTEPS[1:3] (was 3:5), two on FSTEPS[2:4] (was 5:7); cameras
+  (760|800|1000, 705, 1.05). Zoom 1.0 showed a white box at the set top (far-plane edge) → keep frame top ≥ ~55.
+- broom_feet: close 820/1120/2.6 (both heads cut) → medium 850/960/1.7, both full bodies + the petals on his feet.
+- sash_tie: Ben's left hand reach (−.40, −.90) lay over Jun's head → (−.16, −1.10) raised beside his own head.
+- New ifn/motionqa HEAD_EDGE (opt-in cfg.HEAD_EDGE, set in motionqa_cfg): lead head centre in frame, circle > .12 R past
+  an edge. Full-film qa sweep running (out/v5/sweep.log, records out/v5/sweep.pkl).
+- Sweep (221 shots): 11 HEAD_EDGE. Looked at the frames: 8 are walk-ins/outs, a fall out of frame or a push-in
+  (c01_n3_02 Leo during the TV zoom, c02_n4_01 Maya, c03_n2_02 Ben, c03_n4_01 fall, c04_n7_02 exit, c07_n15_02 Omar,
+  c07_n6_02 Rosie, c07_n8_04 Ben) → left as they are. Fixed 3: c03_n7_02 bamboo_grow (3:08.6) jump apex .62+.9p →
+  .55+.72p and camera 1200/760/1.05 → 1200/675/1.0 (head was over / past the top at the jump peak, also fully out at
+  p≈.94 which HEAD_EDGE cannot see); c07_n6_01 shed_tv (9:03.1) OTS Ben 430 → 640 and c07_h2_01 hana_brother (9:58.0)
+  560 → 800 (only a hair sliver at the left edge). qa --shots on the 3 = 0 hits.
+
+
+- V5 STOPPED by owner 2026-12-19 (~15:35): "əladır, dayan" — v4 is the approved final; any v5 source edits are unrendered/unused.

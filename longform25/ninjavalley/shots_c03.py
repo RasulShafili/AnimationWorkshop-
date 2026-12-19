@@ -38,20 +38,20 @@ CUTS = [
                 B(VW, 1080, 920, 2.4, "hana_nod", "close"),
                 B(VW, 900, 860, 1.2, "best_day", "full")], [("jun nods", .45), ("best day", .76)]),
     ("c03_n5b", [B(LK, 640, 930, 1.25, "spar_morning", "full"),
-                 B(LK, 640, 1010, 2.1, "spar_splash", "medium"),
+                 B(LK, 857, 900, 1.4, "spar_splash", "medium"),
                  B(LK, 640, 860, 1.0, "spar_tally", "wide")], [("jun is half", .40), ("ben loses", .66)]),
     ("c03_n6", [B(DJ, 1200, 675, 1.0, "seed_story", "close"),
                 B(BM, 1200, 860, 1.6, "bamboo_plant", "medium")], [("as it grows", .55)]),
     ("c03_n7", [B(BM, 1150, 820, 1.25, "bamboo_jump", "full"),
-                B(BM, 1200, 760, 1.05, "bamboo_grow", "full"),
+                B(BM, 1200, 675, 1.0, "bamboo_grow", "full"),
                 B(VW, 1900, 640, 1.0, "bamboo_forest_jump", "wide")], [("some bamboo", .3), ("by year fifty", .62)]),
     ("c03_n8", [B(LK, 1100, 880, 1.15, "water_run", "full"),
                 B(LK, 620, 880, 1.9, "sock_check", "medium")], [("his socks", .6)]),
     ("c03_n8b", [B(MT, 1150, 840, 1.25, "boulder_lift", "full"),
                  B(MT, 430, 880, 2.3, "hoodie_branch", "close")], [("his old", .28)]),
-    ("c03_n8c", [B(FS, 760, 860, 1.05, "boulder_steps", "full"),
-                 B(FS, 1330, 720, 1.5, "boulder_bigger", "full"),
-                 B(FS, 1700, 560, 1.25, "boulder_two", "full")], [("then a bigger", .45), ("then two", .72)]),
+    ("c03_n8c", [B(FS, 760, 705, 1.05, "boulder_steps", "full"),
+                 B(FS, 800, 705, 1.05, "boulder_bigger", "full"),
+                 B(FS, 1000, 705, 1.05, "boulder_two", "full")], [("then a bigger", .45), ("then two", .72)]),
     ("c03_n9", [B(WF, 1200, 760, 1.2, "waterfall_split", "full"),
                 B(WF, 1200, 640, .9, "split_minute", "wide")], [("it stays", .5)]),
     ("c03_n9b", [B(FS, 520, 960, 1.6, "staff_fight", "full"),
@@ -475,10 +475,11 @@ def bamboo_grow(k):
     h = hb(stage_look) * sc
     ht = h * (.3 + 1.4 * p)
     _shoot(c, SHOOT[0], BF, ht)
+    # v5: apex .62+.9p → .55+.72p (head hit the top edge at the jump peak, 3:10)
     m = MV.bamboo_jump((k.u * 1.6) % 2.0, SHOOT[0] - .5 * h, BF, h, d=1 if int(k.u * 1.6 / 2) % 2 == 0 else -1,
-                       stage=2 if p < .5 else 3, apex=.62 + .9 * p)
+                       stage=2 if p < .5 else 3, apex=.55 + .72 * p)
     if int(k.u * 1.6 / 2) % 2 == 1:
-        m = MV.bamboo_jump((k.u * 1.6) % 2.0, SHOOT[0] + .5 * h, BF, h, d=-1, stage=2 if p < .5 else 3, apex=.62 + .9 * p)
+        m = MV.bamboo_jump((k.u * 1.6) % 2.0, SHOOT[0] + .5 * h, BF, h, d=-1, stage=2 if p < .5 else 3, apex=.55 + .72 * p)
     KT.play_move(k, m, stage_look, drop_under=True)
     flick = .5 + .5 * math.sin(k.t * 9)
     c.save(); c.set_source_rgba(.1, .1, .3, .10 * flick); c.paint(); c.restore()
@@ -755,7 +756,7 @@ def sash_tie(k):
     c, p = k.c, k.p
     bx = 1080
     rig = ben(k, "y1000", bx, DF, A.merge(idle(k, -1, "blush"), motion_yaw=-.2, look=(-.5, .6),
-                                          reach={"l": (-.40, -.90), "r": (.44, -.74)}, elbow={"l": -1, "r": 1}))   # v3: left hand up, clear of Jun
+                                          reach={"l": (-.16, -1.10), "r": (.44, -.74)}, elbow={"l": -1, "r": 1}))   # v5: left hand raised beside his own head, never over Jun
     jun_prop_staff(c, 790, DF + 14, .10, 1.0)
     box(c, 800, DF - 70, 170, 70, "a9774b", 6)                 # the crate
     hip = rig["hip"]
@@ -819,12 +820,12 @@ def _rounds(k):
     return i, k.u - spl[i] + 1.28, spl
 
 
-def _spar(k, look, x, h, sc, smile=False, punch=True, t=None, stage=None):
+def _spar(k, look, x, h, sc, smile=False, punch=True, t=None, stage=None, apex=.45):
     st = KT.BEN[look][0] if stage is None else stage
     hit = .66
     tt = t
     mk = lambda q: NF.spar_round(q, x, PIER[1], h, d=-1, stage=st, gap=(x - PIER[0]) / h, wl=LAKE_WL,
-                                 jun_first="smile" if smile else "lean", punch=punch)
+                                 jun_first="smile" if smile else "lean", punch=punch, apex=apex)
     if .40 < tt < 1.25:
         KT.trail(k, mk, tt, 2, .04, .22, look)
     m = mk(tt)
@@ -860,7 +861,7 @@ def spar_splash(k):
     h = hb(look) * .95
     uh = KT.hit_u(k)
     tt = KT.mt(k) - KT.mt(k, uh) + .66
-    m = _spar(k, look, 520, h, .95, t=tt)
+    m = _spar(k, look, 520, h, .95, t=tt, apex=.28)        # v5: lower flip arc, whole body stays in frame
     KT.impact(k, m["hit_pt"][0], m["hit_pt"][1], h, i=0)
     xw, wl, t_in = m["water"]
     KT.impact(k, xw, wl, h * 1.3, i=1)
@@ -912,19 +913,19 @@ def _carry(k, path, h, look, size=1., two=False, hop=.57, rest=.25):
 def boulder_steps(k):
     KT.parallax(k)
     look = "y300"
-    _carry(k, FSTEPS[0:4], hb(look) * .86, look, hop=.75, rest=.35)
+    _carry(k, FSTEPS[0:4], hb(look) * .78, look, hop=.75, rest=.35)   # v5: .86 → .78, rock inside the frame
 
 
 def boulder_bigger(k):
     KT.parallax(k)
     look = "y300"
-    _carry(k, FSTEPS[3:5], hb(look) * .86, look, size=1.45, hop=.65)
+    _carry(k, FSTEPS[1:3], hb(look) * .78, look, size=1.45, hop=.65)   # v5: lower steps, rock inside the frame
 
 
 def boulder_two(k):
     KT.parallax(k)
     look = "y500"
-    _carry(k, FSTEPS[5:7], hb(look) * .86, look, size=1.15, two=True, hop=.6)
+    _carry(k, FSTEPS[2:4], hb(look) * .78, look, size=1.15, two=True, hop=.6)
 
 
 def staff_fight(k):

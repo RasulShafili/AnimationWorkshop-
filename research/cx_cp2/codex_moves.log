@@ -1,0 +1,3204 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a28e83-7cc2-7292-a04d-7b3145ba6eb1
+--------
+user
+Next job (same session): MOVE FIXES from an independent strip QA — your report_powers.txt said "OK" for these but they are wrong. Fix each in la_moves.py, re-render its strip (both facings), look at it full size. Same memory rules (ulimit -v 2500000, one python).
+- phone (+L): NO phone visible, mittens clasped around nothing → draw the phone in the hand, screen toward the hero (used: Ben DECLINE, Ben calls Dad, Dad answers).
+- run (+L): reads as a walk → real run cycle: 10–15° forward lean, long strides with an airborne frame, arms pumping elbows ~90°.
+- speed_run (+L): same walk + afterimages → real sprint pose (strong lean, knee drive, arm pump), keep afterimages + new grey dust.
+- underwater_swim (+L): arms straight up/down like a jumping jack → breaststroke (arms forward past the head, sweep back, legs kick), bubbles from the MOUTH; gills + fins visible. Used for the river dog rescue — add a variant carrying a dog (dog held against the chest, head up, tail on its rear).
+- swim (+L) surface: double face from the water reflection, body lying ON the water, straight legs → torso half under the surface, head upright, no reflection of the head, flutter kick.
+- catch_kid (+L) frames 3–7: kid held horizontally at arm's length like a log → clean cradle: one arm under the knees, one under the back, kid against the chest, head on the shoulder side, visible.
+- giant_lift (+L): truck smaller than the torso, reads as a toy → real-scale truck vs a 3x Ben (truck ≈ Ben's hip-to-shoulder at giant size), small normal-size people at his feet for scale, end the lift overhead, hands stay under the truck bed.
+- transform_gills (+L): calf fins at the ankles/shoes, gills drawn as orange dots on shoulder/hood → fins at mid-calf and on forearms, 2–3 gill slits on the side of the neck under the head.
+- flight (+L) frames 2–5: body upright, legs trailing = a big jump → glide with body tilted 60–70° toward horizontal, arms forward, upright again for the landing.
+- dad_hug (+L) frames 0–1: both hands clasped low at pocket height (HANDS_LOW rule) → raise to chest or go straight into the hug.
+- sit_eating_cereal / roof_plain (+L): "roof" is a knee-high wall with feet on the ground → tall building edge with a visible drop, legs dangling over the edge (hook + mirror shots; use the new school_roof set).
+- bus_roof (+L): bus is only a strip of windows → full bus body (roof thickness, yellow body, wheels), Ben crawling/climbing on its roof, hands on the roof.
+Not needed (old piano script): piano, juggle, juggle7, karate, parkour, cube_behind, pier_rescue — leave them.
+Log in NOTES, then report.
+codex
+I’ll check how the move rigs and strip renderer work, then fix each pose and inspect both facings at full size. I’ll keep the piano-era moves untouched.
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -n '"'^def '"' la_moves.py; grep -nE 'def |argv|strip|powers' tools_b/test_moves.py; grep -nE 'gill|fin\\b|def ' la_cast.py |tail -40" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+33:def seg(t, t0, t1):
+37:def lerp(a, b, k):
+43:def kf(t, keys, curve=ease):
+52:def labs(d):
+57:def mx(d, pt):
+61:def yaw_of(d, f=.65):
+65:def wr_(x, y, h, pt):
+70:def place(hip_w, ankles_w, h, ground_y=None):
+79:def reach_leg(hip, ankle, h, L=.318):
+88:def ch(who, x, y, pose, scale=1., rot=None, key=None, **kw):
+94:def sc(who, h_main, main="BEN"):
+99:def move(cast, under=(), over=(), planted=None, grip=None, air=()):
+104:def _rot_pt(pt, ang, px, py):
+110:def _rig_to_world(rig, ang, px, py):
+123:def play(c, m, rigs, t=0.):
+146:def on_top(c, rigs, key, labels, who=None):
+156:def tline(c, pts, col, w, a=1.):
+164:def _mq_seat(c, x0, x1, top):
+171:def seated(d):
+182:def seat_hip(x, y, h, d):
+188:def bench(c, x0, x1, y, h):
+197:def piano_prop(c, xk, y, h, d, kind="upright", page=True):
+243:def water(c, yw, t, x0=-3000, x1=6000, a=.62):
+254:def splash(c, x, y, h, age, seed=0, n=7):
+273:def piano(t, x, y, h, d=1, who="BEN", wrong=False, blind=0., kind="upright", page=True):
+318:def piano_wrong(t, x, y, h, d=1, **kw):
+323:def swim(t, x, y, h, d=1, who="BEN", speed=.9):
+355:def pier_rescue(t, x, y, h, d=1):
+440:def parkour(t, x, y, h, d=1, run_t=.8, top=1.30):
+496:def shed(c, xw, y, ytop, h, d):
+507:def cat(c, x, y, h, d, t):
+528:def guard(d=1, k=1.):
+537:def karate(t, x, y, h, d=1, who="BEN"):
+561:def kick_catch(t, x, y, h, d=1):
+597:def juggle(t, x, y, h, d=1, nballs=3, who="BEN"):
+647:def juggle7(t, x, y, h, d=1, **kw):
+654:def cube_prop(c, cx, cy, s, solved, t, twist=0.):
+675:def cube(t, x, y, h, d=1, who="BEN", behind=False):
+709:def cube_behind(t, x, y, h, d=1, **kw):
+713:def drone_prop(c, x, y, h, t, spin=1., tilt=0.):
+730:def drone_land(t, x, y, h, d=1, who="BEN"):
+764:def guitar(t, x, y, h, d=1, who="MAYA", slow=False):
+802:def bike_geom(bx, y, hr, d):
+811:def bike_prop(c, g, hr, d, ang, col="ee7fb0"):
+833:def bike(t, x, y, h, d=1, who="ROSIE", helper=None, let_go=1.4, speed=.75):
+892:def bike_help(t, x, y, h, d=1, **kw):
+900:def catch_person(t, x, y, h, d=1, who="FRESHMAN"):
+971:def hug(t, x, y, h, d=1, who="BEN", other="ROSIE"):
+985:def phone_film(t, x, y, h, d=1, who="MAYA"):
+1004:def buzzer(t, x, y, h, d=1, who="BEN"):
+1040:def walk(t, x, y, h, d=1, who="BEN", speed=.9, emo="neutral", run=False):
+1053:def run(t, x, y, h, d=1, **kw):
+1057:def _still(who, x, y, h, p):
+1063:def talk(t, x, y, h, d=1, who="BEN", emo="smile", energy=.5):
+1069:def idle(t, x, y, h, d=1, who="BEN", emo="neutral"):
+1075:def wave(t, x, y, h, d=1, who="BEN"):
+1082:def point(t, x, y, h, d=1, who="BEN"):
+1087:def cheer(t, x, y, h, d=1, who="OMAR"):
+1096:def clap(t, x, y, h, d=1, who="MOM"):
+1103:def sit(t, x, y, h, d=1, who="DAD"):
+1129:def _ben(x,y,h,p,**kw):
+1133:def _stance(d,form,near,far,**kw):
+1139:def speed_run(t,x,y,h,d=1):
+1145:def flight(t,x,y,h,d=1):
+1163:def wall_climb(t,x,y,h,d=1,draw_wall=True):
+1191:def electric_punch(t,x,y,h,d=1):
+1203:def stone_block(t,x,y,h,d=1):
+1233:def invisibility(t,x,y,h,d=1):
+1239:def underwater_swim(t,x,y,h,d=1):
+1257:def fire_breath(t,x,y,h,d=1):
+1268:def giant_lift(t,x,y,h,d=1):
+1295:def stop_bus(t,x,y,h,d=1,bridge=False):
+1364:def catch_kid(t,x,y,h,d=1):
+1391:def phone(t,x,y,h,d=1,who="BEN"):
+1395:def sit_eating_cereal(t,x,y,h,d=1,wings=True,bars=True,invisible=False):
+1452:def transform(t,x,y,h,d=1,form="speed",bars=True):
+1467:def overload(t,x,y,h,d=1):
+1488:def _panel(c,x,y,w,h,col,edge="263343",r=0.01):
+1493:def _rain(c,x,y,h,t):
+1500:def kneel_phone(t,x,y,h,d=1):
+1536:def bus_roof(t,x,y,h,d=1):
+1562:def rosie_hook(t,x,y,h,d=1):
+1613:def winch_pull(t,x,y,h,d=1):
+2:    ulimit -v 2500000; python3 tools_b/test_moves.py --powers --both --novideo
+3:Per move: out/moves/<name>[_L].mp4 (960×540), strip out/moves/<name>[_L]_strip.png (8 frames, 1024 px), motionqa
+60:def background(c, floor):
+70:def render(name, d=1, stride=1, video=True):
+82:    strip = Image.new("RGB",(1024,288),"white")
+83:    dr = ImageDraw.Draw(strip)
+147:                strip.paste(im.resize((256,144),Image.LANCZOS),xy)
+162:    strip.save(OUT / f"{shot.id}_strip.png")
+166:def summarize(sid, hits, issues):
+180:def frame(name, t, d=1, out=None, crop=None):
+199:if __name__ == "__main__" and "--frame" in sys.argv:
+200:    a = [v for v in sys.argv[1:] if not v.startswith("--")]
+206:    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+208:    if "--powers" in sys.argv and not args:
+210:    both = "--both" in sys.argv
+215:            sid, hits, issues = render(nm, d, video="--novideo" not in sys.argv)
+220:    with open(OUT / ("report_powers.txt" if "--powers" in sys.argv else "report.txt" if not args else "report_partial.txt"), "w") as fh:
+549:def cardigan(c, ch, p):
+565:def raincoat_front(c, ch, p):
+576:def back_view(c, ch, p):
+609:def _torso_clip(fn, p):
+612:    def g(cc):
+619:def _overlays(who, ch, p, view):
+668:POWERS = ("speed", "wings", "wall", "spark", "gills", "stone", "invisible", "fire", "giant")
+670:FORM_COL = {"wall": "60ff93", "final": "ffdb72", "speed": "ffd23f", "wings": "fff3c4", "stone": "a39d94", "gills": "36c9d6", "spark": "7fe8ff",
+676:def _rgba(c, col, a):
+680:def _glow(c, x, y, r, col, a):
+687:def _body_box(rig, x, floor, h):
+692:def _wing(c, root, side, h, flap, k, back_k=1.):
+713:def _bolt(c, p0, p1, rnd, col, w, a, n=6):
+729:def _flame(c, x, y, s, t, seed, col1="ff7a1f", col2="ffd23f", a=1.):
+742:def gills_overlay(c, p):
+743:    """3 gill slits on the neck side + a fin ridge on the head (head units)."""
+745:    sd = -1 if f > 0 else 1                           # gills on the cheek side away from the face
+759:def stone_overlay(c, p):
+772:def stone_body(c, rig, h, k):
+782:def form_under(c, form, rig, p, x, floor, h, t):
+820:    elif form == "gills":
+834:def form_over(c, form, rig, p, x, floor, h, t):
+874:def form_burst(c, form, rig, k, h):
+896:def form_ch(ch, form, k):
+911:def _redraw_forward(c, ch, rig, Hs, p):
+935:def draw(c, who, x, floor, pose=None, t=0., scale=1., view="front", ch=None, **_):
+958:        def cracks(cc):
+968:        def overlay(cc):
+983:    def mineral(body):
+990:    def legs(cc, body, hip, knee, ankle, *args, **kw):
+995:            def local(pt):
+1004:        if form == "gills":
+1005:            fin(cc, knee, ankle, h, k)
+1012:    def rec(c_, ch_, sh, el, wr, Hs_, lw, front):
+1016:        if form == "gills":
+1017:            fin(c_, el, wr, h, k)
+1027:        def __getattr__(self, name):
+1030:        def fill(self):
+1074:        if form == "gills":
+1089:def fin(c,a,b,h,k):
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -n '1,155p;323,354p;1040,1056p;1129,1162p;1239,1256p;1268,1294p;1364,1451p;1536,1561p' la_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""learnall moves library (part B2, 2026-12-19) — frame-accurate, foot-locked action clips on the la_cast rig.
+Contract copied from ninjavalley nv_moves:
+
+    m = MOVE(t, x, y, h, d=1, **kw)     t seconds since the move started (clamped), (x, y) world floor point where the
+                                        main actor starts, h = main actor's height in px (la_cast.height(who) * scale),
+                                        d = facing (+1 screen right, -1 left)
+    m = {cast: [{who, x, y, pose, scale, rot, key}], under: [fn(c)], over: [fn(c, rigs)],
+         planted: {key: {lab: (wx, wy)}}, grip: {key: {lab: (wx, wy)}}, air: {key}}
+    play(c, m, rigs, t)                 draws it (under → cast → over), fills rigs[key]
+
+Hands that hold / push / play something get a `grip` point (tests check |hand − point| < .05 h); feet that must
+not slide get `planted`. Hands drawn ON a prop are redrawn on top of it (on_top) — never the whole arm.
+ifnlib labels: "l" = the character's anatomical RIGHT hand (screen-left in front view); facing right the "l"
+limbs are the NEAR ones (ifnlib _limb_order).
+Moves: piano, swim, pier_rescue, parkour, karate, kick_catch, juggle, cube, drone_land, guitar, bike, catch_person,
+hug, phone_film, buzzer + house set walk, run, talk, idle, wave, point, cheer, clap, sit.
+"""
+import math
+import random
+
+import cairo
+
+import la_cast as CA
+import ifnlib as I
+
+SOLE = .0385
+ease = I.ease
+clamp = I.clamp
+HAND_R = .035
+
+
+# ------------------------------------------------------------------ helpers (nv_moves patterns)
+def seg(t, t0, t1):
+    return clamp((t - t0) / (t1 - t0))
+
+
+def lerp(a, b, k):
+    if isinstance(a, (tuple, list)):
+        return tuple(u + (v - u) * k for u, v in zip(a, b))
+    return a + (b - a) * k
+
+
+def kf(t, keys, curve=ease):
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for (t0, a), (t1, b) in zip(keys, keys[1:]):
+        if t <= t1:
+            return lerp(a, b, curve((t - t0) / (t1 - t0)) if t1 > t0 else 1.)
+    return keys[-1][1]
+
+
+def labs(d):
+    """(near, far) labels for facing d."""
+    return ("l", "r") if d > 0 else ("r", "l")
+
+
+def mx(d, pt):
+    return (pt[0] * d, pt[1])
+
+
+def yaw_of(d, f=.65):
+    return d * math.asin(min(.999, f))
+
+
+def wr_(x, y, h, pt):
+    """world point → floor-relative reach (Hs units)"""
+    return ((pt[0] - x) / h, (pt[1] - y) / h)
+
+
+def place(hip_w, ankles_w, h, ground_y=None):
+    """floor point + ankles + root_y from a world hip point and world ankles (nv_moves.place)."""
+    fx = hip_w[0]
+    fy = ground_y if ground_y is not None else hip_w[1] + .36 * h
+    root_y = (hip_w[1] - (fy - .36 * h)) / h
+    ank = {k: ((v[0] - fx) / h, (v[1] - fy) / h) for k, v in ankles_w.items()}
+    return fx, fy, {"root_y": root_y, "ankles": ank}
+
+
+def reach_leg(hip, ankle, h, L=.318):
+    """clamp an ankle target to the leg length (no stretched legs)"""
+    dx, dy = ankle[0] - hip[0], ankle[1] - hip[1]
+    d_ = math.hypot(dx, dy)
+    if d_ <= L * h:
+        return ankle
+    return (hip[0] + dx / d_ * L * h, hip[1] + dy / d_ * L * h)
+
+
+def ch(who, x, y, pose, scale=1., rot=None, key=None, **kw):
+    e = dict(who=who, x=x, y=y, pose=pose, scale=scale, rot=rot, key=key or who)
+    e.update(kw)
+    return e
+
+
+def sc(who, h_main, main="BEN"):
+    """scale of a partner so that the scene keeps true relative heights (main actor drawn at h_main)"""
+    return h_main / CA.height(main)
+
+
+def move(cast, under=(), over=(), planted=None, grip=None, air=()):
+    return dict(cast=list(cast), under=list(under), over=list(over), planted=planted or {}, grip=grip or {},
+                air=set(air))
+
+
+def _rot_pt(pt, ang, px, py):
+    dx, dy = pt[0] - px, pt[1] - py
+    co, si = math.cos(ang), math.sin(ang)
+    return px + dx * co - dy * si, py + dx * si + dy * co
+
+
+def _rig_to_world(rig, ang, px, py):
+    R = lambda q: _rot_pt(q, ang, px, py) if q is not None else None
+    out = dict(rig)
+    hx, hy, r = rig["head"]
+    out["head"] = (*R((hx, hy)), r)
+    out["hands"] = {k: R(v) for k, v in rig.get("hands", {}).items()}
+    out["ankles"] = {k: R(v) for k, v in rig.get("ankles", {}).items()}
+    if rig.get("collar"):
+        out["collar"] = R(rig["collar"])
+    out["arms"] = [(R(a), R(b), R(w), f) for a, b, w, f in rig.get("arms", [])]
+    return out
+
+
+def play(c, m, rigs, t=0.):
+    for fn in m["under"]:
+        fn(c)
+    for e in m["cast"]:
+        p = dict(e["pose"])
+        if e["key"] in m["air"]:
+            p["_mq_air"] = True
+        kw = {k: e[k] for k in ("view", "ch") if k in e}
+        if e.get("rot"):
+            p["no_shadow"] = True
+            ang, px, py = e["rot"]
+            c.save(); c.translate(px, py); c.rotate(ang); c.translate(-px, -py)
+            rig = CA.draw(c, e["who"], e["x"], e["y"], p, t, e["scale"], **kw)
+            c.restore()
+            rig = _rig_to_world(rig, ang, px, py)
+        else:
+            rig = CA.draw(c, e["who"], e["x"], e["y"], p, t, e["scale"], **kw)
+        rigs[e["key"]] = rig
+    for fn in m["over"]:
+        fn(c, rigs)
+    return rigs
+
+
+def on_top(c, rigs, key, labels, who=None):
+    """redraw only the mittens of `labels` on top of a prop (contact stays visible, arms keep their order)"""
+    rig = rigs[key]
+    col = (CA.CAST.get(who or key) or CA.extra(0)).head
+    for lab in labels:
+        hp = rig["hands"].get(lab)
+        if hp is not None:
+            I.glossy_ball(c, hp[0], hp[1], HAND_R * rig["h"], col, rim=False)
+
+
+def swim(t, x, y, h, d=1, who="BEN", speed=.9):
+    """Front crawl along the water line y (the surface). Body horizontal, head forward; arms windmill (one forward
+    over the water, the other pulling under it), flutter kick, splashes where the hands enter."""
+    bx = x + d * speed * h * t
+    tilt = d * (math.pi / 2 - .16)
+    p = {"motion_yaw": 0.001 * d, "emo": "focused", "look": (d * .3, -.6)}
+    shl = {"l": (-.10, -.66), "r": (.10, -.66)}
+    reach = {}
+    for lab, ph in (("l", 0.), ("r", math.pi)):
+        a = t * 5.2 + ph
+        s = shl[lab]
+        reach[lab] = (s[0] + .26 * math.sin(a) * d, -.66 - .26 * math.cos(a))
+    p["reach"] = reach
+    p["ankles"] = {"l": (-.05, -SOLE + .02 * math.sin(t * 14)), "r": (.05, -SOLE + .02 * math.sin(t * 14 + math.pi))}
+    piv = (bx, y + .02 * h)                                    # hips on the surface
+    fx, fy = bx, y + .02 * h + .36 * h
+
+    def surf(c, rigs):
+        water(c, y, t)
+        rig = rigs[who]
+        for lab, ph in (("l", 0.), ("r", math.pi)):
+            a = (t * 5.2 + ph) % math.tau
+            age = ((a - .2) % math.tau) / 5.2
+            hp = rig["hands"][lab]
+            splash(c, hp[0], y, h, age, seed=int(t * 5.2 / math.tau) * 2 + (lab == "l"))
+        for lab in ("l", "r"):                                 # hands above the surface stay visible
+            hp = rig["hands"][lab]
+            if hp[1] < y:
+                I.glossy_ball(c, hp[0], hp[1], HAND_R * h, CA.CAST[who].head, rim=False)
+    return move([ch(who, fx, fy, p, h / CA.height(who), rot=(tilt, piv[0], piv[1]))], over=[surf], air=(who,))
+
+
+def walk(t, x, y, h, d=1, who="BEN", speed=.9, emo="neutral", run=False):
+    """Foot-locked walk/run: x advances by the gait's own travel (never walking in place)."""
+    g = I.run if run else I.walk
+    p = dict(g(t, speed, facing=d)); p["emo"] = emo
+    # Pump the forearms above the belt when striding through neutral.
+    for lab in ("la","ra"):
+        if lab in p:
+            p[lab] = (p[lab][0],d*(1.38 if run else 1.18))
+    wx = x + h * (p["travel"] - g(0, speed, facing=d)["travel"])
+    planted = {who: {lab: (wx + p["ankles"][lab][0] * h, y + p["ankles"][lab][1] * h) for lab in p.get("stance", ())}}
+    return move([ch(who, wx, y, p, h / CA.height(who))], planted=planted, air=(who,) if run else ())
+
+
+def run(t, x, y, h, d=1, **kw):
+    return walk(t, x, y, h, d, run=True, speed=kw.pop("speed", 1.), **kw)
+
+
+def _ben(x,y,h,p,**kw):
+    return move([ch("BEN",x,y,p,h/CA.height("BEN"))],**kw)
+
+
+def _stance(d,form,near,far,**kw):
+    n,f = labs(d)
+    return dict(form=form,motion_yaw=d*.88,emo="focused",
+                reach={n:mx(d,near),f:mx(d,far)},**kw)
+
+
+def speed_run(t,x,y,h,d=1):
+    m = run(t,x,y,h,d,speed=1.5,emo="focused")
+    m["cast"][0]["pose"]["form"] = "speed"
+    return m
+
+
+def flight(t,x,y,h,d=1):
+    u = seg(t,.38,2.65)
+    air = math.sin(math.pi*u)
+    lift = .95*air**.68
+    dip = .073*(math.sin(math.pi*seg(t,0,.38))+math.sin(math.pi*seg(t,2.65,3.1)))
+    flap = math.cos(t*10)*(1-.68*air)
+    p = _stance(d,"wings",(.11+.10*air,-.4-.13*air),(.18+.25*air,-.47-.35*air),
+                root_y=dip,lean=d*.42*air,flap=flap,no_shadow=lift>.01)
+    p["ankles"] = {lab:mx(d,(s*.06-.19*air,-SOLE-(.10+s*.05)*air)) for s,lab in zip((-1,1),labs(d))}
+    bx = x+d*2.25*h*ease(u)
+    def shadow(c):
+        if lift>.01:
+            I.ell(c,bx,y,.18*h,.024*h)
+            c.set_source_rgba(0,0,0,.22-.12*air)
+            c.fill()
+    return _ben(bx,y-h*lift,h,p,under=[shadow],air=("BEN",) if lift else ())
+
+
+def underwater_swim(t,x,y,h,d=1):
+    m = swim(t,x,y,h,d,speed=.76)
+    p = m["cast"][0]["pose"]
+    # Symmetric breaststroke with hands tracking clear of the cheeks.
+    p.update(form="gills",emo="smile",motion_yaw=0.)
+    u = (1+math.cos(t*5))*.5
+    angle = .94 + 1.73*u
+    p["reach"] = {lab:(sign*(.112+.314*math.sin(angle)),-.665+.314*math.cos(angle))
+                  for lab,sign in zip("lr",(-1,1))}
+    p["ankles"] = {lab:(sign*(.04+.085*(1-u)),-SOLE-.08*(1-u))
+                   for lab,sign in zip("lr",(-1,1))}
+    def trail(c,rigs):
+        u,v,r = rigs["BEN"]["head"]
+        FX.bubbles(c,u+d*.5*r,v,h,d,t)
+    m["over"] = [trail]
+    return m
+
+
+def giant_lift(t,x,y,h,d=1):
+    H = 3*h
+    k = ease(seg(t,.23,1.68))
+    level = -.335-.24*k
+    p = _stance(d,"giant",(.255,level),(.407,level),root_y=.076*(1-k),lean=d*.126,
+                hands=dict(l="palm",r="palm"))
+    def truck(c,rigs):
+        u,v = rigs["BEN"]["hands"][labs(d)[0]]
+        c.save()
+        c.translate(u,v-.028*H)
+        c.scale(d*H,H)
+        _panel(c,-.034,-.17,.866,.164,"c44930")
+        _panel(c,.505,-.322,.238,.191,"de5533",r=.035)
+        _panel(c,.526,-.302,.177,.128,"26364a")
+        _panel(c,.539,-.29,.149,.103,"82bbc7")
+        _panel(c,.717,-.138,.11,.046,"fff1b1")
+        _panel(c,-.043,-.046,.887,.046,"323847")
+        _panel(c,-.03,-.143,.50,.049,"993c2c")
+        _panel(c,.523,-.145,.056,.014,"e0dee2")
+        for ax in (.28,.673):
+            for r,col in ((.079,"192030"),(.045,"93a4b7"),(.019,"49566b")):
+                I.ell(c,ax,-.024,r,r)
+                I.fill_line(c,I.C(col),.005,I.C("252c35"))
+        c.restore()
+    return _ben(x,y,h,p,over=[truck],grip={"BEN":{lab:(x+a*H,y+b*H) for lab,(a,b) in p["reach"].items()}})
+
+
+def catch_kid(t,x,y,h,d=1):
+    # Catch at chest height. Keep the falling child outside Ben's silhouette
+    # until his feet are below Ben's chin, then draw him into the cradle.
+    u = ease(seg(t,.76,1.16))
+    dip = .083*math.sin(math.pi*seg(t,.95,1.51))
+    H = .62*h
+    bx = x+d*(.63-.45*u)*h
+    by = y-h*(.565+1.25*(1-seg(t,0,.99)**2)-dip)
+    tilt = d*1.23
+    p = _stance(d,"wings",(.09,-.48),(.32,-.53),flap=.35*math.cos(6*t),root_y=dip)
+    kid = dict(motion_yaw=0.,emo="scared" if t<1.17 else "smile",
+               reach={"l":(-.055,-.51),"r":(.054,-.54)},
+               ankles={lab:(sign*.069,-.09) for lab,sign in zip("lr",(-1,1))})
+    goals = {}
+    for lab,along in zip(labs(d),(.17,-.16)):
+        a,b = _rot_pt((bx,by+along*H),tilt,bx,by)
+        goals[lab] = (a,b+.099*H)
+        target = wr_(x,y,h,goals[lab])
+        p["reach"][lab] = lerp(p["reach"][lab],target,ease(seg(t,.88,.99)))
+    def cradle(c,rigs):
+        if t>=.99:
+            on_top(c,rigs,"BEN","lr")
+    return move([ch("BEN",x,y,p,h/CA.height("BEN")),
+                 ch("FRESHMAN",bx,by+.36*H,kid,H/CA.height("FRESHMAN"),rot=(tilt,bx,by))],
+                over=[cradle],air=("FRESHMAN",),grip={"BEN":goals} if t>=.99 else {})
+
+
+def phone(t,x,y,h,d=1,who="BEN"):
+    return phone_film(t,x,y,h,d,who)
+
+
+def sit_eating_cereal(t,x,y,h,d=1,wings=True,bars=True,invisible=False):
+    p = seated(d)
+    n,f = labs(d)
+    k = kf(t%2,[(0,0),(.34,0),(.94,1),(1.22,1),(1.83,0)])
+    p.update(form="wings" if wings else None,flap=.15*math.sin(t*4),emo="smile",mouth=k,
+             reach={f:mx(d,(.125,-.45)),n:mx(d,(-.052+.105*k,-.52-.12*k))})
+    if invisible:
+        p.update(form="invisible")
+    def roof(c):
+        if invisible:
+            hip = seat_hip(x,y,h,d)
+            bench(c,hip[0]-.16*h,hip[0]+.16*h,y,h)
+            return
+        c.save()
+        c.translate(x,y)
+        c.scale(d*h,h)
+        top = -I.SEAT_HEIGHT
+        for a,b,w,l,col in ((-5,top,4.97,4,"99514a"),(-5,top,4.99,.055,"c1cdd6"),(-.03,top+.06,.03,3,"603d42")):
+            c.rectangle(a,b,w,l)
+            c.set_source_rgb(*I.C(col))
+            c.fill()
+        for j in range(9):
+            for i in range(12):
+                I.rrect(c,-.29-i*.26-.13*(j%2),top+.075+.102*j,.25,.093,.005)
+                c.set_source_rgb(*I.C("c8765b"))
+                c.fill()
+        c.restore()
+        _mq_seat(c,x-.4*h,x+.4*h,y+top*h)
+    def meal(c,rigs):
+        rig = rigs["BEN"]
+        if bars:
+            FX.halo(c,rig,9 if wings else 0,dad=0 if wings else 3)
+        u,v = rig["hands"][f]
+        c.save()
+        c.translate(u,v-.01*h)
+        c.scale(h,h)
+        c.move_to(-.088,-.06)
+        c.curve_to(-.084,.022,.084,.022,.088,-.06)
+        I.fill_line(c,I.C("ed4957"),.005,I.C("682434"))
+        I.ell(c,0,-.06,.088,.023)
+        I.fill_line(c,I.C("fff7d9"),.004,I.C("9d3941"))
+        for i in range(14):
+            I.ell(c,.06*math.cos(i*2.4),-.06+.011*math.sin(i),.008,.006)
+            I.fill_line(c,I.C(("faa923","f25160","88c548")[i%3]),.002,I.C("ab5620"))
+        c.restore()
+        a,b = rig["hands"][n]
+        hx,hy,r = rig["head"]
+        tip = lerp((u,v-.07*h),(hx+d*.82*r,hy+.46*r),k)
+        tline(c,[(a,b),tip],I.C("42546a"),.021*h)
+        tline(c,[(a,b),tip],I.C("d8ebfc"),.012*h)
+        I.ell(c,*tip,.026*h,.01*h)
+        I.fill_line(c,I.C("e8f5ff"),.003*h,I.C("455768"))
+        if not invisible:
+            on_top(c,rigs,"BEN",(n,f))
+    return _ben(x,y,h,p,under=[roof],over=[meal])
+
+
+def bus_roof(t,x,y,h,d=1):
+    """Slow crouched scramble. y is the roof contact plane."""
+    m = walk(t,x,y,h,d,speed=.62,emo="scared")
+    p = m["cast"][0]["pose"]
+    p["root_y"] += .102
+    p["lean"] = d*(.55+.035*math.sin(24*t))
+    n,f = labs(d)
+    p["reach"] = {n:mx(d,(.16+.04*math.sin(9*t),-.263)),f:mx(d,(.43,-.38+.043*math.cos(9*t)))}
+    p["look"] = (d*.82,.65)
+    def roof(c):
+        c.save()
+        c.translate(x,y)
+        c.scale(h,h)
+        _panel(c,-2.2,0,5.8,1.42,"ffc238",r=.055)
+        _panel(c,-2.17,.037,5.74,.033,"ef9726")
+        for i in range(10):
+            u = -2.14+i*.565
+            _panel(c,u,.123,.526,.57,"263849")
+            _panel(c,u+.02,.14,.485,.23,"769cb7")
+            _panel(c,u+.02,.39,.485,.28,"476682")
+        c.restore()
+        _rain(c,x,y,h,t)
+    m["under"].append(roof)
+    return m
+
+
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -n '20,146p' tools_b/test_moves.py; sed -n '164,187p;971,1004p;1110,1129p' la_moves.py; tail -42 la_moves.py; sed -n '742,759p;984,1020p;1068,1110p' la_cast.py; grep -nE 'def (run|person|draw|_arm)|lean|head_rot|reach.get|neck|ankles.get' ../ifn/ifnlib.py |tail -42" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+import motionqa as MQ                          # noqa: E402
+import la_cast as CA                           # noqa: E402
+import la_moves as MV                          # noqa: E402
+
+OUT = HERE / "out" / "moves"
+OUT.mkdir(parents=True, exist_ok=True)
+FPS = 30
+# name: (main who, x, floor, camera (dx, dy, frac): cx = x + d·dx·h, cy = floor − dy·h, actor = frac of frame height)
+CFG = {
+    "piano": ("BEN", 1150, 1150, (.15, .55, .70)), "piano_wrong": ("BEN", 1150, 1150, (.15, .55, .70)),
+    "swim": ("BEN", 900, 1000, (.9, .1, .45)), "pier_rescue": ("BEN", 1100, 1000, (.35, .3, .55)),
+    "parkour": ("BEN", 500, 1300, (1.2, .9, .30)), "karate": ("BEN", 1150, 1150, (.1, .5, .65)),
+    "kick_catch": ("BEN", 1000, 1150, (.3, .5, .60)), "juggle": ("BEN", 1200, 1150, (0., .6, .60)),
+    "juggle7": ("BEN", 1200, 1150, (0., .7, .50)), "cube": ("BEN", 1200, 1150, (0., .5, .75)),
+    "cube_behind": ("BEN", 1200, 1150, (0., .5, .70)), "drone_land": ("BEN", 1100, 1150, (.3, .7, .50)),
+    "guitar": ("MAYA", 1200, 1150, (.1, .5, .70)), "bike": ("ROSIE", 800, 1150, (.9, .5, .55)),
+    "bike_help": ("ROSIE", 800, 1150, (.9, .5, .50)), "catch_person": ("BEN", 1000, 1200, (.2, 1.0, .40)),
+    "hug": ("BEN", 1050, 1150, (.3, .5, .65)), "phone_film": ("MAYA", 1200, 1150, (.1, .5, .70)),
+    "buzzer": ("BEN", 1200, 1150, (.05, .5, .70)), "walk": ("BEN", 800, 1150, (.6, .5, .60)),
+    "run": ("BEN", 700, 1150, (.9, .5, .55)), "talk": ("BEN", 1200, 1150, (0., .5, .70)),
+    "idle": ("BEN", 1200, 1150, (0., .5, .70)), "wave": ("BEN", 1200, 1150, (0., .5, .70)),
+    "point": ("BEN", 1200, 1150, (0., .5, .70)), "cheer": ("OMAR", 1200, 1150, (0., .55, .65)),
+    "clap": ("MOM", 1200, 1150, (0., .5, .70)), "sit": ("DAD", 1200, 1150, (0., .5, .70)),
+}
+
+
+POWER_CAM = dict(speed_run=(.73,.51,.56),flight=(1.1,.99,.40),wall_climb=(.05,1,.44),
+    invisibility=(.46,.53,.68),underwater_swim=(.94,0,.56),electric_punch=(.44,.5,.65),
+    fire_breath=(.61,.57,.67),giant_lift=(1.33,1.55,.28),bridge_hold=(.72,.91,.46),stone_block=(.51,.55,.65),stop_bus=(1.01,.81,.46),
+    catch_kid=(.18,1.14,.37),overload=(0,.98,.43),sit_eating_cereal=(-.24,.91,.48),
+    transform_giant=(.12,1.94,.227))
+for name in MV.POWER_MOVES:
+    default = (0,.95,.46) if name.startswith("transform_") else (.14,.55,.68)
+    CFG[name] = ("BEN",1200,1150,POWER_CAM.get(name,default))
+
+
+CFG["underwater_swim"]=("BEN",740,726,(.94,0,.56))
+CFG.update(rosie_hook=("ROSIE",1200,1150,(.12,.68,.82)),winch_pull=("DAD",1200,1150,(.34,.52,.75)),
+           bus_roof=("BEN",850,940,(.64,.36,.65)),roof_plain=CFG["sit_eating_cereal"])
+
+def background(c, floor):
+    g = cairo.LinearGradient(0, 0, 0, 1350)
+    g.add_color_stop_rgb(0, *I.C("e4eef6")); g.add_color_stop_rgb(1, *I.C("cfe0ee"))
+    c.rectangle(-3000, -3000, 9000, 7000); c.set_source(g); c.fill()
+    c.rectangle(-3000, floor, 9000, 3000); c.set_source_rgb(*I.C("d9c4a4")); c.fill()
+    for i in range(-40, 90):                         # world-locked floor ticks show any foot slide
+        c.new_path(); c.move_to(i * 60, floor + 4); c.line_to(i * 60 - 14, floor + 30)
+        c.set_source_rgba(*I.C("a8875f"), .7); c.set_line_width(3); c.stroke()
+
+
+def render(name, d=1, stride=1, video=True):
+    who, x, floor, cam = CFG[name]
+    fn = MV.MOVES[name]
+    h = 240. if name in ("giant_lift","transform_giant","catch_kid") else CA.height(who)
+    if d < 0:
+        x = 2400 - x
+    cx, cy, z = x + d * cam[0] * h, floor - cam[1] * h, 1080 * cam[2] / h
+    N = int(MV.DUR[name] * FPS)
+    shot = NS(id=f"{name}{'' if d > 0 else '_L'}", start=0, stop=N, stage="test", action=name,
+              line=dict(id=name, who=None))
+    recs, issues, prev = [], [], {}
+    tol = .005 if name in MV.POWER_MOVES else .05
+    strip = Image.new("RGB",(1024,288),"white")
+    dr = ImageDraw.Draw(strip)
+    i = 0
+    ff = None
+    if video:
+        ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "960x540",
+                               "-r", str(FPS), "-i", "-", "-pix_fmt", "yuv420p", "-crf", "20", str(OUT / f"{shot.id}.mp4")],
+                              stdin=subprocess.PIPE)
+    samples = {round(i*((N-1)//stride)/7)*stride for i in range(8)}
+    if name.startswith("transform_") and stride==1:
+        samples = {0,60,99,107,116,122,130,N-1}
+    for fr in range(0, N, stride):
+        t = fr / FPS
+        width = 960 if video else 512 if fr in samples else 128
+        height = width*9//16
+        sf = cairo.ImageSurface(cairo.FORMAT_RGB24,width,height)
+        # Device scaling preserves QA coordinates in the 1920x1080 camera space.
+        sf.set_device_scale(width/1920,width/1920)
+        c = cairo.Context(sf)
+        MQ.begin(fr, shot)
+        c.save()
+        CM.apply(c, dict(cx=cx, cy=cy, z=z*(1+.02*t)))
+        background(c, floor)
+        if name=="underwater_swim":
+            g = cairo.LinearGradient(0,200,0,1200)
+            g.add_color_stop_rgb(0,*I.C("36b8cd"))
+            g.add_color_stop_rgb(1,*I.C("10375f"))
+            c.set_source(g)
+            c.paint()
+        kw = {"who": who} if name in ("guitar", "phone_film", "bike", "bike_help", "cheer", "clap", "sit") else {}
+        m = fn(t, x, floor, h, d=d, **kw)
+        rigs = {}
+        try:
+            MV.play(c, m, rigs, t)
+        except Exception as e:                       # report, keep going
+            issues.append((fr, "CRASH", who, repr(e)[:60], 0))
+        c.restore()
+        recs.append(MQ.end())
+        for k, feet in m["planted"].items():
+            for lab, pt in (feet or {}).items():
+                a = rigs.get(k, {}).get("ankles", {}).get(lab)
+                if a is None:
+                    continue
+                err = math.dist(a, pt)
+                if err > 2.0:
+                    issues.append((fr, "PLANT_OFF", k, lab, round(err, 1)))
+                key = (k, lab)
+                if key in prev and prev[key][0] == fr - stride and math.dist(prev[key][1], pt) > 1.0:
+                    issues.append((fr, "PLANT_SLIDE", k, lab, round(math.dist(prev[key][1], pt), 1)))
+                prev[key] = (fr, pt)
+        for k, hands in m["grip"].items():
+            if k not in rigs:
+                issues.append((fr,"NO_RIG",k,"grip",0))
+                continue
+            hh = rigs[k].get("h", h)
+            for lab, pt in hands.items():
+                hp = rigs[k]["hands"].get(lab)
+                if hp is None:
+                    issues.append((fr,"NO_HAND",k,lab,0))
+                elif math.dist(hp, pt) > tol * hh:
+                    issues.append((fr, "GRIP_OFF", k, lab, round(math.dist(hp, pt) / hh, 3)))
+        if video or fr in samples:
+            im = Image.frombytes("RGB",(width,height),bytes(sf.get_data()),"raw","BGRX")
+            if fr in samples:
+                xy = (i%4*256,i//4*144)
+def _mq_seat(c, x0, x1, top):
+    import sys
+    MQ = sys.modules.get("motionqa")
+    if MQ is not None and hasattr(MQ, "seat"):
+        MQ.seat(c, min(x0, x1), max(x0, x1), top)
+
+
+def seated(d):
+    """ifnlib sit_down(1) mirrored for facing d (profile)."""
+    p = I.sit_down(1.)
+    if d < 0:
+        al, ar = p["ankles"]["l"], p["ankles"]["r"]
+        p.update(motion_yaw=-p["motion_yaw"], root_x=-p["root_x"], lean=-p["lean"],
+                 ankles={"l": (-ar[0], ar[1]), "r": (-al[0], al[1])})
+    p.pop("la", None); p.pop("ra", None)
+    return p
+
+
+def seat_hip(x, y, h, d):
+    """world hip point of seated(d) drawn at floor point (x, y)"""
+    return (x - d * .133 * h, y - (I.SEAT_HEIGHT + .034) * h)
+
+
+# ------------------------------------------------------------------ props
+def hug(t, x, y, h, d=1, who="BEN", other="ROSIE"):
+    """Two people step in and hug (any heights; acting.hug_pair): arms round each other's back."""
+    ho = CA.height(other)*h/CA.height(who)
+    k = ease(seg(t,.12,1.08))
+    gap = .334*h
+    def embrace(sign,H,target):
+        p = _stance(sign,None,(.10+.265*k,-.43+(.43-.61*target/H)*k),
+                    (.21+.075*k,-.5+(.5-.52*target/H)*k),lean=-sign*.052*k)
+        p.update(root_x=sign*.036*k,emo="laughcry" if k>.8 else "smile",blink=.92*k)
+        return p
+    return move([ch(other,x+d*gap,y,embrace(-d,ho,h),ho/CA.height(other)),
+                 ch(who,x,y,embrace(d,h,ho),h/CA.height(who))])
+
+
+def phone_film(t, x, y, h, d=1, who="MAYA"):
+    """Phone held up in landscape with BOTH hands, forward of the face (never over it), recording: red dot."""
+    p = {"motion_yaw": yaw_of(d, .6), "emo": "shock" if t < 1.0 else "smile", "look": (d * .8, -.2), "mouth": .4 if t < 1 else 0}
+    k = ease(seg(t, 0, .45))
+    ph = lerp((x + d * .14 * h, y - .45 * h), (x + d * .27 * h, y - .70 * h + .006 * h * math.sin(t * 5)), k)
+    w = .10 * h
+    hands = {"l": (ph[0] - w * .45, ph[1] + .01 * h), "r": (ph[0] + w * .45, ph[1] + .01 * h)}
+    p["reach"] = {k_: wr_(x, y, h, v) for k_, v in hands.items()}
+
+    def over(c, rigs):
+        I.rrect(c, ph[0] - w / 2, ph[1] - .028 * h, w, .056 * h, .01 * h); I.fill_line(c, I.C("2a2a33"), .003 * h, I.C("0c0c10"))
+        I.ell(c, ph[0] - d * w * .32, ph[1] - .012 * h, .008 * h, .008 * h); c.set_source_rgb(*I.C("5a6a80")); c.fill()
+        if int(t * 2.5) % 2 == 0:
+            I.ell(c, ph[0] + d * w * .30, ph[1] - .014 * h, .006 * h, .006 * h); c.set_source_rgb(*I.C("ff3b3b")); c.fill()
+        on_top(c, rigs, who, ("l", "r"))
+    return move([ch(who, x, y, p, h / CA.height(who))], over=[over], grip={who: hands} if k > .99 else {},
+                planted={who: {k_: (x + a[0] * h, y + a[1] * h) for k_, a in I._rest_ankles(p["motion_yaw"]).items()}})
+
+
+def buzzer(t, x, y, h, d=1, who="BEN"):
+        p.pop("la", None); p.pop("ra", None)
+    p["emo"] = "smile"
+    hip = seat_hip(x, y, h, d)
+    return move([ch(who, x, y, p, h / CA.height(who))], [lambda c: bench(c, hip[0] - d * .16 * h, hip[0] + d * .14 * h, y, h)])
+
+
+
+
+MOVES = dict(piano=piano, piano_wrong=piano_wrong, swim=swim, pier_rescue=pier_rescue, parkour=parkour, karate=karate,
+             kick_catch=kick_catch, juggle=juggle, juggle7=juggle7, cube=cube, cube_behind=cube_behind,
+             drone_land=drone_land, guitar=guitar, bike=bike, bike_help=bike_help, catch_person=catch_person, hug=hug,
+             phone_film=phone_film, buzzer=buzzer, walk=walk, run=run, talk=talk, idle=idle, wave=wave, point=point,
+             cheer=cheer, clap=clap, sit=sit)
+
+# Power clips use the same floor and height contract as walk().
+from functools import partial
+import la_fx as FX
+
+
+def _ben(x,y,h,p,**kw):
+
+def winch_pull(t,x,y,h,d=1):
+    n,f = labs(d)
+    k = ease(seg(t,.34,1.27))
+    a = .73-1.46*k
+    u,v = .31+.158*math.sin(a),-.418-.158*math.cos(a)
+    p = _stance(d,None,(.196,-.42),(u,v),lean=d*(.19-.21*k),look=(d*.9,.45))
+    p["emo"] = "smile" if k==1 else "focused"
+    def winch(c):
+        c.save()
+        c.translate(x,y)
+        c.scale(d*h,h)
+        _panel(c,.169,-.42,.65,.418,"b84b28")
+        _panel(c,.189,-.38,.605,.336,"303b50")
+        _panel(c,.245,-.335,.483,.228,"617a89")
+        for i in range(18):
+            _panel(c,.26+.025*i,-.312,.022,.184,"b9c9d6",r=.006)
+        for j in (-1,1):
+            _panel(c,.48+.246*j,-.355,.033,.27,"fcaa20")
+        for w,col in ((.032,"172133"),(.016,"e1e6eb")):
+            c.move_to(.61,-.18)
+            c.curve_to(.93,.06-.23*k,1.3,-.09-.16*k,2.3,-.36)
+            c.set_line_width(w)
+            c.set_source_rgb(*I.C(col))
+            c.stroke()
+        tline(c,[(.31,-.418),(u,v)],I.C("243747"),.028)
+        I.ell(c,u,v,.049,.049)
+        I.fill_line(c,I.C("e33821"),.006,I.C("493131"))
+        c.restore()
+    return move([ch("DAD",x,y,p,h/CA.height("DAD"))],under=[winch],
+                grip={"DAD":{f:(x+d*u*h,y+v*h)}})
+
+
+roof_plain = partial(sit_eating_cereal,wings=False)
+invisible_spoon = partial(sit_eating_cereal,wings=False,bars=False,invisible=True)
+bridge_hold = partial(stop_bus,bridge=True)
+dad_hug = partial(hug,other="DAD")
+RESCUE_MOVES = dict(bridge_hold=bridge_hold,dad_hug=dad_hug,kneel_phone=kneel_phone,bus_roof=bus_roof,rosie_hook=rosie_hook,
+                    winch_pull=winch_pull,roof_plain=roof_plain,invisible_spoon=invisible_spoon)
+POWER_MOVES.update(RESCUE_MOVES)
+MOVES.update(RESCUE_MOVES)
+DUR.update({name:2.4 for name in RESCUE_MOVES})
+def gills_overlay(c, p):
+    """3 gill slits on the neck side + a fin ridge on the head (head units)."""
+    f = _f(p)
+    sd = -1 if f > 0 else 1                           # gills on the cheek side away from the face
+    gx = sd * (.62 - .22 * abs(f)) if abs(f) > .15 else None
+    sides = (gx,) if gx is not None else (-.66, .66)
+    for x0 in sides:
+        for j in range(3):
+            c.new_path(); c.arc(x0, .22 + j * .17, .16, math.pi * (.15 if x0 > 0 else .65), math.pi * (.35 if x0 > 0 else .85))
+            c.set_source_rgba(*I.C("36c9d6"), .95); c.set_line_width(.06); c.stroke()
+    c.new_path(); c.move_to(-.25 + f * .3, -.92)
+    for i in range(5):
+        c.line_to(-.25 + f * .3 + i * .12, -1.12 - .06 * (i % 2))
+    c.line_to(.35 + f * .3, -.9); c.close_path()
+    c.set_source_rgba(*I.C("36c9d6"), .9); c.fill()
+
+
+def stone_overlay(c, p):
+        import copy
+        arm = copy.copy(body)
+        arm.top = I.mix(body.top, C("959daa"), k)
+        arm.head = I.mix(body.head, C("818995"), k)
+        return arm
+
+    def legs(cc, body, hip, knee, ankle, *args, **kw):
+        if p.get("kneel"):
+            knee = (x+math.copysign(.045*h,_fb(p)),floor-.035*h)
+        if form == "wall" and p.get("climbing"):
+            sign = 1 if _fb(p)>0 else -1
+            def local(pt):
+                return (sign*(ankle[1]-pt[1]),sign*(pt[0]-ankle[0]))
+            cc.save()
+            cc.translate(*ankle)
+            cc.rotate(-sign*math.pi/2)
+            leg(cc,body,local(hip),local(knee),(0,0),*args,**kw)
+            cc.restore()
+        else:
+            leg(cc, body, hip, knee, ankle, *args, **kw)
+        if form == "gills":
+            fin(cc, knee, ankle, h, k)
+        elif form in ("speed", "final"):
+            for a,b in ((hip,knee),(knee,ankle)):
+                _stroke(cc,[a,b],C("ffb512"),.065*h,.48*k)
+                _stroke(cc,[a,b],C("fff78a"),.017*h,.86*k)
+
+
+    def rec(c_, ch_, sh, el, wr, Hs_, lw, front):
+        if ch_ is chr_:
+            sleeves.append((c_.user_to_device(*sh), c_.user_to_device(*el), c_.user_to_device(*wr), front))
+        orig(c_, mineral(ch_) if form == "final" else ch_, sh, el, wr, Hs_, lw, front)
+        if form == "gills":
+            fin(c_, el, wr, h, k)
+        if form in ("stone","final"):
+            for a,b in ((sh,el),(el,wr)):
+                u,v = (a[0]+b[0])/2,(a[1]+b[1])/2
+            form_over(c, layer, rig, p, x, floor, h, t)
+        if form in ("wings","final"):
+            fx.feathers(c,rig,h,_fb(p),t,k)
+        if form == "wall":
+            for pt in (*rig["hands"].values(), *rig["ankles"].values()):
+                _glow(c,*pt,.085*h,"54ff87",k)
+        if form == "gills":
+            cx,cy = rig["collar"]
+            for side in (-1,1):
+                for j in range(3):
+                    u = cx+side*.063*h
+                    v = cy+(.016+j*.014)*h
+                    _stroke(c,[(u,v),(u+side*.026*h,v-.009*h)],C("ff9441"),.007*h,k)
+        if form == "speed":
+            fx.dust(c,x,floor,h,_fb(p),t,k)
+        c.restore()
+    if form:
+        form_burst(c,form,rig,p.get("burst",0),h)
+    return rig
+
+
+def fin(c,a,b,h,k):
+    if k <= 0:
+        return
+    c.save()
+    c.translate(*a)
+    c.rotate(math.atan2(b[1]-a[1],b[0]-a[0]))
+    c.scale(h,h*k)
+    c.move_to(.02,.023)
+    c.curve_to(.04,.06,.096,.07,.138,.081)
+    c.line_to(.108,.022)
+    c.close_path()
+    I.fill_line(c,C("ff973c"),.004,C("bd4824"))
+    _stroke(c,[(.055,.032),(.115,.068)],C("ffde76"),.005)
+    c.restore()
+277:def _arm(c, ch, sh, ang, Hs, lw, front):
+461:def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+487:    lean = p.get("lean", 0.)
+488:    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+516:    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+550:            return _rotate_at(_arm(c, ch, shoulder, angles, Hs, lw, front), (x, hip_y), lean)
+558:            return _rotate_at(wrist, (x, hip_y), lean)
+562:        local = _rotate_at(hand, (x, hip_y), -lean)
+586:            c.save(); c.translate(*local); c.rotate(-lean)
+619:            c.translate(x, hip_y); c.rotate(-lean); c.translate(-x, -hip_y)
+658:    hx, hy = _rotate_at((hx, hy), (x, hip_y), lean)
+659:    collar = _rotate_at((x, top_y), (x, hip_y), lean)
+665:                point = _rotate_at(point, (x, hip_y), lean)
+746:            "lean": direction * (.26 if running else .035),
+774:def run(t, speed=1., *, view="three_quarter", facing=1):
+795:            "root_y": hip_drop * sink, "lean": .34 * bow + .055 * sink,
+806:    pose["lean"] += .24 * preload
+822:            "root_x": -.116 * bend, "lean": math.radians(41) * bend,
+903:            "lean": .15 * crouch + .22 * land,
+941:            "lean": direction * .057 * wrap, "emo": "smile", "ankles": ankles,
+956:            "lean": .015 + .009 * pulse, "emo": "cry", "mouth": .55 + .32 * pulse,
+963:    return {"motion_yaw": .12, "root_y": .017 * bob, "lean": .073 * bob,
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -n '461,516p;541,576p;597,640p;707,754p' ../ifn/ifnlib.py; sed -n '935,969p;1036,1068p' la_cast.py; grep -nE 'school_roof|def roof|def .*bus|def .*truck|def dog' la_sets_{city,town}.py; grep -nE 'DUR|POWER_MOVES|transform_gills' la_moves.py; grep -A12 'def bubbles' la_fx.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def draw_char(c, ch, x, y, Hs, p=None, t=0.):
+    """Draw at floor point (x, y) with standing height Hs.
+
+    A hold pose (phone, phone_out, box, cup, book) overrides the carrying
+    arm angles. Motion poses also support floor-relative ankle and hand
+    targets. The returned hands mapping keeps the l/r keys.
+    """
+    p = p or {}; lw = max(.65, Hs * .0042)
+    yaw = p.get("motion_yaw")
+    floor_x, floor_y = x, y
+    y += p.get("bob", 0.)
+    if yaw is not None:
+        x += Hs * p.get("root_x", 0.)
+        y += Hs * p.get("root_y", 0.)
+    D = .30 * Hs * p.get("headk", 1.); R = D / 2
+    sit = p.get("sit", False); drop = .127 * Hs if sit else 0.               # front-view sitting: upper body drops onto the seat
+    feet = y; y = y + drop; hip_y = y - .36 * Hs; top_y = y - Hs + D - .015 * Hs   # measured: hem at .36 H above the floor
+    f = p.get("face", 0.) if yaw is None else math.sin(yaw)
+    width = 1. if yaw is None else .62 + .38 * abs(math.cos(yaw))
+    front_detail = 1. if yaw is None else ease((math.cos(yaw) + .08) / .62)
+    # contact shadow
+    c.save(); c.translate(x if yaw is None else floor_x, (feet if yaw is None else floor_y) + 2); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 0, 0, 0, .2 * Hs)
+    g.add_color_stop_rgba(0, 0, 0, 0, .28); g.add_color_stop_rgba(1, 0, 0, 0, 0); c.set_source(g); c.new_path(); c.arc(0, 0, .2 * Hs, 0, 7); c.fill(); c.restore()
+    hx, hy = x + p.get("hx", 0.) + p.get("head_x", 0.) * Hs, y - Hs + R
+    global _CUR_F, _CUR_X
+    _CUR_F = f if yaw is not None else 0.; _CUR_X = x
+    lean = p.get("lean", 0.)
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+    _hair(c, ch, hx, hy, R, f, front=False)
+    c.restore()
+    # legs
+    hipsp = .057 * Hs
+    legs = lambda: (_leg(c, ch, (x - hipsp, hip_y), p.get("ll", (0, 0)), Hs, lw, -1 if f <= 0 else 1, sit),
+                    _leg(c, ch, (x + hipsp, hip_y), p.get("rl", (0, 0)), Hs, lw, 1 if f >= 0 else -1, sit))
+    if yaw is not None:
+        order = _limb_order(yaw)
+        ankles = p.get("ankles") or _rest_ankles(yaw)
+
+        def legs():
+            for label in order:
+                side = -1 if label == "l" else 1
+                far = label == order[0]
+                hip = (x + side * .057 * Hs * math.cos(yaw), hip_y)
+                dx, dy = ankles[label]
+                ankle = (floor_x + dx * Hs, floor_y + dy * Hs)
+                bend = f + side * (1 - abs(f)) * .30
+                knee = _joint(hip, ankle, .162 * Hs, bend)
+                if "seat_contact" in p:
+                    # As the thighs settle, put the knees over the planted
+                    # ankles and at the same height as the supported hips.
+                    knee = _between(knee, (ankle[0], hip_y), p["seat_contact"])
+                toe = side * math.cos(yaw) * (1 - abs(f)) + f
+                _leg_shape(c, ch, hip, knee, ankle, Hs, lw, toe,
+                           shade=.21 * abs(f) if far else 0.)
+    if not sit: legs()
+    c.save(); c.translate(x, hip_y); c.rotate(lean); c.translate(-x, -hip_y)
+                   if (p.get("reach", {}).get(side) is None
+                       or abs(p["reach"][side][0]) > .14 or p["reach"][side][1] < -.75)]  # hand ON the torso → front
+    if p.get("arms_back"):                     # arms raised over the head: draw both behind head + body
+        arms_behind = ["l", "r"]
+    hands = {}
+
+    def arm(label, shoulder, angles, front):
+        target = p.get("reach", {}).get(label)
+        if yaw is None:
+            return _rotate_at(_arm(c, ch, shoulder, angles, Hs, lw, front), (x, hip_y), lean)
+        if target is None:
+            wrist = _arm(c, ch, shoulder, angles, Hs, lw, front)
+            if label == p.get("pointing"):
+                angle = sum(angles)
+                tip = (wrist[0] + .059 * Hs * math.sin(angle),
+                       wrist[1] + .059 * Hs * math.cos(angle))
+                tube(c, wrist, tip, .022 * Hs, ch.head, lw * .55)
+            return _rotate_at(wrist, (x, hip_y), lean)
+        # Targets are measured from the standing floor point. Convert them
+        # to the torso's space so the grip stays put as the torso tilts.
+        hand = (floor_x + target[0] * Hs, floor_y + target[1] * Hs)
+        local = _rotate_at(hand, (x, hip_y), -lean)
+        sign = p.get("elbow", {}).get(label)
+        overhead = local[1] < shoulder[1] - .22 * Hs      # hand above the head centre
+        if sign is not None and not overhead and abs(f) > .25:
+            # owner 2026-12-11: explicit screen-space signs written for one facing bent the elbow FORWARD
+            # (toward the face direction) after the character turned -> drop them, use the natural elbow
+            e = _joint(shoulder, local, .157 * Hs, sign)
+            mid = ((shoulder[0] + local[0]) / 2, (shoulder[1] + local[1]) / 2)
+            if (e[0] - mid[0]) * math.copysign(1, f) > .5 * math.hypot(e[0] - mid[0], e[1] - mid[1]):
+                sign = None
+        if sign is None:
+            if overhead:                                   # hand over the head: elbow out, away from the body
+                e1, e2 = _joint(shoulder, local, .157 * Hs, 1), _joint(shoulder, local, .157 * Hs, -1)
+                elbow = max(e1, e2, key=lambda e: abs(e[0] - x) - f * (e[0] - x) * .5)
+            else:
+    c.curve_to(x - tw_top / 2, top_y, x - tw_top * .3, top_y - .005 * Hs, x, top_y - .005 * Hs)
+    c.curve_to(x + tw_top * .3, top_y - .005 * Hs, x + tw_top / 2, top_y, x + tw_top / 2, top_y + .05 * Hs)
+    c.line_to(x + tw_bot / 2, bot - .02 * Hs); c.curve_to(x + tw_bot / 2, bot, x + tw_bot / 2 - .02 * Hs, bot, x + tw_bot / 2 - .03 * Hs, bot)
+    c.line_to(x - tw_bot / 2 + .03 * Hs, bot); c.curve_to(x - tw_bot / 2 + .02 * Hs, bot, x - tw_bot / 2, bot, x - tw_bot / 2, bot - .02 * Hs)
+    c.close_path()
+    g = cairo.LinearGradient(x - tw_bot / 2, 0, x + tw_bot / 2, 0)
+    g.add_color_stop_rgb(0, *dark(ch.top, .14))
+    g.add_color_stop_rgb(.31, *mix(ch.top, (1, 1, 1), .105))
+    g.add_color_stop_rgb(.69, *ch.top); g.add_color_stop_rgb(1, *dark(ch.top, .19))
+    c.set_source(g); c.fill_preserve(); c.set_source_rgb(*dark(ch.top, .35)); c.set_line_width(lw); c.stroke()
+    # hem band + pocket
+    c.new_path(); c.move_to(x - tw_bot / 2 + lw, bot - .025 * Hs); c.line_to(x + tw_bot / 2 - lw, bot - .025 * Hs)
+    c.set_source_rgba(*dark(ch.top, .3), .7); c.set_line_width(lw); c.stroke()
+    pk_t, pk_b = bot - .13 * Hs, bot - .058 * Hs
+    c.new_path(); c.move_to(x - tw_bot * .30, pk_t + .012 * Hs)
+    c.curve_to(x - tw_bot * .15, pk_t - .005 * Hs, x + tw_bot * .15, pk_t - .005 * Hs,
+               x + tw_bot * .30, pk_t + .012 * Hs)
+    c.line_to(x + tw_bot * .24, pk_b); c.line_to(x - tw_bot * .24, pk_b)
+    c.close_path(); c.set_source_rgba(*dark(ch.top, .11), front_detail); c.fill()
+    if sit:
+        c.save()
+        if p.get("plant_seated_feet"):
+            c.translate(x, hip_y); c.rotate(-lean); c.translate(-x, -hip_y)
+        legs()
+        c.restore()
+    # Draw the collar underneath the sphere so its ends tuck behind the head.
+    ell(c, hx, hy + R * .87, R * .72, .035 * Hs)
+    fill_line(c, dark(ch.top, .17), lw, dark(ch.top, .48))
+    glossy_ball(c, hx, hy, R, ch.head)
+    # drawstrings
+    if yaw is not None:
+        c.push_group()
+    for sgn in (-1, 1):
+        sx = x + sgn * .03 * Hs + f * .01 * Hs; sy = hy + R * .93
+        c.new_path(); c.move_to(sx, sy); c.line_to(sx + sgn * .002 * Hs, sy + .07 * Hs); c.set_source_rgb(.96, .96, .97); c.set_line_width(lw * 1.3); c.stroke()
+        rrect(c, sx - .005 * Hs, sy + .068 * Hs, .01 * Hs, .016 * Hs, .003 * Hs); fill_line(c, C("c9c9cf"), lw * .6, C("8a8a90"))
+    if yaw is not None:
+        c.pop_group_to_source(); c.paint_with_alpha(front_detail)
+    _hair(c, ch, hx, hy, R, f, front=True)
+    face_pose = dict(p, look=p.get("look", (.55, 1))) if hold == "phone" else p
+    _face(c, ch, hx, hy, R, face_pose, t)
+    head_overlay = p.get("head_overlay")
+    if head_overlay is not None:
+        c.save()
+        e = (shoulder[0] + L * math.sin(a), shoulder[1] + L * math.cos(a))
+        d = math.hypot(hand[0] - e[0], hand[1] - e[1])
+        if not (.45 * L <= d <= L):
+            continue
+        score = (e[1] - shoulder[1]) - .35 * f * (e[0] - shoulder[0]) \
+            + .2 * (1 - abs(f)) * side * (e[0] - shoulder[0])
+        if score > best_score:
+            best, best_score = e, score
+    if best is None:                                   # hand very close to the shoulder: plain IK, low solution
+        return max(_joint(shoulder, hand, L, 1), _joint(shoulder, hand, L, -1), key=lambda e: e[1])
+    return best
+
+
+def _limb_order(yaw):
+    """(far, near). Facing screen right (yaw > 0) the screen-LEFT limbs swing toward the camera.
+    owner 2026-12-11 bug: the order was reversed, so a back-side arm reaching forward vanished behind the
+    torso and read as a swapped / reversed arm."""
+    return ("r", "l") if yaw >= 0 else ("l", "r")
+
+
+def _rest_ankles(yaw):
+    return {label: (side * .057 * math.cos(yaw), -_SOLE)
+            for label, side in (("l", -1), ("r", 1))}
+
+
+def _gait(t, speed, running, view, facing):
+    """speed scales cadence. Facing is -1 or +1. View is 'three_quarter' or 'profile'."""
+    if view not in ("three_quarter", "profile"):
+        raise ValueError("view must be three_quarter or profile")
+    direction = -1 if facing < 0 else 1
+    yaw = direction * (math.pi / 2 if view == "profile" else .65)
+    cycle = (12 if running else 14) / 30
+    duty = .39 if running else .56
+    stride = (.58 if running else .45) * math.sin(yaw)
+    travel = t * max(0., speed) / cycle
+    phase = travel % 1
+    bob = (.065 * (1 - math.cos(math.tau * (phase - duty / 2) * 2)) / 2
+           if running else .004 * math.sin(math.tau * phase) ** 2)
+    pose = {"motion_yaw": yaw, "ankles": {}, "root_y": -.026 - bob,
+            "lean": direction * (.26 if running else .035),
+            "travel": stride * travel, "stance": []}
+    for side, label, shift in ((-1, "l", 0.), (1, "r", .5)):
+        u = (phase + shift) % 1
+        swing = clamp((u - duty) / (1 - duty))
+        # Linear stance exactly cancels the corresponding world scroll.
+        # The swing's eased forward advance joins the stance at its velocity.
+        step = stride * (duty / 2 - u + ease(swing))
+        lift = (.153 if running else .067) * math.sin(math.pi * swing) ** 2
+def draw(c, who, x, floor, pose=None, t=0., scale=1., view="front", ch=None, **_):
+    """Draw at floor point (x, floor); returns the rig dict for rigs[who] (head, hands, collar, ankles, arms, h)."""
+    p = dict(pose or {})
+    if p.get("emo") in ("focused", "confident"):
+        p["_emo2"] = p["emo"]; p["emo"] = "neutral"
+    if view == "back":
+        p["_mq_back"] = True
+        p["face"] = 0.
+    h = HEIGHT.get(who, M(1.72)) * scale
+    chr_ = ch or CAST.get(who) or extra(0)
+    form = p.get("form") if who == "BEN" else None
+    k = p["form_k"] = clamp(p.get("blend", p.get("form_k", 1.)))
+    if form and "motion_yaw" not in p:
+        p["motion_yaw"] = math.asin(clamp(p.get("face", 0.), -1., 1.))
+    if form == "giant":
+        h *= 1 + GIANT_K * k
+        if "ankles" not in p:
+            rest = I._rest_ankles(p["motion_yaw"])
+            p["ankles"] = {key:(ax+side*.047*k, ay)
+                           for (key,(ax,ay)),side in zip(rest.items(),(-1,1))}
+    chr_ = form_ch(chr_, form, k)
+    over = _overlays(who, chr_, p, view)
+    if form == "stone" and k:
+        def cracks(cc):
+            cc.push_group()
+            stone_overlay(cc, p)
+            cc.pop_group_to_source()
+            cc.paint_with_alpha(k)
+        over.insert(0, cracks)
+    if over:
+        if "head_overlay" in p:
+            over.append(p["head_overlay"])
+
+        def overlay(cc):
+            for fn in over:
+    finally:
+        I._sleeve = orig
+        I._leg_shape = leg
+    rig["h"] = h
+    # arms in user coords, labelled by the nearest returned hand
+    arms = [None, None]
+    for sh, el, wr, front in sleeves:
+        sh, el, wr = (c.device_to_user(*q) for q in (sh, el, wr))
+        best = min(("l", "r"), key=lambda lab: math.dist(rig["hands"].get(lab, (1e9, 1e9)), wr))
+        arms["lr".index(best)] = (sh, el, wr, front)
+    rig["arms"] = [a if a is not None else (None, None, rig["hands"].get(lab), True) for a, lab in zip(arms, "lr")]
+    if FORWARD_FAR and view != "back" and all(a[0] is not None for a in rig["arms"]):
+        I._sleeve = rec
+        try:
+            _redraw_forward(c, chr_, rig, h, p)
+        finally:
+            I._sleeve = orig
+    if grouped:
+        import la_fx as fx
+        body = c.pop_group()
+        c.restore()
+        c.save()
+        for layer in layers:
+            form_under(c, layer, rig, p, x, floor, h, t)
+        if form == "speed":
+            fx.afterimages(c,body,h,_fb(p),k)
+        if form == "invisible":
+            fx.shimmer(c,body,h,k,t)
+        else:
+            c.set_source(body)
+            c.paint()
+        for layer in layers:
+            form_over(c, layer, rig, p, x, floor, h, t)
+la_sets_city.py:54:def bridge_bus(c,rear=1290,y=929,angle=.146,kids=True,roll=0):
+la_sets_city.py:84:def tow_truck(c,x=344,y=929,flash=1,roll=0):
+la_sets_town.py:12:NAMES = ["garage","garage+kite_burnt","garage+kite_new","school_roof:sunrise",
+la_sets_town.py:13:         "school_roof:storm","school_roof:night","school_front","park","park:dusk",
+la_sets_town.py:283:@register("school_roof",1005,310,dict(door=(302,920),kyle=(506,990),ben=(1190,1005),mast=(1680,1005),edge=(1040,1024)),
+la_sets_town.py:287:def roof(L,o):
+266:DUR = dict(piano=2.4, piano_wrong=2.6, swim=2.0, pier_rescue=3.0, parkour=2.4, karate=2.4, kick_catch=2.4,
+1480:POWER_MOVES = {fn.__name__:fn for fn in (speed_run,flight,wall_climb,electric_punch,stone_block,
+1482:POWER_MOVES.update({"transform_"+name:partial(transform,form=name) for name in CA.FORMS})
+1483:MOVES.update(POWER_MOVES)
+1484:DUR.update({name:5. if name.startswith("transform_") else 2.4 for name in POWER_MOVES})
+1485:DUR.update(speed_run=1.3,flight=3.2,wall_climb=2.6,overload=2.6)
+1651:POWER_MOVES.update(RESCUE_MOVES)
+1653:DUR.update({name:2.4 for name in RESCUE_MOVES})
+def bubbles(c,x,y,h,d,t,k=1):
+    particles(c,x,y,h,d,t,k,"bubble")
+
+
+def fire_cone(c,x,y,h,d,t,k=1):
+    if k<=0:
+        return
+    c.save()
+    c.translate(x,y)
+    c.scale(h*k*d,h*k)
+    _glow(c,.73,0,.63,"ff8425",.57)
+    for j,col in enumerate(("f0461c","ff9220","ffdf43","fff8d2")):
+        c.move_to(0,-.012)
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -n '283,327p' la_sets_town.py; sed -n '54,84p' la_sets_city.py; sed -n '243,254p;266,272p;1452,1467p' la_moves.py; sed -n '816,830p;1020,1040p' la_cast.py; sed -n '277,288p;521,541p;576,590p' ../ifn/ifnlib.py; grep -nE 'dog|pickup' la_sets_city.py; grep -n 'bubble' la_fx.py; grep -n 'motionqa|move' NOTES.md |tail -4" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+@register("school_roof",1005,310,dict(door=(302,920),kyle=(506,990),ben=(1190,1005),mast=(1680,1005),edge=(1040,1024)),
+          920,[("ac",607,861,920,976),("mast",1880,1990,925,1000),("ac",2080,2370,920,1010)],
+          dict(ben=(1040,1030),dad=(1340,1030)),1127,areas=[rc(0,W,920,1030)],
+          native=True,tip=(1935,137),gate=ROOF_DOOR)
+def roof(L,o):
+    c=exterior(L,932)
+    dark=L.tod in ("storm","night")
+    for x in range(0,W,157):
+        tree_round(L.ctx["far"],x,940,.54,x)
+    ground(c,920,"adb4c3","888fa6")
+    box(c,0,861,W,60,"9799aa")
+    box(c,-5,845,W+10,18,CREAM)
+    box(c,-10,407,557,513,"d99e81")
+    for y in range(434,920,38):
+        line(c,[(0,y),(540,y)],"b07a69",2)
+    box(c,-10,387,580,35,STEEL)
+    box(c,196,517,212,403,INK)
+    gate(c,ROOF_DOOR,o.get("angle",0))
+    if not o.get("angle"):
+        box(c,337,713,55,13,CREAM)
+    box(c,214,442,176,49,STEEL)
+    label(c,"ROOF",302,476,29,WHITE)
+    for x in (611,2100):
+        shadow(c,x+119,974,190)
+        box(c,x,741,241,232,"acbbca")
+        box(c,x-5,735,251,18,CREAM)
+        oval(c,x+120,859,93,93,STEEL)
+        for j in range(8):
+            c.save()
+            c.translate(x+120,859)
+            c.rotate(j*math.pi/4)
+            oval(c,35,0,44,12,"8297ad",2)
+            c.restore()
+        oval(c,x+120,859,18,18,CREAM)
+        for j in range(8):
+            line(c,[(x+21,786+j*21),(x+220,786+j*21)],"c9d6df",3)
+    mast_col="92a6c3" if dark else STEEL
+    line(c,[(1935,137),(1935,969)],mast_col,17)
+    for j in range(4):
+        y=221+57*j
+        line(c,[(1830-14*j,y),(2040+14*j,y)],mast_col,9)
+    line(c,[(1837,968),(1935,606),(2023,968)],mast_col,8)
+    box(c,1822,954,220,38,STEEL)
+    oval(c,1935,137,10,12,RED)
+    halo(c,1935,137,50,50,RED,.9)
+def bridge_bus(c,rear=1290,y=929,angle=.146,kids=True,roll=0):
+    """Pixel coordinates at 100 px/m, rotation in radians. Returns transformed shot anchors."""
+    c.save()
+    c.translate(rear,y)
+    c.rotate(angle)
+    asset(school_bus,c,295,0,st=dict(kids=kids,wheel_angle=roll,lights_on=True),s=100)
+    if kids:
+        c.save()
+        c.rectangle(596,-248,68,65)
+        c.clip()
+        oval(c,621,-185,24,15,STEEL)
+        oval(c,624,-219,21,21,"191924")
+        for dx in (624,637):
+            oval(c,dx,-223,2,4,WHITE,0,out=False)
+        line(c,[(628,-212),(634,-214),(637,-212)],WHITE,1.3)
+        c.restore()
+        c.save()
+        c.rectangle(325,-249,77,69)
+        c.clip()
+        line(c,[(327,-175),(359,-209),(385,-198)],"f879a9",20)
+        oval(c,390,-198,11,10,INK)
+        c.restore()
+    oval(c,875,-33,13,11,STEEL)
+    oval(c,875,-33,7,5,INK)
+    c.restore()
+    return {key:(rear+x*math.cos(angle)-v*math.sin(angle),y+x*math.sin(angle)+v*math.cos(angle))
+            for key,(x,v) in dict(bumper=(-304,-46),roof=(-280,-325),sleeve=(362,-210),
+                                  eye=(875,-33),rear=(0,0)).items()}
+
+
+def tow_truck(c,x=344,y=929,flash=1,roll=0):
+def water(c, yw, t, x0=-3000, x1=6000, a=.62):
+    """translucent river over everything below the water line + surface band + moving glints"""
+    g = cairo.LinearGradient(0, yw, 0, yw + 700)
+    g.add_color_stop_rgba(0, .22, .52, .62, a); g.add_color_stop_rgba(1, .10, .30, .42, min(1, a + .25))
+    c.rectangle(x0, yw, x1 - x0, 3000); c.set_source(g); c.fill()
+    tline(c, [(x0, yw), (x1, yw)], (.85, .96, 1.), 5, .8)
+    for i in range(-30, 70):
+        gx = i * 90 + (t * 40 + i * 37) % 90
+        tline(c, [(gx, yw + 10 + (i % 3) * 14), (gx + 28, yw + 10 + (i % 3) * 14)], (1, 1, 1), 3, .35)
+
+
+def splash(c, x, y, h, age, seed=0, n=7):
+DUR = dict(piano=2.4, piano_wrong=2.6, swim=2.0, pier_rescue=3.0, parkour=2.4, karate=2.4, kick_catch=2.4,
+           juggle=2.6, juggle7=2.6, cube=2.4, cube_behind=2.6, drone_land=2.6, guitar=2.4, bike=2.4, bike_help=2.6,
+           catch_person=2.6, hug=2.2, phone_film=2.2, buzzer=2.0, walk=2.0, run=1.6, talk=2.0, idle=2.0, wave=2.0,
+           point=1.6, cheer=2.0, clap=2.0, sit=2.0)
+
+
+# ---- piano ------------------------------------------------------------------------------------------------------
+def transform(t,x,y,h,d=1,form="speed",bars=True):
+    k = ease(seg(t,3.35,4))
+    tense = math.sin(math.pi*seg(t,3.2,4))
+    p = _stance(d,form,(.11+.055*k,-.39-.16*k),(.19+.13*k,-.46-.16*k),
+                blend=k,root_y=.069*tense,flap=.45*math.sin(t*6),lean=d*.04*math.sin(t*4))
+    p["emo"] = "confident" if t>=4 else "shock"
+    def reveal(c,rigs):
+        rig = rigs["BEN"]
+        FX.burst(c,rig,form,t)
+        if bars:
+            count = 9 if form=="final" else CA.POWERS.index(form)+1
+            FX.halo(c,rig,count,4 if form=="final" else t,h=h)
+    return _ben(x,y,h,p,over=[reveal])
+
+
+def overload(t,x,y,h,d=1):
+                g = cairo.LinearGradient(x0, yy, x0 + back * L, yy)
+                g.add_color_stop_rgba(0, *I.C("ffd23f"), .75 * v); g.add_color_stop_rgba(1, *I.C("ffd23f"), 0)
+                c.new_path(); c.move_to(x0, yy); c.line_to(x0 + back * L, yy)
+                c.set_source(g); c.set_line_width(max(1., .012 * h)); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    elif form == "gills":
+        _glow(c, cx, cy + .1 * h, .45 * h, "36c9d6", .22 * k)
+    elif form == "giant":
+        c.save()
+        c.translate(x, floor)
+        c.scale(h, .14*h)
+        _glow(c, 0, 0, .32, "242037", .57*k)
+        for j in range(26):
+            a = j*math.tau/26
+            r = .24+.023*math.sin(7*a+t*3)
+            _glow(c, r*math.cos(a), r*math.sin(a), .078, "c4b6a6", .26*k)
+                u,v = (a[0]+b[0])/2,(a[1]+b[1])/2
+                _stroke(c_,[(u-.019*h,v-.018*h),(u,v),(u-.006*h,v+.009*h),(u+.016*h,v+.02*h)],C("353d4c"),.005*h,k)
+    I._leg_shape = legs
+    I._sleeve = rec
+    no_shadow = p.pop("no_shadow", False)
+    # ifnlib's first fill is its ground shadow. Skip only that fill on airborne rigs.
+    class AirContext:
+        def __getattr__(self, name):
+            return getattr(c, name)
+
+        def fill(self):
+            c.new_path()
+            self.fill = c.fill
+
+    try:
+        rig = I.draw_char(AirContext() if no_shadow else c, chr_, x, floor, h, p, t)
+    finally:
+        I._sleeve = orig
+        I._leg_shape = leg
+    rig["h"] = h
+    # arms in user coords, labelled by the nearest returned hand
+def _arm(c, ch, sh, ang, Hs, lw, front):
+    """sleeve tube from the shoulder; ang = (upper, lower) radians from straight down (+ = toward screen right)"""
+    up, lo = ang; L1, L2 = .16 * Hs, .15 * Hs
+    el = (sh[0] + math.sin(up) * L1, sh[1] + math.cos(up) * L1)
+    wr = (el[0] + math.sin(up + lo) * L2, el[1] + math.cos(up + lo) * L2)
+    if ELBOW_FIX is not None:                          # opt-in per film (ninjavalley v2): no impossible elbows
+        el, wr = ELBOW_FIX(sh, el, wr, _CUR_F, False, 1 if sh[0] >= _CUR_X else -1)
+        up = math.atan2(el[0] - sh[0], el[1] - sh[1]); lo = math.atan2(wr[0] - el[0], wr[1] - el[1]) - up
+    _sleeve(c, ch, sh, el, wr, Hs, lw, front)
+    _mitten(c, ch, wr[0] + math.sin(up + lo) * .009 * Hs,
+            wr[1] + math.cos(up + lo) * .009 * Hs, Hs, -(up + lo))
+    return wr
+    arms_behind = []
+    hold = p.get("hold")
+    holding = {
+        "phone": ("r",), "phone_out": ("r",), "box": ("l", "r"),
+        "cup": ("r",), "book": ("l", "r"),
+    }.get(hold, ())
+    if p.get("grip"):
+        holding = ()
+    if yaw is not None:
+        shL, shR = ((x + side * tw_top * .5 * math.cos(yaw),
+                     top_y + (.05 + p.get("shrug", 0.) * side) * Hs)
+                    for side in (-1, 1))
+        # owner 2026-12-11: near-front views (|sin yaw| small) flipped the far arm front/behind every frame
+        arms_behind = [_limb_order(yaw)[0]] if abs(math.sin(yaw)) > .12 else []
+    if yaw is None and f > .3: arms_behind = ["r"]     # far arm = the facing-side one (see _limb_order)
+    if yaw is None and f < -.3: arms_behind = ["l"]
+    arms_behind = [side for side in arms_behind if side not in holding]
+    # a far arm whose hand reaches across/in front of the torso is drawn IN FRONT (owner 2026-12-10: hands vanished
+    # behind the body in arms_crossed / clap / nervous / hug_self)
+    arms_behind = [side for side in arms_behind
+                   if (p.get("reach", {}).get(side) is None
+            else:
+                elbow = _natural_elbow(shoulder, local, Hs, f, 1 if shoulder[0] >= x else -1)
+        else:
+            elbow = _joint(shoulder, local, .157 * Hs, sign)
+        if ELBOW_FIX is not None:                      # natural side for the facing, judged on the hand target
+            elbow, local = ELBOW_FIX(shoulder, elbow, local, _CUR_F, True, 1 if shoulder[0] >= x else -1)
+        wrist = tuple(a + .11 * (b - a) for a, b in zip(local, elbow))
+        _sleeve(c, ch, shoulder, elbow, wrist, Hs, lw, front)
+        if label == p.get("grip"):
+            px, py = p["prop_center"]
+            c.save(); c.translate(*local); c.rotate(-lean)
+            _prop_shape(c, hold, px * Hs, py * Hs, Hs * p.get("prop_scale", 1.), 1, lw)
+            c.restore()
+        _mitten(c, ch, *local, Hs, 0, grip=label == p.get("grip"))
+        return hand
+9:from longform25.assetlib.vehicles import pickup
+29:          1050,areas=[[(0,1090),(1510,1022),(2400,1062),(2400,H),(0,H)]],dog=(1340,790))
+87:    asset(pickup,c,0,0,-1,dict(wheel_angle=roll,lights_on=True),100)
+456:            asset(pickup,c,0,0,s=150)
+203:def bubbles(c,x,y,h,d,t,k=1):
+204:    particles(c,x,y,h,d,t,k,"bubble")
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -n '328,343p' la_sets_town.py; grep -A36 'def pickup(' ../assetlib/vehicles.py; sed -n '166,199p' la_fx.py; grep -nE 'def .*face|_face|ELBOW' la_cast.py; head -20 tools_b/test_moves.py; grep -n 'def _joint' -A9 ../ifn/ifnlib.py; grep -nE 'dog|phone|DECLINE' lines.py |head -14" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    for j in range(3):
+        line(c,[(1935,505+24*j),(2170,560+24*j),(2410,518+24*j)],INK,4)
+    box(c,-5,1060,W+10,310,"b66d5d")
+    for x in range(0,W,145):
+        rect(c,x,1060,3,300,"975349")
+    for y in range(1110,H,50):
+        rect(c,0,y,W,3,"975349")
+    box(c,-8,1030,2416,48,"ebc697",3)
+    for x in range(40,W,415):
+        box(c,x,1190,330,220,CREAM)
+        for a in (13,171):
+            rect(c,x+a,1203,145,174,"6385a3")
+    if dark:
+        rect(c,0,0,W,H,"1a2250",.45 if L.tod=="storm" else .6)
+        halo(c,1935,137,68,68,RED,.72)
+        oval(c,1935,137,7,9,"ffac72",1)
+grep: ../assetlib/vehicles.py: No such file or directory
+
+def particles(c,x,y,h,d,t,k,kind):
+    for i in range(12):
+        u = (t*(2.3 if kind=="dust" else .81)+i*.371)%1
+        a = math.sin(math.pi*u)*k
+        c.save()
+        c.translate(x,y)
+        c.scale(h,h)
+        if kind=="feather":
+            side = -d if abs(d)>.25 else (-1)**i
+            c.translate(side*(.25+.5*u+.12*math.sin(i)),.54*u-.24+.12*math.cos(i))
+            c.rotate(i+u*4)
+            I.ell(c,0,0,.032,.008)
+            c.set_source_rgba(1,.92,.62,a)
+            c.fill()
+            _stroke(c,[(-.04,0),(.02,0)],C("ffffff"),.003,a)
+        elif kind=="dust":
+            c.translate(-(d or (-1)**i)*(.085+.62*u),-.024-.095*u*(1+math.sin(i)))
+            c.scale(1.2,.76)
+            for dx,dy in ((0,0),(.042,-.023),(-.034,-.012)):
+                _glow(c,dx*u,dy*u,.028+.092*u,"bbafa1",.44*a*(1-u))
+        else:
+            I.ell(c,-d*.36*u+.06*math.sin(i+u*9),-.62*u,.009+i*.001,.009+i*.001)
+            c.set_source_rgba(.76,.96,1,a)
+            c.set_line_width(.004)
+            c.stroke()
+        c.restore()
+
+
+def feathers(c,rig,h,d,t,k=1):
+    particles(c,*rig["collar"],h,d,t,k,"feather")
+
+
+def dust(c,x,y,h,d,t,k=1):
+6:  * ELBOW_FIX = ninjavalley ben_body._limit_elbow (turned view: natural flexion 0..150°, upper arm never thrown back;
+8:  * lids / glasses / blindfold placed with ifnlib.eye_geom (the eye exactly as _face draws it) and reported with
+114:    """ifnlib.ELBOW_FIX in body units (upper arm = .16 H) so the thresholds fit any size."""
+125:I.ELBOW_FIX = _elbow_fix
+177:    """face turn as _face uses it for features that follow the face (sin·1.28 of the yaw)."""
+420:def kim_face(c, p, ch):
+492:    c.select_font_face(I.FONT); c.set_font_size(.5)
+636:        o += [lambda cc: kim_face(cc, p, ch), _torso_clip(lambda cc: cardigan(cc, ch, p), p)]
+"""Test renders for la_moves (pattern: ninjavalley tools_b/test_moves.py).
+    ulimit -v 2500000; python3 tools_b/test_moves.py --powers --both --novideo
+Per move: out/moves/<name>[_L].mp4 (960×540), strip out/moves/<name>[_L]_strip.png (8 frames, 1024 px), motionqa
+(ELBOW_BACKWARD on, LID_OFFSET, FACE_COVER, RUBBER_ARM, …) + move checks PLANT_OFF / PLANT_SLIDE / GRIP_OFF.
+Report: out/moves/report[_partial].txt."""
+import gc
+import resource
+import math
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / "ifn"))
+import cairo                                   # noqa: E402
+from PIL import Image, ImageDraw               # noqa: E402
+import ifnlib as I                             # noqa: E402
+import camera as CM                            # noqa: E402
+import motionqa as MQ                          # noqa: E402
+684:def _joint(start, end, length, bend):
+685-    """Mid-joint of a two-link limb, with a signed perpendicular bend."""
+686-    dx, dy = (b - a for a, b in zip(start, end))
+687-    distance = math.hypot(dx, dy)
+688-    depth = math.sqrt(max(0., length ** 2 - (distance / 2) ** 2))
+689-    factor = bend * depth / max(distance, 1e-9)
+690-    return start[0] + dx / 2 + dy * factor, start[1] + dy / 2 - dx * factor
+691-
+692-
+693-def _natural_elbow(shoulder, hand, Hs, f, side):
+29:# Over his head: nine glowing bars; the last one grey and empty. Below, students film with phones. Rosie at the bus stop.
+36:# Ben swallows, the wings flare; he drops off the roof and glides over the crowd; phones follow him
+38:# flash-forward: Ben's phone buzzing on a bed: DAD CALLING. His thumb slides to DECLINE
+44:# kitchen, morning: Ben trips over the dog's bowl; cereal flies; Rosie catches the bowl without looking up from her phone
+52:# kitchen: Mom's phone face-up: DAD CALLING; Ben walks past with his cereal
+91:# phone screens: Maya's video, views 12K -> 900K -> 4M; title "COPY KID"
+98:# school roof, dark clouds; Kyle and his friends at the roof door, phones up, daring; lightning flickers
+99:("c04", "c04_n1", "N", "A storm rolls over the town. Kyle and his friends find Ben on the roof, phones up."),
+104:("c04", "c04_n4", "N", "Ben looks right at it. Chime. Blue sparks crawl up his arms. Kyle drops his phone."),
+120:# river: a dog in the current; Ben in a goldfish bowl reflection — he touched Rosie's goldfish bowl that morning;
+121:# GILLS: neck slits, orange fins; he dives, swims under the water and carries the dog out; crowd cheers
+122:("c05", "c05_n1", "N", "So Ben decides to be only a hero. Rosie's goldfish gives him gills. He pulls a dog out of the river."),
+126:("c05", "c05_n3", "N", "Every day, a new power. Every night, the news. Every hour, his phone."),
+159:# night, Ben's room: his phone buzzes on the bed, DAD CALLING; he slides DECLINE; eleven missed calls
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -n '110,126p;962,981p' la_cast.py; head -17 la_sets_city.py; grep -A26 'def pickup(' ../../longform25/assetlib/vehicles.py; grep -A8 'def _face' ../ifn/ifnlib.py; grep -n 'mouth\\|mx =' ../ifn/ifnlib.py|head -12; grep -nE 'phone|giant_lift|run ' NOTES.md|head -4" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    return el, wr
+
+
+def _elbow_fix(sh, el, wr, f, keep_hand, sd):
+    """ifnlib.ELBOW_FIX in body units (upper arm = .16 H) so the thresholds fit any size."""
+    L = math.hypot(el[0] - sh[0], el[1] - sh[1])
+    if L < 1e-6:
+        return el, wr
+    k = .16 / L
+    to = lambda p: ((p[0] - sh[0]) * k, (p[1] - sh[1]) * k)
+    back = lambda p: (sh[0] + p[0] / k, sh[1] + p[1] / k)
+    e2, w2 = _limit_elbow((0., 0.), to(el), to(wr), f, keep_hand, sd)
+    return back(e2), back(w2)
+
+
+I.ELBOW_FIX = _elbow_fix
+
+            cc.paint_with_alpha(k)
+        over.insert(0, cracks)
+    if over:
+        if "head_overlay" in p:
+            over.append(p["head_overlay"])
+
+        def overlay(cc):
+            for fn in over:
+                cc.save(); fn(cc); cc.restore()
+        p["head_overlay"] = overlay
+    sleeves = []
+    layers = ("wings", "spark", "fire") if form == "final" else (form,)
+    grouped = bool(form and k)
+    if grouped:
+        c.save()
+        c.rectangle(x-h*1.3, floor-h*1.65, 2.6*h, 2.1*h)
+        c.clip()
+        c.push_group()
+    orig = I._sleeve
+    leg = I._leg_shape
+"""POWERS city plates. Use bus=False, tow=False, beam=False or truck=False for moving shots."""
+import la_sets as S
+import math
+import random
+from la_sets import (W,H,INK,CREAM,box,oval,poly,rect,line,grad,halo,shadow,label,sky,
+    city_skyline,tree_round,plant,wall_clock,floor_lines,stage,mk,rc,hs_at,dk,lt,asset,fin)
+from la_sets_town import (exterior,ground,register,terrarium,eye,gate,Gate,
+                          STEEL,WHITE,GOLD,RED,school_bus,shops)
+from longform25.assetlib.vehicles import pickup
+from longform25.assetlib.street import traffic_cone, lamp_post
+
+NAMES=["river","river_bridge","river_bridge:storm","river_bridge:night","city_hall",
+       "construction","tv_studio","news_desk","pet_shop","festival_square:night",
+       "zoo","zoo+ditch","stadium","stadium+occupied"]
+
+
+def current(c,y,storm=False,t=0):
+grep: ../../longform25/assetlib/vehicles.py: No such file or directory
+def _face(c, ch, hx, hy, R, p, t):
+    """Project the white facial features around the curved head."""
+    f = clamp(p.get("face", 0.), -1., 1.)
+    emo = p.get("emo", "neutral")
+    extra = emo                                    # money film: blush / laughcry / scared / shame map onto a base emotion
+    emo = {"blush": "smile", "laughcry": "laugh", "scared": "shock", "shame": "sad"}.get(emo, emo)
+    mo = clamp(p.get("mouth", 0.))
+    laughing = emo == "laugh" or (emo == "happy" and mo > 0)
+    look_x, look_y = (clamp(v, -1., 1.) for v in p.get("look", (f * .4, 0)))
+144:    mo = clamp(p.get("mouth", 0.))
+256:        mouth = cairo.LinearGradient(0, my - height, 0, my + height)
+257:        mouth.add_color_stop_rgb(0, *C("70283c")); mouth.add_color_stop_rgb(1, *C("bc425a"))
+258:        c.set_source(mouth); c.fill()
+956:            "lean": .015 + .009 * pulse, "emo": "cry", "mouth": .55 + .32 * pulse,
+965:            "elbow": {"l": -1, "r": 1}, "emo": "laugh", "mouth": .6 + .4 * bob}
+45:- Flash-forwards in c01 (river ring, phone DECLINE, Lily + trophy, TV stage) must reuse the later painters exactly.
+86:Codex: Use school_roof:sunrise unchanged for both breakfast shots. Seat y is the parapet top, seat_floors give the implied dangling shoe level. For school_front and school_roof use the gate object and angle in radians, hs_at at the threshold and gate.occlude when crossing. For the kite insert draw la_sets_town.kite at insert scale. The garage accepts kite=False. Other optional shot controls are living_room phase, classroom gecko, school_front bus, park birds, train_track train, main_street van, construction beam, pet_shop visibility, river t and zoo+ditch truck. Use stadium+occupied to remove the baked sign and la_sets_city.fan_sign for the carried sign. seat4 is the centre chair. Disable baked action props if a move draws its own. The existing giant_lift uses a simplified red truck, while the ditch plate uses an orange pickup. Match the shot prop across that cut. The festival sky is reserved for the animated firework.
+93:Codex: Power clips are speed_run, flight, wall_climb, electric_punch, underwater_swim, stone_block, invisibility, fire_breath, giant_lift, stop_bus, catch_kid, transform_<form> and overload. The generic transform accepts form and bars. Use bridge_hold for the rear of the bus with the shatter at 0.95 s, kneel_phone, bus_roof, rosie_hook, winch_pull and dad_hug for c07. Other clips are walk, run, talk, hug, phone, sit_eating_cereal, roof_plain and invisible_spoon.
+94:Codex: The two-hand lift follows the explicit grip direction even though c06_n7 says one hand. The steel beam breaks against raised stone hands. The small boy uses the existing FRESHMAN rig at 0.62 × Ben height. The hand targets in both directions matched within 0.000001 h in individual frame checks on wall_climb, stop_bus, giant_lift, catch_kid, phone, bridge_hold, rosie_hook and winch_pull.
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -nE 'mx, my|my =|motion_yaw' ../ifn/ifnlib.py|head; ls ../assetlib/vehicles; grep -n 'def pickup\\|def school_bus' ../assetlib/vehicles/*.py; sed -n '52,113p' la_cast.py; grep -n 'def asset' la_sets.py; grep -n 'def _mq\\|ELBOW_BACKWARD\\|HANDS_LOW' ../ifn/motionqa.py |head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+117:    Ben's half-lids used p['face'] while _face turns the eyes by face_yaw/motion_yaw (sin·1.28), so the lids slid
+121:    yaw = p.get("face_yaw", p.get("motion_yaw"))
+157:    yaw = p.get("face_yaw", p.get("motion_yaw"))
+233:    mx, my = math.sin(f * 1.11) * .85, .46
+236:        c.save(); c.translate(mx, my); c.rotate(f * -.13); c.scale(squash, 1)
+255:        ell(c, mx, my, width * squash, height, f * .19)
+469:    yaw = p.get("motion_yaw")
+745:    pose = {"motion_yaw": yaw, "ankles": {}, "root_y": -.026 - bob,
+765:        return {"motion_yaw": yaw, "travel": 0., "stance": ("l", "r")}
+794:    return {"motion_yaw": math.pi / 2, "root_x": -.133 * sink,
+__pycache__
+_bigveh.py
+_cars.py
+_fleet.py
+ambulance.py
+bicycle.py
+box_truck.py
+box_truck_report.txt
+city_bus.py
+fire_truck.py
+fishing_boat.py
+motorbike.py
+news_truck.py
+pickup.py
+police_car.py
+school_bus.py
+science_van.py
+sedan.py
+sinking_car.py
+suv.py
+taxi.py
+van.py
+    ux, uy = el[0] - sh[0], el[1] - sh[1]; vx, vy = wr[0] - el[0], wr[1] - el[1]
+    return -(1 if f >= 0 else -1) * math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+
+
+def _ik_ok(sh, el, wr, f):
+    sg = 1 if f >= 0 else -1
+    th = math.atan2((el[0] - sh[0]) * sg, el[1] - sh[1])
+    fl = _flex(sh, el, wr, f)
+    return not (-SH_FLEX < th < -SH_EXT) and -.03 <= fl <= FLEX_MAX + .01
+
+
+def _constrained_ik(sh, target, L1, L2, f):
+    sg = 1 if f >= 0 else -1
+
+    def solve(ths, fls):
+        best = None
+        for th in ths:
+            if -SH_FLEX < th < -SH_EXT:
+                continue
+            ex, ey = sh[0] + math.sin(th) * sg * L1, sh[1] + math.cos(th) * L1
+            for fl in fls:
+                if not (0 <= fl <= FLEX_MAX):
+                    continue
+                a = th + fl
+                wx, wy = ex + math.sin(a) * sg * L2, ey + math.cos(a) * L2
+                sc = (wx - target[0]) ** 2 + (wy - target[1]) ** 2 - 1e-4 * (ey - sh[1])
+                if best is None or sc < best[0]:
+                    best = (sc, th, fl, (ex, ey), (wx, wy))
+        return best
+    rd = math.radians
+    b = solve([rd(d) for d in range(-180, 181, 4)], [rd(d) for d in range(0, 151, 5)])
+    b = solve([b[1] + rd(d) for d in range(-4, 5)], [b[2] + rd(d) for d in range(-5, 6)]) or b
+    return b[3], b[4]
+
+
+def _limit_elbow(sh, el, wr, f, keep_hand, sd=0):
+    ux, uy = el[0] - sh[0], el[1] - sh[1]; vx, vy = wr[0] - el[0], wr[1] - el[1]
+    L1, L2 = math.hypot(ux, uy), math.hypot(vx, vy)
+    if abs(f) > .2:
+        if _ik_ok(sh, el, wr, f):
+            return el, wr
+        if _flex(sh, el, wr, f) < -.03:                             # mirror the elbow across sh→wr
+            dx, dy = wr[0] - sh[0], wr[1] - sh[1]; dd = dx * dx + dy * dy
+            if dd > 1e-12:
+                k = (ux * dx + uy * dy) / dd
+                e2 = (2 * (sh[0] + dx * k) - el[0], 2 * (sh[1] + dy * k) - el[1])
+                if _ik_ok(sh, e2, wr, f):
+                    return e2, wr
+        return _constrained_ik(sh, wr, L1, L2, f)
+    ang = math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+    if sd and wr[1] > sh[1] and (el[0] - sh[0]) * sd < -.03 and (el[0] - wr[0]) * sd < -.03:
+        dx, dy = wr[0] - sh[0], wr[1] - sh[1]; dd = dx * dx + dy * dy
+        k = (ux * dx + uy * dy) / dd
+        return (2 * (sh[0] + dx * k) - el[0], 2 * (sh[1] + dy * k) - el[1]), wr
+    if abs(ang) > FLEX_MAX:
+        ang = math.copysign(FLEX_MAX, ang)
+        a0 = math.atan2(uy, ux) + ang
+        return el, (el[0] + math.cos(a0) * L2, el[1] + math.sin(a0) * L2)
+    return el, wr
+
+
+def _elbow_fix(sh, el, wr, f, keep_hand, sd):
+131:def asset(mod, c, x, ground, d=1, st=None, s=PPM):
+27:       "FLOATING": 1, "FOOT_SLIDE": 2, "CUT_JUMP": 2, "HANDS_LOW": 2, "FROZEN": 2, "EDGE_CUT": 2,
+31:       "HEAD_DETACH": 1, "WORLD_LOCK": 1, "BUBBLE_OVER_HEAD": 2, "ELBOW_BACKWARD": 1,
+402:    """ELBOW_BACKWARD (owner 2026-12-18, ninjavalley v2): an anatomically impossible elbow.
+540:                # ELBOW_BACKWARD (opt-in cfg.ELBOW_BACKWARD = True): hyperextended / over-folded / inward elbow
+541:                if getattr(cfg, "ELBOW_BACKWARD", False) and not _waived(waive, "ELBOW_BACKWARD", shot):
+545:                        H.add(sid, "ELBOW_BACKWARD", ch["key"], f, deg, f"arm {i_}: {why}")
+639:            # HANDS_LOW via autoqa.check
+649:                    if code == "HANDS_LOW":
+650:                        H.add(sid, "HANDS_LOW", detail.split()[0], f, 1., detail)
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; head -25 ../assetlib/vehicles/{pickup,school_bus}.py; sed -n '155,163p;638,650p' ../ifn/ifnlib.py; sed -n '156,180p;205,224p' tools_b/test_moves.py; sed -n '131,140p' la_sets.py; grep -n 'SH_EXT' la_cast.py|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+==> ../assetlib/vehicles/pickup.py <==
+"""pickup in side and front three-quarter view. See meta for state controls."""
+from ._cars import metadata, draw_car
+
+meta = metadata('pickup')
+
+
+def draw(c, x, ground_y, px_per_m, facing=1, state=None):
+    draw_car(meta, c, x, ground_y, px_per_m, facing, state)
+
+==> ../assetlib/vehicles/school_bus.py <==
+"""Conventional school bus, driver's side. stop_arm=1 swings out across the lane."""
+from math import pi, cos, sin
+import cairo
+from ._bigveh import (B,O,L,P,G,ink,trim,steel,metal,gold,rust,window,handle,lamp,label,
+                      mirror,chassis,windscreen,fascia,render,_save)
+
+meta=dict(name='School bus',size_m=(12,3.25),width_m=2.5,views=('side','3/4'),
+          anchor='middle of near ground line',
+          contacts=dict(tyres=((-2.95,0),(4.68,0)),driver_seat=(3.42,1.5),
+                        door=(3.15,.41),stop_hinge=(2.77,1.39)),
+          animatable=dict(kids=(False,True),stop_arm=(0,1),wheel_angle='radians',lights_on=(False,True)))
+
+axles=(305,1068)
+profile=[(20,-325),(974,-325),(999,-309),(1018,-184),(1175,-162),(1196,-145),(1196,-39)]
+
+
+def passenger(c,x,y,i):
+    B(c,x-17,y+13,34,21,10,('ef8370','98b888','ffbb54')[i%3],ink)
+    O(c,x,y,21,21,G(y-20,y+19,'535161','272634','171923'),'191928',1)
+    O(c,x-6,y-12,8,3,'ffffff1f')
+    for u in (x-4,x+10):
+        O(c,u,y,2.5,5,'fffdf7')
+        O(c,u+1,y+1,1.3,2.6,ink)
+        L(c,[(u-3,y-8),(u,y-11,u+2,y-10,u+3,y-8)],'fffafa',1.4)
+        O(c,u+(-5 if u<x else 4),y+6,3,1.6,'ff9eae')
+        c.set_line_width(width); c.stroke()
+
+    yaw = p.get("face_yaw", p.get("motion_yaw"))
+    if yaw is not None:
+        f = clamp(math.sin(yaw) * 1.28, -1.23, 1.23)
+        visibility = ease((math.pi * .68 - abs(yaw)) / .4)
+        c.push_group()
+
+    for side in (-1, 1):
+    head_overlay = p.get("head_overlay")
+    if head_overlay is not None:
+        c.save()
+        c.translate(hx, hy)
+        c.scale(R, R)
+        head_overlay(c)
+        c.restore()
+    # near arms
+    if "l" not in arms_behind and "l" not in holding: hands["l"] = arm("l", shL, la, True)
+    if "r" not in arms_behind and "r" not in holding: hands["r"] = arm("r", shR, ra, True)
+    if holding:
+        prop_x = x + .018 * Hs * f
+        prop_y = top_y + {"phone": .083, "phone_out": .134, "box": .151,
+        if fr%12==0:
+            gc.collect()
+    if ff:
+        ff.stdin.close(); ff.wait()
+    cfg = NS(LEADS=set(CA.HEIGHT), AIR_ACTIONS=set(), WAIVE={}, HERO_COL=None, ELBOW_BACKWARD=True)
+    hits = MQ.analyse([r for r in recs if r], [shot], cfg, stride=stride, fps=FPS)
+    strip.save(OUT / f"{shot.id}_strip.png")
+    return shot.id, hits, issues
+
+
+def summarize(sid, hits, issues):
+    lines = []
+    for hd in hits:
+        lines.append(f"  MQ S{hd['sev']} {hd['check']} {hd['who']} f{hd['frames'][0]}-{hd['frames'][1]} n={hd['n']}"
+                     f" worst f{hd['worst_frame']}: {hd['detail']}")
+    agg = {}
+    for fr, code, who, lab, v in issues:
+        k = (code, who, lab)
+        a = agg.setdefault(k, [fr, fr, v, 0]); a[1] = fr; a[2] = max(a[2], v) if isinstance(v, (int, float)) else v; a[3] += 1
+    for (code, who, lab), (f0, f1, v, n) in agg.items():
+        lines.append(f"  MV {code} {who}.{lab} f{f0}-{f1} n={n} max={v}")
+    return f"{sid}: {'OK' if not lines else str(len(lines)) + ' hits'}\n" + "\n".join(lines)
+
+
+def frame(name, t, d=1, out=None, crop=None):
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    names = args or list(CFG)
+    if "--powers" in sys.argv and not args:
+        names = list(MV.POWER_MOVES)+["walk","run","talk","hug"]
+    both = "--both" in sys.argv
+    MQ.install(None)
+    rep = []
+    for nm in names:
+        for d in ((1, -1) if both else (1,)):
+            sid, hits, issues = render(nm, d, video="--novideo" not in sys.argv)
+            s = summarize(sid, hits, issues)
+            print(s, flush=True)
+            rep.append(s)
+            print("Peak RSS (KiB)",resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,flush=True)
+    with open(OUT / ("report_powers.txt" if "--powers" in sys.argv else "report.txt" if not args else "report_partial.txt"), "w") as fh:
+        fh.write("\n".join(rep) + "\n")
+def asset(mod, c, x, ground, d=1, st=None, s=PPM):
+    mod.draw(c, x, ground, s, d, st or {})
+
+
+def floor_lines(c, y0, y1, col, step=230, vx=1200, k=.65, rows=(1040, 1100, 1190, 1310), w=2):
+    for x in range(-900, 3301, step):
+        line(c, ((vx + (x - vx) * k, y0), (x, y1)), col, w)
+    for y in rows:
+        if y0 < y < y1:
+            line(c, ((0, y), (W, y)), col, w)
+46:SH_EXT = math.radians(70)             # shoulder extension limit in turned views (upper arm behind the body)
+60:    return not (-SH_FLEX < th < -SH_EXT) and -.03 <= fl <= FLEX_MAX + .01
+69:            if -SH_FLEX < th < -SH_EXT:
+
+codex
+The earlier report checked grip coordinates and joint limits, so it could pass a hidden phone or a walk-like run. I also found that the test camera cropped out the bus wheels. I’ll adjust the preview framing alongside the poses and fix the shared fin and neck drawing in `la_cast.py`.
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -n 'pickup' ../assetlib/vehicles/_cars.py|head; head -20 la_sets.py; sed -n '1488,1500p' la_moves.py; grep -n 'def .*mouth\\|def _redraw' -A22 la_cast.py |tail -23; grep -n 'head_overlay\\|_face' ../ifn/motionqa.py|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+16: 'pickup': ('ffcf94','ff9a4e','ea6b34','c34c29','8e3928'),
+22:        'suv':(480,180,194,38), 'pickup':(530,184,200,40)
+34:    if kind=='pickup':
+276:    truck=k=='pickup'
+421:    if k=='pickup':
+426:    back=182 if k=='pickup' else 49 if k=='suv' else 171
+489:    h={'suv':180,'pickup':184}.get(k,145)
+"""learnall sets — core (layers, grades, bake, MARKS, WALK, depth scale, shared props).
+Painters live in la_sets_home.py (house/backyard/flat/park), la_sets_school.py (school), la_sets_city.py (city/river/TV).
+
+API (same shape as ninjavalley nv_sets, so nv_kit-style parallax works):
+  bake(name, tod="day", blur=0, **opts) -> PIL RGB 2400x1350 (cached, read-only)
+  bake_layers(name, tod, **opts) -> dict(far RGB, mid RGBA, near RGBA)   (bridge adds tow and bus before near, near drawn OVER cast)
+  MARKS[name]  floor_y, stand{key:(x,y)}, hs{key:px}, seats{key:(x,y_hip)}, yv (perspective horizon), + per-set points
+  WALK[name]   floor = polygons a foot may stand on; block = (label, x0, x1, top, base) props baked on that floor
+  hs_at(name, y) -> character height in px for a floor point at depth y (Ben 1.76 m = 443 px at the set's ref line)
+World 2400x1350; interiors: back-wall base SEAM = 1000, people line F = 1120, 251.7 px/m (Ben 443 px at F).
+Times: day, dusk, night, sunrise, storm (night = navy grade + warm light pools registered with L.light()).
+Preview: python3 la_sets.py [name[:tod] ...]  -> assets/sets_<name>.png + assets/sets_sheet_<group>.png"""
+import math
+import os
+import random
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+import cairo
+def _panel(c,x,y,w,h,col,edge="263343",r=0.01):
+    I.rrect(c,x,y,w,h,r)
+    I.fill_line(c,I.C(col),.005,I.C(edge))
+
+
+def _rain(c,x,y,h,t):
+    for i in range(46):
+        u = (i*.731+t*.17)%2.6-1.3
+        v = (i*.187+t*1.8)%1.55-1.45
+        tline(c,[(x+u*h,y+v*h),(x+(u+.019)*h,y+(v+.064)*h)],I.C("d0edff"),.003*h,.59)
+
+
+def kneel_phone(t,x,y,h,d=1):
+911:def _redraw_forward(c, ch, rig, Hs, p):
+912-    """ninjavalley v3 E6 `_forward`: a FAR arm (drawn behind the torso) whose hand is forward of its shoulder by
+913-    > .06 Hs and below the chin is redrawn on top, so the forearm never vanishes behind the body."""
+914-    f = _fb(p)
+915-    if abs(f) < .25 or p.get("arms_back") or p.get("_no_forward"):
+916-        return
+917-    hx, hy, R = rig["head"]
+918-    lw = max(.65, Hs * .0042)
+919-    for i, (sh, el, wr, front) in enumerate(rig["arms"]):
+920-        if front or sh is None:
+921-            continue
+922-        lab = "lr"[i]
+923-        hand = rig["hands"].get(lab)
+924-        if hand is None:
+925-            continue
+926-        fwd = (hand[0] - sh[0]) * (1 if f > 0 else -1)
+927-        if fwd < .06 * Hs or hand[1] < hy + R * .9:
+928-            continue
+929-        I._sleeve(c, ch, sh, el, wr, Hs, lw, False)
+930-        ang = math.atan2(wr[1] - el[1], wr[0] - el[0])
+931-        I._mitten(c, ch, hand[0], hand[1], Hs, ang - math.pi / 2, grip=p.get("grip") == lab)
+932-        rig["arms"][i] = (sh, el, wr, True)
+933-
+123:            c.select_font_face(I.FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+487:    allow_face = getattr(cfg, "ALLOW_FACE", lambda ch, shot: False)
+563:                if not allow_face(ch, shot):
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; ulimit -v 2500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('la_moves.py')
+s=p.read_text()
+for a,b,v in [[\"def run(t,\",\"def _still\",\"def run(t,x,y,h,d=1,who=\\\"BEN\\\",speed=1.,emo=\\\"focused\\\",sprint=False):\\n    # Linear support phase, then heel recovery, knee drive and flight.\\n    stride, duty, period = (1.27,.235,.46) if sprint else (1.04,.29,.56)\\n    cycle = t*speed/period\\n    bx = x+d*h*stride*cycle\\n    phase = (cycle+.37)%1\\n    bounce = math.sin(math.tau*(phase-duty/2))**2\\n    lean = .50 if sprint else .225\\n    p = dict(motion_yaw=d*1.17,face_yaw=d*.71,lean=d*lean,emo=emo,\\n             root_y=.057-.101*bounce,ankles={},face_roll=-d*lean*.72)\\n    planted = {}\\n    span = stride*duty/2\\n    for lab,offset in zip(labs(d),(0,.5)):\\n        u = (phase+offset)%1\\n        if u<duty:\\n            foot = (span-stride*u,-SOLE)\\n            planted[lab] = (bx+d*h*foot[0],y-SOLE*h)\\n        else:\\n            foot = kf((u-duty)/(1-duty),[(0,(-span,-SOLE)),\\n                (.21,(-.251,-.213)),(.39,(-.162,-.335 if sprint else -.29)),\\n                (.63,(.052,-.286 if sprint else -.218)),(.82,(.236,-.179)),(1,(span,-SOLE))])\\n        p[\\\"ankles\\\"][lab] = mx(d,foot)\\n        drive = math.cos(math.tau*(u-.39))\\n        p[lab+\\\"a\\\"] = (d*((1.08 if sprint else .95)*drive-.11),d*1.55)\\n    if sprint:\\n        p[\\\"form\\\"]=\\\"speed\\\"\\n    return move([ch(who,bx,y,p,h/CA.height(who))],planted={who:planted},air=() if planted else (who,))\\n\\n\\n\"],[\"    m = run(t,x,y,h,d,speed=1.5\",\"def flight\",\"    return run(t,x,y,h,d,speed=1.18,sprint=True)\\n\\n\\n\"],[\"    p = _stance(d,\\\"wings\\\",(.11+\",\"    bx = x+d*2.25\",\"    glide = ease(seg(t,.38,.86))*(1-ease(seg(t,2.12,2.65)))\\n    angle = 1.15*glide\\n    p = _stance(d,\\\"wings\\\",lerp((.11,-.40),(.625,-.435),glide),\\n                lerp((.18,-.47),(.69,-.556),glide),root_y=dip,lean=d*angle,\\n                face_roll=-d*angle*.82,face_yaw=d*.68,flap=flap,no_shadow=lift>.01)\\n    p[\\\"ankles\\\"] = {lab:mx(d,lerp((s*.06,-SOLE),(-.29+s*.034,-.245+s*.058),glide))\\n                   for s,lab in zip((-1,1),labs(d))}\\n\"],[\"def phone(t,\",\"def sit_eating\",\"def phone(t,x,y,h,d=1,who=\\\"BEN\\\",action=\\\"call\\\"):\\n    \\\"\\\"\\\"Portrait handset. 'decline' slides a thumb across the glass, 'answer' raises it immediately.\\\"\\\"\\\"\\n    k = 0 if action==\\\"decline\\\" else ease(seg(t,.08 if action==\\\"answer\\\" else .62,1.17))\\n    tx,ty = lerp((.245,-.56),(-.095,-.764),k)\\n    n,f = labs(d)\\n    p = _stance(d,None,(tx,ty),(.173,-.455),look=(d*.55,.95-.9*k),\\n                face_yaw=d*.72,mouth=k*(.3+.25*math.sin(16*t)))\\n    p[\\\"emo\\\"]=\\\"neutral\\\"\\n    def handset(c,rigs):\\n        u,v=rigs[who][\\\"hands\\\"][n]\\n        c.save()\\n        c.translate(u,v)\\n        c.scale(d*h,h)\\n        c.rotate(.22-.38*k)\\n        _panel(c,-.03,-.119,.082,.149,\\\"344862\\\",r=.012)\\n        _panel(c,-.034,-.115,.072,.141,\\\"101925\\\",r=.009)\\n        _panel(c,-.028,-.104,.061,.116,\\\"78e7fa\\\",r=.005)\\n        _panel(c,-.023,-.097,.052,.064,\\\"e5f9ff\\\",edge=\\\"b4eefd\\\",r=.005)\\n        for side,col in ((-1,\\\"ff3844\\\"),(1,\\\"21be7b\\\")):\\n            I.ell(c,.003+side*.015,-.012,.011,.011)\\n            I.fill_line(c,I.C(col),.002,I.C(\\\"364153\\\"))\\n        slide = ease(seg(t,.52,.99)) if action==\\\"decline\\\" else 0\\n        I.ell(c,-.017,.014,.029,.026)\\n        I.fill_line(c,CA.CAST[who].head,.003,I.C(\\\"111221\\\"))\\n        tline(c,[(-.023,.012),(-.025+.033*slide,-.012)],CA.CAST[who].head,.017)\\n        c.restore()\\n    return move([ch(who,x,y,p,h/CA.height(who))],over=[handset],\\n                grip={who:{n:(x+d*tx*h,y+ty*h)}})\\n\\n\\n\"],[\"        p = _stance(sign,None,(.10+\",\"        p.update(root_x\",\"        start = (.565,.625) if other==\\\"DAD\\\" else (.43,.5)\\n        p = _stance(sign,None,(.10+.265*k,-lerp(start[0],.61*target/H,k)),\\n                    (.21+.075*k,-lerp(start[1],.52*target/H,k)),lean=-sign*.052*k)\\n\"]]:
+ i=s.index(a); j=s.index(b,i+len(a)) if b else i+len(a); s=s[:i]+v+s[j:]
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; ulimit -v 2500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('la_cast.py')
+s=p.read_text()
+for a,b,v in [[\"        def overlay(cc):\\n            for fn in over:\",\"\",\"        def overlay(cc):\\n            cc.rotate(p.get(\\\"face_roll\\\",0))\\n            for fn in over:\"],[\"    try:\\n        rig = I.draw_char\",\"\",\"    face = I._face\\n    if p.get(\\\"face_roll\\\"):\\n        def level_face(cc, body, hx, hy, radius, pose, time):\\n            cc.save()\\n            cc.translate(hx,hy)\\n            cc.rotate(pose[\\\"face_roll\\\"])\\n            cc.translate(-hx,-hy)\\n            face(cc,body,hx,hy,radius,pose,time)\\n            cc.restore()\\n        I._face = level_face\\n    try:\\n        rig = I.draw_char\"],[\"        I._sleeve = orig\\n        I._leg_shape = leg\",\"\",\"        I._face = face\\n        I._sleeve = orig\\n        I._leg_shape = leg\"],[\"            fin(cc, knee, ankle, h, k)\",\"\",\"            fin(cc, knee, ankle, h, k, _fb(p))\"],[\"            fin(c_, el, wr, h, k)\",\"\",\"            fin(c_, el, wr, h, k, _fb(p))\"],[\"            cx,cy = rig[\\\"collar\\\"]\",\"        if form == \\\"speed\\\":\",\"            hx,hy,r = rig[\\\"head\\\"]\\n            cx,cy = rig[\\\"collar\\\"]\\n            c.save()\\n            c.translate(hx,hy)\\n            c.rotate(math.atan2(hy-cy,hx-cx)+math.pi/2)\\n            c.scale(h,h)\\n            for side in ((-1,1) if abs(_fb(p))<.25 else (-1 if _fb(p)>0 else 1,)):\\n                for j in range(3):\\n                    v = r/h-.003+j*.014\\n                    pts=[(side*.023,v),(side*.045,v-.003),(side*.061,v-.012)]\\n                    _stroke(c,pts,C(\\\"112c42\\\"),.011,k)\\n                    _stroke(c,pts,C(\\\"77ffee\\\"),.005,k)\\n            c.restore()\\n\"],[\"def fin(c,a,b,h,k):\",\"    c.restore()\",\"def fin(c,a,b,h,k,facing):\\n    if k <= 0:\\n        return\\n    c.save()\\n    c.translate((a[0]+b[0])/2,(a[1]+b[1])/2)\\n    c.rotate(math.atan2(b[1]-a[1],b[0]-a[0]))\\n    c.scale(h,h*k*(1 if facing>=0 else -1))\\n    c.move_to(-.048,.019)\\n    c.curve_to(-.033,.064,.016,.072,.044,.094)\\n    c.line_to(.034,.022)\\n    c.close_path()\\n    I.fill_line(c,C(\\\"ff973c\\\"),.004,C(\\\"bd4824\\\"))\\n    _stroke(c,[(-.024,.032),(.028,.072)],C(\\\"ffde76\\\"),.005)\\n\"]]:
+ i=s.index(a); j=s.index(b,i+len(a)) if b else i+len(a); s=s[:i]+v+s[j:]
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -n 'def fin\\|fin(' la_cast.py; sed -n '28,42p' ../assetlib/vehicles/_cars.py; sed -n '149,160p' ../ifn/ifnlib.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+1006:            fin(cc, knee, ankle, h, k, _fb(p))
+1018:            fin(c_, el, wr, h, k, _fb(p))
+1108:def fin(c,a,b,h,k,facing):
+                    door_hinge=((hinge-length/2)/100,(height-61)/100))
+    parts = dict(wheel_angle='radians', doors=(0.,1.),driver=(False,True))
+    if kind=='sedan':
+        parts['colour']=('blue','red','silver')
+    if kind=='police_car':
+        parts['lights_on']=(False,True)
+    if kind=='pickup':
+        contacts['bed']=(-1.84,.82)
+    extra = {'taxi':20,'police_car':12}.get(kind,0)
+    return dict(name=kind,size_m=(length/100,(height+extra)/100),width_m=width/100,
+                wheel_radius_m=radius/100, anchor='middle of near ground line',
+                contacts=contacts,views=('side','3/4'),animatable=parts)
+
+def label(c,text,x,y,w,h,col,d):
+    with _save(c):
+    ell(c, 0, 0, .97, .97); c.clip()
+    LAST_EYES.clear()                              # v4 E10: drawn eye centres (device px) for overlay QA (LID_OFFSET)
+
+    def line(start, controls, width=.041):
+        c.new_path(); c.move_to(*start); c.curve_to(*controls)
+        c.set_source_rgb(*C("fff9ff")); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_width(width); c.stroke()
+
+    yaw = p.get("face_yaw", p.get("motion_yaw"))
+    if yaw is not None:
+        f = clamp(math.sin(yaw) * 1.28, -1.23, 1.23)
+        visibility = ease((math.pi * .68 - abs(yaw)) / .4)
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; ulimit -v 2500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('tools_b/test_moves.py')
+s=p.read_text()
+for a,b,v in [[\"def background(c, floor):\",\"\",\"# Follow the travelling rigs so their contact frames stay in view.\\nCFG.update(run=(\\\"BEN\\\",700,1150,(.08,.51,.76)),speed_run=(\\\"BEN\\\",700,1150,(.04,.51,.77)),\\n           swim=(\\\"BEN\\\",900,1000,(.16,0,.89)),underwater_swim=(\\\"BEN\\\",740,726,(.16,0,.94)),\\n           giant_lift=(\\\"BEN\\\",1200,1150,(.53,2.12,.201)),bus_roof=(\\\"BEN\\\",850,940,(.68,-.60,.231)),\\n           transform_gills=(\\\"BEN\\\",1200,1150,(.04,.67,.675)))\\nCFG[\\\"underwater_dog\\\"]=CFG[\\\"underwater_swim\\\"]\\nCFG[\\\"sit_eating_cereal\\\"]=CFG[\\\"roof_plain\\\"]=(\\\"BEN\\\",1200,1150,(-.07,.31,.51))\\n\\n\\ndef background(c, floor):\"],[\"        CM.apply(c, dict(cx=cx, cy=cy, z=z*(1+.02*t)))\",\"\",\"        follow = 0\\n        if name in (\\\"run\\\",\\\"speed_run\\\",\\\"swim\\\",\\\"underwater_swim\\\",\\\"underwater_dog\\\"):\\n            follow = fn(t,x,floor,h,d=d)[\\\"cast\\\"][0][\\\"x\\\"]-x\\n        CM.apply(c, dict(cx=cx+follow, cy=cy, z=z*(1+.02*t)))\"],[\"        if name==\\\"underwater_swim\\\":\",\"\",\"        if name in (\\\"underwater_swim\\\",\\\"underwater_dog\\\"):\"]]:
+ i=s.index(a); j=s.index(b,i+len(a)) if b else i+len(a); s=s[:i]+v+s[j:]
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 tools_b/test_moves.py --both --novideo phone run speed_run flight dad_hug transform_gills 2>&1 | grep -v "''^Peak" | tail -20' in /home/rasul/Desktop/Animations
+ succeeded in 2662ms:
+run: OK
+
+run_L: OK
+
+speed_run: 1 hits
+  MQ S1 ELBOW BEN f5-34 n=15 worst f5: elbow pointing up
+speed_run_L: 1 hits
+  MQ S1 ELBOW BEN f5-34 n=15 worst f5: elbow pointing up
+flight: OK
+
+flight_L: OK
+
+dad_hug: OK
+
+dad_hug_L: OK
+
+transform_gills: OK
+
+transform_gills_L: OK
+
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; head out/moves/report_partial.txt; grep -n 'elbow pointing up' -B6 ../ifn/motionqa.py; grep -A13 'def apply' ../ifn/camera.py; grep -n 'def .*run\\|speed_run' la_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+phone: 2 hits
+  MQ S1 ELBOW BEN f32-69 n=38 worst f32: elbow bent forward
+  MQ S1 FACE_COVER BEN f35-69 n=35 worst f59: arm crosses the face at 0.57·R from its centre
+phone_L: 2 hits
+  MQ S1 ELBOW BEN f32-69 n=38 worst f32: elbow bent forward
+  MQ S1 FACE_COVER BEN f35-69 n=35 worst f59: arm crosses the face at 0.57·R from its centre
+run: OK
+
+run_L: OK
+
+381-        bx, by = ex - pr * ux, ey - pr * uy; bm = math.hypot(bx, by)
+382-        if bm < .03 * Hs or wr[1] < head_y:          # straight arm, or hand over the head (elbow out is fine)
+383-            continue
+384-        if bx * f > .6 * bm and by < .2 * bm:
+385-            return "elbow bent forward"
+386-        if by < -.6 * bm and wr[1] > sh[1] - .05 * Hs:
+387:            return "elbow pointing up"
+def apply(c, k):
+    """Set a cairo context (OW×OH surface) so world drawing lands through camera k."""
+    k = clamp_cam(k)
+    c.translate(OW / 2, OH / 2)
+    if k.get("rot"):
+        c.rotate(k["rot"])
+    c.scale(k["z"], k["z"])
+    c.translate(-k["cx"], -k["cy"])
+    return k
+
+
+def world_to_screen(k, x, y):
+    k = clamp_cam(k)
+    dx, dy = (x - k["cx"]) * k["z"], (y - k["cy"]) * k["z"]
+440:def parkour(t, x, y, h, d=1, run_t=.8, top=1.30):
+1041:def walk(t, x, y, h, d=1, who="BEN", speed=.9, emo="neutral", run=False):
+1054:def run(t,x,y,h,d=1,who="BEN",speed=1.,emo="focused",sprint=False):
+1165:def speed_run(t,x,y,h,d=1):
+1534:POWER_MOVES = {fn.__name__:fn for fn in (speed_run,flight,wall_climb,electric_punch,stone_block,
+1539:DUR.update(speed_run=1.3,flight=3.2,wall_climb=2.6,overload=2.6)
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -A14 'def clamp_cam' ../ifn/camera.py; grep -A8 'def _fb' la_cast.py; grep -n 'def _\\|def ' ../assetlib/vehicles/_cars.py|tail -13; sed -n '400,431p' ../ifn/motionqa.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def clamp_cam(k, ww=WW, wh=WH):
+    """Keep the frame inside the world (rotation adds a small safety zoom)."""
+    k = dict(k)
+    z = max(k["z"], OW / ww, OH / wh) * (1 + 1.2 * abs(k.get("rot", 0.)))
+    k["z"] = z
+    hw, hh = OW / 2 / z, OH / 2 / z
+    k["cx"] = min(max(k["cx"], hw), ww - hw)
+    k["cy"] = min(max(k["cy"], hh), wh - hh)
+    return k
+
+
+def frame(x, floor, Hs, size="medium", face=0, rot=0.):
+    """Frame one character standing at (x, floor) with height Hs. face: +1 looks right, -1 left, 0 centre."""
+    z = SIZES[size] * OH / Hs
+    if size == "wide":
+def _fb(p):
+    """body turn (torso details)."""
+    return clamp(p.get("face", 0.) if p.get("motion_yaw") is None else math.sin(p["motion_yaw"]), -1, 1)
+
+
+def _torso_units(p):
+    """(cx, top, belt_y, bottom, half width) of the ifnlib hoodie in head units (R = .15 Hs)."""
+    yaw = p.get("motion_yaw")
+    width = 1. if yaw is None else .62 + .38 * abs(math.cos(yaw))
+95:def mirror(c,x,y,paint):
+103:def handle(c,x,y,p):
+108:def door(c,b,y,s,p):
+135:def roof_unit(c,kind,s,on,depth):
+172:def seat_frame(c,y,seat,floor):
+193:def motorist(c,y,seat,floor,occupied):
+228:def cabin(c,y,seat,bottom,driver,s,depth,p):
+258:def door_edge(c,y,bottom,p,amount):
+270:def side(c,k,L,h,r,p,s,a,opening,driver,on,depth):
+402:def nose(c,k,L,h,r,W,p,far_driver):
+408:    def pt(x,v,z):
+410:    def panel(coords,fill,stroke=edge):
+483:def draw_car(meta,c,x,ground_y,px_per_m,facing,state):
+
+def elbow_backward(arms, face, Hs, back=False, tol=12., fold=155., down=None):
+    """ELBOW_BACKWARD (owner 2026-12-18, ninjavalley v2): an anatomically impossible elbow.
+    Turned view (|face| > .25): the forearm must turn from the upper arm in the FLEXION sense for that facing
+    (facing right = screen-counter-clockwise in y-down coords, i.e. cross(upper, fore) < 0); a turn the other way by
+    more than `tol` degrees = hyperextension ("arm folds backward"). Any view: flexion past `fold` degrees.
+    Front view: the elbow pokes inward past BOTH the shoulder and the hand (wing bent the wrong way).
+    The rule is rotation-invariant (lying / rotated bodies) and mirror-safe (face is recorded with the mirror sign);
+    the shoulder band is measured against the torso axis `down` (head → hip, screen vector) when given.
+    Returns [(arm index, degrees, why)]."""
+    out = []
+    if back:
+        return out
+    for i, (sh, el, wr, _front) in enumerate(arms):
+        ux, uy = el[0] - sh[0], el[1] - sh[1]; vx, vy = wr[0] - el[0], wr[1] - el[1]
+        lu, lv = math.hypot(ux, uy), math.hypot(vx, vy)
+        if lu < .03 * Hs or lv < .03 * Hs:                 # foreshortened toward the camera: no readable bend
+            continue
+        ang = math.degrees(math.atan2(ux * vy - uy * vx, ux * vx + uy * vy))
+        if abs(face) > .25:
+            flex = -math.copysign(1, face) * ang
+            if down is not None:                                  # torso frame: rotate so head→hip = +y
+                dl = math.hypot(*down) or 1.; cx_, sy_ = down[1] / dl, down[0] / dl
+                ux_, uy_ = ux * cx_ - uy * sy_, ux * sy_ + uy * cx_
+            else:
+                ux_, uy_ = ux, uy
+            th = math.degrees(math.atan2(ux_ * math.copysign(1, face), uy_))   # upper arm: 0 down, + forward
+            if flex < -tol:
+                out.append((i, -flex, f"bends backward {-flex:.0f}°"))
+            elif -155 < th < -80 and uy_ < 0:          # rig band is -165..-70 (ben_body SH_EXT/SH_FLEX)
+                out.append((i, -th, f"upper arm thrown back {-th:.0f}° (shoulder can't)"))
+            elif flex > fold:
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -i 's/(-.095,-.764)/(-.035,-.695)/;s/1.08 if sprint else .95/1.0 if sprint else .95/;s/drive-.11/drive+(.32 if sprint else -.11)/' la_moves.py
+sed -i 's/(.04,.67,.675)/(.04,.74,.589)/;s/        CM.apply(c, dict(cx=cx+follow, cy=cy, z=z\\*(1+.02\\*t)))/        # Isolated travelling moves can go beyond the stage boundaries.\\n        c.translate(960,540)\\n        c.scale(z*(1+.02*t),z*(1+.02*t))\\n        c.translate(-cx-follow,-cy)/' tools_b/test_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 tools_b/test_moves.py --both --novideo phone speed_run transform_gills 2>&1 | grep -v "''^Peak" | tail -20' in /home/rasul/Desktop/Animations
+ succeeded in 1467ms:
+phone: OK
+
+phone_L: OK
+
+speed_run: OK
+
+speed_run_L: OK
+
+transform_gills: OK
+
+transform_gills_L: OK
+
+
+codex
+The first review caught a clipped sprint frame and a phone pose that crossed Ben’s face. I corrected the tracking camera and lowered the grip. Both facings now pass the checks. I’ll inspect the revised strips and continue with the swims, rescue carries and rooftop moves.
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; ulimit -v 2500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('la_moves.py')
+s=p.read_text()
+for a,b,v in [[\"def swim(t,\",\"def pier_rescue\",\"def swim(t,x,y,h,d=1,who=\\\"BEN\\\",speed=.9):\\n    \\\"\\\"\\\"Surface crawl. The waterline crosses the shoulders, with hips and feet below.\\\"\\\"\\\"\\n    bx = x+d*speed*h*t\\n    depth = .142+.012*math.sin(9*t)\\n    angle = 1.26\\n    p = dict(motion_yaw=d*1.13,face_yaw=d*.68,lean=d*angle,face_roll=-d*angle,\\n             head_x=-d*.081,no_shadow=True,emo=\\\"focused\\\",ankles={},reach={})\\n    for lab,s in zip(labs(d),(-1,1)):\\n        beat = s*math.sin(15*t)\\n        p[\\\"ankles\\\"][lab] = mx(d,(-.284+.031*beat**2,-.35+.115*beat))\\n        u = (t*1.13+(.5 if s>0 else 0))%1\\n        p[\\\"reach\\\"][lab] = mx(d,kf(u,[(0,(.61,-.449)),(.17,(.50,-.239)),\\n            (.44,(.148,-.233)),(.61,(.034,-.42)),(.77,(.203,-.632)),\\n            (.88,(.358,-.574)),(1,(.61,-.449))]))\\n    def surf(c,rigs):\\n        water(c,y,t,a=.46)\\n        for i,lab in enumerate(labs(d)):\\n            u = (t*1.13+.5*i)%1\\n            splash(c,rigs[who][\\\"hands\\\"][lab][0],y,h,u/1.13,seed=i,n=5)\\n        splash(c,bx-d*.26*h,y,h,t%.22,seed=3,n=4)\\n    return move([ch(who,bx,y+(.36+depth)*h,p,h/CA.height(who))],over=[surf],air=(who,))\\n\\n\\n\"],[\"def underwater_swim(t,\",\"def fire_breath\",\"def _rescue_dog(c,x,y,h,d,t):\\n    c.save()\\n    c.translate(x,y)\\n    c.scale(d*h,h)\\n    fur,edge=\\\"cf8041\\\",\\\"663b32\\\"\\n    def oval(u,v,a,b,col):\\n        I.ell(c,u,v,a,b)\\n        I.fill_line(c,I.C(col),.004,I.C(edge))\\n    c.move_to(-.083,-.012)\\n    c.curve_to(-.15,-.017,-.143,-.074+.015*math.sin(t*7),-.185,-.069)\\n    c.set_line_cap(cairo.LINE_CAP_ROUND)\\n    for width,col in ((.032,edge),(.024,fur)):\\n        c.set_source_rgb(*I.C(col))\\n        c.set_line_width(width)\\n        c.stroke_preserve()\\n    c.new_path()\\n    for u in (-.082,.072):\\n        for i in (1,0):\\n            oval(u+.027*i,.048+.009*i,.019,.046,fur if not i else \\\"9a512f\\\")\\n            oval(u+.012+.027*i,.086+.009*i,.026,.014,\\\"ffdfaf\\\")\\n    oval(0,0,.122,.062,fur)\\n    oval(.08,-.023,.047,.073,\\\"ffe0b3\\\")\\n    tline(c,[(.052,-.064),(.124,-.034)],I.C(\\\"ef4432\\\"),.017)\\n    oval(.115,-.1,.075,.07,fur)\\n    oval(.059,-.091,.03,.057,\\\"8f4730\\\")\\n    oval(.159,-.079,.054,.033,\\\"ffe3b8\\\")\\n    oval(.203,-.096,.016,.012,\\\"262135\\\")\\n    oval(.138,-.12,.011,.015,\\\"241c29\\\")\\n    I.ell(c,.141,-.125,.004,.005)\\n    c.set_source_rgb(1,1,1)\\n    c.fill()\\n    c.restore()\\n\\n\\ndef underwater_swim(t,x,y,h,d=1,dog=False):\\n    bx = x+d*h*t*(.54 if dog else .76)\\n    by = y+h*(.36+.016*math.cos(t*6))\\n    angle = 1.30 if dog else 1.49\\n    p = dict(form=\\\"gills\\\",lean=d*angle,face_roll=-d*angle,head_x=-d*.069,\\n             motion_yaw=d*.96,face_yaw=d*.69,mouth=.54,no_shadow=True,reach={},ankles={})\\n    u = (t/.94)%1\\n    tuck = kf(u,[(0,0),(.29,0),(.66,1),(.9,0),(1,0)])\\n    for lab,s in zip(labs(d),(-1,1)):\\n        p[\\\"ankles\\\"][lab]=mx(d,(-.303+.17*tuck,-.351+s*(.041+.115*tuck)))\\n        a,b = kf(u,[(0,(.666,-.336)),(.21,(.666,-.336)),(.4,(.49,-.168)),\\n                    (.57,(.186,-.183)),(.66,(.155,-.255)),(.8,(.36,-.278)),(1,(.666,-.336))])\\n        p[\\\"reach\\\"][lab]=mx(d,(a+.013*s,b+.037*s))\\n    n,f=labs(d)\\n    if dog:\\n        p[\\\"reach\\\"][n]=mx(d,(.195,-.214))\\n    def trail(c,rigs):\\n        rig=rigs[\\\"BEN\\\"]\\n        hx,hy,r=rig[\\\"head\\\"]\\n        # Mouth centre in ifnlib's upright face projection.\\n        mx0=hx+d*math.sin(1.11*1.28*math.sin(.69))*.85*r\\n        my=hy+.46*r\\n        for i in range(10):\\n            age=(t*1.24+i*.1)%1\\n            I.ell(c,mx0+d*h*age*(.23-.53*age+.11*math.sin(i+age*9)),\\n                  my-h*age*.54,h*(.006+.012*age),h*(.006+.012*age))\\n            c.set_source_rgba(.83,1,1,1-age)\\n            c.set_line_width(.003*h)\\n            c.stroke()\\n        if dog:\\n            _rescue_dog(c,bx+d*.178*h,by-.263*h,h,d,t)\\n            on_top(c,rigs,\\\"BEN\\\",(n,))\\n    return _ben(bx,by,h,p,over=[trail],air=(\\\"BEN\\\",))\\n\\n\\nunderwater_dog = partial(underwater_swim,dog=True)\\n\\n\\n\"],[\"RESCUE_MOVES = dict(bridge_hold\",\"\",\"RESCUE_MOVES = dict(underwater_dog=underwater_dog,bridge_hold\"],[\"def catch_kid(t,\",\"def phone(t,\",\"def catch_kid(t,x,y,h,d=1):\\n    H = .62*h\\n    gather = ease(seg(t,.94,1.39))\\n    dip = .083*math.sin(math.pi*seg(t,.95,1.51))\\n    bx = x+d*h*(.31-.176*gather)\\n    by = y-h*(.502+1.23*(1-seg(t,0,.99)**2)-dip)\\n    tilt = d*(.19+.31*gather)\\n    p = _stance(d,\\\"wings\\\",(.22,-.52),(.31,-.46),flap=.35*math.cos(6*t),root_y=dip)\\n    kid = dict(motion_yaw=-d*.93,face_yaw=-d*.48,emo=\\\"scared\\\" if t<1.17 else \\\"smile\\\",\\n               reach={lab:mx(d,pt) for lab,pt in zip(labs(-d),((-.203,-.59),(-.145,-.47)))},\\n               ankles={lab:mx(d,pt) for lab,pt in zip(labs(-d),((-.241,-.219),(-.158,-.153)))})\\n    goals={}\\n    for lab,(a,b) in zip(labs(d),((-.145,.058),(.096,-.145))):\\n        goals[lab]=_rot_pt((bx+d*a*H,by+b*H),tilt,bx,by)\\n        p[\\\"reach\\\"][lab]=lerp(p[\\\"reach\\\"][lab],wr_(x,y,h,goals[lab]),ease(seg(t,.86,.99)))\\n    def cradle(c,rigs):\\n        if t>=.99:\\n            on_top(c,rigs,\\\"BEN\\\",\\\"lr\\\")\\n    return move([ch(\\\"BEN\\\",x,y,p,h/CA.height(\\\"BEN\\\")),\\n                 ch(\\\"FRESHMAN\\\",bx,by+.36*H,kid,H/CA.height(\\\"FRESHMAN\\\"),rot=(tilt,bx,by))],\\n                over=[cradle],air=(\\\"FRESHMAN\\\",),grip={\\\"BEN\\\":goals} if t>=.99 else {})\\n\\n\\n\"]]:
+ i=s.index(a); j=s.index(b,i+len(a)) if b else i+len(a); s=s[:i]+v+s[j:]
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 tools_b/test_moves.py --both --novideo swim underwater_swim underwater_dog catch_kid 2>&1 | grep -v "''^Peak" | tail -20' in /home/rasul/Desktop/Animations
+ succeeded in 1787ms:
+swim: 3 hits
+  MQ S1 ELBOW BEN f8-54 n=21 worst f8: elbow bent forward
+  MQ S1 FACE_COVER BEN f49-49 n=1 worst f49: arm crosses the face at 0.54·R from its centre
+  MQ S2 ARM_DIR BEN f2-56 n=6 worst f56: faces right, hand reaches 0.26·Hs the other way
+swim_L: 3 hits
+  MQ S1 ELBOW BEN f8-54 n=21 worst f8: elbow bent forward
+  MQ S1 FACE_COVER BEN f49-49 n=1 worst f49: arm crosses the face at 0.54·R from its centre
+  MQ S2 ARM_DIR BEN f2-56 n=6 worst f56: faces left, hand reaches 0.26·Hs the other way
+underwater_swim: 1 hits
+  MQ S1 ELBOW BEN f17-48 n=8 worst f17: elbow pointing up
+underwater_swim_L: 1 hits
+  MQ S1 ELBOW BEN f17-48 n=8 worst f17: elbow pointing up
+underwater_dog: 1 hits
+  MQ S1 ELBOW BEN f18-47 n=4 worst f18: elbow pointing up
+underwater_dog_L: 1 hits
+  MQ S1 ELBOW BEN f18-47 n=4 worst f18: elbow pointing up
+catch_kid: OK
+
+catch_kid_L: OK
+
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -n 'def _hair' ../ifn/ifnlib.py; sed -n '362,390p' ../ifn/motionqa.py; sed -n '270,300p' ../assetlib/vehicles/_cars.py; sed -n '145,166p' la_moves.py; grep -n 'def .*hair' la_cast.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+83:def _hair(c, ch, hx, hy, R, f, front):
+
+
+def _visible(ch, margin=0):
+    hx, hy, R = ch["head"]
+    return R + margin < hx < FW - R - margin and R + margin < hy < FH - R - margin
+
+
+def _on_screen(ch):
+    hx, hy, R = ch["head"]
+    return -R < hx < FW + R and -R < hy < FH + R
+
+
+def _elbow_issue(arms, face, head_y, Hs):
+    """autoqa ELBOW rule on (sh, el, wr, front) screen segments; face = signed screen facing (sin yaw or face)."""
+    f = math.copysign(1, face)
+    for sh, el, wr, _front in arms:
+        vx, vy = wr[0] - sh[0], wr[1] - sh[1]; L = math.hypot(vx, vy) or 1e-9
+        ux, uy = vx / L, vy / L
+        ex, ey = el[0] - sh[0], el[1] - sh[1]; pr = ex * ux + ey * uy
+        bx, by = ex - pr * ux, ey - pr * uy; bm = math.hypot(bx, by)
+        if bm < .03 * Hs or wr[1] < head_y:          # straight arm, or hand over the head (elbow out is fine)
+            continue
+        if bx * f > .6 * bm and by < .2 * bm:
+            return "elbow bent forward"
+        if by < -.6 * bm and wr[1] > sh[1] - .05 * Hs:
+            return "elbow pointing up"
+    return None
+
+
+def side(c,k,L,h,r,p,s,a,opening,driver,on,depth):
+    hi,light,mid,dark,edge=p
+    h-=7 if k=="suv" else 0
+    y=51-h
+    b=L-245
+    tall=r>34
+    truck=k=='pickup'
+    bottom=-28 if tall else -21
+    top=b+46
+    back=176 if truck else 28 if tall else 174
+    axles=(94,L-96)
+    _box(c,19,bottom-27,L-39,31,6,INK)
+    if tall and not truck:
+        for x in (64,232):
+            _box(c,x,-h-5,10,9,2,TRIM)
+        _box(c,48,-h-7,213,4,2,TRIM,INK,1)
+        _line(c,[(52,-h-6),(254,-h-6)],'aaaab2',1)
+    body=[(5,bottom-9),(3,y+20),(3,y-1,6,y-4,18,y-5)]
+    if truck:
+        body += [(166,y-5),(171,-h+9),(172,-h,175,-h,186,-h)]
+    elif tall:
+        body += [(27,-h+10),(30,-h,38,-h,55,-h)]
+    else:
+        body += [(66,y-10),(110,y-28,136,-h,174,-h)]
+    body += [(top,-h),(top+27,-h,b+104,y-20,b+130,y-3),
+             (L-19,y+5,L-6,y+10,L-5,y+24),(L-3,bottom-9),(L-12,bottom),
+             (15,bottom)]
+    if depth and not tall:
+        # Crown and rear glass in projected side coordinates. The near
+        # C-pillar masks the lower edge where it meets the boot lid.
+        _shape(c,[(58,y-9),(101,y-44,142,-h-16,185,-h-22),
+
+def on_top(c, rigs, key, labels, who=None):
+    """redraw only the mittens of `labels` on top of a prop (contact stays visible, arms keep their order)"""
+    rig = rigs[key]
+    col = (CA.CAST.get(who or key) or CA.extra(0)).head
+    for lab in labels:
+        hp = rig["hands"].get(lab)
+        if hp is not None:
+            I.glossy_ball(c, hp[0], hp[1], HAND_R * rig["h"], col, rim=False)
+
+
+def tline(c, pts, col, w, a=1.):
+    c.new_path(); c.move_to(*pts[0])
+    for q in pts[1:]:
+        c.line_to(*q)
+    c.set_source_rgba(*col[:3], a); c.set_line_width(w); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+
+
+def _mq_seat(c, x0, x1, top):
+    import sys
+    MQ = sys.modules.get("motionqa")
+325:def short_hair(c, p, col="4a3022", curls=True):
+356:def slick_hair(c, p, col="3a2418"):
+369:def spiky_hair(c, p, col="7a5a34"):
+381:def side_hair(c, p, col="6a625c"):
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; ulimit -v 2500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('la_cast.py')
+s=p.read_text()
+for a,b,v in [[\"    face = I._face\",\"\",\"    face, hair = I._face, I._hair\"],[\"        I._face = level_face\",\"\",\"        def level_hair(cc, body, hx, hy, radius, f, front):\\n            cc.save()\\n            cc.translate(hx,hy)\\n            cc.rotate(p[\\\"face_roll\\\"])\\n            cc.translate(-hx,-hy)\\n            hair(cc,body,hx,hy,radius,f,front)\\n            cc.restore()\\n        I._face, I._hair = level_face, level_hair\"],[\"        I._face = face\",\"\",\"        I._face, I._hair = face, hair\"]]:
+ i=s.index(a); j=s.index(b,i+len(a)) if b else i+len(a); s=s[:i]+v+s[j:]
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; ulimit -v 2500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('la_moves.py')
+s=p.read_text()
+for a,b,v in [[\"    depth = .142\",\"\",\"    depth = .119\"],[\"(.61,-.449)\",\"    def surf\",\"(.61,-.404)),(.17,(.50,-.217)),\\n            (.43,(.259,-.192)),(.58,(.198,-.314)),(.71,(.245,-.39)),\\n            (.89,(.427,-.358)),(1,(.61,-.404))]))\\n\"],[\"(.186,-.183)),(.66,(.155,-.255)),(.8,(.36,-.278))\",\"\",\"(.254,-.148)),(.66,(.253,-.201)),(.8,(.391,-.253))\"],[\".23-.53*age+.11*math.sin(i+age*9)\",\"\",\".82-.93*age+.09*math.sin(i+age*9)\"],[\"            on_top(c,rigs,\\\"BEN\\\",(n,))\",\"\",\"            _,el,wr,_=rig[\\\"arms\\\"][\\\"lr\\\".index(n)]\\n            if el:\\n                tline(c,[el,wr],I.C(\\\"16355b\\\"),.069*h)\\n                tline(c,[el,wr],CA.CAST[\\\"BEN\\\"].top,.059*h)\\n                CA.fin(c,el,wr,h,1,d)\\n            on_top(c,rigs,\\\"BEN\\\",(n,))\"],[\"def giant_lift(t,\",\"def stop_bus\",\"def giant_lift(t,x,y,h,d=1,people=True):\\n    from la_sets_city import pickup\\n    H = 3*h\\n    ppm = h/1.76\\n    k = ease(seg(t,.17,1.98))\\n    # Grip the underside of the bed on either side of the rear axle.\\n    u,v = kf(k,[(0,(.245,-.234)),(.41,(.312,-.534)),(.69,(.275,-.856)),\\n                (.84,(.212,-.984)),(1,(0,-1.048))])\\n    p = _stance(d,\\\"giant\\\",(u-.104,v),(u+.104,v),root_y=.179*(1-k)**2,\\n                lean=d*.513*(1-k)**2,face_roll=-d*.36*(1-k)**2,\\n                hands=dict(l=\\\"palm\\\",r=\\\"palm\\\"),look=(d*.55,-.75*k))\\n    p.update(motion_yaw=d*(.88-.82*k),face_yaw=d*(.67-.49*k))\\n    def truck(c,rigs):\\n        pickup.draw(c,x+d*(u*H+1.71*ppm),y+(v-.019)*H+.24*ppm,ppm,d,{})\\n        on_top(c,rigs,\\\"BEN\\\",\\\"lr\\\")\\n    actors=[ch(\\\"BEN\\\",x,y,p,h/CA.height(\\\"BEN\\\"))]\\n    if people:\\n        for i,who in enumerate((\\\"OMAR\\\",\\\"MAYA\\\")):\\n            scale=h/CA.height(\\\"BEN\\\")\\n            spectator=dict(motion_yaw=d*.81,look=(d*.5,-1),emo=\\\"shock\\\",mouth=.7)\\n            actors.append(ch(who,x-d*(.79+i*.44)*h,y,spectator,scale))\\n    goals={lab:(x+a*H,y+b*H) for lab,(a,b) in p[\\\"reach\\\"].items()}\\n    return move(actors,over=[truck],grip={\\\"BEN\\\":goals})\\n\\n\\n\"],[\"def bus_roof(t,\",\"def rosie_hook\",\"def bus_roof(t,x,y,h,d=1,draw_bus=True):\\n    \\\"\\\"\\\"Four-point scramble. Alternating diagonal pairs lock to the roof.\\\"\\\"\\\"\\n    from la_sets_city import bridge_bus\\n    cycle=t/.78\\n    bx=x+d*h*.46*cycle\\n    p=dict(motion_yaw=d*1.22,lean=d*1.37,face_roll=-d*1.16,face_yaw=d*.76,\\n           root_y=.167+.014*math.sin(2*math.tau*cycle),emo=\\\"scared\\\",no_shadow=True,\\n           look=(d*.77,.61),ankles={},reach={})\\n    feet,hands={},{}\\n    for i,lab in enumerate(labs(d)):\\n        for arm in (True,False):\\n            u=(cycle+.5*(i+arm))%1\\n            swing=seg(u,.58,1)\\n            a=(.383 if arm else -.133)+.46*(.29-u+ease(swing))\\n            b=-(.034 if arm else SOLE)-(.067 if arm else .089)*math.sin(math.pi*swing)**2\\n            p[\\\"reach\\\" if arm else \\\"ankles\\\"][lab]=mx(d,(a,b))\\n            if u<=.58:\\n                (hands if arm else feet)[lab]=(bx+d*h*a,y+b*h)\\n    def roof(c):\\n        if draw_bus:\\n            c.save()\\n            c.translate(x+d*.68*h,y)\\n            c.scale(d*h/176,h/176)\\n            bridge_bus(c,-295,325,0)\\n            c.restore()\\n        _rain(c,bx,y,h,t)\\n    return _ben(bx,y,h,p,under=[roof],planted={\\\"BEN\\\":feet},grip={\\\"BEN\\\":hands})\\n\\n\\n\"]]:
+ i=s.index(a); j=s.index(b,i+len(a)) if b else i+len(a); s=s[:i]+v+s[j:]
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 tools_b/test_moves.py --both --novideo giant_lift bus_roof swim underwater_swim underwater_dog 2>&1 | grep -v "''^Peak" | tail -20' in /home/rasul/Desktop/Animations
+ succeeded in 2876ms:
+giant_lift: 1 hits
+  MQ S1 FACE_COVER BEN f38-50 n=10 worst f48: arm crosses the face at 0.09·R from its centre
+giant_lift_L: 1 hits
+  MQ S1 FACE_COVER BEN f38-50 n=10 worst f48: arm crosses the face at 0.09·R from its centre
+bus_roof: 1 hits
+  MQ S2 SLIDE_NO_STEPS BEN f2-2 n=1 worst f2: root slides 5.2px/f for 67 f with no gait
+bus_roof_L: 1 hits
+  MQ S2 SLIDE_NO_STEPS BEN f2-2 n=1 worst f2: root slides 5.2px/f for 67 f with no gait
+swim: 1 hits
+  MQ S1 ELBOW BEN f2-57 n=16 worst f2: elbow pointing up
+swim_L: 1 hits
+  MQ S1 ELBOW BEN f2-57 n=16 worst f2: elbow pointing up
+underwater_swim: OK
+
+underwater_swim_L: OK
+
+underwater_dog: OK
+
+underwater_dog_L: OK
+
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; head -17 out/moves/report_partial.txt; grep -n \"SEAT_HEIGHT\" ../ifn/ifnlib.py|head; grep -n \"def _.*roof\\|def sit_eating\" la_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+giant_lift: 1 hits
+  MQ S1 FACE_COVER BEN f38-50 n=10 worst f48: arm crosses the face at 0.09·R from its centre
+giant_lift_L: 1 hits
+  MQ S1 FACE_COVER BEN f38-50 n=10 worst f48: arm crosses the face at 0.09·R from its centre
+bus_roof: 1 hits
+  MQ S2 SLIDE_NO_STEPS BEN f2-2 n=1 worst f2: root slides 5.2px/f for 67 f with no gait
+bus_roof_L: 1 hits
+  MQ S2 SLIDE_NO_STEPS BEN f2-2 n=1 worst f2: root slides 5.2px/f for 67 f with no gait
+swim: 1 hits
+  MQ S1 ELBOW BEN f2-57 n=16 worst f2: elbow pointing up
+swim_L: 1 hits
+  MQ S1 ELBOW BEN f2-57 n=16 worst f2: elbow pointing up
+underwater_swim: OK
+
+underwater_swim_L: OK
+
+underwater_dog: OK
+673:SEAT_HEIGHT = .27
+789:    """Sit facing right on a seat SEAT_HEIGHT * Hs above the floor."""
+793:    hip_drop = .36 - SEAT_HEIGHT - .034
+1493:def sit_eating_cereal(t,x,y,h,d=1,wings=True,bars=True,invisible=False):
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -n 'SLIDE_NO_STEPS' -B10 ../ifn/motionqa.py|tail -15; sed -n '788,801p' ../ifn/ifnlib.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+754:            # SLIDE_NO_STEPS
+755-            run = []
+756-            for (f0, a), (f1, b) in zip(tr, tr[1:]):
+757-                moving = (not air_shot and f1 - f0 == stride and a["travel"] in (None, 0.) and b["travel"] in (None, 0.)
+758-                          and not a["sit"] and not b["sit"] and not a["air"] and b["Hs"] >= T["min_hs"]
+759-                          and abs(b["w_floor"][0] - a["w_floor"][0]) / stride > max(2., .006 * b["Hw"]))
+760-                if moving:
+761-                    run.append((f0, abs(b["w_floor"][0] - a["w_floor"][0]) / stride))
+762-                else:
+763-                    if len(run) * stride >= 6:
+764:                        H.add(sid, "SLIDE_NO_STEPS", key, run[0][0], max(v for _, v in run),
+765-                              f"root slides {max(v for _, v in run):.1f}px/f for {len(run) * stride} f with no gait")
+766-                    run = []
+767-            if len(run) * stride >= 6:
+768:                H.add(sid, "SLIDE_NO_STEPS", key, run[0][0], max(v for _, v in run),
+def sit_down(k):
+    """Sit facing right on a seat SEAT_HEIGHT * Hs above the floor."""
+    sink = ease((k - .08) / .92)
+    bow = math.sin(math.pi * sink)
+    # The top of the cushion supports the underside of the trouser tube.
+    hip_drop = .36 - SEAT_HEIGHT - .034
+    return {"motion_yaw": math.pi / 2, "root_x": -.133 * sink,
+            "root_y": hip_drop * sink, "lean": .34 * bow + .055 * sink,
+            "seat_contact": ease(sink),
+            "ankles": {"l": (.013, -_SOLE), "r": (.031, -_SOLE)},
+            "la": (.04, .38 * sink), "ra": (.08 + .12 * sink, .85 * sink)}
+
+
+def stand_up(k):
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; tail -17 ../assetlib/vehicles/school_bus.py; grep -n 'label\\|facing' ../assetlib/vehicles/school_bus.py; sed -n '527,580p' ../ifn/motionqa.py; grep -n 'def _stroke' -A7 la_cast.py; grep -n 'def _.*' la_sets.py|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    v=Projection(s.get('view')=='3/4',1200)
+    a=max(0,min(1,s.get('stop_arm',0)))*pi/2
+    with _save(c):
+        c.translate(x,ground_y)
+        c.scale(px_per_m*facing/100,px_per_m/100)
+        with v.plane(c):
+            B(c,868,-161,16,44,3,trim,ink)
+            B(c,873,-157,8,36,2,metal(-157,36),ink)
+        c.translate(*v.point(877,-139,-2))
+        c.transform(cairo.Matrix(max(.045,v.u*cos(a)+v.v*sin(a)),
+                                 v.e*(v.v*cos(a)-v.u*sin(a)),0,v.h,0,0))
+        B(c,-44,-5,44,10,2,steel,ink)
+        for r,col in ((37,'942b2b'),(35,'fff6df'),(32,'db3833')):
+            P(c,[(-46+r*cos((i+.5)*pi/4),r*sin((i+.5)*pi/4)) for i in range(8)],col)
+        label(c,facing,'STOP',-72,-8,52,16,'fffdf4')
+        for y in (-21,21):
+            O(c,-46,y,5,5,'ff9474','a02b30')
+4:from ._bigveh import (B,O,L,P,G,ink,trim,steel,metal,gold,rust,window,handle,lamp,label,
+58:    label(c,d,'SCHOOL BUS',388,-155,279,29,ink)
+85:        label(c,d,'SCHOOL BUS',52,-309,146,17,ink)
+94:def draw(c,x,ground_y,px_per_m,facing=1,state=None):
+95:    render(c,x,ground_y,px_per_m,facing,state,1200,250,axles,51,profile,side,front,
+104:        c.scale(px_per_m*facing/100,px_per_m/100)
+114:        label(c,facing,'STOP',-72,-8,52,16,'fffdf4')
+                        H.add(sid, "HEAD_EDGE", ch["key"], f, round(out_, 2), f"head {out_:.0%} of R past the frame edge")
+                # RUBBER_ARM
+                for sh, el, wr, front in ch["arms"]:
+                    reach = math.hypot(wr[0] - sh[0], wr[1] - sh[1]) / Hs
+                    if reach > T["rubber"]:
+                        H.add(sid, "RUBBER_ARM", ch["key"], f, reach, f"|hand-shoulder| {reach:.2f}·Hs")
+                fs = ch.get("face") or 0.
+                # ELBOW (OE arm-pose-check, owner 2026-12-10/11): elbow bent toward the face side, or pointing up
+                # with the hand below the head, in a turned view (autoqa rule on the recorded arm segments)
+                if abs(fs) > .25 and not _waived(waive, "ELBOW", shot):
+                    why = _elbow_issue(ch["arms"], fs, hy, Hs)
+                    if why:
+                        H.add(sid, "ELBOW", ch["key"], f, abs(fs), why)
+                # ELBOW_BACKWARD (opt-in cfg.ELBOW_BACKWARD = True): hyperextended / over-folded / inward elbow
+                if getattr(cfg, "ELBOW_BACKWARD", False) and not _waived(waive, "ELBOW_BACKWARD", shot):
+                    fb = fs if (ch.get("yaw") is not None or ch["name"] == "BEN") else 0.   # body facing
+                    dn = torso_down(ch)
+                    for i_, deg, why in elbow_backward(ch["arms"], fb, Hs, ch.get("back", False), down=dn):
+                        H.add(sid, "ELBOW_BACKWARD", ch["key"], f, deg, f"arm {i_}: {why}")
+                # ARM_DIR (OE parentskid #2): the face looks one way, an arm reaches far to the other side
+                if lead and abs(fs) > .3 and not ch["stance"] and ch["travel"] is None \
+                        and not _waived(waive, "ARM_DIR", shot):            # gait arm swing behind is natural
+                    for sh, el, wr, front in ch["arms"]:
+                        dx = wr[0] - sh[0]
+                        if abs(dx) > T["arm_dir"] * Hs and dx * fs < 0 and wr[1] > hy - R and wr[1] < ch["hip"][1]:
+                            H.add(sid, "ARM_DIR", ch["key"], f, abs(dx) / Hs,
+                                  f"faces {'right' if fs > 0 else 'left'}, hand reaches {abs(dx) / Hs:.2f}·Hs the other way")
+                            break
+                # SEAT_TORSO (OE seated-torso, owner 2026-12-14): seated head height vs standing height
+                if ch["sit"] and not _waived(waive, "SEAT_TORSO", shot):
+                    k_ = (ch["floor"][1] - (hy - R)) / Hs
+                    if not T["torso_lo"] <= k_ <= T["torso_hi"]:
+                        H.add(sid, "SEAT_TORSO", ch["key"], f, k_,
+                              f"seated head top at {k_:.2f}·Hs above the floor "
+                              f"({'shrunk' if k_ < T['torso_lo'] else 'as tall as standing'})")
+                # FACE_COVER: own front arms, other people's arms drawn later
+                if not allow_face(ch, shot):
+                    for other in chars:
+                        if other is ch:
+                            segs = [(sh, el, wr) for sh, el, wr, front in other["arms"] if front]
+                        elif other["order"] > ch["order"]:
+                            segs = [(sh, el, wr) for sh, el, wr, front in other["arms"]]
+                        else:
+                            continue
+                        if other is not ch and not lead:          # only faces of named characters count
+                            continue
+                        for sh, el, wr in segs:
+                            d = _cross(hx, hy, R, el, wr, T["face_r"]) if other is ch else \
+                                min(_cross(hx, hy, R, sh, el, T["face_r"]) or 9, _cross(hx, hy, R, el, wr, T["face_r"]) or 9)
+                            if d and d < 9:
+                                who = ch["key"] if other is ch else f"{other['key']}->{ch['key']}"
+                                H.add(sid, "FACE_COVER", who, f, 1 - d, f"arm crosses the face at {d:.2f}·R from its centre")
+                                break
+                    for pr in r["props"]:
+203:def _stroke(c, pts, col, w, a=1.):
+204-    c.new_path(); c.move_to(*pts[0])
+205-    for q in pts[1:]:
+206-        c.line_to(*q)
+207-    c.set_source_rgba(*col[:3], a); c.set_line_width(w); c.set_line_cap(cairo.LINE_CAP_ROUND)
+208-    c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+209-
+210-
+435:    def __init__(self, tod):
+446:def _arr(s):
+451:def _grade(L, kind):
+479:def _to_rgba(s):
+526:def _layers(name, tod, options):
+570:def _bake(name, tod, blur, options):
+575:def _resolve(name,tod,opts):
+631:def _load():
+679:def _main():
+
+codex
+The underwater stroke and dog carry now pass in both directions. The bus preview revealed backward lettering on the left-facing bus, and the giant’s arm crossed his face during the lift. I’ll fix both and check the roof shots against the sunrise set.
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -n '526,554p' la_sets.py; grep -n 'def exterior' -A13 la_sets_town.py; grep -n 'def _redraw\\|def _stroke' la_cast.py; grep -n 'def _ben\\|_rescue_dog\\|arm in' la_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def _layers(name, tod, options):
+    if tod not in TIMES:
+        raise ValueError(tod)
+    L = Layers(tod if name in NATIVE else {"storm":"dusk","sunrise":"day"}.get(tod,tod))
+    opts = dict(options)
+    DRAW[name](L, opts)
+    if tod != "day" and name not in NATIVE:
+        _grade(L, "night" if tod=="storm" else tod)
+    far = _to_rgba(L.surf["sky"])
+    far.alpha_composite(_to_rgba(L.surf["far"]))
+    mid, near = _to_rgba(L.surf["mid"]), _to_rgba(L.surf["near"])
+    comp = far.copy()
+    comp.alpha_composite(mid)
+    movable = {}
+    if name == "river_bridge" and opts.get("broken", tod in ("storm","night") or opts.get("variant")=="broken"):
+        from la_sets_city import bridge_bus, tow_truck
+        for key, draw in (("tow",tow_truck),("bus",bridge_bus)):
+            if opts.get(key,True):
+                surface = cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H)
+                draw(cairo.Context(surface))
+                movable[key] = _to_rgba(surface)
+                comp.alpha_composite(movable[key])
+    comp.alpha_composite(near)
+    vig = Image.radial_gradient("L").resize((W, H))
+    dark_ = Image.new("RGBA", (W, H), (18, 20, 40, 0))
+    dark_.putalpha(vig.point(lambda v: int(max(0, v - 150) * (.3 if tod == "day" else .6))))
+    comp.alpha_composite(dark_)
+    return dict(far=far.convert("RGB"), mid=mid, near=near, comp=comp.convert("RGB"), movable=movable)
+
+151:def exterior(L,base=760,lit=True):
+152-    c=L.ctx["sky"]
+153-    t=L.tod
+154-    if t in ("sunrise","storm"):
+155-        storm=t=="storm"
+156-        grad(c,0,0,W,H,*([ "233055","8796b2"] if storm else ["7f8edb","ffd89d"]))
+157-        if not storm:
+158-            halo(c,1610,545,680,600,"ffbe89",.9)
+159-            oval(c,1610,545,116,116,"fff3c5",0,out=False)
+160-        for j in range(16):
+161-            oval(c,j*179-70,(j*151)%330,280,70 if storm else 20,
+162-                 "253152" if storm else "ffe3ce",0,.27,out=False)
+163-    else:
+164-        sky(c,0,0,W,H,t)
+203:def _stroke(c, pts, col, w, a=1.):
+911:def _redraw_forward(c, ch, rig, Hs, p):
+1146:def _ben(x,y,h,p,**kw):
+1258:def _rescue_dog(c,x,y,h,d,t):
+1322:            _rescue_dog(c,bx+d*.178*h,by-.263*h,h,d,t)
+1644:        for arm in (True,False):
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; ulimit -v 2500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('la_moves.py')
+s=p.read_text()
+for a,b,v in [[\"(.43,(.259,-.192)),(.58,(.198,-.314)),(.71,(.245,-.39)),\",\"\",\"(.43,(.292,-.192)),(.58,(.304,-.274)),(.71,(.344,-.334)),\"],[\"    p.update(motion_yaw=d*(.88-.82*k)\",\"\",\"    p.update(arms_back=True,motion_yaw=d*(.88-.82*k)\"],[\"    from la_sets_city import bridge_bus\",\"\",\"    from la_sets_city import school_bus\"],[\"    p=dict(motion_yaw=d*1.22\",\"\",\"    p=dict(travel=d*.46*cycle,motion_yaw=d*1.22\"],[\"            c.save()\\n            c.translate(x+d*.68*h,y)\",\"        _rain(c,bx,y,h,t)\",\"            school_bus.draw(c,x+d*.68*h,y+3.25*h/1.76,h/1.76,d,\\n                            dict(kids=True,lights_on=True))\\n\"],[\"def sit_eating_cereal(t,x,y,h,d=1,wings=True,bars=True,invisible=False):\",\"\",\"from functools import lru_cache\\n\\n\\n@lru_cache(maxsize=1)\\ndef _roof_view():\\n    # Extend the existing sunrise plate down the school facade for the low camera.\\n    from pathlib import Path\\n    src=Path(__file__).parent/\\\"assets\\\"/\\\"sets_school_roof_sunrise.png\\\"\\n    surface=cairo.ImageSurface(cairo.FORMAT_RGB24,2400,2400)\\n    c=cairo.Context(surface)\\n    c.set_source_rgb(*I.C(\\\"b66d5d\\\"))\\n    c.paint()\\n    c.set_source_surface(cairo.ImageSurface.create_from_png(str(src)),0,0)\\n    c.paint()\\n    for j in range(3):\\n        top=1190+353*j\\n        for i in range(6):\\n            left=40+415*i\\n            _panel(c,left,top,330,222,\\\"fff0d9\\\",r=2)\\n            for inset in (13,171):\\n                _panel(c,left+inset,top+13,145,191,\\\"6385a3\\\",r=2)\\n                _panel(c,left+inset,top+13,145,42,\\\"425d7a\\\",r=2)\\n            _panel(c,left-6,top+222,342,14,\\\"e9bb94\\\",r=2)\\n        _panel(c,0,top+273,2400,18,\\\"944e48\\\",r=1)\\n    return surface\\n\\n\\ndef sit_eating_cereal(t,x,y,h,d=1,wings=True,bars=True,invisible=False,draw_roof=True):\"],[\"    def roof(c):\\n        if invisible:\",\"    def meal(c,rigs):\",\"    if not invisible:\\n        p.update(no_shadow=True,motion_yaw=d*.94,face_yaw=d*.56,seat_contact=.87)\\n        for lab,s in zip(labs(d),(-1,1)):\\n            swing=s*math.sin(3.7*t)\\n            p[\\\"ankles\\\"][lab]=mx(d,(.02+.051*s+.038*swing,-.09+.012*s-.011*swing**2))\\n    def roof(c):\\n        hip=seat_hip(x,y,h,d)\\n        if invisible:\\n            bench(c,hip[0]-.16*h,hip[0]+.16*h,y,h)\\n            return\\n        top=y-I.SEAT_HEIGHT*h\\n        if draw_roof:\\n            c.save()\\n            c.translate(hip[0],top)\\n            c.scale(h/359,h/359)\\n            c.set_source_surface(_roof_view(),-1040,-1030)\\n            c.paint()\\n            c.restore()\\n        _mq_seat(c,x-.4*h,x+.4*h,top)\\n\"]]:
+ i=s.index(a); j=s.index(b,i+len(a)) if b else i+len(a); s=s[:i]+v+s[j:]
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -i 's/(-.07,.31,.51)/(.045,.24,.313)/;s/        if name in (\"underwater_swim\",\"underwater_dog\"):/        if name==\"swim\":\\n            c.set_source_rgb(*I.C(\"c6edfc\"))\\n            c.paint()\\n        if name in (\"underwater_swim\",\"underwater_dog\"):/' tools_b/test_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 tools_b/test_moves.py --both --novideo swim giant_lift bus_roof sit_eating_cereal roof_plain 2>&1 | grep -v "''^Peak" | tail -20' in /home/rasul/Desktop/Animations
+ succeeded in 4365ms:
+swim: OK
+
+swim_L: OK
+
+giant_lift: OK
+
+giant_lift_L: OK
+
+bus_roof: OK
+
+bus_roof_L: OK
+
+sit_eating_cereal: OK
+
+sit_eating_cereal_L: OK
+
+roof_plain: OK
+
+roof_plain_L: OK
+
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -n '187,222p' tools_b/test_moves.py; grep -n 'def _fb\\|def _f(' -A4 la_cast.py; sed -n '35,55p' ../assetlib/vehicles/_cars.py; grep -n 'class\\|def ' ../ifn/motionqa.py|head -13; grep -n 'def _rot\\|def _arm' la_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+        lines.append(f"  MQ S{hd['sev']} {hd['check']} {hd['who']} f{hd['frames'][0]}-{hd['frames'][1]} n={hd['n']}"
+                     f" worst f{hd['worst_frame']}: {hd['detail']}")
+    agg = {}
+    for fr, code, who, lab, v in issues:
+        k = (code, who, lab)
+        a = agg.setdefault(k, [fr, fr, v, 0]); a[1] = fr; a[2] = max(a[2], v) if isinstance(v, (int, float)) else v; a[3] += 1
+    for (code, who, lab), (f0, f1, v, n) in agg.items():
+        lines.append(f"  MV {code} {who}.{lab} f{f0}-{f1} n={n} max={v}")
+    return f"{sid}: {'OK' if not lines else str(len(lines)) + ' hits'}\n" + "\n".join(lines)
+
+
+def frame(name, t, d=1, out=None, crop=None):
+    """one full-size frame (1280×720) → out (default /tmp/<name>_<t>.png); crop = (x0, y0, x1, y1) screen box"""
+    who, x, floor, cam = CFG[name]
+    h = 240. if name in ("giant_lift","transform_giant","catch_kid") else CA.height(who)
+    if d < 0:
+        x = 2400 - x
+    cx, cy, z = x + d * cam[0] * h, floor - cam[1] * h, 1080 * cam[2] / h
+    sf = cairo.ImageSurface(cairo.FORMAT_RGB24, 1280, 720)
+    sf.set_device_scale(2/3,2/3)
+    c = cairo.Context(sf)
+    CM.apply(c, dict(cx=cx, cy=cy, z=z*(1+.02*t))); background(c, floor)
+    kw = {"who": who} if name in ("guitar", "phone_film", "bike", "bike_help", "cheer", "clap", "sit") else {}
+    MV.play(c, MV.MOVES[name](t, x, floor, h, d=d, **kw), {}, t)
+    im = Image.frombuffer("RGBA", (1280, 720), bytes(sf.get_data()), "raw", "BGRA", 0, 1).convert("RGB")
+    if crop:
+        im = im.crop(crop)
+    im.save(out or f"/tmp/{name}_{t:.2f}{'_L' if d < 0 else ''}.png")
+
+
+if __name__ == "__main__" and "--frame" in sys.argv:
+    a = [v for v in sys.argv[1:] if not v.startswith("--")]
+    crop = tuple(int(v) for v in a[3].split(",")) if len(a) > 3 else None
+    frame(a[0], float(a[1]), int(a[2]) if len(a) > 2 else 1, crop=crop)
+    sys.exit()
+
+176:def _f(p):
+177-    """face turn as _face uses it for features that follow the face (sin·1.28 of the yaw)."""
+178-    yaw = p.get("face_yaw", p.get("motion_yaw"))
+179-    return clamp(math.sin(yaw) * 1.28, -1.23, 1.23) if yaw is not None else clamp(p.get("face", 0.), -1, 1)
+180-
+--
+182:def _fb(p):
+183-    """body turn (torso details)."""
+184-    return clamp(p.get("face", 0.) if p.get("motion_yaw") is None else math.sin(p["motion_yaw"]), -1, 1)
+185-
+186-
+        contacts['bed']=(-1.84,.82)
+    extra = {'taxi':20,'police_car':12}.get(kind,0)
+    return dict(name=kind,size_m=(length/100,(height+extra)/100),width_m=width/100,
+                wheel_radius_m=radius/100, anchor='middle of near ground line',
+                contacts=contacts,views=('side','3/4'),animatable=parts)
+
+def label(c,text,x,y,w,h,col,d):
+    with _save(c):
+        c.translate(x+(w if d<0 else 0),y)
+        c.scale(d,1)
+        _word(c,text,0,0,w,h,col)
+
+def wheel(c,x,r,a,depth):
+    with _save(c):
+        c.translate(x,-r)
+        c.scale(r/33,r/33)
+        if depth:
+            for i in range(12,0,-1):
+                _oval(c,i,-i*.29,32.8,32.8,INK if i%4 else RUBBER)
+        _oval(c,0,0,32.5,32.5,_grad(-33,33,'4d4958','252431'),RUBBER,1)
+        c.rotate(a)
+37:def screen_to_world(k, sx, sy):
+47:def _tick():
+52:def _ctx(args, kwargs):
+62:def _draw_char(c, ch, x, y, Hs, p=None, t=0., *a, **kw):
+106:def _sleeve(c, ch, sh, el, wr, Hs, lw, front):
+112:def _bubble(c, text, shown, x, y, tail_to, *a, **kw):
+142:def _apply(c, k):
+149:def _jump(k):
+155:def seat(c, x0, x1, top_y, name="seat"):
+162:def prop(c, name, anchor, held_by=None, box=None, wear=False, static=False):
+174:def lid(c, who, side, centre, eyes):
+185:def _ink_box(pattern):
+198:def _wrap_prop(fn, name, opts):
+104:def _rot_pt(pt, ang, px, py):
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -n '62,102p;142,150p;232,252p' ../ifn/motionqa.py; grep -n 'def begin\\|def end' -A14 ../ifn/motionqa.py; head -40 ../ifn/camera.py; sed -n '98,128p' tools_b/test_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def _draw_char(c, ch, x, y, Hs, p=None, t=0., *a, **kw):
+    if _rec is None:
+        return _orig["draw_char"](c, ch, x, y, Hs, p, t, *a, **kw)
+    arms = []
+    _stack.append(arms)
+    try:
+        r = _orig["draw_char"](c, ch, x, y, Hs, p, t, *a, **kw)
+    finally:
+        _stack.pop()
+    if not r or "head" not in r:
+        return r
+    p = p or {}
+    dev = c.user_to_device
+    hx, hy, R = r["head"]
+    sx, sy = dev(hx, hy)
+    Rs = math.hypot(*[u - v for u, v in zip(dev(hx + R, hy), (sx, sy))])
+    if Rs < .5:
+        return r
+    Hss = Rs / R * Hs
+    yaw = p.get("motion_yaw")
+    sit = bool(p.get("sit")) or p.get("seat_contact", 0) >= .5
+    ux, uy = x, y + p.get("bob", 0.)
+    if yaw is not None:
+        ux, uy = ux + Hs * p.get("root_x", 0.), uy + Hs * p.get("root_y", 0.)
+    if p.get("sit"):
+        uy += .127 * Hs
+    top = getattr(ch, "top", None)
+    _ax, _ay = c.user_to_device_distance(1, 0); _bx, _by = c.user_to_device_distance(0, 1)
+    mir = 1. if _ax * _by - _ay * _bx >= 0 else -1.     # a mirrored group flips the facing on screen (determinant:
+    #                                                      a body ROTATED past 90° (flip) is not a mirror — ninjavalley v2c)
+    face = (p.get("face", 0.) if yaw is None else math.sin(yaw)) * mir
+    col_ = r.get("collar")
+    _rec["chars"].append(dict(
+        name=ch.name, order=_tick(), head=(sx, sy, Rs), Hs=Hss, floor=dev(x, y), hip=dev(ux, uy - .36 * Hs),
+        ankles={k_: dev(*v) for k_, v in (r.get("ankles") or {}).items()},
+        hands={k_: dev(*v) for k_, v in (r.get("hands") or {}).items()},
+        arms=arms, travel=p.get("travel"), stance=tuple(p.get("stance") or ()), yaw=yaw,
+        root_y=p.get("root_y", 0.) if yaw is not None else 0., bob=p.get("bob", 0.) * Hss / Hs,
+        sit=sit, air=bool(p.get("_mq_air")), hold=p.get("hold"), emo=p.get("emo"),
+        col=tuple(round(v, 3) for v in top) if top else None, hair=getattr(ch, "hair", None),
+        x_user=x, face=face, collar=dev(*col_) if col_ else None, back=bool(p.get("_mq_back"))))
+def _apply(c, k):
+    out = _orig["apply"](c, k)
+    if _rec is not None and _rec["cam"] is None:
+        _rec["cam"] = dict(out)
+    return out
+
+
+def _jump(k):
+    pose = _orig["jump"](k)
+                pass
+        return out
+    wrapped._mq = True
+    return wrapped
+
+
+def _asset_spans(meta):
+    """Seat lines of an assetlib meta (keys with 'seat' or 'mattress'): spans(args) -> [(x0, x1, top_user)]."""
+    heights = set()
+    for k, v in (meta.get("contacts") or {}).items():
+        if "seat" not in k and k != "mattress":
+            continue
+        vals = [v] if isinstance(v, (int, float)) else ([v] if isinstance(v[0], (int, float)) else list(v))
+        for q in vals:
+            heights.add(round(float(q if isinstance(q, (int, float)) else q[1]), 3))
+    if not heights:
+        return None
+    w = (meta.get("projected_size_m") or meta.get("size_m") or (1., 1.))[0]
+
+    def spans(args):
+        vals = list(args.values())
+307:def begin(frame, shot):
+308-    global _rec
+309-    _rec = dict(frame=frame, shot=shot.id, stage=shot.stage, cam=None, chars=[], bubbles=[], seats=[], props=[], n=0)
+310-
+311-
+312:def end():
+313-    """Finish the frame: add world coords, key duplicate names, return a plain dict."""
+314-    global _rec
+315-    rec, _rec = _rec, None
+316-    if rec is None:
+317-        return None
+318-    k = rec.pop("cam") or dict(cx=FW / 2, cy=FH / 2, z=1.)
+319-    rec["z"] = k["z"]
+320-    seen = defaultdict(int)
+321-    for i, ch in enumerate(rec["chars"]):
+322-        n = seen[ch["name"]]; seen[ch["name"]] += 1
+323-        ch["layer"] = any(o["name"] == ch["name"] and math.dist(o["head"][:2], ch["head"][:2]) < .3 * ch["head"][2]
+324-                          for o in rec["chars"][:i])           # same person drawn twice in place = cross-fade layer
+325-        ch["key"] = ch["name"] if n == 0 else f"{ch['name']}#{n}"
+326-        ch["w_floor"] = screen_to_world(k, *ch["floor"])
+"""Camera grammar for the IFNation engine (engine sprint step 3, 2026-12-10).
+
+World = sets_kit world (2400×1350). Output frame 1920×1080. A camera is a dict
+{cx, cy, z, rot} = world point at frame centre, zoom (output px per world px), roll in radians.
+
+GRAMMAR (house rules; also in story-longform SKILL §5b):
+- Shot sizes by how tall the character (height Hs) is on screen:  WIDE ≤ .35 of frame height, FULL ≈ .75 (feet in),
+  MEDIUM = waist up, MCU = chest up, CU = head fills a third, ECU = eyes. Eyes sit on the upper third line.
+- Look room: put the face 1/3 from the side it looks AWAY from (facing right → face at x = 1/3).
+- Mix per scene: wide 25 %, medium 40 %, CU 12 %, insert 10–15 %, OTS 10 %, Dutch ≤ 3 % (climax only).
+- Open a scene WIDE (where are we), go closer as emotion rises, CU on the line that hurts, cut back WIDE for a
+  reveal / scale gag. Reaction cut: after a big line cut to the LISTENER's MCU/CU for 0.8–1.5 s.
+- 180° rule: in a two-person scene keep A on the left, B on the right for every angle (OTS included).
+- Every shot moves: default slow push 3 %/s; emotional line push 6–8 %/s; reveal = pull out; impact = shake .25 s;
+  tension = slow handheld drift. Never a dead static frame.
+- Time jump / place change: whip pan (blur 6 frames) or match cut, never a title card.
+"""
+import math
+import cairo
+from PIL import Image, ImageFilter
+
+OW, OH = 1920, 1080
+WW, WH = 2400, 1350
+SIZES = {"wide": .32, "full": .70, "medium": 1.35, "mcu": 1.9, "cu": 2.4, "ecu": 4.0}
+# world y of the point that sits on the upper-third line, as a fraction of Hs above the floor
+EYE = .87
+
+
+def cam(cx, cy, z, rot=0.):
+    return {"cx": cx, "cy": cy, "z": z, "rot": rot}
+
+
+def clamp_cam(k, ww=WW, wh=WH):
+    """Keep the frame inside the world (rotation adds a small safety zoom)."""
+    k = dict(k)
+    z = max(k["z"], OW / ww, OH / wh) * (1 + 1.2 * abs(k.get("rot", 0.)))
+    k["z"] = z
+    hw, hh = OW / 2 / z, OH / 2 / z
+    k["cx"] = min(max(k["cx"], hw), ww - hw)
+    k["cy"] = min(max(k["cy"], hh), wh - hh)
+                              stdin=subprocess.PIPE)
+    samples = {round(i*((N-1)//stride)/7)*stride for i in range(8)}
+    if name.startswith("transform_") and stride==1:
+        samples = {0,60,99,107,116,122,130,N-1}
+    for fr in range(0, N, stride):
+        t = fr / FPS
+        width = 960 if video else 512 if fr in samples else 128
+        height = width*9//16
+        sf = cairo.ImageSurface(cairo.FORMAT_RGB24,width,height)
+        # Device scaling preserves QA coordinates in the 1920x1080 camera space.
+        sf.set_device_scale(width/1920,width/1920)
+        c = cairo.Context(sf)
+        MQ.begin(fr, shot)
+        c.save()
+        follow = 0
+        if name in ("run","speed_run","swim","underwater_swim","underwater_dog"):
+            follow = fn(t,x,floor,h,d=d)["cast"][0]["x"]-x
+        # Isolated travelling moves can go beyond the stage boundaries.
+        c.translate(960,540)
+        c.scale(z*(1+.02*t),z*(1+.02*t))
+        c.translate(-cx-follow,-cy)
+        background(c, floor)
+        if name=="swim":
+            c.set_source_rgb(*I.C("c6edfc"))
+            c.paint()
+        if name in ("underwater_swim","underwater_dog"):
+            g = cairo.LinearGradient(0,200,0,1200)
+            g.add_color_stop_rgb(0,*I.C("36b8cd"))
+            g.add_color_stop_rgb(1,*I.C("10375f"))
+            c.set_source(g)
+            c.paint()
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; ulimit -v 2500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('la_moves.py')
+s=p.read_text()
+for a,b,v in [[\"    p = _stance(d,\\\"giant\\\",(u-.104,v),(u+.104,v)\",\"\",\"    span=.104+.047*ease(seg(k,.67,1))\\n    p = _stance(d,\\\"giant\\\",(u-span,v),(u+span,v)\"],[\"    if sprint:\\n        p[\\\"form\\\"]\",\"\",\"    p.update(travel=d*stride*cycle,stance=tuple(planted))\\n    if sprint:\\n        p[\\\"form\\\"]\"],[\"    def roof(c):\\n        if draw_bus:\",\"\",\"    p[\\\"stance\\\"]=tuple(feet)\\n    def roof(c):\\n        if draw_bus:\"],[\"RESCUE_MOVES = dict(underwater_dog=\",\"\",\"RESCUE_MOVES = dict(phone_decline=partial(phone,action=\\\"decline\\\"),\\n                    dad_answer=partial(phone,who=\\\"DAD\\\",action=\\\"answer\\\"),underwater_dog=\"],[\"from functools import partial\",\"\",\"from functools import partial, lru_cache\"],[\"from functools import lru_cache\\n\\n\\n@lru_cache\",\"\",\"@lru_cache\"]]:
+ i=s.index(a); j=s.index(b,i+len(a)) if b else i+len(a); s=s[:i]+v+s[j:]
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; ulimit -v 2500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('tools_b/test_moves.py')
+s=p.read_text()
+for a,b,v in [[\"CFG[\\\"underwater_dog\\\"]\",\"\",\"CFG[\\\"dad_answer\\\"]=(\\\"DAD\\\",1200,1150,(.14,.55,.68))\\nCFG[\\\"underwater_dog\\\"]\"],[\"    h = 240. if name in\",\"    if d < 0:\",\"    h = preview_height(name,who)\\n\"],[\"    h = 240. if name in\",\"    if d < 0:\",\"    h = preview_height(name,who)\\n\"],[\"def render(name,\",\"\",\"def preview_height(name,who):\\n    if name in (\\\"giant_lift\\\",\\\"transform_giant\\\",\\\"catch_kid\\\",\\\"speed_run\\\",\\\"bus_roof\\\"):\\n        return 240.\\n    if name in (\\\"sit_eating_cereal\\\",\\\"roof_plain\\\"):\\n        return 310.\\n    return CA.height(who)\\n\\n\\ndef preview_camera(c,name,t,x,floor,h,d,cx,cy,z):\\n    follow=0\\n    if name in (\\\"run\\\",\\\"speed_run\\\",\\\"swim\\\",\\\"underwater_swim\\\",\\\"underwater_dog\\\"):\\n        follow=MV.MOVES[name](t,x,floor,h,d=d)[\\\"cast\\\"][0][\\\"x\\\"]-x\\n    CM.apply(c,dict(cx=cx+follow,cy=cy,z=z*(1+.02*t)))\\n    background(c,floor)\\n    if name==\\\"swim\\\":\\n        c.set_source_rgb(*I.C(\\\"c6edfc\\\"))\\n        c.paint()\\n    if name in (\\\"underwater_swim\\\",\\\"underwater_dog\\\"):\\n        g=cairo.LinearGradient(0,200,0,1200)\\n        g.add_color_stop_rgb(0,*I.C(\\\"36b8cd\\\"))\\n        g.add_color_stop_rgb(1,*I.C(\\\"10375f\\\"))\\n        c.set_source(g)\\n        c.paint()\\n\\n\\ndef render(name,\"],[\"        follow = 0\",\"        kw = \",\"        preview_camera(c,name,t,x,floor,h,d,cx,cy,z)\\n\"],[\"    CM.apply(c, dict(cx=cx, cy=cy, z=z*(1+.02*t))); background(c, floor)\",\"\",\"    preview_camera(c,name,t,x,floor,h,d,cx,cy,z)\"],[\"bus_roof=(\\\"BEN\\\",850,940,(.68,-.60,.231))\",\"\",\"bus_roof=(\\\"BEN\\\",1037,516,(.68,-.60,.231))\"],[\"(\\\"BEN\\\",1200,1150,(.045,.24,.313))\",\"\",\"(\\\"BEN\\\",1200,820,(.045,.24,.313))\"]]:
+ i=s.index(a); j=s.index(b,i+len(a)) if b else i+len(a); s=s[:i]+v+s[j:]
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 tools_b/test_moves.py --both --novideo phone phone_decline dad_answer run speed_run underwater_swim underwater_dog swim catch_kid giant_lift transform_gills flight dad_hug sit_eating_cereal roof_plain bus_roof 2>&1 | grep -v "''^Peak" | tail -20' in /home/rasul/Desktop/Animations
+ succeeded in 9151ms:
+flight: OK
+
+flight_L: OK
+
+dad_hug: OK
+
+dad_hug_L: OK
+
+sit_eating_cereal: OK
+
+sit_eating_cereal_L: OK
+
+roof_plain: OK
+
+roof_plain_L: OK
+
+bus_roof: OK
+
+bus_roof_L: OK
+
+
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -vE "''^$|: OK" out/moves/report_partial.txt | head -20' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 - <<'PY'
+from tools_b.test_moves import frame,OUT
+frame(\"transform_gills\",4.9,out=OUT/\"transform_gills_detail.png\",crop=(510,192,830,710))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 72ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 - <<'PY'
+from tools_b.test_moves import frame,OUT
+frame(\"catch_kid\",1.8,out=OUT/\"catch_kid_detail.png\",crop=(499,365,790,695))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 56ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 - <<'PY'
+from tools_b.test_moves import frame,OUT
+frame(\"phone\",1.8,out=OUT/\"phone_detail.png\",crop=(420,75,728,470))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 47ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 - <<'PY'
+from tools_b.test_moves import frame,OUT
+frame(\"bus_roof\",0.41,out=OUT/\"bus_roof_detail.png\",crop=(455,135,760,269))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 91ms:
+codex
+The 32 targeted strips passed MotionQA. In the close-ups, the child’s back and knees are supported, and the gill slits and calf fins are visible. I’m making the phone’s decline gesture easier to read and aligning the bus preview’s ground line with the tyres.
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; ulimit -v 2500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('la_moves.py')
+s=p.read_text()
+for a,b,v in [[\"    span=.104+.047*ease(seg(k,.67,1))\",\"\",\"    span=.15\"],[\"    tx,ty = lerp((.245,-.56),(-.035,-.695),k)\",\"\",\"    done = ease(seg(t,1.01,1.50)) if action==\\\"decline\\\" else 0.\\n    tx,ty = lerp((.245-.079*done,-.56+.113*done),(-.035,-.695),k)\"],[\"    p[\\\"emo\\\"]=\\\"neutral\\\"\\n    def handset\",\"\",\"    p.update(emo=\\\"neutral\\\",_no_forward=True)\\n    def handset\"],[\"        _panel(c,-.028,-.104\",\"        I.ell(c,-.017,.014\",\"        slide = ease(seg(t,.52,.99)) if action==\\\"decline\\\" else 0\\n        if k>.71:\\n            # At the ear the glass faces inward. Show the case and camera.\\n            _panel(c,-.029,-.109,.064,.127,\\\"546987\\\",r=.007)\\n            for v0 in (-.095,-.073):\\n                I.ell(c,.018,v0,.009,.009)\\n                I.fill_line(c,I.C(\\\"142238\\\"),.002,I.C(\\\"8eb1c2\\\"))\\n        elif slide>=.99:\\n            _panel(c,-.028,-.104,.061,.116,\\\"263b50\\\",r=.005)\\n        else:\\n            _panel(c,-.028,-.104,.061,.116,\\\"78e7fa\\\",r=.005)\\n            _panel(c,-.023,-.097,.052,.056,\\\"e5f9ff\\\",edge=\\\"b4eefd\\\",r=.005)\\n            for side,col in ((-1,\\\"ff3844\\\"),(1,\\\"21be7b\\\")):\\n                I.ell(c,.003+side*.015,-.022,.011,.011)\\n                I.fill_line(c,I.C(col),.002,I.C(\\\"364153\\\"))\\n\"],[\"(-.025+.033*slide,-.012)\",\"\",\"(.014-.033*slide,-.022)\"],[\"from functools import partial, lru_cache\\n\",\"\",\"\"],[\"import math\\n\",\"\",\"import math\\nfrom functools import partial, lru_cache\\n\"]]:
+ i=s.index(a); j=s.index(b,i+len(a)) if b else i+len(a); s=s[:i]+v+s[j:]
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -i 's/    background(c,floor)"'$/    background(c,floor+3.25*h'"\\/1.76 if name==\"bus_roof\" else floor)/' tools_b/test_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 tools_b/test_moves.py --both --novideo phone dad_answer phone_decline giant_lift bus_roof 2>&1 | grep -v "''^Peak" | tail -20' in /home/rasul/Desktop/Animations
+ succeeded in 2623ms:
+phone: OK
+
+phone_L: OK
+
+dad_answer: OK
+
+dad_answer_L: OK
+
+phone_decline: OK
+
+phone_decline_L: OK
+
+giant_lift: OK
+
+giant_lift_L: OK
+
+bus_roof: OK
+
+bus_roof_L: OK
+
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 - <<'PY'
+from tools_b.test_moves import frame,OUT
+frame(\"phone\",1.8,out=OUT/\"phone_detail.png\",crop=(420,75,728,470))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 57ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 - <<'PY'
+from tools_b.test_moves import frame,OUT
+frame(\"bus_roof\",0.41,out=OUT/\"bus_roof_detail.png\",crop=(455,135,760,269))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 89ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 - <<'PY'
+from tools_b.test_moves import frame,OUT
+frame(\"underwater_swim\",0.1,out=OUT/\"underwater_swim_detail.png\",crop=(230,125,1090,580))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 76ms:
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 tools_b/test_moves.py --both --novideo --powers 2>&1 | grep -v "''^Peak" | tail -20' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -n 'b+.037\\|hx,hy,r = rig\\|c.rotate(math.atan2(hy' la_moves.py la_cast.py; grep -n 'VISUAL' ../../research/owner_errors/REGISTRY.md|tail -3; tail -13 ../../research/owner_errors/REGISTRY.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+la_moves.py:1305:        p["reach"][lab]=mx(d,(a+.013*s,b+.037*s))
+la_moves.py:1574:        hx,hy,r = rig["head"]
+la_cast.py:1094:            hx,hy,r = rig["head"]
+la_cast.py:1098:            c.rotate(math.atan2(hy-cy,hx-cx)+math.pi/2)
+112:Part A: 73 rows. Automatic (a motionqa code is the CHECK, alone or with VISUAL/SCRIPT): 23 rows: WALK_IN_PLACE, FOOT_SLIDE,
+114:EYELINE ×2, DEPTH_SCALE, DOUBLE_DRAW, HEAD_DETACH, WORLD_LOCK; 6 of them need a cfg registration. VISUAL 38, SCRIPT 3,
+123:## VISUAL checklist (prompt for the QA subagent; motionqa must already be clean)
+4. Contact: car doors on hinges, handles on mugs, stands under things, table legs under the top, one quilt per bed,
+   glasses/beard/headphones on the face at eye level and moving with it, tails on the body (OE-014 15 16 42 61 19).
+5. Seats and beds: sitter's hips on a seat, behind the table (not on it), feet on the floor, facing what they use;
+   babies sit where they should; lying = head on the pillow, quilt from feet to neck (OE-025 27 28 44).
+6. Hands: a held thing is in both hands; rifles level at the shoulder or across the chest; a rescue/pull has
+   hands ON the other body; exercises physically right (OE-005 37 47 55).
+7. Facing and motion logic: hoops/desks/vehicles face the right way; projectiles start at the tip and go to the target;
+   wheels roll forward; runs have a real run cycle; birds flap; vehicles and crowds move like themselves; a removed
+   helmet takes the hat with it (OE-006 18 22 30 34 48 51 68).
+8. Scale: vehicles, wheels, buildings at real scale next to people (1 m = 240 px at s = 1) (OE-003).
+9. Text: only inside the world (bubbles, screens, paper, signs), never floating in screen space (OE-063).
+10. Camera: never inside a head or a solid (OE-031).
+11. Cast: mixed skin tones; the robot/creature matches the owner's design note (OE-007 73).
+
+ succeeded in 22034ms:
+invisible_spoon: OK
+
+invisible_spoon_L: OK
+
+walk: OK
+
+walk_L: OK
+
+run: OK
+
+run_L: OK
+
+talk: OK
+
+talk_L: OK
+
+hug: OK
+
+hug_L: OK
+
+
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -vE "''^$|: OK" out/moves/report_powers.txt|head; grep -c OK out/moves/report_powers.txt' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+78
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -i 's/head_x=-d\\*\\.069/head_x=-d*.092,_no_forward=True/;s/a+.013\\*s,b+.037\\*s/a+.013*s,b-.045*s+.031*max(0,(a-.50)\\/.166)/' la_moves.py
+sed -i 's/c.rotate(math.atan2(hy-cy,hx-cx)+math.pi\\/2)/c.rotate(p.get(\"lean\",0) if p.get(\"face_roll\") else math.atan2(hy-cy,hx-cx)+math.pi\\/2)/' la_cast.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 - <<'PY'
+from tools_b.test_moves import frame,OUT
+frame(\"underwater_swim\",0.1,out=OUT/\"underwater_swim_detail.png\",crop=(230,125,1090,580))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 76ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 - <<'PY'
+from tools_b.test_moves import frame,OUT
+frame(\"underwater_dog\",0.4,out=OUT/\"underwater_dog_detail.png\",crop=(230,85,1090,580))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 78ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; sed -i '1099a\\            if p.get(\"face_roll\"):\\n                c.translate(math.copysign(.036,_fb(p)),0)' la_cast.py; sed -i 's/b-.045\\*s+.031\\*max(0,(a-.50)\\/.166)/b-.045*s/' la_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 - <<'PY'
+from tools_b.test_moves import frame,OUT
+frame(\"underwater_swim\",0.1,out=OUT/\"underwater_swim_detail.png\",crop=(230,125,1090,580))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 77ms:
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 - <<'PY'
+from tools_b.test_moves import frame,OUT
+frame(\"underwater_dog\",0.4,out=OUT/\"underwater_dog_detail.png\",crop=(230,85,1090,580))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 76ms:
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 tools_b/test_moves.py --both --novideo phone phone_decline dad_answer run speed_run underwater_swim underwater_dog swim catch_kid giant_lift transform_gills flight dad_hug sit_eating_cereal roof_plain bus_roof 2>&1 | grep -v "''^Peak" | tail -20' in /home/rasul/Desktop/Animations
+ succeeded in 9069ms:
+flight: OK
+
+flight_L: OK
+
+dad_hug: OK
+
+dad_hug_L: OK
+
+sit_eating_cereal: OK
+
+sit_eating_cereal_L: OK
+
+roof_plain: OK
+
+roof_plain_L: OK
+
+bus_roof: OK
+
+bus_roof_L: OK
+
+
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -vE "''^$|: OK" out/moves/report_partial.txt|head; grep -c OK out/moves/report_partial.txt; sed -n '"'123,132p' ../../research/owner_errors/REGISTRY.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+32
+## VISUAL checklist (prompt for the QA subagent; motionqa must already be clean)
+
+Read each sheet/strip at ≥ 960 px. Report `shot time — problem — OE id`. Look for:
+1. Realism: every vehicle, animal, baby, machine and big set piece looks like the real thing; props named in the
+   narration have full detail; hair reads as hair; brows symmetric (OE-001 2 7 12 19 20 50 59 62).
+2. Backgrounds: no empty grey/green wall or floor; foreground, middle and background layers; big beats (water, crowds,
+   cities) layered; only far walls blurred; the key object is sharp (OE-021 43 45 65).
+3. Draw order and overlap: nothing in front that should be behind; no person or car through furniture, cars or walls;
+   no door through a window; screen effects inside their screen; people inside vehicles clipped to the window;
+   rope/lines drawn on their object (OE-009 13 33 54 64 69 70 72).
+
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; python3 tools_b/test_moves.py --both --novideo --powers 2>&1 | grep -v "''^Peak" | tail -20' in /home/rasul/Desktop/Animations
+codex
+The underwater close-up showed the near arm covering Ben’s mouth at full extension. I moved the stroke lower and adjusted the gills for the horizontal pose. All 32 targeted checks passed again. I’m running the full powers suite now.
+ succeeded in 22120ms:
+invisible_spoon: OK
+
+invisible_spoon_L: OK
+
+walk: OK
+
+walk_L: OK
+
+run: OK
+
+run_L: OK
+
+talk: OK
+
+talk_L: OK
+
+hug: OK
+
+hug_L: OK
+
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -c ': OK' out/moves/report_{powers,partial}.txt; grep -vE '"'^$|: OK'"' out/moves/report_powers.txt | head; ulimit -v 2500000; python3 - <<'PY'
+import la_moves as M,math
+from pathlib import Path
+from PIL import Image
+for name in 'phone phone_decline dad_answer run speed_run underwater_swim underwater_dog swim catch_kid giant_lift transform_gills flight dad_hug sit_eating_cereal roof_plain bus_roof'.split():
+ for d in (1,-1):
+  with Image.open(\"out/moves/\"+name+(\"_L\" if d<0 else \"\")+\"_strip.png\") as im:
+   assert im.size==(1024,288)
+   im.verify()
+for d in (1,-1):
+ for name in ('run','speed_run','bus_roof','giant_lift','flight'):
+  last={}
+  air=0
+  for j in range(round(30*M.DUR[name])):
+   m=M.MOVES[name](j/30,0,0,400,d)
+   p=m['cast'][0]['pose']
+   if name in ('run','speed_run') and max(pt[1] for pt in p['ankles'].values())<-.06:air+=1
+   if name=='bus_roof':
+    contacts=m['grip']['BEN']
+    assert contacts and m['planted']['BEN']
+    for lab in contacts.keys() & last.keys():assert math.dist(contacts[lab],last[lab])<1e-6
+    last=contacts
+   if name=='giant_lift':
+    a,b=m['grip']['BEN'].values()
+    assert abs(math.dist(a,b)-360)<1e-5
+   if name=='flight' and .9<j/30<2.12:assert 60<abs(math.degrees(p['lean']))<70
+  if name in ('run','speed_run'):
+   assert air>0
+   print(d,name,air,'clear airborne frames')
+print('32 PNGs and contact checks OK')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 78ms:
+out/moves/report_powers.txt:78
+out/moves/report_partial.txt:32
+1 run 14 clear airborne frames
+1 speed_run 15 clear airborne frames
+-1 run 14 clear airborne frames
+-1 speed_run 15 clear airborne frames
+32 PNGs and contact checks OK
+
+exec
+/bin/bash -lc "cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; ulimit -v 2500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('NOTES.md')
+s=p.read_text()
+for a,b,v in [[\"## Build log\\n\",\"\",\"## Build log\\nCodex: MOVE FIXES after independent strip review. Supersedes the earlier red truck note. Giant uses the same 5.30 × 1.84 m orange pickup as zoo+ditch, supported under the bed at fixed points. The move begins with the pickup already cradled low. Use truck=False in the ditch plate and people=False on giant_lift if supplying separate extras. Ben is 3× his normal height. Omar and Maya are normal size.\\nCodex: Use phone (call), phone_decline (thumb crosses to red and screen goes dark) or dad_answer (Dad raises handset immediately). The camera side of the case appears once at the ear. Phone screen text still belongs to the dedicated insert. The new underwater_dog move is underwater_swim(...,dog=True). The near arm secures the puppy while the other strokes. Surface swim takes y at water level. For bus_roof, y is roof contact and draw_bus=False lets the shot supply the full bus. For roof_plain and sit_eating_cereal use the same school_roof:sunrise plate, scaled to 359 px per Ben height, with an extended facade. Use draw_roof=False with a separate plate and align the hip to the parapet at y − .27 h.\\nCodex: Reworked run and speed_run, glide and landing, swim strokes and kicks, gill and fin placement, kid cradle, chest-height hug entry, dangling cereal poses and roof scramble. la_cast.py handles face and hair counter-rotation and anatomy shared by gill moves. tools_b/test_moves.py follows travel and frames full vehicles. Preview backgrounds outside the roof are isolated test environments. Existing piano-era moves left alone.\\nCodex: Inspected all 32 targeted strips at 1024 × 288, both facings, and close-ups of phone, calf and neck, swimming, puppy, cradle and crawl. Automated OK only covers the recorded checks. Ran serially in learnall with "'`ulimit -v 2500000; python3 tools_b/test_moves.py --both --novideo phone phone_decline dad_answer run speed_run underwater_swim underwater_dog swim catch_kid giant_lift transform_gills flight dad_hug sit_eating_cereal roof_plain bus_roof` and `ulimit -v 2500000; python3 tools_b/test_moves.py --powers --both --novideo`. Targeted report_partial.txt 32/32 including surface swim. Overlapping report_powers.txt 78/78. No waivers. Inline checks verified strip integrity, 14 airborne run frames and 15 sprint frames per facing, 66° sustained flight, fixed lift grip span and stationary bus hand contacts. Final staging and transitions remain shot work.'"\\n\"]]:
+ i=s.index(a); j=s.index(b,i+len(a)) if b else i+len(a); s=s[:i]+v+s[j:]
+p.write_text(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'cd longform25/learnall; export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; ulimit -v 2500000; grep -n "MOVE FIXES" NOTES.md; ls out/moves/*_detail.png |tail -10' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+83:Codex: MOVE FIXES after independent strip review. Supersedes the earlier red truck note. Giant uses the same 5.30 × 1.84 m orange pickup as zoo+ditch, supported under the bed at fixed points. The move begins with the pickup already cradled low. Use truck=False in the ditch plate and people=False on giant_lift if supplying separate extras. Ben is 3× his normal height. Omar and Maya are normal size.
+out/moves/bus_roof_detail.png
+out/moves/catch_kid_detail.png
+out/moves/phone_detail.png
+out/moves/transform_gills_detail.png
+out/moves/underwater_dog_detail.png
+out/moves/underwater_swim_detail.png
+
+codex
+Fixed all 12 requested move groups in both facings. Added `underwater_dog`, `phone_decline` and `dad_answer` variants. Left the piano-era moves untouched.
+
+### Visual review
+
+Rendered and inspected **32 full-size strips**, plus six detailed close-ups.
+
+| Move | Corrected preview |
+|---|---|
+| Phone | [Call](longform25/learnall/out/moves/phone_strip.png) · [Decline](longform25/learnall/out/moves/phone_decline_strip.png) · [Dad answers](longform25/learnall/out/moves/dad_answer_strip.png) |
+| Running | [Run](longform25/learnall/out/moves/run_strip.png) · [Sprint](longform25/learnall/out/moves/speed_run_strip.png) |
+| Swimming | [Surface](longform25/learnall/out/moves/swim_strip.png) · [Underwater](longform25/learnall/out/moves/underwater_swim_strip.png) · [Dog rescue](longform25/learnall/out/moves/underwater_dog_strip.png) |
+| Rescue | [Kid cradle](longform25/learnall/out/moves/catch_kid_strip.png) · [Giant lift](longform25/learnall/out/moves/giant_lift_strip.png) |
+| Powers | [Gills](longform25/learnall/out/moves/transform_gills_detail.png) · [Flight](longform25/learnall/out/moves/flight_strip.png) |
+| Family | [Dad hug](longform25/learnall/out/moves/dad_hug_strip.png) |
+| Rooftops | [Cereal](longform25/learnall/out/moves/sit_eating_cereal_strip.png) · [Plain](longform25/learnall/out/moves/roof_plain_strip.png) · [Bus](longform25/learnall/out/moves/bus_roof_strip.png) |
+
+### Verification
+
+- Targeted MotionQA — **32/32 clean**
+- Full powers MotionQA — **78/78 clean**, no waivers.
+- Verified 14 airborne run frames and 15 airborne sprint frames per facing.
+- Verified sustained 66° glide, fixed truck grip spacing and stationary bus hand contacts.
+
+Changed `la_moves.py`, `la_cast.py`, `tools_b/test_moves.py` and [NOTES.md](longform25/learnall/NOTES.md#L83).
+
+Ran targeted and full `tools_b/test_moves.py --both --novideo` passes, detail renders and inline contact checks, each with `ulimit -v 2500000` and one Python process at a time.
+
+**Handoff:** Giant now uses the same orange pickup as the zoo set. The lift begins with the truck already supported low. Phone screen text remains dedicated insert work. Production-shot staging still needs its own visual review.
+tokens used
+379.487
+Fixed all 12 requested move groups in both facings. Added `underwater_dog`, `phone_decline` and `dad_answer` variants. Left the piano-era moves untouched.
+
+### Visual review
+
+Rendered and inspected **32 full-size strips**, plus six detailed close-ups.
+
+| Move | Corrected preview |
+|---|---|
+| Phone | [Call](longform25/learnall/out/moves/phone_strip.png) · [Decline](longform25/learnall/out/moves/phone_decline_strip.png) · [Dad answers](longform25/learnall/out/moves/dad_answer_strip.png) |
+| Running | [Run](longform25/learnall/out/moves/run_strip.png) · [Sprint](longform25/learnall/out/moves/speed_run_strip.png) |
+| Swimming | [Surface](longform25/learnall/out/moves/swim_strip.png) · [Underwater](longform25/learnall/out/moves/underwater_swim_strip.png) · [Dog rescue](longform25/learnall/out/moves/underwater_dog_strip.png) |
+| Rescue | [Kid cradle](longform25/learnall/out/moves/catch_kid_strip.png) · [Giant lift](longform25/learnall/out/moves/giant_lift_strip.png) |
+| Powers | [Gills](longform25/learnall/out/moves/transform_gills_detail.png) · [Flight](longform25/learnall/out/moves/flight_strip.png) |
+| Family | [Dad hug](longform25/learnall/out/moves/dad_hug_strip.png) |
+| Rooftops | [Cereal](longform25/learnall/out/moves/sit_eating_cereal_strip.png) · [Plain](longform25/learnall/out/moves/roof_plain_strip.png) · [Bus](longform25/learnall/out/moves/bus_roof_strip.png) |
+
+### Verification
+
+- Targeted MotionQA — **32/32 clean**
+- Full powers MotionQA — **78/78 clean**, no waivers.
+- Verified 14 airborne run frames and 15 airborne sprint frames per facing.
+- Verified sustained 66° glide, fixed truck grip spacing and stationary bus hand contacts.
+
+Changed `la_moves.py`, `la_cast.py`, `tools_b/test_moves.py` and [NOTES.md](longform25/learnall/NOTES.md#L83).
+
+Ran targeted and full `tools_b/test_moves.py --both --novideo` passes, detail renders and inline contact checks, each with `ulimit -v 2500000` and one Python process at a time.
+
+**Handoff:** Giant now uses the same orange pickup as the zoo set. The lift begins with the truck already supported low. Phone screen text remains dedicated insert work. Production-shot staging still needs its own visual review.

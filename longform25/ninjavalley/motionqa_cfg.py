@@ -48,3 +48,6 @@ WAIVE["EDGE_CUT"].add("no_locker")   # v3: Ben walks out of frame at the shot en
 WAIVE["FACE_COVER"].add("the_block")   # v3: Jun mid-jump strike, his own arm passes his face 3 f (fast swing)
 # v4 E8: carry_rosie now carries her in his arms (recorded); in c07_n11_02 she stands beside him = set down between the shots
 WAIVE.setdefault("CUT_JUMP", set()).add("c07_n11_02")
+HEAD_EDGE = True    # v5: head circle cut by a frame edge (ifn/motionqa HEAD_EDGE)
+# v5: montage cuts (time skips) — c03_n5b_02 next morning's round after Ben ended shot 1 in the lake; c03_n8c_02 next (bigger) rock
+WAIVE["CUT_JUMP"].update({"c03_n5b_02", "c03_n8c_02"})

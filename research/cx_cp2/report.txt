@@ -1,0 +1,49 @@
+Completed **A3 sets and F1–F4** for `longform25/learnall`.
+
+### Set previews
+
+[Home](longform25/learnall/assets/sets_sheet_home.png) · [School](longform25/learnall/assets/sets_sheet_school.png) · [Town](longform25/learnall/assets/sets_sheet_town.png) · [City](longform25/learnall/assets/sets_sheet_city.png)
+
+| Group | Sets and variants |
+|---|---|
+| Home | living_room, kitchen, bedroom — day/night |
+| School | classroom, hallway, field |
+| Town | garage (+kite_burnt, +kite_new), school_roof (sunrise, storm, night), school_front, park (day/dusk), train_track, main_street (blackout, crash, rebuilt) |
+| City | river, river_bridge (day/storm/night), city_hall, construction, tv_studio, news_desk, pet_shop, festival_square (night), zoo (+ditch), stadium (+occupied) |
+
+**22 active sets, 37 rendered plates.** Piano-only sets are parked. The complete [MARKS index and build log](longform25/learnall/NOTES.md#L127) lists every standing position, seat and additional anchor.
+
+### Form fixes
+
+- **F1** Removed Fire and Final flame crowns. Added mouth glow and hand embers.
+- **F2** Replaced coin-like dust with fading grey-tan puffs.
+- **F3** Fixed ticker spacing and clipping.
+- **F4** Giant uses anchored 3× scale, heavier stance, contact shadow and dust ring.
+
+Re-rendered and inspected [forms.png](longform25/learnall/out/la_cast/forms.png) and [FX strip](longform25/learnall/out/fx/strip.png).
+
+### Verification
+
+- Inspected all master sets at full size and corrected placement issues.
+- Verified all 37 plates at 2400 × 1350 and four sheets at 1590 px wide.
+- Passed 170 standing-position checks and 51 seat checks, counting variants.
+- Verified independent bridge bus and tow-truck layers.
+- MotionQA passed **72/72 isolated movement runs**, both directions, without waivers.
+
+### Files and commands
+
+Changed `la_cast.py`, `la_fx.py`, `la_sets.py`, `la_sets_home.py`, `la_sets_school.py`, `sets.py`, `tools_b/test_forms.py` and `NOTES.md`. Created `la_sets_town.py`, `la_sets_city.py` and the rendered assets.
+
+Ran serially with the required memory limit:
+
+```bash
+ulimit -v 2500000; python3 tools_b/test_forms.py
+ulimit -v 2500000; python3 tools_b/test_moves.py --powers --both --novideo
+ulimit -v 2500000; python3 la_sets.py home school town city
+```
+
+Also ran individual group rerenders and inline placement, image and layer checks.
+
+**Known issue:** The existing `giant_lift` movement uses a simplified red truck, while the ditch set uses an orange pickup. Shot assembly needs to reconcile that continuity. Production-shot MotionQA remains pending because the shot implementation is still a skeleton.
+
+The Codex checklist and decisions are recorded in `NOTES.md`.

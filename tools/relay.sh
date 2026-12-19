@@ -10,7 +10,7 @@ for i in $(seq 1 15); do
   acc=""
   while [ -z "$acc" ]; do for a in $ORDER; do next_ok $a && { acc=$a; break; }; done; [ -z "$acc" ] && sleep 60; done
   L=research/job_${N}_$i.log; log "run $i on $acc"
-  if [ $i -gt 1 ]; then sed '1i NOTE: this is a CONTINUATION of an interrupted run. Read the progress checklist in longform25/ninjavalley/NOTES.md first; skip done items; keep updating it.' $J > research/job_${N}_cont.txt; T=research/job_${N}_cont.txt; else T=$J; fi
+  if [ $i -gt 1 ]; then sed '1i NOTE: this is a CONTINUATION of an interrupted run. Read the progress checklist in the "## Build progress" checklist in the film NOTES.md first; skip done items; keep updating it.' $J > research/job_${N}_cont.txt; T=research/job_${N}_cont.txt; else T=$J; fi
   env CLAUDE_CONFIG_DIR=$HOME/.claude-$acc claude -p --no-chrome --strict-mcp-config --permission-mode acceptEdits \
      --allowedTools 'Bash Read Grep Glob Write Edit' < $T > $L 2>&1
   if grep -qi "hit your\|usage limit" $L; then

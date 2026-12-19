@@ -408,7 +408,7 @@ def shed_tv(k):
     c.save(); c.set_source_rgba(1, 1, 1, .05 + .03 * math.sin(t * 20)); c.rectangle(tx, ty, tw, th); c.fill(); c.restore()
     for j in range(0, th, 8):                              # scan lines
         line(c, ((tx, ty + j), (tx + tw, ty + j)), "000000", 1)
-    warrior(k, 430, 1420, A.merge(idle(k, 1, "neutral"), face=0.), 1.45, view="back")
+    warrior(k, 640, 1420, A.merge(idle(k, 1, "neutral"), face=0.), 1.45, view="back")   # v5: 430 → 640, back of his head inside the frame
 
 
 def rosie_grabs_post(k):
@@ -718,7 +718,7 @@ def hana_brother(k):
         halo(c, 1560, 800, 260, 380, "ffe6c0", .25 * a)
     import shots_c03 as C03
     act(k, "JUN", 1260, 1090, C03.jlean(k, -1, "sad", True, hand="l", ang=.08, motion_yaw=-.2, look=(-.4, .2)), HANA_C)
-    warrior(k, 560, 1460, A.merge(idle(k, 1, "sad"), face=0.), 1.45, view="back")
+    warrior(k, 800, 1460, A.merge(idle(k, 1, "sad"), face=0.), 1.45, view="back")   # v5: 560 → 800, back of his head inside the frame
 
 
 def hana_waited(k):
