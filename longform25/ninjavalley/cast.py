@@ -231,8 +231,12 @@ def _white_tuft(c, circ, lw=.035):
         c.set_source_rgba(*I.C("b9b3aa"), .8); c.set_line_width(lw * .8); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
 
 
+def lerp_(a, b, u):
+    return a + (b - a) * u
+
+
 def jun_face(c, p):
-    """head overlay (head units, centre 0,0, R = 1): white bushy brows drooping at the outer ends, a small white
+    """head overlay (head units, centre 0,0, R = 1): white bushy brows above the eyes, swept up and out (v3), a small white
     curly beard under the mouth (follows the face turn), white side tufts above the ears; the top stays bald."""
     f = _jun_f(p)
     emo = p.get("emo", "neutral")
@@ -242,18 +246,24 @@ def jun_face(c, p):
             continue
         x0 = side * .80 - f * .12                           # ON the head edge (inside the ball outline)
         _white_tuft(c, [(x0, -.02, .16), (x0 + side * .02, .16, .14), (x0 - side * .03, -.20, .13)])
-    for side in (-1, 1):                                    # bushy brows
+    for side in (-1, 1):                                    # bushy brows — v3 E3: ABOVE the eyes, swept up + out
         ang = f * .93 + side * .35
         if abs(ang) >= math.pi / 2 - .05:
             continue
         ex = math.sin(ang) * .95; ey = -.093 + abs(f) * .042
         rx = .24 * math.cos(ang)
-        by = ey - .38 - lift
-        tilt = {"sad": -.06, "angry": .07}.get(emo, 0.) * side
-        pts = [(ex - side * rx * .55, by - tilt), (ex - side * rx * .1, by - .03), (ex + side * rx * .4, by - .01 + tilt),
-               (ex + side * rx * .85, by + .06 + tilt), (ex + side * rx * 1.15, by + .14 + tilt)]   # droop outward
-        _white_tuft(c, [(x, y, .115 - .008 * i) for i, (x, y) in enumerate(pts)]
-                    + [(x, y - .06, .08) for x, y in pts[1:3]], .03)
+        ry = (.336 if emo == "shock" else .274) * (1 - .11 * abs(ang))   # = ifnlib eye height
+        by = ey - ry - .155 - lift                          # lowest tuft bottom stays ~.06 above the eye top
+        tilt = {"sad": -.04, "angry": .05}.get(emo, 0.) * side
+        if math.cos(ang) < .32:                             # far brow on the silhouette: hidden (would read as a horn)
+            continue
+        k_ = min(1., math.cos(ang) / .8)                    # the rise shrinks as the brow turns away
+        pts = [(ex - side * rx * .45, by + tilt), (ex + side * rx * .15, by - .035 * k_), (ex + side * rx * .75, by - (.09 + tilt * .5) * k_),
+               (ex + side * rx * 1.3, by - (.16 + tilt) * k_), (ex + side * rx * 1.8, by - (.25 + tilt) * k_)]   # up and OUT
+        dense = [(lerp_(pts[i][0], pts[i + 1][0], u), lerp_(pts[i][1], pts[i + 1][1], u))
+                 for i in range(len(pts) - 1) for u in (0, .5)] + [pts[-1]]
+        _white_tuft(c, [(x, y, .108 - .005 * i) for i, (x, y) in enumerate(dense)]
+                    + [(x, y - .055, .075) for x, y in dense[1:6]], .03)
     bx = math.sin(f * 1.11) * .85                           # under the mouth, follows the face
     circ = []
     for j, (y, w, r) in enumerate(((.66, .34, .15), (.85, .27, .145), (1.03, .17, .13), (1.19, .0, .115))):

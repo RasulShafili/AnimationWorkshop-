@@ -56,38 +56,38 @@ def garden_morning(k):
     import shots_c01 as C01
     opn = ease(seg(p, .06, .22))                              # C5: the gate is shut at the start, creaks open
     C01.gate_glow(c, k.t, .6 * opn * (1 - seg(p, .5, 1)))
-    sc = .70
+    # v3 E7: he starts BEHIND the gate plane (feet y 958 < base 975, seen only through the opening: hedge + posts
+    # redrawn over him), crosses the threshold inside the opening and walks out diagonally onto the lawn; scale by depth
     t0 = k.dur * .24
-    x = KT.walk_from(k, hb("hook") * sc * 1.05, 1472, -1, .55, t0=t0)
-    y = 990 + 120 * I.clamp((1472 - x) / 400)
-    sc = .70 + .2 * I.clamp((1472 - x) / 400)
+    x = KT.walk_from(k, hb("hook") * .55, 1472, -1, .55, t0=t0)
+    d_ = 1472 - x
+    y = 958 + 17 * I.clamp(d_ / 34) + 135 * I.clamp((d_ - 34) / 366)
+    sc = KT.garden_scale("hook", y)
     pose = walking(k, -1, .55, "happy") if k.u > t0 else idle(k, -1, "happy")
     fade = seg(p, .14, .26)                                    # he steps out of the pink light
+    gate_leaf(c, opn)
     if fade < 1:
         c.push_group()
     if True:                                               # drawn from frame 0 (alpha 0): QA sees no POP
         ben(k, "hook", x, y, A.merge(pose, look=(-.6, -.2)), sc)
     if fade < 1:
         c.pop_group_to_source(); c.paint_with_alpha(fade)
-    gate_leaf(c, opn)
+    if y < 975:
+        KT.gate_occlude(k)
     if 0 < opn < 1 or 0 < fade < 1:
         halo(c, 1472, 880, 200, 190, "ffd6e8", .55 * math.sin(math.pi * seg(p, .1, .3)))
 
 
 def gate_leaf(c, q):
-    """The garden gate's plank leaf from shut (q=0) to the set's baked half-open pose (q=1, hinge left)."""
+    """The garden gate's plank leaf from shut (q=0) to the set's baked half-open pose (q=1): a hinge ROTATION
+    (gatekit), not a slide/scale (v3 E7)."""
     if q >= 1:
         return
-    gx0, gx1, gtop, gbase = 1388, 1556, 770, 962
-    xe = lerp(gx1, gx0 + 92, q)
-    yt, yb = lerp(gtop + 2, gtop + 30, q), lerp(gbase, gbase - 8, q)
-    poly(c, ((gx0, gtop + 2 + 6 * q), (xe, yt), (xe, yb), (gx0, gbase)), "8a6a55")
-    for j in range(1, 4):
-        xx = lerp(gx0, xe, j / 4)
-        line(c, ((xx, lerp(gtop + 2, yt, j / 4) + 3), (xx, lerp(gbase, yb, j / 4) - 3)), "5e4a40", 2)
-    line(c, ((gx0 + 4, gtop + 50), (xe - 4, yt + 48)), "5e4a40", 7)
-    line(c, ((gx0 + 4, gbase - 40), (xe - 4, yb - 40)), "5e4a40", 7)
-    line(c, ((gx0 + 2, gtop + 4), (xe, yt + 2)), "f4f7ff", 4)
+    import nv_sets as NS
+    G = NS.GG()
+    G.opening(c, lambda cc: (cc.rectangle(G.x0, G.top, G.width, G.base - G.top), cc.set_source_rgb(.36, .33, .44), cc.fill())
+              if q <= 0 else None)
+    G.leaf(c, NS.GG_OPEN * q, "8a6a55", line_col="5e4a40", snow="f4f7ff")
 
 
 def ben_breath(k):
@@ -602,6 +602,7 @@ def _truck_scene(k, tm, close=False):
     m = NF.palm_stop(min(tm, 2.6), x, RF_, h, d=1, stage=5, outfit="hoodie")
     U = h * 1.18
     px, py = m["hit_pt"]
+    px = px + .6 * .028 * h - .04 * U            # v3 E4: cab front face touches the palm (palm ON the hood front)
     v = 1700.
     if tm < 1.0:
         xf = px + v * (1.0 - tm)

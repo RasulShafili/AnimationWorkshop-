@@ -1,4 +1,4 @@
-"""c07 THE PULL — New Year's Eve, Lantern Festival live on TV; Ben alone at the gate (third night, he wants to stay);
+"""c07 THE PULL — festival night, Lantern Festival live on TV; Ben alone at the gate (third night, he wants to stay);
 the gate opens and PULLS (garden + 30,000 lanterns slide north); the shed TV: Rosie on a lamp post; he runs — over the
 lanterns, stops a cart, pulls a grandpa off the ice — and takes her hand: bead B, "Rosie."; Hana in the gate: it closes
 one way, give back every year; her faded bracelet (her brother, forgotten in year 600); "Take them back. All." —
@@ -17,7 +17,7 @@ from nv_kit import (A, I, CA, MQ, MV, B, act, ben, hb, H, idle, talk, walking, s
 FS, GN, K = "festival_square", "garden_gate:night", "kitchen"
 F = 1120                                    # festival floor
 GF = 1180                                   # garden lawn
-GATE = (1472, 866)                          # gate centre (garden_gate marks gate_opening)
+GATE = (1472, 832)                          # gate centre (garden_gate marks gate_opening; v3 taller gate)
 POST = (1650, 820)                          # festival lamp post grip
 PULL = -1                                   # festival: everything slides LEFT (north, toward Ben's garden)
 
@@ -126,24 +126,21 @@ def storm(c, t, power=1., cx=GATE[0], cy=GATE[1]):
 
 def open_gate(c, t, power=1.):
     """The plank gate itself, thrown open (strip QA: the storm alone read as a white disc floating over the snow):
-    glowing opening, two posts, the two leaves swung out toward us and rattling in the wind."""
-    x0, x1, y0, y1 = 1388, 1556, 770, 962
-    g = cairo.RadialGradient((x0 + x1) / 2, (y0 + y1) / 2, 10, (x0 + x1) / 2, (y0 + y1) / 2, 130)
-    g.add_color_stop_rgb(0, 1, 1, 1); g.add_color_stop_rgb(.5, 1, .86, .95); g.add_color_stop_rgb(1, 1, .55, .80)
-    c.rectangle(x0, y0, x1 - x0, y1 - y0); c.set_source(g); c.fill()
-    rat = 3 * math.sin(t * 17) * power
-    for sd, xe in ((-1, x0), (1, x1)):                     # leaves: hinged at the posts, swung out
-        xo = xe + sd * 105
-        poly(c, [(xe, y0 + 4), (xo, y0 - 26 + rat), (xo, y1 + 22 + rat), (xe, y1 - 2)], "7a5a40")
-        for j in range(1, 4):
-            q = j / 4
-            line(c, ((xe, y0 + 4 + (y1 - y0 - 6) * q), (xo, y0 - 26 + rat + (y1 - y0 + 48) * q)), "5a3f2c", 4)
-        line(c, ((xo, y0 - 26 + rat), (xo, y1 + 22 + rat)), "4a3426", 5)
-        halo(c, xe + sd * 30, (y0 + y1) / 2, 60, 120, "ffb8e0", .35)                 # pink spill on the planks
-    for xp in (x0 - 14, x1):                                # posts + lintel
-        box(c, xp, y0 - 30, 14, y1 - y0 + 34, "4a3426", 3)
-    box(c, x0 - 22, y0 - 40, x1 - x0 + 44, 16, "4a3426", 4)
-    box(c, x0 - 22, y0 - 44, x1 - x0 + 44, 6, "f4f6ff", 3)                         # snow on the lintel
+    v3 E7 via gatekit — glowing opening standing on the lawn line, posts planted in the snow, the leaf swung OUT
+    toward us on its hinge and rattling in the wind (a rotation, not a slide)."""
+    import nv_sets as NS
+    G = NS.GG()
+    x0, x1, y0, y1 = NS.GG_BOX
+    def light(cc):
+        g = cairo.RadialGradient((x0 + x1) / 2, (y0 + y1) / 2, 10, (x0 + x1) / 2, (y0 + y1) / 2, 160)
+        g.add_color_stop_rgb(0, 1, 1, 1); g.add_color_stop_rgb(.5, 1, .86, .95); g.add_color_stop_rgb(1, 1, .55, .80)
+        cc.rectangle(x0, y0, x1 - x0, y1 - y0); cc.set_source(g); cc.fill()
+    G.opening(c, light)
+    G.floor_strip(c, "ffe6f0", 24, .9)
+    G.posts(c, "4a3426", "2e2018", cap="f4f6ff", mound="dfe6fa")
+    rat = .06 * math.sin(t * 17) * power
+    G.leaf(c, -2.55 + rat, "7a5a40", line_col="5a3f2c", snow="f4f6ff")      # slammed open toward us, past 90°
+    halo(c, x0 - 70, (y0 + y1) / 2, 70, 140, "ffb8e0", .35)                         # pink spill on the planks
 
 
 def gate_frame_bg(c, t, power=.8, valley=True, night=True):
@@ -229,7 +226,7 @@ def wind_hair(c, rig, t, n=5, d=PULL, col="2b1e18"):
 
 # ------------------------------------------------------------------ c07_n1 festival
 def festival_wide(k):
-    """New Year's Eve: the square full of people, lanterns going up, Rosie + Mom + Maya + Omar in the front row."""
+    """Festival night: the square full of people, lanterns going up, Rosie + Mom + Maya + Omar in the front row."""
     c, t = k.c, k.t
     sky_lanterns(c, t, 50, rise=1.4, y1=700)
     festival_people(k, 4, xs=[160, 560, 1900, 2260])
@@ -250,7 +247,7 @@ def festival_live(k):
     c.save(); c.rectangle(x, y, w, h); c.clip()
     sky_lanterns(c, t, 45, seed=3, rise=1.6, y0=y, y1=y + 600, x0=x, x1=x + w, s=1.3)
     c.restore()
-    KT.tv_bezel(c, x, y, w, h, True, "LANTERN FESTIVAL: 30,000 PEOPLE", "LIVE FROM THE TOWN SQUARE · HAPPY NEW YEAR", t)
+    KT.tv_bezel(c, x, y, w, h, True, "LANTERN FESTIVAL: 30,000 PEOPLE", "LIVE FROM THE TOWN SQUARE · LANTERN FESTIVAL", t)
 
 
 # ------------------------------------------------------------------ c07_n2 / n3 alone at the gate
@@ -302,12 +299,11 @@ def ben_to_gate(k):
     """From behind: he walks into the pink light, one hand up against it."""
     c = k.c
     gate_glow(c, k.t, 1.3)
-    sc = .72
-    h = hb("warrior_home") * sc
+    h = hb("warrior_home") * .58
     x, w_ = KT.walk_to(k, h, 1460, 1, .5)
     y = 990 + 80 * I.clamp((1460 - x) / 300)
     warrior(k, x, y, A.merge(walking(k, 1, .5, "neutral") if w_ else idle(k, 1, "neutral"), face=0.),
-            sc + .1 * I.clamp((1460 - x) / 300), view="back")
+            KT.garden_scale("warrior_home", y), view="back")          # v3 E7: fits the gate he walks up to
 
 
 # ------------------------------------------------------------------ c07_n4 / n5 the pull
@@ -508,23 +504,27 @@ def cart(c, x, floor, s=1., shake=0., name="HOT COCOA"):
 
 
 def cart_stop(k):
-    """A runaway food cart rolls at him; he plants his feet and stops it with both hands."""
+    """A runaway food cart rolls at him; he plants his feet and stops it with one straight palm (v3 E4: the cart's
+    back face stops exactly at his REAL palm — dry rig first — and the cart is drawn BEHIND him so the palm sits on it)."""
     c, t, p = k.c, k.t, k.p
     streaks(c, t, -400, 700, 40, a=.45)
     h = hb("warrior_home")
     bx = 1000
-    contact = bx + .42 * h
     hit = .32                                              # C5: cart already rolling in frame at the cut
-    cx = lerp(1900, contact, seg(p, 0, hit)) if p < hit else contact
     shake = 8 * math.sin(t * 40) * (1 - seg(p, hit, hit + .2)) if p >= hit else 0
     braced = seg(p, hit - .15, hit)
-    pose = A.merge(idle(k, 1, "angry"), motion_yaw=.6, lean=.08 * braced, root_y=.05 * braced,
-                   ankles={"l": (-.22, -.0385), "r": (.12, -.0385)},
-                   reach={"l": A.to_reach(bx, F, h, (contact + shake, F - .50 * h)),
-                          "r": A.to_reach(bx, F, h, (contact + shake, F - .60 * h))})
-    warrior(k, bx, F, pose)
+    # ONE straight palm on the cart like the truck stop (the near arm's shoulder sits behind the torso in this 3/4
+    # view and cannot reach past his chest — two hands made the cart touch his body); rear fist at the hip
+    pose = A.merge(idle(k, 1, "angry"), motion_yaw=.72, lean=.10 * braced, root_y=.08 * braced,
+                   ankles={"l": (-.24, -.0385), "r": (.16, -.0385)}, hands={"l": "fist", "r": "palm"},
+                   reach={"r": A.to_reach(bx, F, h, (bx + .62 * h + shake, F - .53 * h)),
+                          "l": A.to_reach(bx, F, h, (bx - .06 * h, F - .44 * h))})
+    rig = KT.dry(k, warrior, bx, F, pose)
+    contact = rig["hands"]["r"][0] - 12 - shake           # the palm overlaps the cart's back face
+    cx = lerp(1900, contact, seg(p, 0, hit)) if p < hit else contact
     cart(c, cx, F + 20, 1.1, shake)
-    KT.impact(k, contact, F - .55 * h, h)                    # v2 action: impact on the hands
+    warrior(k, bx, F, pose)
+    KT.impact(k, contact, rig["hands"]["r"][1], h)            # v2 action: impact on the palm
 
 
 GRANDPA = I.Ch("GRANDPA", "6b5a4e", pants="3a3530", hair="cap", hair_col="b9b9c2", head="2a2420")
@@ -924,7 +924,7 @@ def lanterns_back_tv(k):
     c.save(); c.rectangle(x, y, w, h); c.clip()
     sky_lanterns(c, t, 55, seed=7, rise=2.0, y0=y - 200, y1=y + 700, x0=x, x1=x + w, s=1.3)
     c.restore()
-    KT.tv_bezel(c, x, y, w, h, True, "THE LANTERNS ARE BACK", "LIVE FROM THE TOWN SQUARE · HAPPY NEW YEAR", t)
+    KT.tv_bezel(c, x, y, w, h, True, "THE LANTERNS ARE BACK", "LIVE FROM THE TOWN SQUARE · LANTERN FESTIVAL", t)
 
 
 ACT = dict(lanterns_back_tv=lanterns_back_tv, festival_wide=festival_wide, festival_live=festival_live, ben_alone_garden=ben_alone_garden,

@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 FW, FH = 1920, 1080
 TOL = 10                                   # px (world) slack around floor polygons
 # props the shot REDRAWS over the cast (draw order fixed in the shot): {shot id prefix: {prop labels}}
-PLACE_AIR = {"lantern_hop"}                # stands on lantern tops on purpose (stunt)
+PLACE_AIR = {"lantern_hop", "rosie_bakes"}  # lantern tops on purpose (stunt); v3 E1: Rosie on a step stool
 REDRAWN = {"c02_n1_01": {"fir_tub"}, "c05_n7_02": {"light_stand", "tv_camera"}}
 
 

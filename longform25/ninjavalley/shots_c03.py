@@ -86,17 +86,22 @@ def gate_step_through(k):
     C01.gate_glow(c, k.t, 1.2 + seg(p, .4, 1))
     # v2 (placement): he walks INTO the opening (depth: y 1040 → the sill 964, scale by depth, horizon ~868) instead of
     # sideways past it — v1 slid right onto the gate's right post. Fades into the light at the sill.
-    x, w_ = KT.walk_to(k, hb("day0") * .62, 1472, 1, .45, t_stop=k.dur * .85)
+    # v3 E7: ... and THROUGH it: after the threshold (base 975) he keeps walking away up the screen (y → 952,
+    # smaller), behind the gate plane — hedge + posts redrawn over him, seen only through the opening.
+    x, w_ = KT.walk_to(k, hb("day0") * .62, 1472, 1, .45, t_stop=k.dur * .62)
     q = I.clamp((x - 1300) / (1472 - 1300))
-    y = lerp(1040, 964, q)
-    sc = .78 * (y - 868) / (1040 - 868)
-    a = 1 - seg(p, .82, .98)
+    y = lerp(1040, 975, q) - 23 * ease(seg(p, .62, .92))
+    inside = p > .62
+    sc = KT.garden_scale("day0", y)
+    a = 1 - seg(p, .84, .98)
     if a < 1:
         c.push_group()
-    ben(k, "day0", x, y, A.merge(walking(k, 1, .45, "shock") if w_ else idle(k, 1, "shock"), face=0.,
+    ben(k, "day0", x, y, A.merge(walking(k, 1, .45, "shock") if (w_ or inside) else idle(k, 1, "shock"), face=0.,
                                  reach={"r": (.25, -.62)}), sc, view="back")
     if a < 1:
         c.pop_group_to_source(); c.paint_with_alpha(a)
+    if y < 975:
+        KT.gate_occlude(k)
         halo(c, 1472, 880, 160, 170, "ffd6e8", .6 * math.sin(math.pi * seg(p, .78, 1)))
 
 
@@ -109,7 +114,10 @@ def valley_reveal(k):
     h = hb("day0") * sc
     x = KT.walk_from(k, h, 380, 1, .45, t1=k.dur * .6)
     pose = walking(k, 1, .45, "shock") if p < .6 else idle(k, 1, "shock")
-    ben(k, "day0", x, 1176, A.merge(pose, face=0., look=(.3, -.3)), sc, view="back")
+    # v3 E7: he steps OUT of the opening toward us first (y 1176 → 1226) before turning right, so he never slides
+    # sideways through the right monolith at the gate's depth
+    y = 1176 + 50 * I.clamp((x - 380) / 110)
+    ben(k, "day0", x, y, A.merge(pose, face=0., look=(.3, -.3)), sc * (1 + .05 * I.clamp((x - 380) / 110)), view="back")
 
 
 def steps_reveal(k):
@@ -747,7 +755,7 @@ def sash_tie(k):
     c, p = k.c, k.p
     bx = 1080
     rig = ben(k, "y1000", bx, DF, A.merge(idle(k, -1, "blush"), motion_yaw=-.2, look=(-.5, .6),
-                                          reach={"l": (-.44, -.66), "r": (.44, -.66)}, elbow={"l": -1, "r": 1}))
+                                          reach={"l": (-.40, -.90), "r": (.44, -.74)}, elbow={"l": -1, "r": 1}))   # v3: left hand up, clear of Jun
     jun_prop_staff(c, 790, DF + 14, .10, 1.0)
     box(c, 800, DF - 70, 170, 70, "a9774b", 6)                 # the crate
     hip = rig["hip"]

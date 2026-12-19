@@ -44,24 +44,25 @@ def nb(k, x, floor, pose, scale=1., **kw):
 def gate_check(k):
     """Night: Ben in his hoodie with a torch walks to the old gate, shines the light on it. Nothing."""
     c, p = k.c, k.p
-    sc = .80
-    h = hb("normal") * sc
+    x0 = KT.walk_to(k, hb("normal") * .65, 1290, 1, .6)[0]
+    y = 1100 - 60 * I.clamp((x0 - 1000) / 290)
+    sc = KT.garden_scale("normal", y)                      # v3 E7: same garden depth scale as the gate
+    h = hb("normal") * .65
     x, w_ = KT.walk_to(k, h, 1290, 1, .6)
-    y = 1100 - 60 * I.clamp((x - 1000) / 290)
     rig = nb(k, x, y, A.merge(walking(k, 1, .6, "neutral") if w_ else idle(k, 1, "neutral"), motion_yaw=.4,
                               look=(.8, -.1), reach={"r": (.30, -.62)}), sc)
     hx, hy = rig["hands"]["r"]
     box(c, hx - 8, hy - 12, 40, 22, "3a3d48", 6)                  # torch
     c.save(); c.new_path(); c.move_to(hx + 30, hy - 4)
-    c.line_to(1520, 820); c.line_to(1520, 1000); c.close_path()
+    c.line_to(1520, 760); c.line_to(1520, 975); c.close_path()
     c.set_source_rgba(1, .97, .8, .22); c.fill(); c.restore()
-    halo(c, 1480, 900, 120, 120, "fff6d0", .35)
+    halo(c, 1480, 860, 130, 140, "fff6d0", .35)
 
 
 def gate_dark(k):
     """Close: the plank gate shut, snow on its posts. It never glows."""
     c = k.c
-    halo(c, 1472 + 30 * math.sin(k.t * .7), 880, 110, 110, "fff6d0", .25)   # the torch circle wandering over it
+    halo(c, 1472 + 30 * math.sin(k.t * .7), 840, 120, 130, "fff6d0", .25)   # the torch circle wandering over it
 
 
 # ------------------------------------------------------------------ c08_n2 the race

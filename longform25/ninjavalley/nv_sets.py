@@ -1240,8 +1240,8 @@ MARKS = {
                        dict(center=430, tree=430, boulder_left=430, edge=420),
                        boulder=(1700, 1136, 300, 240), hoodie_branch=(350, 936)),
     "garden_gate": _m(1180, dict(door=(700, 1150), lawn=(1000, 1200), gate=(1472, 990), shed=(1640, 1060)),
-                      dict(door=420, lawn=430, gate=300, shed=340),
-                      gate_opening=(1388, 1556, 770, 962), kitchen_window=(140, 300, 400, 700), shed=(1700, 790, 2190, 1040)),
+                      dict(door=420, lawn=430, gate=255, shed=340),
+                      gate_opening=(1388, 1556, 690, 975), kitchen_window=(140, 300, 400, 700), shed=(1700, 790, 2190, 1040)),
 }
 for _k, _m_ in MARKS.items():
     _m_["stand"] = {k: (v if isinstance(v, tuple) else (v, _m_["floor_y"])) for k, v in _m_["stand"].items()}
@@ -1279,7 +1279,7 @@ WALK = {
                          block=[("boulder", 1550, 1850, 896, 1136), ("pine_trunk", 355, 425, 760, 1090)]),
     "garden_gate": dict(floor=[[(0, 1305), (450, 1140), (585, 1093), (585, 975), (1360, 975), (1360, 990),
                                 (1590, 990), (1590, 975), (2450, 975), (2450, 1400), (0, 1400)],
-                               _rect(1400, 1545, 930, 990)],                      # standing in the gate opening
+                               _rect(1405, 1540, 945, 990)],                      # standing in / walking through the gate opening (base 975)
                         block=[("shed", 1700, 2190, 790, 1040), ("bird_table", 1080, 1120, 830, 1015),
                                ("flower_pots", 715, 835, 935, 1010), ("bare_tree", 2235, 2290, 700, 1100),
                                ("gate_post_l", 1355, 1400, 730, 975), ("gate_post_r", 1545, 1590, 730, 975)]),
@@ -1419,7 +1419,7 @@ def _valley_wide(L, o):
     cm = c
     c = L.ctx["near"]
     cherry(c, 30, 1140, 1.3, seed=7, lean=-.12, spread=1.1, ln0=190, bloom=1.3, depth=5)
-    gate(L, "near", 380, 1180, 1.)
+    gate(L, "mid", 380, 1180, 1.)                    # v3 E7: on the GROUND plane (near slid over the lawn in pans)
     petal_stream(c, rng, [(380, 900), (520, 860), (760, 780), (1050, 720), (1400, 690), (1800, 640)], 240, 120,
                  size=(5, 11))
     stone_path(cm, [(380, 1205), (500, 1222), (640, 1240), (800, 1250), (960, 1246), (1120, 1236)], rng, size=(70, 96))
@@ -2453,6 +2453,22 @@ def _bare_tree(c, rng, x, g, ln, wd, col, depth=5, snow=True):
     grow(x, g, math.pi/2+rng.uniform(-.08, .08), ln, wd, depth)
 
 
+GG_BOX = (1388, 1556, 690, 975)                     # garden gate opening x0, x1, top, base (v3: base = lawn back line,
+                                                    # 285 px tall: people up to ~260 px walk through upright)
+GG_OPEN = .95                                       # the baked leaf: hinge left, swung AWAY into the other side
+
+
+def GG():
+    """The garden plank gate as a gatekit.Gate (shared by the set and every painter that animates it)."""
+    import sys as _s, os as _o
+    _p = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "..", "ifn")
+    if _p not in _s.path:
+        _s.path.insert(0, _p)
+    import gatekit
+    x0, x1, top, base = GG_BOX
+    return gatekit.Gate(x0, x1, base, top, hinge="left", post_w=26, post_over=30, plant=10, eye_y=868)
+
+
 def _garden_gate(L, o):
     """Ben's real back garden, December snow: house wall + lit kitchen window, footprints, shed, old gate in a hedge
     leaking pink light and cherry petals into the snow."""
@@ -2495,12 +2511,12 @@ def _garden_gate(L, o):
         ellipse_path(c, x-20, y-8, rng.uniform(120, 300), rng.uniform(5, 10))
         fill(c, "ffffff", .7)
     # hedge with an arch over the old gate
-    gx0, gx1, gtop, gbase = 1388, 1556, 770, 962
+    gx0, gx1, gtop, gbase = GG_BOX
     top = []
     for x in range(560, W+41, 16):
         y = 700+10*math.sin(x*.02)+rng.uniform(-6, 6)
-        if 1320 < x < 1624:
-            y = min(y, 640+((x-1472)/152)**2*60)
+        if 1290 < x < 1654:                             # v3: arch raised over the taller gate
+            y = min(y, 590+((x-1472)/182)**2*80)
         top.append((x, y))
     hedge = top + [(W+40, 975), (560, 975)]
     poly(c, hedge)
@@ -2524,38 +2540,22 @@ def _garden_gate(L, o):
     c.set_source(vgrad(630, 740, [(0, "ffffff"), (1, "d3dbef")]))
     c.fill()
     closed = o.get("closed", False)                      # c07 end / c08: the gate is just a gate (shut, no light)
-    # gate opening: pink light from the other side
-    c.rectangle(gx0, gtop, gx1-gx0, gbase-gtop)
-    c.set_source(vgrad(gtop, gbase, [(0, "ffd3e4"), (.6, "fff0f5"), (1, "ffc2d8")]) if not closed else
-                 vgrad(gtop, gbase, [(0, "7a6252"), (1, "5e4a40")]))
-    c.fill()
-    c.save()
-    c.rectangle(gx0, gtop, gx1-gx0, gbase-gtop)
-    c.clip()
-    for _ in range(30 if not closed else 0):
-        circle(c, rng.uniform(gx0, gx1), rng.uniform(gtop, gtop+90), rng.uniform(8, 18), rng.choice(("f7abc6", "ffcfde")), .8)
-    if not closed:
-        halo(c, gx1-30, 880, 120, 140, "ffffff", .8)
-    else:
-        for k in range(1, 4):
-            stroke(c, [(gx0+(gx1-gx0)*k/4, gtop), (gx0+(gx1-gx0)*k/4, gbase)], "4b3a33", 3)
-    c.restore()
-    # posts + old plank door, swung half open (hinge on the left)
-    for px in (gx0-12, gx1+12):
-        I_box(c, px-13, gtop-30, 26, gbase-gtop+36, "6e5446", 3)
-        oval(c, px, gtop-32, 18, 7, "f4f7ff")
-    door = [(gx0, gtop+8), (gx0+92, gtop+30), (gx0+92, gbase-8), (gx0, gbase)] if not closed else \
-        [(gx0, gtop+2), (gx1, gtop+2), (gx1, gbase), (gx0, gbase)]
-    poly(c, door)
-    fill_out(c, "8a6a55", 2.5, "4b3a33")
-    for k in range(1, 4):
-        t = k/4
-        stroke(c, [(gx0+92*t, gtop+8+22*t), (gx0+92*t, gbase-8*t)], "5e4a40", 2, .8)
-    stroke(c, [(gx0+4, gtop+50), (gx0+88, gtop+66)], "5e4a40", 7)
-    stroke(c, [(gx0+4, gbase-40), (gx0+88, gbase-46)], "5e4a40", 7)
-    stroke(c, [(gx0+8, gbase-44), (gx0+84, gtop+68)], "5e4a40", 6)
-    circle(c, gx0+80, gtop+110, 5, "3b302c")
-    stroke(c, [(gx0+2, gtop+8), (gx0+92, gtop+30)], "f4f7ff", 4)
+    # v3 E7: the gate stands ON the lawn's back line (gbase 975 = hedge foot), posts planted in the snow, the leaf
+    # swings on its hinge (gatekit) — v2 had the opening 13 px above the ground and the posts ending in the hedge
+    G = GG()
+    def _inner(cc):
+        cc.rectangle(gx0, gtop, gx1-gx0, gbase-gtop)
+        cc.set_source(vgrad(gtop, gbase, [(0, "ffd3e4"), (.6, "fff0f5"), (1, "ffc2d8")]) if not closed else
+                      vgrad(gtop, gbase, [(0, "3c3a52"), (1, "2e2c40")]))
+        cc.fill()
+        for _ in range(30 if not closed else 0):
+            circle(cc, rng.uniform(gx0, gx1), rng.uniform(gtop, gtop+90), rng.uniform(8, 18), rng.choice(("f7abc6", "ffcfde")), .8)
+        if not closed:
+            halo(cc, gx1-30, 880, 120, 140, "ffffff", .8)
+    G.opening(c, _inner)
+    G.floor_strip(c, "ffe6f0" if not closed else "c9d2ee", 22, .9)   # ground on the other side of the threshold
+    G.posts(c, "6e5446", "4b3a33", cap="f4f7ff", mound="eef2fb")
+    G.leaf(c, 0. if closed else GG_OPEN, "8a6a55", line_col="5e4a40", snow="f4f7ff")
     # pink light spilling onto the snow
     def _spill(cc):
         poly(cc, [(gx0+80, gbase), (gx1+10, gbase), (gx1+300, H), (gx0-150, H)])

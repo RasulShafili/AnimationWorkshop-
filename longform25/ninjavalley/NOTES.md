@@ -481,3 +481,86 @@ PANDA DONE (2026-12-19 01:38). Panda shots / timecodes in out/final.mp4:
   greyer, stares at the beard + slow nod · c03_n12_02 4:10.6–4:12.8 looks where Jun's staff points · c03_h4_01
   4:18.6–4:24.5 night farewell, waves + nods · c06_n3_01 7:05.2–7:08.9 second trip, old (grey muzzle), keeps eating,
   one glance at Ben.
+
+## v3 progress (owner watched v2+panda 2026-12-19 → E1–E7)
+- [x] V1 frame-list every E1–E7 occurrence (timecode + shot id) → "## v3 log" (per item below; bearded list out/v3/bearded.txt)
+- [x] V2 E1 cake decorating · E2 flakes in the bowl · E3 Jun brows · E4 hand contact · E5 no New Year (+VO c07_n1) · E6 bearded arms · E7 gate (+ helper + skill rule)
+- [x] V3 fk render (changed) → fk qa --changed = 0 → strips of changed shots full size
+- [x] V4 fk audio → fk assemble → out/final.mp4 checked
+- [x] V5 copy film + final_sheet + chapters to ~/Desktop/YouTube_uzun_videolar/ninjavalley
+
+## v3 log
+- E5 (done in code): lines.py c07_n1 → "Festival night. The whole town is at the Lantern Festival. Thirty thousand people,
+  live on TV." + c07 comment; re-voiced with voices_eleven.py c07_n1 (Brian, same tag, 105 chars; whisper ok; v2 take in
+  vo*/v2/); fk timeline real → 702.24 s. Visuals: festival_square ticker "HAPPY NEW YEAR • MIDNIGHT COUNTDOWN" → "LANTERN
+  FESTIVAL • TOWN SQUARE", town-hall clock 11:59 → 9:00, school notice "FEST DEC 31" → "FESTIVAL", c07 TV bezels
+  "HAPPY NEW YEAR" → "LANTERN FESTIVAL" (festival_live c07_n1_*, lanterns_back_tv c07/c08), docstrings. No 2027 /
+  fireworks visuals existed. Affects: c07_n1_* (festival_wide/festival_live), every festival_square shot (c07_n8_*,
+  lanterns_*), school hallway shots (notice board), lanterns_back_tv.
+- E1 c06_n7_01 rosie_bakes (7:44.0–7:49.0): was a white cone jabbing the cake side with a jittering straight arm
+  (read as hitting). Now Rosie on a little step stool, piping bag UPRIGHT over the cake top held with both hands
+  (squeeze hand mid-bag, guide hand on top), tip touches the top, press-and-lift ~.6 s per rosette, steps 10 px along,
+  rosettes grow under the tip. Looked at live strip.
+- E2 c01_n0_02 cereal_drop (0:02.3–0:04.7) + every table_props(stack>0) shot (c01_r1_01, c01_m1_01, c04 line 107
+  beard_breakfast): pile was a flat row ON the rim spreading past the right edge. Now `PILE` = 26-slot mound centred in
+  the bowl (6 layers), drawn back-rim → flakes → front wall + front lip again (lower layer inside the rim); caught flakes
+  fly to their slot. Looked at live strip (pile grows inside the bowl).
+- E3 Master Jun (cast.jun_face, every Jun shot): brows were drooping tufts sitting ON the eye tops. Now the lowest tuft
+  bottom is ~.06 head units above the eye top (uses ifnlib eye height incl. shock), brows sweep UP and OUT to the side,
+  denser tufts; far brow hidden when it reaches the silhouette (cos < .32, read as a horn). Sheet tools_c/jun_heads.py
+  (5 facings × 5 emotions) looked at: eyes fully visible in all.
+- E4 contact (looked at live strips): c04_n8b_01 truck_stop (5:10.2–5:15.2) + c04_n8b_02 asphalt_crack (5:15.2–5:19.4):
+  hit_pt was a guess .12 h past the real hand → truck stopped in the air. nv_fight.palm_stop now takes the REAL palm
+  from dry_rig at full extension; _truck_scene puts the cab front face on the palm. c07_n8_02 cart_stop (9:16.7–9:18.4):
+  hands folded at the chest, cart 100+ px away and drawn OVER him → nv_kit.dry() (scratch-surface rig, QA off, deep-copied
+  pose) gives the real palm; ONE straight palm (far arm; the near shoulder can't reach past the chest in 3/4) + rear fist,
+  cart drawn BEHIND him, back face = palm. Gate pushes c07_n14_03 gate_too_heavy (10:24.7–10:26.7), c07_n16_01/02
+  three_push (10:40.6–10:43.8) via MV.gate_push(close=True): hands were fists at the chest (read as flexing) → palms
+  up-and-out ON the plank (Ben rs .72/hg .72, crew ±.33/hg .60) + soft contact shadow on the plank under every palm.
+  Checked, fine: catch_person, boulder_lift/steps/bigger/two, grandpa_pull, reach_post, rosie_grabs_hand, dodgeball,
+  hands_grab insert.
+- E7 gates — NEW shared helper longform25/ifn/gatekit.py (Gate: planted posts + contact shadow + mound, hinge-rotation
+  leaf with perspective, opening clip + floor strip, walk_through path, occlude() = redraw around the opening over
+  someone behind the plane) + rule in .claude/skills/cartoon-longform/SKILL.md "Gates and doors". Garden gate
+  (nv_sets): GG_BOX (1388,1556, top 690, base 975) — v2 opening bottom 962 was 13 px ABOVE the lawn line and posts ended
+  in the hedge (= floating); now base = lawn back line, opening 285 px tall (was 192: people were taller than the gate),
+  hedge arch raised, posts planted with snow mounds, baked leaf = gatekit leaf (hinge left, GG_OPEN .95 away), mark
+  gate hs 300 → 255, WALK rect in the opening 945–990; GG() / KT.garden_scale(look, y) (250 px at the threshold,
+  horizon 498) / KT.gate_occlude(k). Shots: c01_n2_01 gate_glow_wide (0:20.7) garden scale · c01_n2_03 gate_timelapse
+  (0:25.4) portal + grass floor strip · c03_n1_01 gate_step_through (2:00.4) walks INTO the opening and through it
+  (y 975 → 952, occluded) · c04_n1_01 garden_morning (4:24.5) starts BEHIND the plane, crosses the threshold inside
+  the opening, out onto the lawn; gate_leaf = hinge rotation (was a lerped polygon) · c06_n2_02 gate_second_night
+  (7:00.9) walks through like c03 · c07_n3_03 ben_to_gate (8:37.7) garden scale · c07_n4_01 gate_opens_wide + every
+  storm shot (open_gate: one leaf slammed open toward us −2.55 rad, planted posts, floor strip; v2 drew two leaves +
+  lintel on a one-leaf gate) · c08_n1_01 gate_check / c08_n1_02 gate_dark (10:50) torch beam on the taller gate ·
+  c03_n1_02 valley_reveal (2:03.4): the stone gate was in the NEAR layer (slid over the lawn in the pan) → mid; Ben
+  steps out toward the camera first (was sliding sideways through the right monolith). Every garden_gate shot changes
+  (baked set). Left: the full-frame close-ups (gate_frame_bg / push scenes) keep their two-leaf close design (posts
+  already in the snow).
+- E6 bearded Ben (56 shots: out/v3/bearded.txt via tools_c/bearded.py) — root cause 1: gesture reach targets
+  (talk/offer tables made for slim ifnlib bodies) land INSIDE the stage-5 torso (shoulders ±.227) → the far arm's
+  elbow folded back into the body and the arm was drawn BEHIND torso + beard (forearm vanished under the beard, "arm
+  folds behind the body"). ben_body: far-arm target inside the torso at chest height → moved just in front of the far
+  shoulder (forearm forward, elbow down). Root cause 2: a far arm whose hand/elbow is FORWARD of its shoulder was
+  still drawn behind (only near-centre reaches came to the front) → `_forward()` draws it in front of torso + beard.
+  Backup of the v2 rig: out/v3/ben_body_v2.py. Checked live: c01_b1_01, c06_b2_01, c07_n9_01, c04_n2_01.
+- V3 render 1 (2026-12-19): 178 shots / 16,921 f in 646 s (2 workers). fk qa --changed (stride 3, out/v3/qa1.txt): 0
+  ELBOW_BACKWARD; new hits handled: rosie_bakes ON_PROP (step stool → placeqa.PLACE_AIR), gate_step_through /
+  gate_second_night WALK_IN_PLACE (walking straight away into depth → waived), no_locker EDGE_CUT (walks out of
+  frame at the end → waived). Rest = the v2 style list (ELBOW "pointing up"/"bent forward", Jun HANDS_LOW, lantern hop).
+  E6 audit sheets: tools_c/beardstrips.py → out/v3/beard (141 sheets, every 8 f at 640 px) → 3 subagents.
+- E6 audit (3 subagents, 141 sheets): no backward elbows / stumps left after the rig fix. Fixed from the list:
+  c07_n4_02 ben_pulled + c07_n5_01 garden_slides (8:45.8–8:53.7) far forearm shielding the face hidden under the beard
+  → `_forward()` also brings a far hand raised above the shoulder to the front; c03_h3_01 sash_tie (4:12.8) left hand
+  hidden behind Jun's head → arm raised (-.40,-.90); c06_n4_02 training_alone (7:14.5) push-ups with the knee-long
+  beard read as tangled arms → standing punch drill (NF.ice_punch loop, beard/mane still growing). Left (LOW, read
+  fine): c07_n13_01 hand on Rosie's hood, c07_n11_01 carry from behind (hands at the waist), c07_n8_04 1-frame crouch,
+  c06_n4b_03 one storm frame.
+- V3 render 2/3: 8 + 4 shots (rig follow-ups); raised-hand-in-front rule limited to bearded Ben (it made stage-1 arms
+  cross the face in c02_b1_01 / c02_n4_02); the_block FACE_COVER waived (Jun's own arm, 3 f). fk qa --changed: 0 hits
+  except the v2 ELBOW style list. Rendered sheet of the fixed shots looked at (/tmp/fin.jpg equivalents).
+- V4: fk audio (voice −20.5 / bed −41.1 / foley −43.0) → fk assemble: out/final.mp4 1920x1080 30 fps, 702.2 s (11:42),
+  −14.2 LUFS, TP −1.0 dBFS, 0 black / freeze / silence.
+- V5: package folder ~/Desktop/YouTube_uzun_videolar/ninjavalley: mp4 overwritten (cmp identical), final_sheet.jpg
+  rebuilt (filmkit.package.make_sheet), chapters.txt kept (timeline moved only −0.16 s after c07_n1; same minutes).
+V3 DONE 2026-12-19. Nothing published, no Short.

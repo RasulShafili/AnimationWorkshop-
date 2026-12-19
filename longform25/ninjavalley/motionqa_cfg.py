@@ -42,3 +42,7 @@ CHECKS = [_PQ.check]
 WAIVE["FACE_COVER"].add("staff_fight")
 WAIVE["ELBOW"].update({"staff_fight", "hana_ignores"})
 WAIVE["ARM_DIR"].add("staff_fight")
+# v3 E7: walking straight AWAY through the gate (back view, root moves up the screen into depth, steps counted in x)
+WAIVE.setdefault("WALK_IN_PLACE", set()).update({"gate_step_through", "gate_second_night"})
+WAIVE["EDGE_CUT"].add("no_locker")   # v3: Ben walks out of frame at the shot end on purpose
+WAIVE["FACE_COVER"].add("the_block")   # v3: Jun mid-jump strike, his own arm passes his face 3 f (fast swing)

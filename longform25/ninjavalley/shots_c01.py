@@ -69,20 +69,38 @@ def hook_ben(k, x=BEN_X, d=-1, pose=None, emo="confident", petals=True):
     return rig
 
 
+def pile_slots():
+    """26 flake spots of a mound INSIDE the bowl (v3 E2): bottom layer just under the rim line, layers narrower and
+    higher towards the centre; (dx, dy) from the bowl base point."""
+    out, rnd = [], random.Random(2)
+    for row, (cnt, half, dy) in enumerate(((7, 58, -40), (6, 48, -50), (5, 38, -60), (4, 28, -69), (3, 17, -77), (1, 0, -84))):
+        for j in range(cnt):
+            dx = -half + (2 * half * j / (cnt - 1) if cnt > 1 else 0)
+            out.append((dx + rnd.uniform(-2, 2), dy + rnd.uniform(-2, 2), rnd.uniform(-.5, .5)))
+    return out
+
+
+PILE = pile_slots()
+
+
 def table_props(k, stack=0., box_state="held"):
-    """Bowl on the table; cereal stacked in it (0..1)."""
+    """Bowl on the table; cereal piled INSIDE it (0..1): back of the bowl → flakes (bottom up) → front wall + front
+    lip drawn over the lowest layer, so the pile sits in the bowl, centred, inside the rim."""
+    c = k.c
     bx, by = BOWL
-    KT.bowl(k.c, bx, by, 1.0)
+    KT.bowl(c, bx, by, 1.0)
     if stack > 0:
-        rnd = random.Random(2)
-        n = int(26 * stack)
-        for j in range(n):
-            row = int((math.sqrt(8 * j + 1) - 1) / 2)
-            col = j - row * (row + 1) // 2
-            KT.flake(k.c, bx - 46 + col * 18 + row * 9 + rnd.uniform(-2, 2), by - 50 - (6 - row) * 0 - row * 0 - 4 - (j // 7) * 13,
-                     11, rnd.uniform(-.4, .4))
+        n = int(len(PILE) * stack + .999)
+        for dx, dy, a in PILE[:n]:
+            KT.flake(c, bx + dx, by + dy, 11, a)
+        # front wall of the bowl again (covers the flakes' lower halves below the rim line) + the front lip
+        poly(c, ((bx - 80, by - 44), (bx + 80, by - 44), (bx + 52, by), (bx - 52, by)), "f3f0ea")
+        line(c, ((bx - 72, by - 30), (bx + 72, by - 30)), "6f9fcf", 4)
+        c.save(); c.translate(bx, by - 44); c.scale(1, 13 / 80)
+        c.new_path(); c.arc(0, 0, 80, 0, math.pi)
+        c.restore(); c.set_source_rgb(*I.C("c9c1b4")); c.set_line_width(3); c.stroke()
     if box_state == "fallen":
-        KT.cereal_box(k.c, BOWL[0] - 170, TABLE[2] - 4, .9, -math.pi / 2 + .05)
+        KT.cereal_box(c, BOWL[0] - 170, TABLE[2] - 4, .9, -math.pi / 2 + .05)
 
 
 # ------------------------------------------------------------------ c01_n0
@@ -148,7 +166,7 @@ def cereal_drop(k):
             else:
                 q = seg(p, catch, catch + .05)
                 if q < 1:
-                    KT.flake(c, lerp(x, BOWL[0], ease(q)), lerp(y, BOWL[1] - 60, ease(q)), 11, a)
+                    KT.flake(c, lerp(x, BOWL[0] + PILE[j % len(PILE)][0] * .6, ease(q)), lerp(y, BOWL[1] - 62, ease(q)), 11, a)
     h = hb("hook")
     bx_ = BEN_X - 90
     if cur:
@@ -273,16 +291,17 @@ def gate_glow_wide(k):
     c = k.c
     gate_glow(c, k.t, 1.0)
     x = 1000.
-    for _ in range(2):                               # scale depends on depth (lawn .97 → gate .68): iterate once
-        sc = .97 - .29 * I.clamp((x - 1000) / 472)
-        x = KT.walk_from(k, CA.height("BEN", 1) * sc, 1000, 1, .7)
-    sc = .97 - .29 * I.clamp((x - 1000) / 472)
+    for _ in range(2):                               # v3 E7: one garden depth scale (fits the gate at its sill)
+        y = 1200 - 210 * I.clamp((x - 1000) / 472)
+        x = KT.walk_from(k, CA.height("BEN", 1) * KT.garden_scale("day0", y), 1000, 1, .7)
     y = 1200 - 210 * I.clamp((x - 1000) / 472)
+    sc = KT.garden_scale("day0", y)
     act(k, "BEN", x, y, A.merge(walking(k, 1, .7, "shock"), face=.5), scale=sc, stage=1, outfit="hoodie", view="back")
 
 
 def gate_glow(c, t, a=1.):
-    x0, x1, y0, y1 = 1388, 1556, 770, 962
+    import nv_sets as NS
+    x0, x1, y0, y1 = NS.GG_BOX
     halo(c, (x0 + x1) / 2, (y0 + y1) / 2, 260, 230, "ff7ac0", .45 * a * (.85 + .15 * math.sin(t * 2.3)))
     rnd = random.Random(3)
     for j in range(40):
@@ -313,8 +332,10 @@ def portal(c, t, x0, y0, x1, y1, speed=1.):
 
 def gate_timelapse(k):
     c = k.c
-    x0, x1, y0, y1 = 1388, 1556, 770, 962
+    import nv_sets as NS
+    x0, x1, y0, y1 = NS.GG_BOX
     portal(c, k.t, x0 + 8, y0 + 8, x1 - 8, y1 - 2, 1.6)
+    NS.GG().floor_strip(c, "dff2d8", 26, .9)                # v3 E7: the valley's grass floor through the opening
     halo(c, (x0 + x1) / 2, (y0 + y1) / 2, 160, 140, "ff9ad0", .35)
     gate_glow(c, k.t, .7)
 

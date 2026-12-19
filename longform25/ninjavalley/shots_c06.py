@@ -129,17 +129,22 @@ def gate_second_night(k):
     c, p = k.c, k.p
     C01.gate_glow(c, k.t, 1.3)
     # C5: depth scale (horizon ~868) so he fits the 192 px gate when his feet reach its sill; fades into the light
-    x, w_ = KT.walk_to(k, hb("strong") * .58, 1472, 1, .55, t_stop=k.dur * .8)
+    # v3 E7: feet reach the threshold (base 975) inside the opening, then he walks on THROUGH it (y → 952, behind
+    # the gate plane: hedge + posts redrawn over him) and fades into the light
+    x, w_ = KT.walk_to(k, hb("strong") * .58, 1472, 1, .55, t_stop=k.dur * .66)
     q = I.clamp((x - 1180) / (1472 - 1180))
-    y = lerp(1075, 964, q)
-    sc = .82 * (y - 868) / (1075 - 868)
-    a = 1 - seg(p, .8, .97)
+    y = lerp(1075, 975, q) - 23 * ease(seg(p, .66, .92))
+    inside = p > .66
+    sc = KT.garden_scale("strong", y)
+    a = 1 - seg(p, .84, .97)
     if a < 1:
         c.push_group()
-    ben(k, "strong", x, y, A.merge(walking(k, 1, .55, "neutral") if w_ else idle(k, 1, "neutral"), face=0.),
+    ben(k, "strong", x, y, A.merge(walking(k, 1, .55, "neutral") if (w_ or inside) else idle(k, 1, "neutral"), face=0.),
         sc, view="back")
     if a < 1:
         c.pop_group_to_source(); c.paint_with_alpha(a)
+    if y < 975:
+        KT.gate_occlude(k)
         halo(c, 1472, 880, 160, 170, "ffd6e8", .6 * math.sin(math.pi * seg(p, .75, 1)))
 
 
@@ -172,11 +177,12 @@ def mountain_alone(k):
 
 
 def training_alone(k):
-    """Push-ups in the snow; with each cut his hair and beard are longer."""
+    """Punch drills alone in the snow; with each cut his hair and beard are longer. (v3 E6: was push-ups - with the
+    knee-long beard the arms bunched under the chest and read as tangled; a standing punch drill keeps the arms clear.)"""
     p = k.p
     KT.parallax(k)
     # on the plateau in front of the summit edge (at 1140 he sat on the horizon line against the clouds = floating)
-    m = MV.training_pushup((k.u * 1.2) % 2.0, 880, 1270, hb("y1000") * 1.04, d=1, stage=5)
+    m = NF.ice_punch((k.u * 1.1) % 1.8, 880, 1270, hb("y1000") * 1.04, d=1, stage=5)
     KT.play_move(k, m, drop_under=True, pose_add={"beard": .25 + .15 * p, "mane": .3 + .15 * p})   # C5: keeps growing
 
 
@@ -270,23 +276,48 @@ def omar_walks_home(k):
 
 # ------------------------------------------------------------------ c06_n7 Rosie's birthday
 def rosie_bakes(k):
-    """Kitchen: Rosie, flour on her hoodie, pipes icing on the cake she baked herself."""
+    """Kitchen: Rosie, flour on her hoodie, pipes icing rosettes on the cake she baked herself (v3 E1: a gentle
+    decorating motion — piping bag held upright over the cake top with both hands, tip touching the top, small slow
+    press-and-lift moves that step along the top; no striking arcs)."""
     import shots_c02 as C02
-    c = k.c
-    C02.cake(c, 1190, 920, .95, False, k.t, 0)
-    rig = act(k, "ROSIE", 960, F, A.merge(idle(k, 1, "happy"), motion_yaw=.45, look=(.6, .6),
-                                           reach={"r": (.44 + .03 * math.sin(k.t * 5), -.55), "l": (.30, -.50)}))
-    hx, hy = rig["hands"]["r"]
-    tx, ty = hx + 44, hy + 46                             # C5: a real piping bag (cone, tip down) + pink icing dots
-    poly(c, ((hx - 26, hy - 26), (hx + 22, hy - 40), (tx, ty)), "f4f4f8")
-    line(c, ((hx - 26, hy - 26), (hx + 22, hy - 40)), "f7a6c4", 8)
-    oval(c, tx, ty, 6, 6, "f7a6c4")
-    n = int(14 * seg(k.p, .05, .95))
-    for j in range(n):
-        oval(c, tx - 16 * (n - j), ty + 10, 8, 6, "f78fb8")
-    if int(k.t * 6) % 2:
-        oval(c, tx, ty + 7, 5, 5, "f78fb8")
-    oval(c, 1000, 800, 12, 8, "ffffff"); oval(c, 960, 760, 8, 6, "ffffff")   # flour dots on her sleeve
+    c, p, t = k.c, k.p, k.t
+    cx, cy, cs = 1190, 920, .95
+    C02.cake(c, cx, cy, cs, False, t, 0)
+    top = cy - 116 * cs + 3                               # cake top surface (frosting band top)
+    x0, step, per = 1100, 10, .62                         # rosettes from the left part of the top, one per ~.6 s
+    lt = p * k.dur                                        # shot-local time
+    n_done = int(lt / per)
+    ph = (lt / per) % 1.0                                  # 0..1 inside one rosette: press (0–.55), lift + step (.55–1)
+    for j in range(min(n_done, 12)):                      # finished rosettes on the top edge
+        rx = x0 + j * step
+        oval(c, rx, top - 4, 9, 7, "f78fb8"); oval(c, rx - 2, top - 7, 4, 3, "fbc3d8")
+    j = min(n_done, 12)
+    press = 1 - abs(ph - .3) / .3 if ph < .6 else 0.      # tip goes down 6 px and back, slowly
+    tipx = x0 + j * step + (step * (ph - .6) / .4 if ph > .6 and n_done < 12 else 0)
+    tipy = top - 6 + 6 * max(0., press)
+    if ph < .6 and n_done < 12:                           # the rosette being piped grows under the tip
+        g = min(1, ph / .5)
+        oval(c, x0 + j * step, top - 4, 9 * g, 7 * g, "f78fb8")
+    L = 96                                                # piping bag: upright cone, tip down on the cake top
+    tilt = .10
+    bx, by = tipx - L * math.sin(tilt), tipy - L * math.cos(tilt)
+    nx, ny = math.cos(tilt) * 24, -math.sin(tilt) * 24
+    poly(c, ((bx - nx, by - ny), (bx + nx, by + ny), (tipx, tipy)), "f4f4f8")
+    line(c, ((bx - nx, by - ny), (bx + nx, by + ny), (tipx, tipy), (bx - nx, by - ny)), "b9b2c4", 2)
+    line(c, ((bx - nx * .8, by - ny * .8 + 6), (bx + nx * .8, by + ny * .8 + 6)), "f7a6c4", 7)
+    oval(c, tipx, tipy - 2, 4, 4, "f78fb8")
+    h, rx_, fy = H("ROSIE"), 985, F - 74                 # she stands on a little kitchen step stool (cake at head height)
+    box(c, rx_ - 70, fy - 2, 140, 22, "b98a5c", 6)
+    for lx in (rx_ - 58, rx_ + 46):
+        box(c, lx, fy + 16, 12, F - fy - 14, "8a5c45", 3)
+    line(c, ((rx_ - 52, fy + 46), (rx_ + 52, fy + 46)), "8a5c45", 6)
+    g1 = (lerp(bx, tipx, .45), lerp(by, tipy, .45))       # squeezing hand round the middle of the bag
+    g2 = (bx - 2, by + 6)                                 # guiding hand on top, twisting the end closed
+    act(k, "ROSIE", rx_, fy, A.merge(idle(k, 1, "happy"), motion_yaw=.45, look=(.75, .75),
+                                     reach={"r": ((g1[0] - rx_) / h, (g1[1] - fy) / h),
+                                            "l": ((g2[0] - rx_) / h, (g2[1] - fy) / h)}))
+    MQ.prop(c, "piping_bag", g1, held_by=("ROSIE", "r"))
+    oval(c, rx_ + 4, fy - 120, 12, 8, "ffffff"); oval(c, rx_ - 18, fy - 160, 8, 6, "ffffff")   # flour dots on her hoodie
 
 
 def candles_lit(k):

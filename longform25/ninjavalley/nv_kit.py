@@ -447,6 +447,37 @@ def tv_bezel(c, x, y, w, h, live=True, lower="", sub="", t=0.):
     c.restore()
 
 
+def garden_scale(look, y):
+    """v3 E7: one depth scale for the back garden near the gate (horizon 498): 250 px tall at the gate threshold
+    (base 975) so everyone fits the 285 px opening; returns the draw scale for Ben's `look` (or a cast name)."""
+    hpx = 250 * (y - 498) / (975 - 498)
+    return hpx / (hb(look) if look in BEN else H(look))
+
+
+def gate_occlude(k, leaf_angle=None):
+    """v3 E7: someone is BEHIND the garden gate plane (feet y < base): redraw the hedge + posts around the opening
+    over him from the baked set (he is seen only through the opening); optionally the leaf again."""
+    import nv_sets as NS
+    G = NS.GG()
+    G.occlude(k.c, lambda cc: set_picture(cc, k.shot.stage, 0, 0, 2400, 1350))
+    if leaf_angle is not None:
+        G.leaf(k.c, leaf_angle, "8a6a55", line_col="5e4a40", snow="f4f7ff")
+    return G
+
+
+def dry(k, fn, *args, **kw):
+    """v3 E4: run a drawing call (act/ben/warrior …) on a 1×1 scratch surface with QA recording off and return its
+    rig — used to read where a hand REALLY lands before drawing the prop it must touch."""
+    import motionqa as MQ_
+    c0, rigs0, rec0 = k.c, dict(k.rigs), MQ_._rec
+    k.c, MQ_._rec = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1)), None
+    try:
+        import copy
+        return fn(k, *copy.deepcopy(args), **copy.deepcopy(kw))   # the rig may edit nested pose dicts in place
+    finally:
+        k.c, k.rigs, MQ_._rec = c0, rigs0, rec0
+
+
 def play_move(k, m, look=None, drop_under=False, over=True, pose_add=None):
     """Draw an nv_moves clip into the shot: optional drop of the move's test props (the set has the real ones),
     Ben's beard/mane from the story look, rigs into k.rigs."""

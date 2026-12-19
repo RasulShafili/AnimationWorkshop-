@@ -822,14 +822,15 @@ def gate_push(t, x, y, h, d=1, stage=5, outfit="robe", crew=("MAYA", "OMAR"), cl
             # palms wider than his shoulders, just below shoulder height (strip QA: hands at the shoulders read as flexing)
             # closing (seen from behind): palms just outside his shoulders at shoulder height, so the arms point
             # straight forward (foreshortened) — wider/lower palms read as a shrug or "hands up" (c07 strip QA)
-            rs = .98 if close else .66
-            hg = .52
+            rs = .72 if close else .66                         # v3 E4: like pushing a wall from behind —
+            hg = .72 if close else .52                         # near-straight arms up-and-out, palms ON the plank
             spots = {"l": (-1, rs, hg * hh / h), "r": (1, rs, hg * hh / h)}
         else:
             sg = -1 if dxk < 0 else 1
             rr = W_ / h - abs(dxk) + .0
-            hgc = .50 if close else .62
-            near_hinge, far_hinge = (sg, rr - .10, hgc * hh / h), (sg, rr + .10, hgc * hh / h)
+            hgc = .60 if close else .62
+            wc = .33 * hh / h if close else .10
+            near_hinge, far_hinge = (sg, rr - wc, hgc * hh / h), (sg, rr + wc, hgc * hh / h)
             spots = {"l": near_hinge, "r": far_hinge} if sg < 0 else {"l": far_hinge, "r": near_hinge}
         hands_w = {lab: leaf_pt(sg_, r_, hg_, a) for lab, (sg_, r_, hg_) in spots.items()}
         # step plan: the body follows the mean hand depth; two steps per foot, world-locked between
@@ -865,6 +866,11 @@ def gate_push(t, x, y, h, d=1, stage=5, outfit="robe", crew=("MAYA", "OMAR"), cl
 
     def gate(c):
         _gate_pair(c, x, gy, h, W_, a, depth)
+        for hw in grip.values():                               # v3 E4: contact shadow on the plank under each palm
+            for (gx_, gy_) in hw.values():
+                rg = cairo.RadialGradient(gx_, gy_, 0, gx_, gy_, .06 * h)
+                rg.add_color_stop_rgba(0, 0, 0, 0, .35); rg.add_color_stop_rgba(1, 0, 0, 0, 0)
+                c.new_path(); c.arc(gx_, gy_, .06 * h, 0, math.tau); c.set_source(rg); c.fill()
     return move(cast, under=[gate], planted=planted, grip=grip)
 
 

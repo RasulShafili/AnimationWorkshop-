@@ -601,6 +601,28 @@ Owner review of "reaction" (2026-12-05, "əladır" + 6 small errors) — check t
 - Token cost: 4 fixers × 2 rounds + QA ≈ 1M subagent tokens — owner said too much. Use ONE fixer for all files, round 2 = HIGH items only, verify myself on one sheet.
 - voices.py `all` re-takes every line still flagged in check.json and OVERWRITES a take you picked by hand (luck 2026-12-13: c03_mom1). After picking an alt, only run `post`; to add new lines, mark picked ones ok in vo/check.json first.
 
+## Gates and doors — ALWAYS with `ifn/gatekit.py` (owner 2026-12-19: "the gate opening and placement has been a problem in ALL our videos")
+Every gate, garden door, portal door or barn door in a film is a `gatekit.Gate(x0, x1, base, top, hinge=...)`:
+- **On the ground**: `base` = the floor line the opening stands on (the lawn's back edge, the path, the courtyard) —
+  never a rectangle painted on a wall/hedge above the floor. `G.posts(c, col, cap=snow, mound=snow/grass)` plants the
+  posts `plant` px below the base with a contact shadow and a mound; `G.floor_strip()` shows the ground continuing
+  through the opening (reads as a passage, not a picture).
+- **Hinges**: `G.leaf(c, angle)` only ROTATES a leaf about its hinge (0 shut, + swung away, − toward the viewer, past
+  ±90° = thrown open against the wall); the free edge follows the perspective. Never lerp/slide/scale a leaf polygon.
+  An opening animation = animate `angle`.
+- **Size**: the opening is ≥ 1.12 × the tallest character who walks through it at the threshold depth. Give the set
+  ONE depth-scale function near the gate (e.g. ninjavalley `KT.garden_scale(look, y)`) and use it in every shot that
+  walks to/through it; the set's stand mark `hs` at the gate must match.
+- **Walk through by depth**: walk to the gate on its centre line (feet y → `base` exactly inside the opening), then
+  continue to y < base (smaller) — from that frame on call `G.occlude(c, redraw_bg)` (ninjavalley `KT.gate_occlude(k)`:
+  redraws the hedge/wall + posts around the opening from the baked set) so he is seen only THROUGH the opening. Coming
+  out = the reverse (start behind, occluded). Never cross in front of a post at the gate's depth or walk sideways
+  through a pillar: step out toward the camera first.
+- **Layer**: a gate in a parallax set lives on the GROUND plane (`mid`), never in `near` (near slides over the lawn in
+  pans = the gate floats).
+- QA: look at a full-size crop of the gate's base in every gate shot (posts in the ground? leaf bottom on the floor?
+  feet at the threshold inside the opening?).
+
 ## Motion QA lessons (hidden v3, 2026-12-16)
 - Owner rejects walking in place: every walk/run must travel by the gait's own `travel` (ifnlib `pose["travel"]`):
   `x = x0 + h*(walk(t)["travel"] - walk(t-u)["travel"])` (helper `walk_dx/kdx` in hidden/shots_hd.py), or the camera follows

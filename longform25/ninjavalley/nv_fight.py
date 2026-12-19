@@ -373,8 +373,13 @@ def palm_stop(t, x, y, h, d=1, stage=5, outfit="hoodie", t_hit=1.0):
     body_reach(p, {f: lerp(mx(d, (.22, -.56)), mx(d, (.58, -.60)), push), n: mx(d, (-.10, -.40))})
     if t > t_hit + .9:
         p["emo"] = "confident"
-    palm = (x + d * .70 * h, y - .66 * h)
     m = move([ben(h, x, y, p, stage, outfit)], planted={"BEN": {f: (x + p["ankles"][f][0] * h, y + p["ankles"][f][1] * h)}})
+    # v3 E4: the contact point is the REAL palm of the drawn rig at full extension (was a guess .12 h past the hand,
+    # so the truck stopped in the air in front of him)
+    if t >= t_hit - .05:
+        palm = dry_rig(m["cast"][0], t)["hands"][f]
+    else:
+        palm = palm_stop(t_hit, x, y, h, d, stage, outfit, t_hit)["hit_pt"]
     m["hit_pt"] = palm
     m["front_foot"] = (x + p["ankles"][f][0] * h, y)
     return m

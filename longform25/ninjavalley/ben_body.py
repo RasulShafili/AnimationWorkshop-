@@ -974,6 +974,12 @@ def draw_ben(c, x, y, Hs, p=None, stage=1, outfit="hoodie", t=0., view="front"):
         if lab in reach:
             tx, ty = reach[lab]
             loc = _rot((tx - rx, ty - root), (0, HIP_Y), -lean)
+            if (lab == far and abs(f) > .2 and -.80 < loc[1] < -.45 and (loc[0] - s0[0]) * sgn_f < .10
+                    and abs(loc[0] - cx) < abs(s0[0] - cx) + .02):
+                # v3 E6: a far-arm hand target INSIDE the (wide, stage 4–5) torso at chest height came from gesture
+                # tables made for slim bodies: the elbow folded back into/behind the body. The hand goes just in
+                # front of the far shoulder instead → forearm forward, elbow down, arm drawn in front of the beard.
+                loc = (s0[0] + sgn_f * .10, loc[1])
             d = math.hypot(loc[0] - s0[0], loc[1] - s0[1]); Lr = (L1 + L2) / 2 + .004
             dmin = 2 * Lr * math.sin((math.pi - FLEX_MAX) / 2)   # v2: a target inside the shoulder would fold the
             if d < dmin:                                         # elbow past 150° (stump arm): push it out
@@ -1020,7 +1026,14 @@ def draw_ben(c, x, y, Hs, p=None, stage=1, outfit="hoodie", t=0., view="front"):
                 el = (s0[0] + sd * w0 * .25, s0[1] + .118)
                 wr = (o[0] + sd * w0 * .05 + sd * hr_, s0[1] + .062)
             arms[lab] = (s0, el, wr, True)
-    behind = [far] if far and not arms[far][3] else []
+    def _forward(lab):
+        """v3 E6: the far arm's hand/elbow is IN FRONT of the body (forward in the facing direction) — then it is drawn
+        in front of the torso AND the beard; v2 drew it behind both (the forearm vanished under the beard / the arm
+        seemed to fold behind the body when bearded Ben reached toward someone)."""
+        s0, el, wr, _ = arms[lab]
+        # … or the hand is raised to the face / above the shoulder (shielding the face, waving): in front too
+        return (wr[0] - s0[0]) * sgn_f > .035 or (el[0] - s0[0]) * sgn_f > .06 or (p.get("beard", 0) > 0 and wr[1] < s0[1] - .06)
+    behind = [far] if far and not arms[far][3] and not _forward(far) else []
     if p.get("arms_back"): behind = ["l", "r"]
     if back: behind = []
     hands_k = p.get("hands", {})

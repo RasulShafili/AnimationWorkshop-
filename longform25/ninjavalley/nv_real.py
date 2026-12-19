@@ -466,7 +466,7 @@ def _school_hallway(L, o):
         box(c, px, py, pw, ph, col, 3)
         label(c, txt, px + pw / 2, py + 26, 13 if len(txt) > 9 else 16, "4a3a4a")
         oval(c, px + pw / 2, py + 4, 5, 5, "d0453d")
-    label(c, "FEST DEC 31", 1246, 386, 13, "4a3a4a")
+    label(c, "FESTIVAL", 1246, 386, 13, "4a3a4a")
     # trophy case
     tx = 1780
     box(c, tx, SEAM - 470, 330, 470, "8a5c45", 8)
@@ -1088,7 +1088,7 @@ def _roof_night(L, o):
     flakes(n, rng, 220, (0, 0, W, H), (1.5, 4.5), (.45, .9))
 
 
-# =================================================================== LANTERN FESTIVAL SQUARE (New Year's Eve)
+# =================================================================== LANTERN FESTIVAL SQUARE (festival night)
 LAMPS_X = (760, 1650)
 
 
@@ -1175,7 +1175,7 @@ def _festival_square(L, o):
     box(f, 1130, 90, 140, 200, "b9a8c8", 4)
     P(f, ((1110, 96), (1200, 20), (1290, 96)), "6b5a8a")
     oval(f, 1200, 180, 52, 52, "fff3db"); oval(f, 1200, 180, 44, 44, "fffaf0")
-    line(f, ((1200, 180), (1200, 142)), "34334a", 5); line(f, ((1200, 180), (1196, 148)), "34334a", 4)  # 11:59
+    line(f, ((1200, 180), (1200, 142)), "34334a", 4); line(f, ((1200, 180), (1176, 180)), "34334a", 5)  # 9:00 evening
     glow(f, 1200, 180, 120, 120, "ffe7b0", .25)
     lit_windows(f, random.Random(4), 1000, 400, 400, 340, 5, 3, .85, on="ffd98a", off="3a3f6e")
     # side buildings, lit windows, snowy roofs; big screen on the left building
@@ -1188,7 +1188,7 @@ def _festival_square(L, o):
     box(f, sx - 14, sy - 14, sw + 28, sh + 28, "17142a", 8)
     TVN.draw_screen(f, sx, sy, sw, sh, {"headline": o.get("headline", "LANTERN FESTIVAL: 30,000 LANTERNS"),
                                         "kicker": "LIVE", "viewers": "30,000 HERE", "channel": "NEWS 7",
-                                        "picture": "1f2a5e", "t": 0, "ticker": "HAPPY NEW YEAR  •  MIDNIGHT COUNTDOWN  •  "})
+                                        "picture": "1f2a5e", "t": 0, "ticker": "LANTERN FESTIVAL  •  TOWN SQUARE  •  "})
     _screen_lanterns(f, sx, sy, sw, sh)
     glow(f, sx + sw / 2, sy + sh / 2, sw * .8, sh * .9, "8fb0ff", .18)
     c = L.ctx["mid"]

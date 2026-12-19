@@ -137,8 +137,8 @@ L = [
 ("c06", "c06_r1", "ROSIE", "You came back as somebody else."),
 ("c06", "c06_n10", "N", "She leaves the cake on the roof. By morning, it's frozen solid."),
 
-# c07 LOW POINT (New Year's Eve, alone) -> CLIMAX (the gate pulls the Lantern Festival, live TV, 30,000 people)
-("c07", "c07_n1", "N", "New Year's Eve. The whole town is at the Lantern Festival. Thirty thousand people, live on TV."),
+# c07 LOW POINT (Lantern Festival night, alone) -> CLIMAX (the gate pulls the Lantern Festival, live TV, 30,000 people)
+("c07", "c07_n1", "N", "Festival night. The whole town is at the Lantern Festival. Thirty thousand people, live on TV."),
 ("c07", "c07_n2", "N", "Nobody invited Ben. He stands alone in the garden, in front of the gate. Third night. The last one."),
 ("c07", "c07_n3", "N", "Here, everyone feels like a stranger. Over there, at least the trees know him. He decides to go through, and stay."),
 ("c07", "c07_n4", "N", "At midnight, the gate opens wider than ever. And this time, it doesn't just open. It pulls."),
