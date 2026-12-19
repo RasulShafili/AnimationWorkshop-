@@ -29,7 +29,7 @@ SEV = {"WALK_IN_PLACE": 1, "RUBBER_ARM": 1, "FACE_COVER": 1, "SEAT_MISSING": 1, 
        # added 2026-12-17 from research/owner_errors/REGISTRY.md (OE ids in the comments of each check)
        "ELBOW": 1, "DOUBLE_DRAW": 1, "ARM_DIR": 2, "DEPTH_SCALE": 2, "EYELINE": 3, "SEAT_TORSO": 2,
        "HEAD_DETACH": 1, "WORLD_LOCK": 1, "BUBBLE_OVER_HEAD": 2, "ELBOW_BACKWARD": 1,
-       "FEET_OFF_FLOOR": 1, "ON_PROP": 1}   # FEET_OFF_FLOOR / ON_PROP: film cfg.CHECKS (ninjavalley placeqa)
+       "FEET_OFF_FLOOR": 1, "ON_PROP": 1, "LID_OFFSET": 1}   # FEET_OFF_FLOOR / ON_PROP: film cfg.CHECKS (ninjavalley placeqa)
 EXTRAS = {"CROWD", "X", "EXTRA"}
 
 
@@ -169,6 +169,17 @@ def prop(c, name, anchor, held_by=None, box=None, wear=False, static=False):
             b = (min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1]))
         _rec["props"].append(dict(name=name, anchor=(ax, ay), box=b or (ax, ay, ax, ay), held_by=held_by,
                                   wear=wear, static=static, order=_tick()))
+
+
+def lid(c, who, side, centre, eyes):
+    """v4 (ninjavalley E10): register an eyelid overlay — centre (user coords of c) vs the eye the face code drew
+    (ifnlib.LAST_EYES: (side, x, y, rx) device px). analyse() flags LID_OFFSET when the lid centre is more than
+    .25 eye radii from its eye. No-op unless recording."""
+    if _rec is not None:
+        lx, ly = c.user_to_device(*centre)
+        e = [q for q in eyes if q[0] == side]
+        if e:
+            _rec.setdefault("lids", []).append(dict(who=who, side=side, d=math.dist((lx, ly), e[0][1:3]) / e[0][3]))
 
 
 def _ink_box(pattern):
@@ -498,6 +509,9 @@ def analyse(records, shots, cfg=None, stride=2, fps=30):
                 continue
             f = r["frame"]
             chars = r["chars"]
+            for ld in r.get("lids", ()):                    # v4: eyelid overlay off its eye (ninjavalley E10)
+                if ld["d"] > .25 and not _waived(waive, "LID_OFFSET", shot):
+                    H.add(sid, "LID_OFFSET", ld["who"], f, ld["d"], f"lid {ld['d']:.2f} eye radii off the eye")
             seats = list(r["seats"])
             wseats = static_seats.get(shot.stage, ())
             for ch in chars:

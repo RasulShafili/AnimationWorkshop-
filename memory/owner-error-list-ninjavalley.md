@@ -17,3 +17,5 @@ elbow direction and feet-on-floor automatically, match voices to drawn gender. R
 
 v2 review 2026-12-19 (owner): cake decorating looks like hitting the cake; chopstick flakes piled at the plate EDGE not inside; Jun's hair/brows cover his eyes (brows to the sides); Ben stops a car WITHOUT touching it; no New Year — normal festival; bearded Ben's arms fold behind/backward almost every second; gate floating in the air — gate opening/placement has been a problem in ALL videos → gate must be ground-anchored, hinge swing, walk-through by depth.
 **How to apply:** check every contact (hands on car/gate/cake), every gate shot and every bearded/long-hair rig frame by frame before showing.
+
+v3 review 2026-12-19 15:00: carried person's head behind Ben's arm (tangled carry); Jun's white hair puffs at eye level = hair in front of eyes; EYELIDS drawn offset to the side of the eyes in many shots ("göz qapaqları kənardadır"). NB: "göz qapaqları" = eyelids, not eyebrows.

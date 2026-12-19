@@ -623,6 +623,18 @@ Every gate, garden door, portal door or barn door in a film is a `gatekit.Gate(x
 - QA: look at a full-size crop of the gate's base in every gate shot (posts in the ground? leaf bottom on the floor?
   feet at the threshold inside the opening?).
 
+## Faces, lids and carries (ninjavalley v4, owner 2026-12-19)
+- Any overlay ON an eye (half-lids, glints, tears, custom brows) must take the eye from `ifnlib.eye_geom(p)` — the
+  exact centre/size/tilt/turn `_face` draws (eyes follow `face_yaw`/`motion_yaw` as sin·1.28, NOT `p["face"]`).
+  Clip the lid to the eye as drawn (ry × openness), skip it when the eye is closed. Report it with
+  `motionqa.lid(c, who, side, centre, ifnlib.LAST_EYES)` → motionqa `LID_OFFSET`.
+- Hair/tufts never on the face disc at eye level: side hair goes BEHIND the head (clip to outside the ball) and
+  below the eye line.
+- Carrying/catching a person = cradle: carried body IN FRONT of the carrier's chest, her upper body raised so the
+  head sits beside his near shoulder, fully visible, legs over his far forearm; draw order carrier → carried → ONLY
+  the carrier's hands on top. Never redraw the whole arm over the carried person (head ends up behind the arm).
+  Reference implementation: ninjavalley `nv_moves.catch_person` (CR_* constants). No back-view carries.
+
 ## Motion QA lessons (hidden v3, 2026-12-16)
 - Owner rejects walking in place: every walk/run must travel by the gait's own `travel` (ifnlib `pose["travel"]`):
   `x = x0 + h*(walk(t)["travel"] - walk(t-u)["travel"])` (helper `walk_dx/kdx` in hidden/shots_hd.py), or the camera follows

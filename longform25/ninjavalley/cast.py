@@ -241,11 +241,16 @@ def jun_face(c, p):
     f = _jun_f(p)
     emo = p.get("emo", "neutral")
     lift = .10 if emo == "shock" else 0.
-    for side in (-1, 1):                                    # side tufts (the face-side one hides behind the head)
+    # side tufts — v4 E9 (owner: puffs ON the face disc at eye level read as hair in front of his eyes): now BEHIND
+    # the head (clipped to outside the ball silhouette) and BELOW the eye line (eye bottom ≈ .18), at the ears
+    c.save()
+    c.new_path(); c.rectangle(-3, -3, 6, 6); c.arc_negative(0, 0, .985, math.tau, 0); c.clip()   # outside the ball only
+    for side in (-1, 1):                                    # (the face-side one hides behind the head)
         if side * f > .55:
             continue
-        x0 = side * .80 - f * .12                           # ON the head edge (inside the ball outline)
-        _white_tuft(c, [(x0, -.02, .16), (x0 + side * .02, .16, .14), (x0 - side * .03, -.20, .13)])
+        x0 = side * (.93 + .05 * max(0., -side * f)) - f * .06
+        _white_tuft(c, [(x0, .30, .17), (x0 + side * .03, .47, .15), (x0 - side * .02, .16, .12)])
+    c.restore()
     for side in (-1, 1):                                    # bushy brows — v3 E3: ABOVE the eyes, swept up + out
         ang = f * .93 + side * .35
         if abs(ang) >= math.pi / 2 - .05:

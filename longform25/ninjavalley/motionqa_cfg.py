@@ -46,3 +46,5 @@ WAIVE["ARM_DIR"].add("staff_fight")
 WAIVE.setdefault("WALK_IN_PLACE", set()).update({"gate_step_through", "gate_second_night"})
 WAIVE["EDGE_CUT"].add("no_locker")   # v3: Ben walks out of frame at the shot end on purpose
 WAIVE["FACE_COVER"].add("the_block")   # v3: Jun mid-jump strike, his own arm passes his face 3 f (fast swing)
+# v4 E8: carry_rosie now carries her in his arms (recorded); in c07_n11_02 she stands beside him = set down between the shots
+WAIVE.setdefault("CUT_JUMP", set()).add("c07_n11_02")

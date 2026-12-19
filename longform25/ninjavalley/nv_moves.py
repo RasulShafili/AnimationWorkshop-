@@ -497,6 +497,9 @@ def _building(c, wall_x, y, h, d):
             I.fill_line(c, I.C("9fc3d6"), .004 * h, I.C("6f8796"))
 
 
+CR_HIP, CR_TILT, CR_BACK, CR_HANG = (.06, .56), .80, .14, .10           # v4 E8 cradle: hips (x fwd, y up in h), lie angle, back grip
+
+
 def catch_person(t, x, y, h, d=1, stage=5, outfit="robe", who="MAYA"):
     """A person falls from above; Ben steps under, catches with both arms under the body (back + knees), dips
     with the impact and holds. Faller = ifnlib character drawn rotated (lying across his arms)."""
@@ -517,16 +520,17 @@ def catch_person(t, x, y, h, d=1, stage=5, outfit="robe", who="MAYA"):
          "hands": {"l": "open", "r": "open"}, "travel": (bx - x) / h,
          "stance": (n,) if .15 < t < .56 else (n, f)}
     p.update(base)
-    # faller: lying on her back across his arms; hips over his far forearm
-    cx_ = bx + d * .20 * h                                      # carry centre in front of his chest
-    cy_hold = y - .52 * h + dip * h
+    # faller: lying on her back across his arms (v4 E8 cradle: body IN FRONT of his chest, upper body raised so
+    # her head sits beside/above his near shoulder, clear of his arm; knees over his far forearm)
+    cx_ = bx + d * CR_HIP[0] * h                                # her hips in front of his belly
+    cy_hold = y - CR_HIP[1] * h + dip * h
     y_top = y - 2.6 * h
     k = seg(t, 0, tc)
     fall_y = lerp(y_top, cy_hold, k * k)                       # gravity: accelerating
     fy_ = fall_y if t < tc else cy_hold
-    ang = -d * (math.pi / 2) * (.45 + .38 * ease(seg(t, .2, tc)))   # rotates to lying, upper body a bit raised
+    ang = -d * (math.pi / 2) * (.45 + (CR_TILT - .45) * ease(seg(t, .2, tc)))   # rotates to lying, upper body raised
     flail = math.sin(t * 14) * .25 * (1 - ease(seg(t, tc - .1, tc + .2)))
-    fp = {"motion_yaw": -d * .5, "emo": "scared" if t < tc + .2 else "blush"}
+    fp = {"motion_yaw": (-d if t < tc - .35 else d) * .5, "emo": "scared" if t < tc + .2 else "blush"}   # v4: lands ON HER BACK (front up)
     # her arms: up over her head while falling (local frame), then hands on her chest once caught
     up_l, up_r = (-.22 + flail * .2, -1.02), (.22 - flail * .2, -1.05)
     chest_l, chest_r = (-.08, -.50), (.10, -.52)          # hands on her tummy: forearm less folded (ELBOW rule both facings)
@@ -536,7 +540,9 @@ def catch_person(t, x, y, h, d=1, stage=5, outfit="robe", who="MAYA"):
         chest_l, chest_r = mx(-1, chest_r), mx(-1, chest_l)
     # arms come down OUTSIDE the body (via the sides), then fold onto the tummy — a straight fold passes an
     # up-pointing elbow for a few frames
-    side = lambda u, c_: (math.copysign(.26, c_[0]), -.66)
+    # v4 E8: the arm on her FRONT side (local +d·x = toward his face) stays close to her body (was swinging out
+    # across his face at t≈1.1); the back-side arm swings out as before
+    side = lambda u, c_: (math.copysign(.26, c_[0]), -.66) if c_[0] * d < 0 else (math.copysign(.11, c_[0]), -.78)
     def arm_path(u, c_):
         sd = side(u, c_)
         return lerp(u, sd, ease(min(1, ck / .55))) if ck < .55 else lerp(sd, c_, ease((ck - .55) / .45))
@@ -544,13 +550,17 @@ def catch_person(t, x, y, h, d=1, stage=5, outfit="robe", who="MAYA"):
     fp["arms_back"] = ck < .5
     # legs: bent at the knee, shins hanging over his far arm (local frame: world-right = her 'down')
     lk = ease(seg(t, tc - .4, tc))
-    fp["ankles"] = {"l": lerp((-.06, -SOLE), mx(d, (-.15, -.21)), lk), "r": lerp((.06, -SOLE), mx(d, (-.12, -.19)), lk)}
+    # v4 E8: thighs continue the body line, shins hang straight down over his far forearm (local = world down)
+    # (the short ifnlib legs barely bend: knees stay near-straight along the body line, the feet drop a little)
+    hang = (-math.sin(-ang) * CR_HANG, math.cos(-ang) * CR_HANG)
+    fp["ankles"] = {"l": lerp((-.06, -SOLE), (hang[0] - .01 * d, -SOLE - .05 + hang[1]), lk),
+                    "r": lerp((.06, -SOLE), (hang[0] + .025 * d, -SOLE - .04 + hang[1]), lk)}
     # place the faller so her hips (.36 hw above her floor point) sit at the carry centre
     fx_ = cx_
     ffloor = fy_ + .36 * hw
     rot = (ang, cx_, fy_)
     # Ben's hands: under her back (near hand) and under her knees (far hand), world points under the body
-    back_w = _rot_pt((fx_, fy_ - .30 * hw), ang, cx_, fy_)
+    back_w = _rot_pt((fx_, fy_ - CR_BACK * hw), ang, cx_, fy_)
     knee_w = _rot_pt((fx_, fy_ + .20 * hw), ang, cx_, fy_)
     under = lambda q: (q[0], q[1] + .12 * hw)
     rest_n = mx(d, (.12, -.52)); rest_f = mx(d, (.30, -.58))
@@ -572,21 +582,16 @@ def catch_person(t, x, y, h, d=1, stage=5, outfit="robe", who="MAYA"):
     look_to = (fx_ - bx, fy_ - (y - .86 * h))
     p["look"] = (clamp(look_to[0] / (.5 * h), -1, 1), clamp(look_to[1] / (.5 * h), -1, 1))
 
-    def hands_on_top(c, rigs):                                  # his hands grip the underside of her body
-        if t >= tc - .1:
+    def hands_on_top(c, rigs):                                  # v4 E8: draw order Ben → her → ONLY his hands
+        if t >= tc - .1:                                        # where they hold (under her back / knees)
             rig = rigs["BEN"]
-            # near arm wraps AROUND her (in front of her body) — strip QA: with only the hands on top his arms
-            # were hidden and she read as stuck to his chest. Redraw the whole near arm over her.
-            Hs = rig["h"]; st = BB.S[int(stage)]
-            sh, el, wr, _ = rig["arms"][0 if n == "l" else 1]
-            c.save(); c.scale(Hs, Hs)
-            BB._arm(c, st, int(stage), outfit, (sh[0] / Hs, sh[1] / Hs), (el[0] / Hs, el[1] / Hs),
-                    (wr[0] / Hs, wr[1] / Hs), "open", False)
-            c.restore()
-            if n == "l":
-                CA.bracelet(c, el, wr, Hs, "R")
-            hp = rig["hands"][f]
-            I.glossy_ball(c, hp[0], hp[1], .036 * h, I.C("1b1820"), rim=False)
+            Hs = rig["h"]
+            for lab in (n, f):
+                sh, el, wr, _ = rig["arms"][0 if lab == "l" else 1]
+                hp = rig["hands"][lab]
+                I.glossy_ball(c, hp[0], hp[1], .036 * h, I.C("1b1820"), rim=False)
+                if lab == "l":
+                    CA.bracelet(c, el, wr, Hs, "R")
     return move([ben(h, fx, fy, p, stage, outfit),
                  char(who, fx_, ffloor, fp, scale=wsf(h, stage), rot=rot)], over=[hands_on_top], grip=grip,
                 planted=planted, air=(who,))

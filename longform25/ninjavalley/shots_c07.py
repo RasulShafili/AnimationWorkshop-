@@ -635,23 +635,28 @@ def rosie_took_long(k):
 
 # ------------------------------------------------------------------ c07_n11 – h3 back at the gate, Hana
 def carry_rosie(k):
-    """He carries her back through the snowy garden toward the pink gate — from behind: Ben's back, Rosie in his
-    arms looking back at us over his shoulder (her face visible; the front-on carry hid her face, strip QA)."""
+    """He carries her back through the snowy garden toward the pink gate — v4 E8 (owner: carries must read): side
+    view, the same clean cradle as catch_person (her body IN FRONT of his chest, head raised on his near side and fully
+    visible, legs over his far forearm, only his hands drawn over her), walking right toward the gate.
+    (v2/v3: from behind with only her head over his shoulder = a floating head / head behind his arm.)"""
     c, t, p = k.c, k.t, k.p
     storm(c, t, .7)
     streaks(c, t, GATE[0], GATE[1], 40)
-    sc = 1.0 - .18 * ease(p)                                # walking away into the garden
-    h = hb("warrior_home") * sc
-    x = 980 + 280 * p                                      # steady walk (gait-matched travel, diagonal into depth)
-    y = GF + 60 - 110 * ease(p)
-    hr = H("ROSIE") * .86 * sc
-    c.save(); c.rectangle(0, 0, 2400, y - .70 * h); c.clip()        # only her head shows over his shoulder
-    with KT.no_rec():                                      # carried: only her head shows (QA would see a floating body)
-      act(k, "ROSIE", x - .21 * h, y - .72 * h + .80 * H("ROSIE") * .86 * sc, A.merge(idle(k, -1, "scared" if p < .5 else "sad"), look=(-.1, .1),
-                                                     reach={"l": (-.10, -.80), "r": (.22, -.86)}), .86 * sc)
-    c.restore()
-    warrior(k, x, y, A.merge(walking(k, 1, .5, "neutral"), face=0., reach={"l": (-.17, -.50), "r": (.17, -.50)}),
-            sc, view="back")
+    h = hb("warrior_home")
+    x = 900 + KT.wdx(k, h, .55)                            # foot-locked walk to the gate; ends ≈1230 = his x in c07_n11_02
+    y = GF + 40
+    m = MV.catch_person(2.4, x, y, h, d=1, stage=5, outfit="hoodie", who="ROSIE")
+    w = I.walk(t, .55, facing=1)
+    for e in m["cast"]:
+        if e["who"] == "BEN":
+            q = dict(e["pose"]); q.update(ankles=w["ankles"], travel=w["travel"], emo="sad" if p < .6 else "neutral",
+                                          stance=w.get("stance", ("l", "r")))
+            q["root_y"] = w.get("root_y", 0.)
+            e["pose"] = q
+        else:
+            e["pose"] = dict(e["pose"], emo="scared" if p < .5 else "sad")
+    m["planted"] = {}
+    KT.play_move(k, m, "warrior_home")
 
 
 def hana_small(k, x, floor, pose, scale):

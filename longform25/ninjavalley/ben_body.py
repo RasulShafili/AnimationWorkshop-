@@ -19,6 +19,7 @@ import cairo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ifn"))
 import ifnlib as I                                   # noqa: E402
 from ifnlib import C, mix, dark, clamp               # noqa: E402
+import motionqa as MQ                                # noqa: E402
 
 LW = .0045
 HEAD = C("1b1820"); SKIN = C("2a2532"); HAIR = C("583727")
@@ -728,39 +729,53 @@ def _belt(c, st, stage, cx, kL, kR, bt, bb, back, f=0.):
 
 # ------------------------------------------------------------------ face
 def _ben_face(c, hx, hy, R, p, t):
-    """ifnlib face + Ben's own 'confident' (half-lidded, small smirk) and 'focused' (level lids, flat mouth)"""
+    """ifnlib face + Ben's own 'confident' (half-lidded, small smirk) and 'focused' (level lids, flat mouth).
+    v4 E10: lids use I.eye_geom (the SAME eye centre/size/tilt/turn as the drawn eye — v3 used p['face'] while the
+    eyes follow motion_yaw, so on a turned head the lid slid beside the eye), clipped to the eye, scaled by blink,
+    skipped on closed eyes, faded with the face."""
     emo = p.get("emo", "neutral")
     if emo not in ("confident", "focused"):
         I._face(c, None, hx, hy, R, p, t); return
     q = dict(p); q["emo"] = "smirk" if emo == "confident" else "neutral"
     I._face(c, None, hx, hy, R, q, t)
-    f = clamp(p.get("face", 0.), -1., 1.); lid = .42 if emo == "confident" else .33
-    for side in (-1, 1):
-        ang = f * .93 + side * .35
-        ex, ey = math.sin(ang) * .95, -.093 + abs(f) * .042
-        rx = .240 * math.cos(ang); ry = .274 * (1 - .11 * abs(ang))
-        ly = ey - ry + 2 * ry * lid
-        c.save(); c.translate(hx, hy); c.scale(R, R)
-        I.ell(c, ex, ey, rx * 1.06, ry * 1.06, -.07 * side); c.clip()
-        c.rectangle(ex - rx * 1.5, ey - ry * 1.5, rx * 3, ly - (ey - ry * 1.5)); c.clip()
+    openness = 1 - clamp(p.get("blink", 0.))
+    if openness < .15:
+        return                                               # closed: ifnlib already drew the closed-eye arcs
+    vis, eyes = I.eye_geom(q)
+    if vis <= .01:
+        return
+    lid = .42 if emo == "confident" else .33
+    c.save(); c.translate(hx, hy); c.scale(R, R)
+    I.ell(c, 0, 0, .97, .97); c.clip()                       # = ifnlib face clip
+    if vis < 1: c.push_group()
+    for side, ex, ey, rx, ry, tilt in eyes:
+        ryo = ry * openness                                  # the eye as drawn (blink squashes it)
+        ly = ey - ryo + 2 * ryo * lid
+        c.save()
+        I.ell(c, ex, ey, rx * 1.04, ryo * 1.04, tilt); c.clip()
+        c.rectangle(ex - rx * 1.5, ey - ryo * 1.5, rx * 3, ly - (ey - ryo * 1.5)); c.clip()
         c.scale(1 / R, 1 / R); c.translate(-hx, -hy)
-        I.glossy_ball(c, hx, hy, R, HEAD)                    # repaint the head inside the lid area
+        I.glossy_ball(c, hx, hy, R, HEAD)                    # repaint the head inside the lid area (= upper lid)
         c.restore()
-        c.save(); c.translate(hx, hy); c.scale(R, R)
-        I.ell(c, ex, ey, rx * 1.02, ry * 1.02, -.07 * side); c.clip()
+        c.save()
+        I.ell(c, ex, ey, rx * 1.02, ryo * 1.02, tilt); c.clip()
         c.new_path(); c.move_to(ex - rx * 1.2, ly + .01 * side * (1 if emo == "confident" else 0)); c.line_to(ex + rx * 1.2, ly)
         c.set_source_rgb(*C("fff9ff")); c.set_line_width(.05); c.stroke()
         c.restore()
+        MQ.lid(c, "BEN", side, (ex, ey), I.LAST_EYES)        # motionqa LID_OFFSET (lid vs the eye _face drew)
         if emo == "focused":                                 # brows lowered onto the lids, inner ends slightly down
-            c.save(); c.translate(hx, hy); c.scale(R, R)
+            c.save()
             c.rectangle(ex - rx * 1.1, ey - ry - .17, rx * 2.2, .17 - .004); c.clip()
             c.scale(1 / R, 1 / R); c.translate(-hx, -hy)
             I.glossy_ball(c, hx, hy, R, HEAD); c.restore()
-            c.save(); c.translate(hx, hy); c.scale(R, R)
+            c.save()
             by = ly - .085; o, i_ = ex + side * rx * .62, ex - side * rx * .55
             c.new_path(); c.move_to(o, by - .012); c.curve_to(o - side * rx * .4, by - .04, i_ + side * rx * .3, by - .01, i_, by + .03)
             c.set_source_rgb(*C("fff9ff")); c.set_line_width(.04); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
             c.restore()
+    if vis < 1:
+        c.pop_group_to_source(); c.paint_with_alpha(vis)
+    c.restore()
 
 
 # ------------------------------------------------------------------ main

@@ -108,6 +108,33 @@ def _hair(c, ch, hx, hy, R, f, front):
                 c.new_path(); c.arc(hx + sgn * R * 1.02, hy + R * (-.1 + j * .28), R * .14, 0, 7); fill_line(c, col, lw * .7)
 
 
+LAST_EYES = []                                     # filled by _face: (side, x, y, rx) device px per open eye
+
+
+def eye_geom(p):
+    """The eyes exactly as _face draws them (head units, centre 0,0, R = 1): (visibility, [(side, ex, ey, rx, ry, tilt)])
+    for the visible eyes. Use it for any overlay that must sit ON an eye (lids, glints, tears): ninjavalley v4 E10 —
+    Ben's half-lids used p['face'] while _face turns the eyes by face_yaw/motion_yaw (sin·1.28), so the lids slid
+    beside the eyes on every turned head."""
+    f = clamp(p.get("face", 0.), -1., 1.)
+    emo = {"scared": "shock"}.get(p.get("emo", "neutral"), p.get("emo", "neutral"))
+    yaw = p.get("face_yaw", p.get("motion_yaw"))
+    vis = 1.
+    if yaw is not None:
+        f = clamp(math.sin(yaw) * 1.28, -1.23, 1.23)
+        vis = ease((math.pi * .68 - abs(yaw)) / .4)
+    out = []
+    for side in (-1, 1):
+        angle = f * .93 + side * .35
+        if yaw is not None and abs(angle) >= math.pi / 2:
+            continue
+        ex, ey = math.sin(angle) * .95, -.093 + abs(f) * .042
+        rx = .240 * math.cos(angle)
+        ry = (.336 if emo == "shock" else .274) * (1 - .11 * abs(angle))
+        out.append((side, ex, ey, rx, ry, -.07 * side))
+    return vis, out
+
+
 def _face(c, ch, hx, hy, R, p, t):
     """Project the white facial features around the curved head."""
     f = clamp(p.get("face", 0.), -1., 1.)
@@ -120,6 +147,7 @@ def _face(c, ch, hx, hy, R, p, t):
     openness = 1 - clamp(p.get("blink", 0.))
     c.save(); c.translate(hx, hy); c.scale(R, R)
     ell(c, 0, 0, .97, .97); c.clip()
+    LAST_EYES.clear()                              # v4 E10: drawn eye centres (device px) for overlay QA (LID_OFFSET)
 
     def line(start, controls, width=.041):
         c.new_path(); c.move_to(*start); c.curve_to(*controls)
@@ -167,6 +195,7 @@ def _face(c, ch, hx, hy, R, p, t):
                     c.set_source_rgba(.61, .82, .98, .9); c.fill()
             continue
 
+        LAST_EYES.append((side, *c.user_to_device(ex, ey), abs(c.user_to_device_distance(rx, 0)[0]) + 1e-6))
         c.save()
         ell(c, ex, ey, rx, ry * openness, -.07 * side); c.clip()
         if emo in ("sad", "cry", "angry"):

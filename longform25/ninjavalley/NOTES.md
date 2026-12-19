@@ -564,3 +564,56 @@ PANDA DONE (2026-12-19 01:38). Panda shots / timecodes in out/final.mp4:
 - V5: package folder ~/Desktop/YouTube_uzun_videolar/ninjavalley: mp4 overwritten (cmp identical), final_sheet.jpg
   rebuilt (filmkit.package.make_sheet), chapters.txt kept (timeline moved only −0.16 s after c07_n1; same minutes).
 V3 DONE 2026-12-19. Nothing published, no Short.
+
+## v4 progress (owner watched v3 2026-12-19 → E8–E10, refs out/v4ref/)
+- [x] V1 occurrences listed → "## v4 log"
+- [x] V2 E8 carries · E9 Jun side hair · E10 lids (root cause in ben_body + ifnlib eye_geom) + motionqa LID_OFFSET
+- [x] V3 fk render (changed) → fk qa --changed = 0 → strips of changed shots full size
+- [x] V4 fk audio → fk assemble → out/final.mp4 checked
+- [x] V5 copy film + final_sheet + chapters to ~/Desktop/YouTube_uzun_videolar/ninjavalley
+
+## v4 log
+- Backups of the v3 sources: out/v4/{nv_moves,ben_body,cast,shots_c07}_v3.py, ../ifn/ifnlib_pre_v4lid.py.
+- V1 E8 person carries/catches (timecodes from the registry): c04_n9_03 catch_person 5:24.9 · c04_n10_01 phone_film
+  5:26.5 (same move inside the phone) · c04_n10_02 views_counter 5:28.1 (same move in the player) · c07_n11_01
+  carry_rosie 9:39.5. Checked, not a carry: grandpa_pull 9:18.4 (pulls him by the hand), block_and_fall (throw onto
+  the mat), boulder shots (rocks), rosie_grabs_hand/post, hands_grab.
+- V1 E9: every Jun shot (29 in the registry, c01_n4_01 0:35.6 … c07_n16_01 10:38.0) — one shared overlay cast.jun_face.
+- V1 E10 root cause: ben_body._ben_face ('confident' half-lid, 'focused' level lid) computed the eye position from
+  p['face'] while ifnlib._face places the eyes from face_yaw/motion_yaw (f = sin(yaw)·1.28) → on every turned head
+  (any motion pose) the lid sat 0.3–0.5 eye radii beside the eye; it also ignored blink (lid over closed eyes) and the
+  face fade. Only Ben has custom lids (ifnlib angry/sad lids are clipped inside the eye; panda has its own). Shots:
+  every Ben 'confident'/'focused' frame on a turned head — ~24 shots by code search (c01_n0_01 0:00 … c08_n4_03
+  11:14.6) + moves using guard()/focused; the exact list = the shots fk render re-renders (below).
+- E8 fix: MV.catch_person = clean cradle (CR_HIP/CR_TILT/CR_BACK/CR_HANG): her hips in front of his belly, body tilted
+  .80·90° with the upper body raised so her head sits beside his near shoulder, fully visible; she lands ON HER BACK
+  (facing flips to +d before the catch, face up); legs near-straight over his far forearm (ifnlib legs are too short
+  to bend visibly); her front-side arm stays close to her body in the fold (was swinging across his face at t≈1.1);
+  draw order Ben → her → ONLY his two hands on top (v3 redrew the whole near arm over her = head behind the arm).
+  Sheet tools_c/carry_test.py (both facings, t .6–2.4) looked at full size. carry_rosie: side view, the same cradle
+  (MV.catch_person hold) with Ben's walk legs (I.walk, foot-locked KT.wdx) walking right to the gate; Rosie scared →
+  sad. (v3 from behind = only her head over his shoulder.)
+- E9 fix: cast.jun_face side tufts were ON the face disc at x ±.80, y −.02 (= eye level). Now clipped to OUTSIDE the
+  ball silhouette (behind the head) and below the eye line (centres y .16/.30/.47, eye bottom ≈ .18); brows + beard
+  unchanged. tools_c/jun_heads.py sheet (5 facings × 5 emotions) looked at: no white at eye level, eyes clear.
+- E10 fix: new ifnlib.eye_geom(p) (= the exact eye maths of _face: turn, shock size, tilt, hidden far eye, face fade)
+  + ifnlib.LAST_EYES (device centres of the eyes _face just drew). ben_body._ben_face draws the lids from eye_geom,
+  clipped to the eye as drawn (ry·openness), skipped when closed, faded with the face. motionqa: MQ.lid() +
+  LID_OFFSET (lid centre > .25 eye radii from the drawn eye). Face sheet tools_c/face_sheet.py (BEN1–5, BEN5b bearded,
+  ROSIE, OMAR, MAYA, JUN, ANCHOR, CROWD × 5 facings × confident/focused/angry/sleepy(blink .5)/blink/sad) looked at:
+  lids centred on the eyes everywhere. Other films: ifnlib change adds no drawing (heavyhouse frame renders).
+- V3 render 1: 76 changed shots (list out/v4/changed_all.txt), 7,155 f in 365 s (2 workers). fk qa --changed: 0
+  LID_OFFSET, 0 ELBOW_BACKWARD; new hit CUT_JUMP c07_n11_02 ROSIE (now carried + recorded) → carry walk starts at 900
+  so Ben ends ≈1230 (= his x in c07_n11_02) + WAIVE CUT_JUMP c07_n11_02 (she is set down between the shots). Rest = the
+  v2 style list (ELBOW up/forward, Jun HANDS_LOW, c01_m1_01 EDGE_CUT 1 f, c03_n8c_03 CUT_JUMP, c07_n8_01 SLIDE).
+  Render 2: 1 shot, qa 0 hits. Strips out/v4/strip_0..10.jpg → subagent: lids centred everywhere, no Jun puffs at eye
+  level, carries readable. Looked at full size myself: carry shots (/tmp strip), c01_b1_01 bearded half-lid face
+  (owner's screenshot case: lids on the eyes), c07_n11_01 Rosie's sad lids, c06_n3_01.
+  Subagent also listed older framings NOT from E8–E10 (left, owner watched them in v3): c03_n5b_01/02 Ben's fist over
+  Jun's eye in the sparring (2:53–2:55), c03_n5b_02 flip head off the top edge, c03_n8c_01–03 rock + head cut at the
+  top edge (3:30–3:34), c06_n3_02 close two-shot cuts both heads (7:09.7), c03_n3_01 Ben's hand on Jun's head (4:14.5).
+  → candidates for a v5 if the owner wants them.
+- V4: fk audio (voice −20.5 / bed −41.1 / foley −43.0) → assemble: out/final.mp4 1920x1080 30 fps 702.2 s, −14.2 LUFS,
+  TP −1.0, 0 black / freeze / silence.
+- V5: package mp4 overwritten (cmp identical), final_sheet.jpg rebuilt, chapters.txt kept (timeline unchanged).
+V4 DONE 2026-12-19. Nothing published, no Short.
