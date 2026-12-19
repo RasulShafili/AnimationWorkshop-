@@ -193,7 +193,16 @@ def particles(c,x,y,h,d,t,k,kind):
 
 
 def feathers(c,rig,h,d,t,k=1):
+    """loose feathers around the wings — never across the face/hair (D1: they fell over Ben's eyes)"""
+    hx,hy,R = rig["head"]
+    c.save()
+    c.rectangle(-9999,-9999,30000,30000)
+    c.arc(hx,hy,1.3*R,0,math.tau)
+    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    c.clip()
+    c.set_fill_rule(cairo.FILL_RULE_WINDING)
     particles(c,*rig["collar"],h,d,t,k,"feather")
+    c.restore()
 
 
 def dust(c,x,y,h,d,t,k=1):

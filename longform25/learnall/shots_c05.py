@@ -11,7 +11,7 @@ from la_kit import (rect, A, I, CA, FX, MV, B, act, extra, idle, talk, walking, 
 
 KI, RV, CH, CO, CON, LRN, ST, TS, FD, PKD, PS = ("kitchen", "river", "city_hall", "construction", "construction+nobeam",
                                                  "living_room:night", "stadium", "tv_studio", "field", "park:dusk",
-                                                 "pet_shop")
+                                                 "pet_shop+bare")
 INSERTS = {"underwater_dog", "phone_flood"}
 AIR = {"underwater_dog", "dog_in_current"}
 
@@ -31,9 +31,9 @@ CUTS = [
                 B(TS, 1300, 640, 1.05, "checks_clock", "full")], [("he checks", .36)]),
     ("c05_n6", [B(FD, 1500, 760, 1.0, "omar_misses", "wide"),
                 B(FD, 1450, 560, 1.15, "big_screen", "full")], [("on the big", .42)]),
-    ("c05_o1", [B(PKD, 1220, 780, 1.6, "omar_bench", "medium", True)], None),
-    ("c05_b1", [B(PKD, 1180, 780, 1.7, "ben_sorry", "medium", True)], None),
-    ("c05_o2", [B(PKD, 1220, 780, 1.6, "omar_copy_that", "medium", True)], None),
+    ("c05_o1", [B(PKD+"+seat", 1220, 780, 1.6, "omar_bench", "medium", True)], None),
+    ("c05_b1", [B(PKD+"+seat", 1180, 780, 1.7, "ben_sorry", "medium", True)], None),
+    ("c05_o2", [B(PKD+"+seat", 1220, 780, 1.6, "omar_copy_that", "medium", True)], None),
     ("c05_n7", [B(PS, 1217, 680, 2.6, "chameleon_leaf", "close"),
                 B(PS, 1250, 760, 1.35, "touch_glass", "full")], [("ben touches", .62)]),
     ("c05_n8", [B(PS, 1300, 800, 1.3, "copy_invisible", "full")], None),
@@ -263,6 +263,22 @@ def big_screen(k):
 BENCH_SEATS = {"OMAR": (1290, 965), "BEN": (1040, 965)}      # laC QA: heads apart
 
 
+def park_seat(k):
+    c = k.c
+    sy = 1070 - I.SEAT_HEIGHT * CA.height("OMAR") * KT.sc_at(PKD,1070)
+    for x in (1012,1310):
+        box(c,x,sy-146,17,1070-sy+146,"414252",4)
+        box(c,x-7,1059,31,11,"353444",3)
+    for j in range(3):
+        y = sy-151+j*39
+        box(c,978,y,374,33,"c96b32",5)
+        rect(c,983,y+3,364,5,"ffb459")
+        for x in (1020,1318):
+            oval(c,x,y+17,4,4,"505063",1)
+    box(c,970,sy,390,24,"b65929",5)
+    rect(c,974,sy+2,382,7,"ffae50")
+
+
 def bench_sit(k, who, d, over):
     x, sy = BENCH_SEATS[who]
     h = CA.height(who) * KT.sc_at(PKD, 1070)
@@ -273,20 +289,23 @@ def bench_sit(k, who, d, over):
 
 def omar_bench(k):
     """Dusk, the park bench: Ben lands beside him, wings folding; Omar does not look up."""
+    park_seat(k)
     sc = KT.sc_at(PKD, 1070)
     land = ease(seg(k.p, 0, .35))
     bench_sit(k, "OMAR", -1, dict(emo="sad", look=(-.2, .7)))
-    act(k, "BEN", 960, 1070 - 200 * (1 - land), A.merge(idle(k, 1, "neutral"), form="wings", blend=1 - .9 * land,
+    act(k, "BEN", 895, 1070 - 200 * (1 - land), A.merge(idle(k, 1, "neutral"), form="wings", blend=1 - .9 * land,
                                                         flap=.5 * (1 - land), look=(.6, .2)), sc)
 
 
 def ben_sorry(k):
+    park_seat(k)
     sc = KT.sc_at(PKD, 1070)
     bench_sit(k, "OMAR", -1, dict(emo="sad", look=(-.2, .7)))
     bench_sit(k, "BEN", 1, dict(emo="sad", look=(.6, .1)))
 
 
 def omar_copy_that(k):
+    park_seat(k)
     sc = KT.sc_at(PKD, 1070)
     stand = ease(seg(k.p, .55, .95))
     x, sy = BENCH_SEATS["OMAR"]
@@ -306,21 +325,16 @@ def omar_copy_that(k):
 # ------------------------------------------------------------------ INVISIBLE — the chameleon
 def chameleon_leaf(k):
     """Close on the shop-window terrarium: the chameleon's colours drain into the green of its leaf."""
-    import la_sets_town as LT
-    c = k.c
-    chameleon_fade(c, ease(seg(k.p, .1, .8)))
+    chameleon_fade(k.c, ease(seg(k.p, .1, .8)))
 
 
 def chameleon_fade(c, kk):
-    """the chameleon's colours drain into the leaf (a leaf-green body over the drawn chameleon, alpha kk)."""
-    if kk <= 0:
-        return
-    x, y = 1217, 692
-    oval(c, x - 6, y + 4, 62, 26, "5aa64a", 0, .92 * kk, out=False)
-    oval(c, x + 44, y - 6, 22, 18, "5aa64a", 0, .92 * kk, out=False)
-    line(c, [(x - 60, y + 10), (x - 86, y + 22), (x - 80, y + 36)], "5aa64a", 10, .92 * kk)
-    for j in range(4):
-        line(c, [(x - 40 + j * 22, y - 8), (x - 34 + j * 22, y + 14)], "4a8f3c", 3, .7 * kk)
+    from la_sets_town import pet_chameleon
+    c.save()
+    c.translate(951,585)
+    c.scale(1.75,1.75)
+    pet_chameleon(c, kk)
+    c.restore()
 
 
 def touch_glass(k):

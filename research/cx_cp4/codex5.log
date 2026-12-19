@@ -1,0 +1,741 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a28fa1-ace3-7951-8bbc-5c3e7b5ca0ba
+--------
+user
+Claude review of your fix: c06_n7 (trunk lifts keeper, research/cx_cp4/c06_n7_01.jpg right side) still shows TWO TRUNKS on the elephant: one curled up under the keeper AND a second trunk hanging down to the right. The elephant must have exactly ONE trunk — the curled one; remove the plate/rig default trunk whenever the curled trunk is drawn. Also the keeper must sit/stand securely IN the curl (trunk wrapped around his waist or he sits on the curl), not balancing on the tip. Check every frame of c06_n7 and c06_n7b and any other zoo shot for double trunks. Re-render those shots (ulimit -v 2500000, workers 1 — the owner is using Chrome), motionqa, re-assemble out/final.mp4 with the same audio, verify 566.5 s / -14 LUFS, update out/fix4_package/. Report briefly.
+codex
+I’ll check the cited image against the current render, then inspect the keeper’s contact with the trunk and verify every zoo frame. I’ll use one worker throughout.
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; sed -n '522,548p;633,645p' la_sets_city.py; sed -n '248,267p' shots_c06.py; tail -22 tools_c/fix4.py; cat tools_c/fix4_finish.sh; ls -lh out/final.mp4 out/fix4_package/*; file ../../research/cx_cp4/c06_n7_01.jpg; grep 'zoo' ../../research/cx_cp4/newindex" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    c.line_to(-155,-118)
+    fin(c,skin)
+    oval(c,234,-337,130,134,skin)
+    # Tapered trunk, gently rolled up at the end, integrated with the cheek
+    if waist is None:
+        c.move_to(351,-392)
+        c.curve_to(379,-357,349,-161,438,-147)
+        c.curve_to(497,-138,520,-196,539,-221)
+        c.curve_to(550,-232,579,-212,568,-199)
+        c.curve_to(551,-156,521,-80,432,-90)
+        c.curve_to(340,-93,310,-190,288,-276)
+        fin(c,skin)
+        for j in range(4):
+            line(c,[(350+j*4,-291+22*j),(366+j*3,-297+22*j)],shade,3)
+        line(c,[(543,-220),(564,-207)],shade,6)
+    else:
+        wy=waist-g
+        c.move_to(351,-392)
+        c.curve_to(377,-347,346,wy+72,412,wy+4)
+        c.line_to(433,wy+30)
+        c.curve_to(341,wy+125,302,-209,288,-276)
+        fin(c,skin)
+    c.move_to(279,-258)
+    c.curve_to(299,-212,344,-210,373,-229)
+    c.curve_to(328,-221,322,-259,306,-276)
+    fin(c,CREAM)
+    line(c,[(244,-277),(262,-268),(282,-269)],STEEL,5)
+    c.restore()
+    for x in range(50,1260,166):
+        box(c,x,602,38,280,"947357")
+    for y in (645,767):
+        line(c,[(0,y),(1243,y)],"7e6559",22)
+    if o.get("elephant",True):
+        elephant(c,810,1020)
+        zoo_fence(c)
+
+
+def zoo_fence(c):
+    for x in range(66,1260,183):
+        box(c,x,886,34,161,"93684c")
+
+def trunk_lifts_keeper(k):
+    """(Fact) The elephant lifts its keeper up in its trunk, easy, and sets him down."""
+    c = k.c
+    lift = math.sin(math.pi * seg(k.p, .05, .95))
+    fy = 1000 - 180 * lift
+    wy = fy - .5 * 300                                   # keeper's waist: the trunk curls round it
+    import la_sets_city as LC
+    LC.elephant(c,810,1020,waist=wy)
+    LC.zoo_fence(c)
+    with KT.no_rec():
+        I.draw_char(c, CA.extra(7), 1250, fy, 300, dict(emo="happy", motion_yaw=-.4, reach={"l": (-.3, -.7)}), k.t)
+    line(c, [(1218, wy + 22), (1250, wy + 4), (1288, wy + 12), (1292, wy + 34), (1268, wy + 44)], "a9adc2", 30)
+    for j in range(3):
+        line(c, [(1238 + 16 * j, wy + 2), (1240 + 16 * j, wy + 12)], "8e92a8", 3)
+
+
+def truck_out(k):
+    """Giant Ben lifts the orange pickup out of the ditch — the people below are knee-high to him."""
+    m = mv("giant_lift", min(k.u * .8, 2.2), 667, 1060, 258, 1)
+ from filmkit import render
+ from multiprocessing import get_context
+ import json
+ shots=core.registry().shots
+ jobs=[i for i,s in enumerate(shots) if s.id in sys.argv[2:]]
+ keys=HERE/'out/shotkeys.json'
+ data=json.loads(keys.read_text())
+ core.render_frame(shots[jobs[0]].start,shots[jobs[0]],qa_preview=True)
+ src=render.source_hash()
+ for i in jobs:
+    s=shots[i]
+    sid,key=render.preview_key(i)
+    with get_context("fork").Pool(2) as pool:
+        pool.map(render.batch,[(sid,a,min(a+12,s.stop)) for a in range(s.start,s.stop,12)],chunksize=1)
+    from io import BytesIO
+    n=(s.start+s.stop)//2
+    buf=BytesIO()
+    core.render_frame(n,s).save(buf,format="JPEG",quality=FM.current().cfg["render"]["quality"],subsampling=0)
+    assert buf.getvalue()==(HERE/"out/frames"/f"{n:05}.jpg").read_bytes(),sid
+    data['shots'][sid]=dict(fields=render.shot_fields(s),src=src,key=key)
+    render._save(keys,data)
+    print(sid,s.start,s.stop,flush=True)
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+ulimit -v 2500000
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+grep -q '58 shots, 5211 frames (stride 1), 0 hits' out/motionqa.txt
+if grep -q "RENDER ERRORS" out/motionqa.txt; then exit 1; fi
+python3 tools_c/fix4_rain.py >../../research/cx_cp4/rain.txt
+test "$(grep -c ' OK$' ../../research/cx_cp4/rain.txt)" -eq 45
+# Match Filmkit assemble settings and retain the actual limited AAC track from the approved master.
+cd out
+ffmpeg -v error -n -threads 2 -framerate 30 -i frames/%05d.jpg -i fix4_original.mp4 \
+  -map 0:v:0 -map 1:a:0 -filter_threads 2 -vf format=yuv420p -c:v libx264 -threads 4 \
+  -preset veryfast -crf 18 -c:a copy -movflags +faststart fix4_master.mp4
+ffprobe -v error -show_entries stream=codec_name,width,height,duration,nb_frames:format=duration -of compact fix4_master.mp4
+for file in fix4_original.mp4 fix4_master.mp4; do
+    ffprobe -v error -select_streams a -show_packets -show_data_hash sha256 -show_entries packet=pts,dts,duration,data_hash -of csv=p=0 "$file" > "$file.audio"
+done
+cmp fix4_original.mp4.audio fix4_master.mp4.audio
+test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 fix4_master.mp4)" = 16994
+ffmpeg -hide_banner -nostats -threads 2 -i fix4_master.mp4 -filter_threads 2 \
+  -vf 'blackdetect=d=0.10:pix_th=0.10,freezedetect=n=-60dB:d=3' -af ebur128=peak=true:framelog=verbose -f null - 2>fix4qc.log
+tail -14 fix4qc.log
+if grep -E 'black_start|freeze_(start|end)' fix4qc.log; then exit 1; fi
+ffmpeg -v error -y -threads 2 -i fix4_master.mp4 -filter_threads 2 -vf "select='not(mod(n,850))',scale=320:180,tile=5x4" -frames:v 1 -threads 1 -q:v 3 fix4_sheet.jpg
+mv -f fix4_master.mp4 final.mp4
+mv -f fix4_sheet.jpg final_sheet.jpg
+-rw-rw-r-- 1 rasul rasul 291M Dec 19 23:18 out/final.mp4
+-rw-rw-r-- 1 rasul rasul 291M Dec 19 23:20 out/fix4_package/What If You Could Copy Any Power.mp4
+-rw-rw-r-- 1 rasul rasul 215K Dec 19 23:20 out/fix4_package/final_sheet.jpg
+../../research/cx_cp4/c06_n7_01.jpg: JPEG image data, JFIF standard 1.01, aspect ratio, density 1x1, segment length 16, baseline, precision 8, 1920x1080, components 3
+c06_n6_01 zoo copy_giant_touch 10358
+c06_n6_02 zoo copy_giant 10468
+c06_n7_01 zoo+lift trunk_lifts_keeper 10553
+c06_n7_02 zoo+ditch+notruck truck_out 10656
+c06_n7b_01 zoo+ditch+notruck crowd_chants 10743
+c06_n7b_02 zoo+ditch+notruck no_rosie 10835
+
+exec
+/bin/bash -lc 'ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; D=../../research/cx_cp4; cmp "$D/c06_n7_01.jpg" out/frames/10553.jpg; cp -n "$D/c06_n7_01.jpg" "$D/c06_n7_01_before.jpg"; grep -n '"'lift\\|ZO,' shots_c06.py|head; head -15 tools_c/fix4.py; grep -n 'def fin' -A9 la_sets.py; grep -n 'zoo' sets.py; ffprobe -v error -select_streams v -show_packets -show_entries packet=pts_time,flags -of csv=p=0 out/final.mp4|awk -F, '"'$1>333 && $1<374 && $2~/K/'"'" in /home/rasul/Desktop/Animations
+ succeeded in 71ms:
+../../research/cx_cp4/c06_n7_01.jpg out/frames/10553.jpg differ: byte 54222, line 1039
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+16:KI, FS, GA, GN, GB, ZO, ZD, BDN, GBN, RE, MS = ("kitchen", "festival_square:night", "garage", "garage+nokite",
+35:    ("c06_n6", [B(ZO, 1300, 760, 1.4, "copy_giant_touch", "full"),
+36:                B(ZO, 1350, 560, .85, "copy_giant", "wide")], [("ben grows", .55)]),
+37:    ("c06_n7", [B(ZO+"+lift", 800, 700, 1.3, "trunk_lifts_keeper", "full"),
+38:                B(ZD, 1150, 600, .85, "truck_out", "wide")], [("ben lifts", .42)]),
+232:    sc = KT.sc_at(ZO, 1060)
+234:    KT.crowd(k, (1900, 2050, 2200), 1070, KT.sc_at(ZO, 1070), seed=130, d=-1, phones=.7)
+239:    sc = KT.sc_at(ZO, 1060)
+244:    KT.crowd(k, (1900, 2050, 2200, 2330), 1070, KT.sc_at(ZO, 1070), seed=130, d=-1, phones=.7, emo="shock")
+245:    act(k, "OMAR", 1760, 1100, A.merge(idle(k, -1, "shock"), look=(-.6, -.9)), KT.sc_at(ZO, 1100))
+from strips import FM, HERE, sys
+FM.load(str(HERE))
+from filmkit import core
+D=HERE.parents[1]/'research/cx_cp4'
+for s in core.registry().shots:
+ if ':storm' in s.stage or s.stage.startswith(('pet_shop','zoo')) or s.action in ('omar_bench','ben_sorry','omar_copy_that','train_race','train_wave','after_rain','ben_rosie_shout'):
+    n=(s.start+s.stop)//2
+    if sys.argv[1]=='index': print(s.id,s.stage,s.action,n)
+    if 'before' in sys.argv and not (D/(s.id+'.jpg')).exists():
+        (D/(s.id+'.jpg')).write_bytes((HERE/'out/frames'/f'{n:05}.jpg').read_bytes())
+if sys.argv[1]=='render':
+ from filmkit import render
+ from multiprocessing import get_context
+ import json
+ shots=core.registry().shots
+53:def fin(c, col, lw=3., a=1.):
+54-    r = I.C(col)
+55-    c.set_source_rgba(*r, a)
+56-    c.fill_preserve()
+57-    c.set_source_rgba(*I.mix(r, I.C(INK), .44), a)
+58-    c.set_line_width(lw)
+59-    c.stroke()
+60-
+61-
+62-def box(c, x, y, w, h, col, r=8, lw=3., a=1.):
+335.800000,K__
+342.800000,K__
+347.766667,K__
+350.100000,K__
+353.433333,K__
+357.000000,K__
+363.100000,K__
+365.966667,K__
+368.000000,K__
+370.066667,K__
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; python3 -c 'import av;print(av.__version__)'; grep -n 'lift' sets.py; sed -n '606,632p' la_sets_city.py; grep -n 'def .*' la_sets_city.py|grep elephant; head -10 la_sets_city.py" in /home/rasul/Desktop/Animations
+ succeeded in 29ms:
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import av;print(av.__version__)
+    ^^^^^^^^^
+ModuleNotFoundError: No module named 'av'
+10:    "+lift": dict(elephant=False),
+          [("enclosure",0,1235,987,1048)],trunk=(1373,808),ditch=(1550,1080))
+def zoo(L,o):
+    c=exterior(L,776)
+    grad(c,0,776,W,574,"c6da85","82b657")
+    for x in range(0,W,188):
+        tree_round(c,x,804,1.25+.4*math.cos(x),x)
+    ground(c,985)
+    if o.get("variant")=="ditch":
+        grad(c,0,966,W,384,"8a91a1","686e7f")
+        for x in range(0,W,336):
+            rect(c,x,1251,210,11,CREAM)
+        oval(c,1540,1088,508,104,"594854")
+        oval(c,1540,1072,470,86,"382f42")
+        if o.get("truck",True):
+            c.save()
+            c.translate(1430,1069)
+            c.rotate(.16)
+            asset(pickup,c,0,0,s=150)
+            c.restore()
+        poly(L.ctx["near"],[(1030,1097),(1180,1115),(1500,1128),(1850,1089),(2035,1080),
+                (1900,1163),(1660,1199),(1210,1184)],"9a765e")
+        for x in (810,975,2140):
+            asset(traffic_cone,c,x,1152,s=170)
+        return
+    far_enclosure(c)                                   # laC C0: a 2nd enclosure with a giraffe behind
+    c.save(); c.rectangle(-10,0,1238,H); c.clip()      # sand only inside the pen
+    oval(c,591,924,701,117,"dcb782")
+500:def elephant(c,x,g,s=1,waist=None):
+"""POWERS city plates. Use bus=False, tow=False, beam=False or truck=False for moving shots."""
+import la_sets as S
+import math
+import cairo
+import random
+from la_sets import (W,H,INK,CREAM,box,oval,poly,rect,line,grad,halo,shadow,label,sky,
+    city_skyline,tree_round,plant,wall_clock,floor_lines,stage,mk,rc,hs_at,dk,lt,asset,fin)
+from la_sets_town import (exterior,ground,register,terrarium,eye,gate,Gate,
+                          STEEL,WHITE,GOLD,RED,school_bus,shops)
+from longform25.assetlib.vehicles import pickup
+
+codex
+The cited JPEG was the saved “before” frame. The current lift already suppresses the default trunk, but the keeper lines up with a fence post and the curl looks shallow. I’ll move him clear of the post, wrap the trunk around his waist, and refresh the cited JPEG while keeping the original under a `_before` filename.
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; python3 - <<'PY'
+from pathlib import Path
+p=Path('la_sets_city.py')
+s=p.read_text().replace('''        wy=waist-g
+        c.move_to(351,-392)
+        c.curve_to(377,-347,346,wy+72,412,wy+4)
+        c.line_to(433,wy+30)
+        c.curve_to(341,wy+125,302,-209,288,-276)
+        fin(c,skin)''','''        # One continuous trunk passes behind the waist, then curls in front.
+        wx,wy=waist[0]-x,waist[1]-g
+        c.move_to(351,-392)
+        c.curve_to(389,-338,350,wy+30,wx-72,wy-12)
+        c.curve_to(wx-32,wy-31,wx+57,wy-44,wx+64,wy-4)
+        c.curve_to(wx+68,wy+24,wx+45,wy+28,wx+31,wy+18)
+        c.curve_to(wx+16,wy+11,wx-14,wy+14,wx-59,wy+34)
+        c.curve_to(350,wy+79,310,-202,288,-276)
+        fin(c,skin)
+        for j in range(3):
+            line(c,[(wx-98+j*10,wy+10-j*3),(wx-92+j*10,wy+21-j*3)],shade,3)''')
+p.write_text(s)
+p=Path('shots_c06.py')
+s=p.read_text();a=s.index('    wy = fy');b=s.index('\\n\\ndef truck_out',a)
+s=s[:a]+'''    wx, wy = 1310, fy - 130
+    import la_sets_city as LC
+    LC.elephant(c,810,1020,waist=(wx,wy))
+    LC.zoo_fence(c)
+    with KT.no_rec():
+        I.draw_char(c, CA.extra(7), wx, fy, 300, dict(emo=\"happy\", motion_yaw=-.4,
+                    reach={\"l\": (-.3, -.7), \"r\": (.24, -.61)}), k.t)
+    # Return from the far side across the belly, narrowing to the raised tip.
+    c.save()
+    c.translate(wx,wy)
+    c.move_to(64,-4)
+    c.curve_to(71,42,-46,51,-58,2)
+    c.curve_to(-64,-19,-44,-25,-36,-12)
+    c.curve_to(-27,2,18,0,26,-9)
+    c.curve_to(35,-19,55,-22,64,-4)
+    LC.fin(c,\"a9adc3\")
+    for j in (-18,-4,10):
+        line(c,[(j,7),(j+2,20)],\"797e9b\",3)
+    line(c,[(-55,-7),(-43,-13)],\"797e9b\",4)
+    c.restore()
+'''+s[b:]
+p.write_text(s)
+PY
+ulimit -v 2500000; python3 tools_c/live.py ../../research/cx_cp4/waist.jpg 10503 10553 --crop 1150,200,1860,1030 --w 710" in /home/rasul/Desktop/Animations
+ succeeded in 1696ms:
+../../research/cx_cp4/waist.jpg
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; sed -i 's/    LC.elephant(c,810,1020,waist=(wx,wy))/    LC.zoo_fence(c)\\n    LC.elephant(c,810,1020,waist=(wx,wy))\\n    c.save()\\n    c.rectangle(0,880,1130,200)\\n    c.clip()/; /    c.clip()/{N;s/    c.clip()\\n    LC.zoo_fence(c)/    c.clip()\\n    LC.zoo_fence(c)\\n    c.restore()/;P;D;}' shots_c06.py
+sed -i 's/\"r\": (.24, -.61)/\"r\": (.36, -.69)/' shots_c06.py
+sed -n '252,269p' shots_c06.py; python3 tools_c/live.py ../../research/cx_cp4/waist2.jpg 10503 10553 --crop 1080,200,1840,1030 --w 760" in /home/rasul/Desktop/Animations
+ succeeded in 1850ms:
+    lift = math.sin(math.pi * seg(k.p, .05, .95))
+    fy = 1000 - 180 * lift
+    wx, wy = 1310, fy - 130
+    import la_sets_city as LC
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+../../research/cx_cp4/waist2.jpg
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; grep -nE 'LC.elephant|LC.zoo_fence|c.clip|def truck_out|def trunk|c.restore' shots_c06.py|tail -16; wc -l shots_c06.py; sed -n '284,314p' shots_c06.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+1025:    c.restore()
+1026:    c.restore()
+1027:    c.restore()
+1028:    c.restore()
+1029:    c.restore()
+1030:    c.restore()
+1031:    c.restore()
+1032:    c.restore()
+1033:    c.restore()
+1034:    c.restore()
+1035:    c.restore()
+1036:    c.restore()
+1052:    c.restore()
+1055:def truck_out(k):
+1127:    c.save(); c.rectangle(X, Y, W, H); c.clip()
+1131:    c.restore()
+1190 shots_c06.py
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+    LC.zoo_fence(c)
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; python3 - <<'PY'
+from pathlib import Path
+p=Path('shots_c06.py');s=p.read_text();a=s.index('    LC.zoo_fence(c)'); b=s.index('    with KT.no_rec()',a)
+p.write_text(s[:a]+'''    LC.zoo_fence(c)
+    LC.elephant(c,810,1020,waist=(wx,wy))
+    # Front rails cover the feet, the trunk reaches over the side fence.
+    c.save()
+    c.rectangle(0,880,1100,200)
+    c.clip()
+    LC.zoo_fence(c)
+    c.restore()
+'''+s[b:])
+PY
+wc -l shots_c06.py; ulimit -v 2500000; python3 tools_c/live.py ../../research/cx_cp4/waist3.jpg 10503 10553 --crop 1080,200,1840,1030 --w 760" in /home/rasul/Desktop/Animations
+ succeeded in 1509ms:
+417 shots_c06.py
+../../research/cx_cp4/waist3.jpg
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; sed -i 's/300, dict(emo=\"happy\", motion_yaw=-.4,"'$/300, dict(emo="happy", motion_yaw=0., face_yaw=-.4, elbow={"r":-1},/'"' shots_c06.py; python3 tools_c/live.py ../../research/cx_cp4/waist4.jpg 10553 --crop 1080,200,1840,1030 --w 760" in /home/rasul/Desktop/Animations
+ succeeded in 1401ms:
+../../research/cx_cp4/waist4.jpg
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; cat >tools_c/zoo_check.py <<'PY'
+from strips import HERE, FM
+import json,hashlib
+FM.load(str(HERE))
+from filmkit import core,render
+import la_sets_city as city
+from PIL import Image
+d=HERE.parents[1]/'research/cx_cp4'
+out=HERE/'out'
+keys=out/'shotkeys.json'
+data=json.loads(keys.read_text())
+orig=city.elephant
+calls=[]
+def trace(*args,**kwargs):
+    calls.append('curl' if kwargs.get('waist') is not None else 'default')
+    return orig(*args,**kwargs)
+city.elephant=trace
+with (out/'changed.txt').open('w') as changes,(d/'zoo_frames.tsv').open('w') as audit:
+ for i,s in enumerate(core.registry().shots):
+    if not s.stage.startswith('zoo'): continue
+    sid=s.id
+    _,key=render.preview_key(i)
+    import shots
+    shots._free_caches(('reset',sid))
+    calls.clear()
+    changed=0
+    for n in range(s.start,s.stop):
+        p=out/'frames'/f'{n:05}.jpg'
+        before=hashlib.sha256(p.read_bytes()).digest()
+        render.write_frame(n,p,s)
+        changed+=before"'!=hashlib.sha256(p.read_bytes()).digest()
+        if s.stage=='"'zoo+lift':
+            assert calls==['curl'],(n,calls)
+            calls.clear()
+            mode='curl'
+        elif 'ditch' in s.stage:
+            assert not calls,(n,calls)
+            mode='none'
+        else:
+            assert calls==['default'],(n,calls)
+            mode='one cached default'
+        print(sid,n,mode,sep='\\t',file=audit)
+    print(sid,s.start,s.stop,changed,flush=True)
+    print(sid,f'{s.start}-{s.stop-1}',file=changes)
+    data['shots'][sid]=dict(fields=render.shot_fields(s),key=key,src=render.source_hash())
+    render._save(keys,data)
+PY
+sed -n '78,93p' shots.py; ulimit -v 2500000; nice -n 12 python3 tools_c/zoo_check.py >out/zoo_check.log 2>&1 && (ulimit -v 2500000; nice -n 12 ../pipeline/fk . qa --changed --workers 1 --stride 1 >out/zoo_qa.log 2>&1); tail -8 out/zoo_check.log; tail -4 out/zoo_qa.log" in /home/rasul/Desktop/Animations
+ exited 1 in 2919ms:
+def _free_caches(stage):
+    """7 GB machine: drop the plate caches when the stage changes (filmkit's background lru keeps up to 36 plates;
+    the current frame's background is already painted, so clearing here is safe)."""
+    if _LAST["stage"] == stage:
+        return
+    _LAST["stage"] = stage                           # laC: key = stage AND shot id (clear per shot; inserts bake extra plates)
+    import gc
+    import filmkit.core as CORE
+    import la_sets as LS
+    import sets as S
+    for f in (CORE.background, KT.near_surface, KT.plate_surface, S.bake, LS._bake, LS._layers):
+        f.cache_clear()
+    gc.collect()
+
+
+def play(c, shot, u, t, rigs):
+Traceback (most recent call last):
+  File "/home/rasul/Desktop/Animations/longform25/learnall/tools_c/zoo_check.py", line 39, in <module>
+    assert calls==['default'],(n,calls)
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: (10284, ['default', 'default'])
+tail: cannot open 'out/zoo_qa.log' for reading: No such file or directory
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; tail -8 out/zoo_check.log; tail -2 ../../research/cx_cp4/zoo_frames.tsv; grep -n 'def background' -A9 ../pipeline/filmkit/core.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Traceback (most recent call last):
+  File "/home/rasul/Desktop/Animations/longform25/learnall/tools_c/zoo_check.py", line 39, in <module>
+    assert calls==['default'],(n,calls)
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: (10284, ['default', 'default'])
+181:def background(stage, size, zoom):
+182-    from PIL import ImageFilter
+183-    import camera as CM
+184-    _, S, _ = modules()
+185-    image = S.bake(stage)
+186-    blur = CM.depth_blur(size) / zoom
+187-    if blur > .3:
+188-        image = image.filter(ImageFilter.GaussianBlur(blur))
+189-    data = bytearray(image.tobytes("raw", "BGRX"))
+190-    return cairo.ImageSurface.create_for_data(data, cairo.FORMAT_RGB24, image.width, image.height)
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; sed -i \"s/shots._free_caches(('reset',sid))/shots._free_caches(('reset',sid))\\n    shots._free_caches((s.stage,sid))/\" tools_c/zoo_check.py
+set -e; ulimit -v 2500000; nice -n 12 python3 tools_c/zoo_check.py >out/zoo_check.log 2>&1; ulimit -v 2500000; nice -n 12 ../pipeline/fk . qa --changed --workers 1 --stride 1 >out/zoo_qa.log 2>&1; tail -6 out/zoo_check.log; tail -4 out/zoo_qa.log" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; tail -5 out/zoo_check.log; tail -2 ../../research/cx_cp4/zoo_frames.tsv; cat out/changed.txt; ffprobe -v error -select_streams v -show_entries stream=time_base,r_frame_rate -of compact out/final.mp4' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+stream|r_frame_rate=30/1|time_base=1/15360
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; tail -6 out/zoo_check.log; ls -lt out/frames|head -2; date; grep -n 'zoo' shots_c06.py|head -4" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c06_n6_01 10284 10433 148
+total 4297464
+-rw-rw-r-- 1 rasul rasul 277888 Dec 19 23:24 10432.jpg
+ls: Broken pipe
+Sat Dec 19 23:24:16 +04 2026
+3:one wing burns (HEART OBJECT burnt), the first lie to Rosie; the zoo elephant → COPY 9 GIANT (true scale), the truck
+17:                                                "garage+kite_burnt", "zoo", "zoo+ditch+notruck", "bedroom:night",
+229:# ------------------------------------------------------------------ zoo → COPY 9 (GIANT)
+256:    LC.zoo_fence(c)
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; tail -6 out/zoo_check.log; sed -n '52,64p' ../pipeline/filmkit/render.py; grep -n 'def .*\\|def' shots_c06.py|grep -E 'truck_out|trunk'; cat out/changed.txt; ls -l out/*zoo*; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c06_n6_01 10284 10433 148
+c06_n6_02 10433 10503 70
+        for p in sorted(root.glob("*.py")):
+            h.update(str(p).encode())
+            h.update(p.read_bytes())
+    h.update((f.dir / "film.toml").read_bytes())
+    return h.hexdigest()
+
+
+def sample_frames(shot, n):
+    span = shot.stop - shot.start - 1
+    return sorted({shot.start + round(span * i / max(1, n - 1)) for i in range(n)})
+
+
+def preview_key(index):
+249:def trunk_lifts_keeper(k):
+282:def truck_out(k):
+-rw-rw-r-- 1 rasul rasul 51 Dec 19 23:24 out/zoo_check.log
+Sat Dec 19 23:24:20 +04 2026
+
+codex
+The new curl passes behind the keeper and returns across his waist. I checked the lowered and raised poses. The single-worker render is now tracing which trunk gets drawn on every zoo frame, including the ditch shots.
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; tail -5 out/zoo_check.log; tail -2 ../../research/cx_cp4/zoo_frames.tsv; grep -n 'lift' sets.py; ls -lh out/final.mp4; cat out/changed.txt" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c06_n6_01 10284 10433 148
+c06_n6_02 10433 10503 70
+c06_n7_01 10503 10603 100
+10:    "+lift": dict(elephant=False),
+-rw-rw-r-- 1 rasul rasul 291M Dec 19 23:18 out/final.mp4
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; cat > tools_c/zoo_finish.sh <<'SH'
+#"'!/bin/bash
+set -eu
+cd "$(dirname "$0")/../out"
+ulimit -v 2500000
+grep -q '"'6 shots, .*0 hits' zoo_qa.log
+if grep -q 'RENDER ERRORS' zoo_qa.log; then exit 1; fi
+mkdir -p zoo_mux
+cd zoo_mux
+ff(){ nice -n 12 ffmpeg -nostdin -v error -y -filter_threads 1 -threads 1 \""'$@"; }
+# The zoo sequence starts and ends on closed keyframes. Copy the other video packets.
+ff -i ../final.mp4 -map 0:v -c copy -f segment -segment_frames 10284,10893 -reset_timestamps 1 part%d.mp4
+ff -framerate 30 -start_number 10284 -i ../frames/%05d.jpg -frames:v 609 -vf format=yuv420p -c:v libx264 -threads 1 -preset veryfast -crf 18 zoo.mp4
+printf "file '"'part0.mp4'\\nduration 342.800000\\nfile 'zoo.mp4'\\nduration 20.300000\\nfile 'part2.mp4'\\n\" > list
+ff -f concat -safe 0 -i list -i ../final.mp4 -map 0:v -map 1:a -c copy -movflags +faststart master.mp4
+for f in ../final.mp4 master.mp4; do
+  ffprobe -v error -select_streams a -show_packets -show_data_hash sha256 -show_entries packet=pts,dts,duration,data_hash -of csv=p=0 \""'$f" >"$(basename "$f").audio"
+  ffprobe -v error -select_streams v -show_packets -show_entries packet=pts,dts,duration -of csv=p=0 "$f" |sort -n >"$(basename "$f").video"
+done
+cmp final.mp4.audio master.mp4.audio
+cmp final.mp4.video master.mp4.video
+ffprobe -v error -show_entries stream=nb_frames,duration:format=duration -of compact master.mp4
+ff -i master.mp4 -map 0:a -af loudnorm=I=-14:TP=-1:print_format=json -loglevel info -nostats -f null - 2>loudness.log
+grep input_ loudness.log
+ff -i master.mp4 -vf "select='"'not(mod(n,850))',scale=320:180,tile=5x4\" -frames:v 1 -threads 1 -q:v 3 sheet.jpg
+SH
+tail -7 out/zoo_check.log; cat out/changed.txt; tail -4 out/zoo_qa.log; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c06_n6_01 10284 10433 148
+c06_n6_02 10433 10503 70
+c06_n7_01 10503 10603 100
+c06_n7_02 10603 10710 0
+c06_n7b_01 10710 10777 0
+tail: cannot open 'out/zoo_qa.log' for reading: No such file or directory
+Sat Dec 19 23:24:41 +04 2026
+
+ succeeded in 59059ms:
+c06_n6_01 10284 10433 148
+c06_n6_02 10433 10503 70
+c06_n7_01 10503 10603 100
+c06_n7_02 10603 10710 0
+c06_n7b_01 10710 10777 0
+c06_n7b_02 10777 10893 0
+motion QA learnall: 6 shots, 609 frames (stride 1), 0 hits {}, 19 s
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; python3 - <<'PY'
+from PIL import Image,ImageDraw
+from pathlib import Path
+d=Path('../../research/cx_cp4')
+def frame(n):
+ return Image.open(f'out/frames/{n:05}.jpg')
+g=Image.new('RGB',(1536,576))
+for i,n in enumerate([10358,10468,10553,10656,10743,10835]):
+ g.paste(frame(n).resize((512,288)),(i%3*512,i//3*288))
+g.save(d/'zoo_final.jpg',quality=94)
+g=Image.new('RGB',(1600,780))
+for i,im in enumerate([Image.open(d/'c06_n7_01_before.jpg'),frame(10553)]):
+ g.paste(im.crop((1080,220,1880,1000)),(800*i,0))
+g.save(d/'trunk_lifts_keeper_compare.jpg',quality=96)
+g=Image.new('RGB',(1600,1400))
+for i in range(100):
+ g.paste(frame(10503+i).crop((1040,230,1840,930)).resize((160,140)),(160*(i%10),140*(i//10)))
+g.save(d/'keeper_all.jpg',quality=94)
+PY
+cut -f3 ../../research/cx_cp4/zoo_frames.tsv |sort|uniq -c" in /home/rasul/Desktop/Animations
+ succeeded in 1113ms:
+    100 curl
+    290 none
+    219 one cached default
+
+exec
+/bin/bash -lc 'ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; bash tools_c/zoo_finish.sh >out/zoo_finish.log 2>&1; tail -10 out/zoo_finish.log' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; tail -8 out/zoo_finish.log; ls -lh out/zoo_mux|tail -10; date' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 279M
+-rw-rw-r-- 1 rasul rasul 140M Dec 19 23:25 part0.mp4
+-rw-rw-r-- 1 rasul rasul 7.6M Dec 19 23:25 part1.mp4
+-rw-rw-r-- 1 rasul rasul 130M Dec 19 23:25 part2.mp4
+-rw-rw-r-- 1 rasul rasul 1.3M Dec 19 23:25 zoo.mp4
+Sat Dec 19 23:25:25 +04 2026
+
+ exited 143 in 18160ms:
+exec
+/bin/bash -lc 'ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; tail -8 out/zoo_finish.log; ls -lh out/zoo_mux|tail -6' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 285M
+-rw-rw-r-- 1 rasul rasul 140M Dec 19 23:25 part0.mp4
+-rw-rw-r-- 1 rasul rasul 7.6M Dec 19 23:25 part1.mp4
+-rw-rw-r-- 1 rasul rasul 130M Dec 19 23:25 part2.mp4
+-rw-rw-r-- 1 rasul rasul 7.1M Dec 19 23:25 zoo.mp4
+
+exec
+/bin/bash -lc 'ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; ls -lh out/zoo_mux|tail -12; tail -8 out/zoo_finish.log; date; ffprobe -v error -show_entries stream=nb_frames -of csv=p=0 out/zoo_mux/zoo.mp4' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 582M
+-rw-rw-r-- 1 rasul rasul 2.4M Dec 19 23:25 final.mp4.audio
+-rw-rw-r-- 1 rasul rasul 328K Dec 19 23:25 final.mp4.video
+-rw-rw-r-- 1 rasul rasul   88 Dec 19 23:25 list
+-rw-rw-r-- 1 rasul rasul 2.2K Dec 19 23:25 loudness.log
+-rw-rw-r-- 1 rasul rasul 292M Dec 19 23:25 master.mp4
+-rw-rw-r-- 1 rasul rasul 2.4M Dec 19 23:25 master.mp4.audio
+-rw-rw-r-- 1 rasul rasul 328K Dec 19 23:25 master.mp4.video
+-rw-rw-r-- 1 rasul rasul 140M Dec 19 23:25 part0.mp4
+-rw-rw-r-- 1 rasul rasul 7.6M Dec 19 23:25 part1.mp4
+-rw-rw-r-- 1 rasul rasul 130M Dec 19 23:25 part2.mp4
+-rw-rw-r-- 1 rasul rasul 7.6M Dec 19 23:25 zoo.mp4
+stream|duration=566.466667|nb_frames=16994
+stream|duration=566.485000|nb_frames=26555
+format|duration=566.485000
+Sat Dec 19 23:25:42 +04 2026
+609
+
+codex
+All 609 zoo frames passed the trunk check and motion QA. I also reviewed all 100 lift frames visually. The reassembled master matches the original audio packets and timing. I’m checking the decoded shot and loudness before updating the package.
+exec
+/bin/bash -lc 'ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; tail -8 out/zoo_finish.log; tail -6 out/zoo_mux/loudness.log; date; ls -lh out/zoo_mux/sheet.jpg' in /home/rasul/Desktop/Animations
+ exited 2 in 0ms:
+stream|duration=566.466667|nb_frames=16994
+stream|duration=566.485000|nb_frames=26555
+format|duration=566.485000
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf58.24.100
+    Stream #0:0(und): Audio: pcm_s16le, 192000 Hz, stereo, s16, 6144 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+      encoder         : Lavc58.42.100 pcm_s16le
+Sat Dec 19 23:25:47 +04 2026
+ls: cannot access 'out/zoo_mux/sheet.jpg': No such file or directory
+
+exec
+/bin/bash -lc 'ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; for i in {1..13}; do test -s out/zoo_mux/sheet.jpg && break; sleep 2; done; tail -8 out/zoo_finish.log; ls -lh out/zoo_mux/sheet.jpg' in /home/rasul/Desktop/Animations
+ exited 2 in 25959ms:
+stream|duration=566.466667|nb_frames=16994
+stream|duration=566.485000|nb_frames=26555
+format|duration=566.485000
+	"input_i" : "-14.22",
+	"input_tp" : "-0.99",
+	"input_lra" : "3.50",
+	"input_thresh" : "-24.69",
+ls: cannot access 'out/zoo_mux/sheet.jpg': No such file or directory
+
+exec
+/bin/bash -lc 'ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; for i in {1..14}; do test -s out/zoo_mux/sheet.jpg && break; sleep 2; done; ls -lh out/zoo_mux/sheet.jpg; tail -4 out/zoo_finish.log; date' in /home/rasul/Desktop/Animations
+ succeeded in 27956ms:
+ls: cannot access 'out/zoo_mux/sheet.jpg': No such file or directory
+	"input_i" : "-14.22",
+	"input_tp" : "-0.99",
+	"input_lra" : "3.50",
+	"input_thresh" : "-24.69",
+Sat Dec 19 23:26:48 +04 2026
+
+exec
+/bin/bash -lc 'ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; for i in {1..14}; do test -s out/zoo_mux/sheet.jpg && break; sleep 2; done; ls -lh out/zoo_mux/sheet.jpg; tail -4 out/zoo_finish.log; date' in /home/rasul/Desktop/Animations
+ succeeded in 7925ms:
+-rw-rw-r-- 1 rasul rasul 215K Dec 19 23:27 out/zoo_mux/sheet.jpg
+	"input_i" : "-14.22",
+	"input_tp" : "-0.99",
+	"input_lra" : "3.50",
+	"input_thresh" : "-24.69",
+Sat Dec 19 23:27:00 +04 2026
+
+exec
+/bin/bash -lc 'ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; set -e; D=../../research/cx_cp4; ffmpeg -v error -y -threads 1 -ss 351.766667 -i out/zoo_mux/master.mp4 -filter_threads 1 -vf scale=1280:720 -frames:v 1 -threads 1 -q:v 2 "$D/c06_n7_01.jpg"; cmp out/zoo_mux/{final,master}.mp4.audio; cmp out/zoo_mux/{final,master}.mp4.video; file out/zoo_mux/sheet.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 139ms:
+out/zoo_mux/sheet.jpg: JPEG image data, JFIF standard 1.02, aspect ratio, density 1x1, segment length 16, comment: "Lavc58.42.100", baseline, precision 8, 1600x720, components 3
+
+exec
+/bin/bash -lc "ulimit -v 2500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd longform25/learnall; set -e; ln out/final.mp4 out/zoo_mux/previous.mp4; mv out/zoo_mux/master.mp4 out/final.mp4; cp out/zoo_mux/sheet.jpg out/final_sheet.jpg; cp out/final.mp4 \"out/fix4_package/What If You Could Copy Any Power.mp4\"; cp out/final_sheet.jpg out/fix4_package/; cmp out/final.mp4 out/fix4_package/*.mp4; cmp out/final_sheet.jpg out/fix4_package/final_sheet.jpg; sed -i '/"'^## Build log$/a - Codex fix4: Zoo follow-up in shots_c06.py and la_sets_city.py. One curl encloses the keeper waist clear of the fence. Single-worker tools_c/zoo_check.py traced all 609 frames across c06_n6, n7, n7b. 219 default only, 100 curl only, 290 ditch without elephant. fk qa --changed --workers 1 --stride 1 clean. Reviewed keeper_all.jpg and updated c06_n7_01.jpg from the decoded master, original saved as c06_n7_01_before.jpg. tools_c/zoo_finish.sh replaced only the zoo video between keyframes via FFmpeg. Identical audio hashes and timing, 566.485 s, -14.22 LUFS, -0.99 dBTP. Both out/fix4_package files match via cmp.'"' NOTES.md; ffprobe -v error -show_entries format=duration -of csv=p=0 out/fix4_package/*.mp4" in /home/rasul/Desktop/Animations
+ succeeded in 349ms:
+566.485000
+
+codex
+Fixed `c06_n7_01`. The elephant has one trunk wrapped securely around the keeper’s waist.
+
+- Re-rendered all six zoo shots with one worker.
+- Checked all 609 frames. No duplicate trunks.
+- Motion QA passed with zero hits.
+- Duration **566.5 seconds**, loudness **−14.22 LUFS**.
+- Original audio and timing verified unchanged.
+
+Updated `out/final.mp4`, `out/fix4_package/`, and `NOTES.md`.
+
+[Corrected frame](research/cx_cp4/c06_n7_01.jpg) · [Before/after comparison](research/cx_cp4/trunk_lifts_keeper_compare.jpg)
+tokens used
+172.130
+Fixed `c06_n7_01`. The elephant has one trunk wrapped securely around the keeper’s waist.
+
+- Re-rendered all six zoo shots with one worker.
+- Checked all 609 frames. No duplicate trunks.
+- Motion QA passed with zero hits.
+- Duration **566.5 seconds**, loudness **−14.22 LUFS**.
+- Original audio and timing verified unchanged.
+
+Updated `out/final.mp4`, `out/fix4_package/`, and `NOTES.md`.
+
+[Corrected frame](research/cx_cp4/c06_n7_01.jpg) · [Before/after comparison](research/cx_cp4/trunk_lifts_keeper_compare.jpg)

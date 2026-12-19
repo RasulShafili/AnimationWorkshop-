@@ -363,7 +363,7 @@ def train_race(k):
     h = KT.hb(sc)
     m = MV.run(k.u, 450, 1070, h, 1, speed=.55, sprint=True)
     x = m["cast"][0]["x"]
-    LT.commuter(c, x - 1950)                               # the cab stays level with him: same speed
+    LT.commuter(c, x - 2160)                               # the cab stays level with him: same speed
     play_move(k, m, pose_add={"BEN": {"emo": "happy"}})
     for j in range(5):
         line(c, [(x - 260 - j * 40, 1070 - .3 * h - j * 18), (x - 60, 1070 - .3 * h - j * 18)], "ffd23f", 9 - j, .7)
@@ -385,8 +385,8 @@ def train_wave(k):
     h = KT.hb(sc)
     m = MV.run(k.u, 1050, 1070, h, 1, speed=.4, sprint=True)
     x = m["cast"][0]["x"]
-    LT.commuter(c, x - 1795)                            # the train keeps pace (same speed as Ben)
-    cab(k, 1, dx=x - 1795)
+    LT.commuter(c, x - 1890)                            # the train keeps pace (same speed as Ben)
+    cab(k, 1, dx=x - 1890)
     play_move(k, m, pose_add={"BEN": {"emo": "happy", "reach": {"r": (.12, -1.0 + .06 * math.sin(k.t * 12))}}})
 
 
@@ -506,10 +506,10 @@ def move(cam, shot, u):
         cam = dict(cam); cam["cx"] = lerp(1000, 1350, ease(p)); cam["cy"] = 0
     if a == "train_wave":
         v = KT.hb(KT.sc_at(TT, 1070)) * 1.27 * .4 / .46
-        cam = dict(cam); cam["cx"] = 1050 + v * u - 60
+        cam = dict(cam); cam["cx"] = 1050 + v * u - 60; cam["cy"] = 760
     if a == "train_race":
         v = KT.hb(KT.sc_at(TT, 1070)) * 1.27 * .55 / .46
-        cam = dict(cam); cam["z"] = 1.15; cam["cx"] = 450 + v * u + 150; cam["cy"] = 700
+        cam = dict(cam); cam["z"] = 1.15; cam["cx"] = 450 + v * u + 150; cam["cy"] = 745
     return cam
 
 

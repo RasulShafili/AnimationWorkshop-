@@ -34,7 +34,7 @@ CUTS = [
     ("c06_n5", [B(GN, 985, 700, 1.9, "rosie_can_tell", "close")], None),
     ("c06_n6", [B(ZO, 1300, 760, 1.4, "copy_giant_touch", "full"),
                 B(ZO, 1350, 560, .85, "copy_giant", "wide")], [("ben grows", .55)]),
-    ("c06_n7", [B(ZO, 800, 700, 1.3, "trunk_lifts_keeper", "full"),
+    ("c06_n7", [B(ZO+"+lift", 800, 700, 1.3, "trunk_lifts_keeper", "full"),
                 B(ZD, 1150, 600, .85, "truck_out", "wide")], [("ben lifts", .42)]),
     ("c06_n7b", [B(ZD, 1450, 640, .95, "crowd_chants", "full"),
                  B(ZD, 1560, 760, 1.45, "no_rosie", "full")], [("ben looks", .36)]),
@@ -251,13 +251,32 @@ def trunk_lifts_keeper(k):
     c = k.c
     lift = math.sin(math.pi * seg(k.p, .05, .95))
     fy = 1000 - 180 * lift
-    wy = fy - .5 * 300                                   # keeper's waist: the trunk curls round it
-    line(c, [(1150, 880), (1175, wy + 70), (1222, wy + 18)], "a9adc2", 36)
+    wx, wy = 1310, fy - 130
+    import la_sets_city as LC
+    LC.zoo_fence(c)
+    LC.elephant(c,810,1020,waist=(wx,wy))
+    # Front rails cover the feet, the trunk reaches over the side fence.
+    c.save()
+    c.rectangle(0,880,1100,200)
+    c.clip()
+    LC.zoo_fence(c)
+    c.restore()
     with KT.no_rec():
-        I.draw_char(c, CA.extra(7), 1250, fy, 300, dict(emo="happy", motion_yaw=-.4, reach={"l": (-.3, -.7)}), k.t)
-    line(c, [(1218, wy + 22), (1250, wy + 4), (1288, wy + 12), (1292, wy + 34), (1268, wy + 44)], "a9adc2", 30)
-    for j in range(3):
-        line(c, [(1238 + 16 * j, wy + 2), (1240 + 16 * j, wy + 12)], "8e92a8", 3)
+        I.draw_char(c, CA.extra(7), wx, fy, 300, dict(emo="happy", motion_yaw=0., face_yaw=-.4, elbow={"r":-1},
+                    reach={"l": (-.3, -.7), "r": (.36, -.69)}), k.t)
+    # Return from the far side across the belly, narrowing to the raised tip.
+    c.save()
+    c.translate(wx,wy)
+    c.move_to(64,-4)
+    c.curve_to(71,42,-46,51,-58,2)
+    c.curve_to(-64,-19,-44,-25,-36,-12)
+    c.curve_to(-27,2,18,0,26,-9)
+    c.curve_to(35,-19,55,-22,64,-4)
+    LC.fin(c,"a9adc3")
+    for j in (-18,-4,10):
+        line(c,[(j,7),(j+2,20)],"797e9b",3)
+    line(c,[(-55,-7),(-43,-13)],"797e9b",4)
+    c.restore()
 
 
 def truck_out(k):

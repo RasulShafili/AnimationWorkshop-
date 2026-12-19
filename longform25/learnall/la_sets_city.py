@@ -120,12 +120,12 @@ def lamp_glow(c,x,y,road_y,storm=True):
     c.restore()
 
 
-def tow_truck(c,x=344,y=929,flash=1,roll=0,hook=True,shade=.3):
+def tow_truck(c,x=344,y=929,flash=1,roll=0,hook=True,shade=.3,door=0):
     """hook=False: no hanging cable/hook (the shot animates the cable from the returned boom tip)."""
     c.save()
     c.translate(x,y)
     c.push_group()
-    asset(pickup,c,0,0,-1,dict(wheel_angle=roll,lights_on=True),100)
+    asset(pickup,c,0,0,-1,dict(wheel_angle=roll,lights_on=True,door_open=door),100)
     for pts in ([(80,-99),(132,-197),(279,-243)],[(216,-96),(132,-197)]):
         line(c,pts,INK,22)
         line(c,pts,"ef7d2e",14)
@@ -189,14 +189,17 @@ def bridge(L,o):
             oval(c,x,972,126,6,"9fbfd6",1,.48)
         for x in (82,835,2260):                       # laC C0: street lamps ON (glow + cone)
             lamp_glow(c,x+141,341,860)
-    if L.tod=="storm" and o.get("rain",True):
-        rain(L.ctx["near"],o.get("t",0))
-
 
 def rain(c,t):
-    for j in range(490):
-        x,y=j*683%2460,(j*71+t*1020)%1400
-        line(c,[(x,y),(x-13,y+42)],"cce4fa",2,.28)
+    """Distant rain in screen coordinates. The foreground uses KT.rain_screen."""
+    import random
+    rng = random.Random(91)
+    for j in range(315):
+        speed = rng.uniform(850, 1230)
+        y = (rng.uniform(0,1160) + t*speed)%1160 - 55
+        x = rng.uniform(-400,1940) + y*.32
+        length = speed*.026
+        line(c,[(x,y),(x+length*.32,y+length)],"cce4fa",1.6,.22)
 
 
 @register("city_hall",1100,385,dict(ben=1070,lion=690,steps=1500,door=(1200,960)),
@@ -494,7 +497,7 @@ def goods(c,i,x,rng):
                 c.restore()
 
 
-def elephant(c,x,g,s=1):
+def elephant(c,x,g,s=1,waist=None):
     """Right facing adult. At scale 1 the shoulder is 442 px, trunk tip x+563."""
     c.save()
     c.translate(x,g)
@@ -520,16 +523,29 @@ def elephant(c,x,g,s=1):
     fin(c,skin)
     oval(c,234,-337,130,134,skin)
     # Tapered trunk, gently rolled up at the end, integrated with the cheek
-    c.move_to(351,-392)
-    c.curve_to(379,-357,349,-161,438,-147)
-    c.curve_to(497,-138,520,-196,539,-221)
-    c.curve_to(550,-232,579,-212,568,-199)
-    c.curve_to(551,-156,521,-80,432,-90)
-    c.curve_to(340,-93,310,-190,288,-276)
-    fin(c,skin)
-    for j in range(4):
-        line(c,[(350+j*4,-291+22*j),(366+j*3,-297+22*j)],shade,3)
-    line(c,[(543,-220),(564,-207)],shade,6)
+    if waist is None:
+        c.move_to(351,-392)
+        c.curve_to(379,-357,349,-161,438,-147)
+        c.curve_to(497,-138,520,-196,539,-221)
+        c.curve_to(550,-232,579,-212,568,-199)
+        c.curve_to(551,-156,521,-80,432,-90)
+        c.curve_to(340,-93,310,-190,288,-276)
+        fin(c,skin)
+        for j in range(4):
+            line(c,[(350+j*4,-291+22*j),(366+j*3,-297+22*j)],shade,3)
+        line(c,[(543,-220),(564,-207)],shade,6)
+    else:
+        # One continuous trunk passes behind the waist, then curls in front.
+        wx,wy=waist[0]-x,waist[1]-g
+        c.move_to(351,-392)
+        c.curve_to(389,-338,350,wy+30,wx-72,wy-12)
+        c.curve_to(wx-32,wy-31,wx+57,wy-44,wx+64,wy-4)
+        c.curve_to(wx+68,wy+24,wx+45,wy+28,wx+31,wy+18)
+        c.curve_to(wx+16,wy+11,wx-14,wy+14,wx-59,wy+34)
+        c.curve_to(350,wy+79,310,-202,288,-276)
+        fin(c,skin)
+        for j in range(3):
+            line(c,[(wx-98+j*10,wy+10-j*3),(wx-92+j*10,wy+21-j*3)],shade,3)
     c.move_to(279,-258)
     c.curve_to(299,-212,344,-210,373,-229)
     c.curve_to(328,-221,322,-259,306,-276)
@@ -624,7 +640,12 @@ def zoo(L,o):
         box(c,x,602,38,280,"947357")
     for y in (645,767):
         line(c,[(0,y),(1243,y)],"7e6559",22)
-    elephant(c,810,1020)
+    if o.get("elephant",True):
+        elephant(c,810,1020)
+        zoo_fence(c)
+
+
+def zoo_fence(c):
     for x in range(66,1260,183):
         box(c,x,886,34,161,"93684c")
     for y in (911,992):

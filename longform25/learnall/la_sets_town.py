@@ -92,6 +92,22 @@ def goldfish(c,x,g):
     c.restore()
 
 
+def pet_chameleon(c,fade):
+    c.move_to(132,72)
+    c.curve_to(77,103,82,41,106,55)
+    c.curve_to(120,64,101,72,101,63)
+    c.set_source_rgb(.22,.57,.24)
+    c.set_line_width(6)
+    c.stroke()
+    oval(c,147,61,33,20,hexmix("8bd645","68a949",fade),1)
+    for dx in (129,157):
+        line(c,[(dx,61),(dx+7,78),(dx+15,78)],"439445",5)
+        line(c,[(dx+4,50),(dx+9,58)],"d8ef69",4)
+    poly(c,[(161,63),(164,30),(198,60),(193,68),(171,69)],hexmix("9dde46","72b14d",fade),1)
+    eye(c,179,51,9)
+    line(c,[(179,62),(186,64),(195,62)],INK,1)
+
+
 def terrarium(c,x,y,s,chameleon=False,k=1):
     c.save()
     c.translate(x,y)
@@ -109,19 +125,7 @@ def terrarium(c,x,y,s,chameleon=False,k=1):
         oval(c,148,92,63,13,"68a949",1)
         line(c,[(95,96),(202,89)],"c8df63",2)
         c.push_group()
-        c.move_to(132,72)
-        c.curve_to(77,103,82,41,106,55)
-        c.curve_to(120,64,101,72,101,63)
-        c.set_source_rgb(.22,.57,.24)
-        c.set_line_width(6)
-        c.stroke()
-        oval(c,147,61,33,20,"8bd645",1)
-        for dx in (129,157):
-            line(c,[(dx,61),(dx+7,78),(dx+15,78)],"439445",5)
-            line(c,[(dx+4,50),(dx+9,58)],"d8ef69",4)
-        poly(c,[(161,63),(164,30),(198,60),(193,68),(171,69)],"9dde46",1)
-        eye(c,179,51,9)
-        line(c,[(179,62),(186,64),(195,62)],INK,1)
+        pet_chameleon(c,0)
         c.pop_group_to_source()
         c.paint_with_alpha(k)
     else:
@@ -433,17 +437,13 @@ def roof(L,o):
 
 
 def storm_fx(L,flash=(1500,170)):
-    """laC C0 storm: darker cloud bank, lightning glow inside the clouds, rain streaks (near layer)."""
+    """laC C0 storm: darker cloud bank, lightning glow inside the clouds, rain added at playback."""
     s=L.ctx["sky"]
     soft_clouds(s,True,-60,260,9,seed=8)
     s.save(); s.set_operator(cairo.OPERATOR_ADD)
     halo(s,flash[0],flash[1],520,240,"6f7fc8",.55)
     halo(s,flash[0]+60,flash[1]-20,180,90,"c9d3ff",.5)
     s.restore()
-    n=L.ctx["near"]
-    for j in range(520):
-        x,y=j*683%2460,(j*71)%1400
-        line(n,[(x,y),(x-13,y+44)],"cfe2fa",2,.30)
 
 
 @register("school_roof_edge",600,359,dict(ben=(1000,600),dad=(1300,600)),560,
@@ -634,7 +634,8 @@ def park(L,o):
     for a in ((135,820,1),(360,865,-1),(651,810,-1)):
         duck(c,*a)
     grad(c,0,945,W,405,"f0d29f","d5aa7f")
-    asset(bench,c,1144,965,s=171)
+    if o.get("bench",True):
+        asset(bench,c,1144,965,s=171)
     oval(c,2010,1022,596,143,"f8dc91")
     for j in range(45):
         oval(c,1510+(j*367)%882,974+j*19%118,6,3,"dfa756",0,out=False)

@@ -6,6 +6,9 @@ from functools import lru_cache
 import la_sets as S
 
 OPTS = {
+    "+bare": dict(visibility=0),
+    "+lift": dict(elephant=False),
+    "+seat": dict(bench=False),
     "+empty": dict(bus=False, tow=False, rain=False),     # river_bridge:storm — bus, tow truck and rain by the shot
     "+notow": dict(tow=False, rain=False),
     "+norain": dict(rain=False),

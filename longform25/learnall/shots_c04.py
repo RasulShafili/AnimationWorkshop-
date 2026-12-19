@@ -362,6 +362,8 @@ def news_hazard(k):
 def overlay(c, shot, u, t, camera):
     a = shot.action
     if shot.stage == RS:
+        import la_sets_city as LC
+        LC.rain(c, t)
         KT.rain_screen(c, t, 200, .30)
         if a in ("roof_storm_ben", "kyle_points", "ben_looks_sky"):
             KT.lightning_flash(c, u, (1.2,), .3)

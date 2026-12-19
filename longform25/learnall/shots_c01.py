@@ -229,6 +229,8 @@ def ff_news(k):
     c, p = k.c, k.p
     x, y, w, h = 160, 110, 2080, 1130
     KT.set_picture(c, "river_bridge:storm", x, y, w, h, (300, 200, 2000, 1086))
+    import la_sets_city as LC
+    LC.rain(c,k.t)
     KT.rain_screen(c, k.t, 120, .25)
     n = 300 + (2100 - 300) * ease(seg(p, .1, .9))
     viewers = f"{n / 1000:.1f} MILLION WATCHING" if n >= 1000 else f"{int(n)}K WATCHING"

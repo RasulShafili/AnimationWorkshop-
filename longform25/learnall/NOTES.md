@@ -80,6 +80,10 @@ bus loop closes when Rosie clips the hook · Q2 closes last, then the mirror.
   (LEADS = la_cast.LEADS, HEIGHTS = la_cast.HEIGHT, ELBOW_BACKWARD = True).
 
 ## Build log
+- Codex fix4: Zoo follow-up in shots_c06.py and la_sets_city.py. One curl encloses the keeper waist clear of the fence. Single-worker tools_c/zoo_check.py traced all 609 frames across c06_n6, n7, n7b. 219 default only, 100 curl only, 290 ditch without elephant. fk qa --changed --workers 1 --stride 1 clean. Reviewed keeper_all.jpg and updated c06_n7_01.jpg from the decoded master, original saved as c06_n7_01_before.jpg. tools_c/zoo_finish.sh replaced only the zoo video between keyframes via FFmpeg. Identical audio hashes and timing, 566.485 s, -14.22 LUFS, -0.99 dBTP. Both out/fix4_package files match via cmp.
+- Codex fix4: Captured originals in research/cx_cp4. Removed baked storm rain and added timed depth layers, including the TV views. Reframed train race and wave. Replaced the second pet shape with one color-changing chameleon and the extra trunk with one articulated keeper lift. Matched one sharp bench to both sitters and moved the wing landing beside it. Dad answers outside the open pickup door. Preserved the packaged master as out/fix4_original.mp4 for exact AAC reuse.
+- Codex fix4: The initial fk render --force --shots ran all 189 shots and continued after interruption, briefly overlapping other jobs. Inspection caught overwritten frames before packaging. After it exited, tools_c/fix4.py render ran the explicit 58-shot list with Filmkit render.batch, two workers and fresh byte comparisons of every midpoint. out/changed.txt lists 5,211 frames. Pinned c07_b2_01 and c07_d1_01 bubbles left after two flips. fk qa --changed --workers 2 --stride 1 on this code returned 0 hits with no new waivers. Reviewed eight native comparison strips, landing, lift, and six grids in research/cx_cp4. The 45 consecutive full-screen rain samples passed the position check.
+- Codex fix4: Final rerun fk qa --changed --workers 2 --stride 1 clean (58 shots, 5211 frames, 0 hits, 0 errors). tools_c/fix4_finish.sh assembled with FFmpeg and compared all AAC packet hashes, PTS, DTS and durations via ffprobe. 16994 video frames, 566.485 s, -14.2 LUFS, -1.0 dBTP, no blackdetect or 3 s freeze hits. Inspected 1600x720 sheet. Package destination mounted read-only and escalation requests failed. Verified both named replacements under out/fix4_package with cmp. Desktop package still original.
 Codex: MOVE FIXES after independent strip review. Supersedes the earlier red truck note. Giant uses the same 5.30 × 1.84 m orange pickup as zoo+ditch, supported under the bed at fixed points. The move begins with the pickup already cradled low. Use truck=False in the ditch plate and people=False on giant_lift if supplying separate extras. Ben is 3× his normal height. Omar and Maya are normal size.
 Codex: Use phone (call), phone_decline (thumb crosses to red and screen goes dark) or dad_answer (Dad raises handset immediately). The camera side of the case appears once at the ear. Phone screen text still belongs to the dedicated insert. The new underwater_dog move is underwater_swim(...,dog=True). The near arm secures the puppy while the other strokes. Surface swim takes y at water level. For bus_roof, y is roof contact and draw_bus=False lets the shot supply the full bus. For roof_plain and sit_eating_cereal use the same school_roof:sunrise plate, scaled to 359 px per Ben height, with an extended facade. Use draw_roof=False with a separate plate and align the hip to the parapet at y − .27 h.
 Codex: Reworked run and speed_run, glide and landing, swim strokes and kicks, gill and fin placement, kid cradle, chest-height hug entry, dangling cereal poses and roof scramble. la_cast.py handles face and hair counter-rotation and anatomy shared by gill moves. tools_b/test_moves.py follows travel and frames full vehicles. Preview backgrounds outside the roof are isolated test environments. Existing piano-era moves left alone.
@@ -245,3 +249,19 @@ All plates include floor_y, yv, yref, href, stand, hs and seats. Use seat_floors
   lettering in c07_n13; truck_out two-hand lift ("one hand" in VO); rosie_hook insert neighbour panes empty.
 - laC C5/C6: fk audio + assemble → out/final.mp4 566.5 s, then alimiter (limit .83) remux: -14.2 LUFS, true peak -1.0
   dBFS; blackdetect/freezedetect (3 s) found nothing. C7: mp4 + final_sheet.jpg copied to copypower/.
+
+## QA progress (job D — strict self-QA to ninjavalley v4 level; Claude laD, 2026-12-19)
+- [x] D1 out/d1/ = 48 sheets 4x3, 1 frame/s at 640 px (tools_c/d1sheets.py, frames = out/frames of final.mp4) → 4 QA subagents
+- [ ] D1 hits verified at full size, list below
+- [ ] D2 fixes in code
+- [ ] D3 fk render (changed) → fk qa --changed = 0 → strips of changed shots full size
+- [ ] D4 fk audio → fk assemble → check
+- [ ] D5 copy film + final_sheet + chapters to ~/Desktop/YouTube_uzun_videolar/copypower
+
+## QA log
+- Voice ↔ look: NEWS = Daniel (male) → ANCHOR_M drawn as a man; MOM Sarah, DAD Chris, KIM Nana Margaret, HOST Charlie (man) — OK.
+- F1 (Claude, 2:04 c03_n2_01 copy_wings + every wings/final shot): loose feathers (la_fx.feathers, drawn OVER the body)
+  fell across Ben's eye/face. Now clipped out of a 1.3 R disc round the head. Live frame 3750 checked full size.
+- Tools: tools_c/d1sheets.py (D1 sheets), tools_c/live.py (render frames from current code → grid, --crop).
+- 2026-12-19 22:05 OWNER: keep the VOICES, but the video looks too simple/plain → change the visual form/style (different images, different style), NO power bars over heads. laD QA chain stopped. Waiting for owner's reference choice.
+- 2026-12-19 23:35 Claude: fix4 (owner's 5 errors + train + double trunk) reviewed on compare sheets, package mp4 + final_sheet replaced in ~/Desktop/YouTube_uzun_videolar/copypower.

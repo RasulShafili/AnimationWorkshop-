@@ -43,7 +43,7 @@ CUTS = [
     ("c07_n8", [B(BR, 900, 860, 2.6, "phone_out", "medium"),
                 B(BR, 1200, 675, .8, "call_dad_insert", "close")], [("so he does", .45)]),
     ("c07_b2", [B(BR, 900, 850, 2.8, "ben_need_you", "medium", True)], None),
-    ("c07_d1", [B(BR, 330, 800, 2.6, "dad_on_bridge", "medium", True)], None),
+    ("c07_d1", [B(BR, 385, 840, 2.6, "dad_on_bridge", "medium", True)], None),
     ("c07_n9", [B(BR, 700, 720, 1.4, "truck_arrives", "full"),
                 B(BR, 760, 840, 2.4, "hook_to_ben", "medium")], [("he pulls", .45)]),
     ("c07_d2", [B(BR, 760, 840, 2.6, "dad_together", "medium", True)], None),
@@ -138,11 +138,23 @@ def ben_br(k, x, y, pose, key="BEN"):
 
 
 # ------------------------------------------------------------------ news / the bus / Rosie
+def broadcast_rain(k,x,y,w,h):
+    c=k.c
+    c.save()
+    c.rectangle(x,y,w,h)
+    c.clip()
+    c.translate(x,y)
+    c.scale(w/1920,h/1080)
+    LC.rain(c,k.t)
+    KT.rain_screen(c,k.t,120,.29)
+    c.restore()
+
+
 def news_breaking(k):
     c = k.c
     x, y, w, h = 160, 110, 2080, 1130
     KT.set_picture(c, "river_bridge:storm+notow", x, y, w, h, (300, 250, 2000, 1086))
-    KT.rain_screen(c, k.t, 140, .25)
+    broadcast_rain(k,x,y,w,h)
     n = 300 + 120 * k.p
     KT.tv_frame(c, x, y, w, h, True, k.t, "SCHOOL BUS ON THE RIVER BRIDGE", ticker="BREAKING  •  STORM WARNING",
                 viewers=f"{int(n)}K WATCHING", breaking=True)
@@ -179,6 +191,7 @@ def ben_rosie_shout(k):
     c = k.c
     x, y, w, h = 722, 610, 436, 245
     KT.set_picture(c, "river_bridge:storm", x, y, w, h, (800, 450, 1200, 675))
+    broadcast_rain(k,x,y,w,h)
     box(c, x + 8, y + h - 40, w - 16, 32, "ffffff", 3); text(c, "BREAKING", x + w / 2, y + h - 24, 18, "e0283c")
     k.post.append(lambda: halo(c, 940, 730, 480, 280, "9fc4ff", .25))
     rig = act(k, "BEN", 1250, 1120, A.merge(talk(k, -1, "shock", .9), look=(-.9, -.1), lean=-.05))
@@ -250,6 +263,7 @@ def live_counter(k):
     with KT.no_rec():
         hold_pose(k, 1290, .146)
     c.restore()
+    broadcast_rain(k,x,y,w,h)
     n = 1.4 + .7 * ease(k.p)
     KT.tv_frame(c, x, y, w, h, True, k.t, "COPY KID HOLDS THE BUS", ticker="LIVE FROM THE RIVER BRIDGE",
                 viewers=f"{n:.1f} MILLION WATCHING")
@@ -337,7 +351,7 @@ def call_dad_insert(k):
     oval(c, tx, ty, 34, 38, "1b1820", 0, 1, out=False)
     rnd = random.Random(2)
     for j in range(14):
-        oval(c, sx + rnd.uniform(0, sw), sy + rnd.uniform(0, sh), rnd.uniform(6, 14), rnd.uniform(8, 16), "cfe6ff", 0, .35, out=False)
+        oval(c, sx + rnd.uniform(0, sw), sy + (rnd.uniform(0, sh) + k.t*(55+3*j))%sh, rnd.uniform(6, 14), rnd.uniform(8, 16), "cfe6ff", 0, .35, out=False)
 
 
 def ben_need_you(k):
@@ -348,25 +362,12 @@ def ben_need_you(k):
 
 
 def dad_on_bridge(k):
-    """Dad in his tow-truck cab, wipers going, phone at his ear — he is already on the bridge."""
-    c = k.c
-    X, WX, WY, WW, WH = 420, -85, -200, 140, 70            # truck origin; the cab side window (truck-local)
-    truck(k, X)
-    pose = KT.finish(k, "DAD", dict(emo="sad", face=-.5, motion_yaw=-.4, reach={"r": (-.08, -.84)}))
-    with KT.no_rec():                                      # dry run: where is his head?
-        r0 = CA.draw(cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 2, 2)), "DAD", 0, 0, pose, k.t, .72)
-    hx, hy, hr = r0["head"]
-    ox, oy = WX + WW * .45 - hx, WY + WH * .58 - hy        # head centre a little low in the window
-    c.save(); c.translate(X, 929); c.rectangle(WX, WY, WW, WH); c.clip()
-    rect(c, WX, WY, WW, WH, "2b3c58")
-    with KT.no_rec():
-        rig = CA.draw(c, "DAD", ox, oy, pose, k.t, .72)
-    wipe = math.sin(k.t * 4)
-    line(c, [(WX + 10, WY + WH), (WX + 10 + 60 * math.cos(1.2 + wipe), WY + WH - 40 * abs(math.sin(1.2 + wipe)))],
-         "1d1f26", 4)
-    c.restore()
-    k.rigs["DAD"] = {kk: v for kk, v in rig.items()}
-    k.rigs["DAD"]["head"] = (rig["head"][0] + X, rig["head"][1] + 929, rig["head"][2])
+    """Dad answers outside the open driver door."""
+    LC.tow_truck(k.c,420,929,flash=.65+.35*math.sin(12*k.t),hook=False,shade=0,door=.87)
+    sc = hb_(FN) / CA.height("BEN")
+    pose = A.merge(idle(k,-1,"sad"),motion_yaw=0.,face_yaw=-.45,elbow={"r":-1},reach={"r":(.14,-.765)})
+    rig = act(k,"DAD",402,FN,pose,sc)
+    KT.phone_held(k.c,rig,"r",CA.height("DAD",sc),glow=False)
 
 
 def truck_arrives(k):
@@ -627,9 +628,12 @@ def overlay(c, shot, u, t, camera):
     a = shot.action
     if shot.stage == BR and a not in DRY:
         thin = 1. if a not in ("after_rain", "build_it") else .3
+        LC.rain(c,t)
         KT.rain_screen(c, t, int(240 * thin), .34)
         if a in ("bus_wide", "land_bridge", "overload_shatter", "bus_rolls_back"):
             KT.lightning_flash(c, u, (.5,), .45)
+    if a in ("rosie_window_close","hook_clip","got_it","call_dad_insert"):
+        LC.rain(c,t)
     if a == "after_rain":
         g = cairo.LinearGradient(0, 0, 0, 600)
         g.add_color_stop_rgba(0, 1, .8, .55, .28); g.add_color_stop_rgba(1, 1, .8, .55, 0)

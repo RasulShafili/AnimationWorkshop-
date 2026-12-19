@@ -94,4 +94,6 @@
 - [Heavyhouse film](heavyhouse-project.md) — 100x Gravity House v2 (9:29 + Short) 2026-12-17, package YouTube_uzun_videolar/heavyhouse, awaiting review; next scripts underwater/learnall drafted
 - [Ninja valley film](ninjavalley-project.md) — Dragon Warrior v4 APPROVED by owner 2026-12-19 ("əladır"), package YouTube_uzun_videolar/ninjavalley + thumbnail.png (panda split face)
 - [Owner error list (ninjavalley)](owner-error-list-ninjavalley.md) — arms bend backward, white beard/dark hair, master = man with staff, more action, feet on trees, voice≠gender
-- [Copy-power film](copypower-project.md) — 2026-12-19 building on helpers (A+B→C→D QA chain, detached); check done flags after /clear
+- [Copy-power film](copypower-project.md) — FINISHED 2026-12-19 (9:26), owner: "video əladır"; 5 owner errors fixed (fix4), package YouTube_uzun_videolar/copypower
+- [RAM share with Chrome](ram-share-chrome.md) — jobs in systemd scope MemoryHigh 2.8G / Max 4G so owner's Chrome lessons keep ~3 GB and nothing gets OOM-killed
+- [Owner error list (copypower)](owner-error-list-copypower.md) — animal drawn twice (plate+layer), no bench under sitters, head inside truck, baked frozen rain
