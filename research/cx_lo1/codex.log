@@ -2923,3 +2923,522 @@ grep -n 'lid' ../ifn/motionqa.py|head -6" in /home/rasul/Desktop/Animations
 482:    T = dict(walk_ratio=.35, slide_lo=.6, slide_hi=1.6, rubber=.58, prop_px=.05, held=.12, float_=.045,
 500:    def valid(r):
 
+exec
+/bin/bash -lc 'cd longform25/loser; ulimit -v 2500000; PYTHONPATH=. python3 -B out/lo_qa/check.py qa lineup closeups strips wide gait' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/loser; sed -n '172,184p' ../ifn/motionqa.py; sed -n '213,251p' lo_cast.py; grep -n '"'^[[:space:]]*def'"\\|"'^class'"' lo_moves.py|tail -20; ls -lh out/lo_qa/qa.txt; grep -n '"'^## Build'"' NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+
+def lid(c, who, side, centre, eyes):
+    """v4 (ninjavalley E10): register an eyelid overlay — centre (user coords of c) vs the eye the face code drew
+    (ifnlib.LAST_EYES: (side, x, y, rx) device px). analyse() flags LID_OFFSET when the lid centre is more than
+    .25 eye radii from its eye. No-op unless recording."""
+    if _rec is not None:
+        lx, ly = c.user_to_device(*centre)
+        e = [q for q in eyes if q[0] == side]
+        if e:
+            _rec.setdefault("lids", []).append(dict(who=who, side=side, d=math.dist((lx, ly), e[0][1:3]) / e[0][3]))
+
+
+        MQ.lid(c, who, side, centre, I.LAST_EYES)
+
+
+# ---- eyes: lids, brows, blindfold, glasses (all from ifnlib.eye_geom)
+def lids(c, ch, p, who, kind):
+    """'focused' = level lids a third down + lowered brows; 'confident' = heavier lids. Clipped to each eye as drawn."""
+    openness = 1 - clamp(p.get("blink", 0.))
+    if openness < .15:
+        return
+    vis, eyes = I.eye_geom(p)
+    if vis <= .01:
+        return
+    lid = .42 if kind == "confident" else .33
+    c.save(); I.ell(c, 0, 0, .97, .97); c.clip()
+    if vis < 1:
+        c.push_group()
+    for side, ex, ey, rx, ry, tilt in eyes:
+        ryo = ry * openness
+        ly = ey - ryo + 2 * ryo * lid
+        c.save()
+        I.ell(c, ex, ey, rx * 1.05, ryo * 1.05, tilt); c.clip()
+        c.rectangle(ex - rx * 1.5, ey - ryo * 1.5, rx * 3, ly - (ey - ryo * 1.5)); c.clip()
+        I.glossy_ball(c, 0, 0, 1., ch.head)
+        c.restore()
+        c.save()
+        I.ell(c, ex, ey, rx * 1.02, ryo * 1.02, tilt); c.clip()
+        _stroke(c, [(ex - rx * 1.2, ly), (ex + rx * 1.2, ly)], C("fff9ff"), .05)
+        c.restore()
+        _lid_report(c, who, side, (ex, ey))
+        if kind == "focused":                                 # brows lowered onto the lids, inner ends down
+            c.save(); c.rectangle(ex - rx * 1.1, ey - ry - .17, rx * 2.2, .166); c.clip()
+            I.glossy_ball(c, 0, 0, 1., ch.head); c.restore()
+            by = ly - .085; o, i_ = ex + side * rx * .62, ex - side * rx * .55
+            c.new_path(); c.move_to(o, by - .012)
+            c.curve_to(o - side * rx * .4, by - .04, i_ + side * rx * .3, by - .01, i_, by + .03)
+            c.set_source_rgb(*C("fff9ff")); c.set_line_width(.04); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    if vis < 1:
+        c.pop_group_to_source(); c.paint_with_alpha(vis)
+    c.restore()
+136:def _still(who, x, y, h, p):
+141:def walk(t,x,y,h,d=1,who="BEN",speed=1.,emo="neutral"):
+160:def stance(d,a,b,**kw):
+164:def talk(t,x,y,h,d=1,who="BEN",emo="smile",energy=.5):
+170:def cry(t,x,y,h,d=1,who="BEN"):
+175:def phone(t,x,y,h,d=1,who="BEN",action="call"):
+181:def hug(t,x,y,h,d=1,who="BEN",other="ROSIE"):
+186:    def embrace(sign,H,target):
+193:def combat(t,x,y,h,d=1,who="BEN",kind="punch"):
+220:def panel(c,x,y,w,h,col,r=.008):
+223:def wrestle(t,x,y,h,d=1,who="BEN",other="LILY",win=False):
+253:    def furniture(c):
+260:    def table(c,rigs):
+268:def fall(t,x,y,h,d=1,who="BEN",reverse=False):
+287:    def shadow(c):
+292:def lockers(t,x,y,h,d=1,who="BEN",other="TANK"):
+299:    def wall(c):
+323:def lift(t,x,y,h,d=1,who="BEN",bus=False):
+330:    def vehicle(c):
+356:def cane_trip(t,x,y,h,d=1,who="PIM",other="BEN"):
+-rw-rw-r-- 1 rasul rasul 0 Dec 20 13:59 out/lo_qa/qa.txt
+17:## Build log
+21:## Build progress — Codex cast
+
+apply patch
+patch: completed
+/home/rasul/Desktop/Animations/longform25/loser/out/lo_qa/fall-source.txt
+diff --git a/longform25/loser/out/lo_qa/fall-source.txt b/longform25/loser/out/lo_qa/fall-source.txt
+deleted file mode 100644
+index 77ae89367ec4a0a5ca369a63c0ff6dc37c8fc255..0000000000000000000000000000000000000000
+--- a/longform25/loser/out/lo_qa/fall-source.txt
++++ /dev/null
+@@ -1,24 +0,0 @@
+-def fall(t,x,y,h,d=1,who="BEN",reverse=False):
+-    # Keep the heels planted. On recovery fold at hips and knees before standing.
+-    k=1-ease(seg(t,.04,1.13)) if reverse else ease(seg(t,.08,.83))
+-    b=CA.BODY[who]
+-    leg=b["leg_len_ratio"]
+-    radius=.15*b["head_scale"]
+-    down=ease(seg(k,0,.64)) if reverse else ease(k)
+-    reach=(leg-SOLE)*(.98*ease(seg(k,.52,1)) if reverse else .98*math.sin(k*math.pi/2))
+-    tilt=math.acos((radius-.058)/(1-leg-radius))
+-    lean=kf(k,[(0,0),(.32,.38),(.55,.08),(1,-tilt)]) if reverse else -tilt*k
+-    X=x-d*h*reach
+-    hip=lerp(-leg,-.063,down)
+-    p=dict(motion_yaw=d*1.16,face_yaw=d*.61,lean=d*(lean-.28*b["posture"]*math.sin(1.16)),
+-           root_y=hip+leg,emo="sad" if k>.78 else "shock",
+-           ankles={},foot_roll={},no_shadow=True)
+-    for lab,s in zip(labs(d),(-1,1)):
+-        p["ankles"][lab]=(d*(reach+s*.028),-SOLE-.015*k)
+-        p["foot_roll"][lab]=-d*k*1.36
+-        p[lab+"a"]=(d*(.34+s*.24+.53*math.sin(math.pi*k)),d*1.19)
+-    def shadow(c):
+-        I.ell(c,x-d*h*.43*k,y,.152*h+.393*h*k,.022*h)
+-        c.set_source_rgba(.15,.11,.12,.15);c.fill()
+-    return move([ch(who,X,y,p,h/CA.height(who))],under=[shadow])
+-
+
+ succeeded in 49829ms:
+0 []
+
+exec
+/bin/bash -lc 'cd longform25/loser; cat out/lo_qa/summary.txt; ls out/lo_qa |wc -l' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+2116 frames, 8372 rig samples, 10448 lids, 0 hits. Stride 1, 30 fps, no waivers.
+120
+
+codex
+The full run passed with 2,116 frames, 8,372 rig samples and 10,448 lid measurements. The wide bus proof confirmed the scale and hand contact. I’ll add door, mirror and wheel details for the wide shots and adjust the recovering foot on the heavier runners.
+exec
+/bin/bash -lc "cd longform25/loser; sed -n '105,135p;330,355p' lo_moves.py; grep 'K1\\|K2\\|K3' NOTES.md |head -4" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def run(t,x,y,h,d=1,who="BEN",speed=1.,emo="focused",sprint=False):
+    # Linear support phase, then heel recovery, knee drive and flight.
+    stride, duty, period = (1.27,.235,.46) if sprint else (1.04,.29,.56)
+    b=CA.BODY[who]
+    stride*=b["leg_len_ratio"]/.36
+    period*=1+.14*b["belly"]
+    cycle = t*speed/period
+    bx = x+d*h*stride*cycle
+    phase = (cycle+.37)%1
+    bounce = math.sin(math.tau*(phase-duty/2))**2
+    lean = .50 if sprint else .225
+    p = dict(motion_yaw=d*1.17,face_yaw=d*.71,lean=d*(lean-.28*b["posture"]),emo=emo,
+             root_y=.057-(.101+.024*b["belly"])*bounce,ankles={},face_roll=-d*lean*.72)
+    planted = {}
+    span = stride*duty/2
+    for lab,offset in zip(labs(d),(0,.5)):
+        u = (phase+offset)%1
+        if u<duty:
+            foot = (span-stride*u,-SOLE)
+            planted[lab] = (bx+d*h*foot[0],y-SOLE*h)
+        else:
+            foot = kf((u-duty)/(1-duty),[(0,(-span,-SOLE)),
+                (.21,(-.251,-.213)),(.39,(-.162,-.335 if sprint else -.29)),
+                (.63,(.052,-.286 if sprint else -.218)),(.82,(.236,-.179)),(1,(span,-SOLE))])
+        p["ankles"][lab] = mx(d,foot)
+        drive = math.cos(math.tau*(u-.39))
+        p[lab+"a"] = (d*((1.0 if sprint else .95)*drive+(.32 if sprint else -.11)),d*1.84)
+    p.update(travel=d*stride*cycle,stance=tuple(planted))
+    return move([ch(who,bx,y,p,h/CA.height(who))],planted={who:planted},air=() if planted else (who,))
+
+
+    def vehicle(c):
+        c.save();c.translate(x+d*.229*h,Y);c.scale(d*h,h)
+        L,R=(6.32,.214) if bus else (2.61,.177)
+        if bus:
+            panel(c,0,-1.45,L,1.45,"ffbc29",.075)
+            for j in range(12):
+                u=.07+.517*j
+                panel(c,u,-1.32,.462,.682,"243646")
+                panel(c,u+.022,-1.296,.415,.625,"a5d9ed")
+                panel(c,u+.017,-1.11,.423,.024,"425365")
+            for v in (-.57,-.385):panel(c,0,v,L,.048,"382d32")
+            panel(c,.08,-.292,.16,.109,"fff9cd")
+        else:
+            panel(c,.51,-.66,1.61,.58,"b9362c",.24)
+            for u in (.618,1.337):panel(c,u,-.614,.658,.36,"bde8ed",.105)
+            panel(c,0,-.346,L,.346,"ec5242",.103)
+            panel(c,.028,-.268,.249,.109,"fff2cb",.045)
+            panel(c,L-.176,-.25,.16,.118,"b71930")
+            for u in (1.08,1.88):panel(c,u,-.28,.147,.034,"72343a")
+        panel(c,0,-.061,L,.061,"393741")
+        for u in ((.78,L-.86) if bus else (.576,L-.498)):
+            for size,col in ((1,"25232b"),(.62,"acb2ba"),(.29,"494a55")):
+                I.ell(c,u,base-R,R*size,R*size);I.fill_line(c,C(col),.005)
+        c.restore()
+    return move([ch(who,x,y,p,h/CA.height(who))],under=[vehicle],grip={"under":(x+d*.29*h,Y+radius*h)})
+
+Codex: Local build-aware rig in lo_cast.py, world heights in metres at learnall scale. Separate K1–K3 proof renders in out/lo_qa. No story or shared engine edits.
+- [ ] K1 Build rig
+- [ ] K2 Cast and lineup
+- [ ] K3 Moves and QA
+
+apply patch
+patch: completed
+/home/rasul/Desktop/Animations/longform25/loser/lo_moves.py
+diff --git a/longform25/loser/lo_moves.py b/longform25/loser/lo_moves.py
+index 2f7aaa805a44033cc0c2bddb6556cbf5b31c582a..50a0e107818e8e596ca4eca547e528c0fc429857
+--- a/longform25/loser/lo_moves.py
++++ b/longform25/loser/lo_moves.py
+@@ -126,6 +126,10 @@
+             foot = kf((u-duty)/(1-duty),[(0,(-span,-SOLE)),
+                 (.21,(-.251,-.213)),(.39,(-.162,-.335 if sprint else -.29)),
+                 (.63,(.052,-.286 if sprint else -.218)),(.82,(.236,-.179)),(1,(span,-SOLE))])
++        if u>=duty:
++            recovery=(u-duty)/(1-duty)
++            p.setdefault("foot_roll",{})[lab]=d*kf(recovery,[(0,0),(.29,1.16),(.5,.73),(.8,-.13),(1,0)])
++            foot=(foot[0],-SOLE+(foot[1]+SOLE)*(b["leg_len_ratio"]/.36))
+         p["ankles"][lab] = mx(d,foot)
+         drive = math.cos(math.tau*(u-.39))
+         p[lab+"a"] = (d*((1.0 if sprint else .95)*drive+(.32 if sprint else -.11)),d*1.84)
+@@ -336,9 +340,23 @@
+                 u=.07+.517*j
+                 panel(c,u,-1.32,.462,.682,"243646")
+                 panel(c,u+.022,-1.296,.415,.625,"a5d9ed")
++                _stroke(c,[(u+.085,-.747),(u+.205,-1.2)],C("eefbff"),.065,.36)
+                 panel(c,u+.017,-1.11,.423,.024,"425365")
+             for v in (-.57,-.385):panel(c,0,v,L,.048,"382d32")
+             panel(c,.08,-.292,.16,.109,"fff9cd")
++            for j in range(2):
++                u=1.077+.264*j
++                panel(c,u,-1.338,.264,1.29,"2a3243")
++                panel(c,u+.026,-1.306,.212,.695,"7db1cc")
++                panel(c,u+.026,-.571,.212,.453,"648aa3")
++            for j in range(8):
++                panel(c,.18+.85*j,-1.418,.098,.051,"ff7735",.023)
++            for j in range(6):
++                panel(c,5.91,-.315+j*.035,.281,.016,"704339")
++            panel(c,L-.092,-.566,.079,.19,"cf392e")
++            _stroke(c,[(.092,-1.254),(.015,-1.254),(-.056,-1.15)],C("25232b"),.026)
++            panel(c,-.093,-1.158,.079,.187,"383645",.024)
++            panel(c,-.08,-1.143,.048,.152,"a6c1ce",.016)
+         else:
+             panel(c,.51,-.66,1.61,.58,"b9362c",.24)
+             for u in (.618,1.337):panel(c,u,-.614,.658,.36,"bde8ed",.105)
+@@ -346,10 +364,20 @@
+             panel(c,.028,-.268,.249,.109,"fff2cb",.045)
+             panel(c,L-.176,-.25,.16,.118,"b71930")
+             for u in (1.08,1.88):panel(c,u,-.28,.147,.034,"72343a")
++            for u in (.618,1.337):
++                _stroke(c,[(u+.16,-.383),(u+.274,-.579)],C("ffffff"),.056,.57)
++            for u in (.797,1.308,1.897):
++                _stroke(c,[(u,-.34),(u,-.085)],C("9c322f"),.008)
++            panel(c,.547,-.416,.167,.096,"982f32",.04)
++            panel(c,.56,-.412,.146,.069,"ff6655",.03)
+         panel(c,0,-.061,L,.061,"393741")
+         for u in ((.78,L-.86) if bus else (.576,L-.498)):
+             for size,col in ((1,"25232b"),(.62,"acb2ba"),(.29,"494a55")):
+                 I.ell(c,u,base-R,R*size,R*size);I.fill_line(c,C(col),.005)
++            for j in range(6):
++                a=j*math.pi/3
++                I.ell(c,u+.446*R*math.cos(a),base-R+.446*R*math.sin(a),.015,.015)
++                I.fill_line(c,C("515263"),.003)
+         c.restore()
+     return move([ch(who,x,y,p,h/CA.height(who))],under=[vehicle],grip={"under":(x+d*.29*h,Y+radius*h)})
+ 
+diff --git a/longform25/loser/out/lo_qa/fall-source.txt b/longform25/loser/out/lo_qa/fall-source.txt
+deleted file mode 100644
+index 77ae89367ec4a0a5ca369a63c0ff6dc37c8fc255..0000000000000000000000000000000000000000
+--- a/longform25/loser/out/lo_qa/fall-source.txt
++++ /dev/null
+@@ -1,24 +0,0 @@
+-def fall(t,x,y,h,d=1,who="BEN",reverse=False):
+-    # Keep the heels planted. On recovery fold at hips and knees before standing.
+-    k=1-ease(seg(t,.04,1.13)) if reverse else ease(seg(t,.08,.83))
+-    b=CA.BODY[who]
+-    leg=b["leg_len_ratio"]
+-    radius=.15*b["head_scale"]
+-    down=ease(seg(k,0,.64)) if reverse else ease(k)
+-    reach=(leg-SOLE)*(.98*ease(seg(k,.52,1)) if reverse else .98*math.sin(k*math.pi/2))
+-    tilt=math.acos((radius-.058)/(1-leg-radius))
+-    lean=kf(k,[(0,0),(.32,.38),(.55,.08),(1,-tilt)]) if reverse else -tilt*k
+-    X=x-d*h*reach
+-    hip=lerp(-leg,-.063,down)
+-    p=dict(motion_yaw=d*1.16,face_yaw=d*.61,lean=d*(lean-.28*b["posture"]*math.sin(1.16)),
+-           root_y=hip+leg,emo="sad" if k>.78 else "shock",
+-           ankles={},foot_roll={},no_shadow=True)
+-    for lab,s in zip(labs(d),(-1,1)):
+-        p["ankles"][lab]=(d*(reach+s*.028),-SOLE-.015*k)
+-        p["foot_roll"][lab]=-d*k*1.36
+-        p[lab+"a"]=(d*(.34+s*.24+.53*math.sin(math.pi*k)),d*1.19)
+-    def shadow(c):
+-        I.ell(c,x-d*h*.43*k,y,.152*h+.393*h*k,.022*h)
+-        c.set_source_rgba(.15,.11,.12,.15);c.fill()
+-    return move([ch(who,X,y,p,h/CA.height(who))],under=[shadow])
+-
+
+exec
+/bin/bash -lc 'cd longform25/loser; ulimit -v 2500000; PYTHONPATH=. python3 -B out/lo_qa/check.py qa strips wide gait' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/loser; sed -n '136,145p;300,328p' lo_moves.py; cat out/lo_qa/summary.txt; ls -l lo_*.py|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    p.update(travel=d*stride*cycle,stance=tuple(planted))
+    return move([ch(who,bx,y,p,h/CA.height(who))],planted={who:planted},air=() if planted else (who,))
+
+
+def _still(who, x, y, h, p):
+    return move([ch(who, x, y, p, h / CA.height(who))],
+                planted={who: {k: (x + a[0] * h, y + a[1] * h) for k, a in (p.get("ankles") or I._rest_ankles(p.get("motion_yaw", 0.))).items()}}
+                if p.get("motion_yaw") is not None else {})
+
+def walk(t,x,y,h,d=1,who="BEN",speed=1.,emo="neutral"):
+    p=stance(d,(.173,-.611+.183*slump),(.236,-.534+.146*slump),
+             root_y=.134*slump,emo="shock" if slump<.3 else "sad",lean=-d*.067*hit)
+    p["ankles"]={n:mx(d,(.08*s+.136*slump,-SOLE-.061*math.sin(math.pi*hit))) for n,s in zip(labs(d),(-1,1))}
+    def wall(c):
+        c.save();c.translate(x,y);c.scale(d*h,h)
+        for i in range(4):
+            u=-1.74+.305*i
+            panel(c,u,-1.23,.304,1.23,"48778c")
+            panel(c,u+.017,-1.2,.27,1.172,"6eabb7")
+            for j in range(4):panel(c,u+.064,-1.12+.036*j,.17,.013,"34596b")
+            panel(c,u+.036,-.638,.034,.126,"c3d4de")
+        c.restore()
+    cast=[ch(who,X,y,p,h/CA.height(who))]
+    if other:
+        scale=h/CA.height(who)
+        H=scale*CA.height(other)
+        u=ease(seg(t,.42,.88))
+        px=x+d*h*.431
+        travel=.29*hit*h/H
+        dist=d*(px-X)/H-travel-.055
+        q=stance(-d,lerp((dist,-.548*h/H),(.25,-.6),u),lerp((dist,-.433*h/H),(.245,-.456),u),
+                  root_x=-d*travel,lean=-d*.23*hit*(1-u),root_y=.041,emo="focused",face_yaw=-d*.67)
+        far,near=labs(-d)
+        q["ankles"]={far:mx(-d,(.059,-SOLE)),near:mx(-d,(.173+.201*hit,-SOLE-.069*math.sin(math.pi*hit)))}
+        cast.append(ch(other,px,y,q,scale))
+    return move(cast,under=[wall],air=(who,) if 0<hit<1 else ())
+
+def lift(t,x,y,h,d=1,who="BEN",bus=False):
+    k=ease(seg(t,.21,1.29))
+2116 frames, 8372 rig samples, 10448 lids, 0 hits. Stride 1, 30 fps, no waivers.
+-rw-rw-r-- 1 rasul rasul 32363 Dec 20 14:00 lo_cast.py
+-rw-rw-r-- 1 rasul rasul 16963 Dec 20 14:01 lo_moves.py
+
+ succeeded in 42035ms:
+0 []
+
+apply patch
+patch: completed
+/home/rasul/Desktop/Animations/longform25/loser/lo_moves.py
+diff --git a/longform25/loser/lo_moves.py b/longform25/loser/lo_moves.py
+index 2f7aaa805a44033cc0c2bddb6556cbf5b31c582a..56377ae9d7c40e79f88f368e323bc4b308864e8c
+--- a/longform25/loser/lo_moves.py
++++ b/longform25/loser/lo_moves.py
+@@ -126,6 +126,10 @@
+             foot = kf((u-duty)/(1-duty),[(0,(-span,-SOLE)),
+                 (.21,(-.251,-.213)),(.39,(-.162,-.335 if sprint else -.29)),
+                 (.63,(.052,-.286 if sprint else -.218)),(.82,(.236,-.179)),(1,(span,-SOLE))])
++        if u>=duty:
++            recovery=(u-duty)/(1-duty)
++            p.setdefault("foot_roll",{})[lab]=d*kf(recovery,[(0,0),(.29,1.16),(.5,.73),(.8,-.13),(1,0)])
++            foot=(foot[0],-SOLE+(foot[1]+SOLE)*(b["leg_len_ratio"]/.36))
+         p["ankles"][lab] = mx(d,foot)
+         drive = math.cos(math.tau*(u-.39))
+         p[lab+"a"] = (d*((1.0 if sprint else .95)*drive+(.32 if sprint else -.11)),d*1.84)
+@@ -134,9 +138,11 @@
+ 
+ 
+ def _still(who, x, y, h, p):
+-    return move([ch(who, x, y, p, h / CA.height(who))],
+-                planted={who: {k: (x + a[0] * h, y + a[1] * h) for k, a in (p.get("ankles") or I._rest_ankles(p.get("motion_yaw", 0.))).items()}}
+-                if p.get("motion_yaw") is not None else {})
++    yaw=p.get("motion_yaw",0.)
++    spread=.277*CA.BODY[who]["hip_w"]*math.cos(yaw)+.042*abs(math.sin(yaw))
++    feet=p.get("ankles",{"l":(-spread,-SOLE),"r":(spread,-SOLE)})
++    planted={k:(x+dx*h,y+dy*h) for k,(dx,dy) in feet.items() if abs(dy+SOLE)<1e-7}
++    return move([ch(who,x,y,p,h/CA.height(who))],planted={who:planted})
+ 
+ def walk(t,x,y,h,d=1,who="BEN",speed=1.,emo="neutral"):
+     b=CA.BODY[who]
+@@ -336,9 +342,23 @@
+                 u=.07+.517*j
+                 panel(c,u,-1.32,.462,.682,"243646")
+                 panel(c,u+.022,-1.296,.415,.625,"a5d9ed")
++                _stroke(c,[(u+.085,-.747),(u+.205,-1.2)],C("eefbff"),.065,.36)
+                 panel(c,u+.017,-1.11,.423,.024,"425365")
+             for v in (-.57,-.385):panel(c,0,v,L,.048,"382d32")
+             panel(c,.08,-.292,.16,.109,"fff9cd")
++            for j in range(2):
++                u=1.077+.264*j
++                panel(c,u,-1.338,.264,1.29,"2a3243")
++                panel(c,u+.026,-1.306,.212,.695,"7db1cc")
++                panel(c,u+.026,-.571,.212,.453,"648aa3")
++            for j in range(8):
++                panel(c,.18+.85*j,-1.418,.098,.051,"ff7735",.023)
++            for j in range(6):
++                panel(c,5.91,-.315+j*.035,.281,.016,"704339")
++            panel(c,L-.092,-.566,.079,.19,"cf392e")
++            _stroke(c,[(.092,-1.254),(.015,-1.254),(-.056,-1.15)],C("25232b"),.026)
++            panel(c,-.093,-1.158,.079,.187,"383645",.024)
++            panel(c,-.08,-1.143,.048,.152,"a6c1ce",.016)
+         else:
+             panel(c,.51,-.66,1.61,.58,"b9362c",.24)
+             for u in (.618,1.337):panel(c,u,-.614,.658,.36,"bde8ed",.105)
+@@ -346,10 +366,20 @@
+             panel(c,.028,-.268,.249,.109,"fff2cb",.045)
+             panel(c,L-.176,-.25,.16,.118,"b71930")
+             for u in (1.08,1.88):panel(c,u,-.28,.147,.034,"72343a")
++            for u in (.618,1.337):
++                _stroke(c,[(u+.16,-.383),(u+.274,-.579)],C("ffffff"),.056,.57)
++            for u in (.797,1.308,1.897):
++                _stroke(c,[(u,-.34),(u,-.085)],C("9c322f"),.008)
++            panel(c,.547,-.416,.167,.096,"982f32",.04)
++            panel(c,.56,-.412,.146,.069,"ff6655",.03)
+         panel(c,0,-.061,L,.061,"393741")
+         for u in ((.78,L-.86) if bus else (.576,L-.498)):
+             for size,col in ((1,"25232b"),(.62,"acb2ba"),(.29,"494a55")):
+                 I.ell(c,u,base-R,R*size,R*size);I.fill_line(c,C(col),.005)
++            for j in range(6):
++                a=j*math.pi/3
++                I.ell(c,u+.446*R*math.cos(a),base-R+.446*R*math.sin(a),.015,.015)
++                I.fill_line(c,C("515263"),.003)
+         c.restore()
+     return move([ch(who,x,y,p,h/CA.height(who))],under=[vehicle],grip={"under":(x+d*.29*h,Y+radius*h)})
+ 
+diff --git a/longform25/loser/out/lo_qa/fall-source.txt b/longform25/loser/out/lo_qa/fall-source.txt
+deleted file mode 100644
+index 77ae89367ec4a0a5ca369a63c0ff6dc37c8fc255..0000000000000000000000000000000000000000
+--- a/longform25/loser/out/lo_qa/fall-source.txt
++++ /dev/null
+@@ -1,24 +0,0 @@
+-def fall(t,x,y,h,d=1,who="BEN",reverse=False):
+-    # Keep the heels planted. On recovery fold at hips and knees before standing.
+-    k=1-ease(seg(t,.04,1.13)) if reverse else ease(seg(t,.08,.83))
+-    b=CA.BODY[who]
+-    leg=b["leg_len_ratio"]
+-    radius=.15*b["head_scale"]
+-    down=ease(seg(k,0,.64)) if reverse else ease(k)
+-    reach=(leg-SOLE)*(.98*ease(seg(k,.52,1)) if reverse else .98*math.sin(k*math.pi/2))
+-    tilt=math.acos((radius-.058)/(1-leg-radius))
+-    lean=kf(k,[(0,0),(.32,.38),(.55,.08),(1,-tilt)]) if reverse else -tilt*k
+-    X=x-d*h*reach
+-    hip=lerp(-leg,-.063,down)
+-    p=dict(motion_yaw=d*1.16,face_yaw=d*.61,lean=d*(lean-.28*b["posture"]*math.sin(1.16)),
+-           root_y=hip+leg,emo="sad" if k>.78 else "shock",
+-           ankles={},foot_roll={},no_shadow=True)
+-    for lab,s in zip(labs(d),(-1,1)):
+-        p["ankles"][lab]=(d*(reach+s*.028),-SOLE-.015*k)
+-        p["foot_roll"][lab]=-d*k*1.36
+-        p[lab+"a"]=(d*(.34+s*.24+.53*math.sin(math.pi*k)),d*1.19)
+-    def shadow(c):
+-        I.ell(c,x-d*h*.43*k,y,.152*h+.393*h*k,.022*h)
+-        c.set_source_rgba(.15,.11,.12,.15);c.fill()
+-    return move([ch(who,X,y,p,h/CA.height(who))],under=[shadow])
+-
+
+exec
+/bin/bash -lc "cd longform25/loser; sed -i '/    err=0"'$/a'"\\    for actor,feet in m[\"planted\"].items():\\n        for side,point in feet.items():\\n            assert math.dist(point,rigs[actor][\"ankles\"][side])<1e-6*h' out/lo_qa/check.py
+grep -n 'planted' out/lo_qa/check.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+15:    for actor,feet in m["planted"].items():
+
+exec
+/bin/bash -lc 'cd longform25/loser; ulimit -v 2500000; PYTHONPATH=. python3 -B out/lo_qa/check.py qa' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/loser; sed -i 's/for u in (1.08,1.88)/for u in (1.08,1.674)/' lo_moves.py
+sed -i '/"'^Codex: Local build-aware/a Codex: Use lo_cast.draw(c, who, x, floor, pose, t, scale). BUILD presets take metre heights and normalized widths. BODY holds individual variants. Pass build= with a preset name or dict. PIM, COACH and ANCHOR_M map to Granny Pim, Coach Ray and NEWS. Rosie has an orange calculator watch. Set pose watch to a display string or False for separate art.'"\\nCodex: lo_moves.MOVES[name](t,x,y,h,d) takes seconds, floor, main actor height and ±1 facing. Call lo_moves.play(c,m,rigs,t). For arm_wrestle_win and arm_wrestle_lose, x is table centre, h is Ben height. Ben sits on the stool and Lily stands on a riser. For cane_trip use Pim height. Lockers includes Tank by default. Lifts include the vehicle and hold at the front chassis after 1.29 seconds.\\nCodex: out/lo_qa/line0–5 are the full-scale lineup pages. views_NAME shows five facings and face_NAME shows expressions. Move strips show both directions. Also see walk_NAME, run_NAME and lift_bus_wide / lift_car_wide. first.png is the retained preliminary sketch.\\nCodex: Reviewed the move strips against the owner checklist. Fixed trouser overlap on sneakers, low hands, phone elbow, locker contact and get-up. QA covers these standalone clips, with watch values, final sets, staging, camera and shot timing left to the film lead.' NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+ succeeded in 36237ms:
+0 []
+
+exec
+/bin/bash -lc 'cd longform25/loser; ulimit -v 2500000; PYTHONPATH=. python3 -B out/lo_qa/check.py wide strips 2>&1 | tail -20' in /home/rasul/Desktop/Animations
+ succeeded in 2521ms:
+exec
+/bin/bash -lc "cd longform25/loser; sed -i '/"'^Codex: Reviewed the move strips/a Codex: Serial Motion QA via out/lo_qa/check.py qa, 30 fps stride 1. 2116 frames, 8372 rig samples, 10448 lid measurements, zero hits, no waivers. Checked planted ankle coordinates, elbow pads, shared clasp and vehicle grip within 1e-6 h. The final car door handle shift affects prop ink only.'"' NOTES.md
+sed -i '/"'^- '"\\[ \\] K[123] /s/\\[ \\]/[x]/' NOTES.md
+cat out/lo_qa/summary.txt; grep '"'^- '"\\[x\\] K' NOTES.md; find out/lo_qa -name '*.png'|wc -l" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+2116 frames, 8372 rig samples, 10448 lids, 0 hits. Stride 1, 30 fps, no waivers.
+- [x] K1 Build rig
+- [x] K2 Cast and lineup
+- [x] K3 Moves and QA
+117
+
+codex
+Completed K1–K3 in `longform25/loser`.
+
+**Builds** — All 11 requested presets, with individual body proportions and five facings.
+
+**Cast** — Ben, Rosie, Omar, Maya, Mom, Dad, Lily, Tank, Sticks, Kip, Kap, Granny Pim, Coach Ray, Krusher, anchor, referee and six crowd extras.
+
+**Moves** — All 20 clips, including both arm-wrestling outcomes, falls, recovery, locker shove, vehicle lifts, combat moves, cane trip, walk, run, talk, cry, hug and phone.
+
+**QA passed** — 2,116 frames, 8,372 rig samples and 10,448 lid measurements. Zero Motion QA hits, including `ELBOW_BACKWARD`, `LID_OFFSET` and `HANDS_LOW`. No waivers.
+
+I reviewed the move strips and corrected several visual issues, including phone positioning, sneaker overlap and locker contact.
+
+**Files**
+- [lo_cast.py](longform25/loser/lo_cast.py)
+- [lo_moves.py](longform25/loser/lo_moves.py)
+- [NOTES.md](longform25/loser/NOTES.md)
+- [QA sheets and test runner](longform25/loser/out/lo_qa/) — 117 PNGs
+
+Ran the serial QA and rendering commands with `ulimit -v 2500000`, using `check.py qa lineup closeups strips wide gait`.
+
+**Remaining limitation** — QA covers standalone rigs and clips. Final shot composition, camera movement and set integration still require film-level review. Story sections and `lines.py` remain untouched.
+tokens used
+148.117
+Completed K1–K3 in `longform25/loser`.
+
+**Builds** — All 11 requested presets, with individual body proportions and five facings.
+
+**Cast** — Ben, Rosie, Omar, Maya, Mom, Dad, Lily, Tank, Sticks, Kip, Kap, Granny Pim, Coach Ray, Krusher, anchor, referee and six crowd extras.
+
+**Moves** — All 20 clips, including both arm-wrestling outcomes, falls, recovery, locker shove, vehicle lifts, combat moves, cane trip, walk, run, talk, cry, hug and phone.
+
+**QA passed** — 2,116 frames, 8,372 rig samples and 10,448 lid measurements. Zero Motion QA hits, including `ELBOW_BACKWARD`, `LID_OFFSET` and `HANDS_LOW`. No waivers.
+
+I reviewed the move strips and corrected several visual issues, including phone positioning, sneaker overlap and locker contact.
+
+**Files**
+- [lo_cast.py](longform25/loser/lo_cast.py)
+- [lo_moves.py](longform25/loser/lo_moves.py)
+- [NOTES.md](longform25/loser/NOTES.md)
+- [QA sheets and test runner](longform25/loser/out/lo_qa/) — 117 PNGs
+
+Ran the serial QA and rendering commands with `ulimit -v 2500000`, using `check.py qa lineup closeups strips wide gait`.
+
+**Remaining limitation** — QA covers standalone rigs and clips. Final shot composition, camera movement and set integration still require film-level review. Story sections and `lines.py` remain untouched.

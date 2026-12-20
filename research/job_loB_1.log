@@ -1,0 +1,50 @@
+Bütün 22 effekt və rekvizit hazırdır: `loser/lo_fx.py`-da 91 funksiya var. Hər effekt kadr-kadr öz `age`/`t` dəyərindən çəkilir, heç nə baked deyil. Ölçülər realdır: `m` = metrə düşən piksel (`lo_cast.PPM`). 22 test zolağı `loser/out/fx/*.png`-dədir (hamısı ≤ 1600 px), hər birinə tam ölçüdə baxdım və tapılan səhvləri düzəltdim. NOTES-də `## Build progress — loB` bölməsində B0–B6 işarələnib, qərarlar "## Build log"-da `loB:` prefiksi ilə yazılıb.
+
+QA zamanı düzəltdiklərim:
+- **Saat:** rəqəmlər çox nazik və uzun idi; ekran sabit 10 xanaya keçdi.
+- **Saat insert-i:** biləyin yuvarlaq ucu manşetin altından çıxırdı.
+- **Tort:** başda sombrero kimi görünürdü, indi qaşdan yuxarıda oturur.
+- **Kabellər:** arxa kabel kubun üzündən keçirdi.
+- **Zərbə:** sürət xətləri Benin üzünü örtürdü.
+- **Maşın:** təkər yuvasından fon görünürdü, `swing` olanda təkər yerə girirdi.
+- **Yol dalğası:** ayağın vurulduğu nöqtədə kəskin bucaq yaranırdı.
+- **Palıd:** gövdə çox nazik idi.
+- **Baxış sayğacı:** vergüllər çox enli idi.
+
+## Funksiyalar və parametrlər
+**Saat:** `fmt(n)` ("x10" … "x10,000,000", sıfırlananda "x1"), `lcd(c,x,y,w,h,frm,to,k,lit)`, `watch_face(c,cx,cy,w,frm,to,k,lit,ang)`, `wrist_watch(...,strap_len)`, `watch_insert(c,W,H,age,frm,to,t,bg='arena'|'kitchen'|'park'|'sunset')`, `watch_roll_k(age)`, `wrist_watch_small`
+**Thump:** `thump(c,x,y,h,age)`, `thump_rattle(age,prop_xy,src_xy,seed,amp,hop)` → (dx,dy,rot), `thump_cam(age)`, `rattle`, `mug(c,x,base_y,m,off,slosh)`, `cup_slosh`
+**Diş pastası:** `toothpaste_tube(c,x,y,m,ang,squeeze,d)` → ağız nöqtəsi, `paste_jet(c,p0,p1,age,m)`, `paste_arc(c,p0,p1,apex,age,m)`, `wall_hole`, `wall_exit`, `pool_splash(c,x,y,m,age)`
+**Soyuducu:** `fridge(c,x,floor,m,door='closed'|'gone')`, `fridge_door(c,hx,hy,m,turn,face='out'|'in',d,swing)` → ən aşağı y, `hinge_snap`
+**Yumurta:** `egg`, `egg_burst(c,x,y,m,age,ceil_y)`, `ceiling_egg(c,x,ceil_y,m,age,floor_y)`, `egg_glasses(c,hx,hy,R,yaw,egg_k,age,on='up'|'eyes')`
+**Əyilmiş əşyalar:** `door_handle(bend)`, `spoon(fold)`, `bent_rail`
+**Şüşə quş:** `glass_bird(c,x,y,m,state='intact'|'cracked'|'glued',crack,t)`, `crack_flash`
+**Frizbi:** `frisbee`, `frisbee_up(c,x0,y0,m,age,top)`, `frisbee_down(c,x,y_end,m,age,dur,top)` (enəndə istilik parıltısı)
+**Asqırıq və palıd:** `oak(c,x,ground,m,t,gust=(age,origin_x,d))`, `leaf_burst`, `leaf`, `sneeze_gust(c,x,y,m,age,d)`
+**Daş:** `skip_stone(c,p0,horizon_pt,m,age)`, `stone_tap(c,hx,hy,R,age,d,ground,m)`, `stone`
+**Toxuma:** `steel_knitting(c,hl,hr,m,t,rows)` → çarpazlaşma nöqtəsi, `steel_bar`, `yarn_ball`
+**Köpüklər:** `soap_bubble(c,x,y,r,t,warm,squash)`, `bubble_pop`, `bubble_field(c,src,m,t,rate,warm)`, `bubble_wand`, `fingertip_bubble(c,hx,hy,hr,r,t,age)`
+**Lələk və çadır:** `feather`, `palm_feather(c,hx,hy,hr,m,t,tremble)`, `steel_tent(c,x,ground,m,part='back'|'front'|'all')` → `mat_y`, `ibeam`
+**Binqo:** `bingo_card(c,x,y,m,seed,marked)`, `dabber`
+**Yol dalğası:** `ripple_dy`, `ripple_strip(c,src_surface,sx,sy,sw,sh,dx,dy,age,x0,m)`, `ripple_hop(x,age,x0,m)` → (dy,rot), `ripple_dust`, `stamp_ring`
+**Toy tortu:** `wedding_cake(c,x,base_y,m,rot,squash)`, `cake_path(age,p0,p1,apex_m,m)`, `cake_on_head(c,hx,hy,R,m,age,ground)`
+**Arena:** `cube_tops`, `scoreboard(c,cx,cy,m,t,rot,lit,flicker)`, `cables(c,anchors,roof_y,m,snap=[ages])`, `fall_streaks`, `slowmo_debris`, `dust_burst`, `floor_crack`, `crowd_flashes(c,x0,y0,x1,y1,t,rate)`
+**Xəbər:** `lower_third(c,x,y,w,age)`, `watching_counter(c,x,y,s,value,frm,k)`, `tv_promo(c,x,y,w,h,t,faces=cb)`
+**Krusher:** `krusher_car(c,gx,gy,m,d,swing,ground)` → {bottom, roof}, `punch_impact(...,layer='behind'|'front')`, `hair_wisps(c,hx,hy,R,age,d)`
+
+## Shot quranlar üçün vacib qaydalar
+- **"+empty" plate-lər (loA ilə razılaşdırmaq lazımdır):** soyuducu, palıd, toy tortu, polad çadır, kub və kabellər, Krusherin maşını plate-də çəkilməməlidir, çünki onları `lo_fx` çəkir. Küçə dalğasında yolun zolağını `ripple_strip` plate-dən kəsib özü çəkir; üstündəki rekvizitlər shot qatında olmalıdır.
+- **Çəkiliş sırası:**
+  - Əvvəl `cables`, sonra `scoreboard`.
+  - Zərbə: `behind` qatı Bendən əvvəl, `front` qatı Bendən sonra.
+  - Maşın Krusherdən əvvəl çəkilir (onun arxasında asılı qalır).
+  - Çadır: əvvəl `back`, sonra oturan personaj, sonra `front`.
+- **Atanın eynəyi:** `lo_cast` Ataya başa qaldırılmış eynək artıq çəkir. Ona görə `egg_glasses` default olaraq yumurtanı o eynəyin üstünə qoyur, ikinci eynək yaranmır. `on='eyes'` rejimi yalnız `lo_cast`-a o eynəyi söndürən bayraq əlavə olunsa işləyər.
+- **Əl hündürlüyü limitləri:**
+  - Soyuducu qapısını tutan əl yerdən ən azı 1.0 m yuxarıda olmalıdır, yoxsa qapı döşəməyə girir.
+  - Maşında əl 1.78 m-də olanda təkərlərlə yer arasında təxminən 0.2 m qalır; `|swing| ≤ .05` saxlayın.
+  - Toxuyanda əllər təxminən 0.4 m aralı olmalıdır; əllər aşağı olanda barların ucları yerə dəyir.
+
+Test zolaqlarında oturuş pozaları (`sit=True`) və əlin qaldırılması işləmədi; Pim və Ben ayaqda qaldılar. Bu `lo_cast`-ın poza adları ilə bağlıdır, mən o fayla toxunmadım. Shot-larda Codex-in `lo_moves`-u istifadə olunmalıdır.
+
+`sync_github.sh` işlətmədim və heç nə push etmədim, çünki digər köməkçilər eyni vaxtda işləyir; sinxronu lead edə bilər. Fon prosesi açıq qalmayıb.

@@ -1,50 +1,104 @@
-"""Line-locked picture beats. beat = (stage, (cam_x, cam_y, zoom), size, action, dialogue).
-register(r): r.cut(line_id, [beats...], cues=[(phrase, fallback_fraction), ...]) — cues pick the cut words.
-play(): one painter per stage draws its people by time; walking must travel (walk_dx), never walk in place."""
-import ifnlib as I
-import sets_kit as K
-from filmkit.core import FPS, speaking  # noqa: F401  (speaking(shot, t) → mouth 0..1)
+"""Line-locked picture beats for "What If You Got 10x Stronger Every Time You Lost?" (filmkit shots module, loC1).
+Beat = (stage, camera (x, y, zoom), size, action, dialogue); zoom .8 = the whole 2400×1350 plate.
+Painters are keyed by ACTION in shots_c01 … shots_c08 (each has CUTS + ACT dicts; C1 owns c01–c04, C2 owns c05–c08).
+Each module may add AIR (airborne actions for motion QA), WAIVE, INSERTS (full-frame, no grade/near), NO_NEAR,
+`overlay(c, shot, u, t, camera)` and `move(cam, shot, u)`, and fill lo_action.HITS / SLOWMO / THUMPS for its actions.
+play() wraps every painter: night/dusk grade on what the painter draws (not on k.post FX), the plate's near layer over
+the cast, then k.post FX (thump rings, glows) on top. Lines without beats yet render a placeholder."""
+import importlib
 
-import cast as CA
+from filmkit.core import FPS  # noqa: F401
+import lo_kit as KT
+from lo_sets import label, box, grad as gradient
 
-F = K.FLOOR
-
-
-def beat(stage, x, y, z, act, size="full", dlg=False):
-    return stage, (x, y, z), size, act, dlg
+ACT = {}
+MODS = []
+AIR = set()
+WAIVE = {}
+INSERTS = set()
+for _name in ("shots_c01", "shots_c02", "shots_c03", "shots_c04", "shots_c05", "shots_c06", "shots_c07", "shots_c08"):
+    try:
+        _m = importlib.import_module(_name)
+    except ModuleNotFoundError as e:
+        if e.name != _name:
+            raise
+        continue
+    MODS.append(_m)
+    ACT.update(_m.ACT)
+    AIR |= set(getattr(_m, "AIR", ()))
+    INSERTS |= set(getattr(_m, "INSERTS", ()))
+    KT.NO_NEAR |= set(getattr(_m, "NO_NEAR", ()))
+    for _k, _v in getattr(_m, "WAIVE", {}).items():
+        WAIVE.setdefault(_k, set()).update(_v)
 
 
 def register(r):
-    r.cut("c01_n1", [beat("room", 1200, 675, 1.0, "hero_wakes", "wide")])
-    r.cut("c01_h1", [beat("room", 1150, 760, 1.6, "hero_calls", "medium", True)])
+    authored = {}
+    for m in MODS:
+        for lid, beats, cues, *ms in m.CUTS:
+            authored[lid] = (beats, cues, ms[0] if ms else 1.2)
+    for lid in r.line_order:                      # lines without beats yet → placeholder
+        if lid in authored:
+            beats, cues, mins = authored[lid]
+            r.cut(lid, beats, cues=cues, min_seconds=mins)
+        else:
+            r.cut(lid, [KT.B("kitchen", 1200, 675, .8, "todo_" + lid, "wide")])
 
 
-def walk_dx(t, u, h, speed=.9, d=1, run=False):
-    """Foot-locked distance walked since the shot started (signed by facing)."""
-    g = I.run if run else I.walk
-    return h * (g(t, speed, facing=d)["travel"] - g(t - u, speed, facing=d)["travel"])
+def placeholder(k):
+    c, sh = k.c, k.shot
+    gradient(c, 0, 0, 2400, 1350, "cfd6e0", "aab5c4")
+    box(c, 300, 380, 1800, 560, "f4f6f9", 30)
+    label(c, f"PLACEHOLDER  {sh.id}  ·  {sh.stage}", 1200, 450, 44, "c63c3c")
+    label(c, "“" + sh.line["text"][:80] + "”", 1200, 700, 32, "5a6070")
 
 
-def mouth(shot, t, who):
-    return speaking(shot, t) if shot.dialogue and shot.line["who"] == who else 0
+_LAST = {"stage": None}
 
 
-def room(c, shot, u, t, rigs):
-    rigs["HERO"] = CA.draw(c, "HERO", 1100, F, {"mouth": mouth(shot, t, "HERO")}, t)
-    rigs["FRIEND"] = CA.draw(c, "FRIEND", 1500, F, {"face": -.6}, t)
-
-
-LOC = {"room": room}
+def _free_caches(key):
+    """7 GB machine: drop plate caches when the shot changes (plates are ~13 MB each, layers ~50 MB)."""
+    if _LAST["stage"] == key:
+        return
+    _LAST["stage"] = key
+    import gc
+    import filmkit.core as CORE
+    import lo_sets as LS
+    for f in (CORE.background, KT.near_surface, KT.plate_surface, KT.layer_surface, LS._bake, LS._layers):
+        f.cache_clear()
+    gc.collect()
 
 
 def play(c, shot, u, t, rigs):
-    LOC[shot.stage](c, shot, u, t, rigs)
+    _free_caches((shot.stage, shot.id))
+    k = KT.Ctx(c, shot, u, t, rigs)
+    fn = ACT.get(shot.action)
+    if fn is None:
+        placeholder(k)
+        return
+    g = None if shot.action in INSERTS else KT.begin_grade(k)
+    if shot.action not in INSERTS:
+        KT.near(k)
+    fn(k)
+    KT.end_grade(k, g)
+    k.fg()
+    for f in k.post:
+        f()
 
 
 def overlay(c, shot, u, t, camera):
-    """Screen-space extras after the camera (screens, flashbacks). No captions or title cards."""
+    for m in MODS:
+        fn = getattr(m, "overlay", None)
+        if fn:
+            fn(c, shot, u, t, camera)
+    KT.fx_overlay(c, shot, u, camera)
 
 
 def move(cam, shot, u):
-    """Camera tweaks per action (shake, follow). The base push-in + drift is automatic."""
-    return cam
+    if shot.action in INSERTS:                       # full-frame inserts: cancel the core drift, slow push only
+        cam = dict(cam); cam["cx"] -= 60 * shot.drift * u / cam["z"]
+    for m in MODS:
+        f = getattr(m, "move", None)
+        if f:
+            cam = f(cam, shot, u)
+    return KT.fx_camera(cam, shot, u)

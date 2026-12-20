@@ -1,0 +1,26 @@
+Film: longform25/loser (cast in lo_cast.py, moves in lo_moves.py, FX in lo_fx.py). The owner looked at the cast and said: good, but
+(1) the RIVALS must look and act much more POWERFUL, and
+(2) our hero BEN must change body form as he gets stronger, like Ben did in the ninjavalley film (longform25/ninjavalley/ben_body.py, sheet ninjavalley/assets/ben_stages_hoodie.png), but with a DIFFERENT figure family, not a copy of that V-taper bodybuilder.
+
+Helpers are building shots right now on top of lo_cast / lo_moves / lo_fx. KEEP EVERY EXISTING FUNCTION SIGNATURE AND NAME WORKING. Only add optional kwargs and new functions, so the existing shot code keeps running and picks up the new look automatically. Every python run: `ulimit -v 1500000`. Do not touch lines.py, the vo folders or shots_*.py. Do not run sync_github.sh.
+
+A) BEN POWER STAGES (6 stages + reset). Read lines.py: the watch counter climbs x1 → x10 (c02 toothpaste) → x100 (fridge) → x1,000 (car) → x10,000 (bus) → x100,000 (frisbee) → x1,000,000 (oak sneeze) → x10,000,000 (climax c07). After the one-finger win in c07 the watch goes back to 1 (body back to stage 0). In c08 he loses once more (x10, stage 1).
+Design a new silhouette family that reads at thumbnail size and does not copy ninjavalley:
+- stage 0 (x1): skinny, slouched, hood half over the head, hands in the sleeves: the "loser" look.
+- stage 1–2 (x10–x100): same body but a straighter back, chin up, sleeves pushed up.
+- stage 3 (x1,000): Popeye-style huge forearms and hands, the rest still slim (funny and readable).
+- stage 4 (x10,000–x100,000): a solid "fridge" torso (rectangular and wide, not a V), thick neck and traps, hoodie seams strained with stitch lines.
+- stage 5 (x1,000,000–x10,000,000): a compact strongman/boulder build with a barrel chest, huge shoulders and short sturdy legs planted wide. The hoodie is stretched tight with a torn sleeve seam. Add an optional faint gold heat-shimmer aura (aura=True).
+The head keeps the same size and curly hair on every stage, so he stays recognisably Ben. Height grows only a little. The hoodie colour never changes.
+Make the stage AUTOMATIC: lo_cast picks Ben's stage from the line/shot id being rendered (map c01 cold open + c07 → stage 5; c02 start → 0; after c02_n8 → 1; and so on along the ladder; c07 after the win → 0; c08 after the thump → 1). If the cast drawer does not receive the shot/line id, find how filmkit calls the cast (longform25/pipeline/filmkit) and add the smallest hook, for example a module global set per shot by the renderer. A `stage=` kwarg overrides it. Document the mapping in NOTES.md.
+Every existing move in lo_moves must work on every stage: arms attach to the shoulders, there are no gaps, hands stay out of the groin area, and sitting works.
+
+B) RIVALS MORE POWERFUL:
+- Krusher: bigger and heavier (≈2.2 m), huge traps, veins on the arms, a champion belt, a scar, black-gold robe. Add a heavy walk (floor cracks or dust at each step via lo_fx), a knuckle-crack and a roar pose.
+- Tank: sumo/wrestler mass with thick forearms. Add a ground-stomp move.
+- Kap: bodybuilder bulk plus a flex pose. Kip stays tiny but gets a mean, confident stance.
+- Sticks: wiry speed fighter. Add a fast-blur dash (speed-line afterimages).
+- Granny Pim stays tiny, but her strength shows through what she does (already in FX).
+- Add power FX to lo_fx: a red/dark intimidation aura for rivals, a ground-crack stomp, and a shockwave flex. Use them as options, not forced.
+
+C) QA: render out/lo_qa/ben_stages.png (all stages side by side, front + side view, same scale, also a 300 px thumbnail strip), out/lo_qa/rivals_power.png (each rival in a power pose next to stage-0 Ben for scale), and a strip of the new moves. Look at each one at full size and check the owner error lists in longform25/loser/NOTES.md: no doubled limbs, no floating hands, no hands low in front of the groin, no arms bending backwards. Run motion QA. Write a short report with the stage mapping table.

@@ -103,17 +103,17 @@ M = lambda m: round(m * PPM)
 CAST = {                               # hair: None, "curly", "cap", "bun", "buns", "long", "beanie"
     "BEN": I.Ch("BEN", "2879dc", hair="curly", hair_col="583727"),
     "ROSIE": I.Ch("ROSIE", "ee7fb0", hair="buns", hair_col="4a2c22"),
-    "OMAR": I.Ch("OMAR", "3f9a55", head="3a2a24"),
+    "OMAR": I.Ch("OMAR", "3f9a55", head="3a2a24",shoes="17251e"),
     "MAYA": I.Ch("MAYA", "2fb3a6", hair="long", hair_col="9a5a32"),
-    "MOM": I.Ch("MOM", "a8668c", hair="bun", hair_col="855338"),
+    "MOM": I.Ch("MOM", "bd5f39", hair="waves", hair_col="855338"),
     "DAD": I.Ch("DAD", "7a5134", pants="3b3a44", shoes="5a3a26"),            # brown jacket; short hair = overlay
     "COACH": I.Ch("COACH", "3b3f47", pants="3b3f47", shoes="ece9ea", hair="cap", hair_col="c23b33"),
     "ANCHOR_M": I.Ch("ANCHOR_M", "484650", pants="2a2f3a", shoes="2a2420", head="3a2a24"),
     "LILY": I.Ch("LILY","ffcc25",hair="braids",hair_col="693a27"),
     "TANK": I.Ch("TANK","ee4438","312737",hair="bun",hair_col="422522"),
-    "STICKS": I.Ch("STICKS","fffaf0","e7e4da",hair="curly",hair_col="302321"),
+    "STICKS": I.Ch("STICKS","fffaf0","e7e4da",hair="flat",hair_col="302321"),
     "KIP": I.Ch("KIP","8845ca","54228c",head="39271f"),
-    "KAP": I.Ch("KAP","8845ca","54228c",head="39271f"),
+    "KAP": I.Ch("KAP","8845ca","54228c",hair="crest",head="39271f"),
     "PIM": I.Ch("PIM","b37b52",hair="bun",hair_col="c6c3c1"),
     "KRUSHER": I.Ch("KRUSHER","282532","181722"),
     "REF": I.Ch("REF","faf7ef","262532"),
@@ -131,20 +131,24 @@ BUILD = dict(
     muscular=build(1.93,.37,0,.214,.123,.088,.37,.016,0,.94),
     elderly_small=build(1.42,.194,.26,.235,.063,.059,.335,0,.96,1.06),
     teen_girl=build(1.59,.19,.02,.216,.064,.054,.373,0,0,1.03),
-    adult_woman=build(1.69,.21,.1,.25,.072,.068,.382,.01,0,.99),
+    adult_woman=build(1.68,.223,.12,.268,.072,.068,.382,.01,0,.99),
     adult_man=build(1.81,.258,.11,.22,.081,.07,.374,.012,0,.98),
-    dad_belly=build(1.83,.263,.79,.269,.082,.076,.35,.008,.12,.99))
+    dad_belly=build(1.83,.28,1,.294,.082,.076,.35,.008,.12,.99))
 BUILDS = BUILD
 BODY = {k:BUILD[v].copy() for k,v in dict(BEN="average", ROSIE="teen_girl", OMAR="stocky_short",
     MAYA="teen_girl", MOM="adult_woman", DAD="dad_belly", LILY="kid_small", TANK="round_big",
     STICKS="slim_tall", KIP="kid_small", KAP="muscular", PIM="elderly_small", COACH="muscular",
     KRUSHER="muscular", ANCHOR_M="adult_man", REF="average").items()}
-BODY["BEN"].update(height=1.71,shoulder_w=.192,hip_w=.178,arm_thick=.059,leg_thick=.051,posture=.18)
-BODY["MAYA"].update(height=1.68,leg_len_ratio=.39)
-BODY["KIP"].update(height=1.44,shoulder_w=.234,hip_w=.193,head_scale=1.04)
-BODY["KAP"].update(height=2.02)
-BODY["KRUSHER"].update(height=2.14,shoulder_w=.413,arm_thick=.14)
+BODY["BEN"].update(height=1.40,shoulder_w=.192,hip_w=.178,arm_thick=.059,leg_thick=.051,posture=.18)
+BODY["MAYA"].update(height=1.39,leg_len_ratio=.39)
+BODY["KIP"].update(height=1.16,shoulder_w=.205,hip_w=.18,head_scale=1.04)
+BODY["KAP"].update(height=1.98)
+BODY["KRUSHER"].update(height=2.20,shoulder_w=.47,arm_thick=.166,neck=0,hip_w=.284,leg_thick=.108)
 BODY["COACH"].update(height=1.86,shoulder_w=.32,arm_thick=.103)
+BODY["ROSIE"].update(height=1.35)
+BODY["OMAR"]=build(1.43,.251,.025,.19,.072,.067,.395,0,0,1)
+BODY["TANK"].update(height=1.36,shoulder_w=.39,hip_w=.44,arm_thick=.145,leg_thick=.135)
+BODY["STICKS"].update(height=1.41)
 LEADS=set(CAST)
 SPEAKS_AS={"ANCHOR_M":"NEWS","PIM":"GRANNY PIM","COACH":"COACH RAY"}
 # extras: greys and browns (top, pants, hair kind, hair colour, head) — never blue / pink / green / teal / yellow
@@ -152,7 +156,7 @@ _EXTRA = [("7d6e5c", "3d3a40", None, "3a2a1e", "1b1820"), ("7a5f4b", "2f2a2e", "
           ("a39c92", "4a4048", "long", "2b1e18", "1b1820"), ("6e665f", "2b2b33", "bun", "5a3a24", "3a2a24"),
           ("94785f", "3c3440", None, "2b1e18", "1b1820"), ("5f5a57", "45403c", "long", "6b4a32", "3a2a24"),
           ("b3a99c", "3a3540", "beanie", "6d625a", "1b1820"), ("85705d", "2e2b30", None, "2b1e18", "3a2a24"),
-          ("9c6b5a", "33303a", "curly", "2b1e18", "1b1820"), ("70675c", "4a4440", "buns", "3b2a20", "3a2a24")]
+          ("9c6b5a", "33303a", "cap", "2b1e18", "1b1820"), ("70675c", "4a4440", "buns", "3b2a20", "3a2a24")]
 
 
 def extra(i):
@@ -406,16 +410,233 @@ def back_view(c, ch, p):
         I.ell(c, cx, 1.04, .52, .14); c.set_source_rgba(*I.dark(ch.top, .35), .6); c.fill()
 
 
-HOODS={"BEN","ROSIE","MAYA","OMAR","LILY","MOM"}
+HOODS={"BEN","ROSIE","MAYA","OMAR","LILY"}
 BOX={"KIP","KAP"}
 GOLD=C("ffbf39")
 WHITE=C("fff9ef")
 INK=C("221e2a")
 
+# Keep reach, seat, grip and sole coordinates in the original height units.
+from contextvars import ContextVar
+_ben_stage = ContextVar("loser_ben_stage", default=0)
+
+
+def ben_stage(line_id, progress=1.):
+    import re
+    match = re.match(r"c0([1-8])_([a-z]+)([0-9]+)", line_id)
+    if not match:
+        return 5 if line_id in ("c01","c04","c05","c06","c07") else 0
+    chapter, speaker, number = match.groups()
+    n = int(number) if speaker == "n" else 0
+    if chapter == "2":
+        if speaker == "r": return min(int(number), 2)
+        if speaker == "d": return 3
+        if n == 11 and progress < .35: return 2
+        return int(n >= 8) + int(n >= 10) + int(n >= 11)
+    if chapter == "3":
+        if n == 1 and progress < .88: return 3
+        return 5 if speaker == "y" or n > 8 or (n == 8 and progress >= .39) else 4
+    if chapter == "7" and (n > 12 or (n == 12 and progress >= .85)): return 0
+    if chapter == "8": return int(n > 6 or (n == 6 and progress >= .46))
+    return 5
+
+
+def set_ben_line(line_id, progress=1.):
+    _ben_stage.set(ben_stage(line_id, progress))
+
+
+def set_ben_shot(shot, t, progress):
+    """Use the VO cue when present, with line-relative fallback for draft timings."""
+    line_id=shot.line.get("id",shot.id)
+    if line_id in ("c02_n11","c03_n1","c03_n8","c07_n12","c08_n6"):
+        cue="one" if line_id=="c07_n12" else "thump"
+        for start,_,word in shot.line.get("words",()):
+            if word.lower().strip(" .,!?")==cue:
+                progress=float(t>=start)
+                break
+    set_ben_line(line_id,progress)
+
+
+def _power_build(who,b,p):
+    if who == "KAP":
+        return dict(b,shoulder_w=.418,arm_thick=.15,leg_thick=.098)
+    if who != "BEN": return b
+    stage=p["stage"]
+    shoulder,waist,arm,leg,slump,roundness = (
+        (.184,.17,.058,.05,.77,0),
+        (.194,.172,.06,.051,.14,0),
+        (.212,.18,.067,.054,0,0),
+        (.263,.176,.085,.061,0,0),
+        (.351,.184,.116,.074,0,0),
+        (.438,.201,.148,.089,0,0))[stage]
+    # Travel clips author their own forward pitch against the original Ben rig.
+    if "travel" in p and "lean" in p: slump=b["posture"]
+    return dict(b,shoulder_w=shoulder,hip_w=waist,arm_thick=arm,leg_thick=leg,
+                posture=slump,belly=roundness,neck=.005 if stage<4 else -.015,
+                leg_len_ratio=b["leg_len_ratio"])
+
+
+def _ben_arm(c,ch,sh,el,wr,width,front,stage):
+    if not stage:
+        I._sleeve(c,ch,sh,el,wr,width/.075,.004,front)
+        I.ell(c,*wr,.035,.032);I.fill_line(c,I.dark(ch.top,.18),.003)
+        return
+    if stage>=3:
+        _power_arm(c,ch,sh,el,width,front,stage)
+    # Roll follows the forearm, even in a foreshortened grip.
+    cuff=I._between(el,wr,(0,.63,.31,0,0,0)[stage])
+    if stage<3: I._sleeve(c,ch,sh,el,cuff,width/.075,.004,front)
+    skin=I.dark(ch.head,0 if front else .16)
+    radius=(0,.024,.029,.078,.052,.066)[stage]
+    c.save();c.translate(*cuff);c.rotate(math.atan2(wr[1]-cuff[1],wr[0]-cuff[0]))
+    L=math.dist(cuff,wr)
+    # Elliptical head-material gradient fitted to the solved forearm.
+    g=cairo.RadialGradient(-.34,-.42,0,0,0,1)
+    for u,col in [(0,I.mix(skin,WHITE,.16)),(.57,skin),(1,I.dark(skin,.34))]:
+        g.add_color_stop_rgb(u,*col)
+    rx=max(.012,.63*L)
+    g.set_matrix(cairo.Matrix(xx=1/rx,yy=1/radius,x0=-.43*L/rx))
+    c.move_to(-.015,0)
+    if stage>=4:
+        c.curve_to(.06*L,-1.64*radius,.46*L,-.87*radius,L,-.39*radius)
+        c.line_to(L,.39*radius)
+        c.curve_to(.39*L,.74*radius,.1*L,1.65*radius,-.015,0)
+    for side in (() if stage>=4 else (-1,1)):
+        if side<0: c.curve_to(-.01,-radius*1.36,L*.78,-radius*1.18,L,-radius*.42)
+        else: c.curve_to(L*.78,radius*1.18,-.01,radius*1.36,-.015,0)
+        if side<0: c.line_to(L,radius*.42)
+    c.close_path();c.set_source(g);c.fill_preserve();c.set_source_rgb(*I.dark(skin,.55));c.set_line_width(.003);c.stroke()
+    c.save();c.translate(.36*L,-.46*radius);c.rotate(.38)
+    c.scale(.23*min(radius,L+.001),.13*radius)
+    shine=cairo.RadialGradient(0,0,0,0,0,1)
+    shine.add_color_stop_rgba(0,1,1,1,.68);shine.add_color_stop_rgba(1,1,1,1,0)
+    I.ell(c,0,0,1,1);c.set_source(shine);c.fill()
+    I.ell(c,0,0,.36,.35);c.set_source_rgba(1,1,1,.82);c.fill()
+    c.restore()
+    if stage>=3:
+        c.restore()
+        return
+    for dx,col in [(-.013,I.dark(ch.top,.32)),(-.004,ch.top)]:
+        _stroke(c,[(dx,-width*.45),(dx,width*.45)],col,.015)
+    c.restore()
+
+
+def _power_arm(c,ch,sh,el,width,front,stage):
+    # Local +x runs down the humerus. Cap and torn edge rotate with it.
+    c.save()
+    c.translate(*sh)
+    angle=math.atan2(el[1]-sh[1],el[0]-sh[0])
+    c.rotate(angle)
+    L=max(.015,math.dist(sh,el))
+    r=width*.5
+    c.scale(L,r if math.sin(angle)>=0 else -r)
+    blue=I.dark(ch.top,0 if front else .2)
+    ink=I.dark(blue,.55)
+    base=blue if stage==3 else ch.head
+    def finish(col,light):
+        g=cairo.RadialGradient(.52,-.44,0,.56,0,1.12)
+        g.set_matrix(cairo.Matrix(xx=2,x0=-.52))
+        for u,tint in [(0,I.mix(col,WHITE,light)),(.57,col),(1,I.dark(col,.49))]:
+            g.add_color_stop_rgb(u,*tint)
+        c.set_source(g);c.fill_preserve()
+        c.set_source_rgb(*I.dark(col,.6));c.set_line_width(.035);c.stroke()
+    c.move_to(.04,0)
+    c.curve_to(.18,-.7,.39,-.87,.64,-.93)
+    c.curve_to(.88,-.96,.96,-.47,1.08,-.36)
+    c.curve_to(1.21,.18,1.04,.56,.86,.55)
+    c.curve_to(.65,1.44,.34,1.04,.21,.61)
+    c.close_path();finish(base,.25)
+    c.move_to(.31,.08)
+    c.curve_to(.54,-.19,.8,-.28,.94,.38)
+    c.curve_to(.68,1.54,.37,1.1,.31,.08)
+    finish(base,.32)
+    I.ell(c,.57,.29,.062,.062);c.set_source_rgba(1,1,1,.61);c.fill()
+    c.restore()
+    I.ell(c,*el,.57*r,.57*r)
+    c.set_source_rgb(*I.dark(base,.28));c.fill()
+    # Shoulder dome, wrapped sleeve rim and stretch folds.
+    c.save();c.translate(*sh);c.rotate(angle)
+    c.scale(r,r)
+    c.move_to(.8,-1.02)
+    c.curve_to(-1.56,-1.36,-1.54,1.39,.8,1.02)
+    edge=[(.8,-1),(.65,-.64),(.93,-.47),(.57,-.22),(.81,.14),(.58,.36),(.94,.78),(.8,1)]
+    if stage==5:
+        for q in reversed(edge): c.line_to(*q)
+    else:
+        c.curve_to(.43,.52,.43,-.52,.8,-1)
+    c.close_path()
+    g=cairo.RadialGradient(-.37,-.31,0,0,0,1.12)
+    for u,col in [(0,I.mix(blue,WHITE,.4)),(.61,blue),(1,I.dark(blue,.34))]:
+        g.add_color_stop_rgb(u,*col)
+    c.set_source(g);c.fill_preserve();c.set_source_rgb(*ink);c.set_line_width(.065);c.stroke()
+    c.clip()
+    if stage==5: _stroke(c,edge,C("99d6ff"),.12)
+    for y in (-.63,.58):
+        _stroke(c,[(.82,y),(.29,y*.85),(.05,y*.53)],ink,.062)
+        _stroke(c,[(.65,y-.09),(.32,y*.85-.09)],C("79bfff"),.053)
+    c.restore()
+
+
+def _power_top(c,ch,p,f,w,v,top,bot):
+    blue=ch.top
+    ink=I.dark(blue,.53)
+    stage=p["stage"]
+    c.save();c.translate(0,top)
+    H=bot-top
+    rise=(.018,.053,.098)[stage-3]
+    c.move_to(0,-rise)
+    for side in (1,-1):
+        c.save();c.scale(side,1)
+        if side==1:
+            c.curve_to(.61*w,-rise,.68*w,.009,w,.027)
+            c.curve_to(1.13*w,H*.41,v,H*.61,v,H*.89)
+            c.line_to(v,H);c.line_to(-v,H)
+        else:
+            c.line_to(v,H*.89)
+            c.curve_to(v,H*.61,1.13*w,H*.41,w,.027)
+            c.curve_to(.68*w,.009,.61*w,-rise,0,-rise)
+        c.restore()
+    c.close_path()
+    g=cairo.LinearGradient(-w,0,w,0)
+    for u,col in [(0,ink),(.41,blue),(.77,I.dark(blue,.12)),(1,ink)]:
+        g.add_color_stop_rgb(u,*col)
+    c.set_source(g);c.fill_preserve();c.set_line_width(.005);c.set_source_rgb(*ink);c.stroke_preserve();c.clip()
+    mid=f*w*.69
+    for side in (-1,1):
+        c.save();c.translate(mid,0);c.scale(side,1)
+        span=w-side*mid
+        def plate(x,y,h,light):
+            c.save();c.translate(.002,y);c.scale(x,h)
+            c.move_to(0,.23)
+            c.curve_to(.22,-.04,.72,-.08,1,.1)
+            c.curve_to(.92,.93,.81,.96,.16,.96)
+            c.curve_to(-.04,.92,0,.65,0,.23)
+            g=cairo.RadialGradient(.39,.28,0,.43,.42,.65)
+            for u,col in [(0,I.mix(blue,WHITE,light)),(.58,blue),(1,I.dark(blue,.38))]:
+                g.add_color_stop_rgb(u,*col)
+            c.set_source(g);c.fill_preserve();c.set_source_rgb(*I.dark(blue,.38));c.set_line_width(.042);c.stroke()
+            c.restore()
+        if not p.get("_mq_back"):
+            plate(span*.96,H*.09,H*.42,.16+.09*(stage-3))
+            if stage==5:
+                for j in range(3):
+                    plate((.079-j*.009)*(1-side*f*.72),H*(.51+j*.136),H*.137,.22)
+            _stroke(c,[(.022,.012),(.026,.073)],WHITE,.005)
+        for j in range(2):
+            y=H*(.73+j*.096)
+            _stroke(c,[(v-side*mid+.024,y-.04),(v*.58-side*mid*.58,y)],I.dark(blue,.32),.006)
+        c.restore()
+    _stroke(c,[(mid,H*.19),(mid,H*(.9 if stage==5 else .47))],ink,.005)
+    _stroke(c,[(-v,H-.022),(v,H-.022)],ink,.005)
+    c.restore()
+
+
 def _garment(c,ch,p,b,f,w,v,top,bot):
     name=ch.name
+    if name=="BEN" and p["stage"]>=3:
+        return _power_top(c,ch,p,f,w,v,top,bot)
     # Cubic side seams keep the extra volume on the leading edge in profile.
-    left,right=[b["belly"]*(.081+.066*s*f) for s in (-1,1)]
+    left,right=[b["belly"]*(.081+(.113 if name=="DAD" else .066)*s*f) for s in (-1,1)]
     c.new_path()
     c.move_to(-w,top+.06)
     c.curve_to(-w,top-.024,w,top-.024,w,top+.06)
@@ -437,15 +658,32 @@ def _garment(c,ch,p,b,f,w,v,top,bot):
             line([(mid+j*.041,top),(mid+j*.041,bot)],INK,.021)
     if name in BOX|{"TANK","STICKS","KRUSHER"}:
         belt=INK if name=="STICKS" else GOLD if name=="KRUSHER" else WHITE if name in BOX else C("951932")
-        if name in ("STICKS","KRUSHER"):
+        if name=="STICKS" or (name=="KRUSHER" and p.get("robe")):
             trim=GOLD if name=="KRUSHER" else C("bcb6ae")
             for s in (-1,1):
                 line([(mid+s*w*.55,top),(mid,top+.142),(mid-s*.045,bot-.052)],trim,.018)
         line([(-.4,bot-.041),(.4,bot-.041)],belt,.045)
-        if name in ("TANK","STICKS","KRUSHER"):
+        if name=="KRUSHER" and not p.get("robe"):
+            line([(-.2,bot-.01),(.2,bot-.01)],INK,.022)
+        elif name in ("TANK","STICKS","KRUSHER"):
             line([(mid-.04,bot),(mid,bot-.05),(mid+.04,bot)],belt,.022)
         else:
             I.ell(c,mid,bot-.041,.027,.022);I.fill_line(c,GOLD,.003,INK)
+    elif name=="OMAR":
+        line([(-w*.7,top),(mid,top+.06),(w*.7,top)],WHITE,.014)
+        for side in (-1,1):
+            line([(side*w*.87,top),(side*v*.85,bot)],C("f8dc55"),.009)
+        c.select_font_face("sans",0,1);c.set_font_size(.126)
+        c.move_to(mid-c.text_extents("9")[4]/2,top+.178)
+        c.set_source_rgb(*WHITE);c.show_text("9")
+    elif name=="MOM":
+        c.new_path();c.move_to(mid-.066,top);c.line_to(mid+.066,top)
+        c.line_to(mid+.035,bot);c.line_to(mid-.035,bot)
+        c.close_path();I.fill_line(c,C("ffead0"),.005,C("913f29"))
+        for s in (-1,1):
+            line([(mid+s*.074,top),(mid+s*.045,bot)],C("e38c61"),.012)
+        for j in range(3):
+            I.glossy_ball(c,mid,top+.105+.043*j,.007,C("bf7c52"))
     elif name in HOODS or name.startswith("EXTRA"):
         line([(-v,bot-.023),(v,bot-.023)],I.dark(ch.top,.22),.005)
         for s in (-1,1):
@@ -458,6 +696,19 @@ def _garment(c,ch,p,b,f,w,v,top,bot):
             c.translate(mid*.56,top-.135);c.scale(.15,(bot-top)/2.5)
             if name=="ANCHOR_M": fn(c,ch,dict(p,head_x=0),"a02032",False)
             else: fn(c,ch,dict(p,head_x=0))
+    if name=="KRUSHER":
+        cy=bot-.049
+        line([(-.4,cy),(.4,cy)],INK,.081)
+        for side in (-1,1):
+            line([(-.4,cy+side*.035),(.4,cy+side*.035)],GOLD,.006)
+            for j in range(3):
+                I.ell(c,mid+side*(.071+j*.026),cy,.008,.012);I.fill_line(c,GOLD,.002)
+        I.ell(c,mid,cy,.062,.046);I.fill_line(c,GOLD,.004,INK)
+        I.ell(c,mid,cy,.047,.034);I.fill_line(c,C("78371f"),.004,C("fff1af"))
+        c.move_to(mid-.029,cy-.014)
+        for dx,dy in [(-.012,-.003),(0,-.022),(.012,-.003),(.029,-.014),(.02,.016),(-.02,.016)]:
+            c.line_to(mid+dx,cy+dy)
+        c.close_path();I.fill_line(c,GOLD,.002)
     if name=="MAYA":
         c.translate(mid*.55,top-.135);c.scale(.15,.15)
         lanyard_camera(c,dict(p,head_x=0))
@@ -475,15 +726,20 @@ def _render(c,ch,x,y,h,p,t):
     hip=p.get("root_y",0)+p.get("bob",0)/h-leg
     sit=p.get("sit") or p.get("seat_contact",0)>=.5
     if p.get("sit"): hip+=.127
-    lean=p.get("lean",0)+f*b["posture"]*.28
+    lean=p.get("lean",0)+(0 if p.get("upright") else f*b["posture"]*.28)
     r=.15*b["head_scale"]*p.get("headk",1)
-    hy=hip+leg-1+r+.041*b["posture"]
+    stage=p.get("stage",0) if name=="BEN" else 0
+    hy=hip+leg-1+r+.041*b["posture"]-(0 if sit else .004*stage)
     hx=root+p.get("head_x",0)+p.get("hx",0)/h+f*.045*b["posture"]
     top=hy+r-.018+b["neck"]
     w=b["shoulder_w"]*(.5-.15*f*f)
     v=b["hip_w"]*(.5-.153*f*f)
+    if name=="KRUSHER" and p.get("robe"): v*=1.59
     arm=b["arm_thick"]
     c.save();c.translate(x,y);c.scale(h,h)
+    if p.get("aura") and (stage==5 or name in ("KRUSHER","TANK","KAP","KIP","STICKS","PIM")):
+        import lo_fx
+        lo_fx.power_aura(c,root,hip+leg,1,t,gold=stage==5)
     if not p.get("no_shadow"):
         I.ell(c,0,.003,.21,.027);c.set_source_rgba(.1,.075,.14,.16);c.fill()
     def world(pt):
@@ -495,7 +751,8 @@ def _render(c,ch,x,y,h,p,t):
         side=1 if lab=="r" else -1
         spread=.277*b["hip_w"]*co
         a=(root+side*spread,hip)
-        foot=p.get("ankles",{}).get(lab,(side*(spread+.042*abs(f))+(f*.17 if sit else 0),-I._SOLE))
+        extra=(.025,.044,.064)[stage-3]*co if stage>=3 and not sit else .024*co if name=="KIP" else 0
+        foot=p.get("ankles",{}).get(lab,(side*(spread+extra+.042*abs(f))+(f*.17 if sit else 0),-I._SOLE))
         knee=I._joint(a,foot,(leg-I._SOLE)*.5,f+side*(1-abs(f))*.3)
         if sit: knee=(foot[0],hip)
         knee=p.get("knees",{}).get(lab,knee)
@@ -509,52 +766,95 @@ def _render(c,ch,x,y,h,p,t):
         # Keep the sole fixed while shoe width follows the leg.
         _leg_shape(c,thick,ch,local(a),local(knee),(0,0),1,.004,f+side*co*(1-abs(f)),shade=shade)
         c.restore()
-        if name in BOX|{"TANK"}:
+        if name=="OMAR":
+            _stroke(c,[knee,I._between(knee,foot,.83)],WHITE,thick*.91)
+            for u in (.12,.23):
+                _stroke(c,[I._between(knee,foot,u),I._between(knee,foot,u+.048)],ch.top,thick*.94)
+            _stroke(c,[a,I._between(a,knee,.69)],ch.pants,thick*1.32)
+        if name in BOX|{"TANK","KRUSHER"}:
             _stroke(c,[a,I._between(a,knee,.65)],I.dark(C("bc2334") if name=="TANK" else ch.pants,shade),thick*1.24)
     c.translate(root,hip);c.rotate(lean);c.translate(-root,-hip)
     roll=p.get("face_roll",0)
     def head_space():
         c.save();c.translate(hx,hy);c.rotate(roll);c.scale(r,r)
     head_space()
+    if name=="BEN" and stage==0:
+        # A loose fold behind the nape, shifted toward the rear in profile.
+        c.save();c.translate(-.37*f,0)
+        c.move_to(-1.03,.01)
+        c.curve_to(-1.23,.32,-1.06,.97,-.56,1.12)
+        c.curve_to(.08,1.34,1.24,1.02,1.03,.01)
+        c.curve_to(.45,.28,-.48,.28,-1.03,.01)
+        c.close_path();I.fill_line(c,I.dark(ch.top,.13),.04,I.dark(ch.top,.54))
+        c.move_to(-1.03,.07);c.curve_to(-.95,.93,.85,1.27,1.02,.07)
+        c.set_line_width(.105);c.set_source_rgb(*ch.top);c.stroke()
+        c.restore()
     I._hair(c,ch,0,0,1,f,False)
+    _identity(c,name,f,True)
     c.restore()
     arms={};hands={}
     def sleeve(lab,front):
         s=1 if lab=="r" else -1
         sh=(root+s*w*co,top+.054+s*p.get("shrug",0))
         target=p.get("reach",{}).get(lab)
+        guard=name=="KIP" and target is None and lab+"a" not in p
+        if guard:
+            target=rot((root+s*.078*co+f*(.21 if front else .28),top+.102+s*.009))
         if target is not None:
             wr=I._rotate_at(target,(root,hip),-lean)
             el=I._natural_elbow(sh,wr,1,f,s)
+            if guard and abs(f)<=.25:
+                el=(sh[0]+s*.104,sh[1]+.112)
             if lab in p.get("elbows",{}):
                 el=I._rotate_at(p["elbows"][lab],(root,hip),-lean)
         else:
             up,lo=p.get(lab+"a",(s*(.12+.32*b["belly"])*co+f*(-.33 if front else .43),f*(.33 if front else 1.16)))
+            if name in ("DAD","TANK") and not front and lab+"a" not in p:
+                up,lo=s*.41*co-.18*f,1.26*f
+            if lab+"a" not in p and name=="BEN":
+                up=s*co*(.13,.16,.21,.39,.34,.44)[stage]+f*(-.26 if front else .33)
+                lo=f*(1.52 if front else .94)
             k=1.19 if name=="STICKS" else .9 if name=="LILY" else 1
             el=(sh[0]+.16*k*math.sin(up),sh[1]+.16*k*math.cos(up))
             wr=(el[0]+.15*k*math.sin(up+lo),el[1]+.15*k*math.cos(up+lo))
-        el,wr=_elbow_fix(sh,el,wr,f,target is not None,s)
+        el,wr=_elbow_fix(sh,el,wr,0 if name=="KIP" and abs(f)<=.25 else f,target is not None,s)
         arms[lab]=(*(world(rot(q)) for q in (sh,el,wr)),front)
         hands[lab]=world(rot(wr))
         import copy
         cloth=copy.copy(ch)
         if name in BOX|{"TANK"}: cloth.top=C("85533c" if name in BOX else "ce875d")
-        if name=="KRUSHER": cloth.top=C("39323a")
-        I._sleeve(c,cloth,sh,el,I._between(wr,el,.11),arm/.075,.004,front)
+        if name=="KRUSHER": cloth.top=C("80452d")
+        if name=="BEN":
+            _ben_arm(c,cloth,sh,el,wr,arm,front,stage)
+        elif name in ("KRUSHER","TANK","KAP"):
+            _athlete_arm(c,cloth,sh,el,wr,arm,front)
+        else:
+            I._sleeve(c,cloth,sh,el,I._between(wr,el,.11),arm/.075,.004,front)
         if name=="ROSIE" and lab==p.get("watch_arm",near) and p.get("watch",True) is not False:
-            _watch(c,I._between(wr,el,.29),p.get("watch"))
+            _watch(c,wr,el,p.get("watch"))
+        if name=="PIM" and lab==near and p.get("cane","travel" not in p): return
         if name in BOX:
             I.glossy_ball(c,*wr,.054*(arm/.075)**.45,C("ac50ed"))
             I.glossy_ball(c,*I._between(wr,el,.23),.03,C("7726a3"))
         else:
-            I._mitten(c,ch,*wr,(arm/.075)**.62,0)
+            if name=="TANK": cloth.head=cloth.top
+            if lab in p.get("palms",()):
+                I.ell(c,*wr,.056,.016);I.fill_line(c,ch.head,.003)
+                I.ell(c,wr[0]-s*.032,wr[1]-.011,.016,.013);I.fill_line(c,ch.head,.002)
+                return
+            size=(.54,.88,1,1.85,1.55,1.98)[stage] if name=="BEN" else (arm/.075)**.62
+            I._mitten(c,cloth,*wr,size,0)
     behind=[order[0]] if abs(f)>.12 else []
     if p.get("arms_back"): behind=list(order)
     for lab in behind: sleeve(lab,False)
     c.save();c.translate(root,0)
-    _garment(c,ch,p,b,f,w,v,top,hip+(.082 if name=="LILY" else .043 if name=="TANK" else .089 if name=="KRUSHER" else .02))
+    if name in ("KRUSHER","KAP","TANK"):
+        I.ell(c,0,top+.05,w*1.04,.095)
+        I.fill_line(c,I.dark(ch.top,.09),.004,I.dark(ch.top,.53))
+    _garment(c,ch,p,b,f,w,v,top,hip+(.082 if name=="LILY" else .043 if name=="TANK" else .119 if name=="KRUSHER" and p.get("robe") else .02))
     c.restore()
-    I.ell(c,hx,hy+r*.92,r*.69,.038);I.fill_line(c,I.dark(ch.top,.19),.004)
+    if name not in ("KRUSHER","MOM"):
+        I.ell(c,hx,hy+r*.92,r*.69,.038);I.fill_line(c,I.dark(ch.top,.19),.004)
     head_space()
     I.glossy_ball(c,0,0,1,ch.head)
     if back: back_view(c,ch,p)
@@ -562,10 +862,13 @@ def _render(c,ch,x,y,h,p,t):
         I._hair(c,ch,0,0,1,f,True)
         I._face(c,ch,0,0,1,p,t)
         if p.get("_emo2"): lids(c,ch,p,name,p["_emo2"])
-        if name=="DAD": short_hair(c,p);reading_glasses_up(c,p)
-        if name=="ANCHOR_M": slick_hair(c,p)
+        _identity(c,name,f,False)
+        if name=="DAD":
+            short_hair(c,p,curls=False)
+            if p.get("head_glasses",True): reading_glasses_up(c,p)
+        if name=="ANCHOR_M": slick_hair(c,p);_quiff(c,f)
         if name=="KRUSHER":
-            _stroke(c,[(-.61+.26*f,-.62),(-.46+.26*f,-.48),(-.53+.26*f,-.45),(-.39+.26*f,-.32)],WHITE,.043)
+            _stroke(c,[(-.75+.26*f,-.62),(-.57+.26*f,-.36),(-.67+.26*f,-.33),(-.51+.26*f,-.08)],C("ff9770"),.064)
         if name=="LILY":
             for s in (-1,1):
                 I.ell(c,s*.99,-.15,.135,.103);I.fill_line(c,C("ff7540"),.023)
@@ -582,20 +885,30 @@ def _render(c,ch,x,y,h,p,t):
         ax,ay=hands[near]
         end=p.get("cane_end",(ax+.02*h*f,y-.011*h))
         _stroke(c,[end,(ax,ay),(ax+.034*h,ay)],C("713b22"),.023*h)
-        I.glossy_ball(c,ax,ay,.033*h,ch.head)
+        I._mitten(c,ch,ax,ay,h*(arm/.075)**.62,0)
     return dict(head=(*world(rot((hx,hy))),r*h),collar=world(rot((root,top))),hands=hands,
                 arms=[arms[k] for k in "lr"],ankles=ankles,knees=knees,h=h)
 
 def draw(c,who,x,floor,pose=None,t=0.,scale=1.,view="front",ch=None,build=None,**kw):
     p=dict(pose or {})
+    for key in ("robe","head_glasses","stage","aura","line_id","shot_id"):
+        if key in kw: p[key]=kw[key]
     b=build or p.get("build") or BODY.get(who,BUILD["average"])
     if isinstance(b,str): b=BUILD[b]
+    if who=="BEN":
+        line=p.get("line_id") or p.get("shot_id")
+        p.setdefault("stage",ben_stage(line) if line else _ben_stage.get())
+    if who=="KRUSHER": p.setdefault("robe",True)
+    if who=="KIP": p.setdefault("emo","confident")
+    if build is None and "build" not in p: b=_power_build(who,b,p)
     p["_build"]=b
     p.setdefault("motion_yaw",math.asin(clamp(p.get("face",0),-1,1)))
     if view=="back": p.update(_mq_back=True,motion_yaw=0)
     if who=="PIM": p.setdefault("emo","smile")
     if who=="PIM" and abs(math.sin(p["motion_yaw"]))>.25 and "reach" not in p and "travel" not in p and p.get("cane",True):
-        p["reach"]={I._limb_order(p["motion_yaw"])[-1]:(math.copysign(.22,p["motion_yaw"]),-.435)}
+        far,near=I._limb_order(p["motion_yaw"])
+        p.setdefault(far+"a",(-.51*math.sin(p["motion_yaw"]),1.35*math.sin(p["motion_yaw"])))
+        p["reach"]={near:(math.copysign(.22,p["motion_yaw"]),-.435)}
     if p.get("emo") in ("focused","confident"):
         p["_emo2"]=p["emo"];p["emo"]="neutral"
     args=(c,ch or CAST[who],x,floor,M(b["height"])*scale,p,t)
@@ -640,16 +953,26 @@ def _leg_shape(c, thick, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
     c.set_source(leather); c.fill_preserve(); c.set_source_rgb(*C("494451")); c.set_line_width(lw); c.stroke()
     c.new_path(); c.move_to(x0 + sw * .1, an[1] + shh * .3); c.line_to(x0 + sw * .9, an[1] + shh * .3)
     c.set_source_rgba(.72, .70, .74, 1); c.set_line_width(lw); c.stroke()
-    if ch.laces:
+    if ch.name=="OMAR":
+        for j in range(4):
+            xx=x0+sw*(.17+.22*j)
+            _stroke(c,[(xx,base-.006),(xx,base)],C("171624"),.009)
+        _stroke(c,[(x0+sw*.3,base-.031),(x0+sw*.51,base-.014),(x0+sw*.76,base-.026)],C("f8dc55"),.007)
+    elif ch.laces:
         for j in range(3):
             c.new_path(); c.move_to(an[0] - sw * .18, an[1] - shh * .18 + j * shh * .16); c.line_to(an[0] + sw * .18, an[1] - shh * .18 + j * shh * .16)
             c.set_source_rgb(*ch.laces); c.set_line_width(lw * 1.2); c.stroke()
     return an
 
-def _watch(c,centre,value):
+def _watch(c,wr,el,value):
     """Calculator face in torso space. Pass watch=False for a separate prop layer."""
     c.save()
-    c.translate(*centre)
+    c.translate(*I._between(wr,el,.43))
+    angle=math.atan2(wr[1]-el[1],wr[0]-el[0])-math.pi/2
+    c.rotate((angle+math.pi/2)%math.pi-math.pi/2)
+    I.rrect(c,-.038,-.019,.076,.038,.008)
+    I.fill_line(c,C("ed6614"),.004,C("92340b"))
+    c.scale(.54,.54)
     I.rrect(c,-.049,-.039,.098,.078,.014)
     I.fill_line(c,C("ff8524"),.005,C("9d3f1b"))
     I.rrect(c,-.04,-.029,.08,.033,.005)
@@ -663,4 +986,90 @@ def _watch(c,centre,value):
         c.select_font_face("monospace",0,1);c.set_font_size(.026)
         c.scale(min(1,.074/max(.001,c.text_extents(text)[4])),1)
         c.move_to(-.5*c.text_extents(text)[4],-.003);c.show_text(text)
+    c.restore()
+
+def _athlete_arm(c,ch,sh,el,wr,width,front):
+    # Taper the upper and lower contours independently around the solved joints.
+    soft=ch.name=="TANK"
+    tone=I.dark(ch.top,0 if front else .18)
+    I._sleeve(c,ch,sh,el,I._between(wr,el,.12),width*.40/.075,.004,front)
+    def muscle(a,b,profile,start,end):
+        length=max(.001,math.dist(a,b))
+        c.save();c.translate(*a);c.rotate(math.atan2(b[1]-a[1],b[0]-a[0]))
+        c.new_path();c.move_to(0,-start*width)
+        for x1,y1,x2,y2,x3,y3 in profile:
+            c.curve_to(x1*length,-y1*width,x2*length,-y2*width,x3*length,-y3*width)
+        c.arc(length,0,end*width,-math.pi/2,math.pi/2)
+        points=[(0,start)]+[(q[4],q[5]) for q in profile]
+        for q,(x0,y0) in reversed(list(zip(profile,points))):
+            c.curve_to(q[2]*length,q[3]*width,q[0]*length,q[1]*width,x0*length,y0*width)
+        c.arc(0,0,start*width,math.pi/2,1.5*math.pi)
+        c.close_path()
+        g=cairo.LinearGradient(0,-width*.6,0,width*.6)
+        for u,col in [(0,I.dark(tone,.25)),(.37,I.mix(tone,WHITE,.13)),(.65,tone),(1,I.dark(tone,.24))]:
+            g.add_color_stop_rgb(u,*col)
+        c.set_source(g);c.fill_preserve();c.set_source_rgb(*I.dark(tone,.56));c.set_line_width(.0035);c.stroke()
+        c.restore()
+    upper=[(.32,.65,.76,.59,1,.41)] if soft else [(.12,.56,.28,.55,.38,.49),(.59,.615,.85,.51,1,.335)]
+    muscle(sh,el,upper,.51,.41 if soft else .335)
+    muscle(el,wr,[(.32,.57,.55,.43,1,.239)],.40 if soft else .335,.239)
+    if ch.name=="KRUSHER":
+        c.save();c.translate(*el);c.rotate(math.atan2(wr[1]-el[1],wr[0]-el[0]))
+        L=math.dist(el,wr)
+        for pts in [[(.02,-.14),(.27,-.05),(.43,-.16),(.72,-.09)],[(.27,-.05),(.39,.12),(.57,.18)]]:
+            _stroke(c,[(a*L,b*width) for a,b in pts],C("e5a673"),width*.036,.74)
+        c.restore()
+    if not soft:
+        I.ell(c,*sh,width*.513,width*.495)
+        g=cairo.RadialGradient(sh[0]-.024,sh[1]-.028,.001,*sh,width*.55)
+        g.add_color_stop_rgb(0,*I.mix(tone,WHITE,.23));g.add_color_stop_rgb(1,*tone)
+        c.set_source(g);c.fill()
+
+def _identity(c,name,f,behind):
+    if name=="STICKS":
+        c.save();c.translate(0,-.074)
+        side=-1 if f>=0 else 1
+        if behind:
+            for off in (.12,.59):
+                _stroke(c,[(side*.79,-.655),(side*1.22,-.48+off),(side*1.413,-.65+off*1.56)],C("c7272f"),.145)
+        else:
+            I.rrect(c,-.798,-1.055,1.596,.418,.11);I.fill_line(c,C("322627"),.032)
+            for j in range(11):
+                _stroke(c,[(-.68+.13*j,-.985),(-.64+.13*j,-.844)],C("533f39"),.044)
+            I.rrect(c,-.825,-.776,1.65,.188,.068);I.fill_line(c,C("ef353c"),.026,C("9c192d"))
+            I.ell(c,side*.834,-.681,.142,.145);I.fill_line(c,C("df2734"),.021)
+        c.restore()
+    if name=="MOM":
+        if behind:
+            I.rrect(c,-1.13,-.985,2.26,2.545,.82);I.fill_line(c,C("693622"),.035)
+            for s in (-1,1):
+                I.ell(c,s*.89,1.04,.41,.53,-s*.44);I.fill_line(c,C("693622"),.028)
+        else:
+            c.new_path();c.move_to(-1.04,.16)
+            c.curve_to(-1.25,-1.24,.85,-1.42,1.04,-.13)
+            c.curve_to(.78,-.54,.53,-.69,.35,-.82)
+            c.curve_to(-.12,-.62,-.79,-.76,-1.04,.16)
+            I.fill_line(c,C("85452d"),.03,C("49251d"))
+            for s in (-1,1):
+                if f*s<.56:
+                    I.glossy_ball(c,s*.98+.13*f,.35,.089,GOLD)
+                    I.glossy_ball(c,s*.98+.13*f,.487,.077,WHITE)
+    if name=="KAP" and not behind:
+        x=.34*f
+        c.new_path();c.move_to(x-.38,-.81)
+        c.curve_to(x-.44,-1.07,x-.27,-1.2,x-.18,-1.27)
+        c.line_to(x-.12,-1.15);c.line_to(x+.04,-1.34);c.line_to(x+.09,-1.14)
+        c.line_to(x+.28,-1.25);c.curve_to(x+.33,-1.1,x+.42,-.91,x+.36,-.84)
+        c.close_path();I.fill_line(c,C("2b1919"),.024)
+        _stroke(c,[(x-.19,-.94),(x-.14,-1.062)],C("5e3830"),.049)
+
+def _quiff(c,f):
+    c.save()
+    if f<0: c.scale(-1,1)
+    c.new_path();c.move_to(-.88,-.46)
+    c.curve_to(-.64,-1.21,.31,-.96,.76,-1.34)
+    c.curve_to(1.02,-1.03,.84,-.78,.58,-.66)
+    c.curve_to(.13,-.72,-.36,-.73,-.88,-.46)
+    I.fill_line(c,C("42291e"),.026,C("23191c"))
+    _stroke(c,[(-.38,-.84),(.31,-.97),(.64,-1.11)],C("87604b"),.038)
     c.restore()

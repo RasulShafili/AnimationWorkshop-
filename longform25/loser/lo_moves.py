@@ -88,7 +88,7 @@ def play(c, m, rigs, t=0.):
         p = dict(e["pose"])
         if e["key"] in m["air"]:
             p["_mq_air"] = True
-        kw = {k: e[k] for k in ("view", "ch") if k in e}
+        kw = {k: e[k] for k in ("view", "ch", "stage", "aura", "line_id", "shot_id") if k in e}
         if e.get("rot"):
             p["no_shadow"] = True
             ang, px, py = e["rot"]
@@ -126,17 +126,25 @@ def run(t,x,y,h,d=1,who="BEN",speed=1.,emo="focused",sprint=False):
             foot = kf((u-duty)/(1-duty),[(0,(-span,-SOLE)),
                 (.21,(-.251,-.213)),(.39,(-.162,-.335 if sprint else -.29)),
                 (.63,(.052,-.286 if sprint else -.218)),(.82,(.236,-.179)),(1,(span,-SOLE))])
+        if u>=duty:
+            recovery=(u-duty)/(1-duty)
+            p.setdefault("foot_roll",{})[lab]=d*kf(recovery,[(0,0),(.29,1.16),(.5,.73),(.8,-.13),(1,0)])
+            foot=(foot[0],-SOLE+(foot[1]+SOLE)*(b["leg_len_ratio"]/.36))
         p["ankles"][lab] = mx(d,foot)
         drive = math.cos(math.tau*(u-.39))
-        p[lab+"a"] = (d*((1.0 if sprint else .95)*drive+(.32 if sprint else -.11)),d*1.84)
+        p[lab+"a"] = (d*((1.0 if sprint else .95)*drive+(.32 if sprint else .26 if who=="BEN" else -.11)),d*1.84)
     p.update(travel=d*stride*cycle,stance=tuple(planted))
     return move([ch(who,bx,y,p,h/CA.height(who))],planted={who:planted},air=() if planted else (who,))
 
 
 def _still(who, x, y, h, p):
-    return move([ch(who, x, y, p, h / CA.height(who))],
-                planted={who: {k: (x + a[0] * h, y + a[1] * h) for k, a in (p.get("ankles") or I._rest_ankles(p.get("motion_yaw", 0.))).items()}}
-                if p.get("motion_yaw") is not None else {})
+    yaw=p.get("motion_yaw",0.)
+    spread=.277*CA.BODY[who]["hip_w"]*math.cos(yaw)+.042*abs(math.sin(yaw))
+    if who=="BEN" and CA._ben_stage.get()==5:
+        spread+=(.277*(.335-CA.BODY[who]["hip_w"])+.049)*math.cos(yaw)
+    feet=p.setdefault("ankles",{"l":(-spread,-SOLE),"r":(spread,-SOLE)})
+    planted={k:(x+dx*h,y+dy*h) for k,(dx,dy) in feet.items() if abs(dy+SOLE)<1e-7}
+    return move([ch(who,x,y,p,h/CA.height(who))],planted={who:planted})
 
 def walk(t,x,y,h,d=1,who="BEN",speed=1.,emo="neutral"):
     b=CA.BODY[who]
@@ -313,7 +321,7 @@ def lockers(t,x,y,h,d=1,who="BEN",other="TANK"):
         px=x+d*h*.431
         travel=.29*hit*h/H
         dist=d*(px-X)/H-travel-.055
-        q=stance(-d,lerp((dist,-.548*h/H),(.25,-.6),u),lerp((dist,-.433*h/H),(.245,-.456),u),
+        q=stance(-d,lerp((dist,-.548*h/H),(.25+travel,-.6),u),lerp((dist,-.433*h/H),(.245+travel,-.456),u),
                   root_x=-d*travel,lean=-d*.23*hit*(1-u),root_y=.041,emo="focused",face_yaw=-d*.67)
         far,near=labs(-d)
         q["ankles"]={far:mx(-d,(.059,-SOLE)),near:mx(-d,(.173+.201*hit,-SOLE-.069*math.sin(math.pi*hit)))}
@@ -336,20 +344,44 @@ def lift(t,x,y,h,d=1,who="BEN",bus=False):
                 u=.07+.517*j
                 panel(c,u,-1.32,.462,.682,"243646")
                 panel(c,u+.022,-1.296,.415,.625,"a5d9ed")
+                _stroke(c,[(u+.085,-.747),(u+.205,-1.2)],C("eefbff"),.065,.36)
                 panel(c,u+.017,-1.11,.423,.024,"425365")
             for v in (-.57,-.385):panel(c,0,v,L,.048,"382d32")
             panel(c,.08,-.292,.16,.109,"fff9cd")
+            for j in range(2):
+                u=1.077+.264*j
+                panel(c,u,-1.338,.264,1.29,"2a3243")
+                panel(c,u+.026,-1.306,.212,.695,"7db1cc")
+                panel(c,u+.026,-.571,.212,.453,"648aa3")
+            for j in range(8):
+                panel(c,.18+.85*j,-1.418,.098,.051,"ff7735",.023)
+            for j in range(6):
+                panel(c,5.91,-.315+j*.035,.281,.016,"704339")
+            panel(c,L-.092,-.566,.079,.19,"cf392e")
+            _stroke(c,[(.092,-1.254),(.015,-1.254),(-.056,-1.15)],C("25232b"),.026)
+            panel(c,-.093,-1.158,.079,.187,"383645",.024)
+            panel(c,-.08,-1.143,.048,.152,"a6c1ce",.016)
         else:
             panel(c,.51,-.66,1.61,.58,"b9362c",.24)
             for u in (.618,1.337):panel(c,u,-.614,.658,.36,"bde8ed",.105)
             panel(c,0,-.346,L,.346,"ec5242",.103)
             panel(c,.028,-.268,.249,.109,"fff2cb",.045)
             panel(c,L-.176,-.25,.16,.118,"b71930")
-            for u in (1.08,1.88):panel(c,u,-.28,.147,.034,"72343a")
+            for u in (1.08,1.674):panel(c,u,-.28,.147,.034,"72343a")
+            for u in (.618,1.337):
+                _stroke(c,[(u+.16,-.383),(u+.274,-.579)],C("ffffff"),.056,.57)
+            for u in (.797,1.308,1.897):
+                _stroke(c,[(u,-.34),(u,-.085)],C("9c322f"),.008)
+            panel(c,.547,-.416,.167,.096,"982f32",.04)
+            panel(c,.56,-.412,.146,.069,"ff6655",.03)
         panel(c,0,-.061,L,.061,"393741")
         for u in ((.78,L-.86) if bus else (.576,L-.498)):
             for size,col in ((1,"25232b"),(.62,"acb2ba"),(.29,"494a55")):
                 I.ell(c,u,base-R,R*size,R*size);I.fill_line(c,C(col),.005)
+            for j in range(6):
+                a=j*math.pi/3
+                I.ell(c,u+.446*R*math.cos(a),base-R+.446*R*math.sin(a),.015,.015)
+                I.fill_line(c,C("515263"),.003)
         c.restore()
     return move([ch(who,x,y,p,h/CA.height(who))],under=[vehicle],grip={"under":(x+d*.29*h,Y+radius*h)})
 
@@ -379,3 +411,64 @@ lift_car=lift
 MOVES={key:globals()[key] for key in (
     "arm_wrestle_win arm_wrestle_lose fall get_up lockers lift_bus lift_car punch block sumo_push "
     "karate_kick jab hook cane_trip walk run talk cry hug phone").split()}
+
+
+def heavy_walk(t,x,y,h,d=1,who="KRUSHER",fx=True):
+    import lo_fx as FX
+    m=walk(t,x,y,h,d,who,speed=.72,emo="focused")
+    p=m["cast"][0]["pose"]
+    period=(.92+.13*CA.BODY[who]["belly"])/.72
+    age=t%(period/2)
+    p["root_y"]+=.036*math.exp(-age*13)
+    if fx:
+        for px,_ in m["planted"][who].values():
+            m["under"].append(lambda c,px=px: FX.dust_burst(c,px,y,h/2.2,age*2,.39))
+    return m
+
+
+def _power(t,x,y,h,d=1,who="KRUSHER",*,kind,fx=False):
+    import lo_fx as FX
+    k=ease(seg(t,.19,.53))
+    p=dict(emo="angry",motion_yaw=0,face_yaw=d*.25,root_y=.032*math.sin(k*math.pi),
+           ankles={"l":(-.15,-SOLE),"r":(.15,-SOLE)})
+    if kind=="crack":
+        squeeze=.012*math.sin(31*t)*k*(1-seg(t,.62,1))
+        p["reach"]={lab:(s*(.31-.255*k),-.44-.076*k+s*squeeze) for lab,s in zip("lr",(-1,1))}
+    elif kind=="stomp":
+        rise=ease(seg(t,0,.31))*(1-ease(seg(t,.36,.53)))
+        p["ankles"][labs(d)[1]]=(d*.175,-SOLE-.181*rise)
+        p["root_y"]+=.046*math.exp(-12*max(0,t-.53))*k
+        p.update(la=(-.86,-.81),ra=(.86,.81))
+    else:
+        flexing=kind=="flex"
+        up=.49+k*(.94 if flexing else .47)
+        bend=k*(1.97 if flexing else -.56)
+        p.update(la=(-up,-bend),ra=(up,bend),mouth=0 if flexing else k)
+    m=_still(who,x,y,h,p)
+    if fx and kind=="stomp":
+        m["under"].append(lambda c: FX.stomp_crack(c,x+d*h*.175,y,h/1.36,t-.53))
+    if fx and kind=="flex":
+        m["under"].append(lambda c: FX.flex_wave(c,x,y-.57*h,h,t-.45))
+    return m
+
+
+knuckle_crack=partial(_power,who="KRUSHER",kind="crack")
+roar=partial(_power,who="KRUSHER",kind="roar")
+stomp=partial(_power,who="TANK",kind="stomp")
+flex=partial(_power,who="KAP",kind="flex")
+
+
+def dash(t,x,y,h,d=1,who="STICKS",fx=True):
+    import lo_fx as FX
+    m=run(t,x,y,h,d,who,speed=1.32,sprint=True)
+    p=m["cast"][0]["pose"]
+    drive=math.cos(math.tau*(t*1.32/.46-.02))
+    p["reach"]={lab:mx(d,(.264+s*.125*drive,-.566-s*.099*drive+p["root_y"]))
+                for lab,s in zip(labs(d),(1,-1))}
+    if fx:
+        px=m["cast"][0]["x"]
+        m["under"].append(lambda c: FX.dash_trails(c,px,y,h,t,d))
+    return m
+
+
+MOVES.update({key:globals()[key] for key in ("heavy_walk","knuckle_crack","roar","stomp","flex","dash")})

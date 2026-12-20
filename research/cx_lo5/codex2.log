@@ -1,0 +1,390 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a29358-e87d-7da0-931d-b0260bb8ff5a
+--------
+user
+I reviewed ben_stages.png and rivals_power.png. The concept is good. Fix these and keep every signature unchanged:
+1. Ben's exposed forearms (stages 2–5, sleeves pushed up) are tan skin while his hands are black balls, so they read as gloves. Ben's body material is BLACK, as in ninjavalley ben_body (black chest/arms). Make the exposed forearms black with the same soft shading and highlight as the head. Keep the Popeye forearm shape.
+2. Stage 0: the hood is a full blue circle around the head and reads like an astronaut helmet. Pull it back so it sits on the back of the head, with the hair and forehead visible and the hood rim behind the head.
+3. Krusher's red aura is clipped by a hard rectangle (its right and bottom edges are cut off at the panel). The aura must fade smoothly with no visible box edge. Check every aura and shimmer FX for clipping.
+4. Kip's power pose has both hands low in front of his groin (HANDS_LOW owner error). Use fists raised at chest height, or hands on hips with elbows out.
+5. Kap's flex has a pale yellow ring around his whole body that reads like a hula hoop. Make the shockwave flex read as an expanding burst (several thin arcs or a puff), not a static ring.
+Re-render both sheets, look at them at full size, run motion QA and write one NOTES line.
+codex
+I’ll check the current cast, FX and sheet code, then make the five fixes and rerun the visual and motion checks. I’ll keep every signature unchanged.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; export PYTHONPATH=.:out/lo_qa OPENBLAS_NUM_THREADS=1; sed -n '479,506p' lo_cast.py; grep -nE 'stage==0|KIP|\\.16\\*f|\\.13\\*f' lo_cast.py|tail -12; grep -nE 'aura|shimmer|flex_wave' lo_fx.py; sed -n '2987,3022p' lo_fx.py; head -46 out/lo_qa/power.py; grep -A13 'def glossy_ball' ../ifn/ifnlib.py; tail -2 NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def _ben_arm(c,ch,sh,el,wr,width,front,stage):
+    if not stage:
+        I._sleeve(c,ch,sh,el,wr,width/.075,.004,front)
+        I.ell(c,*wr,.035,.032);I.fill_line(c,I.dark(ch.top,.18),.003)
+        return
+    # Roll follows the forearm, even in a foreshortened grip.
+    cuff=I._between(el,wr,(0,.63,.31,.09,.13,.06)[stage])
+    I._sleeve(c,ch,sh,el,cuff,width/.075,.004,front)
+    skin=I.dark(C("edaa74"),0 if front else .23)
+    radius=(0,.024,.029,.078,.061,.082)[stage]
+    c.save();c.translate(*cuff);c.rotate(math.atan2(wr[1]-cuff[1],wr[0]-cuff[0]))
+    L=math.dist(cuff,wr)
+    g=cairo.LinearGradient(0,-radius,0,radius)
+    for u,col in [(0,I.dark(skin,.18)),(.32,I.mix(skin,WHITE,.24)),(.65,skin),(1,I.dark(skin,.32))]:
+        g.add_color_stop_rgb(u,*col)
+    c.move_to(-.015,0)
+    for side in (-1,1):
+        if side<0: c.curve_to(-.01,-radius*1.36,L*.78,-radius*1.18,L,-radius*.42)
+        else: c.curve_to(L*.78,radius*1.18,-.01,radius*1.36,-.015,0)
+        if side<0: c.line_to(L,radius*.42)
+    c.close_path();c.set_source(g);c.fill_preserve();c.set_source_rgb(*I.dark(skin,.55));c.set_line_width(.003);c.stroke()
+    for dx,col in [(-.013,I.dark(ch.top,.32)),(-.004,ch.top)]:
+        _stroke(c,[(dx,-width*.45),(dx,width*.45)],col,.015)
+    if stage==5:
+        _stroke(c,[(-.005,-.053),(-.036,-.029),(-.018,-.016),(-.05,.001)],skin,.011)
+    c.restore()
+
+
+414:BOX={"KIP","KAP"}
+619:    if p.get("aura") and (stage==5 or name in ("KRUSHER","TANK","KAP","KIP","STICKS","PIM")):
+633:        extra=.049*co if stage==5 and not sit else .024*co if name=="KIP" else 0
+660:    if name=="BEN" and stage==0:
+661:        I.ell(c,-.16*f,-.04,1.19,1.22);I.fill_line(c,ch.top,.04,I.dark(ch.top,.53))
+682:            if lab+"a" not in p and name=="KIP":
+687:        el,wr=_elbow_fix(sh,el,wr,0 if name=="KIP" and abs(f)<=.25 else f,target is not None,s)
+733:        if name=="BEN" and stage==0:
+734:            c.arc(-.13*f,-.035,1.105,math.pi*.96,math.pi*2.04)
+772:    if who=="KIP": p.setdefault("emo","confident")
+925:                    I.glossy_ball(c,s*.98+.13*f,.35,.089,GOLD)
+926:                    I.glossy_ball(c,s*.98+.13*f,.487,.077,WHITE)
+6:- `age` = seconds since the event, `t` = free-running seconds for loops (sway, shimmer, spin).
+2988:def power_aura(c,x,y,h,t,gold=False):
+3009:def flex_wave(c,x,y,h,age):
+
+def power_aura(c,x,y,h,t,gold=False):
+    """Paint behind the actor. Height is in caller units."""
+    c.save();c.translate(x,y);c.scale(h,h)
+    col="ffc543" if gold else "ce1727"
+    if not gold: glow(c,0,-.51,.73,"230d20",.88)
+    glow(c,0,-.58,.66,col,.34 if gold else .9)
+    for s in (-1,1):
+        for j in range(8):
+            u=(t*.68+j*.382)%1
+            px=s*(.24+.099*math.sin(j*8)**2)
+            pts=[(px+.014*math.sin(13*u+i*.65+j),-.08-.88*u-.012*i) for i in range(12)]
+            line(c,pts,col,.006 if gold else .016,.46*math.sin(math.pi*u))
+    c.restore()
+
+
+def stomp_crack(c,x,y,m,age):
+    if age<0: return
+    floor_crack(c,x,y,m,seg(age,0,.11))
+    dust_burst(c,x,y,m,age,size=.54)
+
+
+def flex_wave(c,x,y,h,age):
+    if not 0<=age<.53: return
+    u=age/.53
+    c.save();c.translate(x,y);c.scale(h,h*.48)
+    for dr,col in [(0,"fff4d4"),(.052,"ffbe56")]:
+        c.arc(0,0,.21+.67*u+dr,0,math.tau)
+        c.set_source_rgba(*C(col),.85*(1-u));c.set_line_width(.024*(1-u));c.stroke()
+    c.restore()
+
+
+def dash_trails(c,x,y,h,t,d):
+    for i in range(24):
+        u=(i*.618+t*6)%1
+        a=x-d*h*(.03+u*.38)
+from check import *
+import cast
+new=dict(heavy_walk="KRUSHER",knuckle_crack="KRUSHER",roar="KRUSHER",stomp="TANK",flex="KAP",dash="STICKS")
+actors.update(new)
+def pose(c,key,t,x,y,h):
+    m=L.MOVES[key](t,0,y,h,fx=True)
+    c.save();c.translate(x-m["cast"][0]["x"],0)
+    m["cast"][0]["aura"]=key=="roar"
+    L.play(c,m,{},t)
+    c.restore()
+
+def sheets():
+    for width in (1440,300):
+        s,c=sheet(width,760 if width==1440 else 80)
+        c.scale(width/1440,width/1440)
+        for j in range(6):
+            for row in range(2 if width==1440 else 1):
+                A.draw(c,"BEN",120+j*240,356+row*378,dict(motion_yaw=row*1.57),stage=j,scale=.735,aura=True)
+        save(s,"ben_stages" if width==1440 else "ben_stages_300")
+    s,c=sheet(1440,930)
+    for j,key in enumerate(("roar","stomp","flex","KIP","dash","PIM")):
+        x=480*(j%3); y=440+460*(j//3)
+        c.save();c.rectangle(x,y-440,480,460);c.clip()
+        A.draw(c,"BEN",x+59,y,stage=0,scale=.64)
+        if key=="dash":c.rectangle(x+119,y-440,361,460);c.clip()
+        if key in new:pose(c,key,.61 if key!="dash" else .24,x+283,y,.64*A.height(new[key]))
+        elif key=="PIM":
+            import lo_fx as FX
+            p=dict(cane=False,emo="smile",reach={"l":(-.12,-.521),"r":(.12,-.54)})
+            hands=A.draw(c,key,x+268,y,p,scale=.64)["hands"]
+            FX.steel_knitting(c,hands["l"],hands["r"],.64*A.PPM,.12)
+        else:A.draw(c,key,x+268,y,dict(motion_yaw=0,emo="angry" if key=="KIP" else "smile"),scale=.64)
+        c.restore()
+    save(s,"rivals_power")
+    s,c=sheet(1280,1440)
+    for j,key in enumerate(new):
+        for i,t in enumerate((.03,.31,.58,.82)):
+            x=i*320;y=225+j*240
+            c.save();c.rectangle(x,y-225,320,240);c.clip()
+            pose(c,key,t,x+149,y,190)
+            c.restore()
+    save(s,"power_moves")
+if __name__=="__main__":sheets()
+
+
+def audit():
+def glossy_ball(c, x, y, r, base=(.105, .094, .125), rim=True, shine_dir=1, lw=None):
+    """black ball with radial shading, grey outline ring and an oval specular (head and hands)"""
+    g = cairo.RadialGradient(x - .34 * r, y - .42 * r, 0, x, y, r)
+    g.add_color_stop_rgb(0, *mix(base, (1, 1, 1), .16))
+    g.add_color_stop_rgb(.57, *base)
+    g.add_color_stop_rgb(1, *dark(base, .34))
+    ell(c, x, y, r, r)
+    c.set_source(g); c.fill_preserve()
+    c.set_source_rgb(*dark(base, .56)); c.set_line_width((lw or r * .035) if rim else r * .08); c.stroke()
+    if rim:
+        edge = cairo.LinearGradient(x - r, y - r, x + r, y + r)
+        edge.add_color_stop_rgba(0, .74, .68, .60, .86)
+        edge.add_color_stop_rgba(1, .59, .56, .63, .20)
+        ell(c, x, y, r * .978, r * .978)
+
+The full cast harness also passed 2,668 frames and 8,924 rig samples at stride 1 after preserving the authored run pitch. Results are in `out/lo_qa/power_cast/summary.txt`. Reproduce after the same memory limit with `PYTHONPATH=.:out/lo_qa python3 -c 'import power,check; check.out/= "power_cast"; check.qa()'`. Filmkit checks used `../pipeline/fk . qa --out out/lo_qa/film_motionqa` and `../pipeline/fk . qa --workers 1 --stride 1 --shots c05_n1_03 --out out/lo_qa/seat_motionqa`.
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; export PYTHONPATH=.:out/lo_qa OPENBLAS_NUM_THREADS=1; sed -n '681,685p;732,738p' lo_cast.py; sed -n '64,76p' lo_fx.py; grep -A26 '"'^def glossy_ball'"' ../ifn/ifnlib.py|tail -12; grep -n 'aura\\|shimmer' lo_*.py|head -18; tail -14 ../../research/owner_errors/REGISTRY.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+                lo=f*(1.52 if front else .94)
+            if lab+"a" not in p and name=="KIP":
+                up,lo=s*.58*co+f*.23,-s*2.08*co+f*1.8
+            k=1.19 if name=="STICKS" else .9 if name=="LILY" else 1
+            el=(sh[0]+.16*k*math.sin(up),sh[1]+.16*k*math.cos(up))
+        _identity(c,name,f,False)
+        if name=="BEN" and stage==0:
+            c.arc(-.13*f,-.035,1.105,math.pi*.96,math.pi*2.04)
+            c.set_source_rgb(*ch.top);c.set_line_width(.183);c.stroke()
+        if name=="DAD":
+            short_hair(c,p,curls=False)
+            if p.get("head_glasses",True): reading_glasses_up(c,p)
+def glow(c, x, y, r, col, a=1.):
+    if r <= 0 or a <= 0:
+        return
+    g = cairo.RadialGradient(x, y, 0, x, y, r)
+    g.add_color_stop_rgba(0, *C(col), a)
+    g.add_color_stop_rgba(.45, *C(col), a * .35)
+    g.add_color_stop_rgba(1, *C(col), 0)
+    c.set_source(g)
+    c.new_path()
+    c.arc(x, y, r, 0, math.tau)
+    c.fill()
+
+
+    sx, sy = x + .46 * r * shine_dir, y - .56 * r
+    c.save(); c.translate(sx, sy); c.rotate(.55 * shine_dir); c.scale(.23 * r, .13 * r)
+    shine = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+    shine.add_color_stop_rgba(0, 1, 1, 1, .68)
+    shine.add_color_stop_rgba(1, 1, 1, 1, 0)
+    ell(c, 0, 0, 1, 1); c.set_source(shine); c.fill()
+    ell(c, 0, 0, .36, .35); c.set_source_rgba(1, 1, 1, .82); c.fill()
+    c.restore()
+
+
+class Ch:
+    def __init__(s, name, top, pants="2b2b41", shoes="ece9ea", hair=None, hair_col="5a3a24", head="1b1820", kind="kid",
+lo_cast.py:619:    if p.get("aura") and (stage==5 or name in ("KRUSHER","TANK","KAP","KIP","STICKS","PIM")):
+lo_cast.py:621:        lo_fx.power_aura(c,root,hip+leg,1,t,gold=stage==5)
+lo_cast.py:764:    for key in ("robe","head_glasses","stage","aura","line_id","shot_id"):
+lo_fx.py:6:- `age` = seconds since the event, `t` = free-running seconds for loops (sway, shimmer, spin).
+lo_fx.py:2988:def power_aura(c,x,y,h,t,gold=False):
+lo_moves.py:91:        kw = {k: e[k] for k in ("view", "ch", "stage", "aura", "line_id", "shot_id") if k in e}
+   rope/lines drawn on their object (OE-009 13 33 54 64 69 70 72).
+4. Contact: car doors on hinges, handles on mugs, stands under things, table legs under the top, one quilt per bed,
+   glasses/beard/headphones on the face at eye level and moving with it, tails on the body (OE-014 15 16 42 61 19).
+5. Seats and beds: sitter's hips on a seat, behind the table (not on it), feet on the floor, facing what they use;
+   babies sit where they should; lying = head on the pillow, quilt from feet to neck (OE-025 27 28 44).
+6. Hands: a held thing is in both hands; rifles level at the shoulder or across the chest; a rescue/pull has
+   hands ON the other body; exercises physically right (OE-005 37 47 55).
+7. Facing and motion logic: hoops/desks/vehicles face the right way; projectiles start at the tip and go to the target;
+   wheels roll forward; runs have a real run cycle; birds flap; vehicles and crowds move like themselves; a removed
+   helmet takes the hat with it (OE-006 18 22 30 34 48 51 68).
+8. Scale: vehicles, wheels, buildings at real scale next to people (1 m = 240 px at s = 1) (OE-003).
+9. Text: only inside the world (bubbles, screens, paper, signs), never floating in screen space (OE-063).
+10. Camera: never inside a head or a solid (OE-031).
+11. Cast: mixed skin tones; the robot/creature matches the owner's design note (OE-007 73).
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; export PYTHONPATH=.:out/lo_qa OPENBLAS_NUM_THREADS=1; python3 - <<'PY'
+from pathlib import Path
+p=Path('lo_cast.py')
+s=p.read_text().replace('skin=I.dark(C(\"edaa74\"),0 if front else .23)','skin=I.dark(ch.head,0 if front else .16)')
+a=s.index('    g=cairo.LinearGradient(0,-radius',s.index('def _ben_arm'))
+b=s.index('    c.move_to(-.015',a)
+s=s[:a]+'''    # Elliptical head-material gradient fitted to the solved forearm.
+    g=cairo.RadialGradient(-.34,-.42,0,0,0,1)
+    for u,col in [(0,I.mix(skin,WHITE,.16)),(.57,skin),(1,I.dark(skin,.34))]:
+        g.add_color_stop_rgb(u,*col)
+    rx=max(.012,.63*L)
+    g.set_matrix(cairo.Matrix(xx=1/rx,yy=1/radius,x0=-.43*L/rx))
+''' +s[b:]
+s=s.replace('    for dx,col in [(-.013','''    c.save();c.translate(.36*L,-.46*radius);c.rotate(.38)
+    c.scale(.23*min(radius,L+.001),.13*radius)
+    shine=cairo.RadialGradient(0,0,0,0,0,1)
+    shine.add_color_stop_rgba(0,1,1,1,.68);shine.add_color_stop_rgba(1,1,1,1,0)
+    I.ell(c,0,0,1,1);c.set_source(shine);c.fill()
+    I.ell(c,0,0,.36,.35);c.set_source_rgba(1,1,1,.82);c.fill()
+    c.restore()
+    for dx,col in [(-.013''')
+s=s.replace('        I.ell(c,-.16*f,-.04,1.19,1.22);I.fill_line(c,ch.top,.04,I.dark(ch.top,.53))','''        # A loose fold behind the nape, shifted toward the rear in profile.
+        c.save();c.translate(-.37*f,0)
+        c.move_to(-1.03,.01)
+        c.curve_to(-1.23,.32,-1.06,.97,-.56,1.12)
+        c.curve_to(.08,1.34,1.24,1.02,1.03,.01)
+        c.curve_to(.45,.28,-.48,.28,-1.03,.01)
+        c.close_path();I.fill_line(c,I.dark(ch.top,.13),.04,I.dark(ch.top,.54))
+        c.move_to(-1.03,.07);c.curve_to(-.95,.93,.85,1.27,1.02,.07)
+        c.set_line_width(.105);c.set_source_rgb(*ch.top);c.stroke()
+        c.restore()''')
+s=s.replace('''        if name==\"BEN\" and stage==0:
+            c.arc(-.13*f,-.035,1.105,math.pi*.96,math.pi*2.04)
+            c.set_source_rgb(*ch.top);c.set_line_width(.183);c.stroke()
+''','')
+s=s.replace('up,lo=s*.58*co+f*.23,-s*2.08*co+f*1.8','up,lo=s*.73*co+f*.34,-s*2.50*co+f*2.09')
+s=s.replace('        if target is not None:\\n            wr=I._rotate_at', '''        if name==\"KIP\" and target is None and lab+\"a\" not in p:
+            target=rot((root+s*.098*co+f*(.21 if front else .28),top+.043+s*.016))
+        if target is not None:
+            wr=I._rotate_at''')
+s=s.replace('''            if lab+\"a\" not in p and name==\"KIP\":
+                up,lo=s*.73*co+f*.34,-s*2.50*co+f*2.09
+''','')
+p.write_text(s)
+p=Path('lo_fx.py')
+s=p.read_text().replace('''    if not gold: glow(c,0,-.51,.73,\"230d20\",.88)
+    glow(c,0,-.58,.66,col,.34 if gold else .9)''','''    # Keep the entire falloff inside the actor's staging margins.
+    c.save();c.translate(0,-.54);c.scale(.445 if gold else .526,.579)
+    if not gold: glow(c,0,0,1,\"230d20\",.87)
+    glow(c,0,-.04,.95,col,.32 if gold else .96)
+    c.restore()''')
+a=s.index('    c.save();c.translate',s.index('def flex_wave'))
+b=s.index('    c.restore()',a)
+s=s[:a]+'''    c.save();c.translate(x,y);c.scale(h,h)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for side in (-1,1):
+        c.save();c.scale(side,1);c.translate(.26,-.094)
+        for j,theta in enumerate((-1.06,-.57,-.09,.42,.86)):
+            v=clamp_wave=max(0.,(u-.035*(j%3))/(1-.035*(j%3)))
+            radius=.09+(.206+.024*(j%2))*(1-(1-v)**2)
+            half=.12+.05*math.sin(j+v*4)
+            c.new_path();c.arc(0,0,radius,theta-half,theta+half)
+            c.set_source_rgba(*C(\"f7a22f\"),.94*(1-v));c.set_line_width(.011*(1-v));c.stroke()
+            a=theta+.19
+            line(c,[(r*math.cos(a),r*math.sin(a)) for r in (radius-.064,radius-.013)],
+                 \"ffcd56\",.009*(1-v),1-v)
+        c.restore()
+'''.replace('v=clamp_wave=', 'v=')+s[b:]
+p.write_text(s)
+PY
+grep -n 'target=rot\\|name==\"KIP\"' lo_cast.py; python3 -c 'import power;power.sheets();power.views()'" in /home/rasul/Desktop/Animations
+ succeeded in 682ms:
+643:        extra=.049*co if stage==5 and not sit else .024*co if name=="KIP" else 0
+689:        if name=="KIP" and target is None and lab+"a" not in p:
+690:            target=rot((root+s*.098*co+f*(.21 if front else .28),top+.043+s*.016))
+706:        el,wr=_elbow_fix(sh,el,wr,0 if name=="KIP" and abs(f)<=.25 else f,target is not None,s)
+0 []
+
+codex
+The first render shows a clear hood opening and a smooth aura fade. Kip’s fists are higher, but one elbow sits awkwardly near his face. I’ll adjust his guard and check it through the full turn before the final render.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; export PYTHONPATH=.:out/lo_qa OPENBLAS_NUM_THREADS=1; python3 - <<'PY'
+from pathlib import Path
+p=Path('lo_cast.py')
+s=p.read_text().replace('''        if name==\"KIP\" and target is None and lab+\"a\" not in p:
+            target=rot((root+s*.098*co+f*(.21 if front else .28),top+.043+s*.016))''','''        guard=name==\"KIP\" and target is None and lab+\"a\" not in p
+        if guard:
+            target=rot((root+s*.078*co+f*(.21 if front else .28),top+.102+s*.009))''').replace('            if lab in p.get(\"elbows\",{}):','''            if guard and abs(f)<=.25:
+                el=(sh[0]+s*.104,sh[1]+.112)
+            if lab in p.get(\"elbows\",{}):''')
+p.write_text(s)
+PY
+python3 -c 'import power;power.sheets();power.seats();power.views()'" in /home/rasul/Desktop/Animations
+ succeeded in 691ms:
+0 []
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; PYTHONPATH=.:out/lo_qa OPENBLAS_NUM_THREADS=1 python3 -c 'import power;power.mapping();power.audit()'" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; PYTHONPATH=.:out/lo_qa OPENBLAS_NUM_THREADS=1 python3 -c 'import power,check;check.out/= \"power_cast\";check.qa()'" in /home/rasul/Desktop/Animations
+ succeeded in 7528ms:
+25 stage checks passed
+0 2760 0
+1 4968 0
+2 7176 0
+3 9384 0
+4 11592 0
+5 13800 0
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; export PYTHONPATH=.:out/lo_qa OPENBLAS_NUM_THREADS=1; python3 - <<'PY'
+import cairo,lo_fx as F,lo_cast as A,numpy as np
+for gold,w,h,x,y,size in [(False,480,460,283,440,.64*A.height(\"KRUSHER\")),(False,320,240,149,225,190),(True,240,378,120,356,.735*A.height(\"BEN\"))]:
+ for i in range(60):
+  s=cairo.ImageSurface(0,w+40,h+40)
+  F.power_aura(cairo.Context(s),x+20,y+20,size,i/30,gold)
+  v=np.frombuffer(s.get_data(),np.uint32).reshape(h+40,w+40)
+  v[21:-21,21:-21]=0
+  assert not v.any(),(gold,w,i)
+ print(w,\"60 frames clear\")
+PY
+head -1 out/lo_qa/power_qa.txt" in /home/rasul/Desktop/Animations
+ succeeded in 382ms:
+480 60 frames clear
+320 60 frames clear
+240 60 frames clear
+13800 frames, 0 hits
+
+ succeeded in 25123ms:
+0 []
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; export PYTHONPATH=.:out/lo_qa OPENBLAS_NUM_THREADS=1; cat out/lo_qa/power_cast/summary.txt; echo '- 2026-12-20 · Matched Ben’s exposed arms to his glossy black head, pulled the hood behind his curls, softened aura edges, raised Kip’s guard and split Kap’s flex into expanding arcs. Reviewed both sheets full size. All 180 aura boundary tests passed and MotionQA found zero hits across 13,800 move frames, 2,668 cast frames and 780 turn samples.' >> NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+2668 frames, 8924 rig samples, 10816 lids, 0 hits. Stride 1, 30 fps, no waivers.
+
+codex
+Fixed all five issues and preserved every function signature.
+
+- [Ben stages](longform25/loser/out/lo_qa/ben_stages.png) — glossy black forearms and pulled-back hood.
+- [Rival power poses](longform25/loser/out/lo_qa/rivals_power.png) — smooth aura, raised Kip guard and expanding flex arcs.
+- [Updated move strip](longform25/loser/out/lo_qa/power_moves.png)
+
+Reviewed the sheets at full size. **Motion QA passed with zero hits** across 13,800 move frames, 2,668 cast frames and 780 turn samples. All 180 aura clipping tests passed.
+
+Changed `lo_cast.py`, `lo_fx.py` and one line in `NOTES.md`. Ran the rendering and QA harnesses under the requested memory limit. Protected files remain untouched.
+tokens used
+124.739
+Fixed all five issues and preserved every function signature.
+
+- [Ben stages](longform25/loser/out/lo_qa/ben_stages.png) — glossy black forearms and pulled-back hood.
+- [Rival power poses](longform25/loser/out/lo_qa/rivals_power.png) — smooth aura, raised Kip guard and expanding flex arcs.
+- [Updated move strip](longform25/loser/out/lo_qa/power_moves.png)
+
+Reviewed the sheets at full size. **Motion QA passed with zero hits** across 13,800 move frames, 2,668 cast frames and 780 turn samples. All 180 aura clipping tests passed.
+
+Changed `lo_cast.py`, `lo_fx.py` and one line in `NOTES.md`. Ran the rendering and QA harnesses under the requested memory limit. Protected files remain untouched.

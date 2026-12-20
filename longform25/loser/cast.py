@@ -1,17 +1,15 @@
-"""Cast on the closed IFNation rig (ifnlib). HERO always wears the house blue; nobody else wears blue.
-For the full rig with tailored extras (glasses, jerseys, coats) extend the luck cast like hidden/hd_cast.py."""
-import ifnlib as I
+"""Film cast module for filmkit = lo_cast (Codex rig: builds, elbow limits, lids, overlays) + film-only overrides.
+    rig = draw(c, who, x, floor, pose, t=0., scale=1., view="front", ch=None, build=None, robe=…, head_glasses=…)
+Heights are per BUILD (lo_cast.BODY[who]["height"], metres) → HEIGHT[who] px at scale 1 (251.7 px/m).
+loC1 override (2026-12-20): the script's twins are "Kip, the SMALLER twin … his GIANT brother" — lo_cast had
+KIP 1.44 m / KAP 1.37 m (reads swapped next to Ben 1.40). Runtime override only (lo_cast.py untouched):
+KIP = kid-small 1.16 m, KAP = muscular 1.98 m."""
+import lo_cast as _L
+from lo_cast import (CAST, HEIGHT, BODY, BUILD, PPM, M, SPEAKS_AS, draw, height, extra)  # noqa: F401
 
-PPM = 365 / 1.45                       # px per metre (same world scale as every film)
-M = lambda m: round(m * PPM)
+BODY["KIP"] = dict(BODY["KIP"], height=1.16, shoulder_w=.205, hip_w=.18)
+BODY["KAP"] = dict(BUILD["muscular"], height=1.98)
+for _w in ("KIP", "KAP"):
+    HEIGHT[_w] = M(BODY[_w]["height"])
 
-CAST = {                               # hair: None, "curly", "cap", "bun", "buns", "long"
-    "HERO": I.Ch("HERO", "2879dc", hair="curly", hair_col="583727"),
-    "FRIEND": I.Ch("FRIEND", "3fae6a", hair="cap", hair_col="2b1d14"),
-}
-HEIGHT = {"HERO": M(1.76), "FRIEND": M(1.74)}
-
-
-def draw(c, who, x, floor, pose=None, t=0., scale=1.):
-    """Draw at floor point (x, floor); returns the rig dict (head, hands, collar, ankles) for rigs[who]."""
-    return I.draw_char(c, CAST[who], x, floor, HEIGHT[who] * scale, pose or {}, t)
+LEADS = set(_L.LEADS) - {"REF"} - {k for k in CAST if k.startswith("EXTRA")}

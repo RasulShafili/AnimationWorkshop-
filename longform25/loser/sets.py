@@ -1,29 +1,26 @@
-"""Sets: bake(stage) → PIL image of the 2400×1350 world (floor y = sets_kit.FLOOR). Bright, clean, never empty."""
-from functools import lru_cache
+"""Sets for filmkit: stage → lo_sets plate (loA). Stage key = "<set>[:tod][+variant][+no<layer>…]" — lo_sets parses
+the flags itself (e.g. "arena+nocube", "kitchen+nofridge", "driveway+nocar", "bus_stop+nobus", "oak+notree").
+bake(stage) → PIL RGB 2400×1350 (lo_sets caches); layers(stage) → dict(far, mid, <movables>, near); marks/walk/hs_at."""
+import lo_sets as S
 
-import cairo
-import ifnlib as I
-import sets_kit as K
-
-STAGES = {}
+split = lambda stage: (stage, {})             # la-style API kept for shared helpers
 
 
-def stage(name):
-    def wrap(fn):
-        STAGES[name] = fn
-        return fn
-    return wrap
+def bake(stage):
+    return S.bake(stage)
 
 
-@stage("room")
-def room(c):
-    K.room(c, "f3e3c8", "e9cfa8")
-    K.window(c, 1500, 260, 420, 360, "day")
-    K.door(c, 420)
+def layers(stage):
+    return S.bake_layers(stage)
 
 
-@lru_cache(maxsize=40)
-def bake(name):
-    surface = I.surf(K.W, K.H)
-    STAGES[name](cairo.Context(surface))
-    return I.to_pil(surface).convert("RGB")
+def marks(stage):
+    return S.marks(stage)
+
+
+def walk(stage):
+    return S.walk(stage)
+
+
+def hs_at(stage, y):
+    return S.hs_at(stage, y)

@@ -1,0 +1,2604 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a29327-8307-7de0-b247-325cd82c3fdc
+--------
+user
+Film: longform25/loser. Independent QA of the cast (lo_cast.py) and FX kit (lo_fx.py, sheets out/fx/) found these errors. Fix them all, re-render the affected sheets, and look at each one at full size before you call it done. Every python run: `ulimit -v 1500000`. Do not touch lines.py, shots.py or the vo/ folders. Do not run sync_github.sh.
+
+CAST (lo_cast.py):
+1. BLOCKER: Mom is as tall as Ben (silhouettes 248 px vs 240 px), so she reads as a classmate. Adults must clearly be adults. Ben and the kids are about 1.35–1.45 m, Mom 1.68 m, Dad 1.83 m, Krusher ~2.1 m. Check the actual drawn heights in silhouettes.png and make the ratios match real life. Also make sure no kid is accidentally adult height.
+2. Rosie's orange calculator watch must be WORN on her wrist (strap round the wrist), not held in her fist. Fix this in the cast and in fx watch_wrist.
+3. Omar (the green kid) needs to read as a footballer: football kit with a number and boots. His body must differ from Tank's (athletic, not wide).
+4. Tank's arms are skin-toned but his hands are black balls, so they read as gloves. Hands should be the same as on the other cast.
+5. Pim side view: two hand balls are stacked at the top of the cane. Show one hand.
+6. Krusher: hide the brown box neck under the ball head. The robe's gold collar ring reads like a halo, so make it a normal collar.
+7. Add a flag to turn off Dad's head-glasses, for the egg_glasses 'eyes' mode, so the glasses are never drawn twice.
+
+FX (lo_fx.py):
+8. BLOCKER car: Krusher must really carry the car like a gym bag. One arm is raised and connected at the shoulder, the hand holds a strap or bumper, and the car hangs clearly off the ground beside or behind him. The strap must not pass through his head.
+9. BLOCKER punch: the shockwave rings and speed lines come out on the side Ben punches toward. Use a real, extended, horizontal punch pose, not a low diagonal.
+10. BLOCKER knitting: Pim's hands are low in front of her groin (HANDS_LOW). Raise the needles and the steel-bar knitting to chest height. The scarf hangs from the needles and does not run into the ground.
+11. BLOCKER tent_feather: Ben must truly SIT on the mat (seated pose, legs on the mat), and the feather lies on an OPEN palm.
+12. fridge: the flying door has the same size as the fridge body and does not pass through the floor. The closed fridge and the opened one have the same door layout.
+13. egg_glasses: no white blob with a drip at yaw 0.4/-0.5, and no double glasses.
+14. small_props: the glass bird sits IN Ben's hand and is the same size as the statue version.
+15. Minor: dust bursts in arena_fx are vague beige blobs, so give them a clearer puff shape. Make the floor crack stronger.
+
+Finish with motion QA (the same tool you used before) and write a short report listing each fix and the file/sheet it is in. Add a line to longform25/loser/NOTES.md.
+codex
+I’ll inspect the cast, FX code, and existing sheets, then measure the silhouettes and check each revised sheet at full size. I’ll use the workspace’s longform skills for the motion and visual QA checks.
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; ls; wc -l lo_{cast,fx}.py; grep -nE '"'^def |''^class '"' lo_{cast,fx}.py; tail -8 NOTES.md; grep -A14 'Motion QA (auto)' ../../.claude/skills/cartoon-longform/SKILL.md; grep -iE 'cast|height' ../../.claude/skills/story-longform/SKILL.md | head -5; tail -16 ../../research/owner_errors/REGISTRY.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+NOTES.md
+__pycache__
+assets
+audio_cfg.py
+cast.py
+film.toml
+lines.py
+lines_v1_questions.py
+lo_cast.py
+lo_fx.py
+lo_moves.py
+lo_sets.py
+lo_sets_arena.py
+lo_sets_home.py
+lo_sets_school.py
+lo_sets_town.py
+motionqa_cfg.py
+out
+sets.py
+shots.py
+tools_b
+vo
+vo16
+vo_gen.log
+vo_log.txt
+voices_eleven.py
+   771 lo_cast.py
+  2989 lo_fx.py
+  3760 total
+lo_cast.py:24:def _flex(sh, el, wr, f):
+lo_cast.py:30:def _ik_ok(sh, el, wr, f):
+lo_cast.py:37:def _constrained_ik(sh, target, L1, L2, f):
+lo_cast.py:61:def _limit_elbow(sh, el, wr, f, keep_hand, sd=0):
+lo_cast.py:87:def _elbow_fix(sh, el, wr, f, keep_hand, sd):
+lo_cast.py:122:def build(height, shoulder_w, belly, hip_w, arm_thick, leg_thick, leg_len_ratio, neck, posture, head_scale):
+lo_cast.py:158:def extra(i):
+lo_cast.py:166:def height(who, scale=1.):
+lo_cast.py:171:def _f(p):
+lo_cast.py:177:def _fb(p):
+lo_cast.py:182:def _torso_units(p):
+lo_cast.py:191:def _cover_front(c, ch, p, col=None):
+lo_cast.py:198:def _stroke(c, pts, col, w, a=1.):
+lo_cast.py:206:def _mq():
+lo_cast.py:210:def _lid_report(c, who, side, centre):
+lo_cast.py:217:def lids(c, ch, p, who, kind):
+lo_cast.py:254:def short_hair(c, p, col="4a3022", curls=True):
+lo_cast.py:269:def reading_glasses_up(c, p):
+lo_cast.py:285:def slick_hair(c, p, col="3a2418"):
+lo_cast.py:298:def lanyard_camera(c, p):
+lo_cast.py:313:def jacket_front(c, ch, p, shirt="e9e2d4"):
+lo_cast.py:328:def suit_front(c, ch, p, tie="1a1a1e", bow_tie=True):
+lo_cast.py:351:def tracksuit(c, ch, p):
+lo_cast.py:363:def cardigan(c, ch, p):
+lo_cast.py:379:def back_view(c, ch, p):
+lo_cast.py:415:def _garment(c,ch,p,b,f,w,v,top,bot):
+lo_cast.py:476:def _render(c,ch,x,y,h,p,t):
+lo_cast.py:613:def draw(c,who,x,floor,pose=None,t=0.,scale=1.,view="front",ch=None,build=None,**kw):
+lo_cast.py:635:def _leg_shape(c, thick, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+lo_cast.py:674:def _watch(c,centre,value):
+lo_cast.py:693:def _athlete_arm(c,ch,sh,el,wr,width,front):
+lo_cast.py:724:def _identity(c,name,f,behind):
+lo_cast.py:762:def _quiff(c,f):
+lo_fx.py:33:def C(col, a=None):
+lo_fx.py:39:def dk(col, t=.3):
+lo_fx.py:43:def lt(col, t=.3):
+lo_fx.py:47:def paint(c, col, lw, a=1., line=None, keep=False):
+lo_fx.py:56:def grad_fill(c, x0, y0, x1, y1, stops, a=1.):
+lo_fx.py:64:def glow(c, x, y, r, col, a=1.):
+lo_fx.py:77:def line(c, pts, col, w, a=1., cap=cairo.LINE_CAP_ROUND):
+lo_fx.py:89:def poly(c, pts):
+lo_fx.py:97:def smooth(c, pts, closed=True):
+lo_fx.py:112:def star(c, x, y, r, k=.3, n=4, rot=0.):
+lo_fx.py:121:def sparkle(c, x, y, r, a=1., col="fff6d8"):
+lo_fx.py:130:def text(c, s, x, y, size, col, anchor="c", font=FONT, a=1.):
+lo_fx.py:141:def text_w(c, s, size, font=FONT):
+lo_fx.py:147:def seg(t, a, b):
+lo_fx.py:151:def hsv(h, s, v):
+lo_fx.py:159:def rattle(age, seed=0, amp=4., hop=0., dur=.55):
+lo_fx.py:181:def fmt(n, prefix="x"):
+lo_fx.py:186:def _cells(s):
+lo_fx.py:197:def _seg_digit(c, ch, x, y, w, h, col, ghost=None, a=1.):
+lo_fx.py:231:def lcd(c, x, y, w, h, frm, to=None, k=1., lit=0., cells=None, ink=INK, bg=LCD):
+lo_fx.py:295:def watch_face(c, cx, cy, w, frm, to=None, k=1., lit=0., ang=0., label=True):
+lo_fx.py:341:def wrist_watch(c, x, y, w, frm, to=None, k=1., lit=0., ang=0., strap="ef6d12", strap_len=None):
+lo_fx.py:359:def watch_roll_k(age, dur=1.1):
+lo_fx.py:364:def watch_insert(c, W, H, age, frm, to=None, t=0., bg="arena", sleeve="ee7fb0", dur=1.1):
+lo_fx.py:413:def wrist_watch_small(c, x, y, w, value, ang=0.):
+lo_fx.py:422:def thump(c, x, y, h, age, k=1., beats=(0., .24)):
+lo_fx.py:457:def thump_arrival(dist_px, m=PPM):
+lo_fx.py:461:def thump_rattle(age, prop_xy, src_xy, seed=0, amp=4., hop=0., m=PPM):
+lo_fx.py:470:def thump_cam(age, amp=7.):
+lo_fx.py:480:def mug(c, x, base_y, m, col="f2a65a", fill="7a4a2c", off=(0, 0, 0), slosh=0.):
+lo_fx.py:516:def cup_slosh(age, delay=0.):
+lo_fx.py:522:def toothpaste_tube(c, x, y, m, ang=0., squeeze=0., d=1):
+lo_fx.py:562:def _ribbon(c, pts, w, a=1.):
+lo_fx.py:572:def paste_jet(c, p0, p1, age, m, speed=40., hold=.5, fade=.25):
+lo_fx.py:601:def paste_arc(c, p0, p1, apex, age, m, dur=.9, w_m=.03):
+lo_fx.py:616:def wall_hole(c, x, y, m, age, r_m=.035, d=1, tile="e9f3f2", grout="b9cdd0"):
+lo_fx.py:677:def wall_exit(c, x, y, m, age, d=1, wall="f3c79a"):
+lo_fx.py:684:def pool_splash(c, x, y, m, age, scale=1.):
+lo_fx.py:741:def fridge(c, x, floor, m, door="closed", light=1., t=0.):
+lo_fx.py:815:def fridge_door(c, hx, hy, m, turn=1., face="out", d=1, rot=0., swing=0.):
+lo_fx.py:869:def hinge_snap(c, x, y, m, age, d=-1):
+lo_fx.py:893:def egg(c, x, y, m, rot=0., crack=0.):
+lo_fx.py:920:def egg_burst(c, x, y, m, age, ceil_y=None, d=1):
+lo_fx.py:969:def ceiling_egg(c, x, ceil_y, m, age, floor_y=None, period=2.6, seed=0):
+lo_fx.py:1011:def egg_glasses(c, hx, hy, R, yaw=0., egg_k=1., age=0., frame="d4a64a", on="up"):
+lo_fx.py:1112:def door_handle(c, x, y, m, bend=0., rot=0., rosette=True):
+lo_fx.py:1147:def spoon(c, x, y, m, fold=0., rot=0., col="cfd4d8"):
+lo_fx.py:1172:def bent_rail(c, x0, y0, x1, y1, m, kink=.5, depth=.15, col="8a5a3c"):
+lo_fx.py:1192:def glass_bird(c, x, y, m, state="intact", crack=1., t=0., size=.11, d=1, glint=True):
+lo_fx.py:1299:def crack_flash(c, x, y, m, age):
+lo_fx.py:1311:def frisbee(c, x, y, m, tilt=.32, spin=0., col="ff5a3c", heat=0.):
+lo_fx.py:1351:def frisbee_up(c, x0, y0, m, age, top=-300., d=1, col="ff5a3c"):
+lo_fx.py:1379:def frisbee_down(c, x, y_end, m, age, dur=2.2, top=-200., col="ff5a3c"):
+lo_fx.py:1402:def _oak_model(seed, height_m):
+lo_fx.py:1439:def oak(c, x, ground, m, t=0., gust=None, seed=2, height_m=9.):
+lo_fx.py:1503:def leaf(c, x, y, s, rot, col="73bd55", flip=1.):
+lo_fx.py:1524:def leaf_burst(c, x, y, m, age, d=1, seed=0, n=5):
+lo_fx.py:1542:def sneeze_gust(c, x, y, m, age, d=1):
+lo_fx.py:1579:def stone(c, x, y, r, rot=0., col="9a948c"):
+lo_fx.py:1591:def skip_stone(c, p0, ph, m, age, hops=16, dt0=.32, r_m=.05):
+lo_fx.py:1646:def stone_tap(c, hx, hy, R, age, d=-1, ground=None, m=PPM):
+lo_fx.py:1687:def steel_bar(c, a, b, w, t=0.):
+lo_fx.py:1704:def steel_knitting(c, hl, hr, m, t, rows=40, d=1, cols=("c66b8e", "f3e6cf")):
+lo_fx.py:1755:def yarn_ball(c, x, y, m, col="c66b8e", thread_to=None):
+lo_fx.py:1776:def soap_bubble(c, x, y, r, t=0., seed=0, a=1., warm=0., squash=0.):
+lo_fx.py:1827:def bubble_pop(c, x, y, r, age, warm=0.):
+lo_fx.py:1848:def _bubble_life(i, seed):
+lo_fx.py:1854:def bubble_field(c, src, m, t, rate=6., seed=0, d=1, warm=0., prewarm=True, bounds=None, pops=True):
+lo_fx.py:1877:def bubble_wand(c, x, y, m, ang=-.4, film=True, t=0.):
+lo_fx.py:1900:def fingertip_bubble(c, hx, hy, hr, r, t, age=10., warm=0.):
+lo_fx.py:1922:def feather(c, x, y, m, rot=0., t=0., flutter=1., size=.14, col="fbf8f2"):
+lo_fx.py:1954:def palm_feather(c, hx, hy, hr, m, t, tremble=0., size=.14):
+lo_fx.py:1962:def ibeam(c, a, b, w, col="7e8a96"):
+lo_fx.py:1984:def steel_tent(c, x, ground, m, part="all", lamp=1., t=0.):
+lo_fx.py:2050:def bingo_card(c, x, y, m, seed=0, marked=(), rot=0., w_m=.2, col="e8574f"):
+lo_fx.py:2092:def dabber(c, x, y, m, rot=0., col="ff3c8c"):
+lo_fx.py:2110:def ripple_dy(x, age, x0, m, d=0, speed=RIPPLE_SPEED, amp=RIPPLE_AMP, wl=RIPPLE_WL, fade=7.):
+lo_fx.py:2126:def ripple_strip(c, src, sx, sy, sw, sh, dx, dy, age, x0, m, d=0, slice_px=4, under="4a3a34", **kw):
+lo_fx.py:2162:def ripple_hop(x, age, x0, m, d=0, lift=1.25, seed=0, **kw):
+lo_fx.py:2188:def ripple_dust(c, y, x0, x1, age, xs, m, d=0, **kw):
+lo_fx.py:2203:def stamp_ring(c, x, y, m, age):
+lo_fx.py:2222:def wedding_cake(c, x, base_y, m, rot=0., tiers=5, topper=True, stand=True, squash=0., pivot=None):
+lo_fx.py:2289:def cake_path(age, p0, p1, apex_m, m, dur=1.1, spin=1.6):
+lo_fx.py:2301:def cake_on_head(c, hx, hy, R, m, age, ground=None, d=1):
+lo_fx.py:2375:def _face_matrix(c, o, ex, ey):
+lo_fx.py:2380:def _led_screen(c, label, bg, fg, t, lit, glow_col, sub=None):
+lo_fx.py:2427:def cube_tops(cx, cy, m, rot=0., size_m=6.):
+lo_fx.py:2437:def scoreboard(c, cx, cy, m, t=0., rot=0., lit=1., size_m=6., flicker=0.):
+lo_fx.py:2506:def cables(c, anchors, roof_y, m, snap=None, t=0., col="1e2029"):
+lo_fx.py:2544:def fall_streaks(c, x0, x1, y_top, y_bot, m, t, k=1., seed=0):
+lo_fx.py:2571:def slowmo_debris(c, cx, cy, m, t, k=1., n=14, seed=4, spread=4.):
+lo_fx.py:2586:def dust_burst(c, x, y, m, age, size=1., col="d9cbb8"):
+lo_fx.py:2601:def floor_crack(c, x, y, m, k=1., seed=3, col="2b2630"):
+lo_fx.py:2623:def crowd_flashes(c, x0, y0, x1, y1, t, rate=8., seed=0, size=16., col="ffffff"):
+lo_fx.py:2647:def lower_third(c, x, y, w, age, title="KRUSHER vs LOSER BEN", tag="TONIGHT", ticker="WORLD CHAMPION KRUSHER (99-0) "
+lo_fx.py:2700:def _eye_icon(c, x, y, s, col):
+lo_fx.py:2713:def watching_counter(c, x, y, s, value, frm=None, k=1., t=0.):
+lo_fx.py:2761:def tv_promo(c, x, y, w, h, t, faces=None, live=True):
+lo_fx.py:2804:def krusher_car(c, gx, gy, m, d=1, swing=0., strap=.22, ground=None, lights=0.):
+lo_fx.py:2939:def punch_impact(c, x, y, m, age, d=1, size=1., layer="behind"):
+lo_fx.py:2971:def hair_wisps(c, hx, hy, R, age, d=1, col="583727", n=4):
+
+## Hook questions — where each is answered
+Hook v3 (Miko style, owner 2026-12-20): no spoken questions — the loops are the cold open and the prophecy.
+| Q | asked | answered | % of film |
+|---|---|---|---|
+| Cold open: the punch 40 million watch — how did you get there? | `c01_n1` | `c07_n3` ("And that's how you got here.") | ~77 % |
+| Granny cliffhanger: the one person who isn't impressed | `c03_n10` | `c04_n4` (same secret, strongest alive) | ~38 % |
+| Prophecy: you might have to win, and winning costs everything | `c01_n5` | `c07_n12` (first win, ten million → one) | ~89 % |
+## Motion QA (auto)
+Numeric, cross-frame gate from rig data (`longform25/ifn/motionqa.py` + runner `motionqa_run.py`; checks defined in
+`research/error_audit.md` §2). Works on any film with the hdcore pattern (`registry()`, `render_frame(f, shot, qa_preview=True)`).
+It only monkey-patches at QA time (draw_char, _sleeve, bubble, camera.apply, jump, assetlib furniture `draw`/`draw_base`,
+listed prop functions); film code and rendered frames stay byte-identical. Hidden film: 176 shots, stride 2, ~40 s with 4 workers.
+```
+python3 longform25/ifn/motionqa_run.py longform25/<film>                       # whole film → out/motionqa.json + .txt
+python3 longform25/ifn/motionqa_run.py longform25/<film> --shots c03_n7 c05 --stride 1   # re-check changed shots
+```
+Output lines: `S<sev> shot f<from>-<to> CHECK who x<samples> numbers`, S1 first. Run it BEFORE strips/visual QA; visual QA then
+looks at the hits + realism. A crash in a frame is reported as RENDER ERRORS.
+Checks: WALK_IN_PLACE / FOOT_SLIDE (world root Δx vs `Hs·Δtravel` per 1-s gait window; ratio < .35 / outside .6–1.6),
+SLIDE_NO_STEPS, RUBBER_ARM (|hand−shoulder| > .58 Hs; rig max is .31, .45–.57 still reads fine), FACE_COVER (an arm segment
+crossing a face circle at < .6 R — a hand only touching the face is a gesture; or a registered prop box drawn over a face),
+PROP_DETACHED (prop near a lead's hand most of the shot, then > .05 Hs away; or `M.prop(..., held_by=)`), FLOATING (lowest foot
+description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (glossy black ball heads, white eyes, pink cheeks, hoodie cast, hero in one fixed hoodie colour, bright clean 2D vector sets, speech bubbles, pink power-disc effect, no captions). Use for every new long video, script, storyboard, thumbnail prompt or engine change. Engine module longform25/ifn/ifnlib.py; pipeline, voices and QA from cartoon-longform.
+- Height H = feet → head top. **Head diameter .30 H**, hoodie .34 H (hem at .36 H above floor), legs to ankle,
+- Cast ages (owner house cast): Ben/Omar/Maya 17, Rosie 14 — do NOT use the 10–13 hero age for scripts.
+- Ageing: head stays the same size, the body grows (baby .25 of adult height, toddler .35, 7–9 y .55, 12 y .7);
+  (`LAP` pose). Seat furniture must be in the SHARP mid layer at hip height.
+3. Draw order and overlap: nothing in front that should be behind; no person or car through furniture, cars or walls;
+   no door through a window; screen effects inside their screen; people inside vehicles clipped to the window;
+   rope/lines drawn on their object (OE-009 13 33 54 64 69 70 72).
+4. Contact: car doors on hinges, handles on mugs, stands under things, table legs under the top, one quilt per bed,
+   glasses/beard/headphones on the face at eye level and moving with it, tails on the body (OE-014 15 16 42 61 19).
+5. Seats and beds: sitter's hips on a seat, behind the table (not on it), feet on the floor, facing what they use;
+   babies sit where they should; lying = head on the pillow, quilt from feet to neck (OE-025 27 28 44).
+6. Hands: a held thing is in both hands; rifles level at the shoulder or across the chest; a rescue/pull has
+   hands ON the other body; exercises physically right (OE-005 37 47 55).
+7. Facing and motion logic: hoops/desks/vehicles face the right way; projectiles start at the tip and go to the target;
+   wheels roll forward; runs have a real run cycle; birds flap; vehicles and crowds move like themselves; a removed
+   helmet takes the hat with it (OE-006 18 22 30 34 48 51 68).
+8. Scale: vehicles, wheels, buildings at real scale next to people (1 m = 240 px at s = 1) (OE-003).
+9. Text: only inside the world (bubbles, screens, paper, signs), never floating in screen space (OE-063).
+10. Camera: never inside a head or a solid (OE-031).
+11. Cast: mixed skin tones; the robot/creature matches the owner's design note (OE-007 73).
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; ls tools_b; ls out; sed -n '130,170p;476,634p;693,761p' lo_cast.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+strips.py
+env.json
+fx
+global.json
+lo_qa
+lo_sets_qa
+timeline.log
+words.json
+    round_big=build(1.88,.335,1,.395,.115,.113,.308,0,.1,.97),
+    muscular=build(1.93,.37,0,.214,.123,.088,.37,.016,0,.94),
+    elderly_small=build(1.42,.194,.26,.235,.063,.059,.335,0,.96,1.06),
+    teen_girl=build(1.59,.19,.02,.216,.064,.054,.373,0,0,1.03),
+    adult_woman=build(1.68,.223,.12,.268,.072,.068,.382,.01,0,.99),
+    adult_man=build(1.81,.258,.11,.22,.081,.07,.374,.012,0,.98),
+    dad_belly=build(1.83,.28,1,.294,.082,.076,.35,.008,.12,.99))
+BUILDS = BUILD
+BODY = {k:BUILD[v].copy() for k,v in dict(BEN="average", ROSIE="teen_girl", OMAR="stocky_short",
+    MAYA="teen_girl", MOM="adult_woman", DAD="dad_belly", LILY="kid_small", TANK="round_big",
+    STICKS="slim_tall", KIP="kid_small", KAP="muscular", PIM="elderly_small", COACH="muscular",
+    KRUSHER="muscular", ANCHOR_M="adult_man", REF="average").items()}
+BODY["BEN"].update(height=1.71,shoulder_w=.192,hip_w=.178,arm_thick=.059,leg_thick=.051,posture=.18)
+BODY["MAYA"].update(height=1.68,leg_len_ratio=.39)
+BODY["KIP"].update(height=1.44,shoulder_w=.234,hip_w=.193,head_scale=1.04)
+BODY["KAP"].update(height=2.02)
+BODY["KRUSHER"].update(height=2.14,shoulder_w=.414,arm_thick=.138,neck=.031,hip_w=.195)
+BODY["COACH"].update(height=1.86,shoulder_w=.32,arm_thick=.103)
+LEADS=set(CAST)
+SPEAKS_AS={"ANCHOR_M":"NEWS","PIM":"GRANNY PIM","COACH":"COACH RAY"}
+# extras: greys and browns (top, pants, hair kind, hair colour, head) — never blue / pink / green / teal / yellow
+_EXTRA = [("7d6e5c", "3d3a40", None, "3a2a1e", "1b1820"), ("7a5f4b", "2f2a2e", "cap", "3b2d24", "3a2a24"),
+          ("a39c92", "4a4048", "long", "2b1e18", "1b1820"), ("6e665f", "2b2b33", "bun", "5a3a24", "3a2a24"),
+          ("94785f", "3c3440", None, "2b1e18", "1b1820"), ("5f5a57", "45403c", "long", "6b4a32", "3a2a24"),
+          ("b3a99c", "3a3540", "beanie", "6d625a", "1b1820"), ("85705d", "2e2b30", None, "2b1e18", "3a2a24"),
+          ("9c6b5a", "33303a", "cap", "2b1e18", "1b1820"), ("70675c", "4a4440", "buns", "3b2a20", "3a2a24")]
+
+
+def extra(i):
+    top, pants, hair, hc, head = _EXTRA[i % len(_EXTRA)]
+    return I.Ch(f"EXTRA{i}", top, pants=pants, hair=hair, hair_col=hc, head=head)
+
+for i,key in enumerate(("average","adult_woman","stocky_short","slim_tall","round_big","muscular")):
+    CAST[f"EXTRA{i}"]=extra(i)
+    BODY[f"EXTRA{i}"]=BUILD[key].copy()
+HEIGHT={k:M(v["height"]) for k,v in BODY.items()}
+def height(who, scale=1.):
+    return HEIGHT.get(who, M(1.72)) * scale
+
+
+# ------------------------------------------------------------------ overlay helpers (head units)
+def _render(c,ch,x,y,h,p,t):
+    name=ch.name
+    b=p["_build"]
+    yaw=p["motion_yaw"]; f=math.sin(yaw); co=math.cos(yaw)
+    order=I._limb_order(yaw)
+    near=order[-1]
+    back=p.get("_mq_back")
+    leg=b["leg_len_ratio"]
+    root=p.get("root_x",0)
+    hip=p.get("root_y",0)+p.get("bob",0)/h-leg
+    sit=p.get("sit") or p.get("seat_contact",0)>=.5
+    if p.get("sit"): hip+=.127
+    lean=p.get("lean",0)+f*b["posture"]*.28
+    r=.15*b["head_scale"]*p.get("headk",1)
+    hy=hip+leg-1+r+.041*b["posture"]
+    hx=root+p.get("head_x",0)+p.get("hx",0)/h+f*.045*b["posture"]
+    top=hy+r-.018+b["neck"]
+    w=b["shoulder_w"]*(.5-.15*f*f)
+    v=b["hip_w"]*(.5-.153*f*f)
+    if name=="KRUSHER" and p.get("robe"): v*=1.59
+    arm=b["arm_thick"]
+    c.save();c.translate(x,y);c.scale(h,h)
+    if not p.get("no_shadow"):
+        I.ell(c,0,.003,.21,.027);c.set_source_rgba(.1,.075,.14,.16);c.fill()
+    def world(pt):
+        return x+h*pt[0],y+h*pt[1]
+    def rot(q):
+        return I._rotate_at(q,(root,hip),lean)
+    ankles={};knees={}
+    for lab in order:
+        side=1 if lab=="r" else -1
+        spread=.277*b["hip_w"]*co
+        a=(root+side*spread,hip)
+        foot=p.get("ankles",{}).get(lab,(side*(spread+.042*abs(f))+(f*.17 if sit else 0),-I._SOLE))
+        knee=I._joint(a,foot,(leg-I._SOLE)*.5,f+side*(1-abs(f))*.3)
+        if sit: knee=(foot[0],hip)
+        knee=p.get("knees",{}).get(lab,knee)
+        knees[lab]=world(knee);ankles[lab]=world(foot)
+        thick=b["leg_thick"]
+        shade=.2*abs(f) if lab!=near else 0
+        c.save()
+        angle=p.get("foot_roll",{}).get(lab,0)
+        c.translate(*foot);c.rotate(angle)
+        local=lambda q:I._rotate_at((q[0]-foot[0],q[1]-foot[1]),(0,0),-angle)
+        # Keep the sole fixed while shoe width follows the leg.
+        _leg_shape(c,thick,ch,local(a),local(knee),(0,0),1,.004,f+side*co*(1-abs(f)),shade=shade)
+        c.restore()
+        if name in BOX|{"TANK","KRUSHER"}:
+            _stroke(c,[a,I._between(a,knee,.65)],I.dark(C("bc2334") if name=="TANK" else ch.pants,shade),thick*1.24)
+    c.translate(root,hip);c.rotate(lean);c.translate(-root,-hip)
+    roll=p.get("face_roll",0)
+    def head_space():
+        c.save();c.translate(hx,hy);c.rotate(roll);c.scale(r,r)
+    head_space()
+    I._hair(c,ch,0,0,1,f,False)
+    _identity(c,name,f,True)
+    c.restore()
+    arms={};hands={}
+    def sleeve(lab,front):
+        s=1 if lab=="r" else -1
+        sh=(root+s*w*co,top+.054+s*p.get("shrug",0))
+        target=p.get("reach",{}).get(lab)
+        if target is not None:
+            wr=I._rotate_at(target,(root,hip),-lean)
+            el=I._natural_elbow(sh,wr,1,f,s)
+            if lab in p.get("elbows",{}):
+                el=I._rotate_at(p["elbows"][lab],(root,hip),-lean)
+        else:
+            up,lo=p.get(lab+"a",(s*(.12+.32*b["belly"])*co+f*(-.33 if front else .43),f*(.33 if front else 1.16)))
+            if name in ("DAD","TANK") and not front and lab+"a" not in p:
+                up,lo=s*.41*co-.18*f,1.26*f
+            k=1.19 if name=="STICKS" else .9 if name=="LILY" else 1
+            el=(sh[0]+.16*k*math.sin(up),sh[1]+.16*k*math.cos(up))
+            wr=(el[0]+.15*k*math.sin(up+lo),el[1]+.15*k*math.cos(up+lo))
+        el,wr=_elbow_fix(sh,el,wr,f,target is not None,s)
+        arms[lab]=(*(world(rot(q)) for q in (sh,el,wr)),front)
+        hands[lab]=world(rot(wr))
+        import copy
+        cloth=copy.copy(ch)
+        if name in BOX|{"TANK"}: cloth.top=C("85533c" if name in BOX else "ce875d")
+        if name=="KRUSHER": cloth.top=C("80452d")
+        if name in ("KRUSHER","TANK","KAP"):
+            _athlete_arm(c,cloth,sh,el,wr,arm,front)
+        else:
+            I._sleeve(c,cloth,sh,el,I._between(wr,el,.11),arm/.075,.004,front)
+        if name=="ROSIE" and lab==p.get("watch_arm",near) and p.get("watch",True) is not False:
+            _watch(c,I._between(wr,el,.29),p.get("watch"))
+        if name in BOX:
+            I.glossy_ball(c,*wr,.054*(arm/.075)**.45,C("ac50ed"))
+            I.glossy_ball(c,*I._between(wr,el,.23),.03,C("7726a3"))
+        else:
+            I._mitten(c,ch,*wr,(arm/.075)**.62,0)
+    behind=[order[0]] if abs(f)>.12 else []
+    if p.get("arms_back"): behind=list(order)
+    for lab in behind: sleeve(lab,False)
+    c.save();c.translate(root,0)
+    _garment(c,ch,p,b,f,w,v,top,hip+(.082 if name=="LILY" else .043 if name=="TANK" else .119 if name=="KRUSHER" and p.get("robe") else .02))
+    c.restore()
+    if name=="KRUSHER":
+        if p.get("robe"):
+            I.ell(c,hx,hy+r*.94,r*1.13,.062);I.fill_line(c,INK,.009,GOLD)
+        I.rrect(c,hx-.082,hy+r*.66,.164,.115,.027)
+        I.fill_line(c,C("80452d"),.005,C("482619"))
+    elif name!="MOM":
+        I.ell(c,hx,hy+r*.92,r*.69,.038);I.fill_line(c,I.dark(ch.top,.19),.004)
+    head_space()
+    I.glossy_ball(c,0,0,1,ch.head)
+    if back: back_view(c,ch,p)
+    else:
+        I._hair(c,ch,0,0,1,f,True)
+        I._face(c,ch,0,0,1,p,t)
+        if p.get("_emo2"): lids(c,ch,p,name,p["_emo2"])
+        _identity(c,name,f,False)
+        if name=="DAD": short_hair(c,p,curls=False);reading_glasses_up(c,p)
+        if name=="ANCHOR_M": slick_hair(c,p);_quiff(c,f)
+        if name=="KRUSHER":
+            _stroke(c,[(-.61+.26*f,-.62),(-.46+.26*f,-.48),(-.53+.26*f,-.45),(-.39+.26*f,-.32)],WHITE,.043)
+        if name=="LILY":
+            for s in (-1,1):
+                I.ell(c,s*.99,-.15,.135,.103);I.fill_line(c,C("ff7540"),.023)
+        if p.get("head_overlay"): p["head_overlay"](c)
+    c.restore()
+    for lab in order:
+        if lab not in behind: sleeve(lab,True)
+    c.restore()
+    if p.get("hold"):
+        lab=p.get("grip",near)
+        px,py=p.get("prop_center",(0,-.045))
+        I._prop_shape(c,p["hold"],hands[lab][0]+px*h,hands[lab][1]+py*h,h*p.get("prop_scale",1),1,h*.004)
+    if name=="PIM" and p.get("cane","travel" not in p):
+        ax,ay=hands[near]
+        end=p.get("cane_end",(ax+.02*h*f,y-.011*h))
+        _stroke(c,[end,(ax,ay),(ax+.034*h,ay)],C("713b22"),.023*h)
+        I.glossy_ball(c,ax,ay,.033*h,ch.head)
+    return dict(head=(*world(rot((hx,hy))),r*h),collar=world(rot((root,top))),hands=hands,
+                arms=[arms[k] for k in "lr"],ankles=ankles,knees=knees,h=h)
+
+def draw(c,who,x,floor,pose=None,t=0.,scale=1.,view="front",ch=None,build=None,**kw):
+    p=dict(pose or {})
+    if "robe" in kw: p["robe"]=kw["robe"]
+    b=build or p.get("build") or BODY.get(who,BUILD["average"])
+    if isinstance(b,str): b=BUILD[b]
+    p["_build"]=b
+    p.setdefault("motion_yaw",math.asin(clamp(p.get("face",0),-1,1)))
+    if view=="back": p.update(_mq_back=True,motion_yaw=0)
+    if who=="PIM": p.setdefault("emo","smile")
+    if who=="PIM" and abs(math.sin(p["motion_yaw"]))>.25 and "reach" not in p and "travel" not in p and p.get("cane",True):
+        p["reach"]={I._limb_order(p["motion_yaw"])[-1]:(math.copysign(.22,p["motion_yaw"]),-.435)}
+    if p.get("emo") in ("focused","confident"):
+        p["_emo2"]=p["emo"];p["emo"]="neutral"
+    args=(c,ch or CAST[who],x,floor,M(b["height"])*scale,p,t)
+    # Let the shared recorder see the local geometry exactly once.
+    mq=_mq()
+    if mq and getattr(mq,"_rec",None) is not None:
+        prev=mq._orig["draw_char"]
+        mq._orig["draw_char"]=_render
+        try: return mq._draw_char(*args)
+        finally: mq._orig["draw_char"]=prev
+    return _render(*args)
+def _athlete_arm(c,ch,sh,el,wr,width,front):
+    # Taper the upper and lower contours independently around the solved joints.
+    soft=ch.name=="TANK"
+    tone=I.dark(ch.top,0 if front else .18)
+    I._sleeve(c,ch,sh,el,I._between(wr,el,.12),width*.40/.075,.004,front)
+    def muscle(a,b,profile,start,end):
+        length=max(.001,math.dist(a,b))
+        c.save();c.translate(*a);c.rotate(math.atan2(b[1]-a[1],b[0]-a[0]))
+        c.new_path();c.move_to(0,-start*width)
+        for x1,y1,x2,y2,x3,y3 in profile:
+            c.curve_to(x1*length,-y1*width,x2*length,-y2*width,x3*length,-y3*width)
+        c.arc(length,0,end*width,-math.pi/2,math.pi/2)
+        points=[(0,start)]+[(q[4],q[5]) for q in profile]
+        for q,(x0,y0) in reversed(list(zip(profile,points))):
+            c.curve_to(q[2]*length,q[3]*width,q[0]*length,q[1]*width,x0*length,y0*width)
+        c.arc(0,0,start*width,math.pi/2,1.5*math.pi)
+        c.close_path()
+        g=cairo.LinearGradient(0,-width*.6,0,width*.6)
+        for u,col in [(0,I.dark(tone,.25)),(.37,I.mix(tone,WHITE,.13)),(.65,tone),(1,I.dark(tone,.24))]:
+            g.add_color_stop_rgb(u,*col)
+        c.set_source(g);c.fill_preserve();c.set_source_rgb(*I.dark(tone,.56));c.set_line_width(.0035);c.stroke()
+        c.restore()
+    upper=[(.32,.65,.76,.59,1,.41)] if soft else [(.12,.56,.28,.55,.38,.49),(.59,.615,.85,.51,1,.335)]
+    muscle(sh,el,upper,.51,.41 if soft else .335)
+    muscle(el,wr,[(.32,.57,.55,.43,1,.239)],.40 if soft else .335,.239)
+    if not soft:
+        I.ell(c,*sh,width*.513,width*.495)
+        g=cairo.RadialGradient(sh[0]-.024,sh[1]-.028,.001,*sh,width*.55)
+        g.add_color_stop_rgb(0,*I.mix(tone,WHITE,.23));g.add_color_stop_rgb(1,*tone)
+        c.set_source(g);c.fill()
+
+def _identity(c,name,f,behind):
+    if name=="STICKS":
+        c.save();c.translate(0,-.074)
+        side=-1 if f>=0 else 1
+        if behind:
+            for off in (.12,.59):
+                _stroke(c,[(side*.79,-.655),(side*1.22,-.48+off),(side*1.413,-.65+off*1.56)],C("c7272f"),.145)
+        else:
+            I.rrect(c,-.798,-1.055,1.596,.418,.11);I.fill_line(c,C("322627"),.032)
+            for j in range(11):
+                _stroke(c,[(-.68+.13*j,-.985),(-.64+.13*j,-.844)],C("533f39"),.044)
+            I.rrect(c,-.825,-.776,1.65,.188,.068);I.fill_line(c,C("ef353c"),.026,C("9c192d"))
+            I.ell(c,side*.834,-.681,.142,.145);I.fill_line(c,C("df2734"),.021)
+        c.restore()
+    if name=="MOM":
+        if behind:
+            I.rrect(c,-1.13,-1.01,2.26,2.57,.82);I.fill_line(c,C("693622"),.035)
+            for s in (-1,1):
+                I.ell(c,s*.89,1.04,.41,.53,-s*.44);I.fill_line(c,C("693622"),.028)
+        else:
+            c.new_path();c.move_to(-1.04,.16)
+            c.curve_to(-1.25,-1.45,.85,-1.66,1.04,-.13)
+            c.curve_to(.78,-.54,.53,-.69,.35,-.82)
+            c.curve_to(-.12,-.62,-.79,-.76,-1.04,.16)
+            I.fill_line(c,C("85452d"),.03,C("49251d"))
+            for s in (-1,1):
+                if f*s<.56:
+                    I.glossy_ball(c,s*.98+.13*f,.35,.089,GOLD)
+                    I.glossy_ball(c,s*.98+.13*f,.487,.077,WHITE)
+    if name=="KAP" and not behind:
+        x=.34*f
+        c.new_path();c.move_to(x-.38,-.81)
+        c.curve_to(x-.44,-1.07,x-.27,-1.2,x-.18,-1.27)
+        c.line_to(x-.12,-1.15);c.line_to(x+.04,-1.34);c.line_to(x+.09,-1.14)
+        c.line_to(x+.28,-1.25);c.curve_to(x+.33,-1.1,x+.42,-.91,x+.36,-.84)
+        c.close_path();I.fill_line(c,C("2b1919"),.024)
+        _stroke(c,[(x-.19,-.94),(x-.14,-1.062)],C("5e3830"),.049)
+
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; ls -R out/lo_qa | head -30; ls out/fx; head -18 NOTES.md; find . -name '*.py' | grep -E 'qa|sheet'; ls /tmp | grep -E 'loser|lo_|fx'; sed -n '415,450p;650,692p' lo_cast.py; grep -n 'def _mitten' ../ifn/ifnlib.py -A7" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+out/lo_qa:
+arm_wrestle_lose.png
+arm_wrestle_win.png
+block.png
+cane_trip.png
+check.py
+cry.png
+face_ANCHOR_M.png
+face_BEN.png
+face_COACH.png
+face_DAD.png
+face_EXTRA0.png
+face_EXTRA1.png
+face_EXTRA2.png
+face_EXTRA3.png
+face_EXTRA4.png
+face_EXTRA5.png
+face_KAP.png
+face_KIP.png
+face_KRUSHER.png
+face_LILY.png
+face_MAYA.png
+face_MOM.png
+face_OMAR.png
+face_PIM.png
+face_REF.png
+face_ROSIE.png
+face_STICKS.png
+face_TANK.png
+fall.png
+arena_fx.png
+bingo.png
+bubbles.png
+cake.png
+car.png
+egg_glasses.png
+eggs.png
+fridge.png
+frisbee.png
+knitting.png
+oak.png
+punch.png
+ripple.png
+scoreboard.png
+small_props.png
+sneeze.png
+stone.png
+tent_feather.png
+thump.png
+toothpaste.png
+watch_insert.png
+watch_wrist.png
+# loser — NOTES
+
+Built on the shared filmkit pipeline (longform25/pipeline/filmkit, SKILL cartoon-longform "filmkit").
+Film folder holds only: film.toml, lines.py, cast.py, sets.py, shots.py, audio_cfg.py, motionqa_cfg.py, vo16/, out/.
+
+## Commands
+    FK=longform25/pipeline/fk; F=longform25/loser
+    $FK $F timeline fake            # draft timing before voices
+    $FK $F render --fake-ok         # draft frames (incremental: only changed shots, out/changed.txt)
+    $FK $F timeline real            # after vo16/<line id>.wav exist
+    $FK $F render && $FK $F qa --changed && $FK $F audio && $FK $F assemble   # or: $FK $F all
+
+## Facts / design choices
+
+## Bugs found
+
+## Build log
+Codex: Cast review complete. Sticks has a flat-top and raised red headband, only Ben has curls. Mom is 1.68 m in a rust cardigan, Dad 1.83 m with rounder belly. Kap has a short crest and shaped arms, Tank softer arms, anchor a swept quiff. Krusher defaults to fight gear. Set robe=True in draw or pose for his hood-down entrance. Full-size review in out/lo_qa/line0–5, face_NAME, views_NAME, silhouettes.png (16 mains in lineup order) and krusher_robe.png. Serial check.py qa passed at 1500000 KB.
+./motionqa_cfg.py
+./out/lo_qa/check.py
+./out/lo_sets_qa/assets_peek.py
+./out/lo_sets_qa/v.py
+fx1.png
+fx2.png
+fx3.png
+fx4.png
+def _garment(c,ch,p,b,f,w,v,top,bot):
+    name=ch.name
+    # Cubic side seams keep the extra volume on the leading edge in profile.
+    left,right=[b["belly"]*(.081+(.113 if name=="DAD" else .066)*s*f) for s in (-1,1)]
+    c.new_path()
+    c.move_to(-w,top+.06)
+    c.curve_to(-w,top-.024,w,top-.024,w,top+.06)
+    c.curve_to(w+right,top+.155,v+right,bot,v-.012,bot)
+    c.line_to(-v+.012,bot)
+    c.curve_to(-v-left,bot,-w-left,top+.155,-w,top+.06)
+    c.close_path()
+    g=cairo.LinearGradient(-w-left*.7,0,w+right*.7,0)
+    for pos,col in [(0,I.dark(ch.top,.23)),(.32,I.mix(ch.top,WHITE,.13)),(.69,ch.top),(1,I.dark(ch.top,.24))]:
+        g.add_color_stop_rgb(pos,*col)
+    c.set_source(g);c.fill_preserve()
+    c.set_line_width(.005);c.set_source_rgb(*I.dark(ch.top,.53));c.stroke_preserve()
+    c.save();c.clip()
+    mid=f*(w*.57+right*.32+left*.32)
+    def line(pts,col,width):
+        _stroke(c,pts,col,width)
+    if name=="REF":
+        for j in range(-5,6):
+            line([(mid+j*.041,top),(mid+j*.041,bot)],INK,.021)
+    if name in BOX|{"TANK","STICKS","KRUSHER"}:
+        belt=INK if name=="STICKS" else GOLD if name=="KRUSHER" else WHITE if name in BOX else C("951932")
+        if name=="STICKS" or (name=="KRUSHER" and p.get("robe")):
+            trim=GOLD if name=="KRUSHER" else C("bcb6ae")
+            for s in (-1,1):
+                line([(mid+s*w*.55,top),(mid,top+.142),(mid-s*.045,bot-.052)],trim,.018)
+        line([(-.4,bot-.041),(.4,bot-.041)],belt,.045)
+        if name=="KRUSHER" and not p.get("robe"):
+            line([(-.2,bot-.01),(.2,bot-.01)],INK,.022)
+        elif name in ("TANK","STICKS","KRUSHER"):
+            line([(mid-.04,bot),(mid,bot-.05),(mid+.04,bot)],belt,.022)
+        else:
+            I.ell(c,mid,bot-.041,.027,.022);I.fill_line(c,GOLD,.003,INK)
+    c.set_source(g); c.set_line_width(thick); c.stroke()
+    if sit:                                            # thigh points at the camera: show it as a knee ellipse
+        ell(c, kn[0], kn[1] - .01 * Hs, .04 * Hs, .036 * Hs); fill_line(c, mix(pants, (1, 1, 1), .06), lw)
+    c.restore()
+    # sneaker: rounded slab, toe toward `side`
+    sw, shh = .12 * (thick/.061)**.55, .052 * Hs
+    x0 = an[0] - sw / 2 + side * sw * .18
+    base = an[1] + shh * .68
+    c.new_path(); c.move_to(x0, base - shh * .22)
+    c.curve_to(x0, base - shh * 1.12, x0 + sw, base - shh * 1.12, x0 + sw, base - shh * .22)
+    c.curve_to(x0 + sw, base + shh * .1, x0, base + shh * .1, x0, base - shh * .22)
+    c.close_path()
+    leather = cairo.LinearGradient(0, base - shh, 0, base)
+    leather.add_color_stop_rgb(0, *mix(shoes, (1, 1, 1), .48))
+    leather.add_color_stop_rgb(1, *dark(shoes, .14))
+    c.set_source(leather); c.fill_preserve(); c.set_source_rgb(*C("494451")); c.set_line_width(lw); c.stroke()
+    c.new_path(); c.move_to(x0 + sw * .1, an[1] + shh * .3); c.line_to(x0 + sw * .9, an[1] + shh * .3)
+    c.set_source_rgba(.72, .70, .74, 1); c.set_line_width(lw); c.stroke()
+    if ch.laces:
+        for j in range(3):
+            c.new_path(); c.move_to(an[0] - sw * .18, an[1] - shh * .18 + j * shh * .16); c.line_to(an[0] + sw * .18, an[1] - shh * .18 + j * shh * .16)
+            c.set_source_rgb(*ch.laces); c.set_line_width(lw * 1.2); c.stroke()
+    return an
+
+def _watch(c,centre,value):
+    """Calculator face in torso space. Pass watch=False for a separate prop layer."""
+    c.save()
+    c.translate(*centre)
+    I.rrect(c,-.049,-.039,.098,.078,.014)
+    I.fill_line(c,C("ff8524"),.005,C("9d3f1b"))
+    I.rrect(c,-.04,-.029,.08,.033,.005)
+    I.fill_line(c,C("d6e8ba"),.003,INK)
+    for i in range(5):
+        for j in range(2):
+            I.rrect(c,-.037+i*.015,.009+j*.012,.012,.009,.002)
+            c.set_source_rgb(*INK);c.fill()
+    if value is not None and value is not True:
+        text=str(value)
+        c.select_font_face("monospace",0,1);c.set_font_size(.026)
+        c.scale(min(1,.074/max(.001,c.text_extents(text)[4])),1)
+        c.move_to(-.5*c.text_extents(text)[4],-.003);c.show_text(text)
+    c.restore()
+
+321:def _mitten(c, ch, x, y, Hs, angle, grip=False):
+322-    c.save(); c.translate(x, y); c.rotate(angle); c.scale(1, .84 if grip else .94)
+323-    glossy_ball(c, 0, 0, Hs * (.036 if grip else .035), ch.head, rim=False)
+324-    c.restore()
+325-
+326-
+327-def _carry_arm(c, ch, shoulder, contact, side, Hs, lw):
+328-    # The upper arm drops beside the torso. Screen-space forearm length
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; cat out/lo_qa/check.py | head -105; grep -nE 'fx|FX' NOTES.md | head -4; ls -a | grep py; sed -n '1011,1058p;2804,2838p;2939,2969p' lo_fx.py; grep -nE 'KAP|OMAR|BOX' lo_cast.py | head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+import math,sys,cairo
+from types import SimpleNamespace as NS
+from pathlib import Path
+import lo_cast as A,lo_moves as L,motionqa as M
+out=Path(__file__).parent
+def sheet(w,h):
+    s=cairo.ImageSurface(0,w,h);c=cairo.Context(s);c.set_source_rgb(.97,.94,.91);c.paint()
+    return s,c
+def save(s,key):s.write_to_png(str(out/(key+".png")))
+actors=dict(sumo_push="TANK",karate_kick="STICKS",jab="KIP",hook="KAP",cane_trip="PIM")
+def frame(c,name,t,d,who,x,y,h):
+    m=L.MOVES[name](t,x,y,h,d,who=who)
+    rigs=L.play(c,m,{},t)
+    err=0
+    for actor,feet in m["planted"].items():
+        for side,point in feet.items():
+            assert math.dist(point,rigs[actor]["ankles"][side])<1e-6*h
+    if "clasp" in m["grip"]:
+        for actor,sign in (("BEN",d),("LILY",-d)):
+            r=rigs[actor]
+            el=r["arms"][0 if sign>0 else 1][1]
+            pad=(x-sign*.075*h,y-.452*h-A.BODY[actor]["arm_thick"]*r["h"]*.41)
+            assert math.dist(el,pad)<1e-6*h
+    for key,q in m["grip"].items():
+        for a,r in rigs.items():
+            err=max(err,min(math.dist(q,v) for v in r["hands"].values())/h)
+    return err
+def qa():
+    cfg=NS(LEADS=set(A.CAST),ELBOW_BACKWARD=True)
+    M.install(cfg)
+    s,c=sheet(1500,850)
+    report=[];counts=[0,0,0]
+    for key in list(L.MOVES)+["cast","walk_all","run_all"]:
+        for d in (1,-1):
+            records=[];err=0
+            shot=NS(id=key+str(d),action=key,start=-2,stop=48,line={},stage="test")
+            for i in range(46):
+                M.begin(i,shot)
+                if key=="cast":
+                    for j,a in enumerate(A.CAST):
+                        A.draw(c,a,300+400*(j%4),650,dict(motion_yaw=d*(i%5)*math.pi/8,emo="focused"),scale=.7)
+                elif key.endswith("_all"):
+                    for j,a in enumerate(A.CAST):
+                        frame(c,key.split("_")[0],i/30,d,a,780-450*d,650,270)
+                else:err=max(err,frame(c,key,i/30,d,actors.get(key,"BEN"),750-300*d,650,350))
+                records.append(M.end())
+                counts[0]+=1;counts[1]+=len(records[-1]["chars"]);counts[2]+=len(records[-1].get("lids",[]))
+            # Independent actors sharing a test surface are analysed separately.
+            groups=[records]
+            if key=="cast" or key.endswith("_all"):
+                groups=[[dict(r,chars=[r["chars"][j]]) for r in records] for j in range(len(A.CAST))]
+            hits=[q for g in groups for q in M.analyse(g,[shot],cfg,stride=1)]
+            if err>1e-6:report.append((shot.id,"contact",err))
+            report.extend((shot.id,q["check"],q["who"],str(q)) for q in hits)
+    (out/"qa.txt").write_text("\n".join(map(str,report)))
+    (out/"summary.txt").write_text(f"{counts[0]} frames, {counts[1]} rig samples, {counts[2]} lids, {len(report)} hits. Stride 1, 30 fps, no waivers.\n")
+    print(len(report),sorted(set(q[:2] for q in report)))
+def lineup():
+    for i,a in enumerate(A.CAST):
+        if i%4==0:s,c=sheet(1536,1290)
+        for j,yaw in enumerate((-1.57,-.74,0,.74,1.57)):
+            col=i%4
+            if j==0:face,fc=sheet(1580,680)
+            A.draw(fc,a,158+j*316,615,dict(motion_yaw=yaw,emo="focused" if j==1 else "smile"))
+        save(face,"views_"+a)
+        A.draw(c,a,192+384*col,622)
+        A.draw(c,a,192+384*col,1260,dict(motion_yaw=1.42))
+        if col==3 or i==len(A.CAST)-1:save(s,"line"+str(i//4))
+def strips():
+    for name in L.MOVES:
+        s,c=sheet(1590,930)
+        times=(.06,.45,1.34)
+        if name in ("run","walk"):times=(0,.13,.235)
+        if name in ("fall","get_up","lockers","cane_trip"):times=(.12,.51,1.3)
+        if name in ("jab","hook","karate_kick"):times=(.17,.29,.49)
+        for j,d in enumerate((1,-1)):
+            for i,t in enumerate(times):
+                c.save();c.translate(530*i,465*j);c.rectangle(0,0,530,465);c.clip()
+                h=355
+                dx=dict(hug=.15,cane_trip=.68,lockers=-.32,fall=-.38,get_up=-.38).get(name,0)
+                if name.startswith("lift"):h=209;dx=.77
+                if name=="cane_trip":h=211
+                if name=="lockers":h=331;dx=-.04
+                if name in ("walk","run"):dx=L.MOVES[name](t,0,0,1)["cast"][0]["x"]
+                frame(c,name,t,d,actors.get(name,"BEN"),265-d*dx*h,433,h)
+                c.restore()
+        save(s,name)
+def closeups():
+    for a in A.CAST:
+        s,c=sheet(1500,590)
+        for j,emo in enumerate(("neutral","smile","focused","confident","cry","shock","sad","laugh","angry","happy")):
+            c.save();c.translate((j%5)*300,(j//5)*295);c.rectangle(0,0,300,295);c.clip()
+            b=A.BODY[a]
+            h=667/b["head_scale"]
+            A.draw(c,a,150,165+h*(1-.041*b["posture"])-100,dict(emo=emo,face_yaw=.35*(j%3-1)),scale=h/A.height(a))
+            c.restore()
+        save(s,"face_"+a)
+def wide():
+    for name,h in (("lift_bus",210),("lift_car",407)):
+        s,c=sheet(1580,1500)
+        for j,d in enumerate((1,-1)):
+            frame(c,name,1.4,d,"BEN",154 if d>0 else 1426,735+750*j,h)
+        save(s,name+"_wide")
+def gait():
+    for name in ("walk","run"):
+19:- 2026-12-20 14:30 Claude: script v2 Miko style (2nd person, cold open, prophecy, no hook questions; 1,378 w). Narrator = ERIC (owner pick). VO via voices_eleven.py. Codex cast K1–K3 done; review fixes sent (Sticks hair≠Ben, Krusher muscles + robe, Mom adult, Dad belly, Kap arms, silhouette sheet). Helpers: loA sets (hesab2), loB FX kit (hesab3); research/lo_chain.sh then runs timeline → loC1 (wiring + shots c01–c04) ∥ loC2 (shots c05–c08) → loD (render, QA, audio, package ~/Desktop/YouTube_uzun_videolar/loser).
+27:- loB: 2026-12-20 FX + props kit lo_fx.py (22 sections, all per-frame from `age`/`t`, real sizes via `m` = px/m; test strips tools_b/strips.py -> out/fx/*.png, all checked full size). Decisions:
+29:- loB: PLATES MUST BE "+empty" for everything lo_fx animates: fridge (kitchen), oak (school/park), wedding cake, steel tent, scoreboard cube + cables (arena), Krusher's car, pool splash area. The street ripple re-draws the plate's road/pavement strip itself (ripple_strip takes a cairo surface cut from the plate) — props standing on it must be shot layers (ripple_hop), not plate pixels.
+34:- loA: the LED cube is a movable layer "cube" (incl. its cables): lo_fx draws its own cube, so shots must bake `arena+nocube` (or use bake_layers and skip "cube"). Same for driveway car / bus_stop bus: `+nocar` / `+nobus` style flags drop the layer.
+__pycache__
+audio_cfg.py
+cast.py
+lines.py
+lines_v1_questions.py
+lo_cast.py
+lo_fx.py
+lo_moves.py
+lo_sets.py
+lo_sets_arena.py
+lo_sets_home.py
+lo_sets_school.py
+lo_sets_town.py
+motionqa_cfg.py
+sets.py
+shots.py
+voices_eleven.py
+def egg_glasses(c, hx, hy, R, yaw=0., egg_k=1., age=0., frame="d4a64a", on="up"):
+    """Egg on Dad's glasses. hx, hy, R = head ball, yaw = the head's face yaw, egg_k 0..1, age drives a slow drip.
+    on='up' (default): goo on the reading glasses lo_cast ALREADY draws pushed up on his hair (same geometry as
+    lo_cast.reading_glasses_up; their rims are redrawn on top, no second pair). on='eyes': a full pair on the eyes —
+    only if the shot suppresses the cast's pushed-up pair (otherwise Dad wears two pairs)."""
+    f = clamp(math.sin(yaw) * 1.28, -1.23, 1.23)
+    lens = []
+    if on == "up":
+        fu = f * .85
+        for side in (-1, 1):
+            ang = fu * .9 + side * .36
+            if abs(ang) > 1.35:
+                continue
+            lens.append((hx + math.sin(ang) * .78 * R, hy + (-.70 - .03 * abs(math.sin(ang))) * R,
+                         .19 * max(.3, math.cos(ang)) * R, .13 * R))
+    for side in ((-1, 1) if on == "eyes" else ()):
+        ang = f * .93 + side * .35
+        if abs(ang) >= math.pi / 2:
+            continue
+        ex, ey = math.sin(ang) * .95, -.093 + abs(f) * .042
+        lens.append((hx + ex * R, hy + ey * R, .3 * R * max(.35, math.cos(ang)), .3 * R))
+    if on == "up" and egg_k > 0 and lens:
+        mx = sum(l[0] for l in lens) / len(lens)
+        my = sum(l[1] for l in lens) / len(lens)
+        rnd = random.Random(8)
+        pts = [(mx + math.cos(a) * R * .46 * egg_k * (.8 + .3 * rnd.random()),
+                my + math.sin(a) * R * .2 * egg_k * (.8 + .4 * rnd.random())) for a in [j * math.tau / 11 for j in range(11)]]
+        smooth(c, pts)
+        paint(c, "fff6e4", R * .02, line="d9c7a6")
+        dl = R * (.12 + .25 * ease(clamp(age / 3)))
+        dx0 = mx - R * .12
+        c.new_path()
+        c.move_to(dx0 - R * .05, my + R * .1)
+        c.curve_to(dx0 - R * .04, my + dl * .7, dx0 - R * .07, my + dl, dx0, my + dl + R * .06)
+        c.curve_to(dx0 + R * .07, my + dl, dx0 + R * .04, my + dl * .7, dx0 + R * .05, my + R * .1)
+        c.close_path()
+        paint(c, "fff6e4", R * .02, line="d9c7a6")
+        lx, ly, rx, ry = lens[-1]
+        I.ell(c, lx, ly, R * .13 * egg_k, R * .1 * egg_k)
+        paint(c, "ffbe2e", R * .02, line="e09a1c")
+        I.ell(c, lx - R * .04, ly - R * .03, R * .035, R * .02)
+        c.set_source_rgba(1, 1, 1, .85)
+        c.fill()
+        for (lx, ly, rx, ry) in lens:
+            I.ell(c, lx, ly, rx, ry)
+            c.set_source_rgb(*C(frame))
+            c.set_line_width(R * .045)
+            c.stroke()
+def krusher_car(c, gx, gy, m, d=1, swing=0., strap=.22, ground=None, lights=0.):
+    """black sports coupe with gold stripe and gold rims at REAL scale (4.5 x 1.32 m), hanging from a gym-bag
+    strap whose top loop is at the grip (gx, gy) = Krusher's hand. strap = strap drop to the roof (m). The car
+    faces d. swing = pendulum angle (rad). ground draws a soft shadow at that y. Returns dict(bottom = exact y of the
+    lowest tyre point incl. swing — keep it >= 0.05 m above the ground, roof=(x, y)). With the hand at shoulder
+    height (1.78 m for Krusher) the tyres clear the ground by ~0.2 m: keep |swing| <= .05 or lift the hand.
+    The car hangs BEHIND the carrier: draw it before Krusher, his hand ball on the grip loop."""
+    lw = max(1., m * .012)
+    L, H = CAR_L * m, CAR_H * m
+    roof_drop = strap * m
+    if ground is not None:
+        I.ell(c, gx + math.sin(swing) * (roof_drop + H), ground, L * .5, m * .12)
+        c.set_source_rgba(0, 0, 0, .18)
+        c.fill()
+    c.save()
+    c.translate(gx, gy)
+    c.rotate(-swing)
+    # strap: two webbing bands from the grip loop down to the roof rails
+    for u, v in ((.36, .02), (.6, .005)):                 # clamps ON the roof line (car-local u along, v down)
+        sx = d * (u - .5) * L
+        sy = roof_drop + v * H
+        line(c, [(math.copysign(.08 * m, sx), m * .03), (sx, sy)], "0e0e12", m * .085)
+        line(c, [(math.copysign(.08 * m, sx), m * .03), (sx, sy)], GOLD, m * .06)
+        line(c, [(math.copysign(.08 * m, sx), m * .03), (sx, sy)], "1b1922", m * .035)
+        I.rrect(c, sx - m * .07, sy - m * .03, m * .14, m * .05, m * .015)              # roof clamp
+        paint(c, "8a8f98", lw)
+    I.rrect(c, -m * .13, -m * .035, m * .26, m * .09, m * .045)                          # padded handle
+    paint(c, "1b1922", lw, line="0e0e12")
+    line(c, [(-m * .1, 0), (m * .1, 0)], GOLD, m * .012)
+    c.translate(0, roof_drop)
+    c.scale(d, 1)
+    # body, origin = roof centre; car spans x -L/2..L/2 (front = +x), y 0..H (bottom)
+    X0 = -L * .5
+    def P(u, v):
+        return (X0 + u * L, v * H)
+def punch_impact(c, x, y, m, age, d=1, size=1., layer="behind"):
+    """Krusher's fist meets Ben's cheek at (x, y), punch travelling in d. Nothing breaks.
+    layer='behind' (draw BEFORE Ben): air rings + speed lines blow past him in d and fade (age 0..0.9).
+    layer='front' (draw after Ben + fist): only a tiny white contact flash (.08 s) — nothing crosses his face."""
+    if not 0 <= age < .9:
+        return
+    u = age / .9
+    s = m * size
+    if layer == "front":
+        if age < .08:
+            sparkle(c, x, y, s * .08 * (1 - age / .08), 1 - age / .08, "ffffff")
+        return
+    # shock ring (ellipse, seen side-on) travelling in d
+    for j in range(3):
+        a = age - j * .06
+        if a <= 0:
+            continue
+        v = clamp(a / .7)
+        cx = x + d * s * (.2 + 2.4 * v)
+        r = s * (.25 + .9 * v)
+        I.ell(c, cx, y, r * .3, r)
+        c.set_source_rgba(1, 1, 1, .5 * (1 - v))
+        c.set_line_width(s * .05 * (1 - v) + 1)
+        c.stroke()
+    rnd = random.Random(2)
+    for i in range(10):
+        oy = rnd.uniform(-.6, .6) * s
+        L = s * rnd.uniform(.5, 1.2)
+        st = x + d * (s * .3 + s * 2.5 * u * rnd.uniform(.6, 1))
+        line(c, [(st, y + oy), (st + d * L, y + oy)], "ffffff", max(1, s * .02), .55 * (1 - u))
+
+106:    "OMAR": I.Ch("OMAR", "3f9a55", head="3a2a24"),
+116:    "KAP": I.Ch("KAP","8845ca","54228c",hair="crest",head="39271f"),
+138:BODY = {k:BUILD[v].copy() for k,v in dict(BEN="average", ROSIE="teen_girl", OMAR="stocky_short",
+140:    STICKS="slim_tall", KIP="kid_small", KAP="muscular", PIM="elderly_small", COACH="muscular",
+145:BODY["KAP"].update(height=2.02)
+409:HOODS={"BEN","ROSIE","MAYA","OMAR","LILY"}
+410:BOX={"KIP","KAP"}
+438:    if name in BOX|{"TANK","STICKS","KRUSHER"}:
+439:        belt=INK if name=="STICKS" else GOLD if name=="KRUSHER" else WHITE if name in BOX else C("951932")
+523:        if name in BOX|{"TANK","KRUSHER"}:
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; tail -38 out/lo_qa/check.py; grep -nE 'def |watch|fridge|egg_glasses|bird|knit|feather|krusher|punch|A.draw' tools_b/strips.py; sed -n '450,475p;103,119p' lo_cast.py; sed -n '758,778p;803,832p;1954,1961p;2586,2622p' lo_fx.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+                c.save();c.translate(530*i,465*j);c.rectangle(0,0,530,465);c.clip()
+                h=355
+                dx=dict(hug=.15,cane_trip=.68,lockers=-.32,fall=-.38,get_up=-.38).get(name,0)
+                if name.startswith("lift"):h=209;dx=.77
+                if name=="cane_trip":h=211
+                if name=="lockers":h=331;dx=-.04
+                if name in ("walk","run"):dx=L.MOVES[name](t,0,0,1)["cast"][0]["x"]
+                frame(c,name,t,d,actors.get(name,"BEN"),265-d*dx*h,433,h)
+                c.restore()
+        save(s,name)
+def closeups():
+    for a in A.CAST:
+        s,c=sheet(1500,590)
+        for j,emo in enumerate(("neutral","smile","focused","confident","cry","shock","sad","laugh","angry","happy")):
+            c.save();c.translate((j%5)*300,(j//5)*295);c.rectangle(0,0,300,295);c.clip()
+            b=A.BODY[a]
+            h=667/b["head_scale"]
+            A.draw(c,a,150,165+h*(1-.041*b["posture"])-100,dict(emo=emo,face_yaw=.35*(j%3-1)),scale=h/A.height(a))
+            c.restore()
+        save(s,"face_"+a)
+def wide():
+    for name,h in (("lift_bus",210),("lift_car",407)):
+        s,c=sheet(1580,1500)
+        for j,d in enumerate((1,-1)):
+            frame(c,name,1.4,d,"BEN",154 if d>0 else 1426,735+750*j,h)
+        save(s,name+"_wide")
+def gait():
+    for name in ("walk","run"):
+        for a in A.CAST:
+            s,c=sheet(1560,1000)
+            for j,d in enumerate((1,-1)):
+                for i in range(4):
+                    t=(.92 if name=="walk" else .56)*i/4
+                    h=min(425,A.height(a))
+                    wx=L.MOVES[name](t,0,0,h,d,who=a)["cast"][0]["x"]
+                    frame(c,name,t,d,a,195+390*i-wx,481+500*j,h)
+            save(s,name+"_"+a)
+for arg in sys.argv[1:]:globals()[arg]()
+17:def sheet(name, rows, cols, w, h, draw, bg=("fbe7c6", "f6d6a8")):
+39:def label(c, s, w=0):
+43:def floor(c, w, h, y, col="e2b98a"):
+50:def s_watch():
+53:    def d(c, r, k, w, h):
+55:        F.watch_insert(c, 1920, 1080, ages[k + 3 * (r % 2)], *pairs[r // 2], t=k, bg=("arena", "kitchen")[r // 2])
+57:    sheet("watch_insert", 4, 3, 520, 292, d)
+59:    def d2(c, r, k, w, h):
+63:            F.wrist_watch(c, 90 + i * 185, 150, 120, v, ang=-.15 + .05 * i)
+64:        F.wrist_watch_small(c, 90, 330, 46, "x10")
+65:        F.wrist_watch_small(c, 190, 330, 30, "x1,000,000")
+66:        # in context: Rosie with cast watch for size comparison
+67:        rig = CA.draw(c, "ROSIE", 420, 520, dict(emo="smile", watch="x10"), 0, 1.)
+70:    sheet("watch_wrist", 1, 1, 1500, 540, d2)
+73:def s_thump():
+75:    def d(c, r, k, w, h):
+82:        rig = CA.draw(c, "BEN", 80, 420, dict(emo="shock"), 0, .8)
+91:def s_paste():
+93:    def d(c, r, k, w, h):
+115:def s_fridge():
+116:    def d(c, r, k, w, h):
+120:            F.fridge(c, 60, 470, M * .9, "closed")
+121:            CA.draw(c, "BEN", 290, 470, dict(emo="neutral"), 0, .9)
+123:            F.fridge(c, 30, 470, M * .9, "gone")
+124:            rig = CA.draw(c, "BEN", 290, 470, dict(emo="shock", ra=(.5, .3)), 0, .9)
+126:            F.fridge_door(c, hx, hy, M * .9, turn=.9, face="out", d=-1)
+128:            F.fridge(c, 30, 470, M * .9, "gone")
+129:            F.fridge_door(c, 300, 300, M * .9, turn=.55, face="in", d=1, swing=.06)
+131:            F.fridge(c, 60, 470, M * .9, "gone")
+134:    sheet("fridge", 1, 4, 390, 500, d)
+137:def s_eggs():
+138:    def d(c, r, k, w, h):
+144:        rig = CA.draw(c, "BEN", 100, 470, dict(emo="shock", ra=(.4, -.2)), 0, .8)
+152:    def d2(c, r, k, w, h):
+156:        rig = CA.draw(c, "DAD", 160, 470, dict(emo="neutral", face=math.sin(yaw)), 0, 1.)
+158:        F.egg_glasses(c, hx, hy, R, yaw, 1. if k else 0., age=k, on="eyes" if k == 3 else "up")
+159:    sheet("egg_glasses", 1, 4, 320, 500, d2)
+162:def s_small():
+163:    def d(c, r, k, w, h):
+164:        label(c, "handles / spoons / rail / glass bird")
+171:            F.glass_bird(c, 120 + i * 260, 470, M * 7, st, 1., t=.3 * i)
+172:        F.glass_bird(c, 900, 470, M * 7, "cracked", .4)
+175:        rig = CA.draw(c, "BEN", 1250, 500, dict(emo="smile", ra=(.35, -.1)), 0, 1.)
+178:        F.glass_bird(c, hx, hy - hr * .9, M, "glued")
+182:STRIPS = dict(watch=s_watch, thump=s_thump, paste=s_paste, fridge=s_fridge, eggs=s_eggs, small=s_small)
+185:def s_frisbee():
+186:    def d(c, r, k, w, h):
+191:            rig = CA.draw(c, "BEN", 90, 440, dict(emo="smile", ra=(.2, -.9)), 0, .7)
+205:def s_oak():
+206:    def d(c, r, k, w, h):
+217:    def d2(c, r, k, w, h):
+221:        rig = CA.draw(c, "BEN", 80, 440, dict(emo="shock", face=.7), 0, .8)
+228:def s_stone():
+229:    def d(c, r, k, w, h):
+240:            rig = CA.draw(c, "BEN", 150, 420, dict(emo="shock"), 0, .7)
+246:def s_knit():
+247:    def d(c, r, k, w, h):
+249:        label(c, f"knit t={k*.15:.2f}")
+253:        rig = CA.draw(c, "PIM", 190, 470, dict(sit=True, emo="smile", la=(-.15, .45), ra=(.15, .45), cane=False), 0, 1.)
+255:        F.steel_knitting(c, hl, hr, M, k * .15, rows=35)
+257:    sheet("knitting", 1, 4, 390, 500, d)
+260:def s_bubbles():
+261:    def d(c, r, k, w, h):
+275:                rig = CA.draw(c, "BEN", 190, 470, dict(emo="smile", ra=(.25, -.25)), 0, 1.)
+283:def s_tent():
+284:    def d(c, r, k, w, h):
+293:            CA.draw(c, "BEN", 240, mk["mat_y"], dict(sit=True, emo="sad", ra=(.3, .2)), 0, .8)
+296:            label(c, "feather in palm (x4)")
+297:            rig = CA.draw(c, "BEN", 160, 470, dict(emo="sad", ra=(.3, -.25)), 0, 1.)
+300:            F.palm_feather(c, hx, hy, hr, M, 1.3, .3)
+301:            F.feather(c, 380, 150, M * 4, -.3, 1)
+302:    sheet("tent_feather", 1, 3, 500, 500, d)
+304:    def d2(c, r, k, w, h):
+312:STRIPS.update(frisbee=s_frisbee, oak=s_oak, stone=s_stone, knit=s_knit, bubbles=s_bubbles, tent=s_tent)
+315:def _street_surface(w, h):
+326:def s_ripple():
+329:    def d(c, r, k, w, h):
+341:        CA.draw(c, "BEN", 300, 200, dict(emo="focused"), 0, .5)
+346:def s_cake():
+347:    def d(c, r, k, w, h):
+357:            rig = CA.draw(c, "ANCHOR_M", 150, 470, dict(emo="shock"), 0, .9)
+365:def s_arena():
+366:    def d(c, r, k, w, h):
+385:    def d2(c, r, k, w, h):
+398:            F.watching_counter(c, 30, 380, 46, 40_000_000, 39_999_000, .55, 1)
+399:            F.watching_counter(c, 30, 450, 46, 40_000_000)
+407:def s_car():
+408:    def d(c, r, k, w, h):
+415:        out = F.krusher_car(c, gx, gy, m, dd, (0, -.08)[k], ground=470)
+416:        CA.draw(c, "KRUSHER", 390, 470, dict(emo="smile", face=.3 * dd), 0, sc)
+422:def s_punch():
+423:    def d(c, r, k, w, h):
+426:        label(c, f"punch {a}")
+427:        F.punch_impact(c, 150 - 60, 150, M * .9, a, d=1)
+428:        rig = CA.draw(c, "BEN", 150, 470, dict(emo="neutral", face=-.6), 0, .9)
+430:        F.punch_impact(c, hx - R * .9, hy + R * .1, M * .9, a, d=1, layer="front")
+432:    sheet("punch", 1, 5, 310, 500, d)
+435:STRIPS.update(ripple=s_ripple, cake=s_cake, arena=s_arena, car=s_car, punch=s_punch)
+CAST = {                               # hair: None, "curly", "cap", "bun", "buns", "long", "beanie"
+    "BEN": I.Ch("BEN", "2879dc", hair="curly", hair_col="583727"),
+    "ROSIE": I.Ch("ROSIE", "ee7fb0", hair="buns", hair_col="4a2c22"),
+    "OMAR": I.Ch("OMAR", "3f9a55", head="3a2a24"),
+    "MAYA": I.Ch("MAYA", "2fb3a6", hair="long", hair_col="9a5a32"),
+    "MOM": I.Ch("MOM", "bd5f39", hair="waves", hair_col="855338"),
+    "DAD": I.Ch("DAD", "7a5134", pants="3b3a44", shoes="5a3a26"),            # brown jacket; short hair = overlay
+    "COACH": I.Ch("COACH", "3b3f47", pants="3b3f47", shoes="ece9ea", hair="cap", hair_col="c23b33"),
+    "ANCHOR_M": I.Ch("ANCHOR_M", "484650", pants="2a2f3a", shoes="2a2420", head="3a2a24"),
+    "LILY": I.Ch("LILY","ffcc25",hair="braids",hair_col="693a27"),
+    "TANK": I.Ch("TANK","ee4438","312737",hair="bun",hair_col="422522"),
+    "STICKS": I.Ch("STICKS","fffaf0","e7e4da",hair="flat",hair_col="302321"),
+    "KIP": I.Ch("KIP","8845ca","54228c",head="39271f"),
+    "KAP": I.Ch("KAP","8845ca","54228c",hair="crest",head="39271f"),
+    "PIM": I.Ch("PIM","b37b52",hair="bun",hair_col="c6c3c1"),
+    "KRUSHER": I.Ch("KRUSHER","282532","181722"),
+    "REF": I.Ch("REF","faf7ef","262532"),
+            I.ell(c,mid,bot-.041,.027,.022);I.fill_line(c,GOLD,.003,INK)
+    elif name=="MOM":
+        c.new_path();c.move_to(mid-.066,top);c.line_to(mid+.066,top)
+        c.line_to(mid+.035,bot);c.line_to(mid-.035,bot)
+        c.close_path();I.fill_line(c,C("ffead0"),.005,C("913f29"))
+        for s in (-1,1):
+            line([(mid+s*.074,top),(mid+s*.045,bot)],C("e38c61"),.012)
+        for j in range(3):
+            I.glossy_ball(c,mid,top+.105+.043*j,.007,C("bf7c52"))
+    elif name in HOODS or name.startswith("EXTRA"):
+        line([(-v,bot-.023),(v,bot-.023)],I.dark(ch.top,.22),.005)
+        for s in (-1,1):
+            line([(mid+s*.027,top),(mid+s*.032,top+.091)],WHITE,.006)
+        I.rrect(c,mid-.062,bot-.126,.124,.077,.018)
+        I.fill_line(c,I.dark(ch.top,.095),.003,I.dark(ch.top,.22))
+    else:
+        fn={"DAD":jacket_front,"PIM":cardigan,"COACH":tracksuit,"ANCHOR_M":suit_front}.get(name)
+        if fn:
+            c.translate(mid*.56,top-.135);c.scale(.15,(bot-top)/2.5)
+            if name=="ANCHOR_M": fn(c,ch,dict(p,head_x=0),"a02032",False)
+            else: fn(c,ch,dict(p,head_x=0))
+    if name=="MAYA":
+        c.translate(mid*.55,top-.135);c.scale(.15,.15)
+        lanyard_camera(c,dict(p,head_x=0))
+    c.restore()
+
+               hinge_bot=(x + w * .02, top + h * .88))
+    if door == "closed":
+        line(c, [(x + w * .03, top + h * .33), (x + w * .97, top + h * .33)], "b9ae9e", lw * 1.4)
+        for y0, y1 in ((top + h * .1, top + h * .27), (top + h * .37, top + h * .6)):
+            I.rrect(c, x + w * .84, y0, w * .06, y1 - y0, w * .03)
+            paint(c, "c9c2b8", lw)
+        I.rrect(c, x + w * .12, top + h * .45, w * .2, w * .14, w * .02)
+        paint(c, "ffd35c", lw)                                     # a magnet note
+        return out
+    # opening: interior
+    ix, iy, iw, ih = x + w * .06, top + h * .04, w * .88, h * .86
+    I.rrect(c, ix, iy, iw, ih, m * .03)
+    grad_fill(c, 0, iy, 0, iy + ih, ((0, "f4fbff"), (1, "cfe3ee")))
+    c.set_source_rgb(*C("9fb6c2"))
+    c.set_line_width(lw)
+    c.stroke()
+    c.save()
+    I.rrect(c, ix, iy, iw, ih, m * .03)
+    c.clip()
+    glow(c, ix + iw / 2, iy + ih * .08, iw * .9, "ffffff", .8 * light)
+    # freezer
+    c.restore()
+    # broken hinge stubs on the left edge
+    for hy in (out["hinge_top"][1], out["hinge_bot"][1]):
+        I.rrect(c, x - m * .025, hy - m * .03, m * .06, m * .06, m * .008)
+        paint(c, "9aa0a6", lw)
+        line(c, [(x - m * .02, hy - m * .012), (x - m * .045, hy - m * .02)], "6d7378", lw * 2)
+        for sx in (.0, .025):
+            I.ell(c, x + m * sx, hy + m * .015, m * .006, m * .006)
+            c.set_source_rgb(*C("5b6166")); c.fill()
+    return out
+
+
+def fridge_door(c, hx, hy, m, turn=1., face="out", d=1, rot=0., swing=0.):
+    """the torn-off door, held by its handle at (hx, hy). Returns the y of its lowest corner: keep it ABOVE the floor
+    (the handle sits 42 % from the top, so the hand must be >= 1.0 m above the floor when the door hangs straight). turn = width factor (1 = facing camera, .25 = edge-on).
+    face 'out' = outer panel, 'in' = inner side (door shelves, grey gasket). d=+1: the hinge edge is LEFT of the
+    handle (the door hangs to the left of the hand). Bent hinge plates dangle on the hinge edge."""
+    w, h = FRIDGE_W * m * .98 * max(.08, turn), FRIDGE_H * m * .96
+    lw = max(1., m * .005)
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(rot + swing)
+    c.scale(d, 1)
+    # handle sits w*.86 from the hinge edge at 42 % height
+    x0, y0 = -w * .86, -h * .42
+    I.rrect(c, x0, y0, w, h, m * .05 * max(.3, turn))
+    if face == "out":
+        grad_fill(c, x0, 0, x0 + w, 0, ((0, "fbf8f2"), (.75, "eee8de"), (1, "d4ccbf")))
+    else:
+        grad_fill(c, x0, 0, x0 + w, 0, ((0, "eef3f5"), (1, "d5dfe4")))
+def palm_feather(c, hx, hy, hr, m, t, tremble=0., size=.14):
+    """feather lying on top of the open hand (hand ball at hx, hy radius hr), shaking slightly in the breeze;
+    tremble 0..1 = the hand's own nervous shake (also shifts the feather)."""
+    jx = tremble * hr * .05 * math.sin(t * 31)
+    feather(c, hx + jx - hr * .1, hy - hr * .95, m, -.12 + .03 * math.sin(t * 2.3), t, .6 + tremble, size)
+
+
+# ================================================================== 14. STEEL-BEAM TENT (backyard, night)
+def dust_burst(c, x, y, m, age, size=1., col="d9cbb8"):
+    """dust cloud rolling out along the floor from (x, y) (landing / ring floor crack), age 0..2.5."""
+    if not 0 <= age < 2.5:
+        return
+    u = age / 2.5
+    k = 1 - (1 - u) ** 3
+    rnd = random.Random(int(x) % 97)
+    for i in range(16):
+        s = (-1) ** i
+        r0 = size * m * (.3 + rnd.uniform(.5, 2.6) * k)
+        px = x + s * r0
+        py = y - size * m * rnd.uniform(0, .5) * k
+        glow(c, px, py, size * m * (.3 + .7 * k) * rnd.uniform(.6, 1.1), col, .55 * (1 - u))
+
+
+def floor_crack(c, x, y, m, k=1., seed=3, col="2b2630"):
+    """cracks in the ring canvas/floor around a landing spot (k 0..1 grows), flattened for perspective."""
+    if k <= 0:
+        return
+    rnd = random.Random(seed)
+    for i in range(9):
+        a = i * math.tau / 9 + rnd.uniform(-.2, .2)
+        px, py = x, y
+        pts = [(px, py)]
+        L = m * rnd.uniform(.6, 1.4) * k
+        for j in range(4):
+            aa = a + rnd.uniform(-.4, .4)
+            px += math.cos(aa) * L / 4
+            py += math.sin(aa) * L / 4 * .25
+            pts.append((px, py))
+        line(c, pts, col, max(1, m * .02), .85)
+    I.ell(c, x, y, m * .5 * k, m * .1 * k)
+    c.set_source_rgba(0, 0, 0, .25)
+    c.fill()
+
+
+# ================================================================== 19. CROWD CAMERA FLASHES
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; sed -n '1,15p;115,134p;150,159p;246,257p;283,302p;385,395p;407,432p' tools_b/strips.py; sed -n '834,847p;1059,1096p;1704,1741p;1922,1935p' lo_fx.py; head -17 lo_cast.py; grep -nE 'mat_y|FRIDGE_H' lo_fx.py; grep -iE 'kap|tank' NOTES.md | cut -c1-140; identify -ping -format '%f %wx%h\\n' out/lo_qa/{silhouettes,krusher_robe}.png" in /home/rasul/Desktop/Animations
+ exited 127 in 0ms:
+"""loB test strips: python3 tools_b/strips.py [name ...]  -> out/fx/<name>.png (<= 1600 px wide)."""
+import math
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE))
+import cairo                                   # noqa: E402
+import lo_fx as F                              # noqa: E402
+import lo_cast as CA                           # noqa: E402
+I = F.I
+M = CA.PPM
+OUT = HERE / "out" / "fx"
+OUT.mkdir(parents=True, exist_ok=True)
+
+def s_fridge():
+    def d(c, r, k, w, h):
+        label(c, ["closed", "gone + Ben holds door (out)", "door inner, swing", "hinge snap"][k])
+        floor(c, w, h, 470)
+        if k == 0:
+            F.fridge(c, 60, 470, M * .9, "closed")
+            CA.draw(c, "BEN", 290, 470, dict(emo="neutral"), 0, .9)
+        elif k == 1:
+            F.fridge(c, 30, 470, M * .9, "gone")
+            rig = CA.draw(c, "BEN", 290, 470, dict(emo="shock", ra=(.5, .3)), 0, .9)
+            hx, hy = rig["hands"]["r"]
+            F.fridge_door(c, hx, hy, M * .9, turn=.9, face="out", d=-1)
+        elif k == 2:
+            F.fridge(c, 30, 470, M * .9, "gone")
+            F.fridge_door(c, 300, 300, M * .9, turn=.55, face="in", d=1, swing=.06)
+        else:
+            F.fridge(c, 60, 470, M * .9, "gone")
+            for i, a in enumerate((.05, .15, .3)):
+                F.hinge_snap(c, 60, 470 - M * .9 * F.FRIDGE_H * (.94 - .82 * (i == 1)), M * .9, a)
+    sheet("fridge", 1, 4, 390, 500, d)
+    sheet("eggs", 1, 6, 250, 500, d)
+
+    def d2(c, r, k, w, h):
+        floor(c, w, h, 470)
+        yaw = [0, .4, -.5, 0][k]
+        label(c, f"dad glasses yaw {yaw} " + ("eyes(needs cast off)" if k == 3 else "up"))
+        rig = CA.draw(c, "DAD", 160, 470, dict(emo="neutral", face=math.sin(yaw)), 0, 1.)
+        hx, hy, R = rig["head"]
+        F.egg_glasses(c, hx, hy, R, yaw, 1. if k else 0., age=k, on="eyes" if k == 3 else "up")
+    sheet("egg_glasses", 1, 4, 320, 500, d2)
+def s_knit():
+    def d(c, r, k, w, h):
+        floor(c, w, h, 470, "8fca6a")
+        label(c, f"knit t={k*.15:.2f}")
+        # bench (seat) for the sitter
+        c.rectangle(40, 360, 300, 16); c.set_source_rgb(*F.C("b07a4c")); c.fill()
+        for bx in (60, 310): c.rectangle(bx, 376, 12, 94); c.fill()
+        rig = CA.draw(c, "PIM", 190, 470, dict(sit=True, emo="smile", la=(-.15, .45), ra=(.15, .45), cane=False), 0, 1.)
+        hl, hr = rig["hands"]["l"], rig["hands"]["r"]
+        F.steel_knitting(c, hl, hr, M, k * .15, rows=35)
+        F.yarn_ball(c, 300, 360, M, thread_to=(190, 380))
+    sheet("knitting", 1, 4, 390, 500, d)
+def s_tent():
+    def d(c, r, k, w, h):
+        c.rectangle(0, 0, w, h); F.grad_fill(c, 0, 0, 0, h, ((0, "1b2347"), (1, "37406b"))); c.new_path()
+        floor(c, w, h, 470, "2f5a3a")
+        if k == 0:
+            label(c, "tent all, lamp")
+            F.steel_tent(c, 250, 470, M * .8, "all", 1)
+        elif k == 1:
+            label(c, "back + Ben sits on mat + front")
+            mk = F.steel_tent(c, 250, 470, M * .8, "back", 1)
+            CA.draw(c, "BEN", 240, mk["mat_y"], dict(sit=True, emo="sad", ra=(.3, .2)), 0, .8)
+            F.steel_tent(c, 250, 470, M * .8, "front")
+        else:
+            label(c, "feather in palm (x4)")
+            rig = CA.draw(c, "BEN", 160, 470, dict(emo="sad", ra=(.3, -.25)), 0, 1.)
+            hx, hy = rig["hands"]["r"]
+            hr = .035 * CA.height("BEN")
+            F.palm_feather(c, hx, hy, hr, M, 1.3, .3)
+            F.feather(c, 380, 150, M * 4, -.3, 1)
+    sheet("tent_feather", 1, 3, 500, 500, d)
+    def d2(c, r, k, w, h):
+        c.rectangle(0, 0, w, h); F.grad_fill(c, 0, 0, 0, h, ((0, "0c1230"), (1, "232b55"))); c.new_path()
+        if k == 0:
+            label(c, "flashes + dust + crack")
+            for row in range(5):
+                for i in range(20):
+                    I.ell(c, 20 + i * 25 + row * 7, 60 + row * 40, 10, 10); c.set_source_rgb(*F.C("1b1820")); c.fill()
+            F.crowd_flashes(c, 10, 40, 510, 230, 2.0, rate=40)
+            F.floor_crack(c, 260, 420, M * .5, 1)
+            F.dust_burst(c, 260, 420, M * .5, .6)
+        elif k == 1:
+def s_car():
+    def d(c, r, k, w, h):
+        floor(c, w, h, 470, "9a9aa6")
+        label(c, ["Krusher carries car (gym bag), scale .45", "swing -.08, d=-1"][k])
+        dd = (1, -1)[k]
+        sc = .45
+        m = M * sc
+        gx, gy = 390 + 30 * dd, 470 - 1.78 * m
+        out = F.krusher_car(c, gx, gy, m, dd, (0, -.08)[k], ground=470)
+        CA.draw(c, "KRUSHER", 390, 470, dict(emo="smile", face=.3 * dd), 0, sc)
+        I.glossy_ball(c, gx, gy, .035 * CA.height("KRUSHER") * sc)
+        c.set_source_rgb(1, 0, 0); c.rectangle(0, out["bottom"], 40, 2); c.fill()
+    sheet("car", 1, 2, 780, 520, d)
+
+
+def s_punch():
+    def d(c, r, k, w, h):
+        floor(c, w, h, 470, "c9c2b8")
+        a = [0, .05, .15, .35, .7][k]
+        label(c, f"punch {a}")
+        F.punch_impact(c, 150 - 60, 150, M * .9, a, d=1)
+        rig = CA.draw(c, "BEN", 150, 470, dict(emo="neutral", face=-.6), 0, .9)
+        hx, hy, R = rig["head"]
+        F.punch_impact(c, hx - R * .9, hy + R * .1, M * .9, a, d=1, layer="front")
+        F.hair_wisps(c, hx, hy, R, a, 1)
+    sheet("punch", 1, 5, 310, 500, d)
+    c.set_line_width(lw)
+    c.stroke()
+    if face == "out":
+        line(c, [(x0 + w * .03, y0 + h * .3), (x0 + w * .97, y0 + h * .3)], "b9ae9e", lw * 1.4)
+        I.rrect(c, x0 + w * .15, y0 + h * .45, w * .2, w * .14 / max(.3, turn) * turn, w * .02)
+        paint(c, "ffd35c", lw)
+    else:
+        I.rrect(c, x0 + w * .04, y0 + h * .02, w * .92, h * .96, m * .04 * turn)
+        c.set_source_rgb(*C("8f979c"))
+        c.set_line_width(m * .02)
+        c.stroke()
+        for sy in (.3, .52, .74):
+            I.rrect(c, x0 + w * .12, y0 + h * sy, w * .76, h * .06, 3)
+            paint(c, "f7fbfd", lw)
+        return
+    lw = R * (.06 if on == "eyes" else .045)
+    for (lx, ly, rx, ry) in (lens if on == "eyes" else ()):
+        I.ell(c, lx, ly, rx, ry)
+        c.set_source_rgba(.85, .93, 1, .22)
+        c.fill()
+    if egg_k > 0:
+        rnd = random.Random(4)
+        for i, (lx, ly, rx, ry) in enumerate(lens):
+            c.save()
+            I.ell(c, lx, ly, rx, ry)
+            c.clip()
+            pts = [(lx + math.cos(a) * rx * (.55 + .35 * rnd.random()) * egg_k - rx * .15,
+                    ly + math.sin(a) * ry * (.55 + .35 * rnd.random()) * egg_k - ry * .1) for a in
+                   [j * math.tau / 9 for j in range(9)]]
+            smooth(c, pts)
+            c.set_source_rgba(*C("fff6e4"), .92)
+            c.fill()
+            if i == len(lens) - 1 or len(lens) == 1:
+                I.ell(c, lx - rx * .1, ly - ry * .05, rx * .42 * egg_k, ry * .38 * egg_k)
+                paint(c, "ffbe2e", R * .02, line="e09a1c")
+                I.ell(c, lx - rx * .2, ly - ry * .16, rx * .12 * egg_k, ry * .08 * egg_k)
+                c.set_source_rgba(1, 1, 1, .8)
+                c.fill()
+            c.restore()
+        # one drip running off the lower rim
+        lx, ly, rx, ry = lens[0]
+        dl = R * (.08 + .22 * ease(clamp(age / 3)))
+        c.new_path()
+        c.move_to(lx - R * .05, ly + ry * .85)
+        c.curve_to(lx - R * .04, ly + ry + dl * .6, lx - R * .07, ly + ry + dl, lx - R * .02, ly + ry + dl + R * .04)
+        c.curve_to(lx + R * .03, ly + ry + dl, lx + R * .01, ly + ry + dl * .6, lx + R * .02, ly + ry * .85)
+        c.close_path()
+        c.set_source_rgba(*C("fff3dc"), egg_k)
+        c.fill()
+    for (lx, ly, rx, ry) in lens:
+        I.ell(c, lx, ly, rx, ry)
+        c.set_source_rgb(*C(frame))
+def steel_knitting(c, hl, hr, m, t, rows=40, d=1, cols=("c66b8e", "f3e6cf")):
+    """two 0.9 m steel bars held at the hands hl / hr (world px), tips crossing just above the hands, the long
+    back ends sticking out past each hand; the scarf hangs from the
+    crossing (rows = knitted rows, 1 row = 1 cm; stripes in `cols`). The bars clack: tips swap every ~.6 s.
+    Draw AFTER the body and BEFORE nothing else (hands are the cast's; draw them again over the bars if needed).
+    Returns the cross point."""
+    L = .9 * m
+    w = .022 * m
+    mx, my = (hl[0] + hr[0]) / 2, (hl[1] + hr[1]) / 2
+    clk = math.sin(t * math.tau / .6)
+    cross = (mx + clk * m * .015, my - m * .05)
+    # scarf (hangs from the crossing)
+    sw = .2 * m
+    sh = max(.02, rows * .01) * m
+    sway = math.sin(t * 1.4) * .03
+    c.save()
+    c.translate(*cross)
+    c.rotate(sway)
+    for i in range(int(sh / (.01 * m)) + 1):
+        y0 = i * .01 * m
+        if y0 > sh:
+            break
+        band = cols[(i // 4) % len(cols)]
+        I.rrect(c, -sw / 2, y0, sw, min(.012 * m, sh - y0 + 1), 1)
+        c.set_source_rgb(*C(band))
+        c.fill()
+        for j in range(10):                              # knit V stitches
+            vx = -sw / 2 + (j + .5) * sw / 10
+            line(c, [(vx - sw * .03, y0 + .002 * m), (vx, y0 + .008 * m), (vx + sw * .03, y0 + .002 * m)], dk(band, .18),
+                 max(1, m * .002))
+    I.rrect(c, -sw / 2, 0, sw, sh, m * .01)
+    c.set_source_rgb(*dk(cols[0], .4))
+    c.set_line_width(max(1, m * .003))
+    c.stroke()
+    for j in range(6):                                   # fringe at the bottom end
+        fx = -sw / 2 + (j + .5) * sw / 6
+        line(c, [(fx, sh), (fx + math.sin(t * 2 + j) * m * .006, sh + m * .05)], cols[0], max(1, m * .006))
+    c.restore()
+def feather(c, x, y, m, rot=0., t=0., flutter=1., size=.14, col="fbf8f2"):
+    """white feather, (x, y) = its middle, length `size` m, rot along the quill. Barbs bend with flutter."""
+    L = size * m
+    c.save()
+    c.translate(x, y)
+    c.rotate(rot)
+    bend = math.sin(t * 6) * .06 * flutter + math.sin(t * 13) * .02 * flutter
+    def spine(u):
+        return (L * (u - .5), -L * bend * u * u)
+    for side in (-1, 1):
+        pts = [spine(.18)]
+        for i in range(13):
+            u = .18 + .8 * i / 12
+            px, py = spine(u)
+"""Loser cast. Build widths and leg length are fractions of standing height."""
+import math
+import random
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+for _p in (str(HERE), str(HERE.parent / "ifn")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import cairo                                               # noqa: E402
+import ifnlib as I                                         # noqa: E402
+
+C = I.C
+clamp = I.clamp
+
+738:FRIDGE_W, FRIDGE_H = .72, 1.78
+744:    w, h = FRIDGE_W * m, FRIDGE_H * m
+820:    w, h = FRIDGE_W * m * .98 * max(.08, turn), FRIDGE_H * m * .96
+1987:    Put a sitter between 'back' and 'front'. Returns marks: mat_y (seat/floor inside), mat x-range, ridge."""
+1993:    marks = dict(mat_y=ground - .06 * m, mat_x=(x - W * .3, x + W * .3), ridge=apex)
+Codex: Cast review complete. Sticks has a flat-top and raised red headband, only Ben has curls. Mom is 1.68 m in a rust cardigan, Dad 1.83 m
+- 2026-12-20 14:30 Claude: script v2 Miko style (2nd person, cold open, prophecy, no hook questions; 1,378 w). Narrator = ERIC (owner pick).
+Codex: lo_moves.MOVES[name](t,x,y,h,d) takes seconds, floor, main actor height and ±1 facing. Call lo_moves.play(c,m,rigs,t). For arm_wrestl
+  - `hallway` — stand: locker_slam, lockers, door, window, center, left, right, tank_push · other: window, lockers_x0, lockers_h, lockers_n
+  - `hallway+bare` — stand: locker_slam, lockers, door, window, center, left, right, tank_push · other: window, lockers_x0, lockers_h, locke
+/bin/bash: line 1: identify: command not found
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; python3 -c 'import cairo,PIL'; file out/lo_qa/{silhouettes,krusher_robe}.png; sed -n '18,23p;87,101p;269,284p' lo_cast.py; sed -n '850,867p;1093,1109p' lo_fx.py; sed -n '58,70p;168,180p' tools_b/strips.py; grep -nE 'height|BODY' lo_moves.py | head -15" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+out/lo_qa/silhouettes.png:  PNG image data, 1600 x 1410, 8-bit/color RGB, non-interlaced
+out/lo_qa/krusher_robe.png: PNG image data, 1500 x 650, 8-bit/color RGB, non-interlaced
+# ------------------------------------------------------------------ elbow limits (copy of ninjavalley ben_body v2)
+FLEX_MAX = math.radians(150)          # elbow flexion limit
+SH_EXT = math.radians(70)             # shoulder extension limit in turned views (upper arm behind the body)
+SH_FLEX = math.radians(165)           # overhead: at most 15° past vertical
+
+
+def _elbow_fix(sh, el, wr, f, keep_hand, sd):
+    """ifnlib.ELBOW_FIX in body units (upper arm = .16 H) so the thresholds fit any size."""
+    L = math.hypot(el[0] - sh[0], el[1] - sh[1])
+    if L < 1e-6:
+        return el, wr
+    k = .16 / L
+    to = lambda p: ((p[0] - sh[0]) * k, (p[1] - sh[1]) * k)
+    back = lambda p: (sh[0] + p[0] / k, sh[1] + p[1] / k)
+    e2, w2 = _limit_elbow((0., 0.), to(el), to(wr), f, keep_hand, sd)
+    return back(e2), back(w2)
+
+
+# ------------------------------------------------------------------ cast
+PPM = 365 / 1.45                       # px per metre (same world scale as every film)
+M = lambda m: round(m * PPM)
+def reading_glasses_up(c, p):
+    """Dad's reading glasses pushed up onto the hair (above the hairline, never on the eyes)."""
+    f = _f(p) * .85
+    col = C("d4a64a")
+    for side in (-1, 1):
+        ang = f * .9 + side * .36
+        if abs(ang) > 1.35:
+            continue
+        x = math.sin(ang) * .78; y = -.70 - .03 * abs(math.sin(ang))
+        w = .19 * max(.3, math.cos(ang))
+        I.ell(c, x, y, w, .13); c.set_source_rgba(.85, .92, 1., .35); c.fill()
+        I.ell(c, x, y, w, .13); c.set_source_rgb(*col); c.set_line_width(.045); c.stroke()
+    xs = [math.sin(f * .9 + s * .36) * .78 for s in (-1, 1)]
+    _stroke(c, [(min(xs) + .12, -.72), (max(xs) - .12, -.72)], col, .04)
+
+
+                paint(c, col, lw)
+    # handle (front)
+    I.rrect(c, -w * .05, -h * .12, w * .07, h * .26, w * .035)
+    paint(c, "c9c2b8", lw)
+    # dangling hinge plates
+    for hy0 in (y0 + h * .06, y0 + h * .9):
+        c.save()
+        c.translate(x0, hy0)
+        c.rotate(.5)
+        I.rrect(c, -m * .07, -m * .015, m * .07, m * .03, m * .006)
+        paint(c, "9aa0a6", lw)
+        line(c, [(-m * .07, 0), (-m * .1, m * .02)], "6d7378", lw * 2.2)
+        c.restore()
+    c.restore()
+    ca, sa = math.cos(rot + swing), math.sin(rot + swing)
+    ys = [hy + px * d * sa + py * ca for px in (x0, x0 + w) for py in (y0, y0 + h)]
+    return max(ys)
+
+        c.fill()
+    for (lx, ly, rx, ry) in lens:
+        I.ell(c, lx, ly, rx, ry)
+        c.set_source_rgb(*C(frame))
+        c.set_line_width(lw)
+        c.stroke()
+    if on != "eyes":
+        return
+    if len(lens) == 2:
+        (ax, ay, arx, _), (bx, by, brx, _) = sorted(lens)
+        line(c, [(ax + arx, ay - R * .04), (bx - brx, by - R * .04)], frame, lw)
+    for (lx, ly, rx, ry) in lens:                               # arms to the ears
+        if abs(lx - hx) > R * .2:
+            s = 1 if lx > hx else -1
+            if (s > 0 and f > -.3) or (s < 0 and f < .3):
+                line(c, [(lx + s * rx, ly - R * .03), (hx + s * R * .97, ly - R * .02)], frame, lw)
+
+
+    def d2(c, r, k, w, h):
+        label(c, "wrist sizes / values")
+        vals = ["x10", "x100", "x1,000", "x10,000", "x100,000", "x1,000,000", "x10,000,000", "x1"]
+        for i, v in enumerate(vals):
+            F.wrist_watch(c, 90 + i * 185, 150, 120, v, ang=-.15 + .05 * i)
+        F.wrist_watch_small(c, 90, 330, 46, "x10")
+        F.wrist_watch_small(c, 190, 330, 30, "x1,000,000")
+        # in context: Rosie with cast watch for size comparison
+        rig = CA.draw(c, "ROSIE", 420, 520, dict(emo="smile", watch="x10"), 0, 1.)
+        F.lcd(c, 600, 300, 400, 90, "x1,000,000", "x10,000,000", .5)
+        F.lcd(c, 1050, 300, 400, 90, "x99", "x100", .3)
+    sheet("watch_wrist", 1, 1, 1500, 540, d2)
+            F.spoon(c, 420 + i * 130, 80, M * 2.5, f, -.3)
+        F.bent_rail(c, 820, 200, 1200, 40, M, .5, .12)
+        for i, st in enumerate(("intact", "cracked", "glued")):
+            F.glass_bird(c, 120 + i * 260, 470, M * 7, st, 1., t=.3 * i)
+        F.glass_bird(c, 900, 470, M * 7, "cracked", .4)
+        F.crack_flash(c, 900, 420, M * 7, .1)
+        # in a palm (size check)
+        rig = CA.draw(c, "BEN", 1250, 500, dict(emo="smile", ra=(.35, -.1)), 0, 1.)
+        hx, hy = rig["hands"]["r"]
+        hr = .035 * CA.height("BEN")
+        F.glass_bird(c, hx, hy - hr * .9, M, "glued")
+    sheet("small_props", 1, 1, 1500, 520, d)
+
+1:"""Action clips. t in seconds, x/y on floor, h = main actor height, d = ±1."""
+56:    """scale of a partner so that the scene keeps true relative heights (main actor drawn at h_main)"""
+57:    return h_main / CA.height(main)
+108:    b=CA.BODY[who]
+137:    return move([ch(who,bx,y,p,h/CA.height(who))],planted={who:planted},air=() if planted else (who,))
+142:    spread=.277*CA.BODY[who]["hip_w"]*math.cos(yaw)+.042*abs(math.sin(yaw))
+145:    return move([ch(who,x,y,p,h/CA.height(who))],planted={who:planted})
+148:    b=CA.BODY[who]
+164:    return move([ch(who,wx,y,p,h/CA.height(who))],planted={who:planted})
+189:    scale=h/CA.height(who)
+190:    ho=scale*CA.height(other)
+217:        length=(CA.BODY[who]["leg_len_ratio"]-SOLE)/2
+220:        hip=(-.277*CA.BODY[who]["hip_w"]*math.cos(1.16),.017-2*length-SOLE)
+231:    scale=h/CA.height(who)
+238:        H=CA.height(actor)*scale
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; sed -n '125,131p;171,177p' lo_cast.py; sed -n '1192,1207p;1993,2010p' lo_fx.py; grep -nE 'KAP|TANK|BEN' cast.py | head; grep -n 'hands\\|elbow' lo_moves.py | tail -5; tail -9 tools_b/strips.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+BUILD = dict(
+    kid_small=build(1.18,.19,0,.24,.059,.055,.32,.01,0,1.13),
+    slim_tall=build(1.98,.177,0,.156,.049,.046,.445,.023,0,.91),
+    average=build(1.72,.224,.05,.215,.075,.061,.36,.01,0,1),
+    stocky_short=build(1.59,.29,.48,.28,.09,.082,.325,0,.12,1.04),
+    round_big=build(1.88,.335,1,.395,.115,.113,.308,0,.1,.97),
+    muscular=build(1.93,.37,0,.214,.123,.088,.37,.016,0,.94),
+def _f(p):
+    """face turn as _face uses it for features that follow the face (sin·1.28 of the yaw)."""
+    yaw = p.get("face_yaw", p.get("motion_yaw"))
+    return clamp(math.sin(yaw) * 1.28, -1.23, 1.23) if yaw is not None else clamp(p.get("face", 0.), -1, 1)
+
+
+def _fb(p):
+def glass_bird(c, x, y, m, state="intact", crack=1., t=0., size=.11, d=1, glint=True):
+    """small glass bird on a round glass base; (x, y) = bottom centre of the base, size = height in m.
+    state 'intact' | 'cracked' (white crack line through the near wing, `crack` = how far it ran 0..1) |
+    'glued' (same line in gold). d mirrors (it has no text)."""
+    s = size * m
+    lw = max(1., s * .018)
+    c.save()
+    c.translate(x, y)
+    c.scale(d * s, s)
+    lw /= s
+    glass = (.72, .92, .95)
+    edge = (.24, .55, .62)
+    I.ell(c, 0, 0, .34, .055)                                 # shadow
+    c.set_source_rgba(0, .1, .15, .18)
+    c.fill()
+    # base disc
+    marks = dict(mat_y=ground - .06 * m, mat_x=(x - W * .3, x + W * .3), ridge=apex)
+    if part in ("back", "all"):
+        bapex = (apex[0] + off[0], apex[1] + off[1])
+        # back corrugated panels (inside view): darker
+        poly(c, [(bl[0] + off[0], bl[1] + off[1]), bapex, (brt[0] + off[0], brt[1] + off[1]), brt, apex, bl])
+        c.set_source_rgb(*C("3b4450"))
+        c.fill()
+        poly(c, [(bl[0] + off[0], bl[1] + off[1]), bapex, (brt[0] + off[0], brt[1] + off[1])])
+        c.set_source_rgb(*C("2c333d"))
+        c.fill()
+        c.save()
+        poly(c, [(bl[0] + off[0], bl[1] + off[1]), bapex, (brt[0] + off[0], brt[1] + off[1])])
+        c.clip()
+        for i in range(30):
+            px = bl[0] + i * m * .1
+            line(c, [(px, ground + 10), (px + off[0], ground - Hh * 1.2)], "46505d", max(1, m * .012))
+        c.restore()
+        if lamp > 0:
+76:    out["hands"] = {k: R(v) for k, v in rig.get("hands", {}).items()}
+230:    """x is table centre. The pin arcs toward the viewer, elbows stay on pads."""
+252:        p["elbows"]={n:wr_(X,Y,H,el)}
+        F.hair_wisps(c, hx, hy, R, a, 1)
+    sheet("punch", 1, 5, 310, 500, d)
+
+
+STRIPS.update(ripple=s_ripple, cake=s_cake, arena=s_arena, car=s_car, punch=s_punch)
+
+if __name__ == "__main__":
+    for n in sys.argv[1:] or STRIPS:
+        STRIPS[n]()
+
+codex
+The cast file still sets Ben to 1.71 m and several kids to over 1.8 m. I also found that the FX sheet generator draws a separate hand for the car and anchors the punch to Ben’s cheek. I’ll fix the rig and the sheet generator together so the previews use the actual hand positions.
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; python3 - <<'PY'
+p='lo_cast.py'
+s=open(p).read().replace('1.71,shoulder','1.40,shoulder').replace('height=1.68,leg','height=1.39,leg').replace('height=2.02','height=1.39').replace('height=2.14','height=2.10').replace('neck=.031','neck=0').replace('LEADS=set','''BODY[\"ROSIE\"].update(height=1.35)
+BODY[\"OMAR\"]=build(1.43,.251,.025,.19,.072,.067,.395,0,0,1)
+BODY[\"TANK\"].update(height=1.41)
+BODY[\"STICKS\"].update(height=1.42)
+LEADS=set''').replace('head=\"3a2a24\"),','head=\"3a2a24\",shoes=\"17251e\"),',1)
+s=s.replace('    elif name==\"MOM\":\\n        c.new_path()', '''    elif name==\"OMAR\":
+        line([(-w*.7,top),(mid,top+.06),(w*.7,top)],WHITE,.014)
+        for side in (-1,1):
+            line([(side*w*.87,top),(side*v*.85,bot)],C(\"f8dc55\"),.009)
+        c.select_font_face(\"sans\",0,1);c.set_font_size(.126)
+        c.move_to(mid-c.text_extents(\"9\")[4]/2,top+.178)
+        c.set_source_rgb(*WHITE);c.show_text(\"9\")
+    elif name==\"MOM\":
+        c.new_path()''')
+s=s.replace('        if name in BOX|{\"TANK\",\"KRUSHER\"}:', '''        if name==\"OMAR\":
+            _stroke(c,[knee,I._between(knee,foot,.83)],WHITE,thick*.91)
+            for u in (.12,.23):
+                _stroke(c,[I._between(knee,foot,u),I._between(knee,foot,u+.048)],ch.top,thick*.94)
+            _stroke(c,[a,I._between(a,knee,.69)],ch.pants,thick*1.32)
+        if name in BOX|{\"TANK\",\"KRUSHER\"}:''')
+s=s.replace('    if ch.laces:', '''    if ch.name==\"OMAR\":
+        for j in range(4):
+            xx=x0+sw*(.17+.22*j)
+            _stroke(c,[(xx,base-.006),(xx,base)],C(\"171624\"),.009)
+        _stroke(c,[(x0+sw*.3,base-.031),(x0+sw*.51,base-.014),(x0+sw*.76,base-.026)],C(\"f8dc55\"),.007)
+    elif ch.laces:''')
+s=s.replace('_watch(c,I._between(wr,el,.29),','_watch(c,wr,el,').replace('_watch(c,centre,value)','_watch(c,wr,el,value)').replace('    c.translate(*centre)','''    c.translate(*I._between(wr,el,.43))
+    angle=math.atan2(wr[1]-el[1],wr[0]-el[0])-math.pi/2
+    c.rotate((angle+math.pi/2)%math.pi-math.pi/2)
+    I.rrect(c,-.038,-.019,.076,.038,.008)
+    I.fill_line(c,C(\"ed6614\"),.004,C(\"92340b\"))
+    c.scale(.54,.54)''')
+s=s.replace('            I._mitten(c,ch,*wr', '''            if name==\"TANK\": cloth.head=cloth.top
+            if lab in p.get(\"palms\",()):
+                I.ell(c,*wr,.056,.016);I.fill_line(c,ch.head,.003)
+                I.ell(c,wr[0]-s*.032,wr[1]-.011,.016,.013);I.fill_line(c,ch.head,.002)
+                return
+            I._mitten(c,cloth,*wr''')
+i=s.index('            I.ell(c,hx,hy+r*.94');j=s.index('    elif name"'!="MOM"'"',i)
+s=s[:i]+'''            for side in (-1,1):
+                _stroke(c,[(hx+side*.112,top+.015),(hx,top+.093)],GOLD,.016)
+'''+s[j:]
+s=s.replace('if name==\"DAD\": short_hair(c,p,curls=False);reading_glasses_up(c,p)','''if name==\"DAD\":
+            short_hair(c,p,curls=False)
+            if p.get(\"head_glasses\",True): reading_glasses_up(c,p)''').replace('    if \"robe\" in kw: p[\"robe\"]=kw[\"robe\"]','    for key in (\"robe\",\"head_glasses\"):\\n        if key in kw: p[key]=kw[key]').replace('        I.glossy_ball(c,ax,ay,.033*h,ch.head)','        I._mitten(c,ch,ax,ay,h*(arm/.075)**.62,0)').replace('        _stroke(c,[end,(ax,ay),(ax+.034*h,ay)]','        _stroke(c,[end,(ax,ay),(ax+.034*h,ay)]')
+s=s.replace('        if name in BOX:\\n            I.glossy','        if name==\"PIM\" and lab==near and p.get(\"cane\",\"travel\" not in p): return\\n        if name in BOX:\\n            I.glossy')
+open(p,'w').write(s)
+PY
+sed -n '741,758p;2018,2035p' lo_fx.py; sed -n '16,39p' tools_b/strips.py; python3 -c 'import lo_cast'" in /home/rasul/Desktop/Animations
+ succeeded in 67ms:
+def fridge(c, x, floor, m, door="closed", light=1., t=0.):
+    """fridge standing at x (left edge), feet on floor. door: 'closed' | 'gone' (door torn off: lit interior,
+    broken hinge plates on the LEFT edge). Returns dict(handle=(x,y) of the closed door handle, hinge_top, hinge_bot)."""
+    w, h = FRIDGE_W * m, FRIDGE_H * m
+    lw = max(1., m * .005)
+    top = floor - h
+    I.ell(c, x + w / 2, floor, w * .55, m * .03)
+    c.set_source_rgba(0, 0, 0, .18)
+    c.fill()
+    I.rrect(c, x, top, w, h, m * .06)
+    grad_fill(c, x, 0, x + w, 0, ((0, "fbf8f2"), (.7, "eee8de"), (1, "d9d1c4")))
+    c.set_source_rgb(*C("a79c8c"))
+    c.set_line_width(lw)
+    c.stroke()
+    I.rrect(c, x + w * .05, floor - m * .07, w * .9, m * .05, m * .01)
+    paint(c, "6d665e", lw)
+    out = dict(handle=(x + w * .86, top + h * .42), hinge_top=(x + w * .02, top + h * .06),
+               hinge_bot=(x + w * .02, top + h * .88))
+        lx, ly = x + m * .62, ground
+        I.rrect(c, lx - m * .07, ly - m * .26, m * .14, m * .22, m * .02)
+        paint(c, "2b2b33", max(1, m * .006))
+        I.rrect(c, lx - m * .05, ly - m * .23, m * .1, m * .16, m * .015)
+        c.set_source_rgb(*C("ffd98a"))
+        c.fill()
+        glow(c, lx, ly - m * .15, m * .25, "fff1c4", .8 * lamp)
+        c.new_path()
+        c.arc(lx, ly - m * .28, m * .04, math.pi, 0)
+        c.set_source_rgb(*C("2b2b33"))
+        c.set_line_width(max(1, m * .008))
+        c.stroke()
+        ibeam(c, (bl[0] + off[0], bl[1] + off[1]), bapex, bw, "6c7783")
+        ibeam(c, (brt[0] + off[0], brt[1] + off[1]), bapex, bw, "6c7783")
+        ibeam(c, bapex, apex, bw, "7e8a96")                  # ridge beam (going back)
+    if part in ("front", "all"):
+        ibeam(c, bl, (apex[0], apex[1] + bw * .2), bw)
+        ibeam(c, brt, (apex[0], apex[1] + bw * .2), bw)
+
+def sheet(name, rows, cols, w, h, draw, bg=("fbe7c6", "f6d6a8")):
+    sf = cairo.ImageSurface(cairo.FORMAT_RGB24, w * cols, h * rows)
+    c = cairo.Context(sf)
+    for r in range(rows):
+        for k in range(cols):
+            c.save()
+            c.translate(w * k, h * r)
+            c.rectangle(0, 0, w, h)
+            c.clip()
+            c.rectangle(0, 0, w, h)
+            F.grad_fill(c, 0, 0, 0, h, ((0, bg[0]), (1, bg[1])))
+            c.new_path()
+            draw(c, r, k, w, h)
+            c.restore()
+            c.rectangle(w * k + .5, h * r + .5, w - 1, h - 1)
+            c.set_source_rgba(0, 0, 0, .25)
+            c.set_line_width(1)
+            c.stroke()
+    sf.write_to_png(str(OUT / f"{name}.png"))
+    print("wrote", name, w * cols, "x", h * rows)
+
+
+def label(c, s, w=0):
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; sed -n '2011,2019p;1742,1754p' lo_fx.py; grep -A7 '"'^def _limb_order'"' ../ifn/ifnlib.py; head -15 lo_fx.py; grep 'def _stroke' -A6 lo_cast.py; python3 - <<'PY'
+import lo_cast as A,cairo
+from PIL import Image
+for a in list(A.CAST)[:16]:
+ s=cairo.ImageSurface(0,400,650);A.draw(cairo.Context(s),a,200,620,dict(no_shadow=True))
+ box=Image.frombuffer(\"RGBA\",(400,650),s.get_data(),\"raw\",\"BGRA\",0,1).getbbox()
+ print(a,round((box[3]-box[1])/A.PPM,3))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 173ms:
+    # bars: from each hand through the crossing and beyond
+    for (h, s) in ((hl, -1), (hr, 1)):
+        ux, uy = cross[0] - h[0], cross[1] - h[1]
+        n = math.hypot(ux, uy) or 1
+        ux, uy = ux / n, uy / n
+        b = (cross[0] + ux * m * .09, cross[1] + uy * m * .09)     # tip just past the crossing
+        a = (b[0] - ux * L, b[1] - uy * L)                         # long back end sticks out past the hand
+        steel_bar(c, a, b, w, t)
+    if abs(clk) > .97:                                   # clink sparkle when they meet
+        sparkle(c, cross[0], cross[1] - m * .02, m * .05, 1)
+    return cross
+
+
+            glow(c, x + m * .55, ground - m * .45, m * 1.5, "ffb655", .55 * lamp * (1 + .05 * math.sin(t * 7)))
+        # sleeping mat + pillow + blanket (soft summer colours)
+        I.rrect(c, x - W * .32, ground - .07 * m, W * .64, .07 * m, .03 * m)
+        paint(c, "5f8fb8", max(1, m * .006))
+        I.rrect(c, x - W * .3, ground - .16 * m, .4 * m, .12 * m, .05 * m)
+        paint(c, "f3ead8", max(1, m * .006))
+        # lantern
+        lx, ly = x + m * .62, ground
+        I.rrect(c, lx - m * .07, ly - m * .26, m * .14, m * .22, m * .02)
+def _limb_order(yaw):
+    """(far, near). Facing screen right (yaw > 0) the screen-LEFT limbs swing toward the camera.
+    owner 2026-12-11 bug: the order was reversed, so a back-side arm reaching forward vanished behind the
+    torso and read as a swapped / reversed arm."""
+    return ("r", "l") if yaw >= 0 else ("l", "r")
+
+
+def _rest_ankles(yaw):
+"""loser — in-world FX + props kit (helper loB, 2026-12-20).
+
+Every effect is drawn PER FRAME from its own age (seconds since the event; < 0 = not started) — nothing is baked.
+Conventions
+- World px, the film's 1920x1080 stage. `m` = px per metre (lo_cast.PPM ~ 251.7 at scale 1). Props have real sizes.
+- `age` = seconds since the event, `t` = free-running seconds for loops (sway, shimmer, spin).
+- `d` = +1 right / -1 left. Text is never mirrored (faces that flip redraw their text unflipped).
+- Colours: warm summer suburb (cream, apricot, leaf greens, pool aqua) + night arena (navy 141c3c / gold e8b84a).
+Animated things that live in a plate (fridge, oak, cube, car, cake, tent) must be ABSENT from the plate: draw them here.
+"""
+import math
+import random
+import sys
+from pathlib import Path
+
+def _stroke(c, pts, col, w, a=1.):
+    c.new_path(); c.move_to(*pts[0])
+    for q in pts[1:]:
+        c.line_to(*q)
+    c.set_source_rgba(*col[:3], a); c.set_line_width(w); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+
+BEN 1.418
+ROSIE 1.382
+OMAR 1.438
+MAYA 1.394
+MOM 1.728
+DAD 1.827
+COACH 1.887
+ANCHOR_M 1.907
+LILY 1.184
+TANK 1.49
+STICKS 1.45
+KIP 1.442
+KAP 1.462
+PIM 1.462
+KRUSHER 2.109
+REF 1.728
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; sed -n '16,33p;341,358p' lo_fx.py; grep -A12 'def _limit_elbow' lo_cast.py; grep -n 'HANDS_LOW' ../ifn/motionqa.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+HERE = Path(__file__).resolve().parent
+for _p in (str(HERE), str(HERE.parent / "ifn")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import cairo                                               # noqa: E402
+import ifnlib as I                                         # noqa: E402
+
+PPM = 365 / 1.45                                           # = lo_cast.PPM (kept local: no cast import needed)
+INK = "221e2a"
+NAVY, NAVY2, GOLD, GOLD2 = "141c3c", "26305f", "e8b84a", "ffe08a"
+ORANGE, ORANGE_D, LCD = "ff8524", "9d3f1b", "d6e8ba"      # Rosie's watch = same colours as lo_cast._watch
+FONT = I.FONT
+clamp, ease = I.clamp, I.ease
+
+
+# ------------------------------------------------------------------ core helpers
+def C(col, a=None):
+def wrist_watch(c, x, y, w, frm, to=None, k=1., lit=0., ang=0., strap="ef6d12", strap_len=None):
+    """Watch on a wrist seen from above. (x, y) = face centre, ang = forearm angle (watch face turns with it).
+    Draws the strap ends sticking out above and below the face (the wrist itself is the shot's)."""
+    c.save()
+    c.translate(x, y)
+    c.rotate(ang)
+    sw = w * .58
+    L = strap_len or w * 1.56
+    I.rrect(c, -sw / 2, -L / 2, sw, L, sw * .2)
+    paint(c, strap, max(1., w * .016))
+    for v in (-.42, .42):
+        I.ell(c, 0, v * L, w * .035, w * .035)
+        c.set_source_rgba(*dk(strap, .45), 1)
+        c.fill()
+    c.restore()
+    watch_face(c, x, y, w, frm, to, k, lit, ang)
+
+
+def _limit_elbow(sh, el, wr, f, keep_hand, sd=0):
+    ux, uy = el[0] - sh[0], el[1] - sh[1]; vx, vy = wr[0] - el[0], wr[1] - el[1]
+    L1, L2 = math.hypot(ux, uy), math.hypot(vx, vy)
+    if abs(f) > .2:
+        if _ik_ok(sh, el, wr, f):
+            return el, wr
+        if _flex(sh, el, wr, f) < -.03:                             # mirror the elbow across sh→wr
+            dx, dy = wr[0] - sh[0], wr[1] - sh[1]; dd = dx * dx + dy * dy
+            if dd > 1e-12:
+                k = (ux * dx + uy * dy) / dd
+                e2 = (2 * (sh[0] + dx * k) - el[0], 2 * (sh[1] + dy * k) - el[1])
+                if _ik_ok(sh, e2, wr, f):
+                    return e2, wr
+27:       "FLOATING": 1, "FOOT_SLIDE": 2, "CUT_JUMP": 2, "HANDS_LOW": 2, "FROZEN": 2, "EDGE_CUT": 2,
+639:            # HANDS_LOW via autoqa.check
+649:                    if code == "HANDS_LOW":
+650:                        H.add(sid, "HANDS_LOW", detail.split()[0], f, 1., detail)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; python3 - <<'PY'
+p='lo_cast.py'
+s=open(p).read().replace('height=1.41','height=1.36').replace('height=1.39)','height=1.37)').replace('height=1.42)','height=1.41)').replace('c.curve_to(-1.25,-1.45,.85,-1.66','c.curve_to(-1.25,-1.24,.85,-1.42').replace('-1.13,-1.01,2.26,2.57','-1.13,-.985,2.26,2.545')
+open(p,'w').write(s)
+p='lo_fx.py'
+s=open(p).read()
+i=s.index('    if on == \"up\" and egg_k');j=s.index('    lw = R *',i)
+s=s[:i]+'''    if on==\"up\" and egg_k<=0:
+        return
+'''+s[j:]
+i=s.index('        # one drip');j=s.index('    for (lx, ly, rx, ry) in lens:',i)
+s=s[:i]+'''    if on==\"up\":
+        return  # cast owns the rims and bridge
+'''+s[j:]
+s=s.replace('their rims are redrawn on top, no second pair','egg stays inside the rims').replace('only if the shot suppresses the cast\\'s pushed-up pair (otherwise Dad wears two pairs)','pass head_glasses=False to lo_cast.draw')
+i=s.index('    if door == \"closed\":');j=s.index('        return out',i)
+s=s[:i]+'''    if door == \"closed\":
+        fridge_door(c,*out[\"handle\"],m,attached=True)
+'''+s[j:]
+s=s.replace('d=1, rot=0., swing=0.):','d=1, rot=0., swing=0., attached=False):').replace('FRIDGE_W * m * .98 * max(.08, turn), FRIDGE_H * m * .96','FRIDGE_W * m * max(.08, turn), FRIDGE_H * m').replace('for hy0 in (y0 + h * .06, y0 + h * .9):','for hy0 in (() if attached else (y0 + h * .06, y0 + h * .9)):').replace('w * .14 / max(.3, turn) * turn','FRIDGE_W * m * .14').replace('if face == \"out\":\\n        line(c, [(x0 + w * .03, y0 + h * .3), (x0 + w * .97, y0 + h * .3)], \"b9ae9e\", lw * 1.4)','if face == \"out\":')
+s=s.replace('    feather(c, hx + jx - hr * .1, hy - hr * .95','    feather(c, hx + jx + hr * .2, hy - hr * .59').replace('hand ball at hx, hy radius hr','cast palms flag, hx, hy centre, hr = .035 H')
+s=s.replace('        glow(c, px, py, size * m * (.3 + .7 * k) * rnd.uniform(.6, 1.1), col, .55 * (1 - u))','''        radius=size*m*(.08+.27*k)*rnd.uniform(.6,1.1)
+        py=min(py,y-radius*.33)
+        c.new_path()
+        for j in range(6):
+            a=j*math.tau/6
+            c.new_sub_path()
+            c.arc(px+radius*.56*math.cos(a),py+radius*.4*math.sin(a),radius*.58,0,math.tau)
+        c.set_source_rgba(*C(col),.89*(1-u));c.fill()
+        I.ell(c,px-radius*.32,py-radius*.53,radius*.44,radius*.21)
+        c.set_source_rgba(*lt(col,.62),.67*(1-u));c.fill()''').replace('        line(c, pts, col, max(1, m * .02), .85)','''        line(c,[(xx,yy+2) for xx,yy in pts],\"fff1cc\",max(2,m*.048),.64)
+        for j in range(4):
+            line(c,pts[j:j+2],col,max(1,m*(.063-.015*j)))
+        bx,by=pts[2]
+        line(c,[(bx,by),(bx+.16*L,by-.048*L),(bx+.23*L,by-.04*L)],col,max(1,m*.016))''')
+s=s.replace('def steel_knitting(','''def knitting_pose(t):
+    lift=.012*math.sin(t*math.tau/.6)
+    return dict(sit=True,cane=False,emo=\"smile\",
+                reach={\"l\":(-.11,-.405+lift),\"r\":(.11,-.405-lift)},
+                elbows={\"l\":(-.194,-.326),\"r\":(.194,-.326)})
+
+
+def steel_knitting(''')
+s=s.replace('def palm_feather(','''def mat_pose():
+    # Hip one thigh radius above mat, knees bent up, feet planted.
+    return dict(sit=True,root_y=.36-.127-.028,emo=\"sad\",face=.65,
+                knees={\"l\":(.074,-.148),\"r\":(.162,-.129)},
+                ankles={\"l\":(.19,-I._SOLE),\"r\":(.29,-I._SOLE)},
+                reach={\"l\":(-.133,-.034),\"r\":(.245,-.245)},palms=(\"r\",))
+
+
+def palm_feather(''')
+s=s.replace('def krusher_car(','''def car_pose(d=1):
+    return dict(emo=\"smile\",face=-.18*d,reach={\"r\" if d>0 else \"l\":(.455*d,-.88)})
+
+
+def krusher_car(''')
+s=s.replace('def punch_impact(','''def punch_pose(d=1):
+    return dict(emo=\"focused\",face=.96*d,**{\"la\" if d>0 else \"ra\":(d*math.pi/2,0)})
+
+
+def punch_impact(''').replace(\"Krusher's fist meets Ben's cheek at (x, y)\",\"Fist at (x, y)\")
+open(p,'w').write(s)
+PY
+sed -n '33,51p' lo_fx.py; sed -n '70,87p' lo_cast.py; grep -n 'def _joint' ../ifn/ifnlib.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def C(col, a=None):
+    if isinstance(col, str):
+        return I.C(col, a)
+    return tuple(col[:3]) if a is None else (*col[:3], a)
+
+
+def dk(col, t=.3):
+    return I.dark(C(col), t)
+
+
+def lt(col, t=.3):
+    return I.mix(C(col), (1, 1, 1), t)
+
+
+def paint(c, col, lw, a=1., line=None, keep=False):
+    """fill the current path + a thin darker outline of its own colour (house look)."""
+    c.set_source_rgba(*C(col), a)
+    c.fill_preserve()
+    c.set_source_rgba(*(C(line) if line else dk(col, .35)), a)
+                k = (ux * dx + uy * dy) / dd
+                e2 = (2 * (sh[0] + dx * k) - el[0], 2 * (sh[1] + dy * k) - el[1])
+                if _ik_ok(sh, e2, wr, f):
+                    return e2, wr
+        return _constrained_ik(sh, wr, L1, L2, f)
+    ang = math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+    if sd and wr[1] > sh[1] and (el[0] - sh[0]) * sd < -.03 and (el[0] - wr[0]) * sd < -.03:
+        dx, dy = wr[0] - sh[0], wr[1] - sh[1]; dd = dx * dx + dy * dy
+        k = (ux * dx + uy * dy) / dd
+        return (2 * (sh[0] + dx * k) - el[0], 2 * (sh[1] + dy * k) - el[1]), wr
+    if abs(ang) > FLEX_MAX:
+        ang = math.copysign(FLEX_MAX, ang)
+        a0 = math.atan2(uy, ux) + ang
+        return el, (el[0] + math.cos(a0) * L2, el[1] + math.sin(a0) * L2)
+    return el, wr
+
+
+def _elbow_fix(sh, el, wr, f, keep_hand, sd):
+684:def _joint(start, end, length, bend):
+
+codex
+The first measurement pass caught a few more scale issues. Tank’s bun and Kap’s crest pushed their silhouettes above the target range, and Mom’s hair added almost 5 cm. I’ve adjusted those and will measure the finished PNG again.
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; python3 - <<'PY'
+p='tools_b/strips.py'
+s=open(p).read().replace('420, 520, dict(emo=\"smile\", watch=\"x10\"), 0, 1.','420, 530, dict(emo=\"smile\", watch=\"x10\"), 0, .84')
+s=s.replace('290, 470, dict(emo=\"shock\", ra=(.5, .3)), 0, .9','255, 470, dict(emo=\"shock\", reach={\"r\":(.29,-.84)}), 0, .9').replace('F.fridge_door(c, hx, hy, M * .9, turn=.9, face=\"out\", d=-1)','assert F.fridge_door(c, hx, hy, M * .9, face=\"out\", d=-1)<470').replace('F.fridge_door(c, 300, 300, M * .9, turn=.55, face=\"in\", d=1, swing=.06)','assert F.fridge_door(c, 402, 202, M * .9, face=\"in\", d=1, swing=.06)<470').replace('1, 4, 390, 500, d)','2, 2, 565, 500, d)',1).replace('        label(c, [\"closed\"','        k+=2*r\\n        label(c, [\"closed\"').replace('eyes(needs cast off)','eyes').replace('face=math.sin(yaw)','face=math.sin(yaw),head_glasses=k"'!=3'"')
+s=s.replace('M * 7','M * 3').replace('1250, 500, dict(emo=\"smile\", ra=(.35, -.1)), 0, 1.','1110, 1060, dict(emo=\"smile\", reach={\"r\":(.292,-.601)},palms=(\"r\",)), 0, 3.').replace('hr = .035 * CA.height(\"BEN\")','hr = .035 * rig[\"h\"]').replace('hy - hr * .9, M, \"glued\"','hy - hr * .44, M * 3, \"glued\"')
+s=s.replace('40, 360, 300, 16','40, 407, 300, 16').replace('bx, 376, 12, 94','bx, 423, 12, 47').replace('dict(sit=True, emo=\"smile\", la=(-.15, .45), ra=(.15, .45), cane=False)','F.knitting_pose(k*.15)').replace('300, 360, M, thread_to=(190, 380)','300, 407, M, thread_to=hr')
+s=s.replace('CA.draw(c, \"BEN\", 240, mk[\"mat_y\"], dict(sit=True, emo=\"sad\", ra=(.3, .2)), 0, .8)','''rig=CA.draw(c, \"BEN\", 224, mk[\"mat_y\"], F.mat_pose(), 0, .8)
+            F.palm_feather(c,*rig[\"hands\"][\"r\"],.035*rig[\"h\"],M*.8,1.3)''').replace('160, 470, dict(emo=\"sad\", ra=(.3, -.25)), 0, 1.','28, 893, dict(emo=\"sad\", reach={\"r\":(.28,-.56)},palms=(\"r\",)), 0, 3.').replace('hr, M, 1.3','hr, M*3, 1.3')
+s=s.replace('F.floor_crack(c, 260, 420, M * .5, 1)','floor(c,w,h,350,\"837988\")').replace('F.dust_burst(c, 260, 420, M * .5, .6)','F.dust_burst(c, 260, 420, M * .5, .6)\\n            F.floor_crack(c,260,420,M*.5,1)')
+i=s.index('        gx, gy = 390');j=s.index('    sheet(\"car\"',i)
+s=s[:i]+'''        pose=F.car_pose(dd)
+        x=390-95*dd
+        hand=\"r\" if dd>0 else \"l\"
+        gx,gy=pose[\"reach\"][hand]
+        H=CA.height(\"KRUSHER\",sc)
+        grip=(x+gx*H,470+gy*H)
+        out=F.krusher_car(c,*grip,m,dd,(0,-.08)[k],ground=470)
+        rig=CA.draw(c,\"KRUSHER\",x,470,pose,scale=sc)
+        assert math.dist(grip,rig[\"hands\"][hand])<.01 and out[\"bottom\"]<470-.05*m
+'''+s[j:]
+i=s.index('        a = [0, .05');j=s.index('\\n\\nSTRIPS.update(ripple',i)
+s=s[:i]+'''        a=(.05,.19,.42)[k]
+        d=1 if r==0 else -1
+        label(c,f\"punch {a}\")
+        rig=CA.draw(c,\"BEN\",95 if d>0 else w-95,470,F.punch_pose(d),scale=.86)
+        sh,el,hand,_=rig[\"arms\"][r]
+        assert abs(sh[1]-hand[1])+abs(el[1]-hand[1])<.01
+        for layer in (\"behind\",\"front\"):
+            F.punch_impact(c,*hand,M*.55,a,d=d,layer=layer)
+    sheet(\"punch\",2,3,520,500,d,bg=(\"26305f\",\"566180\"))
+'''+s[j:]
+open(p,'w').write(s)
+PY
+python3 tools_b/strips.py watch fridge eggs small knit tent arena car punch | tail -15; grep -n 'M \\* 3' tools_b/strips.py" in /home/rasul/Desktop/Animations
+ succeeded in 748ms:
+Traceback (most recent call last):
+  File "/home/rasul/Desktop/Animations/longform25/loser/tools_b/strips.py", line 447, in <module>
+    STRIPS[n]()
+    ~~~~~~~~~^^
+  File "/home/rasul/Desktop/Animations/longform25/loser/tools_b/strips.py", line 440, in s_punch
+    sheet("punch",2,3,520,500,d,bg=("26305f","566180"))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/loser/tools_b/strips.py", line 29, in sheet
+    draw(c, r, k, w, h)
+    ~~~~^^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/loser/tools_b/strips.py", line 437, in d
+    assert abs(sh[1]-hand[1])+abs(el[1]-hand[1])<.01
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+wrote watch_insert 1560 x 1168
+wrote watch_wrist 1500 x 540
+wrote fridge 1130 x 1000
+wrote eggs 1500 x 500
+wrote egg_glasses 1280 x 500
+wrote small_props 1500 x 520
+wrote knitting 1560 x 500
+wrote tent_feather 1500 x 500
+wrote bingo 720 x 380
+wrote scoreboard 1560 x 520
+wrote arena_fx 1560 x 520
+wrote car 1560 x 520
+172:            F.glass_bird(c, 120 + i * 260, 470, M * 3, st, 1., t=.3 * i)
+173:        F.glass_bird(c, 900, 470, M * 3, "cracked", .4)
+174:        F.crack_flash(c, 900, 420, M * 3, .1)
+179:        F.glass_bird(c, hx, hy - hr * .44, M * 3, "glued")
+310:        F.dabber(c, 640, 330, M * 3)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; sed -n '24,37p' lo_cast.py; python3 - <<'PY'
+import lo_cast as A,lo_fx as F,cairo
+for d in (1,-1):
+ print(A.draw(cairo.Context(cairo.RecordingSurface(0,None)),\"BEN\",0,0,F.punch_pose(d))['arms'])
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 42ms:
+def _flex(sh, el, wr, f):
+    """signed elbow flexion (rad) for screen facing f: + = natural bend, - = hyperextension."""
+    ux, uy = el[0] - sh[0], el[1] - sh[1]; vx, vy = wr[0] - el[0], wr[1] - el[1]
+    return -(1 if f >= 0 else -1) * math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+
+
+def _ik_ok(sh, el, wr, f):
+    sg = 1 if f >= 0 else -1
+    th = math.atan2((el[0] - sh[0]) * sg, el[1] - sh[1])
+    fl = _flex(sh, el, wr, f)
+    return not (-SH_FLEX < th < -SH_EXT) and -.03 <= fl <= FLEX_MAX + .01
+
+
+def _constrained_ik(sh, target, L1, L2, f):
+[((-1.95819214468888, -227.82326707484413), (54.295897832225265, -225.099343274653), (107.03410718558229, -222.5456647119738), True), ((11.717330139823687, -227.16107378994494), (33.77878061709242, -175.34182251361887), (86.49980819148564, -172.45508534164247), False)]
+[((-11.717330139823687, -227.16107378994494), (-33.77878061709242, -175.34182251361887), (-86.49980819148564, -172.45508534164247), False), ((1.95819214468888, -227.82326707484413), (-54.295897832225265, -225.099343274653), (-107.03410718558229, -222.5456647119738), True)]
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; sed -n '1168,1195p' lo_fx.py; grep -n 'def _rotate_at' ../ifn/ifnlib.py -A5; git status --short . | head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    I.rrect(c, -.28, -.09, .56, .09, .04)
+    c.set_source_rgba(*glass, .55)
+    c.fill_preserve()
+    c.set_source_rgba(*edge, .9)
+    c.set_line_width(lw)
+    c.stroke()
+    I.ell(c, 0, -.09, .28, .045)
+    c.set_source_rgba(.9, 1, 1, .6)
+    c.fill_preserve()
+    c.set_source_rgba(*edge, .8)
+    c.stroke()
+    # tail
+    poly(c, [(-.2, -.36), (-.52, -.56), (-.5, -.44), (-.56, -.38), (-.2, -.28)])
+    c.set_source_rgba(*glass, .62)
+    c.fill_preserve()
+    c.set_source_rgba(*edge, 1)
+    c.stroke()
+    # body
+    c.new_path()
+    c.move_to(-.26, -.32)
+    c.curve_to(-.26, -.12, .12, -.08, .24, -.3)
+    c.curve_to(.33, -.48, .3, -.66, .16, -.72)
+    c.curve_to(.02, -.62, -.26, -.58, -.26, -.32)
+    c.close_path()
+    g = cairo.LinearGradient(-.26, -.7, .3, -.1)
+    g.add_color_stop_rgba(0, .92, 1, 1, .75)
+    g.add_color_stop_rgba(.5, *glass, .55)
+    g.add_color_stop_rgba(1, .5, .8, .86, .7)
+678:def _rotate_at(point, pivot, angle):
+679-    dx, dy = (value - origin for value, origin in zip(point, pivot))
+680-    co, si = math.cos(angle), math.sin(angle)
+681-    return pivot[0] + dx * co - dy * si, pivot[1] + dx * si + dy * co
+682-
+683-
+ M NOTES.md
+ M lo_cast.py
+ M lo_moves.py
+?? assets/
+?? lo_fx.py
+?? lo_sets.py
+?? lo_sets_arena.py
+?? lo_sets_home.py
+?? lo_sets_school.py
+?? lo_sets_town.py
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; sed -n '1198,1218p' lo_fx.py; grep -n 'def .*\\|height=' lo_moves.py | tail -15; grep -n 'def _sleeve' ../ifn/ifnlib.py | head; ls out/lo_qa | grep -vE 'walk|run|face|views'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    c.set_source_rgba(*edge, 1)
+    c.stroke()
+    # legs into the base
+    for lx in (-.04, .07):
+        line(c, [(lx, -.16), (lx - .01, -.09)], (.5, .75, .8), .025)
+    # head
+    I.ell(c, .2, -.8, .15, .15)
+    c.set_source_rgba(*glass, .65)
+    c.fill_preserve()
+    c.set_source_rgba(*edge, 1)
+    c.stroke()
+    poly(c, [(.33, -.84), (.47, -.8), (.33, -.76)])           # beak
+    c.set_source_rgba(1, .8, .45, .85)
+    c.fill_preserve()
+    c.set_source_rgba(.75, .5, .2, 1)
+    c.stroke()
+    I.ell(c, .25, -.83, .028, .028)
+    c.set_source_rgba(.15, .3, .38, .9)
+    c.fill()
+    # near wing (raised a little)
+    wing = [(-.16, -.42), (.02, -.6), (.2, -.5), (.06, -.4), (-.14, -.3)]
+181:def phone(t,x,y,h,d=1,who="BEN",action="call"):
+187:def hug(t,x,y,h,d=1,who="BEN",other="ROSIE"):
+192:    def embrace(sign,H,target):
+199:def combat(t,x,y,h,d=1,who="BEN",kind="punch"):
+226:def panel(c,x,y,w,h,col,r=.008):
+229:def wrestle(t,x,y,h,d=1,who="BEN",other="LILY",win=False):
+259:    def furniture(c):
+266:    def table(c,rigs):
+274:def fall(t,x,y,h,d=1,who="BEN",reverse=False):
+293:    def shadow(c):
+298:def lockers(t,x,y,h,d=1,who="BEN",other="TANK"):
+305:    def wall(c):
+329:def lift(t,x,y,h,d=1,who="BEN",bus=False):
+336:    def vehicle(c):
+386:def cane_trip(t,x,y,h,d=1,who="PIM",other="BEN"):
+296:def _sleeve(c, ch, sh, el, wr, Hs, lw, front):
+arm_wrestle_lose.png
+arm_wrestle_win.png
+block.png
+cane_trip.png
+check.py
+cry.png
+fall.png
+first.png
+get_up.png
+hook.png
+hug.png
+jab.png
+karate_kick.png
+krusher_robe.png
+lift_bus.png
+lift_bus_wide.png
+lift_car.png
+lift_car_wide.png
+line0.png
+line1.png
+line2.png
+line3.png
+line4.png
+line5.png
+lockers.png
+phone.png
+punch.png
+qa.txt
+silhouettes.png
+summary.txt
+sumo_push.png
+talk.png
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; PYTHONPATH=. python3 -B out/lo_qa/check.py qa 2>&1 | tail -5' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; python3 - <<'PY'
+from PIL import Image,ImageChops
+im=Image.open(\"out/lo_qa/silhouettes.png\")
+print(im.getpixel((0,0)))
+for y in range(0,1410,235):
+ a=im.crop((0,y,1600,y+235))
+ print(ImageChops.difference(a,Image.new('RGB',a.size,im.getpixel((0,0)))).getbbox())
+PY
+sed -n '199,218p' lo_moves.py; head -3 out/lo_qa/qa.txt" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+(255, 255, 255)
+(159, 91, 1440, 235)
+(158, 0, 1441, 235)
+(152, 0, 1456, 220)
+(166, 45, 1435, 235)
+(158, 0, 1442, 235)
+(115, 0, 1447, 216)
+def combat(t,x,y,h,d=1,who="BEN",kind="punch"):
+    u=t*(1.6 if kind=="jab" else 1)
+    k=kf(u,[(0,0),(.22,.09),(.42,1),(.54,1),(.95,0)])
+    a,b=(.163,-.656),(.214,-.622)
+    lean=.09*k
+    if kind=="block":
+        a=lerp(a,(.218,-.796),k);b=lerp(b,(.258,-.724),k)
+    elif kind=="sumo_push":
+        a=lerp(a,(.365,-.57),k);b=lerp(b,(.364,-.463),k)
+        lean=.23*k
+    elif kind=="hook":
+        a=kf(u,[(0,a),(.23,(.19,-.5)),(.39,(.345,-.662)),(.57,(.184,-.734)),(.96,a)])
+    elif kind!="karate_kick":
+        a=lerp(a,(.371,-.677),k)
+    p=stance(d,a,b,emo="focused",lean=d*lean,face_yaw=d*.74,root_y=.035*(1-k))
+    p["ankles"]={lab:mx(d,(s*.127,-SOLE)) for s,lab in zip((-1,1),labs(d))}
+    if kind=="karate_kick":
+        n,f=labs(d)
+        length=(CA.BODY[who]["leg_len_ratio"]-SOLE)/2
+        up,lo=kf(u,[(0,(.51,-.64)),(.29,(2.11,-.28)),(.46,(2.09,1.97)),(.55,(2.09,1.97)),(.75,(2,-.33)),(1,(.51,-.64))])
+
+ succeeded in 21975ms:
+0 []
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; sed -i 's/lean=p.get(\"lean\",0)+f\\*b\\[\"posture\"\\]\\*\\.28/lean=p.get(\"lean\",0)+(0 if p.get(\"upright\") else f*b[\"posture\"]*.28)/' lo_cast.py
+sed -i 's/face=.96\\*d,\\*\\*/face=.96*d,upright=True,**/;s/((.36, .02), (.6, .005))/((.36, .045), (.6, .035))/' lo_fx.py
+python3 - <<'PY'
+p='tools_b/strips.py'
+s=open(p).read().replace('420, 530','380, 530').replace('160, 470, dict(emo=\"neutral\", face=math.sin(yaw),head_glasses=k"'!=3), 0, 1.'"','160, 470, dict(emo=\"neutral\", face=math.sin(yaw),head_glasses=k"'!=3), 0, .94'"').replace('820, 200, 1200, 40','680, 225, 910, 125').replace('1110, 1060','1110, 1085').replace('(.292,-.601)','(.292,-.619)').replace('1, 4, 390, 500, d)','1, 4, 400, 500, d)').replace('190, 470, F.knitting','200, 470, F.knitting')
+s=s.replace('            rig = CA.draw(c, \"BEN\", 255, 470, dict(emo=\"shock\", reach={\"r\":(.29,-.84)}), 0, .9)\\n            hx, hy = rig[\"hands\"][\"r\"]\\n            assert F.fridge_door(c, hx, hy, M * .9, face=\"out\", d=-1)<470','''            grip=(.29,-.84)
+            H=CA.height(\"BEN\",.9)
+            bottom=F.fridge_door(c,255+grip[0]*H,470+grip[1]*H,M*.9,d=-1)
+            assert bottom<470
+            CA.draw(c,\"BEN\",255,470,dict(emo=\"shock\",reach={\"r\":grip}),scale=.9)''').replace('assert F.fridge_door(c, 402, 202, M * .9, face=\"in\", d=1, swing=.06)<470','bottom=F.fridge_door(c, 402, 202, M * .9, face=\"in\", d=1, swing=.06)\\n            assert bottom<470')
+open(p,'w').write(s)
+PY
+python3 tools_b/strips.py punch small car watch eggs fridge knit
+cat out/lo_qa/summary.txt; head -2 out/lo_qa/qa.txt" in /home/rasul/Desktop/Animations
+ succeeded in 649ms:
+wrote punch 1560 x 1000
+wrote small_props 1500 x 520
+wrote car 1560 x 520
+wrote watch_insert 1560 x 1168
+wrote watch_wrist 1500 x 540
+wrote eggs 1500 x 500
+wrote egg_glasses 1280 x 500
+wrote fridge 1130 x 1000
+wrote knitting 1600 x 500
+2116 frames, 8372 rig samples, 10448 lids, 0 hits. Stride 1, 30 fps, no waivers.
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; PYTHONPATH=.:out/lo_qa python3 - <<'PY'
+import check as Q,lo_cast as A,cairo
+from PIL import Image,ImageOps
+names=list(A.CAST)[:16]
+s,c=Q.sheet(1600,1410)
+c.set_source_rgb(1,1,1);c.paint()
+for i,a in enumerate(names):
+ c.push_group()
+ A.draw(c,a,200+400*(i%4),332+352*(i//4),dict(no_shadow=True),scale=.68)
+ mask=c.pop_group();c.set_source_rgb(0,0,0);c.mask(mask)
+Q.save(s,'silhouettes')
+im=ImageOps.invert(Image.open(Q.out/'silhouettes.png').convert('L'))
+for i,a in enumerate(names):
+ x=400*(i%4);y=352*(i//4)
+ box=im.crop((x,y,x+400,y+352)).point(lambda v:255 if v>127 else 0).getbbox()
+ print(a,box[3]-box[1])
+s,c=Q.sheet(1500,650)
+for i,yaw in enumerate((-1.57,-.74,0,.74,1.57)):
+ A.draw(c,'KRUSHER',150+i*300,610,dict(motion_yaw=yaw,robe=True))
+Q.save(s,'krusher_robe')
+for i,a in enumerate(names):
+ if i%4==0:s,c=Q.sheet(1536,1290)
+ if a in 'BEN ROSIE OMAR MAYA MOM TANK STICKS KAP PIM KRUSHER'.split():
+  face,fc=Q.sheet(1580,680)
+  for j,yaw in enumerate((-1.57,-.74,0,.74,1.57)):
+   A.draw(fc,a,158+j*316,615,dict(motion_yaw=yaw,emo=\"focused\" if j==1 else \"smile\"))
+  Q.save(face,\"views_\"+a)
+ A.draw(c,a,192+384*(i%4),622)
+ A.draw(c,a,192+384*(i%4),1260,dict(motion_yaw=1.42))
+ if i%4==3:Q.save(s,\"line\"+str(i//4))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 1051ms:
+BEN 242
+ROSIE 236
+OMAR 245
+MAYA 239
+MOM 289
+DAD 313
+COACH 322
+ANCHOR_M 326
+LILY 203
+TANK 246
+STICKS 266
+KIP 247
+KAP 246
+PIM 249
+KRUSHER 332
+REF 295
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; python3 - <<'PY'
+p='lo_cast.py'
+s=open(p).read()
+i=s.index('    if name==\"KRUSHER\":\\n        if p.get(\"robe\"):',s.index('def _render'))
+j=s.index('        I.ell(c,hx,hy+r*.92',i)
+s=s[:i]+'''    if name not in (\"KRUSHER\",\"MOM\"):
+'''+s[j:]
+s=s.replace('        p[\"reach\"]={I._limb_order(p[\"motion_yaw\"])[-1]:','''        far,near=I._limb_order(p[\"motion_yaw\"])
+        p.setdefault(far+\"a\",(-.42*math.sin(p[\"motion_yaw\"]),.25*math.sin(p[\"motion_yaw\"])))
+        p[\"reach\"]={near:''')
+open(p,'w').write(s)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; PYTHONPATH=.:out/lo_qa python3 - <<'PY'
+import check as Q,lo_cast as A,cairo
+from PIL import Image,ImageOps
+names=list(A.CAST)[:16]
+s,c=Q.sheet(1600,1410)
+c.set_source_rgb(1,1,1);c.paint()
+for i,a in enumerate(names):
+ c.push_group()
+ A.draw(c,a,200+400*(i%4),332+352*(i//4),dict(no_shadow=True),scale=.55)
+ mask=c.pop_group();c.set_source_rgb(0,0,0);c.mask(mask)
+Q.save(s,'silhouettes')
+im=ImageOps.invert(Image.open(Q.out/'silhouettes.png').convert('L'))
+for i,a in enumerate(names):
+ x=400*(i%4);y=352*(i//4)
+ box=im.crop((x,y,x+400,y+352)).point(lambda v:255 if v>127 else 0).getbbox()
+ print(a,box[3]-box[1])
+s,c=Q.sheet(1500,650)
+for i,yaw in enumerate((-1.57,-.74,0,.74,1.57)):
+ A.draw(c,'KRUSHER',150+i*300,610,dict(motion_yaw=yaw,robe=True))
+Q.save(s,'krusher_robe')
+for i,a in enumerate(names):
+ if i%4==0:s,c=Q.sheet(1536,1290)
+ if a in 'BEN ROSIE OMAR MAYA MOM TANK STICKS KAP PIM KRUSHER'.split():
+  face,fc=Q.sheet(1580,680)
+  for j,yaw in enumerate((-1.57,-.74,0,.74,1.57)):
+   A.draw(fc,a,158+j*316,615,dict(motion_yaw=yaw,emo=\"focused\" if j==1 else \"smile\"))
+  Q.save(face,\"views_\"+a)
+ A.draw(c,a,192+384*(i%4),622)
+ A.draw(c,a,192+384*(i%4),1260,dict(motion_yaw=1.42))
+ if i%4==3:Q.save(s,\"line\"+str(i//4))
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 1039ms:
+BEN 196
+ROSIE 191
+OMAR 198
+MAYA 193
+MOM 233
+DAD 253
+COACH 261
+ANCHOR_M 264
+LILY 164
+TANK 199
+STICKS 199
+KIP 200
+KAP 199
+PIM 202
+KRUSHER 292
+REF 239
+
+codex
+The revised silhouettes measure 196 px for Ben, 233 px for Mom, 253 px for Dad, and 292 px for Krusher. Full-size review also caught Pim’s far hand overlapping the cane in profile and Ben’s torso tilt pulling the punch off horizontal. I’ve corrected both and added checks for punch alignment, grip contact, and floor clearance.
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; PYTHONPATH=. python3 -B out/lo_qa/check.py qa 2>&1 | tail -5' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; PYTHONPATH=.:out/lo_qa python3 - <<'PY'
+from check import A,M,NS,sheet
+import lo_fx as F
+cfg=NS(LEADS=set(A.CAST),ELBOW_BACKWARD=True)
+M.install(cfg)
+s,c=sheet(1500,850)
+for key,a,pose in [('knit','PIM',F.knitting_pose),('tent','BEN',lambda t:F.mat_pose()),('punch','BEN',lambda t:F.punch_pose()),('left','BEN',lambda t:F.punch_pose(-1)),('car','KRUSHER',lambda t:F.car_pose()),('swing','KRUSHER',lambda t:F.car_pose(-1)),('door','BEN',lambda t:dict(reach={'r':(.29,-.84)})),('bird','BEN',lambda t:dict(reach={'r':(.292,-.619)},palms=('r',)))]:
+ shot=NS(id=key,action=key,start=-2,stop=48,line={},stage='test')
+ records=[]
+ for i in range(46):
+  M.begin(i,shot)
+  A.draw(c,a,700,650,pose(i/30),i/30)
+  records.append(M.end())
+ hits=M.analyse(records,[shot],cfg,stride=1)
+ print(key,len(hits),hits[:1])
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 1163ms:
+knit 1 [{'shot': 'knit', 'check': 'SEAT_MISSING', 'who': 'PIM', 'sev': 1, 'frames': [0, 45], 'n': 46, 'value': 1, 'detail': 'no seat under hips', 'worst_frame': 0}]
+tent 0 []
+punch 0 []
+left 0 []
+car 0 []
+swing 0 []
+door 0 []
+bird 0 []
+
+ succeeded in 21935ms:
+0 []
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; grep -nE 'def seat|SEAT_MISSING|seat\\(' ../ifn/motionqa.py | head -15; head -4 out/lo_qa/qa.txt; cat out/lo_qa/summary.txt" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+13:Film code may also call M.prop(c, name, anchor_xy, held_by=("BEN", "r")) / M.seat(c, x0, x1, top_y); both are no-ops
+26:SEV = {"WALK_IN_PLACE": 1, "RUBBER_ARM": 1, "FACE_COVER": 1, "SEAT_MISSING": 1, "PROP_DETACHED": 1, "POP": 1,
+155:def seat(c, x0, x1, top_y, name="seat"):
+219:def _wrap_seat(fn, name, spans):
+230:                    seat(c, x0, x1, top, name)
+294:                        setattr(m, fname, _wrap_seat(getattr(m, fname), m.meta.get("name", mname), spans))
+304:            setattr(m, fname, _wrap_seat(getattr(m, fname), fname, spans))
+597:                # SEAT_MISSING
+598:                if ch["sit"] and not _waived(waive, "SEAT_MISSING", shot):
+609:                            H.add(sid, "SEAT_MISSING", ch["key"], f, 1 if near is None else near,
+2116 frames, 8372 rig samples, 10448 lids, 0 hits. Stride 1, 30 fps, no waivers.
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; PYTHONPATH=.:out/lo_qa python3 - <<'PY'
+from check import A,M,NS,sheet
+import lo_fx as F
+cfg=NS(LEADS=set(A.CAST),ELBOW_BACKWARD=True)
+M.install(cfg)
+s,c=sheet(1500,850)
+for key,a,pose in [('knit','PIM',F.knitting_pose),('tent','BEN',lambda t:F.mat_pose()),('punch','BEN',lambda t:F.punch_pose()),('left','BEN',lambda t:F.punch_pose(-1)),('car','KRUSHER',lambda t:F.car_pose()),('swing','KRUSHER',lambda t:F.car_pose(-1)),('door','BEN',lambda t:dict(reach={'r':(.29,-.84)})),('bird','BEN',lambda t:dict(reach={'r':(.292,-.619)},palms=('r',)))]:
+ shot=NS(id=key,action=key,start=-2,stop=48,line={},stage='test')
+ records=[]
+ for i in range(46):
+  M.begin(i,shot)
+  if key=='knit': M.seat(c,540,840,587,'bench')
+  if key=='tent': M.seat(c,540,840,650,'mat')
+  A.draw(c,a,700,650,pose(i/30),i/30)
+  records.append(M.end())
+ hits=M.analyse(records,[shot],cfg,stride=1)
+ print(key,len(hits),hits[:1])
+PY
+python3 tools_b/strips.py thump frisbee oak stone bubbles ripple | tail -8; grep -B2 -A3 'VISUAL' ../../research/owner_errors/REGISTRY.md | tail -7" in /home/rasul/Desktop/Animations
+ succeeded in 1803ms:
+knit 0 []
+tent 0 []
+punch 0 []
+left 0 []
+car 0 []
+swing 0 []
+door 0 []
+bird 0 []
+wrote thump 1560 x 440
+wrote frisbee 1560 x 920
+wrote oak 1550 x 500
+wrote sneeze 1500 x 460
+wrote stone 1560 x 880
+wrote bubbles 1560 x 960
+wrote ripple 1560 x 1550
+--
+write `TODO:<CODE> (rule)`; when it is built, add a case to `test_motionqa.py` and change the CHECK to the code.
+
+## VISUAL checklist (prompt for the QA subagent; motionqa must already be clean)
+
+Read each sheet/strip at ≥ 960 px. Report `shot time — problem — OE id`. Look for:
+1. Realism: every vehicle, animal, baby, machine and big set piece looks like the real thing; props named in the
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; printf '\\n- 2026-12-20 Codex cast and FX QA pass. Silhouettes at 0.55 scale measure Ben 196 px, Mom 233, Dad 253 and Krusher 292. Use lo_fx.car_pose, punch_pose, knitting_pose and mat_pose, and pass head_glasses=False for Dad with egg_glasses(on=\"eyes\"). Cast and move motionqa plus eight FX pose tests passed without waivers.\\n' >> NOTES.md
+git diff --check -- lo_cast.py NOTES.md | tail -4; cat out/lo_qa/summary.txt; wc -c out/lo_qa/qa.txt" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+longform25/loser/NOTES.md:88: trailing whitespace.
++- [x] A0 core lo_sets.py (bake/layers/MARKS/WALK, filmkit adapter in sets.py left to lead) 
+2116 frames, 8372 rig samples, 10448 lids, 0 hits. Stride 1, 30 fps, no waivers.
+0 out/lo_qa/qa.txt
+
+codex
+Fixed all 15 reported issues and reviewed the regenerated sheets at full size.
+
+**Motion QA passed** — 2,116 frames, 8,372 rig samples, zero hits and no waivers. Eight additional FX pose tests also passed.
+
+### Cast — `lo_cast.py`
+
+| # | Fix | Sheet |
+|---|---|---|
+| 1 | Corrected adult and child proportions | `silhouettes.png` |
+| 2 | Rosie’s watch strapped around her wrist | `views_ROSIE.png`, `watch_wrist.png` |
+| 3 | Omar’s athletic build, numbered football kit and boots | `views_OMAR.png` |
+| 4 | Tank’s hands match his arms | `views_TANK.png` |
+| 5 | Single hand gripping Pim’s cane | `views_PIM.png` |
+| 6 | Removed Krusher’s box neck and halo collar | `krusher_robe.png` |
+| 7 | Added `head_glasses=False` for Dad | `egg_glasses.png` |
+
+Measured silhouettes at the same scale — Ben **196 px**, Mom **233 px**, Dad **253 px**, Krusher **292 px**.
+
+### FX — `lo_fx.py` and `tools_b/strips.py`
+
+| # | Fix | Sheet |
+|---|---|---|
+| 8 | Raised arm, connected grip and suspended car | `car.png` |
+| 9 | Horizontal punch with forward shockwaves in both directions | `punch.png` |
+| 10 | Chest-height knitting and hanging scarf | `knitting.png` |
+| 11 | Seated Ben and feather on open palm | `tent_feather.png` |
+| 12 | Matching fridge doors with floor clearance | `fridge.png` |
+| 13 | Contained egg splatter and single glasses | `egg_glasses.png` |
+| 14 | Same-size glass bird resting in Ben’s palm | `small_props.png` |
+| 15 | Defined dust puffs and stronger floor cracks | `arena_fx.png` |
+
+Regenerated sheets are in `out/lo_qa/` and `out/fx/`. Added the requested entry to `NOTES.md`.
+
+Ran `python3 tools_b/strips.py`, the cast sheet renderer, `PYTHONPATH=. python3 -B out/lo_qa/check.py qa`, and supplementary pose checks. Every Python run used `ulimit -v 1500000`.
+
+No changes to `lines.py`, `shots.py`, or voice folders. No sync or publishing. Full-film shot integration remains outside this QA pass.
+tokens used
+127.180
+Fixed all 15 reported issues and reviewed the regenerated sheets at full size.
+
+**Motion QA passed** — 2,116 frames, 8,372 rig samples, zero hits and no waivers. Eight additional FX pose tests also passed.
+
+### Cast — `lo_cast.py`
+
+| # | Fix | Sheet |
+|---|---|---|
+| 1 | Corrected adult and child proportions | `silhouettes.png` |
+| 2 | Rosie’s watch strapped around her wrist | `views_ROSIE.png`, `watch_wrist.png` |
+| 3 | Omar’s athletic build, numbered football kit and boots | `views_OMAR.png` |
+| 4 | Tank’s hands match his arms | `views_TANK.png` |
+| 5 | Single hand gripping Pim’s cane | `views_PIM.png` |
+| 6 | Removed Krusher’s box neck and halo collar | `krusher_robe.png` |
+| 7 | Added `head_glasses=False` for Dad | `egg_glasses.png` |
+
+Measured silhouettes at the same scale — Ben **196 px**, Mom **233 px**, Dad **253 px**, Krusher **292 px**.
+
+### FX — `lo_fx.py` and `tools_b/strips.py`
+
+| # | Fix | Sheet |
+|---|---|---|
+| 8 | Raised arm, connected grip and suspended car | `car.png` |
+| 9 | Horizontal punch with forward shockwaves in both directions | `punch.png` |
+| 10 | Chest-height knitting and hanging scarf | `knitting.png` |
+| 11 | Seated Ben and feather on open palm | `tent_feather.png` |
+| 12 | Matching fridge doors with floor clearance | `fridge.png` |
+| 13 | Contained egg splatter and single glasses | `egg_glasses.png` |
+| 14 | Same-size glass bird resting in Ben’s palm | `small_props.png` |
+| 15 | Defined dust puffs and stronger floor cracks | `arena_fx.png` |
+
+Regenerated sheets are in `out/lo_qa/` and `out/fx/`. Added the requested entry to `NOTES.md`.
+
+Ran `python3 tools_b/strips.py`, the cast sheet renderer, `PYTHONPATH=. python3 -B out/lo_qa/check.py qa`, and supplementary pose checks. Every Python run used `ulimit -v 1500000`.
+
+No changes to `lines.py`, `shots.py`, or voice folders. No sync or publishing. Full-film shot integration remains outside this QA pass.
