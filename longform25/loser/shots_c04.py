@@ -28,7 +28,7 @@ NO_NEAR = set()
 CUTS = [
     ("c04_n1", [B(LK, 1480, 880, 1.8, "c04_small", "full"),
                 B(LK, 1610, 905, 4.4, "c04_old", "close"),
-                B(LK, 1610, 1055, 4.0, "c04_knit", "close")], [("she is very old", .35), ("and", .65)]),
+                B(LK, 1610, 1010, 3.3, "c04_knit", "close")], [("she is very old", .35), ("and", .65)]),
     ("c04_p1", [B(LK, 1440, 930, 2.3, "c04_winner", "medium", True)], None),
     ("c04_b1", [B(LK, 1220, 900, 3.4, "c04_what", "close", True)], None),
     ("c04_n2", [B(LK, 1700, 930, 2.3, "c04_flick", "medium"),
@@ -117,10 +117,10 @@ def c04_flick(k):
     r = act(k, "PIM", 1560, fl, p, sc)
     m = sc * PPM
     if fl_k < 1:
-        FX.stone(k.c, *r["hands"]["r"], .04 * m)
-    ben_lake(k, dict(emo="neutral", look=(-.6, .2)), x=1900, fl=1180, d=-1)
+        FX.stone(k.c, *r["hands"]["r"], .06 * m)
     K1.cat(k.c, PIM_BENCH[0] + 190, PIM_BENCH[1] - .21 * sc_at(LK, PIM_BENCH[1]) * PPM,
-           sc_at(LK, PIM_BENCH[1]) * PPM * .8, -1, k.t, sit=1, kind="grey", look=1)
+           sc_at(LK, PIM_BENCH[1]) * PPM * .8, -1, k.t, sit=1, kind="grey", look=1)    # on the bench = behind you
+    ben_lake(k, dict(emo="neutral", look=(-.6, .2)), x=1900, fl=1180, d=-1)
 
 
 def c04_skip(k):
@@ -156,9 +156,9 @@ def c04_tap(k):
 
 def c04_stone(k):
     """The same stone in your palm, still warm, a thread of steam. You look from it to her. She keeps knitting."""
-    b = ben_lake(k, dict(emo="shock", reach={"r": (.2, -.6)}, palms="r", look=(.5, .7)), x=1250)
+    b = ben_lake(k, dict(emo="shock", reach={"l": (.4, -.6)}, palms="l", look=(.7, .8)), x=1250)
     m = sc_at(LK, BEN_F) * PPM
-    hx, hy = b["hands"]["r"]
+    hx, hy = b["hands"]["l"]
     FX.stone(k.c, hx, hy - .045 * m, .045 * m)
     K1.steam(k.c, hx, hy - .08 * m, m, k.t, .8, 5)
 
@@ -482,12 +482,12 @@ def c04_groom(k):
 
 def c04_bride(k):
     """Close: the bride doesn't scream. Frosting on her veil. She just looks at you. Long. Flat. Unblinking."""
-    g, b = couple(k, -1., dict(emo="sad"), dict(emo="neutral", look=(-.8, .1), noblink=True, blink=0., face=-.4))
+    g, b = couple(k, -1., dict(emo="sad"), dict(emo="neutral", look=(-.1, .05), noblink=True, blink=0., face=-.05))
     hx, hy, r = g["head"]
     FX.cake_on_head(k.c, hx, hy, r, sc_at(MSN, 1100) * PPM * .9, 5.)
     bx, by, br = b["head"]
     for j in range(4):
-        oval(k.c, bx - br * (.5 - .3 * j), by - br * (.3 - .25 * (j % 2)), br * .12, br * .08, "fde3ea", 1.2)
+        oval(k.c, bx + br * (.45 + .22 * j), by - br * (.75 - .45 * j), br * .12, br * .08, "fde3ea", 1.2)   # on the veil
 
 
 def c04_guilty(k):

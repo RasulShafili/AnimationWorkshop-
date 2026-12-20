@@ -122,6 +122,8 @@ loC2: c06 staging. Mom gives a BACK hug: she stands behind Ben and her forearms 
 - [x] S2 shots_c02.py written (45 shots), 2 strip passes + fixes (out/c1/c02*.png); final check in Q
 - [x] S3 shots_c03.py (31 shots, 2 strip passes + fixes)
 - [x] S4 shots_c04.py (28 shots, 2 strip passes + fixes)
+- [x] Q0 20:00 strips out/c1/qa (current code) — c01 checked by me 20:30: Rosie hidden by neighbours → drawn in front (seat_row front=); counter box moved to x 948 to cover the plate LIVE dot
+- [ ] Q1 c02–c04 strips QA (subagent list) + fixes
 - [ ] R render c01–c04 (workers 1), motionqa 0 hits
 - [ ] Q 640 px strips of EVERY shot checked, fixes
 

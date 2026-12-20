@@ -131,10 +131,10 @@ def c01_screen(k):
     flashes(k, 18)
     q = K1.cue(k, "forty", fb=.33)
     kk = ease(seg(q, -.3, 1.4))
-    FX.watching_counter(k.c, 985, 196, 46, 40_000_000, frm=39_412_806, k=kk, t=k.t)
+    FX.watching_counter(k.c, 948, 198, 46, 40_000_000, frm=39_412_806, k=kk, t=k.t)
 
 
-def seat_row(k, stage, keys, emo_fn, rosie=None, scale_k=1.):
+def seat_row(k, stage, keys, emo_fn, rosie=None, scale_k=1., front=None):
     mk = KT.S.marks(stage)
     for j, key in enumerate(keys):
         sx, sy = mk["seats"][key]
@@ -145,6 +145,8 @@ def seat_row(k, stage, keys, emo_fn, rosie=None, scale_k=1.):
             continue
         over = emo_fn(j, sx)
         KT.sit_front(k, f"EXTRA{j % 6}", sx, fl, sc, over=over, seat_top=sy, ch=CA.extra(j))
+    if front:                                           # drawn over the neighbours' elbows, under the next seat row
+        front()
     if stage == RS:                                     # the next row's seat backs stand in front of their legs
         KT.cover_with_set(k.c, RS, 0, 1012, 2400, 1350)
 
@@ -199,8 +201,8 @@ def c01_rosie(k):
     """Rosie (pink hoodie) in the front row: everyone around her flinches — she lifts her wrist and checks the watch."""
     flashes(k, 6)
     keys = [f"row0_{i}" for i in range(0, 8)]
-    rosie_seat(k, RS, "x10,000,000", seg(k.u, .2, .9))
-    seat_row(k, RS, keys, lambda j, x: flinch_pose(k, j), rosie="row0_3")
+    seat_row(k, RS, keys, lambda j, x: flinch_pose(k, j), rosie="row0_3",
+             front=lambda: rosie_seat(k, RS, "x10,000,000", seg(k.u, .2, .9)))
 
 
 def c01_watch(k):

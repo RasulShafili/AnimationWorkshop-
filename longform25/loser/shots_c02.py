@@ -39,7 +39,7 @@ CUTS = [
                 B("egg_race", 860, 1080, 1.5, "c02_egg_race", "full"),
                 B("egg_race", 2060, 1150, 3.0, "c02_egg_wins", "close")], [("at", .35), ("to", .82)]),
     ("c02_n3", [B("musical_chairs", 1220, 900, 1.25, "c02_chairs", "wide"),
-                B("musical_chairs", 1450, 930, 2.0, "c02_dog_sits", "full"),
+                B("musical_chairs", 1520, 930, 2.0, "c02_dog_sits", "full"),
                 B("musical_chairs", 1600, 860, 2.7, "c02_dog_bored", "close")], [("to", .35), ("the", .62)]),
     ("c02_o1", [B(PYN, 960, 870, 2.4, "c02_omar_pro", "medium", True)], None),
     ("c02_n4", [B(PYN, 1000, 860, 2.0, "c02_omar_intro", "full"),
@@ -292,7 +292,7 @@ def c02_dog_sits(k):
     on = seg(k.u, .1, .6)
     K1.dog(k.c, lerp(sx - 150, sx, on), lerp(fl, sy + 4, ease(on)) - 30 * jump, m, 1, k.t, sit=ease(seg(k.u, .5, .8)),
            look=1 if k.u > .9 else 0)
-    bx = lerp(1850, sx + 120, ease(seg(k.u, 0, .6)))
+    bx = lerp(1850, sx + 235, ease(seg(k.u, 0, .6)))            # stops beside the chair: the dog's head stays clear
     p = A.merge(walking(k, -1, 1.1, "shock", run=True), reach={"l": (-.25, -.55), "r": (.1, -.45)}) if k.u < .6 else A.merge(idle(k, -1, "shock"), lean=-.08)
     act(k, "BEN", bx, 1220, p, sc_at(st, 1220), build=K1.kid(1.3, 1.12))
 

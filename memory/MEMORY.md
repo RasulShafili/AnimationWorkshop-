@@ -98,3 +98,4 @@
 - [RAM share with Chrome](ram-share-chrome.md) — jobs in systemd scope MemoryHigh 2.8G / Max 4G so owner's Chrome lessons keep ~3 GB and nothing gets OOM-killed
 - [Owner error list (copypower)](owner-error-list-copypower.md) — animal drawn twice (plate+layer), no bench under sitters, head inside truck, baked frozen rain
 - [Loser 10x film](loser-project.md) — 2026-12-20 'What If You Got 10x Stronger Every Time You Lost?' longform25/loser; Miko topic lane, own story, varied body builds; script v2 (Miko-style narration) awaiting OK
+- [Agent panel + Codex seats](agent-panel.md) — GTK panel of agents/limits/RAM; cxrelay.sh rotates ChatGPT Business Codex seats

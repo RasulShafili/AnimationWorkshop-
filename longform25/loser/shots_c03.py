@@ -169,12 +169,12 @@ def c03_bus_carry(k):
     fl = 1250
     h = hp("BEN", SF, fl)
     x = walk_from(k, h, 500, 1, .8)
-    p = A.merge(walking(k, 1, .8, "happy"), reach={"r": (.04, -1.12), "l": (-.14, -.45)}, palms="r", look=(.2, -.6))
+    p = A.merge(walking(k, 1, .8, "happy"), reach={"r": (.05, -1.22), "l": (-.14, -.45)}, palms="r", look=(.2, -.6))
     m = KT.mv("lift_bus", 5., x, fl, h, 1)
     veh = m["under"][0]
     kk = 1.
     Y0 = fl - h * (.265 + .54 * kk)
-    hand_y = fl - 1.12 * h - .035 * h
+    hand_y = fl - 1.22 * h - .035 * h                # arm straight up: the bus rides on the flat palm
     dx = -(.229 + 3.16) * h
     dy = hand_y - Y0
     k.c.save(); k.c.translate(dx, dy); veh(k.c)
@@ -434,7 +434,8 @@ def c03_ring(k):
 
 def c03_tap(k):
     """Close: Kip reaches way up and TAPS your nose with one glove. Tap."""
-    b = ben_ring(k, dict(emo="smile" if k.u < .7 else "shock", look=(.5, .6)))
+    b = ben_ring(k, dict(emo="smile" if k.u < .7 else "shock", look=(.5, .8), lean=.16,   # guard down, you lean
+                         reach={"l": (.1, -.5), "r": (.16, -.52)}))                       # in to the tiny kid
     hx, hy, r = b["head"]
     h = hp("KIP", BX, RING_F) * .93
     ext = math.sin(math.pi * seg(k.u, .25, 1.35))
