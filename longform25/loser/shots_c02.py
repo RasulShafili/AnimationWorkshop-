@@ -39,7 +39,7 @@ CUTS = [
                 B("egg_race", 860, 1080, 1.5, "c02_egg_race", "full"),
                 B("egg_race", 2060, 1150, 3.0, "c02_egg_wins", "close")], [("at", .35), ("to", .82)]),
     ("c02_n3", [B("musical_chairs", 1220, 900, 1.25, "c02_chairs", "wide"),
-                B("musical_chairs", 1520, 930, 2.0, "c02_dog_sits", "full"),
+                B("musical_chairs", 1565, 930, 2.0, "c02_dog_sits", "full"),
                 B("musical_chairs", 1600, 860, 2.7, "c02_dog_bored", "close")], [("to", .35), ("the", .62)]),
     ("c02_o1", [B(PYN, 960, 870, 2.4, "c02_omar_pro", "medium", True)], None),
     ("c02_n4", [B(PYN, 1000, 860, 2.0, "c02_omar_intro", "full"),

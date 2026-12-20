@@ -116,6 +116,7 @@ loC2: c06 staging. Mom gives a BACK hug: she stands behind Ben and her forearms 
 
 - loC1: 19:30-21:00 shots c01-c04 built from the lines.py comments, cut on real word cues (≈120 shots). Decisions: the party yard IS the Hendersons' yard (Lily's family next door) so the toothpaste lands in its paddling pool; c02 memories (egg race at 5, musical chairs at 10, Omar's GO BEN! sign) get a warm vignette (K1.memory_frame) and kid builds (K1.kid); the RPS / thumb-war beats are full-frame hand inserts; c03 limbo walkers pass the bar IN DEPTH (bar depth y 1165; Sticks = root_y .3 + lean .7 fold); Ben falls 'like a tree' = rigid rotation about his heels (MV.ch rot) into Kap's one-arm catch; Pim sits on a LOW bench (K1.bench seat_h .26 m, her front-sit hip) drawn per frame at (1650, 1090) on the lake so it can crack in c04_n5 (plate bench untouched); the street ripple (c04_n7) runs at 3.2 m/s (lo_fx default 9 m/s crossed the frame in .3 s) and starts with the ripple shot; wedding guests sit in profile, front row only (back-view seated read as standing and hid the couple); bride = extra in white + skirt + veil clipped off her face; Kip's nose tap = his lead glove driven to Ben's nose point. Thumps fire ON the narrator's word via K1.THUMPW (c02 n7/n11, c03 n1/n8) or after the loss (surrender, limbo bar, Kap catch, Pim's bingo). Losses with a thump but no watch insert: hot dogs, limbo, boxing (script shows the watch only at x100, x1,000, x1,000,000).
 - loC1: shared kit fix: lo_kit.extra() accepts a build dict (kid builds). lo_action: negative HITS/THUMPS fractions = seconds.
+- loC1: 20:30-21:10 QA round on the final strips. Fixed: c01_rosie (Rosie drawn over her neighbours), c01_screen (counter box covers the plate LIVE dot), c02_dog_sits (Ben stops 235 px right, camera 1520: dog's head clear), c03_bus_carry (arm straight up, bus on the palm), c03_tap (Ben drops his guard and leans in so Kip's glove reaches his face), c04_flick (cat on the bench drawn before Ben; pebble .06 m), c04_knit (frame includes her face instead of cutting at the chin), c04_stone (stone on the near open palm, not floating), c04_bride (looks into the lens = at you; frosting on veil, not on her eyes). Checked and kept: c02_dog_bored dog leaving (scripted), c02_dad_gently mug, c04_wedding wide (couple partly behind guests, 0.9 s, close-ups follow).
 ## Build progress — C1
 - [x] W wiring cast.py / motionqa_cfg.py / sets.py / shots.py / lo_kit.py / lo_action.py + flag research/.lo_wired
 - [x] S1 shots_c01.py cold open written (16 shots; first draft strip out/c1/c01.png checked, fixes in) — c07_n3 reuses CUTS c01_n1[0] = c01_wide
@@ -123,9 +124,9 @@ loC2: c06 staging. Mom gives a BACK hug: she stands behind Ben and her forearms 
 - [x] S3 shots_c03.py (31 shots, 2 strip passes + fixes)
 - [x] S4 shots_c04.py (28 shots, 2 strip passes + fixes)
 - [x] Q0 20:00 strips out/c1/qa (current code) — c01 checked by me 20:30: Rosie hidden by neighbours → drawn in front (seat_row front=); counter box moved to x 948 to cover the plate LIVE dot
-- [ ] Q1 c02–c04 strips QA (subagent list) + fixes
-- [ ] R render c01–c04 (workers 1), motionqa 0 hits
-- [ ] Q 640 px strips of EVERY shot checked, fixes
+- [x] Q1 c02–c04 strips QA (subagent: ~70 items, verified 21 shots myself at 640 px) + fixes (v1–v3 strips in out/c1)
+- [x] R render c01–c04 serially (tools_c1/render_qa.py, frames in out/frames): 120 shots, 8508 frames at stride 1, 0 render errors; 1 hit (c02_n3_02 HEAD_EDGE after the dog fix) → camera 1565, re-rendered c02_n3: 0 hits. motionqa = 0 hits, no waivers added.
+- [x] Q 640 px strips of every shot (out/c1/qa, re-checks v1–v4) checked and fixed. C1 DONE 2026-12-20 21:20. Still open, for Codex/lead: hands, level lifts and arm skin (see Requests).
 
 ## Hook questions — where each is answered
 Hook v3 (Miko style, owner 2026-12-20): no spoken questions — the loops are the cold open and the prophecy.
@@ -185,6 +186,8 @@ The full cast harness also passed 2,668 frames and 8,924 rig samples at stride 1
 cx: The c01_wide audience gave SEAT_MISSING for EXTRA6 and EXTRA8 in the c07 replay. For cx_wind I scale by (floor-seat_y)/(I.SEAT_HEIGHT*H(who)) and spread hands to ±.19. Please check the original. c08_l1 and c08_n5_01 automatically inherit c02_l1 and c02_n1 first cameras once available. Rerender those two when c02 lands.
 loC2: lo_cast._leg_shape is called without sit=, so front-facing seated legs draw straight with no knee ellipse (lo_cast.py:786). C2 works around this with K2.knees_front.
 cx: Please expose the cold-open punch and c02 picnic framing in CUTS/ACT. c07_n3 and c08 will import those camera beats. No shared files changed.
+
+loC1 (for Codex/lead, lo_cast/lo_moves are not mine): (1) Ben's mitten size grows to 1.85–1.98× at stages 3–5, so clenched hands read as huge black balls/boxing gloves (c02_thump2, c02_dad_gently, c03_morning). (2) palms= draws a flat .056×.016 ellipse = a black "tray" with no fingers (c02_mom_gives, c02_hold_air). (3) lift_car / lift_bus hold the vehicle LEVEL by the front end with one hand; a one-end lift should tilt on the far wheels (c02_car_lift/keys/dad_gently, c03_bus_lift). (4) Tank/Kap/Krusher keep tan/brown skin arms while every other character, including Ben since cxlo6, has black arms. Please confirm this is intended.
 
 ## Build progress — CX (c07–c08)
 - [x] cx: Inspect story, sets, kit, QA rules and word times
