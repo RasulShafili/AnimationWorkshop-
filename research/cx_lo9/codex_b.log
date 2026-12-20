@@ -1,0 +1,2267 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a293f2-9e86-7160-a622-3eccfc236643
+--------
+user
+Film: longform25/loser. OWNER: "Ben must not fight the rivals in his hoodie. He fights in a FIGHT OUTFIT."
+Add a fight outfit for Ben in lo_cast.py (outfit='fight') that works on every body stage 0–5, using the new muscular stages from the cx_lo8 job:
+- Sleeveless fitted fight top in Ben's blue, or bare black torso with the blue top only on stage 0–1 (choose what reads best). On stages 4–5 the muscles (pecs, abs, big black arms) must show clearly.
+- Blue boxing trunks with a gold waistband stripe, a blue or white "BEN" or lightning emblem (no real brand), boxing boots, and white hand wraps with blue fingerless gloves. In the boxing round against Kip he wears real blue boxing gloves (gloves=True).
+- A blue headband keeps him recognisable. The curly hair and same head stay.
+AUTOMATIC like the stages: lo_cast picks outfit='fight' for every shot in the ring/fight scenes. These are: c01 (cold open in the ring), c07 from the ring walk-in until he leaves the ring (check the c07 comments in lines.py: the falling scoreboard catch is still in the ring), and the Kip boxing round c03_n7 (gloves). After the win, when he hugs his family (c08), he is back in the hoodie. An `outfit=` kwarg overrides it. Document the mapping in NOTES.md.
+Krusher wears fight gear too: in the ring after the walk-in the robe comes off (black-gold trunks, belt), so the robe stays only for the walk-in. Kip wears purple boxing trunks and gloves in his round.
+Keep all signatures. Every move in lo_moves must work in the fight outfit on every stage (gloves must not clip, hands never low in front of the groin). Another Codex process builds shots_c07/c08, so do not edit shots_*.py. Every python run: `ulimit -v 1500000`.
+QA: out/lo_qa/ben_fight_outfit.png (stages 0–5 front and side, plus boxing gloves) and ring_lineup.png (fight-outfit Ben stage 5 vs Krusher in trunks; Ben stage 1 vs Kip in gloves). Check at full size, run motion QA and add one NOTES line.
+codex
+I’ll check the scene cues, cast code, and longform skill guidance first, then build the gear and verify it against the moves and lineup renders.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; ls; grep -nE '"'^def |''^class |stage|gloves|robe'"' lo_cast.py; grep c07 lines.py | tail -20; grep -inE 'motionqa|costume|cast' ../../.claude/skills/{story,cartoon}-longform/SKILL.md | tail -12; tail -15 ../../research/owner_errors/REGISTRY.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+NOTES.md
+__pycache__
+assets
+audio_cfg.py
+cast.py
+film.toml
+gemini_thumb_prompt.txt
+lines.py
+lines_v1_questions.py
+lo_action.py
+lo_cast.py
+lo_fx.py
+lo_kit.py
+lo_kit_c2.py
+lo_kit_cx.py
+lo_moves.py
+lo_sets.py
+lo_sets_arena.py
+lo_sets_home.py
+lo_sets_school.py
+lo_sets_town.py
+longform25
+motionqa_cfg.py
+out
+sets.py
+shots.py
+shots_c05.py
+shots_c07.py
+shots_c08.py
+tools_b
+vo
+vo16
+vo_gen.log
+vo_log.txt
+voices_eleven.py
+24:def _flex(sh, el, wr, f):
+30:def _ik_ok(sh, el, wr, f):
+37:def _constrained_ik(sh, target, L1, L2, f):
+61:def _limit_elbow(sh, el, wr, f, keep_hand, sd=0):
+87:def _elbow_fix(sh, el, wr, f, keep_hand, sd):
+122:def build(height, shoulder_w, belly, hip_w, arm_thick, leg_thick, leg_len_ratio, neck, posture, head_scale):
+162:def extra(i):
+170:def height(who, scale=1.):
+175:def _f(p):
+181:def _fb(p):
+186:def _torso_units(p):
+195:def _cover_front(c, ch, p, col=None):
+202:def _stroke(c, pts, col, w, a=1.):
+210:def _mq():
+214:def _lid_report(c, who, side, centre):
+221:def lids(c, ch, p, who, kind):
+258:def short_hair(c, p, col="4a3022", curls=True):
+273:def reading_glasses_up(c, p):
+289:def slick_hair(c, p, col="3a2418"):
+302:def lanyard_camera(c, p):
+317:def jacket_front(c, ch, p, shirt="e9e2d4"):
+332:def suit_front(c, ch, p, tie="1a1a1e", bow_tie=True):
+355:def tracksuit(c, ch, p):
+367:def cardigan(c, ch, p):
+383:def back_view(c, ch, p):
+421:_ben_stage = ContextVar("loser_ben_stage", default=0)
+424:def ben_stage(line_id, progress=1.):
+444:def set_ben_line(line_id, progress=1.):
+445:    _ben_stage.set(ben_stage(line_id, progress))
+448:def set_ben_shot(shot, t, progress):
+460:def _power_build(who,b,p):
+464:    stage=p["stage"]
+471:        (.438,.201,.148,.089,0,0))[stage]
+475:                posture=slump,belly=roundness,neck=.005 if stage<4 else -.015,
+479:def _ben_arm(c,ch,sh,el,wr,width,front,stage):
+480:    if not stage:
+484:    if stage>=3:
+485:        _power_arm(c,ch,sh,el,width,front,stage)
+487:    cuff=I._between(el,wr,(0,.63,.31,0,0,0)[stage])
+488:    if stage<3: I._sleeve(c,ch,sh,el,cuff,width/.075,.004,front)
+490:    radius=(0,.024,.029,.078,.052,.066)[stage]
+500:    if stage>=4:
+504:    for side in (() if stage>=4 else (-1,1)):
+516:    if stage>=3:
+524:def _power_arm(c,ch,sh,el,width,front,stage):
+535:    base=blue if stage==3 else ch.head
+563:    if stage==5:
+573:    if stage==5: _stroke(c,edge,C("99d6ff"),.12)
+580:def _power_top(c,ch,p,f,w,v,top,bot):
+583:    stage=p["stage"]
+586:    rise=(.018,.053,.098)[stage-3]
+620:            plate(span*.96,H*.09,H*.42,.16+.09*(stage-3))
+621:            if stage==5:
+629:    _stroke(c,[(mid,H*.19),(mid,H*(.9 if stage==5 else .47))],ink,.005)
+634:def _garment(c,ch,p,b,f,w,v,top,bot):
+636:    if name=="BEN" and p["stage"]>=3:
+661:        if name=="STICKS" or (name=="KRUSHER" and p.get("robe")):
+666:        if name=="KRUSHER" and not p.get("robe"):
+717:def _render(c,ch,x,y,h,p,t):
+731:    stage=p.get("stage",0) if name=="BEN" else 0
+732:    hy=hip+leg-1+r+.041*b["posture"]-(0 if sit else .004*stage)
+737:    if name=="KRUSHER" and p.get("robe"): v*=1.59
+740:    if p.get("aura") and (stage==5 or name in ("KRUSHER","TANK","KAP","KIP","STICKS","PIM")):
+742:        lo_fx.power_aura(c,root,hip+leg,1,t,gold=stage==5)
+754:        extra=(.025,.044,.064)[stage-3]*co if stage>=3 and not sit else .024*co if name=="KIP" else 0
+781:    if name=="BEN" and stage==0:
+815:                up=s*co*(.13,.16,.21,.39,.34,.44)[stage]+f*(-.26 if front else .33)
+828:            _ben_arm(c,cloth,sh,el,wr,arm,front,stage)
+845:            size=(.54,.88,1,1.85,1.55,1.98)[stage] if name=="BEN" else (arm/.075)**.62
+854:    _garment(c,ch,p,b,f,w,v,top,hip+(.082 if name=="LILY" else .043 if name=="TANK" else .119 if name=="KRUSHER" and p.get("robe") else .02))
+892:def draw(c,who,x,floor,pose=None,t=0.,scale=1.,view="front",ch=None,build=None,**kw):
+894:    for key in ("robe","head_glasses","stage","aura","line_id","shot_id"):
+900:        p.setdefault("stage",ben_stage(line) if line else _ben_stage.get())
+901:    if who=="KRUSHER": p.setdefault("robe",True)
+923:def _leg_shape(c, thick, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+967:def _watch(c,wr,el,value):
+991:def _athlete_arm(c,ch,sh,el,wr,width,front):
+1028:def _identity(c,name,f,behind):
+1066:def _quiff(c,f):
+earlier". The climax c07 returns to the exact cold-open frame ("And that's how you got here.").
+# c07 CLIMAX — back to the cold open, the falling cube, the first win 7:10-8:55
+("c07", "c07_nw1", "NEWS", "Tonight, live. The world champion against the internet's favourite loser."),
+("c07", "c07_n1", "N", "Krusher has won ninety-nine fights. You are number one hundred. He walks in carrying his own car like a gym bag."),
+("c07", "c07_n2", "N", "You only said yes for one reason. Lose tonight, and you'll be ten million times stronger."),
+("c07", "c07_n3", "N", "And that's how you got here. The punch lands. Your hair moves a little. That's all."),
+("c07", "c07_n4", "N", "You get ready to fall. Then something snaps above the ring."),
+("c07", "c07_n5", "N", "The giant scoreboard tears loose. It falls toward the front row. Toward Rosie."),
+("c07", "c07_b2", "BEN", "Rosie!"),
+("c07", "c07_n6", "N", "You jump. Catch it hard, and it explodes over the crowd. So you catch it like a soap bubble."),
+("c07", "c07_n7", "N", "It stops. Not one crack. But forty people are trapped under it, and you can't let go."),
+("c07", "c07_n8", "N", "Then someone runs down the stairs. Omar. He came after all. He pulls them out, one by one. Rosie last."),
+("c07", "c07_o1", "OMAR", "Clear! Put it down, captain."),
+("c07", "c07_n9", "N", "You put it down like a feather. Silence. Then forty million people scream at once."),
+("c07", "c07_k1", "KRUSHER", "Go on, kid. Lose to me. Keep your power."),
+("c07", "c07_n10", "N", "You look at your sister. At your best friend. At your own two hands."),
+("c07", "c07_b3", "BEN", "Not this time."),
+("c07", "c07_n11", "N", "You tap Krusher on the chest with one finger. Softly. He slides across the ring and sits down on his own stool."),
+("c07", "c07_n12", "N", "You win. The first win of your life. On Rosie's watch, ten million turns into one."),
+("c07", "c07_n13", "N", "You're just you again. You have never felt stronger."),
+../../.claude/skills/cartoon-longform/SKILL.md:649:Numeric, cross-frame gate from rig data (`longform25/ifn/motionqa.py` + runner `motionqa_run.py`; checks defined in
+../../.claude/skills/cartoon-longform/SKILL.md:654:python3 longform25/ifn/motionqa_run.py longform25/<film>                       # whole film → out/motionqa.json + .txt
+../../.claude/skills/cartoon-longform/SKILL.md:655:python3 longform25/ifn/motionqa_run.py longform25/<film> --shots c03_n7 c05 --stride 1   # re-check changed shots
+../../.claude/skills/cartoon-longform/SKILL.md:676:bubble off every drawn head incl. extras, margin 1.3 R). Tests: `python3 longform25/ifn/test_motionqa.py`. `--dump rec.pkl` keeps the records; `--load rec.pkl` re-analyses
+../../.claude/skills/cartoon-longform/SKILL.md:678:Per-film config `<film>/motionqa_cfg.py` (optional, read only by the runner): `LEADS`, `HERO_COL`, `PROPS {"module.func": {"wear":
+../../.claude/skills/cartoon-longform/SKILL.md:681:`THRESH` overrides. Template: `longform25/hidden/motionqa_cfg.py`.
+../../.claude/skills/cartoon-longform/SKILL.md:682:Validation (hidden, 2026-12-17): v2 code (git 7d3aad4 shots_hd + *_v2 cast/sets) → 108 hits incl. every known v2 error
+../../.claude/skills/cartoon-longform/SKILL.md:690:holds only `film.toml` + `lines.py`, cast, sets, shots modules, `audio_cfg.py` (CUES/BED/BED_FILE), `motionqa_cfg.py`,
+../../.claude/skills/cartoon-longform/SKILL.md:697:$FK $F qa --changed                                   # motionqa only on the shots the last render changed (or: qa --shots …)
+../../.claude/skills/cartoon-longform/SKILL.md:719:  filmkit (and to out/frames on disk); motionqa via filmkit = identical 26 hits; audio premaster + cues md5-identical;
+../../.claude/skills/cartoon-longform/SKILL.md:736:  lines.py "Cast:", thumb scenes ← chapter comments HOOK / middle / CLIMAX) and listed as `DRAFT` — rewrite those,
+../../.claude/skills/cartoon-longform/SKILL.md:739:- 2026-12-18: motionqa workers default 4 → 2 (each worker ~1 GB; 4 workers + render filled the 7 GB RAM and Claude Code killed the night chain).
+   no door through a window; screen effects inside their screen; people inside vehicles clipped to the window;
+   rope/lines drawn on their object (OE-009 13 33 54 64 69 70 72).
+4. Contact: car doors on hinges, handles on mugs, stands under things, table legs under the top, one quilt per bed,
+   glasses/beard/headphones on the face at eye level and moving with it, tails on the body (OE-014 15 16 42 61 19).
+5. Seats and beds: sitter's hips on a seat, behind the table (not on it), feet on the floor, facing what they use;
+   babies sit where they should; lying = head on the pillow, quilt from feet to neck (OE-025 27 28 44).
+6. Hands: a held thing is in both hands; rifles level at the shoulder or across the chest; a rescue/pull has
+   hands ON the other body; exercises physically right (OE-005 37 47 55).
+7. Facing and motion logic: hoops/desks/vehicles face the right way; projectiles start at the tip and go to the target;
+   wheels roll forward; runs have a real run cycle; birds flap; vehicles and crowds move like themselves; a removed
+   helmet takes the hat with it (OE-006 18 22 30 34 48 51 68).
+8. Scale: vehicles, wheels, buildings at real scale next to people (1 m = 240 px at s = 1) (OE-003).
+9. Text: only inside the world (bubbles, screens, paper, signs), never floating in screen space (OE-063).
+10. Camera: never inside a head or a solid (OE-031).
+11. Cast: mixed skin tones; the robot/creature matches the owner's design note (OE-007 73).
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '424,460p;616,631p;717,919p' lo_cast.py; grep -nE 'glove|"'^def '"' lo_moves.py; grep -inE 'robe|glove|n13|set_ben' shots_c07.py; grep -i 'cast' ../../.claude/skills/story-longform/SKILL.md |head -3" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def ben_stage(line_id, progress=1.):
+    import re
+    match = re.match(r"c0([1-8])_([a-z]+)([0-9]+)", line_id)
+    if not match:
+        return 5 if line_id in ("c01","c04","c05","c06","c07") else 0
+    chapter, speaker, number = match.groups()
+    n = int(number) if speaker == "n" else 0
+    if chapter == "2":
+        if speaker == "r": return min(int(number), 2)
+        if speaker == "d": return 3
+        if n == 11 and progress < .35: return 2
+        return int(n >= 8) + int(n >= 10) + int(n >= 11)
+    if chapter == "3":
+        if n == 1 and progress < .88: return 3
+        return 5 if speaker == "y" or n > 8 or (n == 8 and progress >= .39) else 4
+    if chapter == "7" and (n > 12 or (n == 12 and progress >= .85)): return 0
+    if chapter == "8": return int(n > 6 or (n == 6 and progress >= .46))
+    return 5
+
+
+def set_ben_line(line_id, progress=1.):
+    _ben_stage.set(ben_stage(line_id, progress))
+
+
+def set_ben_shot(shot, t, progress):
+    """Use the VO cue when present, with line-relative fallback for draft timings."""
+    line_id=shot.line.get("id",shot.id)
+    if line_id in ("c02_n11","c03_n1","c03_n8","c07_n12","c08_n6"):
+        cue="one" if line_id=="c07_n12" else "thump"
+        for start,_,word in shot.line.get("words",()):
+            if word.lower().strip(" .,!?")==cue:
+                progress=float(t>=start)
+                break
+    set_ben_line(line_id,progress)
+
+
+def _power_build(who,b,p):
+                g.add_color_stop_rgb(u,*col)
+            c.set_source(g);c.fill_preserve();c.set_source_rgb(*I.dark(blue,.38));c.set_line_width(.042);c.stroke()
+            c.restore()
+        if not p.get("_mq_back"):
+            plate(span*.96,H*.09,H*.42,.16+.09*(stage-3))
+            if stage==5:
+                for j in range(3):
+                    plate((.079-j*.009)*(1-side*f*.72),H*(.51+j*.136),H*.137,.22)
+            _stroke(c,[(.022,.012),(.026,.073)],WHITE,.005)
+        for j in range(2):
+            y=H*(.73+j*.096)
+            _stroke(c,[(v-side*mid+.024,y-.04),(v*.58-side*mid*.58,y)],I.dark(blue,.32),.006)
+        c.restore()
+    _stroke(c,[(mid,H*.19),(mid,H*(.9 if stage==5 else .47))],ink,.005)
+    _stroke(c,[(-v,H-.022),(v,H-.022)],ink,.005)
+    c.restore()
+def _render(c,ch,x,y,h,p,t):
+    name=ch.name
+    b=p["_build"]
+    yaw=p["motion_yaw"]; f=math.sin(yaw); co=math.cos(yaw)
+    order=I._limb_order(yaw)
+    near=order[-1]
+    back=p.get("_mq_back")
+    leg=b["leg_len_ratio"]
+    root=p.get("root_x",0)
+    hip=p.get("root_y",0)+p.get("bob",0)/h-leg
+    sit=p.get("sit") or p.get("seat_contact",0)>=.5
+    if p.get("sit"): hip+=.127
+    lean=p.get("lean",0)+(0 if p.get("upright") else f*b["posture"]*.28)
+    r=.15*b["head_scale"]*p.get("headk",1)
+    stage=p.get("stage",0) if name=="BEN" else 0
+    hy=hip+leg-1+r+.041*b["posture"]-(0 if sit else .004*stage)
+    hx=root+p.get("head_x",0)+p.get("hx",0)/h+f*.045*b["posture"]
+    top=hy+r-.018+b["neck"]
+    w=b["shoulder_w"]*(.5-.15*f*f)
+    v=b["hip_w"]*(.5-.153*f*f)
+    if name=="KRUSHER" and p.get("robe"): v*=1.59
+    arm=b["arm_thick"]
+    c.save();c.translate(x,y);c.scale(h,h)
+    if p.get("aura") and (stage==5 or name in ("KRUSHER","TANK","KAP","KIP","STICKS","PIM")):
+        import lo_fx
+        lo_fx.power_aura(c,root,hip+leg,1,t,gold=stage==5)
+    if not p.get("no_shadow"):
+        I.ell(c,0,.003,.21,.027);c.set_source_rgba(.1,.075,.14,.16);c.fill()
+    def world(pt):
+        return x+h*pt[0],y+h*pt[1]
+    def rot(q):
+        return I._rotate_at(q,(root,hip),lean)
+    ankles={};knees={}
+    for lab in order:
+        side=1 if lab=="r" else -1
+        spread=.277*b["hip_w"]*co
+        a=(root+side*spread,hip)
+        extra=(.025,.044,.064)[stage-3]*co if stage>=3 and not sit else .024*co if name=="KIP" else 0
+        foot=p.get("ankles",{}).get(lab,(side*(spread+extra+.042*abs(f))+(f*.17 if sit else 0),-I._SOLE))
+        knee=I._joint(a,foot,(leg-I._SOLE)*.5,f+side*(1-abs(f))*.3)
+        if sit: knee=(foot[0],hip)
+        knee=p.get("knees",{}).get(lab,knee)
+        knees[lab]=world(knee);ankles[lab]=world(foot)
+        thick=b["leg_thick"]
+        shade=.2*abs(f) if lab!=near else 0
+        c.save()
+        angle=p.get("foot_roll",{}).get(lab,0)
+        c.translate(*foot);c.rotate(angle)
+        local=lambda q:I._rotate_at((q[0]-foot[0],q[1]-foot[1]),(0,0),-angle)
+        # Keep the sole fixed while shoe width follows the leg.
+        _leg_shape(c,thick,ch,local(a),local(knee),(0,0),1,.004,f+side*co*(1-abs(f)),shade=shade)
+        c.restore()
+        if name=="OMAR":
+            _stroke(c,[knee,I._between(knee,foot,.83)],WHITE,thick*.91)
+            for u in (.12,.23):
+                _stroke(c,[I._between(knee,foot,u),I._between(knee,foot,u+.048)],ch.top,thick*.94)
+            _stroke(c,[a,I._between(a,knee,.69)],ch.pants,thick*1.32)
+        if name in BOX|{"TANK","KRUSHER"}:
+            _stroke(c,[a,I._between(a,knee,.65)],I.dark(C("bc2334") if name=="TANK" else ch.pants,shade),thick*1.24)
+    c.translate(root,hip);c.rotate(lean);c.translate(-root,-hip)
+    roll=p.get("face_roll",0)
+    def head_space():
+        c.save();c.translate(hx,hy);c.rotate(roll);c.scale(r,r)
+    head_space()
+    if name=="BEN" and stage==0:
+        # A loose fold behind the nape, shifted toward the rear in profile.
+        c.save();c.translate(-.37*f,0)
+        c.move_to(-1.03,.01)
+        c.curve_to(-1.23,.32,-1.06,.97,-.56,1.12)
+        c.curve_to(.08,1.34,1.24,1.02,1.03,.01)
+        c.curve_to(.45,.28,-.48,.28,-1.03,.01)
+        c.close_path();I.fill_line(c,I.dark(ch.top,.13),.04,I.dark(ch.top,.54))
+        c.move_to(-1.03,.07);c.curve_to(-.95,.93,.85,1.27,1.02,.07)
+        c.set_line_width(.105);c.set_source_rgb(*ch.top);c.stroke()
+        c.restore()
+    I._hair(c,ch,0,0,1,f,False)
+    _identity(c,name,f,True)
+    c.restore()
+    arms={};hands={}
+    def sleeve(lab,front):
+        s=1 if lab=="r" else -1
+        sh=(root+s*w*co,top+.054+s*p.get("shrug",0))
+        target=p.get("reach",{}).get(lab)
+        guard=name=="KIP" and target is None and lab+"a" not in p
+        if guard:
+            target=rot((root+s*.078*co+f*(.21 if front else .28),top+.102+s*.009))
+        if target is not None:
+            wr=I._rotate_at(target,(root,hip),-lean)
+            el=I._natural_elbow(sh,wr,1,f,s)
+            if guard and abs(f)<=.25:
+                el=(sh[0]+s*.104,sh[1]+.112)
+            if lab in p.get("elbows",{}):
+                el=I._rotate_at(p["elbows"][lab],(root,hip),-lean)
+        else:
+            up,lo=p.get(lab+"a",(s*(.12+.32*b["belly"])*co+f*(-.33 if front else .43),f*(.33 if front else 1.16)))
+            if name in ("DAD","TANK") and not front and lab+"a" not in p:
+                up,lo=s*.41*co-.18*f,1.26*f
+            if lab+"a" not in p and name=="BEN":
+                up=s*co*(.13,.16,.21,.39,.34,.44)[stage]+f*(-.26 if front else .33)
+                lo=f*(1.52 if front else .94)
+            k=1.19 if name=="STICKS" else .9 if name=="LILY" else 1
+            el=(sh[0]+.16*k*math.sin(up),sh[1]+.16*k*math.cos(up))
+            wr=(el[0]+.15*k*math.sin(up+lo),el[1]+.15*k*math.cos(up+lo))
+        el,wr=_elbow_fix(sh,el,wr,0 if name=="KIP" and abs(f)<=.25 else f,target is not None,s)
+        arms[lab]=(*(world(rot(q)) for q in (sh,el,wr)),front)
+        hands[lab]=world(rot(wr))
+        import copy
+        cloth=copy.copy(ch)
+        if name in BOX|{"TANK"}: cloth.top=C("85533c" if name in BOX else "ce875d")
+        if name=="KRUSHER": cloth.top=C("80452d")
+        if name=="BEN":
+            _ben_arm(c,cloth,sh,el,wr,arm,front,stage)
+        elif name in ("KRUSHER","TANK","KAP"):
+            _athlete_arm(c,cloth,sh,el,wr,arm,front)
+        else:
+            I._sleeve(c,cloth,sh,el,I._between(wr,el,.11),arm/.075,.004,front)
+        if name=="ROSIE" and lab==p.get("watch_arm",near) and p.get("watch",True) is not False:
+            _watch(c,wr,el,p.get("watch"))
+        if name=="PIM" and lab==near and p.get("cane","travel" not in p): return
+        if name in BOX:
+            I.glossy_ball(c,*wr,.054*(arm/.075)**.45,C("ac50ed"))
+            I.glossy_ball(c,*I._between(wr,el,.23),.03,C("7726a3"))
+        else:
+            if name=="TANK": cloth.head=cloth.top
+            if lab in p.get("palms",()):
+                I.ell(c,*wr,.056,.016);I.fill_line(c,ch.head,.003)
+                I.ell(c,wr[0]-s*.032,wr[1]-.011,.016,.013);I.fill_line(c,ch.head,.002)
+                return
+            size=(.54,.88,1,1.85,1.55,1.98)[stage] if name=="BEN" else (arm/.075)**.62
+            I._mitten(c,cloth,*wr,size,0)
+    behind=[order[0]] if abs(f)>.12 else []
+    if p.get("arms_back"): behind=list(order)
+    for lab in behind: sleeve(lab,False)
+    c.save();c.translate(root,0)
+    if name in ("KRUSHER","KAP","TANK"):
+        I.ell(c,0,top+.05,w*1.04,.095)
+        I.fill_line(c,I.dark(ch.top,.09),.004,I.dark(ch.top,.53))
+    _garment(c,ch,p,b,f,w,v,top,hip+(.082 if name=="LILY" else .043 if name=="TANK" else .119 if name=="KRUSHER" and p.get("robe") else .02))
+    c.restore()
+    if name not in ("KRUSHER","MOM"):
+        I.ell(c,hx,hy+r*.92,r*.69,.038);I.fill_line(c,I.dark(ch.top,.19),.004)
+    head_space()
+    I.glossy_ball(c,0,0,1,ch.head)
+    if back: back_view(c,ch,p)
+    else:
+        I._hair(c,ch,0,0,1,f,True)
+        I._face(c,ch,0,0,1,p,t)
+        if p.get("_emo2"): lids(c,ch,p,name,p["_emo2"])
+        _identity(c,name,f,False)
+        if name=="DAD":
+            short_hair(c,p,curls=False)
+            if p.get("head_glasses",True): reading_glasses_up(c,p)
+        if name=="ANCHOR_M": slick_hair(c,p);_quiff(c,f)
+        if name=="KRUSHER":
+            _stroke(c,[(-.75+.26*f,-.62),(-.57+.26*f,-.36),(-.67+.26*f,-.33),(-.51+.26*f,-.08)],C("ff9770"),.064)
+        if name=="LILY":
+            for s in (-1,1):
+                I.ell(c,s*.99,-.15,.135,.103);I.fill_line(c,C("ff7540"),.023)
+        if p.get("head_overlay"): p["head_overlay"](c)
+    c.restore()
+    for lab in order:
+        if lab not in behind: sleeve(lab,True)
+    c.restore()
+    if p.get("hold"):
+        lab=p.get("grip",near)
+        px,py=p.get("prop_center",(0,-.045))
+        I._prop_shape(c,p["hold"],hands[lab][0]+px*h,hands[lab][1]+py*h,h*p.get("prop_scale",1),1,h*.004)
+    if name=="PIM" and p.get("cane","travel" not in p):
+        ax,ay=hands[near]
+        end=p.get("cane_end",(ax+.02*h*f,y-.011*h))
+        _stroke(c,[end,(ax,ay),(ax+.034*h,ay)],C("713b22"),.023*h)
+        I._mitten(c,ch,ax,ay,h*(arm/.075)**.62,0)
+    return dict(head=(*world(rot((hx,hy))),r*h),collar=world(rot((root,top))),hands=hands,
+                arms=[arms[k] for k in "lr"],ankles=ankles,knees=knees,h=h)
+
+def draw(c,who,x,floor,pose=None,t=0.,scale=1.,view="front",ch=None,build=None,**kw):
+    p=dict(pose or {})
+    for key in ("robe","head_glasses","stage","aura","line_id","shot_id"):
+        if key in kw: p[key]=kw[key]
+    b=build or p.get("build") or BODY.get(who,BUILD["average"])
+    if isinstance(b,str): b=BUILD[b]
+    if who=="BEN":
+        line=p.get("line_id") or p.get("shot_id")
+        p.setdefault("stage",ben_stage(line) if line else _ben_stage.get())
+    if who=="KRUSHER": p.setdefault("robe",True)
+    if who=="KIP": p.setdefault("emo","confident")
+    if build is None and "build" not in p: b=_power_build(who,b,p)
+    p["_build"]=b
+    p.setdefault("motion_yaw",math.asin(clamp(p.get("face",0),-1,1)))
+    if view=="back": p.update(_mq_back=True,motion_yaw=0)
+    if who=="PIM": p.setdefault("emo","smile")
+    if who=="PIM" and abs(math.sin(p["motion_yaw"]))>.25 and "reach" not in p and "travel" not in p and p.get("cane",True):
+        far,near=I._limb_order(p["motion_yaw"])
+        p.setdefault(far+"a",(-.51*math.sin(p["motion_yaw"]),1.35*math.sin(p["motion_yaw"])))
+        p["reach"]={near:(math.copysign(.22,p["motion_yaw"]),-.435)}
+    if p.get("emo") in ("focused","confident"):
+        p["_emo2"]=p["emo"];p["emo"]="neutral"
+    args=(c,ch or CAST[who],x,floor,M(b["height"])*scale,p,t)
+    # Let the shared recorder see the local geometry exactly once.
+    mq=_mq()
+    if mq and getattr(mq,"_rec",None) is not None:
+        prev=mq._orig["draw_char"]
+        mq._orig["draw_char"]=_render
+13:def seg(t, t0, t1):
+17:def lerp(a, b, k):
+23:def kf(t, keys, curve=ease):
+32:def labs(d):
+37:def mx(d, pt):
+41:def yaw_of(d, f=.65):
+45:def wr_(x, y, h, pt):
+49:def ch(who, x, y, pose, scale=1., rot=None, key=None, **kw):
+55:def sc(who, h_main, main="BEN"):
+60:def move(cast, under=(), over=(), planted=None, grip=None, air=()):
+65:def _rot_pt(pt, ang, px, py):
+71:def _rig_to_world(rig, ang, px, py):
+84:def play(c, m, rigs, t=0.):
+105:def run(t,x,y,h,d=1,who="BEN",speed=1.,emo="focused",sprint=False):
+140:def _still(who, x, y, h, p):
+149:def walk(t,x,y,h,d=1,who="BEN",speed=1.,emo="neutral"):
+168:def stance(d,a,b,**kw):
+172:def talk(t,x,y,h,d=1,who="BEN",emo="smile",energy=.5):
+178:def cry(t,x,y,h,d=1,who="BEN"):
+183:def phone(t,x,y,h,d=1,who="BEN",action="call"):
+189:def hug(t,x,y,h,d=1,who="BEN",other="ROSIE"):
+201:def combat(t,x,y,h,d=1,who="BEN",kind="punch"):
+228:def panel(c,x,y,w,h,col,r=.008):
+231:def wrestle(t,x,y,h,d=1,who="BEN",other="LILY",win=False):
+276:def fall(t,x,y,h,d=1,who="BEN",reverse=False):
+300:def lockers(t,x,y,h,d=1,who="BEN",other="TANK"):
+331:def lift(t,x,y,h,d=1,who="BEN",bus=False):
+388:def cane_trip(t,x,y,h,d=1,who="PIM",other="BEN"):
+416:def heavy_walk(t,x,y,h,d=1,who="KRUSHER",fx=True):
+429:def _power(t,x,y,h,d=1,who="KRUSHER",*,kind,fx=False):
+461:def dash(t,x,y,h,d=1,who="STICKS",fx=True):
+42: ("c07_n13",[b("knees",1100,591,3.8,C),b("laugh",1100,480,5.5,C)],[("you have",.45)])]
+67:    K.play_move(k,m,{"KRUSHER":dict(robe=True,aura=True)})
+79:        act(k,"KRUSHER",1335,660,talk(k,-1,"confident",reach={"l":(-.28,-.57)}),BS,robe=False,aura=True)
+113:    act(k,"KRUSHER",1270,660,p,BS,robe=False)
+226:    act(k,"KRUSHER",x,floor,p,scale,robe=False)
+description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (glossy black ball heads, white eyes, pink cheeks, hoodie cast, hero in one fixed hoodie colour, bright clean 2D vector sets, speech bubbles, pink power-disc effect, no captions). Use for every new long video, script, storyboard, thumbnail prompt or engine change. Engine module longform25/ifn/ifnlib.py; pipeline, voices and QA from cartoon-longform.
+- Cast ages (owner house cast): Ben/Omar/Maya 17, Rosie 14 — do NOT use the 10–13 hero age for scripts.
+  `render_shot(set_img, cam, draw_cast, size, fg)` with depth blur + blurred OTS foreground.
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '1,15p;524,540p;580,595p;634,675p;923,963p' lo_cast.py; grep -n 'set_ben\\|robe=' *.py |head -20; head -16 lo_moves.py; grep -n 'BEN\\|KIP' lo_cast.py|head; ls tools_b|head; sed -n '201,226p' lo_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Loser cast. Build widths and leg length are fractions of standing height."""
+import math
+import random
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+for _p in (str(HERE), str(HERE.parent / "ifn")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import cairo                                               # noqa: E402
+import ifnlib as I                                         # noqa: E402
+
+C = I.C
+def _power_arm(c,ch,sh,el,width,front,stage):
+    # Local +x runs down the humerus. Cap and torn edge rotate with it.
+    c.save()
+    c.translate(*sh)
+    angle=math.atan2(el[1]-sh[1],el[0]-sh[0])
+    c.rotate(angle)
+    L=max(.015,math.dist(sh,el))
+    r=width*.5
+    c.scale(L,r if math.sin(angle)>=0 else -r)
+    blue=I.dark(ch.top,0 if front else .2)
+    ink=I.dark(blue,.55)
+    base=blue if stage==3 else ch.head
+    def finish(col,light):
+        g=cairo.RadialGradient(.52,-.44,0,.56,0,1.12)
+        g.set_matrix(cairo.Matrix(xx=2,x0=-.52))
+        for u,tint in [(0,I.mix(col,WHITE,light)),(.57,col),(1,I.dark(col,.49))]:
+            g.add_color_stop_rgb(u,*tint)
+def _power_top(c,ch,p,f,w,v,top,bot):
+    blue=ch.top
+    ink=I.dark(blue,.53)
+    stage=p["stage"]
+    c.save();c.translate(0,top)
+    H=bot-top
+    rise=(.018,.053,.098)[stage-3]
+    c.move_to(0,-rise)
+    for side in (1,-1):
+        c.save();c.scale(side,1)
+        if side==1:
+            c.curve_to(.61*w,-rise,.68*w,.009,w,.027)
+            c.curve_to(1.13*w,H*.41,v,H*.61,v,H*.89)
+            c.line_to(v,H);c.line_to(-v,H)
+        else:
+            c.line_to(v,H*.89)
+def _garment(c,ch,p,b,f,w,v,top,bot):
+    name=ch.name
+    if name=="BEN" and p["stage"]>=3:
+        return _power_top(c,ch,p,f,w,v,top,bot)
+    # Cubic side seams keep the extra volume on the leading edge in profile.
+    left,right=[b["belly"]*(.081+(.113 if name=="DAD" else .066)*s*f) for s in (-1,1)]
+    c.new_path()
+    c.move_to(-w,top+.06)
+    c.curve_to(-w,top-.024,w,top-.024,w,top+.06)
+    c.curve_to(w+right,top+.155,v+right,bot,v-.012,bot)
+    c.line_to(-v+.012,bot)
+    c.curve_to(-v-left,bot,-w-left,top+.155,-w,top+.06)
+    c.close_path()
+    g=cairo.LinearGradient(-w-left*.7,0,w+right*.7,0)
+    for pos,col in [(0,I.dark(ch.top,.23)),(.32,I.mix(ch.top,WHITE,.13)),(.69,ch.top),(1,I.dark(ch.top,.24))]:
+        g.add_color_stop_rgb(pos,*col)
+    c.set_source(g);c.fill_preserve()
+    c.set_line_width(.005);c.set_source_rgb(*I.dark(ch.top,.53));c.stroke_preserve()
+    c.save();c.clip()
+    mid=f*(w*.57+right*.32+left*.32)
+    def line(pts,col,width):
+        _stroke(c,pts,col,width)
+    if name=="REF":
+        for j in range(-5,6):
+            line([(mid+j*.041,top),(mid+j*.041,bot)],INK,.021)
+    if name in BOX|{"TANK","STICKS","KRUSHER"}:
+        belt=INK if name=="STICKS" else GOLD if name=="KRUSHER" else WHITE if name in BOX else C("951932")
+        if name=="STICKS" or (name=="KRUSHER" and p.get("robe")):
+            trim=GOLD if name=="KRUSHER" else C("bcb6ae")
+            for s in (-1,1):
+                line([(mid+s*w*.55,top),(mid,top+.142),(mid-s*.045,bot-.052)],trim,.018)
+        line([(-.4,bot-.041),(.4,bot-.041)],belt,.045)
+        if name=="KRUSHER" and not p.get("robe"):
+            line([(-.2,bot-.01),(.2,bot-.01)],INK,.022)
+        elif name in ("TANK","STICKS","KRUSHER"):
+            line([(mid-.04,bot),(mid,bot-.05),(mid+.04,bot)],belt,.022)
+        else:
+            I.ell(c,mid,bot-.041,.027,.022);I.fill_line(c,GOLD,.003,INK)
+    elif name=="OMAR":
+        line([(-w*.7,top),(mid,top+.06),(w*.7,top)],WHITE,.014)
+        for side in (-1,1):
+            line([(side*w*.87,top),(side*v*.85,bot)],C("f8dc55"),.009)
+def _leg_shape(c, thick, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+    from ifnlib import dark,mix,ell,fill_line
+    pants = dark(ch.pants, shade)
+    c.save()
+    if kn[1]<an[1]:
+        c.rectangle(-3,-3,6,3+an[1]+.018);c.clip()
+    shoes = dark(ch.shoes, shade)
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.new_path()
+    c.move_to(*(kn if sit else hip)); c.line_to(*kn); c.line_to(*an)
+    c.set_source_rgb(*dark(pants, .53)); c.set_line_width(thick + 2 * lw); c.stroke_preserve()
+    g = cairo.LinearGradient(min(hip[0], kn[0], an[0]) - .031 * Hs, 0,
+                             max(hip[0], kn[0], an[0]) + .031 * Hs, 0)
+    g.add_color_stop_rgb(0, *mix(pants, (1, 1, 1), .12))
+    g.add_color_stop_rgb(.57, *pants); g.add_color_stop_rgb(1, *dark(pants, .27))
+    c.set_source(g); c.set_line_width(thick); c.stroke()
+    if sit:                                            # thigh points at the camera: show it as a knee ellipse
+        ell(c, kn[0], kn[1] - .01 * Hs, .04 * Hs, .036 * Hs); fill_line(c, mix(pants, (1, 1, 1), .06), lw)
+    c.restore()
+    # sneaker: rounded slab, toe toward `side`
+    sw, shh = .12 * (thick/.061)**.55, .052 * Hs
+    x0 = an[0] - sw / 2 + side * sw * .18
+    base = an[1] + shh * .68
+    c.new_path(); c.move_to(x0, base - shh * .22)
+    c.curve_to(x0, base - shh * 1.12, x0 + sw, base - shh * 1.12, x0 + sw, base - shh * .22)
+    c.curve_to(x0 + sw, base + shh * .1, x0, base + shh * .1, x0, base - shh * .22)
+    c.close_path()
+    leather = cairo.LinearGradient(0, base - shh, 0, base)
+    leather.add_color_stop_rgb(0, *mix(shoes, (1, 1, 1), .48))
+    leather.add_color_stop_rgb(1, *dark(shoes, .14))
+    c.set_source(leather); c.fill_preserve(); c.set_source_rgb(*C("494451")); c.set_line_width(lw); c.stroke()
+    c.new_path(); c.move_to(x0 + sw * .1, an[1] + shh * .3); c.line_to(x0 + sw * .9, an[1] + shh * .3)
+    c.set_source_rgba(.72, .70, .74, 1); c.set_line_width(lw); c.stroke()
+    if ch.name=="OMAR":
+        for j in range(4):
+            xx=x0+sw*(.17+.22*j)
+            _stroke(c,[(xx,base-.006),(xx,base)],C("171624"),.009)
+        _stroke(c,[(x0+sw*.3,base-.031),(x0+sw*.51,base-.014),(x0+sw*.76,base-.026)],C("f8dc55"),.007)
+    elif ch.laces:
+        for j in range(3):
+            c.new_path(); c.move_to(an[0] - sw * .18, an[1] - shh * .18 + j * shh * .16); c.line_to(an[0] + sw * .18, an[1] - shh * .18 + j * shh * .16)
+cast.py:2:    rig = draw(c, who, x, floor, pose, t=0., scale=1., view="front", ch=None, build=None, robe=…, head_glasses=…)
+lo_cast.py:444:def set_ben_line(line_id, progress=1.):
+lo_cast.py:448:def set_ben_shot(shot, t, progress):
+lo_cast.py:457:    set_ben_line(line_id,progress)
+lo_kit.py:54:        MV.CA.set_ben_shot(shot, t, self.lp)
+shots_c07.py:67:    K.play_move(k,m,{"KRUSHER":dict(robe=True,aura=True)})
+shots_c07.py:79:        act(k,"KRUSHER",1335,660,talk(k,-1,"confident",reach={"l":(-.28,-.57)}),BS,robe=False,aura=True)
+shots_c07.py:113:    act(k,"KRUSHER",1270,660,p,BS,robe=False)
+shots_c07.py:226:    act(k,"KRUSHER",x,floor,p,scale,robe=False)
+"""Action clips. t in seconds, x/y on floor, h = main actor height, d = ±1."""
+import math
+import lo_cast as CA
+from lo_cast import I,C,_stroke
+
+SOLE = .0385
+ease = I.ease
+clamp = I.clamp
+HAND_R = .035
+
+
+# ------------------------------------------------------------------ helpers (nv_moves patterns)
+def seg(t, t0, t1):
+    return clamp((t - t0) / (t1 - t0))
+
+
+104:    "BEN": I.Ch("BEN", "2879dc", hair="curly", hair_col="583727"),
+115:    "KIP": I.Ch("KIP","8845ca","54228c",head="39271f"),
+138:BODY = {k:BUILD[v].copy() for k,v in dict(BEN="average", ROSIE="teen_girl", OMAR="stocky_short",
+140:    STICKS="slim_tall", KIP="kid_small", KAP="muscular", PIM="elderly_small", COACH="muscular",
+142:BODY["BEN"].update(height=1.40,shoulder_w=.192,hip_w=.178,arm_thick=.059,leg_thick=.051,posture=.18)
+144:BODY["KIP"].update(height=1.16,shoulder_w=.205,hip_w=.18,head_scale=1.04)
+413:HOODS={"BEN","ROSIE","MAYA","OMAR","LILY"}
+414:BOX={"KIP","KAP"}
+463:    if who != "BEN": return b
+636:    if name=="BEN" and p["stage"]>=3:
+strips.py
+def combat(t,x,y,h,d=1,who="BEN",kind="punch"):
+    u=t*(1.6 if kind=="jab" else 1)
+    k=kf(u,[(0,0),(.22,.09),(.42,1),(.54,1),(.95,0)])
+    a,b=(.163,-.656),(.214,-.622)
+    lean=.09*k
+    if kind=="block":
+        a=lerp(a,(.218,-.796),k);b=lerp(b,(.258,-.724),k)
+    elif kind=="sumo_push":
+        a=lerp(a,(.365,-.57),k);b=lerp(b,(.364,-.463),k)
+        lean=.23*k
+    elif kind=="hook":
+        a=kf(u,[(0,a),(.23,(.19,-.5)),(.39,(.345,-.662)),(.57,(.184,-.734)),(.96,a)])
+    elif kind!="karate_kick":
+        a=lerp(a,(.371,-.677),k)
+    p=stance(d,a,b,emo="focused",lean=d*lean,face_yaw=d*.74,root_y=.035*(1-k))
+    p["ankles"]={lab:mx(d,(s*.127,-SOLE)) for s,lab in zip((-1,1),labs(d))}
+    if kind=="karate_kick":
+        n,f=labs(d)
+        length=(CA.BODY[who]["leg_len_ratio"]-SOLE)/2
+        up,lo=kf(u,[(0,(.51,-.64)),(.29,(2.11,-.28)),(.46,(2.09,1.97)),(.55,(2.09,1.97)),(.75,(2,-.33)),(1,(.51,-.64))])
+        p.update(lean=-d*.26*k,root_y=.017,foot_roll={n:-d*1.1*k})
+        hip=(-.277*CA.BODY[who]["hip_w"]*math.cos(1.16),.017-2*length-SOLE)
+        knee=(hip[0]+length*math.sin(up),hip[1]+length*math.cos(up))
+        p["knees"]={n:mx(d,knee)}
+        p["ankles"]={n:mx(d,(knee[0]+length*math.sin(lo),knee[1]+length*math.cos(lo))),f:mx(d,(-.062,-SOLE))}
+    return _still(who,x,y,h,p)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '541,579p;681,716p;460,477p' lo_cast.py; head -15 NOTES.md; python3 -c 'import lo_cast'; grep 'c07_n1\"' shots_c07.py; sed -n '84,103p' lo_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 3ms:
+def _power_build(who,b,p):
+    if who == "KAP":
+        return dict(b,shoulder_w=.418,arm_thick=.15,leg_thick=.098)
+    if who != "BEN": return b
+    stage=p["stage"]
+    shoulder,waist,arm,leg,slump,roundness = (
+        (.184,.17,.058,.05,.77,0),
+        (.194,.172,.06,.051,.14,0),
+        (.212,.18,.067,.054,0,0),
+        (.263,.176,.085,.061,0,0),
+        (.351,.184,.116,.074,0,0),
+        (.438,.201,.148,.089,0,0))[stage]
+    # Travel clips author their own forward pitch against the original Ben rig.
+    if "travel" in p and "lean" in p: slump=b["posture"]
+    return dict(b,shoulder_w=shoulder,hip_w=waist,arm_thick=arm,leg_thick=leg,
+                posture=slump,belly=roundness,neck=.005 if stage<4 else -.015,
+                leg_len_ratio=b["leg_len_ratio"])
+
+        c.set_source(g);c.fill_preserve()
+        c.set_source_rgb(*I.dark(col,.6));c.set_line_width(.035);c.stroke()
+    c.move_to(.04,0)
+    c.curve_to(.18,-.7,.39,-.87,.64,-.93)
+    c.curve_to(.88,-.96,.96,-.47,1.08,-.36)
+    c.curve_to(1.21,.18,1.04,.56,.86,.55)
+    c.curve_to(.65,1.44,.34,1.04,.21,.61)
+    c.close_path();finish(base,.25)
+    c.move_to(.31,.08)
+    c.curve_to(.54,-.19,.8,-.28,.94,.38)
+    c.curve_to(.68,1.54,.37,1.1,.31,.08)
+    finish(base,.32)
+    I.ell(c,.57,.29,.062,.062);c.set_source_rgba(1,1,1,.61);c.fill()
+    c.restore()
+    I.ell(c,*el,.57*r,.57*r)
+    c.set_source_rgb(*I.dark(base,.28));c.fill()
+    # Shoulder dome, wrapped sleeve rim and stretch folds.
+    c.save();c.translate(*sh);c.rotate(angle)
+    c.scale(r,r)
+    c.move_to(.8,-1.02)
+    c.curve_to(-1.56,-1.36,-1.54,1.39,.8,1.02)
+    edge=[(.8,-1),(.65,-.64),(.93,-.47),(.57,-.22),(.81,.14),(.58,.36),(.94,.78),(.8,1)]
+    if stage==5:
+        for q in reversed(edge): c.line_to(*q)
+    else:
+        c.curve_to(.43,.52,.43,-.52,.8,-1)
+    c.close_path()
+    g=cairo.RadialGradient(-.37,-.31,0,0,0,1.12)
+    for u,col in [(0,I.mix(blue,WHITE,.4)),(.61,blue),(1,I.dark(blue,.34))]:
+        g.add_color_stop_rgb(u,*col)
+    c.set_source(g);c.fill_preserve();c.set_source_rgb(*ink);c.set_line_width(.065);c.stroke()
+    c.clip()
+    if stage==5: _stroke(c,edge,C("99d6ff"),.12)
+    for y in (-.63,.58):
+        _stroke(c,[(.82,y),(.29,y*.85),(.05,y*.53)],ink,.062)
+        _stroke(c,[(.65,y-.09),(.32,y*.85-.09)],C("79bfff"),.053)
+    c.restore()
+
+
+        c.line_to(mid+.035,bot);c.line_to(mid-.035,bot)
+        c.close_path();I.fill_line(c,C("ffead0"),.005,C("913f29"))
+        for s in (-1,1):
+            line([(mid+s*.074,top),(mid+s*.045,bot)],C("e38c61"),.012)
+        for j in range(3):
+            I.glossy_ball(c,mid,top+.105+.043*j,.007,C("bf7c52"))
+    elif name in HOODS or name.startswith("EXTRA"):
+        line([(-v,bot-.023),(v,bot-.023)],I.dark(ch.top,.22),.005)
+        for s in (-1,1):
+            line([(mid+s*.027,top),(mid+s*.032,top+.091)],WHITE,.006)
+        I.rrect(c,mid-.062,bot-.126,.124,.077,.018)
+        I.fill_line(c,I.dark(ch.top,.095),.003,I.dark(ch.top,.22))
+    else:
+        fn={"DAD":jacket_front,"PIM":cardigan,"COACH":tracksuit,"ANCHOR_M":suit_front}.get(name)
+        if fn:
+            c.translate(mid*.56,top-.135);c.scale(.15,(bot-top)/2.5)
+            if name=="ANCHOR_M": fn(c,ch,dict(p,head_x=0),"a02032",False)
+            else: fn(c,ch,dict(p,head_x=0))
+    if name=="KRUSHER":
+        cy=bot-.049
+        line([(-.4,cy),(.4,cy)],INK,.081)
+        for side in (-1,1):
+            line([(-.4,cy+side*.035),(.4,cy+side*.035)],GOLD,.006)
+            for j in range(3):
+                I.ell(c,mid+side*(.071+j*.026),cy,.008,.012);I.fill_line(c,GOLD,.002)
+        I.ell(c,mid,cy,.062,.046);I.fill_line(c,GOLD,.004,INK)
+        I.ell(c,mid,cy,.047,.034);I.fill_line(c,C("78371f"),.004,C("fff1af"))
+        c.move_to(mid-.029,cy-.014)
+        for dx,dy in [(-.012,-.003),(0,-.022),(.012,-.003),(.029,-.014),(.02,.016),(-.02,.016)]:
+            c.line_to(mid+dx,cy+dy)
+        c.close_path();I.fill_line(c,GOLD,.002)
+    if name=="MAYA":
+        c.translate(mid*.55,top-.135);c.scale(.15,.15)
+        lanyard_camera(c,dict(p,head_x=0))
+    c.restore()
+
+# loser — NOTES
+
+Built on the shared filmkit pipeline (longform25/pipeline/filmkit, SKILL cartoon-longform "filmkit").
+Film folder holds only: film.toml, lines.py, cast.py, sets.py, shots.py, audio_cfg.py, motionqa_cfg.py, vo16/, out/.
+
+## Commands
+    FK=longform25/pipeline/fk; F=longform25/loser
+    $FK $F timeline fake            # draft timing before voices
+    $FK $F render --fake-ok         # draft frames (incremental: only changed shots, out/changed.txt)
+    $FK $F timeline real            # after vo16/<line id>.wav exist
+    $FK $F render && $FK $F qa --changed && $FK $F audio && $FK $F assemble   # or: $FK $F all
+
+## Facts / design choices
+
+## Bugs found
+ ("c07_n1",[b("crack",1200,690,2.5,S),b("roar",1200,656,3.4,S),b("carry",1350,835,1.15,S),b("grip",1865,693,1.67,S)],[("you are",.31),("he walks",.55),("car",.76)]),
+def play(c, m, rigs, t=0.):
+    for fn in m["under"]:
+        fn(c)
+    for e in m["cast"]:
+        p = dict(e["pose"])
+        if e["key"] in m["air"]:
+            p["_mq_air"] = True
+        kw = {k: e[k] for k in ("view", "ch", "stage", "aura", "line_id", "shot_id") if k in e}
+        if e.get("rot"):
+            p["no_shadow"] = True
+            ang, px, py = e["rot"]
+            c.save(); c.translate(px, py); c.rotate(ang); c.translate(-px, -py)
+            rig = CA.draw(c, e["who"], e["x"], e["y"], p, t, e["scale"], **kw)
+            c.restore()
+            rig = _rig_to_world(rig, ang, px, py)
+        else:
+            rig = CA.draw(c, e["who"], e["x"], e["y"], p, t, e["scale"], **kw)
+        rigs[e["key"]] = rig
+    for fn in m["over"]:
+        fn(c, rigs)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '482,503p;599,614p;202,209p' lo_cast.py; grep -n 'palms\\|reach' shots_c07.py|tail -10; grep -n 'KRUSHER\"' lo_cast.py|head -3; grep -A3 'def height' lo_cast.py; grep -A3 'def _limb_order' ../ifn/ifnlib.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def _stroke(c, pts, col, w, a=1.):
+    c.new_path(); c.move_to(*pts[0])
+    for q in pts[1:]:
+        c.line_to(*q)
+    c.set_source_rgba(*col[:3], a); c.set_line_width(w); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+
+
+        I.ell(c,*wr,.035,.032);I.fill_line(c,I.dark(ch.top,.18),.003)
+        return
+    if stage>=3:
+        _power_arm(c,ch,sh,el,width,front,stage)
+    # Roll follows the forearm, even in a foreshortened grip.
+    cuff=I._between(el,wr,(0,.63,.31,0,0,0)[stage])
+    if stage<3: I._sleeve(c,ch,sh,el,cuff,width/.075,.004,front)
+    skin=I.dark(ch.head,0 if front else .16)
+    radius=(0,.024,.029,.078,.052,.066)[stage]
+    c.save();c.translate(*cuff);c.rotate(math.atan2(wr[1]-cuff[1],wr[0]-cuff[0]))
+    L=math.dist(cuff,wr)
+    # Elliptical head-material gradient fitted to the solved forearm.
+    g=cairo.RadialGradient(-.34,-.42,0,0,0,1)
+    for u,col in [(0,I.mix(skin,WHITE,.16)),(.57,skin),(1,I.dark(skin,.34))]:
+        g.add_color_stop_rgb(u,*col)
+    rx=max(.012,.63*L)
+    g.set_matrix(cairo.Matrix(xx=1/rx,yy=1/radius,x0=-.43*L/rx))
+    c.move_to(-.015,0)
+    if stage>=4:
+        c.curve_to(.06*L,-1.64*radius,.46*L,-.87*radius,L,-.39*radius)
+        c.line_to(L,.39*radius)
+        c.curve_to(.39*L,.74*radius,.1*L,1.65*radius,-.015,0)
+    c.close_path()
+    g=cairo.LinearGradient(-w,0,w,0)
+    for u,col in [(0,ink),(.41,blue),(.77,I.dark(blue,.12)),(1,ink)]:
+        g.add_color_stop_rgb(u,*col)
+    c.set_source(g);c.fill_preserve();c.set_line_width(.005);c.set_source_rgb(*ink);c.stroke_preserve();c.clip()
+    mid=f*w*.69
+    for side in (-1,1):
+        c.save();c.translate(mid,0);c.scale(side,1)
+        span=w-side*mid
+        def plate(x,y,h,light):
+            c.save();c.translate(.002,y);c.scale(x,h)
+            c.move_to(0,.23)
+            c.curve_to(.22,-.04,.72,-.08,1,.1)
+            c.curve_to(.92,.93,.81,.96,.16,.96)
+            c.curve_to(-.04,.92,0,.65,0,.23)
+            g=cairo.RadialGradient(.39,.28,0,.43,.42,.65)
+112:    p["reach"]["l"]=reach(1270,660,KH,(x+8+72*(1-j),y))
+147:        act(k,"BEN",1220,1290-148*ease(k.p),idle(k,-1,"focused",reach={"l":(-.23,-1.02),"r":(.23,-1.02)},look=(-.3,-.9)),1,aura=True)
+150:    r=act(k,"BEN",1000,1120,idle(k,1,"smile",reach={"r":(.27,-.59)},look=(.5,.5)))
+168:           reach={s:reach(1200,floor,H("BEN"),(1200+d*87,hand)) for s,d in zip("lr",(-1,1))})
+180:    p=walking(k,1,.85,"focused",True,reach={"r":(.21,-.54+.11*sin(13*t)),"l":(-.04,-.53-.10*sin(13*t))})
+191:    v=walking(k,1,.63,"shock",True,reach={"r":(.22,-.54)})
+193:    p.update(motion_yaw=.11,reach={"l":reach(x,1150,h,r["hands"]["r"]),
+207:        act(k,"OMAR",1820,1150,talk(k,-1,"happy",reach={"l":(-.28,-.67)}) if a=="clear" else idle(k,-1,"smile",look=(-.6,0)))
+220:           seat_contact=float(sit>.96),reach={"l":(-.279,-.47+.13*sit),"r":(.279,-.47+.13*sit)},elbows={"l":(-.32,-.54+.14*sit),"r":(.32,-.54+.14*sit)})
+231:    r=act(k,"BEN",1100,660,idle(k,1,"smile",reach={"r":reach(1100,660,BH,end)}),BS)
+118:    "KRUSHER": I.Ch("KRUSHER","282532","181722"),
+146:BODY["KRUSHER"].update(height=2.20,shoulder_w=.47,arm_thick=.166,neck=0,hip_w=.284,leg_thick=.108)
+659:    if name in BOX|{"TANK","STICKS","KRUSHER"}:
+def height(who, scale=1.):
+    return HEIGHT.get(who, M(1.72)) * scale
+
+
+def _limb_order(yaw):
+    """(far, near). Facing screen right (yaw > 0) the screen-LEFT limbs swing toward the camera.
+    owner 2026-12-11 bug: the order was reversed, so a back-side arm reaching forward vanished behind the
+    torso and read as a swapped / reversed arm."""
+
+codex
+The cast already receives the current voice line, so I can switch outfits there without editing the shot files. I’ll use a fitted blue top throughout and bring out the chest and abs on stages 4–5. The Kip round currently maps to stage 4, so I’ll preserve that timing and use stage 1 for the requested lineup.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; python3 - <<'PY'
+p='lo_cast.py'
+s=open(p).read().replace('import math','import copy\\nimport math',1).replace('_ben_stage =','_cast_line = ContextVar(\"loser_cast_line\", default=\"\")\\n_ben_stage =').replace('    _ben_stage.set','    _cast_line.set(line_id)\\n    _ben_stage.set')
+s=s.replace('\"aura\",\"line_id\"','\"aura\",\"outfit\",\"gloves\",\"line_id\"').replace('    if who==\"KRUSHER\": p.setdefault(\"robe\",True)','''    import re
+    cue=re.match(r\"c0[137](?:_[a-z]+[0-9]+)?\",p.get(\"line_id\") or p.get(\"shot_id\") or _cast_line.get())
+    line=cue.group() if cue else \"\"
+    boxing=line==\"c03_n7\"
+    ring=line.startswith(\"c01\") or (line.startswith(\"c07\") and line"'!="c07_nw1")
+    if who=="KRUSHER":
+        p.setdefault("robe",p.get("outfit","robe" if line=="c07_n1" else "fight")=="robe")
+        p["outfit"]="robe" if p["robe"] else "fight"
+    elif who in ("BEN","KIP"):
+        p.setdefault("outfit","fight" if boxing or (ring and who=="BEN") else "hoodie")
+        p.setdefault("gloves",boxing or who=="KIP")'"''')
+s=s.replace('if stage==5:\\n                for j','if stage==5 or (stage==4 and p.get(\"outfit\")==\"fight\"):\\n                for j').replace('    elif name in HOODS or','    elif name==\"BEN\" and p.get(\"outfit\")==\"fight\":\\n        line([(-w*.68,top+.013),(mid,top+.066),(w*.68,top+.013)],WHITE,.009)\\n    elif name in HOODS or')
+s=s.replace('    arm=b[\"arm_thick\"]','''    fight=p.get(\"outfit\")==\"fight\" and name in (\"BEN\",\"KRUSHER\",\"KIP\")
+    boxer=fight and name in (\"BEN\",\"KIP\")
+    kit=ch.top if name==\"BEN\" else C(\"923ed5\") if name==\"KIP\" else C(\"201d29\")
+    trim=WHITE if name==\"KIP\" else GOLD
+    arm=b[\"arm_thick\"]''').replace('        import copy\\n','')
+s=s.replace('        _leg_shape(c,thick,ch,','''        leg_ch=ch
+        if fight:
+            leg_ch=copy.copy(ch)
+            leg_ch.pants=ch.head if name==\"BEN\" else C(\"85533c\" if boxer else \"80452d\")
+            leg_ch.shoes=I.dark(kit,.28)
+            shin=local(knee)
+            _stroke(c,[(0,0),I._between((0,0),shin,.46)],kit,thick*1.12)
+        _leg_shape(c,thick,leg_ch,''').replace('        c.restore()\\n        if name==\"OMAR\":','''        if fight:
+            _boot(c,shin,thick,kit,trim)
+        c.restore()
+        if name==\"OMAR\":''').replace('        if name in BOX|{\"TANK\",\"KRUSHER\"}:', '''        if fight:
+            _shorts(c,a,knee,thick,side,co,I.dark(kit,shade),trim)
+        elif name in BOX|{\"TANK\",\"KRUSHER\"}:''')
+s=s.replace('and stage==0:', 'and stage==0 and not fight:').replace('guard=name==\"KIP\"','guard=(name==\"KIP\" or (boxer and p[\"gloves\"]))').replace('        if name==\"BEN\":\\n            _ben_arm','''        if fight and name==\"BEN\" and stage<4:
+            cloth.top=ch.head
+            I._sleeve(c,cloth,sh,el,wr,arm/.075,.004,front)
+        elif name==\"BEN\":
+            if fight: cloth.top=ch.head
+            _ben_arm''').replace('        if name in BOX:\\n            I.glossy_ball','''        if boxer:
+            _fight_hand(c,el,wr,arm,kit,p[\"gloves\"],lab in p.get(\"palms\",()))
+        elif name in BOX:
+            I.glossy_ball''')
+s=s.replace('    c.restore()\\n    if name not in (\"KRUSHER\",\"MOM\"):','''    if fight and name==\"BEN\":
+        width=v+.009
+        I.rrect(c,-width,hip-.026,2*width,.063,.013)
+        I.fill_line(c,I.dark(kit,.34),.004)
+        I.rrect(c,-width,hip-.017,width*2,.032,.006)
+        I.fill_line(c,GOLD,.003)
+        c.save();c.translate(f*v*.7,hip);c.scale(.029,.029)
+        I.ell(c,0,0,1,1);I.fill_line(c,kit,.12,INK)
+        _bolt(c,0,0,.74)
+        c.restore()
+    c.restore()
+    if name not in (\"KRUSHER\",\"MOM\") and not fight:''').replace('    if back: back_view(c,ch,p)','    if back: back_view(c,ch,p)').replace('    c.restore()\\n    for lab in order:', '''    if fight and name==\"BEN\":
+        _band(c,f,kit)
+    c.restore()
+    for lab in order:''')
+s=s.replace('    # Shoulder dome','''    if ch.top==ch.head:
+        I.glossy_ball(c,*sh,r,ch.head)
+        return
+    # Shoulder dome''')
+open(p,'w').write(s)
+PY
+cat >> lo_cast.py <<'PY'
+
+
+def _bolt(c,x,y,r):
+    c.save();c.translate(x,y);c.scale(r,r)
+    c.move_to(.45,-1)
+    for q in [(-.61,.14),(-.05,.14),(-.39,1),(.65,-.19),(.09,-.19)]:
+        c.line_to(*q)
+    c.close_path();c.set_source_rgb(*WHITE);c.fill();c.restore()
+
+
+def _band(c,f,kit):
+    c.move_to(-.99,-.52)
+    c.curve_to(-.37,-.65,.37,-.65,.99,-.52)
+    c.line_to(.99,-.31)
+    c.curve_to(.38,-.4,-.38,-.4,-.99,-.31)
+    c.close_path();I.fill_line(c,kit,.028,INK)
+    _stroke(c,[(-.88,-.49),(0,-.55),(.88,-.49)],I.mix(kit,WHITE,.36),.024)
+    _bolt(c,.72*f,-.48,.11)
+
+
+def _boot(c,shin,t,kit,trim):
+    c.save();c.rotate(math.atan2(shin[0],-shin[1]))
+    h=math.hypot(*shin)*.51
+    I.rrect(c,-t*.56,-h,t*1.12,h+.004,.009)
+    I.fill_line(c,I.dark(kit,.25),.003)
+    _stroke(c,[(-t*.51,-h+.009),(t*.51,-h+.009)],trim,.009)
+    for j in range(3):
+        y=-h*(.25+.2*j)
+        _stroke(c,[(-t*.23,y),(t*.23,y)],WHITE,.005)
+    c.restore()
+
+
+def _shorts(c,a,knee,t,side,co,kit,trim):
+    c.save();c.translate(*a);c.rotate(math.atan2(a[0]-knee[0],knee[1]-a[1]))
+    h=math.dist(a,knee)*.65
+    w=t*.64+.013
+    I.rrect(c,-w,-.014,2*w,h+.014,.013)
+    I.fill_line(c,kit,.004,INK)
+    x=side*co*w*.77
+    _stroke(c,[(x,0),(x,h-.009)],trim,.008)
+    _stroke(c,[(-w+.006,h-.01),(w-.006,h-.01)],trim,.006)
+    c.restore()
+
+
+def _fight_hand(c,el,wr,arm,kit,boxing,palm):
+    c.save();c.translate(*wr);c.rotate(math.atan2(wr[1]-el[1],wr[0]-el[0]))
+    r=(.052+.13*arm) if boxing else .023+.23*arm
+    c.scale(r,r)
+    I.rrect(c,-1.66,-.64,1.44,1.28,.14)
+    I.fill_line(c,WHITE,.065,INK)
+    for x in (-1.44,-1.19,-.94):
+        _stroke(c,[(x,-.56),(x+.17,.56)],C(\"b9cbe1\"),.055)
+    if palm and not boxing: c.scale(1.21,.5)
+    I.glossy_ball(c,0,0,1,kit)
+    if not boxing:
+        for j in (-1,0,1):
+            I.glossy_ball(c,.84-.1*abs(j),j*.42,.24,INK)
+    I.glossy_ball(c,-.35,.65,.42,I.dark(kit,.25))
+    _bolt(c,-.09,-.08,.44)
+    c.restore()
+PY
+grep -n 'fight\\|_boot' lo_cast.py|tail -16; grep -n 'class Ch' ../ifn/ifnlib.py; ls out/lo_qa|tail" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+780:        if fight:
+787:        if fight:
+788:            _boot(c,shin,thick,kit,trim)
+795:        if fight:
+804:    if name=="BEN" and stage==0 and not fight:
+849:        if fight and name=="BEN" and stage<4:
+853:            if fight: cloth.top=ch.head
+863:            _fight_hand(c,el,wr,arm,kit,p["gloves"],lab in p.get("palms",()))
+883:    if fight and name=="BEN":
+894:    if name not in ("KRUSHER","MOM") and not fight:
+914:    if fight and name=="BEN":
+947:        p.setdefault("robe",p.get("outfit","robe" if line=="c07_n1" else "fight")=="robe")
+948:        p["outfit"]="robe" if p["robe"] else "fight"
+950:        p.setdefault("outfit","fight" if boxing or (ring and who=="BEN") else "hoodie")
+1146:def _boot(c,shin,t,kit,trim):
+1170:def _fight_hand(c,el,wr,arm,kit,boxing,palm):
+74:class Ch:
+walk_KRUSHER.png
+walk_LILY.png
+walk_MAYA.png
+walk_MOM.png
+walk_OMAR.png
+walk_PIM.png
+walk_REF.png
+walk_ROSIE.png
+walk_STICKS.png
+walk_TANK.png
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -n 'fight' lo_cast.py|head; sed -n '74,90p' ../ifn/ifnlib.py; sed -n '506,526p' lo_cast.py; grep -A4 'def stance' lo_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+627:            if stage==5 or (stage==4 and p.get("outfit")=="fight"):
+693:    elif name=="BEN" and p.get("outfit")=="fight":
+746:    fight=p.get("outfit")=="fight" and name in ("BEN","KRUSHER","KIP")
+747:    boxer=fight and name in ("BEN","KIP")
+780:        if fight:
+787:        if fight:
+795:        if fight:
+804:    if name=="BEN" and stage==0 and not fight:
+849:        if fight and name=="BEN" and stage<4:
+853:            if fight: cloth.top=ch.head
+class Ch:
+    def __init__(s, name, top, pants="2b2b41", shoes="ece9ea", hair=None, hair_col="5a3a24", head="1b1820", kind="kid",
+                 laces=None, extra=None):
+        s.name, s.top, s.pants, s.shoes = name, C(top), C(pants), C(shoes)
+        s.hair, s.hair_col, s.head, s.kind = hair, C(hair_col), C(head), kind
+        s.laces = C(laces) if laces else None
+        s.extra = extra or {}
+
+
+def _hair(c, ch, hx, hy, R, f, front):
+    """hair/hat shapes sit ON the ball (bun, buns, curly, beanie, cap, braids); front=False draws the parts behind the head"""
+    k = ch.hair; col = ch.hair_col; lw = R * .03
+    if not k: return
+    if k == "beanie" and front:
+        c.new_path(); c.arc(hx, hy - .05 * R, R * 1.0, math.pi * 1.05, math.pi * 1.95); c.close_path(); fill_line(c, col, lw)
+        rrect(c, hx - R * .98, hy - .32 * R, R * 1.96, R * .22, R * .1); fill_line(c, dark(col, .1), lw)
+    if k == "cap" and front:
+        c.curve_to(.39*L,.74*radius,.1*L,1.65*radius,-.015,0)
+    for side in (() if stage>=4 else (-1,1)):
+        if side<0: c.curve_to(-.01,-radius*1.36,L*.78,-radius*1.18,L,-radius*.42)
+        else: c.curve_to(L*.78,radius*1.18,-.01,radius*1.36,-.015,0)
+        if side<0: c.line_to(L,radius*.42)
+    c.close_path();c.set_source(g);c.fill_preserve();c.set_source_rgb(*I.dark(skin,.55));c.set_line_width(.003);c.stroke()
+    c.save();c.translate(.36*L,-.46*radius);c.rotate(.38)
+    c.scale(.23*min(radius,L+.001),.13*radius)
+    shine=cairo.RadialGradient(0,0,0,0,0,1)
+    shine.add_color_stop_rgba(0,1,1,1,.68);shine.add_color_stop_rgba(1,1,1,1,0)
+    I.ell(c,0,0,1,1);c.set_source(shine);c.fill()
+    I.ell(c,0,0,.36,.35);c.set_source_rgba(1,1,1,.82);c.fill()
+    c.restore()
+    if stage>=3:
+        c.restore()
+        return
+    for dx,col in [(-.013,I.dark(ch.top,.32)),(-.004,ch.top)]:
+        _stroke(c,[(dx,-width*.45),(dx,width*.45)],col,.015)
+    c.restore()
+
+
+def stance(d,a,b,**kw):
+    n,f=labs(d)
+    return dict(motion_yaw=d*1.16,reach={n:mx(d,a),f:mx(d,b)},**kw)
+
+def talk(t,x,y,h,d=1,who="BEN",emo="smile",energy=.5):
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; python3 - <<'PY'
+import lo_cast as L,cairo
+for lineup in (0,1):
+ s=cairo.ImageSurface(0,1100 if lineup else 1572,500 if lineup else 1020);c=cairo.Context(s);c.set_source_rgb(.87,.9,.95);c.paint()
+ def actor(n,x,y,h,f,i,line):
+  L.set_ben_line(line)
+  L.draw(c,n,x,y,dict(face=f,emo=\"focused\"),scale=h/L.height(n),stage=i)
+ if lineup:
+  for n,x,h,f,i in [('BEN',145,291,.69,5),('KRUSHER',411,423,-.68,0),('BEN',730,362,.72,1),('KIP',970,300,-.73,0)]:
+   actor(n,x,467,h,f,i,'c01_n1' if x<600 else 'c03_n7')
+ else:
+  for j in range(3):
+   for i in range(6): actor('BEN',131+262*i,319+340*j,283,[0,1,.55][j],i,'c03_n7' if j==2 else 'c07_n6')
+ s.write_to_png('out/lo_qa/'+('ring_lineup' if lineup else 'ben_fight_outfit')+'.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 205ms:
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '631,640p;87,104p' lo_cast.py; grep -n 'return\\|def ' lo_moves.py|tail -15; grep -n 'c07_n13\\|knees\\|laugh' shots_c07.py|tail -5; grep -B3 'Contact: car' ../../research/owner_errors/REGISTRY.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+def _elbow_fix(sh, el, wr, f, keep_hand, sd):
+    """ifnlib.ELBOW_FIX in body units (upper arm = .16 H) so the thresholds fit any size."""
+    L = math.hypot(el[0] - sh[0], el[1] - sh[1])
+    if L < 1e-6:
+        return el, wr
+    k = .16 / L
+    to = lambda p: ((p[0] - sh[0]) * k, (p[1] - sh[1]) * k)
+    back = lambda p: (sh[0] + p[0] / k, sh[1] + p[1] / k)
+    e2, w2 = _limit_elbow((0., 0.), to(el), to(wr), f, keep_hand, sd)
+    return back(e2), back(w2)
+
+
+# ------------------------------------------------------------------ cast
+PPM = 365 / 1.45                       # px per metre (same world scale as every film)
+M = lambda m: round(m * PPM)
+
+CAST = {                               # hair: None, "curly", "cap", "bun", "buns", "long", "beanie"
+        for j in range(2):
+            y=H*(.73+j*.096)
+            _stroke(c,[(v-side*mid+.024,y-.04),(v*.58-side*mid*.58,y)],I.dark(blue,.32),.006)
+        c.restore()
+    _stroke(c,[(mid,H*.19),(mid,H*(.9 if stage==5 else .47))],ink,.005)
+    _stroke(c,[(-v,H-.022),(v,H-.022)],ink,.005)
+    c.restore()
+
+
+def _garment(c,ch,p,b,f,w,v,top,bot):
+298:    return move([ch(who,X,y,p,h/CA.height(who))],under=[shadow])
+300:def lockers(t,x,y,h,d=1,who="BEN",other="TANK"):
+307:    def wall(c):
+329:    return move(cast,under=[wall],air=(who,) if 0<hit<1 else ())
+331:def lift(t,x,y,h,d=1,who="BEN",bus=False):
+338:    def vehicle(c):
+386:    return move([ch(who,x,y,p,h/CA.height(who))],under=[vehicle],grip={"under":(x+d*.29*h,Y+radius*h)})
+388:def cane_trip(t,x,y,h,d=1,who="PIM",other="BEN"):
+397:    return m
+416:def heavy_walk(t,x,y,h,d=1,who="KRUSHER",fx=True):
+426:    return m
+429:def _power(t,x,y,h,d=1,who="KRUSHER",*,kind,fx=False):
+452:    return m
+461:def dash(t,x,y,h,d=1,who="STICKS",fx=True):
+471:    return m
+88:    if a in ("win","first","knees","laugh"):
+90:        if a=="knees":
+92:        if a=="laugh":
+93:            p.update(emo="laugh",mouth=.65+.31*sin(k.u*15),lean=-.12,bob=3*sin(k.u*15))
+238:for fn,names in [(news,"news live"),(entrance,"crack roar carry grip"),(ring,"ready plan power drop call jump offer hands refuse win first reset knees laugh"),
+3. Draw order and overlap: nothing in front that should be behind; no person or car through furniture, cars or walls;
+   no door through a window; screen effects inside their screen; people inside vehicles clipped to the window;
+   rope/lines drawn on their object (OE-009 13 33 54 64 69 70 72).
+4. Contact: car doors on hinges, handles on mugs, stands under things, table legs under the top, one quilt per bed,
+
+codex
+The first full-size sheets showed three issues. The muscular tops still had hoodie strings, the largest boots extended below the soles, and Ben’s gloves overlapped in profile. I’ll fix those and check hand spacing across the move library.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '450,462p' lo_moves.py; sed -n '52,72p' shots_c07.py; grep -A4 'VISUAL checklist' ../../research/owner_errors/REGISTRY.md|tail -5; grep -n 'c03_n7' lines.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    if fx and kind=="flex":
+        m["under"].append(lambda c: FX.flex_wave(c,x,y-.57*h,h,t-.45))
+    return m
+
+
+knuckle_crack=partial(_power,who="KRUSHER",kind="crack")
+roar=partial(_power,who="KRUSHER",kind="roar")
+stomp=partial(_power,who="TANK",kind="stomp")
+flex=partial(_power,who="KAP",kind="flex")
+
+
+def dash(t,x,y,h,d=1,who="STICKS",fx=True):
+    import lo_fx as FX
+def news(k):
+    act(k,"ANCHOR_M",1000,1040,talk(k,1,face_yaw=.1),.89)
+    K.cover_with_set(k.c,"news_desk",600,890,1270,1100)
+    F.tv_promo(k.c,1480,220,760,430,k.lu)
+
+def entrance(k):
+    flashes(k,20)
+    if k.a in ("cx_crack","cx_roar"):
+        m=K.mv("knuckle_crack" if k.a=="cx_crack" else "roar",k.u,1200,1145,H("KRUSHER"),1,fx=True)
+    else:
+        m=K.mv("heavy_walk",cue(k,"walks",5.1),987,1145,H("KRUSHER"),1)
+        e=m["cast"][0]
+        e["pose"].update(F.car_pose())
+        F.krusher_car(k.c,e["x"]+.394*H("KRUSHER"),1145-1.045*H("KRUSHER"),PPM,
+                      swing=.047*sin(k.t*4),ground=1145,lights=1)
+    K.play_move(k,m,{"KRUSHER":dict(robe=True,aura=True)})
+
+def ring(k):
+    flashes(k)
+    a=k.a[3:]
+    if a=="power":
+## VISUAL checklist (prompt for the QA subagent; motionqa must already be clean)
+
+Read each sheet/strip at ≥ 960 px. Report `shot time — problem — OE id`. Look for:
+1. Realism: every vehicle, animal, baby, machine and big set piece looks like the real thing; props named in the
+   narration have full detail; hair reads as hair; brows symmetric (OE-001 2 7 12 19 20 50 59 62).
+79:("c03", "c03_n7", "N", "A boxing round against Kip, the smaller twin. He taps your nose. You fall like a tree. His giant brother catches you."),
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; python3 - <<'PY'
+p='lo_cast.py'
+s=open(p).read().replace('            _stroke(c,[(.022,.012),(.026,.073)],WHITE,.005)','''            if p.get(\"outfit\")"'!="fight":
+                _stroke(c,[(.022,.012),(.026,.073)],WHITE,.005)'"''').replace('            _stroke(c,[(0,0),I._between((0,0),shin,.46)],kit,thick*1.12)\\n','')
+s=s.replace('    def sleeve(lab,front):','    def solve(lab,front):').replace('        arms[lab]=','''        return sh,el,wr
+    behind=[order[0]] if abs(f)>.12 else []
+    if p.get(\"arms_back\"): behind=list(order)
+    joints={lab:solve(lab,lab not in behind) for lab in order}
+    if boxer:
+        radius=_glove_radius(arm,p[\"gloves\"])
+        # Work in torso coordinates so the guard follows leans and falls.
+        for lab in order:
+            sh,el,wr=joints[lab]
+            if abs(wr[0]-root)<v+.7*radius and wr[1]>hip-.055-radius:
+                wr=(wr[0],hip-.055-radius)
+                el=I._natural_elbow(sh,wr,1,f,1 if lab==\"r\" else -1)
+                joints[lab]=(sh,el,wr)
+        far=order[0]
+        sh,el,wr=joints[far]
+        other=joints[near][2]
+        gap=math.dist(wr,other)
+        clearance=radius*(2.12 if p[\"gloves\"] else 2.34)
+        if gap<clearance:
+            # Keep the lead hand on its authored contact.
+            dx,dy=(wr[0]-other[0],wr[1]-other[1])
+            if gap<.001: dx,dy,gap=(1 if far==\"r\" else -1),0,1
+            wr=(other[0]+dx*clearance/gap,other[1]+dy*clearance/gap)
+            if abs(wr[0]-root)<v+.7*radius and wr[1]>hip-.055-radius:
+                wr=(other[0]+math.copysign(clearance,dx),other[1])
+            el=I._natural_elbow(sh,wr,1,f,1 if far==\"r\" else -1)
+            joints[far]=(sh,el,wr)
+    def sleeve(lab,front):
+        s=1 if lab==\"r\" else -1
+        sh,el,wr=joints[lab]
+        arms[lab]=''').replace('    behind=[order[0]] if abs(f)>.12 else []\\n    if p.get(\"arms_back\"): behind=list(order)\\n    for lab in behind:', '    for lab in behind:')
+s=s.replace('def _fight_hand(','''def _glove_radius(arm,boxing):
+    return (.052+.13*arm) if boxing else .023+.23*arm
+
+
+def _fight_hand(''').replace('    r=(.052+.13*arm) if boxing else .023+.23*arm','    r=_glove_radius(arm,boxing)')
+open(p,'w').write(s)
+PY
+sed -i '/"'^## Facts '"\\/ design choices/a - Ben wears the blue fight kit in c01 and c07_n1 through c07_n13 (including the scoreboard catch and reset), full blue gloves against purple Kip in c03_n7, and his hoodie in c08 and elsewhere. Krusher wears his robe only for c07_n1, then black and gold trunks. Override with outfit=\"fight\" or \"hoodie\", gloves=True/False, or robe=True/False for Krusher.' NOTES.md
+python3 - <<'PY'
+import lo_cast as L,cairo
+for lineup in (0,1):
+ s=cairo.ImageSurface(0,1100 if lineup else 1572,500 if lineup else 1020);c=cairo.Context(s);c.set_source_rgb(.87,.9,.95);c.paint()
+ def actor(n,x,y,h,f,i,line):
+  L.set_ben_line(line)
+  L.draw(c,n,x,y,dict(face=f,emo=\"focused\"),scale=h/L.height(n),stage=i)
+ if lineup:
+  for n,x,h,f,i in [('BEN',145,291,.69,5),('KRUSHER',411,423,-.68,0),('BEN',730,362,.72,1),('KIP',970,300,-.73,0)]:
+   actor(n,x,467,h,f,i,'c01_n1' if x<600 else 'c03_n7')
+ else:
+  for j in range(3):
+   for i in range(6): actor('BEN',131+262*i,319+340*j,283,[0,1,.55][j],i,'c03_n7' if j==2 else 'c07_n6')
+ s.write_to_png('out/lo_qa/'+('ring_lineup' if lineup else 'ben_fight_outfit')+'.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 221ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; OPENBLAS_NUM_THREADS=1 python3 longform25/ifn/motionqa_run.py longform25/loser 2>&1 | tail -12' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+  File "/home/rasul/Desktop/Animations/longform25/ifn/motionqa_run.py", line 72, in main
+    _setup(film, a.core)
+    ~~~~~~^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/ifn/motionqa_run.py", line 28, in _setup
+    core = importlib.import_module(core_name)
+  File "/usr/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1335, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'hdcore'
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; OPENBLAS_NUM_THREADS=1 longform25/pipeline/fk longform25/loser qa 2>&1 |tail -12' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '105,110p;183,189p;388,398p' lo_moves.py; grep -n 'copy\\|behind=' lo_cast.py; cat motionqa_cfg.py|head -12; grep -n 'hand\\|glove' shots_c07.py|tail -9" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def run(t,x,y,h,d=1,who="BEN",speed=1.,emo="focused",sprint=False):
+    # Linear support phase, then heel recovery, knee drive and flight.
+    stride, duty, period = (1.27,.235,.46) if sprint else (1.04,.29,.56)
+    b=CA.BODY[who]
+    stride*=b["leg_len_ratio"]/.36
+    period*=1+.14*b["belly"]
+def phone(t,x,y,h,d=1,who="BEN",action="call"):
+    k=ease(seg(t,.48,1.1)) if action=="call" else 0
+    p=stance(d,lerp((.23,-.555),(.055,-.718),k),(.19,-.445),hold="phone" if k>.6 else "phone_out",
+             face_yaw=d*.59,prop_center=(-( .018+.052*k)*d,-.036),mouth=k*(.4+.34*math.sin(18*t)),look=(d*.6,1-k))
+    return _still(who,x,y,h,p)
+
+def hug(t,x,y,h,d=1,who="BEN",other="ROSIE"):
+def cane_trip(t,x,y,h,d=1,who="PIM",other="BEN"):
+    scale=h/CA.height(who)
+    H=scale*CA.height(other)
+    k=ease(seg(t,.1,.46))
+    X=x+d*.595*h
+    p=stance(d,(.24,-.372),(.16,-.45),emo="smile",
+             cane_end=(x+d*h*(.24+.382*k),y-h*(.012+.083*k)))
+    m=fall(t-.37,X,y,H,-d,other)
+    m["cast"].append(ch(who,x,y,p,scale))
+    return m
+
+2:import copy
+19:# ------------------------------------------------------------------ elbow limits (copy of ninjavalley ben_body v2)
+82:        ang = math.copysign(FLEX_MAX, ang)
+139:BODY = {k:BUILD[v].copy() for k,v in dict(BEN="average", ROSIE="teen_girl", OMAR="stocky_short",
+169:    BODY[f"EXTRA{i}"]=BUILD[key].copy()
+782:            leg_ch=copy.copy(ch)
+845:    behind=[order[0]] if abs(f)>.12 else []
+846:    if p.get("arms_back"): behind=list(order)
+868:                wr=(other[0]+math.copysign(clearance,dx),other[1])
+876:        cloth=copy.copy(ch)
+989:        p["reach"]={near:(math.copysign(.22,p["motion_yaw"]),-.435)}
+"""Motion QA config (read only by motionqa_run via `fk <film> qa`). Keys: cartoon-longform SKILL "Motion QA (auto)".
+Wired to lo_cast by loC1 (2026-12-20): LEADS, per-build HEIGHTS (metres → px), ELBOW_BACKWARD as in ninjavalley v2+.
+Shot modules add their airborne actions (AIR) and waivers (WAIVE, each with a reason) — collected by shots.py."""
+import cast as _C
+
+LEADS = set(_C.LEADS)
+HERO_COL = tuple(_C.CAST["BEN"].top)          # nobody else wears the hero's blue
+HEIGHTS = dict(_C.HEIGHT)                     # per-build heights (Krusher 2.10 m, Pim 1.42 m, Lily 1.18 m …)
+PROPS = {}
+AIR_ACTIONS = set()   # filled by the shot modules (falls, jumps, carried people) — see shots.AIR
+WAIVE = {}            # {"CHECK": {action or shot id}} — comment why
+ELBOW_BACKWARD = True # owner 2026-12-18 (ninjavalley): impossible elbows on any character, any frame
+38: ("c07_n10",[b("sister",1560,833,4.1,S),b("friend",1820,789,4.45,S),b("hands",1110,555,8.8,C)],[("at your best",.33),("at your own",.66)]),
+86:    if a=="hands":
+151:    F.fingertip_bubble(k.c,*r["hands"]["r"],.035*r["h"],34,k.t,k.u+.55,1)
+166:    hand=lerp(floor-1.075*H("BEN")+shake,996,j)
+168:           reach={s:reach(1200,floor,H("BEN"),(1200+d*87,hand)) for s,d in zip("lr",(-1,1))})
+193:    p.update(motion_yaw=.11,reach={"l":reach(x,1150,h,r["hands"]["r"]),
+232:    hx,hy=r["hands"]["r"]
+238:for fn,names in [(news,"news live"),(entrance,"crack roar carry grip"),(ring,"ready plan power drop call jump offer hands refuse win first reset knees laugh"),
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; head -15 out/motionqa.txt; sed -n '228,236p' shots_c07.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+motion QA loser: 190 shots, 1523 frames (stride 12), 56 hits {'SEAT_MISSING': 21, 'HEAD_EDGE': 7, 'ELBOW_BACKWARD': 2, 'HANDS_LOW': 1, 'SLIDE_NO_STEPS': 1, 'EDGE_CUT': 2, 'CUT_JUMP': 1, 'SEAT_TORSO': 20, 'BUBBLE_FLIP': 1}, 407 s
+RENDER ERRORS: 7 frames, first: c05_o1_01 f8922 ValueError('too many values to unpack (expected 2, got 5)')
+S1 c05_n3_02    f9067-9103 SEAT_MISSING   ROSIE              x4   nearest seat top 0.19·Hs off
+S1 c05_n3_02    f9067-9103 SEAT_MISSING   EXTRA7             x4   nearest seat top 0.21·Hs off
+S1 c05_n3_02    f9067-9103 SEAT_MISSING   EXTRA8             x4   nearest seat top 0.21·Hs off
+S1 c07_n10_03   f15084-15120 HEAD_EDGE      BEN                x4   head 74% of R past the frame edge
+S1 c07_n11_01   f15195-15219 HEAD_EDGE      KRUSHER            x3   head 31% of R past the frame edge
+S1 c07_n11_03   f15357-15357 ELBOW_BACKWARD KRUSHER            x1   arm 0: elbow points inward (front view)
+S1 c07_n11_04   f15373-15421 ELBOW_BACKWARD KRUSHER            x5   arm 0: elbow points inward (front view)
+S1 c07_n3_03    f13487-13523 HEAD_EDGE      KRUSHER            x4   head 98% of R past the frame edge
+S1 c07_n5_01    f13690-13690 HEAD_EDGE      ROSIE              x1   head 96% of R past the frame edge
+S1 c07_n6_02    f13969-13981 HEAD_EDGE      BEN                x2   head 95% of R past the frame edge
+S1 c07_n7_02    f14189-14213 HEAD_EDGE      BEN                x3   head 99% of R past the frame edge
+S1 c07_n8_02    f14385-14397 HEAD_EDGE      OMAR               x2   head 63% of R past the frame edge
+S1 c07_n9_03    f14767-14767 SEAT_MISSING   EXTRA2             x1   nearest seat top 0.12·Hs off
+    tip=(1255-.174*KH,660-.59*KH)
+    j= ease(seg(k.lu,.32,1.22))*(1-ease(seg(t,0,.58)))
+    end=lerp((1135,552),(tip[0]-16,tip[1]),j)
+    r=act(k,"BEN",1100,660,idle(k,1,"smile",reach={"r":reach(1100,660,BH,end)}),BS)
+    hx,hy=r["hands"]["r"]
+    K.line(k.c,[(hx,hy),(hx+16,hy)],"14141f",8)
+    K.line(k.c,[(hx+5,hy-2),(hx+14,hy-2)],"474550",1.5)
+    F.sparkle(k.c,*tip,9,max(0,1-abs(cue(k,"softly",3))/.38))
+
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep 'HANDS_LOW' out/motionqa.txt|tail -1; grep -n -B6 'HANDS_LOW' ../ifn/motionqa.py|tail -12; sed -n '82,97p' shots_c07.py; grep 'def ' lo_moves.py|grep -E 'run|walk|combat|phone'; git status --short .|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+S2 c05_n7_01    f9941-9941 HANDS_LOW      OMAR               x1   OMAR both hands together low in front (groin height) — raise to chest
+637-                        H.add(sid, "EYELINE", who, f, abs(fs),
+638-                              f"speaker faces {'right' if fs > 0 else 'left'}, all listeners are on the other side")
+639:            # HANDS_LOW via autoqa.check
+--
+643-                            sit=ch["sit"], root_y=ch["root_y"], elbow=None,
+644-                            hands_rel=[((q[0] - ch["floor"][0]) / ch["Hs"], (q[1] - ch["floor"][1]) / ch["Hs"])
+645-                                       for q in ch["hands"].values()])
+646-                       for ch in chars if _on_screen(ch)]
+647-                for code, detail in Q.check(dict(label=sid, wide=True, chars=qch, bubbles=[], allow=set(),
+648-                                                 size=(FW, FH))):
+649:                    if code == "HANDS_LOW":
+650:                        H.add(sid, "HANDS_LOW", detail.split()[0], f, 1., detail)
+    if a=="drop":
+        p.update(root_y=.1*ease(seg(k.p,0,.8)),lean=-.14*k.p,emo="sad")
+    if a in ("call","refuse"):
+        p=talk(k,-1 if a=="call" else 1,"shock" if a=="call" else "focused",look=(-.5,-.6) if a=="call" else (.6,-.4))
+    if a=="hands":
+        p.update(motion_yaw=0,face_yaw=0,look=(0,.85),reach={s:(d*.185,-.57+.035*sin(k.t*4+d)) for s,d in zip("lr",(-1,1))})
+    if a in ("win","first","knees","laugh"):
+        p.update(emo="shock" if a in ("win","first") else "smile",motion_yaw=.08,face_yaw=.12,look=(0,.6))
+        if a=="knees":
+            p.update(root_y=.05+.045*sin(k.u*16),lean=.065*sin(k.u*16))
+        if a=="laugh":
+            p.update(emo="laugh",mouth=.65+.31*sin(k.u*15),lean=-.12,bob=3*sin(k.u*15))
+    if a=="jump":
+        t=cue(k,"jump",.22)
+        j=seg(t,.1,1.55)
+        F.floor_crack(k.c,1100,660,150,seg(t,.08,.24))
+def run(t,x,y,h,d=1,who="BEN",speed=1.,emo="focused",sprint=False):
+def walk(t,x,y,h,d=1,who="BEN",speed=1.,emo="neutral"):
+def phone(t,x,y,h,d=1,who="BEN",action="call"):
+def combat(t,x,y,h,d=1,who="BEN",kind="punch"):
+def heavy_walk(t,x,y,h,d=1,who="KRUSHER",fx=True):
+ M NOTES.md
+ M lo_cast.py
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -B7 'HANDS_LOW' ../ifn/autoqa.py|tail -9; sed -n '383,406p' lo_cast.py; grep -n 'def play_move' -A16 lo_kit.py; grep -n 'c07\\|c03_n7' NOTES.md|tail -4" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+--
+            nx, ny = min(max(hx, x0), x1), min(max(hy, y0), y1)
+            if math.hypot(hx - nx, hy - ny) < .8 * R and 0 < hx < W:
+                out.append(("BUBBLE_FACE", f"'{bb['text'][:24]}' covers {ch['name']}"))
+    for ch in chars:                                   # owner 2026-12-10: hands together low in front read as obscene
+        hr = ch.get("hands_rel") or []
+        if (len(hr) == 2 and not ch["sit"] and abs(ch["root_y"]) < .05 and abs(hr[0][0] - hr[1][0]) < .13
+                and all(-.47 < hy_ < -.22 and abs(hx_) < .16 for hx_, hy_ in hr)):
+            out.append(("HANDS_LOW", f"{ch['name']} both hands together low in front (groin height) — raise to chest"))
+
+def back_view(c, ch, p):
+    """Seen from behind (ifnlib has no back view): head ball over the face, hair from behind, no drawstrings/pocket,
+    hood lying on the back."""
+    cx, top, by, bot, hw = _torso_units(p)
+    c.new_path(); c.rectangle(cx - hw * .80, top + .02, hw * 1.60, bot - top - .28)
+    c.set_source_rgb(*ch.top); c.fill()
+    I.glossy_ball(c, 0, 0, 1.0, ch.head)
+    col = ch.hair_col; k = ch.hair
+    if k == "long":
+        c.new_path(); c.arc(0, 0, 1.03, math.pi * .92, math.pi * 2.08)
+        c.line_to(1.0, 1.25); c.curve_to(.6, 1.45, -.6, 1.45, -1.0, 1.25); c.close_path()
+        I.fill_line(c, col, .03, I.dark(col, .4))
+    elif k in ("bun", "buns"):
+        c.new_path(); c.arc(0, 0, 1.0, math.pi * 1.0, math.pi * 2.0); c.curve_to(.8, .35, -.8, .35, -1.0, 0)
+        c.close_path(); I.fill_line(c, col, .03, I.dark(col, .4))
+        for px, py, r in ([(0, -.55, .36)] if k == "bun" else [(-.62, -.86, .28), (.62, -.86, .28)]):
+            c.new_path(); c.arc(px, py, r, 0, math.tau); I.fill_line(c, col, .03, I.dark(col, .4))
+    elif k == "curly":
+        c.new_path(); c.arc(0, 0, 1.0, math.pi * 1.0, math.pi * 2.0); c.curve_to(.8, .2, -.8, .2, -1.0, 0)
+        c.close_path(); I.fill_line(c, col, .03, I.dark(col, .4))
+        for i in range(11):
+            a = math.pi * (1.0 + i / 10)
+            I.ell(c, math.cos(a) * .9, math.sin(a) * .9, .2, .2); I.fill_line(c, col, .02, I.dark(col, .4))
+213:def play_move(k, m, pose_add=None, drop_under=False, over=True):
+214-    m = dict(m)
+215-    if drop_under:
+216-        m["under"] = []
+217-    if not over:
+218-        m["over"] = []
+219-    cast = []
+220-    for e in m["cast"]:
+221-        e = dict(e)
+222-        p = dict(e["pose"])
+223-        p.setdefault("blink", E.blink_track(k.t, len(e["who"]) * 7))
+224-        mo = mouth_of(k, e["who"])
+225-        if mo is not None:
+226-            p["mouth"] = mo
+227-        if pose_add and e["who"] in pose_add:
+228-            p.update(pose_add[e["who"]])
+229-        e["pose"] = p
+175:## Build progress — CX (c07–c08)
+183:- 16:50 OWNER: Ben must not fight in the hoodie → fight outfit auto for c01/c07 ring/c03_n7 Kip boxing; Krusher robe off in ring → Codex cxlo9 (after cxlo8).
+185:- 16:35 Codex 5h limit hit (resets 18:51): cxlo8 nearly done, cxlo9 not started, cxlo7 partial (shots_c07/c08 exist). research/cx_resume_1853.sh resumes them in order; loD waits for .cx_resume_done. Helpers resume 19:00.
+188:- cxlo8 complete — Ben 3–5 muscular redesign in lo_cast.py, both ben_stages sheets checked, 26 moves × 6 stages plus sitting rendered. Transition QA 0/420 hits. Film stride 12 has 56 hits and 7 render errors (shots_c05.py:235 unpacks five values into two). Ben framing c07_n6_02/n7_02/n10_03 needs shot review. No shot edits or waivers.
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '406,416p' lo_cast.py; grep -n 'move\\|def ' lo_moves.py|tail -22; grep -n 'def _natural_elbow' -A16 ../ifn/ifnlib.py; grep -n 'def _still' -A8 lo_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+            I.ell(c, math.cos(a) * .9, math.sin(a) * .9, .2, .2); I.fill_line(c, col, .02, I.dark(col, .4))
+    elif k in ("cap", "beanie"):
+        c.new_path(); c.arc(0, -.1, .98, math.pi * 1.05, math.pi * 1.95); c.close_path(); I.fill_line(c, col, .03)
+    if ch.name not in ("DAD", "HOST", "ANCHOR_M", "ANCHOR_F", "KYLE", "TEACHER", "PILOT", "GIRL"):
+        I.ell(c, cx, 1.10, .78, .30); I.fill_line(c, I.dark(ch.top, .10), .03, I.dark(ch.top, .40))
+        I.ell(c, cx, 1.04, .52, .14); c.set_source_rgba(*I.dark(ch.top, .35), .6); c.fill()
+
+
+HOODS={"BEN","ROSIE","MAYA","OMAR","LILY"}
+BOX={"KIP","KAP"}
+GOLD=C("ffbf39")
+189:def hug(t,x,y,h,d=1,who="BEN",other="ROSIE"):
+194:    def embrace(sign,H,target):
+199:    return move([ch(other,x+d*gap,y,embrace(-d,ho,h),scale),ch(who,x,y,embrace(d,h,ho),scale)])
+201:def combat(t,x,y,h,d=1,who="BEN",kind="punch"):
+228:def panel(c,x,y,w,h,col,r=.008):
+231:def wrestle(t,x,y,h,d=1,who="BEN",other="LILY",win=False):
+261:    def furniture(c):
+268:    def table(c,rigs):
+274:    return move(cast,under=[furniture],over=[table],grip={"clasp":grip})
+276:def fall(t,x,y,h,d=1,who="BEN",reverse=False):
+295:    def shadow(c):
+298:    return move([ch(who,X,y,p,h/CA.height(who))],under=[shadow])
+300:def lockers(t,x,y,h,d=1,who="BEN",other="TANK"):
+307:    def wall(c):
+329:    return move(cast,under=[wall],air=(who,) if 0<hit<1 else ())
+331:def lift(t,x,y,h,d=1,who="BEN",bus=False):
+338:    def vehicle(c):
+386:    return move([ch(who,x,y,p,h/CA.height(who))],under=[vehicle],grip={"under":(x+d*.29*h,Y+radius*h)})
+388:def cane_trip(t,x,y,h,d=1,who="PIM",other="BEN"):
+416:def heavy_walk(t,x,y,h,d=1,who="KRUSHER",fx=True):
+429:def _power(t,x,y,h,d=1,who="KRUSHER",*,kind,fx=False):
+461:def dash(t,x,y,h,d=1,who="STICKS",fx=True):
+693:def _natural_elbow(shoulder, hand, Hs, f, side):
+694-    """Elbow for a hand below head height (owner 2026-12-11 bug: 'wing' elbows poking forward/up).
+695-
+696-    Gravity first: the LOWEST elbow whose screen forearm fits (foreshortened toward the camera is fine,
+697-    .45..1.0 of its length), with a small preference for behind the body in turned views and outward
+698-    from the torso in front views. Continuous in the hand position, so elbows never pop side to side.
+699-    """
+700-    L = .157 * Hs
+701-    dist = math.hypot(hand[0] - shoulder[0], hand[1] - shoulder[1])
+702-    if dist >= 2 * L * .999:
+703-        return ((shoulder[0] + hand[0]) / 2, (shoulder[1] + hand[1]) / 2)
+704-    best, best_score = None, -1e18
+705-    for i in range(144):
+706-        a = math.tau * i / 144
+707-        e = (shoulder[0] + L * math.sin(a), shoulder[1] + L * math.cos(a))
+708-        d = math.hypot(hand[0] - e[0], hand[1] - e[1])
+709-        if not (.45 * L <= d <= L):
+140:def _still(who, x, y, h, p):
+141-    yaw=p.get("motion_yaw",0.)
+142-    spread=.277*CA.BODY[who]["hip_w"]*math.cos(yaw)+.042*abs(math.sin(yaw))
+143-    if who=="BEN" and CA._ben_stage.get()==5:
+144-        spread+=(.277*(.335-CA.BODY[who]["hip_w"])+.049)*math.cos(yaw)
+145-    feet=p.setdefault("ankles",{"l":(-spread,-SOLE),"r":(spread,-SOLE)})
+146-    planted={k:(x+dx*h,y+dy*h) for k,(dx,dy) in feet.items() if abs(dy+SOLE)<1e-7}
+147-    return move([ch(who,x,y,p,h/CA.height(who))],planted={who:planted})
+148-
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '398,416p;472,510p' lo_moves.py; sed -n '184,196p' lo_cast.py; head -3 out/motionqa.txt; grep '"'^2'"\\.' ../../research/owner_errors/REGISTRY.md|tail -1" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+from functools import partial
+punch=partial(combat,kind="punch")
+jab=partial(combat,kind="jab",who="KIP")
+hook=partial(combat,kind="hook",who="KAP")
+block=partial(combat,kind="block")
+sumo_push=partial(combat,kind="sumo_push",who="TANK")
+karate_kick=partial(combat,kind="karate_kick",who="STICKS")
+get_up=partial(fall,reverse=True)
+arm_wrestle_win=partial(wrestle,win=True)
+arm_wrestle_lose=wrestle
+lift_bus=partial(lift,bus=True)
+lift_car=lift
+MOVES={key:globals()[key] for key in (
+    "arm_wrestle_win arm_wrestle_lose fall get_up lockers lift_bus lift_car punch block sumo_push "
+    "karate_kick jab hook cane_trip walk run talk cry hug phone").split()}
+
+
+def heavy_walk(t,x,y,h,d=1,who="KRUSHER",fx=True):
+
+
+MOVES.update({key:globals()[key] for key in ("heavy_walk","knuckle_crack","roar","stomp","flex","dash")})
+    return clamp(p.get("face", 0.) if p.get("motion_yaw") is None else math.sin(p["motion_yaw"]), -1, 1)
+
+
+def _torso_units(p):
+    """(cx, top, belt_y, bottom, half width) of the ifnlib hoodie in head units (R = .15 Hs)."""
+    yaw = p.get("motion_yaw")
+    width = 1. if yaw is None else .62 + .38 * abs(math.cos(yaw))
+    k = 1 / .15
+    cx = -p.get("head_x", 0.) * k
+    return cx, .90, 2.88, 3.40, .112 * width * k
+
+
+def _cover_front(c, ch, p, col=None):
+motion QA loser: 190 shots, 1523 frames (stride 12), 56 hits {'SEAT_MISSING': 21, 'HEAD_EDGE': 7, 'ELBOW_BACKWARD': 2, 'HANDS_LOW': 1, 'SLIDE_NO_STEPS': 1, 'EDGE_CUT': 2, 'CUT_JUMP': 1, 'SEAT_TORSO': 20, 'BUBBLE_FLIP': 1}, 407 s
+RENDER ERRORS: 7 frames, first: c05_o1_01 f8922 ValueError('too many values to unpack (expected 2, got 5)')
+S1 c05_n3_02    f9067-9103 SEAT_MISSING   ROSIE              x4   nearest seat top 0.19·Hs off
+2. Backgrounds: no empty grey/green wall or floor; foreground, middle and background layers; big beats (water, crowds,
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; python3 - <<'PY'
+import lo_moves as m,lo_cast as L,cairo,math,collections
+c=cairo.Context(cairo.ImageSurface(0,200,200))
+hits=collections.Counter();count=0
+for gloves in (0,1):
+ L.set_ben_line('c03_n7' if gloves else 'c07_n6')
+ for i in range(6):
+  L._ben_stage.set(i)
+  for name,fn in m.MOVES.items():
+   for d in (-1,1):
+    for j in range(9):
+     t=.16*j
+     a=fn(t,100,170,125,d,**({} if name=='cane_trip' else dict(who='BEN')))
+     rigs={}
+     m.play(c,a,rigs,t)
+     rig=rigs['BEN']
+     e=next(e for e in a['cast'] if e['who']=='BEN')
+     h=rig['h']
+     l,r=[((x-e['x'])/h,(y-e['y'])/h) for x,y in rig['hands'].values()]
+     if math.dist(l,r)<2*L._glove_radius(L._power_build('BEN',L.BODY['BEN'],dict(stage=i))['arm_thick'],gloves):hits[name,'clip']+=1
+     if abs(l[0]-r[0])<.13 and all(-.47<y<-.22 and abs(x)<.16 for x,y in (l,r)) and abs(e['pose'].get('root_y',0))<.05 and not e['pose'].get('sit'):hits[name,'low']+=1
+     count+=1
+print(count,hits)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 15079ms:
+5616 Counter()
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ps -eo etime,comm,args|grep -E "motionqa|pipeline/fk" |cut -c1-135|head -7' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+      00:00 codex           codex-linux-sandbox --sandbox-policy-cwd /home/rasul/Desktop/Animations --command-cwd /home/rasul/Desktop/A
+      00:00 bash            /bin/bash -c ulimit -v 1500000; cd longform25/loser; ps -eo etime,comm,args|grep -E "motionqa|pipeline/fk" 
+      00:00 grep            grep -E motionqa|pipeline/fk
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; head -4 out/motionqa.txt; git diff --stat -- lo_cast.py NOTES.md' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+motion QA loser: 190 shots, 1523 frames (stride 12), 56 hits {'SEAT_MISSING': 21, 'HEAD_EDGE': 7, 'ELBOW_BACKWARD': 2, 'HANDS_LOW': 1, 'SLIDE_NO_STEPS': 1, 'EDGE_CUT': 2, 'CUT_JUMP': 1, 'SEAT_TORSO': 20, 'BUBBLE_FLIP': 1}, 407 s
+RENDER ERRORS: 7 frames, first: c05_o1_01 f8922 ValueError('too many values to unpack (expected 2, got 5)')
+S1 c05_n3_02    f9067-9103 SEAT_MISSING   ROSIE              x4   nearest seat top 0.19·Hs off
+S1 c05_n3_02    f9067-9103 SEAT_MISSING   EXTRA7             x4   nearest seat top 0.21·Hs off
+ longform25/loser/NOTES.md   |   2 +
+ longform25/loser/lo_cast.py | 172 ++++++++++++++++++++++++++++++++++++++++----
+ 2 files changed, 159 insertions(+), 15 deletions(-)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; git diff -- NOTES.md|head -23; sed -n '15,36p' ../ifn/motionqa_run.py; ls -lh out/motionqa*|tail -5; grep -n 'motion_yaw\\|reach' lo_moves.py |grep -E '"'^2[45]|''^3[78]'"'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+diff --git a/longform25/loser/NOTES.md b/longform25/loser/NOTES.md
+index 5ad0ad6..2dd0c6e 100644
+--- a/longform25/loser/NOTES.md
++++ b/longform25/loser/NOTES.md
+@@ -11,6 +11,7 @@ Film folder holds only: film.toml, lines.py, cast.py, sets.py, shots.py, audio_c
+     $FK $F render && $FK $F qa --changed && $FK $F audio && $FK $F assemble   # or: $FK $F all
+ 
+ ## Facts / design choices
++- Ben wears the blue fight kit in c01 and c07_n1 through c07_n13 (including the scoreboard catch and reset), full blue gloves against purple Kip in c03_n7, and his hoodie in c08 and elsewhere. Krusher wears his robe only for c07_n1, then black and gold trunks. Override with outfit="fight" or "hoodie", gloves=True/False, or robe=True/False for Krusher.
+ 
+ ## Bugs found
+ 
+@@ -184,3 +185,4 @@ cx: Please expose the cold-open punch and c02 picnic framing in CUTS/ACT. c07_n3
+ - 16:35 Codex 5h limit hit (resets 18:51): cxlo8 nearly done, cxlo9 not started, cxlo7 partial (shots_c07/c08 exist). research/cx_resume_1853.sh resumes them in order; loD waits for .cx_resume_done. Helpers resume 19:00.
+ - 17:20 lead: audio_cfg.py written (keyword-matched CUES so all builders' actions get sound, prefix-matched BEDs); sfx_library/loser = links to ninjavalley + 9 new CC0 categories (punch, boxbell, sneeze, eggcrack, metalcreak, thump=power-gain signature, bubble, splat, squelch). loD: add EXACT entries only where the keyword match is wrong.
+ - 17:30 lead: gemini_thumb_prompt.txt written (A ring punch no-move x10,000,000 · B split cake-loser vs bus · C glass bird 'TOO STRONG TO HUG').
++- cxlo8 complete — Ben 3–5 muscular redesign in lo_cast.py, both ben_stages sheets checked, 26 moves × 6 stages plus sitting rendered. Transition QA 0/420 hits. Film stride 12 has 56 hits and 7 render errors (shots_c05.py:235 unpacks five values into two). Ben framing c07_n6_02/n7_02/n10_03 needs shot review. No shot edits or waivers.
+from collections import Counter
+from multiprocessing import get_context
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+G = {}
+
+
+def _setup(film, core_name):
+    os.chdir(film)
+    for p in (str(film), str(HERE)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    core = importlib.import_module(core_name)
+    shots = core.registry().shots
+    core.render_frame(shots[0].start, shots[0], qa_preview=True)       # import the lazy shot modules
+    cfg = importlib.import_module("motionqa_cfg") if (film / "motionqa_cfg.py").exists() else None
+    import motionqa as M
+    M.install(cfg)
+    G.update(core=core, shots=shots, cfg=cfg, M=M)
+
+
+-rw-rw-r-- 1 rasul rasul  16K Dec 20 16:30 out/motionqa.json
+-rw-rw-r-- 1 rasul rasul 6.6K Dec 20 16:30 out/motionqa.txt
+253:        p["reach"][n]=wr_(X,Y,H,grip)
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; date; ps -eo etime,args |grep python|cut -c1-145|tail -10' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sun Dec 20 18:58:19 +04 2026
+      00:00 codex-linux-sandbox --sandbox-policy-cwd /home/rasul/Desktop/Animations --command-cwd /home/rasul/Desktop/Animations --permission-pro
+      00:00 /bin/bash -c ulimit -v 1500000; cd longform25/loser; date; ps -eo etime,args |grep python|cut -c1-145|tail -10
+      00:00 grep python
+
+codex
+All 26 moves rendered across six stages, both directions, and both glove types. The 5,616 sampled poses passed the glove-spacing and low-hand checks. Film-wide motion QA is still running, and I’ll compare its results with the previous report.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '31,86p' lo_cast.py; grep -n -B5 -A3 'elbow points inward' ../ifn/{motionqa,ifnlib}.py; cat ../pipeline/fk |head -15; grep 'KRUSHER' out/motionqa.txt|tail -7" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def _ik_ok(sh, el, wr, f):
+    sg = 1 if f >= 0 else -1
+    th = math.atan2((el[0] - sh[0]) * sg, el[1] - sh[1])
+    fl = _flex(sh, el, wr, f)
+    return not (-SH_FLEX < th < -SH_EXT) and -.03 <= fl <= FLEX_MAX + .01
+
+
+def _constrained_ik(sh, target, L1, L2, f):
+    sg = 1 if f >= 0 else -1
+
+    def solve(ths, fls):
+        best = None
+        for th in ths:
+            if -SH_FLEX < th < -SH_EXT:
+                continue
+            ex, ey = sh[0] + math.sin(th) * sg * L1, sh[1] + math.cos(th) * L1
+            for fl in fls:
+                if not (0 <= fl <= FLEX_MAX):
+                    continue
+                a = th + fl
+                wx, wy = ex + math.sin(a) * sg * L2, ey + math.cos(a) * L2
+                sc = (wx - target[0]) ** 2 + (wy - target[1]) ** 2 - 1e-4 * (ey - sh[1])
+                if best is None or sc < best[0]:
+                    best = (sc, th, fl, (ex, ey), (wx, wy))
+        return best
+    rd = math.radians
+    b = solve([rd(d) for d in range(-180, 181, 4)], [rd(d) for d in range(0, 151, 5)])
+    b = solve([b[1] + rd(d) for d in range(-4, 5)], [b[2] + rd(d) for d in range(-5, 6)]) or b
+    return b[3], b[4]
+
+
+def _limit_elbow(sh, el, wr, f, keep_hand, sd=0):
+    ux, uy = el[0] - sh[0], el[1] - sh[1]; vx, vy = wr[0] - el[0], wr[1] - el[1]
+    L1, L2 = math.hypot(ux, uy), math.hypot(vx, vy)
+    if abs(f) > .2:
+        if _ik_ok(sh, el, wr, f):
+            return el, wr
+        if _flex(sh, el, wr, f) < -.03:                             # mirror the elbow across sh→wr
+            dx, dy = wr[0] - sh[0], wr[1] - sh[1]; dd = dx * dx + dy * dy
+            if dd > 1e-12:
+                k = (ux * dx + uy * dy) / dd
+                e2 = (2 * (sh[0] + dx * k) - el[0], 2 * (sh[1] + dy * k) - el[1])
+                if _ik_ok(sh, e2, wr, f):
+                    return e2, wr
+        return _constrained_ik(sh, wr, L1, L2, f)
+    ang = math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+    if sd and wr[1] > sh[1] and (el[0] - sh[0]) * sd < -.03 and (el[0] - wr[0]) * sd < -.03:
+        dx, dy = wr[0] - sh[0], wr[1] - sh[1]; dd = dx * dx + dy * dy
+        k = (ux * dx + uy * dy) / dd
+        return (2 * (sh[0] + dx * k) - el[0], 2 * (sh[1] + dy * k) - el[1]), wr
+    if abs(ang) > FLEX_MAX:
+        ang = math.copysign(FLEX_MAX, ang)
+        a0 = math.atan2(uy, ux) + ang
+        return el, (el[0] + math.cos(a0) * L2, el[1] + math.sin(a0) * L2)
+    return el, wr
+
+../ifn/motionqa.py-433-        else:
+../ifn/motionqa.py-434-            if abs(ang) > fold:
+../ifn/motionqa.py-435-                out.append((i, abs(ang), f"folded {abs(ang):.0f}°"))
+../ifn/motionqa.py-436-            sd = 1 if sh[0] >= (arms[1 - i][0][0] if len(arms) == 2 else sh[0]) else -1
+../ifn/motionqa.py-437-            if wr[1] > sh[1] and (el[0] - sh[0]) * sd < -.05 * Hs and (el[0] - wr[0]) * sd < -.05 * Hs:
+../ifn/motionqa.py:438:                out.append((i, 0., "elbow points inward (front view)"))
+../ifn/motionqa.py-439-    return out
+../ifn/motionqa.py-440-
+../ifn/motionqa.py-441-
+#!/bin/bash
+# filmkit wrapper: longform25/pipeline/fk <film_dir> <command> [options]   (python3 -m filmkit with the right path)
+HERE="$(cd "$(dirname "$0")" && pwd)"
+PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m filmkit "$@"
+S1 c07_n11_01   f15195-15219 HEAD_EDGE      KRUSHER            x3   head 31% of R past the frame edge
+S1 c07_n11_03   f15357-15357 ELBOW_BACKWARD KRUSHER            x1   arm 0: elbow points inward (front view)
+S1 c07_n11_04   f15373-15421 ELBOW_BACKWARD KRUSHER            x5   arm 0: elbow points inward (front view)
+S1 c07_n3_03    f13487-13523 HEAD_EDGE      KRUSHER            x4   head 98% of R past the frame edge
+S2 c07_n11_03   f15321-15321 SLIDE_NO_STEPS KRUSHER            x1   root slides 8.8px/f for 24 f with no gait
+S2 c07_n1_04    f13154-13154 EDGE_CUT       KRUSHER            x1   80% of body box outside at shot end
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '411,431p' ../ifn/motionqa.py; sed -n '212,225p' shots_c07.py; sed -n '49,72p' ../ifn/motionqa_run.py; grep -n 'qa' ../pipeline/filmkit/__main__.py|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    if back:
+        return out
+    for i, (sh, el, wr, _front) in enumerate(arms):
+        ux, uy = el[0] - sh[0], el[1] - sh[1]; vx, vy = wr[0] - el[0], wr[1] - el[1]
+        lu, lv = math.hypot(ux, uy), math.hypot(vx, vy)
+        if lu < .03 * Hs or lv < .03 * Hs:                 # foreshortened toward the camera: no readable bend
+            continue
+        ang = math.degrees(math.atan2(ux * vy - uy * vx, ux * vx + uy * vy))
+        if abs(face) > .25:
+            flex = -math.copysign(1, face) * ang
+            if down is not None:                                  # torso frame: rotate so head→hip = +y
+                dl = math.hypot(*down) or 1.; cx_, sy_ = down[1] / dl, down[0] / dl
+                ux_, uy_ = ux * cx_ - uy * sy_, ux * sy_ + uy * cx_
+            else:
+                ux_, uy_ = ux, uy
+            th = math.degrees(math.atan2(ux_ * math.copysign(1, face), uy_))   # upper arm: 0 down, + forward
+            if flex < -tol:
+                out.append((i, -flex, f"bends backward {-flex:.0f}°"))
+            elif -155 < th < -80 and uy_ < 0:          # rig band is -165..-70 (ben_body SH_EXT/SH_FLEX)
+                out.append((i, -th, f"upper arm thrown back {-th:.0f}° (shoulder can't)"))
+            elif flex > fold:
+    j=K.eout(seg(t,-.12,1.27))
+    sit=ease(seg(t,1.28,1.85))
+    x=lerp(1255,1640,j)
+    floor=lerp(660,627,j)
+    scale=lerp(BS,.55,j)
+    h=H("KRUSHER")*scale
+    p=idle(k,-1,"shock",blink=1 if 2.2<t<2.35 or 2.66<t<2.8 else 0,
+           motion_yaw=-.12,ankles={"l":(-.05-.15*sit,-.0385),"r":(.05-.18*sit,-.0385)},lean=-.12*j*(1-sit),root_y=(K.CA.BODY["KRUSHER"]["leg_len_ratio"]-86/h)*sit,
+           seat_contact=float(sit>.96),reach={"l":(-.279,-.47+.13*sit),"r":(.279,-.47+.13*sit)},elbows={"l":(-.32,-.54+.14*sit),"r":(.32,-.54+.14*sit)})
+    if sit>.96: K._mq_seat(k.c,1604,1676,541)
+    if 0<j<1:
+        F.dust_burst(k.c,x-39,floor,142,t)
+        for i in range(4):
+            K.line(k.c,[(x-246,floor-140-i*22),(x-80,floor-140-i*22)],"ffdea1",3,1-j)
+        out.append(M.end())
+    return out
+
+
+def _fmt(h):
+    return (f"S{h['sev']} {h['shot']:<12} f{h['frames'][0]}-{h['frames'][1]} {h['check']:<14} {h['who']:<18} "
+            f"x{h['n']:<3} {h['detail']}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("film")
+    ap.add_argument("--core", default="hdcore")
+    ap.add_argument("--stride", type=int, default=2)
+    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--shots", nargs="*", help="shot-id prefixes (default: all)")
+    ap.add_argument("--out", default=None, help="output stem (default <film>/out/motionqa)")
+    ap.add_argument("--top", type=int, default=60, help="summary lines to print")
+    ap.add_argument("--dump", help="also pickle the raw records here (retune thresholds later with --load)")
+    ap.add_argument("--load", help="skip rendering: analyse records from a --dump pickle")
+    a = ap.parse_args()
+    film = Path(a.film).resolve()
+    t0 = time.time()
+    _setup(film, a.core)
+10:  qa      [--changed] [motionqa_run args: --shots P ... --stride N]   numeric motion QA → out/motionqa.txt
+11:  all                                    render → qa --changed → audio → assemble
+32:    if "--out" in rest and cmd != "qa":
+75:    elif cmd == "qa":
+76:        from . import qa
+77:        qa.main(rest)
+79:        from . import render, qa, audio, assemble
+81:        qa.main(["--changed"])
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '404,412p' ../ifn/motionqa.py; head -36 ../pipeline/filmkit/qa.py; grep -n 'c07_n1' lines.py|tail -1; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    (facing right = screen-counter-clockwise in y-down coords, i.e. cross(upper, fore) < 0); a turn the other way by
+    more than `tol` degrees = hyperextension ("arm folds backward"). Any view: flexion past `fold` degrees.
+    Front view: the elbow pokes inward past BOTH the shoulder and the hand (wing bent the wrong way).
+    The rule is rotation-invariant (lying / rotated bodies) and mirror-safe (face is recorded with the mirror sign);
+    the shoulder band is measured against the torso axis `down` (head → hip, screen vector) when given.
+    Returns [(arm index, degrees, why)]."""
+    out = []
+    if back:
+        return out
+"""Motion QA gate: runs longform25/ifn/motionqa_run.py on the loaded film through filmkit.core.
+
+`--changed` checks only the shots listed in out/changed.txt (written by `render`). Writes out/motionqa.json/.txt.
+The film's QA config is the module named in [modules] qa_cfg (default motionqa_cfg.py, optional).
+"""
+import sys
+
+from . import film as _film
+
+
+def main(extra):
+    f = _film.current()
+    if "--changed" in extra:
+        extra = [a for a in extra if a != "--changed"]
+        path = f.out / "changed.txt"
+        ids = path.read_text().split()[::2] if path.exists() else []
+        if not ids:
+            print("qa: out/changed.txt is empty — nothing changed")
+            return
+        extra += ["--shots", *ids]
+    if f.mod.get("qa_cfg", "motionqa_cfg") != "motionqa_cfg":
+        sys.modules["motionqa_cfg"] = f.module("qa_cfg")
+    import motionqa_run as MR                     # longform25/ifn is on sys.path (film.load)
+    if "--out" not in extra and f.out != f.dir / "out":
+        extra += ["--out", str(f.out / "motionqa")]
+    sys.argv = ["motionqa_run", str(f.dir), "--core", "filmkit.core", *extra]
+    MR.main()
+176:("c07", "c07_n13", "N", "You're just you again. You have never felt stronger."),
+Sun Dec 20 18:58:36 +04 2026
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '401,404p' ../ifn/motionqa.py; grep -n -E 'shots|stride|out =' ../ifn/motionqa_run.py|tail -12; ls -la out |grep qa|tail -6; cat /sys/fs/cgroup/cpu.max" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+def elbow_backward(arms, face, Hs, back=False, tol=12., fold=155., down=None):
+    """ELBOW_BACKWARD (owner 2026-12-18, ninjavalley v2): an anatomically impossible elbow.
+    Turned view (|face| > .25): the forearm must turn from the upper arm in the FLEXION sense for that facing
+    (facing right = screen-counter-clockwise in y-down coords, i.e. cross(upper, fore) < 0); a turn the other way by
+39:    core, M, shot = G["core"], G["M"], G["shots"][index]
+40:    out = []
+62:    ap.add_argument("--stride", type=int, default=2)
+64:    ap.add_argument("--shots", nargs="*", help="shot-id prefixes (default: all)")
+73:    shots = G["shots"]
+74:    sel = [i for i, s in enumerate(shots) if not a.shots or any(s.id.startswith(p) for p in a.shots)]
+77:        s = shots[i]
+78:        fr = list(range(s.start, s.stop, a.stride))
+85:        keep = {shots[i].id for i in sel}
+95:    hits = G["M"].analyse(records, shots, G["cfg"], stride=a.stride)
+99:    meta = dict(film=str(film), stride=a.stride, shots=len(sel), frames=len(records), seconds=round(time.time() - t0),
+102:    lines = [f"motion QA {film.name}: {len(sel)} shots, {len(records)} frames (stride {a.stride}), "
+drwxrwxr-x 4 rasul rasul   4096 Dec 20 18:56 lo_qa
+drwxrwxr-x 3 rasul rasul   4096 Dec 20 14:37 lo_sets_qa
+-rw-rw-r-- 1 rasul rasul  15648 Dec 20 16:30 motionqa.json
+-rw-rw-r-- 1 rasul rasul   6683 Dec 20 16:30 motionqa.txt
+cat: /sys/fs/cgroup/cpu.max: No such file or directory
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; python3 - <<'PY'
+import lo_moves as m,lo_cast as L,cairo,math,collections
+c=cairo.Context(cairo.ImageSurface(0,200,200))
+import motionqa as mq
+hits=collections.Counter();count=0
+for gloves in (0,1):
+ L.set_ben_line('c03_n7' if gloves else 'c07_n6')
+ for i in range(6):
+  L._ben_stage.set(i)
+  for name,fn in m.MOVES.items():
+   for d in (-1,1):
+    for j in range(9):
+     t=.16*j
+     a=fn(t,100,170,125,d,**({} if name=='cane_trip' else dict(who='BEN')))
+     rigs={}
+     m.play(c,a,rigs,t)
+     rig=rigs['BEN']
+     e=next(e for e in a['cast'] if e['who']=='BEN')
+     h=rig['h']
+     l,r=[((x-e['x'])/h,(y-e['y'])/h) for x,y in rig['hands'].values()]
+     if math.dist(l,r)<2*L._glove_radius(L._power_build('BEN',L.BODY['BEN'],dict(stage=i))['arm_thick'],gloves):hits[name,'clip']+=1
+     if abs(l[0]-r[0])<.13 and all(-.47<y<-.22 and abs(x)<.16 for x,y in (l,r)) and abs(e['pose'].get('root_y',0))<.05 and not e['pose'].get('sit'):hits[name,'low']+=1
+     if not e.get(\"rot\"):
+      for _,__,why in mq.elbow_backward(rig['arms'],math.sin(e['pose'].get('motion_yaw',0)),h):hits[name,why.split()[0]]+=1
+     count+=1
+print(count,hits)
+PY" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i 's/    cx, top, by, bot, hw = _torso_units(p)"'$/    cx, top, by, bot, hw = _torso_units(p)/;s/    if ch.name not in ("DAD"/    if p.get("outfit")!="fight" and ch.name not in ("DAD"/;s/if guard:$/if guard:/;s/(.21 if front else .28)/(.21 if front else .28 + (.065 if boxer and stage>=4 else 0))/'"' lo_cast.py
+grep -n 'if guard\\|ch.name not in\\|\\.065 if boxer' lo_cast.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+409:    if p.get("outfit")!="fight" and ch.name not in ("DAD", "HOST", "ANCHOR_M", "ANCHOR_F", "KYLE", "TEACHER", "PILOT", "GIRL"):
+824:        if guard:
+825:            target=rot((root+s*.078*co+f*(.21 if front else .28 + (.065 if boxer and stage>=4 else 0)),top+.102+s*.009))
+829:            if guard and abs(f)<=.25:
+
+ succeeded in 17133ms:
+5616 Counter({('arm_wrestle_lose', 'folded'): 18, ('arm_wrestle_lose', 'bends'): 6, ('hook', 'folded'): 2})
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; python3 - <<'PY'
+import lo_moves as m,lo_cast as L,cairo,math,collections
+c=cairo.Context(cairo.ImageSurface(0,200,200))
+import motionqa as mq
+hits=collections.Counter();count=0
+for gloves in (0,1):
+ L.set_ben_line('c03_n7' if gloves else 'c07_n6')
+ for i in range(6):
+  L._ben_stage.set(i)
+  for name,fn in [(k,m.MOVES[k]) for k in ('arm_wrestle_lose','hook')]:
+   for d in (-1,1):
+    for j in range(9):
+     t=.16*j
+     a=fn(t,100,170,125,d,**({} if name=='cane_trip' else dict(who='BEN')))
+     rigs={}
+     m.play(c,a,rigs,t)
+     rig=rigs['BEN']
+     e=next(e for e in a['cast'] if e['who']=='BEN')
+     h=rig['h']
+     l,r=[((x-e['x'])/h,(y-e['y'])/h) for x,y in rig['hands'].values()]
+     if math.dist(l,r)<2*L._glove_radius(L._power_build('BEN',L.BODY['BEN'],dict(stage=i))['arm_thick'],gloves):hits[name,'clip']+=1
+     if abs(l[0]-r[0])<.13 and all(-.47<y<-.22 and abs(x)<.16 for x,y in (l,r)) and abs(e['pose'].get('root_y',0))<.05 and not e['pose'].get('sit'):hits[name,'low']+=1
+     for arm,__,why in mq.elbow_backward(rig['arms'],math.sin(e['pose'].get('motion_yaw',0)),h):
+      if d==1:print(name,i,j,gloves,arm,why,e['pose'].get('motion_yaw'),list(map(lambda q:tuple(round(v,1) for v in q),rig['arms'][arm][:3])))
+     count+=1
+print(count,hits)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 1783ms:
+arm_wrestle_lose 0 7 0 1 folded 160° (> 155) 1.16 [(80.7, 108.8), (71.2, 126.0), (84.3, 114.6)]
+arm_wrestle_lose 0 8 0 1 folded 171° (> 155) 1.16 [(80.7, 108.8), (71.2, 126.0), (81.9, 112.2)]
+arm_wrestle_lose 3 8 0 1 folded 156° (> 155) 1.16 [(75.7, 103.5), (69.8, 122.2), (79.7, 111.0)]
+arm_wrestle_lose 4 8 0 1 folded 160° (> 155) 1.16 [(77.3, 101.0), (71.4, 119.7), (77.7, 111.4)]
+arm_wrestle_lose 5 8 0 1 bends backward 164° 1.16 [(78.9, 101.0), (77.2, 120.6), (75.6, 111.8)]
+arm_wrestle_lose 0 7 1 1 folded 161° (> 155) 1.16 [(80.7, 108.8), (71.2, 126.0), (80.3, 117.8)]
+arm_wrestle_lose 0 8 1 1 bends backward 177° 1.16 [(80.7, 108.8), (71.2, 126.0), (77.0, 113.8)]
+arm_wrestle_lose 1 8 1 1 folded 167° (> 155) 1.16 [(75.7, 104.4), (69.1, 122.9), (76.4, 111.6)]
+arm_wrestle_lose 2 8 1 1 folded 163° (> 155) 1.16 [(74.7, 103.5), (68.8, 122.2), (76.2, 111.7)]
+arm_wrestle_lose 3 8 1 1 folded 168° (> 155) 1.16 [(75.7, 103.5), (69.8, 122.2), (75.5, 111.8)]
+arm_wrestle_lose 4 8 1 1 folded 163° (> 155) 1.16 [(77.3, 101.0), (68.2, 118.4), (74.5, 112.0)]
+arm_wrestle_lose 5 8 1 1 bends backward 151° 1.16 [(78.9, 101.0), (77.2, 120.6), (73.4, 112.2)]
+hook 5 2 1 1 folded 156° (> 155) 1.16 [(110.2, 85.1), (105.9, 104.2), (117.6, 88.8)]
+432 Counter()
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; python3 - <<'PY'
+p='lo_cast.py'
+s=open(p).read().replace('    def sleeve(lab,front):','''        # A close guard can fold the far arm back onto itself. Foreshorten
+        # the projected bones while preserving the glove contact.
+        for lab,(sh,el,wr) in joints.items():
+            if abs(f)>.25 and not _ik_ok(sh,el,wr,f):
+                dx,dy=wr[0]-sh[0],wr[1]-sh[1]
+                k=math.copysign(min(.92,.1/max(.001,math.hypot(dx,dy))),f)
+                el=(sh[0]+dx*.5-dy*k,sh[1]+dy*.5+dx*k)
+                if not _ik_ok(sh,el,wr,f):
+                    el=I._between(sh,wr,.5)
+                joints[lab]=(sh,el,wr)
+    def sleeve(lab,front):''')
+open(p,'w').write(s)
+PY
+python3 - <<'PY'
+import lo_cast as L,cairo
+for lineup in (0,1):
+ s=cairo.ImageSurface(0,1100 if lineup else 1572,500 if lineup else 1020);c=cairo.Context(s);c.set_source_rgb(.87,.9,.95);c.paint()
+ def actor(n,x,y,h,f,i,line):
+  L.set_ben_line(line)
+  L.draw(c,n,x,y,dict(face=f,emo=\"focused\"),scale=h/L.height(n),stage=i)
+ if lineup:
+  for n,x,h,f,i in [('BEN',145,291,.69,5),('KRUSHER',411,423,-.68,0),('BEN',730,362,.72,1),('KIP',970,300,-.73,0)]:
+   actor(n,x,467,h,f,i,'c01_n1' if x<600 else 'c03_n7')
+ else:
+  for j in range(3):
+   for i in range(6): actor('BEN',131+262*i,319+340*j,283,[0,1,.55][j],i,'c03_n7' if j==2 else 'c07_n6')
+ s.write_to_png('out/lo_qa/'+('ring_lineup' if lineup else 'ben_fight_outfit')+'.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 305ms:
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; python3 - <<'PY'
+import lo_moves as m,lo_cast as L,cairo,math,collections
+c=cairo.Context(cairo.ImageSurface(0,200,200))
+import motionqa as mq
+hits=collections.Counter();count=0
+for gloves in (0,1):
+ L.set_ben_line('c03_n7' if gloves else 'c07_n6')
+ for i in range(6):
+  L._ben_stage.set(i)
+  for name,fn in m.MOVES.items():
+   for d in (-1,1):
+    for j in range(9):
+     t=.16*j
+     a=fn(t,100,170,125,d,**({} if name=='cane_trip' else dict(who='BEN')))
+     rigs={}
+     m.play(c,a,rigs,t)
+     rig=rigs['BEN']
+     e=next(e for e in a['cast'] if e['who']=='BEN')
+     h=rig['h']
+     l,r=[((x-e['x'])/h,(y-e['y'])/h) for x,y in rig['hands'].values()]
+     if math.dist(l,r)<2*L._glove_radius(L._power_build('BEN',L.BODY['BEN'],dict(stage=i))['arm_thick'],gloves):hits[name,'clip']+=1
+     if abs(l[0]-r[0])<.13 and all(-.47<y<-.22 and abs(x)<.16 for x,y in (l,r)) and abs(e['pose'].get('root_y',0))<.05 and not e['pose'].get('sit'):hits[name,'low']+=1
+     if not e.get(\"rot\"):
+      for _,__,why in mq.elbow_backward(rig['arms'],math.sin(e['pose'].get('motion_yaw',0)),h):hits[name,why.split()[0]]+=1
+     count+=1
+print(count,hits)
+PY" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; head -2 out/motionqa.txt; sed -n '22,31p' lo_cast.py; grep 'def ' ../ifn/motionqa_run.py|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+motion QA loser: 190 shots, 1523 frames (stride 12), 56 hits {'SEAT_MISSING': 21, 'HEAD_EDGE': 7, 'ELBOW_BACKWARD': 2, 'HANDS_LOW': 1, 'SLIDE_NO_STEPS': 1, 'EDGE_CUT': 2, 'CUT_JUMP': 1, 'SEAT_TORSO': 20, 'BUBBLE_FLIP': 1}, 407 s
+RENDER ERRORS: 7 frames, first: c05_o1_01 f8922 ValueError('too many values to unpack (expected 2, got 5)')
+SH_FLEX = math.radians(165)           # overhead: at most 15° past vertical
+
+
+def _flex(sh, el, wr, f):
+    """signed elbow flexion (rad) for screen facing f: + = natural bend, - = hyperextension."""
+    ux, uy = el[0] - sh[0], el[1] - sh[1]; vx, vy = wr[0] - el[0], wr[1] - el[1]
+    return -(1 if f >= 0 else -1) * math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+
+
+def _ik_ok(sh, el, wr, f):
+def _setup(film, core_name):
+def _work(job):
+def _fmt(h):
+def main():
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; OPENBLAS_NUM_THREADS=1 ../pipeline/fk . qa --shots c01 c03_n7 c07 --stride 12 --out out/lo_qa/fight_motionqa 2>&1|tail -16' in /home/rasul/Desktop/Animations
+ succeeded in 18221ms:
+5616 Counter()
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '95,119p' ../ifn/motionqa_run.py; grep -nE 'c03|c01|c07|DRAFT' shots.py|head; git diff --check -- lo_cast.py NOTES.md; sed -n '85,93p' ../ifn/motionqa_run.py; ls out/lo_qa/*motionqa*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    hits = G["M"].analyse(records, shots, G["cfg"], stride=a.stride)
+    stem = Path(a.out) if a.out else film / "out" / "motionqa"
+    stem.parent.mkdir(parents=True, exist_ok=True)
+    counts = Counter(h["check"] for h in hits)
+    meta = dict(film=str(film), stride=a.stride, shots=len(sel), frames=len(records), seconds=round(time.time() - t0),
+                counts=dict(counts), render_errors=errors[:20])
+    Path(str(stem) + ".json").write_text(json.dumps(dict(meta=meta, hits=hits), indent=1))
+    lines = [f"motion QA {film.name}: {len(sel)} shots, {len(records)} frames (stride {a.stride}), "
+             f"{len(hits)} hits {dict(counts)}, {meta['seconds']} s"]
+    if errors:
+        lines.append(f"RENDER ERRORS: {len(errors)} frames, first: {errors[0]['shot']} f{errors[0]['frame']} "
+                     f"{errors[0]['error']}")
+    lines += [_fmt(h) for h in hits]
+    Path(str(stem) + ".txt").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines[:a.top + 2]))
+    if len(lines) > a.top + 2:
+        print(f"... {len(lines) - a.top - 2} more in {stem}.txt")
+
+
+if __name__ == "__main__":
+    main()
+3:Painters are keyed by ACTION in shots_c01 … shots_c08 (each has CUTS + ACT dicts; C1 owns c01–c04, C2 owns c05–c08).
+19:for _name in ("shots_c01", "shots_c02", "shots_c03", "shots_c04", "shots_c05", "shots_c06", "shots_c07", "shots_c08"):
+        keep = {shots[i].id for i in sel}
+        records = [r for r in records if r["shot"] in keep]
+    else:
+        with get_context("fork").Pool(a.workers) as pool:
+            for recs in pool.imap_unordered(_work, jobs, chunksize=1):
+                for r in recs:
+                    (errors if "error" in r else records).append(r)
+    if a.dump:
+        import pickle
+out/lo_qa/film_motionqa.json
+out/lo_qa/film_motionqa.txt
+out/lo_qa/sample_motionqa.json
+out/lo_qa/sample_motionqa.txt
+out/lo_qa/seat_motionqa.json
+out/lo_qa/seat_motionqa.txt
+out/lo_qa/spot_motionqa.json
+out/lo_qa/spot_motionqa.txt
+
+ succeeded in 178614ms:
+motion QA loser: 198 shots, 8664 frames (stride 2), 6 hits {'SEAT_MISSING': 3, 'SLIDE_NO_STEPS': 1, 'HANDS_LOW': 1, 'BUBBLE_FLIP': 1}, 179 s
+RENDER ERRORS: 38 frames, first: c05_o1_01 f8922 ValueError('too many values to unpack (expected 2, got 5)')
+S1 c05_n3_02    f9057-9113 SEAT_MISSING   ROSIE              x29  nearest seat top 0.19·Hs off
+S1 c05_n3_02    f9057-9113 SEAT_MISSING   EXTRA7             x29  nearest seat top 0.21·Hs off
+S1 c05_n3_02    f9057-9113 SEAT_MISSING   EXTRA8             x29  nearest seat top 0.21·Hs off
+S2 c05_n4_01    f9193-9193 SLIDE_NO_STEPS BEN                x1   root slides 4.8px/f for 10 f with no gait
+S2 c05_n7_01    f9901-9943 HANDS_LOW      OMAR               x8   OMAR both hands together low in front (groin height) — raise to chest
+S3 c05_o2_01    f9618-9618 BUBBLE_FLIP    OMAR               x1   bubble side flips inside the shot
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; python3 - <<'PY'
+import lo_cast as L,cairo
+from types import SimpleNamespace
+def frame(who,**kw):
+ s=cairo.ImageSurface(0,500,500)
+ L.draw(cairo.Context(s),who,250,450,scale=380/L.height(who),**kw)
+ return bytes(s.get_data())
+for cue in ['c01_n1','c03_n7','c03_n8','c07_nw1','c07_n1','c07_n2','c07_n5','c07_b2','c07_n6','c07_n8','c07_o1','c07_n12','c07_n13','c08_n1']:
+ L.set_ben_shot(SimpleNamespace(id=cue+'_03',line={'id':cue}),0,1)
+ kit='fight' if cue.startswith(('c01','c07')) and cue"'!='"'c07_nw1' or cue=='c03_n7' else 'hoodie'
+ assert frame('BEN')==frame('BEN',outfit=kit,gloves=cue=='c03_n7')
+ assert frame('BEN',outfit='hoodie')"'!=frame('"'BEN',outfit='fight')
+ assert frame('KRUSHER')==frame('KRUSHER',robe=cue=='c07_n1')
+ assert frame('BEN',shot_id=cue+'_03')==frame('BEN')
+print('14 cues OK')
+PY
+ls shots_c*.py; head -2 out/lo_qa/fight_motionqa.txt" in /home/rasul/Desktop/Animations
+ exited 1 in 890ms:
+14 cues OK
+shots_c05.py
+shots_c07.py
+shots_c08.py
+head: cannot open 'out/lo_qa/fight_motionqa.txt' for reading: No such file or directory
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; head -3 out/motionqa.txt; grep -E "BEN |KRUSHER |KIP " out/motionqa.txt |head -14' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+motion QA loser: 198 shots, 8664 frames (stride 2), 6 hits {'SEAT_MISSING': 3, 'SLIDE_NO_STEPS': 1, 'HANDS_LOW': 1, 'BUBBLE_FLIP': 1}, 179 s
+RENDER ERRORS: 38 frames, first: c05_o1_01 f8922 ValueError('too many values to unpack (expected 2, got 5)')
+S1 c05_n3_02    f9057-9113 SEAT_MISSING   ROSIE              x29  nearest seat top 0.19·Hs off
+S2 c05_n4_01    f9193-9193 SLIDE_NO_STEPS BEN                x1   root slides 4.8px/f for 10 f with no gait
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; head -48 shots.py |tail -29; grep -n \"def .*fallback\\|draft\\|stub\" shots.py" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+    try:
+        _m = importlib.import_module(_name)
+    except ModuleNotFoundError as e:
+        if e.name != _name:
+            raise
+        continue
+    MODS.append(_m)
+    ACT.update(_m.ACT)
+    AIR |= set(getattr(_m, "AIR", ()))
+    INSERTS |= set(getattr(_m, "INSERTS", ()))
+    KT.NO_NEAR |= set(getattr(_m, "NO_NEAR", ()))
+    for _k, _v in getattr(_m, "WAIVE", {}).items():
+        WAIVE.setdefault(_k, set()).update(_v)
+
+
+def register(r):
+    authored = {}
+    for m in MODS:
+        for lid, beats, cues, *ms in m.CUTS:
+            authored[lid] = (beats, cues, ms[0] if ms else 1.2)
+    for lid in r.line_order:                      # lines without beats yet → placeholder
+        if lid in authored:
+            beats, cues, mins = authored[lid]
+            r.cut(lid, beats, cues=cues, min_seconds=mins)
+        else:
+            r.cut(lid, [KT.B("kitchen", 1200, 675, .8, "todo_" + lid, "wide")])
+
+
+def placeholder(k):
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -nE '\"c01|\"c03_n7' shots_c*.py|head; grep -n 'def placeholder' -A9 shots.py; git diff --numstat -- lo_cast.py; sed -n '231,237p' shots_c05.py; head -1 out/lo_qa/fight_motionqa.txt" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+shots_c07.py:22:    cold=next(bs[0] for lid,bs,*_ in opening.CUTS if lid=="c01_n1")
+48:def placeholder(k):
+49-    c, sh = k.c, k.shot
+50-    gradient(c, 0, 0, 2400, 1350, "cfd6e0", "aab5c4")
+51-    box(c, 300, 380, 1800, 560, "f4f6f9", 30)
+52-    label(c, f"PLACEHOLDER  {sh.id}  ·  {sh.stage}", 1200, 450, 44, "c63c3c")
+53-    label(c, "“" + sh.line["text"][:80] + "”", 1200, 700, 32, "5a6070")
+54-
+55-
+56-_LAST = {"stage": None}
+57-
+169	17	longform25/loser/lo_cast.py
+def c05_omar_aim(k):
+    """Omar beside Ben at the spot, hand on his shoulder: 'Just aim. You've got this.'"""
+    s = sc(FL)
+    xa, xb = 1080, 1330
+    pa, pb = A.hand_on_shoulder(xa, xb, FL, CA.height("OMAR") * s, CA.height("BEN") * s)
+    act(k, "OMAR", xa, FL, A.merge(pa, emo="smile"), s)
+    armband(k.c, k.rigs["OMAR"])
+head: cannot open 'out/lo_qa/fight_motionqa.txt' for reading: No such file or directory
+
+ succeeded in 47733ms:
+motion QA loser: 58 shots, 379 frames (stride 12), 0 hits {}, 48 s
+
+codex
+The film-wide run found six flags and 38 failed frames, all in c05. I left those shots and the waiver config untouched. The c01 and c03 shot modules are still missing, so I verified their outfit switches directly and checked the rendered lineups. I’m waiting on the separate fight-scene QA pass.
+codex
+Implemented the fight outfits in `longform25/loser/lo_cast.py` and documented the automatic scene mapping in `NOTES.md`. No shot files changed.
+
+Ben now wears the sleeveless blue fight kit across all six stages, with full boxing gloves against Kip. Krusher and Kip have their requested ring gear.
+
+**QA images**
+- [Ben fight outfit — stages 0–5](longform25/loser/out/lo_qa/ben_fight_outfit.png)
+- [Ring lineup](longform25/loser/out/lo_qa/ring_lineup.png)
+
+**Verification**
+- Inspected both images at full size.
+- Tested 5,616 poses across all 26 moves. Zero detected glove-spacing, low-hand or elbow failures.
+- Ran `fk . qa --shots c01 c03_n7 c07 --stride 12`. Zero hits across 379 frames.
+- Ran full-film `fk longform25/loser qa`. Six flags and 38 render errors remain in c05.
+
+The c01 and c03 shot modules are still absent. I verified their automatic outfit selection directly. All Python runs used `ulimit -v 1500000`.
+tokens used
+63.978
+Implemented the fight outfits in `longform25/loser/lo_cast.py` and documented the automatic scene mapping in `NOTES.md`. No shot files changed.
+
+Ben now wears the sleeveless blue fight kit across all six stages, with full boxing gloves against Kip. Krusher and Kip have their requested ring gear.
+
+**QA images**
+- [Ben fight outfit — stages 0–5](longform25/loser/out/lo_qa/ben_fight_outfit.png)
+- [Ring lineup](longform25/loser/out/lo_qa/ring_lineup.png)
+
+**Verification**
+- Inspected both images at full size.
+- Tested 5,616 poses across all 26 moves. Zero detected glove-spacing, low-hand or elbow failures.
+- Ran `fk . qa --shots c01 c03_n7 c07 --stride 12`. Zero hits across 379 frames.
+- Ran full-film `fk longform25/loser qa`. Six flags and 38 render errors remain in c05.
+
+The c01 and c03 shot modules are still absent. I verified their automatic outfit selection directly. All Python runs used `ulimit -v 1500000`.

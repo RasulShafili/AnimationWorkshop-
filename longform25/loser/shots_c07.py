@@ -11,34 +11,44 @@ C="arena+cracked+nocube"
 def b(name,x,y,z,stage=R,d=False):
     return beat(stage,"cx_"+name,x,y,z,d)
 
-try:
-    import shots_c01 as opening
-except ModuleNotFoundError as err:
-    if err.name!="shots_c01": raise
-    opening=None
+import shots_c01 as opening
 
-cold=b("wind",1190,493,3.0)
-if opening:
-    cold=next(bs[0] for lid,bs,*_ in opening.CUTS if lid=="c01_n1")
+# Inherit the cold-open lens, marks and slow-motion clock. Fit each fan to the seat height.
+wide=next(bs[0] for lid,bs,*_ in opening.CUTS if lid=="c01_n1")
+cold=(*wide[:3],"cx_wind",wide[4])
+
+def wind(k):
+    opening.flashes(k,14)
+    opening.ben(k)
+    opening.krusher(k,opening.fist_q(k))
+    marks=K.S.marks(wide[0])
+    for j,key in enumerate(("front0_4","front0_5","front0_6","front0_7","front1_4","front1_5","front1_6")):
+        x,y=marks["seats"][key]
+        floor=marks["seat_floors"][key]
+        who=f"EXTRA{j%6}"
+        scale=(floor-y)/(K.I.SEAT_HEIGHT*H(who))
+        duck=.02*(1+sin(j*1.7+k.u))
+        pose=dict(reach={"l":(-.19,-.76-duck),"r":(.19,-.78-duck)},emo="scared")
+        K.sit_front(k,who,x,floor,scale,over=pose,seat_top=y,ch=opening.CA.extra(j+3),view="back")
 
 CUTS=[
- ("c07_nw1",[b("news",1470,542,1.19,"news_desk"),b("live",1860,436,2.42,"news_desk")],[("the world",.32)]),
- ("c07_n1",[b("crack",1200,690,2.5,S),b("roar",1200,656,3.4,S),b("carry",1350,835,1.15,S),b("grip",1865,693,1.67,S)],[("you are",.31),("he walks",.55),("car",.76)]),
+ ("c07_nw1",[b("news",1470,542,1.19,"news_desk"),b("live",1860,436,2.23,"news_desk")],[("the world",.32)]),
+ ("c07_n1",[b("crack",1200,690,2.5,S),b("roar",1200,656,3.4,S),b("carry",1350,835,1.15,S),b("grip",1865,693,1.46,S)],[("you are",.31),("he walks",.55),("car",.76)]),
  ("c07_n2",[b("ready",1100,525,2.6),b("plan",1100,482,5.1),b("power",1200,675,.8)],[("one reason",.24),("ten million",.64)]),
  ("c07_n3",[cold,b("contact",1190,470,4.3),b("hair",1100,457,8.2)],[("the punch",.35),("your hair",.6)]),
  ("c07_n4",[b("drop",1180,532,3.5),b("snap",1190,180,2.55)],[("then",.46)]),
  ("c07_n5",[b("tear",1190,490,1.12,S),b("fall",1050,689,.95,S),b("danger",560,795,3.3,S)],[("it falls",.4),("toward rosie",.73)]),
  ("c07_b2",[b("call",1100,470,4.35,R,True)],None),
- ("c07_n6",[b("jump",1080,418,1.95),b("rush",1020,790,1.22,S),b("memory",1080,853,4.17,"lake:dusk")],[("catch it",.24),("so you",.67)]),
- ("c07_n7",[b("catch",1170,659,.94,S),b("trapped",807,846,1.67,S),b("strain",1230,869,3.45,S)],[("but forty",.44),("and you",.73)]),
- ("c07_n8",[b("steps",934,626,1.22,S),b("return",1430,756,1.75,S),b("pull",1270,886,1.26,S),b("last",1210,914,1.91,S)],[("omar",.3),("he pulls",.57),("rosie last",.81)]),
+ ("c07_n6",[b("jump",1080,418,1.95),b("rush",1130,807,1.28,S),b("memory",1080,853,4.17,"lake:dusk")],[("catch it",.24),("so you",.67)]),
+ ("c07_n7",[b("cube_save",1170,659,.94,S),b("trapped",850,836,1.42,S),b("strain",1230,869,3.45,S)],[("but forty",.44),("and you",.73)]),
+ ("c07_n8",[b("steps",934,590,1.22,S),b("return",1430,733,1.67,S),b("pull",1270,886,1.26,S),b("last",1210,914,1.91,S)],[("omar",.3),("he pulls",.57),("rosie last",.81)]),
  ("c07_o1",[b("clear",1690,836,1.92,S,True)],None),
  ("c07_n9",[b("lower",1250,688,.98,S),b("hush",1200,942,2.52,S),b("cheers",1140,875,1.07,S),b("roars",1750,821,2.2,S)],[("silence",.31),("then",.54),("scream",.75)]),
  ("c07_k1",[b("offer",1335,441,3.42,C,True)],None),
- ("c07_n10",[b("sister",1560,833,4.1,S),b("friend",1820,789,4.45,S),b("hands",1110,555,8.8,C)],[("at your best",.33),("at your own",.66)]),
+ ("c07_n10",[b("sister",1560,833,4.1,S),b("friend",1820,789,4.45,S),b("hands",1100,566,9.2,C)],[("at your best",.33),("at your own",.66)]),
  ("c07_b3",[b("refuse",1100,458,4.8,C,True)],None),
  ("c07_n11",[b("tap",1170,476,3.07,C),b("finger",1180,490,8.2,C),b("slide",1390,504,2.15,C),b("stool",1630,487,2.77,C)],[("with one",.22),("he slides",.53),("down",.76)]),
- ("c07_n12",[b("win",1110,530,2.23,C),b("first",1100,470,4.6,C),b("reset",1200,675,.8,C)],[("the first",.22),("on rosie's",.51)]),
+ ("c07_n12",[b("win",1335,508,1.96,C),b("first",1100,470,4.6,C),b("reset",1200,675,.8,C)],[("the first",.22),("on rosie's",.51)]),
  ("c07_n13",[b("knees",1100,591,3.8,C),b("laugh",1100,480,5.5,C)],[("you have",.45)])]
 INSERTS={"cx_power","cx_reset"}
 AIR={"cx_jump"}
@@ -52,7 +62,16 @@ KH=H("KRUSHER")*BS
 def news(k):
     act(k,"ANCHOR_M",1000,1040,talk(k,1,face_yaw=.1),.89)
     K.cover_with_set(k.c,"news_desk",600,890,1270,1100)
-    F.tv_promo(k.c,1480,220,760,430,k.lu)
+    def portraits(c,left,right):
+        for who,(x,y,w,h),d in (("KRUSHER",left,1),("BEN",right,-1)):
+            c.save()
+            c.rectangle(x,y-18,w,h+18)
+            c.clip()
+            size=1.44*h
+            K.CA.draw(c,who,x+w*.5,y+size,dict(emo="focused",outfit="fight",face_yaw=.32*d,
+                      lean=d*.047*sin(k.lu*2),motion_yaw=.11*d,look=(d*.44,0)),k.t,size/H(who))
+            c.restore()
+    F.tv_promo(k.c,1480,220,760,430,k.lu,faces=portraits)
 
 def entrance(k):
     flashes(k,20)
@@ -86,6 +105,7 @@ def ring(k):
     if a=="hands":
         p.update(motion_yaw=0,face_yaw=0,look=(0,.85),reach={s:(d*.185,-.57+.035*sin(k.t*4+d)) for s,d in zip("lr",(-1,1))})
     if a in ("win","first","knees","laugh"):
+        if a=="win": finish(k)
         p.update(emo="shock" if a in ("win","first") else "smile",motion_yaw=.08,face_yaw=.12,look=(0,.6))
         if a=="knees":
             p.update(root_y=.05+.045*sin(k.u*16),lean=.065*sin(k.u*16))
@@ -109,20 +129,24 @@ def punch(k):
     F.punch_impact(k.c,x,y,150,age,-1)
     br=act(k,"BEN",1100,660,idle(k,1,"neutral",look=(.8,-.3),noblink=True),BS)
     p=F.punch_pose(-1)
-    p["reach"]["l"]=reach(1270,660,KH,(x+8+72*(1-j),y))
+    p["reach"]["l"]=reach(1270,660,KH,(x+14+72*(1-j),y))
     act(k,"KRUSHER",1270,660,p,BS,robe=False)
     F.punch_impact(k.c,x,y,150,age,-1,layer="front")
     F.hair_wisps(k.c,*br["head"],age*.41,-1)
 
 def rows(k,happy=False):
-    for i,x in enumerate(range(160,2300,136)):
+    seats=K.S.marks(S)["seats"]
+    if not happy:
+        # Gold seat, with a clear view through the empty aisle.
+        x,_=seats["row0_3"]
+        K.sit_front(k,"ROSIE",x,1000,.85,dict(look=(.2,-.9),emo="shock",watch="x10,000,000"))
+    for i in range(14):
+        if not happy and i in (3,6,7): continue
+        x,_=seats["row1_"+str(i)]
         pose=K.A.cheer(k.t+i*.2,1) if happy else dict(look=(.2,-.9),blink=float(sin(k.t*5+i)>.8))
         pose.pop("root_y",None)
         pose["emo"]="happy" if happy else "shock"
-        if i==3:
-            K.sit_front(k,"ROSIE",x,1000,.85,dict(pose,watch="x10,000,000"))
-        else:
-            K.sit_front(k,"EXTRA"+str(i%6),x,1000,.81,pose,ch=K.CA.extra(i))
+        K.sit_front(k,"EXTRA"+str(i%6),x,1160,.95,pose,ch=K.CA.extra(i))
 
 def falling(k):
     a=k.a[3:]
@@ -136,7 +160,7 @@ def falling(k):
     t=cue(k,"loose",1.26) if a!="rush" else 3.15+k.u*.31
     q=seg(t,-1,4)
     m=110+85*q
-    x=1200-100*q
+    x=1200-100*q+256*ease(seg(q,.61,1))
     y=432+295*q*q-.37*6*m
     ang=.21*sin(pi*q)
     F.cables(k.c,F.cube_tops(x,y,m,ang),12,m,[t+2,t+.35,t,t-.08],k.t)
@@ -144,11 +168,11 @@ def falling(k):
     F.fall_streaks(k.c,170,2130,20,590,m,k.t,k=q)
     if a=="rush":
         F.slowmo_debris(k.c,1080,522,190,k.u)
-        act(k,"BEN",1220,1290-148*ease(k.p),idle(k,-1,"focused",reach={"l":(-.23,-1.02),"r":(.23,-1.02)},look=(-.3,-.9)),1,aura=True)
+        act(k,"BEN",1200,1260-90*ease(k.p),idle(k,-1,"focused",reach={"l":(-.23,-1.02),"r":(.23,-1.02)},look=(-.3,-.9)),1,aura=True)
 
 def memory(k):
-    r=act(k,"BEN",1000,1120,idle(k,1,"smile",reach={"r":(.27,-.59)},look=(.5,.5)))
-    F.fingertip_bubble(k.c,*r["hands"]["r"],.035*r["h"],34,k.t,k.u+.55,1)
+    r=act(k,"BEN",1000,1120,idle(k,1,"smile",outfit="hoodie",reach={"r":(.27,-.59)},look=(.5,.5)))
+    F.fingertip_bubble(k.c,*r["hands"]["r"],.066*r["h"],34,k.t,k.u+.89,1)
     K.rect(k.c,0,0,2400,1350,"ffbf42",.15)
 
 def hold(k):
@@ -163,27 +187,47 @@ def hold(k):
     bottom=lerp(base,1145,j)
     size=6*218
     F.scoreboard(k.c,1200+.12*size,bottom-.37*size,218,k.t)
-    hand=lerp(floor-1.075*H("BEN")+shake,996,j)
-    p=dict(emo="focused" if j<.99 else "neutral",look=(0,-.9+j),root_y=.05*sin(pi*j),
+    hand=lerp(floor-1.113*H("BEN")+shake,996,j)
+    p=dict(palms="lr",emo="focused" if j<.99 else "neutral",look=(0,-.9+j),root_y=.05*sin(pi*j),
            reach={s:reach(1200,floor,H("BEN"),(1200+d*87,hand)) for s,d in zip("lr",(-1,1))})
     act(k,"BEN",1200,floor,p)
-    if k.a=="cx_catch": F.slowmo_debris(k.c,1200,699,160,k.u,k=1-k.p)
+    if k.a=="cx_cube_save": F.slowmo_debris(k.c,1200,699,160,k.u,k=1-k.p)
 
 def steps(k):
-    # Stair cross-section against the far tiers, descending into the aisle.
-    for i in range(13):
-        x=442+i*113
-        y=502+i*49
-        K.box(k.c,x,y,114,1175-y,"252d59",2,2)
-        K.box(k.c,x,y,114,9,"f9bf54",1,0)
+    # A tread per footfall. The fixed shoe stays on its own step through support.
     t=k.lu
-    p=walking(k,1,.85,"focused",True,reach={"r":(.21,-.54+.11*sin(13*t)),"l":(-.04,-.53-.10*sin(13*t))})
-    x=494+H("OMAR")*.86*.58*sin(.65)*.85*t/.4
-    y=502+49*min(12,max(0,(x-495)/113))
+    h=H("OMAR")*.86
+    width=h*.58*sin(.65)/2
+    rise=width*49/113
+    phase=t*.85/.4
+    x=494+2*phase*width
+    tread=int(2*phase)
+    y=502+tread*rise
+    for i in range(24):
+        left=494+(i-.11)*width
+        top=502+i*rise
+        K.box(k.c,left,top,width+1,1175-top,"252d59",2,1)
+        K.box(k.c,left,top,width+1,6,"f9bf54",1,0)
+        if i%3==1:
+            K.box(k.c,left+5,top+27,width-10,10,"151b37",4,1)
+            K.box(k.c,left+10,top+29,width-20,5,"f7c266",2,0)
+    p=K.I.run(t,.85,facing=1)
+    p["root_y"]+=((2*phase-tread)*rise-9)/h
+    p["_mq_air"]=not p["stance"]
+    p.update(emo="focused",reach={"r":(.21,-.54+.11*sin(13*t)),"l":(-.04,-.53-.10*sin(13*t))})
+    for side,offset in (("l",0),("r",.5)):
+        u=(phase+offset)%1
+        swing=seg(u,.39,1)
+        step=2*(phase-u+ease(swing))
+        dx=(step+.39)*width+494-x
+        dy=502+step*rise-y-46*sin(pi*swing)
+        p["ankles"][side]=(dx/h,dy/h-K.MV.SOLE)
     act(k,"OMAR",x,y,p,.86)
 
 def pull(k):
     last=k.a=="cx_last"
+    # Reverse angle along the evacuation lane, the hanging edge still overhead.
+    F.scoreboard(k.c,820,295,181,k.t)
     h=H("OMAR")
     x=K.walk_from(k,h,1050,1,.63,run=True)
     p=walking(k,1,.63,"focused",True,face_yaw=-.3)
@@ -198,7 +242,6 @@ def safe(k):
     a=k.a[3:]
     if a in ("cheers","roars"):
         rows(k,True)
-        K.crowd(k,[130,310,844,1016,1200,1380,1560,1740,1920,2100,2280],1160,1,cheer=1)
         flashes(k,33)
         return
     if a!="friend":
@@ -208,7 +251,7 @@ def safe(k):
 
 def finish(k):
     a=k.a[3:]
-    t=cue(k,"slides",4.32)
+    t=4+k.u if a=="win" else cue(k,"slides",4.32)
     j=K.eout(seg(t,-.12,1.27))
     sit=ease(seg(t,1.28,1.85))
     x=lerp(1255,1640,j)
@@ -224,18 +267,29 @@ def finish(k):
         for i in range(4):
             K.line(k.c,[(x-246,floor-140-i*22),(x-80,floor-140-i*22)],"ffdea1",3,1-j)
     act(k,"KRUSHER",x,floor,p,scale,robe=False)
-    if a=="stool": return
+    if a in ("stool","win"): return
     tip=(1255-.174*KH,660-.59*KH)
     j= ease(seg(k.lu,.32,1.22))*(1-ease(seg(t,0,.58)))
-    end=lerp((1135,552),(tip[0]-16,tip[1]),j)
+    end=lerp((1135,552),(tip[0]-20,tip[1]),j)
     r=act(k,"BEN",1100,660,idle(k,1,"smile",reach={"r":reach(1100,660,BH,end)}),BS)
     hx,hy=r["hands"]["r"]
-    K.line(k.c,[(hx,hy),(hx+16,hy)],"14141f",8)
-    K.line(k.c,[(hx+5,hy-2),(hx+14,hy-2)],"474550",1.5)
+    extend=ease(seg(j,.32,.92))
+    if extend<.01: return
+    K.line(k.c,[(hx+6,hy),(hx+6+14*extend,hy)],"14141f",8)
+    K.line(k.c,[(hx+7,hy-2),(hx+7+11*extend,hy-2)],"474550",1.5)
     F.sparkle(k.c,*tip,9,max(0,1-abs(cue(k,"softly",3))/.38))
 
 ACT={}
 for fn,names in [(news,"news live"),(entrance,"crack roar carry grip"),(ring,"ready plan power drop call jump offer hands refuse win first reset knees laugh"),
-                 (punch,"wind contact hair"),(falling,"snap tear fall danger rush"),(memory,"memory"),(hold,"catch trapped strain lower hush"),
+                 (wind,"wind"),(punch,"contact hair"),(falling,"snap tear fall danger rush"),(memory,"memory"),(hold,"cube_save trapped strain lower hush"),
                  (steps,"steps return"),(pull,"pull last"),(safe,"clear cheers roars sister friend"),(finish,"tap finger slide stool")]:
     ACT.update({"cx_"+n:fn for n in names.split()})
+
+
+def move(cam,shot,u):
+    if shot.action=="cx_wind":
+        return opening.CAM[wide[3]](cam,u,shot.duration)
+    if shot.action=="cx_live":
+        cam=dict(cam)
+        cam["cx"]-=57*shot.drift*u/cam["z"]
+    return cam

@@ -55,21 +55,60 @@ def kit_ch(team, i):
                 hair_col=("2b1e18", "5a3a24", "3b2d24", "6b4a32")[rnd.randrange(4)], head=head)
 
 
+# kid footballers (the city final is a kids' cup: everyone ~1.32-1.52 m, only Kap is a giant)
+KID = {"average": dict(CA.BODY["BEN"], height=1.42), "slim_tall": dict(CA.BODY["BEN"], height=1.52, shoulder_w=.2),
+       "muscular": dict(CA.BODY["OMAR"], height=1.47), "stocky_short": dict(CA.BODY["OMAR"], height=1.34),
+       "girl": dict(CA.BODY["MAYA"], height=1.40)}
+
+
 def player(k, team, i, x, floor, p, scale, build="average"):
-    """a footballer (not a lead): kit colour per team, hair never Omar's bald head (motionqa LOOKALIKE)."""
+    """a kid footballer (not a lead): kit colour per team, hair never Omar's bald head (motionqa LOOKALIKE)."""
     import emotion as E
     q = dict(p)
     q["blink"] = max(q.get("blink", 0), E.blink_track(k.t, i * 5 + 3))
-    return CA.draw(k.c, f"EXTRA{i % 6}", x, floor, q, k.t, scale, ch=kit_ch(team, i), build=CA.BUILD[build])
+    b = KID[build]
+    return CA.draw(k.c, f"EXTRA{i % 6}", x, floor, q, k.t, scale, ch=kit_ch(team, i), build=b)
 
 
-def kick_pose(d, kk, emo="focused"):
-    """soft side-foot kick: kk 0 = plant, 1 = foot through the ball (low, no high swing)."""
+def kap_kit(k, x, floor, p, scale, **kw):
+    """Kap (the giant twin) in the maroon football kit (his cast look is a boxer: purple vest + glove fists)."""
+    q = dict(p)
+    import emotion as E
+    q["blink"] = max(q.get("blink", 0), E.blink_track(k.t, 31))
+    q.setdefault("emo", "neutral")
+    ch = I.Ch("KAPFC", TEAM["maroon"][0], pants=TEAM["maroon"][1], shoes="1d1f26", hair="crest", hair_col="2b1919",
+              head="39271f")
+    rig = CA.draw(k.c, "KAP", x, floor, q, k.t, scale, ch=ch, **kw)
+    k.rigs["KAP"] = rig
+    return rig
+
+
+def kick_pose(d, kk, emo="focused", back=False):
+    """soft side-foot kick: kk 0 = plant, 1 = foot through the ball (low, no high swing). Arms out for balance
+    (screen-side l/r swap in back view so they never cross)."""
     n, f = ("l", "r") if d < 0 else ("r", "l")
     ax = d * (-.05 + .2 * kk)
+    sx = 1                         # cast back view keeps screen-side l/r (checked c05 strips)
     return dict(motion_yaw=d * 1.1, face_yaw=d * .5, look=(d * .5, .6), emo=emo, lean=d * .03,
                 ankles={n: (ax, -.0385 - .03 * math.sin(math.pi * kk)), f: (-d * .06, -.0385)},
-                reach={n: (-d * .14, -.42), f: (d * .2, -.45)})
+                reach={"l": (-.25 * sx, -.4), "r": (.25 * sx, -.4)})
+
+
+def front_rail(c, x0, x1, top, bot, label_txt=None, col="1c2a5e", trim="f2b733"):
+    """low board in front of front-facing sitters (dugout rail / stand wall): hides the shins, keeps the knees."""
+    box(c, x0, top, x1 - x0, bot - top, col, 6, 2.5)
+    rect(c, x0 + 4, top + 6, x1 - x0 - 8, 6, trim)
+    if label_txt:
+        KT.text(c, label_txt, (x0 + x1) / 2, top + (bot - top) * .62, (bot - top) * .38, trim)
+
+
+def knees_front(c, rig, col):
+    """seated, facing camera: the thighs point at us — show them as two knee ovals at the knee points."""
+    h = rig["h"]
+    if not isinstance(col, str):
+        col = "".join(f"{round(v * 255):02x}" for v in col[:3])
+    for kx, ky in rig["knees"].values() if isinstance(rig["knees"], dict) else rig["knees"]:
+        oval(c, kx, ky + .012 * h, .045 * h, .04 * h, col, max(1.5, .004 * h))
 
 
 def floodlights_dim(c, k01, xs=(150, 2250), y=75):
@@ -79,6 +118,54 @@ def floodlights_dim(c, k01, xs=(150, 2250), y=75):
         if a <= 0:
             continue
         box(c, x - 120, y - 50, 240, 100, "0b1022", 10, 0, a)
+
+
+def net_bulge(c, cx, cy, r, k01):
+    """patch of goal net pushed back by the ball: a diamond mesh whose nodes sink toward (cx, cy)."""
+    step = 22
+    def node(i, j):
+        x, y = cx + i * step, cy + j * step
+        d = math.hypot(x - cx, y - cy) / r
+        pull = max(0, 1 - d * d) * k01
+        return x + (cx - x) * .35 * pull, y + (cy - y) * .35 * pull
+    n = int(r / step) + 1
+    c.save(); c.arc(cx, cy, r, 0, math.tau); c.clip()
+    c.set_source_rgba(.05, .08, .2, .25 * k01); c.arc(cx, cy, r * .7, 0, math.tau); c.fill()
+    for i in range(-n, n + 1):
+        line(c, [node(i, j) for j in range(-n, n + 1)], "eef2f8", 1.6, .5)
+        line(c, [node(j, i) for j in range(-n, n + 1)], "eef2f8", 1.6, .5)
+    c.restore()
+
+
+def speed_streak(c, x, y, r, d):
+    """three short motion lines behind a flying ball (d = unit direction of travel)."""
+    dx, dy = d
+    for j, off in enumerate((-.6, 0, .6)):
+        px, py = x - dx * r * 1.4 - dy * off * r, y - dy * r * 1.4 + dx * off * r
+        line(c, [(px, py), (px - dx * r * 2.2, py - dy * r * 2.2)], "ffffff", 3, .6)
+
+
+def open_palm(c, x, y, r, d=1):
+    """open hand, palm up, seen from the side (fingers toward d): a flat palm, four finger pads and a thumb.
+    (x, y) = the cast hand centre, r = hand radius (.035 H). Returns the palm-top y (where things rest)."""
+    ink, top = "17141c", "2e2a36"
+    oval(c, x + d * .15 * r, y + .05 * r, 1.25 * r, .48 * r, ink, max(1.5, .08 * r))
+    for j in range(4):
+        fx = x + d * (.95 + .2 * j) * r
+        oval(c, fx, y - .1 * r - .05 * j * r, .26 * r, .2 * r, ink, max(1.2, .06 * r))
+    oval(c, x - d * .75 * r, y - .38 * r, .22 * r, .32 * r, ink, max(1.2, .06 * r))        # thumb up
+    oval(c, x + d * .1 * r, y - .14 * r, .8 * r, .12 * r, top, 0, .9, out=False)              # palm sheen
+    return y - .45 * r
+
+
+def index_finger(c, x, y, r):
+    """a raised index finger on top of the cast fist (x, y, r = hand ball). Returns (tip_x, tip_y, finger_r)."""
+    fr = .3 * r
+    tx, ty = x + .08 * r, y - 1.75 * r
+    line(c, [(x, y - .5 * r), (tx, ty)], "000000", fr * 2 + 3)
+    line(c, [(x, y - .5 * r), (tx, ty)], "1d1a22", fr * 2)
+    line(c, [(x - .1 * fr, y - .7 * r), (tx - .3 * fr, ty + .2 * r)], "5a5566", fr * .35, .6)
+    return tx, ty, fr
 
 
 # ------------------------------------------------------------------ home

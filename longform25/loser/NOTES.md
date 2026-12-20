@@ -11,11 +11,14 @@ Film folder holds only: film.toml, lines.py, cast.py, sets.py, shots.py, audio_c
     $FK $F render && $FK $F qa --changed && $FK $F audio && $FK $F assemble   # or: $FK $F all
 
 ## Facts / design choices
+- Ben wears the blue fight kit in c01 and c07_n1 through c07_n13 (including the scoreboard catch and reset), full blue gloves against purple Kip in c03_n7, and his hoodie in c08 and elsewhere. Krusher wears his robe only for c07_n1, then black and gold trunks. Override with outfit="fight" or "hoodie", gloves=True/False, or robe=True/False for Krusher.
 
 ## Bugs found
 
 ## Build log
-cx: Serial QA uses motionqa.install, begin, end and analyse on filmkit frames. Rendering via filmkit.render.frames_to avoids the CLI process pool and shared key writes. Initial strips showed the anchor in front of the news desk, cropped car grip, slow jump exit and hidden stool. Changed occlusion, camera and timing.
+cx: Final serial audit in out/cx/audit.txt. 69 shots, median 2.13 s, 4580 full HD frames checked at stride 1, zero hits with the scripted slide exception. Reviewed 640 px strips and native crops of the rescue grip, tap and cupcake. Both pulls hold within 0.001 px. Confirmed Ben 5 → 0 at the watch reset and 0 → 1 on the thump. Imported c01 camera and fighter animation with individually fitted spectators. Pending c02, the rematch uses the c01 backyard lead-in and a Lily close-up.
+cx: Resumed with cxlo8 and cxlo9. Checked the stage-5 and stage-0 fight kit, explicitly kept the hoodie for the lake memory. Adjusted grip, palm, cube clearance, stairs, opponents after the goal, the cake and smiles. Full resolution MotionQA and image writes share one loop. Only cx_slide waives SLIDE_NO_STEPS because the script explicitly requires a skid without strides.
+cx: Serial QA uses motionqa.install, begin, end and analyse on filmkit frames. Rendering via filmkit.core.render_frame avoids the CLI process pool and shared key writes. Initial strips showed the anchor in front of the news desk, cropped car grip, slow jump exit and hidden stool. Changed occlusion, camera and timing.
 cx: Using real word cues and separate out/cx QA. The c01 and c02 modules are absent at start. I will import their beats when available and keep standalone staging for interim renders.
 Codex: Cast review complete. Sticks has a flat-top and raised red headband, only Ben has curls. Mom is 1.68 m in a rust cardigan, Dad 1.83 m with rounder belly. Kap has a short crest and shaped arms, Tank softer arms, anchor a swept quiff. Krusher defaults to fight gear. Set robe=True in draw or pose for his hood-down entrance. Full-size review in out/lo_qa/line0–5, face_NAME, views_NAME, silhouettes.png (16 mains in lineup order) and krusher_robe.png. Serial check.py qa passed at 1500000 KB.
 - 2026-12-20 14:30 Claude: script v2 Miko style (2nd person, cold open, prophecy, no hook questions; 1,378 w). Narrator = ERIC (owner pick). VO via voices_eleven.py. Codex cast K1–K3 done; review fixes sent (Sticks hair≠Ben, Krusher muscles + robe, Mom adult, Dad belly, Kap arms, silhouette sheet). Helpers: loA sets (hesab2), loB FX kit (hesab3); research/lo_chain.sh then runs timeline → loC1 (wiring + shots c01–c04) ∥ loC2 (shots c05–c08) → loD (render, QA, audio, package ~/Desktop/YouTube_uzun_videolar/loser).
@@ -83,6 +86,10 @@ Codex: Serial Motion QA via out/lo_qa/check.py qa, 30 fps stride 1. 2116 frames,
 - loC1: 2026-12-20 WIRING done (flag research/.lo_wired). cast.py = lo_cast + runtime override KIP 1.16 m (kid-small) / KAP 1.98 m (muscular) — lo_cast had Kip 1.44 / Kap 1.37 (the script needs the SMALLER twin Kip and his GIANT brother; lo_cast.py itself untouched). motionqa_cfg: LEADS (all named cast, no EXTRA/REF), HEIGHTS = per-build px, ELBOW_BACKWARD, HEAD_EDGE, AIR/WAIVE collected from shots. sets.py = thin lo_sets adapter (flags `+no<layer>` parsed by lo_sets). shots.py = learnall registry (shots_c01..c08 CUTS/ACT/AIR/WAIVE/INSERTS/NO_NEAR, overlay, move). film.toml: workers=1, bubble_avoid, title.
 - loC1: SHARED KIT for C1+C2 = lo_kit.py (copy of la_kit patterns): Ctx (k.u/k.p, k.lu/k.lp, k.su slow-mo), B(), act(), extra(k,i,…) in 6 builds, crowd(…, flinch/cheer/phones), walk_to/walk_from (foot-locked), play_move/mv (lo_moves), seated()/sit_at(stage seat)/sit_front(), sc_at(stage,y) = hs_at/430 (true metre heights: draw(scale) keeps Krusher 2.10 m, Mom 1.68 m …), hp(who,stage,y), grade (night .30, arena .16, stadium night .20), near(), paint_layer(stage, layer, dx, dy), cover_with_set, set_picture, no_rec, text, THUMP: thump(k, rig, i) + rattle(k, prop, src) driven by lo_action.THUMPS[action] (camera bump automatic), impact()/fx_camera/fx_overlay driven by lo_action.HITS, SLOWMO. Each shots module does `AX.HITS.update({...}); AX.THUMPS.update({...})`.
 
+loC2: c05 kid football: players use lo_kit_c2.KID builds (1.34–1.52 m), Kap plays in a maroon kit (K2.kap_kit; his cast look is a boxer). Front-facing sitters get K2.front_rail plus K2.knees_front, or the stand wall is repainted over the legs with cover_with_set. Reason: lo_cast draws front-sit legs straight.
+loC2: in the cast, back view keeps the screen-side l/r reach. Symmetric arm targets are used so the arms never cross.
+
+loC2: c06 staging. Mom gives a BACK hug: she stands behind Ben and her forearms are drawn over his chest. Ben faces us with his arms straight out (scarecrow), so his scared face is never hidden. The Rosie and Ben dialogue (c06_r1, c06_b1) is a clean two-shot in front of the birthday table, because bubble tails crossed Mom's and Dad's faces in the family framing. The bird, feather and bubble sit on K2.open_palm and K2.index_finger overlays (the cast "palms" flag reads as a fist). In c05 Omar's kneel is framed from the thighs up, so his head drops to Ben's chest height. The kneel pose seen in full reads as standing.
 ## Build progress — Codex cast
 - [x] K1 Build rig
 - [x] K2 Cast and lineup
@@ -105,12 +112,16 @@ Codex: Serial Motion QA via out/lo_qa/check.py qa, 30 fps stride 1. 2116 frames,
 - [x] B5 arena FX: scoreboard cube + cables + fall streaks + dust, crowd flashes, lower third + WATCHING counter, Krusher car carry, punch impact
 - [x] B6 test strips out/fx/*.png checked full size, fixes, report
 
+- loC1: 2026-12-20 19:30 resumed. lo_action: HITS/THUMPS/SLOWMO fractions may be NEGATIVE = -seconds from the shot start (cuts that start on a word). lo_kit_c1.py = C1 helpers: word cue(), dog/cat/bench/kettle/hot dogs/napkin flag/limbo bar/close-up hands/sign/math pad, rewind + memory tint, THUMPW (thump fires ON the spoken word: action → (word, n, delay); thump(k, rig) + thump_cam in move()). c01 staging = Codex c07 ring geometry (Ben 1100, Krusher 1270, floor 660, scale .60); fist clock spans the whole cold open and lands .45 s into c01_n5. Rosie's watch in the cold open = x10,000,000 (same as c07 rows/inserts). Seated crowds on arena+seats: row0 only (row1 heads covered Rosie).
+
+- loC1: 19:30-21:00 shots c01-c04 built from the lines.py comments, cut on real word cues (≈120 shots). Decisions: the party yard IS the Hendersons' yard (Lily's family next door) so the toothpaste lands in its paddling pool; c02 memories (egg race at 5, musical chairs at 10, Omar's GO BEN! sign) get a warm vignette (K1.memory_frame) and kid builds (K1.kid); the RPS / thumb-war beats are full-frame hand inserts; c03 limbo walkers pass the bar IN DEPTH (bar depth y 1165; Sticks = root_y .3 + lean .7 fold); Ben falls 'like a tree' = rigid rotation about his heels (MV.ch rot) into Kap's one-arm catch; Pim sits on a LOW bench (K1.bench seat_h .26 m, her front-sit hip) drawn per frame at (1650, 1090) on the lake so it can crack in c04_n5 (plate bench untouched); the street ripple (c04_n7) runs at 3.2 m/s (lo_fx default 9 m/s crossed the frame in .3 s) and starts with the ripple shot; wedding guests sit in profile, front row only (back-view seated read as standing and hid the couple); bride = extra in white + skirt + veil clipped off her face; Kip's nose tap = his lead glove driven to Ben's nose point. Thumps fire ON the narrator's word via K1.THUMPW (c02 n7/n11, c03 n1/n8) or after the loss (surrender, limbo bar, Kap catch, Pim's bingo). Losses with a thump but no watch insert: hot dogs, limbo, boxing (script shows the watch only at x100, x1,000, x1,000,000).
+- loC1: shared kit fix: lo_kit.extra() accepts a build dict (kid builds). lo_action: negative HITS/THUMPS fractions = seconds.
 ## Build progress — C1
 - [x] W wiring cast.py / motionqa_cfg.py / sets.py / shots.py / lo_kit.py / lo_action.py + flag research/.lo_wired
-- [ ] S1 shots_c01.py cold open (arena punch framing reusable: shots_c01.ARENA_CAM / arena_punch)
-- [ ] S2 shots_c02.py
-- [ ] S3 shots_c03.py
-- [ ] S4 shots_c04.py
+- [x] S1 shots_c01.py cold open written (16 shots; first draft strip out/c1/c01.png checked, fixes in) — c07_n3 reuses CUTS c01_n1[0] = c01_wide
+- [x] S2 shots_c02.py written (45 shots), 2 strip passes + fixes (out/c1/c02*.png); final check in Q
+- [x] S3 shots_c03.py (31 shots, 2 strip passes + fixes)
+- [x] S4 shots_c04.py (28 shots, 2 strip passes + fixes)
 - [ ] R render c01–c04 (workers 1), motionqa 0 hits
 - [ ] Q 640 px strips of EVERY shot checked, fixes
 
@@ -126,13 +137,13 @@ Hook v3 (Miko style, owner 2026-12-20): no spoken questions — the loops are th
 - 2026-12-20 Codex cast and FX QA pass. Silhouettes at 0.55 scale measure Ben 196 px, Mom 233, Dad 253 and Krusher 292. Use lo_fx.car_pose, punch_pose, knitting_pose and mat_pose, and pass head_glasses=False for Dad with egg_glasses(on="eyes"). Cast and move motionqa plus eight FX pose tests passed without waivers.
 
 ## Build progress — C2
-- [ ] P0 read rules/kit/report cx_lo3; wait for research/.lo_wired
-- [ ] P1 shots_c05.py (penalty final, Omar leaves) + lo_kit_c2.py helpers
-- [ ] P2 shots_c06.py (paper house, scarecrow hug, eggs, glass bird crack, steel tent + feather, bubbles, TV promo)
-- [ ] P3 shots_c07.py (news, car carry, cold-open reuse, cube fall/catch, Omar rescue, tap, watch 10,000,000 → 1)
-- [ ] P4 shots_c08.py (glue bird, hug, rematch, bingo, mirror cupcake, thump x10)
-- [ ] P5 render c05–c08 (workers 1), motionqa 0 hits
-- [ ] P6 640 px strips of EVERY shot, fixes, re-check
+(16:25 lead: C2 = only c05 + c06; c07/c08 belong to Codex.) Tools: tools_b/c2_proof.py (serial 640 px strips → out/c2),
+tools_b/c2_qa.py (serial motion QA, no pool).
+- [x] P0 read rules/kit/report cx_lo3; research/.lo_wired exists
+- [x] P1 shots_c05.py (penalty final, Omar leaves) + lo_kit_c2.py helpers — strips of all 23 shots checked, fixed; motionqa 0 hits
+- [x] P2 shots_c06.py (36 shots on real word cues: paper house, back-hug scarecrow, eggs → ceiling, birthday + glass bird crack, steel tent + family window + feather, lake bubbles, bubble 100 on a fingertip, TV promo)
+- [x] P3 strips at 640 px of every c05 and c06 shot (2 frames each, out/c2/final_*.jpg). An independent QA subagent found about 35 issues. All HIGH and most MED are fixed and re-checked. Serial motionqa on c05 and c06 gives 59 shots, 2127 frames, 0 hits, 0 render errors. Only waiver: EDGE_CUT on c06_crack (macro of the palm).
+- C2 DONE 2026-12-20. Left over (LOW, cosmetic): the c05_n7_01 scoreboard still reads 0:0. The stand banners stay lit in the dark c05_n7_02. The feather palm still reads as a dark fist. The LIVE dot on the promo overlaps the L (lo_fx).
 
 - 2026-12-20 FX follow-up. Raised car grip (minimum tyre gap 0.46 m over ±0.10 rad), guarded punch (impact hand r for d=1, l for d=-1), clean settled watch and arena digits. Both directions passed motion QA.
 - 15:21 Codex round 2 OK (car lifted 0.46 m, real punch pose, clean LCD digits) — reviewed by me. C1+C2 running on hesab3 (hesab2 limited to 19:00).
@@ -169,18 +180,25 @@ The full cast harness also passed 2,668 frames and 8,924 rig samples at stride 1
 - 16:40 cxlo6 OK (black forearms, hood back, aura smooth, Kip guard, flex arcs) — reviewed. Sheet shown to owner: ~/Desktop/loser_ben_ve_reqibler.png
 
 ## Requests for C1
+cx: The c01_wide audience gave SEAT_MISSING for EXTRA6 and EXTRA8 in the c07 replay. For cx_wind I scale by (floor-seat_y)/(I.SEAT_HEIGHT*H(who)) and spread hands to ±.19. Please check the original. c08_l1 and c08_n5_01 automatically inherit c02_l1 and c02_n1 first cameras once available. Rerender those two when c02 lands.
+loC2: lo_cast._leg_shape is called without sit=, so front-facing seated legs draw straight with no knee ellipse (lo_cast.py:786). C2 works around this with K2.knees_front.
 cx: Please expose the cold-open punch and c02 picnic framing in CUTS/ACT. c07_n3 and c08 will import those camera beats. No shared files changed.
 
 ## Build progress — CX (c07–c08)
 - [x] cx: Inspect story, sets, kit, QA rules and word times
 - [x] cx: Arena and rescue
 - [x] cx: Resolution and mirror
-- [ ] cx: Match C1 framing
-- [ ] cx: Motion QA and serial render
-- [ ] cx: Review strips, fix and verify
+- [x] cx: Import and verify c01 punch framing
+- [ ] cx: Verify c02 camera match once shots_c02.py exists
+- [x] cx: Motion QA and serial render
+- [x] cx: Review strips, fix and verify
 - 16:45 OWNER: stage 4–5 Ben looks FAT not strong → must look MUSCULAR (V-taper, pecs/abs, big black arms) → Codex cxlo8.
 - 16:50 OWNER: Ben must not fight in the hoodie → fight outfit auto for c01/c07 ring/c03_n7 Kip boxing; Krusher robe off in ring → Codex cxlo9 (after cxlo8).
 - 16:31 cxlo8 muscular stages OK (V-taper, pecs, abs, black arms); shown to owner ~/Desktop/loser_ben_ezeleli.png
 - 16:35 Codex 5h limit hit (resets 18:51): cxlo8 nearly done, cxlo9 not started, cxlo7 partial (shots_c07/c08 exist). research/cx_resume_1853.sh resumes them in order; loD waits for .cx_resume_done. Helpers resume 19:00.
 - 17:20 lead: audio_cfg.py written (keyword-matched CUES so all builders' actions get sound, prefix-matched BEDs); sfx_library/loser = links to ninjavalley + 9 new CC0 categories (punch, boxbell, sneeze, eggcrack, metalcreak, thump=power-gain signature, bubble, splat, squelch). loD: add EXACT entries only where the keyword match is wrong.
 - 17:30 lead: gemini_thumb_prompt.txt written (A ring punch no-move x10,000,000 · B split cake-loser vs bus · C glass bird 'TOO STRONG TO HUG').
+- cxlo8 complete — Ben 3–5 muscular redesign in lo_cast.py, both ben_stages sheets checked, 26 moves × 6 stages plus sitting rendered. Transition QA 0/420 hits. Film stride 12 has 56 hits and 7 render errors (shots_c05.py:235 unpacks five values into two). Ben framing c07_n6_02/n7_02/n10_03 needs shot review. No shot edits or waivers.
+- 19:35 lead: C2 done (c05–c06), Codex c07–c08 done, fight outfit done (shown to owner ~/Desktop/loser_doyus_paltari.png). Review → cxlo10: bead-like stacked-ball arms on stages 4–5, shoulder over face in side view, Krusher bored face, + C2 leftovers (scoreboard 0:0, stand glow, feather fist, LIVE dot, front sitting legs). C1 (c01–c04) running on hesab2.
+- cxlo10 review — Ben stages 4–5 now have continuous tapered arms, torn hoodie hems and lower profile shoulders. Front seats bend at the knee. Krusher snarls in the ring unless directed otherwise. For c05, lines.py specifies a single decisive miss but no digits, so the final board assumes Ben takes Home’s fifth penalty (4–5). Stand lettering darkens with the lamps. The c06 feather rests on four extended fingers and the LIVE dot has its own space. Full-size sheets, 300 px previews and scene proofs in out/lo_qa. Motion QA clean for c05–c06 (2,127 frames at stride 2) and cast (972 frames), plus 5,616 move samples. Extra c07–c08 pass flagged Dad cropped at right in c08_l1_01 f16673, confirmed visually and left for the shot owner. No waivers added.
+- 19:45 lead: cxlo10 checked — smooth muscle arms, side shoulder clear, Krusher angry. OK.

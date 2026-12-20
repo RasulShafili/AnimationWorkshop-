@@ -1,4 +1,5 @@
 """Loser cast. Build widths and leg length are fractions of standing height."""
+import copy
 import math
 import random
 import sys
@@ -405,7 +406,7 @@ def back_view(c, ch, p):
             I.ell(c, math.cos(a) * .9, math.sin(a) * .9, .2, .2); I.fill_line(c, col, .02, I.dark(col, .4))
     elif k in ("cap", "beanie"):
         c.new_path(); c.arc(0, -.1, .98, math.pi * 1.05, math.pi * 1.95); c.close_path(); I.fill_line(c, col, .03)
-    if ch.name not in ("DAD", "HOST", "ANCHOR_M", "ANCHOR_F", "KYLE", "TEACHER", "PILOT", "GIRL"):
+    if p.get("outfit")!="fight" and ch.name not in ("DAD", "HOST", "ANCHOR_M", "ANCHOR_F", "KYLE", "TEACHER", "PILOT", "GIRL"):
         I.ell(c, cx, 1.10, .78, .30); I.fill_line(c, I.dark(ch.top, .10), .03, I.dark(ch.top, .40))
         I.ell(c, cx, 1.04, .52, .14); c.set_source_rgba(*I.dark(ch.top, .35), .6); c.fill()
 
@@ -418,6 +419,7 @@ INK=C("221e2a")
 
 # Keep reach, seat, grip and sole coordinates in the original height units.
 from contextvars import ContextVar
+_cast_line = ContextVar("loser_cast_line", default="")
 _ben_stage = ContextVar("loser_ben_stage", default=0)
 
 
@@ -442,6 +444,7 @@ def ben_stage(line_id, progress=1.):
 
 
 def set_ben_line(line_id, progress=1.):
+    _cast_line.set(line_id)
     _ben_stage.set(ben_stage(line_id, progress))
 
 
@@ -476,7 +479,61 @@ def _power_build(who,b,p):
                 leg_len_ratio=b["leg_len_ratio"])
 
 
+def _strong_arm(c,ch,sh,el,wr,width,front):
+    """Broad deltoid into the upper arm, overlapping at a common elbow width."""
+    r=width*.5
+    skin=I.dark(ch.head,0 if front else .19)
+    def segment(start,end,upper):
+        c.save();c.translate(*start)
+        angle=math.atan2(end[1]-start[1],end[0]-start[0])
+        c.rotate(angle)
+        length=max(.012,math.dist(start,end))
+        c.scale(1,r if math.sin(angle)>=0 else -r)
+        if upper:
+            c.move_to(0,-.96)
+            c.curve_to(.35*length,-1.02,.62*length,-1.08,length,-.62)
+            c.curve_to(length+.81*r,-.62,length+.81*r,.62,length,.62)
+            c.curve_to(.71*length,.78,.65*length,1.19,.29*length,1.04)
+            c.curve_to(-1.18*r,1.03,-1.14*r,-.92,0,-.96)
+        else:
+            c.move_to(0,-.61)
+            c.curve_to(.26*length,-1.11,.61*length,-.68,length,-.42)
+            c.line_to(length,.42)
+            c.curve_to(.53*length,.53,.26*length,1.02,0,.61)
+            c.curve_to(-.8*r,.52,-.8*r,-.52,0,-.61)
+        c.close_path()
+        g=cairo.LinearGradient(0,-1,0,1.08)
+        for u,tint in [(0,I.dark(skin,.55)),(.27,I.mix(skin,WHITE,.17)),(.63,skin),(1,I.dark(skin,.66))]:
+            g.add_color_stop_rgb(u,*tint)
+        c.set_source(g);c.fill_preserve();c.clip()
+        c.scale(r,1)
+        L=length/r
+        if upper:
+            c.move_to(.08,.51);c.curve_to(.37,.27,.53,-.06,L*.82,.28)
+            c.set_source_rgba(0,0,0,.34);c.set_line_width(.055);c.stroke()
+            if ch.top!=ch.head:
+                # Cloth follows the muscle contour. Only the torn hem crosses it.
+                edge=[(.7,-1.1),(.52,-.67),(.76,-.43),(.41,-.17),
+                      (.66,.17),(.39,.39),(.68,.73),(.53,1.16)]
+                c.move_to(-1.4,-1.1)
+                for pt in edge: c.line_to(*pt)
+                c.line_to(-1.4,1.16);c.close_path()
+                blue=I.dark(ch.top,0 if front else .18)
+                cloth=cairo.LinearGradient(0,-1,0,1)
+                for u,col in [(0,I.dark(blue,.36)),(.32,I.mix(blue,WHITE,.32)),(.65,blue),(1,I.dark(blue,.51))]:
+                    cloth.add_color_stop_rgb(u,*col)
+                c.set_source(cloth);c.fill()
+                _stroke(c,edge,C("9ddaff"),.067)
+        c.move_to(.08,-.66);c.curve_to(.21,-.74,L*.36,-.7,L*.51,-.59)
+        c.set_line_width(.049);c.set_source_rgba(1,1,1,.38);c.stroke()
+        c.restore()
+    segment(sh,el,True)
+    segment(el,wr,False)
+
+
 def _ben_arm(c,ch,sh,el,wr,width,front,stage):
+    if stage>=4:
+        return _strong_arm(c,ch,sh,el,wr,width,front)
     if not stage:
         I._sleeve(c,ch,sh,el,wr,width/.075,.004,front)
         I.ell(c,*wr,.035,.032);I.fill_line(c,I.dark(ch.top,.18),.003)
@@ -497,11 +554,7 @@ def _ben_arm(c,ch,sh,el,wr,width,front,stage):
     rx=max(.012,.63*L)
     g.set_matrix(cairo.Matrix(xx=1/rx,yy=1/radius,x0=-.43*L/rx))
     c.move_to(-.015,0)
-    if stage>=4:
-        c.curve_to(.06*L,-1.64*radius,.46*L,-.87*radius,L,-.39*radius)
-        c.line_to(L,.39*radius)
-        c.curve_to(.39*L,.74*radius,.1*L,1.65*radius,-.015,0)
-    for side in (() if stage>=4 else (-1,1)):
+    for side in (-1,1):
         if side<0: c.curve_to(-.01,-radius*1.36,L*.78,-radius*1.18,L,-radius*.42)
         else: c.curve_to(L*.78,radius*1.18,-.01,radius*1.36,-.015,0)
         if side<0: c.line_to(L,radius*.42)
@@ -554,6 +607,9 @@ def _power_arm(c,ch,sh,el,width,front,stage):
     c.restore()
     I.ell(c,*el,.57*r,.57*r)
     c.set_source_rgb(*I.dark(base,.28));c.fill()
+    if ch.top==ch.head:
+        I.glossy_ball(c,*sh,r,ch.head)
+        return
     # Shoulder dome, wrapped sleeve rim and stretch folds.
     c.save();c.translate(*sh);c.rotate(angle)
     c.scale(r,r)
@@ -618,10 +674,11 @@ def _power_top(c,ch,p,f,w,v,top,bot):
             c.restore()
         if not p.get("_mq_back"):
             plate(span*.96,H*.09,H*.42,.16+.09*(stage-3))
-            if stage==5:
+            if stage==5 or (stage==4 and p.get("outfit")=="fight"):
                 for j in range(3):
                     plate((.079-j*.009)*(1-side*f*.72),H*(.51+j*.136),H*.137,.22)
-            _stroke(c,[(.022,.012),(.026,.073)],WHITE,.005)
+            if p.get("outfit")!="fight":
+                _stroke(c,[(.022,.012),(.026,.073)],WHITE,.005)
         for j in range(2):
             y=H*(.73+j*.096)
             _stroke(c,[(v-side*mid+.024,y-.04),(v*.58-side*mid*.58,y)],I.dark(blue,.32),.006)
@@ -684,6 +741,8 @@ def _garment(c,ch,p,b,f,w,v,top,bot):
             line([(mid+s*.074,top),(mid+s*.045,bot)],C("e38c61"),.012)
         for j in range(3):
             I.glossy_ball(c,mid,top+.105+.043*j,.007,C("bf7c52"))
+    elif name=="BEN" and p.get("outfit")=="fight":
+        line([(-w*.68,top+.013),(mid,top+.066),(w*.68,top+.013)],WHITE,.009)
     elif name in HOODS or name.startswith("EXTRA"):
         line([(-v,bot-.023),(v,bot-.023)],I.dark(ch.top,.22),.005)
         for s in (-1,1):
@@ -735,6 +794,10 @@ def _render(c,ch,x,y,h,p,t):
     w=b["shoulder_w"]*(.5-.15*f*f)
     v=b["hip_w"]*(.5-.153*f*f)
     if name=="KRUSHER" and p.get("robe"): v*=1.59
+    fight=p.get("outfit")=="fight" and name in ("BEN","KRUSHER","KIP")
+    boxer=fight and name in ("BEN","KIP")
+    kit=ch.top if name=="BEN" else C("923ed5") if name=="KIP" else C("201d29")
+    trim=WHITE if name=="KIP" else GOLD
     arm=b["arm_thick"]
     c.save();c.translate(x,y);c.scale(h,h)
     if p.get("aura") and (stage==5 or name in ("KRUSHER","TANK","KAP","KIP","STICKS","PIM")):
@@ -754,7 +817,11 @@ def _render(c,ch,x,y,h,p,t):
         extra=(.025,.044,.064)[stage-3]*co if stage>=3 and not sit else .024*co if name=="KIP" else 0
         foot=p.get("ankles",{}).get(lab,(side*(spread+extra+.042*abs(f))+(f*.17 if sit else 0),-I._SOLE))
         knee=I._joint(a,foot,(leg-I._SOLE)*.5,f+side*(1-abs(f))*.3)
-        if sit: knee=(foot[0],hip)
+        front_seat=sit and abs(f)<.48 and lab not in p.get("knees",{})
+        if sit:
+            knee=(foot[0],hip)
+            if front_seat:
+                knee=(root+side*(spread+.055)+f*.13,hip+.041)
         knee=p.get("knees",{}).get(lab,knee)
         knees[lab]=world(knee);ankles[lab]=world(foot)
         thick=b["leg_thick"]
@@ -764,21 +831,39 @@ def _render(c,ch,x,y,h,p,t):
         c.translate(*foot);c.rotate(angle)
         local=lambda q:I._rotate_at((q[0]-foot[0],q[1]-foot[1]),(0,0),-angle)
         # Keep the sole fixed while shoe width follows the leg.
-        _leg_shape(c,thick,ch,local(a),local(knee),(0,0),1,.004,f+side*co*(1-abs(f)),shade=shade)
+        leg_ch=ch
+        if fight:
+            leg_ch=copy.copy(ch)
+            leg_ch.pants=ch.head if name=="BEN" else C("85533c" if boxer else "80452d")
+            leg_ch.shoes=I.dark(kit,.28)
+            shin=local(knee)
+        _leg_shape(c,thick,leg_ch,local(a),local(knee),(0,0),1,.004,f+side*co*(1-abs(f)),shade=shade)
+        if front_seat:
+            # Thigh comes towards camera. The kneecap overlaps the top of the shin.
+            thigh=I.dark(leg_ch.pants,shade)
+            _stroke(c,[local(a),local(knee)],thigh,thick*1.18)
+            kx,ky=local(knee)
+            I.ell(c,kx,ky,.67*thick,.56*thick)
+            I.fill_line(c,I.mix(thigh,WHITE,.09),.003,I.dark(thigh,.4))
+            _stroke(c,[(kx-.32*thick,ky+.24*thick),(kx+.24*thick,ky+.34*thick)],thigh,.005)
+        if fight:
+            _boot(c,shin,thick,kit,trim)
         c.restore()
         if name=="OMAR":
             _stroke(c,[knee,I._between(knee,foot,.83)],WHITE,thick*.91)
             for u in (.12,.23):
                 _stroke(c,[I._between(knee,foot,u),I._between(knee,foot,u+.048)],ch.top,thick*.94)
             _stroke(c,[a,I._between(a,knee,.69)],ch.pants,thick*1.32)
-        if name in BOX|{"TANK","KRUSHER"}:
+        if fight:
+            _shorts(c,a,knee,thick,side,co,I.dark(kit,shade),trim)
+        elif name in BOX|{"TANK","KRUSHER"}:
             _stroke(c,[a,I._between(a,knee,.65)],I.dark(C("bc2334") if name=="TANK" else ch.pants,shade),thick*1.24)
     c.translate(root,hip);c.rotate(lean);c.translate(-root,-hip)
     roll=p.get("face_roll",0)
     def head_space():
         c.save();c.translate(hx,hy);c.rotate(roll);c.scale(r,r)
     head_space()
-    if name=="BEN" and stage==0:
+    if name=="BEN" and stage==0 and not fight:
         # A loose fold behind the nape, shifted toward the rear in profile.
         c.save();c.translate(-.37*f,0)
         c.move_to(-1.03,.01)
@@ -793,13 +878,16 @@ def _render(c,ch,x,y,h,p,t):
     _identity(c,name,f,True)
     c.restore()
     arms={};hands={}
-    def sleeve(lab,front):
+    def solve(lab,front):
         s=1 if lab=="r" else -1
         sh=(root+s*w*co,top+.054+s*p.get("shrug",0))
+        if stage>=4:
+            # Keep a profile shoulder behind the jaw as it turns toward camera.
+            sh=(sh[0]-.061*f**3,sh[1]+.056*f*f)
         target=p.get("reach",{}).get(lab)
-        guard=name=="KIP" and target is None and lab+"a" not in p
+        guard=(name=="KIP" or (boxer and p["gloves"])) and target is None and lab+"a" not in p
         if guard:
-            target=rot((root+s*.078*co+f*(.21 if front else .28),top+.102+s*.009))
+            target=rot((root+s*.078*co+f*(.21 if front else .28 + (.065 if boxer and stage>=4 else 0)),top+.102+s*.009))
         if target is not None:
             wr=I._rotate_at(target,(root,hip),-lean)
             el=I._natural_elbow(sh,wr,1,f,s)
@@ -814,17 +902,61 @@ def _render(c,ch,x,y,h,p,t):
             if lab+"a" not in p and name=="BEN":
                 up=s*co*(.13,.16,.21,.39,.34,.44)[stage]+f*(-.26 if front else .33)
                 lo=f*(1.52 if front else .94)
+                if stage>=4: lo+=.63*f**3
             k=1.19 if name=="STICKS" else .9 if name=="LILY" else 1
             el=(sh[0]+.16*k*math.sin(up),sh[1]+.16*k*math.cos(up))
             wr=(el[0]+.15*k*math.sin(up+lo),el[1]+.15*k*math.cos(up+lo))
         el,wr=_elbow_fix(sh,el,wr,0 if name=="KIP" and abs(f)<=.25 else f,target is not None,s)
+        return sh,el,wr
+    behind=[order[0]] if abs(f)>.12 else []
+    if p.get("arms_back"): behind=list(order)
+    joints={lab:solve(lab,lab not in behind) for lab in order}
+    if boxer:
+        radius=_glove_radius(arm,p["gloves"])
+        # Work in torso coordinates so the guard follows leans and falls.
+        for lab in order:
+            sh,el,wr=joints[lab]
+            if abs(wr[0]-root)<v+.7*radius and wr[1]>hip-.055-radius:
+                wr=(wr[0],hip-.055-radius)
+                el=I._natural_elbow(sh,wr,1,f,1 if lab=="r" else -1)
+                joints[lab]=(sh,el,wr)
+        far=order[0]
+        sh,el,wr=joints[far]
+        other=joints[near][2]
+        gap=math.dist(wr,other)
+        clearance=radius*(2.12 if p["gloves"] else 2.34)
+        if gap<clearance:
+            # Keep the lead hand on its authored contact.
+            dx,dy=(wr[0]-other[0],wr[1]-other[1])
+            if gap<.001: dx,dy,gap=(1 if far=="r" else -1),0,1
+            wr=(other[0]+dx*clearance/gap,other[1]+dy*clearance/gap)
+            if abs(wr[0]-root)<v+.7*radius and wr[1]>hip-.055-radius:
+                wr=(other[0]+math.copysign(clearance,dx),other[1])
+            el=I._natural_elbow(sh,wr,1,f,1 if far=="r" else -1)
+            joints[far]=(sh,el,wr)
+        # A close guard can fold the far arm back onto itself. Foreshorten
+        # the projected bones while preserving the glove contact.
+        for lab,(sh,el,wr) in joints.items():
+            if abs(f)>.25 and not _ik_ok(sh,el,wr,f):
+                dx,dy=wr[0]-sh[0],wr[1]-sh[1]
+                k=math.copysign(min(.92,.1/max(.001,math.hypot(dx,dy))),f)
+                el=(sh[0]+dx*.5-dy*k,sh[1]+dy*.5+dx*k)
+                if not _ik_ok(sh,el,wr,f):
+                    el=I._between(sh,wr,.5)
+                joints[lab]=(sh,el,wr)
+    def sleeve(lab,front):
+        s=1 if lab=="r" else -1
+        sh,el,wr=joints[lab]
         arms[lab]=(*(world(rot(q)) for q in (sh,el,wr)),front)
         hands[lab]=world(rot(wr))
-        import copy
         cloth=copy.copy(ch)
         if name in BOX|{"TANK"}: cloth.top=C("85533c" if name in BOX else "ce875d")
         if name=="KRUSHER": cloth.top=C("80452d")
-        if name=="BEN":
+        if fight and name=="BEN" and stage<4:
+            cloth.top=ch.head
+            I._sleeve(c,cloth,sh,el,wr,arm/.075,.004,front)
+        elif name=="BEN":
+            if fight: cloth.top=ch.head
             _ben_arm(c,cloth,sh,el,wr,arm,front,stage)
         elif name in ("KRUSHER","TANK","KAP"):
             _athlete_arm(c,cloth,sh,el,wr,arm,front)
@@ -833,46 +965,77 @@ def _render(c,ch,x,y,h,p,t):
         if name=="ROSIE" and lab==p.get("watch_arm",near) and p.get("watch",True) is not False:
             _watch(c,wr,el,p.get("watch"))
         if name=="PIM" and lab==near and p.get("cane","travel" not in p): return
-        if name in BOX:
+        if boxer:
+            _fight_hand(c,el,wr,arm,kit,p["gloves"],lab in p.get("palms",()))
+        elif name in BOX:
             I.glossy_ball(c,*wr,.054*(arm/.075)**.45,C("ac50ed"))
             I.glossy_ball(c,*I._between(wr,el,.23),.03,C("7726a3"))
         else:
             if name=="TANK": cloth.head=cloth.top
+            if lab==p.get("feather_hand"):
+                _open_fingers(c,wr,ch.head)
+                return
             if lab in p.get("palms",()):
                 I.ell(c,*wr,.056,.016);I.fill_line(c,ch.head,.003)
                 I.ell(c,wr[0]-s*.032,wr[1]-.011,.016,.013);I.fill_line(c,ch.head,.002)
                 return
             size=(.54,.88,1,1.85,1.55,1.98)[stage] if name=="BEN" else (arm/.075)**.62
             I._mitten(c,cloth,*wr,size,0)
-    behind=[order[0]] if abs(f)>.12 else []
-    if p.get("arms_back"): behind=list(order)
     for lab in behind: sleeve(lab,False)
     c.save();c.translate(root,0)
     if name in ("KRUSHER","KAP","TANK"):
         I.ell(c,0,top+.05,w*1.04,.095)
         I.fill_line(c,I.dark(ch.top,.09),.004,I.dark(ch.top,.53))
     _garment(c,ch,p,b,f,w,v,top,hip+(.082 if name=="LILY" else .043 if name=="TANK" else .119 if name=="KRUSHER" and p.get("robe") else .02))
+    if fight and name=="BEN":
+        width=v+.009
+        I.rrect(c,-width,hip-.026,2*width,.063,.013)
+        I.fill_line(c,I.dark(kit,.34),.004)
+        I.rrect(c,-width,hip-.017,width*2,.032,.006)
+        I.fill_line(c,GOLD,.003)
+        c.save();c.translate(f*v*.7,hip);c.scale(.029,.029)
+        I.ell(c,0,0,1,1);I.fill_line(c,kit,.12,INK)
+        _bolt(c,0,0,.74)
+        c.restore()
     c.restore()
-    if name not in ("KRUSHER","MOM"):
+    if name not in ("KRUSHER","MOM") and not fight:
         I.ell(c,hx,hy+r*.92,r*.69,.038);I.fill_line(c,I.dark(ch.top,.19),.004)
     head_space()
     I.glossy_ball(c,0,0,1,ch.head)
     if back: back_view(c,ch,p)
     else:
         I._hair(c,ch,0,0,1,f,True)
+        if p.get("_snarl"):
+            # Keep the shared eyes and brows, replacing only the mouth.
+            c.save();c.rectangle(-2,-2,4,2.32);c.clip()
         I._face(c,ch,0,0,1,p,t)
+        if p.get("_snarl"): c.restore()
         if p.get("_emo2"): lids(c,ch,p,name,p["_emo2"])
         _identity(c,name,f,False)
         if name=="DAD":
             short_hair(c,p,curls=False)
             if p.get("head_glasses",True): reading_glasses_up(c,p)
         if name=="ANCHOR_M": slick_hair(c,p);_quiff(c,f)
+        if p.get("_snarl"):
+            turn=_f(p)
+            c.save();c.translate(math.sin(turn*1.11)*.66,.445)
+            c.rotate(-.13*turn);c.scale(1-.37*abs(turn),1)
+            c.move_to(-.29,.072);c.curve_to(-.26,-.115,.23,-.115,.29,.072)
+            c.line_to(.24,.11);c.curve_to(.09,.062,-.13,.062,-.24,.11)
+            c.close_path();I.fill_line(c,WHITE,.024,INK)
+            _stroke(c,[(-.235,.031),(0,.01),(.235,.031)],C("655666"),.02)
+            for tx in (-.14,0,.14): _stroke(c,[(tx,-.044),(tx,.07)],C("918494"),.012)
+            c.restore()
         if name=="KRUSHER":
+            c.save();I.ell(c,0,0,.99,.99);c.clip()
             _stroke(c,[(-.75+.26*f,-.62),(-.57+.26*f,-.36),(-.67+.26*f,-.33),(-.51+.26*f,-.08)],C("ff9770"),.064)
+            c.restore()
         if name=="LILY":
             for s in (-1,1):
                 I.ell(c,s*.99,-.15,.135,.103);I.fill_line(c,C("ff7540"),.023)
         if p.get("head_overlay"): p["head_overlay"](c)
+    if fight and name=="BEN":
+        _band(c,f,kit)
     c.restore()
     for lab in order:
         if lab not in behind: sleeve(lab,True)
@@ -891,14 +1054,27 @@ def _render(c,ch,x,y,h,p,t):
 
 def draw(c,who,x,floor,pose=None,t=0.,scale=1.,view="front",ch=None,build=None,**kw):
     p=dict(pose or {})
-    for key in ("robe","head_glasses","stage","aura","line_id","shot_id"):
+    for key in ("robe","head_glasses","stage","aura","outfit","gloves","line_id","shot_id"):
         if key in kw: p[key]=kw[key]
     b=build or p.get("build") or BODY.get(who,BUILD["average"])
     if isinstance(b,str): b=BUILD[b]
     if who=="BEN":
         line=p.get("line_id") or p.get("shot_id")
         p.setdefault("stage",ben_stage(line) if line else _ben_stage.get())
-    if who=="KRUSHER": p.setdefault("robe",True)
+    import re
+    cue=re.match(r"c0[137](?:_[a-z]+[0-9]+)?",p.get("line_id") or p.get("shot_id") or _cast_line.get())
+    line=cue.group() if cue else ""
+    boxing=line=="c03_n7"
+    ring=line.startswith("c01") or (line.startswith("c07") and line!="c07_nw1")
+    if who=="KRUSHER":
+        p.setdefault("robe",p.get("outfit","robe" if line=="c07_n1" else "fight")=="robe")
+        p["outfit"]="robe" if p["robe"] else "fight"
+        if not p["robe"] and p.get("emo","neutral") in ("neutral","focused","confident","angry"):
+            p["emo"]="angry"
+            p["_snarl"]=p.get("mouth",0)<.12
+    elif who in ("BEN","KIP"):
+        p.setdefault("outfit","fight" if boxing or (ring and who=="BEN") else "hoodie")
+        p.setdefault("gloves",boxing or who=="KIP")
     if who=="KIP": p.setdefault("emo","confident")
     if build is None and "build" not in p: b=_power_build(who,b,p)
     p["_build"]=b
@@ -1072,4 +1248,86 @@ def _quiff(c,f):
     c.curve_to(.13,-.72,-.36,-.73,-.88,-.46)
     I.fill_line(c,C("42291e"),.026,C("23191c"))
     _stroke(c,[(-.38,-.84),(.31,-.97),(.64,-1.11)],C("87604b"),.038)
+    c.restore()
+
+
+def _bolt(c,x,y,r):
+    c.save();c.translate(x,y);c.scale(r,r)
+    c.move_to(.45,-1)
+    for q in [(-.61,.14),(-.05,.14),(-.39,1),(.65,-.19),(.09,-.19)]:
+        c.line_to(*q)
+    c.close_path();c.set_source_rgb(*WHITE);c.fill();c.restore()
+
+
+def _band(c,f,kit):
+    c.move_to(-.99,-.52)
+    c.curve_to(-.37,-.65,.37,-.65,.99,-.52)
+    c.line_to(.99,-.31)
+    c.curve_to(.38,-.4,-.38,-.4,-.99,-.31)
+    c.close_path();I.fill_line(c,kit,.028,INK)
+    _stroke(c,[(-.88,-.49),(0,-.55),(.88,-.49)],I.mix(kit,WHITE,.36),.024)
+    _bolt(c,.72*f,-.48,.11)
+
+
+def _boot(c,shin,t,kit,trim):
+    c.save();c.rotate(math.atan2(shin[0],-shin[1]))
+    h=math.hypot(*shin)*.51
+    I.rrect(c,-t*.56,-h,t*1.12,h+.004,.009)
+    I.fill_line(c,I.dark(kit,.25),.003)
+    _stroke(c,[(-t*.51,-h+.009),(t*.51,-h+.009)],trim,.009)
+    for j in range(3):
+        y=-h*(.25+.2*j)
+        _stroke(c,[(-t*.23,y),(t*.23,y)],WHITE,.005)
+    c.restore()
+
+
+def _shorts(c,a,knee,t,side,co,kit,trim):
+    c.save();c.translate(*a);c.rotate(math.atan2(a[0]-knee[0],knee[1]-a[1]))
+    h=math.dist(a,knee)*.65
+    w=t*.64+.013
+    I.rrect(c,-w,-.014,2*w,h+.014,.013)
+    I.fill_line(c,kit,.004,INK)
+    x=side*co*w*.77
+    _stroke(c,[(x,0),(x,h-.009)],trim,.008)
+    _stroke(c,[(-w+.006,h-.01),(w-.006,h-.01)],trim,.006)
+    c.restore()
+
+
+def _glove_radius(arm,boxing):
+    return (.052+.13*arm) if boxing else .023+.23*arm
+
+
+def _fight_hand(c,el,wr,arm,kit,boxing,palm):
+    c.save();c.translate(*wr);c.rotate(math.atan2(wr[1]-el[1],wr[0]-el[0]))
+    r=_glove_radius(arm,boxing)
+    c.scale(r,r)
+    I.rrect(c,-1.66,-.64,1.44,1.28,.14)
+    I.fill_line(c,WHITE,.065,INK)
+    for x in (-1.44,-1.19,-.94):
+        _stroke(c,[(x,-.56),(x+.17,.56)],C("b9cbe1"),.055)
+    if palm and not boxing: c.scale(1.21,.5)
+    I.glossy_ball(c,0,0,1,kit)
+    if not boxing:
+        for j in (-1,0,1):
+            I.glossy_ball(c,.84-.1*abs(j),j*.42,.24,INK)
+    I.glossy_ball(c,-.35,.65,.42,I.dark(kit,.25))
+    _bolt(c,-.09,-.08,.44)
+    c.restore()
+
+def _open_fingers(c,wr,skin):
+    """Palm up, thumb on the far side. The feather rests across the fingers."""
+    c.save();c.translate(*wr);c.scale(.04,.04)
+    rim=I.mix(skin,WHITE,.28)
+    _stroke(c,[(-.63,-.05),(-.76,-.72),(-.51,-1.04)],skin,.44)
+    _stroke(c,[(-.87,-.6),(-.85,-.79),(-.6,-1.09)],rim,.055)
+    for j,(x,y) in enumerate([(1.86,-.8),(2.31,-.55),(2.18,-.19),(1.78,.19)]):
+        path=[(.18,.015),(.99,-.32+.225*j),(x-.28,y+.12),(x,y)]
+        _stroke(c,path,C("090812"),.39)
+        _stroke(c,path,I.mix(skin,WHITE,.11-.027*j),.32)
+        _stroke(c,[(x-.38,y+.047),(x-.06,y-.095)],rim,.046)
+    c.move_to(-1,-.47);c.curve_to(-.44,-.68,.57,-.54,1,-.41)
+    c.line_to(1,.51);c.curve_to(.25,.92,-.69,.76,-1,.41)
+    c.close_path();c.set_source_rgb(*skin);c.fill()
+    _stroke(c,[(-.56,-.43),(.15,-.39),(.74,-.33)],rim,.052)
+    _stroke(c,[(-.28,.45),(.28,.48),(.79,.38)],I.mix(skin,WHITE,.12),.06)
     c.restore()

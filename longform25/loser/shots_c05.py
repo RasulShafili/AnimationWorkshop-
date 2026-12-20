@@ -13,6 +13,7 @@ from lo_kit import B, act, idle, talk, walking, walk_to, walk_from, seg, lerp, e
 from lo_kit_c2 import ball, player, kick_pose, box, oval, line
 
 ST, STB, STD = "stadium:night", "stadium:night+bench", "stadium:night+dark"
+FINAL = "stadium:night+final"
 INSERTS = {"c05_watch_1m"}
 AIR = {"c05_pen_kap"}                     # the keeper dives (both feet off the grass)
 WAIVE = {}
@@ -20,26 +21,26 @@ WAIVE = {}
 CUTS = [
     ("c05_n1", [B(ST, 1200, 720, .95, "c05_final_wide", "wide"),
                 B(ST, 1200, 820, 2.6, "c05_captain", "medium"),
-                B(STB, 1450, 830, 1.9, "c05_bench", "full")], [("omar is", .38), ("you are", .62)]),
+                B(STB, 1260, 800, 1.6, "c05_bench", "full")], [("omar is", .38), ("you are", .62)]),
     ("c05_n2", [B(ST, 1200, 760, 1.15, "c05_pen_kap", "wide"),
                 B(ST, 820, 640, 2.4, "c05_net", "close"),
-                B(ST, 1000, 960, 1.5, "c05_ben_walks", "full"),
-                B(ST, 1200, 820, 1.25, "c05_quiet", "wide")], [("every kick", .27), ("then it's", .5), ("and the", .65)]),
-    ("c05_o1", [B(ST, 1230, 860, 2.3, "c05_omar_aim", "medium", True)], None),
-    ("c05_n3", [B(ST, 1200, 860, 1.6, "c05_look_goal", "full"),
-                B(ST, 360, 600, 3.0, "c05_rosie_stand", "medium"),
-                B(ST, 1200, 675, .8, "c05_watch_1m", "close")], [("then you", .3), ("ten million", .65)]),
-    ("c05_n4", [B(ST, 1200, 900, 1.45, "c05_soft_kick", "full"),
-                B(ST, 1200, 760, 2.4, "c05_keeper_catch", "medium")], [("straight", .5)]),
-    ("c05_n5", [B(ST, 1500, 820, 1.3, "c05_wild", "wide"),
-                B(ST, 1000, 900, 2.0, "c05_omar_knees", "full"),
-                B(ST, 1240, 830, 3.4, "c05_ben_smile", "close")], [("omar drops", .35), ("and then", .7)]),
-    ("c05_o2", [B(ST, 1150, 860, 2.2, "c05_omar_smiled", "medium", True)], None),
-    ("c05_b1", [B(ST, 1260, 860, 2.7, "c05_ben_notlike", "medium", True)], None),
-    ("c05_o3", [B(ST, 1080, 850, 2.7, "c05_omar_what", "medium", True)], None),
-    ("c05_n6", [B(ST, 1240, 830, 3.3, "c05_want_say", "close"),
-                B(ST, 1150, 900, 1.5, "c05_silence", "full")], [("you say", .7)]),
-    ("c05_n7", [B(ST, 1100, 760, 1.05, "c05_omar_leaves", "wide"),
+                B(FINAL, 1000, 960, 1.5, "c05_ben_walks", "full"),
+                B(FINAL, 1200, 820, 1.25, "c05_quiet", "wide")], [("every kick", .27), ("then it's", .5), ("and the", .65)]),
+    ("c05_o1", [B(FINAL, 1230, 860, 2.3, "c05_omar_aim", "medium", True)], None),
+    ("c05_n3", [B(FINAL, 1200, 860, 1.6, "c05_look_goal", "full"),
+                B(FINAL, 290, 600, 3.4, "c05_rosie_stand", "medium"),
+                B(FINAL, 1200, 675, .8, "c05_watch_1m", "close")], [("then you", .3), ("ten million", .65)]),
+    ("c05_n4", [B(FINAL, 1200, 900, 1.45, "c05_soft_kick", "full"),
+                B(FINAL, 1200, 760, 2.4, "c05_keeper_catch", "medium")], [("straight", .5)]),
+    ("c05_n5", [B(FINAL, 1500, 820, 1.3, "c05_wild", "wide"),
+                B(FINAL, 1180, 860, 2.4, "c05_omar_knees", "medium"),
+                B(FINAL, 1240, 830, 3.4, "c05_ben_smile", "close")], [("omar drops", .35), ("and then", .7)]),
+    ("c05_o2", [B(FINAL, 1150, 860, 2.2, "c05_omar_smiled", "medium", True)], None),
+    ("c05_b1", [B(FINAL, 1190, 860, 2.35, "c05_ben_notlike", "medium", True)], None),
+    ("c05_o3", [B(FINAL, 1165, 850, 2.5, "c05_omar_what", "medium", True)], None),
+    ("c05_n6", [B(FINAL, 1240, 830, 3.3, "c05_want_say", "close"),
+                B(FINAL, 1150, 900, 1.5, "c05_silence", "full")], [("you say", .7)]),
+    ("c05_n7", [B(FINAL, 1100, 650, .86, "c05_omar_leaves", "wide"),
                 B(STD, 1200, 860, 1.6, "c05_ben_alone", "full")], [("omar leaves", .58)]),
 ]
 
@@ -106,7 +107,7 @@ def c05_final_wide(k):
     team_row(k, "green", (330, 480, 630, 780, 930), 1060, 1)
     team_row(k, "maroon", (1470, 1620, 1770, 1920, 2070), 1060, -1)
     s = sc(1060)
-    act(k, "KAP", 1330, 1060, A.merge(idle(k, -1, "smile"), look=(-.4, 0)), s)
+    K2.kap_kit(k, 1330, 1060, A.merge(idle(k, -1, "smile"), look=(-.4, 0)), s)
     act(k, "OMAR", 1080, 1060, A.merge(idle(k, 1, "focused"), look=(.3, -.1)), s)
     armband(k.c, k.rigs["OMAR"])
     ball(k.c, 1200, 1052, ball_r(1060), 0, 1060)
@@ -121,30 +122,30 @@ def c05_captain(k):
 
 
 def c05_bench(k):
-    """The bench: four subs in green kits, Ben in his blue hoodie on the very last seat, coach at the touchline."""
+    """The bench: four subs in green kits, Ben in his hoodie on the very last seat, coach at the touchline."""
     mk = KT.S.marks(STB)
-    fl = 980
+    fl = mk["seat_floors"]["bench0"]
     s = sc_at(STB, fl)
+    sitters = []
     for j, key in enumerate(("bench0", "bench1", "bench2", "bench3")):
         sx, sy = mk["seats"][key]
-        with_ch = K2.kit_ch("green", 20 + j)
-        h = CA.height("EXTRA0") * s
-        p = dict(motion_yaw=0., emo="focused", look=(-.3, -.1), reach={"l": (-.16, -.36), "r": (.16, -.36)})
-        sitp = A.merge(dict(p))
-        KT._mq_seat(k.c, sx - .16 * h, sx + .16 * h, fl - I_SEAT() * h)
-        q = _front_sit(dict(sitp))
-        CA.draw(k.c, "EXTRA0", sx, fl, q, k.t, s, ch=with_ch, build=CA.BUILD[("average", "stocky_short", "slim_tall",
-                                                                                "muscular")[j]])
+        b = K2.KID[("average", "stocky_short", "slim_tall", "muscular")[j]]
+        h = CA.M(b["height"]) * s
+        KT._mq_seat(k.c, sx - .16 * h, sx + .16 * h, sy)
+        q = _front_sit(dict(emo="focused", look=(.3, -.1), reach={"l": (-.16, -.36), "r": (.16, -.36)}))
+        import emotion as E
+        q["blink"] = E.blink_track(k.t, 20 + j)
+        rig = CA.draw(k.c, "EXTRA0", sx, fl, q, k.t, s, ch=K2.kit_ch("green", 20 + j), build=b)
+        sitters.append((rig, K2.TEAM["green"][1]))
     sx, sy = mk["seats"]["bench5"]
-    sit_front(k, "BEN", sx, fl, s, over=dict(emo="neutral", look=(-.5, -.1), reach={"l": (-.16, -.36), "r": (.16, -.36)}),
-              seat_top=sy)
-    # coach at the touchline (front)
-    act(k, "COACH", 1240, 1120, A.merge(A.arms_crossed(-1, "neutral"), look=(-.3, 0)), sc_at(STB, 1120))
-
-
-def I_SEAT():
-    import ifnlib as I
-    return I.SEAT_HEIGHT
+    rig = sit_front(k, "BEN", sx, fl, s, over=dict(emo="neutral", look=(-.5, -.1), reach={"l": (-.16, -.36), "r": (.16, -.36)}),
+                    seat_top=sy)
+    sitters.append((rig, CA.CAST["BEN"].pants))
+    x0 = mk["seats"]["bench0"][0] - .6 * CA.PPM * s
+    x1 = mk["seats"]["bench5"][0] + .6 * CA.PPM * s
+    K2.front_rail(k.c, x0, x1, sy + .1 * CA.PPM * s, fl + 6, "HOME")
+    for rig, col in sitters:
+        K2.knees_front(k.c, rig, col)
 
 
 def _front_sit(p):
@@ -169,7 +170,7 @@ def c05_pen_kap(k):
     """Kap (the giant twin, other team) smashes his penalty into the top corner; our keeper dives the wrong way."""
     stands_flash(k, 4)
     hit = .35
-    kk = I.clamp((k.p - hit) / .2) if False else KT.clamp((k.p - hit) / .2)
+    kk = KT.clamp((k.p - hit) / .2)
     # keeper dives right (screen) at the kick
     dv = eout(seg(k.p, hit, hit + .25))
     kx = KEEPER[0] + 170 * dv
@@ -186,36 +187,40 @@ def c05_pen_kap(k):
     # Kap from behind (run-up then strike)
     s = sc(FL + 40)
     run = seg(k.p, 0, hit)
-    x = 1330 - 150 * ease(run)
-    kp2 = kick_pose(-1, seg(k.p, hit - .08, hit + .06), "focused")
-    act(k, "KAP", x, FL + 40, A.merge(kp2, face=-.3), s, view="back" if k.p > hit + .1 else "front")
+    x = 1470 - 140 * ease(run)
+    kp2 = kick_pose(-1, seg(k.p, hit - .08, hit + .06), "focused", back=True)
+    K2.kap_kit(k, x, FL + 40, A.merge(kp2, face=0), s, view="back")
 
 
 def c05_net(k):
-    """Close on the top corner: the ball rips into the net (net bulge), Kap's team-mates' arms go up at the edge."""
+    """Close on the top corner: the ball rips into the net — the mesh around it bulges back, then swings."""
     c = k.c
     a = seg(k.p, .15, .35)
-    if a > 0:
-        bul = math.sin(math.pi * min(1, a * 1.4)) * 26
-        cx, cy = 760, 560
-        for j in range(-4, 5):
-            line(c, [(cx - 140, cy + j * 22), (cx, cy + j * 22 + bul * (1 - abs(j) / 5)), (cx + 140, cy + j * 22)], "e8eef7", 2, .7)
-        bx = lerp(980, 760, min(1, a * 1.6))
-        by = lerp(720, 560 - 10 * bul / 26, min(1, a * 1.6))
-        ball(c, bx, by, ball_r(886) * 1.05, k.t * 10)
+    cx, cy = 760, 560
+    r0 = ball_r(886) * 1.05
+    if a <= 0:
+        bx, by = lerp((1010, 740), (980, 720), seg(k.p, 0, .15))
+        ball(c, bx, by, r0, k.t * 10)
+        K2.speed_streak(c, bx, by, r0, (1, .8))
     else:
-        ball(c, 1010, 740, ball_r(886) * 1.05, k.t * 10)
+        bul = math.sin(math.pi * min(1, a * 1.4)) * (1 - .6 * seg(k.p, .35, 1)) + .25 * math.sin(k.t * 9) * seg(k.p, .35, .8)
+        K2.net_bulge(c, cx, cy, 150, bul)
+        drop = ease(seg(k.p, .45, 1.))
+        bx = lerp(980, cx, min(1, a * 1.6)) + 30 * drop
+        by = lerp(720, cy - 6 * bul, min(1, a * 1.6)) + 320 * drop
+        ball(c, bx, by, r0 * (1 - .12 * bul), k.t * 10)
     stands_flash(k, 12)
 
 
 def c05_ben_walks(k):
-    """Ben gets up from the end of the bench and walks across the grass to the spot (side view, real steps)."""
-    s = sc(FL + 60)
+    """Ben gets up from the bench and walks across the grass to the spot (side view, real steps)."""
+    fl = FL + 10
+    s = sc(fl)
     h = CA.height("BEN") * s
-    x, w = walk_to(k, h, 1100, 1, .8, t_stop=k.dur * .9)
-    act(k, "BEN", x, FL + 60, walking(k, 1, .8, "neutral") if w else idle(k, 1, "neutral"), s)
-    ball(k.c, 1300, FL + 52, ball_r(FL + 60), 0, FL + 60)
-    team_row(k, "green", (330, 470), 1000, 1, "neutral")
+    ball(k.c, *BALL_SPOT, ball_r(FL), 0, FL)
+    keeper(k, KEEPER[0], dict(motion_yaw=0., emo="focused", reach={"l": (-.3, -.55), "r": (.3, -.55)}))
+    x, w = walk_to(k, h, 1090, 1, .8, t_stop=k.dur * .9)
+    act(k, "BEN", x, fl, walking(k, 1, .8, "neutral") if w else idle(k, 1, "neutral"), s)
 
 
 def c05_quiet(k):
@@ -231,11 +236,11 @@ def c05_quiet(k):
 def c05_omar_aim(k):
     """Omar beside Ben at the spot, hand on his shoulder: 'Just aim. You've got this.'"""
     s = sc(FL)
-    xa, xb = 1080, 1330
-    pa, pb = A.hand_on_shoulder(xa, xb, FL, CA.height("OMAR") * s, CA.height("BEN") * s)
+    xa, xb = 1150, 1330
+    pa = A.hand_on_shoulder(xa, xb, FL, CA.height("OMAR") * s, CA.height("BEN") * s)
+    act(k, "BEN", xb, FL, A.merge(idle(k, -1, "neutral"), face=-.4, look=(-.4, -.1)), s)
     act(k, "OMAR", xa, FL, A.merge(pa, emo="smile"), s)
     armband(k.c, k.rigs["OMAR"])
-    act(k, "BEN", xb, FL, A.merge(pb, emo="neutral", face=-.4, look=(-.4, -.1)), s)
 
 
 # ------------------------------------------------------------------ c05_n3
@@ -247,19 +252,21 @@ def c05_look_goal(k):
 
 
 def c05_rosie_stand(k):
-    """Rosie in the front row of the stand (navy seat), lifts her wrist and reads the big orange watch."""
+    """Rosie in the front row of the stand between Mom and Dad, lifts her wrist and reads the big orange watch."""
     mk = KT.S.marks(ST)
     sx, sy = mk["seats"]["rosie"]
-    fl = mk["seat_floors"]["rosie"]
     s = mk["hs"]["rosie_seat"] / KT.HREF
     up = eout(seg(k.p, .1, .45))
+    H = lambda who: CA.height(who) * s
+    fl = lambda who: sy + .3 * H(who)              # hips on the seat line; the stand wall hides the legs
+    sit_front(k, "DAD", sx - 92, fl("DAD"), s, over=dict(emo="neutral", look=(.5, .1), reach={"l": (-.16, -.36), "r": (.16, -.36)}),
+              seat_top=sy, head_glasses=False)
+    sit_front(k, "MOM", sx + 92, fl("MOM"), s, over=dict(emo="smile", look=(-.2, -.2), reach={"l": (-.16, -.36), "r": (.16, -.36)}),
+              seat_top=sy)
     p = dict(emo="neutral", look=(.4, .5 * up), face=.2,
              reach={"r": (lerp(.16, .1, up), lerp(-.36, -.62, up)), "l": (-.16, -.36)}, watch="x1,000,000", watch_arm="r")
-    sit_front(k, "ROSIE", sx, fl, s, over=p, seat_top=sy)
-    for j, (x, who) in enumerate(((sx - 92, 0), (sx + 92, 1))):
-        KT._mq_seat(k.c, x - 30, x + 30, sy)
-        q = _front_sit(dict(emo="neutral", look=(.3, -.2), reach={"l": (-.16, -.36), "r": (.16, -.36)}))
-        KT.extra(k, 7 + j, x, fl, q, s)
+    sit_front(k, "ROSIE", sx, fl("ROSIE"), s, over=p, seat_top=sy)
+    KT.cover_with_set(k.c, ST, sx - 260, sy + 4, sx + 260, 812)       # the stand's front wall hides the legs
 
 
 def c05_watch_1m(k):
@@ -272,12 +279,12 @@ def c05_soft_kick(k):
     hit = .3
     keeper(k, KEEPER[0], dict(motion_yaw=0., emo="focused", reach={"l": (-.36, -.6), "r": (.36, -.6)}))
     roll = eout(seg(k.p, hit, 1.15))
-    bx = lerp(BALL_SPOT[0], KEEPER[0] + 10, roll)
+    bx = lerp(BALL_SPOT[0] - 40, KEEPER[0] + 10, roll)
     by = lerp(BALL_SPOT[1], KEEPER[1] - 6, roll)
     ball(k.c, bx, by, lerp(ball_r(FL), ball_r(886), roll), roll * 9, by + 6)
-    st = seg(k.p, .05, hit)
-    x = lerp(1110, 1160, ease(st))
-    act(k, "BEN", x, FL + 60, A.merge(kick_pose(1, seg(k.p, hit - .1, hit + .05), "neutral"), face=0), sc(FL + 60), view="back")
+    x = 1060                                   # left of the ball line: the roll to the keeper stays clear of him
+    act(k, "BEN", x, FL + 60, A.merge(kick_pose(1, seg(k.p, hit - .1, hit + .05), "neutral", back=True), face=0), sc(FL + 60),
+        view="back")
 
 
 def c05_keeper_catch(k):
@@ -303,19 +310,22 @@ def c05_keeper_catch(k):
 def c05_wild(k):
     """The other team goes wild: maroon kits jump and cheer, Kap lifts both arms, flashes everywhere."""
     stands_flash(k, 22)
-    team_row(k, "maroon", (1050, 1250, 1700, 1900, 2100), 1080, -1, cheer=1., seed=10)
+    team_row(k, "maroon", (1000, 1200, 1680, 1960, 2160), 1080, -1, cheer=1., seed=10)
     s = sc(1080)
-    act(k, "KAP", 1480, 1080, A.merge(A.cheer(k.t, -1), emo="happy"), s)
-    act(k, "KIP", 1600, 1110, A.merge(A.cheer(k.t + .3, -1), emo="happy"), sc(1110))
+    K2.kap_kit(k, 1480, 1080, A.merge(A.cheer(k.t, -1), emo="happy"), s)
+    player(k, "maroon", 16, 1780, 1110, A.merge(A.cheer(k.t + .3, -1), emo="happy"), sc(1110), "stocky_short")
 
 
 def c05_omar_knees(k):
-    """Omar drops to his knees on the grass, armband arm on his thigh; Ben stands behind him on the spot."""
-    s = sc(FL)
-    act(k, "BEN", BEN_X, FL - 40, idle(k, -1, "neutral"), sc(FL - 40))
-    kn = eout(seg(k.p, 0, .35))
-    p = A.kneel(1, "sad") if kn > .5 else A.merge(idle(k, 1, "shock"), root_y=.1 * kn * 2)
-    act(k, "OMAR", OMAR_X, FL + 40, A.merge(p, look=(.2, .4)), sc(FL + 40))
+    """Omar drops to his knees on the grass (framed from the thighs up: his head falls to Ben's chest height),
+    hands on his thighs, head down; Ben stands beside him."""
+    act(k, "BEN", BEN_X + 130, FL, idle(k, -1, "neutral"), sc(FL))
+    kn = eout(seg(k.p, .05, .3))
+    p = A.merge(A.kneel(1, "sad"), root_y=.19 * kn, motion_yaw=.35, face=.25, lean=.06 * kn,
+                emo="shock" if kn < .9 else "cry", look=(.1, .7),
+                reach={"l": (-.12, -.27 + .1 * (1 - kn)), "r": (.14, -.27 + .1 * (1 - kn))})
+    p["ankles"] = {"l": (-.06, -.02), "r": (.07, -.02)}
+    act(k, "OMAR", OMAR_X + 60, FL, p, sc(FL))
     armband(k.c, k.rigs["OMAR"])
 
 
@@ -329,9 +339,9 @@ def c05_ben_smile(k):
 # ------------------------------------------------------------------ c05_o2 / b1 / o3 (two-shot, then singles)
 def _two(k, omar_pose, ben_pose):
     s = sc(FL)
-    act(k, "OMAR", 1030, FL, omar_pose, s)
+    act(k, "OMAR", 990, FL, omar_pose, s)
     armband(k.c, k.rigs["OMAR"])
-    act(k, "BEN", 1300, FL, ben_pose, s)
+    act(k, "BEN", 1340, FL, ben_pose, s)
 
 
 def c05_omar_smiled(k):
@@ -370,22 +380,28 @@ def c05_silence(k):
 def c05_omar_leaves(k):
     """Omar walks off toward the tunnel, the armband hanging from his hand; behind him the floodlights die one by one."""
     c = k.c
+    # Change the plate behind the actors, including the unlit stand signs.
+    steps = sum(k.p > a for a in (.4, .62))
+    if steps == 1:
+        KT.cover_with_set(c, STD, 15, 10, 285, 145)
+    elif steps == 2:
+        KT.cover_with_set(c, STD, 0, 0, 2400, 1350)
     s = sc(FL)
     h = CA.height("OMAR") * s
-    x = walk_from(k, h, 980, -1, .7, t0=.2)
-    rig = act(k, "OMAR", x, FL, walking(k, -1, .7, "sad") if k.u > .2 else idle(k, -1, "sad"), s)
+    x = walk_from(k, h, 980, -1, .95)
+    sw = .03 * math.sin(k.t * 5.5)
+    rig = act(k, "OMAR", x, FL, walking(k, -1, .95, "sad", reach={"l": (-.2 + sw, -.44), "r": (.2 + sw, -.44)},
+                                        look=(-.3, .5)), s)
     hx, hy = rig["hands"]["l"] if "l" in rig["hands"] else rig["hands"]["r"]
     held_armband(c, hx, hy + 12, 1.4)
     act(k, "BEN", BEN_X + 60, FL, A.merge(idle(k, -1, "sad"), look=(-.6, 0)), s)
-    dim = seg(k.p, .35, 1.)
-    K2.floodlights_dim(c, dim)
-    if dim > 0:
-        c.set_source_rgba(.04, .05, .12, .35 * dim); c.paint()
+    if steps == 1:
+        c.set_source_rgba(.04, .05, .12, .12); c.paint()
 
 
 def c05_ben_alone(k):
     """The lights are out. Ben alone on the spot, the ball still at his feet; slow push in."""
-    ball(k.c, 1180, FL - 8, ball_r(FL), 0, FL)
+    ball(k.c, 1120, FL - 8, ball_r(FL), 0, FL)
     act(k, "BEN", 1250, FL, A.merge(A.look_down_shame(-1), emo="sad"), sc(FL))
 
 

@@ -63,6 +63,7 @@ def _stadium(L, o):
             poly(c2, [(tx - 110, 120), (tx + 110, 120), (1200 + (tx - 1200) * .2 + 500, 1100), (1200 + (tx - 1200) * .2 - 500, 1100)],
                  "2a2a1a", 0, .3, out=False)
             c2.restore()
+    lettering = "464c66" if dark else GOLD if night else "fff4dc"
     # stands behind the goal: roof, upper tier, lower tier with front-row seats
     roof_col = "1a2350" if night else "c9d3dc"
     poly(f, [(-40, 120), (2440, 120), (2440, 170), (-40, 190)], roof_col, 3)
@@ -70,7 +71,7 @@ def _stadium(L, o):
     stand_tiers(f, 190, 470, 6, "26306a" if night else "ef8a6b", "2c3878" if night else "f29a7c", rng, night)
     box(f, -40, 470, 2480, 34, NAVY if night else "2e5e7e", 2, 2)                 # tier balcony band
     for lx in (330, 2070):
-        label(f, "CITY CUP FINAL" if night else "CITY STADIUM", lx, 498, 30, GOLD if night else "fff4dc")
+        label(f, "CITY CUP FINAL" if night else "CITY STADIUM", lx, 498, 30, lettering)
     stand_tiers(f, 504, 720, 4, "26306a" if night else "f7d77a", "2c3878" if night else "f2c36b", rng, night,
                 gap=(SD_ROSIE[0] - 40, SD_ROSIE[0] + 40))
     # front row: empty seat backs left of the goal (Rosie's seat + neighbours) — people there are drawn by shots
@@ -82,10 +83,11 @@ def _stadium(L, o):
     for k in range(8):
         x0 = k * 300
         box(f, x0, 766, 300, 44, (NAVY2, "2a3a80")[k % 2] if night else ("2e5e7e", "ef8a6b")[k % 2], 0, 2)
-        label(f, ("GO CITY", "FINAL", "SUNNY TV", "HONEY BAKERY")[k % 4], x0 + 150, 798, 24, GOLD if night else "fff4dc")
+        label(f, ("GO CITY", "FINAL", "SUNNY TV", "HONEY BAKERY")[k % 4], x0 + 150, 798, 24, lettering)
     # scoreboard (top centre, under the roof)
     box(f, 960, 130, 480, 70, "11173a", 6, 2.5)
-    label(f, "HOME 0 : 0 AWAY", 1200, 178, 34, GOLD2 if night and not dark else ("6a6a7a" if dark else "fff4dc"))
+    score = "4 : 5" if dark or o.get("variant") == "final" else "0 : 0"
+    label(f, f"HOME {score} AWAY", 1200, 178, 34, GOLD2 if night and not dark else ("6a6a7a" if dark else "fff4dc"))
     # pitch: mown stripes + lines
     pitch_top, pitch_bot = ("2f7a3e", "3d8f48") if (night and not dark) else (("1c3a2c", "234634") if dark else ("74b85a", "8ccc6a"))
     grad(c, 0, 810, W, H - 810, pitch_top, pitch_bot)

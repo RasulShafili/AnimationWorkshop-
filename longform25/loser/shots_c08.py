@@ -16,8 +16,11 @@ try:
 except ModuleNotFoundError as err:
     if err.name!="shots_c02": raise
     picnic=None
-mirror=(1320,883,1.42)
+import shots_c01 as opening
+mirror=next(b[1] for _,beats,*_ in opening.CUTS for b in beats if b[3]=="c01_yard")
+rematch=(1351,869,4.4)
 if picnic:
+    rematch=next(bs[0][1] for lid,bs,*_ in picnic.CUTS if lid=="c02_l1")
     mirror=next(bs[0][1] for lid,bs,*_ in picnic.CUTS if lid=="c02_n1")
 
 CUTS=[
@@ -26,10 +29,10 @@ CUTS=[
  ("c08_n3",[b("field",1200,783,1.13,"stadium"),b("water",1220,920,2.08,"stadium+bench"),
             b("goal",1220,794,1.27,"stadium")],[("you carry",.34),("omar scores",.61)]),
  ("c08_n4",[b("park",1100,936,1.92,"park"),b("bingo",1110,967,7.6,"park"),b("wink",1024,851,5.54,"park")],[("every tuesday",.3),("she winks",.72)]),
- ("c08_l1",[b("rematch",1351,869,4.4,Y,True)],None),
+ ("c08_l1",[b("rematch",*rematch,Y,True)],None),
  ("c08_n5",[b("mirror",*mirror,Y),b("pin",1330,913,4.12,Y),b("cake",1300,899,4.65,Y),b("clap",1320,865,1.33,Y)],[("you lose",.22),("face first",.48),("this time",.72)]),
- ("c08_n6",[b("quiet",1315,894,5.1,Y),b("beat",1235,878,2.58,Y),b("ten",1200,675,.8,Y)],[("something",.3),("rosie checks",.66)]),
- ("c08_n7",[b("look",1148,853,4.52,Y),b("grin",1152,848,4.29,Y)],[("to become",.47)])]
+ ("c08_n6",[b("quiet",1315,894,5.1,Y),b("thump",1235,878,2.58,Y),b("ten",1200,675,.8,Y)],[("something",.3),("rosie checks",.66)]),
+ ("c08_n7",[b("look",1132,853,4.32,Y),b("grin",1134,848,4.21,Y)],[("to become",.47)])]
 INSERTS={"cx_ten"}
 AIR={"cx_run","cx_hug","cx_hold"}
 
@@ -37,19 +40,18 @@ def mend(k):
     q=ease(seg(k.lu,1.4,3.2))
     lift=ease(seg(k.lu,4.66,5.8))
     h=H("BEN")
-    palm=(931,926-28*lift)
-    tip=(928-69*lift,896-24*lift)
+    palm=(931,920-28*lift)
+    tip=(928-63*lift,903-24*lift)
     act(k,"MOM",805,1120,idle(k,1,"smile",look=(.4,.7),reach={"r":reach(805,1120,H("MOM"),(tip[0]-21,tip[1]-22))}))
-    r=act(k,"BEN",1024,1120,idle(k,-1,"smile",look=(-.4,.65),reach={"l":reach(1024,1120,h,palm)}))
+    r=act(k,"BEN",1024,1120,idle(k,-1,"smile",look=(-.4,.65),palms="l",reach={"l":reach(1024,1120,h,palm)}))
     x,y=r["hands"]["l"]
-    F.glass_bird(k.c,x,y-.034*h,PPM,"glued" if q>.62 else "cracked",t=k.t)
-    if lift<=1:
-        c=k.c
-        c.save();c.translate(*tip);c.rotate(-.76)
-        K.poly(c,[(-4,-12),(4,-12),(0,0)],"eeac49",1)
-        box(c,-9,-38,18,27,"fff8ed",4,1)
-        box(c,-9,-31,18,9,"eda33b",1,0)
-        c.restore()
+    F.glass_bird(k.c,x,y-6,PPM,"glued" if q>.62 else "cracked",t=k.t)
+    c=k.c
+    c.save();c.translate(*tip);c.rotate(-.76)
+    K.poly(c,[(-4,-12),(4,-12),(0,0)],"eeac49",1)
+    box(c,-9,-38,18,27,"fff8ed",4,1)
+    box(c,-9,-31,18,9,"eda33b",1,0)
+    c.restore()
     F.sparkle(k.c,x-4,y-28,7,max(0,1-abs(k.lu-3.94)*2))
 
 def embrace(k):
@@ -86,11 +88,14 @@ def match(k):
     p=sports.kick_pose(1,hit)
     if a>.57:
         p=idle(k,-1,"happy",reach={"l":(-.364,-.665),"r":(.19,-.9)},look=(-.85,0))
-    act(k,"OMAR",x,1150,p,s)
+    omar=act(k,"OMAR",x,1150,p,s)
+    if a>.57:
+        fx,fy=omar["hands"]["l"]
+        line(k.c,[(fx,fy),(fx-20,fy-5)],"30251f",9)
     keeper=idle(k,1,"shock",motion_yaw=.13,lean=.32*ease(seg(a,0,.42)),reach={"l":(-.24,-.66),"r":(.26,-.84)})
     sports.player(k,"keeper",1,1270,886,keeper,K.sc_at("stadium",886))
     for i,bx in enumerate([410,666,1730,1980]):
-        sports.player(k,("green","maroon")[i%2],i+2,bx,1050,K.A.cheer(k.t+i,1) if a>.6 else idle(k,1 if i<2 else -1),K.sc_at("stadium",1050))
+        sports.player(k,("green","maroon")[i%2],i+2,bx,1050,K.A.cheer(k.t+i,1) if a>.6 and i%2==0 else idle(k,1 if i<2 else -1,"sad" if a>.6 else "neutral"),K.sc_at("stadium",1050))
     q=seg(a,0,.56)
     bx=lerp(x+.18*h,790,q)
     by=lerp(1123,858,q)-204*sin(pi*q)
@@ -101,7 +106,7 @@ def park(k):
     x=1040
     p=dict(emo="smile",motion_yaw=.03,face_yaw=.06,look=(.37,.56-away*.63),cane=False,
            reach={"l":(.099,-.51),"r":(.317+.062*away,-.53-.095*away)},noblink=True)
-    act(k,"BEN",1320,1150,idle(k,-1,"smile",look=(-.4,.5)))
+    act(k,"BEN",1440,1150,idle(k,-1,"smile",look=(-.4,.5)))
     r=act(k,"PIM",x,1150,p)
     cx,cy=r["hands"]["l"]
     F.bingo_card(k.c,cx+28,cy-7,PPM,marked=[(i,1) for i in range(4)],w_m=.26)
@@ -116,14 +121,16 @@ def park(k):
         line(k.c,[(u-10,v+1),(u,v-3),(u+10,v+1)],"fff9ff",2.6)
 
 def family(k,clap):
-    for i,(name,x) in enumerate([("MOM",831),("ROSIE",1032),("OMAR",1630),("DAD",1824)]):
+    for i,(name,x) in enumerate([("MOM",831),("ROSIE",997),("OMAR",1630),("DAD",1824)]):
+        if k.a=="cx_mirror" and mirror[2]>=1.7 and name in ("MOM","DAD"):
+            continue
         d=1 if i<2 else -1
-        spread=.042+.098*abs(sin(k.t*10+i*.62)) if clap else .147
-        p=dict(motion_yaw=.17*d,face_yaw=.49*d,emo="happy" if clap else "smile",look=(.7*d,.28),
-               reach={s:(d*.054+sign*spread,-.565) for s,sign in zip("lr",(-1,1))})
+        spread=.019+.085*abs(sin(k.t*10+i*.62)) if clap else .147
+        p=dict(motion_yaw=.74*d if clap else .17*d,face_yaw=.49*d,emo="happy" if clap else "smile",look=(.7*d,.28),
+               reach={s:((.156 if clap else .054)*d+sign*spread,-.565) for s,sign in zip("lr",(-1,1))})
         if name=="ROSIE":
             p["watch"]="x10" if k.shot.id.startswith("c08_n7") else "x1"
-            if k.a=="cx_beat": p.update(look=(.3,.89),reach={"l":(.024,-.57),"r":(.18,-.445)})
+            if k.a=="cx_thump": p.update(look=(.3,.89),reach={"l":(.024,-.57),"r":(.18,-.445)})
         act(k,name,x,1090,p,.94)
 
 def yard(k):
@@ -143,28 +150,29 @@ def yard(k):
     bp=ben["pose"]
     lp=lily["pose"]
     dip=ease(seg(t,4.32,5.15))*(1-ease(seg(t,5.68,6.54)))
-    if t>3.1 or t<0:
+    if a not in ("mirror","pin"):
         for e,d in ((ben,1),(lily,-1)):
             pp=e["pose"]
             pp.pop("elbows",None)
             pp.update(reach={s:(d*.14+sign*.063,(top-e["y"])/H(e["who"])-.037) for s,sign in zip("lr",(-1,1))})
-        bp.update(lean=.138*dip,upright=True,emo="shock" if dip>.15 else "smile",blink=dip)
+        bp.update(lean=.39*dip,root_x=-.069*dip,upright=True,emo="shock" if dip>.15 else "smile",blink=dip)
         lp.update(emo="happy",mouth=.3 if t>4 else 0)
     if after:
-        bp.update(face_yaw=-.55 if a in ("look","grin") else .07,emo="shock" if a in ("beat","look") else "smile",look=(-.62,-.14))
+        bp.update(face_yaw=-.55 if a in ("look","grin") else .07,emo="shock" if a in ("thump","look") else "smile",look=(-.62,-.14))
     K.play_move(k,m)
     r=k.rigs["BEN"]
     hx,hy,rad=r["head"]
-    if t>3.1:
-        cupcake(k.c,1318,top,14 if t<5.12 else 9)
+    if a not in ("rematch","mirror","pin"):
+        press=ease(seg(t,4.94,5.22))
+        cupcake(k.c,1322,top,17-5*press)
     if t>=5.04:
         for i in range(5):
-            oval(k.c,hx+((i-2)*.146+bp.get("face_yaw",.2)*.55)*rad,hy+rad*(.49+.06*sin(i*4)),.135*rad,.076*rad,"ffb4c7",.5)
-    age=cue(k,"thump",3.4) if a=="beat" else -1
-    if a=="beat":
+            oval(k.c,hx+((i-2)*.135+bp.get("face_yaw",.2)*.36)*rad,hy+rad*(.69+.065*sin(i*4)),.135*rad,.076*rad,"ffb4c7",.5)
+    age=cue(k,"thump",3.4) if a=="thump" else -1
+    if a=="thump":
         cx,cy=K.chest(r)
         k.post.append(lambda:F.thump(k.c,cx,cy,h,age,.46))
-    if not after: return
+    if a in ("rematch","mirror","pin"): return
     for i in range(2):
         cx=1371+22*i
         dx,dy,rot=F.thump_rattle(age,(cx,top),K.chest(r),i,4,8)
@@ -174,7 +182,7 @@ def yard(k):
         k.c.restore()
 
 ACT={}
-for fn,names in [(mend,"mend gold proud"),(embrace,"run hug hold"),(match,"field water goal"),(park,"park bingo wink"),(yard,"rematch mirror pin cake clap quiet beat ten look grin")]:
+for fn,names in [(mend,"mend gold proud"),(embrace,"run hug hold"),(match,"field water goal"),(park,"park bingo wink"),(yard,"rematch mirror pin cake clap quiet thump ten look grin")]:
     ACT.update({"cx_"+n:fn for n in names.split()})
 
 

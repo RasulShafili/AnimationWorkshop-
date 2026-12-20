@@ -125,7 +125,7 @@ EXTRA_BUILDS = ("average", "adult_woman", "stocky_short", "slim_tall", "round_bi
 def extra(k, i, x, floor, pose, scale=1., build=None):
     """Extra i (greys/browns, one of 6 builds by i) at true height (scale = set depth scale)."""
     ch = CA.extra(i)
-    b = CA.BUILD[build or EXTRA_BUILDS[i % len(EXTRA_BUILDS)]]
+    b = build if isinstance(build, dict) else CA.BUILD[build or EXTRA_BUILDS[i % len(EXTRA_BUILDS)]]
     p = dict(pose)
     p["blink"] = max(p.get("blink", 0), E.blink_track(k.t, i * 5 + int(x) % 7))
     return CA.draw(k.c, f"EXTRA{i % 6}", x, floor, p, k.t, scale, ch=ch, build=b)

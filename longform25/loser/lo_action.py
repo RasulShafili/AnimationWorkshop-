@@ -6,6 +6,7 @@ Shot modules fill these at import (HITS.update({...}) etc.) — each chapter mod
   HITS[action]   = [(fraction of the shot, power 0..1, kind)]  kind dust|spray|spark|glass|fruit|debris|none
   SLOWMO[action] = (fraction of the hit, seconds before/after, factor)  — painters read k.su (remapped time)
   THUMPS[action] = [fraction of the shot, ...]                        — the heartbeat thump(s) in that shot
+  (any fraction may be NEGATIVE = -seconds from the shot start, for cuts that start on a word cue)
 Pure data + math: no cairo import (audio_cfg may import this)."""
 import math
 
@@ -17,19 +18,24 @@ SLOWMO = {}
 THUMPS = {}
 
 
+def _at(f, dur):
+    """fraction of the shot, or (negative) -seconds from the shot start (loC1: cuts start on a word cue)."""
+    return f * dur if f >= 0 else -f
+
+
 def hits(action, dur):
-    return [(f * dur, pw, kind) for f, pw, kind in HITS.get(action, [])]
+    return [(_at(f, dur), pw, kind) for f, pw, kind in HITS.get(action, [])]
 
 
 def thumps(action, dur):
-    return [f * dur for f in THUMPS.get(action, [])]
+    return [_at(f, dur) for f in THUMPS.get(action, [])]
 
 
 def slowmo(action, u, dur):
     if action not in SLOWMO:
         return u
     f, w, k = SLOWMO[action]
-    a, b = f * dur - w, f * dur + w
+    a, b = _at(f, dur) - w, _at(f, dur) + w
     if u <= a:
         return u
     if u <= b:

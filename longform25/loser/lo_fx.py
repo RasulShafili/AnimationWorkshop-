@@ -2642,14 +2642,15 @@ def lower_third(c, x, y, w, age, title="KRUSHER vs LOSER BEN", tag="TONIGHT", ti
     c.clip()
     c.translate(-(1 - k) * w, 0)
     # LIVE pill
-    I.rrect(c, x, y - h * .78, w * .11, h * .62, h * .12)
+    live_width = text_w(c, "LIVE", h * .42)
+    I.rrect(c, x, y - h * .78, live_width + .62*h, h * .62, h * .12)
     c.set_source_rgb(*C("e0243a"))
     c.fill()
     if int(t * 2) % 2 == 0:
-        I.ell(c, x + w * .02, y - h * .47, h * .1, h * .1)
+        I.ell(c, x + h * .21, y - h * .47, h * .1, h * .1)
         c.set_source_rgb(1, 1, 1)
         c.fill()
-    text(c, "LIVE", x + w * .065, y - h * .3, h * .42, "ffffff")
+    text(c, "LIVE", x + h * .44, y - h * .3, h * .42, "ffffff", anchor="l")
     # main bar
     I.rrect(c, x, y, w * .86, h, h * .1)
     grad_fill(c, x, y, x, y + h, ((0, NAVY2), (1, NAVY)))

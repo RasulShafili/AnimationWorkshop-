@@ -9,7 +9,11 @@ from lo_cast import (CAST, HEIGHT, BODY, BUILD, PPM, M, SPEAKS_AS, draw, height,
 
 BODY["KIP"] = dict(BODY["KIP"], height=1.16, shoulder_w=.205, hip_w=.18)
 BODY["KAP"] = dict(BUILD["muscular"], height=1.98)
-for _w in ("KIP", "KAP"):
+# loC1 2026-12-20 (QA: "tiny hunched Granny Pim" was as tall as Ben, "the tallest boy in school" Sticks was Ben's
+# height): PIM 1.12 m (≈ .8 Ben, posture .96 hunch kept), STICKS 1.92 m lanky.
+BODY["PIM"] = dict(BODY["PIM"], height=1.12)
+BODY["STICKS"] = dict(BODY["STICKS"], height=1.92)
+for _w in ("KIP", "KAP", "PIM", "STICKS"):
     HEIGHT[_w] = M(BODY[_w]["height"])
 
 LEADS = set(_L.LEADS) - {"REF"} - {k for k in CAST if k.startswith("EXTRA")}
