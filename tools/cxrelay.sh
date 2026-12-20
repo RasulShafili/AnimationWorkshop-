@@ -26,7 +26,7 @@ $(cat $J)"
   env CODEX_HOME=$home codex exec -m gpt-6.3-astra -C /home/rasul/Desktop/Animations -s workspace-write \
       -o research/cx_${N}_report.txt "$T" < /dev/null > $L 2>&1
   rm -f research/.cxbusy_$k
-  if grep -qi "usage limit" $L; then
+  if grep -q "ERROR: You.ve hit your usage limit" $L; then
     t=$(grep -o "try again at [0-9:]* *[APM]*" $L | tail -1 | sed 's/try again at //')
     ts=$(date -d "$t" +%s 2>/dev/null || echo $(( $(date +%s) + 3600 ))); [ $ts -lt $(date +%s) ] && ts=$((ts+86400))
     echo $((ts+120)) > research/cxlimit_$k.txt; log "$k limited until $t"

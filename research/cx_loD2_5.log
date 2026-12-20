@@ -34,3 +34,251 @@ ADDED 17:30 by lead: the thumbnail prompt is already written in longform25/loser
 Also wait while cxlo10.scope is active.
 codex
 I’ll read the handoff and the story-longform and cartoon-longform skills, then check which renders and QA results are already complete.
+exec
+/bin/bash -lc "ulimit -v 1500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; sed -n '/## Build progress — loD/,"'$p'"' NOTES.md | tail -35; ls; cat tools_d/sheets.py; grep '"'^#'"' ../../.claude/skills/cartoon-longform/SKILL.md |grep -Ei 'filmkit|motion|sets'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## Build progress — loD
+- [x] D0 waits cleared (cxlo5–10 inactive, .cx_resume_done) + docs read
+- [x] D1 full fk render (workers 2) — done 982 s, 0 errors; 248 shots, 17314 frames all re-render (log out/loD_render.log)
+- [x] D2 fk qa / motionqa = 0 hits
+- [x] D3 independent strict 640 px QA of every shot (solo strips) → fixes → re-render changed shots
+- [x] D4 fk audio (+ EXACT cue fixes in audio_cfg.py)
+- [x] D5 fk assemble → out/final.mp4, loudness ≈ -14 LUFS, black/frozen check
+- [ ] D6 package ~/Desktop/YouTube_uzun_videolar/loser
+- loD: 22:xx full render 982 s 0 errors; motionqa stride 2 = 3 hits (c08_n4_02/03 Pim HEAD_EDGE, c08_l1_01 Dad EDGE_CUT). Fixed: c08 bingo cam (1075,985,4.5), wink cam (1040,935,5.2) = face close-up instead of a head peeking over the bench edge; c08 rematch skips DAD (off frame right in the inherited c02_l1 framing). QA sheets: tools_d/sheets.py (out/d/qa, 2 shots × 4 frames at 640 px from frames on disk) → 4 independent QA subagents.
+- 21:45 lead: hesab3 OAuth expired mid-loD (render D1 done, D2 partial); hesab2 limited to 00:02. Remaining loD (D2–D6) handed to Codex via tools/cxrelay.sh (6 Business seats logged in: ~/.codex + seat1–6), task research/cx_loD_task.txt, log research/cxrelay_loD2.log.
+- 22:10 lead: handoff before /clear — loD2 on Codex seats; next = check research/.done_loD2, independent QA subagent, show owner. Thumb prompts redone in Miko lane (also copypower/ninjavalley/heavyhouse packages: thumb_prompt_miko.txt).
+NOTES.md
+__pycache__
+assets
+audio_cfg.py
+cast.py
+film.toml
+gemini_thumb_prompt.txt
+lines.py
+lines_v1_questions.py
+lo_action.py
+lo_cast.py
+lo_fx.py
+lo_kit.py
+lo_kit_c1.py
+lo_kit_c2.py
+lo_kit_cx.py
+lo_moves.py
+lo_sets.py
+lo_sets_arena.py
+lo_sets_home.py
+lo_sets_school.py
+lo_sets_town.py
+longform25
+motionqa_cfg.py
+out
+sets.py
+shots.py
+shots_c01.py
+shots_c02.py
+shots_c03.py
+shots_c04.py
+shots_c05.py
+shots_c06.py
+shots_c07.py
+shots_c08.py
+tools_b
+tools_c1
+tools_d
+vo
+vo16
+vo_gen.log
+vo_log.txt
+voices_eleven.py
+"""loD QA sheets from rendered frames on disk (no rendering).
+python3 tools_d/sheets.py dump            -> out/d/shots.json (id, start, stop, action, stage)
+python3 tools_d/sheets.py sheets [ids...] -> out/d/qa/NNN.jpg, 2 shots per sheet, 4 frames per shot (2x2 at 640 px)
+Serial, image by image (7 GB machine)."""
+import sys, json, gc
+from pathlib import Path
+HERE = Path(__file__).resolve().parents[1]
+OUT = HERE / "out" / "d"
+OUT.mkdir(parents=True, exist_ok=True)
+
+if sys.argv[1] == "dump":
+    sys.path.insert(0, str(HERE.parents[0] / "pipeline"))
+    from filmkit import film as F
+    F.load(str(HERE))
+    from filmkit import core
+    reg = core.registry()
+    rows = [dict(id=s.id, start=s.start, stop=s.stop, action=s.action, stage=s.stage) for s in reg.shots]
+    (OUT / "shots.json").write_text(json.dumps(rows, indent=0))
+    print(len(rows), "shots")
+    sys.exit()
+
+from PIL import Image, ImageDraw
+shots = json.loads((OUT / "shots.json").read_text())
+want = sys.argv[2:]
+if want:
+    shots = [s for s in shots if any(s["id"] == a or s["id"].startswith(a) for a in want)]
+qa = OUT / ("qa_" + want[0] if want and len(want) == 1 else "qa")
+qa.mkdir(exist_ok=True)
+W, H, L = 640, 360, 24
+FR = [.04, .35, .65, .96]
+FRAMES = HERE / "out" / "frames"
+for k in range(0, len(shots), 2):
+    pair = shots[k:k + 2]
+    sheet = Image.new("RGB", (2 * W, len(pair) * (2 * H + L)), (25, 25, 30))
+    d = ImageDraw.Draw(sheet)
+    for r, s in enumerate(pair):
+        y0 = r * (2 * H + L)
+        n = s["stop"] - s["start"]
+        d.text((6, y0 + 5), f'{s["id"]}  {s["action"]}  {n / 30:.1f}s  {s["stage"]}  f{s["start"]}-{s["stop"] - 1}',
+               fill=(255, 255, 120))
+        for j, f in enumerate(FR):
+            fn = min(s["stop"] - 1, s["start"] + round((n - 1) * f))
+            p = FRAMES / f"{fn:05d}.jpg"
+            if not p.exists(): raise FileNotFoundError(p)
+            if p.exists():
+                with Image.open(p) as im:
+                    sheet.paste(im.convert("RGB").resize((W, H)), ((j % 2) * W, y0 + L + (j // 2) * H))
+            d.text(((j % 2) * W + 6, y0 + L + (j // 2) * H + 4), f"f{fn}", fill=(255, 80, 80))
+            gc.collect()
+    sheet.save(qa / f"{k // 2:03d}.jpg", quality=88)
+print(len(shots), "shots ->", qa)
+## Motion QA lessons (hidden v3, 2026-12-16)
+## Motion QA (auto)
+## filmkit — the one shared film pipeline (2026-12-17, use for every new film)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; grep 'loD:' NOTES.md |tail -14; ls -lh out/d | tail -25; ls -lh out/final.mp4 ~/Desktop/YouTube_uzun_videolar/loser; ls tools_d; head -14 lines.py; head -8 ../../.claude/skills/story-longform/SKILL.md; grep -A5 '"'^## filmkit'"\\|"'^## Motion QA (auto)'"' ../../.claude/skills/cartoon-longform/SKILL.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+- loD: ffprobe and full ffmpeg decode confirmed 17314 frames, -14.2 LUFS, -1.2 dBTP, zero black or freeze events. D6 six files ready under out/d/package. Desktop copy and mkdir escalation both rejected with “approval request failed”. Desktop delivery pending.
+- loD: QA A 120 shots 4280 frames and B 128 shots 4430 frames both zero at stride 2. Audio 10 thump pairs, crowd bed reduced per lead, no pour cues. Premaster speech/bed/effects RMS -21.56/-39.11/-42.74 dBFS.
+- loD: Render checkpoints resumed twice after SIGTERM. render6 completed the last 521 frames and verified the full sequence. Regenerated 124 strips and spot-checked revised contact frames including f8718, f9205, f15992 and final f17310. Split final motion check into c01–04 and c05–08 for command runtime.
+- loD: Solo review complete through 123. Moved Mom’s glue hand out from torso, kept cropped relatives out of tight shots, widened Omar goal and timed his kick, uncrossed Krusher’s boots and locked Ben’s answer bubble right. Added precise cues for bingo, kicks, sneeze, bubble and ending.
+- loD: Reviewed 083–099. Shifted bubble hold away from the bin, separated walkers and uncropped promo portraits. Near posts now painted before spectators in both arena wides. Brighter cable break and reframed cheek impact.
+- loD: Reviewed 065–082. Tightened Dad egg pass, added birthday cloth to cover masked legs, moved bird clear of Ben’s eye and corrected his gaze, kept bird in same hand across dialogue. Raised dinner table to window sill and moved bubble wand off Pim’s eye. Inherited fullqa.log now confirms 248 shots zero hits before latest fixes.
+- loD: Reviewed 051–064. Added bingo card, adjusted cane and wedding framing, lowered Pim with collapsing bench. Stadium lineup and net framing, Kap and Ben planted nearer the penalty spot with strike timed to release. Bench rail intentionally hides shins.
+- loD: Reviewed 030–050. Prior bus passenger and palm changes need verification. Reframed night dog, adjusted frisbee return and petting, Tank cake grip and spectators in cafeteria and gym. Fixed Pim throwing from wrong hand and ripples crossing grass and trash bin. Recheck after render.
+- loD: Reviewed 019–029. Closed gaps at paper fingertips, moved splash rings onto pool, shifted Ben off kitchen chair, kept key visible during lift.
+- loD: Reviewed 000–018. Raised Ben in OTS, switched cake to crushed at impact, moved bird clear of faucet, tightened handoff and return, moved Mom off chair. Recheck after render. Added four original score phrases and EXACT cue overrides.
+- loD: D2 prior full stride 2 had three hits. fk qa --changed --stride 1 --workers 1 cleared all 224 frames of those three (out/d/recheck.log). Rerender pending D3.
+- loD: Taking over solo. Fixed tools_d/sheets.py to use filmkit zero-padded frame names and fail on missing frames. Earlier sheets could mix old and new renders.
+- 17:20 lead: audio_cfg.py written (keyword-matched CUES so all builders' actions get sound, prefix-matched BEDs); sfx_library/loser = links to ninjavalley + 9 new CC0 categories (punch, boxbell, sneeze, eggcrack, metalcreak, thump=power-gain signature, bubble, splat, squelch). loD: add EXACT entries only where the keyword match is wrong.
+- loD: 22:xx full render 982 s 0 errors; motionqa stride 2 = 3 hits (c08_n4_02/03 Pim HEAD_EDGE, c08_l1_01 Dad EDGE_CUT). Fixed: c08 bingo cam (1075,985,4.5), wink cam (1040,935,5.2) = face close-up instead of a head peeking over the bench edge; c08 rematch skips DAD (off frame right in the inherited c02_l1 framing). QA sheets: tools_d/sheets.py (out/d/qa, 2 shots × 4 frames at 640 px from frames on disk) → 4 independent QA subagents.
+-rw-rw-r-- 1 rasul rasul  154 Dec 20 22:14 changed6
+-rw-rw-r-- 1 rasul rasul  65K Dec 20 22:14 check.jpg
+-rw-rw-r-- 1 rasul rasul 2.1K Dec 20 21:52 exact
+-rw-rw-r-- 1 rasul rasul   69 Dec 20 22:02 fullqa.log
+-rw-rw-r-- 1 rasul rasul 219M Dec 20 22:25 loser.zip
+drwxrwxr-x 2 rasul rasul 4.0K Dec 20 22:24 package
+drwxrwxr-x 2 rasul rasul 4.0K Dec 20 21:05 qa
+-rw-rw-r-- 1 rasul rasul  196 Dec 20 22:16 qaA.json
+-rw-rw-r-- 1 rasul rasul   69 Dec 20 22:16 qaA.log
+-rw-rw-r-- 1 rasul rasul   69 Dec 20 22:16 qaA.txt
+-rw-rw-r-- 1 rasul rasul  196 Dec 20 22:18 qaB.json
+-rw-rw-r-- 1 rasul rasul   69 Dec 20 22:18 qaB.log
+-rw-rw-r-- 1 rasul rasul   69 Dec 20 22:18 qaB.txt
+drwxrwxr-x 2 rasul rasul 4.0K Dec 20 21:04 qa_c02_l1
+drwxrwxr-x 2 rasul rasul 4.0K Dec 20 21:04 qa_c08_l1
+drwxrwxr-x 2 rasul rasul 4.0K Dec 20 21:04 qa_c08_n4_0
+-rw-rw-r-- 1 rasul rasul   64 Dec 20 21:50 recheck.log
+-rw-rw-r-- 1 rasul rasul  219 Dec 20 21:55 render2.log
+-rw-rw-r-- 1 rasul rasul  239 Dec 20 22:02 render3.log
+-rw-rw-r-- 1 rasul rasul  273 Dec 20 22:08 render4.log
+-rw-rw-r-- 1 rasul rasul  256 Dec 20 22:13 render5.log
+-rw-rw-r-- 1 rasul rasul  214 Dec 20 22:13 render6.log
+-rw-rw-r-- 1 rasul rasul   70 Dec 20 22:14 sheets.log
+-rw-rw-r-- 1 rasul rasul  25K Dec 20 21:04 shots.json
+-rw-rw-r-- 1 rasul rasul 1.9K Dec 20 22:24 verify.log
+ls: cannot access '/home/rasul/Desktop/YouTube_uzun_videolar/loser': No such file or directory
+-rw-rw-r-- 1 rasul rasul 218M Dec 20 22:23 out/final.mp4
+final_sheet.py
+report.txt
+sheets.py
+"""What If You Got 10x Stronger Every Time You Lost? — IFNation house look, MIKO-STYLE narration. Script v2, Claude 2026-12-20.
+(v1 with spoken hook questions = lines_v1_questions.py — owner: questions feel like spoilers → Miko style.)
+NARRATION: SECOND PERSON ("you" = Ben, blue hoodie), present tense, warm and slow, small concrete details, a soft joke in
+most paragraphs. Side characters call him Ben / "Loser Ben". Target ~1,350 words.
+HOOK (Miko style, no spoken questions): COLD OPEN inside the climax — stadium, lights, Krusher's punch coming, 40 million
+watching, everyone flinches except you. One PROPHECY line (premise + ending, without the how), then "three weeks
+earlier". The climax c07 returns to the exact cold-open frame ("And that's how you got here.").
+Each chapter ends on a small cliffhanger line (open loop into the next chapter).
+RULE OF THE WORLD (never explained): every loss → ten times stronger; one win → back to normal. Shown only in-world: a
+soft "thump" like a giant heartbeat, things rattle, ROSIE'S big orange CALCULATOR WATCH is the counter. NO bars over heads.
+STRENGTH LADDER: x10 toothpaste through the wall · x100 fridge door · x1,000 Dad's car · x10,000 the bus · x100,000
+frisbee to orbit · x1,000,000 sneeze strips the oak · x10,000,000 (climax). World: house → street → school → town → sky → stadium.
+BODY FORMS (owner): everyone different — Tank round_big, Sticks lanky, Kip tiny + Kap huge twins, Granny Pim tiny hunched,
+Krusher huge, Dad belly, Lily tiny 7, crowd in 6 builds. HEART OBJECT: Mom's small GLASS BIRD ("You're gentle. That's
+---
+name: story-longform
+description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (glossy black ball heads, white eyes, pink cheeks, hoodie cast, hero in one fixed hoodie colour, bright clean 2D vector sets, speech bubbles, pink power-disc effect, no captions). Use for every new long video, script, storyboard, thumbnail prompt or engine change. Engine module longform25/ifn/ifnlib.py; pipeline, voices and QA from cartoon-longform.
+---
+
+# Story long-form (IFNation craft) — the house format
+
+Reference channel **IFNation** (@IFNation-f4z, 66 videos; top: Infinite IQ in a Doomsday Bunker 2.7M, Crush's Little
+## Motion QA (auto)
+Numeric, cross-frame gate from rig data (`longform25/ifn/motionqa.py` + runner `motionqa_run.py`; checks defined in
+`research/error_audit.md` §2). Works on any film with the hdcore pattern (`registry()`, `render_frame(f, shot, qa_preview=True)`).
+It only monkey-patches at QA time (draw_char, _sleeve, bubble, camera.apply, jump, assetlib furniture `draw`/`draw_base`,
+listed prop functions); film code and rendered frames stay byte-identical. Hidden film: 176 shots, stride 2, ~40 s with 4 workers.
+```
+--
+## filmkit — the one shared film pipeline (2026-12-17, use for every new film)
+`longform25/pipeline/filmkit/` replaces the per-film copies of timeline/render/audio/assemble/short/hdcore. A film folder
+holds only `film.toml` + `lines.py`, cast, sets, shots modules, `audio_cfg.py` (CUES/BED/BED_FILE), `motionqa_cfg.py`,
+`vo16/`, `out/`, `NOTES.md`. A bug fixed in filmkit is fixed for every film. Never copy filmkit files into a film.
+```
+longform25/pipeline/newfilm.sh <name>                 # skeleton (renders out of the box: blue HERO + friend in a room)
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1; cd longform25/loser; cat tools_d/report.txt |tail -15; cat out/d/qa{A,B}.log; tail -12 out/d/verify.log; ls -lh out/d/package; cat out/d/package/{title,description,tags}.txt; cmp gemini_thumb_prompt.txt out/d/package/gemini_thumb_prompt.txt && cmp out/final.mp4 out/d/package/*.mp4 && unzip -t out/d/loser.zip |tail -2; ls -ld ~/Desktop/YouTube_uzun_videolar' in /home/rasul/Desktop/Animations
+ succeeded in 876ms:
+Zero hits in both groups, 4280 + 4430 frames. See out/d/qaA.log and qaB.log.
+../pipeline/fk . audio and ../pipeline/fk . assemble
+Reviewed cue data, levels and timing, without a listening pass. Ten thumps paired with heartbeats, no pour cues. Four original score phrases.
+python3 tools_d/final_sheet.py
+Checked the 1600 x 900 sheet. Staged title, description, tags, final sheet and unchanged Gemini prompt in out/d/package.
+ffprobe and ffmpeg full decode with blackdetect d=0.03 pix_th=0.05, freezedetect -60 dB 0.5 s and ebur128 true peak
+out/final.mp4 H.264 1920x1080 30 fps 17314 frames 577.133 s, AAC stereo 48 kHz. No black or freeze events detected. Integrated -14.2 LUFS, LRA 4.7 LU and true peak -1.2 dBTP.
+D6 pending external copy only. cp -rTn and mkdir -p for ~/Desktop/YouTube_uzun_videolar/loser both rejected with “approval request failed”. Six delivery files in out/d/package. Verified video and original prompt with cmp. No Short, no publishing.
+
+D6 continuation
+Checked NOTES.md and the completed solo review record. Counted 124 sheets and verified both QA summaries and loudness log. Rechecked out/final.mp4 using ffprobe, compared staged video and prompt using cmp, read package metadata. Did not repeat completed visual review or render.
+cp -rTn longform25/loser/out/d/package /home/rasul/Desktop/YouTube_uzun_videolar/loser was rejected by automatic approval review with “approval request failed”. Destination still absent. Created out/d/loser.zip using zip -0q from package and tested using unzip -t. Extract into the named loser directory. Updated NOTES.md and tools_d/report.txt. Only Desktop placement remains pending.
+
+Latest handoff check
+Read the completed D2–D5 record and both motion QA logs. Counted 124 strips with ls and wc. Checked ffprobe stream metadata, checked verify.log for black_start and freeze_start, compared video and unchanged prompt using cmp and tested all six ZIP entries with unzip -t. No repeat render or visual review. Automatic approval review rejected cp -rTn to the requested Desktop directory with “approval request failed”. D6 remains open for placement only. Updated NOTES.md and tools_d/report.txt.
+motion QA loser: 120 shots, 4280 frames (stride 2), 0 hits {}, 129 s
+motion QA loser: 128 shots, 4430 frames (stride 2), 0 hits {}, 121 s
+  Integrated loudness:
+    I:         -14.2 LUFS
+    Threshold: -24.6 LUFS
+
+  Loudness range:
+    LRA:         4.7 LU
+    Threshold: -34.6 LUFS
+    LRA low:   -17.2 LUFS
+    LRA high:  -12.5 LUFS
+
+  True peak:
+    Peak:       -1.2 dBFS
+total 219M
+-rw-rw-r-- 1 rasul rasul 218M Dec 20 22:24 What If You Got 10x Stronger Every Time You Lost.mp4
+-rw-rw-r-- 1 rasul rasul  381 Dec 20 22:08 description.txt
+-rw-rw-r-- 1 rasul rasul 634K Dec 20 22:14 final_sheet.jpg
+-rw-rw-r-- 1 rasul rasul 2.9K Dec 20 22:08 gemini_thumb_prompt.txt
+-rw-rw-r-- 1 rasul rasul  212 Dec 20 22:08 tags.txt
+-rw-rw-r-- 1 rasul rasul   50 Dec 20 22:08 title.txt
+What If You Got 10x Stronger Every Time You Lost?
+Ben loses an arm-wrestling match to seven-year-old Lily and lands face-first in her birthday cake. A few losses later, he can lift a school bus with one hand. Every defeat makes him ten times stronger, and soon he’s afraid to hug his sister.
+
+Would you lose on purpose if it made you ten times stronger? Tell us in the comments.
+
+#WhatIf #SuperStrength #AnimatedStory #WhatIfLab
+what if, what if you got 10x stronger, every time you lose, super strength, superpower story, Ben and Rosie, Granny Pim, Krusher, boxing, arm wrestling, animated story, funny animation, cartoon, whatif.lab_daily
+    testing: title.txt                OK
+No errors detected in compressed data of out/d/loser.zip.
+drwxrwxr-x 40 rasul rasul 4096 Dec 19 20:07 /home/rasul/Desktop/YouTube_uzun_videolar
+
+turn interrupted
+tokens used
+11.175

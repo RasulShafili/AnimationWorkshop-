@@ -97,6 +97,6 @@
 - [Copy-power film](copypower-project.md) — FINISHED 2026-12-19 (9:26), owner: "video əladır"; 5 owner errors fixed (fix4), package YouTube_uzun_videolar/copypower
 - [RAM share with Chrome](ram-share-chrome.md) — jobs in systemd scope MemoryHigh 2.8G / Max 4G so owner's Chrome lessons keep ~3 GB and nothing gets OOM-killed
 - [Owner error list (copypower)](owner-error-list-copypower.md) — animal drawn twice (plate+layer), no bench under sitters, head inside truck, baked frozen rain
-- [Loser 10x film](loser-project.md) — 2026-12-20 'What If You Got 10x Stronger Every Time You Lost?' longform25/loser; Miko topic lane, own story, varied body builds; built; loD finishing on Codex seats (see file), then my QA + show owner
+- [Loser 10x film](loser-project.md) — 2026-12-20 'What If You Got 10x Stronger Every Time You Lost?' longform25/loser; Miko topic lane, own story, varied body builds; built; assembled + package on Desktop 2026-12-20 22:35; NEXT = my independent QA, then show owner
 - [Agent panel + Codex seats](agent-panel.md) — GTK panel of agents/limits/RAM; cxrelay.sh rotates ChatGPT Business Codex seats
 - [Thumbnail Miko lane](thumbnail-miko-lane.md) — since 2026-12-20: 2D anime illustration, smug hero close doing one absurd proof, number on in-world neon sign, no top text
