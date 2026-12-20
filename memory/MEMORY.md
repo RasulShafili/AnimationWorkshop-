@@ -88,7 +88,7 @@
 - [ElevenLabs setup](elevenlabs-setup.md) — connected 2026-12-15, free 10k credits, key in Animations/.env, tools/eleven/eleven_tts.py
 - [Owner error list (nevermiss)](owner-error-list-nevermiss.md) — hoop facing away, door through window, tiny limo, sitter on table, kid outside bus, Rosie look-alike on goal
 - [Hidden-strength long video](hidden-project.md) — v3 FINISHED 2026-12-16 night (9:18 + Short) after ~90 motion-QA fixes, package YouTube_uzun_videolar/hidden, awaiting owner review
-- [Mystery-first hook](hook-mystery-first.md) — show the unknown first, 4 questions, premise by 0:20, promise the ending, loops close late
+- [Hook rule v3](hook-mystery-first.md) — since 2026-12-20 Miko style: cold open in the climax, one prophecy line, NO question list, second person, chapter cliffhangers
 - [Extra account helpers](second-account-helper.md) — Claude accounts at ~/.claude-hesab2 + ~/.claude-hesab3: claude -p helpers like Codex to save limit
 - [Helper week = durable tools](helper-week-durable.md) — extra accounts expire ~12-24: build QA gate, shared pipeline, acting lib, script checker; research/WEEK_PLAN.md
 - [Heavyhouse film](heavyhouse-project.md) — 100x Gravity House v2 (9:29 + Short) 2026-12-17, package YouTube_uzun_videolar/heavyhouse, awaiting review; next scripts underwater/learnall drafted
@@ -97,3 +97,4 @@
 - [Copy-power film](copypower-project.md) — FINISHED 2026-12-19 (9:26), owner: "video əladır"; 5 owner errors fixed (fix4), package YouTube_uzun_videolar/copypower
 - [RAM share with Chrome](ram-share-chrome.md) — jobs in systemd scope MemoryHigh 2.8G / Max 4G so owner's Chrome lessons keep ~3 GB and nothing gets OOM-killed
 - [Owner error list (copypower)](owner-error-list-copypower.md) — animal drawn twice (plate+layer), no bench under sitters, head inside truck, baked frozen rain
+- [Loser 10x film](loser-project.md) — 2026-12-20 'What If You Got 10x Stronger Every Time You Lost?' longform25/loser; Miko topic lane, own story, varied body builds; script v2 (Miko-style narration) awaiting OK

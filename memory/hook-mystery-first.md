@@ -1,11 +1,9 @@
 ---
 name: hook-mystery-first
-description: Owner rule 2026-12-16 — long-video hook must SHOW an unexplained mystery first, ask ~4 questions, state premise by 0:20, promise the ending; loops close late
+description: Hook rule v3 since 2026-12-20 (Miko style) — cold open inside the climax, ONE prophecy line, no spoken question list (owner: questions = spoilers), second-person narration
 metadata:
   type: feedback
 ---
-Hook = the viewer sees the unknown first (impossible result, unexplained object), then ~4 spoken questions, premise ≤0:20,
-ending promised in one line. Each question is answered late in the film (40–85 %), one loop closes as the next opens.
-**Why:** owner: "izləyici bilinməyəni görsün əvvəlcə, sonra onu bilmək istəsin"; our older hooks said the power in line 1.
-Research: Miko 7.9M (flash-forward + visible "1000 LB" band), Ifverse 4.7M (impossible act → friend asks "How?").
-**How to apply:** every new script; check in the script phase. Related: [[hidden-project]], [[longform-performance]].
+Since 2026-12-20: open INSIDE the biggest scene (by 0:03, present tense, no explanation), one prophecy line = premise + ending without the how, then a time cut back; the climax returns to the cold-open frame ("And that's how you got here."). Narration in second person ("you"), warm, slow, small funny concrete details. No narrator question list (≤ 1). Each chapter ends on a one-line cliffhanger.
+**Why:** owner asked "is a question good, or does it spoil?" — agreed: 4 spoken "Why…?" lines sound formulaic and leak the plot ("What happened the day he finally won?"). Miko's hooks (8.2M/4.9M/2.9M) use cold open + prophecy, no questions. Old v2 (2026-12-16: show mystery + ~4 questions) is legacy.
+**How to apply:** every new script; `check_script.py` defaults to `--hook v3`; skill story-longform §"Hook rule v3". First film: [[loser-project]]. Related: [[longform-performance]].

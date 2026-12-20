@@ -219,6 +219,19 @@ YouTube description = 2–3 hook sentences + one "Would you…? Tell us in the c
 - A "miss" gag must still show the character aiming at the target (ball clangs off the backboard), otherwise it reads as a facing error.
 - Semi-transparent "dust/glow" rectangles look like ghost boxes — use specks or a halo, never a flat alpha rectangle.
 
+## Hook rule v3 — DEFAULT since 2026-12-20 (owner, after Miko "Beat EVERY Martial Art" 224K day 1)
+Owner: a list of spoken questions feels like spoilers ("What happened the day he finally won?" gives the ending away).
+- COLD OPEN inside the biggest scene (usually the climax), present tense, sensory, no explanation, by 0:03:
+  "That punch could knock over a truck. Forty million people are watching it come. Every one of them flinches. Except you."
+- ONE prophecy line = premise + ending without the HOW ("You'll never learn a single move… and one day you'll beat every
+  martial art there is" / "Every time you lose, you get ten times stronger… winning will cost you everything"), then a time cut
+  back ("Three weeks earlier…"). No narrator question list (≤ 1 question; 3+ = FAIL in check_script).
+- The climax returns to the exact cold-open frame ("And that's how you got here.") at 75–80 %.
+- Narration SECOND PERSON ("you"), warm and slow, small concrete funny details (Miko: "Your kimono is an old bed sheet your mom
+  cut up and sewed. The bear got the scraps."). Side characters still use the hero's name.
+- Keep loops alive with a one-line cliffhanger at the end of every chapter instead of hook questions.
+- `check_script.py` defaults to `--hook v3`; `--hook v2` checks the old rule. v2 below is legacy.
+
 ## Hook rule v2 (owner, 2026-12-16 — hidden film)
 - Second 0–3: SHOW an unexplained result/object (handprint dent in a truck grille) — never say the power in line 1.
 - Then ~4 spoken questions (who? why hunted? why the weak kid has the same mark? what happened last time?), premise ≤0:20,

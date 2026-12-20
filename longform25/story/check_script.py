@@ -29,7 +29,7 @@ SCI = re.compile(r"\b(percent|%|times|x|per|earth'?s?|gravity|kg|kilograms?|km|d
                  r"light[- ]years?|celsius|fahrenheit|average|scientists?|studies|study|research|body|brain|cells?)\b", re.I)
 PREMISE_MAX = 22   # rule says ~0:20; estimate is +-2 s
 PROMISE = re.compile(r"\b(by the end|stay to the end|until the end|at the end|before this (story|video) ends|"
-                     r"by the time|will know|has to|have to|is going to|will (end|change|find|lose|have))\b", re.I)
+                     r"by the time|will know|has to|have to|is going to|will (end|change|find|lose|have|cost)|one day|tonight)\b", re.I)
 
 out, fails, warns = [], [], []
 def p(s=""): out.append(s)
@@ -95,6 +95,8 @@ def notes_table(film):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("film"); ap.add_argument("--premise", help="line id that states the premise (overrides detection)")
+    ap.add_argument("--hook", default="v3", choices=["v2", "v3"], help="v3 (default since 2026-12-20, Miko style): cold open in "
+                    "the action, no spoken question list, one prophecy line; v2: mystery + >=3 spoken questions")
     a = ap.parse_args()
     film = Path(a.film).resolve()
     L, doc = load(film)
@@ -130,23 +132,34 @@ def main():
         w = sum(r["w"] for r in rs)
         p(f"  {ch:<8}{len(rs):>5}{w:>7}{w/allw*100:>8.1f}%   {mmss(rs[0]['t0']):>5}  {mmss(rs[-1]['t1']):>5}")
 
-    # ---- hook rule v2
-    p("\nHOOK RULE v2")
+    # ---- hook rule v3 (owner 2026-12-20, Miko style) / v2 (legacy)
     c01 = [r for r in rows if r["ch"] == rows[0]["ch"]]
     narr = [r for r in rows if r["spk"] in NARR]
     fn = narr[0] if narr else None
-    if not fn or fn["t0"] > 5:
-        FAIL(f"first narration starts at {mmss(fn['t0']) if fn else '—'} (> 0:05)")
-    elif "?" in fn["txt"]:
-        OK(f"first narration {fn['id']} at {fn['t0']:.1f}s asks: {fn['txt'][:70]}")
-    elif rows[0]["spk"] not in NARR:
-        WARN(f"first narration {fn['id']} at {fn['t0']:.1f}s is a statement, not a question — mystery is only SEEN/"
-             f"reacted to in dialogue; rule v2: never say the power in narration line 1 (make it a question?)")
+    if a.hook == "v3":
+        p("\nHOOK RULE v3 (cold open, no question list, prophecy)")
+        if not fn or fn["t0"] > 3:
+            FAIL(f"first narration starts at {mmss(fn['t0']) if fn else '—'} (> 0:03) — open INSIDE the action")
+        else:
+            OK(f"cold open {fn['id']} at {fn['t0']:.1f}s: {fn['txt'][:70]}")
+        q30 = [r for r in c01 if r["spk"] in NARR and "?" in r["txt"]]
+        if len(q30) >= 3: FAIL(f"{len(q30)} narrator questions in the hook ({', '.join(r['id'] for r in q30)}) — v3: no question list")
+        elif q30: WARN(f"{len(q30)} narrator question(s) in the hook — v3 prefers none (questions read as spoilers)")
+        else: OK("no narrator question list in the hook")
+        back = [r for r in rows if r["ch"] != rows[0]["ch"] and re.search(r"how you got here|back to (that|this) (night|moment|punch)|where (this|we) started", r["txt"], re.I)]
+        (OK if back else WARN)("cold-open frame returns later: " + (back[0]["id"] if back else "no 'that's how you got here' line found"))
     else:
-        FAIL(f"film opens on a narrator statement ({fn['id']}) — rule v2: show the mystery, ask, don't tell")
-
-    q20 = [r for r in rows if r["t0"] < 20 and "?" in r["txt"]]
-    (OK if len(q20) >= 3 else FAIL)(f"{len(q20)} question lines before 0:20 ({', '.join(r['id'] for r in q20)}) — need >= 3")
+        p("\nHOOK RULE v2")
+        if not fn or fn["t0"] > 5:
+            FAIL(f"first narration starts at {mmss(fn['t0']) if fn else '—'} (> 0:05)")
+        elif "?" in fn["txt"]:
+            OK(f"first narration {fn['id']} at {fn['t0']:.1f}s asks: {fn['txt'][:70]}")
+        elif rows[0]["spk"] not in NARR:
+            WARN(f"first narration {fn['id']} at {fn['t0']:.1f}s is a statement, not a question")
+        else:
+            FAIL(f"film opens on a narrator statement ({fn['id']}) — rule v2: show the mystery, ask, don't tell")
+        q20 = [r for r in rows if r["t0"] < 20 and "?" in r["txt"]]
+        (OK if len(q20) >= 3 else FAIL)(f"{len(q20)} question lines before 0:20 ({', '.join(r['id'] for r in q20)}) — need >= 3")
 
     prem = None
     if a.premise:
