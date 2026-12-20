@@ -174,9 +174,13 @@ cx: Please expose the cold-open punch and c02 picnic framing in CUTS/ACT. c07_n3
 ## Build progress — CX (c07–c08)
 - [x] cx: Inspect story, sets, kit, QA rules and word times
 - [x] cx: Arena and rescue
-- [ ] cx: Resolution and mirror
+- [x] cx: Resolution and mirror
 - [ ] cx: Match C1 framing
 - [ ] cx: Motion QA and serial render
 - [ ] cx: Review strips, fix and verify
 - 16:45 OWNER: stage 4–5 Ben looks FAT not strong → must look MUSCULAR (V-taper, pecs/abs, big black arms) → Codex cxlo8.
 - 16:50 OWNER: Ben must not fight in the hoodie → fight outfit auto for c01/c07 ring/c03_n7 Kip boxing; Krusher robe off in ring → Codex cxlo9 (after cxlo8).
+- 16:31 cxlo8 muscular stages OK (V-taper, pecs, abs, black arms); shown to owner ~/Desktop/loser_ben_ezeleli.png
+- 16:35 Codex 5h limit hit (resets 18:51): cxlo8 nearly done, cxlo9 not started, cxlo7 partial (shots_c07/c08 exist). research/cx_resume_1853.sh resumes them in order; loD waits for .cx_resume_done. Helpers resume 19:00.
+- 17:20 lead: audio_cfg.py written (keyword-matched CUES so all builders' actions get sound, prefix-matched BEDs); sfx_library/loser = links to ninjavalley + 9 new CC0 categories (punch, boxbell, sneeze, eggcrack, metalcreak, thump=power-gain signature, bubble, splat, squelch). loD: add EXACT entries only where the keyword match is wrong.
+- 17:30 lead: gemini_thumb_prompt.txt written (A ring punch no-move x10,000,000 · B split cake-loser vs bus · C glass bird 'TOO STRONG TO HUG').

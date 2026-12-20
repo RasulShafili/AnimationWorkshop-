@@ -1140,3 +1140,169 @@ options:
 
 exec
 /bin/bash -lc 'ulimit -v 1500000; OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1 longform25/pipeline/fk longform25/loser qa --stride 12 --workers 1 --top 4 2>&1 | tail -12' in /home/rasul/Desktop/Animations
+codex
+The seated previews show the arms clear of the lap and the hips supported. The first film QA process ended before writing a report. I’m retrying with one worker and sampling every 12 frames, so the result will cover fewer frames than the default run.
+exec
+/bin/bash -lc "ulimit -v 1500000; grep -nE 'workers|stride|print\\(' longform25/ifn/motionqa_run.py|tail -18; ls longform25/loser/out/motion*; head -c 180 longform25/loser/out/changed.txt" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+4:    python3 longform25/ifn/motionqa_run.py longform25/hidden --shots c03_n7 c05 --stride 1
+62:    ap.add_argument("--stride", type=int, default=2)
+63:    ap.add_argument("--workers", type=int, default=2)
+78:        fr = list(range(s.start, s.stop, a.stride))
+88:        with get_context("fork").Pool(a.workers) as pool:
+95:    hits = G["M"].analyse(records, shots, G["cfg"], stride=a.stride)
+99:    meta = dict(film=str(film), stride=a.stride, shots=len(sel), frames=len(records), seconds=round(time.time() - t0),
+102:    lines = [f"motion QA {film.name}: {len(sel)} shots, {len(records)} frames (stride {a.stride}), "
+109:    print("\n".join(lines[:a.top + 2]))
+111:        print(f"... {len(lines) - a.top - 2} more in {stem}.txt")
+ls: cannot access 'longform25/loser/out/motion*': No such file or directory
+c01_n1_01 0-121
+c01_n1_02 122-243
+c01_n2_01 244-291
+c01_n3_01 292-401
+c01_n3_02 402-520
+c01_n4_01 521-641
+c01_n5_01 642-743
+c01_n5_02 744-846
+c01_n6_01 847-961
+c02_l1_01 962-1046
+c
+exec
+/bin/bash -lc "ulimit -v 1500000; sed -n '70,97p' longform25/ifn/motionqa_run.py; tail -5 longform25/loser/out/changed.txt; sed -n '424,443p' longform25/loser/lo_cast.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    film = Path(a.film).resolve()
+    t0 = time.time()
+    _setup(film, a.core)
+    shots = G["shots"]
+    sel = [i for i, s in enumerate(shots) if not a.shots or any(s.id.startswith(p) for p in a.shots)]
+    jobs = []
+    for i in sel:
+        s = shots[i]
+        fr = list(range(s.start, s.stop, a.stride))
+        for j in range(0, len(fr), 60):
+            jobs.append((i, fr[j:j + 60]))
+    records, errors = [], []
+    if a.load:
+        import pickle
+        records, errors = pickle.load(open(a.load, "rb"))
+        keep = {shots[i].id for i in sel}
+        records = [r for r in records if r["shot"] in keep]
+    else:
+        with get_context("fork").Pool(a.workers) as pool:
+            for recs in pool.imap_unordered(_work, jobs, chunksize=1):
+                for r in recs:
+                    (errors if "error" in r else records).append(r)
+    if a.dump:
+        import pickle
+        pickle.dump((records, errors), open(a.dump, "wb"))
+    hits = G["M"].analyse(records, shots, G["cfg"], stride=a.stride)
+    stem = Path(a.out) if a.out else film / "out" / "motionqa"
+    stem.parent.mkdir(parents=True, exist_ok=True)
+c08_n5_01 16678-16813
+c08_n5_02 16814-16949
+c08_n6_01 16950-17062
+c08_n6_02 17063-17175
+c08_n7_01 17176-17313
+def ben_stage(line_id, progress=1.):
+    import re
+    match = re.match(r"c0([1-8])_([a-z]+)([0-9]+)", line_id)
+    if not match:
+        return 5 if line_id in ("c01","c04","c05","c06","c07") else 0
+    chapter, speaker, number = match.groups()
+    n = int(number) if speaker == "n" else 0
+    if chapter == "2":
+        if speaker == "r": return min(int(number), 2)
+        if speaker == "d": return 3
+        if n == 11 and progress < .35: return 2
+        return int(n >= 8) + int(n >= 10) + int(n >= 11)
+    if chapter == "3":
+        if n == 1 and progress < .88: return 3
+        return 5 if speaker == "y" or n > 8 or (n == 8 and progress >= .39) else 4
+    if chapter == "7" and (n > 12 or (n == 12 and progress >= .85)): return 0
+    if chapter == "8": return int(n > 6 or (n == 6 and progress >= .46))
+    return 5
+
+
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 longform25/pipeline/fk longform25/loser qa --shots c02_n11 c03_n1 c03_n8 --out longform25/loser/out/lo_qa/ben_motion --workers 1 --top 3' in /home/rasul/Desktop/Animations
+ succeeded in 26444ms:
+motion QA loser: 8 shots, 420 frames (stride 2), 0 hits {}, 26 s
+
+codex
+Motion QA passed on eight shots covering the stage changes, with zero hits across 420 frames at the default stride. The wider film scan is still running.
+exec
+/bin/bash -lc 'ulimit -v 1500000; ls longform25/loser/out/motion*; head -57 longform25/ifn/motionqa_run.py|tail -32; cat longform25/loser/out/lo_qa/ben_motion.txt|head -3' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+longform25/loser/out/motionqa.json
+longform25/loser/out/motionqa.txt
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    core = importlib.import_module(core_name)
+    shots = core.registry().shots
+    core.render_frame(shots[0].start, shots[0], qa_preview=True)       # import the lazy shot modules
+    cfg = importlib.import_module("motionqa_cfg") if (film / "motionqa_cfg.py").exists() else None
+    import motionqa as M
+    M.install(cfg)
+    G.update(core=core, shots=shots, cfg=cfg, M=M)
+
+
+def _work(job):
+    index, frames = job
+    core, M, shot = G["core"], G["M"], G["shots"][index]
+    out = []
+    for f in frames:
+        M.begin(f, shot)
+        try:
+            core.render_frame(f, shot, qa_preview=True)
+        except Exception as e:                       # a crash is a finding too
+            M.end()
+            out.append(dict(frame=f, shot=shot.id, stage=shot.stage, error=repr(e)[:200]))
+            continue
+        out.append(M.end())
+    return out
+
+
+def _fmt(h):
+    return (f"S{h['sev']} {h['shot']:<12} f{h['frames'][0]}-{h['frames'][1]} {h['check']:<14} {h['who']:<18} "
+            f"x{h['n']:<3} {h['detail']}")
+
+
+cat: longform25/loser/out/lo_qa/ben_motion.txt: No such file or directory
+
+exec
+/bin/bash -lc "ulimit -v 1500000; head -6 longform25/loser/out/motionqa.txt; find longform25/loser -name 'ben_motion*'; grep 'BEN' longform25/loser/out/motionqa.txt|head -6" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+motion QA loser: 190 shots, 8661 frames (stride 2), 65 hits {'SEAT_MISSING': 22, 'HEAD_EDGE': 10, 'ELBOW_BACKWARD': 4, 'FACE_COVER': 1, 'SLIDE_NO_STEPS': 2, 'HANDS_LOW': 3, 'CUT_JUMP': 1, 'SEAT_TORSO': 20, 'EDGE_CUT': 1, 'BUBBLE_FLIP': 1}, 316 s
+RENDER ERRORS: 38 frames, first: c05_o1_01 f8922 ValueError('too many values to unpack (expected 2, got 5)')
+S1 c05_n3_02    f9057-9113 SEAT_MISSING   ROSIE              x29  nearest seat top 0.19·Hs off
+S1 c05_n3_02    f9057-9113 SEAT_MISSING   EXTRA7             x29  nearest seat top 0.21·Hs off
+S1 c05_n3_02    f9057-9113 SEAT_MISSING   EXTRA8             x29  nearest seat top 0.21·Hs off
+S1 c07_n10_03   f15074-15122 HEAD_EDGE      BEN                x25  head 75% of R past the frame edge
+longform25/loser/longform25/loser/out/lo_qa/ben_motion.txt
+longform25/loser/longform25/loser/out/lo_qa/ben_motion.json
+S1 c07_n10_03   f15074-15122 HEAD_EDGE      BEN                x25  head 75% of R past the frame edge
+S1 c07_n6_01    f13917-13917 HEAD_EDGE      BEN                x1   head 92% of R past the frame edge
+S1 c07_n6_02    f13969-13989 HEAD_EDGE      BEN                x11  head 95% of R past the frame edge
+S1 c07_n7_02    f14187-14213 HEAD_EDGE      BEN                x14  head 99% of R past the frame edge
+S2 c05_n4_01    f9193-9193 SLIDE_NO_STEPS BEN                x1   root slides 4.8px/f for 10 f with no gait
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; mv longform25/loser/out/lo_qa/ben_motion.* out/lo_qa/; grep -E 'HANDS_LOW|ELBOW_BACKWARD' out/motionqa.txt|tail -7; cp out/motionqa.txt out/lo_qa/ben_concurrent_stride2.txt; ls shots*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+S1 c07_n11_01   f15185-15227 ELBOW_BACKWARD KRUSHER            x6   arm 0: elbow points inward (front view)
+S1 c07_n11_03   f15311-15311 ELBOW_BACKWARD KRUSHER            x1   arm 0: elbow points inward (front view)
+S1 c07_n11_03   f15353-15357 ELBOW_BACKWARD KRUSHER            x3   arm 0: elbow points inward (front view)
+S1 c07_n11_04   f15363-15421 ELBOW_BACKWARD KRUSHER            x30  arm 0: elbow points inward (front view)
+S2 c05_n7_01    f9901-9943 HANDS_LOW      OMAR               x8   OMAR both hands together low in front (groin height) — raise to chest
+S2 c07_n8_01    f14320-14356 HANDS_LOW      OMAR               x3   OMAR both hands together low in front (groin height) — raise to chest
+S2 c07_n8_02    f14375-14411 HANDS_LOW      OMAR               x3   OMAR both hands together low in front (groin height) — raise to chest
+shots.py
+shots_c05.py
+shots_c07.py
+shots_c08.py
+
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 6:51 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 6:51 PM.
+tokens used
+39.007

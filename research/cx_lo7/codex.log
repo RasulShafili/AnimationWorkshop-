@@ -3553,3 +3553,1214 @@ TRAPPED = [(-1.05, .55), (-.6, .65), (-.15, .6), (.3, .62), (.75, .58), (1.1, .5
 def fall(t,x,y,h,d=1,who="BEN",reverse=False):
 ls: cannot access 'out/cx/*txt': No such file or directory
 
+exec
+/bin/bash -lc "cd longform25/loser; cat > shots_c08.py <<'PY'
+\"\"\"A normal hug, an honest loss, and a very small heartbeat.\"\"\"
+from math import sin,cos,pi
+import lo_kit as K
+import lo_fx as F
+import lo_kit_c2 as sports
+from lo_sets_home import cupcake
+from lo_kit import act,idle,walking,H,PPM,seg,ease,lerp,box,oval,line
+from lo_kit_cx import beat,cue,reach,watch
+
+Y=\"party_yard+mirror\"
+def b(name,x,y,z,stage=\"kitchen\",d=False):
+    return beat(stage,\"cx_\"+name,x,y,z,d)
+
+try:
+    import shots_c02 as picnic
+except ModuleNotFoundError as err:
+    if err.name"'!="shots_c02": raise
+    picnic=None
+mirror=(1280,883,1.64)
+if picnic:
+    mirror=next(bs[0][1] for lid,bs,*_ in picnic.CUTS if lid=="c02_n1")
+
+CUTS=[
+ ("c08_n1",[b("mend",913,894,2.35),b("gold",932,896,10),b("proud",902,820,3.18)],[("back together",.33),("mom says",.7)]),
+ ("c08_n2",[b("run",850,927,1.86),b("hug",758,912,2.26),b("hold",765,811,4.22)],[("she complains",.36),("she doesn'"'t\",.72)]),
+ (\"c08_n3\",[b(\"field\",1200,783,1.13,\"stadium\"),b(\"water\",1220,920,2.08,\"stadium+bench\"),
+            b(\"goal\",1220,794,1.27,\"stadium\")],[(\"you carry\",.34),(\"omar scores\",.61)]),
+ (\"c08_n4\",[b(\"park\",1100,936,1.92,\"park\"),b(\"bingo\",1130,938,9.5,\"park\"),b(\"wink\",1040,857,4.85,\"park\")],[(\"every tuesday\",.3),(\"she winks\",.72)]),
+ (\"c08_l1\",[b(\"rematch\",1415,871,3.05,Y,True)],None),
+ (\"c08_n5\",[b(\"mirror\",*mirror,Y),b(\"pin\",1330,913,4.12,Y),b(\"cake\",1300,899,4.65,Y),b(\"clap\",1320,869,1.76,Y)],[(\"you lose\",.22),(\"face first\",.48),(\"this time\",.72)]),
+ (\"c08_n6\",[b(\"quiet\",1260,849,4.5,Y),b(\"beat\",1270,924,3.6,Y),b(\"ten\",1200,675,.8,Y)],[(\"something\",.3),(\"rosie checks\",.66)]),
+ (\"c08_n7\",[b(\"look\",1128,845,3.45,Y),b(\"grin\",1130,840,4.28,Y)],[(\"to become\",.47)])]
+INSERTS={\"cx_ten\"}
+AIR={\"cx_run\",\"cx_hug\",\"cx_hold\"}
+
+def mend(k):
+    q=ease(seg(k.lu,1.4,3.2))
+    lift=ease(seg(k.lu,4.66,5.8))
+    h=H(\"BEN\")
+    palm=(931,926-28*lift)
+    tip=(925-69*lift,894-24*lift)
+    act(k,\"MOM\",805,1120,idle(k,1,\"smile\",look=(.4,.7),reach={\"r\":reach(805,1120,H(\"MOM\"),(tip[0]-21,tip[1]-22))}))
+    r=act(k,\"BEN\",1024,1120,idle(k,-1,\"smile\",look=(-.4,.65),reach={\"l\":reach(1024,1120,h,palm)}))
+    x,y=r[\"hands\"][\"l\"]
+    F.glass_bird(k.c,x,y-.034*h,PPM,\"glued\" if q>.62 else \"cracked\",t=k.t)
+    if lift<.95:
+        c=k.c
+        c.save();c.translate(*tip);c.rotate(-.76)
+        K.poly(c,[(-4,-12),(4,-12),(0,0)],\"eeac49\",1)
+        box(c,-9,-38,18,27,\"fff8ed\",4,1)
+        box(c,-9,-31,18,9,\"eda33b\",1,0)
+        c.restore()
+    F.sparkle(k.c,x-4,y-28,7,max(0,1-abs(k.lu-3.94)*2))
+
+def embrace(k):
+    h=H(\"BEN\")
+    rh=H(\"ROSIE\")
+    t=k.lu
+    lift=ease(seg(t,1.05,1.82))
+    x=710
+    y=1120-53*lift+3*sin(t*4)*lift
+    dx=max(0,1.02-t)*rh*.58*sin(.65)*1.18/.4
+    rx=x+94+dx
+    close=ease(seg(t,.55,1.04))
+    palm=lerp((790,932),(rx+22,y-.47*rh),close)
+    p=idle(k,1,\"happy\",look=(.52,-.27),lean=.035-.11*lift,reach={\"l\":reach(x,1120,h,palm),\"r\":(.245,-.51)})
+    v=walking(k,-1,1.18,\"smile\",True) if dx else idle(k,-1,\"happy\",lean=-.04)
+    v.update(reach={\"r\":reach(rx,y,rh,lerp((rx-75,y-184),(x-10,909),close)),\"l\":(-.2,-.56)},
+             watch=\"x1\",no_shadow=True,mouth=.32+.29*sin(t*19) if 2.32<t<4 else 0)
+    oval(k.c,rx,1120,67,9,\"513044\",0,.16)
+    act(k,\"BEN\",x,1120,p)
+    act(k,\"ROSIE\",rx,y,v)
+
+def match(k):
+    if k.a==\"cx_water\":
+        x=K.walk_from(k,H(\"BEN\"),1050,1,.93)
+        r=act(k,\"BEN\",x,1120,walking(k,1,.93,\"smile\",motion_yaw=.16,reach={\"l\":(-.12,-.49),\"r\":(.214,-.49)}))
+        l,y=r[\"hands\"][\"l\"]
+        sports.water_crate(k.c,l+59,y+26)
+        return
+    a=cue(k,\"scores\",4.12) if k.a==\"cx_goal\" else -1
+    s=K.sc_at(\"stadium\",1150)
+    h=H(\"OMAR\")*s
+    x=1110
+    hit=seg(a,-.16,.05)
+    p=sports.kick_pose(1,hit)
+    if a>.57:
+        p=idle(k,-1,\"happy\",reach={\"l\":(-.364,-.665),\"r\":(.19,-.9)},look=(-.85,0))
+    act(k,\"OMAR\",x,1150,p,s)
+    keeper=idle(k,1,\"shock\",lean=.32*ease(seg(a,0,.42)),reach={\"l\":(-.24,-.66),\"r\":(.26,-.84)})
+    sports.player(k,1,1,1270,886,keeper,K.sc_at(\"stadium\",886))
+    for i,bx in enumerate([410,666,1730,1980]):
+        sports.player(k,i%2,i+2,bx,1050,K.A.cheer(k.t+i,1) if a>.6 else idle(k,1 if i<2 else -1),K.sc_at(\"stadium\",1050))
+    q=seg(a,0,.56)
+    bx=lerp(x+.18*h,790,q)
+    by=lerp(1123,858,q)-204*sin(pi*q)
+    sports.ball(k.c,bx,by,27-9*q,k.t*16 if a>0 else 0,lerp(1150,877,q))
+
+def park(k):
+    away=ease(seg(k.lu,3.5,4.27))
+    x=1040
+    p=dict(emo=\"smile\",motion_yaw=.03,face_yaw=.06,look=(.37,.56-away*.63),cane=False,
+           reach={\"l\":(.099,-.51),\"r\":(.317+.062*away,-.53-.095*away)},noblink=True)
+    act(k,\"BEN\",1320,1150,idle(k,-1,\"smile\",look=(-.4,.5)))
+    r=act(k,\"PIM\",x,1150,p)
+    cx,cy=r[\"hands\"][\"l\"]
+    F.bingo_card(k.c,cx+28,cy-7,PPM,marked=[(i,1) for i in range(4)],w_m=.26)
+    dx,dy=r[\"hands\"][\"r\"]
+    F.dabber(k.c,dx,dy+15,PPM,-.4)
+    if 5.02<k.lu<5.52:
+        hx,hy,rad=r[\"head\"]
+        _,eyes=K.I.eye_geom(p)
+        _,ex,ey,rx,ry,_=eyes[0]
+        u,v=hx+rad*ex,hy+rad*ey
+        oval(k.c,u,v,rad*rx*1.08,rad*ry*1.12,K.CA.CAST[\"PIM\"].head,0)
+        line(k.c,[(u-10,v+1),(u,v-3),(u+10,v+1)],\"fff9ff\",2.6)
+
+def family(k,clap):
+    for i,(name,x) in enumerate([(\"MOM\",831),(\"ROSIE\",1032),(\"OMAR\",1630),(\"DAD\",1824)]):
+        d=1 if i<2 else -1
+        spread=.042+.098*abs(sin(k.t*10+i*.62)) if clap else .147
+        p=dict(motion_yaw=.17*d,face_yaw=.49*d,emo=\"happy\" if clap else \"smile\",look=(.7*d,.28),
+               reach={s:(d*.054+sign*spread,-.565) for s,sign in zip(\"lr\",(-1,1))})
+        if name==\"ROSIE\":
+            p[\"watch\"]=\"x10\" if k.shot.id.startswith(\"c08_n7\") else \"x1\"
+            if k.a==\"cx_beat\": p.update(look=(.3,.89),reach={\"l\":(.024,-.57),\"r\":(.18,-.445)})
+        act(k,name,x,1090,p,.94)
+
+def yard(k):
+    a=k.a[3:]
+    if a==\"ten\":
+        watch(k,\"x1\",\"x10\",\"times\",6.52,\"park\")
+        return
+    after=k.shot.id.startswith((\"c08_n6\",\"c08_n7\"))
+    t=9 if after else -1 if a==\"rematch\" else k.lu
+    family(k,a==\"clap\")
+    h=H(\"BEN\")
+    x=1350
+    y=1120
+    top=y-.452*h
+    m=K.mv(\"arm_wrestle_lose\",max(0,(t-1.14)*1.05),x,y,h)
+    ben,lily=m[\"cast\"]
+    bp=ben[\"pose\"]
+    lp=lily[\"pose\"]
+    dip=ease(seg(t,4.32,5.15))*(1-ease(seg(t,5.68,6.54)))
+    if t>3.1 or t<0:
+        for e,d in ((ben,1),(lily,-1)):
+            pp=e[\"pose\"]
+            pp.pop(\"elbows\",None)
+            pp.update(reach={s:(d*.14+sign*.063,(top-e[\"y\"])/H(e[\"who\"])-.037) for s,sign in zip(\"lr\",(-1,1))})
+        bp.update(lean=.64*dip,root_y=bp[\"root_y\"]+.036*dip,emo=\"shock\" if dip>.15 else \"smile\",blink=dip)
+        lp.update(emo=\"happy\",mouth=.3 if t>4 else 0)
+    if after:
+        bp.update(face_yaw=-.55 if a in (\"look\",\"grin\") else .07,emo=\"shock\" if a in (\"beat\",\"look\") else \"smile\",look=(-.62,-.14))
+    K.play_move(k,m)
+    r=k.rigs[\"BEN\"]
+    hx,hy,rad=r[\"head\"]
+    if t>3.1:
+        cupcake(k.c,1335,top,17 if t<5.12 else 9)
+    if t>=5.04:
+        for i in range(5):
+            oval(k.c,hx+(i-2)*rad*.146,hy+rad*(.38+.06*sin(i*4)),.135*rad,.076*rad,\"ffb4c7\",.5)
+    age=cue(k,\"thump\",3.4) if a==\"beat\" else -1
+    if a==\"beat\":
+        cx,cy=K.chest(r)
+        k.post.append(lambda:F.thump(k.c,cx,cy,h,age,.46))
+    for i in range(2):
+        cx=1371+22*i
+        dx,dy,rot=F.thump_rattle(age,(cx,top),K.chest(r),i,4,8)
+        k.c.save();k.c.translate(cx+dx,top+dy);k.c.rotate(rot)
+        box(k.c,-9,-24,18,24,\"fff9ec\",2,1)
+        box(k.c,-9,-17,18,5,\"ef8e72\",0,0)
+        k.c.restore()
+
+ACT={}
+for fn,names in [(mend,\"mend gold proud\"),(embrace,\"run hug hold\"),(match,\"field water goal\"),(park,\"park bingo wink\"),(yard,\"rematch mirror pin cake clap quiet beat ten look grin\")]:
+    ACT.update({\"cx_\"+n:fn for n in names.split()})
+PY
+ls shots*; tail -5 NOTES.md; grep 'def kit_ch' -A8 lo_kit_c2.py" in /home/rasul/Desktop/Animations
+ succeeded in 16ms:
+shots.py
+shots_c05.py
+shots_c07.py
+shots_c08.py
+- [ ] cx: Match C1 framing
+- [ ] cx: Motion QA and serial render
+- [ ] cx: Review strips, fix and verify
+- 16:45 OWNER: stage 4–5 Ben looks FAT not strong → must look MUSCULAR (V-taper, pecs/abs, big black arms) → Codex cxlo8.
+- 16:50 OWNER: Ben must not fight in the hoodie → fight outfit auto for c01/c07 ring/c03_n7 Kip boxing; Krusher robe off in ring → Codex cxlo9 (after cxlo8).
+def kit_ch(team, i):
+    top, pants = TEAM[team]
+    rnd = random.Random(i * 7 + len(team))
+    hair = HAIRS[i % len(HAIRS)]
+    head = ("1b1820", "3a2a24")[i % 2]
+    return I.Ch(f"P{team}{i}", top, pants=pants, shoes="1d1f26", hair=hair,
+                hair_col=("2b1e18", "5a3a24", "3b2d24", "6b4a32")[rnd.randrange(4)], head=head)
+
+
+
+exec
+/bin/bash -lc "cd longform25/loser; grep '"'^TEAM'"' -A4 lo_kit_c2.py; ps -C python3 -o pid,etime,time,rss,cmd|cut -c1-105|tail -10; date; ls out/cx/*txt; grep -A4 'def _seat_xs' lo_sets_arena.py; sed -n '1,32p' lo_action.py; grep 'def .*' lo_cast.py|tail -15" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+TEAM = {"green": ("3f9a55", "f4f4ec"), "maroon": ("8e3b46", "ece4d8"), "keeper": ("e8a33a", "2b2b41")}
+HAIRS = ("cap", "long", "bun", "beanie", "flat", "buns", "crest")
+
+
+def kit_ch(team, i):
+    PID     ELAPSED     TIME   RSS CMD
+Sun Dec 20 16:26:14 +04 2026
+ls: cannot access 'out/cx/*txt': No such file or directory
+def _seat_xs(g):
+    s = P(g)
+    n_ = int(2300 / (.62 * s))
+    x0 = 1200 - (n_ - 1) * .62 * s / 2
+    return [x0 + k * .62 * s for k in range(n_)]
+"""loser ACTION GRAMMAR (pattern copied from learnall la_action, loC1 2026-12-20): anticipation → strike → IMPACT
+(1 white flash frame + radial speed lines + burst + 8-frame shake) → hold. Big hits get a slow-motion window.
+Every LOSS = THUMP (lo_fx.thump rings from Ben's chest + thump_cam bump + props rattle).
+
+Shot modules fill these at import (HITS.update({...}) etc.) — each chapter module owns its own action names:
+  HITS[action]   = [(fraction of the shot, power 0..1, kind)]  kind dust|spray|spark|glass|fruit|debris|none
+  SLOWMO[action] = (fraction of the hit, seconds before/after, factor)  — painters read k.su (remapped time)
+  THUMPS[action] = [fraction of the shot, ...]                        — the heartbeat thump(s) in that shot
+Pure data + math: no cairo import (audio_cfg may import this)."""
+import math
+
+FPS = 30
+SHAKE_FRAMES = 8
+
+HITS = {}
+SLOWMO = {}
+THUMPS = {}
+
+
+def hits(action, dur):
+    return [(f * dur, pw, kind) for f, pw, kind in HITS.get(action, [])]
+
+
+def thumps(action, dur):
+    return [f * dur for f in THUMPS.get(action, [])]
+
+
+def slowmo(action, u, dur):
+    if action not in SLOWMO:
+        return u
+    f, w, k = SLOWMO[action]
+    a, b = f * dur - w, f * dur + w
+        def plate(x,y,h,light):
+def _garment(c,ch,p,b,f,w,v,top,bot):
+    def line(pts,col,width):
+def _render(c,ch,x,y,h,p,t):
+    def world(pt):
+    def rot(q):
+    def head_space():
+    def sleeve(lab,front):
+def draw(c,who,x,floor,pose=None,t=0.,scale=1.,view="front",ch=None,build=None,**kw):
+def _leg_shape(c, thick, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+def _watch(c,wr,el,value):
+def _athlete_arm(c,ch,sh,el,wr,width,front):
+    def muscle(a,b,profile,start,end):
+def _identity(c,name,f,behind):
+def _quiff(c,f):
+
+exec
+/bin/bash -lc "cd longform25/loser; sed -i 's/sports.player(k,1,1/sports.player(k,\"keeper\",1/;s/sports.player(k,i%2/sports.player(k,(\"green\",\"maroon\")[i%2]/' shots_c08.py; sed -i 's/\\[ \\] cx: Resolution/[x] cx: Resolution/' NOTES.md; ls out/cx|tail; ps -eo pid,etime,rss,comm |sort -nrk3|head; grep -n 'def _.*\\|def .*' lo_cast.py|grep -E 'score|fight|box|arm'; grep -A14 '"'^def _.*'"\\|def .*' ../pipeline/filmkit/film.py|tail -20" in /home/rasul/Desktop/Animations
+ succeeded in 30ms:
+slide.jpg
+snap.jpg
+steps.jpg
+stool.jpg
+strain.jpg
+tap.jpg
+tear.jpg
+trapped.jpg
+win.jpg
+wind.jpg
+      1       00:00 12344 codex
+      9       00:00  7832 head
+      8       00:00  7312 sort
+      7       00:00  4200 ps
+      2       00:00  3700 bash
+    PID     ELAPSED   RSS COMMAND
+122:def build(height, shoulder_w, belly, hip_w, arm_thick, leg_thick, leg_len_ratio, neck, posture, head_scale):
+479:def _ben_arm(c,ch,sh,el,wr,width,front,stage):
+524:def _power_arm(c,ch,sh,el,width,front,stage):
+634:def _garment(c,ch,p,b,f,w,v,top,bot):
+991:def _athlete_arm(c,ch,sh,el,wr,width,front):
+def load(folder, out=None):
+    """Activate a film: paths, aliases (legacy names such as hdcore → filmkit.core)."""
+    global _FILM
+    film = Film(folder, out)
+    _FILM = film
+    d = str(film.dir)
+    # filmkit is imported already: drop the launcher dirs (cwd, pipeline/) so their files cannot shadow film modules.
+    for p in {d, "", os.getcwd(), str(Path(__file__).resolve().parents[1])}:
+        while p in sys.path:
+            sys.path.remove(p)
+    sys.path.insert(0, d)
+    for p in (str(WORKSHOP), str(IFN)):
+        if p not in sys.path:
+            sys.path.append(p)
+    from . import timeline
+--
+def current():
+    if _FILM is None:
+        raise RuntimeError("filmkit: no film loaded (filmkit.film.load(<film_dir>))")
+    return _FILM
+
+ succeeded in 140970ms:
+47 2.066666666666667
+773 frames 57 hits
+S1 c07_n10_03   f15076-15120 HEAD_EDGE      BEN                x12  head 74% of R past the frame edge
+S1 c07_n11_01   f15187-15227 HEAD_EDGE      KRUSHER            x11  head 32% of R past the frame edge
+S1 c07_n11_01   f15187-15227 ELBOW_BACKWARD KRUSHER            x3   arm 0: elbow points inward (front view)
+S1 c07_n11_04   f15365-15421 ELBOW          KRUSHER            x15  elbow pointing up
+S1 c07_n1_04    f13154-13154 HEAD_EDGE      KRUSHER            x1   head 45% of R past the frame edge
+S1 c07_n3_03    f13479-13531 HEAD_EDGE      KRUSHER            x14  head 100% of R past the frame edge
+S1 c07_n5_01    f13682-13694 HEAD_EDGE      ROSIE              x4   head 100% of R past the frame edge
+S1 c07_n6_01    f13937-13937 HEAD_EDGE      BEN                x1   head 82% of R past the frame edge
+S1 c07_n6_03    f14029-14081 HEAD_EDGE      BEN                x14  head 35% of R past the frame edge
+S1 c07_n9_03    f14759-14771 SEAT_MISSING   EXTRA2             x4   nearest seat top 0.12·Hs off
+S1 c07_n9_03    f14759-14799 SEAT_MISSING   ROSIE              x11  nearest seat top 0.12·Hs off
+S1 c07_n9_03    f14759-14799 SEAT_MISSING   EXTRA4             x11  nearest seat top 0.12·Hs off
+S1 c07_n9_03    f14759-14799 SEAT_MISSING   EXTRA5             x11  nearest seat top 0.12·Hs off
+S1 c07_n9_03    f14759-14799 SEAT_MISSING   EXTRA6             x11  nearest seat top 0.12·Hs off
+S1 c07_n9_03    f14759-14799 SEAT_MISSING   EXTRA7             x11  nearest seat top 0.12·Hs off
+S1 c07_n9_03    f14759-14799 SEAT_MISSING   EXTRA8             x11  nearest seat top 0.12
+
+exec
+/bin/bash -lc "cd longform25/loser; tail -29 out/cx/c07qa4.txt; grep -A13 'def cheer' ../ifn/acting.py; grep -n -A9 'HEAD_EDGE\\|SLIDE_NO_STEPS' ../ifn/motionqa.py |tail -39; ls shots*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+S1 c07_n9_04    f14807-14851 SEAT_MISSING   EXTRA14            x12  nearest seat top 0.12·Hs off
+S1 c07_n9_04    f14807-14811 SEAT_MISSING   EXTRA15            x2   nearest seat top 0.11·Hs off
+S2 c07_n11_03   f15313-15313 SLIDE_NO_STEPS KRUSHER            x1   root slides 19.8px/f for 28 f with no gait
+S2 c07_n1_04    f13154-13154 EDGE_CUT       KRUSHER            x1   59% of body box outside at shot end
+S2 c07_n8_01    f14310-14366 HANDS_LOW      OMAR               x3   OMAR both hands together low in front (groin height) — raise to chest
+S2 c07_n8_02    f14381-14437 HANDS_LOW      OMAR               x3   OMAR both hands together low in front (groin height) — raise to chest
+S2 c07_n8_03    f14449-14449 CUT_JUMP       OMAR               x1   world x jumps 549px from c07_n8_02 (same stage arena+seats)
+S2 c07_n8_04    f14515-14515 CUT_JUMP       OMAR               x1   world x jumps 372px from c07_n8_03 (same stage arena+seats)
+S2 c07_n9_03    f14759-14779 SEAT_TORSO     EXTRA2             x6   seated head top at 1.02·Hs above the floor (as tall as standing)
+S2 c07_n9_03    f14759-14799 SEAT_TORSO     ROSIE              x11  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_03    f14759-14799 SEAT_TORSO     EXTRA4             x11  seated head top at 1.02·Hs above the floor (as tall as standing)
+S2 c07_n9_03    f14759-14799 SEAT_TORSO     EXTRA5             x11  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_03    f14759-14799 SEAT_TORSO     EXTRA6             x11  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_03    f14759-14799 SEAT_TORSO     EXTRA7             x11  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_03    f14759-14799 SEAT_TORSO     EXTRA8             x11  seated head top at 1.02·Hs above the floor (as tall as standing)
+S2 c07_n9_03    f14759-14799 SEAT_TORSO     EXTRA9             x11  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_03    f14759-14799 SEAT_TORSO     EXTRA10            x11  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_03    f14759-14799 SEAT_TORSO     EXTRA11            x11  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_03    f14759-14799 SEAT_TORSO     EXTRA12            x11  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_03    f14759-14799 SEAT_TORSO     EXTRA13            x11  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_03    f14799-14799 EDGE_CUT       ROSIE              x1   24% of body box outside at shot end
+S2 c07_n9_04    f14807-14851 SEAT_TORSO     EXTRA9             x12  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_04    f14807-14851 SEAT_TORSO     EXTRA10            x12  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_04    f14807-14851 SEAT_TORSO     EXTRA11            x12  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_04    f14807-14851 SEAT_TORSO     EXTRA12            x12  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_04    f14807-14851 SEAT_TORSO     EXTRA13            x12  seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_04    f14807-14851 SEAT_TORSO     EXTRA14            x12  seated head top at 1.02·Hs above the floor (as tall as standing)
+S2 c07_n9_04    f14807-14831 SEAT_TORSO     EXTRA15            x7   seated head top at 1.03·Hs above the floor (as tall as standing)
+S2 c07_n9_04    f14835-14851 SEAT_TORSO     EXTRA8             x5   seated head top at 1.02·Hs above the floor (as tall as standing)def cheer(t=0., d=1):
+    """Victory: both arms thrown up in a V, bounce."""
+    b = abs(math.sin(TAU * 2. * t))
+    return _base(d, .1, emo="happy", mouth=.9, root_y=-.03 * b,
+                 reach={"l": (-.24, -1.02 - .03 * b), "r": (.24, -1.02 - .03 * b)}, look=(0., -.4))
+
+
+def dance(t=0., d=1):
+    """Happy bouncing dance: hips sway, arms pump alternately."""
+    a = math.sin(TAU * 1.6 * t)
+    b = abs(math.sin(TAU * 1.6 * t))
+    return _base(d, .25 * a, emo="happy", mouth=.6, root_y=-.025 * b, root_x=.03 * a, lean=.06 * a,
+                 reach={"l": (-.2, -.75 - .2 * max(0, a)), "r": (.2, -.75 - .2 * max(0, -a))}, look=(.3 * a, -.2))
+
+523:                if getattr(cfg, "HEAD_EDGE", False) and lead and Hs >= T["min_hs"] and 0 < hx < FW and 0 < hy < FH \
+524:                        and not _waived(waive, "HEAD_EDGE", shot):
+525-                    out_ = max(R - hy, hy + R - FH, R - hx, hx + R - FW) / R
+526-                    if out_ > .12:
+527:                        H.add(sid, "HEAD_EDGE", ch["key"], f, round(out_, 2), f"head {out_:.0%} of R past the frame edge")
+528-                # RUBBER_ARM
+529-                for sh, el, wr, front in ch["arms"]:
+530-                    reach = math.hypot(wr[0] - sh[0], wr[1] - sh[1]) / Hs
+531-                    if reach > T["rubber"]:
+532-                        H.add(sid, "RUBBER_ARM", ch["key"], f, reach, f"|hand-shoulder| {reach:.2f}·Hs")
+533-                fs = ch.get("face") or 0.
+534-                # ELBOW (OE arm-pose-check, owner 2026-12-10/11): elbow bent toward the face side, or pointing up
+535-                # with the hand below the head, in a turned view (autoqa rule on the recorded arm segments)
+536-                if abs(fs) > .25 and not _waived(waive, "ELBOW", shot):
+--
+754:            # SLIDE_NO_STEPS
+755-            run = []
+756-            for (f0, a), (f1, b) in zip(tr, tr[1:]):
+757-                moving = (not air_shot and f1 - f0 == stride and a["travel"] in (None, 0.) and b["travel"] in (None, 0.)
+758-                          and not a["sit"] and not b["sit"] and not a["air"] and b["Hs"] >= T["min_hs"]
+759-                          and abs(b["w_floor"][0] - a["w_floor"][0]) / stride > max(2., .006 * b["Hw"]))
+760-                if moving:
+761-                    run.append((f0, abs(b["w_floor"][0] - a["w_floor"][0]) / stride))
+762-                else:
+763-                    if len(run) * stride >= 6:
+764:                        H.add(sid, "SLIDE_NO_STEPS", key, run[0][0], max(v for _, v in run),
+765-                              f"root slides {max(v for _, v in run):.1f}px/f for {len(run) * stride} f with no gait")
+766-                    run = []
+767-            if len(run) * stride >= 6:
+768:                H.add(sid, "SLIDE_NO_STEPS", key, run[0][0], max(v for _, v in run),
+769-                      f"root slides {max(v for _, v in run):.1f}px/f for {len(run) * stride} f with no gait")
+770-            # HEAD_DETACH (OE youtuber "heads detach in camera moves"): head-to-collar distance must stay constant
+771-            necks = [(fr_, math.dist(c_["head"][:2], c_["collar"]) / c_["Hs"]) for fr_, c_ in tr
+772-                     if c_.get("collar") and _on_screen(c_) and c_["Hs"] >= T["min_hs"] and not c_["layer"]]
+773-            if len(necks) >= 3 and not _waived(waive, "HEAD_DETACH", shot):
+774-                med = sorted(v for _, v in necks)[len(necks) // 2]
+775-                for fr_, v in necks:
+776-                    if abs(v - med) > T["neck_dev"]:
+777-                        H.add(sid, "HEAD_DETACH", key, fr_, abs(v - med),
+shots.py
+shots_c05.py
+shots_c07.py
+shots_c08.py
+
+exec
+/bin/bash -lc "cd longform25/loser; ulimit -v 1500000; OPENBLAS_NUM_THREADS=1 PYTHONPATH=../pipeline python3 - preview c08 <<'PY'
+from filmkit import film,core
+film.load('.')
+import sys,statistics
+from PIL import Image
+from pathlib import Path
+shots=core.registry().shots
+mode=sys.argv[1]
+sel=[s for s in shots if s.id.startswith(tuple(sys.argv[2:])) or s.action in sys.argv[2:]]
+print(len(sel),statistics.median(s.duration for s in sel),flush=True)
+out=Path('out/cx')
+if mode.startswith('qa'):
+ import motionqa as M,motionqa_cfg as cfg
+ M.install(cfg)
+ records=[]
+ stride=int(mode[2:])
+for s in sel:
+ name=s.action.replace(\"cx_\",\"\")
+ frames=[s.start,(s.start+s.stop)//2,s.stop-1]
+ if mode.startswith('qa'):
+  for i in range(s.start,s.stop,stride):
+   M.begin(i,s); core.render_frame(i,s,qa_preview=True);records.append(M.end())
+ elif mode=='render':
+  from filmkit.render import frames_to
+  import contextlib
+  with open(out/'render.log','a') as f,contextlib.redirect_stdout(f):
+   frames_to('out/frames',range(s.start,s.stop))
+ elif mode=='info':
+  print(s.id,s.action,s.start,s.stop,round(s.duration,2))
+ else:
+  width=640 if mode=='strip' else 352
+  height=width*9//16
+  im=Image.new('RGB',(width,height*3))
+  for j,i in enumerate(frames):
+   pic=Image.open('out/frames/%05d.jpg'%i) if mode=='strip' else core.render_frame(i,s)
+   im.paste(pic.resize((width,height)),(0,j*height))
+  im.save(out/(name+'.jpg'),quality=94)
+if mode.startswith('qa'):
+ hits=M.analyse(records,shots,cfg,stride=stride)
+ import motionqa_run as mq
+ msg='%d frames %d hits'%(len(records),len(hits))+'\\n'+'\\n'.join(map(mq._fmt,hits))
+ (out/(sys.argv[2]+mode+'.txt')).write_text(msg)
+ print(msg[:1600])
+PY" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/loser; ls out/cx |grep -E 'mend|run|proud|gold|hug|match'; grep -n 'def .*\\|return.*' lo_sets.py|tail -33; sed -n '534,568p' ../ifn/motionqa.py; grep 'def .*' lo_cast.py|grep -E 'fight|shoe'; grep -n 'cx' NOTES.md|tail -10" in /home/rasul/Desktop/Animations
+ succeeded in 52ms:
+mend.jpg
+421:    return wrap
+424:def mk(floor, stand, yv=350, yref=F, href=HREF, **kw):
+431:    return d
+434:def rc(x0, x1, y0, y1):
+435:    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+441:def parse(key):
+451:    return name, tod or DEFAULT_TOD.get(name, "day"), variant, flags
+455:def _layers(name, tod, variant, flags):
+487:    return dict(far=far.convert("RGB"), mid=mid, near=near, comp=comp.convert("RGB"), movable=movable,
+491:def _key(stage_key):
+493:    return name, tod, variant, tuple(sorted(flags.items()))
+497:def _bake(name, tod, variant, flags, blur):
+499:    return im.filter(ImageFilter.GaussianBlur(blur)) if blur else im
+502:def bake(stage_key, blur=0):
+503:    return _bake(*_key(stage_key), blur)
+506:def bake_layers(stage_key):
+514:    return out
+517:def _lookup(table, stage_key):
+521:            return table[k]
+522:    return {}
+525:def marks(stage_key):
+526:    return _lookup(MARKS, stage_key)
+529:def walk(stage_key):
+530:    return _lookup(WALK, stage_key)
+533:def hs_at(stage_key, y):
+535:    return m["href"] * (y - m["yv"]) / (m["yref"] - m["yv"])
+538:def sheet(items, path, cols=2, cw=786):
+556:def walk_overlay(im, key):
+581:    return im.convert("RGB")
+587:def _load():
+599:def _fname(key):
+600:    return "sets_" + key.replace(":", "_").replace("+", "_") + ".png"
+603:def _main():
+                # ELBOW (OE arm-pose-check, owner 2026-12-10/11): elbow bent toward the face side, or pointing up
+                # with the hand below the head, in a turned view (autoqa rule on the recorded arm segments)
+                if abs(fs) > .25 and not _waived(waive, "ELBOW", shot):
+                    why = _elbow_issue(ch["arms"], fs, hy, Hs)
+                    if why:
+                        H.add(sid, "ELBOW", ch["key"], f, abs(fs), why)
+                # ELBOW_BACKWARD (opt-in cfg.ELBOW_BACKWARD = True): hyperextended / over-folded / inward elbow
+                if getattr(cfg, "ELBOW_BACKWARD", False) and not _waived(waive, "ELBOW_BACKWARD", shot):
+                    fb = fs if (ch.get("yaw") is not None or ch["name"] == "BEN") else 0.   # body facing
+                    dn = torso_down(ch)
+                    for i_, deg, why in elbow_backward(ch["arms"], fb, Hs, ch.get("back", False), down=dn):
+                        H.add(sid, "ELBOW_BACKWARD", ch["key"], f, deg, f"arm {i_}: {why}")
+                # ARM_DIR (OE parentskid #2): the face looks one way, an arm reaches far to the other side
+                if lead and abs(fs) > .3 and not ch["stance"] and ch["travel"] is None \
+                        and not _waived(waive, "ARM_DIR", shot):            # gait arm swing behind is natural
+                    for sh, el, wr, front in ch["arms"]:
+                        dx = wr[0] - sh[0]
+                        if abs(dx) > T["arm_dir"] * Hs and dx * fs < 0 and wr[1] > hy - R and wr[1] < ch["hip"][1]:
+                            H.add(sid, "ARM_DIR", ch["key"], f, abs(dx) / Hs,
+                                  f"faces {'right' if fs > 0 else 'left'}, hand reaches {abs(dx) / Hs:.2f}·Hs the other way")
+                            break
+                # SEAT_TORSO (OE seated-torso, owner 2026-12-14): seated head height vs standing height
+                if ch["sit"] and not _waived(waive, "SEAT_TORSO", shot):
+                    k_ = (ch["floor"][1] - (hy - R)) / Hs
+                    if not T["torso_lo"] <= k_ <= T["torso_hi"]:
+                        H.add(sid, "SEAT_TORSO", ch["key"], f, k_,
+                              f"seated head top at {k_:.2f}·Hs above the floor "
+                              f"({'shrunk' if k_ < T['torso_lo'] else 'as tall as standing'})")
+                # FACE_COVER: own front arms, other people's arms drawn later
+                if not allow_face(ch, shot):
+                    for other in chars:
+                        if other is ch:
+                            segs = [(sh, el, wr) for sh, el, wr, front in other["arms"] if front]
+                        elif other["order"] > ch["order"]:
+                            segs = [(sh, el, wr) for sh, el, wr, front in other["arms"]]
+169:- 16:40 cxlo6 OK (black forearms, hood back, aura smooth, Kip guard, flex arcs) — reviewed. Sheet shown to owner: ~/Desktop/loser_ben_ve_reqibler.png
+172:cx: Please expose the cold-open punch and c02 picnic framing in CUTS/ACT. c07_n3 and c08 will import those camera beats. No shared files changed.
+175:- [x] cx: Inspect story, sets, kit, QA rules and word times
+176:- [x] cx: Arena and rescue
+177:- [x] cx: Resolution and mirror
+178:- [ ] cx: Match C1 framing
+179:- [ ] cx: Motion QA and serial render
+180:- [ ] cx: Review strips, fix and verify
+181:- 16:45 OWNER: stage 4–5 Ben looks FAT not strong → must look MUSCULAR (V-taper, pecs/abs, big black arms) → Codex cxlo8.
+182:- 16:50 OWNER: Ben must not fight in the hoodie → fight outfit auto for c01/c07 ring/c03_n7 Kip boxing; Krusher robe off in ring → Codex cxlo9 (after cxlo8).
+
+exec
+/bin/bash -lc "cd longform25/loser; sed -i '
+s/1690,693,1.84/1865,693,1.67/
+s/1132,464,7/1100,457,8.2/
+s/1190,390,1.4/1190,426,1.3/
+s/386\\*j/331*j/
+s/1080,869,5.6/1080,853,4.17/
+s/1200,875,1.24/1140,875,1.07/
+s/1110,540,7/1110,555,8.8/
+s/1170,491,3.45/1170,476,3.07/
+s/1430,756,1.52/1430,756,1.75/
+s/1210,923,1.62/1270,886,1.26/
+s/1210,914,2.04/1210,914,1.91/
+s/    pose\\[\"emo\"\\]/    pose.pop(\"root_y\",None)\\n        pose[\"emo\"]/
+s/p=walking(k,1,.85,\"focused\",True)/p=walking(k,1,.85,\"focused\",True,reach={\"r\":(.21,-.54+.11*sin(13*t)),\"l\":(-.04,-.53-.10*sin(13*t))})/
+s/motion_yaw=-.23-.92\\*sit/motion_yaw=-.12/
+s/reach={\"l\":(-.18,-.52),\"r\":(.18,-.52)}/reach={\"l\":(-.279,-.47+.13*sit),\"r\":(.279,-.47+.13*sit)},elbows={\"l\":(-.32,-.54+.14*sit),\"r\":(.32,-.54+.14*sit)}/
+/"'^AIR=/a # Scripted recoil on planted soles, no strides between the tap and the corner stool.'"\\nWAIVE={\"SLIDE_NO_STEPS\":{\"cx_slide\"}}
+' shots_c07.py
+grep -n 'pose.pop' -C1 shots_c07.py; ls out/cx|tail -15; grep 'def .*' lo_cast.py|grep -E 'fight|box'" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+119-        pose=K.A.cheer(k.t+i*.2,1) if happy else dict(look=(.2,-.9),blink=float(sin(k.t*5+i)>.8))
+120:        pose.pop("root_y",None)
+121-        pose["emo"]="happy" if happy else "shock"
+roar.jpg
+roars.jpg
+run.jpg
+rush.jpg
+sister.jpg
+slide.jpg
+snap.jpg
+steps.jpg
+stool.jpg
+strain.jpg
+tap.jpg
+tear.jpg
+trapped.jpg
+win.jpg
+wind.jpg
+
+2026-12-20T12:27:17.858840Z ERROR codex_core::tools::router: error=unable to locate image at `/home/rasul/Desktop/Animations/longform25/loser/out/cx/hold.jpg`: No such file or directory (os error 2)
+exec
+/bin/bash -lc "cd longform25/loser; ls -lt out/cx|head; grep -A4 'def _waived' ../ifn/motionqa.py; grep -n 'def .*' lo_cast.py |tail -13; ls shots*; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 4088
+-rw-rw-r-- 1 rasul rasul 113544 Dec 20 16:27 field.jpg
+-rw-rw-r-- 1 rasul rasul  58626 Dec 20 16:27 hold.jpg
+-rw-rw-r-- 1 rasul rasul  60089 Dec 20 16:27 hug.jpg
+-rw-rw-r-- 1 rasul rasul  64892 Dec 20 16:27 run.jpg
+-rw-rw-r-- 1 rasul rasul  74708 Dec 20 16:27 proud.jpg
+-rw-rw-r-- 1 rasul rasul  58229 Dec 20 16:27 gold.jpg
+-rw-rw-r-- 1 rasul rasul  76637 Dec 20 16:27 mend.jpg
+-rw-rw-r-- 1 rasul rasul   6543 Dec 20 16:26 c07qa4.txt
+-rw-rw-r-- 1 rasul rasul  64773 Dec 20 16:24 laugh.jpg
+def _waived(waive, code, shot):
+    """cfg.WAIVE = {"CODE": {shot id, shot-id prefix or action, ...}} — deliberate cases, keep a comment why."""
+    keys = waive.get(code, ())
+    return shot.id in keys or shot.action in keys or any(shot.id.startswith(k) for k in keys if k.endswith("_"))
+
+654:    def line(pts,col,width):
+717:def _render(c,ch,x,y,h,p,t):
+745:    def world(pt):
+747:    def rot(q):
+778:    def head_space():
+796:    def sleeve(lab,front):
+892:def draw(c,who,x,floor,pose=None,t=0.,scale=1.,view="front",ch=None,build=None,**kw):
+923:def _leg_shape(c, thick, ch, hip, kn, an, Hs, lw, side, sit=False, shade=0.):
+967:def _watch(c,wr,el,value):
+991:def _athlete_arm(c,ch,sh,el,wr,width,front):
+996:    def muscle(a,b,profile,start,end):
+1028:def _identity(c,name,f,behind):
+1066:def _quiff(c,f):
+shots.py
+shots_c05.py
+shots_c07.py
+shots_c08.py
+Sun Dec 20 16:27:27 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/loser; sed -n '258,308p' ../ifn/motionqa.py; grep -nE 'def _draw_char|"'^def _apply|''^def _bubble'"' ../ifn/motionqa.py; grep -n 'c0[78]' audio_cfg.py |tail -10; ls -lt out/cx|head -5; sed -n '152,178p' ../ifn/ifnlib.py" in /home/rasul/Desktop/Animations
+ succeeded in 46ms:
+def install(cfg=None):
+    """Patch the engine. cfg: module/obj with optional PROPS {"mod.func": {...}}, SEATS {"mod.func": spans_fn}."""
+    import camera as CM
+    import ifnlib as I
+    if not _orig:
+        _orig.update(draw_char=I.draw_char, sleeve=I._sleeve, bubble=I.bubble, apply=CM.apply, jump=I.jump)
+    swap = {_orig["draw_char"]: _draw_char, _orig["bubble"]: _bubble, _orig["apply"]: _apply, _orig["jump"]: _jump}
+    for m in list(sys.modules.values()):
+        for attr in ("draw_char", "bubble", "apply", "jump"):
+            f = getattr(m, attr, None)
+            if callable(f) and f in swap:
+                try:
+                    setattr(m, attr, swap[f])
+                except Exception:
+                    pass
+    I._sleeve = _sleeve
+    import importlib
+    from pathlib import Path
+    try:                                                   # import every asset so lazily imported ones get patched too
+        import longform25.assetlib as AL
+        for root in AL.__path__:
+            for py in sorted(Path(root).glob("*/*.py")):
+                if not py.stem.startswith("_") and py.parent.name not in ("review", "jobs", "test_astra", "done_jobs"):
+                    try:
+                        importlib.import_module(f"longform25.assetlib.{py.parent.name}.{py.stem}")
+                    except Exception:
+                        pass
+    except ImportError:
+        pass
+    for mname, m in list(sys.modules.items()):           # furniture with a seat line
+        if mname.startswith("longform25.assetlib") and isinstance(getattr(m, "meta", None), dict) \
+                and (callable(getattr(m, "draw", None)) or callable(getattr(m, "draw_base", None))):
+            spans = _asset_spans(m.meta)
+            if spans:
+                for fname in [n for n in vars(m) if n == "draw" or n.startswith("draw_base")]:
+                    if not getattr(getattr(m, fname), "_mq", False):
+                        setattr(m, fname, _wrap_seat(getattr(m, fname), m.meta.get("name", mname), spans))
+    for path, opts in (getattr(cfg, "PROPS", None) or {}).items():
+        mod, fname = path.rsplit(".", 1)
+        m = sys.modules[mod]
+        if not getattr(getattr(m, fname), "_mq", False):
+            setattr(m, fname, _wrap_prop(getattr(m, fname), fname, opts))
+    for path, spans in (getattr(cfg, "SEATS", None) or {}).items():
+        mod, fname = path.rsplit(".", 1)
+        m = sys.modules[mod]
+        if not getattr(getattr(m, fname), "_mq", False):
+            setattr(m, fname, _wrap_seat(getattr(m, fname), fname, spans))
+
+
+def begin(frame, shot):
+    global _rec
+62:def _draw_char(c, ch, x, y, Hs, p=None, t=0., *a, **kw):
+112:def _bubble(c, text, shown, x, y, tail_to, *a, **kw):
+142:def _apply(c, k):
+total 4244
+-rw-rw-r-- 1 rasul rasul 108000 Dec 20 16:27 goal.jpg
+-rw-rw-r-- 1 rasul rasul  48501 Dec 20 16:27 water.jpg
+-rw-rw-r-- 1 rasul rasul 113544 Dec 20 16:27 field.jpg
+-rw-rw-r-- 1 rasul rasul  58626 Dec 20 16:27 hold.jpg
+    def line(start, controls, width=.041):
+        c.new_path(); c.move_to(*start); c.curve_to(*controls)
+        c.set_source_rgb(*C("fff9ff")); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_width(width); c.stroke()
+
+    yaw = p.get("face_yaw", p.get("motion_yaw"))
+    if yaw is not None:
+        f = clamp(math.sin(yaw) * 1.28, -1.23, 1.23)
+        visibility = ease((math.pi * .68 - abs(yaw)) / .4)
+        c.push_group()
+
+    for side in (-1, 1):
+        # The eye on the silhouette recedes while the near eye stays readable.
+        angle = f * .93 + side * .35
+        ex, ey = math.sin(angle) * .95, -.093 + abs(f) * .042
+        if yaw is not None and abs(angle) >= math.pi / 2:
+            continue
+        rx = .240 * math.cos(angle)
+        ry = (.336 if emo == "shock" else .274) * (1 - .11 * abs(angle))
+        cheek_x, cheek_y = ex + side * rx * .42, ey + .32
+        bk = 1.45 if extra == "blush" else 1.
+        c.save(); c.translate(cheek_x, cheek_y); c.scale(rx * .83 * bk, .104 * bk)
+        blush = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+        blush.add_color_stop_rgba(0, .95, .42, .56, .85 if extra == "blush" else .40)
+        blush.add_color_stop_rgba(1, .95, .42, .56, 0)
+        ell(c, 0, 0, 1, 1); c.set_source(blush); c.fill(); c.restore()
+
+
+codex
+MotionQA found that the cheering pose lifted seated spectators off their seats. I’ve kept the arm motion and removed the vertical bounce. The check also flagged Krusher’s scripted slide, so I documented a waiver for that action alone in c07. The shared QA config is unchanged.
+2026-12-20T12:27:41.029121Z ERROR codex_core::tools::router: error=unable to locate image at `/home/rasul/Desktop/Animations/longform25/loser/out/cx/wink.jpg`: No such file or directory (os error 2)
+exec
+/bin/bash -lc "cd longform25/loser; ls -lt out/cx|head -7; ls shots*; grep -n 'def _draw_char' -A16 ../ifn/motionqa.py; grep -n 'K.*height\\|HEIGHT\\|HEIG' lo_cast.py|head; grep 'c07\\|c08' lo_cast.py |head" in /home/rasul/Desktop/Animations
+ succeeded in 121ms:
+total 4536
+-rw-rw-r-- 1 rasul rasul  84388 Dec 20 16:27 rematch.jpg
+-rw-rw-r-- 1 rasul rasul  73164 Dec 20 16:27 wink.jpg
+-rw-rw-r-- 1 rasul rasul  68395 Dec 20 16:27 bingo.jpg
+-rw-rw-r-- 1 rasul rasul  68262 Dec 20 16:27 park.jpg
+-rw-rw-r-- 1 rasul rasul 108000 Dec 20 16:27 goal.jpg
+-rw-rw-r-- 1 rasul rasul  48501 Dec 20 16:27 water.jpg
+shots.py
+shots_c05.py
+shots_c07.py
+shots_c08.py
+62:def _draw_char(c, ch, x, y, Hs, p=None, t=0., *a, **kw):
+63-    if _rec is None:
+64-        return _orig["draw_char"](c, ch, x, y, Hs, p, t, *a, **kw)
+65-    arms = []
+66-    _stack.append(arms)
+67-    try:
+68-        r = _orig["draw_char"](c, ch, x, y, Hs, p, t, *a, **kw)
+69-    finally:
+70-        _stack.pop()
+71-    if not r or "head" not in r:
+72-        return r
+73-    p = p or {}
+74-    dev = c.user_to_device
+75-    hx, hy, R = r["head"]
+76-    sx, sy = dev(hx, hy)
+77-    Rs = math.hypot(*[u - v for u, v in zip(dev(hx + R, hy), (sx, sy))])
+78-    if Rs < .5:
+144:BODY["KIP"].update(height=1.16,shoulder_w=.205,hip_w=.18,head_scale=1.04)
+145:BODY["KAP"].update(height=1.98)
+146:BODY["KRUSHER"].update(height=2.20,shoulder_w=.47,arm_thick=.166,neck=0,hip_w=.284,leg_thick=.108)
+150:BODY["TANK"].update(height=1.36,shoulder_w=.39,hip_w=.44,arm_thick=.145,leg_thick=.135)
+151:BODY["STICKS"].update(height=1.41)
+169:HEIGHT={k:M(v["height"]) for k,v in BODY.items()}
+171:    return HEIGHT.get(who, M(1.72)) * scale
+419:# Keep reach, seat, grip and sole coordinates in the original height units.
+        return 5 if line_id in ("c01","c04","c05","c06","c07") else 0
+    if line_id in ("c02_n11","c03_n1","c03_n8","c07_n12","c08_n6"):
+        cue="one" if line_id=="c07_n12" else "thump"
+
+2026-12-20T12:27:55.774519Z ERROR codex_core::tools::router: error=unable to locate image at `/home/rasul/Desktop/Animations/longform25/loser/out/cx/pin.jpg`: No such file or directory (os error 2)
+exec
+/bin/bash -lc "cd longform25/loser; ls -lt out/cx|head -6; grep '"'^@lru'"' ../pipeline/filmkit/core.py; sed -n '45,60p' ../pipeline/filmkit/core.py; grep -n 'def _\\|def .*' lo_moves.py |grep 'panel'; grep -n 'def .*' lo_sets.py |grep cake; ls shots*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 4696
+-rw-rw-r-- 1 rasul rasul  71126 Dec 20 16:28 pin.jpg
+-rw-rw-r-- 1 rasul rasul  88903 Dec 20 16:27 mirror.jpg
+-rw-rw-r-- 1 rasul rasul  84388 Dec 20 16:27 rematch.jpg
+-rw-rw-r-- 1 rasul rasul  73164 Dec 20 16:27 wink.jpg
+-rw-rw-r-- 1 rasul rasul  68395 Dec 20 16:27 bingo.jpg
+@lru_cache(maxsize=1)
+@lru_cache(maxsize=1)
+@lru_cache(maxsize=36)
+    size: str
+    action: str
+    drift: int
+    dialogue: bool
+
+    @property
+    def duration(self):
+        return (self.stop - self.start) / _fps()
+
+
+class Registry:
+    def __init__(self, timeline):
+        self.lines = {line["id"]: line for line in timeline["lines"]}
+        self.line_order = list(self.lines)
+        self.total = timeline["total"]
+        self.real = timeline["mode"] == "real"
+228:def panel(c,x,y,w,h,col,r=.008):
+shots.py
+shots_c05.py
+shots_c07.py
+shots_c08.py
+
+ succeeded in 81610ms:
+22 2.3166666666666664
+
+exec
+/bin/bash -lc "cd longform25/loser; sed -i '
+s/932,896,10/932,891,12/
+s/925-69\\*lift,894/928-69*lift,896/
+s/    if lift<.95:/    if lift<=1:/
+s/758,912,2.26/758,886,2.08/
+s/1.18/1.03/g
+s/1130,938,9.5/1110,967,7.6/
+s/1040,857,4.85/1024,851,5.54/
+s/1280,883,1.64/1320,883,1.42/
+s/1320,869,1.76/1320,869,1.43/
+s/1415,871,3.05/1340,869,3.7/
+s/1260,849,4.5/1315,894,5.1/
+s/1270,924,3.6/1218,878,2.98/
+s/1128,845,3.45/1151,853,3.72/
+s/1130,840,4.28/1152,848,4.29/
+s/lean=.64\\*dip,root_y=bp\\[\"root_y\"\\]+.036\\*dip/lean=.138*dip,upright=True/
+s/if t>3.1:/if t>3.1:/
+s/cupcake(k.c,1335,top,17 if t<5.12 else 9)/cupcake(k.c,1318,top,14 if t<5.12 else 9)/
+s/(i-2)\\*rad\\*\\.146/((i-2)*.146+bp.get(\"face_yaw\",.2)*.55)*rad/
+s/\\.38+\\.06\\*sin/.49+.06*sin/
+s/    for i in range(2):/    if not after: return\\n    for i in range(2):/
+s/    if after:/    if after:/
+s/    K.play_move(k,m)/    K.play_move(k,m)/
+s/if 5.02<k.lu<5.52:/if 5.02<k.lu<5.58:/
+' shots_c08.py
+grep -n '1.03' shots_c08.py; ls shots*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+51:        box(c,-9,-31.03,9,"eda33b",1,0)
+62:    dx=max(0,1.02-t)*rh*.58*sin(.65)*1.03/.4
+67:    v=walking(k,-1,1.03,"smile",True) if dx else idle(k,-1,"happy",lean=-.04)
+shots.py
+shots_c05.py
+shots_c07.py
+shots_c08.py
+
+exec
+/bin/bash -lc "cd longform25/loser; ulimit -v 1500000; OPENBLAS_NUM_THREADS=1 PYTHONPATH=../pipeline python3 - qa5 c07 c08 <<'PY'
+from filmkit import film,core
+film.load('.')
+import sys,statistics
+from PIL import Image
+from pathlib import Path
+shots=core.registry().shots
+mode=sys.argv[1]
+sel=[s for s in shots if s.id.startswith(tuple(sys.argv[2:])) or s.action in sys.argv[2:]]
+print(len(sel),statistics.median(s.duration for s in sel),flush=True)
+out=Path('out/cx')
+if mode.startswith('qa'):
+ import motionqa as M,motionqa_cfg as cfg
+ M.install(cfg)
+ if mode.startswith(\"qa5\"):
+  import cairo,lo_kit as kit,shots as mod
+  bg=cairo.ImageSurface(cairo.FORMAT_RGB24,1,1)
+  core.background=lambda *a:bg
+  mod._free_caches=lambda *a:None
+  kit.near=lambda *a:None
+  kit.cover_with_set=lambda *a:None
+ records=[]
+ stride=int(mode[2:])
+for s in sel:
+ name=s.action.replace(\"cx_\",\"\")
+ frames=[s.start,(s.start+s.stop)//2,s.stop-1]
+ if mode.startswith('qa'):
+  for i in range(s.start,s.stop,stride):
+   M.begin(i,s); core.render_frame(i,s,qa_preview=True);records.append(M.end())
+ elif mode=='render':
+  from filmkit.render import frames_to
+  import contextlib
+  with open(out/'render.log','a') as f,contextlib.redirect_stdout(f):
+   frames_to('out/frames',range(s.start,s.stop))
+ elif mode=='info':
+  print(s.id,s.action,s.start,s.stop,round(s.duration,2))
+ else:
+  width=640 if mode=='strip' else 352
+  height=width*9//16
+  im=Image.new('RGB',(width,height*3))
+  for j,i in enumerate(frames):
+   pic=Image.open('out/frames/%05d.jpg'%i) if mode=='strip' else core.render_frame(i,s)
+   im.paste(pic.resize((width,height)),(0,j*height))
+  im.save(out/(name+'.jpg'),quality=94)
+if mode.startswith('qa'):
+ hits=M.analyse(records,shots,cfg,stride=stride)
+ import motionqa_run as mq
+ msg='%d frames %d hits'%(len(records),len(hits))+'\\n'+'\\n'.join(map(mq._fmt,hits))
+ (out/(sys.argv[2]+mode+'.txt')).write_text(msg)
+ print(msg[:1600])
+PY" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/loser; sed -i 's/-31.03,9/-31,18,9/' shots_c08.py; grep -n 'def _\\|"'^def'"' lo_cast.py|grep -E 'fight|box'; ls shots*; grep -n -A8 'def _setup' ../ifn/motionqa_run.py; grep 'def .*' ../ifn/motionqa.py|grep 'end'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+shots.py
+shots_c05.py
+shots_c07.py
+shots_c08.py
+23:def _setup(film, core_name):
+24-    os.chdir(film)
+25-    for p in (str(film), str(HERE)):
+26-        if p not in sys.path:
+27-            sys.path.insert(0, p)
+28-    core = importlib.import_module(core_name)
+29-    shots = core.registry().shots
+30-    core.render_frame(shots[0].start, shots[0], qa_preview=True)       # import the lazy shot modules
+31-    cfg = importlib.import_module("motionqa_cfg") if (film / "motionqa_cfg.py").exists() else None
+def end():
+
+ exited 1 in 13112ms:
+69 2.1333333333333333
+Traceback (most recent call last):
+  File "<stdin>", line 28, in <module>
+  File "/home/rasul/Desktop/Animations/longform25/pipeline/filmkit/core.py", line 388, in render_frame
+    shots.play(c, shot, u, t, rigs)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/loser/shots.py", line 82, in play
+    fn(k)
+    ~~^^^
+  File "/home/rasul/Desktop/Animations/longform25/loser/shots_c08.py", line 51, in mend
+    box(c,-9,-31,18,9,"eda33b",1,0)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/loser/lo_sets.py", line 77, in box
+    I.rrect(c, x, y, w, h, max(0, min(r, abs(w) / 2, abs(h) / 2)))
+                                                     ~~~^^^
+TypeError: bad operand type for abs(): 'str'
+
+exec
+/bin/bash -lc "cd longform25/loser; ulimit -v 1500000; OPENBLAS_NUM_THREADS=1 PYTHONPATH=../pipeline python3 - qa5 c07 c08 <<'PY'
+from filmkit import film,core
+film.load('.')
+import sys,statistics
+from PIL import Image
+from pathlib import Path
+shots=core.registry().shots
+mode=sys.argv[1]
+sel=[s for s in shots if s.id.startswith(tuple(sys.argv[2:])) or s.action in sys.argv[2:]]
+print(len(sel),statistics.median(s.duration for s in sel),flush=True)
+out=Path('out/cx')
+if mode.startswith('qa'):
+ import motionqa as M,motionqa_cfg as cfg
+ M.install(cfg)
+ if mode.startswith(\"qa5\"):
+  import cairo,lo_kit as kit,shots as mod
+  bg=cairo.ImageSurface(cairo.FORMAT_RGB24,1,1)
+  core.background=lambda *a:bg
+  mod._free_caches=lambda *a:None
+  kit.near=lambda *a:None
+  kit.cover_with_set=lambda *a:None
+ records=[]
+ stride=int(mode[2:])
+for s in sel:
+ name=s.action.replace(\"cx_\",\"\")
+ frames=[s.start,(s.start+s.stop)//2,s.stop-1]
+ if mode.startswith('qa'):
+  for i in range(s.start,s.stop,stride):
+   M.begin(i,s); core.render_frame(i,s,qa_preview=True);records.append(M.end())
+ elif mode=='render':
+  from filmkit.render import frames_to
+  import contextlib
+  with open(out/'render.log','a') as f,contextlib.redirect_stdout(f):
+   frames_to('out/frames',range(s.start,s.stop))
+ elif mode=='info':
+  print(s.id,s.action,s.start,s.stop,round(s.duration,2))
+ else:
+  width=640 if mode=='strip' else 352
+  height=width*9//16
+  im=Image.new('RGB',(width,height*3))
+  for j,i in enumerate(frames):
+   pic=Image.open('out/frames/%05d.jpg'%i) if mode=='strip' else core.render_frame(i,s)
+   im.paste(pic.resize((width,height)),(0,j*height))
+  im.save(out/(name+'.jpg'),quality=94)
+if mode.startswith('qa'):
+ hits=M.analyse(records,shots,cfg,stride=stride)
+ import motionqa_run as mq
+ msg='%d frames %d hits'%(len(records),len(hits))+'\\n'+'\\n'.join(map(mq._fmt,hits))
+ (out/(sys.argv[2]+mode+'.txt')).write_text(msg)
+ print(msg[:1600])
+PY" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/loser; sed -n '182,196p' ../pipeline/filmkit/render.py; grep -nE 'cast|stage' shots_c05.py |tail -4; ls -la out/frames|head -3; cat /sys/fs/cgroup/cpu.max; date; ls shots*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    for p in stale:
+        p.unlink()
+    result = {"_src": src, "shots": dict(keep)}
+    _save(keys_path, result)
+    jobs = [(s.id, a, min(a + 30, s.stop)) for s in todo for a in range(s.start, s.stop, 30)]
+    left = {s.id: s.stop - s.start for s in todo}
+    done, total = 0, sum(left.values())
+    if jobs:
+        with ctx.Pool(workers) as pool:
+            for i, (sid, count) in enumerate(pool.imap_unordered(batch, jobs), 1):
+                done += count
+                left[sid] -= count
+                if left[sid] == 0:                                 # shot complete → its key becomes valid
+                    result["shots"][sid] = dict(fields=fields[sid], src=src, key=new[sid])
+                    _save(keys_path, result)
+11:import cast as CA
+total 8
+drwxrwxr-x 2 rasul rasul 4096 Dec 20 15:22 .
+drwxrwxr-x 7 rasul rasul 4096 Dec 20 16:28 ..
+cat: /sys/fs/cgroup/cpu.max: No such file or directory
+Sun Dec 20 16:28:57 +04 2026
+shots.py
+shots_c05.py
+shots_c07.py
+shots_c08.py
+
+ exited 1 in 13035ms:
+69 2.1333333333333333
+Traceback (most recent call last):
+  File "<stdin>", line 28, in <module>
+  File "/home/rasul/Desktop/Animations/longform25/pipeline/filmkit/core.py", line 388, in render_frame
+    shots.play(c, shot, u, t, rigs)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/loser/shots.py", line 82, in play
+    fn(k)
+    ~~^^^
+  File "/home/rasul/Desktop/Animations/longform25/loser/shots_c08.py", line 115, in park
+    oval(k.c,u,v,rad*rx*1.08,rad*ry*1.12,K.CA.CAST["PIM"].head,0)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/loser/lo_sets.py", line 102, in oval
+    fin(c, col, lw, a)
+    ~~~^^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/loser/lo_sets.py", line 68, in fin
+    r = I.C(col)
+  File "/home/rasul/Desktop/Animations/longform25/ifn/ifnlib.py", line 17, in C
+    h = h.lstrip("#"); r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+        ^^^^^^^^
+AttributeError: 'tuple' object has no attribute 'lstrip'
+
+exec
+/bin/bash -lc "cd longform25/loser; sed -i 's/K.CA.CAST\\[\"PIM\"\\].head/\"201c26\"/' shots_c08.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "cd longform25/loser; ulimit -v 1500000; OPENBLAS_NUM_THREADS=1 PYTHONPATH=../pipeline python3 - qa5 c07 c08 <<'PY'
+from filmkit import film,core
+film.load('.')
+import sys,statistics
+from PIL import Image
+from pathlib import Path
+shots=core.registry().shots
+mode=sys.argv[1]
+sel=[s for s in shots if s.id.startswith(tuple(sys.argv[2:])) or s.action in sys.argv[2:]]
+print(len(sel),statistics.median(s.duration for s in sel),flush=True)
+out=Path('out/cx')
+if mode.startswith('qa'):
+ import motionqa as M,motionqa_cfg as cfg
+ M.install(cfg)
+ if mode.startswith(\"qa5\"):
+  import cairo,lo_kit as kit,shots as mod
+  bg=cairo.ImageSurface(cairo.FORMAT_RGB24,1,1)
+  core.background=lambda *a:bg
+  mod._free_caches=lambda *a:None
+  kit.near=lambda *a:None
+  kit.cover_with_set=lambda *a:None
+ records=[]
+ stride=int(mode[2:])
+for s in sel:
+ name=s.action.replace(\"cx_\",\"\")
+ frames=[s.start,(s.start+s.stop)//2,s.stop-1]
+ if mode.startswith('qa'):
+  for i in range(s.start,s.stop,stride):
+   M.begin(i,s); core.render_frame(i,s,qa_preview=True);records.append(M.end())
+ elif mode=='render':
+  from filmkit.render import frames_to
+  import contextlib
+  with open(out/'render.log','a') as f,contextlib.redirect_stdout(f):
+   frames_to('out/frames',range(s.start,s.stop))
+ elif mode=='info':
+  print(s.id,s.action,s.start,s.stop,round(s.duration,2))
+ else:
+  width=640 if mode=='strip' else 352
+  height=width*9//16
+  im=Image.new('RGB',(width,height*3))
+  for j,i in enumerate(frames):
+   pic=Image.open('out/frames/%05d.jpg'%i) if mode=='strip' else core.render_frame(i,s)
+   im.paste(pic.resize((width,height)),(0,j*height))
+  im.save(out/(name+'.jpg'),quality=94)
+if mode.startswith('qa'):
+ hits=M.analyse(records,shots,cfg,stride=stride)
+ import motionqa_run as mq
+ msg='%d frames %d hits'%(len(records),len(hits))+'\\n'+'\\n'.join(map(mq._fmt,hits))
+ (out/(sys.argv[2]+mode+'.txt')).write_text(msg)
+ print(msg[:1600])
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 19731ms:
+69 2.1333333333333333
+941 frames 12 hits
+S1 c07_n5_01    f13713-13728 HEAD_EDGE      ROSIE              x4   head 99% of R past the frame edge
+S1 c07_n6_01    f13942-13942 HEAD_EDGE      BEN                x1   head 32% of R past the frame edge
+S1 c07_n9_03    f14760-14800 FACE_COVER     EXTRA2#1->ROSIE    x9   arm crosses the face at 0.22·R from its centre
+S1 c08_n3_01    f16199-16259 ELBOW          Pkeeper1           x13  elbow pointing up
+S1 c08_n3_03    f16316-16316 ELBOW          Pkeeper1           x1   elbow pointing up
+S1 c08_n5_04    f16925-16945 HEAD_EDGE      DAD                x5   head 77% of R past the frame edge
+S1 c08_n6_02    f17079-17094 HEAD_EDGE      LILY               x4   head 42% of R past the frame edge
+S2 c07_n5_01    f13738-13738 EDGE_CUT       ROSIE              x1   73% of body box outside at shot end
+S2 c08_l1_01    f16671-16671 EDGE_CUT       OMAR               x1   52% of body box outside at shot end
+S2 c08_n5_04    f16945-16945 EDGE_CUT       DAD                x1   34% of body box outside at shot end
+S2 c08_n6_02    f17094-17094 EDGE_CUT       LILY               x1   19% of body box outside at shot end
+S2 c08_n7_01    f17231-17231 EDGE_CUT       LILY               x1   53% of body box outside at shot end
+
+exec
+/bin/bash -lc "cd longform25/loser; sed -i 's/1190,426,1.3/1190,490,1.12/;s/331\\*j/294*j/;s/range(130,2300,180)/[130,310,844,1016,1200,1380,1560,1740,1920,2100,2280]/' shots_c07.py
+sed -i 's/1340,869,3.7/1351,869,4.4/;s/1320,869,1.43/1320,865,1.33/;s/1218,878,2.98/1235,878,2.58/;s/1151,853,3.72/1148,853,4.52/;s/keeper=idle(k,1,\"shock\",lean/keeper=idle(k,1,\"shock\",motion_yaw=.13,lean/;s/if 5.02<k.lu<5.58/if 5.02<k.lu<5.98/' shots_c08.py
+cat >> shots_c08.py <<'PY'
+
+
+def move(cam,shot,u):
+    if shot.action in ACT and shot.action not in INSERTS:
+        cam=dict(cam)
+        cam[\"cx\"]-=48*shot.drift*u/cam[\"z\"]
+    return cam
+PY
+ls shots*; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+shots.py
+shots_c05.py
+shots_c07.py
+shots_c08.py
+Sun Dec 20 16:29:43 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/loser; ulimit -v 1500000; OPENBLAS_NUM_THREADS=1 PYTHONPATH=../pipeline python3 - qa5 c07_n5 c07_n6 c07_n9 c08 <<'PY'
+from filmkit import film,core
+film.load('.')
+import sys,statistics
+from PIL import Image
+from pathlib import Path
+shots=core.registry().shots
+mode=sys.argv[1]
+sel=[s for s in shots if s.id.startswith(tuple(sys.argv[2:])) or s.action in sys.argv[2:]]
+print(len(sel),statistics.median(s.duration for s in sel),flush=True)
+out=Path('out/cx')
+if mode.startswith('qa'):
+ import motionqa as M,motionqa_cfg as cfg
+ M.install(cfg)
+ if mode.startswith(\"qa5\"):
+  import cairo,lo_kit as kit,shots as mod
+  bg=cairo.ImageSurface(cairo.FORMAT_RGB24,1,1)
+  core.background=lambda *a:bg
+  mod._free_caches=lambda *a:None
+  kit.near=lambda *a:None
+  kit.cover_with_set=lambda *a:None
+ records=[]
+ stride=int(mode[2:])
+for s in sel:
+ name=s.action.replace(\"cx_\",\"\")
+ frames=[s.start,(s.start+s.stop)//2,s.stop-1]
+ if mode.startswith('qa'):
+  for i in range(s.start,s.stop,stride):
+   M.begin(i,s); core.render_frame(i,s,qa_preview=True);records.append(M.end())
+ elif mode=='render':
+  from filmkit.render import frames_to
+  import contextlib
+  with open(out/'render.log','a') as f,contextlib.redirect_stdout(f):
+   frames_to('out/frames',range(s.start,s.stop))
+ elif mode=='info':
+  print(s.id,s.action,s.start,s.stop,round(s.duration,2))
+ else:
+  width=640 if mode=='strip' else 352
+  height=width*9//16
+  im=Image.new('RGB',(width,height*3))
+  for j,i in enumerate(frames):
+   pic=Image.open('out/frames/%05d.jpg'%i) if mode=='strip' else core.render_frame(i,s)
+   im.paste(pic.resize((width,height)),(0,j*height))
+  im.save(out/(name+'.jpg'),quality=94)
+if mode.startswith('qa'):
+ hits=M.analyse(records,shots,cfg,stride=stride)
+ import motionqa_run as mq
+ msg='%d frames %d hits'%(len(records),len(hits))+'\\n'+'\\n'.join(map(mq._fmt,hits))
+ (out/(sys.argv[2]+mode+'.txt')).write_text(msg)
+ print(msg[:1600])
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 9625ms:
+32 2.15
+433 frames 0 hits
+
+
+exec
+/bin/bash -lc "cd longform25/loser; ulimit -v 1500000; OPENBLAS_NUM_THREADS=1 PYTHONPATH=../pipeline python3 - full c08 <<'PY'
+from filmkit import film,core
+film.load('.')
+from pathlib import Path
+from PIL import Image
+import sys,time,pickle
+shots=core.registry().shots
+import motionqa as M,motionqa_cfg as cfg,motionqa_run as mq
+out=Path(\"out/cx\")
+M.install(cfg)
+start=time.time()
+for s in shots:
+ if not (s.id.startswith(tuple(sys.argv[2:])) or s.action in sys.argv[2:]):continue
+ records=[]
+ for i in range(s.start,s.stop):
+  M.begin(i,s)
+  pic=core.render_frame(i,s)
+  records.append(M.end())
+  pic.save(\"out/frames/%05d.jpg\"%i,quality=90,subsampling=0)
+ pickle.dump(records,open(out/(s.id+\".pkl\"),\"wb\"))
+ hits=M.analyse(records,shots,cfg,stride=1)
+ msg=f\"{s.id} {s.action} {s.stop-s.start} {time.time()-start:.1f}s {len(hits)} hits\"
+ with (out/\"render.log\").open('a') as f: print(msg,*map(mq._fmt,hits),file=f,sep='\\n')
+ for size in [640,240]:
+  height=size*9//16
+  im=Image.new('RGB',(size,height*3))
+  for j,i in enumerate([s.start,(s.start+s.stop)//2,s.stop-1]):
+   with Image.open(\"out/frames/%05d.jpg\"%i) as pic:im.paste(pic.resize((size,height)),(0,height*j))
+  im.save(out/((s.action.replace('cx_','') if size==640 else 's'+s.id)+'.jpg'),quality=94)
+
+PY" in /home/rasul/Desktop/Animations
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 6:51 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 6:51 PM.
+tokens used
+124.844

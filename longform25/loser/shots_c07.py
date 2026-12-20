@@ -23,25 +23,27 @@ if opening:
 
 CUTS=[
  ("c07_nw1",[b("news",1470,542,1.19,"news_desk"),b("live",1860,436,2.42,"news_desk")],[("the world",.32)]),
- ("c07_n1",[b("crack",1200,690,2.5,S),b("roar",1200,656,3.4,S),b("carry",1350,835,1.15,S),b("grip",1690,693,1.84,S)],[("you are",.31),("he walks",.55),("car",.76)]),
+ ("c07_n1",[b("crack",1200,690,2.5,S),b("roar",1200,656,3.4,S),b("carry",1350,835,1.15,S),b("grip",1865,693,1.67,S)],[("you are",.31),("he walks",.55),("car",.76)]),
  ("c07_n2",[b("ready",1100,525,2.6),b("plan",1100,482,5.1),b("power",1200,675,.8)],[("one reason",.24),("ten million",.64)]),
- ("c07_n3",[cold,b("contact",1190,470,4.3),b("hair",1132,464,7)],[("the punch",.35),("your hair",.6)]),
+ ("c07_n3",[cold,b("contact",1190,470,4.3),b("hair",1100,457,8.2)],[("the punch",.35),("your hair",.6)]),
  ("c07_n4",[b("drop",1180,532,3.5),b("snap",1190,180,2.55)],[("then",.46)]),
- ("c07_n5",[b("tear",1190,390,1.4,S),b("fall",1050,689,.95,S),b("danger",560,795,3.3,S)],[("it falls",.4),("toward rosie",.73)]),
+ ("c07_n5",[b("tear",1190,490,1.12,S),b("fall",1050,689,.95,S),b("danger",560,795,3.3,S)],[("it falls",.4),("toward rosie",.73)]),
  ("c07_b2",[b("call",1100,470,4.35,R,True)],None),
- ("c07_n6",[b("jump",1080,418,1.95),b("rush",1020,790,1.22,S),b("memory",1080,869,5.6,"lake:dusk")],[("catch it",.24),("so you",.67)]),
+ ("c07_n6",[b("jump",1080,418,1.95),b("rush",1020,790,1.22,S),b("memory",1080,853,4.17,"lake:dusk")],[("catch it",.24),("so you",.67)]),
  ("c07_n7",[b("catch",1170,659,.94,S),b("trapped",807,846,1.67,S),b("strain",1230,869,3.45,S)],[("but forty",.44),("and you",.73)]),
- ("c07_n8",[b("steps",934,626,1.22,S),b("return",1430,756,1.52,S),b("pull",1210,923,1.62,S),b("last",1210,914,2.04,S)],[("omar",.3),("he pulls",.57),("rosie last",.81)]),
+ ("c07_n8",[b("steps",934,626,1.22,S),b("return",1430,756,1.75,S),b("pull",1270,886,1.26,S),b("last",1210,914,1.91,S)],[("omar",.3),("he pulls",.57),("rosie last",.81)]),
  ("c07_o1",[b("clear",1690,836,1.92,S,True)],None),
- ("c07_n9",[b("lower",1250,688,.98,S),b("hush",1200,942,2.52,S),b("cheers",1200,875,1.24,S),b("roars",1750,821,2.2,S)],[("silence",.31),("then",.54),("scream",.75)]),
+ ("c07_n9",[b("lower",1250,688,.98,S),b("hush",1200,942,2.52,S),b("cheers",1140,875,1.07,S),b("roars",1750,821,2.2,S)],[("silence",.31),("then",.54),("scream",.75)]),
  ("c07_k1",[b("offer",1335,441,3.42,C,True)],None),
- ("c07_n10",[b("sister",1560,833,4.1,S),b("friend",1820,789,4.45,S),b("hands",1110,540,7,C)],[("at your best",.33),("at your own",.66)]),
+ ("c07_n10",[b("sister",1560,833,4.1,S),b("friend",1820,789,4.45,S),b("hands",1110,555,8.8,C)],[("at your best",.33),("at your own",.66)]),
  ("c07_b3",[b("refuse",1100,458,4.8,C,True)],None),
- ("c07_n11",[b("tap",1170,491,3.45,C),b("finger",1180,490,8.2,C),b("slide",1390,504,2.15,C),b("stool",1630,487,2.77,C)],[("with one",.22),("he slides",.53),("down",.76)]),
+ ("c07_n11",[b("tap",1170,476,3.07,C),b("finger",1180,490,8.2,C),b("slide",1390,504,2.15,C),b("stool",1630,487,2.77,C)],[("with one",.22),("he slides",.53),("down",.76)]),
  ("c07_n12",[b("win",1110,530,2.23,C),b("first",1100,470,4.6,C),b("reset",1200,675,.8,C)],[("the first",.22),("on rosie's",.51)]),
  ("c07_n13",[b("knees",1100,591,3.8,C),b("laugh",1100,480,5.5,C)],[("you have",.45)])]
 INSERTS={"cx_power","cx_reset"}
 AIR={"cx_jump"}
+# Scripted recoil on planted soles, no strides between the tap and the corner stool.
+WAIVE={"SLIDE_NO_STEPS":{"cx_slide"}}
 # Inside the ropes on the ring camera, looking over them on the audience reverse.
 NO_NEAR={v[3] for _,bs,_ in CUTS for v in bs if v[0] in (R,C) and v[3].startswith("cx_")}
 BS=.60
@@ -95,7 +97,7 @@ def ring(k):
         F.floor_crack(k.c,1100,660,150,seg(t,.08,.24))
         F.dust_burst(k.c,1100,660,150,t-.08)
         p.update(root_y=.1*max(0,1-abs(t)*8),reach={"l":(-.23,-1.02),"r":(.23,-1.02)},no_shadow=True)
-        act(k,"BEN",1100,660-386*j*(1.42-.42*j),p,BS,aura=True)
+        act(k,"BEN",1100,660-294*j*(1.42-.42*j),p,BS,aura=True)
         return
     act(k,"BEN",1100,660,p,BS,aura=a in ("plan","ready"))
 
@@ -115,6 +117,7 @@ def punch(k):
 def rows(k,happy=False):
     for i,x in enumerate(range(160,2300,136)):
         pose=K.A.cheer(k.t+i*.2,1) if happy else dict(look=(.2,-.9),blink=float(sin(k.t*5+i)>.8))
+        pose.pop("root_y",None)
         pose["emo"]="happy" if happy else "shock"
         if i==3:
             K.sit_front(k,"ROSIE",x,1000,.85,dict(pose,watch="x10,000,000"))
@@ -174,7 +177,7 @@ def steps(k):
         K.box(k.c,x,y,114,1175-y,"252d59",2,2)
         K.box(k.c,x,y,114,9,"f9bf54",1,0)
     t=k.lu
-    p=walking(k,1,.85,"focused",True)
+    p=walking(k,1,.85,"focused",True,reach={"r":(.21,-.54+.11*sin(13*t)),"l":(-.04,-.53-.10*sin(13*t))})
     x=494+H("OMAR")*.86*.58*sin(.65)*.85*t/.4
     y=502+49*min(12,max(0,(x-495)/113))
     act(k,"OMAR",x,y,p,.86)
@@ -195,7 +198,7 @@ def safe(k):
     a=k.a[3:]
     if a in ("cheers","roars"):
         rows(k,True)
-        K.crowd(k,range(130,2300,180),1160,1,cheer=1)
+        K.crowd(k,[130,310,844,1016,1200,1380,1560,1740,1920,2100,2280],1160,1,cheer=1)
         flashes(k,33)
         return
     if a!="friend":
@@ -213,8 +216,8 @@ def finish(k):
     scale=lerp(BS,.55,j)
     h=H("KRUSHER")*scale
     p=idle(k,-1,"shock",blink=1 if 2.2<t<2.35 or 2.66<t<2.8 else 0,
-           motion_yaw=-.23-.92*sit,ankles={"l":(-.05-.15*sit,-.0385),"r":(.05-.18*sit,-.0385)},lean=-.12*j*(1-sit),root_y=(K.CA.BODY["KRUSHER"]["leg_len_ratio"]-86/h)*sit,
-           seat_contact=float(sit>.96),reach={"l":(-.18,-.52),"r":(.18,-.52)})
+           motion_yaw=-.12,ankles={"l":(-.05-.15*sit,-.0385),"r":(.05-.18*sit,-.0385)},lean=-.12*j*(1-sit),root_y=(K.CA.BODY["KRUSHER"]["leg_len_ratio"]-86/h)*sit,
+           seat_contact=float(sit>.96),reach={"l":(-.279,-.47+.13*sit),"r":(.279,-.47+.13*sit)},elbows={"l":(-.32,-.54+.14*sit),"r":(.32,-.54+.14*sit)})
     if sit>.96: K._mq_seat(k.c,1604,1676,541)
     if 0<j<1:
         F.dust_burst(k.c,x-39,floor,142,t)
