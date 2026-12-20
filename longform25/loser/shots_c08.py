@@ -28,7 +28,7 @@ CUTS=[
  ("c08_n2",[b("run",850,927,1.86),b("hug",758,886,2.08),b("hold",765,811,4.22)],[("she complains",.36),("she doesn't",.72)]),
  ("c08_n3",[b("field",1200,783,1.13,"stadium"),b("water",1220,920,2.08,"stadium+bench"),
             b("goal",1220,794,1.27,"stadium")],[("you carry",.34),("omar scores",.61)]),
- ("c08_n4",[b("park",1100,936,1.92,"park"),b("bingo",1110,967,7.6,"park"),b("wink",1024,851,5.54,"park")],[("every tuesday",.3),("she winks",.72)]),
+ ("c08_n4",[b("park",1100,936,1.92,"park"),b("bingo",1075,985,4.5,"park"),b("wink",1040,935,5.2,"park")],[("every tuesday",.3),("she winks",.72)]),
  ("c08_l1",[b("rematch",*rematch,Y,True)],None),
  ("c08_n5",[b("mirror",*mirror,Y),b("pin",1330,913,4.12,Y),b("cake",1300,899,4.65,Y),b("clap",1320,865,1.33,Y)],[("you lose",.22),("face first",.48),("this time",.72)]),
  ("c08_n6",[b("quiet",1315,894,5.1,Y),b("thump",1235,878,2.58,Y),b("ten",1200,675,.8,Y)],[("something",.3),("rosie checks",.66)]),
@@ -123,6 +123,8 @@ def park(k):
 def family(k,clap):
     for i,(name,x) in enumerate([("MOM",831),("ROSIE",997),("OMAR",1630),("DAD",1824)]):
         if k.a=="cx_mirror" and mirror[2]>=1.7 and name in ("MOM","DAD"):
+            continue
+        if k.a=="cx_rematch" and name=="DAD":  # loD: off frame right in the c02_l1 framing (EDGE_CUT)
             continue
         d=1 if i<2 else -1
         spread=.019+.085*abs(sin(k.t*10+i*.62)) if clap else .147

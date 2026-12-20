@@ -207,3 +207,14 @@ loC1 (for Codex/lead, lo_cast/lo_moves are not mine): (1) Ben's mitten size grow
 - 19:35 lead: C2 done (c05–c06), Codex c07–c08 done, fight outfit done (shown to owner ~/Desktop/loser_doyus_paltari.png). Review → cxlo10: bead-like stacked-ball arms on stages 4–5, shoulder over face in side view, Krusher bored face, + C2 leftovers (scoreboard 0:0, stand glow, feather fist, LIVE dot, front sitting legs). C1 (c01–c04) running on hesab2.
 - cxlo10 review — Ben stages 4–5 now have continuous tapered arms, torn hoodie hems and lower profile shoulders. Front seats bend at the knee. Krusher snarls in the ring unless directed otherwise. For c05, lines.py specifies a single decisive miss but no digits, so the final board assumes Ben takes Home’s fifth penalty (4–5). Stand lettering darkens with the lamps. The c06 feather rests on four extended fingers and the LIVE dot has its own space. Full-size sheets, 300 px previews and scene proofs in out/lo_qa. Motion QA clean for c05–c06 (2,127 frames at stride 2) and cast (972 frames), plus 5,616 move samples. Extra c07–c08 pass flagged Dad cropped at right in c08_l1_01 f16673, confirmed visually and left for the shot owner. No waivers added.
 - 19:45 lead: cxlo10 checked — smooth muscle arms, side shoulder clear, Krusher angry. OK.
+
+## Build progress — loD
+- [x] D0 waits cleared (cxlo5–10 inactive, .cx_resume_done) + docs read
+- [x] D1 full fk render (workers 2) — done 982 s, 0 errors; 248 shots, 17314 frames all re-render (log out/loD_render.log)
+- [~] D2 fk qa / motionqa = 0 hits
+- [ ] D3 independent strict 640 px QA of every shot (subagent strips) → fixes → re-render changed shots
+- [ ] D4 fk audio (+ EXACT cue fixes in audio_cfg.py)
+- [ ] D5 fk assemble → out/final.mp4, loudness ≈ -14 LUFS, black/frozen check
+- [ ] D6 package ~/Desktop/YouTube_uzun_videolar/loser
+- loD: 22:xx full render 982 s 0 errors; motionqa stride 2 = 3 hits (c08_n4_02/03 Pim HEAD_EDGE, c08_l1_01 Dad EDGE_CUT). Fixed: c08 bingo cam (1075,985,4.5), wink cam (1040,935,5.2) = face close-up instead of a head peeking over the bench edge; c08 rematch skips DAD (off frame right in the inherited c02_l1 framing). QA sheets: tools_d/sheets.py (out/d/qa, 2 shots × 4 frames at 640 px from frames on disk) → 4 independent QA subagents.
+- 21:45 lead: hesab3 OAuth expired mid-loD (render D1 done, D2 partial); hesab2 limited to 00:02. Remaining loD (D2–D6) handed to Codex via tools/cxrelay.sh (6 Business seats logged in: ~/.codex + seat1–6), task research/cx_loD_task.txt, log research/cxrelay_loD2.log.

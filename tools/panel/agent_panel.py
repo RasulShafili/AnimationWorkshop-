@@ -122,10 +122,10 @@ def collect():
     # ── film
     film = []
     for n, label in (("loA", "Dekorlar"), ("loB", "Effektlər"), ("loC1", "Kadrlar 1–4"), ("loC2", "Kadrlar 5–6"),
-                     ("loD", "Render + paket")):
+                     ("loD2", "Render + paket")):
         film.append((label, os.path.exists(f"{R}/.done_{n}")))
     film.append(("Codex 7–8 + düzəlişlər", os.path.exists(f"{R}/.cx_resume_done")))
-    film.append(("FİLM HAZIR", os.path.exists(f"{R}/.lo_chain_done")))
+    film.append(("FİLM HAZIR", os.path.exists(f"{R}/.done_loD2")))
     return rows_cx, rows_cl, jobs, mem, chrome, guard, film
 
 

@@ -18,3 +18,6 @@ Job prompts now say: use pgrep -f "[f]ilmkit" or wait on a PID/done file.
 2026-12-18: Chrome tabs "threejs-devtools-mcp" kept opening per helper start (project .mcp.json MCP) → removed it from
 Animations/.mcp.json, helpers now run with --strict-mcp-config (no MCPs). Generic relay: tools/relay.sh <job> <name> [first_acc]
 (auto-continues across limits; done flag research/.done_<name>); night chain example research/nv_night.sh.
+
+
+**2026-12-20:** hesab3 lost its OAuth session mid-job. The "Failed to authenticate" error is not caught by relay.sh, which marked the job done. Check job logs for auth errors. The guest accounts are ending; Codex Business seats (tools/cxrelay.sh) take over.
