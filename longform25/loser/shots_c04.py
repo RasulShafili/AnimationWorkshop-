@@ -39,20 +39,20 @@ CUTS = [
                 B(LK, 1250, 880, 4.0, "c04_stone", "close")], [("something", .3, -.3), ("the", .62)]),
     ("c04_p2", [B(LK, 1440, 930, 2.3, "c04_bingo_talk", "medium", True)], None),
     ("c04_n4", [B(BH, 1150, 820, 1.3, "c04_bingo", "wide"),
-                B(LK, 1740, 900, 2.0, "c04_cane", "full"),
+                B(LK, 1740, 965, 1.9, "c04_cane", "full"),
                 B(LK, 1800, 1000, 2.6, "c04_cat_dog", "medium")], [("she", .35), ("her", .68)]),
     ("c04_p3", [B(LK, 1320, 930, 2.3, "c04_soft", "medium", True)], None),
     ("c04_b2", [B(LK, 1420, 880, 2.3, "c04_losers", "medium", True)], None),
     ("c04_n5", [B(LK, 1600, 930, 3.0, "c04_laugh", "close"),
-                B(LK, 1560, 920, 1.9, "c04_crack", "full")], [("the", .45)]),
+                B(LK, 1600, 960, 1.75, "c04_crack", "full")], [("the", .45)]),
     ("c04_n6", [B(MSN, 1200, 760, .9, "c04_wedding", "wide"),
                 B(MSN, 1250, 960, 1.3, "c04_dog_run", "full"),
                 B(MSN, 820, 1080, 1.9, "c04_stamp", "medium")], [("a", .2), ("you", .62)]),
-    ("c04_n7", [B(MSN, 1200, 800, .9, "c04_ripple", "wide"),
+    ("c04_n7", [B(MSN, 1200, 740, 1.02, "c04_ripple", "wide"),
                 B(MSN, 1450, 760, 1.3, "c04_cake_fly", "wide"),
                 B(MSN, 1090, 740, 2.2, "c04_groom", "medium")], [("the", .4), ("it", .7)]),
     ("c04_n8", [B(MSN, 1150, 680, 3.2, "c04_bride", "close"),
-                B(MSN, 760, 1000, 3.0, "c04_guilty", "close")], [("that's", .66)]),
+                B(MSN, 760, 935, 2.8, "c04_guilty", "close")], [("that's", .66)]),
     ("c04_n9", [B(MSN, 1100, 850, 1.25, "c04_after", "wide"),
                 B(MSN, 700, 1000, 1.6, "c04_walk_away", "full")], [("it", .55)]),
 ]
@@ -104,7 +104,7 @@ def c04_what(k):
 
 
 # ------------------------------------------------------------------ the stone
-P0, PH = (1500, 980), (1250, 640)
+P0, PH = (1350, 771), (1250, 640)
 
 
 def c04_flick(k):
@@ -116,11 +116,15 @@ def c04_flick(k):
     p = A.merge(A.offer(-1, height=-.48, dist=lerp(.22, .34, fl_k)), emo="smile", cane=False, look=(-.6, .2))
     r = act(k, "PIM", 1560, fl, p, sc)
     m = sc * PPM
-    if fl_k < 1:
-        FX.stone(k.c, *r["hands"]["r"], .06 * m)
+    flight = seg(k.u, .75, 1.2)
+    if flight < 1:
+        px, py = lerp(r["hands"]["l"], P0, flight)
+        FX.stone(k.c, px, py - 280 * flight * (1 - flight), .06 * m * (1 - .4 * flight))
+    else:
+        FX.skip_stone(k.c, P0, PH, m, k.u - 1.2, hops=20)
     K1.cat(k.c, PIM_BENCH[0] + 190, PIM_BENCH[1] - .21 * sc_at(LK, PIM_BENCH[1]) * PPM,
            sc_at(LK, PIM_BENCH[1]) * PPM * .8, -1, k.t, sit=1, kind="grey", look=1)    # on the bench = behind you
-    ben_lake(k, dict(emo="neutral", look=(-.6, .2)), x=1900, fl=1180, d=-1)
+    ben_lake(k, dict(emo="neutral", look=(-.6, .2)), x=2000, fl=1180, d=-1)
 
 
 def c04_skip(k):
@@ -184,10 +188,11 @@ def c04_bingo(k):
         p = dict(emo="happy" if win else "focused", look=(0, .5), reach={"l": (-.15, -.5), "r": (.15, -.5)})
         if win:
             p["reach"] = {"l": (-.15, -.5), "r": (.2, -1.0)}
-        KT.sit_front(k, f"EXTRA{j}", sx, fl, sc, over=p, seat_top=sy, ch=CA.extra(j + 4),
+        guest = KT.sit_front(k, f"EXTRA{j}", sx, fl, sc, over=p, seat_top=sy, ch=CA.extra(j + 4),
                      build=CA.BUILD[("adult_man", "adult_woman", "elderly_small", "adult_man", "adult_woman")[j]])
         if win:
-            r = k.rigs.get(f"EXTRA{j}")
+            gx, gy = guest["hands"]["r"]
+            K1.sign_board(k.c, gx, gy - 22, 112, 55, "BINGO", "fff4dc", "b43831")
     sx, sy = mk["seats"]["t1180_2l"]
     fl0 = mk["seat_floors"].get("t1180_2l", 1250)
     fl = sy + I.SEAT_HEIGHT * CA.height("PIM") * sc_at(st, fl0)        # tiny Pim: hips on the seat, feet dangle
@@ -259,15 +264,16 @@ def c04_crack(k):
     fl = PIM_BENCH[1]
     sc = sc_at(LK, fl)
     m = sc * PPM
-    K1.bench(k.c, *PIM_BENCH, m, crack=cr, t=k.t, seat_h=.21, qa=False)
+    K1.bench(k.c, PIM_BENCH[0], fl - .19 * m * cr, m, crack=cr, t=k.t, seat_h=.21, qa=False)
+    fl += .13 * m * cr
     KT._mq_seat(k.c, PIM_BENCH[0] - .85 * m, PIM_BENCH[0] + .85 * m, fl - .25 * m)
     p = FX.knitting_pose(k.t)
     p.update(laugh_pose(k))
 
-    r = act(k, "PIM", PIM_BENCH[0] - 40, fl, p, sc)
+    r = act(k, "PIM", PIM_BENCH[0] - 40 + 40 * cr, fl, p, sc)
     FX.steel_knitting(k.c, r["hands"]["l"], r["hands"]["r"], m, k.t)
     j = seg(k.u, .35, .8)
-    K1.cat(k.c, PIM_BENCH[0] + 190 + 160 * j, fl - .21 * m * (1 - j) - math.sin(math.pi * j) * .4 * m, m * .8, 1, k.t,
+    K1.cat(k.c, PIM_BENCH[0] + 190 + 115 * j, PIM_BENCH[1] - .21 * m * (1 - j) - math.sin(math.pi * j) * .4 * m, m * .8, 1, k.t,
            sit=1 - j * (j < 1), kind="grey", look=0, fur=j * (1 - j) * 4)
     if .35 < k.u < .6:
         KT._burst(k.c, PIM_BENCH[0], fl - .26 * m, 120, k.u - .35, "debris", .5, 3)

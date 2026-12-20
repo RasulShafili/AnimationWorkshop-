@@ -215,7 +215,7 @@ def c01_ots(k):
     flashes(k, 10)
     krusher(k, fist_q(k), "angry")
     with KT.no_rec():                                   # a second, nearer drawing of Ben (OTS foreground)
-        CA.draw(k.c, "BEN", 930, 960, dict(idle(k, 1, "neutral"), blink=0.), k.t, 1.05, view="back")
+        CA.draw(k.c, "BEN", 960, 795, dict(idle(k, 1, "neutral"), blink=0.), k.t, 1.05, view="back")
 
 
 def c01_eyes(k):

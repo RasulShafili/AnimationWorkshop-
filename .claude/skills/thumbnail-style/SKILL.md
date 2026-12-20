@@ -8,6 +8,36 @@ description: House thumbnail style for every long YouTube video on whatif.lab_da
 The owner makes the image himself in the free Gemini app. **My job = a prompt file, not a render**
 (`<project>/gemini_thumb_prompt.txt`). Render nothing unless he asks.
 
+## MIKO LANE — DEFAULT since 2026-12-20 (owner: "copy power thumb not professional, looks like AI trash; we need Miko-style thumbs")
+Reference sheet: `refs/outliers_2026-12-20_miko_thumbs.jpg` (Miko's top 9, 0.3–8.2 M views). What makes them work:
+1. **Hand-drawn 2D anime/cartoon ILLUSTRATION**, not a glossy 3D render: crisp confident black lineart, cel shading
+   with soft gradient shadows, painterly detailed background, dramatic warm light + neon accent. Glossy Pixar 3D and
+   "AI sheen" (plastic skin, mushy details, random sparkles) = the rejected look.
+2. **One hero, BIG and CLOSE** (head+torso fill 40–55 %, often a low or 3/4 angle), with a **smug, half-lidded,
+   unbothered face** — he does the impossible thing as if it's boring.
+3. **One absurd PROOF action** that IS the title: a finger holding up a boulder, eating cereal while the floor cracks,
+   lounging on a pile of knocked-out rivals with spiral eyes, a 1000 LB ankle weight sinking into concrete.
+4. **Number/word lives IN the world**, not as an overlay: a glowing red LED wall panel "100x", a neon sign, a glowing
+   speech-bubble tag with a heart. 0–3 words. **No big top title quote** (that is our old style).
+5. Physical consequences everywhere: cracks, debris, dust, sweat, steam, speed lines — detailed, not random sparkles.
+6. Bright, saturated, high contrast; one dominant colour + one neon accent; rival/other characters smaller or cut by
+   the frame edge.
+Our cast stays ours (black ball heads, white eyes, our hero's hoodie colour) — take the craft, never Miko's character
+(white head + purple curl) or a frame composition one-to-one.
+COMMON STYLE block for this lane replaces the 3D block below:
+```
+=== COMMON STYLE (Miko lane) ===
+YouTube thumbnail, 16:9, 1280x720. Professional hand-drawn 2D anime-cartoon illustration, like a key frame from a
+high-budget animated series: crisp confident black lineart with varied line weight, cel shading with soft gradient
+shadows, richly painted detailed background, dramatic lighting with one neon accent colour. NOT a 3D render, no
+plastic skin, no glossy AI sheen, no random sparkles, no blurry details, no extra fingers.
+Characters (my own original characters): perfectly round glossy BLACK ball heads with no facial skin detail, big white
+cartoon eyes with black pupils (expressive lids), white mouth shapes, stylish drawn hair, normal human bodies with
+correct anatomy and five-finger black hands.
+Composition: the hero BIG and CLOSE in the foreground, low 3/4 camera angle, filling about half of the frame.
+At most 3 words in the whole image, and only as an in-world glowing sign, screen or neon tag.
+```
+
 ## Step 1 — scan the topic's outlier thumbnails (5 min, every video)
 The outlier list from `topic-research/long_outliers.py` already holds the video ids. Download 6–9 thumbnails of the
 same format and look at ONE contact sheet:

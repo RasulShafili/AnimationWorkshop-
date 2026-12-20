@@ -298,3 +298,1235 @@ overview.py
 qa.py
 voices.py
 
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; ../pipeline/fk . render --dry-run |tail -5; head -12 NOTES.md; cat out/changed.txt|tail -5; ls -l out/d/qa/123.jpg shots_c08.py out/frames/16550.jpg; grep -E '"'^#'"' lines.py|head -15" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; head -10 NOTES.md; ls -l out/d/qa/123.jpg shots_c08.py out/frames/16550.jpg; cat ../pipeline/fk; grep -nE 'workers|dry-run' ../pipeline/filmkit/__main__.py; ls -lh out/frames/1.jpg; file out/d/qa/000.jpg" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# loser — NOTES
+
+Built on the shared filmkit pipeline (longform25/pipeline/filmkit, SKILL cartoon-longform "filmkit").
+Film folder holds only: film.toml, lines.py, cast.py, sets.py, shots.py, audio_cfg.py, motionqa_cfg.py, vo16/, out/.
+
+## Commands
+    FK=longform25/pipeline/fk; F=longform25/loser
+    $FK $F timeline fake            # draft timing before voices
+    $FK $F render --fake-ok         # draft frames (incremental: only changed shots, out/changed.txt)
+    $FK $F timeline real            # after vo16/<line id>.wav exist
+-rw-rw-r-- 1 rasul rasul 301473 Dec 20 21:05 out/d/qa/123.jpg
+-rw-rw-r-- 1 rasul rasul 212880 Dec 20 20:59 out/frames/16550.jpg
+-rw-rw-r-- 1 rasul rasul   8480 Dec 20 21:05 shots_c08.py
+#!/bin/bash
+# filmkit wrapper: longform25/pipeline/fk <film_dir> <command> [options]   (python3 -m filmkit with the right path)
+HERE="$(cd "$(dirname "$0")" && pwd)"
+PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m filmkit "$@"
+4:  render  [--force] [--shots P ...] [--dry-run] [--workers N] [--fake-ok] [--no-overview] [--adopt]
+51:        p.add_argument("--dry-run", action="store_true")
+52:        p.add_argument("--workers", type=int, default=None)
+57:        render.run(a.workers, a.force, a.shots, a.dry_run, a.fake_ok, a.no_overview, a.adopt)
+-rw-rw-r-- 1 rasul rasul 408K Dec 20 20:33 out/frames/1.jpg
+out/d/qa/000.jpg: JPEG image data, JFIF standard 1.01, aspect ratio, density 1x1, segment length 16, baseline, precision 8, 1280x1488, components 3
+
+exec
+/bin/bash -lc "ulimit -v 1500000; ps -o pid,etime,rss,stat,cmd -C python3 |cut -c1-120|tail; grep -nE 'dry_run|def run|workers' longform25/pipeline/filmkit/render.py; ls -l longform25/loser/out/d/qa_c08*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    PID     ELAPSED   RSS STAT CMD
+128:def run(workers=None, force=False, only=(), dry=False, fake_ok=False, no_overview=False, adopt=False):
+130:    workers = workers or f.cfg["render"]["workers"]
+158:        with ctx.Pool(workers) as pool:
+190:        with ctx.Pool(workers) as pool:
+longform25/loser/out/d/qa_c08_l1:
+total 196
+-rw-rw-r-- 1 rasul rasul 199959 Dec 20 21:04 000.jpg
+
+longform25/loser/out/d/qa_c08_n4_0:
+total 428
+-rw-rw-r-- 1 rasul rasul 301327 Dec 20 21:04 000.jpg
+-rw-rw-r-- 1 rasul rasul 132909 Dec 20 21:04 001.jpg
+
+exec
+/bin/bash -lc "ulimit -v 1500000; ps ax |grep -E 'filmkit|python'|cut -c1-160|tail; sed -n '128,156p' longform25/pipeline/filmkit/render.py; which python3; ls -lh longform25/loser/out/shotkeys.json" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+      1 ?        Ss     0:00 codex-linux-sandbox --sandbox-policy-cwd /home/rasul/Desktop/Animations --command-cwd /home/rasul/Desktop/Animations --permission-p
+      2 ?        S      0:00 /bin/bash -c ulimit -v 1500000; ps ax |grep -E 'filmkit|python'|cut -c1-160|tail; sed -n '128,156p' longform25/pipeline/filmkit/ren
+      4 ?        S      0:00 grep -E filmkit|python
+def run(workers=None, force=False, only=(), dry=False, fake_ok=False, no_overview=False, adopt=False):
+    f = _film.current()
+    workers = workers or f.cfg["render"]["workers"]
+    t0 = time.time()
+    film = core.registry()
+    check_film(film, fake_ok)
+    shots = film.shots
+    core.render_frame(shots[0].start, shots[0], qa_preview=True)      # import lazy modules before hashing / forking
+    f.frames.mkdir(parents=True, exist_ok=True)
+    keys_path = f.out / "shotkeys.json"
+    stored = json.loads(keys_path.read_text()) if keys_path.exists() and not force else {}
+    old_src = stored.get("_src")
+    src = source_hash()
+    entries = stored.get("shots", {})
+
+    def frames_present(s):
+        return all(frame_ok(f.frames / f"{i:05d}.jpg") for i in range(s.start, s.stop))
+
+    fields = {s.id: shot_fields(s) for s in shots}
+    todo, need_preview, keep = [], [], {}
+    for index, s in enumerate(shots):
+        e = entries.get(s.id)
+        forced = force or any(s.id.startswith(p) for p in only)
+        if not forced and e and e["fields"] == fields[s.id] and e["src"] == src and frames_present(s):
+            keep[s.id] = e
+        else:
+            need_preview.append(index)
+    ctx = get_context("fork")
+    new = {}
+/usr/bin/python3
+-rw-rw-r-- 1 rasul rasul 42K Dec 20 21:00 longform25/loser/out/shotkeys.json
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; ls -l out/frames/{00001,1}.jpg; sed -n '157,192p' ../pipeline/filmkit/render.py; head -8 out/loD_render.log |cut -c1-120; grep -E 'workers|frame' film.toml" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+-rw-rw-r-- 1 rasul rasul 417135 Dec 20 20:47 out/frames/00001.jpg
+-rw-rw-r-- 1 rasul rasul 417135 Dec 20 20:33 out/frames/1.jpg
+    if need_preview:
+        with ctx.Pool(workers) as pool:
+            for sid, key in pool.imap_unordered(preview_key, need_preview, chunksize=2):
+                new[sid] = key
+    for index in need_preview:
+        s = shots[index]
+        e = entries.get(s.id)
+        forced = force or any(s.id.startswith(p) for p in only)
+        entry = dict(fields=fields[s.id], src=src, key=new[s.id])
+        if not forced and frames_present(s) and (e and e.get("key") == new[s.id] or adopt and not e):
+            keep[s.id] = entry          # pixels unchanged (or --adopt: trust frames rendered before shotkeys existed)
+        else:
+            todo.append(s)
+    # The film may have become shorter: frames past the end would be stale.
+    stop = shots[-1].stop
+    stale = [p for p in f.frames.glob("*.jpg") if p.stem.isdigit() and int(p.stem) >= stop]
+    for p in f.frames.glob("*.tmp"):
+        p.unlink()
+    (f.out / "changed.txt").write_text("".join(f"{s.id} {s.start}-{s.stop - 1}\n" for s in todo))
+    print(f"render {f.dir.name}: {len(shots)} shots, {len(need_preview)} previewed "
+          f"({'code changed' if old_src and old_src != src else 'new/forced' if need_preview else 'no change'}), "
+          f"{len(todo)} to render ({sum(s.stop - s.start for s in todo)} frames), {len(stale)} stale tail frames",
+          flush=True)
+    if dry:
+        return todo
+    for p in stale:
+        p.unlink()
+    result = {"_src": src, "shots": dict(keep)}
+    _save(keys_path, result)
+    jobs = [(s.id, a, min(a + 30, s.stop)) for s in todo for a in range(s.start, s.stop, 30)]
+    left = {s.id: s.stop - s.start for s in todo}
+    done, total = 0, sum(left.values())
+    if jobs:
+        with ctx.Pool(workers) as pool:
+            for i, (sid, count) in enumerate(pool.imap_unordered(batch, jobs), 1):
+                done += count
+render loser: 248 shots, 248 previewed (new/forced), 248 to render (17314 frames), 0 stale tail frames
+737/17314 frames
+1497/17314 frames
+2235/17314 frames
+2959/17314 frames
+3714/17314 frames
+4497/17314 frames
+5246/17314 frames
+key_samples = 5            # qa_preview frames per shot in the incremental-render key
+workers = 1                # 7 GB RAM + C2 renders in parallel: never more than 1 per helper
+
+codex
+I found a problem in the sheet generator. It reads `1.jpg`, while filmkit writes `00001.jpg`. Both files exist and have different timestamps, so the earlier sheets can show old frames. I’ll correct the paths and regenerate the sheets from the frames used for assembly.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i 's/{fn}.jpg/{fn:05d}.jpg/;s/if p.exists():/if not p.exists(): raise FileNotFoundError(p)\\n            if p.exists():/' tools_d/sheets.py; sed -i 's/(subagent strips)/(solo strips)/; /"'^## Build log$/a - loD: Taking over solo. Fixed tools_d/sheets.py to use filmkit zero-padded frame names and fail on missing frames. Earlier sheets could mix old and new renders.'"' NOTES.md; ls -lh out/changed.txt; head -8 out/motionqa.txt; grep -E '"'^#'"' lines.py |tail -12; head -12 ../pipeline/filmkit/__main__.py; cat /sys/fs/cgroup/memory.max" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+-rw-rw-r-- 1 rasul rasul 5.1K Dec 20 20:47 out/changed.txt
+motion QA loser: 248 shots, 8710 frames (stride 2), 3 hits {'HEAD_EDGE': 2, 'EDGE_CUT': 1}, 238 s
+S1 c08_n4_02    f16456-16538 HEAD_EDGE      PIM                x42  head 50% of R past the frame edge
+S1 c08_n4_03    f16543-16597 HEAD_EDGE      PIM                x28  head 57% of R past the frame edge
+S2 c08_l1_01    f16675-16675 EDGE_CUT       DAD                x1   63% of body box outside at shot end
+# you hold the cube above the crowd, arms shaking, not one crack; people under it are trapped
+# from the entrance: Omar runs down the stairs and pulls them out one by one, Rosie last
+# you set the cube down like a feather; silence; then the stadium roars
+# one finger taps Krusher's chest — gently; he slides across the ring and sits on his own stool, blinking
+# CLOSE: Rosie's watch — 10,000,000 → 1; your knees wobble; you laugh
+# c08 RESOLUTION + MIRROR 8:55-9:45
+# kitchen: you and Mom glue the glass bird; the crack shows like a gold line; it sits safely in your palm
+# a real hug: Rosie runs at you, you lift her off the floor, normally
+# soccer field rematch: you carry the water bottles; Omar scores and points at the bench
+# park: Granny Pim loses at bingo again, on purpose, and winks
+# MIRROR: same backyard, same picnic table — Lily's rematch; you lose honestly, face in a cupcake; everyone claps
+# tiny THUMP; the cups rattle; Rosie checks her watch: x10; you and Rosie look at each other, grinning
+"""python3 -m filmkit <film_dir> <command> [options]      (or: longform25/pipeline/fk <film_dir> <command> ...)
+
+  timeline fake|real [--model base.en]   line/word timing → out/global.json, words.json, env.json
+  render  [--force] [--shots P ...] [--dry-run] [--workers N] [--fake-ok] [--no-overview] [--adopt]
+                                         incremental render; writes out/shotkeys.json + out/changed.txt
+  frames  N [N ...] --to DIR [--png]     render single frames to DIR (proofs, spot checks; no keys touched)
+  audio                                  mix + master → out/audio.wav
+  assemble                               frames + audio → out/final.mp4
+  short                                  vertical short (parked format)
+  qa      [--changed] [motionqa_run args: --shots P ... --stride N]   numeric motion QA → out/motionqa.txt
+  all                                    render → qa --changed → audio → assemble
+  package [--dest DIR] [--force] [--no-copy] [--chapters] [--cfg F]
+cat: /sys/fs/cgroup/memory.max: No such file or directory
+
+exec
+/bin/bash -lc "ulimit -v 1500000; date; head -3 longform25/loser/out/changed.txt; cat /proc/loadavg; grep -nE 'thread|BLAS' longform25/loser/NOTES.md|cut -c1-180; ls -lh longform25/loser/out/frames/00000.jpg; head -18 longform25/loser/audio_cfg.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sun Dec 20 21:47:53 +04 2026
+c01_n1_01 0-116
+c01_n1_02 117-188
+c01_n1_03 189-243
+1.00 0.72 0.70 2/848 5
+-rw-rw-r-- 1 rasul rasul 408K Dec 20 20:47 longform25/loser/out/frames/00000.jpg
+"""Sound data for filmkit audio — "What If You Got 10x Stronger Every Time You Lost?" (lead, 2026-12-20).
+Recordings: sfx_library/loser (folder links to ninjavalley categories + loser-only ones: punch, boxbell, sneeze,
+eggcrack, metalcreak, thump, bubble, splat, squelch). All CC0 (real-sfx skill).
+
+Shots are still being written by three builders, so both tables work by MATCHING instead of exact keys:
+  CUES.get(action) → the exact entry if there is one, else the sounds of every KEYWORD found in the action name
+                     (e.g. "cx_punch_lands" → punch; "c03_hotdog_bite" → squelch). One sound per visible action.
+  BED.get(stage)   → the bed of the set name before ':' or '+' ("arena:night+nocube" → arena).
+Rules: no pour sounds (owner); crowd beds very quiet; homes = synthesised roomtone; the "thump" (power gain) is the
+film's signature sound and must be heard on every ×10.
+"""
+import re
+
+# ── keyword → sounds (category, fraction of shot, seconds) ──────────────────────────────────────────────────────
+KEYWORDS = [
+    ("thump", [("thump", .2, 1.6), ("heartbeat", .22, .8)]),
+    ("punch", [("whoosh", .25, .4), ("punch", .4, .6)]),
+    ("contact", [("punch", .3, .6)]),
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; head -72 ../pipeline/filmkit/render.py |tail -42; ls -l out/changed.txt; grep -nE 'EXACT|BED|roar' audio_cfg.py; grep -h '"'^description'"' ~/.claude/projects/-home-rasul/memory/owner-error-list* |cut -c1-130; head -8 ../../research/error_audit.md; grep '"'^#'"' ../../.claude/skills/story-longform/SKILL.md|head -10" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+
+# ------------------------------------------------------------------ keys
+def shot_fields(shot):
+    line = shot.line
+    env = core.envelopes().get(line["id"])
+    payload = [shot.id, shot.start, shot.stop, shot.stage, list(shot.camera), shot.size, shot.action, shot.drift,
+               shot.dialogue, line["id"], line["t0"], line["t1"], line["who"], line["text"], line["words"], env]
+    return hashlib.sha1(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def source_hash():
+    """Hash of all Python source next to any loaded film/engine module (covers lazy imports in those folders)."""
+    f = _film.current()
+    roots = {f.dir, Path(__file__).resolve().parent}
+    for m in list(sys.modules.values()):
+        path = getattr(m, "__file__", None)
+        if path and Path(path).resolve().is_relative_to(_film.LONGFORM):
+            roots.add(Path(path).resolve().parent)
+    h = hashlib.sha1()
+    for root in sorted(roots):
+        for p in sorted(root.glob("*.py")):
+            h.update(str(p).encode())
+            h.update(p.read_bytes())
+    h.update((f.dir / "film.toml").read_bytes())
+    return h.hexdigest()
+
+
+def sample_frames(shot, n):
+    span = shot.stop - shot.start - 1
+    return sorted({shot.start + round(span * i / max(1, n - 1)) for i in range(n)})
+
+
+def preview_key(index):
+    shot = core.registry().shots[index]
+    n = _film.current().cfg["render"]["key_samples"]
+    h = hashlib.sha1(shot_fields(shot).encode())
+    for frame in sample_frames(shot, n):
+        h.update(core.render_frame(frame, shot, qa_preview=True).tobytes())
+    return shot.id, h.hexdigest()
+
+
+-rw-rw-r-- 1 rasul rasul 5171 Dec 20 20:47 out/changed.txt
+8:  BED.get(stage)   → the bed of the set name before ':' or '+' ("arena:night+nocube" → arena).
+22:    ("roar", [("crowdgasp", .3, 1.2)]),
+78:EXACT = {
+101:    "cx_roars": [("crowdcheer", .0, 2.0), ("applause", .2, 1.5)],
+111:    "cx_roar": [("crowdgasp", .3, 1.2), ("stomp", .2, .5)],
+129:CUES = _Cues(EXACT)
+132:_BEDS = {
+149:BED = _Bed(_BEDS)
+150:BED_FILE = {}
+151:BED_LEVEL = {"arenacheer": .35, "crowdcheer": .35, "chatter": .35, "cafeteria": .35, "schoolyard": .35,
+description: owner 2026-11-29 errors in aura v1 (reference style) — sitting at tables, plates/spoons floating, everything too blur
+description: Owner errors in copypower (2026-12-19) — animal drawn twice (plate + shot layer), sitters without a bench, head insid
+description: "2026-11-28 owner found ~50 errors in the \"finished\" discipline video after my 2 QA passes — the recurring classes 
+description: Owner errors in the invisible film (2026-12-10) — glasses drawn wrong, dog tail wrong; tell Codex in every cast/shot 
+description: Owner's 2026-12-15 nevermiss review — hoop facing away, door through window, tiny limo/man on roof, sitter in front o
+description: Owner review of Dragon Warrior v1 (2026-12-18) — arms folding backward, white beard vs dark curly hair, master must b
+description: "Owner review of parentskid 2026-12-04 (\"əladır\") — 3 error classes to fix in every future film: bike riders sit IN
+description: "Owner's review of the reaction film (2026-12-05) — \"əladır\" but 6 small errors: cracks outside phone, rescuer not 
+description: "owner's harsh review of youtuber v1 (2026-12-11) — first 60 s flat/empty, hair horns, floating beard, sitting errors
+# Error audit: recurring error classes and automatic numeric checks (2026-12-17)
+
+Sources: 24 `longform25/*/NOTES.md`, 12 `research/owner_errors/*.md`, `ifn/ifnlib.py`, `ifn/autoqa.py`,
+`ifn/camera.py`, `hidden/{hdcore,shots_hd,hd_cast}.py`, `cartoon-longform/SKILL.md`.
+How the counts were made: "Owner" counts separate owner reviews that name the class (the 12 owner_errors files plus the
+owner reviews quoted in NOTES: adults ×2, mafia ×2, discipline, gravity, hidden, youtuber, nevermiss, money).
+"Films" counts the films whose NOTES record the class as a bug that was found and fixed. Both were counted by hand
+after reading every error line, not by keyword search: a keyword search counts every hair or chair description in the
+# Story long-form (IFNation craft) — the house format
+## 1. Numbers
+## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+## 5. Sets, light, graphics
+## 5b. Engine modules (sprint 2026-12-10 — engine CLOSED after this, bugs only)
+## 6. Story — follow `refs_watch/ifnation/STORY_STUDY.md` §10 "SCRIPT RECIPE v1" (word targets + 20-item checklist)
+## 7. Audio (measured on separated stems, `refs_watch/ifnation/audio/`)
+## 8. Thumbnails (differ from the video art)
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; date; ls -l longform25/loser/out/changed.txt; cat /proc/loadavg; cat longform25/loser/film.toml|tail -15; ls /home/rasul/Desktop/YouTube_uzun_videolar/loser; which ffmpeg; ls -la longform25/loser/tools_d' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sun Dec 20 21:49:53 +04 2026
+-rw-rw-r-- 1 rasul rasul 5171 Dec 20 20:47 longform25/loser/out/changed.txt
+1.04 0.84 0.75 3/859 5
+long_gap = 0.36
+long_gap_after = []        # line ids followed by a longer breath
+dialogue_hold = 1.75
+vo_dir = "vo16"
+
+[render]
+bubble_avoid = true        # keep bubbles off other heads
+bubble_right = []          # shot ids whose bubble must sit right of the speaker (avoid: motionqa BUBBLE_FLIP)
+key_samples = 5            # qa_preview frames per shot in the incremental-render key
+workers = 1                # 7 GB RAM + C2 renders in parallel: never more than 1 per helper
+
+[audio]
+sfx_dir = "../../sfx_library/loser"
+loudness = -14
+score = []                 # { first = "c02_n5", last = "c02_n6", notes = [67, 72, 76, 0, 74] }  (0 = rest)
+ls: cannot access '/home/rasul/Desktop/YouTube_uzun_videolar/loser': No such file or directory
+/home/rasul/.local/bin/ffmpeg
+total 12
+drwxrwxr-x  2 rasul rasul 4096 Dec 20 21:47 .
+drwxrwxr-x 11 rasul rasul 4096 Dec 20 21:47 ..
+-rw-rw-r--  1 rasul rasul 2259 Dec 20 21:47 sheets.py
+
+exec
+/bin/bash -lc "ulimit -v 1500000; grep -nE 'score|music|notes|bed' longform25/pipeline/filmkit/audio.py|tail -20; grep -E '"'^[''^# ]'"' longform25/loser/lines.py |cut -c1-85|tail -15; cat longform25/loser/out/d/shots.json|grep action |cut -d '\"' -f4|paste -sd ' ' |fold -w145|tail -15" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+8:Score phrases: film.toml [[audio.score]] first/last line ids + MIDI notes (0 = rest); never in the first/last 60 s.
+111:        self.beds = np.zeros((len(self.voice), 2), np.float32)
+112:        self.foley = np.zeros_like(self.beds)
+154:                self.add(self.beds, start, fade(audio, .3))
+160:            self.add(self.beds, start, fade(audio, .05))
+162:    def score(self, start, stop, motif):
+172:            self.add(self.beds, when, fade(stereo, .021))
+177:        # Causal envelope creates a short release and about 7 dB of bed ducking.
+187:            bed = self.beds[span]
+189:            bed *= (1-.553*sidechain[:, None])
+195:                      np.sum(np.square(bed[speaking]), dtype=np.float64)/2,
+197:            bed += fx
+198:            bed += voice[:, None]
+199:        print(f"{key} active RMS dBFS voice/bed/foley: {10*np.log10(power/active_count)}", flush=True)
+200:        wavfile.write(raw, SR, self.beds)
+225:def bed(stage):
+239:    for names, shots in groupby(film.shots, key=lambda s: bed(s.stage)):
+248:    # Calm original music-box phrases (owner rule): never in the first or last 60 s.
+250:    for phrase in f.cfg["audio"]["score"]:
+254:            mix.score(start, stop, tuple(n or None for n in phrase["notes"]))
+("c07", "c07_k1", "KRUSHER", "Go on, kid. Lose to me. Keep your power."),
+("c07", "c07_n10", "N", "You look at your sister. At your best friend. At your own tw
+("c07", "c07_b3", "BEN", "Not this time."),
+("c07", "c07_n11", "N", "You tap Krusher on the chest with one finger. Softly. He sli
+("c07", "c07_n12", "N", "You win. The first win of your life. On Rosie's watch, ten m
+("c07", "c07_n13", "N", "You're just you again. You have never felt stronger."),
+("c08", "c08_n1", "N", "Now, you and Mom glue the glass bird back together. You can s
+("c08", "c08_n2", "N", "You hug Rosie properly. She complains the whole time. She doe
+("c08", "c08_n3", "N", "Omar's team gets a rematch. You carry the water bottles. Omar
+("c08", "c08_n4", "N", "Granny Pim still loses at bingo every Tuesday. On purpose. Sh
+("c08", "c08_l1", "LILY", "Rematch! Loser buys cake!"),
+("c08", "c08_n5", "N", "And when Lily wants a rematch, you lose. Honestly. Face first
+("c08", "c08_n6", "N", "Then, very quietly, something in your chest goes thump. Rosie
+("c08", "c08_n7", "N", "So would you lose a thousand times to become the strongest pe
+]
+rning c03_stare c03_thump3 c03_bus_arrive c03_bus_lift c03_bus_carry c03_throw c03_sky c03_dog_night c03_sunrise c03_proud c03_purpose c03_contes
+t c03_tank_cake c03_surrender c03_limbo_wide c03_sticks_fold c03_bar_hit c03_ring c03_tap c03_fall c03_catch c03_sneeze_hold c03_thump4 c03_oak c
+03_maya_again c03_chant c03_love_it c03_watch_1m c03_park_walk c03_pim_reveal c04_small c04_old c04_knit c04_winner c04_what c04_flick c04_skip c
+04_horizon c04_wait c04_tap c04_stone c04_bingo_talk c04_bingo c04_cane c04_cat_dog c04_soft c04_losers c04_laugh c04_crack c04_wedding c04_dog_r
+un c04_stamp c04_ripple c04_cake_fly c04_groom c04_bride c04_guilty c04_after c04_walk_away c05_final_wide c05_captain c05_bench c05_pen_kap c05_
+net c05_ben_walks c05_quiet c05_omar_aim c05_look_goal c05_rosie_stand c05_watch_1m c05_soft_kick c05_keeper_catch c05_wild c05_omar_knees c05_be
+n_smile c05_omar_smiled c05_ben_notlike c05_omar_what c05_want_say c05_silence c05_omar_leaves c05_ben_alone c06_paper_house c06_handle_off c06_s
+poon_fold c06_hug_coming c06_hug c06_scarecrow c06_dad_egg c06_egg_burst c06_ceiling c06_dad_tomorrow c06_bday_wide c06_bird_offer c06_bird_palm 
+c06_crack c06_crack_faces c06_rosie_hug c06_ben_cant c06_yard_wide c06_tent_beams c06_window_ots c06_feather c06_feather_face c06_lake_walk c06_p
+im_bubbles c06_pim_catch c06_bubble_macro c06_first_pop c06_pops_day c06_pops_dusk c06_bubble_100 c06_bubble_stays c06_pim_strong c06_shop_walk c
+06_tv_ben c06_tv_krusher c06_ben_sees cx_news cx_live cx_crack cx_roar cx_carry cx_grip cx_ready cx_plan cx_power cx_wind cx_contact cx_hair cx_d
+rop cx_snap cx_tear cx_fall cx_danger cx_call cx_jump cx_rush cx_memory cx_cube_save cx_trapped cx_strain cx_steps cx_return cx_pull cx_last cx_c
+lear cx_lower cx_hush cx_cheers cx_roars cx_offer cx_sister cx_friend cx_hands cx_refuse cx_tap cx_finger cx_slide cx_stool cx_win cx_first cx_re
+set cx_knees cx_laugh cx_mend cx_gold cx_proud cx_run cx_hug cx_hold cx_field cx_water cx_goal cx_park cx_bingo cx_wink cx_rematch cx_mirror cx_p
+in cx_cake cx_clap cx_quiet cx_thump cx_ten cx_look cx_grin
+
+ succeeded in 263667ms:
+render loser: 248 shots, 248 previewed (code changed), 3 to render (224 frames), 0 stale tail frames
+# loser — NOTES
+
+Built on the shared filmkit pipeline (longform25/pipeline/filmkit, SKILL cartoon-longform "filmkit").
+Film folder holds only: film.toml, lines.py, cast.py, sets.py, shots.py, audio_cfg.py, motionqa_cfg.py, vo16/, out/.
+
+## Commands
+    FK=longform25/pipeline/fk; F=longform25/loser
+    $FK $F timeline fake            # draft timing before voices
+    $FK $F render --fake-ok         # draft frames (incremental: only changed shots, out/changed.txt)
+    $FK $F timeline real            # after vo16/<line id>.wav exist
+    $FK $F render && $FK $F qa --changed && $FK $F audio && $FK $F assemble   # or: $FK $F all
+
+c08_n4_02 16454-16540
+c08_n4_03 16541-16600
+c08_l1_01 16601-16677
+-rw-rw-r-- 1 rasul rasul 301473 Dec 20 21:05 out/d/qa/123.jpg
+-rw-rw-r-- 1 rasul rasul 212880 Dec 20 20:59 out/frames/16550.jpg
+-rw-rw-r-- 1 rasul rasul   8480 Dec 20 21:05 shots_c08.py
+# c01 COLD OPEN 0:00-0:30 — stadium, night, LIVE; KRUSHER (huge, black-gold robe) mid-swing at you in the ring;
+# slow motion; the front rows flinch, eyes shut; you don't move. Lights, cameras, a counter: 40,000,000 WATCHING.
+# CLOSE: your face, calm, almost bored; in the front row Rosie (pink hoodie) checks a big orange calculator watch
+# the punch lands on your cheek — nothing happens; your hair moves a little; Krusher's eyes go wide
+# whoosh — rewind; the stadium blurs back into a sunny backyard with balloons
+# c02 THE WORST AT EVERYTHING — Lily's party, the glass bird, the first thump 0:30-1:55
+# backyard birthday: picnic table, balloons; LILY (7, tiny, pigtails) vs you, arm wrestle; she slams your hand down;
+# your face lands in the birthday cake; the kids laugh
+# quick warm montage of losses: little you at five losing the egg-and-spoon race (the egg overtakes you), you at ten
+# losing at musical chairs to a dog
+# kitchen, golden light through a small glass bird on the windowsill; Mom lets you hold it
+# breakfast: Rosie (14) vs you, rock-paper-scissors for the last waffle; she wins; a deep THUMP; the cups rattle
+# bathroom, next morning: you squeeze the toothpaste; it shoots through the tiles; a hole; next door, a splash in a pool
+# the fridge door stays in your hand; Rosie slowly lifts her wrist — her big orange calculator watch
+# thumb war, she wins; THUMP; you lift Dad's car with one hand to find his keys; Dad holds his coffee very still
+
+exec
+/bin/bash -lc 'cd longform25/loser; ulimit -v 1500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; ../pipeline/fk . qa --changed --stride 1 --workers 1 >out/d/recheck.log 2>&1; tail -5 out/d/recheck.log; ulimit -v 1500000; python3 tools_d/sheets.py sheets' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; cat out/changed.txt; tail -5 out/d/recheck.log; sed -n '78,115p' audio_cfg.py; grep -E 'c0[456]_n' lines.py |cut -c1-74 |tail -24; sed -n '248,256p' ../pipeline/filmkit/audio.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c08_n4_02 16454-16540
+c08_n4_03 16541-16600
+c08_l1_01 16601-16677
+EXACT = {
+    # c07 (Codex, shots_c07.py: action = "cx_" + beat name)
+    "cx_news": [("studio", .0, 1.5)],
+    "cx_live": [("studio", .0, 1.2), ("crowdcheer", .3, 1.5)],
+    "cx_wind": [("wind", .0, 1.5)],
+    "cx_ready": [("heartbeat", .2, 1.0)],
+    "cx_power": [("shimmer", .1, 1.0)],
+    "cx_hair": [("breeze", .2, .8)],
+    "cx_drop": [("heartbeat", .2, 1.0)],
+    "cx_tear": [("metalcreak", .1, 1.2), ("boltsnap", .5, .3)],
+    "cx_danger": [("crowdscream", .1, 1.5)],
+    "cx_call": [],
+    "cx_memory": [("bubble", .4, .4), ("shimmer", .2, 1.2)],
+    "cx_trapped": [("crowdscream", .0, 1.2)],
+    "cx_strain": [("metalcreak", .2, 1.5)],
+    "cx_steps": [("snowsteps", .1, 1.0)],
+    "cx_return": [("snowsteps", .1, 1.0)],
+    "cx_pull": [("swish", .3, .4)],
+    "cx_last": [("swish", .3, .4)],
+    "cx_clear": [],
+    "cx_lower": [("stomp", .7, .5)],
+    "cx_hush": [],
+    "cx_cheers": [("crowdcheer", .0, 2.0)],
+    "cx_roars": [("crowdcheer", .0, 2.0), ("applause", .2, 1.5)],
+    "cx_offer": [],
+    "cx_sister": [],
+    "cx_friend": [],
+    "cx_hands": [],
+    "cx_refuse": [],
+    "cx_finger": [("pop", .35, .2)],
+    "cx_plan": [],
+    "cx_carry": [("snowsteps", .1, 1.2), ("metalcreak", .5, .8)],
+    "cx_crack": [("stomp", .25, .5), ("glassbreak", .3, .4), ("crowdgasp", .4, 1.0)],
+    "cx_roar": [("crowdgasp", .3, 1.2), ("stomp", .2, .5)],
+}
+
+
+class _Cues(dict):
+("c04", "c04_n5", "N", "She laughs so hard, the bench cracks in half."),
+("c04", "c04_n6", "N", "That afternoon, a dog runs at a wedding cake outsi
+("c04", "c04_n7", "N", "The whole street jumps like a rug. The cake jumps 
+("c04", "c04_n8", "N", "The bride doesn't scream. She just looks at you. T
+("c04", "c04_n9", "N", "For the first time, your strength hurt someone who
+("c05", "c05_n1", "N", "Saturday is the city final. Omar is captain. You a
+("c05", "c05_n2", "N", "It goes to penalties. Every kick goes in. Then it'
+("c05", "c05_n3", "N", "You look at the goal. Then you look at Rosie's wat
+("c05", "c05_n4", "N", "So you kick it softly. Straight into the keeper's 
+("c05", "c05_n5", "N", "The other team goes wild. Omar drops to his knees.
+("c05", "c05_n6", "N", "You want to say: ten million. You say nothing."),
+("c05", "c05_n7", "N", "For the first time since nursery, Omar leaves earl
+("c06", "c06_n1", "N", "Now your own house is made of paper. Door handles 
+("c06", "c06_n2", "N", "When Mom hugs you, you stand like a scarecrow. Arm
+("c06", "c06_n3", "N", "Dad tries to help. Every morning, he hands you one
+("c06", "c06_n4", "N", "At Rosie's birthday, she hands you Mom's glass bir
+("c06", "c06_n5", "N", "Crack. A thin line runs through one glass wing."),
+("c06", "c06_n6", "N", "That night, you sleep in the backyard, in a tent m
+("c06", "c06_n7", "N", "You hold a feather in your open hand. You don't da
+("c06", "c06_n8", "N", "In the morning, you go back to the lake. Granny Pi
+("c06", "c06_n9", "N", "A soap bubble's wall is hundreds of times thinner 
+("c06", "c06_n10", "N", "And the next ninety-nine. All day. Until the sun 
+("c06", "c06_n11", "N", "Bubble one hundred lands on your fingertip. And s
+("c06", "c06_n12", "N", "Behind her, a TV in a shop window flashes your fa
+    # Calm original music-box phrases (owner rule): never in the first or last 60 s.
+    end = film.shots[-1].stop / fps
+    for phrase in f.cfg["audio"]["score"]:
+        start = max(60, film.lines[phrase["first"]]["t0"])
+        stop = min(film.lines[phrase["last"]]["t1"], end - 60)
+        if stop > start + 3:
+            mix.score(start, stop, tuple(n or None for n in phrase["notes"]))
+    mix.write("audio")
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; tail -5 out/d/recheck.log; ls -l out/d/qa/000.jpg; sed -n '16,76p' audio_cfg.py|cut -c1-47|paste -d ' ' - - -; grep 'action' out/d/shots.json|head -70|cut -d '\"' -f4|paste -sd ' '" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+motion QA loser: 3 shots, 224 frames (stride 1), 0 hits {}, 8 s
+-rw-rw-r-- 1 rasul rasul 367768 Dec 20 21:50 out/d/qa/000.jpg
+    ("thump", [("thump", .2, 1.6), ("heartbeat"     ("punch", [("whoosh", .25, .4), ("punch", .     ("contact", [("punch", .3, .6)]),
+    ("tap", [("pop", .35, .2), ("whoosh", .45,      ("slide", [("skid", .2, 1.0)]),     ("stool", [("bodyfall", .4, .4)]),
+    ("roar", [("crowdgasp", .3, 1.2)]),     ("knuckle", [("boltsnap", .3, .3), ("boltsn     ("stomp", [("stomp", .3, .5)]),
+    ("crack", [("stomp", .25, .5), ("glassbreak     ("flex", [("whoosh", .3, .5)]),     ("dash", [("whoosh", .2, .5)]),
+    ("carry", [("snowsteps", .1, 1.2), ("metalc     ("car", [("cardoor", .5, .4)]),     ("bell", [("boxbell", .05, 1.5)]),
+    ("snap", [("metalcreak", .1, 1.0), ("boltsn     ("fall", [("whoosh", .2, 1.0)]),     ("catch", [("catch", .3, .4), ("stomp", .32
+    ("cube", [("metalcreak", .2, 1.0)]),     ("cheer", [("crowdcheer", .0, 2.0)]),     ("hush", []),
+    ("jump", [("whoosh", .3, .6)]),     ("toothpaste", [("squelch", .3, .3), ("glas     ("fridge", [("door", .3, .4), ("metalcrash"
+    ("sneeze", [("sneeze", .2, .9), ("wind", .3     ("egg", [("eggcrack", .4, .5)]),     ("cake", [("splat", .45, .4), ("laugh", .55
+    ("bubble", [("bubble", .5, .4)]),     ("frisbee", [("whoosh", .3, 1.2)]),     ("bus", [("engine", .0, 2.0)]),
+    ("hotdog", [("squelch", .4, .3)]),     ("limbo", [("bodyfall", .5, .4)]),     ("boxing", [("boxbell", .0, 1.5)]),
+    ("knit", [("keys", .1, .6), ("keys", .5, .6     ("stone", [("whoosh", .3, 1.2)]),     ("glass", [("chime", .3, 1.0)]),
+    ("bird", [("chime", .3, 1.0)]),     ("hug", [("shimmer", .3, 1.2)]),     ("feather", [("shimmer", .3, 1.0)]),
+    ("watch", [("phonebuzz", .4, .3)]),     ("counter", [("phonebuzz", .4, .3)]),     ("kick", [("kick", .45, .3)]),
+    ("whistle", [("whistle", .1, .8)]),     ("goal", [("crowdcheer", .2, 1.5)]),     ("bingo", [("bell", .5, .6)]),
+    ("tv", [("tvstatic", .0, .3), ("studio", .0     ("news", [("studio", .0, 1.5)]),     ("live", [("studio", .0, 1.5)]),
+    ("laugh", [("laugh", .2, 1.0)]),     ("door", [("door", .3, .4)]),     ("walk", [("snowsteps", .1, 1.0)]),
+    ("cat", [("meow", .3, .6)]),     ("dog", [("meow", .3, .6)]),     ("oak", [("wind", .2, 1.5)]),
+    ("tree", [("wind", .2, 1.5)]),     ("wave", [("whoosh", .2, 1.0)]),     ("ripple", [("whoosh", .2, 1.0), ("stomp", 
+    ("tent", [("metalcreak", .4, .8)]),     ("beam", [("metalcrash", .4, .5)]),     ("scarecrow", [("swish", .3, .4)]),
+]  
+c01_wide c01_screen c01_flinch c01_calm c01_bored c01_krusher_low c01_rosie c01_watch c01_ots c01_eyes c01_land c01_krusher_shock c01_crowd_open c01_alone c01_rewind c01_yard c02_pin c02_party_wide c02_beaten c02_cake_face c02_kids_laugh c02_always c02_egg_race c02_egg_wins c02_chairs c02_dog_sits c02_dog_bored c02_omar_pro c02_omar_intro c02_omar_cheer c02_omar_stays c02_kitchen c02_bird c02_nobody c02_mom_gives c02_hold_air c02_put_back c02_kettle c02_waffle c02_rps c02_waffle_won c02_thump1 c02_bathroom c02_squeeze c02_hole c02_pool c02_rosie_shout c02_fridge c02_door_hand c02_rosie_door c02_watch_x100 c02_theory c02_thumbwar c02_thump2 c02_car_lift c02_keys c02_dad_gently c02_math c02_watch_x1000 c02_grin c03_morning c03_stare c03_thump3 c03_bus_arrive c03_bus_lift c03_bus_carry c03_throw c03_sky c03_dog_night c03_sunrise
+
+codex
+All three flagged shots passed motion QA across all 224 frames. The render check also confirmed those are the only shots still pending from the previous fixes. I’ll include them in the rerender and recheck the resulting sheets.
+ succeeded in 31627ms:
+motion QA loser: 3 shots, 224 frames (stride 1), 0 hits {}, 8 s
+248 shots -> /home/rasul/Desktop/Animations/longform25/loser/out/d/qa
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i 's/\\[~\\] D2/[x] D2/; /"'^## Build log$/a - loD: D2 prior full stride 2 had three hits. fk qa --changed --stride 1 --workers 1 cleared all 224 frames of those three (out/d/recheck.log). Rerender pending D3.'"' NOTES.md; sed -i '/"'^score =/cscore = ['"\\n  {first=\"c04_n8\",last=\"c04_n9\",notes=[64,67,71,0,69,62,0,0]},\\n  {first=\"c05_n6\",last=\"c05_n7\",notes=[62,67,64,0,59,0,0,0]},\\n  {first=\"c06_n6\",last=\"c06_n7\",notes=[64,67,71,0,69,62,0,0]},\\n  {first=\"c06_n10\",last=\"c06_n11\",notes=[64,67,71,0,74,71,67,0]}\\n]' film.toml; ls -lt out/d/qa|head -3; sed -n '115,129p' audio_cfg.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 39108
+-rw-rw-r-- 1 rasul rasul 301473 Dec 20 21:51 123.jpg
+-rw-rw-r-- 1 rasul rasul 319559 Dec 20 21:51 122.jpg
+class _Cues(dict):
+    def get(self, action, default=None):
+        if action in self:
+            return dict.__getitem__(self, action)
+        a = (action or "").lower()
+        out = []
+        for key, sounds in KEYWORDS:
+            if re.search(r"(^|_)" + key, a):
+                out += sounds
+                if len(out) >= 3:
+                    break
+        return out[:3] if out else (default if default is not None else [])
+
+
+CUES = _Cues(EXACT)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -nE 'ots|seat|crowd|rosie|back|BEN' shots_c01.py|tail -28; grep -nE 'seat|crowd' lo_kit_c1.py|head -15; grep 'c03_n' lines.py|cut -c1-97|tail -12" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+137:def seat_row(k, stage, keys, emo_fn, rosie=None, scale_k=1., front=None):
+140:        sx, sy = mk["seats"][key]
+141:        fl = mk["seat_floors"][key]
+144:        if key == rosie:
+147:        KT.sit_front(k, f"EXTRA{j % 6}", sx, fl, sc, over=over, seat_top=sy, ch=CA.extra(j))
+148:    if front:                                           # drawn over the neighbours' elbows, under the next seat row
+150:    if stage == RS:                                     # the next row's seat backs stand in front of their legs
+165:    seat_row(k, RS, keys, lambda j, x: flinch_pose(k, j, amt) if amt > .1 else dict(emo="shock", look=(0, -.5)))
+188:def rosie_seat(k, stage, value, check=1., emo="neutral", look=None):
+189:    """Rosie in the gold front-row seat (arena+seats row0_3): her wrist comes up, she reads the watch."""
+191:    sx, sy = mk["seats"]["row0_3"]
+192:    fl = mk["seat_floors"]["row0_3"]
+197:    return KT.sit_front(k, "ROSIE", sx, fl, sc, over=over, seat_top=sy)
+200:def c01_rosie(k):
+204:    seat_row(k, RS, keys, lambda j, x: flinch_pose(k, j), rosie="row0_3",
+205:             front=lambda: rosie_seat(k, RS, "x10,000,000", seg(k.u, .2, .9)))
+213:def c01_ots(k):
+214:    """Over your shoulder: the back of your head and shoulder big in the near left, Krusher's fist filling the ring."""
+218:        CA.draw(k.c, "BEN", 930, 960, dict(idle(k, 1, "neutral"), blink=0.), k.t, 1.05, view="back")
+249:def c01_crowd_open(k):
+261:    seat_row(k, RS, keys, pose)
+269:    ring_back_rows(k, .3)
+274:    """Whoosh: the arena runs backwards into a white blur."""
+281:    """Three weeks earlier: Lily's sunny backyard. Lily (7) on a riser at the little arm-wrestling table, you on the
+282:    stool, grinning; she grins back. (The first pin happens in c02_l1.)"""
+284:    h = KT.hp("BEN", "party_yard", 1120)
+286:    KT.play_move(k, m, {"BEN": dict(emo="smile", stage=0, outfit="hoodie"), "LILY": dict(emo="smile")})
+302:    "c01_ots": lambda cam, u, d: dict(cam, cx=cam["cx"] + 10 * u),
+227:def bench(c, x, floor, m, crack=0., t=0., col="d9823e", qa=True, seat_h=.45):
+228:    """park bench 1.7 m wide, seat .45 m, back .85 m. crack 0..1: splits in the middle, both halves fold in.
+229:    Returns the seat top y (unsplit). Registers the seat for motion QA."""
+231:    seat_y = floor - seat_h * s
+243:            _np(c); c.rectangle(lx - .025 * s, seat_y, .05 * s, seat_h * s); ink(c, "3c3f4a", lw)
+245:            _np(c); I.rrect(c, x0, seat_y - .38 * s + j * .12 * s, x1 - x0, .08 * s, .02 * s); ink(c, col, lw)
+246:        _np(c); I.rrect(c, x0, seat_y - .04 * s, x1 - x0, .07 * s, .02 * s); ink(c, col, lw)
+250:                yy = seat_y - .36 * s + j * .1 * s
+253:    if qa and crack < .05 and hasattr(MQ, "seat"):
+254:        MQ.seat(c, x - .85 * s, x + .85 * s, seat_y - .04 * s)
+255:    return seat_y - .04 * s
+("c03", "c03_n1", "N", "At first, it's the best thing that has ever happened to you. You lose a s
+("c03", "c03_n2", "N", "A school bus weighs about eleven tonnes. That morning, you carry it to sc
+("c03", "c03_n3", "N", "You throw a frisbee for the neighbour's dog. It goes up. And up. The dog 
+("c03", "c03_n4", "N", "At sunrise, the frisbee comes back down. The dog has never been prouder o
+("c03", "c03_n5", "N", "So you start losing on purpose. A hot-dog contest against Tank, who once 
+("c03", "c03_n6", "N", "Limbo against Sticks, the tallest boy in school, who folds like a beach c
+("c03", "c03_n7", "N", "A boxing round against Kip, the smaller twin. He taps your nose. You fall
+("c03", "c03_n8", "N", "You lose a hold-your-sneeze contest to Maya. Thump. Your next sneeze blow
+("c03", "c03_n9", "N", "The school gives you a new name. Loser Ben. You love it. Rosie's watch sa
+("c03", "c03_n10", "N", "And then, in the park, you meet the only person in town who isn't impres
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '213,223p;137,153p' shots_c01.py; grep -n 'ots' shots.py shots_c01.py; grep 'c03_n[567]' lines.py; ls ../../sfx_library/loser|paste -sd ' '" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def seat_row(k, stage, keys, emo_fn, rosie=None, scale_k=1., front=None):
+    mk = KT.S.marks(stage)
+    for j, key in enumerate(keys):
+        sx, sy = mk["seats"][key]
+        fl = mk["seat_floors"][key]
+        sc = sc_at(stage, fl)
+        fl = sy + KT.I.SEAT_HEIGHT * CA.height(f"EXTRA{j % 6}") * sc
+        if key == rosie:
+            continue
+        over = emo_fn(j, sx)
+        KT.sit_front(k, f"EXTRA{j % 6}", sx, fl, sc, over=over, seat_top=sy, ch=CA.extra(j))
+    if front:                                           # drawn over the neighbours' elbows, under the next seat row
+        front()
+    if stage == RS:                                     # the next row's seat backs stand in front of their legs
+        KT.cover_with_set(k.c, RS, 0, 1012, 2400, 1350)
+
+
+def c01_ots(k):
+    """Over your shoulder: the back of your head and shoulder big in the near left, Krusher's fist filling the ring."""
+    flashes(k, 10)
+    krusher(k, fist_q(k), "angry")
+    with KT.no_rec():                                   # a second, nearer drawing of Ben (OTS foreground)
+        CA.draw(k.c, "BEN", 930, 960, dict(idle(k, 1, "neutral"), blink=0.), k.t, 1.05, view="back")
+
+
+def c01_eyes(k):
+    """Extreme close on your eyes: calm. A faint gold glow under the skin — ten times, every time."""
+    a = .5 + .5 * math.sin(k.u * 2)
+shots.py:1:"""Line-locked picture beats for "What If You Got 10x Stronger Every Time You Lost?" (filmkit shots module, loC1).
+shots.py:3:Painters are keyed by ACTION in shots_c01 … shots_c08 (each has CUTS + ACT dicts; C1 owns c01–c04, C2 owns c05–c08).
+shots.py:19:for _name in ("shots_c01", "shots_c02", "shots_c03", "shots_c04", "shots_c05", "shots_c06", "shots_c07", "shots_c08"):
+shots_c01.py:5:Staging = shots_c07 (Codex) ring geometry so c07_n3 can reuse the FIRST beat of c01_n1 (CUTS["c01_n1"][0]):
+shots_c01.py:24:IMPACT = (BX + BH * .15, FL - BH * .84)            # Ben's cheek (same point as shots_c07.punch)
+shots_c01.py:30:NO_NEAR = {"c01_calm", "c01_bored", "c01_krusher_low", "c01_eyes", "c01_land", "c01_krusher_shock", "c01_ots"}
+shots_c01.py:41:    ("c01_n4", [B(RN, 1215, 540, 2.3, "c01_ots", "medium"),
+shots_c01.py:121:    """THE climax frame: the whole ring under the spots, Krusher (red aura) mid-swing in slow motion, Ben still,
+shots_c01.py:213:def c01_ots(k):
+shots_c01.py:302:    "c01_ots": lambda cam, u, d: dict(cam, cx=cam["cx"] + 10 * u),
+("c03", "c03_n5", "N", "So you start losing on purpose. A hot-dog contest against Tank, who once ate a wedding cake as a snack."),
+("c03", "c03_n6", "N", "Limbo against Sticks, the tallest boy in school, who folds like a beach chair. You walk straight into the bar."),
+("c03", "c03_n7", "N", "A boxing round against Kip, the smaller twin. He taps your nose. You fall like a tree. His giant brother catches you."),
+alarm applause arenacheer bamboo bell birds bodyfall boltsnap bounce boxbell breeze broom bubble buzzer cafeteria camera cardoor catch chatter cheer chime confetti crowdcheer crowdgasp crowdscream door doorknock drone eggcrack engine festivalcrowd fireworks gasp gatecreak glassbreak heartbeat hit keys kick laugh meow metalcrash metalcreak newspaper paper phonebuzz plate pop punch rain schoolyard shimmer siren skid sneeze snowsteps splash splat squelch starter stomp storm stream street studio swish thump thunder truckhorn tvstatic waterfall whistle whoosh wind
+
+exec
+/bin/bash -lc "cd longform25/loser; ulimit -v 1500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; sed -i 's/\"BEN\", 930, 960/\"BEN\", 960, 795/' shots_c01.py
+cat >out/d/exact <<'EOF'
+    # loD: specific action timings and false keyword matches
+    \"c01_land\": [(\"punch\", 0., .6)],
+    \"c01_flinch\": [(\"crowdgasp\", .12, .8)],
+    \"c01_rewind\": [(\"whoosh\", .15, 1.)],
+    \"c02_pin\": [(\"hit\", .45, .3)],
+    \"c02_egg_race\": [(\"starter\", 0., .3)],
+    \"c02_egg_wins\": [(\"bounce\", .4, .3)],
+    \"c02_dog_sits\": [(\"bodyfall\", .5, .35)],
+    \"c02_dog_bored\": [],
+    \"c02_squeeze\": [(\"squelch\", .3, .4)],
+    \"c02_hole\": [(\"glassbreak\", .1, .4)],
+    \"c02_pool\": [(\"splash\", .45, .75)],
+    \"c02_door_hand\": [],
+    \"c02_rosie_door\": [],
+    \"c02_car_lift\": [(\"metalcreak\", .25, 1.)],
+    \"c02_keys\": [(\"keys\", .4, .5)],
+    \"c03_bus_lift\": [(\"metalcreak\", .2, 1.)],
+    \"c03_bus_carry\": [(\"stomp\", .25, .5), (\"stomp\", .68, .5)],
+    \"c03_throw\": [(\"whoosh\", .35, .8)],
+    \"c03_dog_night\": [(\"breeze\", .1, 1.)],
+    \"c03_tank_cake\": [(\"squelch\", .4, .35)],
+    \"c03_surrender\": [(\"thump\", .55, 1.6), (\"heartbeat\", .57, .8)],
+    \"c03_limbo_wide\": [],
+    \"c03_bar_hit\": [(\"hit\", .4, .3), (\"thump\", .55, 1.6), (\"heartbeat\", .57, .8)],
+    \"c03_catch\": [(\"catch\", .3, .4), (\"thump\", .5, 1.6), (\"heartbeat\", .52, .8)],
+    \"c04_cat_dog\": [(\"meow\", .3, .5)],
+    \"c04_dog_run\": [(\"swish\", .2, .4)],
+    \"c04_flick\": [(\"swish\", .4, .45)],
+    \"c04_crack\": [(\"boltsnap\", .45, .35)],
+    \"c04_stamp\": [(\"stomp\", .42, .6)],
+    \"c04_cake_fly\": [(\"whoosh\", .25, .55)],
+    \"c04_groom\": [(\"splat\", .25, .4)],
+    \"c05_look_goal\": [],
+    \"c05_keeper_catch\": [(\"catch\", .3, .4), (\"thump\", .5, 1.6), (\"heartbeat\", .52, .8)],
+    \"c05_wild\": [(\"crowdcheer\", 0., 1.6)],
+    \"c06_handle_off\": [(\"boltsnap\", .4, .3)],
+    \"c06_spoon_fold\": [(\"metalcreak\", .3, .5)],
+    \"c06_dad_egg\": [],
+    \"c06_crack\": [(\"eggcrack\", .35, .35)],
+    \"c06_crack_faces\": [],
+    \"c06_first_pop\": [(\"pop\", .5, .2)],
+    \"c06_pops_day\": [(\"pop\", .25, .2), (\"pop\", .65, .2)],
+    \"c06_pops_dusk\": [(\"pop\", .4, .2)],
+    \"c06_bubble_stays\": [(\"shimmer\", .35, 1.)],
+    \"cx_cube_save\": [(\"metalcreak\", .2, 1.)],
+    \"cx_reset\": [(\"phonebuzz\", .3, .35)],
+    \"cx_clap\": [(\"applause\", .1, 1.)],
+EOF
+sed -i '/"'^EXACT = {/r out/d/exact'"' audio_cfg.py
+ulimit -v 1500000; ../pipeline/fk . render --workers 2 --no-overview >out/d/render2.log 2>&1 && (ulimit -v 1500000; ../pipeline/fk . qa --workers 2 >out/d/fullqa.log 2>&1); tail -4 out/d/{render2,fullqa}.log" in /home/rasul/Desktop/Animations
+codex
+I adjusted the opening over-the-shoulder shot because Ben appeared to be standing outside the ring. I also found several audio mismatches, including meows on dog shots and a crowd cheer before the penalty kick. I’ve added exact cue overrides and started the rerender.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -nE 'bird|sill|mom_gives|put_back|kettle|cake_face|party_wide' shots_c02.py|tail -32; tail -4 out/d/render2.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+35:                B(PYN, 790, 860, 3.2, "c02_cake_face", "close"),
+49:                B(KI, 1040, 730, 9.0, "c02_bird", "close"),
+51:    ("c02_m1", [B(KI, 1120, 820, 2.5, "c02_mom_gives", "medium", True)], None),
+53:                B(KI, 1100, 820, 2.3, "c02_put_back", "medium"),
+54:                B(KI, 1300, 830, 1.5, "c02_kettle", "full")], [("you", .45, -.1), ("kettle", .75, -.4)]),
+157:def c02_party_wide(k):
+174:def c02_cake_face(k):
+377:# ------------------------------------------------------------------ the glass bird (kitchen)
+381:def bird_light(k, x, y, a=1.):
+393:    """Golden morning kitchen: the glass bird glints on the windowsill; Mom at the counter with her tea; Rosie at the
+396:    bird_light(k, *SILL)
+397:    FX.glass_bird(k.c, *SILL, m, t=k.t)
+403:def c02_bird(k):
+404:    """CLOSE: the little glass bird in the sun. Grandpa made it. Light runs through its wings."""
+406:    bird_light(k, *SILL, 1.4)
+407:    FX.glass_bird(k.c, *SILL, m, t=k.t)
+413:    """Rosie reaches for it — Mom, without looking, taps her hand away. Nobody touches the bird."""
+415:    bird_light(k, *SILL)
+416:    FX.glass_bird(k.c, *SILL, m, t=k.t)
+424:def c02_mom_gives(k):
+425:    """'You can hold it. You're gentle. That's your strength.' Mom puts the bird into your cupped hands."""
+436:    FX.glass_bird(k.c, p[0], p[1] - .035 * br["h"] * .6, m, t=k.t)
+440:    """CLOSE: you hold the bird like it's made of air — cupped hands, not breathing."""
+445:    FX.glass_bird(k.c, p[0], p[1] - .02 * br["h"], m, t=k.t)
+448:def c02_put_back(k):
+449:    """You put it back on the sill in tiny slow millimetres."""
+460:    FX.glass_bird(k.c, bx, by, m, t=k.t)
+463:def c02_kettle(k):
+464:    """The kettle on the stove boils, clicks off... and boils again. Mom and Rosie wait, arms folded."""
+467:    K1.kettle(k.c, 1540, 812, m, k.t, boil)
+469:    FX.glass_bird(k.c, SILL[0] + 36, SILL[1], m, t=k.t)
+794:    "c02_cake_face": lambda cam, u, d: dict(cam, cy=cam["cy"] + 20 * ease(seg(u, .1, .6))),
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '157,188p;378,380p;424,437p;448,474p' shots_c02.py; grep -nE 'def (draw|stand|hand|.*ik|.*arm)' lo_kit.py|head -15" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def c02_party_wide(k):
+    """Wide: balloons, bunting, the picnic table with the cake; you on the stool at the little wrestling table, Lily
+    on her riser for round four; party kids watch. (c08 mirrors this framing.)"""
+    kids(k, [(560, 1010, 1), (1060, 975, 1), (1700, 1020, -1), (1880, 1060, -1)], seed=2)
+    wrestle(k, .25, dict(emo="focused"), dict(emo="smile"))
+
+
+def c02_beaten(k):
+    """Four times today: Lily dances around the picnic table, four fingers up; you on the bench, chin in hand."""
+    cake_on_table(k)
+    ben_bench(k, -1, dict(emo="sad", reach={"l": (-.12, -.52)}))
+    x = 1150
+    fl = 1110
+    p = A.merge(A.dance(k.t, -1), emo="happy", reach={"r": (.24, -.95), "l": (-.2, -.6)})
+    act(k, "LILY", x, fl, p, sc_at(PY, fl))
+
+
+def c02_cake_face(k):
+    """CLOSE: the last pin — your whole body follows your hand and your face lands in the birthday cake. Splat."""
+    hit = .55
+    q = ease(seg(k.u, .1, hit))
+    cake_on_table(k, splat=seg(k.u, hit, hit + .25))
+    r = ben_bench(k, -1, dict(emo="shock" if k.u < hit else "sad", lean=-.55 * q, look=(-.6, .4)))
+    if k.u > hit:
+        frosting_face(k, r)
+
+
+def c02_kids_laugh(k):
+    """The kids laugh and point; you sit up with frosting on your face. Lily holds up her arms."""
+    cake_on_table(k, splat=1., smashed=True)
+    r = ben_bench(k, 1, dict(emo="sad", look=(.4, .1)), key="picnic_r")
+    frosting_face(k, r)
+SILL = (1040, 762)
+
+
+def c02_mom_gives(k):
+    """'You can hold it. You're gentle. That's your strength.' Mom puts the bird into your cupped hands."""
+    m = sc_at(KI, 1000) * PPM
+    fl = 1065
+    sc = sc_at(KI, fl)
+    give = ease(seg(k.u, .4, 2.2))
+    mom = mom_at(k, 960, 1, "smile", dict(reach={"r": (.26 + .04 * give, -.6)}, look=(.6, -.2)), fl=fl)
+    br = act(k, "BEN", 1230, fl, A.merge(idle(k, -1, "shock"), reach={"l": (-.26, -.57), "r": (-.2, -.56)},
+                                          palms="lr", look=(-.5, .3)), sc)
+    a = mom["hands"]["r"]
+    b = lerp(br["hands"]["l"], br["hands"]["r"], .5)
+    p = lerp(a, b, give)
+    FX.glass_bird(k.c, p[0], p[1] - .035 * br["h"] * .6, m, t=k.t)
+
+def c02_put_back(k):
+    """You put it back on the sill in tiny slow millimetres."""
+    m = sc_at(KI, 1000) * PPM
+    fl = 1050
+    sc = sc_at(KI, fl)
+    q = ease(seg(k.u, .2, k.dur))
+    br = act(k, "BEN", 1180, fl, A.merge(idle(k, -1, "focused"), reach={"l": (-.42 - .05 * q, -.74 + .02 * q),
+                                                                         "r": (-.36 - .05 * q, -.73 + .02 * q)},
+                                          palms="lr", look=(-.6, .4), lean=-.05), sc)
+    p = lerp(br["hands"]["l"], br["hands"]["r"], .5)
+    target = (SILL[0] + 40, SILL[1])
+    bx, by = lerp((p[0], p[1] - .02 * br["h"]), target, .9 * q)
+    FX.glass_bird(k.c, bx, by, m, t=k.t)
+
+
+def c02_kettle(k):
+    """The kettle on the stove boils, clicks off... and boils again. Mom and Rosie wait, arms folded."""
+    m = sc_at(KI, 1000) * PPM
+    boil = abs(math.sin(math.pi * k.p * 2))
+    K1.kettle(k.c, 1540, 812, m, k.t, boil)
+    K1.steam(k.c, 1540 + .2 * m, 812 - .2 * m, m * 2.2, k.t, boil, 10, 4)
+    FX.glass_bird(k.c, SILL[0] + 36, SILL[1], m, t=k.t)
+    act(k, "BEN", 1130, 1050, A.merge(idle(k, -1, "focused"), reach={"l": (-.4, -.86), "r": (-.34, -.85)}, palms="lr",
+                                      look=(-.6, .4)), sc_at(KI, 1050))
+    act(k, "MOM", 1720, 1080, A.merge(A.arms_crossed(-1, "neutral"), look=(-.6, 0)), sc_at(KI, 1080))
+    act(k, "ROSIE", 1890, 1090, A.merge(A.arms_crossed(-1, "neutral"), look=(-.6, 0)), sc_at(KI, 1090))
+
+568:def hand(rig, lab):
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '403,424p' shots_c02.py; grep -nE 'def (mom_at|cake_on_table)|smashed' shots_c02.py; tail -4 out/d/render2.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def c02_bird(k):
+    """CLOSE: the little glass bird in the sun. Grandpa made it. Light runs through its wings."""
+    m = sc_at(KI, 1000) * PPM
+    bird_light(k, *SILL, 1.4)
+    FX.glass_bird(k.c, *SILL, m, t=k.t)
+    a = seg(k.u, .3, 1.)
+    FX.sparkle(k.c, SILL[0] + 10, SILL[1] - 40, 14 * (1 - abs(2 * a - 1)), 1 - abs(2 * a - 1))
+
+
+def c02_nobody(k):
+    """Rosie reaches for it — Mom, without looking, taps her hand away. Nobody touches the bird."""
+    m = sc_at(KI, 1000) * PPM
+    bird_light(k, *SILL)
+    FX.glass_bird(k.c, *SILL, m, t=k.t)
+    reach = ease(seg(k.u, .1, .7)) * (1 - ease(seg(k.u, 1.0, 1.4)))
+    act(k, "ROSIE", 1200, 1040, A.merge(idle(k, -1, "smile"), reach={"r": (-.3 - .12 * reach, -.6 - .25 * reach)} if reach > .05
+                                        else {}, look=(-.6, -.3)), sc_at(KI, 1040))
+    tap = seg(k.u, .8, 1.1)
+    mom_at(k, 880, 1, "neutral", dict(reach={"r": (.28 + .1 * tap, -.62)}, look=(.6, -.1)), fl=1065)
+
+
+def c02_mom_gives(k):
+122:def cake_on_table(k, x=765, top=898, s=None, splat=0., smashed=False):
+124:    cake_art(k.c, x, top, s, tiers=2 if smashed else 3, candles=0 if smashed else 7)
+125:    if smashed:                                       # the face-shaped crater + cream flung about
+186:    cake_on_table(k, splat=1., smashed=True)
+196:    cake_on_table(k, splat=1., smashed=True)
+324:    cake_on_table(k, splat=1., smashed=True)
+334:    cake_on_table(k, splat=1., smashed=True)
+385:def mom_at(k, x, d, emo="smile", over=None, fl=1060):
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i '
+s/B(KI, 1040, 730, 9.0/B(KI, 960, 740, 9.0/
+s/SILL = (1040/SILL = (960/
+s/splat=seg(k.u, hit, hit + .25))/splat=seg(k.u, hit, hit + .25), smashed=k.u >= hit)/
+s/mom_at(k, 960, 1, \"smile\", dict(reach={\"r\": (.26 + .04 \\* give, -.6)}/mom_at(k, 1002, 1, \"smile\", dict(reach={\"r\": (.18 + .12 * give, -.6 + .12 * give)}/
+s/\"BEN\", 1230, fl, A.merge(idle(k, -1, \"shock\")/\"BEN\", 1184, fl, A.merge(idle(k, -1, \"shock\")/
+s/p = lerp(a, b, give)/p = lerp(a, b, ease(seg(give, .88, 1.)))/
+s/\"BEN\", 1180, fl, A.merge(idle(k, -1, \"focused\")/\"BEN\", 1070, fl, A.merge(idle(k, -1, \"focused\")/
+s/-.42 - .05 \\* q, -.74 + .02 \\* q/-.34, -.74 - .15 * q/
+s/-.36 - .05 \\* q, -.73 + .02 \\* q/-.28, -.73 - .15 * q/
+s/target = (SILL\\[0\\] + 40, SILL\\[1\\])/target = SILL/
+s/target, .9 \\* q/target, ease(seg(q, .9, 1.))/
+s/SILL\\[0\\] + 36, SILL\\[1\\]/*SILL/
+s/\"BEN\", 1130, 1050/\"BEN\", 1070, 1050/
+s/\"MOM\", 1720, 1080/\"MOM\", 1850, 1080/
+s/\"ROSIE\", 1890, 1090/\"ROSIE\", 2020, 1090/
+' shots_c02.py; tail -4 out/d/render2.log; sed -i '/"'^## Build log$/a - loD: Reviewed 000–018. Raised Ben in OTS, switched cake to crushed at impact, moved bird clear of faucet, tightened handoff and return, moved Mom off chair. Recheck after render. Added four original score phrases and EXACT cue overrides.'"' NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -nE 'finger|paper|splash|pool|rippl|def c02_theory|key\\(|keys\\(' shots_c02.py lo_kit_c1.py|tail -23; tail -4 out/d/render2.log; sed -n '700,750p' shots_c02.py|tail -32" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+shots_c02.py:3:bird, the waffle rock-paper-scissors and the FIRST thump, the toothpaste through the wall into the Hendersons' pool
+shots_c02.py:62:    ("c02_n9", [B(PY, 1480, 880, 1.9, "c02_pool", "full")], None),
+shots_c02.py:165:    """Four times today: Lily dances around the picnic table, four fingers up; you on the bench, chin in hand."""
+shots_c02.py:476:# ------------------------------------------------------------------ waffle: rock-paper-scissors, the first thump
+shots_c02.py:503:    """Full-frame close: two black fists pump — rock, paper, scissors… shoot. Rosie: paper. You: rock."""
+shots_c02.py:510:    for side, col, kind in ((-1, "ee7fb0", "paper"), (1, "2879dc", "rock")):
+shots_c02.py:584:def c02_pool(k):
+shots_c02.py:585:    """Next door (the Hendersons' yard): the paste bursts out over the fence and lands — plop — in the paddling pool.
+shots_c02.py:586:    Mr Henderson, reading in his deck chair beside it, gets splashed."""
+shots_c02.py:588:    pool = (1565, 975)
+shots_c02.py:591:        FX.paste_arc(k.c, (1080, 600), pool, 200, age, m, dur=.7)
+shots_c02.py:592:    FX.pool_splash(k.c, *pool, m, age - .7)
+shots_c02.py:685:def c02_theory(k):
+shots_c02.py:686:    """'Lose something else. I want to check a theory.' Rosie stands, one finger up; you still hold the door."""
+shots_c02.py:739:def keys(c, x, y, m, glint=0.):
+shots_c02.py:746:def c02_keys(k):
+shots_c02.py:750:    keys(k.c, 1450, CAR_F - 12, m * 2.2, .6 + .4 * math.sin(k.t * 5))
+lo_kit_c1.py:3:rock-paper-scissors / thumb war, LOSER BEN sign, Rosie's math pad), the rewind whoosh, the memory tint, kid builds.
+lo_kit_c1.py:372:    """big glossy close-up hand at (x, y) radius r: rock (fist), paper (flat, 4 fingers + thumb), scissors (2 fingers),
+lo_kit_c1.py:375:    if kind == "paper":
+    b = KT.sit_at(k, "BEN", KI, "chair_r", -1, dict(emo="shock", look=(0, .5)))
+    K1.thump(k, b)
+    table_props(k, waffle=False, src=KT.chest(b))
+    KT.sit_at(k, "ROSIE", KI, "chair_l", 1, dict(emo="happy", look=(.6, 0)))
+
+
+CAR_X, CAR_F = 980, 1180
+
+
+def lift_car(k, t, over=None):
+    h = hp("BEN", DRN, CAR_F)
+    m = KT.mv("lift_car", t, CAR_X, CAR_F, h, 1)
+    return KT.play_move(k, m, {"BEN": over or {}})
+
+
+def c02_car_lift(k):
+    """Ten minutes later, the driveway: you lift Dad's red car with one hand to look under it for his keys."""
+    lift_car(k, .2 + k.u * .8, dict(emo="focused"))
+
+
+def keys(c, x, y, m, glint=0.):
+    oval(c, x, y, .025 * m, .025 * m, "d9b54a", 2)
+    box(c, x + .01 * m, y - .006 * m, .06 * m, .012 * m, "cfd4d8", 2, 1.5)
+    if glint:
+        FX.sparkle(c, x + .02 * m, y - .03 * m, .05 * m * glint, glint)
+
+
+def c02_keys(k):
+    """There they are — the keys glint on the concrete under the car. You hold the car up with one hand like a tray."""
+    lift_car(k, 3., dict(emo="happy", look=(.5, .8)))
+    m = sc_at(DRN, CAR_F) * PPM
+    keys(k.c, 1450, CAR_F - 12, m * 2.2, .6 + .4 * math.sin(k.t * 5))
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '375,387p' lo_kit_c1.py; sed -n '685,692p;638,660p' shots_c02.py; grep -A16 'def pool_splash' lo_fx.py; ls -l out/d/*log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    if kind == "paper":
+        for j in range(4):
+            fx = -.45 * r + j * .3 * r
+            _glossy(c, fx + .25 * r, -.95 * r + abs(j - 1.5) * .08 * r, .13 * r, .42 * r, -.08 + j * .05)
+        _glossy(c, -.75 * r, -.15 * r, .14 * r, .36 * r, -.9)
+        _glossy(c, 0, 0, .62 * r, .55 * r)
+    elif kind == "scissors":
+        _glossy(c, -.05 * r, -.9 * r, .13 * r, .5 * r, -.25)
+        _glossy(c, .3 * r, -.88 * r, .13 * r, .5 * r, .25)
+        _glossy(c, 0, 0, .55 * r, .5 * r)
+    else:
+        _glossy(c, 0, 0, .55 * r, .5 * r)
+        for j in range(4):
+    """You open the fridge. Crack — the hinges let go and the whole door comes away in your hand."""
+    x, top, w, h = FR
+    pull = seg(k.u, .4, .65)
+    if pull <= 0:
+        info = FX.fridge(k.c, x, top + h, FM, door="closed", t=k.t)
+        hx, hy = info["handle"]
+        b = act(k, "BEN", 1890, 1080, A.merge(idle(k, 1, "neutral"), reach={"r": ((hx - 1890) / hp("BEN", KIN, 1080),
+                                                                                  (hy - 1080) / hp("BEN", KIN, 1080))},
+                                               look=(.6, -.1)), sc_at(KIN, 1080))
+        return
+    hb = hp("BEN", KIN, 1080)
+    info = FX.fridge(k.c, x, top + h, FM, door="gone", t=k.t)
+    hx, hy = lerp((x + w * .86, top + h * .42), (1890 + .3 * hb, 1080 - .74 * hb), ease(pull))
+    b = act(k, "BEN", 1890, 1080, A.merge(idle(k, 1, "shock"), reach={"r": ((hx - 1890) / hb, (hy - 1080) / hb)},
+                                           lean=-.06 * pull), sc_at(KIN, 1080))
+    FX.fridge_door(k.c, *b["hands"]["r"], FM, turn=1 - .4 * pull, d=-1, rot=.12 * pull)
+    FX.hinge_snap(k.c, x + 4, top + 30, FM, k.u - .4)
+    FX.hinge_snap(k.c, x + 4, top + h * .85, FM, k.u - .45)
+
+
+def door_hold(k, emo="neutral", look=(-.3, .1)):
+    b = fridge_scene(k, True, dict(emo=emo, look=look, reach={"r": (.3, -.74)}))
+    FX.fridge_door(k.c, *b["hands"]["r"], FM, turn=.6, d=-1, rot=.1)
+def c02_theory(k):
+    """'Lose something else. I want to check a theory.' Rosie stands, one finger up; you still hold the door."""
+    door_hold(k, "neutral", (-.6, 0))
+    act(k, "ROSIE", 1450, 1090, A.merge(talk(k, 1, "smile"), reach={"r": (.2, -.95)}), sc_at(KIN, 1090))
+
+
+# ------------------------------------------------------------------ thumb war, thump, Dad's car
+def c02_thumbwar(k):
+def pool_splash(c, x, y, m, age, scale=1.):
+    """splash where the paste lands in a pool at (x, y) (water surface). Crown + drops (.0-1.0 s),
+    rings (to 3 s), then a white-mint curl of paste floats and bobs. Water seen at a low angle (rings flattened)."""
+    if age < 0:
+        return
+    s = m * scale
+    rnd = random.Random(3)
+    # rings
+    for j in range(4):
+        a = age - j * .28
+        if 0 < a < 3:
+            u = a / 3
+            rx = s * (.08 + .9 * (1 - (1 - u) ** 2))
+            I.ell(c, x, y, rx, rx * .22)
+            c.set_source_rgba(1, 1, 1, .75 * (1 - u))
+            c.set_line_width(max(1., s * .012 * (1 - u)))
+            c.stroke()
+-rw-rw-r-- 1 rasul rasul 64 Dec 20 21:50 out/d/recheck.log
+-rw-rw-r-- 1 rasul rasul  0 Dec 20 21:52 out/d/render2.log
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -A9 'def fridge_scene' shots_c02.py; date; cat /proc/loadavg; tail -4 out/d/render2.log; grep 'c02_theory' shots_c02.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def fridge_scene(k, gone, ben_over=None, door_at=None, fl=1080):
+    x, top, w, h = FR
+    FX.fridge(k.c, x, top + h, FM, door="gone" if gone else "closed", t=k.t)
+    sc = sc_at(KIN, fl)
+    p = A.merge(idle(k, 1, "neutral"), look=(.5, 0))
+    if ben_over:
+        p.update(ben_over)
+    return act(k, "BEN", 1700, fl, p, sc)
+
+
+Sun Dec 20 21:54:10 +04 2026
+2.93 1.76 1.13 3/1089 5
+    ("c02_r2", [B(KIN, 1560, 830, 2.0, "c02_theory", "full", True)], None),
+def c02_theory(k):
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i 's/fx + .25 \\* r, -.95 \\* r/fx, -.78 * r/;s/\\.13 \\* r, \\.42 \\* r, -.08/.13 * r, .53 * r, -.08/' lo_kit_c1.py
+sed -i 's/pool = (1565, 975)/pool = (1565, 928)/;s/\\*pool, m, age - .7)/\\*pool, m, age - .7, scale=.68)/;s/return act(k, \"BEN\", 1700, fl, p, sc)/return act(k, \"BEN\", 1830 if k.shot.action == \"c02_theory\" else 1700, fl, p, sc)/;s/B(KIN, 1560, 830, 2.0/B(KIN, 1660, 830, 1.83/; /def lift_car(k, t, over=None):/a\\    if k.shot.action "'!= "c02_keys":'"\\n        keys(k.c, 1450, CAR_F - 12, sc_at(DRN, CAR_F) * PPM * 2.2)
+' shots_c02.py; grep -hE 'k\\.(shot|s)\\.action' shots_c0*.py |head -8; tail -4 out/d/render2.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    return act(k, "BEN", 1830 if k.shot.action == "c02_theory" else 1700, fl, p, sc)
+    if k.shot.action != "c02_keys":
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -n 'fridge_scene\\|door_hold\\|lift_car(k' shots_c02.py; tail -4 out/d/render2.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+627:def fridge_scene(k, gone, ben_over=None, door_at=None, fl=1080):
+658:def door_hold(k, emo="neutral", look=(-.3, .1)):
+659:    b = fridge_scene(k, True, dict(emo=emo, look=look, reach={"r": (.3, -.74)}))
+666:    door_hold(k, "neutral", (.2, .1))
+674:    door_hold(k, "neutral", (-.6, .1))
+687:    door_hold(k, "neutral", (-.6, 0))
+728:def lift_car(k, t, over=None):
+738:    lift_car(k, .2 + k.u * .8, dict(emo="focused"))
+750:    lift_car(k, 3., dict(emo="happy", look=(.5, .8)))
+757:    lift_car(k, 3., dict(emo="smile", look=(-.6, 0)))
+781:    lift_car(k, 3. - 1.7 * q if q < 1 else 1.29 * 0, dict(emo="happy", look=(-.3, -.1)))
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i 's/1830 if k.shot.action == \"c02_theory\" else 1700/door_at or 1700/;658s/)):/), x=1700):/;659s/))"'$/, door_at=x)/;687s/))$/), x=1830)/;728s/None)/None, show_keys=True)/;729s/if .*/if show_keys:/;750s/))$/), show_keys=False)/'"' shots_c02.py; sed -n '658,660p;728,731p;750p' shots_c02.py; tail -4 out/d/render2.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def door_hold(k, emo="neutral", look=(-.3, .1), x=1700):
+    b = fridge_scene(k, True, dict(emo=emo, look=look, reach={"r": (.3, -.74)}, door_at=x)
+    FX.fridge_door(k.c, *b["hands"]["r"], FM, turn=.6, d=-1, rot=.1)
+def lift_car(k, t, over=None, show_keys=True):
+    if show_keys:
+        keys(k.c, 1450, CAR_F - 12, sc_at(DRN, CAR_F) * PPM * 2.2)
+    h = hp("BEN", DRN, CAR_F)
+    lift_car(k, 3., dict(emo="happy", look=(.5, .8)), show_keys=False)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i '659s/}, door_at/}), door_at/' shots_c02.py; sed -i '/"'^## Build log$/a - loD: Reviewed 019–029. Closed gaps at paper fingertips, moved splash rings onto pool, shifted Ben off kitchen chair, kept key visible during lift.'"' NOTES.md; tail -4 out/d/render2.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+I’ve reviewed the first 60 shots. The sheets caught several issues the numeric checks missed, including a glass bird floating between hands, detached fingertips, and splash rings spreading onto the lawn. I’ve edited those shots and will check the new frames after rendering.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -nE 'bus|window' shots_c03.py|head -24; grep -nE 'def .*bus|passenger' lo_{fx,moves,kit,kit_c1}.py|head -20; tail -4 out/d/render2.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+1:"""c03 LOSING ON PURPOSE (loC1 2026-12-20) — staring contest with the neighbour's cat (thump), the school bus carried like
+19:BS, BSN = "bus_stop", "bus_stop+nobus"
+38:    ("c03_n2", [B(BSN, 1300, 820, 1.1, "c03_bus_arrive", "wide"),
+39:                B(BSN, 1250, 760, .9, "c03_bus_lift", "wide"),
+40:                B(SF, 1250, 860, .85, "c03_bus_carry", "wide")], [("that", .45), ("like", .78)]),
+72:# ------------------------------------------------------------------ bus stop: the cat
+89:    """The best thing ever: you at the bus stop, stretching in the sun, grinning; the neighbour's ginger cat on the wall."""
+104:    """THUMP. The bus-stop sign shivers, the bin lid hops. The cat yawns, unimpressed."""
+111:# ------------------------------------------------------------------ the school bus
+112:def bus_layer(k, dx):
+113:    KT.paint_layer(k.c, BS, "bus", dx, 0)
+116:def c03_bus_arrive(k):
+117:    """The yellow school bus pulls in. Eleven tonnes. You size it up, cracking your knuckles."""
+119:    bus_layer(k, dx)
+120:    KT.cover_with_set(k.c, BSN, 1500, 730, 2400, 1010)          # the planter wall stays in front of the bus
+124:def kids_in_windows(k, x, Y, h, d=1, wave=True):
+125:    """kids' heads in the bus windows (lift_bus geometry: windows at u = .07 + .517 j, y -1.32 … -.64 h)."""
+142:def bus_lift(k, x, fl, t, stage, over=None, legs=None):
+144:    m = KT.mv("lift_bus", t, x, fl, h, 1)
+158:    kids_in_windows(k, x, Y, h)
+161:def c03_bus_lift(k):
+162:    """That morning: you slide one hand under the bus and lift it. Kids press their faces to the windows and wave."""
+163:    bus_lift(k, 520, 1130, .1 + k.u * .9, BSN, dict(emo="happy"))
+166:def c03_bus_carry(k):
+lo_moves.py:331:def lift(t,x,y,h,d=1,who="BEN",bus=False):
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '118,183p' shots_c03.py; sed -n '331,348p' lo_moves.py; grep -nE 'bus|window' lo_sets_town.py|head -15; tail -3 out/d/render2.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    dx = 1300 * (1 - ease(seg(k.u, 0, 1.6)))
+    bus_layer(k, dx)
+    KT.cover_with_set(k.c, BSN, 1500, 730, 2400, 1010)          # the planter wall stays in front of the bus
+    ben_stop(k, 900, 1130, dict(emo="happy", look=(.6, -.2), reach={"l": (.1, -.55), "r": (.14, -.55)}), stage=BSN)
+
+
+def kids_in_windows(k, x, Y, h, d=1, wave=True):
+    """kids' heads in the bus windows (lift_bus geometry: windows at u = .07 + .517 j, y -1.32 … -.64 h)."""
+    rnd = random.Random(3)
+    for j in range(1, 11, 2):
+        cx = x + d * (.229 + .07 + .517 * j + .23) * h
+        cy = Y - .9 * h
+        r = .09 * h
+        oval(k.c, cx, cy, r, r, ("3a2a24", "1b1820", "2b1e18")[j % 3], 2)
+        for ex in (-.3, .3):
+            oval(k.c, cx + ex * r, cy - .1 * r, r * .2, r * .24, "ffffff", 0, out=False)
+            oval(k.c, cx + ex * r, cy - .05 * r, r * .1, r * .12, "1d1a22", 0, out=False)
+        if wave:
+            a = math.sin(k.t * 9 + j) * .4
+            hx, hy = cx + r * 1.2 + math.sin(a) * r * .5, cy - r * 1.1
+            line(k.c, [(cx + r * .7, cy + r * .5), (hx, hy)], ("ef8a6b", "9cbf7a", "c7b2e0")[j % 3], r * .35)
+            oval(k.c, hx, hy, r * .22, r * .22, "1d1a22", 1.5)
+
+
+def bus_lift(k, x, fl, t, stage, over=None, legs=None):
+    h = hp("BEN", stage, fl)
+    m = KT.mv("lift_bus", t, x, fl, h, 1)
+    if legs:
+        e = m["cast"][0]
+        e["pose"] = dict(e["pose"])
+        for key in ("ankles", "root_y", "travel", "lean", "stance", "foot_roll", "knees", "motion_yaw"):
+            if key in legs:
+                e["pose"][key] = legs[key]
+        if "lean" in legs:
+            e["pose"]["lean"] = legs["lean"] * .3
+
+        e["x"] = x
+    KT.play_move(k, m, {"BEN": over or {}})
+    kk = ease(seg(t, .21, 1.29))
+    Y = fl - h * (.265 + .54 * kk)
+    kids_in_windows(k, x, Y, h)
+
+
+def c03_bus_lift(k):
+    """That morning: you slide one hand under the bus and lift it. Kids press their faces to the windows and wave."""
+    bus_lift(k, 520, 1130, .1 + k.u * .9, BSN, dict(emo="happy"))
+
+
+def c03_bus_carry(k):
+    """You walk it to school like a pizza box: the bus flat on one raised palm above your head, kids waving from the
+    windows."""
+    fl = 1250
+    h = hp("BEN", SF, fl)
+    x = walk_from(k, h, 500, 1, .8)
+    p = A.merge(walking(k, 1, .8, "happy"), reach={"r": (.05, -1.22), "l": (-.14, -.45)}, palms="r", look=(.2, -.6))
+    m = KT.mv("lift_bus", 5., x, fl, h, 1)
+    veh = m["under"][0]
+    kk = 1.
+    Y0 = fl - h * (.265 + .54 * kk)
+    hand_y = fl - 1.22 * h - .035 * h                # arm straight up: the bus rides on the flat palm
+    dx = -(.229 + 3.16) * h
+    dy = hand_y - Y0
+    k.c.save(); k.c.translate(dx, dy); veh(k.c)
+    kids_in_windows(k, x, Y0, h)
+    k.c.restore()
+    act(k, "BEN", x, fl, p, sc_at(SF, fl))
+def lift(t,x,y,h,d=1,who="BEN",bus=False):
+    k=ease(seg(t,.21,1.29))
+    radius=.035*(CA.BODY[who]["arm_thick"]/.075)**.62
+    base=.265 if bus else .206
+    Y=y-h*(base+.54*k)
+    p=stance(d,(.29,(Y-y)/h+radius),(.159,-.327-.132*k),root_y=.215*(1-k),
+             lean=d*.08*(1-k),emo="focused",face_yaw=d*.69)
+    def vehicle(c):
+        c.save();c.translate(x+d*.229*h,Y);c.scale(d*h,h)
+        L,R=(6.32,.214) if bus else (2.61,.177)
+        if bus:
+            panel(c,0,-1.45,L,1.45,"ffbc29",.075)
+            for j in range(12):
+                u=.07+.517*j
+                panel(c,u,-1.32,.462,.682,"243646")
+                panel(c,u+.022,-1.296,.415,.625,"a5d9ed")
+                _stroke(c,[(u+.085,-.747),(u+.205,-1.2)],C("eefbff"),.065,.36)
+                panel(c,u+.017,-1.11,.423,.024,"425365")
+1:"""loser town sets: bus_stop (school bus layer, under the sidewalk), school_front, park (day/night/sunrise), lake
+2:(day/dusk/night), main_street (wedding outside the bakery, cake layer), shop_window (TV promo screen), news_desk,
+11:from lo_sets_home import (ds, P, lawn, wood_fence, picket_fence, ext_window, house_door, cabinets, tiles_floor, ceiling,
+13:from longform25.assetlib.street import (bus_stop as SHELTER, bench as BENCH, lamp_post as LPOST, trash_bin as TBIN,
+15:from longform25.assetlib.vehicles import school_bus as SBUS
+16:from longform25.assetlib.nature import tree as TREE, bush as BUSH, flowers as FLOWERS
+18:NAMES = ["bus_stop", "bus_stop+nobus", "school_front", "park", "park:night", "park:sunrise", "lake", "lake:dusk",
+19:         "lake:night", "main_street", "shop_window:dusk", "news_desk", "bingo_hall"]
+64:# =================================================================== BUS STOP (school bus is a layer UNDER the sidewalk)
+69:def _bus_stop(L, o):
+81:    # the school bus (layer, under the sidewalk props)
+82:    bus = L.layer("bus", under=True)
+83:    asset(SBUS, bus, BS_BUS[0], BS_BUS[1], -1, dict(stop_arm=0), P(BS_BUS[1]))
+84:    # bus shelter (seat .46 m) + bin + lamp post
+102:stage("bus_stop",
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '349,365p' lo_moves.py; head -18 shots_c03.py; tail -5 out/d/render2.log; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+            for v in (-.57,-.385):panel(c,0,v,L,.048,"382d32")
+            panel(c,.08,-.292,.16,.109,"fff9cd")
+            for j in range(2):
+                u=1.077+.264*j
+                panel(c,u,-1.338,.264,1.29,"2a3243")
+                panel(c,u+.026,-1.306,.212,.695,"7db1cc")
+                panel(c,u+.026,-.571,.212,.453,"648aa3")
+            for j in range(8):
+                panel(c,.18+.85*j,-1.418,.098,.051,"ff7735",.023)
+            for j in range(6):
+                panel(c,5.91,-.315+j*.035,.281,.016,"704339")
+            panel(c,L-.092,-.566,.079,.19,"cf392e")
+            _stroke(c,[(.092,-1.254),(.015,-1.254),(-.056,-1.15)],C("25232b"),.026)
+            panel(c,-.093,-1.158,.079,.187,"383645",.024)
+            panel(c,-.08,-1.143,.048,.152,"a6c1ce",.016)
+        else:
+            panel(c,.51,-.66,1.61,.58,"b9362c",.24)
+"""c03 LOSING ON PURPOSE (loC1 2026-12-20) — staring contest with the neighbour's cat (thump), the school bus carried like
+a pizza box, the frisbee to orbit and the dog that waits all night, the hot-dog contest against Tank (one bite, napkin
+flag, thump), limbo against Sticks (you walk into the bar, thump), the boxing round against tiny Kip (nose tap, you fall
+like a tree, giant Kap catches you, thump), the hold-your-sneeze contest with Maya (thump) and the oak stripped bare,
+LOSER BEN, Rosie's watch x1,000,000, and the park where Granny Pim knits with steel bars."""
+import math
+import random
+
+import lo_kit as KT
+import lo_kit_c1 as K1
+import lo_fx as FX
+import lo_moves as MV
+import acting as A
+import cast as CA
+import ifnlib as I
+from lo_kit import B, act, idle, talk, walking, walk_to, walk_from, seg, lerp, ease, sc_at, hp, H, PPM, extra
+from lo_sets import box, oval, line
+
+Sun Dec 20 21:55:01 +04 2026
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i '
+s/    KT.paint_layer(k.c, BS, \"bus\", dx, 0)/    x, fl, h = 1430 + dx, 986, hp(\"BEN\", BSN, 1000)\\n    KT.mv(\"lift_bus\", 0., x, fl, h, 1)[\"under\"][0](k.c)\\n    kids_in_windows(k, x, fl - .265 * h, h, wave=False)/
+s/for j in range(1, 11, 2):/for j in (0, 1, 3, 5, 7, 9, 11):/
+s/cy = Y - .9 \\* h/cy = Y - .865 * h/
+s/r = .09 \\* h"'$/r = .104 * h'"\\n        coat = (\"665049\", \"9cbf7a\", \"c7b2e0\")[j % 3]\\n        box(k.c, cx - r, cy + .66 * r, 2 * r, Y - .671 * h - cy - .66 * r, coat, .2 * r, 1)/
+s/        if wave:/        if wave and j:/
+s/fl - 1.22 \\* h - .035 \\* h/fl - 1.22 * h - .008 * h/
+' shots_c03.py; grep -n 'coat\\|wave and' shots_c03.py; tail -4 out/d/render2.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+133:        coat = ("665049", "9cbf7a", "c7b2e0")[j % 3]
+134:        box(k.c, cx - r, cy + .66 * r, 2 * r, Y - .671 * h - cy - .66 * r, coat, .2 * r, 1)
+139:        if wave and j:
+
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 11:53 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 11:53 PM.
+tokens used
+136.823

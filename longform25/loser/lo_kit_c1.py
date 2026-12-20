@@ -375,7 +375,7 @@ def hand_shape(c, x, y, r, kind="rock", d=1, ang=0.):
     if kind == "paper":
         for j in range(4):
             fx = -.45 * r + j * .3 * r
-            _glossy(c, fx + .25 * r, -.95 * r + abs(j - 1.5) * .08 * r, .13 * r, .42 * r, -.08 + j * .05)
+            _glossy(c, fx, -.78 * r + abs(j - 1.5) * .08 * r, .13 * r, .53 * r, -.08 + j * .05)
         _glossy(c, -.75 * r, -.15 * r, .14 * r, .36 * r, -.9)
         _glossy(c, 0, 0, .62 * r, .55 * r)
     elif kind == "scissors":

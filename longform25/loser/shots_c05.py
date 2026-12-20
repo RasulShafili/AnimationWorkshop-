@@ -19,15 +19,15 @@ AIR = {"c05_pen_kap"}                     # the keeper dives (both feet off the 
 WAIVE = {}
 
 CUTS = [
-    ("c05_n1", [B(ST, 1200, 720, .95, "c05_final_wide", "wide"),
-                B(ST, 1200, 820, 2.6, "c05_captain", "medium"),
+    ("c05_n1", [B(ST, 1200, 665, .92, "c05_final_wide", "wide"),
+                B(ST, 1200, 905, 2.6, "c05_captain", "medium"),
                 B(STB, 1260, 800, 1.6, "c05_bench", "full")], [("omar is", .38), ("you are", .62)]),
     ("c05_n2", [B(ST, 1200, 760, 1.15, "c05_pen_kap", "wide"),
                 B(ST, 820, 640, 2.4, "c05_net", "close"),
                 B(FINAL, 1000, 960, 1.5, "c05_ben_walks", "full"),
                 B(FINAL, 1200, 820, 1.25, "c05_quiet", "wide")], [("every kick", .27), ("then it's", .5), ("and the", .65)]),
     ("c05_o1", [B(FINAL, 1230, 860, 2.3, "c05_omar_aim", "medium", True)], None),
-    ("c05_n3", [B(FINAL, 1200, 860, 1.6, "c05_look_goal", "full"),
+    ("c05_n3", [B(FINAL, 1200, 907, 1.48, "c05_look_goal", "full"),
                 B(FINAL, 290, 600, 3.4, "c05_rosie_stand", "medium"),
                 B(FINAL, 1200, 675, .8, "c05_watch_1m", "close")], [("then you", .3), ("ten million", .65)]),
     ("c05_n4", [B(FINAL, 1200, 900, 1.45, "c05_soft_kick", "full"),
@@ -41,7 +41,7 @@ CUTS = [
     ("c05_n6", [B(FINAL, 1240, 830, 3.3, "c05_want_say", "close"),
                 B(FINAL, 1150, 900, 1.5, "c05_silence", "full")], [("you say", .7)]),
     ("c05_n7", [B(FINAL, 1100, 650, .86, "c05_omar_leaves", "wide"),
-                B(STD, 1200, 860, 1.6, "c05_ben_alone", "full")], [("omar leaves", .58)]),
+                B(STD, 1200, 907, 1.48, "c05_ben_alone", "full")], [("omar leaves", .58)]),
 ]
 
 # ------------------------------------------------------------------ staging (world px on the stadium plate)
@@ -105,7 +105,7 @@ def c05_final_wide(k):
     """Wide: the city final under floodlights. Both teams lined up on the halfway line, flashes in the stands."""
     stands_flash(k, 6)
     team_row(k, "green", (330, 480, 630, 780, 930), 1060, 1)
-    team_row(k, "maroon", (1470, 1620, 1770, 1920, 2070), 1060, -1)
+    team_row(k, "maroon", (1535, 1675, 1815, 1955, 2095), 1060, -1)
     s = sc(1060)
     K2.kap_kit(k, 1330, 1060, A.merge(idle(k, -1, "smile"), look=(-.4, 0)), s)
     act(k, "OMAR", 1080, 1060, A.merge(idle(k, 1, "focused"), look=(.3, -.1)), s)
@@ -185,11 +185,11 @@ def c05_pen_kap(k):
         r = lerp(ball_r(FL), ball_r(886) * .9, min(1, kk))
         ball(k.c, bx, by, r, k.t * 12)
     # Kap from behind (run-up then strike)
-    s = sc(FL + 40)
+    s = sc(FL + 14)
     run = seg(k.p, 0, hit)
-    x = 1470 - 140 * ease(run)
-    kp2 = kick_pose(-1, seg(k.p, hit - .08, hit + .06), "focused", back=True)
-    K2.kap_kit(k, x, FL + 40, A.merge(kp2, face=0), s, view="back")
+    x = 1470 - 175 * ease(run)
+    kp2 = kick_pose(-1, seg(k.p, hit - .08, hit), "focused", back=True)
+    K2.kap_kit(k, x, FL + 14, A.merge(kp2, face=0), s, view="back")
 
 
 def c05_net(k):
@@ -204,7 +204,7 @@ def c05_net(k):
         K2.speed_streak(c, bx, by, r0, (1, .8))
     else:
         bul = math.sin(math.pi * min(1, a * 1.4)) * (1 - .6 * seg(k.p, .35, 1)) + .25 * math.sin(k.t * 9) * seg(k.p, .35, .8)
-        K2.net_bulge(c, cx, cy, 150, bul)
+        K2.net_bulge(c, cx, cy, 98, bul)
         drop = ease(seg(k.p, .45, 1.))
         bx = lerp(980, cx, min(1, a * 1.6)) + 30 * drop
         by = lerp(720, cy - 6 * bul, min(1, a * 1.6)) + 320 * drop
@@ -279,11 +279,11 @@ def c05_soft_kick(k):
     hit = .3
     keeper(k, KEEPER[0], dict(motion_yaw=0., emo="focused", reach={"l": (-.36, -.6), "r": (.36, -.6)}))
     roll = eout(seg(k.p, hit, 1.15))
-    bx = lerp(BALL_SPOT[0] - 40, KEEPER[0] + 10, roll)
+    bx = lerp(BALL_SPOT[0], KEEPER[0] + 10, roll)
     by = lerp(BALL_SPOT[1], KEEPER[1] - 6, roll)
     ball(k.c, bx, by, lerp(ball_r(FL), ball_r(886), roll), roll * 9, by + 6)
-    x = 1060                                   # left of the ball line: the roll to the keeper stays clear of him
-    act(k, "BEN", x, FL + 60, A.merge(kick_pose(1, seg(k.p, hit - .1, hit + .05), "neutral", back=True), face=0), sc(FL + 60),
+    x = 1107                                   # left of the ball line: the roll to the keeper stays clear of him
+    act(k, "BEN", x, FL + 14, A.merge(kick_pose(1, seg(k.p, hit - .1, hit), "neutral", back=True), face=0), sc(FL + 14),
         view="back")
 
 

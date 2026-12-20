@@ -40,7 +40,8 @@ for k in range(0, len(shots), 2):
                fill=(255, 255, 120))
         for j, f in enumerate(FR):
             fn = min(s["stop"] - 1, s["start"] + round((n - 1) * f))
-            p = FRAMES / f"{fn}.jpg"
+            p = FRAMES / f"{fn:05d}.jpg"
+            if not p.exists(): raise FileNotFoundError(p)
             if p.exists():
                 with Image.open(p) as im:
                     sheet.paste(im.convert("RGB").resize((W, H)), ((j % 2) * W, y0 + L + (j // 2) * H))

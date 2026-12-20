@@ -48,9 +48,9 @@ CUTS = [
                 B(LAKE, 1250, 800, 2.0, "c06_first_pop", "medium")], [("you pop", .58)]),
     ("c06_n10", [B(LAKE, 1150, 820, 1.4, "c06_pops_day", "full"),
                  B(LAKED, 1150, 780, 1.1, "c06_pops_dusk", "wide")], [("all day", .37)]),
-    ("c06_n11", [B(LAKED, 1180, 800, 1.7, "c06_bubble_100", "full"),
-                 B(LAKED, 1240, 830, 4.0, "c06_bubble_stays", "close")], [("your fingertip", .37)]),
-    ("c06_p2", [B(LAKED, 1080, 800, 1.9, "c06_pim_strong", "medium", True)], None),
+    ("c06_n11", [B(LAKED, 1420, 860, 1.7, "c06_bubble_100", "full"),
+                 B(LAKED, 1480, 830, 4.0, "c06_bubble_stays", "close")], [("your fingertip", .37)]),
+    ("c06_p2", [B(LAKED, 1320, 800, 1.9, "c06_pim_strong", "medium", True)], None),
     ("c06_n12", [B(SHOP, 1200, 760, .95, "c06_shop_walk", "wide"),
                  B(SHOP, 1200, 600, 2.4, "c06_tv_ben", "close"),
                  B(SHOP, 1200, 600, 2.0, "c06_tv_krusher", "close"),
@@ -212,7 +212,7 @@ def c06_dad_egg(k):
     rig = _dad(k, xd, dict(motion_yaw=.9, face=.5, emo="focused", look=(.6, .3),
                            reach={"r": ((mx - 30 - xd) / hd, (my - KFL) / hd)}, palms=("r",)))
     rb = act(k, "BEN", xb, KFL, dict(motion_yaw=-.9, face=-.5, emo="scared", look=(-.6, .4),
-                                     reach={"l": ((lerp(mx + 120, mx + 12, give) - xb) / hb, (my - KFL) / hb - .01)}), s)
+                                     reach={"l": ((lerp(mx + 120, mx - 6, give) - xb) / hb, (my - KFL) / hb - .01)}), s)
     m = m_at(KIT, KFL)
     ex, ey = rig["hands"]["r"]
     FX.egg(k.c, ex, ey - .035 * rig["h"], m * 2.4)
@@ -273,13 +273,15 @@ def _party(k, show_ben=True, rosie_pose=None, ben_pose=None, bird=None, mom_emo=
     act(k, "MOM", 1340, fl, A.merge(idle(k, 1, mom_emo), look=(.6, .1)), s)
     _dad(k, 1660, A.merge(idle(k, -1, "smile"), look=(-.6, .1)))
     def rosie():
-        return act(k, "ROSIE", 1440, fl + 30, rosie_pose or A.merge(idle(k, 1, "happy"), look=(.6, 0)), sc_at(KIT, fl + 30))
+        return act(k, "ROSIE", 1410, fl + 30, rosie_pose or A.merge(idle(k, 1, "happy"), look=(.6, 0)), sc_at(KIT, fl + 30))
     rb = None
     if not rosie_front:
         rr = rosie()
     if show_ben:
-        rb = act(k, "BEN", 1590, fl + 40, ben_pose or A.merge(idle(k, -1, "neutral"), look=(-.6, 0)), sc_at(KIT, fl + 40))
+        rb = act(k, "BEN", 1605, fl + 40, ben_pose or A.merge(idle(k, -1, "neutral"), look=(-.6, 0)), sc_at(KIT, fl + 40))
     KT.cover_with_set(c, KIT, x0 - 4, ty - 4, x1 + 4, 1180)             # the table in front of everyone
+    from lo_sets_home import cloth_table
+    cloth_table(c, 1500, 1170, x1 - x0, 1170 - ty - 10)
     K2.birthday_cake(c, 1500, ty, 1.15, k.t)
     if rosie_front:                                    # her arm reaches OVER the cake; the table still hides her legs
         c.save(); c.rectangle(0, 0, 2400, ty - 4); c.clip()
@@ -306,9 +308,9 @@ def c06_bird_offer(k):
     s = sc_at(KIT, fl + 40)
     hb = CA.height("BEN") * s
     give = ease(seg(k.p, .2, .7))
-    rpose = dict(motion_yaw=.9, face=.5, emo="smile", look=(.6, .2), reach={"r": (lerp(.22, .34, give), -.92)}, palms=("r",))
+    rpose = dict(motion_yaw=.9, face=.5, emo="smile", look=(.6, .2), reach={"r": (lerp(.22, .31, give), lerp(-.87, -.75, give))}, palms=("r",))
     bpose = dict(motion_yaw=-.9, face=-.5, emo="scared", look=(-.6, .3), reach={"l": (-.24, -.74)}, palms=("l",))
-    rr, rb = _party(k, rosie_pose=rpose, ben_pose=bpose, rosie_front=True)
+    rr, rb = _party(k, rosie_pose=rpose, ben_pose=bpose, rosie_front=False)
     m = m_at(KIT, fl)
     _bird_hand(k, rr, "r", m * 1.6)
 
@@ -317,7 +319,7 @@ def c06_bird_palm(k):
     """Close: the tiny glass bird in the middle of Ben's giant open palm; his fingers hover, trembling."""
     fl = 1100
     s = sc_at(KIT, fl)
-    rb = act(k, "BEN", 1520, fl, dict(motion_yaw=-.3, face=-.15, emo="scared", look=(.2, .8), reach={"r": (.22, -.7)},
+    rb = act(k, "BEN", 1520, fl, dict(motion_yaw=.3, face=.35, emo="scared", look=(.2, .8), reach={"r": (.22, -.7)},
                                       palms=("r",), noblink=True, blink=0), s)
     _bird_hand(k, rb, "r", m_at(KIT, fl) * 1.6)
 
@@ -326,7 +328,7 @@ def c06_crack(k):
     """Macro on the bird: CRACK — a thin white line runs through one glass wing (flash, sparkle, slow push)."""
     fl = 1100
     s = sc_at(KIT, fl)
-    rb = act(k, "BEN", 1520, fl, dict(motion_yaw=-.3, face=-.15, emo="shock", look=(.2, .8), reach={"r": (.22, -.7)},
+    rb = act(k, "BEN", 1520, fl, dict(motion_yaw=.3, face=.35, emo="shock", look=(.2, .8), reach={"r": (.22, -.7)},
                                       palms=("r",)), s)
     hx, hy = rb["hands"]["r"]
     m = m_at(KIT, fl) * 1.6
@@ -352,6 +354,8 @@ def _two_bday(k, rpose, bpose, lab):
     for j, (bx, col) in enumerate(((1250, "ee7fb0"), (1300, "f7d77a"), (1760, "9cd3e8"), (1710, "c7b2e0"))):
         tie = KT.S.marks(KIT)["seats"]["chair_l" if bx < 1500 else "chair_r"]
         K2.balloon(k.c, bx, 640 + 30 * (j % 2), 46, col, k.t, tie=(tie[0], tie[1] - 120), seed=j)
+    from lo_sets_home import cloth_table
+    cloth_table(k.c, 1500, 1170, TBL[1] - TBL[0], 1160 - TBL[2])
     K2.birthday_cake(k.c, 1500, TBL[2], 1.15, k.t)
     act(k, "ROSIE", 1320, fl, rpose, s)
     rb = act(k, "BEN", 1680, fl, bpose, s)
@@ -367,7 +371,7 @@ def c06_rosie_hug(k):
 def c06_ben_cant(k):
     """Ben pulls the cracked bird back to his chest, away from her: 'I can't. I'll break you.'"""
     _two_bday(k, A.merge(idle(k, 1, "sad"), face=.5, look=(.6, -.1)),
-              A.merge(talk(k, -1, "sad", .35), face=-.5, look=(-.6, 0), reach={"r": (.12, -.62)}, palms=("r",)), "r")
+              A.merge(talk(k, -1, "sad", .35), face=-.5, look=(-.6, 0), reach={"l": (-.12, -.62)}, palms=("l",)), "l")
 
 
 # ------------------------------------------------------------------ c06_n6 / n7  the steel tent, the feather
@@ -441,7 +445,7 @@ PIM_X = 900
 def _pim(k, stage, wand_up=1., talk_k=None):
     """Granny Pim on the path by the bench, bubble wand up in her right hand (cane in the left)."""
     s = sc_at(stage, LFL)
-    p = dict(motion_yaw=.8, face=.4, emo="smile", look=(.6, -.2), reach={"r": (.2, lerp(-.5, -.72, wand_up))})
+    p = dict(motion_yaw=.8, face=.4, emo="smile", look=(.6, -.2), reach={"r": (.31, lerp(-.5, -.64, wand_up))})
     if talk_k:
         p = A.merge(talk(k, 1, "smile", .4), reach=p["reach"], face=.4)
     rig = act(k, "PIM", PIM_X, LFL, p, s)
@@ -551,7 +555,7 @@ def c06_pops_dusk(k):
 def c06_bubble_100(k):
     """Sunset: Ben holds one finger up, perfectly still. Bubble one hundred drifts down toward it."""
     s = sc_at(LAKED, LFL)
-    rig = act(k, "BEN", 1180, LFL, dict(motion_yaw=-.2, face=0, emo="focused", look=(.3, -.7), reach={"r": (.26, -.74)},
+    rig = act(k, "BEN", 1420, LFL, dict(motion_yaw=.2, face=.3, emo="focused", look=(.3, -.7), reach={"r": (.26, -.74)},
                                        noblink=True, blink=0), s)
     tx, ty, fr = K2.index_finger(k.c, *rig["hands"]["r"], .035 * rig["h"])
     FX.fingertip_bubble(k.c, tx, ty + fr, fr, 26, k.t, age=k.u - .3, warm=.7)
@@ -560,7 +564,7 @@ def c06_bubble_100(k):
 def c06_bubble_stays(k):
     """Close on the fingertip: the bubble lands, wobbles… and stays. Gold light through it. (soft hold)"""
     s = sc_at(LAKED, LFL)
-    rig = act(k, "BEN", 1180, LFL, dict(motion_yaw=-.2, face=0, emo="smile" if k.p > .5 else "focused", look=(.3, -.7),
+    rig = act(k, "BEN", 1420, LFL, dict(motion_yaw=.2, face=.3, emo="smile" if k.p > .5 else "focused", look=(.3, -.7),
                                        reach={"r": (.26, -.74)}, noblink=True, blink=0), s)
     tx, ty, fr = K2.index_finger(k.c, *rig["hands"]["r"], .035 * rig["h"])
     FX.fingertip_bubble(k.c, tx, ty + fr, fr, 26, k.t, age=1.6 + k.u, warm=.7)
@@ -569,8 +573,8 @@ def c06_bubble_stays(k):
 def c06_pim_strong(k):
     """Granny Pim beside him, the bubble still on his finger: 'There. Now you're strong.'"""
     s = sc_at(LAKED, LFL)
-    act(k, "PIM", 940, LFL, A.merge(talk(k, 1, "smile", .3), face=.5, look=(.6, -.3)), s)
-    rig = act(k, "BEN", 1180, LFL, dict(motion_yaw=-.2, face=-.2, emo="smile", look=(-.3, -.5), reach={"r": (.26, -.74)}), s)
+    act(k, "PIM", 1180, LFL, A.merge(talk(k, 1, "smile", .3), face=.5, look=(.6, -.3)), s)
+    rig = act(k, "BEN", 1420, LFL, dict(motion_yaw=-.2, face=-.2, emo="smile", look=(-.3, -.5), reach={"r": (.26, -.74)}), s)
     tx, ty, fr = K2.index_finger(k.c, *rig["hands"]["r"], .035 * rig["h"])
     FX.fingertip_bubble(k.c, tx, ty + fr, fr, 26, k.t, age=8 + k.u, warm=.7)
 
@@ -588,9 +592,9 @@ def _portraits(reveal_l=1.):
                 c.save(); c.rectangle(rx, ry, rw, rh); c.clip()
                 if a < 1:
                     c.push_group()
-                h = rh * 2.3
+                h = rh * 1.88
                 sc = h / CA.height(who)
-                CA.draw(c, who, rx + rw / 2, ry + h * .98, dict(emo="confident" if who == "KRUSHER" else "neutral",
+                CA.draw(c, who, rx + rw / 2, ry + h * 1.06, dict(emo="confident" if who == "KRUSHER" else "neutral",
                                                                  face=.25 if who == "KRUSHER" else -.2, blink=0), 0., sc)
                 if a < 1:
                     c.pop_group_to_source(); c.paint_with_alpha(a)
@@ -608,7 +612,7 @@ def c06_shop_walk(k):
     _tv(k, 0.)
     s = sc_at(SHOP, 1200)
     h = CA.height("PIM") * s
-    xp = walk_from(k, h, 600, 1, .5)
+    xp = walk_from(k, h, 790, 1, .5)
     sw = .03 * math.sin(k.t * 4)
     act(k, "PIM", xp, 1200, walking(k, 1, .5, "smile", reach={"l": (-.22 + sw, -.34), "r": (.22 + sw, -.34)}), s)
     hb = CA.height("BEN") * s

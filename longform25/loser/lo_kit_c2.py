@@ -216,11 +216,11 @@ def window_family(k, stage, t, eat=True):
                      reach={"r": (.18, -.62 + .06 * max(0, fork) if eat else -.5), "l": (-.18, -.5)}, blink=0)
             CA.draw(c, who, x, fl, p, t, sc)
         # table edge in front of them (hides the legs)
-        box(c, wx + 10, fl - .34 * CA.height("DAD") * sc, ww - 20, 80, "c98a52", 4, 2.5)
+        box(c, wx + 10, wy + wh - 36, ww - 20, 80, "c98a52", 4, 2.5)
         for j, px in enumerate((wx + ww * .2, wx + ww * .5, wx + ww * .8)):
-            oval(c, px, fl - .34 * CA.height("DAD") * sc - 4, 22, 6, "f4f2ee", 1.5)
+            oval(c, px, wy + wh - 36 - 4, 22, 6, "f4f2ee", 1.5)
         # the empty fourth chair / plate (his place)
-        oval(c, wx + ww * .65, fl - .34 * CA.height("DAD") * sc - 4, 22, 6, "f4f2ee", 1.5)
+        oval(c, wx + ww * .65, wy + wh - 36 - 4, 22, 6, "f4f2ee", 1.5)
     c.restore()
     # warm glass sheen over the people
     c.save(); c.rectangle(wx + 10, wy + 10, ww - 20, wh - 20); c.set_source_rgba(1, .86, .5, .16); c.fill(); c.restore()

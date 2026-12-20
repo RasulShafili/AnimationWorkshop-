@@ -40,7 +40,7 @@ CUTS = [
                 B(SF, 1250, 860, .85, "c03_bus_carry", "wide")], [("that", .45), ("like", .78)]),
     ("c03_n3", [B(PK, 1150, 900, 1.3, "c03_throw", "wide"),
                 B(PK, 1000, 420, 1.6, "c03_sky", "medium"),
-                B("park:night", 1300, 760, 1.4, "c03_dog_night", "full")], [("it", .3), ("the", .62)]),
+                B("park:night", 1300, 905, 1.4, "c03_dog_night", "full")], [("it", .3), ("the", .62)]),
     ("c03_n4", [B("park:sunrise", 1350, 900, 1.6, "c03_sunrise", "full"),
                 B("park:sunrise", 1300, 1000, 2.4, "c03_proud", "medium")], [("the", .5)]),
     ("c03_n5", [B(CF, 1200, 800, 1.0, "c03_purpose", "wide"),
@@ -110,7 +110,9 @@ def c03_thump3(k):
 
 # ------------------------------------------------------------------ the school bus
 def bus_layer(k, dx):
-    KT.paint_layer(k.c, BS, "bus", dx, 0)
+    x, fl, h = 1430 + dx, 986, hp("BEN", BSN, 1000)
+    KT.mv("lift_bus", 0., x, fl, h, 1)["under"][0](k.c)
+    kids_in_windows(k, x, fl - .265 * h, h, wave=False)
 
 
 def c03_bus_arrive(k):
@@ -124,15 +126,17 @@ def c03_bus_arrive(k):
 def kids_in_windows(k, x, Y, h, d=1, wave=True):
     """kids' heads in the bus windows (lift_bus geometry: windows at u = .07 + .517 j, y -1.32 … -.64 h)."""
     rnd = random.Random(3)
-    for j in range(1, 11, 2):
+    for j in (0, 1, 3, 5, 7, 9, 11):
         cx = x + d * (.229 + .07 + .517 * j + .23) * h
-        cy = Y - .9 * h
-        r = .09 * h
+        cy = Y - .865 * h
+        r = .104 * h
+        coat = ("665049", "9cbf7a", "c7b2e0")[j % 3]
+        box(k.c, cx - r, cy + .66 * r, 2 * r, Y - .671 * h - cy - .66 * r, coat, .2 * r, 1)
         oval(k.c, cx, cy, r, r, ("3a2a24", "1b1820", "2b1e18")[j % 3], 2)
         for ex in (-.3, .3):
             oval(k.c, cx + ex * r, cy - .1 * r, r * .2, r * .24, "ffffff", 0, out=False)
             oval(k.c, cx + ex * r, cy - .05 * r, r * .1, r * .12, "1d1a22", 0, out=False)
-        if wave:
+        if wave and j:
             a = math.sin(k.t * 9 + j) * .4
             hx, hy = cx + r * 1.2 + math.sin(a) * r * .5, cy - r * 1.1
             line(k.c, [(cx + r * .7, cy + r * .5), (hx, hy)], ("ef8a6b", "9cbf7a", "c7b2e0")[j % 3], r * .35)
@@ -174,7 +178,7 @@ def c03_bus_carry(k):
     veh = m["under"][0]
     kk = 1.
     Y0 = fl - h * (.265 + .54 * kk)
-    hand_y = fl - 1.22 * h - .035 * h                # arm straight up: the bus rides on the flat palm
+    hand_y = fl - 1.22 * h - .008 * h                # arm straight up: the bus rides on the flat palm
     dx = -(.229 + 3.16) * h
     dy = hand_y - Y0
     k.c.save(); k.c.translate(dx, dy); veh(k.c)
@@ -226,9 +230,9 @@ def c03_sunrise(k):
     fl = 1170
     m = sc_at(PK, fl) * PPM * .75
     age = k.u - .1
-    catch = 1.5
+    catch = 1.23
     if age < catch:
-        FX.frisbee_down(k.c, 1350 - 95, fl - 82, m / .75, age, dur=catch, top=-200)
+        FX.frisbee_down(k.c, 1350 - 95, fl - 145, m / .75, age, dur=catch, top=-200)
         K1.dog(k.c, 1350, fl, m, -1, k.t, sit=1., head_up=1., mouth=seg(age, 1.0, 1.4), col=DOG_C)
     else:
         jump = math.sin(math.pi * seg(age, catch, catch + .6)) * .25
@@ -243,7 +247,7 @@ def c03_proud(k):
     m = sc * PPM * .75
     x = lerp(1700, 1400, ease(seg(k.u, 0, 1.)))
     K1.dog(k.c, x, fl, m, -1, k.t, run=.6 * (1 - seg(k.u, .9, 1.1)), frisbee="ff5a3c", col=DOG_C, wag=2., look=k.u > 1.2)
-    p = A.merge(A.crouch(1, "happy"), look=(.6, .4), reach={"r": (.3, -.42 + .03 * math.sin(k.t * 6))})
+    p = A.merge(A.crouch(1, "happy"), look=(.6, .4), reach={"r": (.29, -.51 + .015 * math.sin(k.t * 6))})
     act(k, "BEN", 1180, fl, p, sc)
 
 
@@ -293,7 +297,7 @@ def tank_eat(k, rate=3.):
 
 def c03_contest(k):
     """A hot-dog contest against Tank: his hands are a blur, his plate empties; the crowd chants."""
-    crowd_cf(k)
+    # Keep tight two-shot clear of spectators.
     contestants(k, tank_eat(k), dict(emo="shock", look=(-.7, 0)))
     plates(k, int(min(8, k.u * 3)))
 
@@ -302,7 +306,7 @@ def c03_tank_cake(k):
     """Tank — who once ate a wedding cake as a snack: a whole five-tier cake on his palms above his head… then gone,
     one gulp, crumbs on his cheeks."""
     gone = ease(seg(k.u, k.dur * .55, k.dur * .75))
-    t, _ = contestants(k, dict(emo="happy", reach={"l": (.12, -1.02), "r": (.26, -1.0)}, look=(.3, -.7),
+    t, _ = contestants(k, dict(emo="happy", reach={"l": (.31, -.83 + .19 * gone), "r": (.44, -.81 + .17 * gone)}, look=(.3, -.7),
                                mouth=.9 * seg(k.u, k.dur * .45, k.dur * .6)), dict(emo="shock"), ben=False)
     m = sc_at(CF, 1000) * PPM * .5
     hx, hy = lerp(t["hands"]["l"], t["hands"]["r"], .5)
@@ -339,7 +343,7 @@ def bar(k, drop=0., y=BAR_Y):
 
 
 def kids_gym(k, laugh=0., seed=6):
-    sp = [(560, 1080, 1), (700, 1120, 1), (1900, 1090, -1), (2050, 1130, -1)]
+    sp = [(530, 1080, 1), (1920, 1090, -1)]
     for j, (x, fl, d) in enumerate(sp):
         p = A.merge(idle(k, d, "laugh"), mouth=.7, bob=-3 * abs(math.sin(k.t * 9 + j))) if laugh else \
             A.merge(A.clap(k.t + j * .3, d), emo="happy")
@@ -384,7 +388,7 @@ def c03_bar_hit(k):
     b = act(k, "BEN", 1300, fl, p, sc)
     drop = ease(seg(k.u, hit, hit + .35))
     bar(k, drop)
-    kids_gym(k, laugh=1. if k.u > hit else 0.)
+    # Tight angle excludes the sideline.
     K1.thump(k, b)
 
 

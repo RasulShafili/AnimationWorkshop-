@@ -82,7 +82,7 @@
 - [Seated torso error](owner-error-seated-torso.md) — sitters look shorter/torso shrinks; same torso as standing, seat fitted to rig, compare with standing twin
 - [Language long video](language-project.md) — FINISHED 2026-12-14 (7:28 + Short), package YouTube_uzun_videolar/language, awaiting owner review
 - [No pour sounds](no-pour-sounds.md) — no glass/water-pour SFX; crowd + zoo beds very quiet; indoor = soft room tone
-- [Neon night thumbnails](thumbnail-neon-night-style.md) — since 2026-12-14: dark navy + neon pink rim + blushing girls + glowing word bubble + quoted top text
+- [Neon night thumbnails](thumbnail-neon-night-style.md) — SUPERSEDED 2026-12-20 by Miko lane; was: dark navy + neon pink rim + blushing girls + glowing word bubble + quoted top text
 - [New YouTube channel](new-youtube-channel.md) — long-form channel is brand new (3 videos by 2026-12-15): 0 early impressions is normal; Shorts + IG seed it
 - [Never-miss long video](nevermiss-project.md) — started 2026-12-15, longform25/nevermiss, v2 + Short + package done 2026-12-15 night (8:41), awaiting owner review
 - [ElevenLabs setup](elevenlabs-setup.md) — connected 2026-12-15, free 10k credits, key in Animations/.env, tools/eleven/eleven_tts.py
@@ -99,3 +99,4 @@
 - [Owner error list (copypower)](owner-error-list-copypower.md) — animal drawn twice (plate+layer), no bench under sitters, head inside truck, baked frozen rain
 - [Loser 10x film](loser-project.md) — 2026-12-20 'What If You Got 10x Stronger Every Time You Lost?' longform25/loser; Miko topic lane, own story, varied body builds; script v2 (Miko-style narration) awaiting OK
 - [Agent panel + Codex seats](agent-panel.md) — GTK panel of agents/limits/RAM; cxrelay.sh rotates ChatGPT Business Codex seats
+- [Thumbnail Miko lane](thumbnail-miko-lane.md) — since 2026-12-20: 2D anime illustration, smug hero close doing one absurd proof, number on in-world neon sign, no top text

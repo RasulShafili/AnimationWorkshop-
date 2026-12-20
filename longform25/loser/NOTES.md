@@ -16,6 +16,13 @@ Film folder holds only: film.toml, lines.py, cast.py, sets.py, shots.py, audio_c
 ## Bugs found
 
 ## Build log
+- loD: Reviewed 065–082. Tightened Dad egg pass, added birthday cloth to cover masked legs, moved bird clear of Ben’s eye and corrected his gaze, kept bird in same hand across dialogue. Raised dinner table to window sill and moved bubble wand off Pim’s eye. Inherited fullqa.log now confirms 248 shots zero hits before latest fixes.
+- loD: Reviewed 051–064. Added bingo card, adjusted cane and wedding framing, lowered Pim with collapsing bench. Stadium lineup and net framing, Kap and Ben planted nearer the penalty spot with strike timed to release. Bench rail intentionally hides shins.
+- loD: Reviewed 030–050. Prior bus passenger and palm changes need verification. Reframed night dog, adjusted frisbee return and petting, Tank cake grip and spectators in cafeteria and gym. Fixed Pim throwing from wrong hand and ripples crossing grass and trash bin. Recheck after render.
+- loD: Reviewed 019–029. Closed gaps at paper fingertips, moved splash rings onto pool, shifted Ben off kitchen chair, kept key visible during lift.
+- loD: Reviewed 000–018. Raised Ben in OTS, switched cake to crushed at impact, moved bird clear of faucet, tightened handoff and return, moved Mom off chair. Recheck after render. Added four original score phrases and EXACT cue overrides.
+- loD: D2 prior full stride 2 had three hits. fk qa --changed --stride 1 --workers 1 cleared all 224 frames of those three (out/d/recheck.log). Rerender pending D3.
+- loD: Taking over solo. Fixed tools_d/sheets.py to use filmkit zero-padded frame names and fail on missing frames. Earlier sheets could mix old and new renders.
 cx: Final serial audit in out/cx/audit.txt. 69 shots, median 2.13 s, 4580 full HD frames checked at stride 1, zero hits with the scripted slide exception. Reviewed 640 px strips and native crops of the rescue grip, tap and cupcake. Both pulls hold within 0.001 px. Confirmed Ben 5 → 0 at the watch reset and 0 → 1 on the thump. Imported c01 camera and fighter animation with individually fitted spectators. Pending c02, the rematch uses the c01 backyard lead-in and a Lily close-up.
 cx: Resumed with cxlo8 and cxlo9. Checked the stage-5 and stage-0 fight kit, explicitly kept the hoodie for the lake memory. Adjusted grip, palm, cube clearance, stairs, opponents after the goal, the cake and smiles. Full resolution MotionQA and image writes share one loop. Only cx_slide waives SLIDE_NO_STEPS because the script explicitly requires a skid without strides.
 cx: Serial QA uses motionqa.install, begin, end and analyse on filmkit frames. Rendering via filmkit.core.render_frame avoids the CLI process pool and shared key writes. Initial strips showed the anchor in front of the news desk, cropped car grip, slow jump exit and hidden stool. Changed occlusion, camera and timing.
@@ -211,8 +218,8 @@ loC1 (for Codex/lead, lo_cast/lo_moves are not mine): (1) Ben's mitten size grow
 ## Build progress — loD
 - [x] D0 waits cleared (cxlo5–10 inactive, .cx_resume_done) + docs read
 - [x] D1 full fk render (workers 2) — done 982 s, 0 errors; 248 shots, 17314 frames all re-render (log out/loD_render.log)
-- [~] D2 fk qa / motionqa = 0 hits
-- [ ] D3 independent strict 640 px QA of every shot (subagent strips) → fixes → re-render changed shots
+- [x] D2 fk qa / motionqa = 0 hits
+- [ ] D3 independent strict 640 px QA of every shot (solo strips) → fixes → re-render changed shots
 - [ ] D4 fk audio (+ EXACT cue fixes in audio_cfg.py)
 - [ ] D5 fk assemble → out/final.mp4, loudness ≈ -14 LUFS, black/frozen check
 - [ ] D6 package ~/Desktop/YouTube_uzun_videolar/loser
