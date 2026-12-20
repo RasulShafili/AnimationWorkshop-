@@ -16,6 +16,13 @@ Film folder holds only: film.toml, lines.py, cast.py, sets.py, shots.py, audio_c
 ## Bugs found
 
 ## Build log
+- loD: Latest handoff confirmed D2–D5 complete from logs and solo review record. D6 archive passed unzip -t for all six files. Desktop placement still blocked by automatic approval review.
+- loD: Continuation verified 124 strips on disk, both zero-hit logs, ffprobe and byte matches for video and prompt. Desktop copy again rejected by approval system. D6 remains open. Created and tested out/d/loser.zip for transfer.
+- loD: ffprobe and full ffmpeg decode confirmed 17314 frames, -14.2 LUFS, -1.2 dBTP, zero black or freeze events. D6 six files ready under out/d/package. Desktop copy and mkdir escalation both rejected with “approval request failed”. Desktop delivery pending.
+- loD: QA A 120 shots 4280 frames and B 128 shots 4430 frames both zero at stride 2. Audio 10 thump pairs, crowd bed reduced per lead, no pour cues. Premaster speech/bed/effects RMS -21.56/-39.11/-42.74 dBFS.
+- loD: Render checkpoints resumed twice after SIGTERM. render6 completed the last 521 frames and verified the full sequence. Regenerated 124 strips and spot-checked revised contact frames including f8718, f9205, f15992 and final f17310. Split final motion check into c01–04 and c05–08 for command runtime.
+- loD: Solo review complete through 123. Moved Mom’s glue hand out from torso, kept cropped relatives out of tight shots, widened Omar goal and timed his kick, uncrossed Krusher’s boots and locked Ben’s answer bubble right. Added precise cues for bingo, kicks, sneeze, bubble and ending.
+- loD: Reviewed 083–099. Shifted bubble hold away from the bin, separated walkers and uncropped promo portraits. Near posts now painted before spectators in both arena wides. Brighter cable break and reframed cheek impact.
 - loD: Reviewed 065–082. Tightened Dad egg pass, added birthday cloth to cover masked legs, moved bird clear of Ben’s eye and corrected his gaze, kept bird in same hand across dialogue. Raised dinner table to window sill and moved bubble wand off Pim’s eye. Inherited fullqa.log now confirms 248 shots zero hits before latest fixes.
 - loD: Reviewed 051–064. Added bingo card, adjusted cane and wedding framing, lowered Pim with collapsing bench. Stadium lineup and net framing, Kap and Ben planted nearer the penalty spot with strike timed to release. Bench rail intentionally hides shins.
 - loD: Reviewed 030–050. Prior bus passenger and palm changes need verification. Reframed night dog, adjusted frisbee return and petting, Tank cake grip and spectators in cafeteria and gym. Fixed Pim throwing from wrong hand and ripples crossing grass and trash bin. Recheck after render.
@@ -219,9 +226,10 @@ loC1 (for Codex/lead, lo_cast/lo_moves are not mine): (1) Ben's mitten size grow
 - [x] D0 waits cleared (cxlo5–10 inactive, .cx_resume_done) + docs read
 - [x] D1 full fk render (workers 2) — done 982 s, 0 errors; 248 shots, 17314 frames all re-render (log out/loD_render.log)
 - [x] D2 fk qa / motionqa = 0 hits
-- [ ] D3 independent strict 640 px QA of every shot (solo strips) → fixes → re-render changed shots
-- [ ] D4 fk audio (+ EXACT cue fixes in audio_cfg.py)
-- [ ] D5 fk assemble → out/final.mp4, loudness ≈ -14 LUFS, black/frozen check
+- [x] D3 independent strict 640 px QA of every shot (solo strips) → fixes → re-render changed shots
+- [x] D4 fk audio (+ EXACT cue fixes in audio_cfg.py)
+- [x] D5 fk assemble → out/final.mp4, loudness ≈ -14 LUFS, black/frozen check
 - [ ] D6 package ~/Desktop/YouTube_uzun_videolar/loser
 - loD: 22:xx full render 982 s 0 errors; motionqa stride 2 = 3 hits (c08_n4_02/03 Pim HEAD_EDGE, c08_l1_01 Dad EDGE_CUT). Fixed: c08 bingo cam (1075,985,4.5), wink cam (1040,935,5.2) = face close-up instead of a head peeking over the bench edge; c08 rematch skips DAD (off frame right in the inherited c02_l1 framing). QA sheets: tools_d/sheets.py (out/d/qa, 2 shots × 4 frames at 640 px from frames on disk) → 4 independent QA subagents.
 - 21:45 lead: hesab3 OAuth expired mid-loD (render D1 done, D2 partial); hesab2 limited to 00:02. Remaining loD (D2–D6) handed to Codex via tools/cxrelay.sh (6 Business seats logged in: ~/.codex + seat1–6), task research/cx_loD_task.txt, log research/cxrelay_loD2.log.
+- 22:10 lead: handoff before /clear — loD2 on Codex seats; next = check research/.done_loD2, independent QA subagent, show owner. Thumb prompts redone in Miko lane (also copypower/ninjavalley/heavyhouse packages: thumb_prompt_miko.txt).

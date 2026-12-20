@@ -123,6 +123,7 @@ def c01_wide(k):
     flashes(k, 14)
     ben(k)
     krusher(k, fist_q(k))
+    k.fg()  # ringside spectators sit in front of the near posts
     ring_back_rows(k)
 
 

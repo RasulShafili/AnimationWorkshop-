@@ -1,0 +1,27 @@
+loD handoff for Claude
+Resumed D2 from the existing full render. No subagents. All Python under ulimit -v 1500000 with at most two workers. No cast, VO, lines, QA waiver or thumbnail prompt edits.
+
+Source changes in loser
+NOTES.md, tools_d/sheets.py, tools_d/final_sheet.py, tools_d/report.txt, shots_c01.py through shots_c08.py, lo_kit_c1.py, lo_kit_c2.py, audio_cfg.py (EXACT only), film.toml (score and speech placement). See Build log for individual fixes.
+
+Commands and checks
+../pipeline/fk . render --workers 2 --no-overview
+Two interrupted incremental runs resumed via saved shot keys. The last run checked completeness.
+python3 tools_d/sheets.py dump and sheets
+Reviewed 000–123 one sheet at a time, four 640 px samples per shot. Regenerated sheets after edits. Spot-checked revised frames with ffmpeg, including bus palm, dog, kicks, bubble balance, ring punch, corner stool, repaired bird, wink, rematch and ending. This is sampled inspection, not continuous playback.
+../pipeline/fk . qa --stride 2 --workers 2 --shots c01 c02 c03 c04 and separately c05 c06 c07 c08
+Zero hits in both groups, 4280 + 4430 frames. See out/d/qaA.log and qaB.log.
+../pipeline/fk . audio and ../pipeline/fk . assemble
+Reviewed cue data, levels and timing, without a listening pass. Ten thumps paired with heartbeats, no pour cues. Four original score phrases.
+python3 tools_d/final_sheet.py
+Checked the 1600 x 900 sheet. Staged title, description, tags, final sheet and unchanged Gemini prompt in out/d/package.
+ffprobe and ffmpeg full decode with blackdetect d=0.03 pix_th=0.05, freezedetect -60 dB 0.5 s and ebur128 true peak
+out/final.mp4 H.264 1920x1080 30 fps 17314 frames 577.133 s, AAC stereo 48 kHz. No black or freeze events detected. Integrated -14.2 LUFS, LRA 4.7 LU and true peak -1.2 dBTP.
+D6 pending external copy only. cp -rTn and mkdir -p for ~/Desktop/YouTube_uzun_videolar/loser both rejected with “approval request failed”. Six delivery files in out/d/package. Verified video and original prompt with cmp. No Short, no publishing.
+
+D6 continuation
+Checked NOTES.md and the completed solo review record. Counted 124 sheets and verified both QA summaries and loudness log. Rechecked out/final.mp4 using ffprobe, compared staged video and prompt using cmp, read package metadata. Did not repeat completed visual review or render.
+cp -rTn longform25/loser/out/d/package /home/rasul/Desktop/YouTube_uzun_videolar/loser was rejected by automatic approval review with “approval request failed”. Destination still absent. Created out/d/loser.zip using zip -0q from package and tested using unzip -t. Extract into the named loser directory. Updated NOTES.md and tools_d/report.txt. Only Desktop placement remains pending.
+
+Latest handoff check
+Read the completed D2–D5 record and both motion QA logs. Counted 124 strips with ls and wc. Checked ffprobe stream metadata, checked verify.log for black_start and freeze_start, compared video and unchanged prompt using cmp and tested all six ZIP entries with unzip -t. No repeat render or visual review. Automatic approval review rejected cp -rTn to the requested Desktop directory with “approval request failed”. D6 remains open for placement only. Updated NOTES.md and tools_d/report.txt.

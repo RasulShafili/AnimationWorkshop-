@@ -24,10 +24,10 @@ if picnic:
     mirror=next(bs[0][1] for lid,bs,*_ in picnic.CUTS if lid=="c02_n1")
 
 CUTS=[
- ("c08_n1",[b("mend",913,894,2.35),b("gold",932,891,12),b("proud",902,820,3.18)],[("back together",.33),("mom says",.7)]),
+ ("c08_n1",[b("mend",913,886,2.12),b("gold",932,891,12),b("proud",902,820,3.18)],[("back together",.33),("mom says",.7)]),
  ("c08_n2",[b("run",850,927,1.86),b("hug",758,886,2.08),b("hold",765,811,4.22)],[("she complains",.36),("she doesn't",.72)]),
- ("c08_n3",[b("field",1200,783,1.13,"stadium"),b("water",1220,920,2.08,"stadium+bench"),
-            b("goal",1220,794,1.27,"stadium")],[("you carry",.34),("omar scores",.61)]),
+ ("c08_n3",[b("field",1200,783,1.03,"stadium"),b("water",1220,920,2.08,"stadium+bench"),
+            b("goal",1200,794,1.03,"stadium")],[("you carry",.34),("omar scores",.61)]),
  ("c08_n4",[b("park",1100,936,1.92,"park"),b("bingo",1075,985,4.5,"park"),b("wink",1040,935,5.2,"park")],[("every tuesday",.3),("she winks",.72)]),
  ("c08_l1",[b("rematch",*rematch,Y,True)],None),
  ("c08_n5",[b("mirror",*mirror,Y),b("pin",1330,913,4.12,Y),b("cake",1300,899,4.65,Y),b("clap",1320,865,1.33,Y)],[("you lose",.22),("face first",.48),("this time",.72)]),
@@ -41,7 +41,7 @@ def mend(k):
     lift=ease(seg(k.lu,4.66,5.8))
     h=H("BEN")
     palm=(931,920-28*lift)
-    tip=(928-63*lift,903-24*lift)
+    tip=(928-26*lift,903-24*lift)
     act(k,"MOM",805,1120,idle(k,1,"smile",look=(.4,.7),reach={"r":reach(805,1120,H("MOM"),(tip[0]-21,tip[1]-22))}))
     r=act(k,"BEN",1024,1120,idle(k,-1,"smile",look=(-.4,.65),palms="l",reach={"l":reach(1024,1120,h,palm)}))
     x,y=r["hands"]["l"]
@@ -84,7 +84,7 @@ def match(k):
     s=K.sc_at("stadium",1150)
     h=H("OMAR")*s
     x=1110
-    hit=seg(a,-.16,.05)
+    hit=seg(a,-.16,0)
     p=sports.kick_pose(1,hit)
     if a>.57:
         p=idle(k,-1,"happy",reach={"l":(-.364,-.665),"r":(.19,-.9)},look=(-.85,0))
@@ -94,7 +94,7 @@ def match(k):
         line(k.c,[(fx,fy),(fx-20,fy-5)],"30251f",9)
     keeper=idle(k,1,"shock",motion_yaw=.13,lean=.32*ease(seg(a,0,.42)),reach={"l":(-.24,-.66),"r":(.26,-.84)})
     sports.player(k,"keeper",1,1270,886,keeper,K.sc_at("stadium",886))
-    for i,bx in enumerate([410,666,1730,1980]):
+    for i,bx in enumerate([470,666,1730,1920]):
         sports.player(k,("green","maroon")[i%2],i+2,bx,1050,K.A.cheer(k.t+i,1) if a>.6 and i%2==0 else idle(k,1 if i<2 else -1,"sad" if a>.6 else "neutral"),K.sc_at("stadium",1050))
     q=seg(a,0,.56)
     bx=lerp(x+.18*h,790,q)
@@ -124,7 +124,7 @@ def family(k,clap):
     for i,(name,x) in enumerate([("MOM",831),("ROSIE",997),("OMAR",1630),("DAD",1824)]):
         if k.a=="cx_mirror" and mirror[2]>=1.7 and name in ("MOM","DAD"):
             continue
-        if k.a=="cx_rematch" and name=="DAD":  # loD: off frame right in the c02_l1 framing (EDGE_CUT)
+        if (k.a=="cx_rematch" and name in ("MOM","DAD")) or (k.a in ("cx_look","cx_grin","cx_thump","cx_pin") and name!="ROSIE"):  # loD: off frame right in the c02_l1 framing (EDGE_CUT)
             continue
         d=1 if i<2 else -1
         spread=.019+.085*abs(sin(k.t*10+i*.62)) if clap else .147

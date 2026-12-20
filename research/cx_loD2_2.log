@@ -2267,3 +2267,1774 @@ def c06_pim_strong(k):
 exec
 /bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i 's/1180, 800, 1.7, \"c06_bubble/1420, 860, 1.7, \"c06_bubble/;s/1240, 830, 4.0/1480, 830, 4.0/;s/1080, 800, 1.9/1320, 800, 1.9/;555,580{s/1180, LFL/1420, LFL/;s/940, LFL/1180, LFL/;s/motion_yaw=-.2, face=0/motion_yaw=.2, face=.3/;};s/h = rh \\* 2.3/h = rh * 1.88/;s/ry + h \\* .98/ry + h * 1.06/;s/h, 600, 1, .5/h, 790, 1, .5/' shots_c06.py; tail out/d/render4.log" in /home/rasul/Desktop/Animations
  succeeded in 0ms:
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -nE 'lower|snap|wind|crowd|cable|memory|hair|contact|hush' shots_c07.py lo_kit_cx.py|head -32; tail out/d/render4.log; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+shots_c07.py:18:cold=(*wide[:3],"cx_wind",wide[4])
+shots_c07.py:20:def wind(k):
+shots_c07.py:38: ("c07_n3",[cold,b("contact",1190,470,4.3),b("hair",1100,457,8.2)],[("the punch",.35),("your hair",.6)]),
+shots_c07.py:39: ("c07_n4",[b("drop",1180,532,3.5),b("snap",1190,180,2.55)],[("then",.46)]),
+shots_c07.py:42: ("c07_n6",[b("jump",1080,418,1.95),b("rush",1130,807,1.28,S),b("memory",1080,853,4.17,"lake:dusk")],[("catch it",.24),("so you",.67)]),
+shots_c07.py:46: ("c07_n9",[b("lower",1250,688,.98,S),b("hush",1200,942,2.52,S),b("cheers",1140,875,1.07,S),b("roars",1750,821,2.2,S)],[("silence",.31),("then",.54),("scream",.75)]),
+shots_c07.py:135:    F.hair_wisps(k.c,*br["head"],age*.41,-1)
+shots_c07.py:153:    if a=="snap":
+shots_c07.py:154:        t=cue(k,"snaps",2.32)
+shots_c07.py:155:        F.cables(k.c,F.cube_tops(1200,630,105),62,105,[None,t,None,None],k.t)
+shots_c07.py:166:    F.cables(k.c,F.cube_tops(x,y,m,ang),12,m,[t+2,t+.35,t,t-.08],k.t)
+shots_c07.py:173:def memory(k):
+shots_c07.py:179:    lowering=k.a in ("cx_lower","cx_hush")
+shots_c07.py:180:    if not lowering: rows(k)
+shots_c07.py:182:    j=1 if k.a=="cx_hush" else ease(seg(k.u,.08,2.03)) if lowering else 0
+shots_c07.py:183:    q=seg(k.lu,0,.32) if not lowering else 1
+shots_c07.py:263:           seat_contact=float(sit>.96),reach={"l":(-.279,-.47+.13*sit),"r":(.279,-.47+.13*sit)},elbows={"l":(-.32,-.54+.14*sit),"r":(.32,-.54+.14*sit)})
+shots_c07.py:284:                 (wind,"wind"),(punch,"contact hair"),(falling,"snap tear fall danger rush"),(memory,"memory"),(hold,"cube_save trapped strain lower hush"),
+shots_c07.py:290:    if shot.action=="cx_wind":
+lo_kit_cx.py:1:"""Shared beat and contact helpers for the finale."""
+lo_kit_cx.py:11:    return next((k.t-a for a,_,w in k.shot.line['words'] if w.lower().strip('.,!?')==word), k.lu-fallback)
+lo_kit_cx.py:24:    F.crowd_flashes(k.c,100,120,2310,592,k.t,rate=rate)
+Sun Dec 20 22:04:53 +04 2026
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '16,27p;173,201p' shots_c07.py; grep -A25 'def cables' lo_fx.py; grep -n 'wind\\|front\\|row' shots_c01.py |head -10" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# Inherit the cold-open lens, marks and slow-motion clock. Fit each fan to the seat height.
+wide=next(bs[0] for lid,bs,*_ in opening.CUTS if lid=="c01_n1")
+cold=(*wide[:3],"cx_wind",wide[4])
+
+def wind(k):
+    opening.flashes(k,14)
+    opening.ben(k)
+    opening.krusher(k,opening.fist_q(k))
+    marks=K.S.marks(wide[0])
+    for j,key in enumerate(("front0_4","front0_5","front0_6","front0_7","front1_4","front1_5","front1_6")):
+        x,y=marks["seats"][key]
+        floor=marks["seat_floors"][key]
+def memory(k):
+    r=act(k,"BEN",1000,1120,idle(k,1,"smile",outfit="hoodie",reach={"r":(.27,-.59)},look=(.5,.5)))
+    F.fingertip_bubble(k.c,*r["hands"]["r"],.066*r["h"],34,k.t,k.u+.89,1)
+    K.rect(k.c,0,0,2400,1350,"ffbf42",.15)
+
+def hold(k):
+    lowering=k.a in ("cx_lower","cx_hush")
+    if not lowering: rows(k)
+    else: K.oval(k.c,1200,1148,712,29,"07091b",0,.64)
+    j=1 if k.a=="cx_hush" else ease(seg(k.u,.08,2.03)) if lowering else 0
+    q=seg(k.lu,0,.32) if not lowering else 1
+    shake=2.4*sin(k.t*32)*(1-j)
+    floor=1170
+    base=floor-1.075*H("BEN")+shake-84*(1-q)**3
+    bottom=lerp(base,1145,j)
+    size=6*218
+    F.scoreboard(k.c,1200+.12*size,bottom-.37*size,218,k.t)
+    hand=lerp(floor-1.113*H("BEN")+shake,996,j)
+    p=dict(palms="lr",emo="focused" if j<.99 else "neutral",look=(0,-.9+j),root_y=.05*sin(pi*j),
+           reach={s:reach(1200,floor,H("BEN"),(1200+d*87,hand)) for s,d in zip("lr",(-1,1))})
+    act(k,"BEN",1200,floor,p)
+    if k.a=="cx_cube_save": F.slowmo_debris(k.c,1200,699,160,k.u,k=1-k.p)
+
+def steps(k):
+    # A tread per footfall. The fixed shoe stays on its own step through support.
+    t=k.lu
+    h=H("OMAR")*.86
+    width=h*.58*sin(.65)/2
+    rise=width*49/113
+def cables(c, anchors, roof_y, m, snap=None, t=0., col="1e2029"):
+    """steel cables from the cube's top corners up to the roof truss at roof_y. snap = list of ages per cable
+    (None = intact): at snap the cable breaks ~.6 m below the roof, sparks fly; the upper piece whips up and
+    sways, the lower piece falls slack with the cube (curls)."""
+    w = max(2., m * .035)
+    for i, a in enumerate(anchors):
+        sa = None if snap is None else snap[i]
+        top = (a[0] + (i - 1.5) * m * .15, roof_y)
+        if sa is None or sa < 0:
+            line(c, [a, top], col, w)
+            line(c, [(a[0] + 1, a[1]), (top[0] + 1, top[1])], "6c7280", max(1, w * .3), .7)
+            continue
+        brk = (top[0], top[1] + m * .6)
+        # upper stub whips
+        ang = math.sin(sa * 14) * math.exp(-sa * 3) * 1.2
+        L = m * .6
+        line(c, [top, (top[0] + math.sin(ang) * L, top[1] + math.cos(ang) * L * (.6 + .4 * math.exp(-sa * 2)))], col, w)
+        # lower piece: slack curl from the anchor up
+        Lc = math.dist(a, brk)
+        pts = []
+        for j in range(16):
+            u = j / 15
+            curl = math.sin(u * math.pi * (2 + sa * 4)) * m * .4 * u * min(1, sa * 4)
+            px = a[0] + (brk[0] - a[0]) * u * (1 - .5 * min(1, sa * 2)) + curl
+            py = a[1] - Lc * u * (1 - .6 * min(1, sa * 2))
+            pts.append((px, py))
+2:front rows flinch, you don't; Rosie checks her watch (x10,000,000); the punch lands — nothing happens, your hair moves,
+3:Krusher's eyes go wide; rewind whoosh into Lily's sunny backyard.
+45:                B(RS, 1250, 900, 1.45, "c01_crowd_open", "wide"),
+47:    ("c01_n6", [B(R, 1200, 600, 1.2, "c01_rewind", "wide"),
+102:    FX.crowd_flashes(k.c, 100, 120, 2310, 592, k.t, rate=rate)
+105:def ring_back_rows(k, flinch=1.):
+106:    """front-row fans on the near side seen from behind (we look past them into the ring), ducking."""
+109:    for j, key in enumerate(("front0_4", "front0_5", "front0_6", "front0_7", "front1_4", "front1_5", "front1_6")):
+116:        KT.sit_front(k, f"EXTRA{j % 6}", sx, fl, sc, over=over, seat_top=sy, ch=CA.extra(j + 3), view="back")
+126:    ring_back_rows(k)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '24,34p;285,303p' shots_c07.py; grep -n 'front\\|layer' shots_c01.py|tail -9; head -16 shots_c07.py; tail out/d/render4.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    marks=K.S.marks(wide[0])
+    for j,key in enumerate(("front0_4","front0_5","front0_6","front0_7","front1_4","front1_5","front1_6")):
+        x,y=marks["seats"][key]
+        floor=marks["seat_floors"][key]
+        who=f"EXTRA{j%6}"
+        scale=(floor-y)/(K.I.SEAT_HEIGHT*H(who))
+        duck=.02*(1+sin(j*1.7+k.u))
+        pose=dict(reach={"l":(-.19,-.76-duck),"r":(.19,-.78-duck)},emo="scared")
+        K.sit_front(k,who,x,floor,scale,over=pose,seat_top=y,ch=opening.CA.extra(j+3),view="back")
+
+CUTS=[
+                 (steps,"steps return"),(pull,"pull last"),(safe,"clear cheers roars sister friend"),(finish,"tap finger slide stool")]:
+    ACT.update({"cx_"+n:fn for n in names.split()})
+
+
+def move(cam,shot,u):
+    if shot.action=="cx_wind":
+        return opening.CAM[wide[3]](cam,u,shot.duration)
+    if shot.action=="cx_live":
+        cam=dict(cam)
+        cam["cx"]-=57*shot.drift*u/cam["z"]
+    return cam
+149:        front()
+150:    if stage == RS:                                     # the next row's seat backs stand in front of their legs
+161:    """Reverse angle from inside the ropes: the front rows flinch, eyes shut, hands up in front of their faces."""
+189:    """Rosie in the gold front-row seat (arena+seats row0_3): her wrist comes up, she reads the watch."""
+197:    return KT.sit_front(k, "ROSIE", sx, fl, sc, over=over, seat_top=sy)
+201:    """Rosie (pink hoodie) in the front row: everyone around her flinches — she lifts her wrist and checks the watch."""
+205:             front=lambda: rosie_seat(k, RS, "x10,000,000", seg(k.u, .2, .9)))
+233:    FX.punch_impact(k.c, *IMPACT, MR, age, -1, layer="behind")
+236:    FX.punch_impact(k.c, *IMPACT, MR, age, -1, layer="front")
+"""The title fight, rescue and choice. Coordinates in the two opposing arena views."""
+from math import sin, pi
+import lo_kit as K
+import lo_fx as F
+from lo_kit import act, idle, talk, walking, seg, ease, lerp, H, PPM
+from lo_kit_cx import beat, cue, watch, reach, flashes
+
+R="arena+nocube"
+S="arena+seats"
+C="arena+cracked+nocube"
+def b(name,x,y,z,stage=R,d=False):
+    return beat(stage,"cx_"+name,x,y,z,d)
+
+import shots_c01 as opening
+
+# Inherit the cold-open lens, marks and slow-motion clock. Fit each fan to the seat height.
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '75,97p' shots.py; grep -n 'front\\|ropes' lo_kit.py|tail -8; tail out/d/render4.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    fn = ACT.get(shot.action)
+    if fn is None:
+        placeholder(k)
+        return
+    g = None if shot.action in INSERTS else KT.begin_grade(k)
+    if shot.action not in INSERTS:
+        KT.near(k)
+    fn(k)
+    KT.end_grade(k, g)
+    k.fg()
+    for f in k.post:
+        f()
+
+
+def overlay(c, shot, u, t, camera):
+    for m in MODS:
+        fn = getattr(m, "overlay", None)
+        if fn:
+            fn(c, shot, u, t, camera)
+    KT.fx_overlay(c, shot, u, camera)
+
+
+def move(cam, shot, u):
+278:def sit_front(k, who, x, floor, scale, over=None, seat_top=None, **kw):
+279:    """Seated facing the camera (stands, benches seen from the front). Registers the seat for motion QA."""
+357:NO_NEAR = set()          # actions that must not get the plate's near layer (inserts, close-ups inside the ropes)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '117,130p' shots_c01.py; grep -A8 'def near' lo_kit.py; grep -n 'def fg' -A8 lo_kit.py; tail out/d/render4.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+
+# ------------------------------------------------------------------ c01_n1
+def c01_wide(k):
+    """THE climax frame: the whole ring under the spots, Krusher (red aura) mid-swing in slow motion, Ben still,
+    flashes all over the stands, the near fans duck."""
+    flashes(k, 14)
+    ben(k)
+    krusher(k, fist_q(k))
+    ring_back_rows(k)
+
+
+def c01_screen(k):
+    """Low on the hanging LED cube: '40,000,000 WATCHING' rolls up; the lens flares of the flashes."""
+def near_surface(stage):
+    im = S.layers(stage)["near"]
+    if im.getbbox() is None:
+        return None
+    return _premul(im)
+
+
+@lru_cache(maxsize=3)
+def plate_surface(stage):
+--
+def near(k, stage=None):
+    if k.a in NO_NEAR:
+        return
+    sf = near_surface(stage or k.shot.stage)
+    if sf is None:
+        return
+
+    def paint():
+        k.c.set_source_surface(sf, 0, 0)
+59:    def fg(self):
+60-        if self.near:
+61-            self.near()
+62-            self.near = None
+63-
+64-
+65-def seg(p, a, b):
+66-    return I.clamp((p - a) / max(b - a, 1e-6))
+67-
+
+codex
+The arena review showed the near ring posts drawing over spectators’ heads and the breaking cable blending into the roof. I’ll correct the layer order in both the opening and the fight, then brighten the cable so the break reads clearly.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i '/"'^    ring_back_rows(k)$/i'"\\    k.fg()  # ringside spectators sit in front of the near posts' shots_c01.py
+sed -i '/"'^    marks=K.S.marks(wide/i'"\\    k.fg()  # near posts behind spectators
+/    F.cables/s/,k.t)"'$/,k.t,col="9eaac0")/
+s/b("contact",1190,470,4.3)/b("contact",1190,454,3.95)/;s/b("hair",1100,457,8.2)/b("hair",1064,477,8.2)/'"' shots_c07.py
+sed -i '/"'^## Build log/a'"\\- loD: Reviewed 083–099. Shifted bubble hold away from the bin, separated walkers and uncropped promo portraits. Near posts now painted before spectators in both arena wides. Brighter cable break and reframed cheek impact.' NOTES.md
+tail -4 out/d/render4.log; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sun Dec 20 22:05:24 +04 2026
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep '\"action\"' out/d/shots.json|sed -n '161~2p'|head -32|nl -v80; grep '\"action\"' out/d/shots.json|sed -n '121~2p'|head -21|nl -v60; tail out/d/render4.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    80	"action": "c06_yard_wide",
+    81	"action": "c06_window_ots",
+    82	"action": "c06_feather_face",
+    83	"action": "c06_pim_bubbles",
+    84	"action": "c06_bubble_macro",
+    85	"action": "c06_pops_day",
+    86	"action": "c06_bubble_100",
+    87	"action": "c06_pim_strong",
+    88	"action": "c06_tv_ben",
+    89	"action": "c06_ben_sees",
+    90	"action": "cx_live",
+    91	"action": "cx_roar",
+    92	"action": "cx_grip",
+    93	"action": "cx_plan",
+    94	"action": "cx_wind",
+    95	"action": "cx_hair",
+    96	"action": "cx_snap",
+    97	"action": "cx_fall",
+    98	"action": "cx_call",
+    99	"action": "cx_rush",
+   100	"action": "cx_cube_save",
+   101	"action": "cx_strain",
+   102	"action": "cx_return",
+   103	"action": "cx_last",
+   104	"action": "cx_lower",
+   105	"action": "cx_cheers",
+   106	"action": "cx_offer",
+   107	"action": "cx_friend",
+   108	"action": "cx_refuse",
+   109	"action": "cx_finger",
+   110	"action": "cx_stool",
+   111	"action": "cx_first",
+    60	"action": "c05_final_wide",
+    61	"action": "c05_bench",
+    62	"action": "c05_net",
+    63	"action": "c05_quiet",
+    64	"action": "c05_look_goal",
+    65	"action": "c05_watch_1m",
+    66	"action": "c05_keeper_catch",
+    67	"action": "c05_omar_knees",
+    68	"action": "c05_omar_smiled",
+    69	"action": "c05_omar_what",
+    70	"action": "c05_silence",
+    71	"action": "c05_ben_alone",
+    72	"action": "c06_handle_off",
+    73	"action": "c06_hug_coming",
+    74	"action": "c06_scarecrow",
+    75	"action": "c06_egg_burst",
+    76	"action": "c06_dad_tomorrow",
+    77	"action": "c06_bird_offer",
+    78	"action": "c06_crack",
+    79	"action": "c06_rosie_hug",
+    80	"action": "c06_yard_wide",
+
+context compacted
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; date; tail -4 out/d/render4.log; tail -18 NOTES.md' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sun Dec 20 22:06:28 +04 2026
+- 16:35 Codex 5h limit hit (resets 18:51): cxlo8 nearly done, cxlo9 not started, cxlo7 partial (shots_c07/c08 exist). research/cx_resume_1853.sh resumes them in order; loD waits for .cx_resume_done. Helpers resume 19:00.
+- 17:20 lead: audio_cfg.py written (keyword-matched CUES so all builders' actions get sound, prefix-matched BEDs); sfx_library/loser = links to ninjavalley + 9 new CC0 categories (punch, boxbell, sneeze, eggcrack, metalcreak, thump=power-gain signature, bubble, splat, squelch). loD: add EXACT entries only where the keyword match is wrong.
+- 17:30 lead: gemini_thumb_prompt.txt written (A ring punch no-move x10,000,000 · B split cake-loser vs bus · C glass bird 'TOO STRONG TO HUG').
+- cxlo8 complete — Ben 3–5 muscular redesign in lo_cast.py, both ben_stages sheets checked, 26 moves × 6 stages plus sitting rendered. Transition QA 0/420 hits. Film stride 12 has 56 hits and 7 render errors (shots_c05.py:235 unpacks five values into two). Ben framing c07_n6_02/n7_02/n10_03 needs shot review. No shot edits or waivers.
+- 19:35 lead: C2 done (c05–c06), Codex c07–c08 done, fight outfit done (shown to owner ~/Desktop/loser_doyus_paltari.png). Review → cxlo10: bead-like stacked-ball arms on stages 4–5, shoulder over face in side view, Krusher bored face, + C2 leftovers (scoreboard 0:0, stand glow, feather fist, LIVE dot, front sitting legs). C1 (c01–c04) running on hesab2.
+- cxlo10 review — Ben stages 4–5 now have continuous tapered arms, torn hoodie hems and lower profile shoulders. Front seats bend at the knee. Krusher snarls in the ring unless directed otherwise. For c05, lines.py specifies a single decisive miss but no digits, so the final board assumes Ben takes Home’s fifth penalty (4–5). Stand lettering darkens with the lamps. The c06 feather rests on four extended fingers and the LIVE dot has its own space. Full-size sheets, 300 px previews and scene proofs in out/lo_qa. Motion QA clean for c05–c06 (2,127 frames at stride 2) and cast (972 frames), plus 5,616 move samples. Extra c07–c08 pass flagged Dad cropped at right in c08_l1_01 f16673, confirmed visually and left for the shot owner. No waivers added.
+- 19:45 lead: cxlo10 checked — smooth muscle arms, side shoulder clear, Krusher angry. OK.
+
+## Build progress — loD
+- [x] D0 waits cleared (cxlo5–10 inactive, .cx_resume_done) + docs read
+- [x] D1 full fk render (workers 2) — done 982 s, 0 errors; 248 shots, 17314 frames all re-render (log out/loD_render.log)
+- [x] D2 fk qa / motionqa = 0 hits
+- [ ] D3 independent strict 640 px QA of every shot (solo strips) → fixes → re-render changed shots
+- [ ] D4 fk audio (+ EXACT cue fixes in audio_cfg.py)
+- [ ] D5 fk assemble → out/final.mp4, loudness ≈ -14 LUFS, black/frozen check
+- [ ] D6 package ~/Desktop/YouTube_uzun_videolar/loser
+- loD: 22:xx full render 982 s 0 errors; motionqa stride 2 = 3 hits (c08_n4_02/03 Pim HEAD_EDGE, c08_l1_01 Dad EDGE_CUT). Fixed: c08 bingo cam (1075,985,4.5), wink cam (1040,935,5.2) = face close-up instead of a head peeking over the bench edge; c08 rematch skips DAD (off frame right in the inherited c02_l1 framing). QA sheets: tools_d/sheets.py (out/d/qa, 2 shots × 4 frames at 640 px from frames on disk) → 4 independent QA subagents.
+- 21:45 lead: hesab3 OAuth expired mid-loD (render D1 done, D2 partial); hesab2 limited to 00:02. Remaining loD (D2–D6) handed to Codex via tools/cxrelay.sh (6 Business seats logged in: ~/.codex + seat1–6), task research/cx_loD_task.txt, log research/cxrelay_loD2.log.
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -nE 'stool|seat|refuse|bubble' shots_c07.py; tail -4 out/d/render4.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+9:S="arena+seats"
+16:# Inherit the cold-open lens, marks and slow-motion clock. Fit each fan to the seat height.
+27:        x,y=marks["seats"][key]
+28:        floor=marks["seat_floors"][key]
+33:        K.sit_front(k,who,x,floor,scale,over=pose,seat_top=y,ch=opening.CA.extra(j+3),view="back")
+50: ("c07_b3",[b("refuse",1100,458,4.8,C,True)],None),
+51: ("c07_n11",[b("tap",1170,476,3.07,C),b("finger",1180,490,8.2,C),b("slide",1390,504,2.15,C),b("stool",1630,487,2.77,C)],[("with one",.22),("he slides",.53),("down",.76)]),
+56:# Scripted recoil on planted soles, no strides between the tap and the corner stool.
+104:    if a in ("call","refuse"):
+139:    seats=K.S.marks(S)["seats"]
+141:        # Gold seat, with a clear view through the empty aisle.
+142:        x,_=seats["row0_3"]
+146:        x,_=seats["row1_"+str(i)]
+176:    F.fingertip_bubble(k.c,*r["hands"]["r"],.066*r["h"],34,k.t,k.u+.89,1)
+264:           seat_contact=float(sit>.96),reach={"l":(-.279,-.47+.13*sit),"r":(.279,-.47+.13*sit)},elbows={"l":(-.32,-.54+.14*sit),"r":(.32,-.54+.14*sit)})
+265:    if sit>.96: K._mq_seat(k.c,1604,1676,541)
+271:    if a in ("stool","win"): return
+284:for fn,names in [(news,"news live"),(entrance,"crack roar carry grip"),(ring,"ready plan power drop call jump offer hands refuse win first reset knees laugh"),
+286:                 (steps,"steps return"),(pull,"pull last"),(safe,"clear cheers roars sister friend"),(finish,"tap finger slide stool")]:
+render loser: 248 shots, 248 previewed (code changed), 37 to render (2636 frames), 0 stale tail frames
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -nE 'proud|MOM|mom|thump|guest|wink|bingo|field|goal|rematch' shots_c08.py; sed -n '249,267p' shots_c07.py; tail -3 out/d/render4.log; grep 'loD:' NOTES.md | head -6" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+21:rematch=(1351,869,4.4)
+23:    rematch=next(bs[0][1] for lid,bs,*_ in picnic.CUTS if lid=="c02_l1")
+27: ("c08_n1",[b("mend",913,894,2.35),b("gold",932,891,12),b("proud",902,820,3.18)],[("back together",.33),("mom says",.7)]),
+29: ("c08_n3",[b("field",1200,783,1.13,"stadium"),b("water",1220,920,2.08,"stadium+bench"),
+30:            b("goal",1220,794,1.27,"stadium")],[("you carry",.34),("omar scores",.61)]),
+31: ("c08_n4",[b("park",1100,936,1.92,"park"),b("bingo",1075,985,4.5,"park"),b("wink",1040,935,5.2,"park")],[("every tuesday",.3),("she winks",.72)]),
+32: ("c08_l1",[b("rematch",*rematch,Y,True)],None),
+34: ("c08_n6",[b("quiet",1315,894,5.1,Y),b("thump",1235,878,2.58,Y),b("ten",1200,675,.8,Y)],[("something",.3),("rosie checks",.66)]),
+45:    act(k,"MOM",805,1120,idle(k,1,"smile",look=(.4,.7),reach={"r":reach(805,1120,H("MOM"),(tip[0]-21,tip[1]-22))}))
+83:    a=cue(k,"scores",4.12) if k.a=="cx_goal" else -1
+112:    F.bingo_card(k.c,cx+28,cy-7,PPM,marked=[(i,1) for i in range(4)],w_m=.26)
+124:    for i,(name,x) in enumerate([("MOM",831),("ROSIE",997),("OMAR",1630),("DAD",1824)]):
+125:        if k.a=="cx_mirror" and mirror[2]>=1.7 and name in ("MOM","DAD"):
+127:        if k.a=="cx_rematch" and name=="DAD":  # loD: off frame right in the c02_l1 framing (EDGE_CUT)
+135:            if k.a=="cx_thump": p.update(look=(.3,.89),reach={"l":(.024,-.57),"r":(.18,-.445)})
+144:    t=9 if after else -1 if a=="rematch" else k.lu
+163:        bp.update(face_yaw=-.55 if a in ("look","grin") else .07,emo="shock" if a in ("thump","look") else "smile",look=(-.62,-.14))
+167:    if a not in ("rematch","mirror","pin"):
+173:    age=cue(k,"thump",3.4) if a=="thump" else -1
+174:    if a=="thump":
+176:        k.post.append(lambda:F.thump(k.c,cx,cy,h,age,.46))
+177:    if a in ("rematch","mirror","pin"): return
+180:        dx,dy,rot=F.thump_rattle(age,(cx,top),K.chest(r),i,4,8)
+187:for fn,names in [(mend,"mend gold proud"),(embrace,"run hug hold"),(match,"field water goal"),(park,"park bingo wink"),(yard,"rematch mirror pin cake clap quiet thump ten look grin")]:
+        act(k,"ROSIE",1560,1150,idle(k,-1,"smile",look=(-.55,0),watch="x10,000,000"))
+    if a!="sister":
+        act(k,"OMAR",1820,1150,talk(k,-1,"happy",reach={"l":(-.28,-.67)}) if a=="clear" else idle(k,-1,"smile",look=(-.6,0)))
+
+def finish(k):
+    a=k.a[3:]
+    t=4+k.u if a=="win" else cue(k,"slides",4.32)
+    j=K.eout(seg(t,-.12,1.27))
+    sit=ease(seg(t,1.28,1.85))
+    x=lerp(1255,1640,j)
+    floor=lerp(660,627,j)
+    scale=lerp(BS,.55,j)
+    h=H("KRUSHER")*scale
+    p=idle(k,-1,"shock",blink=1 if 2.2<t<2.35 or 2.66<t<2.8 else 0,
+           motion_yaw=-.12,ankles={"l":(-.05-.15*sit,-.0385),"r":(.05-.18*sit,-.0385)},lean=-.12*j*(1-sit),root_y=(K.CA.BODY["KRUSHER"]["leg_len_ratio"]-86/h)*sit,
+           seat_contact=float(sit>.96),reach={"l":(-.279,-.47+.13*sit),"r":(.279,-.47+.13*sit)},elbows={"l":(-.32,-.54+.14*sit),"r":(.32,-.54+.14*sit)})
+    if sit>.96: K._mq_seat(k.c,1604,1676,541)
+    if 0<j<1:
+        F.dust_burst(k.c,x-39,floor,142,t)
+render loser: 248 shots, 248 previewed (code changed), 37 to render (2636 frames), 0 stale tail frames
+761/2636 frames
+- loD: Reviewed 083–099. Shifted bubble hold away from the bin, separated walkers and uncropped promo portraits. Near posts now painted before spectators in both arena wides. Brighter cable break and reframed cheek impact.
+- loD: Reviewed 065–082. Tightened Dad egg pass, added birthday cloth to cover masked legs, moved bird clear of Ben’s eye and corrected his gaze, kept bird in same hand across dialogue. Raised dinner table to window sill and moved bubble wand off Pim’s eye. Inherited fullqa.log now confirms 248 shots zero hits before latest fixes.
+- loD: Reviewed 051–064. Added bingo card, adjusted cane and wedding framing, lowered Pim with collapsing bench. Stadium lineup and net framing, Kap and Ben planted nearer the penalty spot with strike timed to release. Bench rail intentionally hides shins.
+- loD: Reviewed 030–050. Prior bus passenger and palm changes need verification. Reframed night dog, adjusted frisbee return and petting, Tank cake grip and spectators in cafeteria and gym. Fixed Pim throwing from wrong hand and ripples crossing grass and trash bin. Recheck after render.
+- loD: Reviewed 019–029. Closed gaps at paper fingertips, moved splash rings onto pool, shifted Ben off kitchen chair, kept key visible during lift.
+- loD: Reviewed 000–018. Raised Ben in OTS, switched cake to crushed at impact, moved bird clear of faucet, tightened handoff and return, moved Mom off chair. Recheck after render. Added four original score phrases and EXACT cue overrides.
+
+codex
+I’ve reviewed all 124 sheets. I found a few more issues in the ending, including Mom’s glue bottle appearing to float and a stray hand at the edge of the final shot. I’ll fix those and check the refreshed frames for Granny Pim and the rematch.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '39,52p;80,104p;123,137p' shots_c08.py; grep -nE 'stool|1640' lo_sets*py | tail; grep -nE 'bub|say|True' shots_c07.py | head; cat out/d/changed3 |head; ls ../pipeline/filmkit" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def mend(k):
+    q=ease(seg(k.lu,1.4,3.2))
+    lift=ease(seg(k.lu,4.66,5.8))
+    h=H("BEN")
+    palm=(931,920-28*lift)
+    tip=(928-63*lift,903-24*lift)
+    act(k,"MOM",805,1120,idle(k,1,"smile",look=(.4,.7),reach={"r":reach(805,1120,H("MOM"),(tip[0]-21,tip[1]-22))}))
+    r=act(k,"BEN",1024,1120,idle(k,-1,"smile",look=(-.4,.65),palms="l",reach={"l":reach(1024,1120,h,palm)}))
+    x,y=r["hands"]["l"]
+    F.glass_bird(k.c,x,y-6,PPM,"glued" if q>.62 else "cracked",t=k.t)
+    c=k.c
+    c.save();c.translate(*tip);c.rotate(-.76)
+    K.poly(c,[(-4,-12),(4,-12),(0,0)],"eeac49",1)
+    box(c,-9,-38,18,27,"fff8ed",4,1)
+        l,y=r["hands"]["l"]
+        sports.water_crate(k.c,l+59,y+26)
+        return
+    a=cue(k,"scores",4.12) if k.a=="cx_goal" else -1
+    s=K.sc_at("stadium",1150)
+    h=H("OMAR")*s
+    x=1110
+    hit=seg(a,-.16,.05)
+    p=sports.kick_pose(1,hit)
+    if a>.57:
+        p=idle(k,-1,"happy",reach={"l":(-.364,-.665),"r":(.19,-.9)},look=(-.85,0))
+    omar=act(k,"OMAR",x,1150,p,s)
+    if a>.57:
+        fx,fy=omar["hands"]["l"]
+        line(k.c,[(fx,fy),(fx-20,fy-5)],"30251f",9)
+    keeper=idle(k,1,"shock",motion_yaw=.13,lean=.32*ease(seg(a,0,.42)),reach={"l":(-.24,-.66),"r":(.26,-.84)})
+    sports.player(k,"keeper",1,1270,886,keeper,K.sc_at("stadium",886))
+    for i,bx in enumerate([410,666,1730,1980]):
+        sports.player(k,("green","maroon")[i%2],i+2,bx,1050,K.A.cheer(k.t+i,1) if a>.6 and i%2==0 else idle(k,1 if i<2 else -1,"sad" if a>.6 else "neutral"),K.sc_at("stadium",1050))
+    q=seg(a,0,.56)
+    bx=lerp(x+.18*h,790,q)
+    by=lerp(1123,858,q)-204*sin(pi*q)
+    sports.ball(k.c,bx,by,27-9*q,k.t*16 if a>0 else 0,lerp(1150,877,q))
+
+def park(k):
+def family(k,clap):
+    for i,(name,x) in enumerate([("MOM",831),("ROSIE",997),("OMAR",1630),("DAD",1824)]):
+        if k.a=="cx_mirror" and mirror[2]>=1.7 and name in ("MOM","DAD"):
+            continue
+        if k.a=="cx_rematch" and name=="DAD":  # loD: off frame right in the c02_l1 framing (EDGE_CUT)
+            continue
+        d=1 if i<2 else -1
+        spread=.019+.085*abs(sin(k.t*10+i*.62)) if clap else .147
+        p=dict(motion_yaw=.74*d if clap else .17*d,face_yaw=.49*d,emo="happy" if clap else "smile",look=(.7*d,.28),
+               reach={s:((.156 if clap else .054)*d+sign*spread,-.565) for s,sign in zip("lr",(-1,1))})
+        if name=="ROSIE":
+            p["watch"]="x10" if k.shot.id.startswith("c08_n7") else "x1"
+            if k.a=="cx_thump": p.update(look=(.3,.89),reach={"l":(.024,-.57),"r":(.18,-.445)})
+        act(k,name,x,1090,p,.94)
+
+lo_sets_arena.py:272:    for (sx_, sy_), col in ((ST_BEN, "d9503f"), (ST_KR, NAVY2)):                             # corner stools (seat .6 m)
+lo_sets_arena.py:345:    grad(c, sx, sy, sw, sh, "1e2c78", "0f1640")
+lo_sets_arena.py:420:                    AR_CUBE["bottom"] - AR_CUBE["h"] + 18, AR_CUBE["w"] - 36, AR_CUBE["h"] - 36), krusher_stool=ST_KR, ben_stool=ST_BEN),
+lo_sets_arena.py:424:for _k, (_x, _y) in (("krusher_stool", ST_KR), ("ben_stool", ST_BEN)):     # stools on the raised canvas
+lo_sets_home.py:501:    tx0 = 1640
+lo_sets_home.py:576:                                         ("tub", 1640, 2400, 985, 1005)]))(_bathroom)
+lo_sets_school.py:50:def stool(c, x, g, s, col="ef8a6b"):
+lo_sets_school.py:51:    """Round stool .46 m, (x, g) floor."""
+lo_sets_school.py:109:    # contest table + 2 stools behind it (contestants sit facing the camera)
+lo_sets_school.py:113:        stool(c, tx + dx * st, g - 50, P(g - 50), "ef8a6b")
+42: ("c07_b2",[b("call",1100,470,4.35,R,True)],None),
+46: ("c07_o1",[b("clear",1690,836,1.92,S,True)],None),
+48: ("c07_k1",[b("offer",1335,441,3.42,C,True)],None),
+50: ("c07_b3",[b("refuse",1100,458,4.8,C,True)],None),
+80:        m=K.mv("knuckle_crack" if k.a=="cx_crack" else "roar",k.u,1200,1145,H("KRUSHER"),1,fx=True)
+87:    K.play_move(k,m,{"KRUSHER":dict(robe=True,aura=True)})
+99:        act(k,"KRUSHER",1335,660,talk(k,-1,"confident",reach={"l":(-.28,-.57)}),BS,robe=False,aura=True)
+120:        p.update(root_y=.1*max(0,1-abs(t)*8),reach={"l":(-.23,-1.02),"r":(.23,-1.02)},no_shadow=True)
+121:        act(k,"BEN",1100,660-294*j*(1.42-.42*j),p,BS,aura=True)
+131:    br=act(k,"BEN",1100,660,idle(k,1,"neutral",look=(.8,-.3),noblink=True),BS)
+c02_n1_03 1184-1236
+c02_n5_01 1981-2094
+c02_n5_02 2095-2142
+c02_n5_03 2143-2204
+c02_m1_01 2205-2339
+c02_n6_02 2388-2459
+c02_n6_03 2460-2531
+c02_n7_02 2588-2635
+c02_n9_01 2894-2958
+c02_r2_01 3279-3389
+SKILL_PACKAGE.md
+SKILL_SECTION.md
+__init__.py
+__main__.py
+__pycache__
+assemble.py
+audio.py
+core.py
+examples
+film.py
+package.py
+qa.py
+render.py
+short.py
+test_filmkit.py
+timeline.py
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -nE 'kick_pose|goal|hit=|ball\\(' shots_c05.py |head -20; grep -n 'ST_KR' lo_sets_arena.py |head; grep -nE 'bubble|say' lo_kit*.py |tail -10; tail -4 out/d/render4.log; grep -n 'threads\\|ffmpeg\\|preset' ../pipeline/filmkit/{audio,assemble}.py | tail -15" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+13:from lo_kit_c2 import ball, player, kick_pose, box, oval, line
+30:    ("c05_n3", [B(FINAL, 1200, 907, 1.48, "c05_look_goal", "full"),
+113:    ball(k.c, 1200, 1052, ball_r(1060), 0, 1060)
+182:        ball(k.c, *BALL_SPOT, ball_r(FL), 0, FL)
+186:        ball(k.c, bx, by, r, k.t * 12)
+191:    kp2 = kick_pose(-1, seg(k.p, hit - .08, hit), "focused", back=True)
+203:        ball(c, bx, by, r0, k.t * 10)
+211:        ball(c, bx, by, r0 * (1 - .12 * bul), k.t * 10)
+220:    ball(k.c, *BALL_SPOT, ball_r(FL), 0, FL)
+231:    ball(k.c, *BALL_SPOT, ball_r(FL), 0, FL)
+247:def c05_look_goal(k):
+248:    """Back view of Ben at the spot: the goal, the keeper spreading his arms, the ball at his feet."""
+250:    ball(k.c, *BALL_SPOT, ball_r(FL), 0, FL)
+284:    ball(k.c, bx, by, lerp(ball_r(FL), ball_r(886), roll), roll * 9, by + 6)
+286:    act(k, "BEN", x, FL + 14, A.merge(kick_pose(1, seg(k.p, hit - .1, hit), "neutral", back=True), face=0), sc(FL + 14),
+300:        ball(k.c, lerp(hx - 60, hx, roll), KEEPER[1] - ball_r(886), ball_r(886), roll * 6, KEEPER[1] + 2)
+303:        ball(k.c, (lx + rx) / 2, (ly + ry) / 2 - 2, ball_r(886), 0)
+404:    ball(k.c, 1120, FL - 8, ball_r(FL), 0, FL)
+207:ST_KR = (round(_gg["br"][0] - 60), round(_gg["br"][1] + 14))
+272:    for (sx_, sy_), col in ((ST_BEN, "d9503f"), (ST_KR, NAVY2)):                             # corner stools (seat .6 m)
+420:                    AR_CUBE["bottom"] - AR_CUBE["h"] + 18, AR_CUBE["w"] - 36, AR_CUBE["h"] - 36), krusher_stool=ST_KR, ben_stool=ST_BEN),
+424:for _k, (_x, _y) in (("krusher_stool", ST_KR), ("ben_stool", ST_BEN)):     # stools on the raised canvas
+lo_kit.py:87:NO_BUBBLE = {"ANCHOR_M"}                          # the news anchor talks on a TV (lower third), no bubble
+lo_kit.py:115:    """Draw `who` and store the rig (rigs key = the line speaker id, so the bubble finds the mouth)."""
+lo_kit_c1.py:450:THUMPW = {}          # action -> (word, n, delay s)  — the heartbeat fires when the narrator says `word`
+render loser: 248 shots, 248 previewed (code changed), 37 to render (2636 frames), 0 stale tail frames
+761/2636 frames
+../pipeline/filmkit/audio.py:25:FFMPEG = ["ffmpeg", "-hide_banner", "-nostats"]
+../pipeline/filmkit/assemble.py:18:        "ffmpeg", "-v", "error", "-y", "-threads", "2", "-framerate", str(f.fps),
+../pipeline/filmkit/assemble.py:20:        "-filter_threads", "2", "-vf", "format=yuv420p", "-t", f"{frames / f.fps:.9f}",
+../pipeline/filmkit/assemble.py:21:        "-c:v", "libx264", "-threads", "4", "-preset", "veryfast", "-crf", "18",
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; head -16 shots_c07.py; sed -n '272,281p' lo_sets_arena.py; grep -A10 'def kick_pose' lo_kit_c2.py; grep -n 'bubble' lo_core.py; grep -nE 'EXACT|thump|cx_|bingo' audio_cfg.py |tail -30; df -h ." in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""The title fight, rescue and choice. Coordinates in the two opposing arena views."""
+from math import sin, pi
+import lo_kit as K
+import lo_fx as F
+from lo_kit import act, idle, talk, walking, seg, ease, lerp, H, PPM
+from lo_kit_cx import beat, cue, watch, reach, flashes
+
+R="arena+nocube"
+S="arena+seats"
+C="arena+cracked+nocube"
+def b(name,x,y,z,stage=R,d=False):
+    return beat(stage,"cx_"+name,x,y,z,d)
+
+import shots_c01 as opening
+
+# Inherit the cold-open lens, marks and slow-motion clock. Fit each fan to the seat height.
+    for (sx_, sy_), col in ((ST_BEN, "d9503f"), (ST_KR, NAVY2)):                             # corner stools (seat .6 m)
+        s_ = P(AR["back"] + 20)
+        shadow(c, sx_, sy_ + 2, .5 * s_, .3)
+        for dx in (-.15, .15):
+            line(c, ((sx_ + dx * s_, sy_ - .58 * s_), (sx_ + dx * 1.3 * s_, sy_)), "c9d3dc", 4)
+        line(c, ((sx_ - .17 * s_, sy_ - .25 * s_), (sx_ + .17 * s_, sy_ - .25 * s_)), "c9d3dc", 3)
+        box(c, sx_ - .22 * s_, sy_ - .64 * s_, .44 * s_, .08 * s_, col, 5, 2)
+    for p, col in ((fl, NAVY2), (fr, "d9503f")):                                             # front posts (near)
+        box(n, p[0] - 11, p[1] - ph, 22, ph, "c9d3dc", 4, 2)
+        box(n, p[0] - 16, p[1] - ph * .95, 32, ph * .6, col, 6, 2)
+def kick_pose(d, kk, emo="focused", back=False):
+    """soft side-foot kick: kk 0 = plant, 1 = foot through the ball (low, no high swing). Arms out for balance
+    (screen-side l/r swap in back view so they never cross)."""
+    n, f = ("l", "r") if d < 0 else ("r", "l")
+    ax = d * (-.05 + .2 * kk)
+    sx = 1                         # cast back view keeps screen-side l/r (checked c05 strips)
+    return dict(motion_yaw=d * 1.1, face_yaw=d * .5, look=(d * .5, .6), emo=emo, lean=d * .03,
+                ankles={n: (ax, -.0385 - .03 * math.sin(math.pi * kk)), f: (-d * .06, -.0385)},
+                reach={"l": (-.25 * sx, -.4), "r": (.25 * sx, -.4)})
+
+
+grep: lo_core.py: No such file or directory
+131:    "cx_power": [("shimmer", .1, 1.0)],
+132:    "cx_hair": [("breeze", .2, .8)],
+133:    "cx_drop": [("heartbeat", .2, 1.0)],
+134:    "cx_tear": [("metalcreak", .1, 1.2), ("boltsnap", .5, .3)],
+135:    "cx_danger": [("crowdscream", .1, 1.5)],
+136:    "cx_call": [],
+137:    "cx_memory": [("bubble", .4, .4), ("shimmer", .2, 1.2)],
+138:    "cx_trapped": [("crowdscream", .0, 1.2)],
+139:    "cx_strain": [("metalcreak", .2, 1.5)],
+140:    "cx_steps": [("snowsteps", .1, 1.0)],
+141:    "cx_return": [("snowsteps", .1, 1.0)],
+142:    "cx_pull": [("swish", .3, .4)],
+143:    "cx_last": [("swish", .3, .4)],
+144:    "cx_clear": [],
+145:    "cx_lower": [("stomp", .7, .5)],
+146:    "cx_hush": [],
+147:    "cx_cheers": [("crowdcheer", .0, 2.0)],
+148:    "cx_roars": [("crowdcheer", .0, 2.0), ("applause", .2, 1.5)],
+149:    "cx_offer": [],
+150:    "cx_sister": [],
+151:    "cx_friend": [],
+152:    "cx_hands": [],
+153:    "cx_refuse": [],
+154:    "cx_finger": [("pop", .35, .2)],
+155:    "cx_plan": [],
+156:    "cx_carry": [("snowsteps", .1, 1.2), ("metalcreak", .5, .8)],
+157:    "cx_crack": [("stomp", .25, .5), ("glassbreak", .3, .4), ("crowdgasp", .4, 1.0)],
+158:    "cx_roar": [("crowdgasp", .3, 1.2), ("stomp", .2, .5)],
+176:CUES = _Cues(EXACT)
+183:    "bingo_hall": ("chatter",), "bus_stop": ("street", "birds"), "main_street": ("street", "birds"),
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  233G  150G   71G  68% /home/rasul/Desktop/Animations
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -n '102,113p' shots_c07.py; sed -n '79,130p' audio_cfg.py; tail -3 out/d/render4.log; grep -n 'THUMPW\\|thump' shots_c04.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    if a=="drop":
+        p.update(root_y=.1*ease(seg(k.p,0,.8)),lean=-.14*k.p,emo="sad")
+    if a in ("call","refuse"):
+        p=talk(k,-1 if a=="call" else 1,"shock" if a=="call" else "focused",look=(-.5,-.6) if a=="call" else (.6,-.4))
+    if a=="hands":
+        p.update(motion_yaw=0,face_yaw=0,look=(0,.85),reach={s:(d*.185,-.57+.035*sin(k.t*4+d)) for s,d in zip("lr",(-1,1))})
+    if a in ("win","first","knees","laugh"):
+        if a=="win": finish(k)
+        p.update(emo="shock" if a in ("win","first") else "smile",motion_yaw=.08,face_yaw=.12,look=(0,.6))
+        if a=="knees":
+            p.update(root_y=.05+.045*sin(k.u*16),lean=.065*sin(k.u*16))
+        if a=="laugh":
+    # loD: specific action timings and false keyword matches
+    "c01_land": [("punch", 0., .6)],
+    "c01_flinch": [("crowdgasp", .12, .8)],
+    "c01_rewind": [("whoosh", .15, 1.)],
+    "c02_pin": [("hit", .45, .3)],
+    "c02_egg_race": [("starter", 0., .3)],
+    "c02_egg_wins": [("bounce", .4, .3)],
+    "c02_dog_sits": [("bodyfall", .5, .35)],
+    "c02_dog_bored": [],
+    "c02_squeeze": [("squelch", .3, .4)],
+    "c02_hole": [("glassbreak", .1, .4)],
+    "c02_pool": [("splash", .45, .75)],
+    "c02_door_hand": [],
+    "c02_rosie_door": [],
+    "c02_car_lift": [("metalcreak", .25, 1.)],
+    "c02_keys": [("keys", .4, .5)],
+    "c03_bus_lift": [("metalcreak", .2, 1.)],
+    "c03_bus_carry": [("stomp", .25, .5), ("stomp", .68, .5)],
+    "c03_throw": [("whoosh", .35, .8)],
+    "c03_dog_night": [("breeze", .1, 1.)],
+    "c03_tank_cake": [("squelch", .4, .35)],
+    "c03_surrender": [("thump", .55, 1.6), ("heartbeat", .57, .8)],
+    "c03_limbo_wide": [],
+    "c03_bar_hit": [("hit", .4, .3), ("thump", .55, 1.6), ("heartbeat", .57, .8)],
+    "c03_catch": [("catch", .3, .4), ("thump", .5, 1.6), ("heartbeat", .52, .8)],
+    "c04_cat_dog": [("meow", .3, .5)],
+    "c04_dog_run": [("swish", .2, .4)],
+    "c04_flick": [("swish", .4, .45)],
+    "c04_crack": [("boltsnap", .45, .35)],
+    "c04_stamp": [("stomp", .42, .6)],
+    "c04_cake_fly": [("whoosh", .25, .55)],
+    "c04_groom": [("splat", .25, .4)],
+    "c05_look_goal": [],
+    "c05_keeper_catch": [("catch", .3, .4), ("thump", .5, 1.6), ("heartbeat", .52, .8)],
+    "c05_wild": [("crowdcheer", 0., 1.6)],
+    "c06_handle_off": [("boltsnap", .4, .3)],
+    "c06_spoon_fold": [("metalcreak", .3, .5)],
+    "c06_dad_egg": [],
+    "c06_crack": [("eggcrack", .35, .35)],
+    "c06_crack_faces": [],
+    "c06_first_pop": [("pop", .5, .2)],
+    "c06_pops_day": [("pop", .25, .2), ("pop", .65, .2)],
+    "c06_pops_dusk": [("pop", .4, .2)],
+    "c06_bubble_stays": [("shimmer", .35, 1.)],
+    "cx_cube_save": [("metalcreak", .2, 1.)],
+    "cx_reset": [("phonebuzz", .3, .35)],
+    "cx_clap": [("applause", .1, 1.)],
+    # c07 (Codex, shots_c07.py: action = "cx_" + beat name)
+    "cx_news": [("studio", .0, 1.5)],
+    "cx_live": [("studio", .0, 1.2), ("crowdcheer", .3, 1.5)],
+    "cx_wind": [("wind", .0, 1.5)],
+    "cx_ready": [("heartbeat", .2, 1.0)],
+render loser: 248 shots, 248 previewed (code changed), 37 to render (2636 frames), 0 stale tail frames
+761/2636 frames
+60:K1.THUMPW.update({"c04_bingo": (None, 0, 1.2)})
+179:    chest goes thump. Sixty years of that."""
+202:    K1.thump(k, b, .7)
+542:    return K1.thump_cam(cam, shot, u)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i 's/928-63\\*lift/928-26*lift/;s/\"mend\",913,894,2.35/\"mend\",913,886,2.12/;s/seg(a,-.16,.05)/seg(a,-.16,0)/;s/410,666,1730,1980/470,666,1730,1920/;s/\"field\",1200,783,1.13/\"field\",1200,783,1.03/;s/\"goal\",1220,794,1.27/\"goal\",1200,794,1.03/;s/k.a==\"cx_rematch\" and name==\"DAD\"/(k.a==\"cx_rematch\" and name in (\"MOM\",\"DAD\")) or (k.a in (\"cx_look\",\"cx_grin\",\"cx_thump\",\"cx_pin\") and name"'!="ROSIE")/'"' shots_c08.py
+sed -i 's/\"refuse\",1100,458/\"refuse\",1140,458/;s/\\.05-\\.18\\*sit/.05-.024*sit/' shots_c07.py
+head -42 audio_cfg.py; tail -5 out/d/render4.log; grep -nE 'hash|cache|preview' ../pipeline/filmkit/render.py|tail -12" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Sound data for filmkit audio — "What If You Got 10x Stronger Every Time You Lost?" (lead, 2026-12-20).
+Recordings: sfx_library/loser (folder links to ninjavalley categories + loser-only ones: punch, boxbell, sneeze,
+eggcrack, metalcreak, thump, bubble, splat, squelch). All CC0 (real-sfx skill).
+
+Shots are still being written by three builders, so both tables work by MATCHING instead of exact keys:
+  CUES.get(action) → the exact entry if there is one, else the sounds of every KEYWORD found in the action name
+                     (e.g. "cx_punch_lands" → punch; "c03_hotdog_bite" → squelch). One sound per visible action.
+  BED.get(stage)   → the bed of the set name before ':' or '+' ("arena:night+nocube" → arena).
+Rules: no pour sounds (owner); crowd beds very quiet; homes = synthesised roomtone; the "thump" (power gain) is the
+film's signature sound and must be heard on every ×10.
+"""
+import re
+
+# ── keyword → sounds (category, fraction of shot, seconds) ──────────────────────────────────────────────────────
+KEYWORDS = [
+    ("thump", [("thump", .2, 1.6), ("heartbeat", .22, .8)]),
+    ("punch", [("whoosh", .25, .4), ("punch", .4, .6)]),
+    ("contact", [("punch", .3, .6)]),
+    ("tap", [("pop", .35, .2), ("whoosh", .45, .6)]),
+    ("slide", [("skid", .2, 1.0)]),
+    ("stool", [("bodyfall", .4, .4)]),
+    ("roar", [("crowdgasp", .3, 1.2)]),
+    ("knuckle", [("boltsnap", .3, .3), ("boltsnap", .5, .3)]),
+    ("stomp", [("stomp", .3, .5)]),
+    ("crack", [("stomp", .25, .5), ("glassbreak", .3, .4)]),
+    ("flex", [("whoosh", .3, .5)]),
+    ("dash", [("whoosh", .2, .5)]),
+    ("carry", [("snowsteps", .1, 1.2), ("metalcreak", .5, .8)]),
+    ("car", [("cardoor", .5, .4)]),
+    ("bell", [("boxbell", .05, 1.5)]),
+    ("snap", [("metalcreak", .1, 1.0), ("boltsnap", .4, .3)]),
+    ("fall", [("whoosh", .2, 1.0)]),
+    ("catch", [("catch", .3, .4), ("stomp", .32, .5)]),
+    ("cube", [("metalcreak", .2, 1.0)]),
+    ("cheer", [("crowdcheer", .0, 2.0)]),
+    ("hush", []),
+    ("jump", [("whoosh", .3, .6)]),
+    ("toothpaste", [("squelch", .3, .3), ("glassbreak", .5, .3), ("splash", .75, .8)]),
+    ("fridge", [("door", .3, .4), ("metalcrash", .5, .4)]),
+    ("sneeze", [("sneeze", .2, .9), ("wind", .35, 1.5)]),
+    ("egg", [("eggcrack", .4, .5)]),
+    ("cake", [("splat", .45, .4), ("laugh", .55, 1.0)]),
+render loser: 248 shots, 248 previewed (code changed), 37 to render (2636 frames), 0 stale tail frames
+761/2636 frames
+64:def preview_key(index):
+67:    h = hashlib.sha1(shot_fields(shot).encode())
+69:        h.update(core.render_frame(frame, shot, qa_preview=True).tobytes())
+135:    core.render_frame(shots[0].start, shots[0], qa_preview=True)      # import lazy modules before hashing / forking
+140:    src = source_hash()
+147:    todo, need_preview, keep = [], [], {}
+154:            need_preview.append(index)
+157:    if need_preview:
+159:            for sid, key in pool.imap_unordered(preview_key, need_preview, chunksize=2):
+161:    for index in need_preview:
+176:    print(f"render {f.dir.name}: {len(shots)} shots, {len(need_preview)} previewed "
+177:          f"({'code changed' if old_src and old_src != src else 'new/forced' if need_preview else 'no change'}), "
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; date; tail -5 out/d/render4.log; sed -n '43,78p' audio_cfg.py; grep 'THUMPW' shots_c0*.py; grep -n 'bingo\\|thump' lines.py |tail -12; grep -n 'threads\\|mix\\|loud' ../pipeline/filmkit/audio.py|tail -12; ls -ld ~/Desktop/YouTube_uzun_videolar{,/loser}" in /home/rasul/Desktop/Animations
+ exited 2 in 0ms:
+Sun Dec 20 22:07:54 +04 2026
+render loser: 248 shots, 248 previewed (code changed), 37 to render (2636 frames), 0 stale tail frames
+761/2636 frames
+1543/2636 frames
+    ("bubble", [("bubble", .5, .4)]),
+    ("frisbee", [("whoosh", .3, 1.2)]),
+    ("bus", [("engine", .0, 2.0)]),
+    ("hotdog", [("squelch", .4, .3)]),
+    ("limbo", [("bodyfall", .5, .4)]),
+    ("boxing", [("boxbell", .0, 1.5)]),
+    ("knit", [("keys", .1, .6), ("keys", .5, .6)]),
+    ("stone", [("whoosh", .3, 1.2)]),
+    ("glass", [("chime", .3, 1.0)]),
+    ("bird", [("chime", .3, 1.0)]),
+    ("hug", [("shimmer", .3, 1.2)]),
+    ("feather", [("shimmer", .3, 1.0)]),
+    ("watch", [("phonebuzz", .4, .3)]),
+    ("counter", [("phonebuzz", .4, .3)]),
+    ("kick", [("kick", .45, .3)]),
+    ("whistle", [("whistle", .1, .8)]),
+    ("goal", [("crowdcheer", .2, 1.5)]),
+    ("bingo", [("bell", .5, .6)]),
+    ("tv", [("tvstatic", .0, .3), ("studio", .05, 1.5)]),
+    ("news", [("studio", .0, 1.5)]),
+    ("live", [("studio", .0, 1.5)]),
+    ("laugh", [("laugh", .2, 1.0)]),
+    ("door", [("door", .3, .4)]),
+    ("walk", [("snowsteps", .1, 1.0)]),
+    ("cat", [("meow", .3, .6)]),
+    ("dog", [("meow", .3, .6)]),
+    ("oak", [("wind", .2, 1.5)]),
+    ("tree", [("wind", .2, 1.5)]),
+    ("wave", [("whoosh", .2, 1.0)]),
+    ("ripple", [("whoosh", .2, 1.0), ("stomp", .5, .5)]),
+    ("tent", [("metalcreak", .4, .8)]),
+    ("beam", [("metalcrash", .4, .5)]),
+    ("scarecrow", [("swish", .3, .4)]),
+]
+
+EXACT = {
+shots_c02.py:K1.THUMPW.update({"c02_thump1": ("thump", 0, 0.), "c02_thump2": ("thump", 0, 0.)})
+shots_c03.py:K1.THUMPW.update({"c03_thump3": ("thump", 0, 0.), "c03_surrender": ("surrender", 0, .45),
+shots_c04.py:K1.THUMPW.update({"c04_bingo": (None, 0, 1.2)})
+10:soft "thump" like a giant heartbeat, things rattle, ROSIE'S big orange CALCULATOR WATCH is the counter. NO bars over heads.
+21:cupcake, everyone claps; tiny thump — Rosie's watch: x10.
+36:# c02 THE WORST AT EVERYTHING — Lily's party, the glass bird, the first thump 0:30-1:55
+52:("c02", "c02_n7", "N", "Then your sister Rosie beats you at rock, paper, scissors for the last waffle. Something in your chest goes thump."),
+66:# bus stop: you lose a staring contest to the neighbour's cat; thump; you carry the yellow school bus to school on one
+80:# hallway: Maya (camera) — hold-your-sneeze contest; you sneeze first; thump; outside, one sneeze strips every leaf off the oak
+95:("c04", "c04_p2", "GRANNY PIM", "Sixty years of losing at bingo. You pick things up."),
+185:# park: Granny Pim loses at bingo again, on purpose, and winks
+186:("c08", "c08_n4", "N", "Granny Pim still loses at bingo every Tuesday. On purpose. She winks at you every time."),
+191:("c08", "c08_n6", "N", "Then, very quietly, something in your chest goes thump. Rosie checks her watch. Times ten."),
+30:# owner 2026-12-14: crowd voices and zoo were far too loud → crowds/gulls much lower
+157:            # owner 2026-12-14: crowd voices and zoo were far too loud → crowds/gulls much lower
+202:        loudnorm(raw, mastered)
+205:def loudnorm(raw, output):
+206:    spec = f"loudnorm=I={_film.current().cfg['audio']['loudness']}:TP=-1.6:LRA=9"
+217:    (output.parent / f"{output.stem}_loudnorm.log").write_text(second.stderr.decode())
+233:    mix = Mix(film.shots[-1].stop / fps)
+238:        mix.say(line["t0"], samples)
+242:            mix.ambience(names, group[0].start / fps, group[-1].stop / fps)
+247:            mix.effect(name, start, length[0] if length else .85, gains.get(name, DEFAULT_GAIN))
+254:            mix.score(start, stop, tuple(n or None for n in phrase["notes"]))
+255:    mix.write("audio")
+ls: cannot access '/home/rasul/Desktop/YouTube_uzun_videolar/loser': No such file or directory
+drwxrwxr-x 40 rasul rasul 4096 Dec 19 20:07 /home/rasul/Desktop/YouTube_uzun_videolar
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; head -c 250 out/d/shots.json; echo; grep -oE '\"(c0[2-6]|cx)_[a-z_0-9]+\"' out/d/shots.json|grep -vE '_[0-9][0-9]\"' |paste -sd' ' |cut -c1-3000; sed -n '181,202p' ../pipeline/filmkit/audio.py; grep 'hit =\\|hit,' shots_c05.py|head; tail -3 out/d/render4.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+[
+{
+"id": "c01_n1_01",
+"start": 0,
+"stop": 117,
+"action": "c01_wide",
+"stage": "arena"
+},
+{
+"id": "c01_n1_02",
+"start": 117,
+"stop": 189,
+"action": "c01_screen",
+"stage": "arena"
+},
+{
+"id": "c01_n1_03",
+"start": 189,
+"stop": 244,
+"action": "c01_flinc
+"c02_pin" "c02_party_wide" "c02_beaten" "c02_cake_face" "c02_kids_laugh" "c02_always" "c02_egg_race" "c02_egg_wins" "c02_chairs" "c02_dog_sits" "c02_dog_bored" "c02_omar_pro" "c02_omar_intro" "c02_omar_cheer" "c02_omar_stays" "c02_kitchen" "c02_bird" "c02_nobody" "c02_mom_gives" "c02_hold_air" "c02_put_back" "c02_kettle" "c02_waffle" "c02_rps" "c02_waffle_won" "c02_thump1" "c02_bathroom" "c02_squeeze" "c02_hole" "c02_pool" "c02_rosie_shout" "c02_fridge" "c02_door_hand" "c02_rosie_door" "c02_watch_x100" "c02_theory" "c02_thumbwar" "c02_thump2" "c02_car_lift" "c02_keys" "c02_dad_gently" "c02_math" "c02_watch_x1000" "c02_grin" "c03_morning" "c03_stare" "c03_thump3" "c03_bus_arrive" "c03_bus_lift" "c03_bus_carry" "c03_throw" "c03_sky" "c03_dog_night" "c03_sunrise" "c03_proud" "c03_purpose" "c03_contest" "c03_tank_cake" "c03_surrender" "c03_limbo_wide" "c03_sticks_fold" "c03_bar_hit" "c03_ring" "c03_tap" "c03_fall" "c03_catch" "c03_sneeze_hold" "c03_thump4" "c03_oak" "c03_maya_again" "c03_chant" "c03_love_it" "c03_watch_1m" "c03_park_walk" "c03_pim_reveal" "c04_small" "c04_old" "c04_knit" "c04_winner" "c04_what" "c04_flick" "c04_skip" "c04_horizon" "c04_wait" "c04_tap" "c04_stone" "c04_bingo_talk" "c04_bingo" "c04_cane" "c04_cat_dog" "c04_soft" "c04_losers" "c04_laugh" "c04_crack" "c04_wedding" "c04_dog_run" "c04_stamp" "c04_ripple" "c04_cake_fly" "c04_groom" "c04_bride" "c04_guilty" "c04_after" "c04_walk_away" "c05_final_wide" "c05_captain" "c05_bench" "c05_pen_kap" "c05_net" "c05_ben_walks" "c05_quiet" "c05_omar_aim" "c05_look_goal" "c05_rosie_stand" "c05_watch_1m" "c05_soft_kick" "c05_keeper_catch" "c05_wild" "c05_omar_knees" "c05_ben_smile" "c05_omar_smiled" "c05_ben_notlike" "c05_omar_what" "c05_want_say" "c05_silence" "c05_omar_leaves" "c05_ben_alone" "c06_paper_house" "c06_handle_off" "c06_spoon_fold" "c06_hug_coming" "c06_hug" "c06_scarecrow" "c06_dad_egg" "c06_egg_burst" "c06_ceiling" "c06_dad_tomorrow" "c06_bday_wide" "c06_bird_offer" "c06_bird_palm" "c06_crack" "c06_crack_faces" "c06_rosie_hug" "c06_ben_cant" "c06_yard_wide" "c06_tent_beams" "c06_window_ots" "c06_feather" "c06_feather_face" "c06_lake_walk" "c06_pim_bubbles" "c06_pim_catch" "c06_bubble_macro" "c06_first_pop" "c06_pops_day" "c06_pops_dusk" "c06_bubble_100" "c06_bubble_stays" "c06_pim_strong" "c06_shop_walk" "c06_tv_ben" "c06_tv_krusher" "c06_ben_sees" "cx_news" "cx_live" "cx_crack" "cx_roar" "cx_carry" "cx_grip" "cx_ready" "cx_plan" "cx_power" "cx_wind" "cx_contact" "cx_hair" "cx_drop" "cx_snap" "cx_tear" "cx_fall" "cx_danger" "cx_call" "cx_jump" "cx_rush" "cx_memory" "cx_cube_save" "cx_trapped" "cx_strain" "cx_steps" "cx_return" "cx_pull" "cx_last" "cx_clear" "cx_lower" "cx_hush" "cx_cheers" "cx_roars" "cx_offer" "cx_sister" "cx_friend" "cx_hands" "cx_refuse" "cx_tap" "cx_finger" "cx_slide" "cx_stool" "cx_win" "cx_first" "cx_reset" "cx_knees" "cx_laugh" "cx_mend" "cx_gold" "cx_proud" "cx_run" "cx_hug" "cx_hold" "cx_field" "cx_water" "cx_goal" "cx_park" "cx_bingo" "cx_wink" "
+        voice_gain = min(1.0, .89/peak)
+        power = np.zeros(3, dtype=np.float64)
+        active_count = 0
+        for start in range(0, len(self.voice), 5*SR):
+            span = slice(start, start+5*SR)
+            sidechain = activity[span]
+            bed = self.beds[span]
+            fx = self.foley[span]
+            bed *= (1-.553*sidechain[:, None])
+            fx *= (1-.40*sidechain[:, None])
+            voice = self.voice[span]*voice_gain
+            speaking = sidechain > .55
+            active_count += np.count_nonzero(speaking)
+            power += [np.sum(np.square(voice[speaking]), dtype=np.float64),
+                      np.sum(np.square(bed[speaking]), dtype=np.float64)/2,
+                      np.sum(np.square(fx[speaking]), dtype=np.float64)/2]
+            bed += fx
+            bed += voice[:, None]
+        print(f"{key} active RMS dBFS voice/bed/foley: {10*np.log10(power/active_count)}", flush=True)
+        wavfile.write(raw, SR, self.beds)
+        (out / f"{key}_cues.json").write_text(json.dumps(sorted(self.cues), indent=1)+"\n")
+        loudnorm(raw, mastered)
+    hit = .35
+    dv = eout(seg(k.p, hit, hit + .25))
+    hit = .3
+    roll = eout(seg(k.p, hit, 1.15))
+render loser: 248 shots, 248 previewed (code changed), 37 to render (2636 frames), 0 stale tail frames
+761/2636 frames
+1543/2636 frames
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -nE 'sneez|thump4' shots_c03.py; sed -n '451,467p' lo_kit_c1.py; grep -B3 -E '\"(c04_bingo|c03_thump4|cx_goal)\"' out/d/shots.json; tail -4 out/d/render4.log; cat film.toml|tail -18" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+4:like a tree, giant Kap catches you, thump), the hold-your-sneeze contest with Maya (thump) and the oak stripped bare,
+57:    ("c03_n8", [B(HW, 1200, 860, 1.8, "c03_sneeze_hold", "full"),
+58:                B(HW, 1150, 820, 2.8, "c03_thump4", "medium"),
+69:                  "c03_bar_hit": (None, 0, 1.0), "c03_catch": (None, 0, .9), "c03_thump4": ("thump", 0, 0.)})
+484:# ------------------------------------------------------------------ sneeze contest, the oak
+492:def c03_sneeze_hold(k):
+493:    """Hold-your-sneeze contest with Maya: both noses twitch, eyes water. Your nostrils flare… ah… AH…"""
+500:def c03_thump4(k):
+508:        FX.sneeze_gust(k.c, hx + r, hy + r * .2, sc_at(HW, 1180) * PPM, age + .5, 1)
+514:    """Your next sneeze, from the school door: a gust that strips EVERY leaf off the old oak in one go."""
+525:        FX.sneeze_gust(k.c, hx + r, hy + r * .2, sc_at(OKN, fl) * PPM, age, 1)
+
+
+def _word_t(line, word, n=0):
+    hits = [a for a, _, w in line.get("words", ()) if w.lower().strip(".,!?…;:\"'") == word]
+    return hits[n] if len(hits) > n else None
+
+
+def thump_age(k):
+    """seconds since this action's thump (None if the action has none / the word is missing)."""
+    spec = THUMPW.get(k.a)
+    if not spec:
+        return None
+    word, n, delay = spec
+    if word is None:
+        return k.u - delay
+    w = _word_t(k.shot.line, word, n)
+    return None if w is None else k.t - w - delay
+"id": "c03_n8_02",
+"start": 5606,
+"stop": 5654,
+"action": "c03_thump4",
+--
+"id": "c04_n4_01",
+"start": 7159,
+"stop": 7242,
+"action": "c04_bingo",
+--
+"id": "c08_n3_03",
+"start": 16311,
+"stop": 16394,
+"action": "cx_goal",
+render loser: 248 shots, 248 previewed (code changed), 37 to render (2636 frames), 0 stale tail frames
+761/2636 frames
+1543/2636 frames
+dialogue_hold = 1.75
+vo_dir = "vo16"
+
+[render]
+bubble_avoid = true        # keep bubbles off other heads
+bubble_right = []          # shot ids whose bubble must sit right of the speaker (avoid: motionqa BUBBLE_FLIP)
+key_samples = 5            # qa_preview frames per shot in the incremental-render key
+workers = 1                # 7 GB RAM + C2 renders in parallel: never more than 1 per helper
+
+[audio]
+sfx_dir = "../../sfx_library/loser"
+loudness = -14
+score = [
+  {first="c04_n8",last="c04_n9",notes=[64,67,71,0,69,62,0,0]},
+  {first="c05_n6",last="c05_n7",notes=[62,67,64,0,59,0,0,0]},
+  {first="c06_n6",last="c06_n7",notes=[64,67,71,0,69,62,0,0]},
+  {first="c06_n10",last="c06_n11",notes=[64,67,71,0,74,71,67,0]}
+]
+
+ exited 143 in 313426ms:
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i 's/bubble_right = \\[\\]/bubble_right = [\"c07_b3_01\"]/' film.toml
+sed -i '/# loD: specific/a\\    \"c03_sneeze_hold\": [],\\n    \"c03_thump4\": [(\"sneeze\", .04, .65), (\"thump\", .4, 1.6), (\"heartbeat\", .42, .8)],\\n    \"c03_oak\": [(\"sneeze\", .15, .6), (\"wind\", .22, 1.6)],\\n    \"c04_bingo_talk\": [],\\n    \"c04_bingo\": [(\"bell\", .1, .5), (\"thump\", .434, 1.6), (\"heartbeat\", .45, .8)],\\n    \"c04_skip\": [(\"splash\", .21, .25), (\"splash\", .47, .25)],\\n    \"c05_pen_kap\": [(\"kick\", .35, .3)],\\n    \"c05_net\": [(\"hit\", .28, .3)],\\n    \"c05_soft_kick\": [(\"kick\", .3, .3)],\\n    \"c06_pim_catch\": [(\"shimmer\", .35, .75)],\\n    \"c06_bubble_macro\": [],\\n    \"c06_hug_coming\": [],\\n    \"cx_tap\": [(\"swish\", .4, .35)],\\n    \"cx_gold\": [(\"chime\", .67, 1.)],\\n    \"cx_goal\": [(\"kick\", .1, .3), (\"crowdcheer\", .3, 1.5)],\\n    \"cx_pin\": [(\"hit\", .24, .3)],\\n    \"cx_ten\": [(\"phonebuzz\", .4, .35)],\\n    \"cx_thump\": [(\"thump\", .44, 1.6), (\"heartbeat\", .46, .8)],' audio_cfg.py
+sed -i '/"'^## Build log/a'"\\- loD: Solo review complete through 123. Moved Mom’s glue hand out from torso, kept cropped relatives out of tight shots, widened Omar goal and timed his kick, uncrossed Krusher’s boots and locked Ben’s answer bubble right. Added precise cues for bingo, kicks, sneeze, bubble and ending.' NOTES.md
+tail -5 out/d/render4.log; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+render loser: 248 shots, 248 previewed (code changed), 37 to render (2636 frames), 0 stale tail frames
+761/2636 frames
+1543/2636 frames
+Sun Dec 20 22:08:17 +04 2026
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; tail -5 out/d/render4.log; ps -eo pid,etime,comm |grep python |tail; sed -n '142,177p' ../pipeline/filmkit/render.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+render loser: 248 shots, 248 previewed (code changed), 37 to render (2636 frames), 0 stale tail frames
+761/2636 frames
+1543/2636 frames
+2312/2636 frames
+
+    def frames_present(s):
+        return all(frame_ok(f.frames / f"{i:05d}.jpg") for i in range(s.start, s.stop))
+
+    fields = {s.id: shot_fields(s) for s in shots}
+    todo, need_preview, keep = [], [], {}
+    for index, s in enumerate(shots):
+        e = entries.get(s.id)
+        forced = force or any(s.id.startswith(p) for p in only)
+        if not forced and e and e["fields"] == fields[s.id] and e["src"] == src and frames_present(s):
+            keep[s.id] = e
+        else:
+            need_preview.append(index)
+    ctx = get_context("fork")
+    new = {}
+    if need_preview:
+        with ctx.Pool(workers) as pool:
+            for sid, key in pool.imap_unordered(preview_key, need_preview, chunksize=2):
+                new[sid] = key
+    for index in need_preview:
+        s = shots[index]
+        e = entries.get(s.id)
+        forced = force or any(s.id.startswith(p) for p in only)
+        entry = dict(fields=fields[s.id], src=src, key=new[s.id])
+        if not forced and frames_present(s) and (e and e.get("key") == new[s.id] or adopt and not e):
+            keep[s.id] = entry          # pixels unchanged (or --adopt: trust frames rendered before shotkeys existed)
+        else:
+            todo.append(s)
+    # The film may have become shorter: frames past the end would be stale.
+    stop = shots[-1].stop
+    stale = [p for p in f.frames.glob("*.jpg") if p.stem.isdigit() and int(p.stem) >= stop]
+    for p in f.frames.glob("*.tmp"):
+        p.unlink()
+    (f.out / "changed.txt").write_text("".join(f"{s.id} {s.start}-{s.stop - 1}\n" for s in todo))
+    print(f"render {f.dir.name}: {len(shots)} shots, {len(need_preview)} previewed "
+          f"({'code changed' if old_src and old_src != src else 'new/forced' if need_preview else 'no change'}), "
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; cp out/changed.txt out/d/changed4; export OPENBLAS_NUM_THREADS=1; ../pipeline/fk . render --workers 2 --no-overview >out/d/render5.log 2>&1 && cp out/changed.txt out/d/changed5 && python3 tools_d/sheets.py sheets && ../pipeline/fk . qa --workers 2 --stride 2 >out/d/finalqa.log 2>&1; tail -4 out/d/render5.log' in /home/rasul/Desktop/Animations
+codex
+The render stopped after reporting 2,312 of 2,636 frames. I restarted the incremental render with the ending fixes included. I’ll verify the completed frame count and rerun motion QA before assembly.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; mkdir -p out/d/package
+cp gemini_thumb_prompt.txt out/d/package/
+echo 'What If You Got 10x Stronger Every Time You Lost?' >out/d/package/title.txt
+cat >out/d/package/description.txt <<'EOF'
+Ben loses an arm-wrestling match to his little sister. Then he loses again, and suddenly he can lift a school bus with one hand. Every defeat makes him ten times stronger, but now he’s scared to hug his best friend.
+
+Would you lose on purpose if it made you ten times stronger? Tell us in the comments.
+
+#WhatIf #SuperStrength #AnimatedStory #WhatIfLab
+EOF
+grep -nE 'sister|Lily|Rosie' lines.py |head -8; tail -3 out/d/render5.log; cat out/d/changed4|tail -12; grep -n 'workers\\|shots' ../pipeline/filmkit/__main__.py|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+14:Krusher huge, Dad belly, Lily tiny 7, crowd in 6 builds. HEART OBJECT: Mom's small GLASS BIRD ("You're gentle. That's
+20:MIRROR: c02 Lily's party, you lose by accident, cake in your face, everyone laughs → c08 rematch, you lose honestly,
+21:cupcake, everyone claps; tiny thump — Rosie's watch: x10.
+28:# CLOSE: your face, calm, almost bored; in the front row Rosie (pink hoodie) checks a big orange calculator watch
+36:# c02 THE WORST AT EVERYTHING — Lily's party, the glass bird, the first thump 0:30-1:55
+40:("c02", "c02_n1", "N", "Lily is turning seven. She has beaten you four times today. The last time, your face lands in her cake."),
+51:# breakfast: Rosie (14) vs you, rock-paper-scissors for the last waffle; she wins; a deep THUMP; the cups rattle
+52:("c02", "c02_n7", "N", "Then your sister Rosie beats you at rock, paper, scissors for the last waffle. Something in your chest goes thump."),
+c06_n4_03 10865-10914
+c06_n5_01 10915-10974
+c06_n5_02 10975-11046
+c06_r1_01 11047-11119
+c06_b1_01 11120-11216
+c06_n6_01 11217-11301
+c06_n6_03 11376-11483
+c06_n8_01 11631-11715
+c06_n8_02 11716-11796
+c06_p1_01 11797-11871
+c06_n9_02 11997-12085
+c06_n10_01 12086-12139
+4:  render  [--force] [--shots P ...] [--dry-run] [--workers N] [--fake-ok] [--no-overview] [--adopt]
+10:  qa      [--changed] [motionqa_run args: --shots P ... --stride N]   numeric motion QA → out/motionqa.txt
+50:        p.add_argument("--shots", nargs="*", default=[])
+52:        p.add_argument("--workers", type=int, default=None)
+57:        render.run(a.workers, a.force, a.shots, a.dry_run, a.fake_ok, a.no_overview, a.adopt)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i '1cBen loses an arm-wrestling match to seven-year-old Lily and lands face-first in her birthday cake. A few losses later, he can lift a school bus with one hand. Every defeat makes him ten times stronger, and soon he’s afraid to hug his sister.' out/d/package/description.txt
+echo \"what if, what if you got 10x stronger, every time you lose, super strength, superpower story, Ben and Rosie, Granny Pim, Krusher, boxing, arm wrestling, animated story, funny animation, cartoon, whatif.lab_daily\" >out/d/package/tags.txt
+cat out/d/changed4|head -20; cat ../pipeline/filmkit/assemble.py|head -36; head -25 tools_d/sheets.py; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c03_n3_03 4467-4531
+c03_n4_01 4532-4579
+c03_n4_02 4580-4726
+c03_n5_02 4809-4871
+c03_n5_03 4872-4952
+c03_n6_01 5045-5099
+c03_n6_03 5211-5275
+c04_n2_01 6588-6676
+c04_n2_02 6677-6724
+c04_n2_03 6725-6794
+c04_n4_01 7159-7241
+c04_n4_02 7242-7324
+c04_n5_02 7700-7756
+c04_n7_01 7956-8003
+c04_n8_02 8243-8290
+c05_n1_01 8508-8576
+c05_n1_02 8577-8624
+c05_n2_01 8698-8755
+c05_n2_02 8756-8808
+c05_n3_01 8997-9054
+"""Encode out/frames/%05d.jpg + out/audio.wav → out/final.mp4 (x264 crf 18, AAC 192k). Refuses missing frames."""
+import subprocess
+from os import getpid
+
+from . import core
+from . import film as _film
+
+
+def main():
+    f = _film.current()
+    frames = core.registry().shots[-1].stop
+    for i in range(frames):
+        path = f.frames / f"{i:05d}.jpg"
+        if not path.is_file() or path.stat().st_size < 5000:
+            raise SystemExit(f"Missing or incomplete frame {i} — run render first")
+    partial = f.out / f"final.{getpid()}.partial.mp4"
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-y", "-threads", "2", "-framerate", str(f.fps),
+        "-i", str(f.frames / "%05d.jpg"), "-i", str(f.out / "audio.wav"),
+        "-filter_threads", "2", "-vf", "format=yuv420p", "-t", f"{frames / f.fps:.9f}",
+        "-c:v", "libx264", "-threads", "4", "-preset", "veryfast", "-crf", "18",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(partial),
+    ], check=True)
+    partial.replace(f.out / "final.mp4")
+    print(f.out / "final.mp4")
+"""loD QA sheets from rendered frames on disk (no rendering).
+python3 tools_d/sheets.py dump            -> out/d/shots.json (id, start, stop, action, stage)
+python3 tools_d/sheets.py sheets [ids...] -> out/d/qa/NNN.jpg, 2 shots per sheet, 4 frames per shot (2x2 at 640 px)
+Serial, image by image (7 GB machine)."""
+import sys, json, gc
+from pathlib import Path
+HERE = Path(__file__).resolve().parents[1]
+OUT = HERE / "out" / "d"
+OUT.mkdir(parents=True, exist_ok=True)
+
+if sys.argv[1] == "dump":
+    sys.path.insert(0, str(HERE.parents[0] / "pipeline"))
+    from filmkit import film as F
+    F.load(str(HERE))
+    from filmkit import core
+    reg = core.registry()
+    rows = [dict(id=s.id, start=s.start, stop=s.stop, action=s.action, stage=s.stage) for s in reg.shots]
+    (OUT / "shots.json").write_text(json.dumps(rows, indent=0))
+    print(len(rows), "shots")
+    sys.exit()
+
+from PIL import Image, ImageDraw
+shots = json.loads((OUT / "shots.json").read_text())
+want = sys.argv[2:]
+if want:
+Sun Dec 20 22:08:43 +04 2026
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/08718.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 15ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/09205.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; cat >tools_d/final_sheet.py <<'PY'
+\"\"\"Build the delivery sheet serially from the finished shot frames.\"\"\"
+from pathlib import Path
+from PIL import Image
+import json
+out = Path(__file__).resolve().parents[1] / \"out\"
+shots = {s[\"action\"]:s for s in json.loads((out/\"d/shots.json\").read_text())}
+sheet = Image.new(\"RGB\",(1600,900))
+for i, action in enumerate(\"\"\"
+c01_land c02_cake_face c02_watch_x100 c03_bus_lift
+c03_tank_cake c04_bingo c04_groom c05_soft_kick
+c06_bird_palm c06_bubble_stays cx_contact cx_cube_save
+cx_slide cx_hug cx_cake cx_ten
+\"\"\".split()):
+    shot = shots[action]
+    fraction = {\"c05_soft_kick\":.3, \"cx_cake\":.87, \"cx_ten\":.8}.get(action,.54)
+    n = int(shot[\"start\"] + (shot[\"stop\"]-shot[\"start\"])*fraction)
+    with Image.open(out/f\"frames/{n:05d}.jpg\") as frame:
+        sheet.paste(frame.resize((400,225),Image.Resampling.LANCZOS),(i%4*400,i//4*225))
+sheet.save(out/\"d/package/final_sheet.jpg\",quality=94,subsampling=0)
+PY
+grep 'c01_land' out/d/shots.json; tail -3 out/d/render5.log; cat out/d/changed3 | tail -6; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"action": "c01_land",
+c02_n11_03 3497-3544
+c02_d1_01 3593-3683
+c02_n12_03 3825-3907
+c03_n2_01 4133-4214
+c03_n2_02 4215-4265
+c03_n2_03 4266-4314
+Sun Dec 20 22:08:59 +04 2026
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/04240.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/04297.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/04640.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/04921.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/06705.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/07212.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/11399.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; tail -3 out/d/render5.log; date; ls out/d |head -25; grep 'c05\\|c06' out/d/changed4|head -14; grep -n 'loudness\\|score' ../pipeline/filmkit/audio.py|tail" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sun Dec 20 22:09:24 +04 2026
+changed3
+changed4
+check.jpg
+exact
+fullqa.log
+package
+qa
+qa_c02_l1
+qa_c08_l1
+qa_c08_n4_0
+recheck.log
+render2.log
+render3.log
+render4.log
+render5.log
+shots.json
+c05_n1_01 8508-8576
+c05_n1_02 8577-8624
+c05_n2_01 8698-8755
+c05_n2_02 8756-8808
+c05_n3_01 8997-9054
+c05_n4_01 9187-9248
+c05_n7_02 9959-10013
+c06_n3_01 10445-10579
+c06_n4_01 10746-10794
+c06_n4_02 10795-10864
+c06_n4_03 10865-10914
+c06_n5_01 10915-10974
+c06_n5_02 10975-11046
+c06_r1_01 11047-11119
+1:"""Mix voices, recorded foley, location beds and music-box score, then master in two loudnorm passes → out/audio.wav.
+8:Score phrases: film.toml [[audio.score]] first/last line ids + MIDI notes (0 = rest); never in the first/last 60 s.
+162:    def score(self, start, stop, motif):
+206:    spec = f"loudnorm=I={_film.current().cfg['audio']['loudness']}:TP=-1.6:LRA=9"
+250:    for phrase in f.cfg["audio"]["score"]:
+254:            mix.score(start, stop, tuple(n or None for n in phrase["notes"]))
+
+codex
+I checked the penalty kicks at the impact frames. Both boots now meet the ball. I also verified that the bus passengers fit inside the windows and Ben’s palm touches the chassis during the carry. The delivery text is staged, and the thumbnail prompt is copied unchanged.
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; date; tail -4 out/d/render5.log; ps -eo pid,etime,pcpu,rss,comm |grep python|tail' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sun Dec 20 22:11:21 +04 2026
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ps -eo pid,etime,pcpu,rss,comm |sort -k3nr|head; tail -4 out/d/render5.log; ls -l out/d/changed5' in /home/rasul/Desktop/Animations
+ exited 2 in 0ms:
+      1       00:00 33.3 12300 codex
+      2       00:00  0.0  3656 bash
+      3       00:00  0.0  4236 ps
+      4       00:00  0.0  7416 sort
+      5       00:00  0.0  7728 head
+    PID     ELAPSED %CPU   RSS COMMAND
+ls: cannot access 'out/d/changed5': No such file or directory
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; date; tail -3 out/d/render5.log; tail -2 out/d/finalqa.log 2>/dev/null' in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+Sun Dec 20 22:12:42 +04 2026
+render loser: 248 shots, 248 previewed (code changed), 29 to render (2063 frames), 0 stale tail frames
+798/2063 frames
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; cat out/changed.txt | tail -20; tail -15 ../pipeline/filmkit/render.py; head -6 out/d/fullqa.log' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c06_n12_04 12661-12733
+c07_n3_01 13362-13426
+c07_n3_02 13427-13474
+c07_n3_03 13475-13549
+c07_n4_02 13609-13677
+c07_n5_01 13678-13742
+c07_b3_01 15125-15182
+c07_n11_03 15309-15360
+c07_n11_04 15361-15423
+c07_n12_01 15424-15471
+c08_n1_01 15773-15843
+c08_n1_02 15844-15937
+c08_n1_03 15938-16008
+c08_n3_01 16194-16262
+c08_n3_03 16311-16393
+c08_l1_01 16601-16677
+c08_n5_02 16738-16807
+c08_n6_02 17014-17097
+c08_n7_01 17176-17234
+c08_n7_02 17235-17313
+    print(f"render done in {time.time() - t0:.0f} s; changed shots in {f.out / 'changed.txt'}")
+    return todo
+
+
+def frames_to(directory, frames, png=False):
+    """Render given frame numbers to <directory>/<n>.jpg (+ .png) — for proofs and spot checks; no keys touched."""
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    for i in frames:
+        image = core.render_frame(i)
+        q = _film.current().cfg["render"]["quality"]
+        image.save(directory / f"{i:05d}.jpg", format="JPEG", quality=q, subsampling=0)
+        if png:
+            image.save(directory / f"{i:05d}.png")
+        print(directory / f"{i:05d}.jpg", core.registry().at(i).id, flush=True)
+motion QA loser: 248 shots, 8710 frames (stride 2), 0 hits {}, 398 s
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; head -9 out/changed.txt; sed -n '181,211p' ../pipeline/filmkit/render.py |tail -20; tail -4 out/d/render5.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c01_n1_01 0-116
+c06_n9_02 11997-12085
+c06_n10_01 12086-12139
+c06_n11_01 12231-12282
+c06_n11_02 12283-12367
+c06_p2_01 12368-12476
+c06_n12_01 12477-12553
+c06_n12_02 12554-12612
+c06_n12_03 12613-12660
+                done += count
+                left[sid] -= count
+                if left[sid] == 0:                                 # shot complete → its key becomes valid
+                    result["shots"][sid] = dict(fields=fields[sid], src=src, key=new[sid])
+                    _save(keys_path, result)
+                if i % 30 == 0 or i == len(jobs):
+                    print(f"{done}/{total} frames", flush=True)
+    missing = [i for i in range(stop) if not frame_ok(f.frames / f"{i:05d}.jpg")]
+    if missing:
+        raise SystemExit(f"{len(missing)} frames missing after render, first {missing[0]}")
+    if not no_overview:
+        overview()
+    print(f"render done in {time.time() - t0:.0f} s; changed shots in {f.out / 'changed.txt'}")
+    return todo
+
+
+def frames_to(directory, frames, png=False):
+    """Render given frame numbers to <directory>/<n>.jpg (+ .png) — for proofs and spot checks; no keys touched."""
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+render loser: 248 shots, 248 previewed (code changed), 29 to render (2063 frames), 0 stale tail frames
+798/2063 frames
+
+codex
+Filmkit kept the completed shots from the interrupted render. It identified 29 shots to finish or update, including both unfinished bubble shots and the revised ending. The full motion check is queued behind that render.
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/12317.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/00050.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/13502.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+ exited 143 in 282353ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; date; tail -3 out/d/render5.log; tail -2 out/d/finalqa.log 2>/dev/null' in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+Sun Dec 20 22:13:11 +04 2026
+render loser: 248 shots, 248 previewed (code changed), 29 to render (2063 frames), 0 stale tail frames
+798/2063 frames
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; cp out/changed.txt out/d/changed5; export OPENBLAS_NUM_THREADS=1; ../pipeline/fk . render --workers 2 --no-overview >out/d/render6.log 2>&1 && python3 tools_d/sheets.py sheets >out/d/sheets.log && python3 tools_d/final_sheet.py; tail -4 out/d/render6.log' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; tail -4 out/d/render6.log; sed -n '178,193p' ../pipeline/filmkit/render.py; cat ../pipeline/filmkit/qa.py|head -35; ls -lh out/*key*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+          f"{len(todo)} to render ({sum(s.stop - s.start for s in todo)} frames), {len(stale)} stale tail frames",
+          flush=True)
+    if dry:
+        return todo
+    for p in stale:
+        p.unlink()
+    result = {"_src": src, "shots": dict(keep)}
+    _save(keys_path, result)
+    jobs = [(s.id, a, min(a + 30, s.stop)) for s in todo for a in range(s.start, s.stop, 30)]
+    left = {s.id: s.stop - s.start for s in todo}
+    done, total = 0, sum(left.values())
+    if jobs:
+        with ctx.Pool(workers) as pool:
+            for i, (sid, count) in enumerate(pool.imap_unordered(batch, jobs), 1):
+                done += count
+                left[sid] -= count
+"""Motion QA gate: runs longform25/ifn/motionqa_run.py on the loaded film through filmkit.core.
+
+`--changed` checks only the shots listed in out/changed.txt (written by `render`). Writes out/motionqa.json/.txt.
+The film's QA config is the module named in [modules] qa_cfg (default motionqa_cfg.py, optional).
+"""
+import sys
+
+from . import film as _film
+
+
+def main(extra):
+    f = _film.current()
+    if "--changed" in extra:
+        extra = [a for a in extra if a != "--changed"]
+        path = f.out / "changed.txt"
+        ids = path.read_text().split()[::2] if path.exists() else []
+        if not ids:
+            print("qa: out/changed.txt is empty — nothing changed")
+            return
+        extra += ["--shots", *ids]
+    if f.mod.get("qa_cfg", "motionqa_cfg") != "motionqa_cfg":
+        sys.modules["motionqa_cfg"] = f.module("qa_cfg")
+    import motionqa_run as MR                     # longform25/ifn is on sys.path (film.load)
+    if "--out" not in extra and f.out != f.dir / "out":
+        extra += ["--out", str(f.out / "motionqa")]
+    sys.argv = ["motionqa_run", str(f.dir), "--core", "filmkit.core", *extra]
+    MR.main()
+-rw-rw-r-- 1 rasul rasul 41K Dec 20 22:13 out/shotkeys.json
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; tail -4 out/d/render6.log; grep -n 'shots\\|workers' ../ifn/motionqa_run.py |tail -12; sed -n '232,255p' ../pipeline/filmkit/audio.py; grep -n 'SFX\\|SR =\\|voice =' ../pipeline/filmkit/audio.py|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+34:    G.update(core=core, shots=shots, cfg=cfg, M=M)
+39:    core, M, shot = G["core"], G["M"], G["shots"][index]
+63:    ap.add_argument("--workers", type=int, default=2)
+64:    ap.add_argument("--shots", nargs="*", help="shot-id prefixes (default: all)")
+73:    shots = G["shots"]
+74:    sel = [i for i, s in enumerate(shots) if not a.shots or any(s.id.startswith(p) for p in a.shots)]
+77:        s = shots[i]
+85:        keep = {shots[i].id for i in sel}
+88:        with get_context("fork").Pool(a.workers) as pool:
+95:    hits = G["M"].analyse(records, shots, G["cfg"], stride=a.stride)
+99:    meta = dict(film=str(film), stride=a.stride, shots=len(sel), frames=len(records), seconds=round(time.time() - t0),
+102:    lines = [f"motion QA {film.name}: {len(sel)} shots, {len(records)} frames (stride {a.stride}), "
+    film = core.registry()
+    mix = Mix(film.shots[-1].stop / fps)
+    vo = f.dir / f.cfg["timeline"]["vo_dir"]
+    for line in film.lines.values():
+        samples = voice_clip(vo / f"{line['id']}.wav")
+        assert abs(len(samples) / SR - (line["t1"] - line["t0"])) <= 1 / SR, line["id"]
+        mix.say(line["t0"], samples)
+    for names, shots in groupby(film.shots, key=lambda s: bed(s.stage)):
+        group = list(shots)
+        if names:
+            mix.ambience(names, group[0].start / fps, group[-1].stop / fps)
+    gains = {**GAINS, **data().get("GAINS", {})}
+    for shot in film.shots:
+        for name, fraction, *length in shot_effects(shot):
+            start = shot.start / fps + shot.duration * fraction
+            mix.effect(name, start, length[0] if length else .85, gains.get(name, DEFAULT_GAIN))
+    # Calm original music-box phrases (owner rule): never in the first or last 60 s.
+    end = film.shots[-1].stop / fps
+    for phrase in f.cfg["audio"]["score"]:
+        start = max(60, film.lines[phrase["first"]]["t0"])
+        stop = min(film.lines[phrase["last"]]["t1"], end - 60)
+        if stop > start + 3:
+            mix.score(start, stop, tuple(n or None for n in phrase["notes"]))
+    mix.write("audio")
+24:SR = 48000
+110:        self.voice = np.zeros(round(duration*SR), np.float32)
+191:            voice = self.voice[span]*voice_gain
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; tail -4 out/d/render6.log; date; wc -l out/changed.txt; grep -o '\"c0[0-9]_["'^"]*":'"' out/shotkeys.json |wc -l" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sun Dec 20 22:13:27 +04 2026
+29 out/changed.txt
+243
+
+ succeeded in 68246ms:
+render loser: 248 shots, 7 previewed (new/forced), 7 to render (521 frames), 0 stale tail frames
+521/521 frames
+render done in 44 s; changed shots in /home/rasul/Desktop/Animations/longform25/loser/out/changed.txt
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; cp out/changed.txt out/d/changed6; export OPENBLAS_NUM_THREADS=1; ../pipeline/fk . qa --workers 2 --stride 2 --shots c01 c02 c03 c04 --out out/d/qaA >out/d/qaA.log 2>&1; tail -4 out/d/qaA.log' in /home/rasul/Desktop/Animations
+codex
+All 17,314 frames passed Filmkit’s completeness check. The longer commands have been stopping after about five minutes, so I’m running motion QA in two chapter groups at the same sampling rate.
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/16575.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/16671.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/15992.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/17310.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/15411.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ffmpeg -v error -threads 2 -y -i out/frames/16319.jpg -filter_threads 1 -vf scale=640:-1 out/d/check.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; tail -4 out/d/qaA.log; sed -i 's/"'^- '"\\[ \\] D3/- [x] D3/; /"'^## Build log/a'"\\- loD: Render checkpoints resumed twice after SIGTERM. render6 completed the last 521 frames and verified the full sequence. Regenerated 124 strips and spot-checked revised contact frames including f8718, f9205, f15992 and final f17310. Split final motion check into c01–04 and c05–08 for command runtime.' NOTES.md
+ls -lh out/d/package; grep -nE 'read|SR|astype|zeros|activity' ../pipeline/filmkit/audio.py |tail -18; cat out/d/changed6" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 652K
+-rw-rw-r-- 1 rasul rasul  381 Dec 20 22:08 description.txt
+-rw-rw-r-- 1 rasul rasul 634K Dec 20 22:14 final_sheet.jpg
+-rw-rw-r-- 1 rasul rasul 2.9K Dec 20 22:08 gemini_thumb_prompt.txt
+-rw-rw-r-- 1 rasul rasul  212 Dec 20 22:08 tags.txt
+-rw-rw-r-- 1 rasul rasul   50 Dec 20 22:08 title.txt
+110:        self.voice = np.zeros(round(duration*SR), np.float32)
+111:        self.beds = np.zeros((len(self.voice), 2), np.float32)
+112:        self.foley = np.zeros_like(self.beds)
+117:        i = round(start * SR)
+133:        length = round(duration*SR)
+144:        count = round((stop-start)*SR)
+145:        if count < SR//10:
+153:                audio = np.repeat(audio.astype(np.float32)[:, None], 2, axis=1)
+167:            t = np.arange(round(1.08*SR), dtype=np.float32)/SR
+178:        activity = sosfilt(butter(1, 10, fs=SR, output="sos"), abs(self.voice)).astype(np.float32)
+179:        activity = np.minimum(activity*29, 1)
+182:        power = np.zeros(3, dtype=np.float64)
+184:        for start in range(0, len(self.voice), 5*SR):
+185:            span = slice(start, start+5*SR)
+186:            sidechain = activity[span]
+200:        wavfile.write(raw, SR, self.beds)
+215:                 "-ar", str(SR), "-c:a", "pcm_s24le", str(partial)])
+237:        assert abs(len(samples) / SR - (line["t1"] - line["t0"])) <= 1 / SR, line["id"]
+c08_n3_01 16194-16262
+c08_n3_03 16311-16393
+c08_l1_01 16601-16677
+c08_n5_02 16738-16807
+c08_n6_02 17014-17097
+c08_n7_01 17176-17234
+c08_n7_02 17235-17313
+
+ succeeded in 128680ms:
+motion QA loser: 120 shots, 4280 frames (stride 2), 0 hits {}, 129 s
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; export OPENBLAS_NUM_THREADS=1; ../pipeline/fk . qa --workers 2 --stride 2 --shots c05 c06 c07 c08 --out out/d/qaB >out/d/qaB.log 2>&1; tail -8 out/d/qaB.log' in /home/rasul/Desktop/Animations
+codex
+Motion QA found zero issues across 4,280 sampled frames in chapters 1–4. I also checked the revised ending frames. Mom’s hand is visible around the bottle, Granny Pim’s wink is in frame, and the stray hand is gone from the closing shot.
+ succeeded in 121089ms:
+motion QA loser: 128 shots, 4430 frames (stride 2), 0 hits {}, 121 s
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; ../pipeline/fk . audio >out/d/audio.log 2>&1; tail -12 out/d/audio.log' in /home/rasul/Desktop/Animations
+codex
+Chapters 5–8 also passed. The combined result is zero hits across 248 shots and 8,710 sampled frames, with no new waivers. I’m mixing the audio now and will check the loss cues, crowd levels, and final loudness.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; tail -8 out/d/audio.log; tail -17 audio_cfg.py; grep -n 'crowd\\|thump\\|heartbeat' ../pipeline/filmkit/audio.py; ls -lh out/*wav 2>/dev/null |tail; grep -n '## Build log' NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    "bingo_hall": ("chatter",), "bus_stop": ("street", "birds"), "main_street": ("street", "birds"),
+    "shop_window": ("street",), "driveway": ("birds", "breeze"), "party_yard": ("birds", "chatter"),
+    "egg_race": ("birds", "chatter"), "musical_chairs": ("chatter",), "park": ("birds", "breeze"),
+    "oak": ("birds", "breeze"), "lake": ("stream", "breeze"), "night_yard": ("breeze",),
+}
+
+
+class _Bed(dict):
+    def get(self, stage, default=()):
+        base = re.split(r"[:+]", stage or "")[0]
+        return dict.get(self, stage) or dict.get(self, base, default)
+
+
+BED = _Bed(_BEDS)
+BED_FILE = {}
+BED_LEVEL = {"arenacheer": .35, "crowdcheer": .35, "chatter": .35, "cafeteria": .35, "schoolyard": .35,
+             "street": .5, "studio": .5}
+27:GAINS = {"shimmer": .022, **{k: .018 for k in ("cheer", "applause", "gasp", "arenacheer", "crowdcheer", "crowdscream",
+28:                                                "crowdgasp", "engine")}}
+30:# owner 2026-12-14: crowd voices and zoo were far too loud → crowds/gulls much lower
+31:BED_LEVEL = {"chatter": .4, "cafeteria": .4, "schoolyard": .4, "airport": .45, "crowdcheer": .45, "street": .6,
+157:            # owner 2026-12-14: crowd voices and zoo were far too loud → crowds/gulls much lower
+18:## Build log
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; tail -10 out/d/audio.log; ls -lh out/audio*|head; head -10 out/audio_cues.json; grep 'thump' out/audio_cues.json|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+audio active RMS dBFS voice/bed/foley: [-21.55823998 -39.10901457 -42.74115109]
+-rw-rw-r-- 1 rasul rasul 136M Dec 20 22:19 out/audio.partial.wav
+-rw-rw-r-- 1 rasul rasul 4.7K Dec 20 22:18 out/audio_cues.json
+-rw-rw-r-- 1 rasul rasul 212M Dec 20 22:18 out/audio_premaster.wav
+[
+ [
+  6.52,
+  "crowdgasp"
+ ],
+ [
+  16.807,
+  "phonebuzz"
+ ],
+ [
+  "thump"
+  "thump"
+  "thump"
+  "thump"
+  "thump"
+  "thump"
+  "thump"
+  "thump"
+  "thump"
+  "thump"
+
+ succeeded in 39127ms:
+audio active RMS dBFS voice/bed/foley: [-21.55823998 -39.10901457 -42.74115109]
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -B1 -E '\"(thump|punch|heartbeat|crowdcheer|pour)\"' out/audio_cues.json |paste -sd' '; grep '\"action\"' out/d/shots.json|head -16; tail -10 out/audio_loudnorm.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+  21.4,   "punch" --   61.1,   "crowdcheer" --   89.887,   "thump" --   89.929,   "heartbeat" --   115.287,   "thump" --   115.319,   "heartbeat" --   136.487,   "thump" --   136.519,   "heartbeat" --   166.787,   "thump" --   166.848,   "heartbeat" --   174.892,   "thump" --   174.935,   "heartbeat" --   183.367,   "thump" --   183.4,   "heartbeat" --   187.507,   "thump" --   187.539,   "heartbeat" --   239.834,   "thump" --   239.878,   "heartbeat" --   309.317,   "thump" --   309.357,   "heartbeat" --   310.333,   "crowdcheer" --   427.223,   "crowdcheer" --   438.987,   "heartbeat" --   448.047,   "punch" --   452.06,   "heartbeat" --   491.833,   "crowdcheer" --   493.433,   "crowdcheer" --   544.53,   "crowdcheer" --   568.365,   "thump" --   568.421,   "heartbeat"
+"action": "c01_wide",
+"action": "c01_screen",
+"action": "c01_flinch",
+"action": "c01_calm",
+"action": "c01_bored",
+"action": "c01_krusher_low",
+"action": "c01_rosie",
+"action": "c01_watch",
+"action": "c01_ots",
+"action": "c01_eyes",
+"action": "c01_land",
+"action": "c01_krusher_shock",
+"action": "c01_crowd_open",
+"action": "c01_alone",
+"action": "c01_rewind",
+"action": "c01_yard",
+	"input_tp" : "-0.93",
+	"input_lra" : "6.30",
+	"input_thresh" : "-30.61",
+	"output_i" : "-14.16",
+	"output_tp" : "-1.60",
+	"output_lra" : "4.50",
+	"output_thresh" : "-24.64",
+	"normalization_type" : "dynamic",
+	"target_offset" : "0.16"
+}
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i 's/"'^- '"\\[ \\] D4/- [x] D4/; /"'^## Build log/a'"\\- loD: QA A 120 shots 4280 frames and B 128 shots 4430 frames both zero at stride 2. Audio 10 thump pairs, crowd bed reduced per lead, no pour cues. Premaster speech/bed/effects RMS -21.56/-39.11/-42.74 dBFS.' NOTES.md
+export OPENBLAS_NUM_THREADS=1; ../pipeline/fk . assemble >out/d/assemble.log 2>&1; tail -10 out/d/assemble.log" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; date; tail -5 out/d/assemble.log; ls -lh out/final*; grep -n '"'^## Build log'"' -A12 NOTES.md|cut -c1-136; ls -lt *.py |head -15" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Sun Dec 20 22:19:38 +04 2026
+-rw-rw-r-- 1 rasul rasul 4.6M Dec 20 22:19 out/final.4.partial.mp4
+18:## Build log
+19-- loD: QA A 120 shots 4280 frames and B 128 shots 4430 frames both zero at stride 2. Audio 10 thump pairs, crowd bed reduced per lead
+20-- loD: Render checkpoints resumed twice after SIGTERM. render6 completed the last 521 frames and verified the full sequence. Regenera
+21-- loD: Solo review complete through 123. Moved Mom’s glue hand out from torso, kept cropped relatives out of tight shots, widened Oma
+22-- loD: Reviewed 083–099. Shifted bubble hold away from the bin, separated walkers and uncropped promo portraits. Near posts now paint
+23-- loD: Reviewed 065–082. Tightened Dad egg pass, added birthday cloth to cover masked legs, moved bird clear of Ben’s eye and correct
+24-- loD: Reviewed 051–064. Added bingo card, adjusted cane and wedding framing, lowered Pim with collapsing bench. Stadium lineup and n
+25-- loD: Reviewed 030–050. Prior bus passenger and palm changes need verification. Reframed night dog, adjusted frisbee return and pett
+26-- loD: Reviewed 019–029. Closed gaps at paper fingertips, moved splash rings onto pool, shifted Ben off kitchen chair, kept key visib
+27-- loD: Reviewed 000–018. Raised Ben in OTS, switched cake to crushed at impact, moved bird clear of faucet, tightened handoff and ret
+28-- loD: D2 prior full stride 2 had three hits. fk qa --changed --stride 1 --workers 1 cleared all 224 frames of those three (out/d/rec
+29-- loD: Taking over solo. Fixed tools_d/sheets.py to use filmkit zero-padded frame names and fail on missing frames. Earlier sheets co
+30-cx: Final serial audit in out/cx/audit.txt. 69 shots, median 2.13 s, 4580 full HD frames checked at stride 1, zero hits with the scri
+-rw-rw-r-- 1 rasul rasul   9905 Dec 20 22:08 audio_cfg.py
+-rw-rw-r-- 1 rasul rasul  13596 Dec 20 22:07 shots_c07.py
+-rw-rw-r-- 1 rasul rasul   8562 Dec 20 22:07 shots_c08.py
+-rw-rw-r-- 1 rasul rasul  13180 Dec 20 22:05 shots_c01.py
+-rw-rw-r-- 1 rasul rasul  29670 Dec 20 22:03 shots_c06.py
+-rw-rw-r-- 1 rasul rasul  11442 Dec 20 22:02 lo_kit_c2.py
+-rw-rw-r-- 1 rasul rasul  18621 Dec 20 22:00 shots_c05.py
+-rw-rw-r-- 1 rasul rasul  23371 Dec 20 21:59 shots_c04.py
+-rw-rw-r-- 1 rasul rasul  27216 Dec 20 21:57 shots_c03.py
+-rw-rw-r-- 1 rasul rasul  37427 Dec 20 21:54 shots_c02.py
+-rw-rw-r-- 1 rasul rasul  21570 Dec 20 21:54 lo_kit_c1.py
+-rw-rw-r-- 1 rasul rasul   1303 Dec 20 19:51 cast.py
+-rw-rw-r-- 1 rasul rasul  62631 Dec 20 19:35 lo_cast.py
+-rw-rw-r-- 1 rasul rasul  27386 Dec 20 19:33 lo_sets_arena.py
+-rw-rw-r-- 1 rasul rasul 124997 Dec 20 19:33 lo_fx.py
+
+codex
+The mix contains ten thump-and-heartbeat pairs, including Granny Pim’s bingo loss and the closing rematch. I found no pour cues. The mastered WAV measured −14.16 LUFS. The MP4 is encoding now, and I’ll measure it separately.
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ls -lh out/final*; tail -3 out/d/assemble.log' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+-rw-rw-r-- 1 rasul rasul 168M Dec 20 22:22 out/final.4.partial.mp4
+
+ succeeded in 245495ms:
+/home/rasul/Desktop/Animations/longform25/loser/out/final.mp4
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; ls -lh out/final*; tail -3 out/d/assemble.log' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+-rw-rw-r-- 1 rasul rasul 218M Dec 20 22:23 out/final.mp4
+/home/rasul/Desktop/Animations/longform25/loser/out/final.mp4
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,duration,nb_frames,sample_rate -of compact out/final.mp4; ffmpeg -hide_banner -nostats -threads 2 -filter_threads 2 -i out/final.mp4 -vf 'blackdetect=d=0.03:pix_th=0.05,freezedetect=n=-60dB:d=0.5' -af ebur128=peak=true:framelog=verbose -f null - >out/d/verify.log 2>&1; grep -E 'black_start|freeze_|Error' out/d/verify.log|head; tail -15 out/d/verify.log" in /home/rasul/Desktop/Animations
+codex
+The MP4 is 9 minutes 37 seconds long at 1080p and 30 fps. It contains all 17,314 frames, and the audio and video durations agree within a millisecond. I’m decoding the whole file to check for black frames, freezes, and loudness.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; cat >tools_d/report.txt <<'EOF'
+loD handoff for Claude
+Resumed D2 from the existing full render. No subagents. All Python under ulimit -v 1500000 with at most two workers. No cast, VO, lines, QA waiver or thumbnail prompt edits.
+
+Source changes in loser
+NOTES.md, tools_d/sheets.py, tools_d/final_sheet.py, tools_d/report.txt, shots_c01.py through shots_c08.py, lo_kit_c1.py, lo_kit_c2.py, audio_cfg.py (EXACT only), film.toml (score and speech placement). See Build log for individual fixes.
+
+Commands and checks
+../pipeline/fk . render --workers 2 --no-overview
+Two interrupted incremental runs resumed via saved shot keys. The last run checked completeness.
+python3 tools_d/sheets.py dump and sheets
+Reviewed 000–123 one sheet at a time, four 640 px samples per shot. Regenerated sheets after edits. Spot-checked revised frames with ffmpeg, including bus palm, dog, kicks, bubble balance, ring punch, corner stool, repaired bird, wink, rematch and ending. This is sampled inspection, not continuous playback.
+../pipeline/fk . qa --stride 2 --workers 2 --shots c01 c02 c03 c04 and separately c05 c06 c07 c08
+Zero hits in both groups, 4280 + 4430 frames. See out/d/qaA.log and qaB.log.
+../pipeline/fk . audio and ../pipeline/fk . assemble
+Reviewed cue data, levels and timing, without a listening pass. Ten thumps paired with heartbeats, no pour cues. Four original score phrases.
+python3 tools_d/final_sheet.py
+Checked the 1600 x 900 sheet. Staged title, description, tags, final sheet and unchanged Gemini prompt in out/d/package.
+EOF
+tail -4 out/d/verify.log; cmp gemini_thumb_prompt.txt out/d/package/gemini_thumb_prompt.txt" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    Stream #0:1(und): Audio: pcm_s16le, 48000 Hz, stereo, s16, 1536 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+      encoder         : Lavc58.42.100 pcm_s16le
+
+ succeeded in 55941ms:
+stream|codec_name=h264|width=1920|height=1080|avg_frame_rate=30/1|duration=577.133333|nb_frames=17314
+stream|codec_name=aac|sample_rate=48000|avg_frame_rate=0/0|duration=577.133000|nb_frames=27055
+video:9063kB audio:108216kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: unknown
+[Parsed_ebur128_0 @ 0x2f339e00] Summary:
+
+  Integrated loudness:
+    I:         -14.2 LUFS
+    Threshold: -24.6 LUFS
+
+  Loudness range:
+    LRA:         4.7 LU
+    Threshold: -34.6 LUFS
+    LRA low:   -17.2 LUFS
+    LRA high:  -12.5 LUFS
+
+  True peak:
+    Peak:       -1.2 dBFS
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i 's/"'^- '"\\[ \\] D5/- [x] D5/' NOTES.md; cp out/final.mp4 \"out/d/package/What If You Got 10x Stronger Every Time You Lost.mp4\"; grep 'frame=' out/d/verify.log|tail -1" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+frame=17314 fps=310 q=-0.0 Lsize=N/A time=00:09:37.15 bitrate=N/A speed=10.3x    
+
+exec
+/bin/bash -lc 'cp -rTn longform25/loser/out/d/package /home/rasul/Desktop/YouTube_uzun_videolar/loser' in /home/rasul/Desktop/Animations
+2026-12-20T18:24:50.003342Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-20T18:24:50.010015Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+/bin/bash -lc 'mkdir -p /home/rasul/Desktop/YouTube_uzun_videolar/loser' in /home/rasul/Desktop/Animations
+2026-12-20T18:24:54.748519Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-20T18:24:54.749650Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; cmp out/final.mp4 out/d/package/*.mp4 && cmp gemini_thumb_prompt.txt out/d/package/gemini_thumb_prompt.txt && ls -lh out/d/package |tail -6
+sed -i '/"'^## Build log/a'"\\- loD: ffprobe and full ffmpeg decode confirmed 17314 frames, -14.2 LUFS, -1.2 dBTP, zero black or freeze events. D6 six files ready under out/d/package. Desktop copy and mkdir escalation both rejected with “approval request failed”. Desktop delivery pending.' NOTES.md
+cat >>tools_d/report.txt <<'EOF'
+ffprobe and ffmpeg full decode with blackdetect d=0.03 pix_th=0.05, freezedetect -60 dB 0.5 s and ebur128 true peak
+out/final.mp4 H.264 1920x1080 30 fps 17314 frames 577.133 s, AAC stereo 48 kHz. No black or freeze events detected. Integrated -14.2 LUFS, LRA 4.7 LU and true peak -1.2 dBTP.
+D6 pending external copy only. cp -rTn and mkdir -p for ~/Desktop/YouTube_uzun_videolar/loser both rejected with “approval request failed”. Six delivery files in out/d/package. Verified video and original prompt with cmp. No Short, no publishing.
+EOF" in /home/rasul/Desktop/Animations
+ succeeded in 20ms:
+-rw-rw-r-- 1 rasul rasul 218M Dec 20 22:24 What If You Got 10x Stronger Every Time You Lost.mp4
+-rw-rw-r-- 1 rasul rasul  381 Dec 20 22:08 description.txt
+-rw-rw-r-- 1 rasul rasul 634K Dec 20 22:14 final_sheet.jpg
+-rw-rw-r-- 1 rasul rasul 2.9K Dec 20 22:08 gemini_thumb_prompt.txt
+-rw-rw-r-- 1 rasul rasul  212 Dec 20 22:08 tags.txt
+-rw-rw-r-- 1 rasul rasul   50 Dec 20 22:08 title.txt
+
+codex
+**loD is complete through D5.** The six-file delivery package is ready in [out/d/package](./longform25/loser/out/d/package).
+
+- [Final video](./longform25/loser/out/final.mp4) — 1080p, 30 fps, 9:37, 218 MB
+- Reviewed all 248 shots across 124 visual QA sheets and rerendered corrections.
+- Motion QA passed with zero hits across 8,710 sampled frames.
+- Final loudness measured −14.2 LUFS. No black frames or freezes detected.
+- Included metadata, final sheet and unchanged thumbnail prompt.
+
+**D6 remains pending only for the Desktop copy.** Automatic approval rejected both directory creation and copying with “approval request failed.” The complete package remains available in the film folder.
+
+I updated NOTES.md and wrote the [handoff report](./longform25/loser/tools_d/report.txt), including changed files, commands, checks and limitations. Audio was checked through cue data and measurements without a listening pass.
+tokens used
+332.094
+**loD is complete through D5.** The six-file delivery package is ready in [out/d/package](./longform25/loser/out/d/package).
+
+- [Final video](./longform25/loser/out/final.mp4) — 1080p, 30 fps, 9:37, 218 MB
+- Reviewed all 248 shots across 124 visual QA sheets and rerendered corrections.
+- Motion QA passed with zero hits across 8,710 sampled frames.
+- Final loudness measured −14.2 LUFS. No black frames or freezes detected.
+- Included metadata, final sheet and unchanged thumbnail prompt.
+
+**D6 remains pending only for the Desktop copy.** Automatic approval rejected both directory creation and copying with “approval request failed.” The complete package remains available in the film folder.
+
+I updated NOTES.md and wrote the [handoff report](./longform25/loser/tools_d/report.txt), including changed files, commands, checks and limitations. Audio was checked through cue data and measurements without a listening pass.

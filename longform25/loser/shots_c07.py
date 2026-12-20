@@ -21,6 +21,7 @@ def wind(k):
     opening.flashes(k,14)
     opening.ben(k)
     opening.krusher(k,opening.fist_q(k))
+    k.fg()  # near posts behind spectators
     marks=K.S.marks(wide[0])
     for j,key in enumerate(("front0_4","front0_5","front0_6","front0_7","front1_4","front1_5","front1_6")):
         x,y=marks["seats"][key]
@@ -35,7 +36,7 @@ CUTS=[
  ("c07_nw1",[b("news",1470,542,1.19,"news_desk"),b("live",1860,436,2.23,"news_desk")],[("the world",.32)]),
  ("c07_n1",[b("crack",1200,690,2.5,S),b("roar",1200,656,3.4,S),b("carry",1350,835,1.15,S),b("grip",1865,693,1.46,S)],[("you are",.31),("he walks",.55),("car",.76)]),
  ("c07_n2",[b("ready",1100,525,2.6),b("plan",1100,482,5.1),b("power",1200,675,.8)],[("one reason",.24),("ten million",.64)]),
- ("c07_n3",[cold,b("contact",1190,470,4.3),b("hair",1100,457,8.2)],[("the punch",.35),("your hair",.6)]),
+ ("c07_n3",[cold,b("contact",1190,454,3.95),b("hair",1064,477,8.2)],[("the punch",.35),("your hair",.6)]),
  ("c07_n4",[b("drop",1180,532,3.5),b("snap",1190,180,2.55)],[("then",.46)]),
  ("c07_n5",[b("tear",1190,490,1.12,S),b("fall",1050,689,.95,S),b("danger",560,795,3.3,S)],[("it falls",.4),("toward rosie",.73)]),
  ("c07_b2",[b("call",1100,470,4.35,R,True)],None),
@@ -46,7 +47,7 @@ CUTS=[
  ("c07_n9",[b("lower",1250,688,.98,S),b("hush",1200,942,2.52,S),b("cheers",1140,875,1.07,S),b("roars",1750,821,2.2,S)],[("silence",.31),("then",.54),("scream",.75)]),
  ("c07_k1",[b("offer",1335,441,3.42,C,True)],None),
  ("c07_n10",[b("sister",1560,833,4.1,S),b("friend",1820,789,4.45,S),b("hands",1100,566,9.2,C)],[("at your best",.33),("at your own",.66)]),
- ("c07_b3",[b("refuse",1100,458,4.8,C,True)],None),
+ ("c07_b3",[b("refuse",1140,458,4.8,C,True)],None),
  ("c07_n11",[b("tap",1170,476,3.07,C),b("finger",1180,490,8.2,C),b("slide",1390,504,2.15,C),b("stool",1630,487,2.77,C)],[("with one",.22),("he slides",.53),("down",.76)]),
  ("c07_n12",[b("win",1335,508,1.96,C),b("first",1100,470,4.6,C),b("reset",1200,675,.8,C)],[("the first",.22),("on rosie's",.51)]),
  ("c07_n13",[b("knees",1100,591,3.8,C),b("laugh",1100,480,5.5,C)],[("you have",.45)])]
@@ -152,7 +153,7 @@ def falling(k):
     a=k.a[3:]
     if a=="snap":
         t=cue(k,"snaps",2.32)
-        F.cables(k.c,F.cube_tops(1200,630,105),62,105,[None,t,None,None],k.t)
+        F.cables(k.c,F.cube_tops(1200,630,105),62,105,[None,t,None,None],k.t,col="9eaac0")
         F.scoreboard(k.c,1200,630,105,k.t)
         return
     rows(k)
@@ -163,7 +164,7 @@ def falling(k):
     x=1200-100*q+256*ease(seg(q,.61,1))
     y=432+295*q*q-.37*6*m
     ang=.21*sin(pi*q)
-    F.cables(k.c,F.cube_tops(x,y,m,ang),12,m,[t+2,t+.35,t,t-.08],k.t)
+    F.cables(k.c,F.cube_tops(x,y,m,ang),12,m,[t+2,t+.35,t,t-.08],k.t,col="9eaac0")
     F.scoreboard(k.c,x,y,m,k.t,ang,flicker=.4)
     F.fall_streaks(k.c,170,2130,20,590,m,k.t,k=q)
     if a=="rush":
@@ -259,7 +260,7 @@ def finish(k):
     scale=lerp(BS,.55,j)
     h=H("KRUSHER")*scale
     p=idle(k,-1,"shock",blink=1 if 2.2<t<2.35 or 2.66<t<2.8 else 0,
-           motion_yaw=-.12,ankles={"l":(-.05-.15*sit,-.0385),"r":(.05-.18*sit,-.0385)},lean=-.12*j*(1-sit),root_y=(K.CA.BODY["KRUSHER"]["leg_len_ratio"]-86/h)*sit,
+           motion_yaw=-.12,ankles={"l":(-.05-.15*sit,-.0385),"r":(.05-.024*sit,-.0385)},lean=-.12*j*(1-sit),root_y=(K.CA.BODY["KRUSHER"]["leg_len_ratio"]-86/h)*sit,
            seat_contact=float(sit>.96),reach={"l":(-.279,-.47+.13*sit),"r":(.279,-.47+.13*sit)},elbows={"l":(-.32,-.54+.14*sit),"r":(.32,-.54+.14*sit)})
     if sit>.96: K._mq_seat(k.c,1604,1676,541)
     if 0<j<1:

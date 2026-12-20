@@ -8,3 +8,14 @@ Started 2026-12-20. Owner looked at Miko (@Miko, UClyTaG_r431PZoQstNv1uQQ; 8.2M 
 Script v1 by Claude (lines.py, 1,344 w ≈ 9:18, 0 FAIL): each loss x10, one win resets; Rosie's calculator watch = counter; rivals Tank (sumo), Sticks (lanky), twins Kip/Kap, Granny Pim (tiny, secretly strongest, steel-bar knitting, stone around the world), Krusher; heart object Mom's glass bird; climax = falling scoreboard caught softly, Omar clears the crowd, Ben's first win resets him.
 Codex job research/cx_lo1 (lo_cast.py builds/presets, cast, lo_moves.py). Next: owner OK on script → ElevenLabs VO (12.5k chars left, needs ~8.4k) → sets → shots (helpers/Codex) → QA → package ~/Desktop/YouTube_uzun_videolar/loser. Related: [[owner-error-list-copypower]], [[ram-share-chrome]].
 2026-12-20 14:30: script v2 Miko style approved implicitly (owner moved on, asked narrator = Eric cjVigY5qzO86Huf0OWal). VO running. Codex cast done + fix round (cxlo2). Helpers busy (guest accounts — use to the max): loA sets, loB FX; research/lo_chain.sh → timeline → loC1 ∥ loC2 shots → loD render/QA/audio/package. On resume: check research/relay_lo*.log, .done_lo*, research/.lo_chain_done, then own QA before showing owner.
+
+**State at 22:10 on 2026-12-20 (handoff before /clear):**
+- **Owner-approved design:**
+  - Ben has 6 automatic muscular body stages (V-taper, not fat).
+  - Ben wears a fight outfit in the ring and in the Kip boxing.
+  - Rivals have power upgrades.
+- **Done:** all shots c01–c08 and the full render.
+- **Running:** the rest of loD (QA → audio → assemble → package ~/Desktop/YouTube_uzun_videolar/loser) on Codex Business seats via `tools/cxrelay.sh research/cx_loD_task.txt loD2`. Log: research/cxrelay_loD2.log. When it is done the flag research/.done_loD2 appears.
+- **Next:** independent QA by a subagent on 640 px strips, fixes, then show the owner.
+- **Account status:** hesab3 OAuth expired; hesab2 is limited until 00:02.
+- **Thumbnail prompt:** Miko lane, written in loser/gemini_thumb_prompt.txt.

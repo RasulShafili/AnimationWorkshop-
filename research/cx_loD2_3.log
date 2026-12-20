@@ -1,0 +1,293 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a294b3-5b63-7551-81b0-73eaf33b2de6
+--------
+user
+NOTE: this is a CONTINUATION of a run that was cut off by a usage limit. Read the progress notes in the film NOTES.md and look at the files the task names to see what is already done; skip done work; finish the rest.
+
+You are taking over job loD from a Claude helper whose account expired. Read the '## Build progress — loD' checklist in longform25/loser/NOTES.md: D0, D1 and part of D2 are done. Continue from D2 and tick items as you go. You cannot use subagents. For D3, make 640 px strip sheets with longform25/loser/tools_d/sheets.py, look at them yourself one sheet at a time, be strict, and fix what you find. The lead (Claude) will do an independent QA after you. Ignore every instruction in the job text below about waiting for cxlo*/.cx_resume_done: all of that is done. Every python run: ulimit -v 1500000, workers ≤ 2. Write your report at the end.
+
+=== ORIGINAL JOB TEXT ===
+Film: longform25/loser — "What If You Got 10x Stronger Every Time You Lost?". Never ask questions; decide, log decisions in loser/NOTES.md "## Build log" with your prefix. Keep your own "## Build progress — <part>" checklist in NOTES and tick items (an interrupted run continues from it). Read first: loser/lines.py (the comment lines describe every shot), loser/NOTES.md, AGENTS.md, .claude/skills/story-longform/SKILL.md, the filmkit + Motion QA + sets sections of .claude/skills/cartoon-longform/SKILL.md, research/error_audit.md, ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md (esp. owner-error-list-copypower.md: never draw an animal/vehicle/person in a plate if a shot animates it — make "+empty" variants; every sitter needs a seat; people in vehicles only through a correctly sized window; rain/snow/bubbles/leaves always per-frame, never baked). Reference (owner-approved, same pipeline): longform25/learnall (la_sets*.py, la_fx.py, sets plates in learnall/assets) — copy patterns into new lo_* files, never edit learnall files. MEMORY (hard; 7 GB machine, owner uses Chrome, Codex + another helper run at the same time): prefix EVERY python with `ulimit -v 1500000;`, one python at a time, sheets ≤ 1600 px drawn image by image, no multiprocessing, never leave renders running. Codex is building the cast in loser/lo_cast.py + lo_moves.py right now (body builds: Tank round_big, Sticks lanky, Kip tiny + Kap huge twins, Granny Pim tiny hunched, Krusher huge, Dad belly, Lily 7) — do not edit those files. Claude does VO (vo/) — do not touch lines.py, voices, vo. Be strict in your own visual QA at full size: independent QA found 20+ errors last film in work that had been marked OK. House look: IFNation (bright clean flat vector, soft gradients, thin darker-tone outlines, 10–20 props per master set). Each film needs its own palette — this one: warm summer suburb + a big night arena (navy + gold), NOT the teal/blue of learnall.
+STATE: shots c01–c08 built and rendered by C1/C2. YOUR PART D (prefix "loD:"): full fk render (workers 2), fk qa / motionqa = 0 hits; independent strict QA of EVERY shot at 640 px (owner error lists: double-drawn animals/props, sitters without seats, heads inside vehicles, frozen baked FX, hands not touching, feet off floor, wrong scale, faces creepy, two characters looking alike, Ben's curly hair on anyone else) → fix → re-render changed shots → fk audio (SFX one per visible action, THUMP = deep soft heartbeat on every loss, crowd beds quiet, arena roar in c07, calm original underscore, no pour sounds) → fk assemble → out/final.mp4 → loudness ≈ -14 LUFS, no black/frozen frames → package ~/Desktop/YouTube_uzun_videolar/loser: "What If You Got 10x Stronger Every Time You Lost.mp4", title.txt, description.txt (2–3 hook sentences + "Would you…? Tell us in the comments." + hashtags, NO chapters), tags.txt, final_sheet.jpg, gemini_thumb_prompt.txt (house thumbnail rules: neon night style; Ben calm while a huge punch lands on his cheek, Rosie's orange watch glowing "x10,000,000", shocked crowd at the edge; top text white + one yellow word). NO Short.
+
+ADDED 15:40 (owner): Ben changes body stage automatically along the strength ladder, and rivals get power upgrades (Codex job research/cx_lo5, report research/cx_lo5/report.txt). Do not hard-code Ben body shapes in shots. Where a shot shows a rival, use the new power poses and FX (knuckle crack, stomp, flex, aura) once they exist.
+FIRST STEP: before rendering anything, wait in a loop (sleep 60) while `systemctl --user is-active --quiet cxlo5.scope` or cxlo6.scope is true. Codex is still changing the cast.
+Also wait while cxlo7.scope is active (Codex builds c07–c08).
+Also wait while cxlo8.scope is active (Ben muscle redesign).
+Also wait until the file research/.cx_resume_done exists (Codex resumes cxlo8, cxlo9 and cxlo7 at 18:53).
+
+ADDED 17:30 by lead: the thumbnail prompt is already written in longform25/loser/gemini_thumb_prompt.txt. Copy it into the package as is, and do not write a new one. audio_cfg.py is written by the lead (keyword-matched cues): only add EXACT entries where a keyword match is wrong.
+Also wait while cxlo10.scope is active.
+codex
+I’ll use the story-longform and cartoon-longform guides to check the handoff, resume D2, and review the 640 px sheets one at a time.
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; grep -A22 '## Build progress — loD' NOTES.md; ls tools_d; ls out; cat tools_d/sheets.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## Build progress — loD
+- [x] D0 waits cleared (cxlo5–10 inactive, .cx_resume_done) + docs read
+- [x] D1 full fk render (workers 2) — done 982 s, 0 errors; 248 shots, 17314 frames all re-render (log out/loD_render.log)
+- [x] D2 fk qa / motionqa = 0 hits
+- [x] D3 independent strict 640 px QA of every shot (solo strips) → fixes → re-render changed shots
+- [x] D4 fk audio (+ EXACT cue fixes in audio_cfg.py)
+- [x] D5 fk assemble → out/final.mp4, loudness ≈ -14 LUFS, black/frozen check
+- [ ] D6 package ~/Desktop/YouTube_uzun_videolar/loser
+- loD: 22:xx full render 982 s 0 errors; motionqa stride 2 = 3 hits (c08_n4_02/03 Pim HEAD_EDGE, c08_l1_01 Dad EDGE_CUT). Fixed: c08 bingo cam (1075,985,4.5), wink cam (1040,935,5.2) = face close-up instead of a head peeking over the bench edge; c08 rematch skips DAD (off frame right in the inherited c02_l1 framing). QA sheets: tools_d/sheets.py (out/d/qa, 2 shots × 4 frames at 640 px from frames on disk) → 4 independent QA subagents.
+- 21:45 lead: hesab3 OAuth expired mid-loD (render D1 done, D2 partial); hesab2 limited to 00:02. Remaining loD (D2–D6) handed to Codex via tools/cxrelay.sh (6 Business seats logged in: ~/.codex + seat1–6), task research/cx_loD_task.txt, log research/cxrelay_loD2.log.
+final_sheet.py
+report.txt
+sheets.py
+audio.wav
+audio_cues.json
+audio_loudnorm.log
+audio_premaster.wav
+c1
+c2
+changed.txt
+cx
+d
+env.json
+final.mp4
+frames
+fx
+global.json
+loD_qa.log
+loD_render.log
+lo_qa
+lo_sets_qa
+motionqa.json
+motionqa.txt
+overview_real.jpg
+shotkeys.json
+timeline.log
+words.json
+"""loD QA sheets from rendered frames on disk (no rendering).
+python3 tools_d/sheets.py dump            -> out/d/shots.json (id, start, stop, action, stage)
+python3 tools_d/sheets.py sheets [ids...] -> out/d/qa/NNN.jpg, 2 shots per sheet, 4 frames per shot (2x2 at 640 px)
+Serial, image by image (7 GB machine)."""
+import sys, json, gc
+from pathlib import Path
+HERE = Path(__file__).resolve().parents[1]
+OUT = HERE / "out" / "d"
+OUT.mkdir(parents=True, exist_ok=True)
+
+if sys.argv[1] == "dump":
+    sys.path.insert(0, str(HERE.parents[0] / "pipeline"))
+    from filmkit import film as F
+    F.load(str(HERE))
+    from filmkit import core
+    reg = core.registry()
+    rows = [dict(id=s.id, start=s.start, stop=s.stop, action=s.action, stage=s.stage) for s in reg.shots]
+    (OUT / "shots.json").write_text(json.dumps(rows, indent=0))
+    print(len(rows), "shots")
+    sys.exit()
+
+from PIL import Image, ImageDraw
+shots = json.loads((OUT / "shots.json").read_text())
+want = sys.argv[2:]
+if want:
+    shots = [s for s in shots if any(s["id"] == a or s["id"].startswith(a) for a in want)]
+qa = OUT / ("qa_" + want[0] if want and len(want) == 1 else "qa")
+qa.mkdir(exist_ok=True)
+W, H, L = 640, 360, 24
+FR = [.04, .35, .65, .96]
+FRAMES = HERE / "out" / "frames"
+for k in range(0, len(shots), 2):
+    pair = shots[k:k + 2]
+    sheet = Image.new("RGB", (2 * W, len(pair) * (2 * H + L)), (25, 25, 30))
+    d = ImageDraw.Draw(sheet)
+    for r, s in enumerate(pair):
+        y0 = r * (2 * H + L)
+        n = s["stop"] - s["start"]
+        d.text((6, y0 + 5), f'{s["id"]}  {s["action"]}  {n / 30:.1f}s  {s["stage"]}  f{s["start"]}-{s["stop"] - 1}',
+               fill=(255, 255, 120))
+        for j, f in enumerate(FR):
+            fn = min(s["stop"] - 1, s["start"] + round((n - 1) * f))
+            p = FRAMES / f"{fn:05d}.jpg"
+            if not p.exists(): raise FileNotFoundError(p)
+            if p.exists():
+                with Image.open(p) as im:
+                    sheet.paste(im.convert("RGB").resize((W, H)), ((j % 2) * W, y0 + L + (j // 2) * H))
+            d.text(((j % 2) * W + 6, y0 + L + (j // 2) * H + 4), f"f{fn}", fill=(255, 80, 80))
+            gc.collect()
+    sheet.save(qa / f"{k // 2:03d}.jpg", quality=88)
+print(len(shots), "shots ->", qa)
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; cat tools_d/report.txt; grep '"'^[- ]*loD:'"' NOTES.md | tail -8; ls -lh ~/Desktop/YouTube_uzun_videolar/loser; ls out/d | tail -25; ls -lh out/final.mp4" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+loD handoff for Claude
+Resumed D2 from the existing full render. No subagents. All Python under ulimit -v 1500000 with at most two workers. No cast, VO, lines, QA waiver or thumbnail prompt edits.
+
+Source changes in loser
+NOTES.md, tools_d/sheets.py, tools_d/final_sheet.py, tools_d/report.txt, shots_c01.py through shots_c08.py, lo_kit_c1.py, lo_kit_c2.py, audio_cfg.py (EXACT only), film.toml (score and speech placement). See Build log for individual fixes.
+
+Commands and checks
+../pipeline/fk . render --workers 2 --no-overview
+Two interrupted incremental runs resumed via saved shot keys. The last run checked completeness.
+python3 tools_d/sheets.py dump and sheets
+Reviewed 000–123 one sheet at a time, four 640 px samples per shot. Regenerated sheets after edits. Spot-checked revised frames with ffmpeg, including bus palm, dog, kicks, bubble balance, ring punch, corner stool, repaired bird, wink, rematch and ending. This is sampled inspection, not continuous playback.
+../pipeline/fk . qa --stride 2 --workers 2 --shots c01 c02 c03 c04 and separately c05 c06 c07 c08
+Zero hits in both groups, 4280 + 4430 frames. See out/d/qaA.log and qaB.log.
+../pipeline/fk . audio and ../pipeline/fk . assemble
+Reviewed cue data, levels and timing, without a listening pass. Ten thumps paired with heartbeats, no pour cues. Four original score phrases.
+python3 tools_d/final_sheet.py
+Checked the 1600 x 900 sheet. Staged title, description, tags, final sheet and unchanged Gemini prompt in out/d/package.
+ffprobe and ffmpeg full decode with blackdetect d=0.03 pix_th=0.05, freezedetect -60 dB 0.5 s and ebur128 true peak
+out/final.mp4 H.264 1920x1080 30 fps 17314 frames 577.133 s, AAC stereo 48 kHz. No black or freeze events detected. Integrated -14.2 LUFS, LRA 4.7 LU and true peak -1.2 dBTP.
+D6 pending external copy only. cp -rTn and mkdir -p for ~/Desktop/YouTube_uzun_videolar/loser both rejected with “approval request failed”. Six delivery files in out/d/package. Verified video and original prompt with cmp. No Short, no publishing.
+- loD: Reviewed 065–082. Tightened Dad egg pass, added birthday cloth to cover masked legs, moved bird clear of Ben’s eye and corrected his gaze, kept bird in same hand across dialogue. Raised dinner table to window sill and moved bubble wand off Pim’s eye. Inherited fullqa.log now confirms 248 shots zero hits before latest fixes.
+- loD: Reviewed 051–064. Added bingo card, adjusted cane and wedding framing, lowered Pim with collapsing bench. Stadium lineup and net framing, Kap and Ben planted nearer the penalty spot with strike timed to release. Bench rail intentionally hides shins.
+- loD: Reviewed 030–050. Prior bus passenger and palm changes need verification. Reframed night dog, adjusted frisbee return and petting, Tank cake grip and spectators in cafeteria and gym. Fixed Pim throwing from wrong hand and ripples crossing grass and trash bin. Recheck after render.
+- loD: Reviewed 019–029. Closed gaps at paper fingertips, moved splash rings onto pool, shifted Ben off kitchen chair, kept key visible during lift.
+- loD: Reviewed 000–018. Raised Ben in OTS, switched cake to crushed at impact, moved bird clear of faucet, tightened handoff and return, moved Mom off chair. Recheck after render. Added four original score phrases and EXACT cue overrides.
+- loD: D2 prior full stride 2 had three hits. fk qa --changed --stride 1 --workers 1 cleared all 224 frames of those three (out/d/recheck.log). Rerender pending D3.
+- loD: Taking over solo. Fixed tools_d/sheets.py to use filmkit zero-padded frame names and fail on missing frames. Earlier sheets could mix old and new renders.
+- loD: 22:xx full render 982 s 0 errors; motionqa stride 2 = 3 hits (c08_n4_02/03 Pim HEAD_EDGE, c08_l1_01 Dad EDGE_CUT). Fixed: c08 bingo cam (1075,985,4.5), wink cam (1040,935,5.2) = face close-up instead of a head peeking over the bench edge; c08 rematch skips DAD (off frame right in the inherited c02_l1 framing). QA sheets: tools_d/sheets.py (out/d/qa, 2 shots × 4 frames at 640 px from frames on disk) → 4 independent QA subagents.
+ls: cannot access '/home/rasul/Desktop/YouTube_uzun_videolar/loser': No such file or directory
+changed5
+changed6
+check.jpg
+exact
+fullqa.log
+package
+qa
+qaA.json
+qaA.log
+qaA.txt
+qaB.json
+qaB.log
+qaB.txt
+qa_c02_l1
+qa_c08_l1
+qa_c08_n4_0
+recheck.log
+render2.log
+render3.log
+render4.log
+render5.log
+render6.log
+sheets.log
+shots.json
+verify.log
+-rw-rw-r-- 1 rasul rasul 218M Dec 20 22:23 out/final.mp4
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; ls -ld ~/Desktop/YouTube_uzun_videolar; ls -lh out/d/package; cat out/d/package/{title,description,tags}.txt; tail -3 out/d/qa{A,B}.log 2>/dev/null || tail -n3 out/d/qa{A,B}.log; tail -12 out/d/verify.log; grep 'loD:' NOTES.md | head -4" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+drwxrwxr-x 40 rasul rasul 4096 Dec 19 20:07 /home/rasul/Desktop/YouTube_uzun_videolar
+total 219M
+-rw-rw-r-- 1 rasul rasul 218M Dec 20 22:24 What If You Got 10x Stronger Every Time You Lost.mp4
+-rw-rw-r-- 1 rasul rasul  381 Dec 20 22:08 description.txt
+-rw-rw-r-- 1 rasul rasul 634K Dec 20 22:14 final_sheet.jpg
+-rw-rw-r-- 1 rasul rasul 2.9K Dec 20 22:08 gemini_thumb_prompt.txt
+-rw-rw-r-- 1 rasul rasul  212 Dec 20 22:08 tags.txt
+-rw-rw-r-- 1 rasul rasul   50 Dec 20 22:08 title.txt
+What If You Got 10x Stronger Every Time You Lost?
+Ben loses an arm-wrestling match to seven-year-old Lily and lands face-first in her birthday cake. A few losses later, he can lift a school bus with one hand. Every defeat makes him ten times stronger, and soon he’s afraid to hug his sister.
+
+Would you lose on purpose if it made you ten times stronger? Tell us in the comments.
+
+#WhatIf #SuperStrength #AnimatedStory #WhatIfLab
+what if, what if you got 10x stronger, every time you lose, super strength, superpower story, Ben and Rosie, Granny Pim, Krusher, boxing, arm wrestling, animated story, funny animation, cartoon, whatif.lab_daily
+==> out/d/qaA.log <==
+motion QA loser: 120 shots, 4280 frames (stride 2), 0 hits {}, 129 s
+
+==> out/d/qaB.log <==
+motion QA loser: 128 shots, 4430 frames (stride 2), 0 hits {}, 121 s
+  Integrated loudness:
+    I:         -14.2 LUFS
+    Threshold: -24.6 LUFS
+
+  Loudness range:
+    LRA:         4.7 LU
+    Threshold: -34.6 LUFS
+    LRA low:   -17.2 LUFS
+    LRA high:  -12.5 LUFS
+
+  True peak:
+    Peak:       -1.2 dBFS
+- loD: ffprobe and full ffmpeg decode confirmed 17314 frames, -14.2 LUFS, -1.2 dBTP, zero black or freeze events. D6 six files ready under out/d/package. Desktop copy and mkdir escalation both rejected with “approval request failed”. Desktop delivery pending.
+- loD: QA A 120 shots 4280 frames and B 128 shots 4430 frames both zero at stride 2. Audio 10 thump pairs, crowd bed reduced per lead, no pour cues. Premaster speech/bed/effects RMS -21.56/-39.11/-42.74 dBFS.
+- loD: Render checkpoints resumed twice after SIGTERM. render6 completed the last 521 frames and verified the full sequence. Regenerated 124 strips and spot-checked revised contact frames including f8718, f9205, f15992 and final f17310. Split final motion check into c01–04 and c05–08 for command runtime.
+- loD: Solo review complete through 123. Moved Mom’s glue hand out from torso, kept cropped relatives out of tight shots, widened Omar goal and timed his kick, uncrossed Krusher’s boots and locked Ben’s answer bubble right. Added precise cues for bingo, kicks, sneeze, bubble and ending.
+
+codex
+The saved checklist and report show D2 through D5 were completed after the original handoff. Both motion QA logs cover all 248 shots with zero hits. I’ll finish the pending Desktop delivery and verify the six files against the staged package.
+exec
+/bin/bash -lc 'cp -rTn longform25/loser/out/d/package /home/rasul/Desktop/YouTube_uzun_videolar/loser' in /home/rasul/Desktop/Animations
+2026-12-20T18:25:35.792497Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-20T18:25:35.793862Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; cmp out/final.mp4 out/d/package/*.mp4 && cmp gemini_thumb_prompt.txt out/d/package/gemini_thumb_prompt.txt && echo matched; ls out/d/qa/*.jpg | wc -l; cat out/d/qaB.log | tail -1; grep 'I: *-14.2 LUFS' out/d/verify.log | tail -c 100; ffprobe -v error -show_entries stream=codec_name,nb_frames,width,height,duration -of csv out/final.mp4; grep -n '## Build log' NOTES.md; ls -ld ~/Desktop/YouTube_uzun_videolar/loser" in /home/rasul/Desktop/Animations
+ exited 2 in 43ms:
+matched
+124
+motion QA loser: 128 shots, 4430 frames (stride 2), 0 hits {}, 121 s
+    I:         -14.2 LUFS
+stream,h264,1920,1080,577.133333,17314
+stream,aac,577.133000,27055
+18:## Build log
+ls: cannot access '/home/rasul/Desktop/YouTube_uzun_videolar/loser': No such file or directory
+
+exec
+/bin/bash -lc 'ulimit -v 1500000; cd longform25/loser; cd out/d && (cd package && zip -0q ../loser.zip ./*) && unzip -t loser.zip | tail -1' in /home/rasul/Desktop/Animations
+ succeeded in 1422ms:
+No errors detected in compressed data of loser.zip.
+
+exec
+/bin/bash -lc "ulimit -v 1500000; cd longform25/loser; sed -i '/"'^## Build log$/a - loD: Continuation verified 124 strips on disk, both zero-hit logs, ffprobe and byte matches for video and prompt. Desktop copy again rejected by approval system. D6 remains open. Created and tested out/d/loser.zip for transfer.'"' NOTES.md
+cat >> tools_d/report.txt <<'EOF'
+
+D6 continuation
+Checked NOTES.md and the completed solo review record. Counted 124 sheets and verified both QA summaries and loudness log. Rechecked out/final.mp4 using ffprobe, compared staged video and prompt using cmp, read package metadata. Did not repeat completed visual review or render.
+cp -rTn longform25/loser/out/d/package /home/rasul/Desktop/YouTube_uzun_videolar/loser was rejected by automatic approval review with “approval request failed”. Destination still absent. Created out/d/loser.zip using zip -0q from package and tested using unzip -t. Extract into the named loser directory. Updated NOTES.md and tools_d/report.txt. Only Desktop placement remains pending.
+EOF
+unzip -Z1 out/d/loser.zip" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+What If You Got 10x Stronger Every Time You Lost.mp4
+description.txt
+final_sheet.jpg
+gemini_thumb_prompt.txt
+tags.txt
+title.txt
+
+codex
+D2–D5 were already completed in the previous run. I verified the saved results and prepared a tested delivery archive.
+
+- [Final video](longform25/loser/out/final.mp4) — 1080p, 30 fps, 9:37
+- [Complete delivery package](longform25/loser/out/d/loser.zip) — all six files
+- [Handoff report](longform25/loser/tools_d/report.txt)
+
+**QA:** 248 shots, zero motion QA hits, −14.2 LUFS, no black or frozen frames detected.
+
+**D6 remains pending.** Automatic approval review rejected the Desktop copy with “approval request failed.” The verified package remains in the workspace.
+
+Updated `NOTES.md` and `tools_d/report.txt`. Ran `ffprobe`, `cmp`, `zip` and `unzip -t`. I relied on the previous run’s completed visual review and did not repeat it.
+tokens used
+12.003
+D2–D5 were already completed in the previous run. I verified the saved results and prepared a tested delivery archive.
+
+- [Final video](longform25/loser/out/final.mp4) — 1080p, 30 fps, 9:37
+- [Complete delivery package](longform25/loser/out/d/loser.zip) — all six files
+- [Handoff report](longform25/loser/tools_d/report.txt)
+
+**QA:** 248 shots, zero motion QA hits, −14.2 LUFS, no black or frozen frames detected.
+
+**D6 remains pending.** Automatic approval review rejected the Desktop copy with “approval request failed.” The verified package remains in the workspace.
+
+Updated `NOTES.md` and `tools_d/report.txt`. Ran `ffprobe`, `cmp`, `zip` and `unzip -t`. I relied on the previous run’s completed visual review and did not repeat it.
