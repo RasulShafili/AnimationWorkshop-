@@ -313,19 +313,20 @@ def t_index():
     import json
     import la_acting as A
     import la_moves as M
+    import la_status as ST
     page = {n: f"sheets/moves_{i // 33 + 1}.jpg" for i, n in enumerate(M.MOVES)}
     who = lambda w: {k: v for k, v in dict(group=K.CAST[w]["group"], age=K.CAST[w]["age"], gender="m" if K.CAST[w]["male"] else "f", height_m=K.CAST[w]["body"]["height"],
-                                           top=K.CAST[w]["top"], voice=K.voice(w), sheet="sheets/cast_named.jpg").items()}
+                                           top=K.CAST[w]["top"], voice=K.voice(w), sheet="sheets/cast_named.jpg", **ST.fields("cast", w)).items()}
     first = lambda f: (f.__doc__ or "").strip().split("\n")[0]
     idx = dict(
         about="WhatIfVille cast + moves. Look here first, then K.draw / M.draw / A.pair. Written by test_la_cast.py index; do not edit.",
         cast={w: who(w) for w in K.NAMED},
-        extras=dict(how='K.extra(n, age, gender, role) or K.crowd(n, seed)', ages=["kid", "teen", "adult", "elder"], roles=sorted(K.OUTFITS), sheet="sheets/cast_extras.jpg"),
+        extras=dict(status="approved", status_note="crowd: any. SPEAKING woman or girl: give a role with a skirt/dress or take hair pony, longx, puffs, braid, knot, afro; with hair pixie, bowl, wavybob or in a suit she reads as a man (X17 X24 X26 X33)", how='K.extra(n, age, gender, role) or K.crowd(n, seed)', ages=["kid", "teen", "adult", "elder"], roles=sorted(K.OUTFITS), sheet="sheets/cast_extras.jpg"),
         outfits=dict(names=list(K.OUTFITS), wear=list(K.WEAR), sheet="sheets/cast_outfits.jpg"),
         moves={n: {k: v for k, v in dict(tags=m.tags.split(), loop=m.loop, dur=m.dur, travel=m.travel, air=m.air, seat=m.seat, prop=m.prop, hands=m.hands, best=list(m.best),
-                                         both_facings=True, who="anybody", note=first(m.fn), sheet=page[n]).items() if v not in (None, [], "")} for n, m in M.MOVES.items()},
+                                         both_facings=True, who="anybody", note=first(m.fn), sheet=page[n], **ST.fields("move", n)).items() if v not in (None, [], "")} for n, m in M.MOVES.items()},
         pairs={n: {k: v for k, v in dict(tags=p.tags.split(), who=list(p.who), any_two=p.anyone, loop=p.loop, dur=p.dur, travel=p.travel, prop=p.prop, hands=p.hands,
-                                         note=p.note or first(p.fn), sheet="sheets/moves_pairs.jpg").items() if v not in (None, [], "")} for n, p in A.PAIRS.items()},
+                                         note=p.note or first(p.fn), sheet="sheets/moves_pairs.jpg", **ST.fields("pair", n)).items() if v not in (None, [], "")} for n, p in A.PAIRS.items()},
         crowd=dict(states=sorted(A.STATES), how="A.Audience(A.rows(...), seed).draw(c, t, [(0, 'watch'), (3.2, 'gasp')]); A.group(...)", sheet="sheets/cast_crowd.jpg"),
         framing=dict(sizes=list(A.SIZES), how="cam = A.frame([rigA, rigB], 'medium'); A.bubble_spot(cam, speaker, [others])"))
     f = HERE / "la_index.json"

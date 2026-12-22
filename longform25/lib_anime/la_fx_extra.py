@@ -321,7 +321,7 @@ def heal_run(c, x, y, t, size=16, path_=None, dur=1.2, keep=.35, tail=.35, k=Non
 
 @_fx("shot", 1.3, "height of the person", "ground", "heal gold healed well better ring sparkle chime")
 def heal_done(c, x, y, t, size=360, col=None, night=0, seed=0):
-    """The chime: somebody is well again. A soft gold ring rises from the floor to the head, motes float up. y = the floor line."""
+    """The chime: somebody is well again. A soft gold ring rises from the floor to the shoulders (never over the face), motes float up. y = the floor line."""
     deep, mid, hot = (col, lt(col, .4), lt(col, .8)) if col else HEAL
     u = t / 1.3
     a = bell(u)
@@ -329,7 +329,7 @@ def heal_done(c, x, y, t, size=360, col=None, night=0, seed=0):
         glow(c, x, y - size * .45, size * .6, deep, .35 * a * night, 1.1)
     glow(c, x, y - size * .40, size * .50, mid, .60 * a, 1.25)
     glow(c, x, y, size * .42, deep, .70 * a, .22)
-    v = ease(u * 1.15)
+    v = ease(u * 1.15) * .70
     for w, q in ((.030, .5), (.010, 1.)):
         c.new_path(); I.ell(c, x, y - size * v, size * (.21 + .05 * v), size * .06); ink(c, mid if q < 1 else hot, a * q); c.set_line_width(size * w); c.stroke()
     rng = Random(9 + seed)
@@ -961,7 +961,7 @@ def glass_rain(c, x, y, t, size=150, width=900, n=34, rows_=1, step=60, night=0,
     for row in range(rows_):
         for i in range(n):
             px, d, r1, r2 = x + (rng.random() - .5) * width, rng.random() ** 1.5 * .55 + row * .04, rng.random(), rng.random()
-            fy = y - (rows_ - 1 - row) * step + rng.uniform(-.06, .06) * size
+            fy = y - (rows_ - 1 - row) * step + rng.uniform(-.38, .38) * max(step, .3 * size)      # litter over the whole floor, not on a line
             q = t - d
             if -.16 < q < 0 and t > 0:
                 py = fy + q / .16 * size * 5
@@ -974,7 +974,7 @@ def glass_rain(c, x, y, t, size=150, width=900, n=34, rows_=1, step=60, night=0,
                     vx, vy, s = b.uniform(-1, 1), b.uniform(.5, 1.25), size * b.uniform(.018, .055)
                     T = vy * .52
                     f = min(1., q / T)
-                    hx, hy = px + vx * size * .75 * f, fy - vy * size * 1.1 * 4 * f * (1 - f) * .55
+                    hx, hy = px + vx * size * .75 * f, fy + b.uniform(-.2, .2) * max(step, .3 * size) * f - vy * size * 1.1 * 4 * f * (1 - f) * .55
                     _shard(c, hx, hy, s, i * 6 + j, b.random() * 6 + (f * 7 if f < 1 else 0), .9 if f < 1 else .42, 1, night, (max(0., sin(t * 3 + i + j * 2)) ** 14 if f >= 1 else 0))
                 if q < .18:
                     star4(c, px, fy - size * .05, size * .24 * bell(q / .18), "ffffff", .9, .14, n=4)
@@ -1262,11 +1262,12 @@ def dragon_small(p, v, t=0., brow=-1., open_=.5, rear=1.):
     k.line([(-.35, .25), (-.95, .10), (-1.25, .35), (-1.05, .62), (-1.35, .82)], 4.)
     k.shape([(-1.28, .78), (-1.62, 1.02), (-1.22, 1.02)], smooth_=False)
     k.shape([(-.35, 1.05), (-1.00, 1.95 + s), (-1.35, 1.72 + s), (-1.10, 1.45), (-1.30, 1.25), (-.80, 1.12), (-.70, .92)], "e4e1e8")
+    for x, y, a in ((-.58, .42, 3.05), (-.55, .75, 2.80), (-.38, 1.05, 2.50), (-.12, 1.30, 2.30), (.16, 1.50, 2.20)):   # back spikes: base inside the body, tip out
+        ux, uy = cos(a), sin(a)
+        k.shape([(x - .06 * ux - .12 * uy, y - .06 * uy + .12 * ux), (x + .24 * ux, y + .24 * uy), (x - .06 * ux + .12 * uy, y - .06 * uy - .12 * ux)], smooth_=False, w=.8)
     k.shape([(-.55, .10), (-.62, .55), (-.40, 1.05), (.05, 1.45), (.45, 1.70), (.70, 1.42), (.42, 1.05), (.38, .60), (.30, .10), (-.1, 0)])
     for i in range(5):
         k.line([(.36 + .05 * (i > 2) * i, .22 + .22 * i), (.12 + .05 * i, .26 + .22 * i)], .7)
-        x, y = -.60 + .17 * max(0, i - 1), .45 + .24 * i
-        k.shape([(x, y), (x - .20, y + .20), (x + .10, y + .20)], smooth_=False, w=.8)
     k.shape([(-.5, .02), (-.35, .22), (.05, .18), (.15, .0)]); k.shape([(.1, .02), (.25, .22), (.60, .14), (.62, .0)])
     k.line([(.30, 1.05), (.62, .95), (.78, 1.12)], 2.2); k.hand(.80, 1.15, .13, .9, .9)
     k.line([(.10, 1.02), (.36, .78), (.55, .84)], 2.2); k.hand(.57, .85, .13, .5, .9)
@@ -1841,7 +1842,7 @@ def wall_clock(p,v, seconds=32404):
     p.oval(0,.2,.2,.2,_D)
     p.oval(0,.2,.18,.18,_W)
     def point(t,r):
-        return sin(tau*t)*r, .2+cos(tau*t)*r
+        return sin(tau*t)*r*p.d, .2+cos(tau*t)*r                  # d=-1 must not mirror the time
     for i in range(12):
         p.line([point(i/12,.16),point(i/12,.125 if i%3==0 else .145)],_D,.009)
     for period,r,w,col in [(43200,.095,.017,_D),(3600,.13,.011,_D),(60,.15,.005,_R)]:
@@ -1909,7 +1910,7 @@ def sandwich(p,v,bite=0.):
     p.line([(-.09,.111),(.037,.111)],_W,.006)
 
 
-@_obj((.24,.14),dict(grip=(-.08,.055)), "banana fruit")
+@_obj((.24,.14),dict(grip=(-.015,.02)), "banana fruit")
 def banana(p,v):
     p.poly([(-.12,.09),(-.065,.04),(.032,.035),(.088,.105),(.09,.14),(.11,.14),(.108,.083),(.067,.01),(-.023,0),(-.09,.024)],_Y,smooth=True)
     p.line([(-.066,.043),(.006,.02),(.063,.044)],"fff29e",.009)

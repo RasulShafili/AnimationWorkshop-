@@ -142,5 +142,7 @@ L12 (added 15:20) Pigeon eye covers the whole head: use eye=True on lp_kit.pigeo
 
 ## FINISHED v1 (2026-12-22 15:56) — package ~/Desktop/YouTube_uzun_videolar/lastplace, awaiting owner review, NOT posted
 - 9:40, 17408 frames; `fk master` all PASS (-14.1 LUFS, no freeze/black/silence). Lead fixes at the end: c05 pigeon eye, c06_n3_02 (Ben sits, breathes), c03_n4_02 (camera drift, had been a frozen hold).
-- Independent QA + fix per chapter pair: research/durable/lqA..lqD_REPORT.md. Not done: nobody watched it as playing video with sound; Ben's kneel in c04 (about frame 7240) has short legs (rig).
+- Independent QA + fix per chapter pair: research/durable/lqA..lqD_REPORT.md. Kneel fixed in 7 shots (16:1x) with the new la_moves.kneel. Not done: nobody watched it as playing video with sound.
 - Lesson: in a stopped world a wide shot without a mover is a frozen video: always drift the camera. Close-ups on bare red track and empty stands were the most common error of the first pass.
+
+- 2026-12-22 17:40 v1b: mood names that do not exist (worried, tired, surprised, relief) had drawn NEUTRAL faces in ~28 shots; mapped to sad/scared/surprise/smile. 49 shots redrawn with the reviewed library (hug, kneel, chairs). Old film: out/lead/final_v1.mp4. New films: keep [render] strict = true.

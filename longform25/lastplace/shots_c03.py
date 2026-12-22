@@ -83,7 +83,7 @@ def fruit(s):
     with Frame(s) as f:
         stands(f)
         sackers(f,4.43,(0,2,3))
-        f.on('OMAR','wave',(2010,1040),-1,hold=('banana','l'),over=dict(emo='worried'))
+        f.on('OMAR','wave',(2010,1040),-1,hold=('banana','l'),over=dict(emo='scared'))
 
 def loot(c,x,y,h=120):
     """money bag"""
@@ -163,7 +163,7 @@ def tumble_bags(s):
 def smoky(s):
     with Frame(s) as f:
         stands(f,'laugh')
-        f.on('BEN','sack_hop',(1550,1056),path=True,state={'shoes':'smoking'},over=dict(emo='tired'))
+        f.on('BEN','sack_hop',(1550,1056),path=True,state={'shoes':'smoking'},over=dict(emo='sad'))
         f.on('OMAR','surprised',(2240,1040),-1,hold=('banana','l'))
         for i in range(5):
             f.on('LANE'+str(1+i),'sack_hop',(1700+85*i,695+43*i),phase=.12*i,wear={'top':'ba516d'} if i==4 else {})
@@ -176,8 +176,8 @@ def cramp(s):
         stands(f,'laugh')
         for i in range(5):
             f.on('LANE'+str(1+i),'sack_hop',(1700+85*i,695+43*i),phase=.12*i,wear={'top':'ba516d'} if i==4 else {},over=dict(emo='happy'))
-        f.on('BEN','sack_hop',(1905,1056),p=q.M.pose('sack_hop',0,1,'BEN'),over=dict(emo='tired',look=(.8,-.4),fx={'sweat'},mouth=.2+.12*math.sin(7*s.u)))
-        f.on('OMAR','plead',(2240,1040),-1,hold=('banana','l'),bubble=-1,over=dict(emo='worried',fx={'sweat'}))
+        f.on('BEN','sack_hop',(1905,1056),p=q.M.pose('sack_hop',0,1,'BEN'),over=dict(emo='sad',look=(.8,-.4),fx={'sweat'},mouth=.2+.12*math.sin(7*s.u)))
+        f.on('OMAR','plead',(2240,1040),-1,hold=('banana','l'),bubble=-1,over=dict(emo='scared',fx={'sweat'}))
 CUTS.extend([
 ('c03_n3',[cut('bank:stop','bows',(920,824,1.32)),cut(B,'tumble_bags',(1100,696,1.01)),
            cut(T,'smoky',(1770,822,1.54))],[('bows',.49),('Then',.65)]),
@@ -286,7 +286,7 @@ def dry(s):
     with Frame(s) as f:
         for i in range(7):
             x=360+280*i
-            f.on('LANE'+str(i+1),'idle',at(x,881,127),phase=.2*i,over=dict(emo='tired',fx={'sweat'}))
+            f.on('LANE'+str(i+1),'idle',at(x,881,127),phase=.2*i,over=dict(emo='sad',fx={'sweat'}))
         f.still.append((886,lambda c:rect(c,180,791,2030,92,'49d2dd',.91)))
         f.on('BEN','walk',(670,1140),path=True,over=dict(emo='smile'))
 
@@ -315,7 +315,7 @@ def maths(s):
     s.on('TEACHER','point','board_left')
     s.on('BEN','hide_eyes' if s.u>1.75 else 'shame','aisle_r',-1)
     for i in range(4):
-        s.seat('X'+str(351+i)+':teen:m','sit','r2c'+str(i+1),over=dict(view='back',face_yaw=.7 if s.u>.8+.14*i else 0,**(dict(emo='happy',mouth=.45+.25*math.sin(11*s.u+i),blink=1.) if s.u>1.15+.14*i else {})))
+        s.seat('X'+str((351,352,353,355)[i])+':teen:m','sit','r2c'+str(i+1),over=dict(view='back',face_yaw=.7 if s.u>.8+.14*i else 0,**(dict(emo='happy',mouth=.45+.25*math.sin(11*s.u+i),blink=1.) if s.u>1.15+.14*i else {})))
 CUTS.append(('c03_n5',[cut('hall:day','awards',(545,322,2.1)),cut('classroom:day+board','maths',(1200,710,1.42))],[('the maths',.6)]))
 
 def player(f):

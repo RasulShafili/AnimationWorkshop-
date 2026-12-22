@@ -223,7 +223,7 @@ def c01_set_down(s):
             vx = x1 - .20 * K.PPM * p["scale"]
             hang(f, floor - 1, lambda c: M.draw(c, "chair_pose", "JUNE", vx, floor, 0., -1, p["scale"], emo="shock", props=False))
             back = 60 * ease((s.u - t2) / .7)
-            f.on("BEN", "jog", (x1 + 95 + back, floor), -1, over=dict(emo="worried" if s.u > 2.0 else "focused", look=(-.9, .1), face_yaw=-.75))
+            f.on("BEN", "jog", (x1 + 95 + back, floor), -1, over=dict(emo="sad" if s.u > 2.0 else "focused", look=(-.9, .1), face_yaw=-.75))
 
 
 def c01_crooked_and_neat(s):
@@ -261,7 +261,7 @@ def c01_eyes_slide(s):
         f.crowd(seats(STAND, view=(970, 740, 1530, 1070)), gone=GONE)
         f.movers.append((1100, lambda c: FX.hang_drops(c, 1205, 900, 0., 330, 16, seed=4)))
         k = ease((s.u - 1.05) / .3)
-        f.on("BEN", "jog", "center", over=dict(look=(.3 + .7 * k, 0.), emo="focused" if s.u < 1.05 else "worried"))
+        f.on("BEN", "jog", "center", over=dict(look=(.3 + .7 * k, 0.), emo="focused" if s.u < 1.05 else "sad"))
 
 
 def c01_somebody_moves(s):
@@ -303,7 +303,7 @@ def sock(c, r, side, d, col="fff3dc", stripe="d4483f"):
 def c01_after_the_start(s):
     """five weeks earlier: he has come two metres"""
     with Frame(s) as f:
-        f.on("BEN", "tired_walk", (590, 1056), path=True, over=dict(emo="worried", mouth=.36, look=(.5,.55), sweat=True), state=dict(SCHOOL, shoes="smoking"))
+        f.on("BEN", "tired_walk", (590, 1056), path=True, over=dict(emo="sad", mouth=.36, look=(.5,.55), sweat=True), state=dict(SCHOOL, shoes="smoking"))
 
 
 def c01_one_shoe(s):

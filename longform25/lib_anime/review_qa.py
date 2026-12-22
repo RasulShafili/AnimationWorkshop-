@@ -3,7 +3,7 @@
     python3 review_qa.py moves run:BEN talk:MIA ..     9 cells a sheet row: 3 times x both facings, real size
     python3 review_qa.py group moving:BEN              a move group (GROUPS below) for one person
     python3 review_qa.py pair hug:MOM+ROSIE ..         pair actions, 3 times x both facings
-    python3 review_qa.py fx splash@beach ..            effect at 3 times on a real set with a person beside it
+    python3 review_qa.py fx NAME splash@beach fire .. effect or group (sheets fx_NAME_*) at 3 times on a real set with a person beside it
     python3 review_qa.py obj umbrella ..               objects next to / in the hand of a person"""
 import sys
 from pathlib import Path
@@ -16,6 +16,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "ifn")]
 import la_acting as A
 import la_cast as K
 import la_moves as M
+import la_moves_extra as X  # registers the extra moves and pairs
 import la_objects as ob
 import sets_lib as SL
 
@@ -84,7 +85,7 @@ def s_set(name):
     big = SL.paint(name, [p for p, _ in ppl], t=1.)
     sheet = Image.new("RGB", (1600, 675), "white")
     sheet.paste(tag(big.resize((1200, 675), Image.LANCZOS), name), (0, 0))
-    for i, (x, y, h) in enumerate([q for _, q in ppl][1:3] or [ppl[0][1]]):
+    for i, (x, y, h) in enumerate([q for _, q in ppl][-2:] or [ppl[0][1]]):
         w, hh = h * 1.35, h * 1.35 * 337 / 400
         w, hh = max(w, 300), max(hh, 253)
         b = [int(v) for v in (x - w / 2, y + .1 * h - hh, x + w / 2, y + .1 * h)]
@@ -163,30 +164,46 @@ def s_moves(items, name="moves"):
         save(im, f"{name}_{i // 4}")
 
 
+WIDE = dict(piggyback=(.55, -60), tug_of_war=(.42, 0), wrist_catch=(.40, 0), castle_fall=(.34, 0), twins_lift=(.36, 0), swoop_grab=(.40, -60), air_catch=(.42, 0), carry_heavy=(.5, 0),
+            push_wheelchair=(.45, -120), catch_head=(.5, 0), chair_grab=(.45, -120), bed_ride=(.45, -120), baton_pass=(.5, 0), hand_slap=(.5, 0))   # scale, start x: 3 wide cells a row
+
+
 def s_pairs(items):
     rows = []
     for it in items:
         n, who = (it.split(":") + [""])[:2]
-        mv = A.PAIRS[n] if hasattr(A, "PAIRS") else M._pairs()[n]
+        mv = A.PAIRS[n]
         who = tuple(who.split("+")) if who else None
-        rows.append([cell(262, 300, lambda c, d=d, t=t: "; ".join(A.check(A.pair(c, n, 131, 276, t, d, .58, who=who, props=True) if "props" in mv.fn.__code__.co_varnames else A.pair(c, n, 131, 276, t, d, .58, who=who))),
-                          f"{n} {t:.2f}") for d in (1, -1) for t in times(mv)])
+        sc, dx = WIDE.get(n, (.58, 0))
+        w, hh = (526, 300) if n in WIDE else (262, 300)
+        fl = 200 if n == "wrist_catch" else 276
+        kw = dict(props=True) if "props" in mv.fn.__code__.co_varnames else {}
+        r = [cell(w, hh, lambda c, d=d, t=t: "; ".join(A.check(A.pair(c, n, w / 2 + d * dx, fl, t, d, sc, who=who, **kw))), f"{n} {t:.2f}") for d in (1, -1) for t in times(mv)]
+        rows += [r[:3], r[3:]] if n in WIDE else [r]
     for i in range(0, len(rows), 4):
         im = Image.new("RGB", (6 * 264, len(rows[i:i + 4]) * 302), "white")
         for y, r in enumerate(rows[i:i + 4]):
             for x, q in enumerate(r):
-                im.paste(q, (x * 264, y * 302))
+                im.paste(q, (x * (q.width + 2), y * 302))
         save(im, f"pairs_{i // 4}")
 
 
 # ------------------------------------------------------------------ effects on a real set, beside a real person
 def s_fx(items):
     import la_fx as fx
+    import la_fx_extra as XF
+    import test_la_extra as TX
     import test_la_fx as T
+    T.DEMO.update(TX.FX_DEMO)
+    out, items = items[0], items[1:]                             # first word = name of the sheets
+    where = dict(fire="stadium_landing:red", smoke="city_street", water="beach", weather="house_street:storm", wind="park_lake", light="rooftop:dusk", magic="castle_hall:night",
+                 fun="grand_lobby", info="classroom")
+    items = [i for a in items for i in ([n for n, v in T.DEMO.items() if v[0] == a] or [n for n in TX.FX_DEMO if a == "extra"] or [a])]
     rows = []
     for it in items:
-        n, key = (it.split("@") + ["park_lake"])[:2]
+        n = it.split("@")[0]
         g, x, y, size, kw, ts = T.DEMO[n]
+        key = it.split("@")[1] if "@" in it else where.get(g, "hallway")
         q = SL.stand(key, "center")
         plate = SL.bake(key)
         z = 1.25 * q["hs"] / 330.                                # demo cells are 800 x 600, floor line at 500
@@ -202,7 +219,7 @@ def s_fx(items):
                 s = cairo.ImageSurface.create_for_data(bytearray(bg.tobytes("raw", "BGRa" if False else "BGRA")), cairo.FORMAT_ARGB32, 800, 600)
                 c.set_source_surface(s, 0, 0); c.paint()
                 M.draw(c, "idle", "OMAR", 150 if x > 250 else 690, fl, t, 1 if x > 250 else -1, q["hs"] / z / 1.71 / K.PPM)
-                getattr(fx, n)(c, x, y + (fl - 500 if y >= 440 else 0), t, size, night=nt, **kw)
+                getattr(fx if hasattr(fx, n) else XF, n)(c, x, y + (fl - 500 if y >= 440 else 0), t, size, night=nt, **kw)
             r.append(cell(530, 397, f, f"{n} t={t} {key}"))
         rows.append(r)
     for i in range(0, len(rows), 3):
@@ -210,7 +227,41 @@ def s_fx(items):
         for yy, r in enumerate(rows[i:i + 3]):
             for xx, q in enumerate(r):
                 im.paste(q, (xx * 532, yy * 399))
-        save(im, f"fx_{i // 3}")
+        save(im, f"fx_{out}_{i // 3}")
+
+
+def s_obj(items):
+    """9 x 3 cells a sheet; hand things in the right hand (both facings), standing things on the floor beside a 1.40 m teen"""
+    out, items = items[0], items[1:]
+    import la_fx_extra  # registers the extra objects
+    names = [n for n in ob.REG if n in items or ob.REG[n]["group"] in items or not items]
+    cells = []
+    for n in names:
+        o = ob.REG[n]
+        hand, (w, h) = o["anchor"] != "base", o["size_m"]
+        for d in ((1, -1) if hand else (1,)):
+            def f(c, n=n, d=d):
+                big = max(w * .8, h, 1.7 if not hand else 1.75)
+                m = 215 / big
+                if hand:
+                    r = M.draw(c, "point", "BEN", 131 - d * 25, 268, .4, d, m / K.PPM)
+                    ob.hold(n, c, r, m, "r" if d > 0 else "l", d=d)
+                else:
+                    r = M.draw(c, "idle", "BEN", 32 + .14 * m, 268, .4, 1, m / K.PPM)
+                    getattr(ob, n)(c, 32 + .36 * m + w * m / 2, 268, m) if hasattr(ob, n) else o["fn"](c, 32 + .36 * m + w * m / 2, 268, m)
+            wd = 262 if w * 215 / max(w * .8, h, 1.7) < 170 else 526
+            cells.append(cell(wd, 290, f, f"{n}"))
+    rows, x = [[]], 0
+    for q in cells:
+        if x + q.width > 1590:
+            rows.append([]); x = 0
+        rows[-1].append((x, q)); x += q.width + 2
+    for i in range(0, len(rows), 5):
+        im = Image.new("RGB", (1584, len(rows[i:i + 5]) * 292), "white")
+        for y, r in enumerate(rows[i:i + 5]):
+            for x, q in r:
+                im.paste(q, (x, y * 292))
+        save(im, f"obj_{out}_{i // 5}")
 
 
 if __name__ == "__main__":
@@ -227,5 +278,7 @@ if __name__ == "__main__":
             s_moves([f"{n}:{ws[i % len(ws)]}" for i, n in enumerate(group(g))], f"g_{g}")
     elif cmd == "pair":
         s_pairs(a)
+    elif cmd == "obj":
+        s_obj(a)
     elif cmd == "fx":
         s_fx(a)

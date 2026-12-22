@@ -500,6 +500,7 @@ def heal_shin(c, x, floor, t, d, scale, who=("BEN", "X4:adult"), emo=("focused",
     b1["reach"] = {**b1["reach"], a: lerp(b1["reach"][a], f["reach"][a], k)}
     r = _out(c, t, scale, [(p2, x2, floor, b2), (p1, x1, floor, b1)], touch=[("hand on the shin", p1, a, goal)] if k >= .999 else ())
     _hand(c, p1, r[p1], a)
+    r["leg"] = a2                                               # the hurt leg: X.leg_cast(c, r[p2], r["leg"], splint=True)
     return _heal_out(r, p2, a2 + "leg", goal)
 
 
@@ -796,7 +797,25 @@ def hide_eyes(t=0., d=1, who="BEN", peek=0.):
     w = K.CAST[who]["body"]["shoulder_w"] * .5
     ey = g["sh_y"] + .085
     p["elbows"] = {"l": (-w - .075, ey), "r": (w + .075, ey)}
+    if w > .115:                                                  # wide builds: elbow where both bones have their length, pointing out
+        sh = {q[0]: q for q in _shoulders(who, p)}
+        for lab, sd in (("l", -1), ("r", 1)):
+            _, sx, sy = sh[lab]; hx, hy = p["reach"][lab]
+            L = math.hypot(hx - sx, hy - sy); q = math.sqrt(max(0., .168 ** 2 - L * L / 4))
+            nx, ny = -(hy - sy) / L, (hx - sx) / L
+            q = q if nx * sd > 0 else -q
+            p["elbows"][lab] = ((sx + hx) / 2 + nx * q, (sy + hy) / 2 + ny * q)
     return p
+
+
+def _shoulders(who, p):
+    """(label, x, y) of both shoulder joints of a pose, in H from the floor point"""
+    r = M.probe(who, 0., 0., {k: v for k, v in p.items() if k not in ("elbows", "_rot")}, 0., 1.)
+    out = []
+    for lab in "lr":
+        a = min(r["arms"], key=lambda q: math.dist(q[2], r["hands"][lab]))
+        out.append((lab, a[0][0] / r["h"], a[0][1] / r["h"]))
+    return out
 
 
 ROPE_Y = -.985                                                    # the gripping hand above the floor point (H)
@@ -884,12 +903,14 @@ def mask_arm(p, t, d, who, arm):
     g = legs(who)
     sd = 1 if arm == "r" else -1
     dy = p.get("root_y", 0.)
-    low, face_ = (sd * .13, -.36 + dy), (sd * (g["head_r"] * .98), g["head_y"] + g["head_r"] * .12 + dy)
-    k, back = ease(seg(t, .18, .62)), ease(seg(t, .85, 1.1))
+    on = ease(seg(t, .42, .75))                                     # the fist holds the outer edge of the mask all the way up
+    low, face_ = (sd * .13, -.36 + dy), (sd * g["head_r"] * lerp(.52, .86, on), g["head_y"] + g["head_r"] * lerp(.92, .10, on) + dy)
+    k, back = ease(seg(t, .16, .42)), ease(seg(t, .85, 1.1))
+    p["arms_front"] = .16 < t < .98
     p["reach"][arm] = lerp(lerp(lerp(p["reach"][arm], low, ease(seg(t, 0., .18))), face_, k), p["reach"][arm], back)
     p["_long"] = tuple(q for q in p.get("_long", ()) if q != arm)
     p.pop("elbows", None)
-    return wear_mask(p, ease(seg(t, .40, .75)))
+    return wear_mask(p, on)
 
 
 # --------------------------------------------------------------------------------- crowds
@@ -1307,7 +1328,7 @@ def carry_under(c, x, floor, t, d, scale, who=("BEN", "MOM"), gait="jog", stiff=
     f2 = floor - lift * m + dy * H1 * .8
     r2 = probe(p2, x2, f2, b2, t, scale)
     pit = {a: on_body(r2, d, .070, .070), bk: on_body(r2, d, .080, -.045)}
-    b1 = _base(d, .95, emo=emo[0], mouth=.2, look=(.6 * d, -.1), root_y=dy, face_yaw=d * .55, _holding=True, **leg)
+    b1 = _base(d, .95, emo=emo[0], mouth=.2, look=(.6 * d, -.1), root_y=dy, face_yaw=d * .30, face_roll=-d * .10, _holding=True, **leg)      # his face looks past the head before him
     # he bends the knees or the back until his shoulders are at the height of the armpits + .1 H
     sh = -legs(p1)["sh_y"]
     want = (floor - pit[bk][1]) / H1 + .10
@@ -1318,7 +1339,7 @@ def carry_under(c, x, floor, t, d, scale, who=("BEN", "MOM"), gait="jog", stiff=
     b1["reach"] = _hands_side(d)
     s = probe(p1, 0., floor, b1, t, scale)["arms"]
     sx = sum(q[0][0] for q in s) / 2
-    x1 = pit[bk][0] - d * max((.25 if hm(p2) < .74 * hm(p1) else .15) * H1, (half(p1) * .75 + half(p2) * .62) * m) - sx
+    x1 = pit[bk][0] - d * max((.25 if hm(p2) < .74 * hm(p1) else .26) * H1, (half(p1) * .75 + half(p2) * .62) * m) - sx
     b1 = touch(b1, p1, x1, floor, scale, **pit)
     r = _duo(c, t, scale, [(p1, x1, floor, b1), (p2, x2, f2, b2)], (p2,) if stiff else (), [(p1, bk)])
     r["travel"] = tr * H1
@@ -1628,6 +1649,19 @@ def race_number(c, r, number, d=1):
     XF.ob.say(c, str(number), 0, .010 * H, .108 * H, .056 * H, "2b2636"); c.restore()
 
 
+def _in_chair(who, g, t, d, scale, emo):
+    """pose, x and floor of somebody who sits in ob.wheelchair (g = its grips): hips on the seat, soles on the foot rest"""
+    m, H = ppm(scale), K.height(who, scale)
+    a, bk = lead(d)
+    b = M.sit(t, d, who, emo=emo, hands="lap")
+    (sx, sy), foot = g["seat"], g["feet"]
+    x, f = sx + d * .03 * m, sy + M.seat_top(who) * H
+    fy = (foot[1] - .02 * m - f) / H
+    b["ankles"] = {a: ((foot[0] - x) / H, fy - SOLE), bk: ((foot[0] - x) / H - d * .02, fy - SOLE)}
+    b["_mq_air"] = True
+    return b, x, f
+
+
 @pair("wheelchair push hospital patient ride run two", ("BEN", "KAI"), 2., True, hands="on the handles", travel=True, prop="the wheelchair", note="gait=walk|run|stand")
 def push_wheelchair(c, x, floor, t, d, scale, who=("BEN", "KAI"), gait="walk", tilt=0., col="3f8f86", emo=("focused", "happy"), over2=None):
     """the first pushes the second in a wheelchair (drawn with it). tilt = slope of a ramp (rad): turn the context yourself, tilt only leans the pusher into it.
@@ -1640,6 +1674,7 @@ def push_wheelchair(c, x, floor, t, d, scale, who=("BEN", "KAI"), gait="walk", t
     handle = min(.93, .59 * H1 / m)
     g = XF.ob.where("wheelchair", cx, floor, m, d=d, handle=handle)
     b1 = _base(d, .95, emo=emo[0], lean=d * (.16 + .5 * tilt), root_y=dy, look=(.7 * d, 0.), _holding=True, **leg)
+    b1["travel"] = tr                                            # motion QA compares the steps with the path
     b1["reach"] = _hands_side(d)
     hx, hy = g["handles"]
     s = sum(q[0][0] for q in probe(p1, 0., floor, b1, t, scale)["arms"]) / 2
@@ -1648,13 +1683,9 @@ def push_wheelchair(c, x, floor, t, d, scale, who=("BEN", "KAI"), gait="walk", t
     b1 = touch(b1, p1, x1, floor, scale, **{a: (hx, hy), bk: (hx, hy + .01 * m)})
     roll = d * tr * H1 / (.30 * m)
     XF.ob.wheelchair(c, cx, floor, m, d=d, handle=handle, layer="back", roll=roll, col=col)
-    b2 = M.sit(t, d, p2, emo=emo[1], hands="lap")
+    b2, x2, f2 = _in_chair(p2, g, t, d, scale, emo[1])
     sx, sy2 = g["seat"]
-    foot = g["feet"]
     b2.update(mouth=.35, look=(.7 * d, -.1))
-    x2, f2 = sx + d * .03 * m, sy2 + M.seat_top(p2) * H2
-    fy = (foot[1] - .02 * m - f2) / H2
-    b2["ankles"] = {a: ((foot[0] - x2) / H2, fy - SOLE), bk: ((foot[0] - x2) / H2 - d * .02, fy - SOLE)}
     if over2:
         b2.update(over2(b2) if callable(over2) else over2)
     b2["_mq_air"] = True
@@ -1666,6 +1697,45 @@ def push_wheelchair(c, x, floor, t, d, scale, who=("BEN", "KAI"), gait="walk", t
     XF.ob.wheelchair(c, cx, floor, m, d=d, handle=handle, layer="front", roll=roll, col=col)
     r1 = _d(c, p1, x1, floor, b1, t, scale)
     return {p1: r1, p2: r2, "order": [p2, p1], "over": [], "touch": [("handles", p1, a, g["handles"])] and [("handles", r1["hands"][a], (hx, hy))], "travel": tr * H1, "chair": g}
+
+
+@pair("wheelchair grab wrist angry patient grandpa hold stop heal hospital two", ("BEN", "KAI"), 2.4, True, hands="the sitter's leading hand round the other one's wrist (from .45 s)", prop="the wheelchair")
+def chair_grab(c, x, floor, t, d, scale, who=("BEN", "KAI"), emo=("shock", "angry"), col="3f8f86"):
+    """The second sits in a wheelchair at x that faces d (the same place and side as in push_wheelchair) and grabs the wrist of the first, who
+    stands in front of him. rigs['hit'], rigs['path'] (up the SITTER's arm) as in heal_hand, rigs['chair'] = grips."""
+    p1, p2 = who
+    H1, H2, m = K.height(p1, scale), K.height(p2, scale), ppm(scale)
+    a, bk = lead(d)
+    e = -d
+    a1, bk1 = lead(e)
+    k = ease(seg(t, .08, .45))
+    cx = x + d * .35 * m
+    g = XF.ob.where("wheelchair", cx, floor, m, d=d)
+    b2, x2, f2 = _in_chair(p2, g, t, d, scale, emo[1])
+    b2.update(lean=d * (.10 + .10 * k), look=(.8 * d, -.35))
+    s2 = max((q[0] for q in probe(p2, x2, f2, b2, t, scale)["arms"]), key=lambda q: q[0] * d)
+    tug = .008 * H2 * math.sin(TAU * 1.25 * t) * k                      # he shakes the arm while he shouts
+    gx, gy = s2[0] + d * .27 * H2, s2[1] + .02 * H2 + tug
+    b2 = touch(b2, p2, x2, f2, scale, **{a: (gx, gy)})
+    rest = M.sit(t, d, p2, hands="lap")["reach"]
+    b2["reach"] = {a: lerp(rest[a], b2["reach"][a], k), bk: rest[bk]}
+    b1 = _base(e, .85, emo=emo[0], look=(.8 * e, .3), lean=-e * .05 * k, reach=_hands_side(e))
+    x1 = max((g["feet"][0] + d * .16 * m) * d, (gx + d * .20 * H1) * d) * d
+    hand = (gx - d * .035 * H1, gy + .012 * H1)                         # his hand sticks out behind the grip: the grip is on the wrist
+    f1 = touch(b1, p1, x1, floor, scale, **{a1: hand})
+    b1["reach"] = {**b1["reach"], a1: lerp(b1["reach"][a1], f1["reach"][a1], ease(seg(t, .0, .40)))}
+    XF.ob.wheelchair(c, cx, floor, m, d=d, layer="back", col=col)
+    sx, sy = g["seat"]
+    seat = (sx - .3 * m, sx + .3 * m, sy)
+    mq = K._mq()
+    if mq is not None and hasattr(mq, "seat"):
+        mq.seat(c, *seat)
+    r1 = _d(c, p1, x1, floor, b1, t, scale)
+    r2 = _d(c, p2, x2, f2, b2, t, scale)
+    r2["seat"] = seat
+    XF.ob.wheelchair(c, cx, floor, m, d=d, layer="front", col=col)
+    return _heal_out({p1: r1, p2: r2, "order": [p1, p2], "over": [], "chair": g,
+                      "touch": [("grip", r2["hands"][a], (gx, gy)), ("wrist", r1["hands"][a1], hand)] if k >= .999 else []}, p2, a, (gx, gy))
 
 
 @pair("collapse catch head fall faint sister save knees two", ("ROSIE", "BEN"), 1.8, False, hands="under the head and on the shoulder from .9 s")

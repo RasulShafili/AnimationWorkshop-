@@ -24,10 +24,13 @@ from la_moves import (ARM, CRUISE, G, INK, SOLE, TAU, _air, _base, _floor_sit, _
 
 I = K.I
 _WEAR = {}                                                  # who -> wear dict of the pair being drawn
+_OVER = {}                                                  # who -> pose changes (mouth, emo, look) of the pair being drawn
 
 
 def _d(c, who, x, floor, p, t, scale):
     w = dict(_WEAR.get(who) or {})
+    if who in _OVER:
+        p = {**p, **(_OVER[who](p) if callable(_OVER[who]) else _OVER[who])}
     p = M.fit(p, who)
     r = K.draw(c, who, x, floor, p, t, scale, outfit=w.pop("outfit", None), **w)
     r.update(pose=p, d=1 if p.get("motion_yaw", 0) >= 0 else -1)
@@ -501,7 +504,7 @@ def write_sorry(c, x, floor, t, d, scale):
 
 
 def twins_lift(c, x, floor, t, d, scale, props=True, floor_spill=False):
-    """the twins hold a vending machine lying across their raised hands, one at each end, glaring at each other; at
+    """the twins hold a vending machine lying across one raised hand each, other fist on the hip, glaring at each other; at
     DROP_T their strength goes out: it slams down between them and they jump back. x = its middle."""
     m = ppm(scale)
     H = K.height("TWINA", scale)
@@ -519,8 +522,8 @@ def twins_lift(c, x, floor, t, d, scale, props=True, floor_spill=False):
         a, bk = lead(e)
         px = x + sd * (half + .150 * H)
         p = _base(e, .55, emo="angry" if t < DROP_T else "shock", mouth=.45 if t < DROP_T else .6, look=(.9 * e, -.1 if t < DROP_T else .6),
-                  root_y=.012 * (1 - jolt), root_x=-e * .025 * jolt, lean=-e * .09 * jolt, arms_back=jolt < .3)
-        up = {a: (e * .235, -.945), bk: (e * .165, -.940)}
+                  root_y=.012 * (1 - jolt), root_x=-e * .025 * jolt, lean=-e * .09 * jolt, arms_back=jolt < .8)      # the falling arms pass behind the face
+        up = {a: (e * .235, -.945), bk: (-e * .185, -.435)}            # one hand each, the other fist on the hip: a second raised arm is too short and ends on the eye
         off = {a: (e * .24, -.62), bk: (e * .11, -.585)}
         p["reach"] = {q: lerp(up[q], off[q], jolt) for q in "lr"}
         p["reach"] = {q: (v[0], v[1] + sh / H) for q, v in p["reach"].items()}
@@ -534,7 +537,7 @@ def twins_lift(c, x, floor, t, d, scale, props=True, floor_spill=False):
         c.restore()
         if t < DROP_T + .10:
             for w, sd in (("TWINA", -d), ("TWINB", d)):
-                _hand(c, w, rigs[w], "l"); _hand(c, w, rigs[w], "r")
+                _hand(c, w, rigs[w], lead(-sd)[0])
         if down:
             u = t - ti
             for j in range(9):                                   # free chocolate
@@ -587,12 +590,14 @@ def _back(r, e, y, off=-.052, lo=.05, hi=.27):
 
 def hug(c, x, floor, t, d, scale, who=("BEN", "ROSIE"), k=None, emo="happy"):
     """standing hug: a step together, arms round the back; the taller one stands behind, both faces free (1.6 s, holds)."""
+    if hm(who[0]) < hm(who[1]):                              # one staging for both role orders: the taller one is p1
+        who, d = who[::-1], -d
     p1, p2 = who
     k = ease(seg(t, .1, .9)) if k is None else k
     tiny = min(hm(p1), hm(p2)) < .74 * max(hm(p1), hm(p2))
     e, m = -d, ppm(scale)
     H1, H2 = K.height(p1, scale), K.height(p2, scale)
-    gap = lerp((half(p1) + half(p2)) * 1.5, (half(p1) + half(p2)) * (.62 if tiny else .72 if min(hm(p1), hm(p2)) < .86 * max(hm(p1), hm(p2)) else .90 if max(K.CAST[w]["body"]["shoulder_w"] for w in who) > .33 else .97), k)
+    gap = lerp((half(p1) + half(p2)) * 1.5, (half(p1) + half(p2)) * (.62 if min(hm(p1), hm(p2)) < .6 * max(hm(p1), hm(p2)) else .80 if tiny else .72 if min(hm(p1), hm(p2)) < .86 * max(hm(p1), hm(p2)) else .90 if max(K.CAST[w]["body"]["shoulder_w"] for w in who) > .33 else .97), k)
     x1, x2 = _two(x, d, gap, scale)
     dh = (hm(p1) - hm(p2)) / max(hm(p1), hm(p2))
     s = .004 * math.sin(TAU * .4 * t)
@@ -612,7 +617,7 @@ def hug(c, x, floor, t, d, scale, who=("BEN", "ROSIE"), k=None, emo="happy"):
     g2 = {a2: _back(r1, d, y2 + .06 * H2, chest, .03), k2: _back(r1, d, y2 + .12 * H2, chest, .06)}
     if tiny and dh < 0:
         g1 = {k1: _back(r2, e, y1 + .12 * H1, .02, .06), a1: _back(r2, e, y1 + .06 * H1, .02, .03)}
-        g2 = {a2: _back(r1, d, y2 + .245 * H2, lo=.12), k2: _back(r1, d, y2 + .175 * H2, lo=.10)}
+        g2 = {a2: _back(r1, d, y2 + .245 * H2, lo=.22), k2: _back(r1, d, y2 + .175 * H2, lo=.19)}
     f1, f2 = touch(b1, p1, x1, floor, scale, **g1), touch(b2, p2, x2, floor, scale, **g2)
     opened = lambda f, w: {lead(f)[0]: (f * front(w, .27), -.62), lead(f)[1]: (f * front(w, .24), -.56)}
     rest = lambda f, w: _hands_side(f)
@@ -621,9 +626,15 @@ def hug(c, x, floor, t, d, scale, who=("BEN", "ROSIE"), k=None, emo="happy"):
         p["reach"] = {q: lerp(lerp(r0[q], o[q], min(1., k * 2)), full["reach"][q], ease(seg(k, .5, 1.))) for q in "lr"}
     ppl = [(p2, x2, floor, b2), (p1, x1, floor, b1)]
     over = [(p2, k2)] if k > .5 else []
-    if hm(p2) < hm(p1) * .90:                                # a child in front of the grown-up, whose near arm goes round it
+    q1, q2 = probe(p1, x1, floor, b1, t, scale)["head"], probe(p2, x2, floor, b2, t, scale)["head"]
+    if q2[1] - q2[2] > q1[1] + .25 * q1[2]:                  # the child's head ends under his mouth: child in front, his near arm goes round it.
         ppl, over = ppl[::-1], [(p1, k1)] if k > .5 else []
-    return _out(c, t, scale, ppl, over, [("arm round the body", p1, k1, lambda r: on_body(r[p2], e, clamp((r[p1]["hands"][k1][1] - r[p2]["collar"][1]) / r[p2]["h"], .03, .3), 0.))] if k >= 1 else ())
+    # otherwise the taller one (p1) is in front: both faces stay free
+    def on_her(r):                                           # anywhere on the visible width of the body counts as touching
+        h = r[p1]["hands"][k1]
+        g = on_body(r[p2], e, clamp((h[1] - r[p2]["collar"][1]) / r[p2]["h"], .03, .3), 0.)
+        return clamp(h[0], g[0] - .5 * half(p2) * m, g[0] + .5 * half(p2) * m), g[1]
+    return _out(c, t, scale, ppl, over, [("arm round the body", p1, k1, on_her)] if k >= 1 else ())
 
 
 def comfort(c, x, floor, t, d, scale, who=("ROSIE", "BEN")):
@@ -852,15 +863,22 @@ def piggyback(c, x, floor, t, d, scale, who=("DAD", "LROSIE"), walk=True):
     b2 = _base(d, .85, emo="happy", mouth=.5, look=(.7 * d, -.1), face_yaw=d * .45, lean=d * .10, reach=_hands_side(d))
     a, bk = lead(d)
     leg = K.CAST[p2]["body"]["leg_len_ratio"]
-    b2["ankles"] = {a: (d * .17, -leg + .115), bk: (d * .13, -leg + .150)}
-    b2["knees"] = {a: (d * .155, -leg - .010), bk: (d * .125, -leg + .015)}
+    g2 = M.legs(p2)
+    kx, ky = d * (g2["thigh"] * .97), -leg + .028             # the thighs go forward round his waist, the shins hang down
+    b2["ankles"] = {a: (kx + d * .01, ky + g2["shin"] * .95), bk: (kx - d * .035, ky + g2["shin"] * .97)}
+    b2["knees"] = {a: (kx, ky), bk: (kx, ky)}
     b2.update(_mq_air=True, no_shadow=True, _cape=False, _vel=(0., 0.))
-    x2, f2 = at_shoulder(p2, r1["collar"][0] - d * (.98 * half(p2) + .52 * half(p1)) * ppm(scale), r1["collar"][1] - .035 * H1 - .03 * H2, b2, scale)
-    chest = {a: on_body(r1, d, .10, .035), bk: on_body(r1, d, .125, -.005)}
+    x2, f2 = at_shoulder(p2, r1["collar"][0] - d * (.98 * half(p2) + .62 * half(p1)) * ppm(scale), r1["collar"][1] + .115 * H1 - .03 * H2, b2, scale)
+    chest = {a: on_body(r1, d, .07, .035), bk: on_body(r1, d, .085, -.005)}
     b2 = touch(b2, p2, x2, f2, scale, **chest)
-    hx, hy = r1["hip"]                                       # his hands hold her legs at his own hips, arms nearly straight
-    b1 = touch(b1, p1, x1, floor, scale, **{bk: (hx - d * .115 * H1, hy - .045 * H1), a: (hx + d * .03 * H1, hy - .05 * H1)})
-    r = _out(c, t, scale, [(p2, x2, f2, b2), (p1, x1, floor, b1)], over=[(p2, bk)])
+    q2 = probe(p2, x2, f2, b2, t, scale)                     # his hands hold her under the knees
+    (kx, ky), H = q2["knees"][bk], H2
+    b1 = touch(b1, p1, x1, floor, scale, **{bk: (kx - d * .03 * H, ky + .065 * H), a: (kx + d * .10 * H, ky + .07 * H)})
+    r = _out(c, t, scale, [(p2, x2, f2, b2), (p1, x1, floor, b1)])
+    redraw_arm(c, p1, r[p1], bk)
+    M.redraw_leg(c, p2, r[p2], bk, d * .9)                   # her leg comes forward over his sleeve, his hand is under the knee
+    redraw_arm(c, p2, r[p2], bk)
+    r["over"] = [(p1, bk), (p2, bk)]
     r["travel"] = tr
     return r
 
@@ -969,7 +987,7 @@ def arm_wrestle(c, x, floor, t, d, scale, who=("OMAR", "TANK"), win=0., props=Fa
     top = floor - table * m
     k = win * ease(seg(t, 1., 1.8)) + .10 * math.sin(TAU * .7 * t) * (1 - abs(win) * seg(t, 1., 1.8))
     g = (x + d * k * .17 * m, top - (.235 - .13 * abs(k)) * m)
-    x1, x2 = _two(x, d, _gap(who, .60), scale)
+    x1, x2 = _two(x, d, _gap(who, .60) + .10, scale)          # room for the fists between the faces
     ps, th = [], []
     for w, xx, f, em in ((p1, x1, d, "angry"), (p2, x2, e, "angry")):
         H = K.height(w, scale)
@@ -983,6 +1001,8 @@ def arm_wrestle(c, x, floor, t, d, scale, who=("OMAR", "TANK"), win=0., props=Fa
             M.bench(c, xx - f * .07 * H, floor, H, .26, M.seat_top(w))
     r = _out(c, t, scale, ps, touch=[("hands", w, lab, g) for w, lab in th])
     if props:
+        for w, xx, *_ in ps:                                 # the stools above are real seats for A.check
+            r[w]["seat"] = (xx - .3 * m, xx + .3 * m, r[w]["hip"][1])
         w_ = .30 * m
         for sx in (-1, 1):
             _line(c, [(x + sx * w_ * .78, top), (x + sx * w_ * .78, floor + .02 * m)], "4a2c1a", .050 * m), _line(c, [(x + sx * w_ * .78, top), (x + sx * w_ * .78, floor + .02 * m)], "8a5a3a", .032 * m)
@@ -1029,8 +1049,9 @@ PAIRS = {
 M.PAIRS.update(PAIRS)
 
 
-def pair(c, name, x, floor, t=0., d=1, scale=1., who=None, wear=None, **kw):
-    """Draw a pair action. who = names in the role order of PAIRS[name].who; wear = {name: dict(outfit=, cape=, hat= ...)}.
+def pair(c, name, x, floor, t=0., d=1, scale=1., who=None, wear=None, over=None, **kw):
+    """Draw a pair action. who = names in the role order of PAIRS[name].who; wear = {name: dict(outfit=, cape=, hat= ...)},
+    over = {name: dict(emo=, mouth=, look= ...) or fn(pose)} = changes on top of the acting (voice -> mouth goes here).
     Returns {name: rig, "order": paint order, "touch": [...], ...}."""
     pr = PAIRS[name]
     if who is not None and tuple(who) != tuple(pr.who):
@@ -1041,11 +1062,11 @@ def pair(c, name, x, floor, t=0., d=1, scale=1., who=None, wear=None, **kw):
         kw["who"] = tuple(who)
     if "props" in kw and "props" not in pr.fn.__code__.co_varnames:
         kw.pop("props")
-    _WEAR.clear(), _WEAR.update(wear or {})
+    _WEAR.clear(), _WEAR.update(wear or {}), _OVER.clear(), _OVER.update(over or {})
     try:
         r = pr.fn(c, x, floor, t, d, scale, **kw)
     finally:
-        _WEAR.clear()
+        _WEAR.clear(), _OVER.clear()
     r.setdefault("order", [w for w in r if w in pr.who])
     r.setdefault("over", []), r.setdefault("touch", [])
     return r
@@ -1061,6 +1082,9 @@ class Walk:
     def __init__(self, who, x0, x1, scale=1., t0=0., gait="walk", stand="idle", stand_from=None, **kw):
         self.who, self.x0, self.x1, self.scale, self.t0, self.gait, self.stand, self.kw = who, x0, x1, scale, t0, gait, stand, kw
         self.first = stand_from or stand
+        for q in {self.stand, self.first}:
+            if M.MOVES[q].travel:
+                raise ValueError(f"Walk: '{q}' is a gait, {who} would walk on the spot after he arrives; stand= needs a standing move ({'hold_box' if q == 'carry' else 'idle'})")
         self.d = 1 if x1 >= x0 else -1
         self.H = K.height(who, scale)
         self.v = abs(M.pose(gait, 1., self.d, who, **kw)["travel"] - M.pose(gait, 0., self.d, who, **kw)["travel"]) * self.H
@@ -1090,6 +1114,26 @@ class Walk:
 
 
 # ------------------------------------------------------------------ carrying the same thing the same way in every shot
+class Rise:
+    """Gets up from a seat and walks off, one movement: Rise("PIKE", (seat_x, seat_top_y), 2200, floor, scale, t0=.4).draw(c, t).
+    Sits until t0, stands at t0 + 1.1, then walks along `floor` and arrives at x1 at .t1. High seats (wheelchair, stool): the feet come down
+    from the foot rest while he rises."""
+    UP = 1.1
+
+    def __init__(self, who, seat, x1, floor, scale=1., t0=.4, gait="walk", stand="idle"):
+        self.who, self.floor, self.scale, self.t0, H = who, floor, scale, t0, K.height(who, scale)
+        self.d = d = 1 if x1 >= seat[0] else -1
+        self.x, self.low = M.seated_at("stand_up", who, *seat[:2], d, scale)
+        self.walk = Walk(who, self.x + M.pose("stand_up", self.UP, d, who).get("root_x", 0.) * H, x1, scale, t0 + self.UP, gait, stand)
+        self.t1 = self.walk.t1
+
+    def draw(self, c, floor=None, t=0., **kw):
+        u = t - self.t0
+        if u >= self.UP:
+            return self.walk.draw(c, self.floor, t, **kw)
+        return M.draw(c, "stand_up", self.who, self.x, lerp(self.low, self.floor, ease(seg(u, .1, .7))), max(0., u), self.d, self.scale, seat="fitted", **kw)
+
+
 class Hold:
     """How a person holds an object, in metres, kept across cuts: h = height of its middle above the floor, w x tall = its size,
     out = its middle in front of the body axis. Hold.of(who) gives the natural one; use ONE Hold object for all shots of a scene."""
@@ -1505,6 +1549,17 @@ def check(rigs, seats=(), radius=None, effects=(), strict=False, close=False):
 
 
 # ------------------------------------------------------------------ on the plates of sets_lib
+class Seat(tuple):
+    """(x, top_y) of a seat that also knows the floor row it stands on (paint order of a high stool or a riser)"""
+    floor = 0
+
+
+def _seat(x, y, floor):
+    s = Seat((x, y))
+    s.floor = floor
+    return s
+
+
 def on_seat(SL, key, seat, who, d=None):
     """arguments for M.draw on a named seat of a set: M.draw(c, "sofa", who, t=t, **A.on_seat(SL, "living_room", "sofa_l", who)).
     Front seats want sofa / sad_sofa, side seats sit / table / write. On a front seat he sits on the front EDGE, so that his
@@ -1517,17 +1572,20 @@ def on_seat(SL, key, seat, who, d=None):
     if cam and q["face"] == "front":                         # the 4 old school sets have no Cam: chair seats, floor from the marks
         for _, a, b, z0, z1 in R.BLOCKS.get(name, ()):
             (xa, ya), (xb, _y), (_x, yb) = cam.P2(a, 0, min(z0, z1)), cam.P2(b, 0, min(z0, z1)), cam.P2(a, 0, max(z0, z1))
-            if min(xa, xb) < q["x"] < max(xa, xb) and yb - 3 <= y0 <= ya:
+            if min(xa, xb) < q["x"] < max(xa, xb) and yb - 3 <= y0 <= ya and cam.yz(y0) - min(z0, z1) < .75:      # not a desk he sits BEHIND
                 edge = max(edge or 0, ya)
     if edge is None:
-        return dict(seat=(q["x"], q["y"]), scale=q["ppm"] / K.PPM, d=d or {"left": -1}.get(q["face"], 1))
+        return dict(seat=_seat(q["x"], q["y"], y0), scale=q["ppm"] / K.PPM, d=d or {"left": -1}.get(q["face"], 1))
     scale = SL.ppm(key, edge) / K.PPM
-    return dict(seat=(q["x"], edge - M.SOFA_SEAT(who) * K.height(who, scale)), scale=scale, d=d or 1)
+    top = edge - q.get("h_m", 0.) * SL.ppm(key, edge)
+    if edge - top > (M.SOFA_SEAT(who) + .10) * K.height(who, scale):      # a high bed: hips on the mattress, the feet dangle
+        return dict(seat=_seat(q["x"], top, edge), scale=scale, d=d or 1)
+    return dict(seat=_seat(q["x"], edge - M.SOFA_SEAT(who) * K.height(who, scale), edge), scale=scale, d=d or 1)
 
 
 def seat_y(who, kw):
     """feet y of a sitter placed with on_seat, for Queue / sets_lib.paint"""
-    return kw["seat"][1] + M.SOFA_SEAT(who) * K.height(who, kw["scale"])
+    return max(getattr(kw["seat"], "floor", 0), kw["seat"][1] + M.SOFA_SEAT(who) * K.height(who, kw["scale"]))
 
 
 def on_floor(SL, key, x, y):

@@ -297,7 +297,7 @@ def c08_dot_slaps_with_letter(s):
         f.movers.append((r_paint[0], lambda c: (r_paint[1](c), sign(c, f.s.rigs["BEN"]))))
 
         def dot(p):
-            return dict(emo="surprised" if False else ("shock" if t < hit - .5 else "angry" if not after else "laugh"), mouth=.3 if not after else .5 + .3 * math.sin(11 * t), look=(.9, 0),
+            return dict(emo="surprise" if False else ("shock" if t < hit - .5 else "angry" if not after else "laugh"), mouth=.3 if not after else .5 + .3 * math.sin(11 * t), look=(.9, 0),
                         reach={"l": (-.13, -.33), "r": (.17 + .11 * (1 - abs(k)) * (t > hit - .5), -.40 - .42 * max(0., k) - (.27 if t > hit - .5 and k < .9 else 0) * (1 if t < hit + .3 else max(0., 1 - 3 * (t - hit - .3))))})
         f.seat("DOT", "sofa", "dot", 1, over=dot)
         d_paint = f.still.pop()
@@ -556,7 +556,7 @@ def violinist(f, live):
     p = D.g(SQ, -4., 7.)
 
     def pose(p_):
-        return dict(emo="relief", blink=1., face_roll=.14, reach={"l": (.30, -.665), "r": (.10 + .07 * math.sin(5 * t), -.60 + .05 * math.sin(5 * t))}, elbows={"r": (-.16, -.50)})
+        return dict(emo="smile", blink=1., face_roll=.14, reach={"l": (.30, -.665), "r": (.10 + .07 * math.sin(5 * t), -.60 + .05 * math.sin(5 * t))}, elbows={"r": (-.16, -.50)})
 
     def violin(c, r):
         h = r["h"]
@@ -612,7 +612,7 @@ def bite_at(f, name, t, period=1.5, seat="bench", d=-1, talk=False, emo=None, la
     n = int(t / period + .52)
 
     def over(p):
-        o = dict(emo=emo or ("relief" if up > .8 else "happy"), mouth=.55 * up if up > .3 else (.10 + .10 * math.sin(16 * t) if chew else .05), look=(d * .7, 0),
+        o = dict(emo=emo or ("smile" if up > .8 else "happy"), mouth=.55 * up if up > .3 else (.10 + .10 * math.sin(16 * t) if chew else .05), look=(d * .7, 0),
                  reach={side: (d * (.16 - .03 * up), -.42 - .175 * up), ("r" if side == "l" else "l"): (-d * .13, -.33)}, **more)
         if talk:
             o.pop("mouth")
@@ -682,7 +682,7 @@ def c08_rosie_by_pigeon(s):
     with q.Frame(s, extra=dict(eye=True)) as f:
         city(f)
         k = ease(.9, 1.2, t)
-        act(f, "ROSIE", "jog", LP.on_floor(SQ, 1530, 1090), t=t, d=1, active=True, over=dict(emo="surprised" if k < .5 else "smile", look=(.8 - .3 * k, .75 - .8 * k)), bubble=-1)
+        act(f, "ROSIE", "jog", LP.on_floor(SQ, 1530, 1090), t=t, d=1, active=True, over=dict(emo="surprise" if k < .5 else "smile", look=(.8 - .3 * k, .75 - .8 * k)), bubble=-1)
 
 
 def c08_ben_mouth_full(s):

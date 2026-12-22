@@ -12,8 +12,8 @@ rankzero/rz_cast (costumes, capes, worn things). test_la_cast.py proves pixel eq
     K.voice(who)                                                      -> dict(gender=, age=) for casting a voice
 
 Units: x, floor in px; scale 1 = PPM px per metre. Poses are fractions of the figure's height (see la_moves).
-Pose keys of the face/body FX: emo neutral smile happy laugh laughcry blush sad shame cry shock scared angry focused
-confident; fx = set of sweat blush sparkle shockwhite; mouth 0..1, blink 0..1, look (x, y), genius 0..1
+Pose keys of the face/body FX: emo neutral smile happy laugh laughcry blush sad shame cry surprise shock scared angry focused
+confident (another name = neutral; an error with [render] strict = true); fx = set of sweat blush sparkle shockwhite; mouth 0..1, blink 0..1, look (x, y), genius 0..1
   _rot rotation about the hips (rad); _vel (vx, vy) in heights/s -> the cape trails; _cape False hides the cape
   glow (Omar's earlobes), soot, smoke, puff, red_nose 0..1; band "l"/"r" ankle band; cast "l"/"r" arm cast
 The rig returned: head (x, y, R), collar, hip, hands{l,r}, ankles{l,r}, knees{l,r}, arms[(sh, el, wr, front)], h, who.
@@ -382,6 +382,18 @@ def is_blue(col):
 def _no_blue(who, spec):
     if who not in ("BEN", "LBEN") and is_blue(spec["top"]):
         raise ValueError(f"{who}: only Ben wears blue (top {spec['top']})")
+
+
+def add(name, like, outfit=None, **wear):
+    """A person of THIS film under his own name: K.add("PIKE", "X45:elder:m", outfit="cardigan", top="8a5a3a") in cast.py.
+    Then "PIKE" works everywhere: speaker in lines.py, s.on("PIKE"), pairs, bubbles, QA, [voice.kokoro] PIKE = "bm_george"."""
+    if name in CAST and CAST[name].get("group") != "film":
+        raise ValueError(f"{name} is already a person of the library")
+    s = {k: v for k, v in spec(like, outfit, **wear).items() if k != "_ch"}
+    s.update(ch=name, label=name, group="film")
+    _no_blue(name, s)
+    CAST[name] = s
+    return name
 
 
 def crowd(n, seed=0, ages=("teen",), role=None, avoid=()):
@@ -1170,6 +1182,16 @@ def _bez(p0, p1, p2, p3, t):
     return tuple(u ** 3 * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t ** 3 * p3[i] for i in range(2))
 
 
+EMOS = set("neutral smile happy laugh laughcry blush sad shame cry shock surprise scared angry focused confident shout".split())
+
+
+def check_emo(p):
+    """filmkit's Scene calls this in films with [render] strict = true (all new ones). la_cast itself draws it as neutral (lastplace depends on that)."""
+    if p.get("emo", "neutral") not in EMOS:
+        raise ValueError(f"emo {p['emo']!r} does not exist (it would be drawn as neutral): {' '.join(sorted(EMOS))}")
+    return p
+
+
 def _emo_info(p):
     emo = p.get("emo", "neutral")
     fx = set(p.get("fx", ()) or ())
@@ -1191,6 +1213,8 @@ def _emo_info(p):
         e.update(lid=.14, slant=-.18, brow_tilt=-.14, tears=True)
     if emo == "focused":
         e.update(lid=.30, slant=.06, brow_tilt=.07)
+    if emo == "surprise":                                   # mild: raised brows, open eyes ("shock" = white eyes)
+        e.update(brow_up=.085, ry=1.07, brow_tilt=-.03)
     if emo == "confident":
         e.update(lid=.40, slant=0., brow_tilt=.02)
     if emo == "blush":
@@ -2138,7 +2162,8 @@ def _render(c, ch, x, y, h, p, t):
         a = (root + side * spread, hip)
         foot = p.get("ankles", {}).get(lab, (side * (spread + .042 * abs(f)) + (f * .17 if sit else 0), -I._SOLE))
         knee = I._joint(a, foot, (leg - I._SOLE) * .5, f + side * (1 - abs(f)) * .3)
-        front_seat = sit and abs(f) < .48 and lab not in p.get("knees", {})
+        away = back and sit and p.get("_away")               # seen from behind: thighs and knees point away, only the shins show under the seat
+        front_seat = sit and abs(f) < .48 and lab not in p.get("knees", {}) and not away
         if sit:
             knee = (foot[0], hip)
             if front_seat:
@@ -2148,6 +2173,8 @@ def _render(c, ch, x, y, h, p, t):
         thick = b["leg_thick"]
         shade = .2 * abs(f) if lab != near else 0
         c.save()
+        if away:
+            c.rectangle(-1, hip + .060, 2, 2); c.clip()
         angle = p.get("foot_roll", {}).get(lab, 0)
         c.translate(*foot); c.rotate(angle)
         local_ = lambda q: I._rotate_at((q[0] - foot[0], q[1] - foot[1]), (0, 0), -angle)

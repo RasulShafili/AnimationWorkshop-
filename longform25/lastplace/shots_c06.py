@@ -120,7 +120,7 @@ def spectacles(s):
                 oval(c,a+.43*r*i,y,.35*r,.26*r,"cde9ea",5)
                 line(c,[(a+.43*r*i-7,y+7),(a+.43*r*i+3,y-7)],WHITE,5)
         f.still.append((1001,specs))
-        f.on("BEN","jog",(1250,1032),over=dict(look=(.8,-1),emo="tired",
+        f.on("BEN","jog",(1250,1032),over=dict(look=(.8,-1),emo="sad",
              reach={"r":(.295,-.89-.066*ease((s.u-1.45)*2))}))
 
 

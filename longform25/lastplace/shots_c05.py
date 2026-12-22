@@ -86,7 +86,7 @@ def selection(s):
             return
         turn=1 if reverse else smooth((t-3.55)/.55) if not close else 0
         f.seat("OMAR","sit","omar",-1,over=dict(face_yaw=-.65+1.35*turn,
-               look=(-1+2*turn,.25 if turn else -.4),emo="surprised" if turn else "happy"))
+               look=(-1+2*turn,.25 if turn else -.4),emo="surprise" if turn else "happy"))
         def snack(c):
             r=s.rigs["OMAR"]
             bag(c,*r["hands"]["l"])

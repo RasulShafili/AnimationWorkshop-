@@ -105,6 +105,9 @@ on the object, 5 arms, 6 walk in place/slide, 7 facing logic, 8 empty/low detail
 | RZ-09 | A painted crowd stands still | 7190 | CROWD_FROZEN (cfg CROWDS + LAYERS) |
 | RZ-10 | Text wider than its sign | - | TEXT_OUT (live text only; text inside baked sets: sets_lib check + VISUAL) |
 | RZ-11 | Power lost outside the radius, crowd over a screen, wrong pose, prop unreadable, picture against line | many | VISUAL: longform25/pipeline/VISUAL_QA.md |
+| PR-01 | A head cut off by the top of the frame in a close shot (proof film) | - | HEAD_EDGE (also when only the chin is visible) |
+| PR-02 | After arriving with a box he goes on walking on the spot | - | `A.Walk` refuses a gait as stand= |
+| PR-03 | Sits in front of a high bed; soles hang above the floor beside a chair | - | VISUAL; `A.on_seat` and `M.draw` place hips and soles |
 
 ## B. Outside the picture (story, audio, package)
 

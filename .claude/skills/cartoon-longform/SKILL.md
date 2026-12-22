@@ -702,7 +702,7 @@ $FK $F voice [--go] [--paid-ok]               # plan of missing voices | make th
 $FK $F render [--shots X Y]                   # changed shots | ONLY X and Y, always
 $FK $F stale [--shots X]                      # full-size compare of 4 frames per shot with the code → out/stale.txt
 $FK $F qa --pending --stride 1                # motion QA of everything drawn since it last passed; exit 1 when there are hits
-$FK $F sheet [--shots c03]                    # 4 frames per shot + the words spoken in it → out/sheets (look at them)
+$FK $F sheet [--shots c03] [--big]            # 4 frames per shot + the words spoken in it → out/sheets; --big = one page per shot (hands, seats, faces)
 $FK $F assemble ; $FK $F master               # video | length, frames, freeze, black, silence, loudness, contact sheet; exit 1 = FAIL
 $FK $F finish                                 # stale → render → qa → sound → assemble → master; stops at the first problem, start it again
 $FK $F frames 540 2780 --to /tmp/x            # single frames; --out DIR on any command = other output folder
@@ -716,7 +716,12 @@ $FK $F frames 540 2780 --to /tmp/x            # single frames; --out DIR on any 
 - **Shots module**: `shots.py` = `from filmkit.chapters import *`; chapter files hold `CUTS`, one function per action, `AIR`, `WAIVE`,
   `NEW_TIME` (contract: `filmkit/chapters.py`). `s` = `Scene` (`filmkit/lib.py`): `s.on("BEN", "talk", "left")`, `s.seat(...)`,
   `s.walk(...)`, `s.pair(...)`, `s.put(y, fn)`; mouth, depth order and furniture in front come by themselves.
-  `from filmkit.lib import K, M, A, SL, FX, OB` = cast, moves, acting, sets, effects, objects, always from lib_anime.
+  Also `s.crowd(x0, x1, y0, y1, rows, per_row, [(0, "watch"), (1.2, "gasp")])`, `s.rise("PIKE", "chair", "exit_r")` (gets up and walks off),
+  `hold="soup_pot"` / `hold=("phone", "r")` and `after=lambda c, rig: FX...` on every person, `over=` for the face. A person of the film:
+  `K.add("PIKE", "X45:elder:m")` in `cast.py`. Camera travel: `PAN = {"c01_runs": (900, 0)}` in the chapter. **Copy from `longform25/proof_test`**: 38 s,
+  14 shots, 137 lines, with every one of these.
+  `from filmkit.lib import K, M, A, SL, FX, OB` = cast, moves, acting, sets, effects, objects, always from lib_anime; the extra moves, pairs,
+  effects and objects (README_EXTRA) are inside them. `X, XF` = their group tools (`X.hand_chain`, `X.leg_cast`, `XF.peel`).
 - **film.toml**: `[voice]`, `[timeline]` lead_in/gap/long_gap/long_gap_after/dialogue_hold/whisper, `[render]` bubble_avoid (off every
   head), bubble_face (side the speaker looks to), bubble_left/right, `[audio]` sfx_dir/score. Defaults: `filmkit/film.py`.
 - **Package**: `$FK $F package [--dest DIR] [--force] [--no-copy] [--chapters]` writes title, description, tags, thumbnail prompt and copies
@@ -743,7 +748,9 @@ Rules first: AGENTS.md, `memory/`, story-longform. Everything on screen is Engli
    `FK_WORKERS=2 fk F finish`. Longer than ten minutes: start it in the background and wait for its exit.
 8. **Eyes**: `fk F sheet`, every page with `longform25/pipeline/VISUAL_QA.md`; then watch `out/master_sheet.jpg` and the video once with sound.
    Fix → `fk F finish` again (only changed shots, pieces and checks run).
-   Tested on the skeleton 2026-12-22: voice + timing 25 s, finish 39 s for 6 s of film; a full film has not gone this way yet.
+   Tested 2026-12-22 on `proof_test` (38 s, 14 shots): voices 16 s, timing 16 s, first render 65 s, motion QA 28 s, finish 62 s; six rounds of looking
+   and fixing. A full film has not gone this way yet. What motion QA does NOT see and eyes found: somebody in front of a bed instead of on it, two
+   chairs that read as one, a glow over a face, a pot without a holding arm, a man hidden behind another, a wrong mood. So always look at `sheet --big`.
 9. **Package**: `[package]` in film.toml, `fk F package`, thumbnail with the skill thumbnail-style.
 10. **Hand over**: show the owner the video, the sheet and the open points. Upload (skill publish) only when the owner says so.
     Write facts and bugs into the film's NOTES.md; a new kind of error gets a row in REGISTRY.md, and a check + test if numbers can see it.

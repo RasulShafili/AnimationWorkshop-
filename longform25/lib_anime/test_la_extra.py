@@ -254,13 +254,14 @@ def t_maps():
 
 def t_index():
     first = lambda f: " ".join((f.__doc__ or "").split())
+    import la_status as ST
     F = _tfx()
     out = dict(about="la_moves_extra + la_fx_extra. Written by test_la_extra.py index; do not edit. Import both modules, then M.draw / A.pair / fx.* / ob.*",
-               moves={n: dict(tags=M.MOVES[n].tags.split(), loop=M.MOVES[n].loop, dur=round(M.MOVES[n].dur, 2), travel=M.MOVES[n].travel, air=M.MOVES[n].air, seat=M.MOVES[n].seat,
+               moves={n: dict(**ST.fields("move", n), tags=M.MOVES[n].tags.split(), loop=M.MOVES[n].loop, dur=round(M.MOVES[n].dur, 2), travel=M.MOVES[n].travel, air=M.MOVES[n].air, seat=M.MOVES[n].seat,
                               hands=M.MOVES[n].hands, note=first(M.MOVES[n].fn)) for n in X.NEW},
-               pairs={n: dict(tags=A.PAIRS[n].tags.split(), who=A.PAIRS[n].who, dur=A.PAIRS[n].dur, loop=A.PAIRS[n].loop, any_two=A.PAIRS[n].anyone, note=first(A.PAIRS[n].fn)) for n in X.NEW_PAIRS},
-               effects={n: {k: v for k, v in fx.REG[n].items() if k != "fn"} for n in XF.NEW_FX},
-               objects={n: {k: v for k, v in ob.REG[n].items() if k != "fn"} for n in XF.NEW_OB})
+               pairs={n: dict(**ST.fields("pair", n), tags=A.PAIRS[n].tags.split(), who=A.PAIRS[n].who, dur=A.PAIRS[n].dur, loop=A.PAIRS[n].loop, any_two=A.PAIRS[n].anyone, note=first(A.PAIRS[n].fn)) for n in X.NEW_PAIRS},
+               effects={n: {**ST.fields("fx", n), **{k: v for k, v in fx.REG[n].items() if k != "fn"}} for n in XF.NEW_FX},
+               objects={n: {**ST.fields("object", n), **{k: v for k, v in ob.REG[n].items() if k != "fn"}} for n in XF.NEW_OB})
     (HERE / "la_extra_index.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     print("la_extra_index.json", {k: len(v) for k, v in out.items() if isinstance(v, dict)})
 

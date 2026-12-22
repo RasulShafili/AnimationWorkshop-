@@ -12,6 +12,7 @@ For helper assignments, follow the named lead and scope. Only edit the requested
   `longform25/pipeline/filmkit` and the runbook "From script to upload, alone" in cartoon-longform. Keep engine files shared.
 - New films: `longform25/pipeline/newfilm.sh <name>`. People, moves, sets, effects, objects come from `longform25/lib_anime` through
   `from filmkit.lib import K, M, A, SL, FX, OB`. Never import from another film's folder and never copy the engine.
+- A small film that uses everything (crowd, pairs, held things, effect, seats, night, dialogue): `longform25/proof_test`. Copy its way of writing shots.
 
 ## Look rules you must keep
 - The look since island and rankzero is anime heads with skin tones, from lib_anime. Blue clothes belong to Ben only.

@@ -306,10 +306,10 @@ def wave(t=0., d=1, who="JUNE"):
 
 def clap(t=0., d=1, who="GOATG"):
     """clap at chest height in front of the body, palms meeting."""
-    k = abs(math.sin(TAU * 1.9 * t))
+    k = abs(math.sin(TAU * 1.9 * t)) ** 1.4                   # 0 = the palms touch
     a, bk = lead(d)
     w = front(who, 0.)
-    return _base(d, .40 + 3. * max(0., body(who)["shoulder_w"] - .27), emo="happy", mouth=.55, reach={a: (d * (.185 + w + .035 * k), -.585), bk: (d * (.125 + w - .045 * k), -.58)},
+    return _base(d, .40 + 3. * max(0., body(who)["shoulder_w"] - .27), emo="happy", mouth=.55, reach={a: (d * (.176 + w + .044 * k), -.585), bk: (d * (.134 + w - .054 * k), -.58)},
                  look=(.5 * d, -.1), root_y=.004 * k)
 
 
@@ -378,10 +378,14 @@ def sad_sit(t=0., d=1, who="BEN"):
 
 
 def kneel(d=1, who="BEN", emo="focused", hands=None):
-    """acting.kneel (both knees down, shins flat behind)."""
-    p = _base(d, .55, emo=emo, root_y=.17, lean=d * .05, look=(.6 * d, .35))
-    p["ankles"] = {"l": (-d * .17, -.02), "r": (-d * .12, -.02)}
-    p["reach"] = hands or {lead(d)[0]: (d * .15, -.235), lead(d)[1]: (-d * .10, -.27)}      # one on the thigh, one at the side: never both low in front
+    """both knees really ON the floor for every build: thighs upright, shins flat behind, toes tucked under."""
+    L_ = legs(who)
+    yaw, lab_x = .55, .277 * body(who)["hip_w"] * math.cos(.55)
+    p = _base(d, yaw, emo=emo, root_y=L_["hip"] - L_["thigh"] - .040, lean=d * .05, look=(.6 * d, .35))
+    p["ankles"] = {k: (q * lab_x - d * L_["shin"] * .97, -.050) for k, q in (("l", -1), ("r", 1))}
+    p["foot_roll"] = {"l": d * .75, "r": d * .75}
+    y = p["root_y"]
+    p["reach"] = hands or {lead(d)[0]: (d * .15, y - .405), lead(d)[1]: (-d * .10, y - .44)}      # one on the thigh, one at the side: never both low in front
     return p
 
 
@@ -447,7 +451,7 @@ def fire(t=0., d=1, who="OMAR"):
     The hands are forward (x ≥ .25) at the kneeling chest line, never in the lap."""
     w = .008 * math.sin(TAU * .7 * t)
     a, bk = lead(d)
-    p = kneel(d, who, "focused", {a: (d * (.31 + w), -.31), bk: (d * (.19 + w), -.315)})
+    p = kneel(d, who, "focused", {a: (d * (.31 + w), -.285), bk: (d * (.19 + w), -.29)})
     p.update(lean=d * .22, look=(.6 * d, .9), fx={"sweat"} if who == "OMAR" else set())
     return p
 
@@ -663,8 +667,8 @@ def measure(t=0., d=1, who="OMAR"):
     """kneel and measure the floor with the tape: the case in the near hand, the leading hand flat on the tape."""
     a, bk = lead(d)
     s = .012 * math.sin(TAU * .6 * t)
-    p = kneel(d, who, "focused", {a: (d * (.41 + s), -.035), bk: (d * .215, -.12)})
-    p.update(lean=d * .62, look=(.8 * d, .6), glow=0., _tape=True)
+    p = kneel(d, who, "focused", {a: (d * (.40 + s), -.004), bk: (d * .215, -.10)})
+    p.update(lean=d * .72, look=(.8 * d, .6), glow=0., _tape=True)
     return p
 
 
@@ -692,7 +696,8 @@ def kit_pull(t=0., d=1, who="OMAR"):
     p = walk(t, d, who, speed=.85, emo="focused")
     a, bk = lead(d)
     p.pop(bk + "a", None)
-    p["reach"] = {bk: (-d * .300, -.427 + .8 * p.get("root_y", 0.))}      # rides with the shoulder: the arm stays straight
+    p.pop(a + "a", None)
+    p["reach"] = {a: (d * (front(who, .15) + .05 * math.sin(TAU * t * .85 / (.92 + .13 * body(who)["belly"]))), -.405), bk: (-d * .300, -.427 + .8 * p.get("root_y", 0.))}      # rides with the shoulder: the arm stays straight
     p.update(lean=d * .06, _kit=2, _long=(bk,))
     return p
 
@@ -746,6 +751,8 @@ def fireball(t=0., d=1, who="BLAZE", mode="fail"):
     if mode == "fail":
         near += [(1.55, (d * .27, -.56)), (1.9, (d * .095, -.52)), (9, (d * .095, -.52))]
         far += [(1.55, (d * .18, -.47)), (1.9, (d * .245, -.535)), (9, (d * .245, -.535))]
+    dy = legs(who)["sh_y"] - legs("BLAZE")["sh_y"]                          # a child has low shoulders: no folded arm at the cheek
+    near, far = ([(u, (q[0], q[1] + dy)) for u, q in v] for v in (near, far))
     lean = kf(t, [(0, 0.), (.88, -d * .13), (1.06, d * .17), (1.3, d * .13), (1.9, 0.)])
     p = _base(d, kf(t, [(0, .5), (.88, .75), (1.9, .40)]), lean=lean, reach={bk: kf(t, near), a: kf(t, far)}, look=(.9 * d, 0.),
               emo="angry", mouth=.2 + .6 * seg(t, .85, 1.05) * (1 - seg(t, 1.35, 1.5)))
@@ -1610,7 +1617,7 @@ def pr_zip_pre(c, q):
     x, floor, H = q["x"], q["floor"], q["H"]
     hb = q["bar_y"] = sum(v[1] for v in q["r0"]["hands"].values()) / 2          # the bar is where this build can hold it
     ty = hb - .32 * H
-    _line(c, [(x - 1.2 * H, ty - .12 * H), (x + 1.2 * H, ty + .12 * H)], "4a4a4a", max(1.5, H * .006))
+    _line(c, [(x - 1.2 * H, ty - .12 * H * q["d"]), (x + 1.2 * H, ty + .12 * H * q["d"])], "4a4a4a", max(1.5, H * .006))
     I.ell(c, x, ty, .03 * H, .03 * H); _rgb(c, "8a8a96"); c.fill()
     _box(c, x - .02 * H, ty, .04 * H, .06 * H, "f2b733", INK, max(1., H * .004), .005 * H)
     _line(c, [(x, ty + .06 * H), (x, hb)], "4a4a4a", max(1.5, H * .006))
@@ -2036,9 +2043,9 @@ def cry(t=0., d=1, who="ROSIE"):
     s = math.sin(TAU * 3.2 * t)
     g = legs(who)
     a, bk = lead(d)
-    return _base(d, .20, face_yaw=d * .40, emo="cry", mouth=.35 + .2 * abs(s), shrug=.005 * s, lean=d * .05, look=(.2 * d, .6), face_roll=d * .06,
-                 reach={bk: (-d * g["head_r"] * .42 + .004 * s, g["head_y"] + g["head_r"] * .78), a: (d * front(who, .05), -.50)},
-                 elbows={bk: (-d * (body(who)["shoulder_w"] * .5 + .07), g["sh_y"] + .09)})
+    R = g["head_r"]
+    return _base(d, .20, face_yaw=d * .55, emo="cry", mouth=.35 + .2 * abs(s), shrug=.005 * s, lean=d * .05, look=(.2 * d, .6), face_roll=d * .06,
+                 reach={bk: (d * (R * .10 + .004 * s), g["head_y"] + R * .98), a: (d * front(who, .10), -.47)})
 
 
 def hug_self(t=0., d=1, who="ROSIE"):
@@ -2070,8 +2077,8 @@ def nervous(t=0., d=1, who="BEN"):
 def dance(t=0., d=1, who="OMAR"):
     """happy bouncing dance: hips sway, arms pump in turn."""
     a, b = math.sin(TAU * 1.4 * t), abs(math.sin(TAU * 1.4 * t))
-    w = .11 * K.CAST[who]["body"]["belly"]
-    p = _base(1, .25 * a, emo="happy", mouth=.6, root_y=.022 * (1 - b), root_x=.018 * a, lean=.06 * a, look=(.3 * a, -.2), arms_front=True)
+    w = .11 * body(who)["belly"] + .7 * max(0., body(who)["shoulder_w"] - .25)
+    p = _base(1, .19 * a, emo="happy", mouth=.6, root_y=.022 * (1 - b), root_x=.018 * a, lean=.06 * a, look=(.3 * a, -.2), arms_front=True)
     p["reach"] = {"l": (-.235 - w, -.60 - .13 * max(0, a)), "r": (.235 + w, -.60 - .13 * max(0, -a))}
     p["elbows"] = {k: (q * (.215 + w), p["reach"][k][1] + .15) for k, q in (("l", -1), ("r", 1))}      # elbows out and low: no sleeve over the cheek
     up = max(0., math.sin(TAU * 1.4 * t + .6)), max(0., -math.sin(TAU * 1.4 * t + .6))
@@ -2681,18 +2688,21 @@ def pr_bed(c, q):
 
 
 def pr_quilt(c, q, col="7d5aa6"):
-    """one quilt from the feet to the chest, over the body; the arms are drawn again on top of it."""
+    """one quilt from the feet to the armpits, over the body and a big belly; the arms are drawn again on top of it."""
     x, y, H, d, r, p = q["x"], q["bed_y"], q["H"], q["d"], q["r"], q["p"]
     lw, br = _lw(H, .007), p.get("_breath", 0.)
     sat = p.get("_sat", 0.)
-    x0 = lerp(r["collar"][0] + d * .055 * H, r["hip"][0] + d * .02 * H, sat)
+    x0 = lerp(r["collar"][0] + d * .028 * H, r["hip"][0] + d * .02 * H, sat)
     x1 = max((v[0] for v in r["ankles"].values()), key=lambda v: v * d) + d * .10 * H
     top = lerp(min(r["collar"][1], y - .16 * H) - .020 * H - .006 * H * br, y - .16 * H, sat)
+    b = body(q["who"])
+    mx, my = (r["collar"][0] + r["hip"][0]) / 2 + d * .05 * H, (r["collar"][1] + r["hip"][1]) / 2
+    belly = lerp(min(top, my - (.36 * b["shoulder_w"] + .17 * b["belly"]) * H - .006 * H * br), top, sat)       # the cloth lies on the belly
     knee = min(y - .15 * H, min(v[1] for v in r["knees"].values()) - .055 * H)      # the cloth lies ON the knees and toes
     toe = min(y - .135 * H, min(v[1] for v in r["ankles"].values()) - .085 * H)
     c.new_path(); c.move_to(x0, y + .10 * H); c.line_to(x0 - d * .01 * H, top + .03 * H)
-    c.curve_to(x0, top - .012 * H, x0 + d * .05 * H, top - .010 * H, x0 + d * .10 * H, top)
-    c.curve_to(lerp(x0, x1, .5), knee, lerp(x0, x1, .7), knee + .01 * H, x1 - d * .06 * H, toe)
+    c.curve_to(x0, top - .012 * H, lerp(x0, mx, .35), belly, mx, belly)
+    c.curve_to(lerp(mx, x1, .38), belly, lerp(mx, x1, .42), knee + .01 * H, x1 - d * .06 * H, toe)
     c.curve_to(x1 + d * .01 * H, toe + .005 * H, x1 + d * .015 * H, y - .02 * H, x1, y + .10 * H); c.close_path()
     _rgb(c, col); c.fill_preserve(); _rgb(c, I.dark(C(col), .5)); c.set_line_width(lw); c.stroke_preserve()
     c.save(); c.clip()
@@ -2893,7 +2903,8 @@ def find(words="", loop=None, seat=None, pairs=True):
         hit = sum(any(w == x or len(w) > 3 and x.startswith(w[:4]) for x in nm + tg) for w in ws)
         if not ws or hit:
             out.append((-hit, -sc, len(out), name))
-    return [n for *_, n in sorted(out)]
+    import la_status
+    return la_status.keep(lambda n: "move" if n in MOVES else "pair", [n for *_, n in sorted(out)])      # broken never, weak last
 
 
 ARM, BONE = .322, .168                                       # longest shoulder-hand distance / arm segment (H)
@@ -2964,9 +2975,18 @@ def draw(c, name, who, x=0., floor=0., t=0., d=1, scale=1., props=False, seat=No
         p.update(over(p) if callable(over) else over)
     if mv.seat in ("chair", "sofa", "bed") and not props and seat is None:
         raise ValueError(f"{name}: {who} would sit on nothing. Pass seat=(x, seat_top_y) of the set, or props=True")
-    H = K.height(who, scale)
+    H, rise = K.height(who, scale), 0.
     if isinstance(seat, (tuple, list)):
         x, floor = seated_at(name, who, seat[0], seat[1], d, scale)
+        low = (getattr(seat, "floor", floor) - floor) / H         # short legs on a seat of the set (A.on_seat knows its floor line): the soles go
+        if low > .12:
+            p["no_shadow"] = True                                     # dangling feet: no shadow on the front of the bed
+        if mv.seat == "chair" and .004 < low < .09:               # down to the real floor, the shins take most of it, the hips sink a little
+            floor += low * H
+            up = rise = low * .75
+            p["root_y"] = p.get("root_y", 0.) - up
+            if p.get("reach"):
+                p["reach"] = {k: (v[0], v[1] - up) for k, v in p["reach"].items()}
     x0, fl = x, floor
     if mv.travel if travel is None else travel:
         x = x + H * p.get("travel", 0.)
@@ -2987,7 +3007,7 @@ def draw(c, name, who, x=0., floor=0., t=0., d=1, scale=1., props=False, seat=No
         top = seat_top(who)
         if props:
             bench(c, x - d * .07 * H, floor, H, .40, top)
-        span = (x - d * .07 * H - .2 * H, x - d * .07 * H + .2 * H, floor - top * H)
+        span = (x - d * .07 * H - .2 * H, x - d * .07 * H + .2 * H, floor - (top + rise) * H)
     elif mv.seat == "bed":
         span = (x - .74 * H, x + .74 * H, floor)
         if props:
@@ -3000,6 +3020,10 @@ def draw(c, name, who, x=0., floor=0., t=0., d=1, scale=1., props=False, seat=No
     if mv.pre and props:
         q["r0"] = probe(who, x, fl, p, t, scale)
         mv.pre(c, q)
+    if (wear or {}).get("view") == "back" and mv.seat == "sofa" and "_away" not in p:      # a sitter from behind: legs under the table, hands before him
+        hy = SOFA_SEAT(who)
+        p.update(_away=True, arms_back=True, ankles={k: (v[0] * .9, v[1] - .022) for k, v in p.get("ankles", {}).items()},
+                 reach={"l": (-.10, -(hy + .17)), "r": (.10, -(hy + .17))})
     r = q["r"] = dict(K.draw(c, who, x, fl, p, t, scale, outfit=outfit, **(wear or {})), floor=floor, x=x, move=name, seat=span, d=d, pose=p)
     if mv.post and props:
         mv.post(c, q)
@@ -3114,4 +3138,15 @@ def redraw_arm(c, who, r, lab):
     else:
         I._sleeve(c, ch, n(sh), n(el), I._between(n(wr), n(el), .11), b["arm_thick"] / .075, .004, True)
     I._mitten(c, ch, *n(wr), K.hand_size(who), 0)
+    c.restore()
+
+
+def redraw_leg(c, who, r, lab, f, hip=None):
+    """draw one leg of a finished figure again, on top (a child's leg round the waist of its carrier). f = signed facing."""
+    s = K.spec(who, r.get("outfit"), **(r.get("wear") or {}))
+    H = r["h"]
+    foot = r["ankles"][lab]
+    n = lambda q: ((q[0] - foot[0]) / H, (q[1] - foot[1]) / H)
+    c.save(); c.translate(*foot); c.scale(H, H)
+    K._leg_shape(c, s["body"]["leg_thick"], s["_ch"], n(hip or r["hip"]), n(r["knees"][lab]), (0, 0), 1, .004, f, shade=0.)
     c.restore()

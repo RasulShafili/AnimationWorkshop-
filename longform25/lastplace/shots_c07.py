@@ -591,7 +591,7 @@ def c07_memory_his_face(s):
     t = s.u
     with q.Frame(s) as f:
         act(f, "BEN", "jog", LP.on_floor(HALLS, 1010, 996), d=-1, active=True, upper="talk", state=dict(medal="under", shoes="normal"),
-            over=dict(emo="sad" if t > 1.1 else "worried", mouth=.15 + .5 * abs(math.sin(t * 9.5)) * (.6 + .4 * math.sin(t * 2.3)), look=(-.8, -.35)))
+            over=dict(emo="sad" if t > 1.1 else "scared", mouth=.15 + .5 * abs(math.sin(t * 9.5)) * (.6 + .4 * math.sin(t * 2.3)), look=(-.8, -.35)))
         near = dict(x=560, floor=1085, scale=on_step(1)["scale"] * 1.6)
         D.back(f, "ROSIE", near, t=0., active=False, outfit="pyjama")
 
@@ -759,7 +759,7 @@ FREE = ((0, SIT0, .3), (0, SIT0 + .78, .3), (0, SIT0 + 1.56, .3))
 def seated_ben(f, t, **over):
     br = math.sin(math.tau * .32 * t)
     act(f, "BEN", "sofa", D.tier(0, SIT0), seat=SEAT, active=True, t=0., layer=2,
-        over=lambda p: {"emo": "relief", "blink": 1., "mouth": .22 + .12 * br, "look": (0, 0), "root_y": p["root_y"] + .003 * br, "fx": {"sweat"}, "ankles": {"l": (-.125, -.012), "r": (.125, -.012)}, "face_roll": .07, **over})
+        over=lambda p: {"emo": "smile", "blink": 1., "mouth": .22 + .12 * br, "look": (0, 0), "root_y": p["root_y"] + .003 * br, "fx": {"sweat"}, "ankles": {"l": (-.125, -.012), "r": (.125, -.012)}, "face_roll": .07, **over})
 
 
 REST_PASSENGER = "X41:adult:f"

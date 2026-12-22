@@ -119,7 +119,7 @@ def _hospital(L, o):
             S.box(c, x - .055 * p, y - .19 * p, .11 * p, .19 * p, "9fd4e8", 7, 1.7, .95)
             x, y = K.pt(.88, .66, 4.85); S.box(c, x - .035 * p, y - .12 * p, .07 * p, .12 * p, "d8f0f8", 3, 1.5, .9)
         # visitor chairs, bin, heart balloon tied to the cabinet
-        K.chair(c, 1.95, 4.35, VIO, "left", "98a4aa", wd=.46); K.chair(c, 2.65, 4.75, VIO, "front", "98a4aa", wd=.46); K.bin_(c, 3.35, 4.45, "e6ecec", .5, .32)
+        K.chair(c, 1.95, 4.35, VIO, "left", "98a4aa", wd=.46); K.chair(c, 2.98, 4.75, VIO, "front", "98a4aa", wd=.46); K.bin_(c, 3.72, 4.45, "e6ecec", .5, .32)
         if not o["empty"]:
             x, y = K.pt(1.28, .7, 4.8); u, v = K.pt(1.62, 1.95, 4.8); p = K.pz(4.8)
             line(c, ((x, y), (x + 14, (y + v) / 2), (u, v + .2 * p)), "8a969c", 2.5)
@@ -131,8 +131,8 @@ def _hospital(L, o):
 
 
 register("hospital_room", HP, dict(center=(.55, 3.3), visitor=(-1.6, 3.15), foot=(.85, 4.0), window=(1.75, 5.05), door=(3.2, 3.2), nurse=(-2.9, 4.0), front=(-.2, 2.5)),
-         [box_floor(4.1, 1.2, 5.3)], [("bed", -1.9, .4, 3.6, 4.6), ("cabinet", .75, 1.3, 4.75, 5.2), ("chair1", 1.72, 2.18, 4.12, 4.58), ("chair2", 2.42, 2.88, 4.52, 4.98), ("locker", 3.15, 4.1, 5.1, 5.6), ("bin", 3.19, 3.51, 4.45, 4.77), ("drip", -2.5, -2.0, 4.75, 4.95)],
-         seats=dict(chair=(1.95, 4.35, "left"), chair2=(2.65, 4.75, "front"), bed_edge=(.05, 3.62, "front", HP_M)),
+         [box_floor(4.1, 1.2, 5.3)], [("bed", -1.9, .4, 3.6, 4.6), ("cabinet", .75, 1.3, 4.75, 5.2), ("chair1", 1.72, 2.18, 4.12, 4.58), ("chair2", 2.75, 3.21, 4.52, 4.98), ("locker", 3.15, 4.1, 5.1, 5.6), ("bin", 3.56, 3.88, 4.45, 4.77), ("drip", -2.5, -2.0, 4.75, 4.95)],
+         seats=dict(chair=(1.95, 4.35, "left"), chair2=(2.98, 4.75, "front"), bed_edge=(-.3, 3.62, "front", HP_M)),
          lying=dict(head=HP.P2(-1.6, .98, 4.1), hips=HP.P2(-.82, HP_M + .10, 4.1), feet=HP.P2(.15, HP_M + .08, 4.1), floor=HP.fl(4.1), hs=round(1.71 * HP.pz(4.1))),
          rects=dict(monitor=HP.rect(-.59, .03, 1.43, 1.86, HP_Z - .41)), framings=dict(bed=(960, 700, 1200), visitor=(1500, 780, 1000)), z_main=3.3,
          note="Patient: draw at marks.lying (head on the raised pillow, feet to the right) with feet_y = lying.floor; the quilt layer covers them afterwards. rects.monitor = live heart line. Bed is .56 m high: bed_edge feet dangle for children.")

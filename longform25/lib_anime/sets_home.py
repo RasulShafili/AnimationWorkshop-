@@ -171,7 +171,7 @@ def _dinner(L, o):
 
 
 _xt, _zt, _ln = HD_T
-register("dining_room", HD, dict(left=(-3.5, 3.4), right=(3.4, 3.4), center=(0, 2.6), kitchen=(2.1, 5.3), front=(0, 2.4), behind=(-1.6, 4.9)),
+register("dining_room", HD, dict(left=(-3.5, 3.4), right=(3.4, 3.4), center=(0, 2.9), kitchen=(2.1, 5.3), front=(0, 2.4), behind=(-1.6, 4.9)),
          [box_floor(4.7, 1.3, 5.5)],
          [("table", _xt - _ln / 2, _xt + _ln / 2, _zt - .42, _zt + .42), ("sideboard", 3.35, 4.75, 5.3, 5.8), ("planter", -4.6, -4.0, 4.9, 5.5),
           ("chair_l", -2.95, -2.45, 3.45, 3.95), ("chair_r", 2.45, 2.95, 3.45, 3.95)] + [(f"chair{k}", x - .22, x + .22, _zt + .42, _zt + .84) for k, x in enumerate((-1.0, .1, 1.35))],

@@ -67,12 +67,13 @@ def fx(kind, dur, size, anchor, tags):
 
 def info(name):
     r = REG[name]
-    return f"{name}{r['args']}\n  {r['kind']} {r['dur']} s | size = {r['size']} | anchor = {r['anchor']}\n  {r['doc']}"
+    return f"{name}{r['args']}\n  {r['kind']} {r['dur']} s | size = {r['size']} | anchor = {r['anchor']}\n  {r['doc']}\n  status: {' '.join(__import__('la_status').of('fx', name))}"
 
 
 def find(*words):
     """fx.find('water') -> names whose name, tags or doc hold every word."""
-    return [n for n, r in REG.items() if all(w.lower() in " ".join((n, *r["tags"], r["doc"])).lower() for w in words)]
+    import la_status
+    return la_status.keep("fx", [n for n, r in REG.items() if all(w.lower() in " ".join((n, *r["tags"], r["doc"])).lower() for w in words)])
 
 
 # ------------------------------------------------------------------------------------------------------------ helpers
@@ -903,18 +904,18 @@ def _surface(xx, t, L, amp, seed=0, wl=420.):
 def flood(c, x, y, t, size=160, width=800, ends="both", amp=None, clear=.8, front=True, night=0, seed=0):
     """Standing or rising water. x = left end, y = BOTTOM of the water (floor line), size = depth: animate size to raise it.
     ends: "left" / "right" / "both" run out in a thin foamy tongue; "none" only when both ends are outside the picture or
-    at a wall. clear = opacity (people inside stay visible: draw them first, then the flood)."""
+    at a wall (or in front of a set front). width at least 5 x size, otherwise it reads as a hill. clear = opacity (people inside stay visible: draw them first, then the flood)."""
     q = _wet(night)
     amp = size * .07 + 3 if amp is None else amp
     n = max(24, int(width / 14))
-    te = min(width * .4, size * 1.5 + 60)
+    te = min(width * .28, size * .8 + 40)                    # short round ends and a level surface: never a blue hill
 
     def top(px):
         k = 1.
         if ends in ("both", "left"):
-            k *= out3((px - x) / te) ** .8 if px < x + te else 1
+            k *= out3((px - x) / te) ** .55 if px < x + te else 1
         if ends in ("both", "right"):
-            k *= out3((x + width - px) / te) ** .8 if px > x + width - te else 1
+            k *= out3((x + width - px) / te) ** .55 if px > x + width - te else 1
         return y - size * k + _surface(px, t, 3., amp, seed) * k
     edge = [(x + width * i / n, top(x + width * i / n)) for i in range(n + 1)]
     bulge = [(x + width * (1 - i / 20), y + min(size * .12, 26) * bell(i / 20) ** .5) for i in range(21)]   # floor contact, nearer to us
@@ -957,11 +958,13 @@ def wave(c, x, y, t, size=400, d=1, length=2.6, night=0, seed=0):
         g.add_color_stop_rgb(0, *q[2]); g.add_color_stop_rgb(.3, *q[1]); g.add_color_stop_rgb(1, *q[0])
         c.set_source(g)
         c.fill_preserve()
-        ink(c, dk(q[0], .3))
-        c.set_line_width(.012)
-        c.stroke_preserve()
         c.save()
-        c.clip()
+        c.clip_preserve()
+        c.new_path()
+        smooth(c, body, closed=False)                          # no outline along the ground: the foot ends in foam
+        ink(c, dk(q[0], .3))
+        c.set_line_width(.024)
+        c.stroke()
         smooth(c, [(.45, -.66), (.36, -.7), (.25, -.75), (.12, -.68), (.03, -.5), (.02, -.3), (.1, -.12), (.24, -.03), (.36, 0), (.1, .05),
                    (-.09, -.12), (-.14, -.34), (-.09, -.6), (.06, -.82), (.26, -.87), (.4, -.78)])
         fill(c, dk(q[0], .12), .5)
@@ -989,6 +992,10 @@ def wave(c, x, y, t, size=400, d=1, length=2.6, night=0, seed=0):
                 r = .045 + .02 * sin(i * 2.1 + j * 2 + 2 * w1 * t)
                 r *= min(1, .35 + i * .12)
                 dot(c, px + rng.uniform(-.05, .05), py + rng.uniform(-.02, .04), r, q[3], 1, .85)
+        nf = int(length * 14)
+        for i in range(nf):                                    # low foam where the back meets the ground
+            u = i / nf
+            dot(c, -length * (1 - u) + .012 * sin(i * 3.1 + w1 * t), .004 * sin(i * 1.9), (.016 + .022 * u) * (.75 + .25 * sin(i * 2.3 + 2 * w1 * t)), q[3], .95, .6)
         for i in range(11):                                    # foam at the foot
             r = .055 + .025 * sin(i * 2.6 + 2 * w1 * t)
             dot(c, .08 + i * .034, -.02 - .02 * sin(i * 1.7), r * min(1, (12 - i) / 5), q[3], 1, .7)

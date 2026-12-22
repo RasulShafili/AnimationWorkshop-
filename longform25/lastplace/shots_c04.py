@@ -41,11 +41,11 @@ def p4_scan(s):
         z=204/q.Cast.PPM
         p=q.M.pose('run',-s.u,-1,'BEN',speed=.43)
         x=531+q.Cast.height('BEN',z)*p['travel']
-        f.on('BEN','jog',mark4(x,1040,204),-1,p=p,over=dict(emo='worried',look=(math.sin(6*s.u),-.43)))
+        f.on('BEN','jog',mark4(x,1040,204),-1,p=p,over=dict(emo='sad',look=(math.sin(6*s.u),-.43)))
 
 def p4_seek(s):
     with Frame(s) as f:
-        f.on('BEN','jog_look',(1420,1052),over=dict(emo='worried',look=(math.cos(4*s.u),-.3)))
+        f.on('BEN','jog_look',(1420,1052),over=dict(emo='sad',look=(math.cos(4*s.u),-.3)))
 
 def mime_face(s,name):
     """white face, black lines through the eyes, beret: nobody takes him for a cheering woman"""
@@ -66,7 +66,7 @@ def p4_test(s):
         f.on('X452:adult:m','shove',(1500,939),-1,phase=.5,wear=dict(outfit='stripe',top='393443'),
              over=dict(emo='shock',mouth=.35,reach={'l':(-.27,-.66),'r':(-.16,-.50)},lean=-.03))
         f.still.append((940,mime_face(s,'X452:adult:m')))
-        f.on('BEN','jog_reach',(1255,1043),-1,over=dict(emo='worried',look=(-.92,-.4)))
+        f.on('BEN','jog_reach',(1255,1043),-1,over=dict(emo='sad',look=(-.92,-.4)))
 
 def p4_bite(s):
     back=s.u>.75
@@ -134,7 +134,7 @@ def p4_risk(s):
         family4(f)
         f.still.append((741,lambda c:prop(c,'sign',490,735,220,'stand')))
         f.still.append((742,lambda c:board4(c,563,538)))
-        f.on('BEN','jog_look',mark4(403,799),-1,over=dict(look=(-.93,-.1),emo='worried'))
+        f.on('BEN','jog_look',mark4(403,799),-1,over=dict(look=(-.93,-.1),emo='sad'))
 
 def p4_take(s):
     v=min(1,max(0,(s.u-.35)*1.6))
@@ -166,8 +166,8 @@ def p4_last(s):
         f.crowd(fence_fans())
         for i,mv in enumerate(('pant','fist_pump','laugh','clap')):
             f.on('LANE'+str(i+1),mv,(1735+125*i,700+42*i),(-1,1,-1,-1)[i],phase=.4*i)
-        f.on('OMAR','idle',(1560,1000),1,over=dict(look=(.7,.88),emo='worried'))
-        f.on('BEN','lie_back',(1800,1062),-1,over=dict(emo='tired' if s.u<.5 else 'smile'))
+        f.on('OMAR','idle',(1560,1000),1,over=dict(look=(.7,.88),emo='scared'))
+        f.on('BEN','lie_back',(1800,1062),-1,over=dict(emo='sad' if s.u<.5 else 'smile'))
     x,y=s.rigs['BEN']['hands']['l'] if s.rigs['BEN']['hands']['l'][1]<s.rigs['BEN']['hands']['r'][1] else s.rigs['BEN']['hands']['r']
     k=min(1,max(0,(s.u-.35)/.2))
     c=s.c                                          # a real thumb on the raised fist
@@ -295,7 +295,7 @@ def p4_mail(s):
     with road(s) as f:
         stand4(f)
         dropped4(f)
-        f.on('DOT','sit_floor',mark4(1154,830,245),-1,bubble=-1,over=dict(emo='worried' if pick else 'smile',
+        f.on('DOT','sit_floor',mark4(1154,830,245),-1,bubble=-1,over=dict(emo='sad' if pick else 'smile',
              look=(-.82,.12),reach={'l':(-.316,-.096+tap),'r':(.135,-.065)}))
         def brace(c):
             r=s.rigs['DOT']

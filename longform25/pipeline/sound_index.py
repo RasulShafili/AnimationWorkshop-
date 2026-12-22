@@ -575,6 +575,7 @@ def search(query, limit=8):
 # ── action name → sounds. First row whose word is in the action name wins; "sound@place[,seconds]", place = fraction of the
 #    shot or "0.3s" from its start. STEP / RUN pick the surface from the stage. "-" = silence on purpose.
 CUE_TABLE = """
+heal gold cure mend | wind_chime@.08 shimmer@.4
 silence quiet hush alone listen think stare | -
 genius idea solve invent realise realize remember predict | shimmer@.1
 volcano erupt earthquake quake rumble | rumble_low@0,1.8
@@ -639,6 +640,7 @@ lunch dinner breakfast plate tray meal | plate_set@.3
 cook fry pan waffle pancake lava | sizzle_pan@.1,1.5
 toast toaster | toaster_pop@.4
 slime squish squelch mud tomato | squelch@.4
+soup pot bowl ladle | plate_set@.3
 cake food pie | splat@.4
 bubble balloon | bubble_pop@.4
 confetti birthday popper | party_popper@.3
@@ -664,6 +666,8 @@ cheer roar win winner hero fans victory celebrate champion trophy crown | crowd_
 hug cuddle carry | cloth_move@.2 heartbeat@.35,1.3
 heartbeat heart afraid scared hurt guilt sorry truth breath forgive nervous | heartbeat@.1,1.6
 cape jacket coat hoodie blanket scarf shirt pillow tape dress undress bag backpack kit | cloth_move@.3
+push wheelchair trolley cart stroller | STEP@.05,1.6
+film record livestream | camera_shutter@.3
 sit seat chair bench sofa couch bed | sit_down@.35
 run chase race sprint gallop escape hurry late | RUN@.05,1.6
 walk step follow come go approach pace march feet wander cross past return away | STEP@.05,1.6

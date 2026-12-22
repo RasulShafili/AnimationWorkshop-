@@ -1,5 +1,5 @@
 """Chapter 1. CUTS = (line id, [beat(set, camera, action, size, dlg)], cues); one function per action, s = Scene.
-Scene: s.on / s.seat / s.walk / s.pair / s.put (filmkit/lib.py). Moves: M.find("sad sit"). Effects: FX. Objects: OB."""
+Scene: s.on / s.seat / s.walk / s.rise / s.pair / s.crowd / s.put (filmkit/lib.py). Copy from longform25/proof_test. Moves: M.find("sad sit"). Effects: FX. Objects: OB."""
 from filmkit.chapters import beat
 from filmkit.lib import A, FX, K, M, OB, SL       # noqa: F401
 

@@ -241,6 +241,41 @@ def t_skeleton(f):
     f.fk("sheet")
 
 
+def t_scene(f):
+    """everything of filmkit.lib.Scene that the proof film (2026-12-22) needed: own person, crowd, held thing, speaking pair, rise, wrong names"""
+    shutil.rmtree(f.dir)
+    subprocess.run([str(PIPE / "newfilm.sh"), f.dir.name], check=True, capture_output=True)
+    (f.dir / "lines.py").write_text('L = [("c01", "c01_a", "PIKE", "Faster! I am not getting younger!"), ("c01", "c01_b", "N", "He gets up and walks away.")]\n')
+    (f.dir / "cast.py").write_text('from filmkit.lib import K\nK.add("PIKE", "X45:elder:m")\nLEADS = ("BEN", "OMAR", "PIKE")\nHEIGHT = {w: K.height(w) for w in K.CAST}\n')
+    (f.dir / "shots_c01.py").write_text('''from filmkit.chapters import beat
+from filmkit.lib import A, K, OB
+CUTS = [("c01_a", [beat("park_lake", (1000, 790, 1.5), "c01_a", "medium", True)]), ("c01_b", [beat("park_lake", (1330, 790, 1.4), "c01_b", "wide")])]
+WAIVE, NEW_TIME, PAN = {"EYELINE": {"c01_a"}}, {"c01_b_01"}, {"c01_a": (200, 0)}
+
+
+def c01_a(s):
+    s.crowd(100, 620, 850, 870, 1, 4, [(0, "watch"), (1., "gasp")])
+    s.pair("push_wheelchair", ("BEN", "PIKE"), (700, 940), over={"PIKE": dict(emo="angry")})
+    s.flush()
+    assert s.rigs["PIKE"]["pose"]["emo"] == "angry" and len([k for k in s.rigs if k.startswith("crowd")]) == 4
+
+
+def c01_b(s):
+    m = s.scale(940) * K.PPM
+    s.rise("PIKE", OB.where("wheelchair", 1150, 940, m)["seat"], (2300, 940), t0=.1)
+    s.put(941, lambda c: OB.wheelchair(c, 1150, 940, m, layer="front"))
+    s.on("OMAR", "hold_box", (1750, 1010), d=-1, hold="soup_pot")
+    for bad in (lambda: A.Walk("OMAR", 0, 500, stand="carry"), lambda: K.check_emo(dict(emo="suprised"))):
+        try:
+            bad()
+        except ValueError:
+            continue
+        raise AssertionError("a wrong name was accepted")
+''')
+    f.draft()
+    f.fk("qa", "--pending", "--stride", "2")
+
+
 TESTS = {k[2:]: v for k, v in list(globals().items()) if k.startswith("t_")}
 
 

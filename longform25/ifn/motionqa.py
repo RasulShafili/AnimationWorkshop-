@@ -528,6 +528,8 @@ def _elbow_issue(arms, face, head_y, Hs):
             continue
         if bx * f > .6 * bm and by < .2 * bm:
             return "elbow bent forward"
+        if vx * f < 0 and bx * f < 0 and vy > .15 * Hs:                 # the back swing of a walk: hand low behind him, elbow behind it
+            continue
         if by < -.6 * bm and wr[1] > sh[1] - .05 * Hs:
             return "elbow pointing up"
     return None
@@ -664,10 +666,11 @@ def analyse(records, shots, cfg=None, stride=2, fps=30):
                     continue
                 Hs, hx, hy, R = ch["Hs"], *ch["head"]
                 lead = _is_lead(ch["name"], cfg)
-                # HEAD_EDGE (opt-in cfg.HEAD_EDGE, ninjavalley v5): head centre in frame, circle cut by a frame edge
-                if getattr(cfg, "HEAD_EDGE", False) and lead and Hs >= T["min_hs"] and 0 < hx < FW and 0 < hy < FH \
+                # HEAD_EDGE (opt-in cfg.HEAD_EDGE, ninjavalley v5): circle cut by a frame edge; also only the chin in the picture (proof 2026-12-22)
+                if getattr(cfg, "HEAD_EDGE", False) and lead and Hs >= T["min_hs"] and 0 < hx < FW and -R * .9 < hy < FH + R * .5 \
                         and not _waived(waive, "HEAD_EDGE", shot):
-                    out_ = max(R - hy, hy + R - FH, R - hx, hx + R - FW) / R
+                    side = max(R - hx, hx + R - FW) if ch["travel"] is None else 0.      # somebody walks in or out: EDGE_CUT looks at the shot's end
+                    out_ = max(R - hy, hy + R - FH, side) / R
                     if out_ > .12:
                         H.add(sid, "HEAD_EDGE", ch["key"], f, round(out_, 2), f"head {out_:.0%} of R past the frame edge")
                 # RUBBER_ARM

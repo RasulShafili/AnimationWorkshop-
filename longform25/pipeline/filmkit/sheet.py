@@ -1,6 +1,7 @@
 """Review sheets for visual QA: one row per shot, n frames from first to last, its id, frame numbers and the spoken line.
 
     fk <film> sheet [--shots c03 ...] [-n 4]      → out/sheets/<first shot>.jpg, at most 1600 px wide, 6 shots per page
+    fk <film> sheet --big [--shots c03 ...]       → out/sheets_big/<shot>.jpg, one page per shot, 4 frames of 800 px
 """
 import textwrap
 
@@ -28,6 +29,31 @@ def spoken(shot, fps):
     if not said:
         return "(no words)"
     return ("… " if said[0] else "") + " ".join(words[i][2] for i in said) + (" …" if said[-1] < len(words) - 1 else "")
+
+
+def big(only=(), dest=None):
+    """One page per shot: 4 frames, 2 x 2, 800 px each, with the spoken words. For judging hands, seats and faces."""
+    f = _film.current()
+    shots = core.registry().shots
+    dest = dest or f.out / "sheets_big"
+    dest.mkdir(parents=True, exist_ok=True)
+    pages = []
+    for i in render.pick(only) if only else range(len(shots)):
+        s = shots[i]
+        page = Image.new("RGB", (1604, 936), "#17181d")
+        d = ImageDraw.Draw(page)
+        for k, fr in enumerate(render.sample_frames(s, 4)):
+            p, at = f.frames / f"{fr:05d}.jpg", (k % 2 * 804, k // 2 * 454)
+            if render.frame_ok(p):
+                with Image.open(p) as im:
+                    page.paste(im.convert("RGB").resize((800, 450)), at)
+            else:
+                d.text((at[0] + 12, at[1] + 12), f"frame {fr} missing", fill="#ff7a7a", font=_font(15))
+        d.text((8, 912), f"{s.id}  {s.line['who'] or 'NARRATOR'}: {spoken(s, f.fps)}"[:190], fill="white", font=_font(15))
+        page.save(dest / f"{s.id}.jpg", quality=86)
+        pages.append(dest / f"{s.id}.jpg")
+    print(f"{len(pages)} pages in {dest}")
+    return pages
 
 
 def main(only=(), n=4, dest=None):

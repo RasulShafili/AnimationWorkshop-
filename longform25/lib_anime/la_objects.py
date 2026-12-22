@@ -207,12 +207,13 @@ def hold2(name, c, r, m, tilt=True, **kw):
 
 
 def find(*words):
-    return [n for reg in (REG, COMP) for n, r in reg.items() if all(w.lower() in " ".join((n, *r["tags"], r["doc"])).lower() for w in words)]
+    import la_status
+    return la_status.keep(lambda n: "object" if n in REG else "screen", [n for reg in (REG, COMP) for n, r in reg.items() if all(w.lower() in " ".join((n, *r["tags"], r["doc"])).lower() for w in words)])
 
 
 def info(name):
     r = REG.get(name) or COMP[name]
-    return f"{name}{r.get('state') or r.get('args')}\n  " + " | ".join(f"{k} {r[k]}" for k in ("size_m", "views", "grips", "anchor") if k in r) + f"\n  {r['doc']}"
+    return f"{name}{r.get('state') or r.get('args')}\n  " + " | ".join(f"{k} {r[k]}" for k in ("size_m", "views", "grips", "anchor") if k in r) + f"\n  {r['doc']}\n  status: {' '.join(__import__('la_status').of('object' if name in REG else 'screen', name))}"
 
 
 # =============================================================================================================== HAND PROPS
@@ -849,6 +850,8 @@ def _front_car(p, name, col, lights):
     belt = h * (.4 if big else .55)
     if big:
         p.box(-x, .28, x, h, body, .16)
+        if name == "van" and not col:                            # two colours like the side view: orange below the windows
+            p.box(-x, .28, x, belt - .02, "f0772f", .10)
         p.box(-x + .14, belt, x - .14, h - .5, "bfe3f2", .08)
         p.line([(0, belt), (0, h - .5)], dk(body, .3), .04)
         p.poly([(-x + .3, belt + .05), (-x + .55, belt + .05), (-x + .95, h - .55), (-x + .7, h - .55)], WHITE, 0, .4)
@@ -1255,7 +1258,7 @@ def viral(c, w, h, t, frm=12, to=1200000, dur=3., label="views", picture=None, l
     counter(c, w, h * .13, t, frm, to, dur, bg=None, col=WHITE, y0=h * .78)
     say(c, label, w / 2, h * .935, w * .6, h * .05, "dfe5ff")
     if likes:
-        fx.hearts(c, w * .82, h * .72, t, h * .42, .3, 6)
+        fx.hearts(c, w * .76, h * .72, t, h * .42, .2, 6)
 
 
 @comp("counter number odometer count up money subscribers digits", 4.)
@@ -1510,8 +1513,8 @@ def search(c, w, h, t, text="how to be a hero", speed=12., results=("10 easy ste
 def gauge(c, w, h, t, value=.8, frm=0., dur=1., label="POWER", marks=("0", "50", "100"), red=.78, shake=0.):
     """Half-round dial: the needle swings from frm to value (0..1) with a small overshoot, shake trembles it."""
     _bg(c, w, h, "f6ecd4", "ead9b4")
-    R = min(w * .43, h * .68)
-    cx, cy = w / 2, h * .8
+    R = min(w * .43, h * .60)
+    cx, cy = w / 2, h * .85
     fx.path(c, [(cx + cos(pi + pi * i / 40) * R * 1.09, cy + sin(pi + pi * i / 40) * R * 1.09) for i in range(41)] + [(cx + R * 1.09, cy + R * .16), (cx - R * 1.09, cy + R * .16)])
     fx.fill(c, "fffdf6", 1, INK, R * .035)
     c.set_line_cap(cairo.LINE_CAP_BUTT)
@@ -1528,7 +1531,7 @@ def gauge(c, w, h, t, value=.8, frm=0., dur=1., label="POWER", marks=("0", "50",
     a = pi + pi * clamp(v, -.02, 1.03)
     fx.taper(c, [(cx - cos(a) * R * .12 * (1 - j), cy - sin(a) * R * .12 * (1 - j)) if j < 1 else (cx + cos(a) * R * .8 * (j - 1) / 8, cy + sin(a) * R * .8 * (j - 1) / 8) for j in range(10)], R * .07, "d9302f", 1, 0, .5)
     fx.dot(c, cx, cy, R * .085, INK)
-    say(c, label, cx, cy - R * .24, R * .6, R * .14, "8a5a38")
+    say(c, label, cx, h * .095, w * .8, R * .19, "8a5a38")          # above the dial: on the dial the needle crossed it
 
 
 @comp("progress bar loading download scan percent upload", 5.)

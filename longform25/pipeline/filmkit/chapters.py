@@ -7,6 +7,7 @@ A chapter file has
     AIR = {"c01_flies"}              actions with people off the floor on purpose        (motion QA)
     WAIVE = {"ELBOW": {"c01_x"}}     motion QA hits that are meant, with a comment why
     NEW_TIME = {"c02_n1_01"}         shots after a jump in time in the same set          (motion QA)
+    PAN = {"c01_runs": (900, 0)}     camera travel over the shot by action: (dx, dy[, zoom factor at the end[, "ease"]]) in plate px
     def move(camera, shot, u)        optional camera changes;  def overlay(c, shot, u, t, camera)  optional screen drawing
 A line without cuts, or an action without a function, is drawn as a loud placeholder, so a draft always renders.
 """
@@ -85,6 +86,12 @@ def overlay(c, shot, u, t, camera):
 
 def move(camera, shot, u):
     for m in CH:
+        pan = getattr(m, "PAN", {}).get(shot.action)
+        if pan:
+            dx, dy, zoom, how = (*pan, *(1., "")[len(pan) - 2:])
+            k = min(1., max(0., u / shot.duration))
+            k = k * k * (3 - 2 * k) if how else k
+            camera = dict(camera, cx=camera["cx"] + dx * k, cy=camera["cy"] + dy * k, z=camera["z"] * (1 + (zoom - 1) * k))
         if hasattr(m, "move"):
             camera = m.move(camera, shot, u)
     return camera

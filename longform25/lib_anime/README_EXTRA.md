@@ -1,10 +1,10 @@
 # Extra moves, pairs, effects and objects
 
-Import once in the film after filmkit puts lib_anime on the path. Use the same module names everywhere so the registries stay shared.
+filmkit films have everything here from the start: `from filmkit.lib import K, M, A, SL, FX, OB, X, XF`. Outside filmkit import the two modules once
+(`import la_moves_extra as X, la_fx_extra as XF`) after lib_anime is on the path.
 
 ```python
-from filmkit.lib import K, M, A, SL, FX, OB
-import la_moves_extra as X, la_fx_extra as XF
+from filmkit.lib import K, M, A, SL, FX, OB, X, XF
 M.draw(c, "jog_talk", "BEN", 320, 380, .4, 1, .8)
 ```
 
@@ -31,7 +31,7 @@ X.chain_glow(c, ch, t / 1.5 * 1.35)
 FX.heal_run(c, 0, 0, t, 11, path_=ch["path"], dur=1.5)
 ```
 
-Inspect ch["touch"] for gaps on steep stairs. For heal_hand and heal_shin, the pair returns hit and path. A.pair with bed_ride places Omar behind the rolling bed and Ben cross-legged on the mattress. For push_wheelchair the pusher comes first. X.push_rolling also accepts laundry_cart or hospital_bed. Use teen or adult pushers for these fixed handle heights.
+Inspect ch["touch"] for gaps on steep stairs. For heal_hand, heal_shin and chair_grab, the pair returns hit and path (heal_shin also leg, for X.leg_cast). chair_grab: the sitter of a wheelchair grabs the wrist of the one in front of him. A.pair with bed_ride places Omar behind the rolling bed and Ben cross-legged on the mattress. For push_wheelchair the pusher comes first. X.push_rolling also accepts laundry_cart or hospital_bed. Use teen or adult pushers for these fixed handle heights.
 
 ## Drawn
 

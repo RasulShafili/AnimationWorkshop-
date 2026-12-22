@@ -1,6 +1,10 @@
 # lib_anime — sets, people, moves, effects, objects
 Pictures of everything: open `catalog.html`. People and moves: `README_CAST.md`. Effects and objects: `README_FX.md`. This file: SETS.
 
+**Status of every item:** `python3 la_status.py` (approved / weak / broken / unreviewed + notes). All `find()` functions leave out broken
+items and put weak and unreviewed ones last; the same status is in the three json indexes and in the catalogue. A new item is `unreviewed`: render it with
+`python3 review_qa.py set|moves|pair|fx|obj NAME ..` (pictures in /tmp/rv), LOOK, then `python3 la_status.py set move NAME approved`.
+
 ```python
 import sys; sys.path[:0] = ["longform25/lib_anime", "longform25/ifn"]
 import sets_lib as SL

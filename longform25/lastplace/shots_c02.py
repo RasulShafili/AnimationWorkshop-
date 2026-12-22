@@ -139,7 +139,7 @@ def ant(c, x, y, t, m=1.):
 def c02_ben_and_ant(s):
     """seventy seconds: he walks, and an ant is faster"""
     with low_track(s, 235, ("bored", "bored", "watch", "film"), finish=True) as f:
-        f.on("BEN", "tired_walk", (1560, 1056), path=True, state=dict(shoes="smoking"), over=dict(emo="worried"))
+        f.on("BEN", "tired_walk", (1560, 1056), path=True, state=dict(shoes="smoking"), over=dict(emo="sad"))
         f.still.append((1080, lambda c: ant(c, 1440 + 257 * s.u, 1086, s.u, 1.46)))
 
 
@@ -225,14 +225,14 @@ def low_track(s, drop, mood="watch", finish=False):
 
 def c02_coach_talks(s):
     with low_track(s, 425) as f:
-        coach(f, "talk", 1, over=dict(emo="shock" if s.u < .5 else "worried"))
+        coach(f, "talk", 1, over=dict(emo="shock" if s.u < .5 else "shout"))
 
 
 def c02_omar_talks(s):
     """Omar runs in with a towel and shouts over Ben's back at the stand"""
     with low_track(s, 235, finish=True) as f:
         f.on("BEN", "pant", (1960, 1056), -1, state=dict(shoes="smoking"))
-        w, omar = runner(f, "OMAR", 2560, 2250, 1070, -.62, "run", "shout", over=dict(emo="worried"))
+        w, omar = runner(f, "OMAR", 2560, 2250, 1070, -.62, "run", "shout", over=dict(emo="scared"))
 
         def paint(c):
             r = omar(c); h = r["h"]; x, y = r["hands"][M.lead(-1)[1]]
@@ -261,7 +261,7 @@ def c02_shoes_smoke(s):
     """the shoes that nobody asks about: two boys walk by, eyes on the phone"""
     with low_track(s, 313, "laugh", finish=True) as f:
         sc = LP.on_floor(TR, 0, 1200)["scale"]
-        f.on("BEN", "sit_floor", dict(x=2060, floor=1262, scale=sc * 1.25), -1, state=dict(shoes="smoking"), over=dict(emo="worried"))
+        f.on("BEN", "sit_floor", dict(x=2060, floor=1262, scale=sc * 1.25), -1, state=dict(shoes="smoking"), over=dict(emo="sad"))
         def wisps(c):
             for i, (x, y) in enumerate(s.rigs["BEN"]["ankles"].values()):
                 FX.smoke_column(c, x, y, s.u*1.7, 118 + 22*i, width=.112, drift=-.37 - .18*i + .13*math.sin(s.u*4+i), dark=.18, seed=i)
@@ -669,7 +669,7 @@ def c02_banana_up(s):
         def over(p):
             r = dict(p.get("reach") or M._hands_side(1))
             r[a] = (.17 + .02 * math.sin(s.u * 9) * up, -.40 - .58 * up)
-            return dict(reach=r, emo="worried", look=(.6, 0))
+            return dict(reach=r, emo="scared", look=(.6, 0))
         f.on("OMAR", "idle", (x, y), 1, over=over)
 
         def ban(c):
@@ -810,7 +810,7 @@ def evening(s, down=0., lean=0.):
             def over(p, name=name, x=x, y=y, hx=hx, hy=hy):
                 sc = m / K.PPM
                 t = A.touch(p, name, x, y, sc, l=(hx - 36, hy + 3), r=(hx + 36, hy + 3))
-                return dict(reach=t["reach"], emo=("sad" if name == "BEN" else "worried") if down else "smile" if name == "ROSIE" else "neutral")
+                return dict(reach=t["reach"], emo=("sad" if name == "BEN" else "sad") if down else "smile" if name == "ROSIE" else "neutral")
             f.on(name, "talk" if s.shot.line["who"] == name else "idle", (x, y), d, over=over, bubble=d if s.shot.line["who"] == name else None, active=name == "BEN")
             def rail(c, name=name, hx=hx, y=y, lift=lift):
                 hurdle(c, hx, y + 16, m, lift)
@@ -863,7 +863,7 @@ def mom(f, x, y, mv, d, over=None, t=None):
 def c02_dad_leaves(s):
     """the red light is already outside; the door flies open and he runs out, behind the right post"""
     with Frame(s, extra=dict(siren=True)) as f:
-        mom(f, 1640, 985, "idle", -1, dict(emo="worried"))
+        mom(f, 1640, 985, "idle", -1, dict(emo="sad"))
         p = LP.on_floor(f.key, 960, 930)
         w = A.Walk("DAD", 960, 1640, p["scale"], .5, "run", "idle")
 
@@ -884,7 +884,7 @@ def c02_dad_leaves(s):
 
 def c02_mom_window(s):
     with Frame(s, extra=dict(siren=True)) as f:
-        mom(f, 1730, 985, "idle", 1, dict(emo="worried", look=(.7, -.35), face_yaw=.9))
+        mom(f, 1730, 985, "idle", 1, dict(emo="sad", look=(.7, -.35), face_yaw=.9))
         f.still.append((5000, lambda c: siren_wash(c, s.u + .4, .26)))
 
 
@@ -921,6 +921,6 @@ def c02_dad_home(s):
                 q.oval(c, u + a * z, v + b * z, g * z, g * .6 * z, "4a4448", 0, .55, out=False)
             c.restore()
         f.still.append((965, sooty))
-        mom(f, 1560, 985, "relief" if s.u > 1.2 else "idle", -1, dict(emo="happy") if s.u > 1.2 else dict(emo="worried"))
+        mom(f, 1560, 985, "relief" if s.u > 1.2 else "idle", -1, dict(emo="happy") if s.u > 1.2 else dict(emo="sad"))
         p = LP.high("hall:night", "step4")
         f.on("BEN", "sofa", dict(x=p["x"], floor=p["floor"], scale=p["scale"]), 1, seat=p["seat"], state=dict(medal="under", shoes="normal"), over=dict(emo="sad" if s.u > 1.6 else "neutral", look=(.8, .2), face_yaw=.8))

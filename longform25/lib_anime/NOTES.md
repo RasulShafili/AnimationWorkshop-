@@ -38,3 +38,15 @@ Job libA (2026-12-21): a durable SET LIBRARY every future film can import. Look 
 - Flags are school/club flags (field + emblem), never a national flag (first draft looked Dutch).
 - QA fixes so far: poster over the board, cabinet in front of a door, extras standing on bikes / in front of a table,
   server drawn after the counter, banner text overflow, pennants hidden behind the wall layer, floating bench back.
+
+## Independent review (2026-12-22, helper review)
+- Findings and fixes: research/durable/review_findings.md; report: review_REPORT.md. Tool: review_qa.py. Status: la_status.py / la_status.json.
+- Lesson: a rendered sheet is not a reviewed sheet. The 44 extra moves had pictures nobody had opened, and two of them were wrong.
+- Lesson: look at a wide build (TANK), a teen and a small child (LBEN): fixed elbow points fit only the build they were made on.
+- Extras: same id = same person forever, so hair is never changed there. For a speaking woman read extras.status_note in la_index.json.
+
+## Proof film (2026-12-22, helper proof)
+- `longform25/proof_test` was made only from this library. Errors found and fixed: research/durable/proof.md.
+- New: K.add, EMOS/check_emo, A.Rise, A.pair(over=), pair chair_grab. Changed looks: soles of chair sitters, people on beds, "surprise" face,
+  second chair of hospital_room. A shot of `lastplace` rendered again can therefore differ slightly from its old picture.
+- lastplace uses the moods relief, tired, worried, surprised, which do not exist: those faces are neutral. List of shots: proof_REPORT.md.

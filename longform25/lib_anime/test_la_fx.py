@@ -43,7 +43,7 @@ DEMO = {   # name: (group, x, y, size, kwargs, times)
     "explosion": ("smoke", 400, 500, 210, {}, (.07, .35, 1.)),
     "splash": ("water", 400, 500, 300, {}, (.12, .35, .7)),
     "ripples": ("water", 400, 500, 260, {}, (0, .4, 1.3)),
-    "flood": ("water", 60, 560, 170, dict(width=680), (0, .7, 2.)),
+    "flood": ("water", -40, 560, 120, dict(width=880), (0, .7, 2.)),
     "wave": ("water", 560, 540, 400, dict(length=1.3), (0, .5, 1.3)),
     "water_jet": ("water", 120, 330, 34, dict(to=(620, 440)), (0, .3, .8)),
     "rain": ("weather", 0, 0, 600, dict(width=800), (0, .3, .7)),
@@ -374,11 +374,12 @@ def comp_sheet(names=()):
 
 def index():
     ob = _ob()
-    out = {n: dict(module="la_fx", group=DEMO[n][0], **{k: v for k, v in r.items() if k != "fn"}) for n, r in fx.REG.items()}
+    import la_status as ST
+    out = {n: dict(module="la_fx", **ST.fields("fx", n), group=DEMO[n][0], **{k: v for k, v in r.items() if k != "fn"}) for n, r in fx.REG.items()}
     for reg, kind in ((ob.REG, "object"), (ob.COMP, "screen")):
         for n, r in reg.items():
             key = n if n not in out else f"ob.{n}"
-            out[key] = dict(module="la_objects", kind=kind, **{k: v for k, v in r.items() if k != "fn"})
+            out[key] = dict(module="la_objects", kind=kind, **ST.fields(kind, n), **{k: v for k, v in r.items() if k != "fn"})
     (HERE / "la_fx_index.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     print(len(out), "entries in la_fx_index.json")
 

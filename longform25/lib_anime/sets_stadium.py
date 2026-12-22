@@ -444,7 +444,7 @@ def fire_marks(cam):
 register("stadium", SW, dict(hero=(0, 9.0), hero_far=(3.0, 26.0), hero_mid=(1.0, 14.0), walk_in=(-3.5, 7.6), friend=(-5.0, 9.6), girl=(4.1, 9.0), hero_l=(-8.0, 14.0), hero_r=(8.4, 15.0), hero_l2=(-11.0, 19.0), crowd_l=(-6.5, 11.5), crowd_r=(7.0, 11.0), front=(0, 6.4)),
          _fl, _blk, fire=fire_marks(SW), rects=dict(banner=SW.rect(-40, 6, 32, 39.5, 74)), air=dict(hover_l=SW.P2(-14, 9, 34), hover_r=SW.P2(-4, 12, 40), hover_hs=round(1.71 * SW.pz(34))), z_main=9.0,
          note="fire = tornado: foot / eye (20 m) / top (40 m) px, ppm = px per metre there, eye_hs = person height at that depth. rosie stands 4.1 m from ben (outside his circle). circle_pts(key, x, y) = his 3 m ring.")
-register("stadium_ground", SG, dict(hero=(0, 1.35), hero_l=(-.35, 1.7), step=(.25, 1.2), far=(1.0, 6.0)), [[(-30, 60), (30, 60), (.75, .8), (-.75, .8)]], fire=fire_marks(SG), z_main=1.35,
+register("stadium_ground", SG, dict(center=(0, 2.1), hero=(0, 1.35), hero_l=(-.35, 1.7), step=(.25, 1.2), far=(1.0, 6.0)), [[(-30, 60), (30, 60), (.75, .8), (-.75, .8)]], fire=fire_marks(SG), z_main=1.35,
          note="Feet close-up: hs is about 1650 px, only shoes and shins are in frame. The 3 m ring runs behind him at z 4.35 (and out of frame in front).")
 register("stadium_high", SH_, dict(hero=(0, 34), walk=(4, 42), friend=(-7, 33), castle=(0, 32.5)), [[(-54, 80), (54, 80), (30, 23), (-30, 23)]], _blk, fire=fire_marks(SH_),
          air=dict(rival=SH_.P2(0, 20, 9), blaze_hs=round(1.71 * SH_.pz(9)), girl=SH_.P2(-3.4, 19.6, 9.5), catch=SH_.P2(.5, 19.6, 8), catch_hs=round(1.71 * SH_.pz(8))), z_main=34,

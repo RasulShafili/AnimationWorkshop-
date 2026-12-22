@@ -2,6 +2,7 @@
 import html
 from pathlib import Path
 
+import la_status as ST
 import sets_lib as SL
 
 HERE = Path(__file__).resolve().parent
@@ -26,6 +27,7 @@ def card(name, keys):
 <p>{e(SL.INFO.get(name, ''))}</p><details><summary>Açarlar, yerlər, təbəqələr</summary><dl>
 <dt>Açarlar</dt><dd>{chips(keys)}</dd><dt>Ayaq üstə</dt><dd>{chips(m.get('stand', {}))}</dd><dt>Oturmaq</dt><dd>{chips(m.get('seats', {}))}</dd>
 <dt>Kadrlar</dt><dd>{chips(fr)}</dd><dt>Hərəkətli təbəqələr</dt><dd>{'<br>'.join(f'<code>{e(k)}</code> {e(v)}' for k, v in lay.items()) or '<span class=no>yoxdur</span>'}</dd>
+<dt>Yoxlama</dt><dd>{e(' '.join(ST.of('set', name)))}</dd>
 <dt>Qeyd</dt><dd>{e(m.get('note', '') or '-')}</dd></dl></details></article>"""
 
 

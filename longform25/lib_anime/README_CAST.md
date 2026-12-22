@@ -28,6 +28,9 @@ A.pair(c, "hug", x, floor, t, scale=s, who=("MOM", "ROSIE"), wear={"MOM": dict(o
 | villains | VALE INSPECTOR BLAZEDAD |
 
 - Extras: `K.extra(7, "adult", "f", "police")` or the id `"X7:adult:f:police"`. Same id = same person for ever. `K.crowd(12, seed)` = 12 different ones.
+- A person of your film: `K.add("PIKE", "X45:elder:m", outfit="coat")` in cast.py; then `"PIKE"` works in lines, shots, voices and QA.
+- Moods (`emo`): neutral smile happy laugh laughcry blush sad shame cry surprise shock scared angry focused confident shout. Any other name = a neutral face
+  (an error with `[render] strict = true`).
 - Clothes: `outfit="suit"` (25 in `K.OUTFITS`); wear: `cape glasses shades hat hat_col pack scarf headphones top pants shoes skirt`.
   Hats: cap beanie police hardhat chef party crown.
 - `K.voice(who)` gives gender + age for casting a voice. Only BEN and LBEN may wear blue: anything else raises ValueError.
@@ -46,6 +49,8 @@ A.pair(c, "hug", x, floor, t, scale=s, who=("MOM", "ROSIE"), wear={"MOM": dict(o
 |---|---|
 | two people touch | `A.pair` (22; 15 fit any two names, 7 are rankzero scenes with their own cast) |
 | hand on a point | `p = A.touch(p, who, x, floor, scale, r=(X, Y))`, `l` / `r` = the arm; `M.lead(d)[0]` = the front arm |
+| get up from a seat and walk off | `A.Rise("PIKE", (seat_x, seat_top_y), x1, floor, s, t0=.4).draw(c, t=t)`; in filmkit `s.rise` |
+| face or mouth inside a pair | `A.pair(..., over={"PIKE": dict(emo="angry", mouth=.5)})`; in filmkit the mouth comes by itself |
 | walk from A to B | `w = A.Walk("BEN", x0, x1, s, t0=.5, gait="run"); w.draw(c, floor, t)`; it arrives at `w.t1` |
 | carry over a cut | one `h = A.Hold.of("OMAR")` for all shots; `p, (cx, cy) = h.pose(p, who, x, floor, scale, d)` |
 | seated crowd | `A.Audience(A.rows(x0, x1, y_far, y_near, rows, per_row, h_far, h_near), seed).draw(c, t, [(0, "watch"), (3.2, "gasp")])` |

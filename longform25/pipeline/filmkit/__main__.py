@@ -14,7 +14,7 @@
   frames  N [N ...] --to DIR [--png]     render single frames to DIR (proofs, spot checks; no keys touched)
   qa      [--pending | --changed | --shots P ...] [--stride N] [--no-fail]
                                          numeric motion QA → out/motionqa.txt; exit 1 when there are hits
-  sheet   [--shots P ...] [-n 4]         frames of every shot + its spoken line → out/sheets/*.jpg (visual QA)
+  sheet   [--shots P ...] [-n 4|--big]         frames of every shot + its spoken line → out/sheets/*.jpg (visual QA)
   audio                                  mix + master → out/audio.wav
   assemble                               frames + audio → out/final.mp4 (only changed pieces are encoded)
   master  [--file F]                     check the video: length, frames, freeze, black, silence, loudness + sheet
@@ -109,8 +109,9 @@ def main(argv=None):
         p = argparse.ArgumentParser(prog="filmkit sheet")
         p.add_argument("--shots", nargs="*", default=[])
         p.add_argument("-n", type=int, default=4)
+        p.add_argument("--big", action="store_true", help="one page per shot, 4 frames of 800 px")
         a = p.parse_args(rest)
-        sheet.main(a.shots, a.n)
+        sheet.big(a.shots) if a.big else sheet.main(a.shots, a.n)
     elif cmd == "finish":
         from . import finish
         p = argparse.ArgumentParser(prog="filmkit finish")

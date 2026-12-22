@@ -146,23 +146,24 @@ def _main_hall(L, o):
             for s in (-1, 1):
                 bench_row(c, s * 6.6, 9.4, 2.2)
                 R.planter(c, s * 5.4, 11.2, 1.5, 4 + s)
-            # info desk left, vending-free kiosk right
-            K.box3(c, -6.7, -4.5, 5.7, 6.4, 0, .95, WHITE); K.box3(c, -6.8, -4.4, 5.6, 6.5, .95, 1.03, GOLD)
-            R.plate(c, -5.62, .32, 5.69, 1.5, .34, "INFORMATION", VIO2)
+            # info desk left, vending-free kiosk right: own depth layer, people on the benches are behind them
+            dk = L.front(cam.zy(5.6))
+            K.box3(dk, -6.7, -4.5, 5.7, 6.4, 0, .95, WHITE); K.box3(dk, -6.8, -4.4, 5.6, 6.5, .95, 1.03, GOLD)
+            R.plate(dk, -5.62, .32, 5.69, 1.5, .34, "INFORMATION", VIO2)
             x, y = K.pt(-6.1, 1.03, 6.0)
             p = K.pz(6.0)
             for k, cc in enumerate((ROSE, MINT, GOLD)):
-                poly(c, [(x + k * .24 * p, y), (x + (.18 + k * .24) * p, y), (x + (.18 + k * .24) * p, y - .26 * p), (x + k * .24 * p, y - .26 * p)], cc, 1.4)
-            K.box3(c, 4.9, 6.5, 5.9, 6.3, 0, .55, WHITE)                        # trophy case right
-            K.quad(c, 4.9, 6.5, .55, 2.05, 5.9, "d6dcfb", 1.8, .6)
+                poly(dk, [(x + k * .24 * p, y), (x + (.18 + k * .24) * p, y), (x + (.18 + k * .24) * p, y - .26 * p), (x + k * .24 * p, y - .26 * p)], cc, 1.4)
+            K.box3(dk, 4.9, 6.5, 5.9, 6.3, 0, .55, WHITE)                        # trophy case right
+            K.quad(dk, 4.9, 6.5, .55, 2.05, 5.9, "d6dcfb", 1.8, .6)
             for hh in (.62, 1.3):
-                K.quad(c, 4.95, 6.45, hh - .05, hh, 5.95, GOLD, 1)
+                K.quad(dk, 4.95, 6.45, hh - .05, hh, 5.95, GOLD, 1)
                 for k in range(3):
                     x, y = K.pt(5.2 + k * .5, hh, 6.0)
-                    R.trophy(c, x, y, 1.7 * K.pz(6), ("f2c330", "d8d4e8", "e0a060")[(k + int(hh * 2)) % 3])
+                    R.trophy(dk, x, y, 1.7 * K.pz(6), ("f2c330", "d8d4e8", "e0a060")[(k + int(hh * 2)) % 3])
             for xm in (4.9, 6.5):
-                K.quad(c, xm - .03, xm + .03, .55, 2.1, 5.88, GOLD, 1.2)
-            K.box3(c, 4.85, 6.55, 5.85, 6.35, 2.05, 2.17, GOLD)
+                K.quad(dk, xm - .03, xm + .03, .55, 2.1, 5.88, GOLD, 1.2)
+            K.box3(dk, 4.85, 6.55, 5.85, 6.35, 2.05, 2.17, GOLD)
         else:
             for s in (-1, 1):
                 R.planter(c, s * 4.7, 6.4, 1.35, 4 + s)

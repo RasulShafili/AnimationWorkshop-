@@ -146,7 +146,8 @@ def find(words):
     """Sets whose name, description, group or layers contain every word."""
     ws = words.lower().split()
     g = {parse(k)[0]: a for a, ks in GROUPS.items() for k in ks}
-    return [n for n in NAMES if all(w in " ".join((n, INFO.get(n, ""), g.get(n, ""), str(LAYERS.get(n, "")), str(marks(n).get("note", "")))).lower().replace("_", " ") for w in ws)]
+    import la_status
+    return la_status.keep("set", [n for n in NAMES if all(w in " ".join((n, INFO.get(n, ""), g.get(n, ""), str(LAYERS.get(n, "")), str(marks(n).get("note", "")))).lower().replace("_", " ") for w in ws)])
 
 
 # ------------------------------------------------------------------ numeric gate

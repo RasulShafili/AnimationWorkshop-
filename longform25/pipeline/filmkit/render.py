@@ -186,8 +186,10 @@ def check_film(film, fake_ok):
     r = f.cfg["render"]
     short = [s.id for s in film.shots
              if s.duration < (r["min_narr_shot"] if s.line["who"] and not s.dialogue else r["min_shot"])]
-    if short:
-        raise SystemExit(f"shots below the minimum length: {short[:10]}")
+    if short and mode != "real":                                   # the real voice timing moves these cuts by itself (core.lock_picture)
+        print(f"draft: very short shots {' '.join(short[:10])} (estimated timing; fewer beats or longer lines if they stay)", flush=True)
+    elif short:
+        raise SystemExit(f"shots below the minimum length: {' '.join(short[:10])}: give the line fewer beats in CUTS")
 
 
 def warm():
