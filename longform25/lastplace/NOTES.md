@@ -147,4 +147,4 @@ L12 (added 15:20) Pigeon eye covers the whole head: use eye=True on lp_kit.pigeo
 
 - 2026-12-22 17:40 v1b: mood names that do not exist (worried, tired, surprised, relief) had drawn NEUTRAL faces in ~28 shots; mapped to sad/scared/surprise/smile. 49 shots redrawn with the reviewed library (hug, kneel, chairs). Old film: out/lead/final_v1.mp4. New films: keep [render] strict = true.
 
-- 2026-12-22: owner wants simple IFNation-like thumbnails, not anime: thumbnail_SIMPLE_* in the package. Awaiting owner.
+- 2026-12-22 FINAL thumbnails: package thumbnail_1.png (main) + thumbnail_2.png (A/B test), simple style. The owner left the choice to Claude. Older ones: research/thumbs_dec22/first_* .
