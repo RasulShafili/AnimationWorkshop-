@@ -8,6 +8,19 @@ description: House thumbnail style for every long YouTube video on whatif.lab_da
 The owner makes the image himself in the free Gemini app. **My job = a prompt file, not a render**
 (`<project>/gemini_thumb_prompt.txt`). Render nothing unless he asks.
 
+## COUNCIL RULES 2026-12-22 (they win over the Miko lane where they disagree; awaiting owner verdict)
+Four agents compared our thumbnails with 23 outliers, argued, and Codex drew the results; in a blind vote of 4 AI jurors new ones took
+first place 7 of 8 times (AI opinion, not CTR). Material: `research/thumbs_dec22/` (BRIEF, R1/R2, COMMON_IMG.md, jury/).
+1. **Two big shapes only**: Ben + ONE other side with the opposite, LOUD emotion (horror, mocking laugh, rage). A calm Ben works only
+   beside a loud face; Ben alone with a smirk loses (old `0.01 SEC` was last for all 4 jurors).
+2. **One proof object** in the foreground that shows the title's contradiction (melting sole, one puff of smoke in a huge palm).
+3. **Contradiction in 2 stacked/paired signs**, letters >= 13 % of height: `SPEED ∞ / LAST`, `RANK 1 | RANK 0`.
+4. Background blurred and plain (cream, indigo), no readable crowd; no split picture with two scenes; no side gag.
+5. Never show the opposite power (fire round a hero whose power is to switch off fire looks like his aura).
+6. A mystery picture without the title's premise (`WHO MOVED?`) ranks below the premise picture.
+7. Process: 4 independent proposals -> discussion -> 2 stagings per winner -> fix -> blind jury at 168x94 mixed with the old ones -> polish.
+   Always look at the final sheet yourself. Scripts: council.sh, gen.sh, r4.sh, r5.sh, blind.py.
+
 ## MIKO LANE — DEFAULT since 2026-12-20 (owner: "copy power thumb not professional, looks like AI trash; we need Miko-style thumbs")
 Reference sheet: `refs/outliers_2026-12-20_miko_thumbs.jpg` (Miko's top 9, 0.3–8.2 M views). What makes them work:
 1. **Hand-drawn 2D anime/cartoon ILLUSTRATION**, not a glossy 3D render: crisp confident black lineart, cel shading

@@ -1,0 +1,8 @@
+# Image rules (round 3) — result of the council
+Use your built-in image generation tool. Never ask questions. Touch only your own output files in research/thumbs_dec22/img/. No git, no uploads.
+STYLE: hand-drawn 2D anime key-frame illustration, crisp ink lines with varied weight, cel shading, clean simple shapes; NOT a 3D render, no plastic sheen, no random sparkles.
+HERO Ben must look like longform25/lastplace/out/thumbs/ref_ben_style.png (the boy on the right): 17, LIGHT skin, messy dark brown hair, plain cobalt BLUE hoodie, blue eyes. Attach/look at that picture before generating.
+WHAT WAS WRONG BEFORE (research/thumbs_dec22/ref/ours.jpg): the same bored smirk everywhere, tiny background people as busy as the hero, weak reactions, too many props. So now: exactly TWO big shapes (Ben + the other side), BIG faces with strong opposite emotions, one proof object, background blurred, simple and 2-3 tones lighter or darker than the figures, pale rim light around Ben, 2 main colours + 1 accent.
+TEXT: only the words given, inside the picture as very big thick LED/board letters (letter height at least 13 % of picture height), spelled exactly, no other text, logo or watermark. Bottom right corner (25 % x 15 %) holds nothing important.
+CHECK every candidate at 1280x720 AND shrunk to 168x94: emotion of both faces, the proof object and the words must read. Five fingers, no extra limbs, both feet right, spelling. Reject and regenerate when it fails (max 5 tries per picture; you may refine by editing a good try). Be a harsh judge: "nice" is not enough, a stranger must get the joke in one second.
+OUTPUT: exactly 1280x720 PNG, under 2 MB, at the file names given. Final answer: one honest line per picture incl. remaining flaws.

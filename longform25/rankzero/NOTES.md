@@ -297,3 +297,5 @@ Key = `name[:tod][+variant][+with<layer>][+no<layer>]`. CLI: `python3 rz_sets.py
 - Known, left: Omar's rolling kit in c05 has a small grey ladder, the backpack kit in c03 a tall yellow one.
 - Now: `python3 out/lead/asm.py` (fk assemble with more ffmpeg threads) → out/final.mp4; thumbnails job rzT (Codex) → out/thumbs; package text is in ~/Desktop/YouTube_uzun_videolar/rankzero. Then master check, copy mp4 + thumbs, show the owner. NO publishing without the owner's word.
 - LEAD 11:20: final.mp4 (556.5 s, -14.2 LUFS, no freezes/black/silence) + 3 thumbnails delivered to YouTube_uzun_videolar/rankzero. Waiting for the owner.
+
+- 2026-12-22 20:00: new thumbnails from the agent council (research/thumbs_dec22) replaced the old ones in the package; old ones in old_thumbnails/. Awaiting owner.
