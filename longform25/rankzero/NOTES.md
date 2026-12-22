@@ -298,4 +298,4 @@ Key = `name[:tod][+variant][+with<layer>][+no<layer>]`. CLI: `python3 rz_sets.py
 - Now: `python3 out/lead/asm.py` (fk assemble with more ffmpeg threads) → out/final.mp4; thumbnails job rzT (Codex) → out/thumbs; package text is in ~/Desktop/YouTube_uzun_videolar/rankzero. Then master check, copy mp4 + thumbs, show the owner. NO publishing without the owner's word.
 - LEAD 11:20: final.mp4 (556.5 s, -14.2 LUFS, no freezes/black/silence) + 3 thumbnails delivered to YouTube_uzun_videolar/rankzero. Waiting for the owner.
 
-- 2026-12-22 FINAL thumbnails: package thumbnail_1.png (main) + thumbnail_2.png (A/B test), simple style. The owner left the choice to Claude. Older ones: research/thumbs_dec22/first_* .
+- 2026-12-22 FINAL thumbnails: thumbnail_1.png = "my powers?!" fire stops at the bubble (main), thumbnail_2.png = "my powers?!" with Blaze (A/B). Upload JPGs: research/thumbs_dec22/rz_up_1.jpg, rz_up_2.jpg. Owner approved the film 2026-12-22 ("paylaş"): schedule 24 Dec 22:00 Baku; waits for the owner to pick the mp4 in Studio.
