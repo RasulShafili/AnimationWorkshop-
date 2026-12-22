@@ -14,7 +14,7 @@ import cast as CA
 from is_kit import B, act, mv, seg, lerp, eout, sc_at, cue
 from is_kit_c1 import ease, clamp, place
 
-KG, KA, KN, DM, BN, VO = "kai", "kai+dry", "kai:night+dry", "dam", "bencity:night", "volcano"
+KG, KA, KN, DM, BN, VO = "kai", "kai+dry", "kai:night", "dam", "bencity:night", "volcano"
 
 INSERTS = {"c04_scratches"}
 AIR = set()
@@ -41,7 +41,7 @@ CUTS = [
     ("c04_n4", [B(BN, 1250, 800, 1.3, "c04_ice_night", "full"),
                 B(BN, 1300, 700, 2.6, "c04_ice_close", "close"),
                 B("kai:night", 700, 760, 1.2, "c04_hut_night", "full"),
-                B("kai:night", 1700, 900, 1.3, "c04_river_quiet", "full")], [("all", .2, -.1), ("on", .45, -.1), ("river", .72, -.1)]),
+                B(KN, 1700, 900, 1.3, "c04_river_quiet", "full")], [("all", .2, -.1), ("on", .45, -.1), ("river", .72, -.1)]),
     ("c04_n5", [B(KA, 1300, 760, .95, "c04_garden_dust", "wide"),
                 B(KA, 1900, 1080, 2.4, "c04_fish", "close"),
                 B(KA, 1150, 1080, 2.6, "c04_wilt", "close")], [("garden", .25, -.1), ("twenty", .55, -.1)]),
@@ -50,7 +50,7 @@ CUTS = [
                 B(KA, 1150, 900, 2.2, "c04_kai_pocket", "medium")], [("he", .33, -.1), ("puts", .7, -.1)]),
     ("c04_n7", [B(KA, 1500, 900, 1.5, "c04_ben_guilt", "full"),
                 B(KA, 1560, 860, 2.8, "c04_ben_guilt_close", "close"),
-                B(VO, 1250, 500, 1.1, "c04_worse", "wide")], [("never", .35, -.1), ("and", .6, -.1)]),
+                B(VO, 1250, 432, 1.25, "c04_worse", "wide")], [("never", .35, -.1), ("and", .6, -.1)]),
 ]
 
 K1.CAM.update({
@@ -141,7 +141,7 @@ def c04_valley_walk(k):
     fl = 1180
     sc = sc_at(KA, fl)
     x, moving = KT.walk_to(k, "BEN", sc, 1350, -1, t_stop=k.dur * .9)
-    KT.walker(k, "BEN", x, fl, -1, moving, sc, emo="smile")
+    KT.walker(k, "BEN", x, fl, -1, moving, sc, emo="smile", over={"_crown": True})
     xo, mo = KT.walk_to(k, "OMAR", sc_at(KA, 1210), 1560, -1, t_stop=k.dur * .9)
     KT.walker(k, "OMAR", xo, 1210, -1, mo, sc_at(KA, 1210), emo="happy")
 
@@ -157,19 +157,22 @@ def c04_beard_weather(k):
     river(k, 1., KG)
     r = kai_sit(k, stage=KG, emo="smile")
     hx, hy, R = r["head"]
-    cx, cy = hx + .2 * R, hy - 1.9 * R
-    for dx, dy, rr in ((0, 0, .45), (.4, .1, .32), (-.4, .12, .3)):
-        K1.oval(k.c, cx + dx * R, cy + dy * R, rr * R, rr * R * .7, "e9edf3", 1.5)
-    for j in range(8):
-        u = (k.t * 1.5 + j / 8) % 1
-        xx = cx - .5 * R + (j * .13 % 1) * R
-        K1.line(k.c, [(xx, cy + .3 * R + u * 1.2 * R), (xx, cy + .4 * R + u * 1.2 * R)], "8fc8ff", 2, 1 - u)
+    cx, cy = hx + .60 * R, hy + .67 * R
+    for dx,dy,rr in ((0,0,.35),(.31,.06,.24),(-.32,.06,.25)):
+        K1.oval(k.c,cx+dx*R,cy+dy*R,rr*R,rr*R*.64,"e9edf3",1.3)
+    for j in range(5):
+        u=(k.t*1.9+j*.41)%1
+        xx=cx+(.136*j-.36)*R
+        yy=cy+(.24+.36*u)*R
+        K1.line(k.c,[(xx,yy),(xx,yy+.09*R)],"348ed2",3,.95)
+        K1.oval(k.c,xx,yy+.09*R,.033*R,.038*R,"76d2ff",.6)
 
 
 def c04_kai_talk(k):
     """'A city in three weeks? I built a chair.' (dialogue) — you in your crown at the edge of frame."""
     river(k, 1., KG)
     kai_sit(k, emo="smile", talk=True, stage=KG)
+    mv(k, "idle", "OMAR", 1445, 1140, -1, sc_at(KG,1140), emo="smile")
     ben_crown(k, 1250, 1150, -1, stage=KG)
 
 
@@ -204,7 +207,8 @@ def c04_tally_genius(k):
     age = KT.hit_age(k)
     hx, hy, R = b["head"]
     KT.pulse(k, hx, hy, 3 * R, age)
-    K1.formula(k, "8,030 DAYS", 900, 560, 64, t0=k.lu - k.u + max(0., KT.hit_u(k)))
+    mv(k, "idle", "OMAR", 1445, 1140, -1, sc_at(KG,1140), emo="smile")
+    K1.formula(k, "8,030 DAYS", 900, 615, 64, t0=k.lu - k.u + max(0., KT.hit_u(k)))
 
 
 def c04_kai_rule(k):
@@ -220,15 +224,76 @@ def c04_ben_rules(k):
 
 
 # ------------------------------------------------------------------ c04_n3 – n4 (dam)
-def dam_lake(k, level):
-    KT.paint_layer(k.c, DM, "far")
-    F.lake(k.c, k.t, level)
-    KT.paint_layer(k.c, DM, "mid")
+def dam_lake(k, level, flow, building=False):
+    c = k.c
+    crest = KT.S.marks(DM)["tops"]["crest"][2]
+    KT.paint_layer(c, DM, "far")
+    # The far bank sits behind the barrier. Water shows around its shoulders.
+    top = crest + 9 + (1-level)*164
+    rising = k.shot.action == "c04_lake_rise"
+    width = 392 + level*226
+    if rising:
+        width += 217*ease(seg(level,.25,1))
+    lip = [(1200+width*(i/40-1),top+2*math.sin(i*.72+k.t*3)) for i in range(81)]
+    KT.poly(c,lip+[(1820,840),(580,840)],"459fbf",1)
+    KT.line(c,lip,"c6faf5",3)
+    for i in range(26):
+        x = 1200 + (width-48)*math.cos(i*2.8) + 7*math.sin(i+k.t*3)
+        y = top+8+(i*27)%int(828-top)
+        KT.line(c,[(x-16,y),(x+16,y)],"b9efed",2)
+    c.save()
+    if building:
+        # Two bottom courses, open gap for the last stack.
+        c.rectangle(0,crest+144,2400,900)
+        c.clip()
+    KT.paint_layer(c,DM,"mid")
+    c.restore()
+    # Sloping banks frame the two visible ends of the impoundment.
+    for d in (-1,1):
+        shore = ([(880,551),(814,615),(730,658),(495,720),(530,839),(890,839)] if rising else
+                 [(650,551),(568,592),(536,646),(495,733),(530,839),(660,839)])
+        KT.poly(c,[(1200+d*x,y) for x,y in shore],"559b42",0)
+        for i in range(4):
+            F.City.N.bush(c,1200+d*((897-i*62 if rising else 683-i*9)),648+i*68,2.1,78,i+17)
+        for i in range(6):
+            x,y = (728-38*i,695+31*i) if rising else (565-6*i,665+37*i)
+            F.City.N.rock(c,1200+d*x,y,110,53,"807868",i,1.5,moss=True)
+        if not building:
+            # Masonry abutments lap both the log ends and the bank.
+            KT.poly(c,[(1200+d*x,y) for x,y in [(420,586),(530,570),(565,806),(411,806)]],"786e61",1)
+            for j in range(6):
+                F.City.N.rock(c,1200+d*(474-4*j+9*math.sin(4*j)),602+40*j,162+12*(j%3),65+j%2*9,("918879","81796c","9e9381")[j%3],30+j,1.6,moss=j in (0,4))
+    # Cover the baked stream, keeping the rock apron over the source.
+    KT.poly(c,[(1172,878),(1257,878),(1312,1000),(1355,1370),
+               (1188,1370),(1158,1000)],"8a7a5a",0)
+    for j in range(22):
+        x,y = 1080+(j*113)%320,920+(j*71)%425
+        KT.oval(c,x,y,6+j%8,4+j%5,"736550" if j%2 else "a6967a",1)
+    if flow>.005:
+        rows=[]
+        for i in range(31):
+            u=i/30
+            mid=1210+61*u+(1-flow)*math.sin(u*13)*13
+            w=(29+53*u)*flow
+            rows.append((878+485*u,mid-w,mid+w))
+        if flow < .12:
+            for i,((y,a,b),(yy,aa,bb)) in enumerate(zip(rows,rows[1:])):
+                q=.73+.29*math.cos(i*1.7-k.t*6)
+                x=(a+b)/2+4*math.sin(i*1.2)
+                xx=(aa+bb)/2+4*math.sin((i+1)*1.2)
+                KT.line(c,[(x,y),(xx,yy)],"409daa",flow*126*q)
+                if i%4==1:
+                    KT.oval(c,x,y,flow*230,flow*88,"83c6c8",0)
+            for j in range(22):
+                x,y = 1080+(j*113)%320,920+(j*71)%425
+                KT.oval(c,x,y,6+j%8,4+j%5,"736550" if j%2 else "a6967a",1)
+        else:
+            F._rush(c,k.t,rows,0)
 
 
 def c04_dam_carry(k):
     """Ben City needs water: Tank and Rosie carry crates of stones toward the river."""
-    dam_lake(k, .1)
+    dam_lake(k, .1, 1., True)
     fl = 1180
     x, mv_ = KT.walk_to(k, "TANK", sc_at(DM, fl), 1000, 1, t_stop=k.dur)
     mv(k, "carry", "TANK", x, fl, 1, sc_at(DM, fl), walking=mv_)
@@ -238,7 +303,7 @@ def c04_dam_carry(k):
 
 def c04_dam_invent(k):
     """genius beat: you on the crest hammer the last log home — spray burst, the river stops."""
-    dam_lake(k, .25)
+    dam_lake(k, .25, 1-.974*ease(seg(k.p,.1,.66)))
     mk = KT.S.marks(DM)["stand"]
     x, fl = mk["crest_l"]
     place(k, "BEN", "hammer", x, fl, 1, DM, genius=1.)
@@ -249,20 +314,41 @@ def c04_dam_invent(k):
 
 def c04_lake_rise(k):
     """the lake climbs up the logs behind the dam."""
-    dam_lake(k, .25 + .7 * ease(seg(k.u, 0, k.dur)))
+    dam_lake(k, .25 + .75*ease(k.p), .026*(1-ease(seg(k.p,0,.18))))
 
 
 def c04_ice_night(k):
     """night: the ice cream machine still cranking, lights on, kids with cones."""
-    F.ice(k.c, k.t, 55)
-    for j, x in enumerate((1500, 1700)):
+    churn(k)
+    for j, x in enumerate((1570, 1820)):
         p = M.idle(k.t, -1, "BEN", "happy")
-        KT.extra(k, j + 5, x, 1180, p, sc_at("bencity", 1180))
+        p["reach"]["l"]=(-.20,-.50+.025*math.sin(k.t*4+j))
+        r=KT.extra(k,j+5,x,1180,p,sc_at("bencity",1180))
+        hx,hy=r["hands"]["l"]
+        KT.poly(k.c,[(hx-23,hy-39),(hx+23,hy-39),(hx,hy+21)],"e7a354",2)
+        KT.oval(k.c,hx,hy-45,25,22,("ffc8da","fff5c8")[j],2)
+        M._hand(k.c,CA.extra(j+5),r,"l")
+
+
+def churn(k):
+    c=k.c
+    s=F.P(985,F.City.BC_HZ)/150
+    x=1250+108*s
+    c.save();c.rectangle(940,450,600,535-124*s);c.clip()
+    F.ice(c,k.t,55)
+    c.restore()
+    y=985-124*s
+    F.City.shadow(c,x,1086,84,.5)
+    KT.box(c,x-34,y+46,68,1086-y-46,"955933",4)
+    KT.box(c,x-44,1071,88,16,"714226",4)
+    KT.box(c,x-46,y+43,92,14,"b97847",4)
+    KT.box(c,x-37,y,74,46,"e69c52",7)
+    KT.oval(c,x,y,38,10,"fff0c2",2)
 
 
 def c04_river_quiet(k):
     """Kai's side, night: the river sinks into its bed, the last trickle stops."""
-    F.river(k.c, k.t, 1 - ease(seg(k.u, 0, k.dur)))
+    river(k, .7*(1-ease(seg(k.p,0,.48))), KN)
 
 
 # ------------------------------------------------------------------ c04_n5 – n7
@@ -331,7 +417,7 @@ def c04_kai_pick(k):
 
 def c04_ice_close(k):
     """close: the crank spinning, scoop after scoop under the fairy lights."""
-    F.ice(k.c, k.t, 55)
+    churn(k)
 
 
 def c04_hut_night(k):
@@ -344,27 +430,20 @@ def c04_scratch_close(k):
     river(k, 1., KG)
     kai_sit(k, "neutral", stage=KG)
     c = k.c
-    # Solid wooden backrest behind the engraved groups.
-    c.save()
-    c.rectangle(794, 822, 81, 116)
-    c.set_source_rgb(.68, .45, .26)
-    c.fill_preserve()
-    c.set_source_rgb(.31, .17, .08)
-    c.set_line_width(2)
-    c.stroke()
-    c.restore()
-    for row in range(5):
-        for g_ in range(3):
-            x, y = 800 + g_ * 26, 830 + row * 22
-            for j in range(4):
-                K1.line(c, [(x + j * 4, y), (x + j * 4 + 1, y + 14)], "4a2c14", 1.6)
-            K1.line(c, [(x - 2, y + 11), (x + 15, y + 3)], "4a2c14", 1.6)
+    # Small groups of tally notches on the existing back post.
+    h = KT.hp("KAI", KG, CHAIR[1])
+    x = CHAIR[0]-.19*h
+    for row in range(9):
+        y = 830 + row*12
+        for j in range(4):
+            K1.line(c, [(x-3+j*2,y),(x-3+j*2,y+7)], "47230f", 1)
+        K1.line(c, [(x-4,y+6),(x+4,y+1)], "ffe5ac", 1)
 
 
 def c04_worse(k):
     """aerial, slow push: the dam, the dry valley — and the volcano breathing a dark wisp."""
     cx, cy = KT.S.marks("volcano:red")["props"]["crater"]
-    F.smoke(k.c, cx, cy, k.t, 34, 300, True)
+    F.smoke(k.c, cx, cy + 21, k.t, 34, 300, True)
 
 
 ACT = {n: f for n, f in globals().items() if n.startswith("c04_") and callable(f)}

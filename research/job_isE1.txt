@@ -1,0 +1,36 @@
+Film: longform25/island (8:40, finished, but my visual QA found real errors). FIX JOB. Never ask questions; log decisions in island/NOTES.md "## Build log" with your prefix and keep a "## Build progress — <prefix>" checklist there (an interrupted run continues from it).
+READ FIRST: island/lines.py (comments describe every shot), island/shots.py, is_kit*.py, is_moves.py, is_fx.py, assets/CAST_REPORT.md, out/fx/FX_REPORT.md, the Motion QA section of .claude/skills/cartoon-longform/SKILL.md, and ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md.
+The owner sees every frame of this film, and automatic motion QA reported 0 hits while all the errors below were visible. So LOOK at real frames, at full size, before and after.
+
+TWO HELPERS work at the same time: isE1 owns shots_c03/c04/c05.py; isE2 owns shots_c06/c07/c08.py. Shared files (is_kit*.py, is_fx.py, is_moves.py, is_sets*.py, sets.py, film.toml): make only small, additive edits (new parameter with the old default, new function, new plate variant); re-read the file right before editing; never reformat, never revert the other helper's or the lead's edits. Baking a changed plate: bake only that plate. shots_c01/c02.py, lines.py and the voice stay untouched. The lead already fixed: Omar and Kai removed from climax_frame, the ERROR label, and the dolphin drawing (is_sets_sea.dolphin).
+Never edit loser, rankzero, lib_anime, pipeline. No git, no sync script, no uploads, no killing of processes you did not start.
+Keep shot ids, durations and the cue timing the same, because the audio is placed on them.
+
+RENDER: only your shots, one render at a time across both helpers, from the island folder:
+  flock out/.render.lock bash -c 'ulimit -v 1500000; ../pipeline/fk . render --workers 1 --shots <ids>'
+Prefix every other python run with `ulimit -v 1500000;`. For drafts draw single frames instead of whole shots.
+QA per fix: at least 4 frames through the shot at 1920x1080, compared with the finding. Then run motion QA for your shots (0 hits). Do NOT run audio, assemble or package: the lead does it.
+Finish with island/out/REPORT_<prefix>.md: a table finding -> fixed / not fixed + frame number that proves it. Say honestly what you could not fix. MUST items first, then SHOULD, then MINOR.
+
+PREFIX isE1. FINDINGS (shot | frames | error | fix):
+MUST
+1. c05_n10_03 (and c06_n1_01/02/03: E2 owns those; you write the shared helper first and note its name in NOTES) | 9409 | surf drawn as a flat strip across sand, rocks and palm while the shoreline slopes; hard vertical cut ends | pass the plate's shoreline polyline to F.waves, or use K1.shore as c03 does; drop the clip rectangle.
+2. c05_n9_01/02, c05_n10_01/02 | 9110, 9345-9365 | coaster car leaves its track and slides over hut roofs, walls and a door | the car follows the drawn rail; draw it behind the hut layer, or bring the track in front.
+3. c05_n9_01/02/03, c05_n10_01/02 | 9100, 9152, 9188 | a white ship railing sticks out around the coaster car and Rosie's shell tub: the "wave" move draws a rail prop (is_moves.py about line 1044) | props=False.
+4. c04_n3_03 | 6523-6551 | the lake rises above the dam top like a floating water wall | cap the surface just below the top log.
+5. c04_n3_02/03 | 6503, 6551 | "Q = 0" but the stream below the dam does not shrink | shrink to a trickle, then bare bed.
+6. c05_n9_04 | 9212-9249 | "viewing deck on the volcano" = a tiny blurred deck on 90 % flat grey | re-stage at 2-3x zoom at the crater rim: crater, smoke, sea visible, deck drawn sharp and braced into the slope, bigger kids.
+7. c05_n8_02 | 8952-8995 | Omar and Kai hold still hammers in the air facing each other, nothing between them; Kai's fist covers his mouth | a boat rib or plank between them, alternating animated strikes that land on it.
+SHOULD
+8. c05_n3_02/03 | 7761, 7853 | projector drawn over a boy's arm and face | clear gap. Also "thirty-one kids are dancing" = 8 kids in one row, same cheer pose | real dance poses with different phases, 2-3 depth rows, more kids.
+9. c05_n7_01/02 | 8735, 8793 | "thirty kids laugh" = 5 kids cheering arms-up | laughing poses (hand on belly, pointing, leaning) turned to Omar, more kids.
+10. c05_n2_02 | 7560 | "storm season" shows the wrecked class-trip ferry's deck | storm over the open sea or the island beach.
+11. c04_n4_04 | 6735 | the dried river bed is bright blue at night | dark brown-grey bed with stones.
+12. c04_n2b_03 | 6193 | "8,030 DAYS" touches the top edge | about 80 px lower.
+13. c05_n1_01/02, n2_03, n3_01, n4_01 | 7390-7623 | Ben "builds" a radio while standing in one thinking pose; the red crank floats | hands on wire or wrench in n1_02, vary the poses, crank on the engine shaft.
+14. c04_n4_01 | 6571 | ice cream splats in mid-air, no cup, kids' hands empty | cup under the spout, cones in hands.
+15. c04_n1_01 to c04_k1_01 | 5696, 5883 | Ben without the crown, then crowned; Omar vanishes | crown from the walk on; keep Omar in c04_k1 and n2b_03.
+16. c03_n12_01/02 | 5491, 5583 | bright pixel fragment at the left edge (y about 885), black holes between the bushes | dark-green underlay in the night treehouse plate.
+17. c04_n1_03 | 5795 | "his beard has its own weather" but the cloud is cut off and rains on his hair | a small cloud and rain at the beard.
+MINOR
+18. c04_n7_03 | 7254 | stray cyan stick on the slope; smoke starts above the crater. 19. c04_n2b_01 | 6035 | chair back solid here, spindles elsewhere: make it one design. 20. c04_n3_01 | 6417 | dam complete while still being built. 21. c03_n11_01 | 5359 | a kid stands on a tilted suitcase. 22. c05_n5_01, c05_n7_01 | 8093, 8735 | cinema screen blank: reuse shots_c03.movie. 23. c05_o1_01, c05_b1_01 | 8272, 8064 | bubble tail ends on the eyes. 24. c05_n9_03 | 9152 | leaf covers Rosie's arm. 25. c03_n8_03/04 | 4775-4884 | Omar's bike stands apart from the ice cream machine: connect it with a visible belt or chain to the wheel.

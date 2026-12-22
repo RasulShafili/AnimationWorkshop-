@@ -1,0 +1,29 @@
+Film: longform25/island (8:40, finished, but my visual QA found real errors). FIX JOB. Never ask questions; log decisions in island/NOTES.md "## Build log" with your prefix and keep a "## Build progress — <prefix>" checklist there (an interrupted run continues from it).
+READ FIRST: island/lines.py (comments describe every shot), island/shots.py, is_kit*.py, is_moves.py, is_fx.py, assets/CAST_REPORT.md, out/fx/FX_REPORT.md, the Motion QA section of .claude/skills/cartoon-longform/SKILL.md, and ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md.
+The owner sees every frame of this film, and automatic motion QA reported 0 hits while all the errors below were visible. So LOOK at real frames, at full size, before and after.
+
+TWO HELPERS work at the same time: isF1 owns shots_c03/c04/c05.py; isF2 owns shots_c06/c07/c08.py. Shared files (is_kit*.py, is_fx.py, is_moves.py, is_sets*.py, sets.py, film.toml): make only small, additive edits (new parameter with the old default, new function, new plate variant); re-read the file right before editing; never reformat, never revert the other helper's or the lead's edits. Baking a changed plate: bake only that plate. shots_c01/c02.py, lines.py and the voice stay untouched. The lead already fixed: Omar and Kai removed from climax_frame, the ERROR label, and the dolphin drawing (is_sets_sea.dolphin).
+Never edit loser, rankzero, lib_anime, pipeline. No git, no sync script, no uploads, no killing of processes you did not start.
+Keep shot ids, durations and the cue timing the same, because the audio is placed on them.
+
+ROUND 2: read out/REPORT_isE1.md and _isE2.md for what was already changed (keep all of it). Check every shot that shares the stage or layer you touch, so that a fix does not break its neighbours: that is how the new errors below appeared.
+
+RENDER: only your shots, one render at a time across both helpers, from the island folder:
+  flock out/.render.lock bash -c 'ulimit -v 1500000; ../pipeline/fk . render --workers 1 --shots <ids>'
+Prefix every other python run with `ulimit -v 1500000;`. For drafts draw single frames instead of whole shots.
+QA per fix: at least 4 frames through the shot at 1920x1080, compared with the finding. Then run motion QA for your shots (0 hits). Do NOT run audio, assemble or package: the lead does it.
+Finish with island/out/REPORT_<prefix>.md: a table finding -> fixed / not fixed + frame number that proves it. Say honestly what you could not fix. MUST items first, then SHOULD, then MINOR.
+
+Render note: `fk render --shots` also re-renders unrelated changed shots. Use the direct renderer the last round used (out/isE2/render.py with your ids, same lock, one process, ulimit).
+PREFIX isF1. FINDINGS (verified by eye at full size on the new frames):
+MUST
+1. c05_n5_01 f8093-8134, c05_n7_01 f8697-8735, c05_n7_02 f8760-8793 | the film projector stands exactly behind Omar's head: a dark box beside his glasses like a VR headset | leave the projector body out of these shots or move it 150+ px clear; keep the film on the screen.
+2. c05_n9_01/02, c05_n10_01/02 f9025-9376 | coaster poles are drawn in front of the BEN CITY sign (text behind bars); the track covers "IC" of ICE CREAM; the COASTER hut stands on the ice cream machine | sign and ice cream machine in front of the coaster, fewer/thinner poles, hut to a free spot; the car stays on its rail.
+SHOULD
+3. c04_n4_04 f6705-6754 | the garden is already dead at night, one cut after a green one; this spoils "In the morning, Kai's garden is dust" | keep the green night garden, only the river bed goes dry.
+4. c04_n3_03 f6540-6551 | log ends do not reach the stone banks, water stands in open gaps | extend the logs into the banks or fill with rock.
+5. c04_n1_03 f5795-5842 | the rain cloud sits at Kai's nose, one slanted dotted line looks like drool | a slightly bigger cloud in front of the beard, several vertical drops landing on the beard.
+6. c05_n7_03 f8815-8842 | the laughing crowd vanished, one kid still cheers arms-up | same laughing crowd as c05_n7_02 around the hurt Omar.
+7. c04_n4_01 f6571-6599, c03_n8_03 f4775-4820 | the stand under the cup hangs in the air | reach the sand, add a shadow.
+MINOR
+8. c05_o1_01, c05_o2_01, c05_n6_01, c05_n7_03 | cinema screen blank in the same scene where it plays | film picture in every c05 dusk city shot. 9. c05_o1_01 f8272, c05_o2_01 f8360 | bubble tail in empty air / on the glasses | aim at the cheek. 10. c04_n2b_03 f6165-6193 | Ben's formulas lie over Omar's face. 11. c05_n8_02 f8955-8990 | the timber's pointed end touches Omar's chin. 12. c04_n3_02 f6503 | last trickle is a ruler-straight white line. 13. c03_n12_02 f5583 | tiny black holes above the top rail (x 1340 y 575, x 200).

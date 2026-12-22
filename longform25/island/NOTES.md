@@ -2,6 +2,60 @@
 Started 2026-12-21. Topic from the outlier scan (research/outliers_2026-12-21.txt): "Infinite IQ in X" cluster; the Deserted Island hit had 2.3M views = 55× its channel median. Owner picked it.
 Studio data 2026-12-21: hidden lost 70 % of viewers in the first 2 min → shipwreck by 1:10, island by 1:30, a new invention every 10–15 s in c03.
 ## Build log
+- isF2 — Delivered out/REPORT_isF2.md, 51 shots, 3702 decoded 1920×1080 frames, 356 before/after pairs across chapters 6–8. Follow-up recheck (13 shots) and miaqa (2 shots) passed with no hits or render errors. No assembly or audio work.
+- isF2 — At native size Mia curl line was still too high on first pass. Scale to .91 of local floor scale and hold the page farther right. mia.log supersedes the first two n4b renders. Recheck with miaqa.
+isF1 — Complete. 13 findings addressed. All 28 shots and 1725 fresh 1080p JPEGs verified, including final lake replacement. 117 sample pairs. Final motion QA including eight neighbors passed 2190 frames at stride 1 with no hits or errors. Evidence in out/REPORT_isF1.md. No audio or assembly.
+- isF2 — Use the actual cast no_shadow pose switch for airborne shots. Board from farther along the shore clear of the bailing chair. air.log supersedes the 3 boat rows, home render is still queued.
+- isF2 — finalqa finished all 51 shots at stride 2, 1862 records, zero hits. Render lock is still processing later groups. Check each log under out/isF2 before resuming.
+isF1 — All 28 original batch rows completed. Dam comparison revealed the abutments masked the rising lake. Widened the upstream bays only in c04_n3_03. Four drafts verified below-crest water. Final lake.log and lakeqa required.
+- isF2 — Native crop at 11657 showed residual edge on first foam draft. Start mask at x1108 past the first x1100 sample. surf.log supersedes beach.log.
+- isF2 — Tightened the second chalk view for a clear cut when writing resets to the left and adjusted boarding perspective so Ben reaches deck scale earlier. Final gate is out/isF2/finalqa, earlier mq1–4 are draft tuning.
+isF1 — Session wrappers for c34 and c34b exited before lock acquisition. c34c fallback checks all earlier completion logs inside the lock. Confirm 11 combined chapter 3–4 rows before signoff.
+isF1 — c5.log has all 17 completions. The interrupted wrapper left its original worker running through the end. Reviewed 4+ samples per coaster shot. Waiting on c34 or recovery c34b for 11 IDs.
+isF1 — Original worker retained lock and continued after wrapper status 143. Recovery queues check the completed log under lock before drawing. c05 through n9_02 verified by eye.
+- isF2 — First QA flagged HEAD_EDGE for Park in count/step and Ben in hit/rock. Reframed, queued rerenders. isF2/ids lists 51 shots. Use wc -l on group logs against wc -w on corresponding .ids before resuming. The lock can outlive a terminal exit 143. Classroom uses sideways planted steps with Ben at the left desk, rescue wide uses the same sunrise far layer, both map inserts suppress near foliage.
+isF1 — First locked c5 command ended with status 143 in c05_n7_01 after nine completed shots. Resuming from the start of that shot via c5b.
+isF1 — Motion QA completed for 28 IDs, stride 1, 1725 frames, zero hits. Review ongoing in out/isF1. Use c5.log and c34.log to resume only unfinished IDs. Do not repeat pre.py as it snapshots the originals.
+- isF2 — Inspected the crossing at 15-frame intervals plus 13523, 13530 and 13712. All four direct render rows completed after the terminal returned 143. Reblocked the countdown crowd around the baked board. Use the tilted deck transform for both jumps and keep Kai bailing until the fold completes. Put riders behind crew. Use low logs and offset sign for the empty square, plus a shared crown tabletop and overhead map.
+isF1 — Green night plate with only bed masked dry. Extended cup base to y1086 after native draft showed rear post down to y1080. Rechecked timber, rain, canopy, speech, day-count and both dam ends. Queued chapter 3–4 batch.
+isF1 — Split projector from screen, retained the dance setup and wheel spline. Plain city behind a sparse trestle, foreground machine and sign. Chapter 5 batch submitted.
+- isF2 — Put the middle impact at (1030,771), cap raft travel at x620 and start the launch at x1540. Keep the second volley on the same targets.
+- isF2 — Round 2. Preserve registry timing, use shot-local staging and locked direct renders.
+isF1 — Round 2 started. Preserve timings and previous fixes. Use direct locked batches and native JPEG comparisons.
+isE2 — Complete. 70 shots, 4774 frames verified, 280 visual pairs. Final motion QA clean with no added waivers. All six batches logged, including all six c6final rows. Evidence and commands in out/REPORT_isE2.md. No audio, assembly, packaging or cache-key edits.
+isE1 — DONE. All 25 findings addressed in c03–05. Final 3 replacements verified, 39 shots / 2502 fresh 1080p frames with original boundaries. 156 before-after comparisons. Zero hits or errors on stride 1, no new waivers. See out/REPORT_isE1.md and out/isE1/verified.txt. No audio or assembly.
+isE2 — c78.log finished 53 shots. Home comparison exposed edge crops on smile and crooked. Reframed them, passed homeqa at stride 1 and queued homefinal. c6final writer continued logging after the terminal reported 143, verify its six completion rows and frames.
+isE2 — Beach QA clean 336 samples. Widened Again to include Omar and placed Tank’s bubble on the right. Matched zip riders to the moving deck. landingqa clean at stride 1. c78.log through c07, then locked c6final, beachfinal and zipfinal batches.
+isE2 — mq6.txt and mq78.txt clean across 70 shots, 2402 samples. Native pixel review showed a bubble tail hit an extra and a child intersected the crate on the right. Restaged shore kids and raft and anchored the launch deck. Nine c07 shots pending beachqa and rerender.
+isE1 — Updated code passed stride-1 QA for all 2502 frames, 39 shots (out/isE1/verified.txt). isE1/ids3 final 3 shots queued behind c78. Last steps after /tmp/isE1/r3 completes are proof.py and native.py for ids3, verify.py, report.py, final visual checks.
+isE1 — IMPORTANT isE2: beach_surf(k) updated at 06:35 local. Native crop 9409 showed plate line begins behind the palm. Now fades beyond rocks and before right palm. Please rerender c06_n1_01/02/03 using current helper. Lead please include those if E2 already done. isE1 redoing c05_n10_03 + dance rows (separate matching extras).
+isE2 — Chapters 7 and 8 motion QA clean, 53 shots and 1819 samples, no waivers. Rechecking chapter 6 after seat and tabletop correction. Draft report rows in out/isE2/findings.md subject to final-frame review.
+isE1 — c03/c04 17 shots rendered and checked. c05 started under lock. Four-sample comparisons in out/isE1, originals above revisions.
+isE2 — 17 c06 shots written. 68 before-after samples checked. Added a plank tabletop under crown, matched gait across the cut and lowered Ben another 6 px. c6final.log queued for n3 and n5. Chapter 7–8 recheck mq78.log running.
+isE2 — First motion pass mq.txt had 22 hits. Reframed step, short, too, steer, solve, ladder and stay. Delayed scale growth until the deck jump descends. Third rider lands between Kai and Mia. Checking retune.log before final QA. 70 shot IDs and 4774 frames. Original start, stop and action verified.
+isE1 — Stride-1 recheck out/isE1/recheck.txt clean on all 15 affected shots (950 frames), no waivers. First run clean on remaining 24 shots. Lead render at 743/1202, both writer jobs still queued.
+isE1 — First stride-1 QA flagged turned-view elbows and Tank near the edge. Restaged Ben and dancers facing forward, opened coaster framing, requested recheck. No waivers.
+isE2 — c06 and c78 render sessions queued separately with flock. See out/isE2/c06.log and c78.log for completed IDs. Draft 2 reviewed, corrected folding-shot dispatch, oar slope, map placement, sofa and chalk spacing. Motion QA initially out/isE2/mq, rerun after last changes.
+isE2 — Drafts saved in out/isE2. Same 16 + 16 callbacks for departure and rescue. Replaced duplicate bow with the folding hull and a hand-driven bamboo section. Adopted isE1 beach_surf. Original 4 samples per shot in out/isE2/before. Render queue c06.log waits on existing lock. Approval request to inspect lock owner via lslocks outside sandbox failed, so monitoring file timestamps.
+isE1 — Drafts exposed a foot on the fire pit and a hand near the tripod. Moved that dancer into the middle row. Added hub continuity through lift/announcement and matching cup in bike closeups. Both batches queued behind lead. QA must be refreshed after final edits.
+isE1 — Initial changes made for 1–25. Drafting and validating before signoff. Original JPEGs and explicit shot lists saved at /tmp/isE1 (ids1 c03–04, ids2 c05). Logs r1/r2 track completed batches. 31 dancers and 30 laughing classmates, reuse movie for all wide cinema beats.
+isE1 — fk --shots also picks up unrelated changed shots. Restrict to explicit IDs via filmkit.render.batch under flock with one worker and 1500000 limit. Preserve keys for lead. Draw coaster trestles in front, cap reservoir at crest + 9, recompose lower canopy locally.
+isE2 — fk render --shots also adds other changed shots (filmkit/render.py 148–169). Use locked single-worker Filmkit batch writer for explicit IDs to avoid rendering other helpers’ edits. Low seat and inset plate flags are opt-in.
+isE1 — Shared is_kit_c2.beach_surf(k) ready for c06_n1, replaces clipped waves. Uses K1.shore.
+
+## Build progress — isE1
+- [x] Code drafted for MUST 1–7
+- [x] Code drafted for SHOULD 8–17
+- [x] Code drafted for MINOR 18–25
+- [x] c03 and c04 render and comparisons
+- [x] c05 render and comparisons
+- [x] Final motionqa and report
+
+isE2 — Preserve cue boundaries. Reuse crew callbacks for both chapters and inspect original JPEGs before rendering.
+- isD: Desktop copy rejected by automatic approval review. Keep verified local package and SHA256 manifest. No active renders.
+- isD: Master verified at -14.1 LUFS. Stage six files with a hard link to final.mp4, no Short, and request authorized Desktop copy.
+- isD: Clean 368-frame follow-up across 10 boat shots. Rechecked 640 px midpoint sheet and confirmed both hands on oar. Use 98 percent black pixel threshold and 0.4s freeze threshold at -60 dB on decoded master.
+- isD: Full fk qa 234 shots and 7842 samples clean before grip change. Proof frame 12769 shows both hands on shaft. Run incremental fk render, changed QA and serialized mix, assemble and full decode.
 - isD: Pin local CC0 low rumble, fireworks, sizzle and playground by ID. Stock thunder is a finger snap, use for crab claw only, then ring bell. Remove spurious effects from keyword matches and leave reaction holds quiet.
 - isD: c07 close-up shows Omar rear hand above oar. Align steering reach to blade slope in crew without editing approved rig. Recheck affected shots.
 - isD: Resumed 8 missing keys (506 frames), passed opening again at 640 px. Freesound escalation rejected again. Verified all 110 local island recording sidecars list CC0.
@@ -152,7 +206,29 @@ cropped (aerial top at marks props.aerial_top, just above the frame top edge).
 ## Build progress — D
 - [x] 640 px midpoint review of 234 shots and 0–30 s opening gate
 - [x] Opening and full render
-- [ ] Motion and visual review
-- [ ] Audio and assembly
-- [ ] Package and report
+- [x] Motion and visual review
+- [x] Audio and assembly
+- [x] Package and report in out/d/package and out/REPORT_D.md
+- [ ] Desktop copy (approval request failed)
 22:58 lead: OWNER ASKED TO STOP ALL (has a lesson). isC1+isC2 DONE (all 8 chapters built). isD (Codex final render/QA/audio/package, job_isD.txt incl. OPENING GATE) was killed during run 1 at its partial re-render — resume with: tools/cxrelay.sh research/job_isD.txt isD (relay adds continuation note). Then my own QA. Handover test + backlog waiters also stopped; restart research/handover_after.sh (needs .is_chain_done → touch it after isD) and tools/relay.sh research/job_backlog.txt backlog hesab2.
+
+## Build progress — isE2
+- [x] Originals and staging review
+- [x] MUST 1–10 staging implemented
+- [x] SHOULD 11–19 and MINOR 20–27 staging implemented
+- [x] Locked render, motion QA, visual checks and report
+
+## Build progress — isF1
+- [x] Inspect originals
+- [x] Cinema and coaster
+- [x] Garden, dam, weather, churn and details
+- [x] Render, motion and visual checks, report
+
+## Build progress — isF2
+- [x] Read handoff and inspect originals
+- [x] Rock safety and chapter 7 continuity
+- [x] Chapter 6 and 8 corrections
+- [x] Locked renders, frame checks, motion QA and report
+- 2026-12-22 08:15: v2 FINISHED (8:40, -14.1 LUFS), 2 fix rounds after visual QA; delivered to Desktop, awaiting owner review. Old faulty master = out/final_v1_faulty.mp4. Some Freesound effects are local substitutes.
+- 2026-12-22: owner APPROVED v2 ("video eladir").
+- 2026-12-22: scheduled on YouTube for 22:00 Baku, https://youtu.be/DBJVCp0Qr8M, A/B test of 3 thumbnails.

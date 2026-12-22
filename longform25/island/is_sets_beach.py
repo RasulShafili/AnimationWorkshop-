@@ -66,12 +66,12 @@ def wreck(c, x, y, w, tod="day"):
     """The ferry on the reef, far out: listing hull, cabin, broken funnel, white surf rocks (static)."""
     s = w / 10
     c.save(); c.translate(x, y); c.rotate(-.18)
-    poly(c, [(-5 * s, -1.6 * s), (5.2 * s, -1.9 * s), (4.4 * s, 0), (-4.6 * s, .2 * s)], "f2efe6", 2)
+    poly(c, [(-5 * s, -1.6 * s), (5.2 * s, -1.9 * s), (4.4 * s, 0), (-4.6 * s, .2 * s)], ("566580" if tod == "night" else "f2efe6"), 2)
     poly(c, [(-4.9 * s, -.5 * s), (5 * s, -.7 * s), (4.4 * s, 0), (-4.6 * s, .2 * s)], "2f6fa8", 2)
-    box(c, -3.5 * s, -3.2 * s, 4 * s, 1.6 * s, "f2efe6", 2, 2)
+    box(c, -3.5 * s, -3.2 * s, 4 * s, 1.6 * s, ("566580" if tod == "night" else "f2efe6"), 2, 2)
     for k in range(4):
         box(c, -3.2 * s + k * .9 * s, -2.8 * s, .55 * s, .45 * s, "6f8aa0", 2, 1.2)
-    box(c, 1.6 * s, -3.0 * s, 1.0 * s, 1.2 * s, "f2efe6", 2, 2)
+    box(c, 1.6 * s, -3.0 * s, 1.0 * s, 1.2 * s, ("566580" if tod == "night" else "f2efe6"), 2, 2)
     poly(c, [(1.7 * s, -3.0 * s), (2.5 * s, -3.0 * s), (2.3 * s, -3.5 * s), (1.9 * s, -3.3 * s)], "2f6fa8", 1.5)
     c.restore()
     for k in range(6):                                          # reef rocks around the hull

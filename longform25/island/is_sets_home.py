@@ -79,7 +79,13 @@ def _tv_studio(L, o):
     oval(c, 1450, 1110, 1000, 120, "8a98c8", 3)
     oval(c, 1450, 1100, 960, 100, "9aa8d4", 0, out=False)
     s = P(TS_SOFA[1])
+    if o.get("low"):
+        box(c, TS_SOFA[0]-1.15*s, TS_SOFA[1]-.82*s, 2.3*s, .65*s, "258d89", 14, 2.5)
+        for side in (-1, 0):
+            box(c, TS_SOFA[0]+side*1.08*s, TS_SOFA[1]-.78*s, 1.08*s, .59*s, "2fb3a8", 14, 2)
+        c.save(); c.translate(0, TS_SOFA[1] * .57); c.scale(1, .43)
     sofa_front(c, TS_SOFA[0], TS_SOFA[1], s, 2.4, "2fb3a8")
+    if o.get("low"): c.restore()
     # host armchair (side-on, facing the sofa)
     hs_ = P(TS_CHAIR[1])
     cx, cg = TS_CHAIR
@@ -190,7 +196,7 @@ def _school_hall(L, o):
     box(f, mx - mw / 2 - 12, my - 12, mw + 24, mh + 24, "f4efe2", 3, 2)
     island_map(f, mx - mw / 2, my, mw, mh)
     box(f, mx - 120, my + mh + 50, 240, 44, "c8a050", 6, 2)
-    label(f, "THE WAY HOME — MIA", mx, my + mh + 80, 22, "4a3420")
+    label(f, "THE WAY HOME — MIA", mx, my + mh + 80, 17 if o.get("inset") else 22, "4a3420")
     box(f, mx - 30, my - 120, 60, 26, "3a3a44", 6, 2)
     line(f, ((mx, my - 94), (mx, my - 70)), "3a3a44", 4)
     # doors (2 m) between the locker banks + a bulletin board, clock, fire extinguisher
@@ -269,7 +275,7 @@ def _roof_garden(L, o):
     sg = P(1100)
     N.plank(c, 300, 1100, 300, 1100 - 1.2 * sg, .07 * sg, "8a6040", 2)
     box(c, 300 - .5 * sg, 1100 - 1.35 * sg, 1.0 * sg, .45 * sg, "f6ecd2", 4, 2)
-    label(c, "KAI'S GARDEN", 300, 1100 - 1.08 * sg, .14 * sg, "4a7a3a")
+    label(c, "KAI'S GARDEN", 300, 1100 - 1.08 * sg, (.108 if o.get("inset") else .14) * sg, "4a7a3a")
 
 
 stage("roof_garden",

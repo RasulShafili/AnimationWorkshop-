@@ -1,0 +1,3469 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a29bc0-1895-7222-9cf7-3ea4f990d43c
+--------
+user
+Film: longform25/island (8:40, finished, but my visual QA found real errors). FIX JOB. Never ask questions; log decisions in island/NOTES.md "## Build log" with your prefix and keep a "## Build progress — <prefix>" checklist there (an interrupted run continues from it).
+READ FIRST: island/lines.py (comments describe every shot), island/shots.py, is_kit*.py, is_moves.py, is_fx.py, assets/CAST_REPORT.md, out/fx/FX_REPORT.md, the Motion QA section of .claude/skills/cartoon-longform/SKILL.md, and ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md.
+The owner sees every frame of this film, and automatic motion QA reported 0 hits while all the errors below were visible. So LOOK at real frames, at full size, before and after.
+
+TWO HELPERS work at the same time: isF1 owns shots_c03/c04/c05.py; isF2 owns shots_c06/c07/c08.py. Shared files (is_kit*.py, is_fx.py, is_moves.py, is_sets*.py, sets.py, film.toml): make only small, additive edits (new parameter with the old default, new function, new plate variant); re-read the file right before editing; never reformat, never revert the other helper's or the lead's edits. Baking a changed plate: bake only that plate. shots_c01/c02.py, lines.py and the voice stay untouched. The lead already fixed: Omar and Kai removed from climax_frame, the ERROR label, and the dolphin drawing (is_sets_sea.dolphin).
+Never edit loser, rankzero, lib_anime, pipeline. No git, no sync script, no uploads, no killing of processes you did not start.
+Keep shot ids, durations and the cue timing the same, because the audio is placed on them.
+
+ROUND 2: read out/REPORT_isE1.md and _isE2.md for what was already changed (keep all of it). Check every shot that shares the stage or layer you touch, so that a fix does not break its neighbours: that is how the new errors below appeared.
+
+RENDER: only your shots, one render at a time across both helpers, from the island folder:
+  flock out/.render.lock bash -c 'ulimit -v 1500000; ../pipeline/fk . render --workers 1 --shots <ids>'
+Prefix every other python run with `ulimit -v 1500000;`. For drafts draw single frames instead of whole shots.
+QA per fix: at least 4 frames through the shot at 1920x1080, compared with the finding. Then run motion QA for your shots (0 hits). Do NOT run audio, assemble or package: the lead does it.
+Finish with island/out/REPORT_<prefix>.md: a table finding -> fixed / not fixed + frame number that proves it. Say honestly what you could not fix. MUST items first, then SHOULD, then MINOR.
+
+Render note: `fk render --shots` also re-renders unrelated changed shots. Use the direct renderer the last round used (out/isE2/render.py with your ids, same lock, one process, ulimit).
+PREFIX isF1. FINDINGS (verified by eye at full size on the new frames):
+MUST
+1. c05_n5_01 f8093-8134, c05_n7_01 f8697-8735, c05_n7_02 f8760-8793 | the film projector stands exactly behind Omar's head: a dark box beside his glasses like a VR headset | leave the projector body out of these shots or move it 150+ px clear; keep the film on the screen.
+2. c05_n9_01/02, c05_n10_01/02 f9025-9376 | coaster poles are drawn in front of the BEN CITY sign (text behind bars); the track covers "IC" of ICE CREAM; the COASTER hut stands on the ice cream machine | sign and ice cream machine in front of the coaster, fewer/thinner poles, hut to a free spot; the car stays on its rail.
+SHOULD
+3. c04_n4_04 f6705-6754 | the garden is already dead at night, one cut after a green one; this spoils "In the morning, Kai's garden is dust" | keep the green night garden, only the river bed goes dry.
+4. c04_n3_03 f6540-6551 | log ends do not reach the stone banks, water stands in open gaps | extend the logs into the banks or fill with rock.
+5. c04_n1_03 f5795-5842 | the rain cloud sits at Kai's nose, one slanted dotted line looks like drool | a slightly bigger cloud in front of the beard, several vertical drops landing on the beard.
+6. c05_n7_03 f8815-8842 | the laughing crowd vanished, one kid still cheers arms-up | same laughing crowd as c05_n7_02 around the hurt Omar.
+7. c04_n4_01 f6571-6599, c03_n8_03 f4775-4820 | the stand under the cup hangs in the air | reach the sand, add a shadow.
+MINOR
+8. c05_o1_01, c05_o2_01, c05_n6_01, c05_n7_03 | cinema screen blank in the same scene where it plays | film picture in every c05 dusk city shot. 9. c05_o1_01 f8272, c05_o2_01 f8360 | bubble tail in empty air / on the glasses | aim at the cheek. 10. c04_n2b_03 f6165-6193 | Ben's formulas lie over Omar's face. 11. c05_n8_02 f8955-8990 | the timber's pointed end touches Omar's chin. 12. c04_n3_02 f6503 | last trickle is a ruler-straight white line. 13. c03_n12_02 f5583 | tiny black holes above the top rail (x 1340 y 575, x 200).
+codex
+I’ll use the cartoon-longform Motion QA guidance and the previous repair reports, then inspect the original frames before editing. I’ll keep the isF1 checklist and decisions in `island/NOTES.md`.
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; wc -l lines.py shots.py is_kit*py is_moves.py is_fx.py assets/CAST_REPORT.md out/{fx/FX_REPORT,isE*,REPORT_isE?}.md ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md; grep -n '"'^##'"' ../../.claude/skills/cartoon-longform/SKILL.md |grep -i motion; cat out/isE2/render.py; grep -n 'Build log' NOTES.md; ls out | head -25" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+   178 lines.py
+   105 shots.py
+   661 is_kit.py
+   342 is_kit_c1.py
+    61 is_kit_c2.py
+  1155 is_moves.py
+   758 is_fx.py
+    64 assets/CAST_REPORT.md
+    55 out/fx/FX_REPORT.md
+wc: 'out/isE*.md': No such file or directory
+    56 out/REPORT_isE1.md
+    71 out/REPORT_isE2.md
+    13 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-aura.md
+     9 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-copypower.md
+    23 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-discipline.md
+    12 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-invisible.md
+    15 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-nevermiss.md
+    21 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-ninjavalley.md
+    17 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-parentskid.md
+    20 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-reaction.md
+    25 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-youtuber.md
+  3661 total
+638:## Motion QA lessons (hidden v3, 2026-12-16)
+648:## Motion QA (auto)
+from filmkit import film,core,render
+import sys,json,time
+film.load('.')
+ids=sys.argv[1:]
+old={s['id']:s for s in json.load(open('out/d/shots.json'))}
+shots=[s for s in core.registry().shots if s.id in ids]
+assert len(shots)==len(ids)
+for s in shots:
+ assert (s.start,s.stop)==(old[s.id]['start'],old[s.id]['stop']) and s.id[:3] in ('c06','c07','c08')
+for s in shots:
+ t=time.time()
+ render.batch((s.id,s.start,s.stop))
+ print(s.id,s.start,s.stop,round(time.time()-t,2),flush=True)
+4:## Build log
+REPORT_D.md
+REPORT_isE1.md
+REPORT_isE2.md
+audio.wav
+audio_cues.json
+audio_loudnorm.log
+audio_premaster.wav
+c1
+c2_c05_announce.jpg
+c2_c05_answer.jpg
+c2_c05_away.jpg
+c2_c05_bad.jpg
+c2_c05_blink.jpg
+c2_c05_cheer.jpg
+c2_c05_coil.jpg
+c2_c05_dance.jpg
+c2_c05_deck.jpg
+c2_c05_deny.jpg
+c2_c05_dumb.jpg
+c2_c05_empty.jpg
+c2_c05_engine.jpg
+c2_c05_fast.jpg
+c2_c05_fun.jpg
+c2_c05_hurt.jpg
+c2_c05_idea.jpg
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -n '648,669p' ../../.claude/skills/cartoon-longform/SKILL.md; cat out/REPORT_isE1.md; head -12 out/REPORT_isE2.md; ls out/isE1|head; cat shots.py|tail -42; grep -nE 'project|cinema|coaster|city|screen|laugh|timber' shots_c05.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## Motion QA (auto)
+Numeric, cross-frame gate from rig data (`longform25/ifn/motionqa.py` + runner `motionqa_run.py`; checks defined in
+`research/error_audit.md` §2). Works on any film with the hdcore pattern (`registry()`, `render_frame(f, shot, qa_preview=True)`).
+It only monkey-patches at QA time (draw_char, _sleeve, bubble, camera.apply, jump, assetlib furniture `draw`/`draw_base`,
+listed prop functions); film code and rendered frames stay byte-identical. Hidden film: 176 shots, stride 2, ~40 s with 4 workers.
+```
+python3 longform25/ifn/motionqa_run.py longform25/<film>                       # whole film → out/motionqa.json + .txt
+python3 longform25/ifn/motionqa_run.py longform25/<film> --shots c03_n7 c05 --stride 1   # re-check changed shots
+```
+Output lines: `S<sev> shot f<from>-<to> CHECK who x<samples> numbers`, S1 first. Run it BEFORE strips/visual QA; visual QA then
+looks at the hits + realism. A crash in a frame is reported as RENDER ERRORS.
+Checks: WALK_IN_PLACE / FOOT_SLIDE (world root Δx vs `Hs·Δtravel` per 1-s gait window; ratio < .35 / outside .6–1.6),
+SLIDE_NO_STEPS, RUBBER_ARM (|hand−shoulder| > .58 Hs; rig max is .31, .45–.57 still reads fine), FACE_COVER (an arm segment
+crossing a face circle at < .6 R — a hand only touching the face is a gesture; or a registered prop box drawn over a face),
+PROP_DETACHED (prop near a lead's hand most of the shot, then > .05 Hs away; or `M.prop(..., held_by=)`), FLOATING (lowest foot
+> .045 Hs above the floor point, no jump/AIR_ACTIONS), SEAT_MISSING (`sit`/`seat_contact` rig whose hips are not on a seat line
+of a drawn assetlib asset; floor sitting/kneeling skipped), HANDS_LOW (autoqa rule), POP (track vanishes with its head well
+inside the frame; cross-fade double draws skipped), FROZEN (all visible leads ≥ 80 px move < 2 world px for 3 s), CUT_JUMP
+(same stage AND same line, zoom ratio < 1.3, world x jump > max(200, .4 Hs)), BUBBLE_FLIP (side change inside a shot or across
+cuts of the same speaker within 300 px), EDGE_CUT (lead with head in frame, 15–85 % of the body box width outside at shot end),
+LOOKALIKE (extra ≥ 80 px with a lead's hoodie ±40 RGB + same hair, or the hero's blue).
+Owner-registry checks (2026-12-17, ids in `research/owner_errors/REGISTRY.md`): ELBOW (autoqa elbow rule on every turned
+# Island visual corrections — isE1
+
+
+## MUST
+
+| Finding | Result | Evidence by shot and frame |
+|---|---|---|
+| 1. Beach surf | Fixed. Foam follows the plate’s sloping shoreline with a soft fade beyond the rocks. See frame 9409. | [c05_n10_03](isE1/c05_n10_03.jpg) 9390, 9416, 9444, 9471 |
+| 2. Coaster path | Fixed. Both wheel positions sample the foreground rail. The car pitches with the grade. | [c05_n9_01](isE1/c05_n9_01.jpg) 9007, 9031, 9059, 9084<br>[c05_n9_02](isE1/c05_n9_02.jpg) 9090, 9104, 9120, 9135<br>[c05_n10_01](isE1/c05_n10_01.jpg) 9261, 9277, 9296, 9313<br>[c05_n10_02](isE1/c05_n10_02.jpg) 9319, 9339, 9362, 9383 |
+| 3. Ship railing | Fixed. Disabled the wave move’s railing for Tank and Rosie. | [c05_n9_01](isE1/c05_n9_01.jpg) 9007, 9031, 9059, 9084<br>[c05_n9_02](isE1/c05_n9_02.jpg) 9090, 9104, 9120, 9135<br>[c05_n9_03](isE1/c05_n9_03.jpg) 9140, 9157, 9176, 9194<br>[c05_n10_01](isE1/c05_n10_01.jpg) 9261, 9277, 9296, 9313<br>[c05_n10_02](isE1/c05_n10_02.jpg) 9319, 9339, 9362, 9383 |
+| 4. Reservoir height | Fixed. The high-water line stays below the uppermost log. | [c04_n3_03](isE1/c04_n3_03.jpg) 6513, 6527, 6542, 6556 |
+| 5. Downstream flow | Fixed. The stream narrows at the dam and leaves a stony bed. | [c04_n3_02](isE1/c04_n3_02.jpg) 6465, 6479, 6494, 6508<br>[c04_n3_03](isE1/c04_n3_03.jpg) 6513, 6527, 6542, 6556 |
+| 6. Volcano lookout | Fixed. Redrew the deck and its diagonal braces at the rim with four kids, sea and smoke. | [c05_n9_04](isE1/c05_n9_04.jpg) 9199, 9217, 9237, 9256 |
+| 7. Boat building | Fixed. Omar and Kai alternate strikes on a supported timber. | [c05_n8_02](isE1/c05_n8_02.jpg) 8947, 8964, 8983, 9001 |
+
+## SHOULD
+
+| Finding | Result | Evidence by shot and frame |
+|---|---|---|
+| 8. Dance and projector | Fixed. 31 dancers in three rows with phased steps. The tripod has a clear aisle. | [c05_n3_02](isE1/c05_n3_02.jpg) 7751, 7765, 7781, 7795<br>[c05_n3_03](isE1/c05_n3_03.jpg) 7801, 7819, 7840, 7859 |
+| 9. Laughter | Fixed. 30 classmates face Omar, lean, point or hold their bellies. | [c05_n7_01](isE1/c05_n7_01.jpg) 8677, 8697, 8721, 8742<br>[c05_n7_02](isE1/c05_n7_02.jpg) 8748, 8764, 8782, 8799 |
+| 10. Storm season | Fixed. Storm clouds, rain, lightning and open water replace the ferry deck. | [c05_n2_02](isE1/c05_n2_02.jpg) 7547, 7565, 7585, 7603 |
+| 11. Night river | Fixed. Flow recedes over a dry, dark bed with stones. | [c04_n4_04](isE1/c04_n4_04.jpg) 6705, 6722, 6742, 6760 |
+| 12. Day count | Fixed. Lowered the count inside the frame. | [c04_n2b_03](isE1/c04_n2b_03.jpg) 6155, 6169, 6184, 6198 |
+| 13. Radio assembly | Fixed. Ben turns a mounted crank while handling copper wire. His reaction poses change after the answer. | [c05_n1_01](isE1/c05_n1_01.jpg) 7319, 7336, 7356, 7374<br>[c05_n1_02](isE1/c05_n1_02.jpg) 7379, 7394, 7411, 7427<br>[c05_n2_03](isE1/c05_n2_03.jpg) 7609, 7629, 7652, 7672<br>[c05_n3_01](isE1/c05_n3_01.jpg) 7679, 7700, 7724, 7745<br>[c05_n4_01](isE1/c05_n4_01.jpg) 7865, 7879, 7894, 7908<br>[c05_n4_02](isE1/c05_n4_02.jpg) 7914, 7939, 7968, 7994<br>[c05_b1_01](isE1/c05_b1_01.jpg) 8001, 8023, 8049, 8072 |
+| 14. Ice cream | Fixed. Cup under the nozzle and cones held by both children. | [c04_n4_01](isE1/c04_n4_01.jpg) 6561, 6575, 6590, 6604<br>[c04_n4_02](isE1/c04_n4_02.jpg) 6609, 6623, 6638, 6652 |
+| 15. Crown and Omar | Fixed. Ben arrives crowned. Omar stays beside him during the dialogue and tally. | [c04_n1_01](isE1/c04_n1_01.jpg) 5658, 5672, 5687, 5701<br>[c04_k1_01](isE1/c04_k1_01.jpg) 5859, 5892, 5930, 5964<br>[c04_n2b_03](isE1/c04_n2b_03.jpg) 6155, 6169, 6184, 6198 |
+| 16. Treehouse holes | Fixed. Rebuilt the lower canopy over a dark green backing and restored the rail. | [c03_n12_01](isE1/c03_n12_01.jpg) 5478, 5496, 5516, 5535<br>[c03_n12_02](isE1/c03_n12_02.jpg) 5540, 5555, 5572, 5588 |
+| 17. Beard weather | Fixed. Small cloud beside the beard with angled drizzle. | [c04_n1_03](isE1/c04_n1_03.jpg) 5779, 5801, 5827, 5850 |
+
+## MINOR
+
+| Finding | Result | Evidence by shot and frame |
+|---|---|---|
+| 18. Volcano smoke | Fixed. Anchored smoke at the rim and reframed above the river fragment. | [c04_n7_03](isE1/c04_n7_03.jpg) 7236, 7260, 7288, 7313 |
+| 19. Chair back | Fixed. Tally cuts on the chair post preserve the spindles. | [c04_n2b_01](isE1/c04_n2b_01.jpg) 6025, 6039, 6054, 6068 |
+| 20. Dam construction | Fixed. Only two log courses are in place during the carry. | [c04_n3_01](isE1/c04_n3_01.jpg) 6404, 6422, 6442, 6460 |
+| 21. Suitcase | Fixed. Repositioned the children onto sand. | [c03_n11_01](isE1/c03_n11_01.jpg) 5341, 5366, 5394, 5420 |
+| 22. Blank screen | Fixed. Reused the animated dolphin cinema. | [c05_n5_01](isE1/c05_n5_01.jpg) 8079, 8098, 8121, 8141<br>[c05_n7_01](isE1/c05_n7_01.jpg) 8677, 8697, 8721, 8742 |
+| 23. Speech tails | Fixed. Tail anchors clear the speakers’ eyes. | [c05_b1_01](isE1/c05_b1_01.jpg) 8001, 8023, 8049, 8072<br>[c05_o1_01](isE1/c05_o1_01.jpg) 8225, 8242, 8261, 8278 |
+| 24. Rosie’s arm | Fixed. Removed the foreground leaf layer for this shot. | [c05_n9_03](isE1/c05_n9_03.jpg) 9140, 9157, 9176, 9194 |
+| 25. Bicycle drive | Fixed. Turned Omar’s bike and linked its rear sprocket to the churn with a moving chain. | [c03_n8_03](isE1/c03_n8_03.jpg) 4759, 4781, 4807, 4830<br>[c03_n8_04](isE1/c03_n8_04.jpg) 4836, 4853, 4872, 4890 |
+
+## Checks
+
+[Verified motion QA](isE1/verified.txt) covered 39 shots at stride one. All 2,502 frames passed with zero hits and zero render errors. No new waivers. Verified the original shot IDs and frame ranges against out/d/shots.json and checked every output JPEG for freshness and 1920×1080 dimensions.
+
+Reviewed four samples per shot, 156 comparisons in total, against the owner findings and the visual checklist. [Selected native-resolution details](isE1/details/) show one original crop followed by four matching windows through each revised shot. The windows stay fixed while the camera moves. The [sample index](isE1/samples.json) lists the four revised frame numbers.
+
+The crowds reuse the island extra designs. The two cinema beats have 31 dancers and the two public laughter beats have 30 classmates. Close views show only the kids within the frame.
+
+The comparison sheets show the original above the revision. Frame numbers refer to the film’s zero-based 30 fps timeline. The sheets are scaled for navigation. The original and revised frames were decoded at 1920×1080.
+
+Chapter 6 belongs to isE2. The shared shoreline entry point is is_kit_c2.beach_surf(k).
+
+I used Filmkit’s render.batch under out/.render.lock with one worker and a 1500000 KiB virtual memory limit. The CLI’s --shots option also schedules unrelated changed shots. The explicit batches leave the shared shot-key cache and changed.txt alone. No audio, assembly or packaging.
+# Island · isE2 visual corrections
+
+All 27 findings addressed in chapters 6–8. The 70 shots cover 4,774 frames. Shot IDs, actions and frame boundaries match the original registry. No audio, assembly or packaging ran.
+
+Open the full-resolution comparisons for [chapter 6](isE2/c06compare.html), [chapter 7](isE2/c07compare.html) or [chapter 8](isE2/c08compare.html). Use the arrow keys to step through four samples per shot and Space to toggle the original. These viewers use the JPEGs in this workspace.
+
+## MUST
+
+| # | Finding | Result | Evidence frames |
+|---|---|---|---|
+| 1 | Omar and Kai on the beach | Fixed. Reused the lead’s revised crowd. No gap around Ben. | 11462, 11498, 11518 |
+| 2 | Empty zipline boat | Fixed. Omar steers and Kai stands amidships with his chair. | 13202, 13283, 13354 |
+c03_n11_01.jpg
+c03_n12_01.jpg
+c03_n12_02.jpg
+c03_n8_03.jpg
+c03_n8_04.jpg
+c04_k1_01.jpg
+c04_n1_01.jpg
+c04_n1_03.jpg
+c04_n2b_01.jpg
+c04_n2b_03.jpg
+    _LAST["stage"] = key
+    import gc
+    import filmkit.core as CORE
+    import is_sets as LS
+    for f in (CORE.background, KT.near_surface, KT.plate_surface, KT.layer_surface, LS._bake, LS._layers):
+        f.cache_clear()
+    gc.collect()
+
+
+def play(c, shot, u, t, rigs):
+    _free_caches((shot.stage, shot.id))
+    k = KT.Ctx(c, shot, u, t, rigs)
+    fn = ACT.get(shot.action)
+    if fn is None:
+        placeholder(k)
+        return
+    g = None if shot.action in INSERTS else KT.begin_grade(k)
+    if shot.action not in INSERTS:
+        KT.near(k)
+    fn(k)
+    KT.end_grade(k, g)
+    k.fg()
+    for f in k.post:
+        f()
+
+
+def overlay(c, shot, u, t, camera):
+    for m in MODS:
+        fn = getattr(m, "overlay", None)
+        if fn:
+            fn(c, shot, u, t, camera)
+    KT.fx_overlay(c, shot, u, camera)
+
+
+def move(cam, shot, u):
+    if shot.action in INSERTS:                       # full-frame inserts: cancel the core drift, slow push only
+        cam = dict(cam); cam["cx"] -= 60 * shot.drift * u / cam["z"]
+    for m in MODS:
+        f = getattr(m, "move", None)
+        if f:
+            cam = f(cam, shot, u)
+    return KT.fx_camera(cam, shot, u)
+6:import is_sets_city as City
+11:D='bencity:dusk'
+12:A='bencity+fun'
+25:('n7',D,[('public',1200,710,.96),('laugh',1700,840,1.65),('hurt',1240,835,2.4)],['thirty','omar']),
+76:        if n in ('public','laugh','cheer'):movie(k)
+77:        if n in ('public','laugh'):
+90:            person(k,'OMAR',1350,-1,'talk' if n in ('truth','mean') else 'think' if n=='idea' else 'idle','sad' if n in ('hurt','laugh','public','dumb') else 'focused')
+98:    rail=City.coaster(c,City.Pz(760,City.BC_HZ),None)
+199:def classmates(k,laugh):
+200:    # Stagger faces between the shoulders of the row ahead. Keep the projector aisle open.
+205:    if laugh:
+217:            pose.update(mouth=.55+.31*u,look=(d*.85,.07),motion_yaw=d*(.64 if laugh else .13))
+218:            if laugh:
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -n '14,32p;70,126p;175,232p' shots_c05.py; grep -nE 'dam|cloud|garden|cup|trickle|formula|rain|churn|canopy|rail' shots_c0[34].py; grep -nE 'def |coaster|project' is_sets_city.py; ls out/d|head; ls out/isE2/*py; head -6 NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+('n1',R,[('radio',1200,665,.86),('engine',1250,850,2),('coil',1650,855,4)],['radio','coconut']),
+('n2',R,[('answer',840,219,2.65),('storm',1200,680,.89,'ferry:storm'),('bad',1330,800,2.5)],['storm','no']),
+('n3',D,[('look',1170,840,2,R),('dance',1200,680,.89),('joy',1500,850,1.55)],['kids','they']),
+('n4',R,[('lie',1150,800,2.7),('lift',1250,830,1.6)],['into']),
+('b1',R,[('announce',1230,810,2)],[]),
+('n5',D,[('cheer',1210,745,1.1),('blink',1000,837,3.8)],["it's"]),
+('o1',D,[('truth',1240,830,2.25)],[]),
+('b2',D,[('deny',1040,820,2.65)],[]),
+('o2',D,[('mean',1240,820,2.3)],[]),
+('n6',D,[('idea',1330,870,2),('sand',1240,1120,2.65),('plan',1250,930,1.4)],['everyone','slow']),
+('b3',D,[('dumb',1020,825,2.3)],[]),
+('n7',D,[('public',1200,710,.96),('laugh',1700,840,1.65),('hurt',1240,835,2.4)],['thirty','omar']),
+('n8','jungle_path:night',[('away',1200,780,1.17),('tools',1170,890,1.4,'kai:night+dry')],['he']),
+('n9',A,[('fun',1200,670,.85),('ride',730,430,1.34),('shell',2040,925,2.05),('deck',1000,355,2.28,'volcano')],['bamboo','hot','viewing']),
+('n10',A,[('shout',1200,675,.84),('fast',665,475,1.42),('empty',1210,620,1.2,'beach:dusk')],['screaming','ten'])]
+AIR={'c05_'+n for n in ['ride','fun','shout','fast','shell']}
+def draw(k,n):
+    c,p,t=k.c,k.p,k.t
+    if n=='storm':
+        lookout(k)
+    elif k.shot.stage==A:
+        x,y=ride(k)
+        if n in ('fun','shout'):school(k)
+        else:K.speed(k,x,y,.35)
+    else:
+        if n in ('public','laugh','cheer'):movie(k)
+        if n in ('public','laugh'):
+            classmates(k,True)
+        elif n in ('cheer','hurt'):
+            K.crowd(k,[470,700,1640,1870,2100],1140,sc_at(D,1140),mood='cheer')
+        if n in ('sand','plan'):
+            r=person(k,'OMAR',1360,-1,'idle','focused',reach={'l':(-.23,-.36)})
+            path=[(1110,1190),(1280,1190),(1240,1240),(1120,1240),(1110,1190),(1170,1190),(1170,1115),(1240,1180),(1170,1180)]
+            path=[(x+62,y+14) for x,y in path]
+            q=7.99*p if n=='sand' else 7.99
+            i=int(q);tip=lerp(path[i],path[i+1],q-i)
+            line(c,path[:i+1]+[tip],'a35e34',8)
+            line(c,[r['hands']['l'],tip],'764028',10)
+        else:
+            person(k,'OMAR',1350,-1,'talk' if n in ('truth','mean') else 'think' if n=='idea' else 'idle','sad' if n in ('hurt','laugh','public','dumb') else 'focused')
+        person(k,'BEN',1030,1,'talk' if n in ('deny','dumb') else 'idle','smile' if n in ('blink','cheer') else 'focused',**({'blink':max(0,sin(14*k.u))**8} if n=='blink' else {}))
+        if n=='truth':speech_anchor(k,'OMAR')
+CUTS,ACT=register('c05',rows,draw)
+
+def ride(k):
+    # The foreground trestle and wheel contacts use the very same smoothed vertices.
+    c=k.c
+    rail=City.coaster(c,City.Pz(760,City.BC_HZ),None)
+    distances=[0.]
+    for (x,y),(xx,yy) in zip(rail,rail[1:]):
+        distances.append(distances[-1]+hypot(xx-x,yy-y))
+    def sample(s):
+        i=next(j for j,v in enumerate(distances) if v>s)
+        return lerp(rail[i-1],rail[i],(s-distances[i-1])/(distances[i]-distances[i-1]))
+    s=distances[10]+k.p*(distances[62]-distances[10])
+    a,b=sample(s-38),sample(s+38)
+    x,y=lerp(a,b,.5)
+    w=hypot(b[0]-a[0],b[1]-a[1])/2
+    c.save()
+    c.translate(x,y);c.rotate(atan2(b[1]-a[1],b[0]-a[0]));c.translate(-x,-y)
+    mv(k,'wave','TANK',x,y-22,1,.32,props=False,over={'emo':'happy'})
+    box(c,x-60,y-76,120,52,'db4133',12)
+    box(c,x-63,y-79,126,10,'ffbf51',4,2)
+    line(c,[(x-45,y-44),(x+45,y-44)],'ff9160',4)
+    for dx in (-w,w):
+        oval(c,x+dx,y-21,12,12,'41344b',2)
+        oval(c,x+dx,y-21,5,5,'d4deea',1)
+    c.restore()
+    return x,y
+
+def lookout(k):
+    c=k.c
+    N.asky(c,'day',340,111,sun=(796,195,45),clouds=[(610,260,380,92),(1330,200,340,90)])
+    N.sea(c,340,940,'day',seed=31,sun_x=796)
+    N.volcano(c,1250,900,1500,730,'day',6)
+    oval(c,1250,180,178,24,'68504a',2)
+    oval(c,1250,977,24,24,'374558',3)
+    angle=-1.22+.63*sin(5*t) if n in ('radio','engine') else -1.22
+    end=(1250+72*cos(angle),977+72*sin(angle))
+    line(c,[(1250,977),end],'75271b',18)
+    line(c,[(1250,977),end],'ef5734',12)
+    oval(c,1250,977,9,9,'c2cdd2',2)
+    line(c,[end,(end[0]+27,end[1])],'862b20',14)
+    if n in ('announce','lift'):return
+    if n in ('radio','engine'):
+        x=1395
+        h=K.hp('BEN',R,1150)
+        r=person(k,'BEN',x,-1,e='focused',motion_yaw=-.14,reach={'l':((end[0]+15-x)/h,(end[1]-1150)/h),
+                 'r':(.18+.04*cos(5*t),-.55+.045*sin(5*t))},look=(-.7,.7))
+        hx,hy=r['hands']['r']
+        line(c,[(1495,954),(1512,hy+33),(hx,hy),(1580,hy-18),(1620,837)],'6a3421',8)
+        line(c,[(1495,954),(1512,hy+33),(hx,hy),(1580,hy-18),(1620,837)],'f69c50',4)
+        rehand(k,'BEN',r)
+    elif n=='look':
+        person(k,'BEN',1140,-1,'idle','sad',look=(-.9,.65),lean=-.09)
+    elif n=='lie':
+        person(k,'BEN',1130,1,'think','sad',look=(.7,.26))
+    else:
+        person(k,'BEN',1140,1,'idle','sad',look=(.8,-.35),reach={'l':(-.13,-.35),'r':(.05,-.56)})
+
+def classmates(k,laugh):
+    # Stagger faces between the shoulders of the row ahead. Keep the projector aisle open.
+    rows=[
+        (904,[228,373,518,663,808,953,1098,1510,1655,1800,1945,2090,2235]),
+        (1058,[165,350,535,720,905,1090,1510,1690,1870,2050,2230]),
+        (1222,[220,456,690,1545,1781,2017,2253])]
+    if laugh:
+        rows=[(904,[175,310,445,580,715,850,1110,1510,1645,1780,1915,2050,2185]),
+              (1050,[236,412,588,764,1540,1716,1892,2068,2244]),
+              (1205,[115,325,535,745,1580,1810,2040,2270])]
+    j=0
+    for floor,xs in rows:
+        for x in xs:
+            d=1 if x<1350 else -1
+            a,b=M.lead(d)
+            phase=k.t*(9+j%3)+j*2.28
+            u,v=sin(phase),cos(phase)
+            pose=M.idle(k.t,d,'BEN','happy')
+            pose.update(mouth=.55+.31*u,look=(d*.85,.07),motion_yaw=d*(.64 if laugh else .13))
+            if laugh:
+                pose.update(lean=d*(.095+.055*v),shrug=.018*u,
+                    reach={a:(d*.29,-.58-.04*v) if j%3==0 else (d*.16,-.55+.04*v),
+                           b:(d*.065,-.47+.025*u) if j%3!=1 else (-d*.16,-.34)})
+            else:
+                pose.update(lean=.13*u,root_y=.025*(1+v),
+                    reach={a:(d*(.22+.06*v),-.68-.18*u),
+                           b:(-d*(.19+.07*u),-.56+.19*v)},
+                    ankles={'l':(-.11-.055*max(0,u),-.04-.065*max(0,u)),
+                            'r':(.11+.055*max(0,-u),-.04-.065*max(0,-u))})
+            K.extra(k,j+floor//40+(4 if floor==1222 else 0),x,floor,pose,sc_at(D,floor)*.88)
+            j+=1
+shots_c03.py:178:    K1.formula(k, "f = 4 cm", x - 260, y - 300, 38, t0=k.lu - k.u + .1)
+shots_c03.py:229:    K1.formula(k, "H₂O ↑  NaCl ↓", x, y - 170, 40, t0=k.lu - k.u + .3)
+shots_c03.py:241:    """macro: drops crawl down the sheet and fall into the coconut cup (plink)."""
+shots_c03.py:246:    """Rosie drinks from the coconut cup, both hands on it — first water."""
+shots_c03.py:252:    p["reach"] = {a: (.15, cy)}                             # one hand tips the cup to the mouth
+shots_c03.py:426:    # Face left to put the rear sprocket beside the churn.
+shots_c03.py:450:    """the ice cream machine: crank turning, a scoop dropping into a cup; Omar's pedals drive it."""
+shots_c03.py:451:    from shots_c04 import churn
+shots_c03.py:452:    churn(k)
+shots_c03.py:459:    from shots_c04 import churn
+shots_c03.py:460:    churn(k)
+shots_c03.py:557:    """night from the treehouse: you at the rail (back view), the island dark — a thin line of smoke far away."""
+shots_c03.py:558:    # Fill gaps underneath the lower canopy and repaint the bamboo balustrade.
+shots_c03.py:560:    J.N.canopy(k.c,-80,2480,1095,873,13,("0c1a28","112634","17303e"),palms=0,s=34)
+shots_c03.py:575:    K1.formula(k, "FIRE · 4.2 km", x, y - 110, 30, t0=cue(k, "somebody") + .2)
+shots_c04.py:2:'I built a chair'; 8,000 scratched days; 'Don't take more than it gives' / 'Rules are for slow people'; the dam
+shots_c04.py:17:KG, KA, KN, DM, BN, VO = "kai", "kai+dry", "kai:night+dry", "dam", "bencity:night", "volcano"
+shots_c04.py:38:    ("c04_n3", [B(DM, 1200, 760, 1.0, "c04_dam_carry", "wide"),
+shots_c04.py:39:                B(DM, 900, 760, 1.8, "c04_dam_invent", "full"),
+shots_c04.py:45:    ("c04_n5", [B(KA, 1300, 760, .95, "c04_garden_dust", "wide"),
+shots_c04.py:47:                B(KA, 1150, 1080, 2.6, "c04_wilt", "close")], [("garden", .25, -.1), ("twenty", .55, -.1)]),
+shots_c04.py:66:    "c04_dam_carry": dict(z=(1., 1.06), x=(-100, 100), curve="lin"),
+shots_c04.py:67:    "c04_dam_invent": dict(z=(1.12, 1.0), curve="whip"),
+shots_c04.py:71:    "c04_garden_dust": dict(z=(1.1, 1.0), curve="ease"),
+shots_c04.py:81:    "c04_dam_invent": [(-.6, .9, "spray")],
+shots_c04.py:156:    """close: his beard has its own weather — a tiny cloud drizzles over it, a butterfly lands."""
+shots_c04.py:210:    K1.formula(k, "8,030 DAYS", 900, 615, 64, t0=k.lu - k.u + max(0., KT.hit_u(k)))
+shots_c04.py:225:# ------------------------------------------------------------------ c04_n3 – n4 (dam)
+shots_c04.py:226:def dam_lake(k, level, flow, building=False):
+shots_c04.py:270:def c04_dam_carry(k):
+shots_c04.py:272:    dam_lake(k, .1, 1., True)
+shots_c04.py:280:def c04_dam_invent(k):
+shots_c04.py:282:    dam_lake(k, .25, 1-.974*ease(seg(k.p,.1,.66)))
+shots_c04.py:288:    K1.formula(k, "Q = 0", x + 250, fl - 260, 46, t0=k.lu - k.u + KT.hit_u(k))
+shots_c04.py:292:    """the lake climbs up the logs behind the dam."""
+shots_c04.py:293:    dam_lake(k, .25 + .75*ease(k.p), .026*(1-ease(seg(k.p,0,.18))))
+shots_c04.py:298:    churn(k)
+shots_c04.py:309:def churn(k):
+shots_c04.py:323:    """Kai's side, night: the river sinks into its bed, the last trickle stops."""
+shots_c04.py:328:def c04_garden_dust(k):
+shots_c04.py:329:    """morning: the river bed cracked and dry, the garden brown."""
+shots_c04.py:349:    """Kai stands in the dead garden. He doesn't shout."""
+shots_c04.py:375:    """you on the dry river bank looking at Kai's dead garden; the genius rings flicker and fade."""
+shots_c04.py:393:    churn(k)
+shots_c04.py:417:    """aerial, slow push: the dam, the dry valley — and the volcano breathing a dark wisp."""
+2:  bencity+camp (day 3) · bencity+village (day 12) · bencity (full, day 19+) · bencity+fun (coaster + giant-shell hot tub)
+4:Layers OFF (animated): bike (Omar pedals the ice cream machine), crown (steering wheel), cart (coaster car).
+32:def p(y):
+36:def bamboo_house(c, x, g, s, door=True, lit=False, L=None, seed=0):
+62:def cinema(c, x, g, s, lit=False, L=None):
+78:def shower(c, x, g, s):
+97:def ice_machine(c, x, g, s):
+124:def bike(c, x, g, s, d=-1):
+142:def crown(c, x, y, s):
+156:def coaster(c, s, L):
+157:    """Bamboo roller coaster at the back left: lift hill + dip + loop-less hump, X-braced bamboo trestles."""
+187:def giant_shell(c, x, g, s):
+209:def _bencity(L, o):
+217:    def far(c_, t_):
+242:        coaster(c, p(760), L)
+322:def _bc_marks():
+00030.jpg
+assemble.log
+audio.log
+boat.jpg
+boat.list
+boat.log
+boatqa.json
+boatqa.log
+boatqa.txt
+check.log
+out/isE2/check.py
+out/isE2/compare.py
+out/isE2/crops.py
+out/isE2/render.py
+out/isE2/review.py
+out/isE2/sheets.py
+out/isE2/verify.py
+# island — "What If You Had Infinite IQ on a Deserted Island?"
+Started 2026-12-21. Topic from the outlier scan (research/outliers_2026-12-21.txt): "Infinite IQ in X" cluster; the Deserted Island hit had 2.3M views = 55× its channel median. Owner picked it.
+Studio data 2026-12-21: hidden lost 70 % of viewers in the first 2 min → shipwreck by 1:10, island by 1:30, a new invention every 10–15 s in c03.
+## Build log
+isE2 — Complete. 70 shots, 4774 frames verified, 280 visual pairs. Final motion QA clean with no added waivers. All six batches logged, including all six c6final rows. Evidence and commands in out/REPORT_isE2.md. No audio, assembly, packaging or cache-key edits.
+isE1 — DONE. All 25 findings addressed in c03–05. Final 3 replacements verified, 39 shots / 2502 fresh 1080p frames with original boundaries. 156 before-after comparisons. Zero hits or errors on stride 1, no new waivers. See out/REPORT_isE1.md and out/isE1/verified.txt. No audio or assembly.
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; mkdir -p out/isF1; sed -i '4a isF1 — Round 2 started. Preserve timings and previous fixes. Use direct locked batches and native JPEG comparisons.' NOTES.md; printf '\\n## Build progress — isF1\\n- [ ] Inspect originals\\n- [ ] Cinema and coaster\\n- [ ] Garden, dam, weather, churn and details\\n- [ ] Render, motion and visual checks, report\\n' >> NOTES.md
+sed \"s/'c06','c07','c08'/'c03','c04','c05'/\" out/isE2/render.py >out/isF1/render.py
+head -20 out/isE2/compare.py; sed -n '62,77p;156,185p;238,285p' is_sets_city.py; sed -n '155,175p;202,213p;226,269p;309,327p' shots_c04.py; sed -n '556,568p' shots_c03.py; grep -nE 'movie|speech_anchor|tools' shots_c05.py; grep -n 'VISUAL' ../../research/owner_errors/REGISTRY.md; ls ../pipeline; head -1 ../pipeline/fk" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Generate a local full-resolution comparison viewer plus sampling manifest."""
+from pathlib import Path
+from PIL import Image, ImageChops
+import json,sys
+root=Path('out/isE2')
+old=json.loads(Path('out/d/shots.json').read_text())
+ids=(root/'ids').read_text().split()
+records=[]
+for s in old:
+ if s['id'] not in ids or not s['id'].startswith(tuple(sys.argv[1:])):continue
+ for q in (.05,.35,.62,.94):
+  f=int(s['start']+(s['stop']-s['start'])*q)
+  name='%05d.jpg'%f
+  a=root/'before'/name
+  b=Path('out/frames')/name
+  with Image.open(a) as im,Image.open(b) as img:
+   assert im.size==img.size==(1920,1080)
+   diff=ImageChops.difference(im,img)
+   box=diff.getbbox()
+   assert box,(s['id'],name)
+def cinema(c, x, g, s, lit=False, L=None):
+    """Sail screen 8 x 4.5 m between two bamboo masts; bottom edge 1.2 m up. Picture per-frame (props.screen)."""
+    for k in (-1, 1):
+        N.bamboo(c, x + k * 4.3 * s, g, x + k * 4.3 * s, g - 6.2 * s, .2 * s, "c9b070", 2.5)
+        line(c, ((x + k * 4.3 * s, g - 6.2 * s), (x + k * 5.6 * s, g)), "8a6a4a", 2)          # guy ropes
+    sx0, sx1, sy0, sy1 = x - 4 * s, x + 4 * s, g - 5.7 * s, g - 1.2 * s
+    poly(c, [(sx0, sy0), (sx1, sy0), (sx1 + 4, sy1), (sx0 - 4, sy1)], "fbf6e8" if not lit else "fff8e0", 2.5)
+    for k in range(3):                                          # sail seams + a patch
+        line(c, ((sx0 + (k + 1) * (sx1 - sx0) / 4, sy0), (sx0 + (k + 1) * (sx1 - sx0) / 4, sy1)), "e0d6c0", 1.5, .7)
+    for yy in (sy0, sy1):
+        N.bamboo(c, sx0 - .2 * s, yy, sx1 + .2 * s, yy, .1 * s, "c9b070", 2)
+    if lit and L is not None:
+        L.light("mid", x, (sy0 + sy1) / 2, 3.2 * s, "e8f0ff", .45)
+    return (sx0, sy0, sx1, sy1)
+
+
+def coaster(c, s, L):
+    """Bamboo roller coaster at the back left: lift hill + dip + loop-less hump, X-braced bamboo trestles."""
+    track = [(60, 740), (260, 330), (380, 290), (520, 420), (660, 600), (780, 640), (930, 420), (1050, 380), (1160, 520), (1240, 740)]
+    pts = []
+    for i in range(len(track) - 1):
+        (x0, y0), (x1, y1) = track[i], track[i + 1]
+        for k in range(8):
+            u = k / 8
+            pts.append((x0 + (x1 - x0) * u, y0 + (y1 - y0) * u))
+    pts.append(track[-1])
+    sm = [pts[0]] + [((pts[i - 1][0] + pts[i][0] + pts[i + 1][0]) / 3, (pts[i - 1][1] + pts[i][1] + pts[i + 1][1]) / 3)
+                     for i in range(1, len(pts) - 1)] + [pts[-1]]
+    for i in range(0, len(sm), 3):                              # trestles down to the sand
+        x, y = sm[i]
+        if y < 740:
+            N.bamboo(c, x, 760, x, y, 10, "b49a52", 1.5)
+    for i in range(0, len(sm) - 6, 6):
+        (x0, y0), (x1, y1) = sm[i], sm[i + 6]
+        if y0 < 740 and y1 < 740:
+            line(c, ((x0, 760), (x1, y1 + 10)), "c9b070", 3, .8)
+    line(c, sm, "8a6040", 14)
+    line(c, [(x, y - 7) for x, y in sm], "d4bd6e", 5)
+    for i in range(0, len(sm), 2):
+        x, y = sm[i]
+        line(c, ((x - 4, y - 9), (x + 4, y + 7)), "6a4a30", 3)
+    box(c, 1180, 700, 140, 60, "d4bd6e", 4, 2)                  # station
+    N.thatch(c, [(1160, 705), (1340, 705), (1250, 650)], "d8b36a", 9, 2)
+    label(c, "COASTER", 1250, 742, 20, "6a4a30")
+    return sm
+
+        coconuts(c, 1500, 960, p(960), 6, 3)
+        from is_sets_beach import solar_still
+        solar_still(c, 1750, 1150, p(1150))
+    if fun:
+        coaster(c, p(760), L)
+    if village or full:
+        for hx, hg, dr in (BC_HOUSES if full else BC_HOUSES[:2]):
+            bamboo_house(c, hx, hg, p(hg), door=bool(dr), lit=lit, L=L, seed=hx)
+        fire_pit(c, BC_FIRE[0], BC_FIRE[1], p(BC_FIRE[1]))
+    if village:
+        lean_to(c, 1000, 800, p(800), 6)
+        log_seat(c, 700, 1060, p(1060), 1.6)
+        coconuts(c, 1500, 960, p(960), 6, 3)
+        N.crate(c, 420, 1080, .75, .5, p(1080), txt="FERRY")
+    if village or full:                                         # bulb strings over the square
+        N.string_bulbs(c, 170, 790 - 3.5 * p(790), 950, 790 - 3.5 * p(790), 40, 9, lit, L=L if lit else None)
+    if full:
+        cx0 = BC_SCREEN
+        cinema(c, cx0[0], cx0[1], p(cx0[1]), lit=lit, L=L)
+        for bx, bg, bl in BC_BENCHES:
+            low = .52 if o.get("low") else 1.
+            log_seat(c, bx, bg, p(bg) * low, bl / low)
+        shower(c, BC_SHOWER[0], BC_SHOWER[1], p(BC_SHOWER[1]))
+        N.string_bulbs(c, 950, 790 - 3.5 * p(790), BC_SCREEN[0] - 4.3 * p(BC_SCREEN[1]), BC_SCREEN[1] - 5.8 * p(BC_SCREEN[1]),
+                       40, 8, lit, L=L if lit else None)
+        ice_machine(c, BC_ICE[0], BC_ICE[1], p(BC_ICE[1]))
+        # table (crown spot) with two stools
+        tx, tg = BC_TABLE
+        st = p(tg)
+        shadow(c, tx, tg, .9 * st, .25)
+        for k in (-1, 1):
+            N.bamboo(c, tx + k * .6 * st, tg, tx + k * .6 * st, tg - .75 * st, .07 * st, "c9b070", 2)
+        box(c, tx - .8 * st, tg - .8 * st, 1.6 * st, .1 * st, "b98a5a", 3, 2.5)
+        for k in range(6):
+            line(c, ((tx - .78 * st + k * .3 * st, tg - .79 * st), (tx - .78 * st + k * .3 * st, tg - .71 * st)), "8a6040", 1.2)
+        for k in (-1, 1):
+            sx = tx + k * 1.15 * st
+            shadow(c, sx, tg + .1 * st, .25 * st)
+            box(c, sx - .2 * st, tg + .1 * st - .45 * st, .4 * st, .45 * st, "9a7048", 6, 2)
+            oval(c, sx, tg + .1 * st - .45 * st, .2 * st, .06 * st, "d9b87a", 1.5)
+        # carved sign "BEN CITY"
+        sx, sg = BC_SIGN
+        if o.get("offset"): sx -= 172
+        ss = p(sg)
+        for k in (-1, 1):
+            N.plank(c, sx + k * .7 * ss, sg, sx + k * .7 * ss, sg - 1.7 * ss, .12 * ss, "8a6040", 2)
+        shadow(c, sx, sg, 1.0 * ss, .25)
+        poly(c, [(sx - 1.0 * ss, sg - 1.9 * ss), (sx + 1.0 * ss, sg - 1.95 * ss), (sx + .95 * ss, sg - 1.25 * ss), (sx - 1.0 * ss, sg - 1.2 * ss)],
+def c04_beard_weather(k):
+    """close: his beard has its own weather — a tiny cloud drizzles over it, a butterfly lands."""
+    river(k, 1., KG)
+    r = kai_sit(k, stage=KG, emo="smile")
+    hx, hy, R = r["head"]
+    cx, cy = hx + 1.25 * R, hy + .38 * R
+    R *= .58
+    for dx, dy, rr in ((0, 0, .45), (.4, .1, .32), (-.4, .12, .3)):
+        K1.oval(k.c, cx + dx * R, cy + dy * R, rr * R, rr * R * .7, "e9edf3", 1.5)
+    for j in range(8):
+        u = (k.t * 1.5 + j / 8) % 1
+        xx = cx - (.7 + .43*u) * R + (j * .13 % 1) * R
+        K1.line(k.c, [(xx, cy + .3 * R + u * 1.2 * R), (xx, cy + .4 * R + u * 1.2 * R)], "8fc8ff", 3, 1 - u)
+
+
+def c04_kai_talk(k):
+    """'A city in three weeks? I built a chair.' (dialogue) — you in your crown at the edge of frame."""
+    river(k, 1., KG)
+    kai_sit(k, emo="smile", talk=True, stage=KG)
+    mv(k, "idle", "OMAR", 1445, 1140, -1, sc_at(KG,1140), emo="smile")
+    ben_crown(k, 1250, 1150, -1, stage=KG)
+    """genius click: you count them in a blink — '8,030 DAYS' glows over the chair."""
+    river(k, 1., KG)
+    r = kai_sit(k, stage=KG, emo="neutral")
+    mv(k, "idle", "OMAR", 1445, 1140, -1, sc_at(KG,1140), emo="smile")
+    b = ben_crown(k, 1250, 1150, -1, "focused", g=1., stage=KG)
+    age = KT.hit_age(k)
+    hx, hy, R = b["head"]
+    KT.pulse(k, hx, hy, 3 * R, age)
+    K1.formula(k, "8,030 DAYS", 900, 615, 64, t0=k.lu - k.u + max(0., KT.hit_u(k)))
+
+
+def c04_kai_rule(k):
+def dam_lake(k, level, flow, building=False):
+    c = k.c
+    crest = KT.S.marks(DM)["tops"]["crest"][2]
+    KT.paint_layer(c, DM, "far")
+    # The far bank sits behind the barrier. Water shows around its shoulders.
+    top = crest + 9 + (1-level)*164
+    width = 392 + level*226
+    lip = [(1200+width*(i/40-1),top+2*math.sin(i*.72+k.t*3)) for i in range(81)]
+    KT.poly(c,lip+[(1820,840),(580,840)],"459fbf",1)
+    KT.line(c,lip,"c6faf5",3)
+    for i in range(26):
+        x = 1200 + (width-48)*math.cos(i*2.8) + 7*math.sin(i+k.t*3)
+        y = top+8+(i*27)%int(828-top)
+        KT.line(c,[(x-16,y),(x+16,y)],"b9efed",2)
+    c.save()
+    if building:
+        # Two bottom courses, open gap for the last stack.
+        c.rectangle(0,crest+144,2400,900)
+        c.clip()
+    KT.paint_layer(c,DM,"mid")
+    c.restore()
+    # Sloping banks frame the two visible ends of the impoundment.
+    for d in (-1,1):
+        KT.poly(c,[(1200+d*x,y) for x,y in [(650,551),(568,592),(536,646),(495,733),(530,839),(660,839)]],"559b42",0)
+        for i in range(4):
+            F.City.N.bush(c,1200+d*(683-i*9),648+i*68,2.1,78,i+17)
+        for i in range(6):
+            F.City.N.rock(c,1200+d*(565-6*i),665+i*37,110,53,"807868",i,1.5,moss=True)
+    # Cover the baked stream, keeping the rock apron over the source.
+    KT.poly(c,[(1172,878),(1257,878),(1312,1000),(1355,1370),
+               (1188,1370),(1158,1000)],"8a7a5a",0)
+    for j in range(22):
+        x,y = 1080+(j*113)%320,920+(j*71)%425
+        KT.oval(c,x,y,6+j%8,4+j%5,"736550" if j%2 else "a6967a",1)
+    if flow>.005:
+        rows=[]
+        for i in range(31):
+            u=i/30
+            mid=1210+61*u
+            w=(29+53*u)*flow
+            rows.append((878+485*u,mid-w,mid+w))
+        F._rush(c,k.t,rows,0)
+
+
+def churn(k):
+    c=k.c
+    s=F.P(985,F.City.BC_HZ)/150
+    x=1250+108*s
+    c.save();c.rectangle(940,450,600,535-124*s);c.clip()
+    F.ice(c,k.t,55)
+    c.restore()
+    y=985-124*s
+    KT.box(c,x-45,y+46,90,985-y-46,"8b552f",5)
+    KT.box(c,x-37,y,74,46,"e69c52",7)
+    KT.oval(c,x,y,38,10,"fff0c2",2)
+
+
+def c04_river_quiet(k):
+    """Kai's side, night: the river sinks into its bed, the last trickle stops."""
+    F.river(k.c, k.t, .7*(1-ease(seg(k.p,0,.48))))
+
+
+# ------------------------------------------------------------------ c04_n5 – n7
+def c03_night_view(k):
+    """night from the treehouse: you at the rail (back view), the island dark — a thin line of smoke far away."""
+    # Fill gaps underneath the lower canopy and repaint the bamboo balustrade.
+    KT.rect(k.c,-20,834,2440,255,"102b29")
+    J.N.canopy(k.c,-80,2480,1095,873,13,("0c1a28","112634","17303e"),palms=0,s=34)
+    KT.paint_layer(k.c, TV, "mid")
+    x, y = KT.S.marks(TV)["props"]["smoke"]
+    F.smoke(k.c, x, y, k.t, 10, 240, False)
+    KT.halo(k.c, x, y + 5, 30, 14, "ffa040", .8 + .2 * math.sin(k.t * 9))
+    fl = 1240
+    act(k, "BEN", 1200, fl, M.idle(k.t, 1, "BEN", "focused") | {"look": (.6, -.1)}, sc_at(TV, fl), view="back")
+
+
+5:from shots_c03 import movie
+26:('n8','jungle_path:night',[('away',1200,780,1.17),('tools',1170,890,1.4,'kai:night+dry')],['he']),
+47:            if n=='announce':speech_anchor(k,'BEN')
+53:        movie(k)
+59:    elif n=='tools':
+76:        if n in ('public','laugh','cheer'):movie(k)
+92:        if n=='truth':speech_anchor(k,'OMAR')
+164:def speech_anchor(k,who):
+11:"Motion QA (auto)"), **VISUAL** = needs eyes (see the checklist at the end), **SCRIPT** = story or picture-vs-line logic
+19:| OE-001 | 11-14 hearing/never-forget; 11-27 mafia; 12-11 youtuber (karts); 12-12 backpack (bus); 12-15 nevermiss | Vehicles look crude: blob body, wheels at the corners or over the body, ball headlights, unrealistic bus/karts | "maşınlar, polis maşını … çox pis görünür"; "bus not realistic" | 8 | VISUAL |
+20:| OE-002 | 11-14 | Liquid/coffee spill looks bad | "kofenin dağılması çox pis görünür" | 8 | VISUAL |
+23:| OE-005 | 11-17 ai-takeover | Rifle held like a stick / one hand / across the face | "the man holds the gun wrong" | 4 | VISUAL |
+24:| OE-006 | 11-17 ai-takeover | Projectile not aimed: robot throws the net to the side, shot doesn't start at the tip | "the robot throws the net to the side" | 7 | VISUAL |
+25:| OE-007 | 11-17 ai-takeover | Design instruction ignored (hostile robot = two red eyes) | "I said two red eyes" | 8 | VISUAL |
+27:| OE-009 | 11-24 gravity; 11-26 adults; 11-27 mafia | Bodies or cars pass through each other or through furniture (people through chairs/sofa, cars through cars) | "cars through cars, bodies through chairs/sofa" | 3 | VISUAL |
+29:| OE-011 | 11-24 gravity; 11-28 discipline | Class with their backs to the teacher/board | "class with backs to the teacher" | 7 | EYELINE (speaking beats) + VISUAL |
+30:| OE-012 | 11-24 gravity; 11-26 adults | Unreal big set pieces: planets, power plant | "unreal planets", "an unrealistic power plant" | 8 | VISUAL |
+31:| OE-013 | 11-26 adults; 11-27 mafia | Draw order: things on top that should be behind (car door over the body, chair over the desk, door over columns, alley behind the street) | "things on top that should be behind" | 3 | VISUAL |
+32:| OE-014 | 11-26 adults | Car door hanging in the air / never goes away, not on its hinge | "the car door never goes away" | 2 | VISUAL |
+34:| OE-016 | 11-26 adults | One object drawn as two (two blankets on one bed) | "two blankets on the bed" | 11 | VISUAL |
+37:| OE-019 | 11-26 adults; 12-10 invisible (dog tail); 12-06 shift | Animals don't read as the animal (deer, goats), tails detached/floating/through the body | "a deer that does not look like a deer"; tail "had problems" | 8 | VISUAL |
+38:| OE-020 | 11-26 adults | Babies look like balls held at the waist | "babies that look like balls" | 8 | VISUAL |
+39:| OE-021 | 11-26 adults; 11-27 mafia #2; 11-28 discipline; 12-04 parentskid; 12-11 youtuber; 12-12 backpack | Empty / low-detail backgrounds and big beats (grey/green walls, maze, water/dam/flood, city shots), foreground "like trash" | "many empty grey or green backgrounds"; "details extremely low"; "first 60 s flat/empty" | 8 | TODO:BG_EMPTY (Sobel mean < 3 on > 40 % of 80 px tiles of the stage plate) + VISUAL |
+40:| OE-022 | 11-26 adults | A person faces backwards for the job (bus driver) | "bus driver faced backwards" | 7 | VISUAL |
+45:| OE-027 | 11-27 mafia; 12-11 youtuber; 12-12 backpack | Sitting with the back to what they use (FBI agent to the desk, defendants to the judge, Sam to his monitors) | "back to the desk", "Sam backwards to monitors" | 7 | VISUAL |
+46:| OE-028 | 11-27 mafia | Baby stands where he should sit (playpen) | "Nico standing in the playpen" | 1 | VISUAL |
+48:| OE-030 | 11-27 mafia | Vehicle/action logic: pursuers U-turn into you, alley mouth jammed the wrong way, agents enter before the door opens, debris hangs in the air | "the same errors again" | S | VISUAL |
+49:| OE-031 | 11-27 mafia | Camera inside a head or a seat | "camera inside heads" | 12 | VISUAL |
+51:| OE-033 | 11-28 discipline | Table legs in the wrong place, furniture misplaced | "table legs in wrong places" | 3 | VISUAL |
+52:| OE-034 | 11-28 discipline | Run has no run cycle (no knee lift, arm pump, lean) | "the most visible, stupid error" | 6 | VISUAL |
+55:| OE-037 | 11-28 discipline | Exercises look fake (paralysed push-up, barbell thrown) | "the barbell looks thrown, not lifted" | 4 | VISUAL (+ PROP_DETACHED for the bar, cfg) |
+59:| OE-041 | 11-28 discipline | Door-closing look and phone slide animation look wrong | "door-closing look; phone slide" | 8 | VISUAL |
+61:| OE-043 | 11-29 aura | Everything blurred (only far walls may be) | "hər şey bulanıq idi" | 8 | VISUAL |
+62:| OE-044 | 11-29 aura; 11-28 discipline; 12-05 reaction; 12-11 youtuber | Lying in bed wrong: quilt not over the body, head looks at the feet, floating over the bed | "yorğan üstündə deyildi"; "head at the feet" | 11 | VISUAL |
+63:| OE-045 | 12-03 iq_alien | Key object only in the blurred set reads as "nothing there" | "ship … reads as nothing" | 8 | VISUAL |
+65:| OE-047 | 12-03 iq_alien; 12-11 youtuber | "Holding X" without both hands on it (handlebar, vacuum, gun, mic, camera held illogically) | "Mia holds the camera illogically" | 4 | PROP_DETACHED (cfg `held_by`) + VISUAL |
+66:| OE-048 | 12-03 iq_alien | Flying birds without flapping wings slide like frozen | (iq_alien review) | 13 | VISUAL |
+68:| OE-050 | 12-03 iq_alien; 12-05 reaction (stroller); 12-04 parentskid | Props named in the narration are plain (microwave, bike, stroller, karaoke, beam gun) | "stroller not detailed" | 8 | VISUAL |
+69:| OE-051 | 12-03 iq_alien | Hat stays on after the helmet is pulled off (rig not swapped) | (iq_alien review) | 10 | VISUAL |
+72:| OE-054 | 12-05 reaction | Screen effect drawn past its screen (cracks outside the phone) | "cracks drawn past the phone body" | 3 | VISUAL |
+77:| OE-059 | 12-10 ifn demo | Brows not mirrored → irritated look | (ifn NOTES) | 8 | VISUAL |
+79:| OE-061 | 12-10 invisible; 12-11 youtuber | Face accessories off the face: glasses float/offset/cover the pupils, beard not on the face, headphones inside the eye | "beard not sitting on his face" | 2 | TODO:ATTACH_DRIFT (accessory anchor vs head centre at the same yaw, > .08 R) + VISUAL |
+80:| OE-062 | 12-11 youtuber | Hair reads as something else (braids look like horns) | "braids look like horns" | 8 | VISUAL |
+81:| OE-063 | 12-11 youtuber | Floating screen-space text in the world ("INCOMING Mom") | "floating INCOMING Mom text" | 12 | VISUAL |
+82:| OE-064 | 12-11 youtuber | Karts/vehicles overlap each other | "karts overlap" | 3 | VISUAL |
+83:| OE-065 | 12-11 youtuber; 12-16 hidden | Background never moves while the action travels (static race background, no pan) | "background static" | 13 | VISUAL |
+86:| OE-068 | 12-15 nevermiss | Hoop turned its back (pole between the players and the board) | "hoop turned its back" | 7 | VISUAL |
+87:| OE-069 | 12-15 nevermiss | Set props overlap (front door drawn through a window) | "door drawn through a window" | 3 | VISUAL |
+88:| OE-070 | 12-15 nevermiss | A person pasted outside the vehicle body (kid outside the bus window) | "kid glued outside bus" | 3 | VISUAL |
+90:| OE-072 | 12-16 hidden | Rope marks not on the rope line | (owner list #3) | 3 | VISUAL |
+91:| OE-073 | 12-07/12-10 (cast rule) | Cast all dark-skinned (owner wants a mixed cast) | "not everyone dark-skinned" | 8 | VISUAL |
+112:Part A: 73 rows. Automatic (a motionqa code is the CHECK, alone or with VISUAL/SCRIPT): 23 rows: WALK_IN_PLACE, FOOT_SLIDE,
+114:EYELINE ×2, DEPTH_SCALE, DOUBLE_DRAW, HEAD_DETACH, WORLD_LOCK; 6 of them need a cfg registration. VISUAL 38, SCRIPT 3,
+123:## VISUAL checklist (prompt for the QA subagent; motionqa must already be clean)
+filmkit
+fk
+newfilm.sh
+overview.py
+qa.py
+voices.py
+#!/bin/bash
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; for f in lines.py shots.py is_kit*py is_moves.py is_fx.py assets/CAST_REPORT.md out/fx/FX_REPORT.md out/REPORT_isE2.md ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md; do echo "$f"; grep -Ei '"'c0[345]_|genius|projector|coaster|ice cream|beard|river|bubble|"'^#'"' \""'$f"|cut -c1-65|head -10; done; sed -n '"'51,69p;164,171p' shots_c05.py; grep -A22 'def movie' shots_c03.py; grep -nE 'genius|river|def ice' is_fx.py is_kit.py; tail -14 ../../research/owner_errors/REGISTRY.md; head -10 ../pipeline/fk; ls out/frames/09025.jpg; grep -nE 'kai:night|bencity\\+fun' film.toml" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+lines.py
+ice cream machine) → radio → dam → volcano. Each a big new image.
+MS. PARK teacher (broken ankle, sits on a crate) · KAI old castaw
+# c01 COLD OPEN 0:00-0:30 — black smoke, red sky; volcano eruptin
+# + old Kai; ONE bamboo raft at the waterline; a carved countdown
+# CLOSE: your eyes; glowing blue arcs = every falling rock's path
+# whoosh rewind: the red sky turns blue; a white ferry on a calm 
+# c02 THE WRECK 0:30-1:35 — ferry deck, class trip banner; you re
+# OMAR at the rail, pointing, a bag of crisps
+# ROSIE sits down next to you, folds a paper boat from a page of 
+# BANG — black smoke from the left engine; the sky goes green-gre
+shots.py
+is_kit.py
+(+ genius mode); mv() = an is_moves move with blink/mouth; walker
+# ---------------------------------------------------------------
+def with_genius(c, rig_fn, t, g):
+    """draw a character between the back and front parts of Ben's
+    K.genius_mode(c, r["head"], t, g, layer="back")
+    K.genius_mode(c, r["head"], t, g, layer="front")
+def act(k, who, x, floor, pose, scale=1., key=None, genius=0., vi
+    """Draw `who` (is_cast) with blink + mouth; stores the rig un
+    if genius:
+        p["genius"] = genius
+is_kit_c1.py
+  one raft, the carved 90 board counting, every face turning to B
+# ---------------------------------------------------------------
+# ---------------------------------------------------------------
+# ---------------------------------------------------------------
+# ---------------------------------------------------------------
+# (who, x, floor) — 27 extras + Omar, Rosie, Tank, Mia = 31 kids;
+    g: Ben's genius-mode strength. count_t: seconds the 90 board 
+        r = act(k, "BEN", bx, CX_BEN[1], p, sc_at(CX, CX_BEN[1]),
+def place(k, who, name, x, fl, d, stage, emo=None, over=None, gen
+    return mv(k, name, who, x, fl, d, sc_at(stage, fl), over=over
+is_kit_c2.py
+is_moves.py
+# ---------------------------------------------------------------
+# ---------------------------------------------------------------
+# ---------------------------------------------------------------
+def think(t=0., d=1, who="BEN", emo="focused", genius=0.):
+    """genius pose: leading hand at the chin (beside the face, ne
+                 look=(.45 * d, -.55), face_roll=-d * .05, genius
+# ---------------------------------------------------------------
+# ---------------------------------------------------------------
+    "genius": Move(lambda t, d=1, who="BEN": think(t, d, who, "fo
+def draw(c, name, who, x, floor, t=0., d=1, scale=1., props=True,
+is_fx.py
+    pts=J.river_poly(.35 if flood else 0)
+def river(c,t,level=1,flood=False,front=1):
+        label(c,'GENIUS KID SAVES CLASS',0,43 if inset else 25,76
+assets/CAST_REPORT.md
+# island — CAST + ACTING report (isK, 2026-12-21)
+## What exists
+| `island/is_cast.py` | the 7 characters (anime layer on the lose
+MIA (purple, curly, sketchbook), TANK (red jersey "1", huge), KAI
+## API for the shot builders
+  · genius (Ben: think + genius_mode FX) · sad_sit (all, on a log
+- Genius FX: `M.draw(..., genius=k)` (k 0..1) draws `K.genius_mod
+## QA
+## Known limits
+out/fx/FX_REPORT.md
+# Island Part B · FX and props
+## Layers
+## Sea and weather
+## Camp and inventions
+- **zip.png** uses `trolley(u,t=0,speed=0)`. Returns grip x, grip
+- **movie.png** uses `cinema(t,source,screen=None)` with a projec
+## Dam and eruption
+- **valley.png**, **garden.png** use `river(t,level=1,flood=False
+- **flood.png** uses river on kai+flood with flood=True and incre
+## Vessels and paper
+out/REPORT_isE2.md
+# Island · isE2 visual corrections
+## MUST
+## SHOULD
+## MINOR
+| 20 | LIVE touches GENIUS | Fixed. More vertical space. | 14124,
+| 24 | Bubble tail over faces | Fixed. Reframed and moved the tai
+## Checks and limits
+- I compared four 1920×1080 JPEG pairs per shot at 5%, 35%, 62% a
+- Motion QA found 22 hits on the first draft. I changed the block
+## Files and commands
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-aura.md
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-copypower.md
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-discipline.md
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-invisible.md
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-nevermiss.md
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-ninjavalley.md
+description: Owner review of Dragon Warrior v1 (2026-12-18) — arm
+2 beard white but hair dark, hair half curly half straight — hair
+v2 review 2026-12-19 (owner): cake decorating looks like hitting 
+**How to apply:** check every contact (hands on car/gate/cake), e
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-parentskid.md
+3. **Not detailed enough:** water scenes (quarry, river, lake), t
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-reaction.md
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-youtuber.md
+description: "owner's harsh review of youtuber v1 (2026-12-11) — 
+- 0:16 Dad's beard not sitting on his face (offset/floating).
+            F.ripple(c,1653,820,t,87,-1.4)
+    elif n in ('dance','joy'):
+        movie(k)
+        classmates(k,False)
+    elif n=='away':
+        r=travel(k,'OMAR',790,1)
+        x,y=r['x']-.19*r['h'],1150-.61*r['h']
+        box(c,x-55,y,95,125,'864829',21);box(c,x-53,y+55,54,54,'d89848')
+    elif n=='tools':
+        boat_work(k)
+    elif n=='empty':beach_surf(k)
+    elif n=='shell':
+        mv(k,'wave','ROSIE',2120,1150,1,1.06,props=False,over={'emo':'happy'})
+        
+        oval(c,2120,1040,235,54,'80d7d5')
+        for i in range(13):oval(c,1930+i*30,1030+18*sin(t*4+i),12,9,'dafbfb',0)
+        poly(c,[(1885,1040),(2355,1040),(2270,1160),(1980,1160)],'f9b5a4')
+        for i in range(7):line(c,[(1900+i*73,1050),(2090+i*10,1150)],'d9797e',6)
+    elif n=='deck':
+def speech_anchor(k,who):
+    # Filmkit places the tail at .84 radii. Give it clearance outside the cheek.
+    r=k.rigs[who]
+    x,y,rad=r['head']
+    k.rigs[who]=dict(r,head=(x,y+.28*rad,1.46*rad))
+
+def engine(k,n):
+    c,t=k.c,k.t
+def movie(k):
+    """the sail cinema plays: sky + sea and a dolphin leaping across the screen (per frame), projector beam on top."""
+    c = k.c
+    l, a, r, b = KT.S.marks(BC)["screen_rect"]
+    w, h = r - l, b - a
+    c.save()
+    c.rectangle(l, a, w, h)
+    c.clip()
+    KT.gradient(c, l, a, w, h, "8fd3f4", "3a8fc8")
+    KT.rect(c, l, a + .62 * h, w, .38 * h, "2a6fa8")
+    ph = (k.t * .55) % 1.
+    dx, dy = l + w * (-.1 + 1.2 * ph), a + h * (.62 - .42 * math.sin(math.pi * ph))
+    ang = math.atan2(-.42 * math.pi * math.cos(math.pi * ph) * h, 1.2 * w)
+    F.Sea.dolphin(c, dx, dy, .24 * w, ang, 1, "4d6f8f")
+    c.restore()
+    F.cinema(c, k.t, (1330, 850))
+
+
+def c03_city_invent(k):
+    """BEN CITY — crash zoom out of a flash: bamboo houses, cinema, showers, ice cream; kids everywhere."""
+    age = KT.hit_age(k)
+    K1.flash(k, age + .03, .3)
+    movie(k)
+is_fx.py:311:def ice(c,t,rpm=55):
+is_fx.py:385:    pts=J.river_poly(.35 if flood else 0)
+is_fx.py:411:def river(c,t,level=1,flood=False,front=1):
+is_kit.py:5:(+ genius mode); mv() = an is_moves move with blink/mouth; walkers that travel (foot-locked, walk_to/walk_from);
+is_kit.py:137:def with_genius(c, rig_fn, t, g):
+is_kit.py:138:    """draw a character between the back and front parts of Ben's genius mode (g 0..1). rig_fn() draws + returns rig."""
+is_kit.py:144:    K.genius_mode(c, r["head"], t, g, layer="back")
+is_kit.py:146:    K.genius_mode(c, r["head"], t, g, layer="front")
+is_kit.py:150:def act(k, who, x, floor, pose, scale=1., key=None, genius=0., view="front", **kw):
+is_kit.py:153:    if genius:
+is_kit.py:154:        p["genius"] = genius
+is_kit.py:155:    r = with_genius(k.c, lambda: CA.draw(k.c, who, x, floor, p, k.t, scale, view, **kw), k.t, genius)
+is_kit.py:160:def mv(k, name, who, x, floor, d=1, scale=1., t=None, over=None, genius=None, travel=False, props=True, key=None,
+is_kit.py:162:    """is_moves move `name` (props, seats and genius FX included) with blink + mouth. travel=False by default: the
+is_kit.py:169:    r = M.draw(k.c, name, who, x, floor, tt, d, scale, props=props, p=p, travel=travel, genius=genius)
+is_kit.py:274:def sit_plate(k, who, stage, key, d=1, over=None, emo="neutral", hands="knees", scale=None, genius=0.):
+is_kit.py:289:    return act(k, who, x, floor, p, sc, genius=genius)
+is_kit.py:424:    """Ben's genius formulas as text floating in the world (cyan glow)."""
+is_kit.py:574:    """an expanding glow ring (genius 'click', thumps)."""
+   rope/lines drawn on their object (OE-009 13 33 54 64 69 70 72).
+4. Contact: car doors on hinges, handles on mugs, stands under things, table legs under the top, one quilt per bed,
+   glasses/beard/headphones on the face at eye level and moving with it, tails on the body (OE-014 15 16 42 61 19).
+5. Seats and beds: sitter's hips on a seat, behind the table (not on it), feet on the floor, facing what they use;
+   babies sit where they should; lying = head on the pillow, quilt from feet to neck (OE-025 27 28 44).
+6. Hands: a held thing is in both hands; rifles level at the shoulder or across the chest; a rescue/pull has
+   hands ON the other body; exercises physically right (OE-005 37 47 55).
+7. Facing and motion logic: hoops/desks/vehicles face the right way; projectiles start at the tip and go to the target;
+   wheels roll forward; runs have a real run cycle; birds flap; vehicles and crowds move like themselves; a removed
+   helmet takes the hat with it (OE-006 18 22 30 34 48 51 68).
+8. Scale: vehicles, wheels, buildings at real scale next to people (1 m = 240 px at s = 1) (OE-003).
+9. Text: only inside the world (bubbles, screens, paper, signs), never floating in screen space (OE-063).
+10. Camera: never inside a head or a solid (OE-031).
+11. Cast: mixed skin tones; the robot/creature matches the owner's design note (OE-007 73).
+#!/bin/bash
+# filmkit wrapper: longform25/pipeline/fk <film_dir> <command> [options]   (python3 -m filmkit with the right path)
+HERE="$(cd "$(dirname "$0")" && pwd)"
+PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m filmkit "$@"
+out/frames/09025.jpg
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; grep -A22 'def boat_work' shots_c05.py; sed -n '311,325p;411,430p' is_fx.py; grep -nE 'churn|KN|ice' shots_c04.py; grep -n 'BC_ICE\\|BC_SIGN' is_sets_city.py|head; grep -n 'garden\\|dry' is_sets_jungle.py|head; cat >out/isF1/pre.py <<'PY'
+import json,shutil
+from pathlib import Path
+from PIL import Image
+d=Path('out/isF1');(d/'before').mkdir(exist_ok=True)
+m={}
+for s in json.load(open('out/d/shots.json')):
+ i=s['id']
+ if i.startswith(('c03','c04','c05')) and (s['stage'] in ['bencity:dusk','bencity+fun','dam'] or i.startswith(('c03_n8','c03_n12','c04_n4','c04_n1_03','c04_n2b_03','c05_n8_02','c04_n7'))):
+  a,b=s['start'],s['stop']
+  print(i,s['action'],a,b)
+  m[i]=sorted(set([int(a+(b-a)*q) for q in (.05,.35,.62,.94)]+[f for f in [5583,6503,8272,8360,9025] if a<=f<b]))
+  for f in m[i]:
+   p=Path('out/frames/%05d.jpg'%f)
+   shutil.copy(p,d/'before')
+   im=Image.open(p);assert im.size==(1920,1080)
+   im.resize((384,216)).save(d/(str(f)+'.jpg'))
+(d/'samples.json').write_text(json.dumps(m))
+PY
+python3 out/isF1/pre.py; montage out/frames/0{4807,5583,5801,6184,6503,6542,6590,6742,8098,8272,8360,8819,8964,9025,9110}.jpg -tile 3x -geometry 440x248+1+1 /tmp/f1.jpg" in /home/rasul/Desktop/Animations
+ exited 127 in 2842ms:
+def boat_work(k):
+    c=k.c
+    for x in (1110,1250):
+        for d in (-1,1):
+            line(c,[(x,1044),(x+d*44,1210)],'8e512c',22)
+    poly(c,[(1025,1000),(1090,1029),(1280,1029),(1345,1000),(1310,1065),(1060,1065)],'cf8944')
+    line(c,[(1045,1020),(1090,1041),(1280,1041),(1325,1020)],'ffcc7a',5)
+    for w,x,d in [('OMAR',940,1),('KAI',1460,-1)]:
+        lift=(.5+.5*d*cos(2*pi*k.u*1.07))**1.6
+        arm,back=M.lead(d)
+        h=K.hp(w,k.shot.stage,1210)
+        r=person(k,w,x,d,'sad_sit','focused',1210,reach={arm:(d*124/h,(-164-16*lift)/h),back:(-d*.09,-.22)},look=(d*.62,.75))
+        hx,hy=r['hands'][arm]
+        tx,ty=1185-d*48,1004
+        angle=atan2(ty-hy,d*(tx-hx))-.59*lift
+        length=hypot(tx-hx,ty-hy)
+        c.save();c.translate(hx,hy);c.scale(d,1);c.rotate(angle)
+        line(c,[(-16,0),(length,0)],'d28a44',14)
+        box(c,length-14,-26,28,52,'95a1aa',5,2)
+        line(c,[(length-9,-18),(length-9,18)],'e2edf4',3)
+        c.restore()
+        rehand(k,w,r)
+
+def ice(c,t,rpm=55):
+    x,g=City.BC_ICE
+    s=P(g,City.BC_HZ)
+    with _at(c,x,g,s/150):
+        with _at(c,-112.5,-210,1,tau*t*rpm/60):
+            oval(c,0,0,35,35,'8a939c',2)
+            for i in range(6):
+                line(c,[(0,0),(34*cos(i*pi/3),34*sin(i*pi/3))],'505868',4)
+            _dot(c,0,0,6,'d4dada')
+            _dot(c,27,0,4,'ffa549')
+        box(c,98,-202,20,15,'999eaa',3,1.4)
+        u=t*1.35%1
+        _dot(c,108,-189+187*_u((u-.53)/.47)**2,5*_u(u*3),'fff1cc',1,1.65)
+        _dot(c,108,0,21+2*sin(u*tau),'ffedc7',1,.21)
+
+def river(c,t,level=1,flood=False,front=1):
+    """Use kai+dry for draining, kai+flood for the returning surge."""
+    if level<=0 or front<=0:return
+    rows=[]
+    for i in range(43):
+        y=700+670*_u(front)*i/42
+        a,b=_banks(y,flood)
+        w=(b-a)*.48*_u(level)
+        m=(a+b)/2
+        rows.append((y,m-w,m+w))
+    _rush(c,t,rows,int(flood))
+    if flood and front<1:
+        y,l,r=rows[-1]
+        water_wall(c,(l+r)/2,y,t,r-l,(r-l)*.42)
+
+
+def water_wall(c,x,y,t,w,h):
+    with _at(c,x,y):
+        edge=[(w*(i/44-.5),-h*(.4+.54*sin(pi*i/44)+.065*sin(i*2+t*9))) for i in range(45)]
+        with _at(c):
+3:(genius beat) and the rising lake; the ice cream machine runs all night while Kai's river goes quiet; morning: dust,
+17:KG, KA, KN, DM, BN, VO = "kai", "kai+dry", "kai:night+dry", "dam", "bencity:night", "volcano"
+41:    ("c04_n4", [B(BN, 1250, 800, 1.3, "c04_ice_night", "full"),
+42:                B(BN, 1300, 700, 2.6, "c04_ice_close", "close"),
+44:                B(KN, 1700, 900, 1.3, "c04_river_quiet", "full")], [("all", .2, -.1), ("on", .45, -.1), ("river", .72, -.1)]),
+69:    "c04_ice_night": dict(z=(1., 1.08), curve="lin"),
+296:def c04_ice_night(k):
+297:    """night: the ice cream machine still cranking, lights on, kids with cones."""
+298:    churn(k)
+309:def churn(k):
+314:    F.ice(c,k.t,55)
+391:def c04_ice_close(k):
+393:    churn(k)
+24:BC_ICE = (1250, 985)               # ice cream machine floor point
+26:BC_SIGN = (300, 1010)
+263:        ice_machine(c, BC_ICE[0], BC_ICE[1], p(BC_ICE[1]))
+279:        sx, sg = BC_SIGN
+307:            L.light("mid", BC_ICE[0], BC_ICE[1] - 1.9 * p(BC_ICE[1]), 140, "ffb0d0", .6)
+309:    bike(bk, BC_ICE[0] - 1.65 * p(BC_ICE[1]), BC_ICE[1], p(BC_ICE[1]), -1)
+310:    line(bk, ((BC_ICE[0] - 1.1 * p(BC_ICE[1]), BC_ICE[1] - .34 * p(BC_ICE[1])),
+311:              (BC_ICE[0] - .75 * p(BC_ICE[1]), BC_ICE[1] - 1.4 * p(BC_ICE[1]))), "3a3a44", 3)      # chain to the crank
+335:    return mkz(BC_HZ, dict(square=(1000, 1100), table_front=(BC_TABLE[0], 1250), ice_front=(BC_ICE[0] + 120, 1200),
+338:                           sign_side=(BC_SIGN[0] - 300, 1260), front=(1200, 1300)),
+3:kai (valley: day / :night / +dry / +flood; chair layer OFF), dam (day / :red+broken). Registered into is_sets.
+14:         "radio:dusk", "kai", "kai:night", "kai+dry", "kai+flood", "dam", "dam:red+broken", "treehouse+withcrab", "windmill:dusk+withblades+withparrot", "kai+withchair"]
+481:# ------------------------------------------------------------------ KAI'S VALLEY (day / night / +dry / +flood)
+525:    dry, flood = var in ("dry", "dryflood"), var in ("flood", "dryflood")
+526:    ground_t, ground_b = ("a8cf6a", "7fb455") if not dry else ("c8b07a", "a8905a")
+528:    N.grass_tufts(c, -40, W + 40, 720, H, 90, 63, "6aa84a" if not dry else "a8905a")
+537:        N.rock(c, x, y, (14 + 30 * u) * rng.uniform(.7, 1.2), (8 + 14 * u), "9a9590" if not dry else "b0a898", k, 1.2)
+538:    if not dry and not flood:
+547:    if dry:                                                     # cracked bed
+558:        N.fern(c, 1480 + u * 380 - 40, y, p(y) * .5, 70 + k, "4aa64a" if not dry else "9a8a50")
+c03_n8_01 c03_city_invent 4638 4708
+c03_n8_02 c03_cinema_shower 4708 4756
+c03_n8_03 c03_ice 4756 4834
+c03_n8_04 c03_omar_pedal 4834 4893
+c03_n12_01 c03_night_view 5476 5538
+c03_n12_02 c03_smoke_mid 5538 5591
+c03_n12_03 c03_smoke_zoom 5591 5656
+c04_n1_03 c04_beard_weather 5776 5854
+c04_n2b_03 c04_tally_genius 6153 6201
+c04_n3_01 c04_dam_carry 6402 6463
+c04_n3_02 c04_dam_invent 6463 6511
+c04_n3_03 c04_lake_rise 6511 6559
+c04_n4_01 c04_ice_night 6559 6607
+c04_n4_02 c04_ice_close 6607 6655
+c04_n4_03 c04_hut_night 6655 6703
+c04_n4_04 c04_river_quiet 6703 6763
+c04_n7_01 c04_ben_guilt 7117 7176
+c04_n7_02 c04_ben_guilt_close 7176 7233
+c04_n7_03 c04_worse 7233 7317
+c05_n3_02 c05_dance 7749 7798
+c05_n3_03 c05_joy 7798 7863
+c05_n5_01 c05_cheer 8076 8145
+c05_n5_02 c05_blink 8145 8223
+c05_o1_01 c05_truth 8223 8281
+c05_b2_01 c05_deny 8281 8338
+c05_o2_01 c05_mean 8338 8397
+c05_n6_01 c05_idea 8397 8451
+c05_n6_02 c05_sand 8451 8529
+c05_n6_03 c05_plan 8529 8616
+c05_b3_01 c05_dumb 8616 8674
+c05_n7_01 c05_public 8674 8746
+c05_n7_02 c05_laugh 8746 8802
+c05_n7_03 c05_hurt 8802 8850
+c05_n8_02 c05_tools 8945 9004
+c05_n9_01 c05_fun 9004 9088
+c05_n9_02 c05_ride 9088 9138
+c05_n9_03 c05_shell 9138 9197
+c05_n10_01 c05_shout 9259 9316
+c05_n10_02 c05_fast 9316 9387
+/bin/bash: line 20: montage: command not found
+
+2026-12-22T03:17:19.103023Z ERROR codex_core::tools::router: error=unable to locate image at `/tmp/f1.jpg`: No such file or directory (os error 2)
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+fs=[4807,5583,5801,6184,6503,6542,6590,6742,8098,8272,8360,8819,8964,9025,9110];w=420;h=w*9//16;n=3
+a=Image.new(\"RGB\",(w*n,h*((len(fs)+n-1)//n)))
+for i,f in enumerate(fs):a.paste(Image.open(\"out/frames/%05d.jpg\"%f).resize((w,h)),(i%n*w,i//n*h))
+a.save('/tmp/f1.jpg',quality=92)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 204ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -n '209,238p;284,306p' is_sets_city.py; sed -n '523,568p' is_sets_jungle.py; grep -A13 'def paint_layer' is_kit.py; sed -n '569,580p' shots_c03.py; grep -nE 'tail|\\.84 \\*' ../pipeline/filmkit/*.py|grep -E 'core|bubble'|head; grep -n 'def _rush' -A19 is_fx.py; cat out/isF1/samples.json|tail -c 620" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def _bencity(L, o):
+    sk, f, c, n = L.ctx["sky"], L.ctx["far"], L.ctx["mid"], L.ctx["near"]
+    tod, var = L.tod, o.get("variant") or "full"
+    hz = BC_HZ
+    lit = tod in ("night", "dusk")
+    camp, village = var == "camp", var == "village"
+    full = not camp and not village
+    empty, fun = var == "empty", var == "fun"
+    def far(c_, t_):
+        sun = (2050, 160, 55) if t_ == "day" else ((2150, hz - 40, 75) if t_ in ("dusk", "sunrise") else (2050, 170, 40))
+        N.asky(c_, t_, hz, 171, sun=sun, clouds=[(600, hz - 260, 760, 400), (1500, hz - 120, 700, 300), (2300, hz - 280, 500, 260)])
+        shore(c_, BC_SHORE, (1100, W + 60), t_, hz, seed=40, sun_x=None if t_ == "day" else sun[0])
+    far(sk, "day")
+    L.sky_fn = far
+    N.canopy(f, -60, 1180, 760, 480, 41, palms=4, s=p(700))
+    if village or full:                                         # the windmill on the hill, far left
+        N.bamboo(f, 160, 520, 175, 400, 6, "c9b070", 1.5)
+        for k in range(4):
+            a = .4 + k * math.pi / 2
+            line(f, ((175, 400), (175 + math.cos(a) * 40, 400 + math.sin(a) * 40)), "3f86c8", 6)
+    sand_below(c, [(-60, 760), (1150, 760)] + BC_SHORE, "day", seed=42)
+    # palms + hammocks
+    palms = [(1280, 765, 7, -.1), (2400, 860, 8, -.25), (60, 1300, 9, .25)]
+    tops = [N.palm(c, x_, g_, hm, p(g_), ln, 170 + i, lw=2.5) for i, (x_, g_, hm, ln) in enumerate(palms)]
+    if camp:
+        lean_to(c, 600, 820, p(820), 4)
+        fire_pit(c, BC_FIRE[0], BC_FIRE[1], p(BC_FIRE[1]))
+        log_seat(c, 700, 1060, p(1060), 1.6)
+        N.crate(c, 420, 1080, .75, .5, p(1080), txt="FERRY")
+        coconuts(c, 1500, 960, p(960), 6, 3)
+        shadow(c, sx, sg, 1.0 * ss, .25)
+        poly(c, [(sx - 1.0 * ss, sg - 1.9 * ss), (sx + 1.0 * ss, sg - 1.95 * ss), (sx + .95 * ss, sg - 1.25 * ss), (sx - 1.0 * ss, sg - 1.2 * ss)],
+             "c99a5e", 2.5)
+        label(c, "BEN CITY", sx + 2, sg - 1.48 * ss + 2, .34 * ss, "4a2a14")
+        label(c, "BEN CITY", sx, sg - 1.48 * ss, .34 * ss, "6a4224")
+        coconuts(c, 1850, 1080, p(1080), 5, 8)
+        if fun:
+            giant_shell(c, BC_TUB[0], BC_TUB[1], p(BC_TUB[1]))
+        else:
+            N.bush(c, BC_TUB[0] + 100, BC_TUB[1], 1.4, p(BC_TUB[1]), 177, flowers=("ef4a5a",))
+        (h0x, h0g), (h1x, h1g) = BC_HAMMOCK                     # hammock posts stay; the hammocks go in +empty
+        for hx_, hg_ in BC_HAMMOCK:
+            N.bamboo(c, hx_, hg_, hx_, hg_ - 1.7 * p(hg_), .1 * p(hg_), "a98a5a", 2)
+            shadow(c, hx_, hg_, .3 * p(hg_))
+        if not empty:
+            ya, yb = h0g - 1.5 * p(h0g), h1g - 1.5 * p(h1g)
+            c.move_to(h0x, ya)
+            c.curve_to(h0x + 90, ya + .8 * p(h0g), h1x - 90, yb + .8 * p(h1g), h1x, yb)
+            c.curve_to(h1x - 90, yb + .55 * p(h1g), h0x + 90, ya + .55 * p(h0g), h0x, ya)
+            S.fin(c, "ef8a6b", 2.5)
+            for k, col in enumerate(("35c6c9", "f4a3b4", "fff4dc")):
+                box(c, 1500 + k * 90, 1250, 70, 22, col, 6, 2)
+        if lit:
+    N.canopy(f, -60, 1200, 560, 360, 61, palms=3, s=24)
+    N.canopy(f, 1700, W + 60, 600, 360, 62, palms=3, s=24)
+    dry, flood = var in ("dry", "dryflood"), var in ("flood", "dryflood")
+    ground_t, ground_b = ("a8cf6a", "7fb455") if not dry else ("c8b07a", "a8905a")
+    grad(c, -50, 700, W + 100, H - 680, ground_t, ground_b)
+    N.grass_tufts(c, -40, W + 40, 720, H, 90, 63, "6aa84a" if not dry else "a8905a")
+    # the river (bed always; water baked only on the normal variant: calm, no waves)
+    rp = river_poly(.35 if flood else 0.)
+    poly(c, rp, "8a7a5a" if not flood else "6a5a44", 2.5)
+    rng = random.Random(64)
+    for k in range(40):
+        y = rng.uniform(720, 1340)
+        u = (y - 700) / 650
+        x = 1540 + u * 500 + rng.uniform(-40, 40) * (1 + u)
+        N.rock(c, x, y, (14 + 30 * u) * rng.uniform(.7, 1.2), (8 + 14 * u), "9a9590" if not dry else "b0a898", k, 1.2)
+    if not dry and not flood:
+        wt = [(x + 10, y) for x, y in KV_RIVER_L]
+        wb = [(x - 10, y) for x, y in KV_RIVER_R]
+        poly(c, wt + list(reversed(wb)), "5fc8e0", 0, .92, out=False)
+        for k in range(26):
+            y = 720 + k * 24
+            u = (y - 700) / 650
+            x = 1580 + u * 520 + rng.uniform(-30, 30)
+            line(c, ((x - 20 * (1 + u), y), (x + 20 * (1 + u), y)), "c8f0ff", 2 + 2 * u, .7)
+    if dry:                                                     # cracked bed
+        for k in range(30):
+            y = rng.uniform(740, 1330)
+            u = (y - 700) / 650
+            x = 1600 + u * 520 + rng.uniform(-60, 60) * (1 + u)
+            line(c, ((x, y), (x + rng.uniform(-30, 30), y + rng.uniform(5, 20)), (x + rng.uniform(-40, 40), y + 25)), "6a5a40", 1.5, .8)
+    if flood:                                                   # banks torn wet; flood water is per-frame
+        poly(c, rp, "5a4a3a", 0, .35, out=False)
+    for k in range(10):                                         # bank reeds / ferns
+        y = 760 + k * 60
+        u = (y - 700) / 650
+        N.fern(c, 1480 + u * 380 - 40, y, p(y) * .5, 70 + k, "4aa64a" if not dry else "9a8a50")
+    # the hut: bamboo walls, thatched roof, door opening 2 m, a bench, drying rack
+    hx, hg = KV_HUT
+    s = p(hg)
+    shadow(c, hx, hg, 2.6 * s, .3)
+    box(c, hx - 2.0 * s, hg - 2.3 * s, 4.0 * s, 2.3 * s, "d4bd6e", 2, 2.5)
+    for k in range(25):
+        x = hx - 2.0 * s + (k + .5) * 4.0 * s / 25
+        line(c, ((x, hg - 2.3 * s + 3), (x, hg - 3)), "b49a52", 1.5, .8)
+    box(c, hx - .2 * s, hg - 2.0 * s, .9 * s, 2.0 * s, "3a2a1e", 4, 2.5)
+    box(c, hx - 1.6 * s, hg - 1.7 * s, .9 * s, .7 * s, "3a2a1e", 4, 2)
+def paint_layer(c, stage, name, dx=0., dy=0., alpha=1.):
+    """a plate's movable/near/mid layer drawn at an offset (blades, boats, chair … that a shot moves)."""
+    sf = layer_surface(stage, name)
+    if sf is None:
+        return
+    c.set_source_surface(sf, dx, dy)
+    c.paint_with_alpha(alpha)
+
+
+def cover_with_set(c, stage, x0, y0, x1, y1, alpha=1.):
+    """Redraw part of the baked plate over the cast (a body behind a wall / rail / log)."""
+    c.save(); c.rectangle(x0, y0, x1 - x0, y1 - y0); c.clip()
+    c.set_source_surface(plate_surface(stage), 0, 0); c.paint_with_alpha(alpha)
+    c.restore()
+def c03_smoke_zoom(k):
+    """push on the smoke: genius readout 'FIRE — 4.2 km — SOMEBODY'."""
+    x, y = KT.S.marks(TV)["props"]["smoke"]
+    F.smoke(k.c, x, y, k.t, 10, 240, False)
+    KT.halo(k.c, x, y + 5, 30, 14, "ffa040", .8 + .2 * math.sin(k.t * 9))
+    K1.glow_arc(k.c, [(x - 60, y - 60), (x + 60, y - 60), (x + 60, y + 30), (x - 60, y + 30), (x - 60, y - 60)], a=.9, w=2)
+    K1.formula(k, "FIRE · 4.2 km", x, y - 110, 30, t0=cue(k, "somebody") + .2)
+
+
+ACT = {n: f for n, f in globals().items() if n.startswith("c03_") and callable(f)}
+../pipeline/filmkit/core.py:275:            tail = math.hypot(I.clamp(px, bx - bw / 2, bx + bw / 2) - px, I.clamp(py, by - bh / 2, by + bh / 2) - py)
+../pipeline/filmkit/core.py:277:                     + tail / 120 + 1.5 * (sd != side) + .5 * (push > 0))
+389:def _rush(c,t,rows,force):
+390-    path=[(l,y) for y,l,r in rows]+[(r,y) for y,l,r in reversed(rows)]
+391-    lo,hi=rows[0][0],rows[-1][0]
+392-    if hi-lo<1:return
+393-    with _at(c):
+394-        _clip(c,path)
+395-        S.grad(c,0,lo,2400,hi-lo,'226b91','44c8cf')
+396-        rng=Random(710)
+397-        for i in range(160):
+398-            v=rng.random()
+399-            u=(rng.random()+t*(.18+.57*force)*(.8+.36*rng.random()))%1
+400-            pts=[]
+401-            for j in range(5):
+402-                y=lo+(hi-lo)*(u+j*.015)
+403-                l,r=(_sample([(row[0],row[p]) for row in rows],y) for p in (1,2))
+404-                pts.append((l+(r-l)*v+4*sin(i+u*10+j),y))
+405-            line(c,pts,FOAM if i%3 else '155c83',1+u*6,.25+.36*force)
+406-            if i%3==0:_dot(c,*pts[0],3+u*7,WHITE,.65,.43)
+407-    for side in (path[:len(rows)],path[len(rows):]):
+408-        line(c,side,FOAM,3+4*force,.8)
+3, 8258, 8272, 8277], "c05_b2_01": [8283, 8300, 8316, 8334], "c05_o2_01": [8340, 8358, 8360, 8374, 8393], "c05_n6_01": [8399, 8415, 8430, 8447], "c05_n6_02": [8454, 8478, 8499, 8524], "c05_n6_03": [8533, 8559, 8582, 8610], "c05_b3_01": [8618, 8636, 8651, 8670], "c05_n7_01": [8677, 8699, 8718, 8741], "c05_n7_02": [8748, 8765, 8780, 8798], "c05_n7_03": [8804, 8818, 8831, 8847], "c05_n8_02": [8947, 8965, 8981, 9000], "c05_n9_01": [9008, 9025, 9033, 9056, 9082], "c05_n9_02": [9090, 9105, 9119, 9135], "c05_n9_03": [9140, 9158, 9174, 9193], "c05_n10_01": [9261, 9278, 9294, 9312], "c05_n10_02": [9319, 9340, 9360, 9382]}
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; head -13 shots_c05.py; sed -n '248,286p' ../pipeline/filmkit/core.py; grep -A20 'def ice_machine' is_sets_city.py; grep -n 'smoke_mid\\|night_view' shots_c03.py; grep -A12 'def plate_surface' is_kit.py; grep -n 'def render_frame' ../pipeline/filmkit/core.py; grep -n 'def .*\\|TV_' is_sets_jungle.py|grep -i 'view\\|tv_'; cat out/isF1/samples.json|head -c 620; ls out/isE1/*py" in /home/rasul/Desktop/Animations
+ exited 2 in 0ms:
+"""The lie and Omar's departure."""
+from is_kit_c2 import *
+from math import atan2,hypot
+import is_nature as N
+from shots_c03 import movie
+import is_sets_city as City
+
+NO_NEAR={'c05_shell','c05_deck','c05_storm'}
+
+R='radio:dusk+nocone'
+D='bencity:dusk'
+A='bencity+fun'
+rows=[
+        return sum(1 for hx, hy, r in heads
+                   if (I.clamp(hx, x0, x1) - hx) ** 2 + (I.clamp(hy, y0, y1) - hy) ** 2 < (r * M) ** 2)
+
+    def place(sd, push=0.):
+        if sd == 0:                                     # straight above the speaker's own head
+            bx = I.clamp(px, 310, W - 310)
+            by = I.clamp(py - prad * M - bh / 2 - pad, top_lim, H - 110)
+            return bx, by
+        bx = I.clamp(px + sd * (prad + 315 + push), 310, W - 310)
+        by = I.clamp(py - 200, top_lim, H - 110)
+        if over(bx, by, list(others) + me):
+            # lift above the covered heads (and the speaker's own head)
+            tops = [hy - r * M for hx, hy, r in list(others) + me
+                    if bx - bw / 2 - pad < hx + r * M and hx - r * M < bx + bw / 2 + pad]
+            if tops:
+                by = I.clamp(min(by, min(tops) - bh / 2 - pad), top_lim, H - 110)
+        return bx, by
+
+    def above_other(bx, by):                            # bubble sitting right above someone else's head
+        return sum(1 for hx, hy, r in others
+                   if abs(hx - bx) < bw / 2 + r * .6 and by < hy and hy - by < bh / 2 + 3.2 * r)
+
+    sides = [side] if pinned else [side, -side, 0]
+    best = None
+    for push in (0., 160., 320.):
+        for sd in sides:
+            bx, by = place(sd, push)
+            tail = math.hypot(I.clamp(px, bx - bw / 2, bx + bw / 2) - px, I.clamp(py, by - bh / 2, by + bh / 2) - py)
+            score = (100 * over(bx, by, others) + 30 * over(bx, by, me) + 8 * above_other(bx, by)
+                     + tail / 120 + 1.5 * (sd != side) + .5 * (push > 0))
+            if best is None or score < best[0]:
+                best = (score, bx, by, sd or side)
+    return best[1], best[2], best[3]
+
+
+_BUBBLE_REF = {}
+
+
+def _shot_camera(shot, frame):
+def ice_machine(c, x, g, s):
+    """Ice cream machine: wooden tub-churn on a bamboo frame, crank wheel on its left (the bike's chain drives it),
+    a coconut-milk funnel on top, a spout and a stack of coconut cups. The bike is a separate layer."""
+    shadow(c, x, g, 1.2 * s, .28)
+    for k in (-1, 1):
+        N.bamboo(c, x + k * .55 * s, g, x + k * .55 * s, g - 1.0 * s, .08 * s, "c9b070", 2)
+    box(c, x - .7 * s, g - 1.05 * s, 1.4 * s, .12 * s, "b98a5a", 3, 2)
+    box(c, x - .45 * s, g - 1.75 * s, .9 * s, .7 * s, "c99a5e", 12, 2.5)                     # churn tub
+    for v in (.2, .55):
+        line(c, ((x - .45 * s, g - 1.05 * s - v * .7 * s), (x + .45 * s, g - 1.05 * s - v * .7 * s)), "6a6a6a", 3)
+    poly(c, [(x - .3 * s, g - 2.35 * s), (x + .3 * s, g - 2.35 * s), (x + .08 * s, g - 1.8 * s), (x - .08 * s, g - 1.8 * s)],
+         "e8e0d0", 2)                                                                        # funnel
+    oval(c, x, g - 2.35 * s, .3 * s, .06 * s, "fffaf0", 1.5)
+    box(c, x + .45 * s, g - 1.35 * s, .3 * s, .1 * s, "8a8a96", 3, 1.5)                       # spout
+    for k in range(4):
+        oval(c, x + .95 * s, g - 1.07 * s - k * .09 * s, .12 * s, .05 * s, "7a5a3a", 1.2)     # coconut cups
+    cx_, cy_ = x - .75 * s, g - 1.4 * s                                                      # crank wheel
+    oval(c, cx_, cy_, .3 * s, .3 * s, "5a6268", 2.5)
+    oval(c, cx_, cy_, .22 * s, .22 * s, "8a8a96", 1.5)
+    for k in range(6):
+        a = k * math.pi / 3
+61:    ("c03_n12", [B(TV, 1300, 760, 1.0, "c03_night_view", "wide"),
+62:                 B(TV, 1500, 800, 1.6, "c03_smoke_mid", "full"),
+98:    "c03_night_view": dict(z=(1., 1.08), x=(-80, 120), curve="lin"),
+287:def c03_smoke_mid(k):
+289:    c03_night_view(k)
+556:def c03_night_view(k):
+def plate_surface(stage):
+    return _premul(S.bake(stage))
+
+
+@lru_cache(maxsize=4)
+def layer_surface(stage, name):
+    im = S.layers(stage).get(name)
+    if im is None or im.getbbox() is None:
+        return None
+    return _premul(im)
+
+
+NO_NEAR = set()          # actions that must not get the plate's near layer (inserts, close-ups)
+363:def render_frame(frame, shot=None, *, qa_preview=False):
+164:TV_RAIL = 1080
+167:def _treehouse_view(L, o):
+179:    grad(c, -50, TV_RAIL, W + 100, H - TV_RAIL + 20, "6a5a48", "4a3e32")
+181:        line(c, ((k * 150 - 50, TV_RAIL + 4), (k * 170 - 300, H)), "3a3028", 2, .7)
+184:        N.bamboo(c, x, TV_RAIL + 10, x, TV_RAIL - 250, 26, "8a7a5a", 2)
+185:    N.bamboo(c, -60, TV_RAIL - 240, W + 60, TV_RAIL - 240, 30, "9a8a62", 2)
+186:    N.bamboo(c, -60, TV_RAIL - 120, W + 60, TV_RAIL - 120, 22, "8a7a5a", 2)
+187:    L.light("mid", -150, TV_RAIL + 150, 700, "ffcf86", .25)     # glow of the hut lamp behind the camera
+195:                 tops=dict(rail=(-60, W + 60, TV_RAIL - 255)), rail_h_m=1.0, note="smoke line rises from props.smoke (per-frame)"),
+196:      walk=dict(floor=[rc(-50, 2450, TV_RAIL + 20, 1400)], block=[]))(_treehouse_view)
+{"c03_n8_01": [4641, 4662, 4681, 4703], "c03_n8_02": [4710, 4724, 4737, 4753], "c03_n8_03": [4759, 4783, 4804, 4829], "c03_n8_04": [4836, 4854, 4870, 4889], "c03_n12_01": [5479, 5497, 5514, 5534], "c03_n12_02": [5540, 5556, 5570, 5583, 5587], "c03_n12_03": [5594, 5613, 5631, 5652], "c04_n1_03": [5779, 5803, 5824, 5849], "c04_n2b_03": [6155, 6169, 6182, 6198], "c04_n3_01": [6405, 6423, 6439, 6459], "c04_n3_02": [6465, 6479, 6492, 6503, 6508], "c04_n3_03": [6513, 6527, 6540, 6556], "c04_n4_01": [6561, 6575, 6588, 6604], "c04_n4_02": [6609, 6623, 6636, 6652], "c04_n4_03": [6657, 6671, 6684, 6700], "c04_n4_04": [6706ls: cannot access 'out/isE1/*py': No such file or directory
+
+codex
+I found the coaster drawn twice, once in the city plate and again over the signs. I’ll keep the wheel path from round 1 and draw the foreground props over the ride. The cinema picture and projector can also be separated without changing the dance shots.
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+items=[[5583,1240,505,235,140],[5583,90,505,235,140],[8272,890,515,310,224],[8360,990,515,310,224],[5803,850,335,360,290],[6540,330,420,320,300],[8098,950,505,270,250],[8965,685,545,300,240],[4783,1300,660,245,290],[6182,1430,440,300,240]];n=3
+w=max(r[3] for r in items);h=max(r[4] for r in items)
+a=Image.new('RGB',(w*n,h*((len(items)+n-1)//n)))
+for i,(f,x,y,b,c) in enumerate(items):
+ im=Image.open('out/frames/%05d.jpg'%f);im.load();a.paste(im.crop((x,y,x+b,y+c)),(i%n*w,i//n*h))
+a.save('/tmp/f1.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 104ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; grep -nE '\\.84|bubble\\(' ../pipeline/filmkit/core.py; head -10 is_kit_c2.py; sed -n '167,180p' is_sets_jungle.py; sed -n '117,124p;156,158p;167,182p' is_sets_city.py; tail -20 ../pipeline/filmkit/core.py; grep -n 'def .*\\|return ' ../pipeline/filmkit/core.py|grep '"'^3'"'|tail -12" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+411:            I.bubble(c, line["text"], visible, bx, by,
+412:                     (px + side * abs(rx - px) * .84, py + 12),
+"""Shared staging helpers for the second half."""
+from math import sin,cos,pi
+import is_kit as K
+from is_kit import B,F,M,box,oval,line,poly,lerp,seg,ease,clamp,sc_at,mv,act,H,PPM
+
+def register(ch,rows,draw):
+    cuts=[]; actions={}
+    for lid,stage,views,words in rows:
+        beats=[]
+        for i,(name,x,y,z,*override) in enumerate(views):
+def _treehouse_view(L, o):
+    sk, f, c, n = L.ctx["sky"], L.ctx["far"], L.ctx["mid"], L.ctx["near"]
+    hz = 640
+    N.asky(sk, "night", hz, 111, sun=(1900, 200, 46), clouds=[(500, 420, 600, 200), (1500, 500, 500, 160)])
+    N.sea(f, hz, 760, "night", seed=31, sun_x=1900)
+    N.volcano(f, 700, 760, 1100, 380, "night", 9)
+    # moonlit jungle canopy rolling to the far side
+    N.canopy(f, -60, W + 60, 900, 640, 12, ("0f2030", "15303e", "1c3c4a"), palms=8, s=22)
+    N.canopy(f, -60, W + 60, 1100, 860, 13, ("0c1a28", "112634", "17303e"), palms=4, s=34)
+    halo(f, 1720, 760, 40, 20, "ffb060", .5)                    # a tiny warm dot = Kai's fire (smoke per-frame above it)
+    oval(f, 1720, 762, 5, 4, "ffcf86", 1, out=False)
+    # treehouse platform floor + bamboo rail (foreground)
+    grad(c, -50, TV_RAIL, W + 100, H - TV_RAIL + 20, "6a5a48", "4a3e32")
+    for k in range(18):
+        a = k * math.pi / 3
+        line(c, ((cx_, cy_), (cx_ + math.cos(a) * .22 * s, cy_ + math.sin(a) * .22 * s)), "5a6268", 2)
+    box(c, x - .5 * s, g - 2.0 * s, 1.0 * s, .2 * s, "f4a3b4", 6, 2)
+    label(c, "ICE CREAM", x, g - 1.86 * s, .13 * s, "ffffff")
+    return (cx_, cy_)
+
+
+def bike(c, x, g, s, d=-1):
+def coaster(c, s, L):
+    """Bamboo roller coaster at the back left: lift hill + dip + loop-less hump, X-braced bamboo trestles."""
+    track = [(60, 740), (260, 330), (380, 290), (520, 420), (660, 600), (780, 640), (930, 420), (1050, 380), (1160, 520), (1240, 740)]
+                     for i in range(1, len(pts) - 1)] + [pts[-1]]
+    for i in range(0, len(sm), 3):                              # trestles down to the sand
+        x, y = sm[i]
+        if y < 740:
+            N.bamboo(c, x, 760, x, y, 10, "b49a52", 1.5)
+    for i in range(0, len(sm) - 6, 6):
+        (x0, y0), (x1, y1) = sm[i], sm[i + 6]
+        if y0 < 740 and y1 < 740:
+            line(c, ((x0, 760), (x1, y1 + 10)), "c9b070", 3, .8)
+    line(c, sm, "8a6040", 14)
+    line(c, [(x, y - 7) for x, y in sm], "d4bd6e", 5)
+    for i in range(0, len(sm), 2):
+        x, y = sm[i]
+        line(c, ((x - 4, y - 9), (x + 4, y + 7)), "6a4a30", 3)
+    box(c, 1180, 700, 140, 60, "d4bd6e", 4, 2)                  # station
+    N.thatch(c, [(1160, 705), (1340, 705), (1250, 650)], "d8b36a", 9, 2)
+            px, py = CM.world_to_screen(camera, hx, hy)
+            rx, _ = CM.world_to_screen(camera, hx + radius, hy)
+            rcfg = _film.current().cfg["render"]
+            right, left = rcfg["bubble_right"], rcfg.get("bubble_left", [])
+            side = -1 if shot.id in left else 1 if shot.id in right or px <= W * .5 else -1
+            bx = I.clamp(px + side * (abs(rx - px) + 315), 310, W - 310)
+            by = I.clamp(py - 200, 100, H - 110)
+            if rcfg.get("bubble_avoid"):
+                ref = _bubble_ref(shot, c, side, shot.id in left or shot.id in right)
+                if ref is not None:                  # decided once per shot (no flips): offsets from the speaker's head
+                    side, dbx, dby = ref
+                    bx = I.clamp(px + dbx, 310, W - 310)
+                    by = I.clamp(py + dby, 100, H - 110)
+            I.bubble(c, line["text"], visible, bx, by,
+                     (px + side * abs(rx - px) * .84, py + 12),
+                     (t - max(line["t0"], shot.start / FPS)) * FPS, 40, 475)
+            tag = getattr(shots, "LANG", {}).get(line["id"])
+            if tag:
+                shots.lang_tag(c, tag, bx, by)
+    return I.to_pil(surface).convert("RGB")
+33:def _fps():
+34:    return _film.current().fps
+300:def _bubble_ref(shot, c, side, pinned):
+305:        return _BUBBLE_REF[key]
+325:    def _dc(*a, **kw):
+329:        return rig
+345:        return None
+360:    return _BUBBLE_REF[key]
+363:def render_frame(frame, shot=None, *, qa_preview=False):
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; cat >out/isF1/draft.py <<'PY'
+from filmkit import film,core
+import sys
+film.load('.')
+for f in map(int,sys.argv[1:]):
+ core.render_frame(f).save('out/isF1/%05d.jpg'%f,quality=96)
+PY
+sed -i 's/def coaster(c, s, L):/def coaster(c, s, L, sparse=False):/;s/len(sm), 3):/len(sm), 6 if sparse else 3):/;s/x, y, 10, \"b49a52\"/x, y, 6 if sparse else 10, \"b49a52\"/; /box(c, 1180, 700/i\\    c.save()\\n    if sparse: c.translate(-405, 0)
+ /label(c, \"COASTER\"/a\\    c.restore()
+' is_sets_city.py
+sed -i 's/def movie(k):/def movie(k, projector=True):/;s/"'^    F.cinema(c, k.t, (1330, 850))/    if projector: F.cinema(c, k.t, (1330, 850))/;s/-20,834,2440,255/-20,803,2440,286/'"' shots_c03.py
+python3 - <<'PY'
+p='shots_c05.py'
+s=open(p).read().replace(\"if n in ('public','laugh','cheer'):movie(k)\",\"movie(k,projector=False)\").replace(\"if n in ('public','laugh'):\",\"if n in ('public','laugh','hurt'):\").replace(\"elif n in ('cheer','hurt'):\",\"elif n=='cheer':\").replace(\"if n=='truth':speech_anchor\",\"if n in ('truth','mean'):speech_anchor\").replace(\"    k.rigs[who]=dict(r,head=(x,y+.28*rad,1.46*rad))\",\"    dy,size=(.43,1.18) if who=='OMAR' else (.28,1.46)\\n    k.rigs[who]=dict(r,head=(x,y+dy*rad,size*rad))\").replace('1025,1000','1060,1013').replace('1045,1020','1070,1029').replace('rail=City.coaster(c,City.Pz(760,City.BC_HZ),None)', '''# Start with the plain square so no second trestle shows through.
+    K.cover_with_set(c,'bencity',0,0,1440,1350)
+    rail=City.coaster(c,City.p(760),None,sparse=True)''').replace('    return x,y\\n','''    # Mask the track with the actual foreground objects.
+    sx,sg=City.BC_SIGN
+    ss=City.p(sg)
+    c.save()
+    c.move_to(sx-ss,sg-1.9*ss)
+    for dx,dy in [(1,-1.95),(.95,-1.25),(-1,-1.2)]:
+        c.line_to(sx+dx*ss,sg+dy*ss)
+    c.close_path()
+    c.clip()
+    K.paint_layer(c,'bencity','mid')
+    c.restore()
+    City.ice_machine(c,*City.BC_ICE,City.p(City.BC_ICE[1]))
+    return x,y
+''')
+open(p,'w').write(s)
+PY
+grep -n 'plain square\\|Mask the track\\|sparse' shots_c05.py is_sets_city.py
+PYTHONPATH=../pipeline python3 out/isF1/draft.py 9025 9110 8272 8360 8819 8964 5583 8098" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; ls out/isF1/0*; sed -n '36,46p' shots_c04.py; grep -n 'def .*grade\\|def near' is_kit.py; sed -n '483,491p' is_sets_jungle.py; grep -A6 'def .*rock' is_nature.py; grep 'def .*shadow' is_kit.py; grep -n 'output\\|workers\\|--out' ../ifn/motionqa_run.py|tail -10; ls -l out/.render.lock" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+out/isF1/08272.jpg
+out/isF1/09025.jpg
+out/isF1/09110.jpg
+    ("c04_k2", [B(KG, 920, 840, 2.0, "c04_kai_rule", "close", True)], None),
+    ("c04_b1", [B(KG, 1350, 800, 2.6, "c04_ben_rules", "close", True)], None),
+    ("c04_n3", [B(DM, 1200, 760, 1.0, "c04_dam_carry", "wide"),
+                B(DM, 900, 760, 1.8, "c04_dam_invent", "full"),
+                B(DM, 1200, 640, .95, "c04_lake_rise", "wide")], [("so", .4, -.1), ("across", .65, -.1)]),
+    ("c04_n4", [B(BN, 1250, 800, 1.3, "c04_ice_night", "full"),
+                B(BN, 1300, 700, 2.6, "c04_ice_close", "close"),
+                B("kai:night", 700, 760, 1.2, "c04_hut_night", "full"),
+                B(KN, 1700, 900, 1.3, "c04_river_quiet", "full")], [("all", .2, -.1), ("on", .45, -.1), ("river", .72, -.1)]),
+    ("c04_n5", [B(KA, 1300, 760, .95, "c04_garden_dust", "wide"),
+                B(KA, 1900, 1080, 2.4, "c04_fish", "close"),
+301:def begin_grade(k):
+308:def end_grade(k, g):
+336:def near_surface(stage):
+359:def near(k, stage=None):
+KV_HUT = (520, 930)
+KV_CHAIR = (900, 1090)
+KV_RIVER_L = [(1500, 700), (1560, 800), (1640, 920), (1760, 1060), (1900, 1200), (2050, H + 20)]
+KV_RIVER_R = [(1580, 700), (1680, 800), (1820, 920), (2000, 1060), (2200, 1200), (2400, H + 20)]
+
+
+def river_poly(widen=0.):
+    l = [(x - widen * (y - 700) * .3, y) for x, y in KV_RIVER_L]
+    r = [(x + widen * (y - 700) * .4, y) for x, y in KV_RIVER_R]
+def rock(c, x, g, w, h, col="9a9590", seed=0, lw=2.5, moss=False):
+    rng = random.Random(seed)
+    n = 9
+    pts = []
+    for i in range(n + 1):
+        a = math.pi + math.pi * i / n
+        rr = rng.uniform(.85, 1.08)
+63:    ap.add_argument("--workers", type=int, default=2)
+65:    ap.add_argument("--out", default=None, help="output stem (default <film>/out/motionqa)")
+88:        with get_context("fork").Pool(a.workers) as pool:
+-rw-rw-r-- 1 rasul rasul 0 Dec 22 05:41 out/.render.lock
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+fs=[9025,9110,8272,8360];w=580;h=w*9//16;n=2
+a=Image.new(\"RGB\",(w*n,h*((len(fs)+n-1)//n)))
+for i,f in enumerate(fs):a.paste(Image.open(\"out/isF1/%05d.jpg\"%f).resize((w,h)),(i%n*w,i//n*h))
+a.save('/tmp/f1.jpg',quality=92)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 96ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -n '301,323p' is_kit.py; grep -A11 'def rock' is_nature.py; ls out/isF1/0*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def begin_grade(k):
+    g = GRADE.get(tod(k.shot.stage))
+    if g:
+        k.c.push_group()
+    return g
+
+
+def end_grade(k, g):
+    if not g:
+        return
+    c = k.c
+    col, a = g
+    c.set_operator(cairo.OPERATOR_ATOP)
+    c.set_source_rgba(*I.C(col), a)
+    c.paint()
+    c.set_operator(cairo.OPERATOR_OVER)
+    c.pop_group_to_source()
+    c.paint()
+
+
+# ------------------------------------------------------------------ plate layers
+def _premul(im):
+    a = np.asarray(im.convert("RGBA")).astype(np.float32)
+def rock(c, x, g, w, h, col="9a9590", seed=0, lw=2.5, moss=False):
+    rng = random.Random(seed)
+    n = 9
+    pts = []
+    for i in range(n + 1):
+        a = math.pi + math.pi * i / n
+        rr = rng.uniform(.85, 1.08)
+        pts.append((x + math.cos(a) * w / 2 * rr, g + math.sin(a) * h * rr))
+    pts[0] = (x - w / 2, g)
+    pts[-1] = (x + w / 2, g)
+    shadow(c, x, g, w * .55, .2)
+    poly(c, pts, col, lw)
+out/isF1/08272.jpg
+out/isF1/08360.jpg
+out/isF1/08819.jpg
+out/isF1/09025.jpg
+out/isF1/09110.jpg
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; ls out/isF1/0*; head -25 ../pipeline/filmkit/render.py; grep -n 'def batch' -A22 ../pipeline/filmkit/render.py; cat /sys/fs/cgroup/cpu.max; grep -n 'def .*' shots_c04.py|head -13; sed -n '321,337p' is_kit.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+out/isF1/05583.jpg
+out/isF1/08272.jpg
+out/isF1/08360.jpg
+out/isF1/08819.jpg
+out/isF1/08964.jpg
+out/isF1/09025.jpg
+out/isF1/09110.jpg
+"""Incremental 1080p JPEG render: only shots whose key changed are drawn again.
+
+Per shot:  fields  = sha1(all Shot fields + its line timing/words + mouth envelope)
+           src     = sha1(every .py in the directories that hold the film's loaded modules + film.toml + filmkit)
+           key     = sha1(fields + raw pixels of `key_samples` qa_preview frames spread over the shot (first..last))
+Stored in out/shotkeys.json. Fast path: fields and src unchanged and every frame file present → skip without drawing.
+If src changed (any code edit, also shared ifnlib/assetlib), previews are drawn for every shot (cheap, ¼ size) and only
+shots whose preview pixels or fields changed are re-rendered. Changed shots are listed in out/changed.txt
+("<shot id> <first frame>-<last frame>"), the input for motionqa --shots and strip QA.
+Frames past the film end are deleted. --adopt (once, for a film rendered before filmkit): shots with no stored key
+and all frames on disk are trusted as current.
+ --force re-renders everything; --shots <prefix ...> forces those shots.
+"""
+import hashlib
+import json
+import os
+import sys
+import time
+from multiprocessing import get_context
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+from . import core
+from . import film as _film
+85:def batch(job):
+86-    sid, start, stop = job
+87-    frames = _film.current().frames
+88-    shot = next(s for s in core.registry().shots if s.id == sid)
+89-    for i in range(start, stop):
+90-        write_frame(i, frames / f"{i:05d}.jpg", shot)
+91-    return sid, stop - start
+92-
+93-
+94-def overview():
+95-    f = _film.current()
+96-    fps, width, height = f.fps, 640, 360
+97-    film = core.registry()
+98-    frames = list(range(0, film.shots[-1].stop, fps * 10))
+99-    sheet = Image.new("RGB", (4 * width, ((len(frames) + 3) // 4) * (height + 22)), "#212129")
+100-    labels = ImageDraw.Draw(sheet)
+101-    for index, frame in enumerate(frames):
+102-        x, y = index % 4 * width, index // 4 * (height + 22)
+103-        with Image.open(f.frames / f"{frame:05d}.jpg") as image:
+104-            sheet.paste(image.resize((width, height), Image.Resampling.LANCZOS), (x, y))
+105-        secs = frame // fps
+106-        labels.text((x + 4, y + height + 4), f"{secs // 60:02}:{secs % 60:02}  {film.at(frame).id}", fill="white")
+107-    sheet.save(f.out / "overview_real.jpg", quality=93)
+cat: /sys/fs/cgroup/cpu.max: No such file or directory
+87:def move(cam, shot, u):
+91:def overlay(c, shot, u, t, camera):
+96:def river(k, level=1., stage=KA):
+113:def kai_sit(k, emo="smile", talk=False, stage=KA):
+127:def ben_crown(k, x, fl, d=-1, emo="smile", talk=False, stage=KA, g=0.):
+137:def c04_valley_walk(k):
+149:def c04_kai_chair(k):
+155:def c04_beard_weather(k):
+170:def c04_kai_talk(k):
+178:def c04_chair_detail(k):
+188:def c04_scratches(k):
+201:def c04_tally_genius(k):
+213:def c04_kai_rule(k):
+# ------------------------------------------------------------------ plate layers
+def _premul(im):
+    a = np.asarray(im.convert("RGBA")).astype(np.float32)
+    al = a[:, :, 3:4] / 255.
+    rgb = a[:, :, :3] * al
+    out = np.concatenate([rgb[:, :, 2:3], rgb[:, :, 1:2], rgb[:, :, 0:1], a[:, :, 3:4]], axis=2).astype(np.uint8)
+    h, w = out.shape[:2]
+    sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+    buf = np.ndarray((h, sf.get_stride() // 4, 4), np.uint8, sf.get_data())
+    buf[:, :w] = out
+    sf.mark_dirty()
+    return sf
+
+
+@lru_cache(maxsize=2)
+def near_surface(stage):
+    im = S.layers(stage)["near"]
+
+ succeeded in 30146ms:
+shots_c05.py:98:    # Start with the plain square so no second trestle shows through.
+shots_c05.py:100:    rail=City.coaster(c,City.p(760),None,sparse=True)
+shots_c05.py:121:    # Mask the track with the actual foreground objects.
+is_sets_city.py:156:def coaster(c, s, L, sparse=False):
+is_sets_city.py:168:    for i in range(0, len(sm), 6 if sparse else 3):                              # trestles down to the sand
+is_sets_city.py:171:            N.bamboo(c, x, 760, x, y, 6 if sparse else 10, "b49a52", 1.5)
+is_sets_city.py:182:    if sparse: c.translate(-405, 0)
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+items=[[5583,1240,505,235,140],[5583,90,505,235,140],[8272,890,515,310,224],[8360,990,515,310,224],[8964,685,545,300,240],[8098,950,505,270,250]];n=3
+w=max(r[3] for r in items);h=max(r[4] for r in items)
+a=Image.new('RGB',(w*n,h*((len(items)+n-1)//n)))
+for i,(f,x,y,b,c) in enumerate(items):
+ im=Image.open('out/isF1/%05d.jpg'%f);im.load();a.paste(im.crop((x,y,x+b,y+c)),(i%n*w,i//n*h))
+a.save('/tmp/f1.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 52ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -n '96,112p' shots_c04.py; grep 'sparse' is_sets_city.py; ls out/isF1/08*; grep -n 'OPENBLAS' out/REPORT_isE2.md" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+def river(k, level=1., stage=KA):
+    """the river as per-frame FX: on the green plates the baked water is first covered by the dry bed of the same
+    view (clip to marks water.river), then F.river at `level`."""
+    if "+dry" not in stage:
+        dry = stage.replace("kai", "kai+dry", 1) if ":" not in stage else stage + "+dry"
+        c = k.c
+        c.save()
+        pts = KT.S.marks(KA)["water"]["river"]
+        c.move_to(*pts[0])
+        for p_ in pts[1:]:
+            c.line_to(*p_)
+        c.close_path(); c.clip()
+        KT.full_plate(k, dry)
+        c.restore()
+    F.river(k.c, k.t, level)
+
+
+def coaster(c, s, L, sparse=False):
+    for i in range(0, len(sm), 6 if sparse else 3):                              # trestles down to the sand
+            N.bamboo(c, x, 760, x, y, 6 if sparse else 10, "b49a52", 1.5)
+    if sparse: c.translate(-405, 0)
+out/isF1/08098.jpg
+out/isF1/08272.jpg
+out/isF1/08360.jpg
+out/isF1/08819.jpg
+out/isF1/08964.jpg
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -i 's/if sparse: c.translate(-405/if sparse: c.translate(-480/' is_sets_city.py
+sed -i 's/(.43,1.18)/(.40,1.23)/' shots_c05.py
+sed -i '/KT.rect(c, l, a + .62 \\* h/a\\    if not projector:\\n        for j in range(18):\\n            xx=l+w*((j*.382+.028*k.t)%1)\\n            yy=a+h*(.66+.061*(j%6))\\n            KT.line(c,[(xx-10,yy),(xx+12,yy)],\"8aceed\",2,.6)' shots_c03.py
+echo c05_n5_01 c05_n5_02 c05_o1_01 c05_b2_01 c05_o2_01 c05_n6_01 c05_n6_02 c05_n6_03 c05_b3_01 c05_n7_01 c05_n7_02 c05_n7_03 c05_n8_02 c05_n9_01 c05_n9_02 c05_n10_01 c05_n10_02 >out/isF1/c5
+cat >out/isF1/run <<'SH'
+flock out/.render.lock bash -c 'ulimit -v 1500000; PYTHONPATH=../pipeline python3 out/isF1/render.py \""'$@"'"' _ "'$(cat out/isF1/$1) >out/isF1/$1.log 2>&1
+SH
+bash out/isF1/run c5' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -n '125,138p' shots_c04.py; head -16 shots_c04.py; tail -3 out/isF1/c5.log; sed -n '570,605p' is_sets_jungle.py; grep -n 'def oval' is_kit.py; grep -n 'def full_plate' -A6 is_kit.py; grep -n 'KN' shots_c04.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+
+def ben_crown(k, x, fl, d=-1, emo="smile", talk=False, stage=KA, g=0.):
+    p = M.crown_pose(k.t, d, "BEN")
+    p["emo"] = emo
+    p["lean"] = p.get("lean", 0.) + .02 * math.sin(k.t * 1.7)          # weight shift, never frozen
+    if talk:
+        p.update({k_: v for k_, v in M.talk(k.t, d, "BEN", emo).items() if k_ in ("reach",)})
+    return mv(k, "crown", "BEN", x, fl, d, sc_at(stage, fl), over=p, genius=g)
+
+
+# ------------------------------------------------------------------ c04_n1 – n2b
+def c04_valley_walk(k):
+    """the green valley, river full and singing; you (crowned) and Omar walk in toward the hut."""
+"""c04 KAI + THE TURN (isC1 2026-12-21) — the green valley, Kai (22 years, white hair + beard) on his carved chair;
+'I built a chair'; 8,000 scratched days; 'Don't take more than it gives' / 'Rules are for slow people'; the dam
+(genius beat) and the rising lake; the ice cream machine runs all night while Kai's river goes quiet; morning: dust,
+flapping fish, wilted tomatoes; Kai pockets one dry tomato; your genius just hurt someone.
+The river is ALWAYS per-frame FX on kai+dry (F.river level 1 = full, 0 = dry)."""
+import math
+
+import is_kit as KT
+import is_kit_c1 as K1
+import is_fx as F
+import is_moves as M
+import is_action as AX
+import cast as CA
+from is_kit import B, act, mv, seg, lerp, eout, sc_at, cue
+from is_kit_c1 import ease, clamp, place
+
+             "d8b36a" if not dry else "c8a060", 7, 2.5)
+    for k in range(3):                                          # carved day-marks on the door post? -> lines on the wall
+        line(c, ((hx + .9 * s + k * 8, hg - 1.6 * s), (hx + .9 * s + k * 8, hg - 1.2 * s)), "6a4a30", 2)
+    N.plank(c, hx + 2.2 * s, hg, hx + 2.3 * s, hg - 1.6 * s, .08 * s, "8a6040", 2)            # drying rack
+    N.plank(c, hx + 3.6 * s, hg, hx + 3.5 * s, hg - 1.6 * s, .08 * s, "8a6040", 2)
+    N.bamboo(c, hx + 2.1 * s, hg - 1.5 * s, hx + 3.7 * s, hg - 1.5 * s, .06 * s, "c9b070", 1.5)
+    for k in range(4):
+        oval(c, hx + 2.4 * s + k * .35 * s, hg - 1.35 * s, .08 * s, .14 * s, "c8a050", 1.5)
+    # tomato garden: 3 rows of staked plants between the hut and the river
+    for r_, gy in enumerate((960, 1040, 1130)):
+        for k in range(6):
+            gx = 1000 + k * 95 + r_ * 25
+            tomato_plant(c, gx, gy, p(gy), dead=dry, seed=r_ * 10 + k)
+        poly(c, [(980 + r_ * 25, gy + 6), (1560 + r_ * 25, gy + 6), (1560 + r_ * 25, gy - 4), (980 + r_ * 25, gy - 4)],
+             "7a5a3a" if not dry else "a08860", 0, .6, out=False)
+    N.crate(c, 830, 960, .5, .35, p(960), "a98a5a")             # basket-crate of tomatoes
+    if not dry:
+        for k in range(5):
+            oval(c, 810 + k * 12, 960 - .36 * p(960), 7, 7, "e0402a", 1)
+    # stump (spare seat) + water pots
+    st = p(1180)
+    shadow(c, 420, 1180, .4 * st)
+    box(c, 420 - .3 * st, 1180 - .45 * st, .6 * st, .45 * st, "9a7048", 6, 2.5)
+    oval(c, 420, 1180 - .45 * st, .3 * st, .09 * st, "d9b87a", 2)
+    for k in range(2):
+        oval(c, 160 + k * 90, 1080, .2 * p(1080), .25 * p(1080), "c8714f", 2.5)
+    ch = L.layer("chair", off=True)                             # Kai's carved chair (moves in c07: he bails with it)
+    carved_chair(ch, KV_CHAIR[0], KV_CHAIR[1], p(KV_CHAIR[1]))
+    for k in range(4):
+        N.leaf(n, -60, 1350 - k * 90, 380 + k * 25, -math.pi * (.12 + k * .07), "3f9446" if not dry else "a8905a", 2.5)
+    if L.tod == "night":
+        L.light("mid", hx - 1.15 * s, hg - 1.35 * s, 140, "ffcf86", .8)
+
+
+def carved_chair(c, x, g, s, d=1, ticks=True):
+    """Kai's carved wooden chair, front-3/4 view; seat .45 m, back 1.1 m with tally scratches."""
+397:def full_plate(k, stage, alpha=1.):
+398-    """paint another plate over the whole world (cross-dissolves inside one shot)."""
+399-    k.c.set_source_surface(plate_surface(stage), 0, 0)
+400-    k.c.paint_with_alpha(alpha)
+401-
+402-
+403-class no_rec:
+17:KG, KA, KN, DM, BN, VO = "kai", "kai+dry", "kai:night+dry", "dam", "bencity:night", "volcano"
+44:                B(KN, 1700, 900, 1.3, "c04_river_quiet", "full")], [("all", .2, -.1), ("on", .45, -.1), ("river", .72, -.1)]),
+
+codex
+The cinema drafts show Omar’s glasses clear of the projector, and both signs are readable in the coaster wide shot and close-up. The chapter 5 batch is queued under the shared lock. I’ll now check the river, cup stand and other close-up fixes.
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+p='shots_c04.py'
+s=open(p).read().replace('\"kai:night+dry\", \"dam\"','\"kai:night\", \"dam\"').replace('F.river(k.c, k.t, .7*(1-ease(seg(k.p,0,.48))))','river(k, .7*(1-ease(seg(k.p,0,.48))), KN)')
+a=s.index('    cx, cy = hx + 1.25');b=s.index('\\n\\ndef c04_kai_talk',a)
+s=s[:a]+'''    cx, cy = hx + .60 * R, hy + .67 * R
+    for dx,dy,rr in ((0,0,.35),(.31,.06,.24),(-.32,.06,.25)):
+        K1.oval(k.c,cx+dx*R,cy+dy*R,rr*R,rr*R*.64,\"e9edf3\",1.3)
+    for j in range(5):
+        u=(k.t*1.9+j*.41)%1
+        xx=cx+(.136*j-.36)*R
+        yy=cy+(.24+.36*u)*R
+        K1.line(k.c,[(xx,yy),(xx,yy+.09*R)],\"348ed2\",3,.95)
+        K1.oval(k.c,xx,yy+.09*R,.033*R,.038*R,\"76d2ff\",.6)
+''' +s[b:]
+a=s.index('    mv(k, \"idle\", \"OMAR\"',s.index('def c04_tally_genius'));b=s.index('\\n',a)
+omar=s[a:b]
+s=s[:a]+s[b+1:]
+s=s.replace('    K1.formula(k, \"8,030 DAYS\"',omar+'\\n    K1.formula(k, \"8,030 DAYS\"')
+s=s.replace('    # Cover the baked stream','''        if not building:
+            # Masonry abutments lap both the log ends and the bank.
+            KT.poly(c,[(1200+d*x,y) for x,y in [(420,586),(530,570),(565,806),(411,806)]],\"786e61\",1)
+            for j in range(6):
+                F.City.N.rock(c,1200+d*(476-4*j),602+40*j,166,67,\"918879\",30+j,1.6,moss=True)
+    # Cover the baked stream''')
+s=s.replace('mid=1210+61*u','mid=1210+61*u+(1-flow)*math.sin(u*13)*13').replace('        F._rush(c,k.t,rows,0)','''        if flow < .12:
+            KT.line(c,[((a+b)/2,y) for y,a,b in rows],\"409daa\",flow*86)
+        else:
+            F._rush(c,k.t,rows,0)''')
+s=s.replace('    KT.box(c,x-45,y+46,90,985-y-46,\"8b552f\",5)','''    F.City.shadow(c,x,1055,81,.38)
+    KT.box(c,x-34,y+46,68,1055-y-46,\"955933\",4)
+    KT.box(c,x-44,1040,88,16,\"714226\",4)
+    KT.box(c,x-46,y+43,92,14,\"b97847\",4)''')
+open(p,'w').write(s)
+p='shots_c03.py'
+s=open(p).read().replace('KT.rect(k.c,-20,803,2440,286,\"102b29\")','''KT.rect(k.c,-20,824,2440,265,\"102b29\")
+    for j in range(38):
+        KT.oval(k.c,j*66,831+4*math.sin(j),59,33+5*math.cos(j),\"17303e\" if j%2 else \"15303e\",1)''')
+open(p,'w').write(s)
+PY
+tail -4 out/isF1/c5.log; sed -i 's/\\[ \\] Inspect originals/[x] Inspect originals/;s/\\[ \\] Cinema and coaster/[x] Cinema and coaster/;4a isF1 — Split projector from screen, retained the dance setup and wheel spline. Plain city behind a sparse trestle, foreground machine and sign. Chapter 5 batch submitted.' NOTES.md
+PYTHONPATH=../pipeline python3 out/isF1/draft.py 5803 6540 6742 6588 4783 6182 6503 5583 >out/isF1/draft.log 2>&1" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; tail out/isF1/{draft,c5}.log; ps -eo pid,etime,pcpu,rss,args |grep -E 'python3 out/is|flock out'|cut -c1-130|tail -10; grep -nE 'c03|c04|c05' lines.py |head -6; sed -n '123,129p' ../../research/owner_errors/REGISTRY.md; sed -n '57,100p' ../ifn/motionqa_run.py; ls -l out/isF1/05803.jpg" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+==> out/isF1/draft.log <==
+
+==> out/isF1/c5.log <==
+      1       00:00 25.0 12080 codex-linux-sandbox --sandbox-policy-cwd /home/rasul/Desktop/Animations --command-cwd /home/rasul/D
+      2       00:00  0.0  3760 /bin/bash -c cd longform25/island; ulimit -v 1500000; tail out/isF1/{draft,c5}.log; ps -eo pid,etim
+      5       00:00  0.0  2440 grep -E python3 out/is|flock out
+6:RETENTION (Studio 2026-12-21: hidden lost 70 % in the first 2 min): shipwreck by 1:10, island by 1:30, a new invention every 10–15 s in c03.
+51:# c03 BEN CITY 1:35-3:15 — fast escalation, a new big image every 10-15 s
+53:("c03", "c03_n1", "N", "At first, it's amazing. Before lunch, you make fire with Omar's glasses."),
+54:("c03", "c03_o1", "OMAR", "I can't see the fire."),
+55:("c03", "c03_n2", "N", "He can't see anything. But it's warm."),
+57:("c03", "c03_n3", "N", "People can only last about three days without water. You have drinking water by sunset."),
+## VISUAL checklist (prompt for the QA subagent; motionqa must already be clean)
+
+Read each sheet/strip at ≥ 960 px. Report `shot time — problem — OE id`. Look for:
+1. Realism: every vehicle, animal, baby, machine and big set piece looks like the real thing; props named in the
+   narration have full detail; hair reads as hair; brows symmetric (OE-001 2 7 12 19 20 50 59 62).
+2. Backgrounds: no empty grey/green wall or floor; foreground, middle and background layers; big beats (water, crowds,
+   cities) layered; only far walls blurred; the key object is sharp (OE-021 43 45 65).
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("film")
+    ap.add_argument("--core", default="hdcore")
+    ap.add_argument("--stride", type=int, default=2)
+    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--shots", nargs="*", help="shot-id prefixes (default: all)")
+    ap.add_argument("--out", default=None, help="output stem (default <film>/out/motionqa)")
+    ap.add_argument("--top", type=int, default=60, help="summary lines to print")
+    ap.add_argument("--dump", help="also pickle the raw records here (retune thresholds later with --load)")
+    ap.add_argument("--load", help="skip rendering: analyse records from a --dump pickle")
+    a = ap.parse_args()
+    film = Path(a.film).resolve()
+    t0 = time.time()
+    _setup(film, a.core)
+    shots = G["shots"]
+    sel = [i for i, s in enumerate(shots) if not a.shots or any(s.id.startswith(p) for p in a.shots)]
+    jobs = []
+    for i in sel:
+        s = shots[i]
+        fr = list(range(s.start, s.stop, a.stride))
+        for j in range(0, len(fr), 60):
+            jobs.append((i, fr[j:j + 60]))
+    records, errors = [], []
+    if a.load:
+        import pickle
+        records, errors = pickle.load(open(a.load, "rb"))
+        keep = {shots[i].id for i in sel}
+        records = [r for r in records if r["shot"] in keep]
+    else:
+        with get_context("fork").Pool(a.workers) as pool:
+            for recs in pool.imap_unordered(_work, jobs, chunksize=1):
+                for r in recs:
+                    (errors if "error" in r else records).append(r)
+    if a.dump:
+        import pickle
+        pickle.dump((records, errors), open(a.dump, "wb"))
+    hits = G["M"].analyse(records, shots, G["cfg"], stride=a.stride)
+    stem = Path(a.out) if a.out else film / "out" / "motionqa"
+    stem.parent.mkdir(parents=True, exist_ok=True)
+    counts = Counter(h["check"] for h in hits)
+    meta = dict(film=str(film), stride=a.stride, shots=len(sel), frames=len(records), seconds=round(time.time() - t0),
+                counts=dict(counts), render_errors=errors[:20])
+-rw-rw-r-- 1 rasul rasul 326779 Dec 22 07:19 out/isF1/05803.jpg
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; ls out/isF1/0*; tail -5 out/isF1/{draft,c5}.log 2>/dev/null || tail out/isF1/*.log; stat -c '%y %n' out/frames/080{76,86}.jpg; date; ls out/isF2|tail" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+out/isF1/05583.jpg
+out/isF1/05803.jpg
+out/isF1/06540.jpg
+out/isF1/08098.jpg
+out/isF1/08272.jpg
+out/isF1/08360.jpg
+out/isF1/08819.jpg
+out/isF1/08964.jpg
+out/isF1/09025.jpg
+out/isF1/09110.jpg
+==> out/isF1/c5.log <==
+
+==> out/isF1/draft.log <==
+2026-12-22 06:31:29.939807650 +0400 out/frames/08076.jpg
+2026-12-22 06:31:32.171823987 +0400 out/frames/08086.jpg
+Tue Dec 22 07:19:39 +04 2026
+check.py
+d11783.jpg
+d11933.jpg
+d11980.jpg
+d12053.jpg
+d12275.jpg
+draft.py
+rock.ids
+rock.log
+tmp.jpg
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+items=[[5803,760,300,460,350],[6540,310,385,420,350]];n=2
+w=max(r[3] for r in items);h=max(r[4] for r in items)
+a=Image.new('RGB',(w*n,h*((len(items)+n-1)//n)))
+for i,(f,x,y,b,c) in enumerate(items):
+ im=Image.open('out/isF1/%05d.jpg'%f);im.load();a.paste(im.crop((x,y,x+b,y+c)),(i%n*w,i//n*h))
+a.save('/tmp/f1.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 61ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; tail -3 out/isF2/rock.log; ls out/isF1/0*; tail out/isF1/draft.log; grep -n 'motionqa' out/REPORT_isE2.md|tail -2; ls -l out/isF1/c5.log; sed -n '78,112p' lines.py|cut -c1-105" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c07_n9_01 13377 13483 74.97
+c07_n9_02 13483 13531 35.81
+out/isF1/05583.jpg
+out/isF1/05803.jpg
+out/isF1/06540.jpg
+out/isF1/06742.jpg
+out/isF1/08098.jpg
+out/isF1/08272.jpg
+out/isF1/08360.jpg
+out/isF1/08819.jpg
+out/isF1/08964.jpg
+out/isF1/09025.jpg
+out/isF1/09110.jpg
+-rw-rw-r-- 1 rasul rasul 0 Dec 22 07:18 out/isF1/c5.log
+# a hut in a green valley; tomato garden; KAI (white hair + white beard, patched shirt) on a beautiful ca
+("c04", "c04_n1", "N", "His name is Kai. He has been here for twenty-two years. His beard has its own wea
+("c04", "c04_k1", "KAI", "A city in three weeks? I built a chair."),
+("c04", "c04_n2", "N", "It's a very good chair."),
+("c04", "c04_n2b", "N", "On the back of it, Kai has scratched one line for every day. Eight thousand of t
+("c04", "c04_k2", "KAI", "The island has one rule. Don't take more than it gives."),
+("c04", "c04_b1", "BEN", "Rules are for slow people."),
+# Ben City needs more water: you and the kids build a dam of logs and stones across the river; the lake r
+("c04", "c04_n3", "N", "Ben City needs more water. So you build a dam across the only river."),
+# night: ice cream machine running; Kai's valley: the river bed goes dry, fish flapping, tomatoes wilting
+("c04", "c04_n4", "N", "The ice cream machine runs all night. On Kai's side of the island, the river goes
+("c04", "c04_n5", "N", "In the morning, Kai's garden is dust. Twenty-two years of tomatoes."),
+("c04", "c04_n6", "N", "Kai doesn't shout. He picks up one dry tomato and puts it in his pocket."),
+("c04", "c04_n7", "N", "Your genius just hurt someone who never asked for it. And it's going to get worse
+
+# c05 THE LIE + COST WAVE 1 (Omar) 4:30-5:50
+# the radio: the ferry's engine block, a coconut full of copper wire, an aerial up the tallest palm
+("c05", "c05_n1", "N", "Day twenty-six. You build a radio from the ferry's engine and a coconut full of c
+("c05", "c05_n2", "N", "A ship answers. Storm season has started. No boat can come for sixty days."),
+# you look down at the beach: kids dancing in the cinema light
+("c05", "c05_n3", "N", "You look down at the beach. Thirty-one kids are dancing. They think rescue is tom
+("c05", "c05_n4", "N", "So you lie. Into a loudspeaker made of a traffic cone."),
+("c05", "c05_b1", "BEN", "Ship's coming. Ten days."),
+# cheering; Omar does not cheer; he looks at you
+("c05", "c05_n5", "N", "Omar knows your lying face. It's your normal face, but with blinking."),
+("c05", "c05_o1", "OMAR", "Tell them the truth."),
+("c05", "c05_b2", "BEN", "They can't handle it."),
+("c05", "c05_o2", "OMAR", "You mean you can't."),
+# Omar draws in the sand: one big boat, everyone building it together
+("c05", "c05_n6", "N", "Omar has an idea. Everyone builds one big boat together. Slow. Simple. Safe."),
+("c05", "c05_b3", "BEN", "Your idea is dumb."),
+("c05", "c05_n7", "N", "You say it in front of everyone. Thirty kids laugh. Omar doesn't."),
+# Omar walks into the jungle with his backpack; later, he sits next to Kai, both holding hammers
+("c05", "c05_n8", "N", "That night, Omar leaves Ben City. He goes to live with Kai."),
+# montage: roller coaster of bamboo, a hot tub in a giant clam, a viewing deck on the volcano; kids screa
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; cat out/isF2/rock.ids; ls out/isF1/0*; tail out/isF1/*.log; stat -c '%y' out/frames/08076.jpg; head -30 ../ifn/motionqa_run.py; cat hdcore.py|head -14" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c07_n9_01 c07_n9_02 c07_n9_03 c07_n10_01
+out/isF1/05583.jpg
+out/isF1/05803.jpg
+out/isF1/06540.jpg
+out/isF1/06588.jpg
+out/isF1/06742.jpg
+out/isF1/08098.jpg
+out/isF1/08272.jpg
+out/isF1/08360.jpg
+out/isF1/08819.jpg
+out/isF1/08964.jpg
+out/isF1/09025.jpg
+out/isF1/09110.jpg
+==> out/isF1/c5.log <==
+
+==> out/isF1/draft.log <==
+2026-12-22 06:31:29.939807650 +0400
+"""Run Motion QA on a film built on the hdcore pattern (render_frame(frame, shot, qa_preview=True) + registry()).
+
+    python3 longform25/ifn/motionqa_run.py longform25/hidden                 # whole film, every 2nd frame
+    python3 longform25/ifn/motionqa_run.py longform25/hidden --shots c03_n7 c05 --stride 1
+Writes <film>/out/motionqa.json and <film>/out/motionqa.txt (sorted by severity) and prints the text summary.
+Optional film config <film>/motionqa_cfg.py: LEADS, HERO_COL, PROPS, SEATS, STATIC_SEATS, AIR_ACTIONS, ALLOW_FACE,
+WAIVE, THRESH (see motionqa.py / cartoon-longform SKILL "Motion QA (auto)").
+"""
+import argparse
+import importlib
+import json
+import os
+import sys
+import time
+from collections import Counter
+from multiprocessing import get_context
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+G = {}
+
+
+def _setup(film, core_name):
+    os.chdir(film)
+    for p in (str(film), str(HERE)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    core = importlib.import_module(core_name)
+    shots = core.registry().shots
+    core.render_frame(shots[0].start, shots[0], qa_preview=True)       # import the lazy shot modules
+cat: hdcore.py: No such file or directory
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+fs=[6742,6588];w=570;h=w*9//16;n=2
+a=Image.new(\"RGB\",(w*n,h*((len(fs)+n-1)//n)))
+for i,f in enumerate(fs):a.paste(Image.open(\"out/isF1/%05d.jpg\"%f).resize((w,h)),(i%n*w,i//n*h))
+a.save('/tmp/f1.jpg',quality=92)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 57ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+items=[[6588,985,715,220,270],[4783,1270,735,275,345]];n=2
+w=max(r[3] for r in items);h=max(r[4] for r in items)
+a=Image.new('RGB',(w*n,h*((len(items)+n-1)//n)))
+for i,(f,x,y,b,c) in enumerate(items):
+ im=Image.open('out/isF1/%05d.jpg'%f);im.load();a.paste(im.crop((x,y,x+b,y+c)),(i%n*w,i//n*h))
+a.save('/tmp/f1.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 165ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; grep -n 'motionqa' ../pipeline/filmkit/*py|head -12; tail out/isF1/draft.log; grep 'BC_TABLE\\|BC_HAMMOCK' is_sets_city.py|head -3; ls out/isF1/0*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+../pipeline/filmkit/__main__.py:10:  qa      [--changed] [motionqa_run args: --shots P ... --stride N]   numeric motion QA → out/motionqa.txt
+../pipeline/filmkit/core.py:316:        import motionqa as MQ
+../pipeline/filmkit/film.py:19:    "modules": {"lines": "lines.py", "cast": "cast", "sets": "sets", "shots": "shots", "qa_cfg": "motionqa_cfg",
+../pipeline/filmkit/qa.py:1:"""Motion QA gate: runs longform25/ifn/motionqa_run.py on the loaded film through filmkit.core.
+../pipeline/filmkit/qa.py:3:`--changed` checks only the shots listed in out/changed.txt (written by `render`). Writes out/motionqa.json/.txt.
+../pipeline/filmkit/qa.py:4:The film's QA config is the module named in [modules] qa_cfg (default motionqa_cfg.py, optional).
+../pipeline/filmkit/qa.py:21:    if f.mod.get("qa_cfg", "motionqa_cfg") != "motionqa_cfg":
+../pipeline/filmkit/qa.py:22:        sys.modules["motionqa_cfg"] = f.module("qa_cfg")
+../pipeline/filmkit/qa.py:23:    import motionqa_run as MR                     # longform25/ifn is on sys.path (film.load)
+../pipeline/filmkit/qa.py:25:        extra += ["--out", str(f.out / "motionqa")]
+../pipeline/filmkit/qa.py:26:    sys.argv = ["motionqa_run", str(f.dir), "--core", "filmkit.core", *extra]
+../pipeline/filmkit/render.py:9:("<shot id> <first frame>-<last frame>"), the input for motionqa --shots and strip QA.
+BC_TABLE = (520, 1120)
+BC_HAMMOCK = ((1380, 1080), (1720, 1100))   # two posts (front-centre, between the square and the benches)
+        tx, tg = BC_TABLE
+out/isF1/04783.jpg
+out/isF1/05583.jpg
+out/isF1/05803.jpg
+out/isF1/06182.jpg
+out/isF1/06540.jpg
+out/isF1/06588.jpg
+out/isF1/06742.jpg
+out/isF1/08098.jpg
+out/isF1/08272.jpg
+out/isF1/08360.jpg
+out/isF1/08819.jpg
+out/isF1/08964.jpg
+out/isF1/09025.jpg
+out/isF1/09110.jpg
+
+ succeeded in 29283ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -i 's/x,1055,81,.38/x,1086,84,.5/;s/68,1055-y/68,1086-y/;s/x-44,1040,88/x-44,1071,88/;s/476-4\\*j/474-4*j+9*math.sin(4*j)/;s/166,67,\"918879\",30+j,1.6,moss=True/162+12*(j%3),65+j%2*9,(\"918879\",\"81796c\",\"9e9381\")[j%3],30+j,1.6,moss=j in (0,4)/' shots_c04.py
+tail -3 out/isF2/rock.log; tail out/isF1/draft.log; ls out/isF1/06503.jpg; cat ../pipeline/filmkit/qa.py|tail -17; grep -n 'def .*\\|churn(' shots_c03.py|grep -B1 churn" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c07_n9_01 13377 13483 74.97
+c07_n9_02 13483 13531 35.81
+out/isF1/06503.jpg
+def main(extra):
+    f = _film.current()
+    if "--changed" in extra:
+        extra = [a for a in extra if a != "--changed"]
+        path = f.out / "changed.txt"
+        ids = path.read_text().split()[::2] if path.exists() else []
+        if not ids:
+            print("qa: out/changed.txt is empty — nothing changed")
+            return
+        extra += ["--shots", *ids]
+    if f.mod.get("qa_cfg", "motionqa_cfg") != "motionqa_cfg":
+        sys.modules["motionqa_cfg"] = f.module("qa_cfg")
+    import motionqa_run as MR                     # longform25/ifn is on sys.path (film.load)
+    if "--out" not in extra and f.out != f.dir / "out":
+        extra += ["--out", str(f.out / "motionqa")]
+    sys.argv = ["motionqa_run", str(f.dir), "--core", "filmkit.core", *extra]
+    MR.main()
+454:def c03_ice(k):
+457:    churn(k)
+462:def c03_omar_pedal(k):
+465:    churn(k)
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+items=[[6503,1480,740,300,340],[6182,1430,440,300,260],[5583,1190,500,300,165]];n=3
+w=max(r[3] for r in items);h=max(r[4] for r in items)
+a=Image.new('RGB',(w*n,h*((len(items)+n-1)//n)))
+for i,(f,x,y,b,c) in enumerate(items):
+ im=Image.open('out/isF1/%05d.jpg'%f);im.load();a.paste(im.crop((x,y,x+b,y+c)),(i%n*w,i//n*h))
+a.save('/tmp/f1.png')
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 57ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; cat out/isF1/draft.log; tail -3 out/isF2/rock.log; cat out/isF1/c5.log; date; cat out/isF1/run; grep -n 'c03_n8\\|c05_n5' film.toml |head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c07_n9_01 13377 13483 74.97
+c07_n9_02 13483 13531 35.81
+Tue Dec 22 07:20:08 +04 2026
+flock out/.render.lock bash -c 'ulimit -v 1500000; PYTHONPATH=../pipeline python3 out/isF1/render.py "$@"' _ $(cat out/isF1/$1) >out/isF1/$1.log 2>&1
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+p='shots_c04.py'
+s=open(p).read().replace('        if flow < .12:\\n            KT.line(c,[((a+b)/2,y) for y,a,b in rows],\"409daa\",flow*86)','''        if flow < .12:
+            for i,((y,a,b),(yy,aa,bb)) in enumerate(zip(rows,rows[1:])):
+                q=.73+.29*math.cos(i*1.7-k.t*6)
+                x=(a+b)/2+4*math.sin(i*1.2)
+                xx=(aa+bb)/2+4*math.sin((i+1)*1.2)
+                KT.line(c,[(x,y),(xx,yy)],\"409daa\",flow*126*q)
+                if i%4==1:
+                    KT.oval(c,x,y,flow*230,flow*88,\"83c6c8\",0)
+            for j in range(22):
+                x,y = 1080+(j*113)%320,920+(j*71)%425
+                KT.oval(c,x,y,6+j%8,4+j%5,\"736550\" if j%2 else \"a6967a\",1)''')
+open(p,'w').write(s)
+PY
+echo c03_n8_03 c03_n8_04 c03_n12_01 c03_n12_02 c04_n1_03 c04_n2b_03 c04_n3_02 c04_n3_03 c04_n4_01 c04_n4_02 c04_n4_04 >out/isF1/c34
+cat out/isF1/c34 out/isF1/c5 >out/isF1/ids
+sed -i '4a isF1 — Green night plate with only bed masked dry. Extended cup base to y1086 after native draft showed rear post down to y1080. Rechecked timber, rain, canopy, speech, day-count and both dam ends. Queued chapter 3–4 batch.' NOTES.md
+sed -i 's/\\[ \\] Garden, dam/[x] Garden, dam/' NOTES.md
+bash out/isF1/run c34" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; tail -4 out/isF2/rock.log; cat out/isF1/c5.log; cat >out/isF1/qa <<'SH'
+ulimit -v 1500000
+../pipeline/fk . qa --workers 1 --stride 1 --out out/isF1/motion --shots "'$(cat out/isF1/ids) >out/isF1/qa.log 2>&1
+SH
+bash out/isF1/qa' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; date; tail out/isF1/*.log; tail -4 out/isF2/rock.log; stat -c '%n %y' out/frames/{13531,13560,08076}.jpg; head -6 out/isF1/render.py; sed -n '20,55p' out/isE2/compare.py |cut -c1-155; du -sh out/isF1" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Tue Dec 22 07:20:31 +04 2026
+==> out/isF1/c34.log <==
+
+==> out/isF1/c5.log <==
+
+==> out/isF1/draft.log <==
+
+==> out/isF1/qa.log <==
+c07_n9_01 13377 13483 74.97
+c07_n9_02 13483 13531 35.81
+out/frames/13531.jpg 2026-12-22 07:19:44.842839151 +0400
+out/frames/13560.jpg 2026-12-22 07:20:09.201343306 +0400
+out/frames/08076.jpg 2026-12-22 06:31:29.939807650 +0400
+from filmkit import film,core,render
+import sys,json,time
+film.load('.')
+ids=sys.argv[1:]
+old={s['id']:s for s in json.load(open('out/d/shots.json'))}
+shots=[s for s in core.registry().shots if s.id in ids]
+   assert box,(s['id'],name)
+  records.append([s['id'],f,s['action'],name,box])
+prefix=''.join(sys.argv[1:])
+(root/(prefix+'samples.json')).write_text(json.dumps(records,indent=1))
+(root/(prefix+'compare.html')).write_text('''<!doctype html><title>Island | isE2</title><style>body{background:#191920;color:white;font:16px system-ui}nav{
+print(len(records),'pairs')
+49M	out/isF1
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; cat out/isF1/samples.json; cat out/isF1/qa.log|tail -6; grep -n 'def .*\\|return' ../pipeline/filmkit/render.py|grep 'write_frame'; grep -n 'def .*\\|return' shots_c05.py|head -15; tail -4 out/isF2/rock.log; df -h .|tail -1" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+{"c03_n8_01": [4641, 4662, 4681, 4703], "c03_n8_02": [4710, 4724, 4737, 4753], "c03_n8_03": [4759, 4783, 4804, 4829], "c03_n8_04": [4836, 4854, 4870, 4889], "c03_n12_01": [5479, 5497, 5514, 5534], "c03_n12_02": [5540, 5556, 5570, 5583, 5587], "c03_n12_03": [5594, 5613, 5631, 5652], "c04_n1_03": [5779, 5803, 5824, 5849], "c04_n2b_03": [6155, 6169, 6182, 6198], "c04_n3_01": [6405, 6423, 6439, 6459], "c04_n3_02": [6465, 6479, 6492, 6503, 6508], "c04_n3_03": [6513, 6527, 6540, 6556], "c04_n4_01": [6561, 6575, 6588, 6604], "c04_n4_02": [6609, 6623, 6636, 6652], "c04_n4_03": [6657, 6671, 6684, 6700], "c04_n4_04": [6706, 6724, 6740, 6759], "c04_n7_01": [7119, 7137, 7153, 7172], "c04_n7_02": [7178, 7195, 7211, 7229], "c04_n7_03": [7237, 7262, 7285, 7311], "c05_n3_02": [7751, 7766, 7779, 7795], "c05_n3_03": [7801, 7820, 7838, 7859], "c05_n5_01": [8079, 8100, 8118, 8140], "c05_n5_02": [8148, 8172, 8193, 8218], "c05_o1_01": [8225, 8243, 8258, 8272, 8277], "c05_b2_01": [8283, 8300, 8316, 8334], "c05_o2_01": [8340, 8358, 8360, 8374, 8393], "c05_n6_01": [8399, 8415, 8430, 8447], "c05_n6_02": [8454, 8478, 8499, 8524], "c05_n6_03": [8533, 8559, 8582, 8610], "c05_b3_01": [8618, 8636, 8651, 8670], "c05_n7_01": [8677, 8699, 8718, 8741], "c05_n7_02": [8748, 8765, 8780, 8798], "c05_n7_03": [8804, 8818, 8831, 8847], "c05_n8_02": [8947, 8965, 8981, 9000], "c05_n9_01": [9008, 9025, 9033, 9056, 9082], "c05_n9_02": [9090, 9105, 9119, 9135], "c05_n9_03": [9140, 9158, 9174, 9193], "c05_n10_01": [9261, 9278, 9294, 9312], "c05_n10_02": [9319, 9340, 9360, 9382]}78:def write_frame(frame, path, shot=None):
+30:def draw(k,n):
+95:def ride(k):
+104:    def sample(s):
+106:        return lerp(rail[i-1],rail[i],(s-distances[i-1])/(distances[i]-distances[i-1]))
+133:    return x,y
+135:def lookout(k):
+155:def boat_work(k):
+178:def speech_anchor(k,who):
+185:def engine(k,n):
+197:    if n in ('announce','lift'):return
+214:def classmates(k,laugh):
+c07_n9_01 13377 13483 74.97
+c07_n9_02 13483 13531 35.81
+/dev/nvme0n1p2  233G  162G   59G  74% /home/rasul/Desktop/Animations
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+fs=[4662,4724,4854,5497,5613,6423,6623,6671,7766,7820,8172,8300,8415,8478,8559,8636,8699,8765,8818,9158];w=320;h=w*9//16;n=4
+a=Image.new(\"RGB\",(w*n,h*((len(fs)+n-1)//n)))
+for i,f in enumerate(fs):a.paste(Image.open(\"out/isF1/before/%05d.jpg\"%f).resize((w,h)),(i%n*w,i//n*h))
+a.save('/tmp/f1.jpg',quality=92)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 920ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; tail -4 out/isF2/rock.log; tail -4 out/isF1/qa.log; date; sed -n '78,85p' ../pipeline/filmkit/render.py; cat out/isF1/c5.log; grep -n 'isF1' NOTES.md|cut -c1-155; cat out/isF1/render.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c07_n9_01 13377 13483 74.97
+c07_n9_02 13483 13531 35.81
+Tue Dec 22 07:20:47 +04 2026
+def write_frame(frame, path, shot=None):
+    q = _film.current().cfg["render"]["quality"]
+    temp = path.with_name(f"{path.stem}.{os.getpid()}.tmp")
+    core.render_frame(frame, shot).save(temp, format="JPEG", quality=q, subsampling=0)
+    temp.replace(path)
+
+
+def batch(job):
+5:isF1 — Green night plate with only bed masked dry. Extended cup base to y1086 after native draft showed rear post down to y1080. Rechecked timber, rain, 
+6:isF1 — Split projector from screen, retained the dance setup and wheel spline. Plain city behind a sparse trestle, foreground machine and sign. Chapter 5
+9:isF1 — Round 2 started. Preserve timings and previous fixes. Use direct locked batches and native JPEG comparisons.
+206:## Build progress — isF1
+from filmkit import film,core,render
+import sys,json,time
+film.load('.')
+ids=sys.argv[1:]
+old={s['id']:s for s in json.load(open('out/d/shots.json'))}
+shots=[s for s in core.registry().shots if s.id in ids]
+assert len(shots)==len(ids)
+for s in shots:
+ assert (s.start,s.stop)==(old[s.id]['start'],old[s.id]['stop']) and s.id[:3] in ('c03','c04','c05')
+for s in shots:
+ t=time.time()
+ render.batch((s.id,s.start,s.stop))
+ print(s.id,s.start,s.stop,round(time.time()-t,2),flush=True)
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; stat -c '%n %y' out/frames/{13590,13600,13610,13620}.jpg; grep -n 'c07_n9_03\\|c07_n10_01' out/d/shots.json|cut -c1-70|head; cat out/isF1/qa.log|tail -5; ls out/isF2/*log |tail" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+out/frames/13590.jpg 2026-12-22 07:20:31.164797890 +0400
+out/frames/13600.jpg 2026-12-22 07:20:39.645973427 +0400
+out/frames/13610.jpg 2026-12-22 07:20:50.907206505 +0400
+out/frames/13620.jpg 2026-12-22 06:48:13.647122070 +0400
+1424:"id": "c07_n9_03",
+1431:"id": "c07_n10_01",
+out/isF2/beach.log
+out/isF2/rock.log
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; cat >out/isF1/check.py <<'PY'
+from PIL import Image,ImageChops
+from pathlib import Path
+import json,sys
+d=Path('out/isF1')
+s=json.loads((d/'samples.json').read_text())
+shots={r['id']:r for r in json.load(open('out/d/shots.json'))}
+ids=(d/'ids').read_text().split()
+logged={r.split()[0] for b in ['c5','c34'] for r in (d/(b+'.log')).read_text().splitlines() if r.startswith('c0')}
+frames=[]
+count=0
+for i in ids:
+ if i not in logged: continue
+ t=shots[i]
+ for f in range(t['start'],t['stop']):
+  p=Path('out/frames/%05d.jpg'%f)
+  assert p.stat().st_mtime>(d/'samples.json').stat().st_mtime,p
+  with Image.open(p) as im:
+   assert im.size==(1920,1080)
+   im.verify()
+   count+=1
+ boxes=[]
+ for f in s[i]:
+  name='%05d.jpg'%f
+  with Image.open(d/'before'/name) as a,Image.open('out/frames/'+name) as b:
+   a.load();b.load()
+   box=ImageChops.difference(a,b).getbbox()
+   boxes.append(box)
+   frames.append([i,f,name,box])
+ print(i,*s[i],sum(bool(x) for x in boxes),'changed')
+print(len(logged),'shots',count,'frames',len(frames),'pairs')
+(d/'pairs.json').write_text(json.dumps(frames,indent=1))
+(d/'compare.html').write_text('''<"'!doctype html><title>Island • isF1</title>
+<style>body{background:#17212b;color:white;font:16px system-ui;margin:0}header{padding:8px;position:sticky;top:0;background:#182633}img{display:block}img.fit{max-width:100%}</style>
+<header><button onclick="step(-1)">←</button> <button onclick="step(1)">→</button>
+<button onclick="flip()">Before / After (Space)</button> <button onclick="photo.classList.toggle('"'fit')\">Fit / 1920 × 1080</button> <span id=\"info\"></span></header><img id=\"photo\">
+<script>const data='''+json.dumps(frames)+''';let index=0,old=false;
+function step(n){index=(index+n+data.length)%data.length;let [id,f,name,box]=data[index];photo.src=(old?'before/':'../frames/')+name;info.textContent=id+' • f'+f+' • '+(old?'Before':'After')+(box?'':' • identical crop')+' • '+(index+1)+' / '+data.length}
+function flip(){old="'!old;step(0)}
+onkeydown=e=>{if(e.key==='"' '){e.preventDefault();flip()}if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)};step(0)</script>''')
+PY
+tail -4 out/isF2/rock.log; tail out/isF1/*.log; sed -n '1424,1436p' out/d/shots.json; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c07_n9_01 13377 13483 74.97
+c07_n9_02 13483 13531 35.81
+c07_n9_03 13531 13611 68.3
+==> out/isF1/c34.log <==
+
+==> out/isF1/c5.log <==
+
+==> out/isF1/draft.log <==
+
+==> out/isF1/qa.log <==
+"id": "c07_n9_03",
+"start": 13531,
+"stop": 13611,
+"action": "c07_hit",
+"stage": "sea_escape:red"
+},
+{
+"id": "c07_n10_01",
+"start": 13611,
+"stop": 13713,
+"action": "c07_rock",
+"stage": "sea_escape:red"
+},
+Tue Dec 22 07:21:08 +04 2026
+
+codex
+The full-size cup draft showed a rear post still visible below the new base. I extended the base past it and moved the shadow to the same ground line. The garden now stays green as the river drains, and the morning shot keeps its wilted plants. Motion QA is running while the render batches wait for the lock.
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; date; tail -4 out/isF2/rock.log; tail out/isF1/*.log; stat -c '%y %n' out/frames/{13700,08076,08090}.jpg" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Tue Dec 22 07:22:17 +04 2026
+c07_n9_01 13377 13483 74.97
+c07_n9_02 13483 13531 35.81
+c07_n9_03 13531 13611 68.3
+==> out/isF1/c34.log <==
+
+==> out/isF1/c5.log <==
+
+==> out/isF1/draft.log <==
+
+==> out/isF1/qa.log <==
+2026-12-22 06:49:03.448590488 +0400 out/frames/13700.jpg
+2026-12-22 06:31:29.939807650 +0400 out/frames/08076.jpg
+2026-12-22 06:31:33.040830347 +0400 out/frames/08090.jpg
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; ls -lt out/frames|head -3; tail -4 out/isF2/rock.log; ls out/isF1/*motion*; grep -A13 '"'^def _work'"' ../ifn/motionqa_run.py; grep -n 'qa_preview' ../pipeline/filmkit/core.py | tail -6" in /home/rasul/Desktop/Animations
+ succeeded in 141ms:
+total 5656940
+-rw-rw-r-- 1 rasul rasul 358010 Dec 22  2026 13703.jpg
+-rw-rw-r-- 1 rasul rasul 358341 Dec 22 07:22 13702.jpg
+ls: Broken pipe
+c07_n9_01 13377 13483 74.97
+c07_n9_02 13483 13531 35.81
+c07_n9_03 13531 13611 68.3
+ls: cannot access 'out/isF1/*motion*': No such file or directory
+def _work(job):
+    index, frames = job
+    core, M, shot = G["core"], G["M"], G["shots"][index]
+    out = []
+    for f in frames:
+        M.begin(f, shot)
+        try:
+            core.render_frame(f, shot, qa_preview=True)
+        except Exception as e:                       # a crash is a finding too
+            M.end()
+            out.append(dict(frame=f, shot=shot.id, stage=shot.stage, error=repr(e)[:200]))
+            continue
+        out.append(M.end())
+    return out
+363:def render_frame(frame, shot=None, *, qa_preview=False):
+364:    """One frame as a PIL RGB image (qa_preview: quarter size, same 1920×1080 geometry for QA hooks)."""
+380:    scale = .25 if qa_preview else 1
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; cat >out/isF1/inspect.py <<'PY'
+from pathlib import Path
+import json,sys
+from PIL import Image
+d=Path('out/isF1')
+samples=json.load(open(d/'samples.json'))
+# 1:1 windows on original 1080p rasters. Original then revised for each row.
+areas={
+'cup':(4759,1320,890,265,185),
+'rail':(5540,1260,520,205,110),
+'left':(5540,110,510,205,120),
+'rain':(5779,837,400,272,251),
+'omar':(6155,1490,470,247,228),
+'flow':(6465,1530,746,263,302),
+'bank':(6513,320,405,253,300),
+'east':(6513,1330,400,260,305),
+'night':(6561,985,780,235,222),
+'garden':(6706,280,430,255,255),
+'cheer':(8079,950,558,260,202),
+'truth':(8225,870,490,239,224),
+'mean':(8340,954,487,250,231),
+'idea':(8399,1060,0,250,148),
+'public':(8677,935,538,215,210),
+'laugh':(8748,215,429,257,237),
+'hurt':(8804,1590,315,310,325),
+'screen':(8804,1250,0,238,143),
+'wood':(8947,675,583,262,225),
+'sign':(9008,0,462,321,251),
+'ice':(9008,767,440,301,280),
+'sign2':(9261,0,462,321,251),
+'ice2':(9261,767,440,301,280),
+'ride':(9090,1605,506,315,335),
+'fast':(9319,1700,520,220,315)}
+for key in sys.argv[1:]:
+ f,x,y,w,h=areas[key]
+ fs=next(a for a in samples.values() if f in a)
+ if len(fs)>4:fs=[fs[i] for i in (0,1,3,4)]
+ a=Image.new('RGB',(w*4,h*2))
+ for i,f in enumerate(fs):
+  for j,root in enumerate([d/'before',Path('out/frames')]):
+   im=Image.open(root/('%05d.jpg'%f));im.load()
+   a.paste(im.crop((x,y,x+w,y+h)),(i*w,j*h))
+ a.save(d/(key+'.png'))
+PY
+tail -3 out/isF2/rock.log; tail out/isF1/*.log; ls -lt out/frames|head -2; date" in /home/rasul/Desktop/Animations
+ succeeded in 262ms:
+c07_n9_02 13483 13531 35.81
+c07_n9_03 13531 13611 68.3
+c07_n10_01 13611 13713 97.98
+==> out/isF1/c34.log <==
+
+==> out/isF1/c5.log <==
+
+==> out/isF1/draft.log <==
+
+==> out/isF1/qa.log <==
+total 5656880
+-rw-rw-r-- 1 rasul rasul 324918 Dec 22 07:22 08079.jpg
+ls: Broken pipe
+Tue Dec 22 07:22:37 +04 2026
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -6 out/isF1/qa.log; tail -5 out/isF1/c5.log; ls -t out/frames|head -1; date' in /home/rasul/Desktop/Animations
+ succeeded in 119ms:
+c05_o1_01 8223 8281 14.89
+c05_b2_01 8281 8338 15.14
+c05_o2_01 8338 8397 14.9
+c05_n6_01 8397 8451 11.07
+c05_n6_02 8451 8529 7.04
+08540.jpg
+ls: Broken pipe
+Tue Dec 22 07:24:22 +04 2026
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; python3 out/isF1/inspect.py cheer truth mean idea' in /home/rasul/Desktop/Animations
+ exited 1 in 536ms:
+Traceback (most recent call last):
+  File "/home/rasul/Desktop/Animations/longform25/island/out/isF1/inspect.py", line 3, in <module>
+    from PIL import Image
+  File "/usr/lib/python3/dist-packages/PIL/Image.py", line 33, in <module>
+    import logging
+  File "/usr/lib/python3.14/logging/__init__.py", line 26, in <module>
+    import sys, os, time, io, re, traceback, warnings, weakref, collections.abc
+  File "/usr/lib/python3.14/traceback.py", line 12, in <module>
+    import _colorize
+  File "/usr/lib/python3.14/_colorize.py", line 5, in <module>
+    from dataclasses import dataclass, field, Field
+  File "/usr/lib/python3.14/dataclasses.py", line 5, in <module>
+    import inspect
+  File "/home/rasul/Desktop/Animations/longform25/island/out/isF1/inspect.py", line 37, in <module>
+    a=Image.new('RGB',(w*4,h*2))
+AttributeError: partially initialized module 'PIL.Image' from '/usr/lib/python3/dist-packages/PIL/Image.py' has no attribute 'new' (most likely due to a circular import)
+Error in sys.excepthook:
+Traceback (most recent call last):
+  File "/usr/lib/python3/dist-packages/apport_python_hook.py", line 238, in partial_apport_excepthook
+    return apport_excepthook(binary, exc_type, exc_obj, exc_tb)
+  File "/usr/lib/python3/dist-packages/apport_python_hook.py", line 70, in apport_excepthook
+    import traceback
+  File "/usr/lib/python3.14/traceback.py", line 12, in <module>
+    import _colorize
+  File "/usr/lib/python3.14/_colorize.py", line 157, in <module>
+    @dataclass(frozen=True, kw_only=True)
+  File "/usr/lib/python3.14/dataclasses.py", line 1432, in wrap
+    return _process_class(cls, init, repr, eq, order, unsafe_hash,
+  File "/usr/lib/python3.14/dataclasses.py", line 1222, in _process_class
+    text_sig = str(inspect.signature(
+AttributeError: module 'inspect' has no attribute 'signature' (consider renaming '/home/rasul/Desktop/Animations/longform25/island/out/isF1/inspect.py' since it has the same name as the standard library module named 'inspect' and prevents importing that standard library module)
+
+Original exception was:
+Traceback (most recent call last):
+  File "/home/rasul/Desktop/Animations/longform25/island/out/isF1/inspect.py", line 3, in <module>
+    from PIL import Image
+  File "/usr/lib/python3/dist-packages/PIL/Image.py", line 33, in <module>
+    import logging
+  File "/usr/lib/python3.14/logging/__init__.py", line 26, in <module>
+    import sys, os, time, io, re, traceback, warnings, weakref, collections.abc
+  File "/usr/lib/python3.14/traceback.py", line 12, in <module>
+    import _colorize
+  File "/usr/lib/python3.14/_colorize.py", line 5, in <module>
+    from dataclasses import dataclass, field, Field
+  File "/usr/lib/python3.14/dataclasses.py", line 5, in <module>
+    import inspect
+  File "/home/rasul/Desktop/Animations/longform25/island/out/isF1/inspect.py", line 37, in <module>
+    a=Image.new('RGB',(w*4,h*2))
+AttributeError: partially initialized module 'PIL.Image' from '/usr/lib/python3/dist-packages/PIL/Image.py' has no attribute 'new' (most likely due to a circular import)
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; mv out/isF1/inspect.py out/isF1/windows.py; tail -6 out/isF1/c5.log; tail -8 out/isF1/qa.log; ls -t out/frames |head -1; date' in /home/rasul/Desktop/Animations
+ succeeded in 35ms:
+c05_n5_02 8145 8223 15.68
+c05_o1_01 8223 8281 14.89
+c05_b2_01 8281 8338 15.14
+c05_o2_01 8338 8397 14.9
+c05_n6_01 8397 8451 11.07
+c05_n6_02 8451 8529 7.04
+08604.jpg
+ls: Broken pipe
+Tue Dec 22 07:24:31 +04 2026
+
+ succeeded in 294408ms:
+c07_n9_01 13377 13483 74.97
+c07_n9_02 13483 13531 35.81
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -6 out/isF1/qa.log; tail -4 out/isF1/c5.log; ls -t out/frames|head -1; date' in /home/rasul/Desktop/Animations
+ succeeded in 148ms:
+motion QA island: 28 shots, 1725 frames (stride 1), 0 hits {}, 294 s
+c05_n6_01 8397 8451 11.07
+c05_n6_02 8451 8529 7.04
+c05_n6_03 8529 8616 15.56
+c05_b3_01 8616 8674 14.89
+08697.jpg
+ls: Broken pipe
+Tue Dec 22 07:25:20 +04 2026
+
+codex
+Motion QA finished with zero hits across 1,725 frames in 28 shots at stride 1. I also checked the rendered dialogue frames at native resolution. Both tails now point beside Omar’s cheek, and the visible part of the sail shows moving water. I’ll keep checking the rendered frames as each batch finishes.
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; head -14 out/isF1/motion.json; tail -4 out/isF1/c5.log; sed -i '4a isF1 — Motion QA completed for 28 IDs, stride 1, 1725 frames, zero hits. Review ongoing in out/isF1. Use c5.log and c34.log to resume only unfinished IDs. Do not repeat pre.py as it snapshots the originals.' NOTES.md
+python3 out/isF1/check.py|tail -12" in /home/rasul/Desktop/Animations
+ succeeded in 3326ms:
+{
+ "meta": {
+  "film": "/home/rasul/Desktop/Animations/longform25/island",
+  "stride": 1,
+  "shots": 28,
+  "frames": 1725,
+  "seconds": 294,
+  "counts": {},
+  "render_errors": []
+ },
+ "hits": []
+}c05_n6_01 8397 8451 11.07
+c05_n6_02 8451 8529 7.04
+c05_n6_03 8529 8616 15.56
+c05_b3_01 8616 8674 14.89
+c05_n5_01 8079 8100 8118 8140 4 changed
+c05_n5_02 8148 8172 8193 8218 0 changed
+c05_o1_01 8225 8243 8258 8272 8277 5 changed
+c05_b2_01 8283 8300 8316 8334 4 changed
+c05_o2_01 8340 8358 8360 8374 8393 5 changed
+c05_n6_01 8399 8415 8430 8447 4 changed
+c05_n6_02 8454 8478 8499 8524 0 changed
+c05_n6_03 8533 8559 8582 8610 4 changed
+c05_b3_01 8618 8636 8651 8670 4 changed
+9 shots 598 frames 38 pairs
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+fs=[8079,8140,8172,8243,8300,8358,8415,8478,8559,8636];w=344;h=w*9//16;n=2
+a=Image.new(\"RGB\",(w*n,h*((len(fs)+n-1)//n)))
+for i,f in enumerate(fs):a.paste(Image.open(\"out/frames/%05d.jpg\"%f).resize((w,h)),(i%n*w,i//n*h))
+a.save('/tmp/f1.jpg',quality=92)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 530ms:
+ exited 143 in 410861ms:
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -6 out/isF1/c5.log; ls -t out/frames|head -1; date' in /home/rasul/Desktop/Animations
+ succeeded in 78ms:
+c05_b2_01 8281 8338 15.14
+c05_o2_01 8338 8397 14.9
+c05_n6_01 8397 8451 11.07
+c05_n6_02 8451 8529 7.04
+c05_n6_03 8529 8616 15.56
+c05_b3_01 8616 8674 14.89
+08727.jpg
+ls: Broken pipe
+Tue Dec 22 07:25:49 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; date; ls -t out/frames|head -3; tail out/isF1/c34.log; tail -2 out/isF1/c5.log; ls out/isF2/*log|tail; ls -l out/.render.lock; cat out/isF1/c5|cut -d' ' -f10- >out/isF1/c5b; cat out/isF1/c5b; sed -i \"s/\\['c5','c34'\\]/['c5','c34','c5b']/\" out/isF1/check.py; sed -i '4a isF1 — First locked c5 command ended with status 143 in c05_n7_01 after nine completed shots. Resuming from the start of that shot via c5b.' NOTES.md
+bash out/isF1/run c5b" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; tail -4 out/isF1/c5.log; cat out/isF1/c34.log; ls -t out/frames|head -6; date; stat -c '%y %n' out/frames/{04759,08741,08745}.jpg" in /home/rasul/Desktop/Animations
+ succeeded in 44ms:
+c05_n6_01 8397 8451 11.07
+c05_n6_02 8451 8529 7.04
+c05_n6_03 8529 8616 15.56
+c05_b3_01 8616 8674 14.89
+08741.jpg
+08740.jpg
+08739.jpg
+08738.jpg
+08737.jpg
+08736.jpg
+ls: Broken pipe
+Tue Dec 22 07:26:01 +04 2026
+2026-12-22 06:20:51.370271618 +0400 out/frames/04759.jpg
+2026-12-22 07:26:01.006624724 +0400 out/frames/08741.jpg
+2026-12-22 06:32:48.438382197 +0400 out/frames/08745.jpg
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; tail -3 out/isF1/c5.log; ls -t out/frames|head -2; sed -i '/"'^ids=sys.argv/a if ids[0]=="c05_n7_01":'"\\n done={row.split()[0] for row in open(\"out/isF1/c5.log\") if row.startswith(\"c05_\")}\\n ids=[sid for sid in ids if sid not in done]' out/isF1/render.py; cat out/isF1/c34.log; tail -2 out/isF2/boat.log" in /home/rasul/Desktop/Animations
+ succeeded in 31ms:
+c05_n6_03 8529 8616 15.56
+c05_b3_01 8616 8674 14.89
+c05_n7_01 8674 8746 76.35
+08745.jpg
+08744.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; python3 out/isF1/windows.py public' in /home/rasul/Desktop/Animations
+ succeeded in 126ms:
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; date; ls -t out/frames|head -4; tail -3 out/isF1/c5.log; cat out/isF1/c34.log' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Tue Dec 22 07:26:10 +04 2026
+08749.jpg
+08748.jpg
+08747.jpg
+08746.jpg
+ls: Broken pipe
+c05_n6_03 8529 8616 15.56
+c05_b3_01 8616 8674 14.89
+c05_n7_01 8674 8746 76.35
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -5 out/isF1/c5.log; tail -4 out/isF1/c34.log; ls -t out/frames|head -1; date' in /home/rasul/Desktop/Animations
+ succeeded in 140ms:
+c05_b3_01 8616 8674 14.89
+c05_n7_01 8674 8746 76.35
+c05_n7_02 8746 8802 45.18
+c05_n7_03 8802 8850 30.04
+c05_n8_02 8945 9004 17.39
+09066.jpg
+ls: Broken pipe
+Tue Dec 22 07:28:04 +04 2026
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; python3 out/isF1/windows.py laugh hurt screen wood' in /home/rasul/Desktop/Animations
+ succeeded in 661ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+fs=[8818,8831,9008,9025,9056,9082];w=510;h=w*9//16;n=2
+a=Image.new(\"RGB\",(w*n,h*((len(fs)+n-1)//n)))
+for i,f in enumerate(fs):a.paste(Image.open(\"out/frames/%05d.jpg\"%f).resize((w,h)),(i%n*w,i//n*h))
+a.save('/tmp/f1.jpg',quality=92)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 396ms:
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -4 out/isF1/c5.log; date; ls -t out/frames|head -1' in /home/rasul/Desktop/Animations
+ succeeded in 178ms:
+c05_n7_02 8746 8802 45.18
+c05_n7_03 8802 8850 30.04
+c05_n8_02 8945 9004 17.39
+c05_n9_01 9004 9088 35.06
+Tue Dec 22 07:28:13 +04 2026
+09087.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; python3 out/isF1/windows.py sign ice' in /home/rasul/Desktop/Animations
+ succeeded in 805ms:
+codex
+The chapter 5 render session reported an interruption, but the worker kept writing frames under the lock. I’ve set the recovery batch to skip completed shots. Four-frame comparisons now confirm the projector is gone in all three flagged shots, the laughing crowd continues into Omar’s close-up, and the timber clears his chin.
+ exited 143 in 492492ms:
+ exited 143 in 157802ms:
+Tue Dec 22 07:25:55 +04 2026
+08735.jpg
+08734.jpg
+08733.jpg
+ls: Broken pipe
+c05_n6_03 8529 8616 15.56
+c05_b3_01 8616 8674 14.89
+out/isF2/beach.log
+out/isF2/boat.log
+out/isF2/rock.log
+-rw-rw-r-- 1 rasul rasul 0 Dec 22 05:41 out/.render.lock
+c05_n7_01 c05_n7_02 c05_n7_03 c05_n8_02 c05_n9_01 c05_n9_02 c05_n10_01 c05_n10_02
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -4 out/isF1/c5.log; tail -4 out/isF1/c34.log; ls -t out/frames|head -1; date' in /home/rasul/Desktop/Animations
+ succeeded in 174ms:
+c05_n7_03 8802 8850 30.04
+c05_n8_02 8945 9004 17.39
+c05_n9_01 9004 9088 35.06
+c05_n9_02 9088 9138 9.12
+09279.jpg
+ls: Broken pipe
+Tue Dec 22 07:28:33 +04 2026
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -4 out/isF1/c5b.log; tail -4 out/isF1/c34.log; ls -t out/frames|head -2; tail -4 out/isF2/boat.log; date' in /home/rasul/Desktop/Animations
+ succeeded in 112ms:
+09292.jpg
+09291.jpg
+ls: Broken pipe
+Tue Dec 22 07:28:38 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+fs=[9090,9105,9119,9135];w=510;h=w*9//16;n=2
+a=Image.new(\"RGB\",(w*n,h*((len(fs)+n-1)//n)))
+for i,f in enumerate(fs):a.paste(Image.open(\"out/frames/%05d.jpg\"%f).resize((w,h)),(i%n*w,i//n*h))
+a.save('/tmp/f1.jpg',quality=92)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 304ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -i 's/if ids\\[0\\]==\"c05_n7_01\":/if ids[0] in (\"c05_n7_01\",\"c03_n8_03\"):/;s@open(\"out/isF1/c5.log\") if row.startswith(\"c05_\")@open(\"out/isF1/\"+(\"c5\" if ids[0]==\"c05_n7_01\" else \"c34\")+\".log\") if row.startswith(\"c0\")@' out/isF1/render.py
+sed -i 's/\\x27c5b\\x27/\\x27c5b\\x27,\\x27c34b\\x27/' out/isF1/check.py
+cp out/isF1/c34 out/isF1/c34b
+sed -i '4a isF1 — Original worker retained lock and continued after wrapper status 143. Recovery queues check the completed log under lock before drawing. c05 through n9_02 verified by eye.' NOTES.md
+tail -4 out/isF1/c5.log; ls -t out/frames|head -1; date
+bash out/isF1/run c34b" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; python3 out/isF1/windows.py sign2 ice2 ride' in /home/rasul/Desktop/Animations
+ succeeded in 1249ms:
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -3 out/isF1/c5.log; tail -3 out/isF1/c34.log; ls -t out/frames|head -2; date; cat out/isF1/render.py |head -10' in /home/rasul/Desktop/Animations
+ succeeded in 132ms:
+c05_n9_01 9004 9088 35.06
+c05_n9_02 9088 9138 9.12
+c05_n10_01 9259 9316 25.97
+09382.jpg
+09381.jpg
+ls: Broken pipe
+Tue Dec 22 07:28:57 +04 2026
+from filmkit import film,core,render
+import sys,json,time
+film.load('.')
+ids=sys.argv[1:]
+if ids[0] in ("c05_n7_01","c03_n8_03"):
+ done={row.split()[0] for row in open("out/isF1/"+("c5" if ids[0]=="c05_n7_01" else "c34")+".log") if row.startswith("c0")}
+ ids=[sid for sid in ids if sid not in done]
+old={s['id']:s for s in json.load(open('out/d/shots.json'))}
+shots=[s for s in core.registry().shots if s.id in ids]
+assert len(shots)==len(ids)
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+fs=[9261,9278,9294,9312,9319,9340,9360,9382];w=435;h=w*9//16;n=2
+a=Image.new(\"RGB\",(w*n,h*((len(fs)+n-1)//n)))
+for i,f in enumerate(fs):a.paste(Image.open(\"out/frames/%05d.jpg\"%f).resize((w,h)),(i%n*w,i//n*h))
+a.save('/tmp/f1.jpg',quality=92)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 279ms:
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -2 out/isF1/c5.log; tail -3 out/isF1/c34*.log 2>/dev/null || cat out/isF1/c34*.log; ls -t out/frames |head -1; date' in /home/rasul/Desktop/Animations
+ succeeded in 121ms:
+c05_n10_01 9259 9316 25.97
+c05_n10_02 9316 9387 10.61
+11636.jpg
+ls: Broken pipe
+Tue Dec 22 07:29:02 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; ls out/isF2/*.ids; cat out/isF2/boat.ids|cut -c1-130; tail -2 out/isF2/boat.log; ls -l out/isF1/*.log; sed -i 's/9090,1605,506,315,335/9090,1470,723,335,207/;s/9319,1700,520,220,315/9319,1610,622,310,204/' out/isF1/windows.py; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+out/isF2/beach.ids
+out/isF2/boat.ids
+out/isF2/city.ids
+out/isF2/home.ids
+out/isF2/retune.ids
+out/isF2/rock.ids
+out/isF2/rockfix.ids
+c07_n7_01 c07_n7_02 c07_n7_03 c07_n8_01 c07_n8_02 c07_n8_03 c07_n8b_01 c07_n8b_02 c07_t2_01 c07_n10_02 c07_n10_03
+-rw-rw-r-- 1 rasul rasul   0 Dec 22 07:20 out/isF1/c34.log
+-rw-rw-r-- 1 rasul rasul   0 Dec 22 07:28 out/isF1/c34b.log
+-rw-rw-r-- 1 rasul rasul 440 Dec 22 07:28 out/isF1/c5.log
+-rw-rw-r-- 1 rasul rasul   0 Dec 22 07:25 out/isF1/c5b.log
+-rw-rw-r-- 1 rasul rasul   0 Dec 22 07:19 out/isF1/draft.log
+-rw-rw-r-- 1 rasul rasul  69 Dec 22 07:25 out/isF1/qa.log
+Tue Dec 22 07:29:08 +04 2026
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; python3 out/isF1/windows.py ride fast' in /home/rasul/Desktop/Animations
+ succeeded in 776ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; ls -lt out/isF2/*log|head -7; cat out/isF2/beach.ids; sed -i '4a isF1 — c5.log has all 17 completions. The interrupted wrapper left its original worker running through the end. Reviewed 4+ samples per coaster shot. Waiting on c34 or recovery c34b for 11 IDs.' NOTES.md; ls -t out/frames |head -1; date" in /home/rasul/Desktop/Animations
+ succeeded in 58ms:
+-rw-rw-r-- 1 rasul rasul   0 Dec 22 07:25 out/isF2/boat.log
+-rw-rw-r-- 1 rasul rasul 112 Dec 22 07:22 out/isF2/rock.log
+-rw-rw-r-- 1 rasul rasul   0 Dec 22 07:19 out/isF2/beach.log
+c07_n2_01 c07_n2_02 c07_n3_01 c07_n3_02 c07_t1_01 c07_b1_01 c07_n4_01 c07_n4_02 c07_r1_01
+11652.jpg
+ls: Broken pipe
+Tue Dec 22 07:29:15 +04 2026
+
+ exited 143 in 40745ms:
+c05_n8_02 8945 9004 17.39
+c05_n9_01 9004 9088 35.06
+c05_n9_02 9088 9138 9.12
+c05_n10_01 9259 9316 25.97
+09315.jpg
+ls: Broken pipe
+Tue Dec 22 07:28:48 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; cat >out/REPORT_isF1.md <<'MD'
+# Island round 2 · isF1
+
+## MUST
+
+| Finding | Result | Evidence frames |
+|---|---|---|
+| 1 · Projector beside Omar’s glasses | Fixed. The projector body and beam are absent during the conversation and laughter. The sail continues playing the dolphin film. | [c05_n5_01](isF1/cheer.png) 8079, 8100, 8118, 8140 · [c05_n7_01](isF1/public.png) 8677, 8699, 8718, 8741 · [c05_n7_02](isF1/laugh.png) 8748, 8765, 8780, 8798 |
+| 2 · Coaster over the signs and machine | Fixed. The trestle has half as many uprights. The sign and churn sit in front. The station sits under the dip. The wheels use the original smoothed rail. | [c05_n9_01 sign](isF1/sign.png) and [machine](isF1/ice.png) 9008, 9025, 9056, 9082 · [c05_n9_02](isF1/ride.png) 9090, 9105, 9119, 9135 · [c05_n10_01 sign](isF1/sign2.png) and [machine](isF1/ice2.png) 9261, 9278, 9294, 9312 · [c05_n10_02](isF1/fast.png) 9319, 9340, 9360, 9382 |
+
+## SHOULD
+
+| Finding | Result | Evidence frames |
+|---|---|---|
+| 3 · Night garden | Pending final review. Green night plate with the dry bed clipped to the river. | [c04_n4_04](isF1/garden.png) 6706, 6724, 6740, 6759 |
+| 4 · Water gaps at the dam | Pending final review. Rock abutments overlap both log ends. | c04_n3_03 [west](isF1/bank.png) and [east](isF1/east.png) 6513, 6527, 6540, 6556 |
+| 5 · Beard weather | Pending final review. A larger cloud sits over five vertical drops. | [c04_n1_03](isF1/rain.png) 5779, 5803, 5824, 5849 |
+| 6 · Missing laughter | Fixed. The same 30 classmates continue from the previous shot. The close crop shows the nearest faces. | [c05_n7_03](isF1/hurt.png) 8804, 8818, 8831, 8847 |
+| 7 · Cup support | Pending final review. Added a pedestal, foot and sand shadow. | [c03_n8_03](isF1/cup.png) 4759, 4783, 4804, 4829 · [c04_n4_01](isF1/night.png) 6561, 6575, 6588, 6604 |
+
+## MINOR
+
+| Finding | Result | Evidence frames |
+|---|---|---|
+| 8 · Blank dusk screen | Fixed. Every dusk city shot plays the film. Tight crops show the lower strip of moving sea. | c05_o1_01 8225, 8243, 8258, 8272 · c05_o2_01 8340, 8358, 8360, 8393 · [c05_n6_01](isF1/idea.png) 8399, 8415, 8430, 8447 · [c05_n7_03](isF1/screen.png) 8804, 8818, 8831, 8847 |
+| 9 · Speech tails | Fixed. Both point just outside the cheek below the lenses. | [c05_o1_01](isF1/truth.png) 8225, 8243, 8272, 8277 · [c05_o2_01](isF1/mean.png) 8340, 8358, 8374, 8393, also 8360 |
+| 10 · Formulas over Omar | Pending final review. Omar occludes Ben’s equations. | [c04_n2b_03](isF1/omar.png) 6155, 6169, 6182, 6198 |
+| 11 · Timber against chin | Fixed. Shortened the left tip and edge detail, preserving both hammer paths. | [c05_n8_02](isF1/wood.png) 8947, 8965, 8981, 9000 |
+| 12 · Last trickle | Pending final review. A winding blue thread narrows around stones with uneven highlights. | [c04_n3_02](isF1/flow.png) 6465, 6479, 6503, 6508 |
+| 13 · Holes above rail | Pending final review. Overlapping foliage backs the balustrade. | c03_n12_02 [left](isF1/left.png) and [right](isF1/rail.png) 5540, 5556, 5583, 5587 |
+
+## Checks and handoff
+
+[Native comparison viewer](isF1/compare.html) opens at 1920 × 1080. Use the arrows to step and Space to switch versions. The linked detail strips show the original above the revision at one image pixel per frame pixel. [Motion QA](isF1/motion.json) returned zero hits and zero render errors across 1,725 frames at stride one. No waivers added.
+
+The original camera drift sometimes crops the edges of the signs. The daytime cinema stays idle. The dance still has its projector. The blink and sand close-ups exclude the screen. Shot IDs and frame bounds were checked against out/d/shots.json. No changes to lines, voice, cues, audio, assembly, packaging or shared render cache keys.
+MD
+date; tail -3 out/isF2/beach.log; tail -3 out/isF1/c34.log; ls -t out/frames|head -1" in /home/rasul/Desktop/Animations
+ succeeded in 91ms:
+Tue Dec 22 07:29:45 +04 2026
+11693.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; tail out/isF1/c34*.log; tail -3 out/isF2/beach.log; date; ls -t out/frames|head -1; sed -n '207,216p' NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 98ms:
+==> out/isF1/c34.log <==
+
+==> out/isF1/c34b.log <==
+Tue Dec 22 07:29:50 +04 2026
+11699.jpg
+ls: Broken pipe
+- [x] Originals and staging review
+- [x] MUST 1–10 staging implemented
+- [x] SHOULD 11–19 and MINOR 20–27 staging implemented
+- [x] Locked render, motion QA, visual checks and report
+
+## Build progress — isF1
+- [x] Inspect originals
+- [x] Cinema and coaster
+- [x] Garden, dam, weather, churn and details
+- [ ] Render, motion and visual checks, report
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; tail -3 out/isF2/beach.log; tail -2 out/isF2/boat.log; python3 - <<'PY'
+import json
+for s in json.load(open('out/d/shots.json')):
+ if 11600<s['stop']<12390: print(s['id'],s['start'],s['stop'])
+PY
+head -9 out/isF1/check.py; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c07_n2_01 11636 11703 54.63
+c07_n1_03 11588 11636
+c07_n2_01 11636 11703
+c07_n2_02 11703 11798
+c07_n3_01 11798 11889
+c07_n3_02 11889 11941
+c07_t1_01 11941 12008
+c07_b1_01 12008 12081
+c07_n4_01 12081 12136
+c07_n4_02 12136 12235
+c07_r1_01 12235 12301
+c07_n5_01 12301 12357
+from PIL import Image,ImageChops
+from pathlib import Path
+import json,sys
+d=Path('out/isF1')
+s=json.loads((d/'samples.json').read_text())
+shots={r['id']:r for r in json.load(open('out/d/shots.json'))}
+ids=(d/'ids').read_text().split()
+logged={r.split()[0] for b in ['c5','c34','c5b','c34b'] for r in (d/(b+'.log')).read_text().splitlines() if r.startswith('c0')}
+frames=[]
+Tue Dec 22 07:29:55 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -i 's@done={row.split.*@done={row.split()[0] for log in (\"c5\",\"c34\",\"c34b\",\"c34c\") for row in __import__(\"pathlib\").Path(\"out/isF1/\"+log+\".log\").read_text().splitlines() if row.startswith(\"c0\")}@' out/isF1/render.py
+sed -i \"s/'c34b'/'c34b','c34c'/\" out/isF1/check.py
+cp out/isF1/c34 out/isF1/c34c
+touch out/isF1/c34c.log
+sed -i '4a isF1 — Session wrappers for c34 and c34b exited before lock acquisition. c34c fallback checks all earlier completion logs inside the lock. Confirm 11 combined chapter 3–4 rows before signoff.' NOTES.md
+bash out/isF1/run c34c" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; date; tail -2 out/isF2/beach.log; tail -2 out/isF2/boat.log; wc -l out/isF1/c34*.log; ls -t out/frames|head -1' in /home/rasul/Desktop/Animations
+ succeeded in 29ms:
+Tue Dec 22 07:33:23 +04 2026
+c07_n3_02 11889 11941 23.43
+c07_t1_01 11941 12008 49.13
+0 out/isF1/c34.log
+0 out/isF1/c34b.log
+0 out/isF1/c34c.log
+0 total
+12009.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; date; tail -2 out/isF2/beach.log; tail -2 out/isF2/boat.log; wc -l out/isF1/c34*.log; ls -t out/frames|head -1' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Tue Dec 22 07:36:22 +04 2026
+c07_n4_01 12081 12136 38.87
+c07_n4_02 12136 12235 65.02
+0 out/isF1/c34.log
+0 out/isF1/c34b.log
+0 out/isF1/c34c.log
+0 total
+12285.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; date; tail -2 out/isF2/beach.log; tail -2 out/isF2/boat.log; wc -l out/isF1/c34*.log; ls -t out/frames|head -1' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Tue Dec 22 07:37:45 +04 2026
+c07_n4_02 12136 12235 65.02
+c07_r1_01 12235 12301 44.66
+  9 out/isF1/c34.log
+  0 out/isF1/c34b.log
+  0 out/isF1/c34c.log
+  9 total
+06606.jpg
+ls: Broken pipe
+
+codex
+The original chapter 5 worker completed all 17 shots. Nine of the 11 chapter 3–4 shots have also finished. I’ll compare the final cup, rail and dam frames now, then verify every output JPEG against the original shot ranges.
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; python3 out/isF1/windows.py cup night rail left' in /home/rasul/Desktop/Animations
+ succeeded in 357ms:
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; python3 out/isF1/windows.py rain omar flow' in /home/rasul/Desktop/Animations
+ succeeded in 491ms:
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -3 out/isF1/c34.log; ls -t out/frames|head -1; date' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c04_n3_03 6511 6559 4.11
+c04_n4_01 6559 6607 9.57
+c04_n4_02 6607 6655 4.25
+06738.jpg
+ls: Broken pipe
+Tue Dec 22 07:37:58 +04 2026
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; python3 out/isF1/windows.py bank east garden' in /home/rasul/Desktop/Animations
+ succeeded in 487ms:
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -2 out/isF1/c34.log; date; ls -t out/frames|head -1' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c04_n4_02 6607 6655 4.25
+c04_n4_04 6703 6763 9.72
+Tue Dec 22 07:38:03 +04 2026
+12819.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+fs=[6513,6527,6540,6556,6706,6759,4783,6588,5583,6182];w=455;h=w*9//16;n=2
+a=Image.new(\"RGB\",(w*n,h*((len(fs)+n-1)//n)))
+for i,f in enumerate(fs):a.paste(Image.open(\"out/frames/%05d.jpg\"%f).resize((w,h)),(i%n*w,i//n*h))
+a.save('/tmp/f1.jpg',quality=92)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 164ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; cat out/isF1/c34.log; cat out/isF1/c34b.log; date; tail -1 out/isF2/boat.log; grep -n 'lake\\|reservoir' NOTES.md|cut -c1-190|head -6; grep -A28 '"'^def _dam'"' is_sets_jungle.py|head -25" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c03_n8_03 4756 4834 10.63
+c03_n8_04 4834 4893 5.56
+c03_n12_01 5476 5538 7.03
+c03_n12_02 5538 5591 6.18
+c04_n1_03 5776 5854 10.98
+c04_n2b_03 6153 6201 11.02
+c04_n3_02 6463 6511 7.57
+c04_n3_03 6511 6559 4.11
+c04_n4_01 6559 6607 9.57
+c04_n4_02 6607 6655 4.25
+c04_n4_04 6703 6763 9.72
+Tue Dec 22 07:38:11 +04 2026
+c07_n7_01 12804 12852 9.63
+36:isE1 — fk --shots also picks up unrelated changed shots. Restrict to explicit IDs via filmkit.render.batch under flock with one worker and 1500000 limit. Preserve keys for lead. Draw coas
+73:- isB: Part B complete. is_fx.py, tools_b/{strips,check}.py and out/fx/FX_REPORT.md with 30 inspected PNGs. Explicitly filter bake_layers movables (including dolphins and cone). Use lake 
+def _dam(L, o):
+    sk, f, c, n = L.ctx["sky"], L.ctx["far"], L.ctx["mid"], L.ctx["near"]
+    tod, var = L.tod, o.get("variant")
+    hz = DM_HZ
+    red = tod == "red"
+    broken = var == "broken"
+    p = lambda y: Pz(y, hz)
+    t_ = "red" if red else "day"
+    if red:
+        N.asky(sk, "red", hz, 161, sun=(600, 160, 60), clouds=[(500, 260, 800, 260), (1800, 220, 900, 260)], raysn=6)
+        N.volcano(f, 700, hz + 20, 1000, 420, "red", 11)
+    else:
+        def far(c_, tt):
+            N.asky(c_, tt, hz, 161, sun=(1900, 150, 50), clouds=[(600, hz - 220, 700, 360), (1800, hz - 100, 600, 280)])
+        far(sk, "day")
+        L.sky_fn = far
+        N.volcano(f, 700, hz + 20, 1000, 420, "day", 11)
+    gcols = ("4f9e48", "5aa850") if not red else ("4a2a1c", "5a3422")
+    rect(f, -60, hz + 20, W + 120, H - hz, "6aa84a" if not red else "5a3020")
+    poly(f, [(-60, 800), (-60, 520), (500, 560), (900, 640), (1000, 700), (1000, 800)], gcols[0], 2.5)
+    poly(f, [(2460, 800), (2460, 500), (1900, 540), (1500, 640), (1400, 700), (1400, 800)], gcols[1], 2.5)
+    N.canopy(f, -60, 900, 640, 480, 81, ("2f7a3e", "3f9446", "4fae4a") if not red else ("1e1414", "2a1a18", "3a2018"),
+             palms=2, s=20, rim="ff7a3a" if red else None)
+    N.canopy(f, 1500, W + 60, 640, 470, 82, ("2f7a3e", "3f9446", "4fae4a") if not red else ("1e1414", "2a1a18", "3a2018"),
+             palms=2, s=20, rim="ff7a3a" if red else None)
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -n '227,268p' shots_c04.py; grep -A48 '"'^def _dam'"' is_sets_jungle.py|tail -21; tail -3 out/isF2/boat.log; cat out/isF1/c34c.log; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def dam_lake(k, level, flow, building=False):
+    c = k.c
+    crest = KT.S.marks(DM)["tops"]["crest"][2]
+    KT.paint_layer(c, DM, "far")
+    # The far bank sits behind the barrier. Water shows around its shoulders.
+    top = crest + 9 + (1-level)*164
+    width = 392 + level*226
+    lip = [(1200+width*(i/40-1),top+2*math.sin(i*.72+k.t*3)) for i in range(81)]
+    KT.poly(c,lip+[(1820,840),(580,840)],"459fbf",1)
+    KT.line(c,lip,"c6faf5",3)
+    for i in range(26):
+        x = 1200 + (width-48)*math.cos(i*2.8) + 7*math.sin(i+k.t*3)
+        y = top+8+(i*27)%int(828-top)
+        KT.line(c,[(x-16,y),(x+16,y)],"b9efed",2)
+    c.save()
+    if building:
+        # Two bottom courses, open gap for the last stack.
+        c.rectangle(0,crest+144,2400,900)
+        c.clip()
+    KT.paint_layer(c,DM,"mid")
+    c.restore()
+    # Sloping banks frame the two visible ends of the impoundment.
+    for d in (-1,1):
+        KT.poly(c,[(1200+d*x,y) for x,y in [(650,551),(568,592),(536,646),(495,733),(530,839),(660,839)]],"559b42",0)
+        for i in range(4):
+            F.City.N.bush(c,1200+d*(683-i*9),648+i*68,2.1,78,i+17)
+        for i in range(6):
+            F.City.N.rock(c,1200+d*(565-6*i),665+i*37,110,53,"807868",i,1.5,moss=True)
+        if not building:
+            # Masonry abutments lap both the log ends and the bank.
+            KT.poly(c,[(1200+d*x,y) for x,y in [(420,586),(530,570),(565,806),(411,806)]],"786e61",1)
+            for j in range(6):
+                F.City.N.rock(c,1200+d*(474-4*j+9*math.sin(4*j)),602+40*j,162+12*(j%3),65+j%2*9,("918879","81796c","9e9381")[j%3],30+j,1.6,moss=j in (0,4))
+    # Cover the baked stream, keeping the rock apron over the source.
+    KT.poly(c,[(1172,878),(1257,878),(1312,1000),(1355,1370),
+               (1188,1370),(1158,1000)],"8a7a5a",0)
+    for j in range(22):
+        x,y = 1080+(j*113)%320,920+(j*71)%425
+        KT.oval(c,x,y,6+j%8,4+j%5,"736550" if j%2 else "a6967a",1)
+    if flow>.005:
+        rows=[]
+        for i in range(31):
+        poly(f, lake, "4aaed8", 2)
+        for k in range(14):
+            y = 680 + k * 11
+            line(f, ((900 + (k * 53) % 500, y), (960 + (k * 53) % 500, y)), "c8f0ff", 2, .7)
+    else:
+        poly(f, lake, "6a5040", 2)                              # drained, muddy bed (rushing water per-frame)
+    # valley floor downstream + the riverbed through it
+    grad(c, -50, 840, W + 100, H - 820, "8fbf5a" if not red else "7a4428", "6a9a44" if not red else "5a3020")
+    bed = [(1080, 860), (1340, 860), (1520, 1000), (1700, H + 20), (900, H + 20), (1000, 1000)]
+    poly(c, bed, "8a7a5a" if not red else "5a3a28", 2.5)
+    if not broken and not red:
+        poly(c, [(1180, 860), (1240, 860), (1300, 1000), (1340, H + 20), (1200, H + 20), (1170, 1000)], "6fc8e0", 0, .6, out=False)
+    N.grass_tufts(c, -40, W + 40, 860, H, 80, 83, "6aa84a" if not red else "7a4a2a")
+    # the dam: stacked logs + stones across the gap, 2.2 m high at the crest
+    s = p(DM_Y)
+    x0, x1 = 640, 1760
+    for row in range(4):
+        y = DM_Y - row * .5 * s
+        k = 0
+        x = x0 + row * 40
+        while x < x1 - row * 40:
+c07_n7_01 12804 12852 9.63
+Tue Dec 22 07:38:16 +04 2026
+
+codex
+The final dam frames revealed a regression. The rocks close both gaps, but they hide most of the rising reservoir. I’ll widen the visible water behind the outer banks while keeping it below the top log, then recheck that shot.
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+p='shots_c04.py'
+s=open(p).read().replace('    width = 392 + level*226','''    rising = k.shot.action == \"c04_lake_rise\"
+    width = 392 + level*226
+    if rising:
+        width += 217*ease(seg(level,.25,1))''').replace('        KT.poly(c,[(1200+d*x,y) for x,y in [(650,551),(568,592),(536,646),(495,733),(530,839),(660,839)]],\"559b42\",0)','''        spread = ease(seg(level,.25,1)) if rising else 0
+        shore = [(650,551),(568,592),(536,646),(495,733),(530,839),(660,839)]
+        reach = [(880,551),(814,615),(730,658),(495,720),(530,839),(890,839)]
+        KT.poly(c,[(1200+d*(x+(xx-x)*spread),y+(yy-y)*spread)
+                   for (x,y),(xx,yy) in zip(shore,reach)],\"559b42\",0)''').replace('683-i*9','683-i*9+spread*(214-i*53)').replace('565-6*i),665+i*37','565-6*i+spread*(163-32*i)),665+i*37+spread*(30-6*i)')
+# Keep banks still, with water expanding into existing bays.
+s=s.replace('spread = ease(seg(level,.25,1)) if rising else 0','spread = 1 if rising else 0')
+open(p,'w').write(s)
+PY
+PYTHONPATH=../pipeline python3 out/isF1/draft.py 6513 6527 6540 6556" in /home/rasul/Desktop/Animations
+ succeeded in 2522ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+fs=[6513,6527,6540,6556];w=544;h=w*9//16;n=2
+a=Image.new(\"RGB\",(w*n,h*((len(fs)+n-1)//n)))
+for i,f in enumerate(fs):a.paste(Image.open(\"out/isF1/%05d.jpg\"%f).resize((w,h)),(i%n*w,i//n*h))
+a.save('/tmp/f1.jpg',quality=92)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 31ms:
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -3 out/isF2/boat.log; ls -t out/frames |head -2; date' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c07_n7_01 12804 12852 9.63
+c07_n7_02 12852 12915 10.25
+c07_n7_03 12915 12975 11.56
+12991.jpg
+12990.jpg
+ls: Broken pipe
+Tue Dec 22 07:38:34 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+p='shots_c04.py'
+s=open(p).read()
+a=s.index('        spread =');b=s.index('        for i in range(4):',a)
+s=s[:a]+'''        shore = ([(880,551),(814,615),(730,658),(495,720),(530,839),(890,839)] if rising else
+                 [(650,551),(568,592),(536,646),(495,733),(530,839),(660,839)])
+        KT.poly(c,[(1200+d*x,y) for x,y in shore],\"559b42\",0)
+'''+s[b:]
+s=s.replace('683-i*9+spread*(214-i*53)','(897-i*62 if rising else 683-i*9)').replace('            F.City.N.rock(c,1200+d*(565-6*i+spread*(163-32*i)),665+i*37+spread*(30-6*i),110,53,\"807868\",i,1.5,moss=True)','''            x,y = (728-38*i,695+31*i) if rising else (565-6*i,665+37*i)
+            F.City.N.rock(c,1200+d*x,y,110,53,\"807868\",i,1.5,moss=True)''')
+open(p,'w').write(s)
+PY
+echo c04_n3_03 >out/isF1/lake
+sed -i '4a isF1 — All 28 original batch rows completed. Dam comparison revealed the abutments masked the rising lake. Widened the upstream bays only in c04_n3_03. Four drafts verified below-crest water. Final lake.log and lakeqa required.' NOTES.md
+bash out/isF1/run lake && ../pipeline/fk . qa --workers 1 --stride 1 --out out/isF1/lakeqa --shots c04_n3_03 >out/isF1/lakeqa.log 2>&1" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; python3 out/isF1/windows.py garden' in /home/rasul/Desktop/Animations
+ succeeded in 142ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -n '250,267p' shots_c04.py; tail -2 out/isF2/boat.log; cat out/isF1/c34{b,c}.log; ls -lt out/isF2/*.log|head -7; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    c.restore()
+    # Sloping banks frame the two visible ends of the impoundment.
+    for d in (-1,1):
+        shore = ([(880,551),(814,615),(730,658),(495,720),(530,839),(890,839)] if rising else
+                 [(650,551),(568,592),(536,646),(495,733),(530,839),(660,839)])
+        KT.poly(c,[(1200+d*x,y) for x,y in shore],"559b42",0)
+        for i in range(4):
+            F.City.N.bush(c,1200+d*((897-i*62 if rising else 683-i*9)),648+i*68,2.1,78,i+17)
+        for i in range(6):
+            x,y = (728-38*i,695+31*i) if rising else (565-6*i,665+37*i)
+            F.City.N.rock(c,1200+d*x,y,110,53,"807868",i,1.5,moss=True)
+        if not building:
+            # Masonry abutments lap both the log ends and the bank.
+            KT.poly(c,[(1200+d*x,y) for x,y in [(420,586),(530,570),(565,806),(411,806)]],"786e61",1)
+            for j in range(6):
+                F.City.N.rock(c,1200+d*(474-4*j+9*math.sin(4*j)),602+40*j,162+12*(j%3),65+j%2*9,("918879","81796c","9e9381")[j%3],30+j,1.6,moss=j in (0,4))
+    # Cover the baked stream, keeping the rock apron over the source.
+    KT.poly(c,[(1172,878),(1257,878),(1312,1000),(1355,1370),
+c07_n7_03 12915 12975 11.56
+c07_n8_01 12975 13028 9.47
+-rw-rw-r-- 1 rasul rasul 110 Dec 22 07:38 out/isF2/boat.log
+-rw-rw-r-- 1 rasul rasul 252 Dec 22 07:36 out/isF2/beach.log
+-rw-rw-r-- 1 rasul rasul   0 Dec 22 07:34 out/isF2/surf.log
+-rw-rw-r-- 1 rasul rasul 112 Dec 22 07:22 out/isF2/rock.log
+Tue Dec 22 07:38:51 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; cat out/isF2/surf.ids|cut -c1-130; cat out/isF1/c5.log |tail -2; sed -i 's/im.verify()/im.load()/;s/print(len(logged)/assert logged==set(ids) and count==1725\\nprint(len(logged)/' out/isF1/check.py
+sed -i 's/Pending final review\\./Fixed./g; s/Fixed. Rock abutments/Final render pending. Rock abutments/' out/REPORT_isF1.md
+../pipeline/fk . qa --workers 1 --stride 1 --out out/isF1/finalqa --shots "'$(cat out/isF1/ids) c04_n3_01 c03_n8_01 c03_n8_02 c03_n12_03 c04_n4_03 c05_n3_02 c05_n3_03 c05_n9_03 >out/isF1/finalqa.log 2>&1' in /home/rasul/Desktop/Animations
+ exited 143 in 548787ms:
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; date; tail -2 out/isF2/beach.log; tail -2 out/isF2/boat.log; wc -l out/isF1/c34*.log; ls -t out/frames|head -1' in /home/rasul/Desktop/Animations
+ succeeded in 8ms:
+Tue Dec 22 07:39:12 +04 2026
+c07_n4_02 12136 12235 65.02
+c07_r1_01 12235 12301 44.66
+c07_n8_02 13028 13103 13.75
+c07_n8_03 13103 13163 12.17
+ 11 out/isF1/c34.log
+  0 out/isF1/c34b.log
+  0 out/isF1/c34c.log
+ 11 total
+13189.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; date; tail -2 out/isF2/beach.log; tail -2 out/isF2/boat.log; wc -l out/isF1/c34*.log; ls -t out/frames|head -1' in /home/rasul/Desktop/Animations
+ succeeded in 91ms:
+Tue Dec 22 07:43:16 +04 2026
+c07_n4_02 12136 12235 65.02
+c07_r1_01 12235 12301 44.66
+c07_n10_02 13713 13761 3.65
+c07_n10_03 13761 13842 4.9
+ 11 out/isF1/c34.log
+  0 out/isF1/c34b.log
+  0 out/isF1/c34c.log
+ 11 total
+11877.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -4 out/isF2/surf.log; tail -5 out/isF1/finalqa.log; tail -3 out/isF1/lake.log; ls -lt out/isF2/*log|head -7; date' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c07_n2_01 11636 11703 56.9
+c07_n2_02 11703 11798 72.54
+-rw-rw-r-- 1 rasul rasul  55 Dec 22 07:42 out/isF2/surf.log
+-rw-rw-r-- 1 rasul rasul   0 Dec 22 07:40 out/isF2/air.log
+-rw-rw-r-- 1 rasul rasul   0 Dec 22 07:40 out/isF2/rockfix.log
+-rw-rw-r-- 1 rasul rasul 307 Dec 22 07:40 out/isF2/boat.log
+-rw-rw-r-- 1 rasul rasul 252 Dec 22 07:36 out/isF2/beach.log
+-rw-rw-r-- 1 rasul rasul 112 Dec 22 07:22 out/isF2/rock.log
+Tue Dec 22 07:43:20 +04 2026
+
+ succeeded in 339705ms:
+c07_n2_01 c07_n2_02 c07_n3_01 c07_n3_02 c07_t1_01 c07_b1_01 c07_n4_01 c07_n4_02 c07_r1_01
+c05_n10_01 9259 9316 25.97
+c05_n10_02 9316 9387 10.61
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; date; tail -2 out/isF2/beach.log; tail -2 out/isF2/boat.log; wc -l out/isF1/c34*.log; ls -t out/frames|head -1' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Tue Dec 22 07:44:38 +04 2026
+c07_n4_02 12136 12235 65.02
+c07_r1_01 12235 12301 44.66
+c07_n10_02 13713 13761 3.65
+c07_n10_03 13761 13842 4.9
+ 11 out/isF1/c34.log
+  0 out/isF1/c34b.log
+  0 out/isF1/c34c.log
+ 11 total
+12009.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -6 out/isF1/finalqa.log; tail -2 out/isF2/surf.log' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+motion QA island: 36 shots, 2190 frames (stride 1), 0 hits {}, 340 s
+c07_n3_02 11889 11941 22.59
+c07_t1_01 11941 12008 49.27
+
+codex
+The revised dam drafts show the reservoir rising behind both banks, with the waterline below the crest. I expanded motion QA to eight neighboring shots. All 2,190 frames across 36 shots passed with zero hits. The final dam render is waiting for the shared lock.
+ succeeded in 535095ms:
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; date; tail -2 out/isF2/beach.log; tail -2 out/isF2/boat.log; wc -l out/isF1/c34*.log; ls -t out/frames|head -1' in /home/rasul/Desktop/Animations
+ succeeded in 1ms:
+Tue Dec 22 07:47:41 +04 2026
+c07_n4_02 12136 12235 65.02
+c07_r1_01 12235 12301 44.66
+c07_n10_02 13713 13761 3.65
+c07_n10_03 13761 13842 4.9
+ 11 out/isF1/c34.log
+  0 out/isF1/c34b.log
+  0 out/isF1/c34c.log
+ 11 total
+13537.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; tail -3 out/isF2/surf.log; tail out/isF1/lake*.log; head -10 out/isF1/finalqa.json' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c07_n4_01 12081 12136 33.23
+c07_n4_02 12136 12235 59.54
+c07_r1_01 12235 12301 41.11
+==> out/isF1/lake.log <==
+c04_n3_03 6511 6559 4.65
+
+==> out/isF1/lakeqa.log <==
+motion QA island: 1 shots, 48 frames (stride 1), 0 hits {}, 8 s
+{
+ "meta": {
+  "film": "/home/rasul/Desktop/Animations/longform25/island",
+  "stride": 1,
+  "shots": 36,
+  "frames": 2190,
+  "seconds": 340,
+  "counts": {},
+  "render_errors": []
+ },
+
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; python3 out/isF1/check.py >out/isF1/verified.txt && tail -4 out/isF1/verified.txt' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc 'cd longform25/island; ulimit -v 1500000; python3 out/isF1/windows.py bank east' in /home/rasul/Desktop/Animations
+ succeeded in 322ms:
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; python3 - <<'PY'
+from PIL import Image
+fs=[4836,4854,4870,4889,5479,5497,5514,5534,6609,6623,6636,6652,6513,6527,6540,6556];w=315;h=w*9//16;n=4
+a=Image.new(\"RGB\",(w*n,h*((len(fs)+n-1)//n)))
+for i,f in enumerate(fs):a.paste(Image.open(\"out/frames/%05d.jpg\"%f).resize((w,h)),(i%n*w,i//n*h))
+a.save('/tmp/f1.jpg',quality=92)
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 334ms:
+ succeeded in 19109ms:
+c05_n9_02 9090 9105 9119 9135 4 changed
+c05_n10_01 9261 9278 9294 9312 4 changed
+c05_n10_02 9319 9340 9360 9382 4 changed
+28 shots 1725 frames 117 pairs
+
+exec
+/bin/bash -lc "cd longform25/island; ulimit -v 1500000; sed -i 's/Final render pending. Rock abutments overlap both log ends./Fixed. Rock abutments overlap both log ends. The reservoir rises in wider bays behind the stone, below the crest./' out/REPORT_isF1.md
+cat >>out/REPORT_isF1.md <<'MD'
+
+[Final motion QA](isF1/finalqa.json) covered all 28 rendered shots plus eight neighboring shots at stride one, 2,190 frames with zero hits and zero render errors. The final [lake check](isF1/lakeqa.json) also passed all 48 frames. [Output verification](isF1/verified.txt) decoded 1,725 fresh JPEGs at 1920 × 1080 and compared 117 sample pairs. Visual review used native detail windows and scaled framing sheets. I did not inspect every frame by eye.
+
+## Files and commands
+
+Changed shots_c03.py, shots_c04.py, shots_c05.py, is_sets_city.py and NOTES.md. The shared coaster option defaults to the original drawing. No plates rebaked. Outputs are in out/frames, out/isF1 and out/REPORT_isF1.md.
+
+Used ulimit -v 1500000 for Python. Ran pre.py once to save original samples, then PYTHONPATH=../pipeline python3 out/isF1/draft.py with individual frame numbers. Used bash out/isF1/run with c5, c34 and lake. The wrapper uses flock out/.render.lock and one direct Filmkit renderer adapted from out/isE2/render.py. Some parent sessions returned 143 while workers continued under the lock. Recovery queues checked completed IDs. The original c5.log and c34.log contain all 28 completions. The last c04_n3_03 replacement is in lake.log.
+
+Ran ../pipeline/fk . qa --workers 1 --stride 1 --out out/isF1/finalqa --shots with the IDs in isF1/ids and c04_n3_01, c03_n8_01, c03_n8_02, c03_n12_03, c04_n4_03, c05_n3_02, c05_n3_03 and c05_n9_03. Ran python3 out/isF1/windows.py with the finding names and python3 out/isF1/check.py for the comparison viewer and validation.
+MD
+sed -i '4a isF1 — Complete. 13 findings addressed. All 28 shots and 1725 fresh 1080p JPEGs verified, including final lake replacement. 117 sample pairs. Final motion QA including eight neighbors passed 2190 frames at stride 1 with no hits or errors. Evidence in out/REPORT_isF1.md. No audio or assembly.' NOTES.md
+sed -i '/"'^## Build progress — isF1$/,/''^## /s/- '"\\[ \\] Render, motion and visual checks, report/- [x] Render, motion and visual checks, report/' NOTES.md
+grep -A4 '"'^## Build progress — isF1'"' NOTES.md; grep '0 changed' out/isF1/verified.txt; python3 - <<'PY'
+import re,pathlib
+p=pathlib.Path('out/REPORT_isF1.md')
+print('missing links', [r for r in re.findall(r'\\]\\((isF1/.*?)\\)',p.read_text()) if not (p.parent/r).exists()])
+PY" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## Build progress — isF1
+- [x] Inspect originals
+- [x] Cinema and coaster
+- [x] Garden, dam, weather, churn and details
+- [x] Render, motion and visual checks, report
+c03_n8_04 4836 4854 4870 4889 0 changed
+c05_n5_02 8148 8172 8193 8218 0 changed
+c05_n6_02 8454 8478 8499 8524 0 changed
+missing links []
+
+codex
+**isF1 complete. All 13 findings fixed.**
+
+- Rendered 28 shots and verified 1,725 full-resolution frames.
+- Compared 117 before-and-after frame pairs.
+- Motion QA passed across 36 shots, including eight neighboring shots. **Zero hits and zero render errors.**
+- Preserved shot IDs, durations and cue timing.
+
+Changed `shots_c03.py`, `shots_c04.py`, `shots_c05.py`, `is_sets_city.py` and `NOTES.md`.
+
+Used the locked direct renderer, stride-one motion QA and native-resolution comparison tools. Audio, assembly and packaging remain untouched.
+
+[Repair report and frame evidence](longform25/island/out/REPORT_isF1.md) · [Before-and-after viewer](longform25/island/out/isF1/compare.html)
+
+Visual review covered sampled frames, not every frame individually.
+tokens used
+128.663
+**isF1 complete. All 13 findings fixed.**
+
+- Rendered 28 shots and verified 1,725 full-resolution frames.
+- Compared 117 before-and-after frame pairs.
+- Motion QA passed across 36 shots, including eight neighboring shots. **Zero hits and zero render errors.**
+- Preserved shot IDs, durations and cue timing.
+
+Changed `shots_c03.py`, `shots_c04.py`, `shots_c05.py`, `is_sets_city.py` and `NOTES.md`.
+
+Used the locked direct renderer, stride-one motion QA and native-resolution comparison tools. Audio, assembly and packaging remain untouched.
+
+[Repair report and frame evidence](longform25/island/out/REPORT_isF1.md) · [Before-and-after viewer](longform25/island/out/isF1/compare.html)
+
+Visual review covered sampled frames, not every frame individually.

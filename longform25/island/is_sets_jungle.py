@@ -522,7 +522,7 @@ def _kai(L, o):
     poly(f, [(2460, 760), (2460, 300), (2100, 340), (1800, 520), (1640, 660), (1580, 700), (1580, 780)], "5aa850", 2.5)
     N.canopy(f, -60, 1200, 560, 360, 61, palms=3, s=24)
     N.canopy(f, 1700, W + 60, 600, 360, 62, palms=3, s=24)
-    dry, flood = var == "dry", var == "flood"
+    dry, flood = var in ("dry", "dryflood"), var in ("flood", "dryflood")
     ground_t, ground_b = ("a8cf6a", "7fb455") if not dry else ("c8b07a", "a8905a")
     grad(c, -50, 700, W + 100, H - 680, ground_t, ground_b)
     N.grass_tufts(c, -40, W + 40, 720, H, 90, 63, "6aa84a" if not dry else "a8905a")

@@ -1,0 +1,38 @@
+Film: longform25/island (8:40, finished, but my visual QA found real errors). FIX JOB. Never ask questions; log decisions in island/NOTES.md "## Build log" with your prefix and keep a "## Build progress — <prefix>" checklist there (an interrupted run continues from it).
+READ FIRST: island/lines.py (comments describe every shot), island/shots.py, is_kit*.py, is_moves.py, is_fx.py, assets/CAST_REPORT.md, out/fx/FX_REPORT.md, the Motion QA section of .claude/skills/cartoon-longform/SKILL.md, and ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md.
+The owner sees every frame of this film, and automatic motion QA reported 0 hits while all the errors below were visible. So LOOK at real frames, at full size, before and after.
+
+TWO HELPERS work at the same time: isE1 owns shots_c03/c04/c05.py; isE2 owns shots_c06/c07/c08.py. Shared files (is_kit*.py, is_fx.py, is_moves.py, is_sets*.py, sets.py, film.toml): make only small, additive edits (new parameter with the old default, new function, new plate variant); re-read the file right before editing; never reformat, never revert the other helper's or the lead's edits. Baking a changed plate: bake only that plate. shots_c01/c02.py, lines.py and the voice stay untouched. The lead already fixed: Omar and Kai removed from climax_frame, the ERROR label, and the dolphin drawing (is_sets_sea.dolphin).
+Never edit loser, rankzero, lib_anime, pipeline. No git, no sync script, no uploads, no killing of processes you did not start.
+Keep shot ids, durations and the cue timing the same, because the audio is placed on them.
+
+RENDER: only your shots, one render at a time across both helpers, from the island folder:
+  flock out/.render.lock bash -c 'ulimit -v 1500000; ../pipeline/fk . render --workers 1 --shots <ids>'
+Prefix every other python run with `ulimit -v 1500000;`. For drafts draw single frames instead of whole shots.
+QA per fix: at least 4 frames through the shot at 1920x1080, compared with the finding. Then run motion QA for your shots (0 hits). Do NOT run audio, assemble or package: the lead does it.
+Finish with island/out/REPORT_<prefix>.md: a table finding -> fixed / not fixed + frame number that proves it. Say honestly what you could not fix. MUST items first, then SHOULD, then MINOR.
+
+PREFIX isE2. FINDINGS (shot | frames | error | fix):
+MUST
+1. c07_n1_01 | 11459-11521 | re-render: Omar and Kai were on the beach before they arrive by boat (staging already fixed in is_kit_c1). Check that the crowd has no hole.
+2. c07_n8b_01, n8b_02, t2_01 | 13163-13376 | Omar's boat is empty | OMAR at the oar, KAI amidships in zipride().
+3. c07_n8b_02, t2_01, n9_01-03, n10_01, c08_n1_01/02 | 13260-13987 | white ship railings pop up around everyone who waves (the "wave" move draws a rail prop) | props=False.
+4. c07_n9_01 to c08_n1_02 | 13377-13987 | 9 people in the escape, 4 at the rescue, the narrator says "Thirty-two people. One chair."; Tank/Mia land in Omar's boat and then stand on the raft; Ms. Park nowhere | one crew list used everywhere: Omar, Kai + chair, Tank, Mia + extras in the boat; Ben, Rosie, Ms. Park + extras on the raft; rows of extras so both look full (about 32 in the wides); same list in c08.
+5. c07_n7_02 to n8_03 | 12852-13162 | the folded front is a separate table with four legs on a plank over the water; two bows; Rosie stands on a loose plank | ONE bow, attached to the hull, folding up like a paper boat; Ben and Rosie on the deck.
+6. c07_n5_03, n6_01 | 12405-12534 | Kai's garden is lush, but it turned to dust in c04 | dry garden variant for kai+flood.
+7. c08_n2b_04 | 14503-14562 | board text cut at the left edge | whole sentence in frame.
+8. c06_n1_01/02/03 | 9492, 9559, 9641 | surf is a flat strip over sand, rocks and palm with cut ends | follow the plate's shoreline (isE1 writes the shared helper; if it is not there yet, use K1.shore).
+9. c06_n2_01/02/03, c06_t1_01 | 9731-9912 | Tank's arm crosses his chest and ends in an empty fist beside the notebook | one hand holds the notebook, the other hangs or points at the page.
+10. c06_n4b_01 (and 02-04, c06_give) | 10542-10796 | the map covers Mia's nose and mouth; her sketchbook is still in the same hand | face clear, hands on the map edges, no sketchbook.
+SHOULD
+11. c07_n2_01 to r1_01 | 11636-12300 | the crowd of 30 vanishes, only 4 people are there; "Nobody moves" | extras on the raft and the beach. Ms. Park sits (splint) instead of standing. The raft lies on dry sand with foam under it: put it in the water.
+12. c07_n6_01-03, o1_01, n7_02 | 12453-12915 | boat sails sideways over the grass bank; jumps from river to open sea; "Get in!" is said to nobody; the oar never reaches the water; Omar and Kai vanish at the fold | boat on the river's centre line, beach edge with Ben, Rosie and kids in the "ugly"/"getin" frames, oar blade in the water, Omar and Kai visible behind the fold.
+13. c08_n2_01-04 | 14061-14324 | Ben and Omar sit too high, shoes on the sofa's front panel | shoes on the rug, seat fitted to the rig; torso length as when standing. Omar's biscuit covers his eye: hand to the mouth.
+14. c06_n5_01-03 | 10797-11046 | same seat error on the log | feet on the sand. c06_n5_02 | 10979 | the dolphin dives into sand | keep it inside the sea.
+15. c08_n2b_01-03 | 14325-14502 | the text writes itself far from Ms. Park's hand | chalk in hand following the last letter.
+16. c07_n10_02/03 | 13713-13841 | "Surtsey grew out of the sea in 1963" shows Ben's green island | a bare black cone rising out of the sea with steam, label "SURTSEY 1963".
+17. c08_n4_01/03/04 | 14706-14952 | plaque text wider than the plaque. 
+18. c06_n3_01/02 | 9942-10048 | rolled hammock looks like a skateboard; only Tank leaves although the city empties | soft cloth roll with ropes; 4-6 kids walk off with bundles. The hammock must still hang in c06_n2 and c06_t1.
+19. c06_n3_03 | 10069 | the crown hovers over the table edge; the sign post crosses the table | crown rests on the tabletop.
+MINOR
+20. c08_n2_01/02 LIVE badge touches GENIUS. 21. c08_n8_02 sign text without margin. 22. c08_n7_01 to n8_02 cake sticks out of the table. 23. c08_n3_01/02 | 14563 | water ends in mid-air: it must land on the soil. 24. c07_t2_01, c07_b1_01 bubble tail over the face. 25. c07_n3_01 | 11885 | "RAFT = 30" touches the top edge. 26. c07_n9_01 | 13403 | landing mark between Ben and Tank contradicts "none of them on you". 27. c06_n1_03 | 9641 | daylight-white wreck at night.

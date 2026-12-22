@@ -1,0 +1,1676 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a29c17-dfde-7852-a30c-0f19114de533
+--------
+user
+NOTE: this is a CONTINUATION of a run that was cut off by a usage limit. Read the progress notes in the film NOTES.md and look at the files the task names to see what is already done; skip done work; finish the rest.
+
+Film: longform25/rankzero — "What If You Were Ranked Zero at a School for Heroes?". Never ask questions. Decide yourself and log every decision in rankzero/NOTES.md "## Build log" with your prefix. Keep your own "## Build progress — <prefix>" checklist there and tick items as you go; an interrupted run continues from it. Other helpers append to the same NOTES.md: append or edit only your own lines, never rewrite the file.
+
+READ FIRST:
+- rankzero/lines.py (docstring = rules of the power, cast, heart object; the comment lines describe every shot)
+- research/backlog/CAST_BIBLE.md
+- AGENTS.md
+- .claude/skills/story-longform/SKILL.md, and the filmkit + Motion QA + sets sections of .claude/skills/cartoon-longform/SKILL.md
+- research/error_audit.md
+- ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md, no-low-hand-motion.md, arm-pose-check.md, owner-error-seated-torso.md, mixed-skin-tones.md, vary-each-video.md
+
+LOOK: the owner-approved anime touch of longform25/island (is_cast.py, is_moves.py, is_sets*.py, is_fx.py; island/assets/CAST_REPORT.md, island/out/fx/FX_REPORT.md). Reuse by import or copy patterns into NEW rz_* files in rankzero/. NEVER edit island, loser, lib_anime, pipeline, ifn or other shared files: the island film is being finished right now.
+
+NEVER: git commit/push, tools/sync_github.sh, network uploads, killing processes you did not start.
+
+MEMORY (hard limit; 7 GB machine, the owner may use Chrome, several helpers run at once):
+- Prefix EVERY python run with `ulimit -v 1500000;`. One python at a time, no multiprocessing. Sheets <= 1600 px wide, image by image. Never leave a process running.
+- If you wait for something, wait on a PID or a done file, never on a pgrep pattern that matches your own command.
+
+UPDATE 2026-12-22: the owner APPROVED the story. Voice (vo16/, ElevenLabs, final) and real timeline (out/global.json, words.json; 556 s) are DONE: never regenerate them, never edit lines.py.
+DONE AND APPROVED BY THE LEAD: cast + moves (rz_cast.py, rz_moves.py, assets/CAST_REPORT.md, assets/moves_*.png), sets (rz_sets*.py, rz_core.py, "## rzA summary" in NOTES, assets/sets_sheet_*.png), FX + props (rz_fx.py, out/fx/FX_REPORT.md). Read their reports first and USE them. Fix a kit only with small additive edits (new parameter, old default), logged in NOTES.
+REFERENCE for wiring: longform25/island/{cast,sets,shots,audio_cfg,motionqa_cfg,is_kit,is_action}.py and shots_c0*.py. sys.path trap: island/loser modules have the same names (cast, sets, shots); see how island/cast.py handles it and make sure rankzero's own modules win.
+
+SHOT RULES (lessons from the island film, where automatic motion QA said 0 hits and the lead still found about 55 visible errors):
+- The picture shows exactly what the line says, at the moment the word is spoken. "Thirty kids laugh" = many kids, laughing poses, not arms-up cheering. "Fifty thousand people run" = a moving crowd.
+- No crowd in one straight row in the same pose: 2-3 depth rows, different phases, all looking at the right thing. Static crowd plates need a slight per-frame motion.
+- Continuity: keep one list of who is where, wearing/holding what, in every scene (kit state, ankle band, cape, scanner, board rows). Nobody appears before their entrance or vanishes in mid-scene. The cold open and c07_n5 are the SAME frame with the SAME people.
+- A move may draw its own prop (e.g. "wave" draws a rail): pass props=False when the prop does not belong.
+- Hands touch what they hold; tools hit something; writing follows the hand; things poured land in something.
+- Sitters: shoes on the floor, not on the furniture's front; seat fits the rig.
+- Text (board, bubbles, signs, screens) fully inside the frame and inside its panel; bubble tails end at the cheek, not on the eyes.
+- FX and water follow the ground line of the plate; no hard cut ends. Moving things stay on their track and behind/in front of the right layers.
+- No nearly empty or blurred 5x-zoom shots; re-stage instead. Something must change every 2-3 s.
+- The 3 m circle is true to scale: flames, glow and flight stop exactly at its edge, always.
+- Never both hands low in front of the body.
+
+RENDER only your own shots, one render at a time across both helpers, from longform25/rankzero:
+  flock out/.render.lock bash -c 'ulimit -v 1500000; ../pipeline/fk . render --workers 1 --no-overview --shots <ids>'
+Check drafts as single frames first. Then motion QA for your shots (0 hits). Then LOOK at 4 frames of EVERY shot at 640 px and at full size where anything is busy; compare each with its line; fix and re-check. Do not run audio/assemble/package.
+
+PREFIX rzF2. YOUR FILES: shots_c05.py, shots_c06.py, shots_c08.py (another helper owns shots_c07.py).
+FIX ROUND after an independent visual QA. All shots c05-c08 are built and rendered; keep everything that is not listed. Read research/rz_findings_c05_c08.txt (36 numbered findings with frames and fixes) and the "rzC2" lines in NOTES.md. Look at the present frames of each finding first, then fix the cause, not the symptom. A finding you judge wrong: leave it and say why.
+LEAD DECISIONS: 21 = Blaze stands beside Ben with his flame hand exactly ON the ring line, flame candle-size, never inside. Shared kits (rz_*.py): additive changes only (new parameter, old default), because other helpers use them now; check every other shot that uses what you touch.
+RENDER only the listed or affected shots: use the direct renderer pattern of longform25/island/out/isE2/render.py (copy it to out/rzF2/ and adapt the assert), under flock out/.render.lock, one process, ulimit -v 1500000. Not `fk render`: it re-renders others' shots.
+Then motion QA for your shots (0 hits), then look at 4 full-size frames of every changed shot AND the first/last frame at each cut next to it. Do not run audio, assemble or package. Never change shot boundaries or lines.py. Report: out/REPORT_rzF2.md, one row per finding: fixed / not fixed, frames checked, what is still weak.
+YOUR FINDINGS: 5 (c06_n9 part), 6 (c06 and c08 parts), 7-13, 21-27, 31 (c08_r1), 32-36. For 5 and 6 write a small shared helper (crowd masked by screen; seated pose with soles on the floor) FIRST and note its name in NOTES under rzF2 so rzF3 can use it.
+codex
+I’m using the story and cartoon longform guides to check the handoff, identify what’s already complete, and resume the remaining fixes and frame reviews.
+exec
+/bin/bash -lc "cd longform25/rankzero; grep 'rzF2' NOTES.md | tail -25; ls out/rzF2; cat out/REPORT_rzF2.md | tail -26; ls ../../research/rz*" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## Build progress — rzF2
+- [x] rzF2 inspect originals and share helpers
+- [ ] rzF2 repair and render c05/c06/c08
+- [ ] rzF2 motion QA, frames, cuts and report
+- rzF3: use only shots_c07 and out/rzF3. Lock direct batch writes to 23 IDs against pre-edit registry boundaries. Share the high-angle fire footprint and a 13942 contact clock through the ascent. Use rzF2 crowd and sofa helpers when ready.
+- rzF2: use shots_c06.masked_crowd(k, amp=...) for stadium and C6.sofa_ben as already called by c07 (floor correction automatic). No shared kit changes planned.
+- rzF2: C6.masked_crowd restores the clean projected stage after both crowd passes. C6.floor_pose keeps the hips and hand targets while lowering ankles/shadow. C6.sofa_ben uses right cushion so the coffee table clears the ankle. c07_n4_01 needs a fresh render by rzF3. Tested draft 11465/11900/11980/15956.
+- rzF2: #7/23–25 restore pins, longer stamping sleeve, redraw lamp stem and hydrant after walk, opaque silhouette to sill. #8/9/26 redraw chairs at correct depth, reverse the row map including near row and raise motto. #10–13/27 walk past jamb, vector door with thickness, complete note at first close frame, moving shoe shadows and rotating star formation. Direct renderer compares registry bounds to pre-edit snapshot (no out/d/shots.json here).
+- rzF2: revert n6 entry to original (draft starts too far inside with a shortened walk). Keep the empty doorway in n5. Serial QA uses the existing motionqa_run worker and analyser with map instead of a multiprocessing pool. No new waivers.
+- rzF2: #21 lock Blaze palm to projected x=Ben−3m at identical depth and clip candle to powered side. #22/36 additive rz_moves.finale(clearance=0., arm_in_front=True) used only by c08 finale (grep all shots). Raise approach 65 cm, taper to original contact, keep both arms behind Ben. #31 use filmkit per-shot bubble offset. #32 shift June 30 cm along bench and relax arm. #33–35 grip at wristband, withdraw both hands, keep c02 tray through question. Include affected c08 reaction, catch, landing and question shots.
+- rzF2 IMPORTANT rzF3: stride 1 reported SEAT_TORSO. Refresh c07_n4_01 after reloading C6.sofa_ben. Corrected cushion depth to front edge (3.57 m) and bed edge (4.025 m), floor just forward of each. Reframing n5 exit to keep jamb on screen for HEAD_EDGE.
+- rzF2: full-size review 8607–8709 and street/window cuts confirms sleeve and lamp depth. Trim window to inside the flower box after seeing flowers under the shadow at 9619. Recheck after rendering.
+- rzF2: first #21 rig measurement found +0.0355 px from the rounded rig height. Use K.height/PPM exactly. Move candle camera up, widen and lower n5 purpose to include Ben, reuse June's separated lunch placement in the following wide.
+- rzF3: full review moved gust start onto lip, switched to S5 and S10 to avoid repeating green cape, masked tower, flags and tent, skipped thin aisle strips, refreshed sofa per rzF2.
+- rzF2: full review confirms the stage is clear but found the same crowd overlap on speakers, flags and the tent. Apply rzF3’s projected stand_crowd clips locally to the four c06_n9 shots only. Preserve c07 calls. Door nameplate is readable, with simpler star detailing than the following plate. June’s note reads correctly from frame 11573.
+- rzF2: reviewed 4 full frames each and cut neighbors through c06, including refreshed exit, bed and sofa. Ankle and shadow now on rug. Keep original reverse TV shot at 12077 despite its more centered pose. Recheck stadium after clipping.
+08630.jpg
+08675.jpg
+09380.jpg
+09436.jpg
+09630.jpg
+09690.jpg
+09800.jpg
+10098.jpg
+10790.jpg
+10799.jpg
+10800.jpg
+10810.jpg
+10813.jpg
+11242.jpg
+11262.jpg
+11285.jpg
+11465.jpg
+11490.jpg
+11580.jpg
+11680.jpg
+11900.jpg
+11980.jpg
+12050.jpg
+15460.jpg
+15550.jpg
+15590.jpg
+15645.jpg
+15680.jpg
+15830.jpg
+15890.jpg
+15940.jpg
+15956.jpg
+16036.jpg
+16060.jpg
+16140.jpg
+16152.jpg
+16190.jpg
+16208.jpg
+16210.jpg
+16246.jpg
+16254.jpg
+16256.jpg
+16280.jpg
+16375.jpg
+16420.jpg
+16480.jpg
+16532.jpg
+16590.jpg
+__pycache__
+bounds.json
+check
+draft8
+draft8.log
+draftfix.log
+edge.py
+edit.py
+fix.log
+fix56.py
+ids56
+ids8
+idsfix
+init.py
+lastdraft.log
+qa.py
+qa56.json
+qa56.log
+qa56.txt
+qafix.json
+qafix.txt
+render.py
+render56.log
+render8.log
+report.py
+resume.log
+review.json
+review_frames.py
+run
+s.jpg
+sheet.py
+stand.inc
+cat: out/REPORT_rzF2.md: No such file or directory
+../../research/rz_findings_c05_c08.txt
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; cd out/rzF2; cat run check resume.log report.py review_frames.py | tail -85; tail -4 render8.log; cat idsfix; head -c 300 review.json; ps -eo pid,args | grep rzF2 |cut -c1-130 |head' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+flock out/.render.lock bash -c 'ulimit -v 1500000; exec python3 out/rzF2/render.py "$@"' _ "$@"
+ulimit -v 1500000; python3 out/rzF2/qa.py "qa$1" $(cat "out/rzF2/ids$1")
+c06_n5_02 10756 10813 5.69
+c06_n8_01 11420 11468 3.5
+c06_n10_01 11947 12005 5.93
+c06_n10_02 12005 12077 3.7
+import json
+from pathlib import Path
+p=Path('out/rzF2')
+ledger=json.loads((p/'review.json').read_text())
+def frames(keys):
+ return '<br>'.join(f'{key} · '+', '.join(map(str,ledger[key][0])) for key in keys.split())
+rows=[
+(5,'c06_n9_01 c06_n9_02 c06_n9_03 c06_n9_04','Stage restored from its clean plate after both crowd layers.','Small crowd heads touch the upper fascia. Separate masks protect flags, speakers and the tent.'),
+(6,'c06_n8_01 c06_n10_01 c06_n10_02 c08_n4_01','Soles and shadow at floor depth. Ben faces forward on the bed and sits farther right for the beep.','The coffee table hides parts of the legs.'),
+(7,'c05_n3_01','Kept all photos and map pins.','Some pins sit behind Vale.'),
+(8,'c06_r1_01 c06_n2_01 c06_n2_02 c06_n3_01 c06_n3_02 c06_n3_03','Repainted Ben’s own chair before his pose and the front chairs after him.','Front backs hide his feet. The ceiling framing excludes Ben.'),
+(9,'c06_n1_01 c06_n1_02 c06_n2_01','Mapped reverse rows to the same distances from Ben and included the fifth row.','The closest heads are cropped at the bottom.'),
+(10,'c06_n5_02','Walk through the jamb, then hold before the unchanged entry.','The trip happens off screen. The pan trims the back of Ben’s hair.'),
+(11,'c06_n7_01','Projected solid leaf with a visible edge and exterior nameplate. Full shoes at threshold.','The sign foreshortens. The following original plate adds wings to the star.'),
+(12,'c06_n8_02 c06_n8_04','Whole message visible immediately in the insert.','Handwriting in the intervening distant shot is stylized.'),
+(13,'c06_n9_01','Rotate a five-point formation with staggered clap, watch and idle poses.','Perspective compresses the star into arcs. Some performers briefly overlap.'),
+(21,'c08_n2_01 c08_n2_02 c08_n2_03 c08_n2_04','Palm fixed at the projected 3 m boundary, flame clipped to the powered side.','The reaction framing excludes Blaze.'),
+(22,'c08_n5_04 c08_r1_01 c08_n6_01 c08_n6_02 c08_n6_03','Kept Rosie’s arm behind Ben’s neck throughout the catch, hold and landing.','Her far hand is hidden.'),
+(23,'c05_n3_02','Extended the sleeve past the frame.','The stamp covers the page during impact.'),
+(24,'c05_n6_01','Redrew the lamp stem and hydrant over Rosie.','They briefly occlude her as she walks.'),
+(25,'c05_n7_02','Opaque silhouette clipped at the sill.','Flowers hide its lower edge.'),
+(26,'c06_n1_01 c06_n1_02','Raised the motto above Vale.','Tight clearance between the crest and sign.'),
+(27,'c06_n8_02','Shaped toe silhouettes and staggered steps away.','Only shadows are visible under the door.'),
+(31,'c08_r1_01','Placed bubble on the right at Rosie’s cheek.','The tail shares space with the hug.'),
+(32,'c08_n3_02 c08_n3_03 c08_n3_04','June sits 30 cm farther along the bench and lowers her arm during the laugh.','The bench and tabletop hide her lap.'),
+(33,'c08_n4_01','Moved the band into the grip and redrew the fingers.','Small prop in a wide two-shot.'),
+(34,'c08_n4_02','Both hands withdraw after the band lands.','The sleeve briefly crosses the edge.'),
+(35,'c08_n5_01 c08_n5_02 c08_n5_03 c08_n5_04 c08_r1_01 c08_n6_01 c08_n6_02 c08_n6_03 c08_n7_01','Continued the tray at the same table coordinates through the last wide shot.','Some close framings exclude the table.'),
+(36,'c08_n5_01 c08_n5_02 c08_n5_03 c08_n5_04','Raised the incoming flight and trail and matched the fall to the original catch.','Fast entrance at the left edge.')]
+with open('out/REPORT_rzF2.md','w') as f:
+ print('# Rank Zero · rzF2 visual repairs\n\nScope covers c05, c06 and c08 only. The c07 portions of 5, 6 and 31 belong to rzF3. Frame numbers are absolute.\n',file=f)
+ print('|Finding|Status|Shot and checked frames|Change|Remaining limitation|\n|---|---|---|---|---|',file=f)
+ for n,keys,change,weak in rows:
+  print(f'|{n}|Fixed|{frames(keys)}|{change}|{weak}|',file=f)
+ print('\n## Adjacent cuts\n\nEach pair gives the outgoing and incoming frame.\n',file=f)
+ b=json.loads((p/'bounds.json').read_text())
+ print(', '.join(f'{u-1}/{u}' for u in sorted({v for k in ledger for v in b[k] if v<16694})),file=f)
+ print('\n## Checks\n',file=f)
+ for g in ['56','8']:
+  print((p/f'qa{g}.txt').read_text().strip()+'\n',file=f)
+"""Build the shot and cut inspection ledger, decoding one original at a time."""
+import json, pathlib
+from PIL import Image, ImageChops
+root=pathlib.Path('out/rzF2')
+b=json.loads((root/'bounds.json').read_text())
+ids=sum([(root/f'ids{g}').read_text().split() for g in ('56','8')],[])
+seen=set()
+out={}
+for name in ids:
+ a,z=b[name]
+ frames=[a,a+(z-a)//3,a+2*(z-a)//3,z-1]
+ cuts=[i for i in [a-1,z] if i not in seen and i<max(q[1] for q in b.values()) and not any(b[k][0]<=i<b[k][1] for k in ids)]
+ out[name]=[frames,cuts]
+ seen.update(frames+cuts)
+(root/'review.json').write_text(json.dumps(out,indent=1))
+print(len(ids),'shots',len(seen),'unique frames')
+for i in sorted(seen):
+ with Image.open(f'out/frames/{i:05}.jpg') as im:
+  im.load()
+  assert im.size==(1920,1080) and im.getbbox()==(0,0,1920,1080),i
+c06_n5_02 c06_n8_01 c06_n10_01 c06_n10_02
+c05_n7_02
+{
+ "c05_n3_01": [
+  [
+   8608,
+   8624,
+   8640,
+   8655
+  ],
+  [
+   8607
+  ]
+ ],
+ "c05_n3_02": [
+  [
+   8656,
+   8673,
+   8691,
+   8708
+  ],
+  [
+   8709
+  ]
+ ],
+ "c05_n6_01": [
+  [
+   9375,
+   9408,
+   9441,
+   9473
+  ],
+  [
+   9374,
+   9474
+  ]
+ ],
+ "c05_n7_02": [
+  [
+   9619,
+   9642,
+   9665,
+        1 codex-linux-sandbox --sandbox-policy-cwd /home/rasul/Desktop/Animations --command-cwd /home/rasul/Desktop/Animations --per
+      2 /bin/bash -c cd longform25/rankzero; cd out/rzF2; cat run check resume.log report.py review_frames.py | tail -85; tail -4 
+      9 grep rzF2
+
+exec
+/bin/bash -lc "cd longform25/rankzero; cat out/rzF2/{render.py,qa.py,ids8,qa56.txt,qafix.txt}; ls -lt out/rzF2/*.log shots_c0{5,6,8}.py; grep -n 'stand_crowd' shots_c06.py; grep rzC2 NOTES.md|tail -3; head -15 lines.py; cat ../../research/rz_findings_c05_c08.txt |grep -E '"'^(5|6|21|22|3[1-6])'"\\b'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec(open('out/rzF2/init.py').read())
+from pathlib import Path
+old=json.load(open('out/rzF2/bounds.json'))
+ids=sys.argv[1:]
+draft=ids[0]=='draft'
+if draft: ids=list(map(int,ids[1:]))
+shots=[s for s in ss if (any(s.start<=i<s.stop for i in ids) if draft else s.id in ids)]
+assert draft or len(shots)==len(ids)
+for s in shots:
+ assert [s.start,s.stop]==old[s.id] and s.id[:3] in ('c05','c06','c08')
+for s in shots:
+ t=time.time()
+ if draft:
+  for i in ids:
+   if s.start<=i<s.stop: render.write_frame(i,Path('out/rzF2')/f'{i:05d}.jpg',s)
+ else:
+  render.batch((s.id,s.start,s.stop))
+ print(s.id,s.start,s.stop,round(time.time()-t,2),flush=True)
+exec(open('out/rzF2/init.py').read())
+import motionqa_run as runner
+from contextlib import nullcontext
+class Serial:
+ def Pool(self,n):
+  assert n==1
+  return nullcontext(self)
+ def imap_unordered(self,fn,jobs,chunksize):
+  return map(fn,jobs)
+runner.get_context=lambda mode:Serial()
+from filmkit import qa
+qa.main(['--workers','1','--stride','1','--out','out/rzF2/'+sys.argv[1],'--shots',*sys.argv[2:]])
+c08_n2_01 c08_n2_02 c08_n2_03 c08_n2_04 c08_n3_02 c08_n3_03 c08_n3_04 c08_n4_01 c08_n4_02 c08_n5_01 c08_n5_02 c08_n5_03 c08_n5_04 c08_r1_01 c08_n6_01 c08_n6_02 c08_n6_03 c08_n7_01
+motion QA rankzero: 23 shots, 1640 frames (stride 1), 3 hits {'HEAD_EDGE': 1, 'SEAT_TORSO': 2}, 69 s
+S1 c06_n5_02    f10789-10792 HEAD_EDGE      IS_ROSIE           x4   head 86% of R past the frame edge
+S2 c06_n10_01   f11949-12002 SEAT_TORSO     BEN                x54  seated head top at 1.07·Hs above the floor (as tall as standing)
+S2 c06_n8_01    f11422-11465 SEAT_TORSO     BEN                x44  seated head top at 1.04·Hs above the floor (as tall as standing)
+motion QA rankzero: 5 shots, 304 frames (stride 1), 0 hits {}, 10 s
+-rw-rw-r-- 1 rasul rasul    27 Dec 22 08:52 out/rzF2/render8.log
+-rw-rw-r-- 1 rasul rasul   108 Dec 22 08:51 out/rzF2/resume.log
+-rw-rw-r-- 1 rasul rasul 36858 Dec 22 08:51 shots_c06.py
+-rw-rw-r-- 1 rasul rasul   135 Dec 22 08:50 out/rzF2/fix.log
+-rw-rw-r-- 1 rasul rasul   132 Dec 22 08:49 out/rzF2/lastdraft.log
+-rw-rw-r-- 1 rasul rasul 25931 Dec 22 08:48 shots_c08.py
+-rw-rw-r-- 1 rasul rasul   109 Dec 22 08:48 out/rzF2/draftfix.log
+-rw-rw-r-- 1 rasul rasul   484 Dec 22 08:47 out/rzF2/draft8.log
+-rw-rw-r-- 1 rasul rasul 15594 Dec 22 08:44 shots_c05.py
+-rw-rw-r-- 1 rasul rasul   471 Dec 22 08:43 out/rzF2/qa56.log
+-rw-rw-r-- 1 rasul rasul   610 Dec 22 08:38 out/rzF2/render56.log
+596:def stand_crowd(k, amp):
+653:    stand_crowd(k, amp=2.)
+680:    stand_crowd(k, amp=5.)
+704:    stand_crowd(k, amp=3.)
+731:    stand_crowd(k, amp=3.)
+- rzC2: Ben wears the red ankle band from c06 to the end of c07, so the cold open (c01, and `CX.frame`) should show it too: `band="r"` in the `over` of every BEN pose there. My c07 shots add it already.
+- rzC2: `c01_panic_run`: runners pass between the lens and Ben, closer than 3 m, and cover him.
+- rzC2: KIT BUG fixed (rz_kit.py `ring`, one number: clip height 9000 -> 3e4). Since 07:05 the ring was INVISIBLE on every set without a WALL_Y entry (stadium, street, courtyard, assembly, air): the clip box ended at y = -1000. Sets with an entry are unchanged. **rzC1: please re-render your ring shots on those sets (cold open c01 and any street / courtyard / assembly shot rendered between 07:05 and 07:25).**
+"""What If You Were Ranked Zero at a School for Heroes? — IFNation house look, Miko-style narration. Script v1, Claude 2026-12-22.
+Lane: research/brainstorm/SUGGESTED_HIDDEN.md (Hidden Strength was suggested next to "My HEALING ability is ranked the WORST",
+"Accidentally enrolled in a School of Heroes", secret-power + school + family stakes). Own story, own cast, nothing copied.
+Backlog: research/backlog/ (PREMISES #1, OUTLINE_1). Recurring cast: research/backlog/CAST_BIBLE.md.
+NARRATION: SECOND PERSON ("you" = Ben, 17, light skin, BLUE hoodie), present tense, warm, small concrete jokes.
+VOICES: N = Kokoro; cast dialogue = ElevenLabs (budget <= 3,000 chars; see README for the count).
+HOOK v3: cold open in the climax (fire tornado, Ben walks in, flames die around him; Blaze 20 m up in the eye; the only one
+who can lift him is Rosie, who can't fly near him) + premise + ONE prophecy line + "Three weeks earlier".
+POWER (never explained): within THREE METRES of Ben every power switches off — fliers drop, fire dies, the goat girl turns
+back into a girl. Machines are not powers, so the Academy scanner reads "no power" -> Rank 0. Always on, he can't switch it off.
+Shown in-world: a faint shimmering 3 m circle on the ground when it bites; powers fizzle at its edge. No bars, no counters.
+WHY HE HIDES (fixed weakness): at 4, Rosie floated over her bed, little Ben ran to hug her, she dropped and broke her arm.
+Rosie never knew why. He is terrified she'll find out and look at him differently.
+CAST: BEN · OMAR (round, glasses, glowing EARLOBES that go dark near Ben = how he found out; the ever-growing EMERGENCY KIT:
+backpack -> + ladder -> on wheels -> fridge-size -> bouncy castle) · ROSIE (14, pink cape, youngest flier, thinks hiding is
+5. **c06_n9_01-04, c07_n1_01-02 | 11656-11946, 12279-12440** | The stand crowd is painted over the big stage screen, so rows of little people sit on the screen and its logo (clearest at 11900 and 11680). Fix: mask the crowd layer with the screen and stage shape.
+6. **Sofa and bed sitters: c06_n8_01, c06_n10_01-02, c07_n4_01, c08_n4_01 | 11420-11467, 11947-12076, 12950-13007, 15952-16025** | Shoes and shadow hang on the front face of the sofa or bed, above the floor. On the bed Ben sits sideways with his feet in front of the purple cover (crop 11465). On the sofa the shadow falls on the upholstery (15956, 15990). Fix: lengthen the shins or lower the seat point so the soles reach the rug or floor in front, and move the shadow there.
+21. **c08_n2_01-03 | 15443-15661** | Blaze stands well inside the drawn 3 m ring with a lit flame. The next scene says June's power "doesn't work there". NOTES calls this deliberate, but it visibly breaks the rule. Fix: put him with his flame hand exactly on the ring line, or have the flame shrink to candle size at the edge.
+22. **c08_r1_01, n6_01-02 | 16280-16520** | Rosie's arm lies straight across Ben's nose and mouth in the emotional close-up (crop 16375). Fix: route it behind his neck, or lower it to his shoulder.
+31. **c07_b2_01, c08_r1_01 | 14950-15020, 16310-16375** | The bubble tails touch the back of the speaker's head while they face the other way. Move the bubble to the face side.
+32. **c08_n3_02-04 | 15830-15951** | June's and Ben's heads overlap. Seat them about 30 cm apart. Her test arm also stays stretched out while she laughs in n3_04, so lower it.
+33. **c08_n4_01 | 15956-16020** | The ankle band hangs under Rosie's fist, not in it. Move it into the grip.
+34. **c08_n4_02 | 16055-16077** | After placing the band, her empty hand hovers in the top corner. Pull it out of frame.
+35. **c08_n5_01 → n5_02 | 16156 → 16158** | The lunch tray disappears from the table. Keep it.
+36. **c08_n5_02-03 | 16200-16215** | Rosie's shoes pass over a diner's face. Raise her path about half a body height.
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; date; cat out/rzF2/render8.log; lslocks |head; cat out/rzF2/ids56; stat -c %y out/frames/11900.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Tue Dec 22 08:52:36 +04 2026
+c08_n2_01 15443 15519 15.6
+c05_n3_01 c05_n3_02 c05_n6_01 c05_n7_02 c06_n1_01 c06_n1_02 c06_r1_01 c06_n2_01 c06_n2_02 c06_n3_01 c06_n3_02 c06_n3_03 c06_n5_02 c06_n7_01 c06_n8_01 c06_n8_02 c06_n8_04 c06_n9_01 c06_n9_02 c06_n9_03 c06_n9_04 c06_n10_01 c06_n10_02
+2026-12-22 08:37:52.880082648 +0400
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; d=out/rzF2; bash $d/run c06_n9_{01,02,03,04} $(cut -d'"' ' -f2- "'$d/ids8) >$d/finish.log 2>&1 && bash $d/check 8 >$d/check8.log 2>&1 && bash $d/check 56 >$d/check56.log 2>&1' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/rankzero; tail out/rzF2/{render8,finish}.log; cat out/rzF2/init.py; cat ../../research/rz_findings_c05_c08.txt |grep -E '"'^([789]|1[0-3]|2[3-7])'"\\.'; grep -A6 '"'^## rzA summary'"' NOTES.md; head -4 assets/CAST_REPORT.md out/fx/FX_REPORT.md; tail -16 ../../research/owner_errors/REGISTRY.md; which convert" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+==> out/rzF2/render8.log <==
+c08_n2_01 15443 15519 15.6
+c08_n2_02 15519 15600 9.7
+
+==> out/rzF2/finish.log <==
+import sys,json,time
+sys.path[:0]=['../pipeline','.']
+from filmkit import film,core,render
+film.load('.')
+ss=core.registry().shots
+7. **c05_n3_01 | 8608-8655** | The map behind Vale is clean again: no red dots, no photos, right after the shot full of them. Fix: use the pinned-map state.
+8. **c06_r1_01, n2_01-02, n3_01-03 | 9893-10369** | Ben has no chair under him. His hips and shoes are drawn over the starred backrest of the row in front (crop 10098). Fix: seat him on a visible chair, with the front-row backrest over his shins.
+9. **c06_n1_01 vs r1/n2 | 9690 vs 10008** | From behind, all rows behind Ben are empty. In the reverse, a full row sits two rows behind him. Fix: use one seating map.
+10. **c06_n5_02 → n6_01 | 10810 → 10813** | Rosie is still walking out empty-handed, and 3 frames later she walks in with the box. Fix: let her clear the door, hold the empty doorway about 10 frames, then bring her in.
+11. **c06_n7_01 | 11239-11285** | Four door errors:
+12. **c06_n8_02 → n8_04 | 11490 → 11580** | The note already reads "I'M NOT SCARED." on the floor, then is blank in his hands and writes itself. Fix: slide it in blank side up or folded, or show the text from the first frame of n8_04.
+13. **c06_n9_01 | 11656-11735** | The field performers are three straight, evenly spaced rows in the same pose. Fix: use a star or arc formation with varied poses.
+23. **c05_n3_02 | 8675** | The stamping sleeve ends in mid-air inside the frame. Extend it past the edge.
+24. **c05_n6_01 | 9380, 9436** | Rosie is drawn over the lamp post and hydrant, though their bases are nearer the camera. Swap the layers.
+25. **c05_n7_02 | 9619-9660** | Rosie's window silhouette is a cut-off bust that ends above the sill, with her face lines showing through. Extend it to the sill and use a flat fill.
+26. **c06_n1_01-02 | 9690-9833** | Vale's head covers the "R" of "TRUTH MAKES HEROES". Move her or the sign.
+27. **c06_n8_02 | 11475-11512** | June's feet under the door are two black bricks, and they never leave. Use shoe shapes that walk off.
+## rzA summary (sets, 2026-12-22)
+50 plates 2400x1350 in `assets/sets_*.png`, sheets `assets/sets_sheet_{campus,school,class0,home,stadium}.png`, walk overlays `out/sets_walk/`. `rz_sets.py --check` = OK (29 mark sets, 233 stands, 0 errors).
+
+**API** (`import rz_sets as RS`, docstring has details): `bake(key, blur)`, `layers(key)`, `paint(key, cast, on, hide)` (depth-sorted), `marks(key)`, `walk(key)`, `stand(key, name)` -> x, y, hs, ppm, `seat(key, name)`, `ppm(key, y)`, `hs_at(key, y)`, `circle_pts(key, x, y, r=3.0)` = the 3 m circle in true perspective.
+Key = `name[:tod][+variant][+with<layer>][+no<layer>]`. CLI: `python3 rz_sets.py [group|key ...] [--walk] [--sheet | --sheetonly] [--check]`.
+
+| script | set keys | layers (OFF unless noted) |
+==> assets/CAST_REPORT.md <==
+# rankzero — cast + acting report (rzK, 2026-12-22)
+
+Files: `rz_cast.py` (people, costumes, capes, goat) · `rz_moves.py` (51 moves, 8 two/three-person actions) ·
+`rz_sheets.py`, `rz_sheets_moves.py` (sheets) · `moves_qa/` (motion QA). `assets/moves_extra.png` = falls, kit with ladder, scanner, expressions. Built on `island/is_cast.py` and `is_moves.py`
+
+==> out/fx/FX_REPORT.md <==
+# Ranked Zero • FX and props
+
+Import `rz_fx as F` from rankzero. Pass a Cairo context first to all painters. Coordinates are world pixels, y down, t local seconds, s pixels per metre, angles radians. Use 0…1 for progress u and effect intensities. Everything paints directly into the current layer. The purple matte is only in the QA strips. Island drawing helpers and speed lines are imported read-only.
+
+3. Draw order and overlap: nothing in front that should be behind; no person or car through furniture, cars or walls;
+   no door through a window; screen effects inside their screen; people inside vehicles clipped to the window;
+   rope/lines drawn on their object (OE-009 13 33 54 64 69 70 72).
+4. Contact: car doors on hinges, handles on mugs, stands under things, table legs under the top, one quilt per bed,
+   glasses/beard/headphones on the face at eye level and moving with it, tails on the body (OE-014 15 16 42 61 19).
+5. Seats and beds: sitter's hips on a seat, behind the table (not on it), feet on the floor, facing what they use;
+   babies sit where they should; lying = head on the pillow, quilt from feet to neck (OE-025 27 28 44).
+6. Hands: a held thing is in both hands; rifles level at the shoulder or across the chest; a rescue/pull has
+   hands ON the other body; exercises physically right (OE-005 37 47 55).
+7. Facing and motion logic: hoops/desks/vehicles face the right way; projectiles start at the tip and go to the target;
+   wheels roll forward; runs have a real run cycle; birds flap; vehicles and crowds move like themselves; a removed
+   helmet takes the hat with it (OE-006 18 22 30 34 48 51 68).
+8. Scale: vehicles, wheels, buildings at real scale next to people (1 m = 240 px at s = 1) (OE-003).
+9. Text: only inside the world (bubbles, screens, paper, signs), never floating in screen space (OE-063).
+10. Camera: never inside a head or a solid (OE-031).
+11. Cast: mixed skin tones; the robot/creature matches the owner's design note (OE-007 73).
+
+exec
+/bin/bash -lc "cd longform25/rankzero; ps -eo pid,comm; tail out/rzF2/{render8,finish}.log; ls -l out/.render.lock; cat out/rzF2/review.json |tail -208 |tr -d ' \\n'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    PID COMMAND
+      1 codex
+      2 bash
+      3 ps
+==> out/rzF2/render8.log <==
+c08_n2_01 15443 15519 15.6
+c08_n2_02 15519 15600 9.7
+
+==> out/rzF2/finish.log <==
+-rw-rw-r-- 1 rasul rasul 0 Dec 22 06:57 out/.render.lock
+],"c06_n9_03":[[11801,11823,11845,11866],[]],"c06_n9_04":[[11867,11893,11920,11946],[]],"c06_n10_01":[[11947,11966,11985,12004],[]],"c06_n10_02":[[12005,12029,12053,12076],[12077]],"c08_n2_01":[[15443,15468,15493,15518],[15442]],"c08_n2_02":[[15519,15546,15573,15599],[]],"c08_n2_03":[[15600,15620,15641,15661],[]],"c08_n2_04":[[15662,15678,15694,15709],[15710]],"c08_n3_02":[[15796,15816,15836,15855],[15795]],"c08_n3_03":[[15856,15872,15888,15903],[]],"c08_n3_04":[[15904,15920,15936,15951],[]],"c08_n4_01":[[15952,15976,16001,16025],[]],"c08_n4_02":[[16026,16043,16060,16077],[]],"c08_n5_01":[[16078,16104,16130,16156],[]],"c08_n5_02":[[16157,16174,16191,16207],[]],"c08_n5_03":[[16208,16224,16240,16255],[]],"c08_n5_04":[[16256,16272,16288,16303],[]],"c08_r1_01":[[16304,16329,16354,16378],[]],"c08_n6_01":[[16379,16401,16424,16446],[]],"c08_n6_02":[[16447,16471,16495,16519],[]],"c08_n6_03":[[16520,16539,16559,16578],[]],"c08_n7_01":[[16579,16617,16655,16693],[]]}
+exec
+/bin/bash -lc "cd longform25/rankzero; tail out/rzF2/{render8,finish}.log; cat out/rzF2/fix.log; ls -lt out/rzF2 |head -14; grep -nE 'filmkit|Motion QA|sets' ../../.claude/skills/cartoon-longform/SKILL.md |tail -6" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+==> out/rzF2/render8.log <==
+c08_n2_01 15443 15519 15.6
+c08_n2_02 15519 15600 9.7
+c08_n2_03 15600 15662 9.97
+
+==> out/rzF2/finish.log <==
+c05_n7_02 9619 9688 4.76
+c06_n5_02 10756 10813 5.06
+c06_n8_01 11420 11468 3.15
+c06_n10_01 11947 12005 5.21
+c06_n10_02 12005 12077 3.22
+total 12840
+-rw-rw-r-- 1 rasul rasul     80 Dec 22 08:52 render8.log
+-rw-rw-r-- 1 rasul rasul      0 Dec 22 08:52 finish.log
+-rw-rw-r-- 1 rasul rasul   4180 Dec 22 08:52 report.py
+-rw-rw-r-- 1 rasul rasul    108 Dec 22 08:51 resume.log
+-rw-rw-r-- 1 rasul rasul    981 Dec 22 08:51 stand.inc
+-rw-rw-r-- 1 rasul rasul    135 Dec 22 08:50 fix.log
+-rw-rw-r-- 1 rasul rasul 268383 Dec 22 08:49 16256.jpg
+-rw-rw-r-- 1 rasul rasul    132 Dec 22 08:49 lastdraft.log
+-rw-rw-r-- 1 rasul rasul 300789 Dec 22 08:49 16254.jpg
+-rw-rw-r-- 1 rasul rasul 301731 Dec 22 08:49 16208.jpg
+-rw-rw-r-- 1 rasul rasul 342311 Dec 22 08:49 16152.jpg
+-rw-rw-r-- 1 rasul rasul 247104 Dec 22 08:49 15590.jpg
+-rw-rw-r-- 1 rasul rasul 279842 Dec 22 08:49 09630.jpg
+734:  bubble_from, bubble}. Template = `filmkit/examples/hidden_package.toml` (reproduces the published hidden package).
+741:## Solo filmkit runbook (2026-12-22)
+743:For a solo brief, own writing through QA. The shared filmkit section and this runbook supersede older engine
+751:   and sets.py. Put longform25 and island on sys.path for package and flat dependencies, import island.cast,
+752:   then restore your film to first place before loading sets, shots, audio and QA. Use island.sets.marks and
+767:   Verify out/audio_cues.json against the picture. filmkit suppresses score in the first and last 60 seconds.
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i '/"'^for s in shots:$/!b;n;/''^ t=time.time()/i'"\\ if not draft and s.id in (Path(\"out/rzF2/render8.log\").read_text().split()): continue
+' out/rzF2/render.py; cat out/rzF2/render.py; tail -3 out/rzF2/render8.log; grep -A14 'c08_n2' lines.py |tail -15" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec(open('out/rzF2/init.py').read())
+from pathlib import Path
+old=json.load(open('out/rzF2/bounds.json'))
+ids=sys.argv[1:]
+draft=ids[0]=='draft'
+if draft: ids=list(map(int,ids[1:]))
+shots=[s for s in ss if (any(s.start<=i<s.stop for i in ids) if draft else s.id in ids)]
+assert draft or len(shots)==len(ids)
+for s in shots:
+ assert [s.start,s.stop]==old[s.id] and s.id[:3] in ('c05','c06','c08')
+for s in shots:
+ if not draft and s.id in (Path("out/rzF2/render8.log").read_text().split()): continue
+ t=time.time()
+ if draft:
+  for i in ids:
+   if s.start<=i<s.stop: render.write_frame(i,Path('out/rzF2')/f'{i:05d}.jpg',s)
+ else:
+  render.batch((s.id,s.start,s.stop))
+ print(s.id,s.start,s.stop,round(time.time()-t,2),flush=True)
+c08_n2_01 15443 15519 15.6
+c08_n2_02 15519 15600 9.7
+c08_n2_03 15600 15662 9.97
+("c08", "c08_n2", "N", "Blaze trains with you standing next to him. His fire stays the size of a candle. He says thank you every time. It's annoying."),
+# Omar's locker: KIT; June sits right next to you at lunch, her strawberry power fizzles; she shrugs
+("c08", "c08_n3", "N", "Omar's kit gets its own locker. June sits next to you at lunch. Her power doesn't work there. She doesn't mind."),
+# the shoebox: Rosie puts your cut-off ankle band in next to the little cast
+("c08", "c08_n4", "N", "Rosie puts your ankle band in the shoebox. Next to the cast."),
+# MIRROR of c02 lunch: you at the far table; Rosie flies straight at you, fast; 3 m out she stops flying on purpose; you catch her
+("c08", "c08_n5", "N", "Then she flies straight at your table. Three metres out, she stops flying. On purpose. You catch her."),
+("c08", "c08_r1", "ROSIE", "Still heavy?"),
+("c08", "c08_n6", "N", "For the first time in ten years, you hug your sister in the air. For about one second."),
+("c08", "c08_n7", "N", "So would you want the one power every hero is afraid of?"),
+]
+
+exec
+/bin/bash -lc "cd longform25/rankzero; grep -nE 'train|blaze|rail|extras|stand|spectat' shots_c08.py; tail -3 out/rzF2/render8.log; grep -A4 '"'^11'"\\.' ../../research/rz_findings_c05_c08.txt; cat out/rzF2/review.json|tr -d ' \\n'|cut -c650-1030" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+112:def trainer(k, blaze, ben, after=None):
+128:    p = dict(emo="focused", look=(.5, .25), reach={"r": (.235, -.62), "l": (-.13, -.36)}); p.update(blaze)
+135:@CH.shot("train", AR, 1020, 880, 1.35, "wide", cam=dict(z=(1.10, 1.), x=(-60, 40)))
+138:    trainer(k, {}, {})
+162:    trainer(k, dict(emo="focused" if k.u < 1.9 else "smile", reach={"r": (.235, -.62+s), "l": (-.13, -.36)}, look=(.6, .15)), {})
+169:    trainer(k, dict(emo="happy", mouth=.55 * abs(math.sin(k.t * 9)) * (q > .1), lean=.10 * q, look=(.8, 0.), reach={"r": (.235, -.62), "l": (.03, -.56)}),
+177:    trainer(k, dict(emo="happy", lean=.06, reach={"r": (.235, -.62), "l": (.03, -.56)}),
+195:        walk(k, w, xx, yy, d, t1=1.5 + .3 * (w == "S2"), emo="smile", stand_over=dict(emo="smile", look=(.7, -.1)))
+406:        k.at(1040, lambda: F.trail(k.c, [(rx - (18 - i) * 34, ry - 40 + 26 * math.sin(((rx - (18 - i) * 34)) / 150)) for i in range(19)], k.t, m))
+453:    if t < .75:                                                  # the trail lies on the straight line she flies
+457:                             F.trail(k.c, [(rx - .55 * m - (15 - i) * .26 * m, y - 2.07 * m + 5 * math.sin(i * .6 + k.t * 4)) for i in range(16)], k.t, m)))
+558:CH.line("n2", ["train", "candle", "thanks", "annoyed"], [("his", .31, -.05), ("he", .61, -.05), ("it's", .85, -.1)], 1.1)
+c08_n2_02 15519 15600 9.7
+c08_n2_03 15600 15662 9.97
+c08_n2_04 15662 15710 6.27
+11. **c06_n7_01 | 11239-11285** | Four door errors:
+  - "ROSIE" is mirrored on the open door (11242).
+  - The door vanishes completely when edge-on (11262).
+  - Its edges are jagged (11270-11280).
+  - Rosie's shoes are cut flat by the threshold (11242-11270).
+20,11436,11452,11467],[11419]],"c06_n8_02":[[11468,11484,11500,11515],[11516]],"c06_n8_04":[[11573,11600,11628,11655],[11572]],"c06_n9_01":[[11656,11682,11709,11735],[]],"c06_n9_02":[[11736,11757,11779,11800],[]],"c06_n9_03":[[11801,11823,11845,11866],[]],"c06_n9_04":[[11867,11893,11920,11946],[]],"c06_n10_01":[[11947,11966,11985,12004],[]],"c06_n10_02":[[12005,12029,12053,12076
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; sed -n "112,179p" shots_c08.py; tail -2 out/rzF2/render8.log; date' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def trainer(k, blaze, ben, after=None):
+    bx, by = XY(k.st, *BN)
+    zx, zy = XY(k.st, *BZ)
+    m = RS.ppm(k.st, by)
+    K2.ring(k, bx, by, .12)
+
+    def flame(r):
+        hx, hy = r["hands"]["r"]
+        # Same depth as Ben. Palm projects onto the leftmost world-space
+        # radius. Keep the entire flame on the powered side of that vertical.
+        k.c.save()
+        k.c.rectangle(0,0,bx-3*m,1350)
+        k.c.clip()
+        KT.halo(k.c, hx-.04*m, hy - .08*m, .14*m, .16*m, "ffc04a", .48)
+        F.flame(k.c, hx-.025*m, hy-.03*m, k.t, .12*m, 0, -2)
+        k.c.restore()
+    p = dict(emo="focused", look=(.5, .25), reach={"r": (.235, -.62), "l": (-.13, -.36)}); p.update(blaze)
+    P(k, "BLAZE", "idle", zx, zy, 1, over=p, after=flame)
+    q = dict(emo="neutral", look=(-.7, .05)); q.update(ben)
+    P(k, "BEN", "idle", bx, by, -1, over=q)
+    return m
+
+
+@CH.shot("train", AR, 1020, 880, 1.35, "wide", cam=dict(z=(1.10, 1.), x=(-60, 40)))
+def _(k):
+    """Blaze practises at the edge of the ring. Vale writes it down."""
+    trainer(k, {}, {})
+    x, y = XY(k.st, 2.6, 8.6)
+    w = .02 * math.sin(k.t * 11)
+
+    def book(r):
+        c = k.c
+        hx, hy = r["hands"]["l"]; h = r["h"]
+        c.save(); c.translate(hx, hy); c.rotate(-.12)
+        KT.rrect(c, -.055 * h, -.10 * h, .12 * h, .14 * h, 3, "f7f1e2", KT.INK, 2)
+        for i in range(4):
+            c.rectangle(-.04 * h, (-.075 + .026 * i) * h, .08 * h, .006 * h); c.set_source_rgba(.3, .3, .45, .7); c.fill()
+        c.restore()
+        px, py = r["hands"]["r"]
+        c.move_to(px, py); c.line_to(px - .05 * h, py - .012 * h); c.set_source_rgb(*I.C("2a4fb0")); c.set_line_width(max(2, .012 * h)); c.stroke()
+    P(k, "VALE", "idle", x, y, -1, after=book, over=dict(emo="smile", look=(-.6, .35 if math.sin(k.t * 1.7) > 0 else -.05), reach={"l": (-.19, -.56), "r": (-.075 + w, -.565 + w * .5)}))
+    for w_, xm, z, d in (("S3", -6.2, 9.8, 1), ("S9", -5.2, 10.6, 1), ("S6", 5.3, 10.4, -1)):
+        xx, yy = XY(k.st, xm, z)
+        P(k, w_, "idle", xx, yy, d, over=dict(emo="smile", look=(.6 * d, .1)))
+
+
+@CH.shot("candle", AR, 650, 854, 3.45, "medium", cam=dict(z=(1., 1.06)), near=False)
+def _(k):
+    """close: a flame like a birthday candle on his palm; he tries harder and it stays a candle."""
+    s = math.sin(k.t * 9) * .006 * seg(k.u, 1.0, 1.3)
+    trainer(k, dict(emo="focused" if k.u < 1.9 else "smile", reach={"r": (.235, -.62+s), "l": (-.13, -.36)}, look=(.6, .15)), {})
+
+
+@CH.shot("thanks", AR, 900, 888, 2.32, "medium", cam=dict(z=(1., 1.06)), near=False)
+def _(k):
+    """'thank you', hand on his heart, with a little bow. Again."""
+    q = math.sin(math.pi * seg(k.u % 1.05, .15, .85))
+    trainer(k, dict(emo="happy", mouth=.55 * abs(math.sin(k.t * 9)) * (q > .1), lean=.10 * q, look=(.8, 0.), reach={"r": (.235, -.62), "l": (.03, -.56)}),
+            dict(emo="neutral", look=(-.7, .1)))
+
+
+@CH.shot("annoyed", AR, 1168, 885, 3.5, "medium", cam=dict(z=(1., 1.10)), near=False)
+def _(k):
+    """Ben rolls his eyes. (He is smiling a bit.)"""
+    q = seg(k.u, .12, .45)
+    trainer(k, dict(emo="happy", lean=.06, reach={"r": (.235, -.62), "l": (.03, -.56)}),
+            dict(emo="neutral" if k.u < .8 else "smile", look=(lerp(-.7, .55, q), lerp(.1, -.95, q)), face_roll=.09 * q))
+
+c08_n2_03 15600 15662 9.97
+c08_n2_04 15662 15710 6.27
+Tue Dec 22 08:53:13 +04 2026
+
+codex
+The earlier render is still advancing under the shared lock. I’ve queued the stadium refresh behind it and added a check to skip completed shots. The full-size review also caught spectators disappearing at the cut to Blaze’s candle close-up. I’ll keep them in place across that cut.
+exec
+/bin/bash -lc "cd longform25/rankzero; tail -3 out/rzF2/{render8,finish}.log 2>/dev/null || tail out/rzF2/{render8,finish}.log; grep -n 'def P\\|near' shots_c08.py|head; ls -lt out/frames |head -3; ls out/rzF2/*qa*" in /home/rasul/Desktop/Animations
+ succeeded in 30ms:
+==> out/rzF2/render8.log <==
+c08_n2_01 15443 15519 15.6
+c08_n2_02 15519 15600 9.7
+c08_n2_03 15600 15662 9.97
+c08_n2_04 15662 15710 6.27
+
+==> out/rzF2/finish.log <==
+33:@CH.shot("flip", HB, 1200, _R8 - 40, 1.90, "wide", cam=dict(z=(1., 1.07)), near=False)
+92:@CH.shot("sign", CDS, 1200, 560, 1.72, "wide", cam=dict(z=(1., 1.10)), near=False)
+158:@CH.shot("candle", AR, 650, 854, 3.45, "medium", cam=dict(z=(1., 1.06)), near=False)
+165:@CH.shot("thanks", AR, 900, 888, 2.32, "medium", cam=dict(z=(1., 1.06)), near=False)
+173:@CH.shot("annoyed", AR, 1168, 885, 3.5, "medium", cam=dict(z=(1., 1.10)), near=False)
+182:@CH.shot("locker", HK, 1660, 840, 1.55, "wide", near=False, cam=dict(z=(1.15, 1.), x=(40, -20)))
+304:    near = min(seats, key=lambda v: abs(v[0] - bx))
+305:    other = min((v for v in seats if v[1] != near[1]), key=lambda v: abs(v[0] - near[0]))
+322:    on_sofa(k, "ROSIE", near[1], rosie)
+323:    k.at(1499, lambda: hand("l" if bx < near[0] else "r"))
+total 5130892
+-rw-rw-r-- 1 rasul rasul 218683 Dec 22 08:53 15822.jpg
+-rw-rw-r-- 1 rasul rasul 218434 Dec 22 08:53 15821.jpg
+ls: Broken pipe
+out/rzF2/qa.py
+out/rzF2/qa56.json
+out/rzF2/qa56.log
+out/rzF2/qa56.txt
+out/rzF2/qafix.json
+out/rzF2/qafix.txt
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i '/"'^    return m$/ { 112,135i'"\\    training_observers(k)
+}
+ /    trainer(k, {}, {})/a\\ \\n\\ndef training_observers(k):
+' shots_c08.py
+sed -i 's/"'^ $//'"' shots_c08.py
+sed -i 's/if not draft and s.id in/if not draft and not s.id.startswith(\"c08_n2_\") and s.id in/' out/rzF2/render.py
+grep -n training_observers shots_c08.py; echo '- rzF2: resumed with prior c08 render active. Keep training observers at fixed world positions in candle, thanks and annoyed after seeing an empty background at 15519. Refresh those three cuts and c06_n9 under the same lock. Skip other completed c08 shots using render8.log.' >> NOTES.md
+tail -2 out/rzF2/render8.log; cat out/rzF2/review.json|tr -d ' \\n'|cut -c125-235" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+132:    training_observers(k)
+142:def training_observers(k):
+c08_n2_03 15600 15662 9.97
+c08_n2_04 15662 15710 6.27
+374,9474]],"c05_n7_02":[[9619,9642,9665,9687],[9618]],"c06_n1_01":[[9688,9720,9753,9785],[]],"c06_n1_02":[[9786
+
+exec
+/bin/bash -lc "cd longform25/rankzero; date; tail -3 out/rzF2/render8.log; ls -t out/frames|head -2; grep -n '"'^## '"' NOTES.md |tail -10; grep 'def finale\\|clearance\\|arm_in_front' rz_moves.py; grep -n 'finale(' shots*.py |tail -8" in /home/rasul/Desktop/Animations
+ succeeded in 60ms:
+Tue Dec 22 08:53:34 +04 2026
+c08_n2_02 15519 15600 9.7
+c08_n2_03 15600 15662 9.97
+c08_n2_04 15662 15710 6.27
+15840.jpg
+15839.jpg
+ls: Broken pipe
+77:## rzA summary (sets, 2026-12-22)
+112:## Build progress — rzC1
+121:## rzC1 build log
+127:## Build progress — rzC2
+135:## rzC2 build log
+160:## rzC2 build log (2)
+188:## Requests for rzC1
+193:## Build progress — rzF3
+199:## Build progress — rzF2
+204:## Build log
+def finale(c, x, floor, t, d, scale, h=1.0, clearance=0., arm_in_front=True):
+        y0 = -(HUG_LIFT + .5 * G * T * T * .62 + clearance)
+    if arm_in_front and k > .5:                                 # her near arm goes over his shoulder
+shots_c08.py:386:def finale(k, t, over=None, extra=None):
+shots_c08.py:462:    finale(k, t, {"BEN": dict(emo="shock" if e < 1. else "happy")}, extra)
+shots_c08.py:473:    finale(k, t_of(k), {"ROSIE": dict(emo="happy", mouth=.7), "BEN": dict(emo="happy" if k.u > .5 else "shock")})
+shots_c08.py:484:    finale(k, min(t, 2.55))
+shots_c08.py:504:    finale(k, hold(k), {"ROSIE": dict(emo="happy"), "BEN": dict(emo="smile", mouth=0.)})
+shots_c08.py:512:    finale(k, hold(k), {"ROSIE": dict(emo="happy", mouth=.1), "BEN": dict(emo="happy", mouth=.1)})
+shots_c08.py:527:    finale(k, hold(k), {"ROSIE": dict(emo="happy", mouth=.2), "BEN": dict(emo="happy", mouth=.1)})
+shots_c08.py:540:    finale(k, t, {"BEN": lambda p: dict(emo="shock" if k.u < t0 + .2 else "happy", mouth=.35, lean=p.get("lean", 0.) + sh), "ROSIE": dict(emo="happy", mouth=.5)})
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '590,636p' shots_c06.py; sed -n '383,411p;445,465p' shots_c08.py; tail -3 out/rzF2/render8.log; cat out/rzF2/render56.log|tail -6; cat /proc/meminfo|head -3; df -h .|tail -1" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    box = x,y,int(x2)+10,int(y2)+5
+    im = S.bake(st.replace("+withcrowd","")).crop(box)
+    data = bytearray(im.convert("RGBA").tobytes("raw","BGRA"))
+    return cairo.ImageSurface.create_for_data(data,cairo.FORMAT_ARGB32,*im.size),x,y
+
+
+def stand_crowd(k, amp):
+    # Subtract the silhouettes separately since the speaker boxes overlap.
+    c, cam = k.c, S.cam(k.st)
+    c.save()
+    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+
+    def protect(points):
+        c.rectangle(-500, -500, 3400, 2350)
+        c.move_to(*points[0])
+        for p in points[1:]:
+            c.line_to(*p)
+        c.close_path()
+        c.clip()
+
+    for s in (-1, 1):
+        for x, z in ((27, 47), (41, 70)):
+            protect([cam.pt(s*u, h, d) for u,h,d in (
+                (x-.8,7.1,z+1.4),(x+.8,7.1,z),(x+.8,0,z),(x-.8,0,z+1.4))])
+        for x,z in ((19,27),(26.5,36),(34,56)):
+            protect([cam.pt(s*(x+dx), h, z) for dx,h in
+                     ((.06,5.3),(-1.12,4.78),(-1.12,1.8),(.06,1.25))])
+    protect([cam.pt(x,h,z) for x,h,z in ((30,0,44.7),(30,2.4,44.7),(33,4.2,44.7),
+             (33,4.2,40.8),(36,2.4,40.8),(36,0,40.8))])
+    c.set_fill_rule(cairo.FILL_RULE_WINDING)
+    masked_crowd(k, amp=amp)
+    c.restore()
+def masked_crowd(k, amp=2.2):
+    crowd_wobble(k, amp=amp)
+    sf,x,y = stage_patch(k.st)
+    c,cam = k.c,S.cam(k.st)
+    c.save()
+    for left,right,bottom,top,z in [(-25,-7,1.4,11.4,86),(-25,-7,0,1.4,80)]:
+        a,b = cam.pt(left,top,z)
+        u,v = cam.pt(right,bottom,z)
+        c.rectangle(a-1,b-1,u-a+2,v-b+2)
+    c.clip()
+    c.set_source_surface(sf,x,y)
+    c.paint()
+    c.restore()
+
+
+    C2.lunch_kids(k)
+
+
+def finale(k, t, over=None, extra=None):
+    x, y, m = spot(k)
+
+    def after(r):
+        if extra:
+            extra(r)
+    C7.pair_at(k, "finale", x, y, m, t, -1, over=over, after=after,
+               clearance=.65, arm_in_front=False)
+    return x, y, m
+
+
+@CH.shot("lunch", CF, 1200, 800, 1.0, "wide", cam=dict(z=(1.0, 1.12), x=(-60, 90), curve="ease"), air=True, waive=("HEAD_EDGE", "ARM_DIR", "LOOKALIKE",))   # flies in; cruise pose; the c02 lunch crowd at its tables
+def _(k):
+    """the c02 lunch picture, camera and all; but he is not alone, and something pink comes over the tables."""
+    x, y = C2.ben_floor(k)
+    lunch_two(k, dict(mouth=.3*abs(math.sin(k.t*4)) if k.u<1.3 else .1), ben=lambda: ben_seat(k, "smile" if k.u<1.3 else "shock", (.8,-.1 if k.u<1.3 else -.5)))
+    sit(k, "OMAR", "ben_far3", -1, emo="happy", hands={"l": (-.25, -.415), "r": (-.16, -.41)}, over=dict(look=(-.7, 0), glow=0.))
+    K2.ring(k, x, y, .1)
+    hall(k)
+    u = k.u - .35
+    m = 150
+    rx = -160 + 520 * u + 40 * u * u
+    ry = 465 + 22 * math.sin(k.t * 2)
+    if u > 0:
+        k.at(1040, lambda: F.trail(k.c, [(rx - (18 - i) * 34, ry - 40 + 26 * math.sin(((rx - (18 - i) * 34)) / 150)) for i in range(19)], k.t, m))
+        k.at(1041, lambda: KT.mv(k, "cruise", "ROSIE", rx, ry + 60, 1, m / PPM, over=dict(emo="happy", mouth=.5)))
+    hall(k)
+    pre = max(0., 2.75 - k.lu)
+    k.at(y - 1, lambda: glow_of(k, dict(ROSIE=k.rigs["_r"]), m, on) if k.rigs.get("_r") else None)
+
+    def extra(r):
+        k.rigs.pop("_r", None)
+        hx, hy, R = r["ROSIE"]["head"]
+        if t < .75:
+            pts = [(hx - (15 - i) * .24 * m, hy + .30 * m - (15 - i) * 3) for i in range(16)]
+            k.mid.insert(0, lambda: None)
+        KT.pulse(k, hx - .2 * m, hy + .3 * m, .55 * m, e, "ff8ac0", .9)
+        KT.fizzle(k, hx - .2 * m, hy + .3 * m, .5 * m, e, "ffafd0", 1.1, 14)
+    if t < .75:                                                  # the trail lies on the straight line she flies
+        v = (3. - M.HUG_DX) / (M.FIN_CATCH - M.FIN_CUT)
+        rx = x - (M.HUG_DX + v * (M.FIN_CATCH - t)) * m
+        k.at(y - 2, lambda: (aura(k, rx, y - 2.10 * m, 1.35 * m, .8),
+                             F.trail(k.c, [(rx - .55 * m - (15 - i) * .26 * m, y - 2.07 * m + 5 * math.sin(i * .6 + k.t * 4)) for i in range(16)], k.t, m)))
+    finale(k, t, {"BEN": dict(emo="shock" if e < 1. else "happy")}, extra)
+
+
+@CH.shot("purpose", CF, 1330, 660, 2.06, "medium", cam=dict(z=(1., 1.08), x=(-60, 40), curve="lin"), air=True)
+c08_n2_02 15519 15600 9.7
+c08_n2_03 15600 15662 9.97
+c08_n2_04 15662 15710 6.27
+c06_n9_01 11656 11736 4.22
+c06_n9_02 11736 11801 16.05
+c06_n9_03 11801 11867 4.3
+c06_n9_04 11867 11947 9.6
+c06_n10_01 11947 12005 5.07
+c06_n10_02 12005 12077 3.17
+MemTotal:        7318592 kB
+MemFree:          637044 kB
+MemAvailable:    3415592 kB
+/dev/nvme0n1p2  233G  167G   55G  76% /home/rasul/Desktop/Animations
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; tail -4 out/rzF2/render8.log; ls -t out/frames|head -1; tail -2 out/rzF2/finish.log' in /home/rasul/Desktop/Animations
+ succeeded in 76ms:
+c08_n2_04 15662 15710 6.27
+c08_n3_02 15796 15856 49.11
+c08_n3_03 15856 15904 9.16
+c08_n3_04 15904 15952 7.97
+16010.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; tail -3 out/rzF2/render8.log; date' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c08_n3_04 15904 15952 7.97
+c08_n4_01 15952 16026 14.14
+c08_n4_02 16026 16078 3.86
+Tue Dec 22 08:54:44 +04 2026
+
+codex
+The window silhouette now meets the sill, and the flowers stay in front. June and Ben remain separated across the lunch cuts. June lowers her arm during the laugh. I’m checking the shoebox handoff and Rosie’s flight next.
+exec
+/bin/bash -lc 'cd longform25/rankzero; sed -n "330,370p" shots_c08.py; tail -3 out/rzF2/render8.log' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+
+@CH.shot("kept", LV, 1200, 760, 1.12, "cu", cam=dict(z=(1., 1.16)), insert=True)
+def _(k):
+    """the band goes down beside the tiny SORRY cast and stops blinking."""
+    c = k.c
+    KT.halo(c, 1200, 700, 640, 420, "ffd9a0", .30)
+    s, x, y = 1750, 1200, 1010
+    q = ease(seg(k.u, 0., .42))
+    F.shoebox(c, x, y, s, True, q >= 1)
+    tx, ty = x + .12 * s, y - .12 * s
+    out = ease(seg(k.u, .55, 1.1))
+    if q < 1:
+        px, py = lerp((tx + 60, ty - 330), (tx, ty), q)
+        c.save(); c.translate(px, py); c.rotate(-1.42 * q); F.band(c, 0, 0, 0., s * .55, True); c.restore()
+    hx, hy = lerp(lerp((tx + 130, ty - 300), (tx + 55, ty - 40), q), (tx + 760, ty - 570), out)
+    K2.arm(c, hx, hy, -.62, 64, ln=11, sleeve="f07fb4", skin="f1c7a3", rim="a83a72")
+    c.save(); c.translate(x - .205 * s - 620*out, y - .055 * s + 350*out)
+    K2.arm(c, 0, 0, math.pi - .55, 64, ln=11, sleeve="f07fb4", skin="f1c7a3", rim="a83a72"); c.restore()
+    for i in range(9):
+        w = (k.t * .10 + i * .618) % 1
+        F.dot(c, 820 + (i * 97) % 760, 940 - 520 * w, 2.6, "fff0cc", .7 * math.sin(math.pi * w))
+
+
+# ------------------------------------------------------------------ n5 on purpose
+STAND = (2.15, 6.0)                                              # Ben beside his table; she comes from the left
+
+
+def spot(k):
+    x, y = XY(k.st, *STAND)
+    return x, y, RS.ppm(k.st, y)
+
+
+def lunch_tray(k):
+    """Match the c02 tray even after Ben leaves the bench."""
+    q = RS.seat(k.st,C2.BEN_SEAT)
+    m = q["ppm"]
+    x,y = q["x"]-.30*m, RS.marks(k.st)["tops"]["table_ben"][2]-8
+    def paint():
+        KT.rrect(k.c,x-.26*m,y-.05*m,.52*m,.05*m,3,"e8573f",KT.INK,2)
+        KT.rrect(k.c,x-.18*m,y-.17*m,.20*m,.12*m,3,"f0cf94",KT.INK,2)
+c08_n3_04 15904 15952 7.97
+c08_n4_01 15952 16026 14.14
+c08_n4_02 16026 16078 3.86
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i '/    s, x, y = 1750, 1200, 1010/a\\    # The close insert still rests on the coffee table after both hands leave.\\n    c.save()\\n    c.move_to(295, 634)\\n    for pt in ((2105, 634), (2540, 1440), (-140, 1440)):\\n        c.line_to(*pt)\\n    c.close_path()\\n    c.set_source_rgb(*I.C(\"d7a574\")); c.fill_preserve()\\n    c.set_source_rgb(*I.C(\"a17150\")); c.set_line_width(7); c.stroke()\\n    KT.rrect(c, x-344, y-84, 702, 103, 22, \"b57e58\", \"b57e58\", 1)\\n    c.restore()' shots_c08.py
+sed -i 's/and not s.id.startswith/and s.id "'!= "c08_n4_02" and not s.id.startswith/'"' out/rzF2/render.py
+echo '- rzF2: review 9618–9688, 15795–16077 confirms window, spacing, relaxed arm, grip and withdrawal. The unsupported insert looked suspended once both hands left. Add the coffee tabletop and contact shadow in kept.' >> NOTES.md; tail -3 out/rzF2/render8.log; ls -t out/frames|head -1" in /home/rasul/Desktop/Animations
+ succeeded in 5ms:
+c08_n3_04 15904 15952 7.97
+c08_n4_01 15952 16026 14.14
+c08_n4_02 16026 16078 3.86
+16126.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; tail -5 out/rzF2/render8.log; tail -3 out/rzF2/finish.log; ls -t out/frames |head -1' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c08_n4_01 15952 16026 14.14
+c08_n4_02 16026 16078 3.86
+c08_n5_01 16078 16157 65.72
+c08_n5_02 16157 16208 48.04
+c08_n5_03 16208 16256 37.52
+16267.jpg
+ls: Broken pipe
+
+codex
+Rosie now grips the ankle band and pulls both hands out of the close-up. With her hands gone, the box looked suspended against the blurred room, so I added the coffee table and a contact shadow to the insert. The flight shots are ready for review.
+exec
+/bin/bash -lc "cd longform25/rankzero; tail -2 out/rzF2/render8.log; sed -n '373,396p' shots_c08.py; grep -n 'def .*\\|FIN_CUT' rz_moves.py|grep -A3 'def finale'; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c08_n5_02 16157 16208 48.04
+c08_n5_03 16208 16256 37.52
+def lunch_tray(k):
+    """Match the c02 tray even after Ben leaves the bench."""
+    q = RS.seat(k.st,C2.BEN_SEAT)
+    m = q["ppm"]
+    x,y = q["x"]-.30*m, RS.marks(k.st)["tops"]["table_ben"][2]-8
+    def paint():
+        KT.rrect(k.c,x-.26*m,y-.05*m,.52*m,.05*m,3,"e8573f",KT.INK,2)
+        KT.rrect(k.c,x-.18*m,y-.17*m,.20*m,.12*m,3,"f0cf94",KT.INK,2)
+        KT.rrect(k.c,x+.10*m,y-.21*m,.09*m,.16*m,2,"f7f1e2",KT.INK,2)
+    k.at(1010,paint)
+
+
+def friends(k, look=-.7, mood="happy"):
+    """June and Omar at his table."""
+    lunch_tray(k)
+    sit(k, "JUNE", "ben_far2", -1, emo=mood, hands={"l": (-.25, -.415), "r": (-.16, -.41)}, over=dict(look=(look, -.05), mouth=.4))
+    sit(k, "OMAR", "ben_far3", -1, emo=mood, hands={"l": (-.25, -.415), "r": (-.16, -.41)}, over=dict(look=(look, -.05), mouth=.3, glow=0.))
+
+
+def hall(k):
+    C2.lunch_kids(k)
+
+
+def finale(k, t, over=None, extra=None):
+1292:def finale(c, x, floor, t, d, scale, h=1.0, clearance=0., arm_in_front=True):
+1294:    out (t = FIN_CUT) and falls the rest of the way into his arms (t = FIN_CATCH); he takes the swing back, they hug
+1310:        T = FIN_CATCH - FIN_CUT
+1314:        if t < FIN_CUT:
+Tue Dec 22 08:57:13 +04 2026
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; tail -6 out/rzF2/render8.log; tail -4 out/rzF2/finish.log; ls -t out/frames|head -1; date' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c08_n5_03 16208 16256 37.52
+c08_n5_04 16256 16304 29.79
+c08_r1_01 16304 16379 38.73
+c08_n6_01 16379 16447 13.11
+c08_n6_02 16447 16520 37.39
+c08_n6_03 16520 16579 29.76
+16669.jpg
+ls: Broken pipe
+Tue Dec 22 09:00:21 +04 2026
+
+codex
+The tray stays on the table across frames 16156–16157, and Rosie’s shoes clear the diners as she starts to fall. The cut still skips Ben getting up from the bench. I’m preserving the approved timing and noting that jump in the report.
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '477,502p' shots_c08.py; tail -2 out/rzF2/render8.log; tail out/rzF2/finish.log; grep -n 'tail\\|bubble' ../pipeline/filmkit/*.py |grep -E 'tail_|tail =|bubble_offset'|head -10" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    """slow motion: no glow, no power, a grin; she lets herself fall toward him."""
+    x, y, m = spot(k)
+    friends(k)
+    hall(k)
+    K2.ring(k, x, y, .3)
+    wink = 1. if .45 < k.u < .72 else 0.
+    finale(k, t_of(k), {"ROSIE": dict(emo="happy", mouth=.7), "BEN": dict(emo="happy" if k.u > .5 else "shock")})
+
+
+@CH.shot("catch", CF, 1500, 792, 2.0, "full", cam=dict(z=(1., 1.12)), hits=[(.12, .6, "none")], air=True)
+def _(k):
+    """he catches her: a step of swing, feet planted."""
+    t = t_of(k)
+    x, y, m = spot(k)
+    K2.ring(k, x, y, .2)
+    friends(k)
+    hall(k)
+    finale(k, min(t, 2.55))
+    e = t - M.FIN_CATCH
+    for i in range(10):
+        a = i * TAU / 10
+        q = eout(clamp(e / .7))
+        if 0 < e < .8:
+            k.post.append(lambda a=a, q=q: F.star(k.c, x - .2 * m + math.cos(a) * 190 * q, y - 1.1 * m + math.sin(a) * 170 * q, 16 * (1 - q), "ffd0e4"))
+
+
+c08_n6_02 16447 16520 37.39
+c08_n6_03 16520 16579 29.76
+../pipeline/filmkit/core.py:275:            tail = math.hypot(I.clamp(px, bx - bw / 2, bx + bw / 2) - px, I.clamp(py, by - bh / 2, by + bh / 2) - py)
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '503,520p' shots_c08.py; sed -n '250,276p' ../pipeline/filmkit/core.py; tail -2 out/rzF2/render8.log; tail -2 out/rzF2/finish.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def hold(k, amp=1.):
+    """the soft hold: she hangs in his arms, a slow sway."""
+    return 2.30 + .10 * math.sin(k.t * 1.6) * amp
+
+
+@CH.shot("heavy", CF, 1535, 800, 2.45, "medium", dlg=True, cam=dict(z=(1., 1.03)), air=True)
+def _(k):
+    from filmkit import core
+    core._BUBBLE_REF["c08_r1_01"] = (1,360,-180)
+    friends(k)
+    hall(k)
+    finale(k, hold(k), {"ROSIE": dict(emo="happy"), "BEN": dict(emo="smile", mouth=0.)})
+
+
+# ------------------------------------------------------------------ n6 in the air
+@CH.shot("hug", CF, 1488, 775, 3.0, "medium", cam=dict(z=(1., 1.12)), air=True)
+def _(k):
+    """ten years: eyes closed, both of them."""
+
+    def place(sd, push=0.):
+        if sd == 0:                                     # straight above the speaker's own head
+            bx = I.clamp(px, 310, W - 310)
+            by = I.clamp(py - prad * M - bh / 2 - pad, top_lim, H - 110)
+            return bx, by
+        bx = I.clamp(px + sd * (prad + 315 + push), 310, W - 310)
+        by = I.clamp(py - 200, top_lim, H - 110)
+        if over(bx, by, list(others) + me):
+            # lift above the covered heads (and the speaker's own head)
+            tops = [hy - r * M for hx, hy, r in list(others) + me
+                    if bx - bw / 2 - pad < hx + r * M and hx - r * M < bx + bw / 2 + pad]
+            if tops:
+                by = I.clamp(min(by, min(tops) - bh / 2 - pad), top_lim, H - 110)
+        return bx, by
+
+    def above_other(bx, by):                            # bubble sitting right above someone else's head
+        return sum(1 for hx, hy, r in others
+                   if abs(hx - bx) < bw / 2 + r * .6 and by < hy and hy - by < bh / 2 + 3.2 * r)
+
+    sides = [side] if pinned else [side, -side, 0]
+    best = None
+    for push in (0., 160., 320.):
+        for sd in sides:
+            bx, by = place(sd, push)
+            tail = math.hypot(I.clamp(px, bx - bw / 2, bx + bw / 2) - px, I.clamp(py, by - bh / 2, by + bh / 2) - py)
+            score = (100 * over(bx, by, others) + 30 * over(bx, by, me) + 8 * above_other(bx, by)
+c08_n6_03 16520 16579 29.76
+c08_n7_01 16579 16694 75.06
+
+exec
+/bin/bash -lc "cd longform25/rankzero; grep -n 'bubble\\|_BUBBLE_REF' ../pipeline/filmkit/core.py|tail -22; tail -2 out/rzF2/finish.log; ls -t out/frames|head -1" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+214:def _bubble_box(c, text, size=40, maxw=475):
+215:    """(w, h) of ifnlib.bubble for this text (same wrapping)."""
+233:def _bubble_clear(c, text, px, py, prad, side, pinned, others, W, H):
+234:    """Bubble centre that keeps the bubble off every other head on screen (render.bubble_avoid): lift it above the
+235:    heads it would cover, else (when the side is not pinned by bubble_left/right) take the other side, else push it
+238:    bw, bh = _bubble_box(c, text)
+246:        """heads whose circle (×M, +pad) the bubble box touches."""
+266:    def above_other(bx, by):                            # bubble sitting right above someone else's head
+283:_BUBBLE_REF = {}
+300:def _bubble_ref(shot, c, side, pinned):
+301:    """(side, dx, dy) of the bubble centre from the speaker's head, decided on ONE reference frame of the shot (mid
+304:    if key in _BUBBLE_REF:
+305:        return _BUBBLE_REF[key]
+344:        _BUBBLE_REF[key] = None
+358:    bx, by, sd = _bubble_clear(c, line["text"], px, py, abs(rx - px), side, pinned, others, W, H)
+359:    _BUBBLE_REF[key] = (sd, bx - px, by - py)
+360:    return _BUBBLE_REF[key]
+401:            right, left = rcfg["bubble_right"], rcfg.get("bubble_left", [])
+405:            if rcfg.get("bubble_avoid"):
+406:                ref = _bubble_ref(shot, c, side, shot.id in left or shot.id in right)
+411:            I.bubble(c, line["text"], visible, bx, by,
+12424.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '392,415p' ../pipeline/filmkit/core.py; grep -A12 '"'^def bubble('"' ../ifn/ifnlib.py; tail -2 out/rzF2/finish.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+        over(c, shot, u, t, camera)
+    line = shot.line
+    if shot.dialogue and line["who"] in rigs and line["t0"] <= t:
+        visible, _ = _aligned_visible(line, t)
+        if visible:
+            hx, hy, radius = rigs[line["who"]]["head"]
+            px, py = CM.world_to_screen(camera, hx, hy)
+            rx, _ = CM.world_to_screen(camera, hx + radius, hy)
+            rcfg = _film.current().cfg["render"]
+            right, left = rcfg["bubble_right"], rcfg.get("bubble_left", [])
+            side = -1 if shot.id in left else 1 if shot.id in right or px <= W * .5 else -1
+            bx = I.clamp(px + side * (abs(rx - px) + 315), 310, W - 310)
+            by = I.clamp(py - 200, 100, H - 110)
+            if rcfg.get("bubble_avoid"):
+                ref = _bubble_ref(shot, c, side, shot.id in left or shot.id in right)
+                if ref is not None:                  # decided once per shot (no flips): offsets from the speaker's head
+                    side, dbx, dby = ref
+                    bx = I.clamp(px + dbx, 310, W - 310)
+                    by = I.clamp(py + dby, 100, H - 110)
+            I.bubble(c, line["text"], visible, bx, by,
+                     (px + side * abs(rx - px) * .84, py + 12),
+                     (t - max(line["t0"], shot.start / FPS)) * FPS, 40, 475)
+            tag = getattr(shots, "LANG", {}).get(line["id"])
+            if tag:
+def bubble(c, text_full, words_shown, x, y, tail_to, t_in, size=34, maxw=520):
+    """bubble sized for the full text; pops 0.87→1.03→1.00 over 6 frames (t_in = frames since shot start);
+    words_shown = how many words of text_full are visible (from voice word times)."""
+    c.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+    words = text_full.split(); lines, cur = [], []
+    for w_ in words:
+        test = " ".join(cur + [w_])
+        if cur and c.text_extents(test).x_advance > maxw: lines.append(cur); cur = [w_]
+        else: cur.append(w_)
+    lines.append(cur)
+    lh = size * 1.22; bw = max(c.text_extents(" ".join(l)).x_advance for l in lines) + size * 1.3; bh = lh * len(lines) + size * .75
+    k = [0.87, .93, .99, 1.03, 1.01, 1.0][min(int(t_in), 5)]
+    c.save(); c.translate(x, y); c.scale(k, k); c.translate(-x, -y)
+
+exec
+/bin/bash -lc "cd longform25/rankzero; grep -A25 '"'^def pair_at'"' shots_c07.py; tail -2 out/rzF2/finish.log; grep -A7 'k = \\[0.87' ../ifn/ifnlib.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def pair_at(k, name, x, y, m, t, d=1, over=None, depth=None, after=None, **kw):
+    def paint():
+        r = patched(lambda: M.PAIRS[name].fn(k.c, x, y, t, d, m / PPM, **kw), k, over)
+        for w, q in r.items():
+            if isinstance(q, dict):
+                KT.store(k, w, q)
+        if after:
+            after(r)
+    k.at(depth if depth is not None else y, paint)
+
+
+BAND = dict(band="r")
+
+
+def banded(k, fn):
+    """run a shared painter (rz_climax, c01) with the red ankle band on Ben: he wears it since c06."""
+    n = len(k.items)
+    patched(fn, k, {"BEN": BAND})
+    k.items[n:] = [(y, i, lambda f=f: patched(f, k, {"BEN": BAND})) for y, i, f in k.items[n:]]
+
+
+def ember_sky(k, n=22):
+    for i in range(n):
+        q = (k.t * .22 + i * .618) % 1
+        F.dot(k.c, 2400 * ((i * .37 + .05 * math.sin(k.t + i)) % 1), 1000 - 900 * q, 3.2 * (1 - q) + 1, "ffb14a", .8 * (1 - q))
+
+    k = [0.87, .93, .99, 1.03, 1.01, 1.0][min(int(t_in), 5)]
+    c.save(); c.translate(x, y); c.scale(k, k); c.translate(-x, -y)
+    bx, by = x - bw / 2, y - bh / 2
+    # tail
+    tx, ty = tail_to; ax = clamp(tx, bx + 30, bx + bw - 30)
+    c.new_path(); c.move_to(ax - 18, by + bh - 2); c.line_to(tx, ty); c.line_to(ax + 10, by + bh - 2); c.close_path()
+    c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.set_source_rgb(.1, .1, .12); c.set_line_width(2.5); c.stroke()
+    rrect(c, bx, by, bw, bh, 14); c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.set_source_rgb(.1, .1, .12); c.set_line_width(2.5); c.stroke()
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '1304,1352p' rz_moves.py; tail -3 out/rzF2/finish.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    bp["lean"] = bp.get("lean", 0.) - d * .09 * math.sin(math.pi * seg(t, FIN_CATCH, FIN_CATCH + .6))
+    if t < FIN_CATCH:
+        bp.update(emo="smile" if t < .5 else "shock", mouth=.2 if t < .5 else .4, look=(.9 * d, -.35))
+        w = ease(seg(t, .2, .9))
+        a, bk = lead(d)
+        bp["reach"] = {q: lerp({a: (d * .135, -.355), bk: (-d * .125, -.35)}[q], bp["reach"][q], w) for q in "lr"}
+        T = FIN_CATCH - FIN_CUT
+        v = (3. - HUG_DX) / T                                   # she keeps her speed: 3 m in T seconds
+        y0 = -(HUG_LIFT + .5 * G * T * T * .62 + clearance)
+        hp = K.hip_of("ROSIE", rx, rf, K.height("ROSIE", scale), rp)
+        if t < FIN_CUT:
+            dx, dy, vy = v * (FIN_CATCH - t), (y0 + HUG_LIFT), 0.
+        else:
+            q = t - FIN_CUT
+            dx, dy = v * (T - q), (y0 + HUG_LIFT) * (1 - (q / T) ** 2)
+            vy = G * q
+        fp = _fly_pose(e, "ROSIE", t, "both")
+        b = ease(seg(t, FIN_CUT, FIN_CATCH))
+        tr = lambda kk: {s: lerp(fp[kk][s], rp[kk][s], b) for s in "lr"}
+        q = dict(rp, reach=tr("reach"), ankles=tr("ankles"), foot_roll=tr("foot_roll"), motion_yaw=lerp(fp["motion_yaw"], rp["motion_yaw"], b),
+                 face_roll=lerp(fp["face_roll"], rp["face_roll"], b), lean=lerp(0., rp["lean"], b), emo="happy", mouth=.6)
+        _air(q, e * CRUISE * (1 - b), (0, 0), (e * v / hr, vy / hr))
+        ox, oy = K.hip_of("ROSIE", 0, 0, K.height("ROSIE", scale), q)
+        rp, rx, rf = q, hp[0] + d * dx * m - ox, hp[1] + dy * m - oy
+    elif t < FIN_CATCH + .7:
+        u = t - FIN_CATCH
+        rp["_vel"] = (e * 4 * math.exp(-5 * u), 1.5 * math.exp(-4 * u))
+    if down >= 1:
+        rp.pop("_mq_air", None); rp.pop("no_shadow", None)
+    rigs = {"ROSIE": K.draw(c, "ROSIE", rx, rf, rp, t, scale)}
+    rigs["BEN"] = K.draw(c, "BEN", x, floor, bp, t, scale)
+    if arm_in_front and k > .5:                                 # her near arm goes over his shoulder
+        redraw_arm(c, "ROSIE", rigs["ROSIE"], lead(e)[1])
+    rigs["glow"] = 1. if t < FIN_CUT else 0.
+    return rigs
+
+
+# ---- (5) little Ben hugs floating little Rosie
+LIT_HUG, LIT_DROP = .85, 1.45
+
+
+def little_hug(c, x, floor, t, d, scale, lift=.42):
+    """Little Rosie floats at x (feet `lift` m up) in her towel cape; little Ben runs at her from the -d side and hugs her
+    (t = LIT_HUG); her power goes out (LIT_DROP), she slips through his arms onto the floor and holds her arm, crying;
+    he stands frozen with his hands up."""
+    m = ppm(scale)
+    e = -d
+    a, bk = lead(d)
+    ea, eb = lead(e)
+
+exec
+/bin/bash -lc "cd longform25/rankzero; grep -A10 '"'^def store'"' rz_kit.py; tail -2 out/rzF2/finish.log; ls -t out/frames|head -1" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def store(k, who, rig, key=None):
+    if rig is not None and who not in CA.EXTRAS:
+        k.rigs[key or who] = rig
+    return rig
+
+
+def sc(k, y, stage=None):
+    return S.scale(stage or k.st, y)
+
+
+def act(k, who, x, floor, pose, scale, key=None, view="front", **kw):
+12558.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i 's/\"catch\", CF, 1500, 792/\"catch\", CF, 1500, 750/; /    finale(k, hold(k), {\"ROSIE\": dict(emo=\"happy\"), \"BEN\": dict(emo=\"smile\", mouth=0.)})/c\\    def cheek(r):\\n        # Give filmkit a dialogue anchor just above the hair between the faces.\\n        x, y, radius = r[\"ROSIE\"][\"head\"]\\n        k.rigs[\"ROSIE\"] = dict(r[\"ROSIE\"], head=(x-.075*radius, y-.14*radius, radius))\\n    finale(k, hold(k), {\"ROSIE\": dict(emo=\"happy\"), \"BEN\": dict(emo=\"smile\", mouth=0.)}, cheek)' shots_c08.py
+sed -i 's/s.id "'!= "c08_n4_02"/s.id not in ("c08_n4_02","c08_n5_04","c08_r1_01")/'"' out/rzF2/render.py
+sed -i 's/Some close framings exclude the table./The cut skips Ben getting up and June shifting along the bench. Some close framings exclude the table./;s/Both hands withdraw after the band lands./Both hands withdraw after the band lands. Added a table under the box./' out/rzF2/report.py
+echo '- rzF2: checked 16078–16378. Keep the time jump at 16157 (Ben up, June shifts), tray holds and shoes clear heads. Raise catch camera 42 plate pixels to unclip hair at 16256. Move dialogue anchor slightly up and left to separate it from Ben’s hair at 16354.' >> NOTES.md; tail -2 out/rzF2/finish.log; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+Tue Dec 22 09:01:08 +04 2026
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; tail -4 out/rzF2/finish.log; ls -t out/frames|head -1; tail -4 NOTES.md; cat out/rzF2/render.py |tail -9' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+12996.jpg
+ls: Broken pipe
+- rzF2: reviewed 4 full frames each and cut neighbors through c06, including refreshed exit, bed and sofa. Ankle and shadow now on rug. Keep original reverse TV shot at 12077 despite its more centered pose. Recheck stadium after clipping.
+- rzF2: resumed with prior c08 render active. Keep training observers at fixed world positions in candle, thanks and annoyed after seeing an empty background at 15519. Refresh those three cuts and c06_n9 under the same lock. Skip other completed c08 shots using render8.log.
+- rzF2: review 9618–9688, 15795–16077 confirms window, spacing, relaxed arm, grip and withdrawal. The unsupported insert looked suspended once both hands left. Add the coffee tabletop and contact shadow in kept.
+- rzF2: checked 16078–16378. Keep the time jump at 16157 (Ben up, June shifts), tray holds and shoes clear heads. Raise catch camera 42 plate pixels to unclip hair at 16256. Move dialogue anchor slightly up and left to separate it from Ben’s hair at 16354.
+for s in shots:
+ if not draft and s.id not in ("c08_n4_02","c08_n5_04","c08_r1_01") and not s.id.startswith("c08_n2_") and s.id in (Path("out/rzF2/render8.log").read_text().split()): continue
+ t=time.time()
+ if draft:
+  for i in ids:
+   if s.start<=i<s.stop: render.write_frame(i,Path('out/rzF2')/f'{i:05d}.jpg',s)
+ else:
+  render.batch((s.id,s.start,s.stop))
+ print(s.id,s.start,s.stop,round(time.time()-t,2),flush=True)
+
+codex
+The landing review confirms Ben’s face stays clear through the hug. I also adjusted the catch framing to include Rosie’s hair and moved the bubble tail away from Ben’s hair. The last render pass is waiting for the c07 batch to release the shared lock.
+exec
+/bin/bash -lc 'cd longform25/rankzero; tail -3 out/rzF2/finish.log; ls -t out/frames|head -1; date; ls -lt out/rzF3/*.log|head -2' in /home/rasul/Desktop/Animations
+ succeeded in 37ms:
+c08_n4_02 16026 16078 2.8
+c08_n5_04 16256 16304 30.39
+c08_r1_01 16304 16379 43.52
+02531.jpg
+ls: Broken pipe
+Tue Dec 22 09:06:32 +04 2026
+-rw-rw-r-- 1 rasul rasul  71 Dec 22 09:03 out/rzF3/qa.log
+-rw-rw-r-- 1 rasul rasul 166 Dec 22 09:01 out/rzF3/redo.log
+
+exec
+/bin/bash -lc "cd longform25/rankzero; cat out/rzF2/finish.log; tail out/rzF2/check*.log; sed -i '/if not draft and s.id not in/d' out/rzF2/render.py; echo '- rzF2: checked hold, descent, floor contact and final question through 16693. Ben’s hair briefly hides part of Rosie’s face as she comes down. Leave the overlap because their heads touch during the hug. Removed the temporary renderer skip after the resumed batch.' >> NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c06_n9_01 11656 11736 5.21
+c06_n9_02 11736 11801 18.61
+c06_n9_03 11801 11867 5.39
+c06_n9_04 11867 11947 11.46
+c08_n2_02 15519 15600 15.1
+c08_n2_03 15600 15662 12.06
+c08_n2_04 15662 15710 5.98
+c08_n4_02 16026 16078 2.8
+c08_n5_04 16256 16304 30.39
+c08_r1_01 16304 16379 43.52
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; tail out/rzF2/check*.log; ls -lt out/rzF2|head -7; date' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+==> out/rzF2/check56.log <==
+
+==> out/rzF2/check8.log <==
+motion QA rankzero: 18 shots, 1165 frames (stride 1), 2 hits {'ELBOW': 1, 'HEAD_EDGE': 1}, 337 s
+S1 c08_n3_04    f15911-15913 ELBOW          RZ_JUNE            x3   elbow pointing up
+S1 c08_n5_03    f16210-16225 HEAD_EDGE      RZ_JUNE            x16  head 76% of R past the frame edge
+total 12856
+-rw-rw-r-- 1 rasul rasul      0 Dec 22 09:09 check56.log
+-rw-rw-r-- 1 rasul rasul    285 Dec 22 09:09 check8.log
+-rw-rw-r-- 1 rasul rasul    285 Dec 22 09:09 qa8.txt
+-rw-rw-r-- 1 rasul rasul    689 Dec 22 09:09 qa8.json
+-rw-rw-r-- 1 rasul rasul    643 Dec 22 09:06 render.py
+-rw-rw-r-- 1 rasul rasul    274 Dec 22 09:04 finish.log
+Tue Dec 22 09:10:45 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n \"260,302p\" shots_c08.py; grep -n \"elbow\\|purpose\" shots_c08.py; tail -2 out/rzF2/check56.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    w = .02 * math.sin(k.t * 12) * (e < .5)
+
+    def spark(r):
+        hx, hy = r["hands"]["l"]
+        if 0 < e < .45:
+            F.berries(k.c, hx, hy - 8, k.t, 46 * (1 - e / .45))
+        KT.fizzle(k, hx, hy - 14, 20, e - .35, "ff9ac0", .8, 9)
+        if .35 < e < 1.2:
+            F.smoke(k.c, hx, hy - 12, k.t, 34, (e - .35) / .85)
+    lunch_two(k, dict(emo="focused" if e < .45 else "neutral", look=(-.5, .1), face_yaw=0., reach={"l": (lerp(-.22, -.37, up), lerp(-.38, -.51, up) + w), "r": (.22, -.415)}), after=spark)
+
+
+@CH.shot("shrug", CF, 1695, 765, 3.2, "medium", cam=dict(z=(1., 1.06)), waive=("ARM_DIR",))     # a shrug: both hands out
+def _(k):
+    """she shrugs, laughs, and steals a piece of his lunch."""
+    q = math.sin(math.pi * seg(k.u, .1, .8))
+    lower = ease(seg(k.u,0,.48))
+    lunch_two(k, dict(emo="happy", mouth=.4, look=(.7, 0.), shrug=.03 * q, face_roll=.07 * q, reach={"r": (.24, lerp(-.415, -.50, q)), "l": lerp((-.37,-.51),(-.115,-.22),lower)}),
+              ben=lambda: ben_seat(k, "happy", (.8, 0.)))
+
+
+# ------------------------------------------------------------------ n4 the shoebox
+def on_sofa(k, who, seat, over):
+    q = C6.sofa_edge(LV, seat)
+    s = q["ppm"] / PPM
+    h = K.height(who, s)
+    fl = S.cam(LV).zy(3.53)
+
+    def paint():
+        KT.MQ.seat(k.c, q["x"] - .3 * h, q["x"] + .3 * h, q["y"])
+        p = M.pose("sad_sofa", k.t, 1, who)
+        C6.floor_pose(p,h,q["y"],M.B.SOFA_SEAT(who),fl)
+        p.update(_cape=False, face_roll=0., band=None); p.update(over(q["x"], fl, s, p) if callable(over) else over)
+        r = KT.act(k, who, q["x"], fl, p, s)
+        if who == "ROSIE":
+            k.rigs["_h"] = r
+    k.at(q["floor"], paint)
+    return q, h
+
+
+@CH.shot("puts", LV, 1130, 900, 1.75, "full", cam=dict(z=(1., 1.14), y=(0, 40)))
+def _(k):
+    """on the sofa, side by side: she holds the cut band over the open box."""
+364:# ------------------------------------------------------------------ n5 on purpose
+425:    """clock of the catch: real until she lets go at 'stops', stretched through 'on purpose', real again from 'catch'."""
+475:@CH.shot("purpose", CF, 1330, 660, 2.06, "medium", cam=dict(z=(1., 1.08), x=(-60, 40), curve="lin"), air=True)
+579:CH.line("n5", ["lunch", "stops", "purpose", "catch"], [("three", .37, -.05), ("on", .68, -.05), ("you", .84, -.05)])
+
+ succeeded in 1093287ms:
+exec
+/bin/bash -lc "cd longform25/rankzero; cat out/rzF2/qa56.txt; sed -i 's/lerp((-.37,-.51),(-.115,-.22),lower)/(lerp(-.37,-.115,lower)-.07*math.sin(math.pi*lower),lerp(-.51,-.22,lower))/; /@CH.shot(\"purpose\"/s/x=(-60, 40)/x=(22, 24)/' shots_c08.py
+echo '- rzF2: stride 1 c08 flags June elbow at 15911–13 and partial head at 16210–25. Sweep hand down on a wider arc and move the purpose camera right, keeping June inside.' >> NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+motion QA rankzero: 23 shots, 1640 frames (stride 1), 0 hits {}, 67 s
+
+codex
+Motion QA passed all 23 changed c05 and c06 shots. In c08 it flagged June’s elbow for three frames and her head at the edge of the flight shot. I’ve widened the arm motion and shifted the camera. I’ll check both shots again without adding waivers.
+exec
+/bin/bash -lc 'cd longform25/rankzero; bash out/rzF2/run c08_n3_04 c08_n5_03 && ulimit -v 1500000; python3 out/rzF2/qa.py recheck c08_n3_04 c08_n5_03' in /home/rasul/Desktop/Animations
+context compacted
+codex
+I’ll check the latest QA results and pick up the remaining full-size frame reviews from the saved checklist.
+ succeeded in 53161ms:
+c08_n3_04 15904 15952 5.25
+c08_n5_03 16208 16256 25.65
+motion QA rankzero: 2 shots, 96 frames (stride 1), 0 hits {}, 22 s
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; cat out/rzF2/check; grep -A6 "Build progress — rzF2" NOTES.md; tail -4 NOTES.md; bash out/rzF2/check 8' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/rankzero; grep -nE 'train|rail|candle|watch|observer|stadium' shots_c08.py; cat out/rzF2/report.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+1:"""c08 A NEW RANK: safety switch, the candle, June at lunch, the shoebox, and the catch (rzC2). Mirrors c02."""
+107:# ------------------------------------------------------------------ n2 the candle
+112:def trainer(k, blaze, ben, after=None):
+132:    training_observers(k)
+136:@CH.shot("train", AR, 1020, 880, 1.35, "wide", cam=dict(z=(1.10, 1.), x=(-60, 40)))
+139:    trainer(k, {}, {})
+142:def training_observers(k):
+162:@CH.shot("candle", AR, 650, 854, 3.45, "medium", cam=dict(z=(1., 1.06)), near=False)
+164:    """close: a flame like a birthday candle on his palm; he tries harder and it stays a candle."""
+166:    trainer(k, dict(emo="focused" if k.u < 1.9 else "smile", reach={"r": (.235, -.62+s), "l": (-.13, -.36)}, look=(.6, .15)), {})
+173:    trainer(k, dict(emo="happy", mouth=.55 * abs(math.sin(k.t * 9)) * (q > .1), lean=.10 * q, look=(.8, 0.), reach={"r": (.235, -.62), "l": (.03, -.56)}),
+181:    trainer(k, dict(emo="happy", lean=.06, reach={"r": (.235, -.62), "l": (.03, -.56)}),
+420:        k.at(1040, lambda: F.trail(k.c, [(rx - (18 - i) * 34, ry - 40 + 26 * math.sin(((rx - (18 - i) * 34)) / 150)) for i in range(19)], k.t, m))
+467:    if t < .75:                                                  # the trail lies on the straight line she flies
+471:                             F.trail(k.c, [(rx - .55 * m - (15 - i) * .26 * m, y - 2.07 * m + 5 * math.sin(i * .6 + k.t * 4)) for i in range(16)], k.t, m)))
+576:CH.line("n2", ["train", "candle", "thanks", "annoyed"], [("his", .31, -.05), ("he", .61, -.05), ("it's", .85, -.1)], 1.1)
+import json
+from pathlib import Path
+p=Path('out/rzF2')
+ledger=json.loads((p/'review.json').read_text())
+def frames(keys):
+ return '<br>'.join(f'{key} · '+', '.join(map(str,ledger[key][0])) for key in keys.split())
+rows=[
+(5,'c06_n9_01 c06_n9_02 c06_n9_03 c06_n9_04','Stage restored from its clean plate after both crowd layers.','Small crowd heads touch the upper fascia. Separate masks protect flags, speakers and the tent.'),
+(6,'c06_n8_01 c06_n10_01 c06_n10_02 c08_n4_01','Soles and shadow at floor depth. Ben faces forward on the bed and sits farther right for the beep.','The coffee table hides parts of the legs.'),
+(7,'c05_n3_01','Kept all photos and map pins.','Some pins sit behind Vale.'),
+(8,'c06_r1_01 c06_n2_01 c06_n2_02 c06_n3_01 c06_n3_02 c06_n3_03','Repainted Ben’s own chair before his pose and the front chairs after him.','Front backs hide his feet. The ceiling framing excludes Ben.'),
+(9,'c06_n1_01 c06_n1_02 c06_n2_01','Mapped reverse rows to the same distances from Ben and included the fifth row.','The closest heads are cropped at the bottom.'),
+(10,'c06_n5_02','Walk through the jamb, then hold before the unchanged entry.','The trip happens off screen. The pan trims the back of Ben’s hair.'),
+(11,'c06_n7_01','Projected solid leaf with a visible edge and exterior nameplate. Full shoes at threshold.','The sign foreshortens. The following original plate adds wings to the star.'),
+(12,'c06_n8_02 c06_n8_04','Whole message visible immediately in the insert.','Handwriting in the intervening distant shot is stylized.'),
+(13,'c06_n9_01','Rotate a five-point formation with staggered clap, watch and idle poses.','Perspective compresses the star into arcs. Some performers briefly overlap.'),
+(21,'c08_n2_01 c08_n2_02 c08_n2_03 c08_n2_04','Palm fixed at the projected 3 m boundary, flame clipped to the powered side.','The reaction framing excludes Blaze.'),
+(22,'c08_n5_04 c08_r1_01 c08_n6_01 c08_n6_02 c08_n6_03','Kept Rosie’s arm behind Ben’s neck throughout the catch, hold and landing.','Her far hand is hidden.'),
+(23,'c05_n3_02','Extended the sleeve past the frame.','The stamp covers the page during impact.'),
+(24,'c05_n6_01','Redrew the lamp stem and hydrant over Rosie.','They briefly occlude her as she walks.'),
+(25,'c05_n7_02','Opaque silhouette clipped at the sill.','Flowers hide its lower edge.'),
+(26,'c06_n1_01 c06_n1_02','Raised the motto above Vale.','Tight clearance between the crest and sign.'),
+(27,'c06_n8_02','Shaped toe silhouettes and staggered steps away.','Only shadows are visible under the door.'),
+(31,'c08_r1_01','Placed bubble on the right at Rosie’s cheek.','The tail shares space with the hug.'),
+(32,'c08_n3_02 c08_n3_03 c08_n3_04','June sits 30 cm farther along the bench and lowers her arm during the laugh.','The bench and tabletop hide her lap.'),
+(33,'c08_n4_01','Moved the band into the grip and redrew the fingers.','Small prop in a wide two-shot.'),
+(34,'c08_n4_02','Both hands withdraw after the band lands. Added a table under the box.','The sleeve briefly crosses the edge.'),
+(35,'c08_n5_01 c08_n5_02 c08_n5_03 c08_n5_04 c08_r1_01 c08_n6_01 c08_n6_02 c08_n6_03 c08_n7_01','Continued the tray at the same table coordinates through the last wide shot.','The cut skips Ben getting up and June shifting along the bench. Some close framings exclude the table.'),
+(36,'c08_n5_01 c08_n5_02 c08_n5_03 c08_n5_04','Raised the incoming flight and trail and matched the fall to the original catch.','Fast entrance at the left edge.')]
+with open('out/REPORT_rzF2.md','w') as f:
+ print('# Rank Zero · rzF2 visual repairs\n\nScope covers c05, c06 and c08 only. The c07 portions of 5, 6 and 31 belong to rzF3. Frame numbers are absolute.\n',file=f)
+ print('|Finding|Status|Shot and checked frames|Change|Remaining limitation|\n|---|---|---|---|---|',file=f)
+ for n,keys,change,weak in rows:
+  print(f'|{n}|Fixed|{frames(keys)}|{change}|{weak}|',file=f)
+ print('\n## Adjacent cuts\n\nEach pair gives the outgoing and incoming frame.\n',file=f)
+ b=json.loads((p/'bounds.json').read_text())
+ print(', '.join(f'{u-1}/{u}' for u in sorted({v for k in ledger for v in b[k] if v<16694})),file=f)
+ print('\n## Checks\n',file=f)
+ for g in ['56','8']:
+  print((p/f'qa{g}.txt').read_text().strip()+'\n',file=f)
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '112,184p' shots_c08.py; grep -n 'near' rz_kit.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def trainer(k, blaze, ben, after=None):
+    bx, by = XY(k.st, *BN)
+    zx, zy = XY(k.st, *BZ)
+    m = RS.ppm(k.st, by)
+    K2.ring(k, bx, by, .12)
+
+    def flame(r):
+        hx, hy = r["hands"]["r"]
+        # Same depth as Ben. Palm projects onto the leftmost world-space
+        # radius. Keep the entire flame on the powered side of that vertical.
+        k.c.save()
+        k.c.rectangle(0,0,bx-3*m,1350)
+        k.c.clip()
+        KT.halo(k.c, hx-.04*m, hy - .08*m, .14*m, .16*m, "ffc04a", .48)
+        F.flame(k.c, hx-.025*m, hy-.03*m, k.t, .12*m, 0, -2)
+        k.c.restore()
+    p = dict(emo="focused", look=(.5, .25), reach={"r": (.235, -.62), "l": (-.13, -.36)}); p.update(blaze)
+    P(k, "BLAZE", "idle", zx, zy, 1, over=p, after=flame)
+    q = dict(emo="neutral", look=(-.7, .05)); q.update(ben)
+    P(k, "BEN", "idle", bx, by, -1, over=q)
+    training_observers(k)
+    return m
+
+
+@CH.shot("train", AR, 1020, 880, 1.35, "wide", cam=dict(z=(1.10, 1.), x=(-60, 40)))
+def _(k):
+    """Blaze practises at the edge of the ring. Vale writes it down."""
+    trainer(k, {}, {})
+
+
+def training_observers(k):
+    x, y = XY(k.st, 2.6, 8.6)
+    w = .02 * math.sin(k.t * 11)
+
+    def book(r):
+        c = k.c
+        hx, hy = r["hands"]["l"]; h = r["h"]
+        c.save(); c.translate(hx, hy); c.rotate(-.12)
+        KT.rrect(c, -.055 * h, -.10 * h, .12 * h, .14 * h, 3, "f7f1e2", KT.INK, 2)
+        for i in range(4):
+            c.rectangle(-.04 * h, (-.075 + .026 * i) * h, .08 * h, .006 * h); c.set_source_rgba(.3, .3, .45, .7); c.fill()
+        c.restore()
+        px, py = r["hands"]["r"]
+        c.move_to(px, py); c.line_to(px - .05 * h, py - .012 * h); c.set_source_rgb(*I.C("2a4fb0")); c.set_line_width(max(2, .012 * h)); c.stroke()
+    P(k, "VALE", "idle", x, y, -1, after=book, over=dict(emo="smile", look=(-.6, .35 if math.sin(k.t * 1.7) > 0 else -.05), reach={"l": (-.19, -.56), "r": (-.075 + w, -.565 + w * .5)}))
+    for w_, xm, z, d in (("S3", -6.2, 9.8, 1), ("S9", -5.2, 10.6, 1), ("S6", 5.3, 10.4, -1)):
+        xx, yy = XY(k.st, xm, z)
+        P(k, w_, "idle", xx, yy, d, over=dict(emo="smile", look=(.6 * d, .1)))
+
+
+@CH.shot("candle", AR, 650, 854, 3.45, "medium", cam=dict(z=(1., 1.06)), near=False)
+def _(k):
+    """close: a flame like a birthday candle on his palm; he tries harder and it stays a candle."""
+    s = math.sin(k.t * 9) * .006 * seg(k.u, 1.0, 1.3)
+    trainer(k, dict(emo="focused" if k.u < 1.9 else "smile", reach={"r": (.235, -.62+s), "l": (-.13, -.36)}, look=(.6, .15)), {})
+
+
+@CH.shot("thanks", AR, 900, 888, 2.32, "medium", cam=dict(z=(1., 1.06)), near=False)
+def _(k):
+    """'thank you', hand on his heart, with a little bow. Again."""
+    q = math.sin(math.pi * seg(k.u % 1.05, .15, .85))
+    trainer(k, dict(emo="happy", mouth=.55 * abs(math.sin(k.t * 9)) * (q > .1), lean=.10 * q, look=(.8, 0.), reach={"r": (.235, -.62), "l": (.03, -.56)}),
+            dict(emo="neutral", look=(-.7, .1)))
+
+
+@CH.shot("annoyed", AR, 1168, 885, 3.5, "medium", cam=dict(z=(1., 1.10)), near=False)
+def _(k):
+    """Ben rolls his eyes. (He is smiling a bit.)"""
+    q = seg(k.u, .12, .45)
+    trainer(k, dict(emo="happy", lean=.06, reach={"r": (.235, -.62), "l": (.03, -.56)}),
+            dict(emo="neutral" if k.u < .8 else "smile", look=(lerp(-.7, .55, q), lerp(.1, -.95, q)), face_roll=.09 * q))
+
+
+8:    k.at(y, fn)      QUEUE a drawing at floor depth y: drawn far → near, the plate's furniture / visible movables whose base is
+334:    """draw the queue far → near with the plate's fronts between; then near layer, then k.post."""
+340:        items += [(1e8, 0, 0, "near")] if k.items else []
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '332,365p' rz_kit.py; grep -n 'near' rz*py | grep -E 'action|shot|chapter'; cat out/rzF2/run; grep rzF2 NOTES.md | tail -12" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+def flush(k):
+    """draw the queue far → near with the plate's fronts between; then near layer, then k.post."""
+    c = k.c
+    items = [(y, 1, n, f) for y, n, f in k.items]
+    if k.a not in NO_NEAR and k.fronts:
+        lo = min([y for y, *_ in items], default=1e9)
+        items += [(b, 0, j, nm) for j, (b, nm) in enumerate(S.fronts(k.st)) if b > lo]
+        items += [(1e8, 0, 0, "near")] if k.items else []
+    g = None if k.a in GRADES_OFF else grade_of(k.st)
+    open_ = False
+    for y, kind, _, f in sorted(items, key=lambda q: q[:3]):
+        if kind == 1:
+            if g and not open_:
+                c.push_group(); open_ = True
+            f()
+        else:
+            if open_:
+                _tint(c, g); open_ = False
+            blit(c, k.st, f)
+    if open_:
+        _tint(c, g)
+    k.items = []
+    for f in k.mid + k.post:
+        f()
+
+
+def _tint(c, g):
+    c.set_operator(cairo.OPERATOR_ATOP); c.set_source_rgba(*I.C(g[0]), g[1]); c.paint()
+    c.set_operator(cairo.OPERATOR_OVER); c.pop_group_to_source(); c.paint()
+
+
+class no_rec:
+    """`with no_rec():` people motion QA must not see (screens, photos, sprites, memories)."""
+rz_kit_c2.py:37:    def shot(self, name, stage, x, y, z, size="full", dlg=False, cam=None, insert=False, air=False, near=True, hits=None, waive=None):
+flock out/.render.lock bash -c 'ulimit -v 1500000; exec python3 out/rzF2/render.py "$@"' _ "$@"
+- rzF2: #21 lock Blaze palm to projected x=Ben−3m at identical depth and clip candle to powered side. #22/36 additive rz_moves.finale(clearance=0., arm_in_front=True) used only by c08 finale (grep all shots). Raise approach 65 cm, taper to original contact, keep both arms behind Ben. #31 use filmkit per-shot bubble offset. #32 shift June 30 cm along bench and relax arm. #33–35 grip at wristband, withdraw both hands, keep c02 tray through question. Include affected c08 reaction, catch, landing and question shots.
+- rzF2 IMPORTANT rzF3: stride 1 reported SEAT_TORSO. Refresh c07_n4_01 after reloading C6.sofa_ben. Corrected cushion depth to front edge (3.57 m) and bed edge (4.025 m), floor just forward of each. Reframing n5 exit to keep jamb on screen for HEAD_EDGE.
+- rzF2: full-size review 8607–8709 and street/window cuts confirms sleeve and lamp depth. Trim window to inside the flower box after seeing flowers under the shadow at 9619. Recheck after rendering.
+- rzF2: first #21 rig measurement found +0.0355 px from the rounded rig height. Use K.height/PPM exactly. Move candle camera up, widen and lower n5 purpose to include Ben, reuse June's separated lunch placement in the following wide.
+- rzF3: full review moved gust start onto lip, switched to S5 and S10 to avoid repeating green cape, masked tower, flags and tent, skipped thin aisle strips, refreshed sofa per rzF2.
+- rzF2: full review confirms the stage is clear but found the same crowd overlap on speakers, flags and the tent. Apply rzF3’s projected stand_crowd clips locally to the four c06_n9 shots only. Preserve c07 calls. Door nameplate is readable, with simpler star detailing than the following plate. June’s note reads correctly from frame 11573.
+- rzF2: reviewed 4 full frames each and cut neighbors through c06, including refreshed exit, bed and sofa. Ankle and shadow now on rug. Keep original reverse TV shot at 12077 despite its more centered pose. Recheck stadium after clipping.
+- rzF2: resumed with prior c08 render active. Keep training observers at fixed world positions in candle, thanks and annoyed after seeing an empty background at 15519. Refresh those three cuts and c06_n9 under the same lock. Skip other completed c08 shots using render8.log.
+- rzF2: review 9618–9688, 15795–16077 confirms window, spacing, relaxed arm, grip and withdrawal. The unsupported insert looked suspended once both hands left. Add the coffee tabletop and contact shadow in kept.
+- rzF2: checked 16078–16378. Keep the time jump at 16157 (Ben up, June shifts), tray holds and shoes clear heads. Raise catch camera 42 plate pixels to unclip hair at 16256. Move dialogue anchor slightly up and left to separate it from Ben’s hair at 16354.
+- rzF2: checked hold, descent, floor contact and final question through 16693. Ben’s hair briefly hides part of Rosie’s face as she comes down. Leave the overlap because their heads touch during the hug. Removed the temporary renderer skip after the resumed batch.
+- rzF2: stride 1 c08 flags June elbow at 15911–13 and partial head at 16210–25. Sweep hand down on a wider arc and move the purpose camera right, keeping June inside.
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i '162,180s/, near=False)/)/;s/\"S9\", -5.2, 10.6/\"S9\", -4.52, 10.6/' shots_c08.py
+echo '- rzF2: frames 15518–15661 show the rail disappearing in front of the observers and S9 shoes directly behind the candle. Restore the training front layers throughout n2 and move S9 along the fence in all four angles. Repeat n2 render and stride 1 QA after current QA exits.' >> NOTES.md
+cat out/rzF2/qa.py; cat out/rzF2/review_frames.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec(open('out/rzF2/init.py').read())
+import motionqa_run as runner
+from contextlib import nullcontext
+class Serial:
+ def Pool(self,n):
+  assert n==1
+  return nullcontext(self)
+ def imap_unordered(self,fn,jobs,chunksize):
+  return map(fn,jobs)
+runner.get_context=lambda mode:Serial()
+from filmkit import qa
+qa.main(['--workers','1','--stride','1','--out','out/rzF2/'+sys.argv[1],'--shots',*sys.argv[2:]])
+"""Build the shot and cut inspection ledger, decoding one original at a time."""
+import json, pathlib
+from PIL import Image, ImageChops
+root=pathlib.Path('out/rzF2')
+b=json.loads((root/'bounds.json').read_text())
+ids=sum([(root/f'ids{g}').read_text().split() for g in ('56','8')],[])
+seen=set()
+out={}
+for name in ids:
+ a,z=b[name]
+ frames=[a,a+(z-a)//3,a+2*(z-a)//3,z-1]
+ cuts=[i for i in [a-1,z] if i not in seen and i<max(q[1] for q in b.values()) and not any(b[k][0]<=i<b[k][1] for k in ids)]
+ out[name]=[frames,cuts]
+ seen.update(frames+cuts)
+(root/'review.json').write_text(json.dumps(out,indent=1))
+print(len(ids),'shots',len(seen),'unique frames')
+for i in sorted(seen):
+ with Image.open(f'out/frames/{i:05}.jpg') as im:
+  im.load()
+  assert im.size==(1920,1080) and im.getbbox()==(0,0,1920,1080),i
+
+codex
+June’s two corrected shots passed motion QA. The full-size review also caught a railing that disappeared in front of the training spectators and a spectator’s shoes directly behind Blaze’s flame. I’ve adjusted those layers and positions and will recheck all four training shots.
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i 's/Her far hand is hidden./Her far hand is hidden. Ben’s hair briefly obscures part of her face during the hug./;s/fixtest/fixtest/;s/clip\\(ped to the powered side.\\)/clip\\1 Restored rail depth across angles./' out/rzF2/report.py
+grep -A8 c08_n2_01 out/rzF2/review.json; cat out/rzF2/qa56.txt; cat out/rzF2/render.py | tail -20; ls out/rzF2 | head -25" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+ "c08_n2_01": [
+  [
+   15443,
+   15468,
+   15493,
+   15518
+  ],
+  [
+   15442
+motion QA rankzero: 23 shots, 1640 frames (stride 1), 0 hits {}, 67 s
+exec(open('out/rzF2/init.py').read())
+from pathlib import Path
+old=json.load(open('out/rzF2/bounds.json'))
+ids=sys.argv[1:]
+draft=ids[0]=='draft'
+if draft: ids=list(map(int,ids[1:]))
+shots=[s for s in ss if (any(s.start<=i<s.stop for i in ids) if draft else s.id in ids)]
+assert draft or len(shots)==len(ids)
+for s in shots:
+ assert [s.start,s.stop]==old[s.id] and s.id[:3] in ('c05','c06','c08')
+for s in shots:
+ t=time.time()
+ if draft:
+  for i in ids:
+   if s.start<=i<s.stop: render.write_frame(i,Path('out/rzF2')/f'{i:05d}.jpg',s)
+ else:
+  render.batch((s.id,s.start,s.stop))
+ print(s.id,s.start,s.stop,round(time.time()-t,2),flush=True)
+08630.jpg
+08675.jpg
+09380.jpg
+09436.jpg
+09630.jpg
+09690.jpg
+09800.jpg
+10098.jpg
+10790.jpg
+10799.jpg
+10800.jpg
+10810.jpg
+10813.jpg
+11242.jpg
+11262.jpg
+11285.jpg
+11465.jpg
+11490.jpg
+11580.jpg
+11680.jpg
+11900.jpg
+11980.jpg
+12050.jpg
+15460.jpg
+15550.jpg
+
+ exited 143 in 59687ms:
+ulimit -v 1500000; python3 out/rzF2/qa.py "qa$1" $(cat "out/rzF2/ids$1")
+## Build progress — rzF2
+- [x] rzF2 inspect originals and share helpers
+- [ ] rzF2 repair and render c05/c06/c08
+- [ ] rzF2 motion QA, frames, cuts and report
+
+## Build log
+- rzF3: use only shots_c07 and out/rzF3. Lock direct batch writes to 23 IDs against pre-edit registry boundaries. Share the high-angle fire footprint and a 13942 contact clock through the ascent. Use rzF2 crowd and sofa helpers when ready.
+- rzF2: review 9618–9688, 15795–16077 confirms window, spacing, relaxed arm, grip and withdrawal. The unsupported insert looked suspended once both hands left. Add the coffee tabletop and contact shadow in kept.
+- rzF2: checked 16078–16378. Keep the time jump at 16157 (Ben up, June shifts), tray holds and shoes clear heads. Raise catch camera 42 plate pixels to unclip hair at 16256. Move dialogue anchor slightly up and left to separate it from Ben’s hair at 16354.
+- rzF2: checked hold, descent, floor contact and final question through 16693. Ben’s hair briefly hides part of Rosie’s face as she comes down. Leave the overlap because their heads touch during the hug. Removed the temporary renderer skip after the resumed batch.
+- rzF2: stride 1 c08 flags June elbow at 15911–13 and partial head at 16210–25. Sweep hand down on a wider arc and move the purpose camera right, keeping June inside.
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; bash out/rzF2/run draft 15546 15641' in /home/rasul/Desktop/Animations
+ERROR: Your workspace is out of credits. Ask your workspace owner to refill in order to continue.
+ERROR: Your workspace is out of credits. Ask your workspace owner to refill in order to continue.
+tokens used
+325.936

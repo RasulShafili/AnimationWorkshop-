@@ -221,7 +221,7 @@ CX_BEN = (1150, 1330)            # Ben, back view, foreground (feet just below t
 CX_CRATER = (900, 150)
 CX_BOARD = (520, 1080)
 # (who, x, floor) — 27 extras + Omar, Rosie, Tank, Mia = 31 kids; Ms. Park on the crate; Kai by the raft
-CX_KIDS = [("TANK", 1700, 955), ("OMAR", 1380, 1050), ("MIA", 760, 1045), ("ROSIE", 930, 1150)]
+CX_KIDS = [("TANK", 1700, 955), ("X5", 1380, 1050), ("MIA", 760, 1045), ("ROSIE", 930, 1150)]
 _XS = [(470, 935), (600, 945), (1000, 940), (1130, 950), (1260, 945), (1530, 950), (1860, 960), (1990, 965),
        (2130, 975),
        (440, 1035), (590, 1040), (900, 1045), (1060, 1050), (1220, 1055), (1540, 1055), (1700, 1060),
@@ -289,7 +289,7 @@ def climax_frame(k, turn_t=None, g=1., tt=None, kids=True, ben=True, bombs=True,
         p = M.sit_crate(k.t, -1, "PARK")
         p["emo"] = "shock"
         KT.sit_plate(k, "PARK", CX, "crate", d=-1, over=dict(p, emo="shock"))
-    if only is None or "KAI" in only:
+    if only is not None and "KAI" in only:                  # lead QA: Omar + Kai arrive by boat in c07, never on this beach
         kx, kf = CX_KAI
         p = M.idle(k.t, -1, "KAI", "focused")
         p["look"] = (-.6, .3)

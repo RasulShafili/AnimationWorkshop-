@@ -1,0 +1,2264 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a29b63-e6fd-7073-8504-d926286e176f
+--------
+user
+HANDOVER TEST (channel decision 2026-12-21). The guest Claude accounts expire on 2026-12-23. From then on Codex must be able to make a film ALONE. Prove it, and write down every gap.
+
+Rules: read ONLY AGENTS.md, CLAUDE.md, memory/MEMORY.md (+ the files it lists that matter), .claude/skills/story-longform/SKILL.md and .claude/skills/cartoon-longform/SKILL.md, then whatever code those docs point to. Do NOT read research/*.txt job prompts or island/loser NOTES.md for instructions (you may read code). Do not touch longform25/island or longform25/loser.
+
+Task: make a 30-second mini film in longform25/handover_test with the anime cast/sets of the island film (reuse by import, do not copy-edit their files):
+ - 5 lines: narrator (Kokoro am_fenrir via tools/kokoro/say.py — NO ElevenLabs, credits are scarce), Ben and Omar dialogue (Kokoro voices too).
+ - Story: Ben quietly fixes the broken school projector in 3 seconds; Omar invents a ridiculous excuse so nobody notices. Second person narration.
+ - Full pipeline: film.toml, lines.py, timeline, shots, render, motion QA, audio (SFX), assemble → longform25/handover_test/out/final.mp4.
+ - Run reel-qc style checks (640 px contact sheet), fix what you find.
+Work inside a systemd-run --user --scope -p MemoryHigh=2.5G -p MemoryMax=3.5G for renders; workers=1.
+
+Write research/HANDOVER_GAPS.md: every place where the docs were missing, wrong or out of date, every manual step you had to guess, every command that failed and how you fixed it, render time and peak RAM. Then FIX the docs yourself: update cartoon-longform/SKILL.md (and AGENTS.md if needed) so the next Codex run would not hit the same gap. List the doc edits at the end of HANDOVER_GAPS.md.
+codex
+I’ll read the approved handover docs first, then trace the film pipeline and test the render environment. I’ll keep a log of failures and decisions for the handover report.
+exec
+/bin/bash -lc 'wc -l AGENTS.md CLAUDE.md memory/MEMORY.md .claude/skills/{story,cartoon}-longform/SKILL.md; cat AGENTS.md; head -20 CLAUDE.md; head -20 memory/MEMORY.md' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    33 AGENTS.md
+    59 CLAUDE.md
+   106 memory/MEMORY.md
+   252 .claude/skills/story-longform/SKILL.md
+   739 .claude/skills/cartoon-longform/SKILL.md
+  1189 total
+# AGENTS.md — rules for Codex in this workspace
+
+You are a helper. Claude Code is the lead on every video: it writes the story, decides the look and checks your
+work before the owner sees it. Do only the task you are given, and stay inside the folder it names.
+
+## Channel and format
+- Channel `whatif.lab_daily`. Everything shown on screen is in English.
+- The only format is a long 16:9 YouTube story video, "What If You…?", in the IFNation look. The full spec is in
+  `.claude/skills/story-longform/SKILL.md`. Pipeline, QA and the owner's error lists are in
+  `.claude/skills/cartoon-longform/SKILL.md`. Read the parts that matter for your task.
+- Drawing engine: `longform25/ifn/ifnlib.py` (characters, bubbles, power disc). Lean film engine: copy
+  `longform25/grandma/gcore.py` + `gprops.py`.
+
+## Look rules you must keep
+- Characters: glossy black ball head, face drawn in white, pink blush, hoodie, navy trousers, white sneakers.
+  The hero always wears the BLUE hoodie, and nobody else wears blue. Skin tones are mixed, never near-black.
+- ifnlib arm signs: to raise or point an arm outward, `la` upper is NEGATIVE and `ra` upper is POSITIVE.
+- Anyone who is sitting needs a real chair or bed under them. Nothing floats. No limbs drawn twice.
+  Real-world scale. No empty backgrounds.
+- No captions, stat panels or title cards. All text lives inside the world (speech bubbles, screens, paper, signs).
+- The camera always moves slightly (push-in 2–4 %/s or a lateral drift).
+
+## Working rules
+- Never edit another film's folder, `memory/`, `.claude/`, or files you were not told to change.
+- Never publish, post, push to git or delete renders.
+- Keep command output short (`| tail -20`, `ffmpeg -v error`).
+- When you finish, report in plain text: the files you changed or created, the commands you ran, what you checked
+  yourself, and anything you are unsure about. Do not claim something works unless you ran it.
+
+## Owner errors — check before finishing any cast/shot job
+Run motionqa (see "Motion QA (auto)" in `.claude/skills/cartoon-longform/SKILL.md`): it must be clean (or every hit waived
+in the film's `motionqa_cfg.py` with a reason). Then go through the VISUAL checklist at the end of
+`research/owner_errors/REGISTRY.md`.
+# Animation Workshop
+
+Short science videos for the channel `whatif.lab_daily` (Instagram, renamed from `pixel_fact.8bit` on 2026-11-11), YouTube and TikTok — all named `whatif.lab_daily` since 2026-11-11 (YouTube was "LiminalART" in Buffer).
+The owner writes in Azerbaijani; answer in Azerbaijani. Everything on screen in a video is English.
+
+## Read first
+- `memory/` holds the working rules agreed with the owner (a snapshot of the PC's Claude memory). Read `memory/MEMORY.md`
+  and the files it lists before making a video. **They override `RULES.md`** where the two disagree
+  (length, music, 3D style). When a rule changes, update the file in `memory/` too.
+- `RULES.md` is the older channel rulebook: original topics only, English only, at most 5 hashtags, short captions.
+- Each project has a `NOTES.md` with its facts, design choices and the bugs found while making it.
+
+## Current formats
+**Since 2026-12-08 the only format is the long YouTube story video in the IFNation style** — skill `story-longform`
+(18–20 min "What If You…?", black-ball-head cast, hero in one fixed hoodie colour, bright clean 2D sets, speech bubbles,
+no captions), built on the longform25 pipeline documented in `cartoon-longform`. No Shorts (`memory/no-shorts.md`).
+The old Reel formats (2D pixel, 3D low-poly, sim, story-Shorts, Blender toon) are parked: their skills are in
+`skills-off/`, their projects stay as they are.
+
+Every video needs a new setting, palette and transition (`memory/vary-each-video.md`).
+- [Pixel video engine](pixel-video-engine.md) — reuse the SDF + dither engine in you-shrink-every-day for new Reels; RULES.md beats the skill
+- [Sound rule](sfx-only-no-music.md) — never silent SFX bed; since 2026-11-10 a calm, quiet ORIGINAL music-box melody is OK (loud/busy chiptune is not); no voice in pixel videos
+- [Reels retention rules](reels-retention-rules.md) — future Reels: 15–20 s, shock hook in sec 1, viewer test/question, original topics; judge by avg watch + shares
+- [Vary each video](vary-each-video.md) — every Reel needs a new setting/palette/outfit/transition; don't reuse bedroom+PJ hero+dither dissolve
+- [What-if 3D format](whatif-3d-format.md) — 3D low-poly what-if sims (smooth, not pixel): 30–35 s, show ground-level changes, Kokoro am_fenrir (hook-only VO since 2026-11-11), realistic SFX, no tick/beep counters
+- [Low-poly premium style](lowpoly-premium-style.md) — 3D low-poly = smooth premium (golden light, soft shadows, detailed props, bloom+fog, floating diorama); NO pixel filter (pixel only for 2D)
+- [Pixel calm-music format](pixel-calm-music-format.md) — approved main format: detailed 2D pixel, shareable random fact, ~18 s, calm melody + SFX, 'send this to X'
+- [GitHub sync](github-sync.md) — after changing rules/skills/notes/sources in Animations run tools/sync_github.sh; repo holds only video-making essentials
+- [Channel name](channel-name.md) — long videos: WhatIfVille (since 2026-12-13, YT account gameuni11@gmail.com); Shorts/old: whatif.lab_daily
+- [Bədən Bələdçisi channel](beden-beledcisi-channel.md) — IG channel for Alviora value-first health videos (Azerbaijani, DİZ comment CTA); render with systemd-inhibit
+- [Outliers + captions](outliers-and-captions.md) — pick topics via topic-research/outliers.py; word-by-word captions (tools/captions) on every narrated line
+- [Long-form cartoon format](longform-cartoon-format.md) — ~7–8 min 16:9 YouTube what-ifs, cinematic 2D like the Ifverse reference, own characters; 3–5 h per video OK
+- [Keep skills updated](keep-skills-updated.md) — read Animations/.claude/skills/*/SKILL.md before a job; write every new lesson back into them
+- [Long-form approved method](longform-approved-method.md) — owner loved never-forget (2026-11-14): Rig2 + Chatterbox + strict 640px QA; plan 1,300 words for 8:00+
+- [Thumbnail answers title](thumbnail-matches-title.md) — long-form thumbnail = answer to the title's question, power visible, bright; A got 0.6% CTR
+- [Mixed skin tones](mixed-skin-tones.md) — cartoon casts: light-skinned hero + mix; not everyone dark; no near-black skin hex
+- [Long-form performance](longform-performance.md) — 2026-12-10: CTR 2.9 %, AVD 2:09/10 min, intro OK, suggested 69 %; problem = middle retention
+- [Story first, no fact cards](story-first-no-fact-cards.md) — long-form: logical action plot, no science card every chapter; QA each shot vs its line
+- [Scale + aim self-check](scale-aim-selfcheck.md) — real-world scale, rifles held/aimed right, nets/darts hit targets, 2 red robot eyes; self-QA before showing
+- [Video watch tool](video-watch-tool.md) — tools/watch/watch.py turns a video into frames+words+rhythm; Ifology style notes in refs_watch/
+
+codex
+I’m using the story-longform and cartoon-longform skills for the story, production steps, and quality checks.
+exec
+/bin/bash -lc "tail -39 CLAUDE.md; tail -24 memory/MEMORY.md; grep -n '"'^#'"' .claude/skills/{story,cartoon}-longform/SKILL.md | sed 's@.*md:@@'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+## Skills (in `.claude/skills`)
+`topic-research` (pick a topic; run `outliers.py` first: Shorts that beat their channel's median many times),
+`tools/captions` (word-by-word burned-in captions for every narrated line), `story-longform` (house format: look, story recipe, shot language), `cartoon-longform` (engine, pipeline, QA, owner
+error lists), `publish` (Buffer
+posting, checks, long-form uploads), `reel-qc` (check every render), `kokoro-voice`, `real-sfx`, plus Remotion and three.js (three.js skills parked in `skills-off/` to save tokens; `git mv` them back into `.claude/skills` for a three.js job)
+references. Run `reel-qc` and look at the contact sheet before showing or publishing anything.
+
+## Token budget (owner's weekly limit, 2026-12-06)
+Every call re-sends the whole session, so a big context is the main cost (past sessions hit 500–620K tokens).
+- One session per phase (script → build → QA/fixes → package). Before ending a phase, write the state into the
+  project's `NOTES.md`, then the owner runs `/clear` and the next phase starts by reading `NOTES.md`.
+- Frame checks: one contact sheet (grid of frames, ≤1600 px wide) instead of many single frames; re-check only the
+  shots that changed. Bulk frame QA (more than ~6 images) goes to a subagent that returns a text list of errors, so the
+  images never enter the main session. QA standards stay the same.
+- Quiet tool output: `| tail -20` on renders/installs, `ffmpeg -v error`, `grep`/`sed -n` a range instead of whole files.
+- No long recaps in replies; the owner reads results, not summaries of what was done.
+
+## Setup on a new machine
+Large and private files are not in the repo (see `.gitignore`):
+- `node_modules`: projects share one install through symlinks. Run `npm install` in
+  `output/work/liver-regeneration-70` (pixel projects) and `lowpoly/height-doubles` (3D projects), then recreate the
+  `node_modules` symlink in the project you work on.
+- Renders and audio (`*.mp4`, `*.wav`, `*.mp3`): rebuild with each project's `tools/build_*.py` and
+  `npx remotion render`. 3D renders need `--gl=swangle` and are slow without a GPU.
+- Kokoro voice model: download `kokoro-v1.0.onnx` and `voices-v1.0.bin` into `tools/kokoro/` (see `tools/kokoro/say.py`).
+- `.claude/skills/sprite-forge`: `git clone https://github.com/isabellagreco1997/sprite-forge .claude/skills/sprite-forge`.
+
+## Keeping this repo current
+`tools/sync_github.sh` copies the working memory into `memory/`, commits whatever changed and pushes. On the PC, run it
+at the end of every piece of work that changed a rule, a skill, a note or a project source (the owner asked for this
+on 2026-11-10), and say in one line that the repo was updated.
+On another device, commit and push your changes the normal way. The repo holds only what is needed to make a video;
+old projects, renders and audio stay on the PC (see `.gitignore`).
+
+## Publishing
+`python3 share_video.py <topic-id> <video.mp4> <caption.txt> [services]` posts to YouTube, Instagram and TikTok (default all three; e.g. `tiktok` to add one platform later) through Buffer and records
+the post in `memory_db.json`. It needs the Buffer token in `$BUFFER_TOKEN` or `.secrets/buffer_token`; the token is
+never committed. **Publish only when the owner asks**, and leave at least 3 hours between posts.
+- [Language long video](language-project.md) — FINISHED 2026-12-14 (7:28 + Short), package YouTube_uzun_videolar/language, awaiting owner review
+- [No pour sounds](no-pour-sounds.md) — no glass/water-pour SFX; crowd + zoo beds very quiet; indoor = soft room tone
+- [Neon night thumbnails](thumbnail-neon-night-style.md) — SUPERSEDED 2026-12-20 by Miko lane; was: dark navy + neon pink rim + blushing girls + glowing word bubble + quoted top text
+- [New YouTube channel](new-youtube-channel.md) — long-form channel is brand new (3 videos by 2026-12-15): 0 early impressions is normal; Shorts + IG seed it
+- [Never-miss long video](nevermiss-project.md) — started 2026-12-15, longform25/nevermiss, v2 + Short + package done 2026-12-15 night (8:41), awaiting owner review
+- [ElevenLabs setup](elevenlabs-setup.md) — connected 2026-12-15, free 10k credits, key in Animations/.env, tools/eleven/eleven_tts.py
+- [Owner error list (nevermiss)](owner-error-list-nevermiss.md) — hoop facing away, door through window, tiny limo, sitter on table, kid outside bus, Rosie look-alike on goal
+- [Hidden-strength long video](hidden-project.md) — v3 FINISHED 2026-12-16 night (9:18 + Short) after ~90 motion-QA fixes, package YouTube_uzun_videolar/hidden, awaiting owner review
+- [Hook rule v3](hook-mystery-first.md) — since 2026-12-20 Miko style: cold open in the climax, one prophecy line, NO question list, second person, chapter cliffhangers
+- [Extra account helpers](second-account-helper.md) — Claude accounts at ~/.claude-hesab2 + ~/.claude-hesab3: claude -p helpers like Codex to save limit
+- [Helper week = durable tools](helper-week-durable.md) — extra accounts expire ~12-24: build QA gate, shared pipeline, acting lib, script checker; research/WEEK_PLAN.md
+- [Heavyhouse film](heavyhouse-project.md) — 100x Gravity House v2 (9:29 + Short) 2026-12-17, package YouTube_uzun_videolar/heavyhouse, awaiting review; next scripts underwater/learnall drafted
+- [Ninja valley film](ninjavalley-project.md) — Dragon Warrior v4 APPROVED by owner 2026-12-19 ("əladır"), package YouTube_uzun_videolar/ninjavalley + thumbnail.png (panda split face)
+- [Owner error list (ninjavalley)](owner-error-list-ninjavalley.md) — arms bend backward, white beard/dark hair, master = man with staff, more action, feet on trees, voice≠gender
+- [Copy-power film](copypower-project.md) — FINISHED 2026-12-19 (9:26), owner: "video əladır"; 5 owner errors fixed (fix4), package YouTube_uzun_videolar/copypower
+- [RAM share with Chrome](ram-share-chrome.md) — jobs in systemd scope MemoryHigh 2.8G / Max 4G so owner's Chrome lessons keep ~3 GB and nothing gets OOM-killed
+- [Owner error list (copypower)](owner-error-list-copypower.md) — animal drawn twice (plate+layer), no bench under sitters, head inside truck, baked frozen rain
+- [Loser 10x film](loser-project.md) — APPROVED by owner 2026-12-20 23:30 (v1, 9:37), package YouTube_uzun_videolar/loser; loE fix jobs stopped
+- [Agent panel + Codex seats](agent-panel.md) — GTK panel of agents/limits/RAM; cxrelay.sh rotates ChatGPT Business Codex seats
+- [Thumbnail Miko lane](thumbnail-miko-lane.md) — since 2026-12-20: 2D anime illustration, smug hero close doing one absurd proof, number on in-world neon sign, no top text
+- [Buffer API](buffer-api.md) — key in ~/.config/buffer_key, works; only channel = WhatIfVille YouTube (id 6b28c118…)
+- [YouTube upload via Chrome](youtube-upload-chrome.md) — Studio upload flow (owner picks mp4, I fill all, 3-thumb A/B, schedule 22:00 Baku); Profile 3, claude --chrome
+- [Island film](island-project.md) — Infinite IQ island, all 8 chapters built 2026-12-21; final isD job stopped at owner request — resume tomorrow (see growth-plan-dec21)
+- [Growth plan 12-21](growth-plan-dec21.md) — brainstorm decisions: 48 h cadence, hidden-power lane 2/3, opening gate, ElevenLabs voice (2nd account), ledger
+6:# Story long-form (IFNation craft) — the house format
+18:## 1. Numbers
+25:## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+44:## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+54:## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+60:## 5. Sets, light, graphics
+77:## 5b. Engine modules (sprint 2026-12-10 — engine CLOSED after this, bugs only)
+113:## 6. Story — follow `refs_watch/ifnation/STORY_STUDY.md` §10 "SCRIPT RECIPE v1" (word targets + 20-item checklist)
+133:## 7. Audio (measured on separated stems, `refs_watch/ifnation/audio/`)
+144:## 8. Thumbnails (differ from the video art)
+150:## 9. Engine: `longform25/ifn/ifnlib.py`
+161:## 10. Lean film engine (first used on grandma, 2026-12-08)
+169:## 11. Codex workflow + ifnlib v2/v3 (first used on invisible, 2026-12-09; film 10:57 built in one evening)
+184:## Acting library (engine sprint 2026-12-10) — use it for EVERY character pose
+200:## 12. Hybrid 3D sets (owner APPROVED 2026-12-12) — `longform3d/hybrid/` (read its NOTES.md)
+210:## Description rule (owner, 2026-12-12)
+215:## Lessons 2026-12-15 (nevermiss QA)
+222:## Hook rule v3 — DEFAULT since 2026-12-20 (owner, after Miko "Beat EVERY Martial Art" 224K day 1)
+235:## Hook rule v2 (owner, 2026-12-16 — hidden film)
+243:## Script tools (2026-12-17) — run before showing ANY script to the owner
+9:# Cinematic 2D long-form — how we make it
+14:## 0. Rules that never change
+22:## 1. Story recipe (from the 4.7M-view reference + our own Part 1)
+33:## 2. Shot design (what the reference does better — follow it)
+44:## 3. Animation rules (each one is a bug we actually shipped once)
+57:## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+90:## 4. Engine API (src/engine, src/chars) — see longform/hearing-100x
+102:## 5. Audio
+111:## 6. Render, assemble, QA
+131:## 7. Publishing
+146:## 8. Engine backlog (do these to close the gap with the reference)
+151:## 9. Lessons 2026-11-14 (after hearing-100x got 21 views in 36 h)
+175:## 10. Lessons 2026-11-15 (zombie-us)
+195:## 11. Lessons 2026-11-16 (ice-age)
+212:## 12. Robots — skeleton rig (learned 2026-11-17, for an "AI turns against us" story)
+236:## 13. Lessons 2026-11-17 (ai-takeover)
+247:## 14. Physical-logic checklist (owner 2026-11-17: "every scene has errors; fix them yourself")
+263:## 15. Watching reference videos (2026-11-18)
+273:## 9. The 2.5D engine (2026-11-25, owner: "never seen such a beautiful video") — DEFAULT for new long videos
+282:### 2.5D lessons from rain_365 (2026-11-25)
+292:### 2.5D lessons from adults_gone (2026-11-26)
+306:### Owner's 25-screenshot review of adults_gone (2026-11-26 evening) — rules for every new film
+337:### 2.5D lessons from mafia_baby (2026-11-27, built unattended start to finish)
+362:### Owner review of mafia_baby (2026-11-27): "the same errors again, position and placement in almost every scene"
+388:### Owner review #2 of mafia_baby (2026-11-27 night): 28 timestamps, "details extremely low, many errors"
+410:## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+423:## Owner's 50-error list (discipline, 2026-11-28) — check these BEFORE saying "done"
+434:## Reference style "Infinite IQ" — the HOUSE STYLE since 2026-11-29 (owner: "artıq belə edəcəyik")
+451:### iq_alien QA lessons (2026-12-03) — check these too
+463:### iq_alien owner review (2026-12-03), 10 errors
+479:## Pipeline for 2–3 long videos a day (built 2026-12-03 on "frozen") — USE THIS ORDER
+537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+548:### seeiq build lessons (2026-12-06)
+566:## Lessons from timecoin (2026-12-07)
+575:## Lessons from asleep (2026-12-07)
+585:## Lessons from strength (2026-12-07)
+595:## Lessons from strength (2026-12-08)
+604:## Gates and doors — ALWAYS with `ifn/gatekit.py` (owner 2026-12-19: "the gate opening and placement has been a problem in ALL our videos")
+626:## Faces, lids and carries (ninjavalley v4, owner 2026-12-19)
+638:## Motion QA lessons (hidden v3, 2026-12-16)
+648:## Motion QA (auto)
+688:## filmkit — the one shared film pipeline (2026-12-17, use for every new film)
+
+exec
+/bin/bash -lc "tail -92 .claude/skills/cartoon-longform/SKILL.md; sed -n '44,53p;133,143p;222,230p' .claude/skills/story-longform/SKILL.md; head -10 memory/island-project.md; grep -Ei 'codex|anime' memory/growth-plan-dec21.md; systemd-run --user --scope -p MemoryHigh=2.5G -p MemoryMax=3.5G true; ls longform25/island/*.py | head -20; ls tools/kokoro" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## Motion QA (auto)
+Numeric, cross-frame gate from rig data (`longform25/ifn/motionqa.py` + runner `motionqa_run.py`; checks defined in
+`research/error_audit.md` §2). Works on any film with the hdcore pattern (`registry()`, `render_frame(f, shot, qa_preview=True)`).
+It only monkey-patches at QA time (draw_char, _sleeve, bubble, camera.apply, jump, assetlib furniture `draw`/`draw_base`,
+listed prop functions); film code and rendered frames stay byte-identical. Hidden film: 176 shots, stride 2, ~40 s with 4 workers.
+```
+python3 longform25/ifn/motionqa_run.py longform25/<film>                       # whole film → out/motionqa.json + .txt
+python3 longform25/ifn/motionqa_run.py longform25/<film> --shots c03_n7 c05 --stride 1   # re-check changed shots
+```
+Output lines: `S<sev> shot f<from>-<to> CHECK who x<samples> numbers`, S1 first. Run it BEFORE strips/visual QA; visual QA then
+looks at the hits + realism. A crash in a frame is reported as RENDER ERRORS.
+Checks: WALK_IN_PLACE / FOOT_SLIDE (world root Δx vs `Hs·Δtravel` per 1-s gait window; ratio < .35 / outside .6–1.6),
+SLIDE_NO_STEPS, RUBBER_ARM (|hand−shoulder| > .58 Hs; rig max is .31, .45–.57 still reads fine), FACE_COVER (an arm segment
+crossing a face circle at < .6 R — a hand only touching the face is a gesture; or a registered prop box drawn over a face),
+PROP_DETACHED (prop near a lead's hand most of the shot, then > .05 Hs away; or `M.prop(..., held_by=)`), FLOATING (lowest foot
+> .045 Hs above the floor point, no jump/AIR_ACTIONS), SEAT_MISSING (`sit`/`seat_contact` rig whose hips are not on a seat line
+of a drawn assetlib asset; floor sitting/kneeling skipped), HANDS_LOW (autoqa rule), POP (track vanishes with its head well
+inside the frame; cross-fade double draws skipped), FROZEN (all visible leads ≥ 80 px move < 2 world px for 3 s), CUT_JUMP
+(same stage AND same line, zoom ratio < 1.3, world x jump > max(200, .4 Hs)), BUBBLE_FLIP (side change inside a shot or across
+cuts of the same speaker within 300 px), EDGE_CUT (lead with head in frame, 15–85 % of the body box width outside at shot end),
+LOOKALIKE (extra ≥ 80 px with a lead's hoodie ±40 RGB + same hair, or the hero's blue).
+Owner-registry checks (2026-12-17, ids in `research/owner_errors/REGISTRY.md`): ELBOW (autoqa elbow rule on every turned
+rig, |face| > .25), ARM_DIR (lead faces one way, a non-gait hand reaches > .24 Hs the other way between head and hip),
+DOUBLE_DRAW (a lead drawn twice in one frame, cross-fade layers skipped), DEPTH_SCALE (cfg `HEIGHTS`: a nearer standing
+person < .85× the scale of one behind), EYELINE (the speaker faces away from every lead in shot), SEAT_TORSO (sitter's head
+top outside .62–.95 Hs above the floor: shrunk / as tall as standing), HEAD_DETACH (head–collar distance > .04 Hs off the
+shot median), WORLD_LOCK (props with `{"static": True}` in cfg PROPS or `M.prop(..., static=True)` move > 3 px in the
+world), BUBBLE_OVER_HEAD (S2, speech-bubble box within 1.15 R of a non-speaker's head; filmkit bubble_avoid places the
+bubble off every drawn head incl. extras, margin 1.3 R). Tests: `python3 longform25/ifn/test_motionqa.py`. `--dump rec.pkl` keeps the records; `--load rec.pkl` re-analyses
+in ~1 s (retune THRESH without rendering). Every new owner error gets a REGISTRY row; numeric ones become a check + test.
+Per-film config `<film>/motionqa_cfg.py` (optional, read only by the runner): `LEADS`, `HERO_COL`, `PROPS {"module.func": {"wear":
+True}}` (ink box of each call = the prop), `SEATS {"module.func": spans_fn}` for seats painted by shot code, `STATIC_SEATS
+{stage: [(x0, x1, top_world)]}` for seats baked into a set, `AIR_ACTIONS`, `WAIVE {"CHECK": {action / shot id}}` (comment why),
+`THRESH` overrides. Template: `longform25/hidden/motionqa_cfg.py`.
+Validation (hidden, 2026-12-17): v2 code (git 7d3aad4 shots_hd + *_v2 cast/sets) → 108 hits incl. every known v2 error
+(walk-in-place c02_n7_01/02, c03_n7_01, c05_n5_03; rubber arm c07_n9_01 1.05 Hs; jar lid on Rosie's face c02_n4_02);
+v3 → 21 hits, ~3 false (pod FLOATING, pod CUT_JUMP, one doubtful CUT_JUMP). Not detectable: "feet on the floor while
+hanging from a rope" (logic — needs a `hang` flag from the shot) and seats painted inside set/robot code unless registered.
+
+
+## filmkit — the one shared film pipeline (2026-12-17, use for every new film)
+`longform25/pipeline/filmkit/` replaces the per-film copies of timeline/render/audio/assemble/short/hdcore. A film folder
+holds only `film.toml` + `lines.py`, cast, sets, shots modules, `audio_cfg.py` (CUES/BED/BED_FILE), `motionqa_cfg.py`,
+`vo16/`, `out/`, `NOTES.md`. A bug fixed in filmkit is fixed for every film. Never copy filmkit files into a film.
+```
+longform25/pipeline/newfilm.sh <name>                 # skeleton (renders out of the box: blue HERO + friend in a room)
+FK=longform25/pipeline/fk; F=longform25/<name>        # fk = python3 -m filmkit with the right path
+$FK $F timeline fake|real                             # fake = estimated timing for building shots; real = whisper on vo16/
+$FK $F render [--fake-ok] [--force] [--shots c03_n7 c05] [--dry-run] [--adopt]
+$FK $F qa --changed                                   # motionqa only on the shots the last render changed (or: qa --shots …)
+$FK $F audio ; $FK $F assemble                        # → out/audio.wav (-14 LUFS), out/final.mp4
+$FK $F all                                            # render → qa --changed → audio → assemble
+$FK $F frames 540 2780 --to /tmp/x [--png]            # single frames for spot checks (no keys touched)
+--out DIR (any command)                               # other output folder (needs global.json/env.json there)
+```
+- **Incremental render** (no more `rm -rf out/frames`, no hand-written changed lists): per shot, key = sha1(all Shot fields +
+  line timing/words + mouth envelope) + raw pixels of `key_samples` (default 5) quarter-size qa_preview frames first…last.
+  `out/shotkeys.json` also stores a source hash of every `.py` next to any loaded film/engine module (film, ifn, assetlib,
+  luck, …). Nothing edited → skip in < 1 s. Code edited → previews of all shots (hidden: 176 shots in 8 s) and only shots
+  whose preview pixels or fields changed re-render; the list goes to `out/changed.txt` (`<id> <first>-<last>`), which
+  `qa --changed` and strip QA read. A shot's key is saved only after all its frames are written (crash = re-render); frames
+  past a shortened film's end are deleted. Limit: a change visible only between the sampled frames of a shot is missed —
+  after such an edit use `--shots <id>` (or raise `key_samples`). `--adopt` once for a film rendered before filmkit
+  (trusts complete frames on disk).
+- **Shot module contract** (same as hdcore): `register(r)` with `r.cut(line_id, beats, cues=…)`, `play(c, shot, u, t, rigs)`
+  filling `rigs[who] = rig dict` (head is needed for the speech bubble), optional `overlay`, `move`, `LANG`/`lang_tag`.
+  Import `from filmkit.core import registry, speaking, FPS`. Sets module: `bake(stage) → PIL 2400×1350`.
+- **film.toml**: `[modules]` names (+ `aliases` so legacy `import hdcore/timeline/render_hd` map to filmkit — old films
+  only), `[timeline]` lead_in/gap/long_gap/long_gap_after/dialogue_hold/vo_dir, `[render]` bubble_right/key_samples/workers,
+  `[audio]` sfx_dir/loudness/score phrases (`{first, last, notes}`, 0 = rest), `[short]` (parked). Defaults: `filmkit/film.py`.
+- Proof (2026-12-17, hidden through `longform25/hidden/film.toml`): 8 frames from 8 shots md5-identical old hdcore vs
+  filmkit (and to out/frames on disk); motionqa via filmkit = identical 26 hits; audio premaster + cues md5-identical;
+  short audio identical. Editing one framing entry re-rendered exactly that shot (94 frames, 14 s).
+- Self-test: `python3 longform25/pipeline/filmkit/test_filmkit.py` (~10 s) after any filmkit change.
+
+<!-- To append to the filmkit section of .claude/skills/cartoon-longform/SKILL.md (helper had no .claude write access). -->
+
+- **Package** (`$FK $F package [--dest DIR] [--force] [--no-copy] [--chapters] [--cfg F]`, code `filmkit/package.py`):
+  writes `~/Desktop/YouTube_uzun_videolar/<film>/` title.txt, description.txt (hook + "Would you…? Tell us in the
+  comments." + `#WhatIf #AnimatedStory #<Topic>` + "Is any of this real?" facts; NO chapters unless `--chapters`, owner
+  rule 2026-12-12), tags.txt (… except ben, animated story, cartoon story, whatifville; ≤ 500 chars), short_text.txt
+  ("In this town, everybody …. Except Ben." + 4 hashtags), gemini_thumb_prompt.txt (neon-night STYLE BLOCK + Hero/Girl +
+  A/B/C variants), chapters.txt (from out/global.json, kept for reference), and copies out/final.mp4 as "<title>.mp4",
+  out/SHORT*.mp4 and final_sheet.jpg (out/final_sheet.jpg, else a 4-column ffmpeg sheet every 15 s).
+  Creative copy comes from a `[package]` table in film.toml (or `<film>/package.toml`, or `--cfg`): hook, question,
+  topic, town, tags, facts, hero_look, girl_look, mood, `[[package.thumb]]` {label, top, yellow, where, scene,
+  bubble_from, bubble}. Template = `filmkit/examples/hidden_package.toml` (reproduces the published hidden package).
+  Missing fields are DRAFTED from the film (hook ← short/lines.py pitch, town/hero ← "In this town…/Except X.", looks ←
+  lines.py "Cast:", thumb scenes ← chapter comments HOOK / middle / CLIMAX) and listed as `DRAFT` — rewrite those,
+  especially thumbnail top text (≤ 4 words that ANSWER the title) and facts. Checks: title ≤ 60, ≤ 5 hashtags,
+  non-Latin characters. Existing package files are never overwritten without `--force`.
+- 2026-12-18: motionqa workers default 4 → 2 (each worker ~1 GB; 4 workers + render filled the 7 GB RAM and Claude Code killed the night chain).
+## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+- Animate on 1s with eased curves; poses hold 1–3 s, life comes from blinks (every ~3–8 s, 5-frame blink),
+  pupil darts, mouth flaps and the camera. No breathing loop.
+- **Camera always moves** (≥ 85 % of shots): push-in 2–4 %/s eased (`push_cam`), or lateral drift ~2 % frame width/s;
+  pull-out only for reveals; pans 120 px/s, follow 450–500 px/s with 3+ parallax planes (0 / .3 / .65 / 1.0,
+  blurred foreground 1.3–1.7). Shake only on impacts (8 frames).
+- Walk: 14 frames/stride, legs ±25°, arms ±20° opposite, bob 2 px; lock walker, move the world (no foot slide).
+- Jump/fall/land and prop-drop timings: MOTION_STUDY §6–7.
+- Mouth: one oval opening/closing every ~4 frames while the voice RMS is above threshold.
+
+## 7. Audio (measured on separated stems, `refs_watch/ifnation/audio/`)
+- Mix integrated ≈ −14 LUFS. **Voice ≈ −13.9 LUFS constant**; music+SFX bed −26 (light scenes) / −29 (climax) /
+  −30 (ending) / **−33 (tense)** LUFS → bed sits 12–19 dB under the voice and ducks ~7 dB under speech.
+- Narration is nearly continuous: only ~3 % pauses, gaps ≤ 0.8 s.
+- Narrator: one calm, warm, deadpan adult male. Character lines = separate voices (kids, mom, villain).
+- Music: light, bouncy cartoon underscore ~120–125 BPM (D minor / F major region in the opening): pizzicato strings,
+  marimba/glockenspiel, piano, ukulele/acoustic guitar, soft drums/claps, low brass/tuba accents on jokes;
+  quieter and sparser for tension; continuous otherwise. Ours must be original/royalty-free.
+- SFX one per visible action (clunk, squeak, thump, snap, purr, whoosh, chime/ding on the power, crowd chant) —
+  `real-sfx`.
+
+## Hook rule v3 — DEFAULT since 2026-12-20 (owner, after Miko "Beat EVERY Martial Art" 224K day 1)
+Owner: a list of spoken questions feels like spoilers ("What happened the day he finally won?" gives the ending away).
+- COLD OPEN inside the biggest scene (usually the climax), present tense, sensory, no explanation, by 0:03:
+  "That punch could knock over a truck. Forty million people are watching it come. Every one of them flinches. Except you."
+- ONE prophecy line = premise + ending without the HOW ("You'll never learn a single move… and one day you'll beat every
+  martial art there is" / "Every time you lose, you get ten times stronger… winning will cost you everything"), then a time cut
+  back ("Three weeks earlier…"). No narrator question list (≤ 1 question; 3+ = FAIL in check_script).
+- The climax returns to the exact cold-open frame ("And that's how you got here.") at 75–80 %.
+- Narration SECOND PERSON ("you"), warm and slow, small concrete funny details (Miko: "Your kimono is an old bed sheet your mom
+---
+name: island-project
+description: "What If You Had Infinite IQ on a Deserted Island?" — started 2026-12-21 in longform25/island; script v1 done, awaiting owner OK
+metadata:
+  type: project
+---
+Started 2026-12-21 from the outlier scan ("Infinite IQ in X" cluster). The owner chose it over the speed and gods-school topics.
+Script v1 is in lines.py: 1,247 words, est. 8:38, 0 FAIL.
+- Cold open: volcano, one raft, 90 seconds.
+- Ladder: fire → water → treehouse → windmill → zipline → Ben City → radio lie → dam kills Kai's garden.
+Agent brainstorm 2026-12-21 (Claude-hesab3 + Codex 1-6, thread in Animations/research/brainstorm/thread.md). Owner: "hamısı məsləhətdirsə başla, sənə buraxıram".
+- Thumbnail must match the film's look (anime thumbs + anime film).
+- Queued 2026-12-21: Codex handover test (research/handover_after.sh, after island) before Claude guests expire 12-23; script backlog job on hesab2 at 02:12 (research/backlog/). Studio "top 10 videos that suggest Hidden" research still TODO (needs Chrome).
+3. Restart script backlog (`tools/relay.sh research/job_backlog.txt backlog hesab2`) and the Codex handover test (research/cx_handover_task.txt) — Claude guests expire 12-23.
+Failed to connect to user scope bus via local transport: Operation not permitted (consider using --machine=<user>@.host --user to connect to bus of other user)
+longform25/island/audio_cfg.py
+longform25/island/cast.py
+longform25/island/cast_sheets.py
+longform25/island/cast_sheets_more.py
+longform25/island/is_action.py
+longform25/island/is_cast.py
+longform25/island/is_fx.py
+longform25/island/is_kit.py
+longform25/island/is_kit_c1.py
+longform25/island/is_kit_c2.py
+longform25/island/is_moves.py
+longform25/island/is_nature.py
+longform25/island/is_sets.py
+longform25/island/is_sets_beach.py
+longform25/island/is_sets_city.py
+longform25/island/is_sets_home.py
+longform25/island/is_sets_jungle.py
+longform25/island/is_sets_sea.py
+longform25/island/lines.py
+longform25/island/motionqa_cfg.py
+kokoro-v1.0.onnx
+say.py
+voices-v1.0.bin
+
+exec
+/bin/bash -lc 'systemd-run --user --scope -p MemoryHigh=2.5G -p MemoryMax=3.5G true' in /home/rasul/Desktop/Animations
+2026-12-22T01:36:07.054461Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-22T01:36:07.056950Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+/bin/bash -lc 'pwd; id; echo "$XDG_RUNTIME_DIR"; cat /proc/self/cgroup; ls -l /run/user/$(id -u)/bus; head -35 tools/kokoro/say.py; head -30 longform25/island/film.toml; grep -inE '"'school|class|omar' longform25/island/{is_sets_home,is_cast}.py | head -16; ls -d longform25/handover*; cat longform25/pipeline/newfilm.sh | head -22" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+/home/rasul/Desktop/Animations
+uid=1000(rasul) gid=1000(rasul) groups=1000(rasul),65534(nogroup),65534(nogroup),65534(nogroup),65534(nogroup),65534(nogroup),65534(nogroup),65534(nogroup),65534(nogroup)
+/run/user/1000
+0::/user.slice/user-1000.slice/user@1000.service/app.slice/ptyxis-spawn-31e58f35-3fec-4cc1-8d73-44405dfec672.scope
+srw-rw-rw- 1 rasul rasul 0 Dec 21 16:06 /run/user/1000/bus
+#!/usr/bin/env python3
+"""Local Kokoro TTS (kokoro-onnx, Apache-2.0 model). Run with tools/kokoro/.venv/bin/python.
+
+  say.py <voice> <out.wav> "line one" "line two" ...   -> one wav per line: out_0.wav, out_1.wav, ... and out.wav (all, with gaps)
+Options via env: SPEED (default 1.0), GAP seconds between lines in the combined file (default 0.4).
+Voices worth trying: am_michael, am_fenrir, am_puck, bm_george, bm_fable, af_heart, af_bella.
+"""
+import os, sys
+import numpy as np
+import soundfile as sf
+from kokoro_onnx import Kokoro
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+voice, out, *lines = sys.argv[1:]
+speed, gap = float(os.environ.get("SPEED", "1.0")), float(os.environ.get("GAP", "0.4"))
+k = Kokoro(f"{HERE}/kokoro-v1.0.onnx", f"{HERE}/voices-v1.0.bin")
+lang = "en-gb" if voice.startswith("b") else "en-us"
+parts, sr = [], 24000
+base = out[:-4]
+for i, line in enumerate(lines):
+    y, sr = k.create(line, voice=voice, speed=speed, lang=lang)
+    sf.write(f"{base}_{i}.wav", y, sr)
+    parts += [y, np.zeros(int(gap * sr), dtype=y.dtype)]
+sf.write(out, np.concatenate(parts), sr)
+print(out, round(sum(len(p) for p in parts) / sr, 2), "s")
+# filmkit config — run: longform25/pipeline/fk longform25/island <timeline|render|audio|assemble|qa|all>
+title = "What If You Had Infinite IQ on a Deserted Island?"
+fps = 30
+
+[modules]
+lines = "lines.py"
+cast = "cast"
+sets = "sets"
+shots = "shots"            # split by chapter later if it grows: shots.py imports shots_c01.py ...
+audio = "audio_cfg"
+short = ""                 # Shorts are parked (memory/no-shorts.md)
+qa_cfg = "motionqa_cfg"
+
+[timeline]
+lead_in = 1.0              # seconds of picture before the first line (cold-open hook)
+gap = 0.18
+long_gap = 0.36
+long_gap_after = []        # line ids followed by a longer breath
+dialogue_hold = 1.75
+vo_dir = "vo16"
+
+[render]
+bubble_avoid = true
+bubble_right = ["c04_k2_01"]   # isC1: Kai close, the left side touched his hair
+key_samples = 5
+workers = 1
+
+[audio]
+sfx_dir = "../../sfx_library/island"
+loudness = -14
+longform25/island/is_sets_home.py:1:"""island HOME sets (c08): tv_studio (sofa + "GENIUS KID SAVES CLASS" banner), school_hall (Mia's framed map),
+longform25/island/is_sets_home.py:2:roof_garden (school roof, tomato beds), classroom (board for Ms. Park's rule — the chalk text is drawn by the shot).
+longform25/island/is_sets_home.py:12:NAMES = ["tv_studio", "school_hall", "roof_garden", "classroom"]
+longform25/island/is_sets_home.py:58:    label(f, "GENIUS KID SAVES CLASS", 1200, SEAM - 525, 82, "ffffff")
+longform25/island/is_sets_home.py:135:# ------------------------------------------------------------------ SCHOOL HALLWAY (Mia's framed map)
+longform25/island/is_sets_home.py:176:def _school_hall(L, o):
+longform25/island/is_sets_home.py:213:stage("school_hall",
+longform25/island/is_sets_home.py:217:      walk=dict(floor=ROOM_FLOOR, block=[("bin", 2040, 2190, 1040, 1064), ("plant", 2200, 2400, 1080, 1114)]))(_school_hall)
+longform25/island/is_sets_home.py:220:# ------------------------------------------------------------------ SCHOOL ROOF GARDEN
+longform25/island/is_sets_home.py:285:# ------------------------------------------------------------------ CLASSROOM (board for Ms. Park)
+longform25/island/is_sets_home.py:291:def _classroom(L, o):
+longform25/island/is_sets_home.py:361:stage("classroom",
+longform25/island/is_sets_home.py:371:                      [("teacher_desk", round(CR_DESK[0] - .85 * P(CR_DESK[1])), round(CR_DESK[0] + .85 * P(CR_DESK[1])), CR_DESK[1] - 60, CR_DESK[1] + 4)]))(_classroom)
+longform25/island/is_cast.py:5:  * the island cast (BEN, OMAR, ROSIE, MIA, TANK, KAI, MS. PARK), each with its own build and skin tone;
+longform25/island/is_cast.py:17:lo_cast.HOODS gets IS_OMAR / IS_MIA / IS_ROSIE added in memory (they get the hoodie pocket and drawstrings). No file is edited.
+longform25/island/is_cast.py:62:    "OMAR": dict(ch="IS_OMAR", label="OMAR", top="3f9a55", skin="a8714c", house="3a2a24", hair="omar",
+ls: cannot access 'longform25/handover*': No such file or directory
+#!/bin/bash
+# New film on the shared filmkit pipeline (2026-12-17):   pipeline/newfilm.sh <name>
+#   creates longform25/<name>/ with film.toml, lines.py, cast.py, sets.py, shots.py, audio_cfg.py, motionqa_cfg.py,
+#   NOTES.md — no engine copies. Then: longform25/pipeline/fk longform25/<name> timeline fake → render --fake-ok → qa.
+# Legacy (old 2.5D films only):  pipeline/newfilm.sh <from_project> <new_project>  copies that film's engine.
+set -e; cd "$(dirname "$0")/.."
+if [ $# -eq 2 ]; then
+  F=$1; N=$2; mkdir -p $N/out
+  echo "legacy engine copy (prefer the filmkit skeleton: pipeline/newfilm.sh <name>)"
+  for f in rlib core show shlib tpl props cast sets timeline audio assemble strips strips2 crop package thumb teaser fsets rsets zsets ssets fcast rcast rshlib slib beasts; do
+    [ -f $F/$f.py ] && { [ -f $N/$f.py ] && echo "keep $N/$f.py" || cp $F/$f.py $N/; }; done
+  sed -i "s#/longform25/$F#/longform25/$N#g" $N/*.py; echo "engine copied $F → $N"; exit 0
+fi
+[ $# -eq 1 ] || { echo "usage: pipeline/newfilm.sh <name>"; exit 1; }
+N=$1
+[[ "$N" =~ ^[a-z][a-z0-9_]*$ ]] || { echo "name: lowercase letters, digits, _"; exit 1; }
+[ -e "$N" ] && { echo "longform25/$N exists — not touching it"; exit 1; }
+mkdir -p "$N/out" "$N/vo16"
+
+cat > "$N/film.toml" <<EOF
+# filmkit config — run: longform25/pipeline/fk longform25/$N <timeline|render|audio|assemble|qa|all>
+title = "What If You ...?"
+
+exec
+/bin/bash -lc "longform25/pipeline/newfilm.sh handover_test; cd longform25; cat handover_test/lines.py; head -22 island/{cast,sets}.py; grep -nE 'wav|whisper|end|frames' pipeline/filmkit/timeline.py | tail -25; cat handover_test/shots.py | head -38; cat /sys/fs/cgroup"'$(cut -d: -f3 /proc/self/cgroup)/memory.{high,max}' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+film skeleton: longform25/handover_test  (next: pipeline/fk longform25/handover_test timeline fake)
+"""Script: (chapter, line id, speaker or "N" for narration, text). Line ids are the VO file names in vo16/."""
+L = [
+    ("c01", "c01_n1", "N", "What if you woke up one morning and nobody could see you?"),
+    ("c01", "c01_h1", "HERO", "Hello? Can anyone hear me?"),
+]
+==> island/cast.py <==
+"""Film cast module for filmkit (isC1 2026-12-21) = is_cast (anime-touch layer on the loser rig, owner-approved) +
+film-only runtime overrides. is_cast.py itself is not edited.
+    rig = draw(c, who, x, floor, pose, t=0., scale=1., view="front", **kw)      # who = BEN, OMAR, … or X0…X11 (extras)
+Heights are per BUILD (metres, CAST[who]["body"]["height"]) → HEIGHT[who] px at scale 1 (PPM px/m).
+
+isC1 decisions:
+- adults clearly taller than the kids: MS. PARK 1.58 → 1.78 m, KAI 1.46 → 1.70 m (stooped, still taller than every
+  kid); ROSIE (14) 1.30 → 1.24 m so she reads as Ben's LITTLE sister; Tank (the big football captain) stays 1.62 m.
+- extras X0…X11 = island kids in the same anime look (skin heads, 3D hair) with neutral greys/browns/olive tops and
+  hair kinds borrowed from the leads in other colours (never Ben's spikes, never blue/green/pink/purple/red tops).
+- motion QA sees characters by their Ch names (BEN, IS_OMAR, …): QA_NAME maps them.
+- is_cast puts loser/ and ifn/ in FRONT of sys.path (loser has its own cast/sets/shots modules): the island folder is
+  moved back to sys.path[0] here, before filmkit imports sets/shots."""
+import sys
+from pathlib import Path
+
+HERE = str(Path(__file__).resolve().parent)
+import is_cast as K                                         # noqa: E402
+while HERE in sys.path:
+    sys.path.remove(HERE)
+sys.path.insert(0, HERE)
+for _m in ("sets", "shots", "audio_cfg", "motionqa_cfg"):  # a loser copy imported by mistake must not stick
+
+==> island/sets.py <==
+"""Sets for filmkit (isC1 2026-12-21): stage → is_sets plate. Stage key = "name[:tod][+variant][+no<layer>][+with<layer>]"
+(e.g. "ferry:storm", "kai+dry", "climax:red+noraft", "treehouse+withcrab"). Animated layers are OFF unless +with<layer>.
+bake(stage) → PIL RGB 2400×1350 (is_sets caches); layers(stage) → dict(far, <movables>, mid, near); marks/walk/hs_at."""
+import is_sets as S
+
+S._load()                                         # registers the painters of is_sets_sea/beach/jungle/city/home
+split = lambda stage: (stage, {})                 # la-style API kept for shared helpers
+
+
+def bake(stage):
+    return S.bake(stage)
+
+
+def layers(stage):
+    return S.bake_layers(stage)
+
+
+def marks(stage):
+    return S.marks(stage)
+
+
+def walk(stage):
+4:real: faster-whisper word timestamps on <film>/<vo_dir>/<line id>.wav (16-bit mono), mouth envelopes for dialogue.
+29:def estimated_words(text, start, end):
+31:    unit = (end - start) / sum(len(word) + 1 for word in words)
+40:    model_name = model_name or cfg["whisper"]
+44:        from faster_whisper import WhisperModel
+46:        import wave
+56:            voice = film.dir / cfg["vo_dir"] / (lid + ".wav")
+57:            with wave.open(str(voice)) as wf:
+59:                samples = np.frombuffer(wf.readframes(wf.getnframes()), np.int16)
+65:            local = [[w.start, w.end, w.word.strip()] for s in segments for w in s.words]
+70:                local = [[w.start, w.end, w.word.strip()] for s in segments for w in s.words]
+80:        out_lines.append(dict(id=lid, ch=chapter, t0=t, t1=t + duration,
+83:        words.extend(out_lines[-1]["words"])
+"""Line-locked picture beats. beat = (stage, (cam_x, cam_y, zoom), size, action, dialogue).
+register(r): r.cut(line_id, [beats...], cues=[(phrase, fallback_fraction), ...]) — cues pick the cut words.
+play(): one painter per stage draws its people by time; walking must travel (walk_dx), never walk in place."""
+import ifnlib as I
+import sets_kit as K
+from filmkit.core import FPS, speaking  # noqa: F401  (speaking(shot, t) → mouth 0..1)
+
+import cast as CA
+
+F = K.FLOOR
+
+
+def beat(stage, x, y, z, act, size="full", dlg=False):
+    return stage, (x, y, z), size, act, dlg
+
+
+def register(r):
+    r.cut("c01_n1", [beat("room", 1200, 675, 1.0, "hero_wakes", "wide")])
+    r.cut("c01_h1", [beat("room", 1150, 760, 1.6, "hero_calls", "medium", True)])
+
+
+def walk_dx(t, u, h, speed=.9, d=1, run=False):
+    """Foot-locked distance walked since the shot started (signed by facing)."""
+    g = I.run if run else I.walk
+    return h * (g(t, speed, facing=d)["travel"] - g(t - u, speed, facing=d)["travel"])
+
+
+def mouth(shot, t, who):
+    return speaking(shot, t) if shot.dialogue and shot.line["who"] == who else 0
+
+
+def room(c, shot, u, t, rigs):
+    rigs["HERO"] = CA.draw(c, "HERO", 1100, F, {"mouth": mouth(shot, t, "HERO")}, t)
+    rigs["FRIEND"] = CA.draw(c, "FRIEND", 1500, F, {"face": -.6}, t)
+
+
+LOC = {"room": room}
+
+max
+max
+
+exec
+/bin/bash -lc "cd longform25/handover_test
+cat > lines.py <<'PY'
+L = [
+ (\"c01\",\"c01_n1\",\"N\",\"Pop. Your school projector dies. You've got three seconds before the teacher turns around.\"),
+ (\"c01\",\"c01_b1\",\"BEN\",\"Omar, keep her looking at you. I just need to straighten this pin.\"),
+ (\"c01\",\"c01_n2\",\"N\",\"You pinch the pin, slide the plug back in, and the moon lights up.\"),
+ (\"c01\",\"c01_o1\",\"OMAR\",\"Miss"'! I sneezed so hard I blew the moon out. I just sucked it back in."),
+ ("c01","c01_n3","N","Nobody sees you fix a thing. Omar gets a tissue. And an A in astronomy."),
+]
+PY
+cat > voice.py <<'"'PY'
+import subprocess as sp, os
+from lines import L
+for who,v in dict(N='am_fenrir',BEN='am_puck',OMAR='bm_fable').items():
+    lines=[(lid,s) for _,lid,w,s in L if w==who]
+    sp.run(['../../tools/kokoro/.venv/bin/python','../../tools/kokoro/say.py',v,'out/'+who+'.wav',*[s for _,s in lines]],check=True,env=dict(os.environ,SPEED='1.03'))
+    for i,(lid,s) in enumerate(lines):
+        sp.run(['ffmpeg','-v','error','-y','-i',f'out/{who}_{i}.wav','-ar','16000','vo16/'+lid+'.wav'],check=True)
+PY
+export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1
+python3 voice.py && ../pipeline/fk . timeline real" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25; tail -21 pipeline/filmkit/timeline.py; cat handover_test/{film.toml,audio_cfg.py} | head -55; sed -n '285,309p;355,370p' island/is_sets_home.py; tail -32 island/cast.py; grep -nE 'def |\\.cast|\\.sets' pipeline/filmkit/core.py | tail -23; head -18 island/motionqa_cfg.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+            local = local[:nw + 1]                       # drop hallucinated tail words on silence
+            if not local:
+                raise RuntimeError(f"Whisper returned no words for {lid}")
+            if speaker != "N":
+                samples = samples.astype(float)
+                levels = [float(np.sqrt(np.mean(chunk ** 2)))
+                          for chunk in np.array_split(samples, max(1, round(duration * film.fps)))]
+                peak = max(levels) or 1
+                envelopes[lid] = [round(level / peak, 3) for level in levels]
+        out_lines.append(dict(id=lid, ch=chapter, t0=t, t1=t + duration,
+                              who=None if speaker == "N" else speaker, text=script,
+                              words=[[a + t, b + t, w] for a, b, w in local]))
+        words.extend(out_lines[-1]["words"])
+        if speaker != "N" and duration < cfg["dialogue_hold"]:     # very short dialogue: hold so the shot can breathe
+            t += cfg["dialogue_hold"] - duration
+        t += duration + (cfg["long_gap"] if lid in long_after else cfg["gap"])
+
+    film.out.mkdir(parents=True, exist_ok=True)
+    for name, payload in (("global", dict(mode=mode, total=t, lines=out_lines)), ("words", words), ("env", envelopes)):
+        (film.out / f"{name}.json").write_text(json.dumps(payload, indent=1))
+    print(f"{mode}: {len(out_lines)} lines, {len(words)} words, {t:.2f}s")
+# filmkit config — run: longform25/pipeline/fk longform25/handover_test <timeline|render|audio|assemble|qa|all>
+title = "What If You ...?"
+fps = 30
+
+[modules]
+lines = "lines.py"
+cast = "cast"
+sets = "sets"
+shots = "shots"            # split by chapter later if it grows: shots.py imports shots_c01.py ...
+audio = "audio_cfg"
+short = ""                 # Shorts are parked (memory/no-shorts.md)
+qa_cfg = "motionqa_cfg"
+
+[timeline]
+lead_in = 1.0              # seconds of picture before the first line (cold-open hook)
+gap = 0.18
+long_gap = 0.36
+long_gap_after = []        # line ids followed by a longer breath
+dialogue_hold = 1.75
+vo_dir = "vo16"
+
+[render]
+bubble_right = []          # shot ids whose bubble must sit right of the speaker (avoid: motionqa BUBBLE_FLIP)
+key_samples = 5            # qa_preview frames per shot in the incremental-render key
+workers = 4
+
+[audio]
+sfx_dir = "../../sfx_library/handover_test"
+loudness = -14
+score = []                 # { first = "c02_n5", last = "c02_n6", notes = [67, 72, 76, 0, 74] }  (0 = rest)
+"""Sound data for filmkit audio. Recordings: sfx_library/<film>/<category>/*.wav|mp3 (real-sfx skill, CC0)."""
+CUES = {            # action: [(category, fraction of shot, [seconds]), ...]
+    "hero_wakes": [("whoosh", .1, .6)],
+}
+BED = {             # stage: (ambience category, ...)
+    "room": ("roomtone",),          # roomtone is synthesised, needs no file
+}
+BED_FILE = {}
+# ------------------------------------------------------------------ CLASSROOM (board for Ms. Park)
+CR_BOARD = (560, 250, 1280, 520)     # x0, y0, w, h of the writing area
+CR_DESK = (1960, 1060)
+CR_ROWS = [(1080, (420, 900)), (1250, (300, 960))]   # floor y, desk xs (front rows; backs to the camera? no: side rows)
+
+
+def _classroom(L, o):
+    c, f, sk = L.ctx["mid"], L.ctx["far"], L.ctx["sky"]
+    grad(sk, 0, 0, W, SEAM, "f4ead2", "eadcbc")
+    rect(f, 0, SEAM - 160, W, 160, "c9a77e")
+    line(f, ((0, SEAM - 160), (W, SEAM - 160)), "a98a62", 4)
+    bx, by, bw, bh = CR_BOARD
+    box(f, bx - 30, by - 30, bw + 60, bh + 60, "a8703e", 8, 3)
+    box(f, bx, by, bw, bh, "2f5a48", 4, 2.5)
+    for k in range(5):                                          # erased chalk smudges
+        halo(f, bx + 200 + k * 230, by + 140 + (k % 2) * 160, 120, 40, "ffffff", .07)
+    box(f, bx - 20, by + bh + 20, bw + 40, 24, "8a5a30", 4, 2)
+    for k in range(3):
+        box(f, bx + 80 + k * 60, by + bh + 8, 36, 12, ("ffffff", "f2b733", "f4a3b4")[k], 3, 1)
+    box(f, bx + bw - 140, by + bh + 4, 90, 20, "6a6a74", 4, 1.5)                               # eraser
+    # windows on the right wall, posters left, clock, flag of world map
+    for k in range(2):
+        wx = 1960 + k * 220
+        box(f, wx, 220, 190, 360, "ffffff", 6, 3)
+        grad(f, wx + 12, 232, 166, 336, "7fc8f0", "d4f1fb")
+        _cr_tops[f"desk{_g}_{_i}"] = (round(_x - .75 * _s), round(_x + .75 * _s), round(_g - .76 * _s))
+        for _sd, _k in (("l", -1), ("r", 1)):
+            key = f"desk{_g}_{_i}{_sd}"
+            _cr_seats[key] = (round(_x + _k * .35 * _s), round(_g - .3 * _s - .46 * _s))
+            _cr_floors[key] = round(_g - .3 * _s)
+_cr_tops["teacher_desk"] = (round(CR_DESK[0] - .8 * P(CR_DESK[1])), round(CR_DESK[0] + .8 * P(CR_DESK[1])), round(CR_DESK[1] - .76 * P(CR_DESK[1])))
+stage("classroom",
+      marks=mk(F, dict(board=(CR_BOARD[0] + CR_BOARD[2] - 100, 1040), board_left=(640, 1005), teacher=(CR_DESK[0] - 380, 1060),
+                       aisle=(1500, 1150), front=(1500, 1290)),
+               seats=_cr_seats, seat_floors=_cr_floors, seat_h={k: .46 for k in _cr_seats}, tops=_cr_tops,
+               board_rect=CR_BOARD, props=dict(board=(CR_BOARD[0] + CR_BOARD[2] // 2, CR_BOARD[1] + CR_BOARD[3] // 2), chalk=(CR_BOARD[0] + 80, CR_BOARD[1] + CR_BOARD[3] + 14), tomato=(round(CR_DESK[0] + .4 * P(CR_DESK[1])),
+                          round(CR_DESK[1] - .82 * P(CR_DESK[1])))),
+               note="board text (BEN IS NOT IN CHARGE...) is chalk drawn by the shot inside board_rect (x0, y0, w, h); sitters sit BEHIND the desks "
+                    "(chair seat floor = seat_floors, the desk is drawn after the sitter)"),
+      walk=dict(floor=ROOM_FLOOR,
+                block=[(f"desk{_g}_{_i}", round(_x - .8 * P(_g)), round(_x + .8 * P(_g)), _g - 60, _g + 4) for _g, _xs in CR_ROWS for _i, _x in enumerate(_xs)] +
+    ("6b5d52", "3d3a40", "a87452", "rosie", "231a17", "teen_girl"),
+]
+_XH = (1.36, 1.30, 1.42, 1.33, 1.32, 1.27, 1.46, 1.31, 1.38, 1.35, 1.34, 1.28)
+NX = len(_X)
+for _i, (_top, _pants, _skin, _hair, _hc, _b) in enumerate(_X):
+    _bd = dict(L.BUILD[_b], height=_XH[_i])
+    K.CAST[f"X{_i}"] = dict(ch=f"IS_X{_i}", label=f"X{_i}", top=_top, pants=_pants, skin=_skin, house="1b1820",
+                            hair=_hair, hair_col=_hc, iris="4a3020", body=_bd)
+    K.BY_CH[f"IS_X{_i}"] = f"X{_i}"
+L.HOODS.update({f"IS_X{_i}" for _i in range(NX)})
+K.HEIGHT.update({k: M(s["body"]["height"]) for k, s in K.CAST.items()})
+K._CH.clear()
+
+CAST = K.CAST
+HEIGHT = K.HEIGHT
+ORDER = list(K.ORDER)                                       # the 7 leads
+LEADS = set(ORDER)
+SPEAKS_AS = {"PARK": "MS. PARK"}                            # cast id → speaker id in lines.py
+QA_NAME = {k: s["ch"] for k, s in CAST.items()}             # cast id → Ch name motion QA records
+EXTRAS = [f"X{i}" for i in range(NX)]
+
+
+def draw(c, who, x, floor, pose=None, t=0., scale=1., view="front", **kw):
+    return K.draw(c, who, x, floor, pose, t, scale, view, **kw)
+
+
+def height(who, scale=1.):
+    return HEIGHT.get(who, M(1.40)) * scale
+
+
+def extra(i):
+    return f"X{i % NX}"
+25:def __getattr__(name):                 # FPS / OUT follow the loaded film
+33:def _fps():
+51:    def duration(self):
+56:    def __init__(self, timeline):
+64:    def cut(self, lid, beats, *, min_seconds=2, cues=None):
+117:    def lock_picture(self):
+138:    def at(self, frame):
+145:def modules():
+152:def registry():
+162:def envelopes():
+167:def speaking(shot, t):
+181:def background(stage, size, zoom):
+193:def _aligned_visible(line, t):
+214:def _bubble_box(c, text, size=40, maxw=475):
+233:def _bubble_clear(c, text, px, py, prad, side, pinned, others, W, H):
+245:    def over(bx, by, heads):
+251:    def place(sd, push=0.):
+266:    def above_other(bx, by):                            # bubble sitting right above someone else's head
+286:def _shot_camera(shot, frame):
+300:def _bubble_ref(shot, c, side, pinned):
+325:    def _dc(*a, **kw):
+363:def render_frame(frame, shot=None, *, qa_preview=False):
+"""Motion QA config (read only by motionqa_run via `fk <film> qa`). Keys: cartoon-longform SKILL "Motion QA (auto)".
+Wired to is_cast (via cast.py) by isC1 (2026-12-21), copied from loser + moves_qa (isK harness): LEADS, per-build
+HEIGHTS (px, by cast id AND by Ch name — Park 1.78 m, Kai 1.70 m, Rosie 1.24 m, Tank 1.62 m …), ELBOW_BACKWARD.
+Shot modules add their airborne actions (AIR) and waivers (WAIVE, each with a reason) — collected by shots.py."""
+import cast as _C
+import is_cast as _K
+
+LEADS = set(_C.LEADS) | {_C.QA_NAME[k] for k in _C.LEADS}
+HERO_COL = tuple(_K.ch_for("BEN", True).top)  # nobody else wears the hero's blue
+HEIGHTS = dict(_C.HEIGHT)
+HEIGHTS.update({_C.QA_NAME[k]: v for k, v in _C.HEIGHT.items()})
+PROPS = {}
+SEATS = {                                     # is_moves seat props (same as the isK move harness)
+    "is_moves.crate": lambda a: [(a["x"] - a["w"] * a["H"] / 2, a["x"] + a["w"] * a["H"] / 2, a["floor"] - a["h"] * a["H"])],
+    "is_moves.log_seat": lambda a: [(a["x"] - a["w"] * a["H"] / 2, a["x"] + a["w"] * a["H"] / 2, a["floor"] - a["h"] * a["H"])],
+    "is_moves.carved_chair": lambda a: [(a["x"] - .2 * a["H"], a["x"] + .2 * a["H"], a["floor"] - a["seat"] * a["H"])],
+    "is_moves.sofa_prop": lambda a: [(a["x"] - a["w"] * a["H"] / 2, a["x"] + a["w"] * a["H"] / 2, a["floor"] - a["seat"] * a["H"])]
+    if a["layer"] == "back" else [],
+
+ exited 1 in 11184ms:
+[0;93m2026-12-22 05:36:27.523824814 [W:onnxruntime:Default, telemetry_1ds.cc:600 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
+out/N.wav 13.87 s
+[0;93m2026-12-22 05:36:33.785173021 [W:onnxruntime:Default, telemetry_1ds.cc:600 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
+out/BEN.wav 3.94 s
+[0;93m2026-12-22 05:36:35.879236202 [W:onnxruntime:Default, telemetry_1ds.cc:600 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
+out/OMAR.wav 4.84 s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/rasul/Desktop/Animations/longform25/pipeline/filmkit/__main__.py", line 90, in <module>
+    main()
+    ~~~~^^
+  File "/home/rasul/Desktop/Animations/longform25/pipeline/filmkit/__main__.py", line 45, in main
+    timeline.build(film, a.mode, a.model)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rasul/Desktop/Animations/longform25/pipeline/filmkit/timeline.py", line 44, in build
+    from faster_whisper import WhisperModel
+ModuleNotFoundError: No module named 'faster_whisper'
+
+codex
+The sandbox blocked the systemd user bus and automatic approval review rejected the scope probe with “approval request failed.” If the actual scoped render is also blocked, may I use a single worker with a monitored 2.5 GiB stop threshold instead?
+- Allow monitored fallback if blocked
+- Require systemd scope only
+exec
+/bin/bash -lc "cat longform25/pipeline/fk; grep -inE 'whisper|venv' .claude/skills/cartoon-longform/SKILL.md | tail -8; ls -d {.,longform25,tools/*,longform25/pipeline}/.venv/lib/python*/site-packages/faster_whisper 2>/dev/null; sed -n '117,137p;286,299p;363,386p' longform25/pipeline/filmkit/core.py; grep -nE 'def draw|pose|hand' longform25/island/is_cast.py | tail -16; tail -8 longform25/handover_test/shots.py; ls sfx_library/island | head -20" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+#!/bin/bash
+# filmkit wrapper: longform25/pipeline/fk <film_dir> <command> [options]   (python3 -m filmkit with the right path)
+HERE="$(cd "$(dirname "$0")" && pwd)"
+PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m filmkit "$@"
+265:yt-dlp download (≤480p) + captions (else local faster-whisper), ffmpeg scene cuts → shot list, one frame per shot →
+283:- **Word times: `tools/whisper-venv/bin/python tools/align_lines.py <dir>`** (per LINE, script spelling, lists real differences). Whisper over the whole track invents words in the pauses.
+343:- **Check every take with Whisper before building the timeline.**
+482:3. Start voices at once in the background: `python3 pipeline/voices.py <new> all` → Chatterbox → trim/fx → `vo16/` → Whisper check → auto re-take of bad
+494:Real-voice pass on frozen (2026-12-03): voices 62 lines took ~1 h 50 min; 59/62 passed Whisper. The 3 left were (a) robot-FX lines — Whisper mishears
+508:- Kokoro refs need the Kokoro venv: `tools/kokoro/.venv/bin/python tools/kokoro/say.py <voice> out.wav "text"`.
+546:- The voices pipeline now keeps 0.15 s of lead-in (`start_silence=0.15`): at 0.05 s the first plosive ("But") got clipped. Whisper "MISSING" on a first word = check the trim.
+695:$FK $F timeline fake|real                             # fake = estimated timing for building shots; real = whisper on vo16/
+    def lock_picture(self):
+        """Meet cut minimums while holding spoken dialogue on its speaker."""
+        FPS = _fps()
+        cuts = self.shots
+        bounds = [s.start for s in cuts] + [cuts[-1].stop]
+        min_frames = [36 if s.line["who"] and not s.dialogue else 48 for s in cuts]
+        latest = [bounds[-1]] * len(bounds)
+        for i in range(len(cuts) - 1, -1, -1):
+            latest[i] = latest[i + 1] - min_frames[i]
+            if cuts[i].dialogue:
+                latest[i] = min(latest[i], round(cuts[i].line["t0"] * FPS))
+        for i, shot in enumerate(cuts):
+            earliest = bounds[i] + min_frames[i]
+            if shot.dialogue:
+                earliest = max(earliest, math.ceil((shot.line["t1"] - .05) * FPS))
+            if earliest > latest[i + 1]:
+                raise ValueError(f"Cannot protect dialogue timing around {shot.id}")
+            bounds[i + 1] = max(earliest, min(bounds[i + 1], latest[i + 1]))
+        self.starts = bounds[:-1]
+        self.shots = [replace(s, start=a, stop=b) for s, a, b in zip(cuts, bounds, bounds[1:])]
+
+def _shot_camera(shot, frame):
+    import camera as CM
+    _, _, shots = modules()
+    FPS = _fps()
+    u = (frame - shot.start) / FPS
+    cx, cy, zoom = shot.camera
+    camera = CM.push(CM.cam(cx, cy, zoom), u, shot.duration, .03)
+    camera["cx"] += 60 * shot.drift * u / zoom
+    move = getattr(shots, "move", None)
+    if move:
+        camera = move(camera, shot, u)
+    return CM.clamp_cam(camera)
+
+
+def render_frame(frame, shot=None, *, qa_preview=False):
+    """One frame as a PIL RGB image (qa_preview: quarter size, same 1920×1080 geometry for QA hooks)."""
+    import camera as CM
+    import ifnlib as I
+    _, _, shots = modules()
+    FPS = _fps()
+    shot = shot or registry().at(frame)
+    u = (frame - shot.start) / FPS
+    t = frame / FPS
+    cx, cy, zoom = shot.camera
+    camera = CM.push(CM.cam(cx, cy, zoom), u, shot.duration, .03)
+    camera["cx"] += 60 * shot.drift * u / zoom
+    move = getattr(shots, "move", None)
+    if move:
+        camera = move(camera, shot, u)
+    camera = CM.clamp_cam(camera)
+    rigs = {}
+    scale = .25 if qa_preview else 1
+    surface = I.surf(round(W * scale), round(H * scale))
+    surface.set_device_scale(scale, scale)
+    c = cairo.Context(surface)
+    c.save()
+    CM.apply(c, camera)
+    c.set_source_surface(background(shot.stage, shot.size, zoom))
+3:The body rig, arm IK and elbow limits, acting poses and hoodie drawing all come from longform25/loser/lo_cast.py,
+22:    K.draw(c, "BEN", x, floor, pose, t, emo=..., fx={"sweat"}, genius=0..1)
+121:def draw(c, who, x, floor, pose=None, t=0., scale=1., view="front", anime=None, **kw):
+122:    """Draw a cast member. Face extras go in the pose or kw: emo, mouth, blink, look, fx={'sweat','blush','sparkle',
+126:    p = dict(pose or {})
+997:    """Mia's sketchbook in her near hand, hanging at her side (a hand ball is redrawn over its edge)."""
+998:    hands = r.get("hands") or {}
+999:    if not hands:
+1004:    lab = p.get("book_hand", near if abs(math.sin(yaw)) > .12 else "r")
+1005:    hx, hy = hands[lab]
+
+def overlay(c, shot, u, t, camera):
+    """Screen-space extras after the camera (screens, flashbacks). No captions or title cards."""
+
+
+def move(cam, shot, u):
+    """Camera tweaks per action (shake, follow). The base push-in + drift is automatic."""
+    return cam
+alarm
+applause
+arenacheer
+bamboo
+bell
+birds
+bodyfall
+boltsnap
+bounce
+boxbell
+breeze
+broom
+bubble
+buzzer
+cafeteria
+camera
+cardoor
+catch
+chatter
+cheer
+
+exec
+/bin/bash -lc "ls tools/whisper-venv/bin/python*; ls ~/.cache/huggingface/hub | grep whisper; grep -nE 'whisper|workers' longform25/pipeline/filmkit/{film,__main__}.py; sed -n '55,88p' longform25/pipeline/filmkit/core.py; sed -n '121,150p' longform25/island/is_cast.py; grep -nE 'target|reach|hand_[lr]|ik_' longform25/island/is_moves.py | head -12; ls sfx_library/island | grep -E 'click|snap|pop|switch|ding|plug|cloth|paper|bell'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+tools/whisper-venv/bin/python
+tools/whisper-venv/bin/python3
+tools/whisper-venv/bin/python3.12
+models--Systran--faster-whisper-base.en
+models--Systran--faster-whisper-small
+models--Systran--faster-whisper-small.en
+longform25/pipeline/filmkit/film.py:22:                 "vo_dir": "vo16", "whisper": "base.en"},
+longform25/pipeline/filmkit/film.py:23:    "render": {"bubble_right": [], "bubble_left": [], "min_shot": 1.6, "min_narr_shot": 1.2, "key_samples": 5, "workers": 4,
+longform25/pipeline/filmkit/__main__.py:4:  render  [--force] [--shots P ...] [--dry-run] [--workers N] [--fake-ok] [--no-overview] [--adopt]
+longform25/pipeline/filmkit/__main__.py:52:        p.add_argument("--workers", type=int, default=None)
+longform25/pipeline/filmkit/__main__.py:57:        render.run(a.workers, a.force, a.shots, a.dry_run, a.fake_ok, a.no_overview, a.adopt)
+class Registry:
+    def __init__(self, timeline):
+        self.lines = {line["id"]: line for line in timeline["lines"]}
+        self.line_order = list(self.lines)
+        self.total = timeline["total"]
+        self.real = timeline["mode"] == "real"
+        self.shots = []
+        self.starts = []
+
+    def cut(self, lid, beats, *, min_seconds=2, cues=None):
+        """Divide the line among its authored beats, including the following pause.
+        cues: [(phrase, fallback_fraction[, offset_s]), ...] — one per cut after the first."""
+        FPS = _fps()
+        line = self.lines[lid]
+        following = self.line_order[self.line_order.index(lid) + 1:]
+        stop = round((self.lines[following[0]]["t0"] if following else self.total) * FPS)
+        start = round(line["t0"] * FPS) if self.shots else 0
+        count = max(math.ceil((stop - start) / (5 * FPS)), min(len(beats), (stop - start) // round(min_seconds * FPS)))
+        boundaries = None
+        if cues is not None:
+            words = line["words"]
+            cursor = 0
+            boundaries = [start]
+            for phrase, fallback, *offset in cues:
+                phrase = phrase.split() if phrase else None
+                tokens = [word.lower().strip(".,!?…") for _, _, word in words]
+                match = next((i for i in range(cursor, len(tokens))
+                              if phrase and tokens[i:i+len(phrase)] == phrase), None)
+                target = start + round((stop-start)*fallback)
+                if match is not None:
+                    target = math.ceil((words[match][0] + (offset[0] if offset else 0))*FPS)
+                    cursor = match if offset and offset[0] < 0 else match + len(phrase)
+                boundaries.append(min(stop-1, max(boundaries[-1]+1, target)))
+            boundaries.append(stop)
+def draw(c, who, x, floor, pose=None, t=0., scale=1., view="front", anime=None, **kw):
+    """Draw a cast member. Face extras go in the pose or kw: emo, mouth, blink, look, fx={'sweat','blush','sparkle',
+    'shockwhite'}, genius=0..1 (Ben's glowing eyes; draw genius_mode() around him for the lines)."""
+    a = ANIME if anime is None else anime
+    s = CAST[who]
+    p = dict(pose or {})
+    for k in ("emo", "mouth", "blink", "look", "fx", "genius", "face"):
+        if k in kw:
+            p[k] = kw.pop(k)
+    p.setdefault("motion_yaw", math.asin(clamp(p.get("face", 0.), -1, 1)))
+    p["stage"] = 0
+    p.setdefault("outfit", "hoodie")
+    prev = dict(_CUR)
+    _CUR.clear()
+    _CUR.update(who=who, anime=a, p=p, t=t, spec=s, back=(view == "back"))
+    try:
+        r = L.draw(c, s["ch"] if who != "BEN" else "BEN", x, floor, p, t, scale, view, ch=ch_for(who, a),
+                   build=s["body"], **kw)
+    finally:
+        _CUR.clear()
+        _CUR.update(prev)
+    if s.get("sketchbook") and r and view != "back" and p.get("book", True):
+        _sketchbook(c, ch_for(who, a), r, p)
+    return r
+
+
+# ------------------------------------------------------------------ geometry
+def _theta(p, back=False):
+    """face rotation in radians, the same one ifnlib's eyes use (angle = f*.93 ± .35)."""
+    if back:
+13:Rules kept in every move (owner error lists): elbows bend the natural way on both facings (the reach IK picks the
+90:    """forward reach |x| pushed past a big belly (a far-side hand in front of the belly is drawn behind the torso)."""
+163:    return _base(d, .42, emo=emo, reach=_hands_side(d, -.355 + .004 * br), root_y=.003 * br, shrug=.004 * br,
+172:                 reach={a: (d * front(who, .19 + .07 * energy * b), -.52 - .05 * b), bk: (-d * .125, -.36)},
+177:    """leading arm straight out at a target (a finger is drawn by the props pass), the other relaxed."""
+181:                 reach={a: (d * .40, (-.86 if high else -.68) + w), bk: (-d * .11, -.37)}, lean=d * .02,
+194:    return _base(d, .40, emo=emo, reach={bk: (d * .05, chin + .025 + w), a: (d * front(who, .09), -.47)},
+204:                 reach={a: lerp((d * .135, -.355), (d * .23, -.68 + s), u),
+212:    a reach dict. leg_out 0..1 stretches the trailing leg forward (splinted ankle)."""
+225:        p["reach"] = {a: (d * (kx + .01 + .03 * slump), knee_y - .03), bk: (d * (kx - .035 + .03 * slump), knee_y - .035)}
+227:        p["reach"] = {a: (d * (kx * .55 + .03), knee_y - .05), bk: (d * (kx * .55 - .07), knee_y - .045)}
+229:        p["reach"] = hands
+bell
+boltsnap
+boxbell
+newspaper
+paper
+pop
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; sed -i 's/You.ve got three seconds before the teacher turns around./The teacher turns to grab a marker. You have three seconds./;s/Nobody sees you fix a thing./Nobody sees you fix a thing. The teacher looks up at the moon, then back at Omar./' lines.py
+sed -i \"s/1.03/0.97/\" voice.py
+sed -i 's/workers = 4/workers = 1/;s/What If You ...?/What If You Could Fix Anything in Three Seconds?/;s@../../sfx_library/handover_test@../../sfx_library/island@; /\\[render\\]/a bubble_avoid = true' film.toml
+python3 voice.py && PATH=../../tools/whisper-venv/bin:"'$PATH ../pipeline/fk . timeline real' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; sed -n '90,116p;145,161p' ../pipeline/filmkit/core.py; sed -n '152,176p' ../island/is_moves.py; grep -n 'workers' ../ifn/motionqa_run.py; grep -nE 'def |cwd|sys.path' ../pipeline/filmkit/film.py | tail -18; grep -n 'def \\(rect\\|round\\|circ\\|line\\|col\\)' ../ifn/ifnlib.py | head; ls ../../sfx_library/island | grep -E 'lock|metal|chime|spark|clack|switch|tap|type|ding|tick|magic'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+            if self.real:
+                minimum = min(round(min_seconds * FPS), (stop - start) // count)
+                minimums = [minimum] * count
+                if sum(minimums) > stop - start:
+                    raise ValueError(f"Not enough time for the authored cuts in {lid}")
+                for index in range(1, count):
+                    earliest = max(boundaries[index - 1] + minimums[index - 1],
+                                   stop - (count - index) * 5 * FPS)
+                    latest = min(stop - sum(minimums[index:]),
+                                 boundaries[index - 1] + 5 * FPS)
+                    boundaries[index] = min(latest, max(earliest, boundaries[index]))
+            if len(boundaries) != count+1:
+                raise ValueError(f"Cue count for {lid}")
+        if count != len(beats) and not (line["who"] and len(beats) == 1):
+            beats = tuple(beats[min(i, len(beats) - 1)] for i in range(count))
+        count = len(beats)
+        for index, (stage, camera, size, action, dialogue) in enumerate(beats):
+            a = start + round((stop - start) * index / count)
+            b = start + round((stop - start) * (index + 1) / count)
+            if boundaries is not None:
+                a, b = boundaries[index:index+2]
+            if self.shots and a != self.shots[-1].stop:
+                raise ValueError(f"Gap or overlap before {lid}")
+            self.starts.append(a)
+            self.shots.append(Shot(f"{lid}_{index + 1:02}", line, a, b, stage,
+                                   camera, size, action, (-1) ** index, dialogue))
+
+def modules():
+    """(cast, sets, shots) film modules, imported in this order (cast first: it may set up sys.path)."""
+    f = _film.current()
+    return f.module("cast"), f.module("sets"), f.module("shots")
+
+
+@lru_cache(maxsize=1)
+def registry():
+    _, _, shots = modules()
+    result = Registry(json.loads((_film.current().out / "global.json").read_text()))
+    shots.register(result)
+    if result.real:
+        result.lock_picture()
+    return result
+
+
+@lru_cache(maxsize=1)
+        drive = math.cos(TAU * (u - .39))
+        p[lab + "a"] = (d * ((1.0 if sprint else .95) * drive + (.32 if sprint else .26)), d * 1.84)
+    p.update(travel=d * stride * cycle, stance=tuple(planted))
+    if not planted:
+        p["_mq_air"] = True
+    return p
+
+
+# ------------------------------------------------------------------ single poses
+def idle(t=0., d=1, who="BEN", emo="neutral"):
+    br = math.sin(TAU * .35 * t)
+    return _base(d, .42, emo=emo, reach=_hands_side(d, -.355 + .004 * br), root_y=.003 * br, shrug=.004 * br,
+                 look=(.55 * d, .0))
+
+
+def talk(t=0., d=1, who="BEN", emo="smile", energy=.6):
+    """acting.talk: the leading hand opens and closes in front of the chest, the other hangs relaxed."""
+    b = .5 + .5 * math.sin(TAU * 1.3 * t)
+    a, bk = lead(d)
+    return _base(d, .4, emo=emo, mouth=.35 + .45 * energy * (.5 + .5 * math.sin(TAU * 4.3 * t)),
+                 reach={a: (d * front(who, .19 + .07 * energy * b), -.52 - .05 * b), bk: (-d * .125, -.36)},
+                 lean=.02 * d * b, look=(.6 * d, -.05))
+
+
+def point(t=0., d=1, who="BEN", emo="smile", high=False):
+63:    ap.add_argument("--workers", type=int, default=2)
+88:        with get_context("fork").Pool(a.workers) as pool:
+1:"""Film context: reads <film>/film.toml, sets sys.path and legacy module aliases, holds paths.
+31:def _merge(base, extra):
+39:    def __init__(self, folder, out=None):
+50:    def module(self, key):
+55:    def has_module(self, key):
+60:def load(folder, out=None):
+66:    # filmkit is imported already: drop the launcher dirs (cwd, pipeline/) so their files cannot shadow film modules.
+67:    for p in {d, "", os.getcwd(), str(Path(__file__).resolve().parents[1])}:
+68:        while p in sys.path:
+69:            sys.path.remove(p)
+70:    sys.path.insert(0, d)
+72:        if p not in sys.path:
+73:            sys.path.append(p)
+81:def current():
+152:    def line(start, controls, width=.041):
+chime
+metalcrash
+metalcreak
+
+codex
+Kokoro generated all five lines locally. I found two setup gaps already. Filmkit needs the Whisper environment for real timing, and the sandbox blocked access to the systemd user bus. I’ll continue building the shots while I check the render options.
+ succeeded in 23856ms:
+[0;93m2026-12-22 05:37:02.537785879 [W:onnxruntime:Default, telemetry_1ds.cc:600 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
+out/N.wav 18.07 s
+[0;93m2026-12-22 05:37:08.926876727 [W:onnxruntime:Default, telemetry_1ds.cc:600 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
+out/BEN.wav 4.05 s
+[0;93m2026-12-22 05:37:11.469422977 [W:onnxruntime:Default, telemetry_1ds.cc:600 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
+out/OMAR.wav 5.03 s
+real: 5 lines, 86 words, 27.05s
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; cat > cast.py <<'PY'
+import sys
+from pathlib import Path
+here=Path(__file__).resolve().parent
+sys.path[:0]=[str(here.parent),str(here.parent/'island')]
+from island.cast import draw, HEIGHT, QA_NAME, K
+sys.path.insert(0,str(here))
+PY
+echo 'from island.sets import bake, marks' > sets.py
+cat > motionqa_cfg.py <<'PY'
+import cast as C
+LEADS={'BEN','OMAR',C.QA_NAME['OMAR']}
+HEIGHTS={C.QA_NAME[k]:v for k,v in C.HEIGHT.items()}
+HERO_COL=tuple(C.K.ch_for('BEN',True).top)
+PY
+python3 -c \"import cast,sets,is_moves;print(cast.HEIGHT,sets.marks('classroom')['tops'],is_moves.lead(1))\"
+python3 -c 'import wave,glob;print([(p,wave.open(p).getnframes()/16000) for p in sorted(glob.glob(\"vo16/*\"))])'
+sed -n '53,66p' ../pipeline/filmkit/timeline.py; grep -nE 'qa|workers' ../pipeline/filmkit/__main__.py" in /home/rasul/Desktop/Animations
+ succeeded in 84ms:
+{'BEN': 352, 'OMAR': 337, 'ROSIE': 312, 'MIA': 347, 'TANK': 408, 'KAI': 428, 'PARK': 448, 'X0': 342, 'X1': 327, 'X2': 357, 'X3': 335, 'X4': 332, 'X5': 320, 'X6': 368, 'X7': 330, 'X8': 347, 'X9': 340, 'X10': 337, 'X11': 322} {'desk1080_0': (241, 599, 899), 'desk1080_1': (721, 1079, 899), 'desk1250_0': (79, 521, 1026), 'desk1250_1': (739, 1181, 1026), 'teacher_desk': (1774, 2146, 884)} ('r', 'l')
+[('vo16/c01_b1.wav', 3.648), ('vo16/c01_n1.wav', 5.312), ('vo16/c01_n2.wav', 3.52), ('vo16/c01_n3.wav', 8.0426875), ('vo16/c01_o1.wav', 4.629375)]
+            duration = .2 + len(script.split()) / 2.6
+            local = list(estimated_words(script, 0, duration))
+        else:
+            voice = film.dir / cfg["vo_dir"] / (lid + ".wav")
+            with wave.open(str(voice)) as wf:
+                sr = wf.getframerate()
+                samples = np.frombuffer(wf.readframes(wf.getnframes()), np.int16)
+            duration = len(samples) / sr
+            audio16 = np.interp(np.arange(0, len(samples), sr / 16000), np.arange(len(samples)),
+                                samples / 32768).astype(np.float32)
+            segments, _ = model.transcribe(audio16, language="en", word_timestamps=True, beam_size=2,
+                                           condition_on_previous_text=False, initial_prompt=script)
+            local = [[w.start, w.end, w.word.strip()] for s in segments for w in s.words]
+            nw = len(script.split())
+4:  render  [--force] [--shots P ...] [--dry-run] [--workers N] [--fake-ok] [--no-overview] [--adopt]
+10:  qa      [--changed] [motionqa_run args: --shots P ... --stride N]   numeric motion QA → out/motionqa.txt
+11:  all                                    render → qa --changed → audio → assemble
+32:    if "--out" in rest and cmd != "qa":
+52:        p.add_argument("--workers", type=int, default=None)
+57:        render.run(a.workers, a.force, a.shots, a.dry_run, a.fake_ok, a.no_overview, a.adopt)
+75:    elif cmd == "qa":
+76:        from . import qa
+77:        qa.main(rest)
+79:        from . import render, qa, audio, assemble
+81:        qa.main(["--changed"])
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; python3 -c 'import json;print([(l[\"t0\"],\" \".join(w[2] for w in l[\"words\"])) for l in json.load(open(\"out/global.json\"))[\"lines\"]])'; head -24 ../pipeline/filmkit/assemble.py; head -20 ../pipeline/filmkit/qa.py; grep -n 'def clamp_cam' ../ifn/camera.py -A12; ls -l /usr/bin/time" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+[(1.0, 'Pop your school projector dies. The teacher turns to grab a marker. You have three seconds. The'), (6.492, 'Omar, keep her looking at you. I just need to straighten this pin.'), (10.32, 'You pinch the pin, slide the plug back in, and the moon lights up.'), (14.02, 'Miss! I sneezed so hard I blew the moon out. I just sucked it back in.'), (18.829375, 'Nobody sees you fix a thing. The teacher looks up at the moon, then back at Omar. Omar gets a tissue. And an A in astronomy.')]
+"""Encode out/frames/%05d.jpg + out/audio.wav → out/final.mp4 (x264 crf 18, AAC 192k). Refuses missing frames."""
+import subprocess
+from os import getpid
+
+from . import core
+from . import film as _film
+
+
+def main():
+    f = _film.current()
+    frames = core.registry().shots[-1].stop
+    for i in range(frames):
+        path = f.frames / f"{i:05d}.jpg"
+        if not path.is_file() or path.stat().st_size < 5000:
+            raise SystemExit(f"Missing or incomplete frame {i} — run render first")
+    partial = f.out / f"final.{getpid()}.partial.mp4"
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-y", "-threads", "2", "-framerate", str(f.fps),
+        "-i", str(f.frames / "%05d.jpg"), "-i", str(f.out / "audio.wav"),
+        "-filter_threads", "2", "-vf", "format=yuv420p", "-t", f"{frames / f.fps:.9f}",
+        "-c:v", "libx264", "-threads", "4", "-preset", "veryfast", "-crf", "18",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(partial),
+    ], check=True)
+    partial.replace(f.out / "final.mp4")
+"""Motion QA gate: runs longform25/ifn/motionqa_run.py on the loaded film through filmkit.core.
+
+`--changed` checks only the shots listed in out/changed.txt (written by `render`). Writes out/motionqa.json/.txt.
+The film's QA config is the module named in [modules] qa_cfg (default motionqa_cfg.py, optional).
+"""
+import sys
+
+from . import film as _film
+
+
+def main(extra):
+    f = _film.current()
+    if "--changed" in extra:
+        extra = [a for a in extra if a != "--changed"]
+        path = f.out / "changed.txt"
+        ids = path.read_text().split()[::2] if path.exists() else []
+        if not ids:
+            print("qa: out/changed.txt is empty — nothing changed")
+            return
+        extra += ["--shots", *ids]
+33:def clamp_cam(k, ww=WW, wh=WH):
+34-    """Keep the frame inside the world (rotation adds a small safety zoom)."""
+35-    k = dict(k)
+36-    z = max(k["z"], OW / ww, OH / wh) * (1 + 1.2 * abs(k.get("rot", 0.)))
+37-    k["z"] = z
+38-    hw, hh = OW / 2 / z, OH / 2 / z
+39-    k["cx"] = min(max(k["cx"], hw), ww - hw)
+40-    k["cy"] = min(max(k["cy"], hh), wh - hh)
+41-    return k
+42-
+43-
+44-def frame(x, floor, Hs, size="medium", face=0, rot=0.):
+45-    """Frame one character standing at (x, floor) with height Hs. face: +1 looks right, -1 left, 0 centre."""
+-rwxr-xr-x 1 nobody nogroup 27232 Jan 14  2026 /usr/bin/time
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; sed -i 's/lead_in = 1.0 /lead_in = 1.0479375 /;s/gap = 0.18/gap = 0.76/' film.toml
+PATH=../../tools/whisper-venv/bin:"'$PATH ../pipeline/fk . timeline real --model small.en' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; cat > run.sh <<'SH'
+#"'!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1
+scope=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)
+cat "$scope"/memory.{high,max}
+test "$(cat "$scope"/memory.max)" = 3758096384
+test "$(cat "$scope"/memory.high)" = 2684354560
+/usr/bin/time -f '"'wall %e s maxRSS %M KiB' ../pipeline/fk . \""'$@"
+cat "$scope"/memory.peak
+SH
+grep -nE '"'CUES|BED|score|sfx_dir' ../pipeline/filmkit/audio.py | tail -17; head -20 ../island/is_moves.py; grep -n 'def .*\\|emo=' ../island/is_moves.py | grep -E 'shock|worry|surprise|scared|proud' | head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+4:    CUES {action: [(sfx_category, fraction_of_shot[, seconds]), ...]}   foley per shot action
+5:    BED  {stage: (category, ...)}                                       location ambience (≤3 layers)
+6:    BED_FILE {category: (file_prefix, folder)}  (optional)              pick a bed from another folder
+7:    GAINS {category: rms}  BED_LEVEL {category: factor}  (optional)    overrides of the defaults below
+8:Score phrases: film.toml [[audio.score]] first/last line ids + MIDI notes (0 = rest); never in the first/last 60 s.
+9:Recordings: <sfx_dir>/<category>/*.wav|mp3 (film.toml [audio] sfx_dir, relative to the film folder).
+31:BED_LEVEL = {"chatter": .4, "cafeteria": .4, "schoolyard": .4, "airport": .45, "crowdcheer": .45, "street": .6,
+38:    return {k: getattr(m, k) for k in ("CUES", "BED", "BED_FILE", "GAINS", "BED_LEVEL") if m and hasattr(m, k)}
+43:    return (f.dir / f.cfg["audio"]["sfx_dir"]).resolve()
+67:    if ambient and category in data().get("BED_FILE", {}):
+68:        prefix, source = data()["BED_FILE"][category]
+158:            target = (.033, .016, .013)[j] * data().get("BED_LEVEL", BED_LEVEL).get(name, 1)
+162:    def score(self, start, stop, motif):
+222:    return data().get("CUES", {}).get(shot.action, [])
+226:    return data().get("BED", {}).get(stage, ())
+250:    for phrase in f.cfg["audio"]["score"]:
+254:            mix.score(start, stop, tuple(n or None for n in phrase["notes"]))
+"""Island acting library (isK, 2026-12-21) — every move the script needs, on both facings, for the is_cast rig.
+
+Built on the house acting library (ifn/acting.py) and the loser move clips (loser/lo_moves.py walk/run), with the
+island cast (is_cast: anime head, own builds). Units: fractions of the character's standing height Hs from its floor
+point, y negative = up (head centre -.85, shoulders -.665, chest -.55, belly -.45, hips -.36, knees ~-.20).
+d = facing: +1 screen right, -1 screen left. t = seconds (loops), k = 0..1 (one-shots).
+
+    import is_moves as M
+    p   = M.pose("think", t, d=1, who="BEN")                    # a pose dict for is_cast.draw
+    rig = M.draw(c, "carry", "TANK", x, floor, t, d=-1, scale=s) # pose + its props, returns the rig (+ rig["move"])
+    M.MOVES                                                       # name -> Move(fn, props, kind, air, seat, ...)
+
+Rules kept in every move (owner error lists): elbows bend the natural way on both facings (the reach IK picks the
+bend side from the facing), the arm on the leading side stays on the leading side when the facing flips, no two hands
+together low in front of the groin (hands meet only at chest height or forward on an object), a sitter keeps the
+standing torso (only root_y drops the whole body) and sits on a seat fitted to the rig's own knee height, feet
+planted on the floor / pedals / rungs, hands ON the props they hold.
+"""
+import math
+from functools import lru_cache
+198:def surprised(t=0., d=1, who="BEN", k=1.):
+203:    return _base(d, .40, emo="shock", mouth=.75 * u, lean=-d * .10 * u, root_x=-d * .03 * u,
+303:    p = _base(d, .35, emo="scared" if scream else "happy", mouth=.95 if scream else .7, arms_back=True,
+506:            "shock": dict(emo="shock", mouth=.6, fx={"shockwhite", "sweat"}),
+
+exec
+/bin/bash -lc 'systemd-run --user --scope -p MemoryHigh=2.5G -p MemoryMax=3.5G bash longform25/handover_test/run.sh render --workers 1 --dry-run' in /home/rasul/Desktop/Animations
+2026-12-22T01:37:57.016573Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-22T01:37:57.020603Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+ succeeded in 18239ms:
+real: 5 lines, 85 words, 30.00s
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; python3 -c 'import json;print([(round(l[\"t0\"],2),\" \".join(w[2] for w in l[\"words\"])) for l in json.load(open(\"out/global.json\"))[\"lines\"]])'; sed -n '225,255p' ../pipeline/filmkit/audio.py; sed -n '386,408p' ../pipeline/filmkit/core.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+[(1.05, 'Pop. Your school projector dies. The teacher turns to grab a marker. You have three seconds.'), (7.12, 'Omar, keep her looking at you. I just need to straighten this pin.'), (11.53, 'You pinch the pin, slide the plug back in, and the moon lights up.'), (15.81, 'Miss! I sneezed so hard I blew the moon out. I just sucked it back in.'), (21.2, 'Nobody sees you fix a thing. The teacher looks up at the moon, then back at Omar. Omar gets a tissue. And an A in astronomy.')]
+def bed(stage):
+    return data().get("BED", {}).get(stage, ())
+
+
+def main():
+    f = _film.current()
+    fps = f.fps
+    film = core.registry()
+    mix = Mix(film.shots[-1].stop / fps)
+    vo = f.dir / f.cfg["timeline"]["vo_dir"]
+    for line in film.lines.values():
+        samples = voice_clip(vo / f"{line['id']}.wav")
+        assert abs(len(samples) / SR - (line["t1"] - line["t0"])) <= 1 / SR, line["id"]
+        mix.say(line["t0"], samples)
+    for names, shots in groupby(film.shots, key=lambda s: bed(s.stage)):
+        group = list(shots)
+        if names:
+            mix.ambience(names, group[0].start / fps, group[-1].stop / fps)
+    gains = {**GAINS, **data().get("GAINS", {})}
+    for shot in film.shots:
+        for name, fraction, *length in shot_effects(shot):
+            start = shot.start / fps + shot.duration * fraction
+            mix.effect(name, start, length[0] if length else .85, gains.get(name, DEFAULT_GAIN))
+    # Calm original music-box phrases (owner rule): never in the first or last 60 s.
+    end = film.shots[-1].stop / fps
+    for phrase in f.cfg["audio"]["score"]:
+        start = max(60, film.lines[phrase["first"]]["t0"])
+        stop = min(film.lines[phrase["last"]]["t1"], end - 60)
+        if stop > start + 3:
+            mix.score(start, stop, tuple(n or None for n in phrase["notes"]))
+    mix.write("audio")
+    c.set_source_surface(background(shot.stage, shot.size, zoom))
+    c.paint()
+    shots.play(c, shot, u, t, rigs)
+    c.restore()
+    over = getattr(shots, "overlay", None)
+    if over:
+        over(c, shot, u, t, camera)
+    line = shot.line
+    if shot.dialogue and line["who"] in rigs and line["t0"] <= t:
+        visible, _ = _aligned_visible(line, t)
+        if visible:
+            hx, hy, radius = rigs[line["who"]]["head"]
+            px, py = CM.world_to_screen(camera, hx, hy)
+            rx, _ = CM.world_to_screen(camera, hx + radius, hy)
+            rcfg = _film.current().cfg["render"]
+            right, left = rcfg["bubble_right"], rcfg.get("bubble_left", [])
+            side = -1 if shot.id in left else 1 if shot.id in right or px <= W * .5 else -1
+            bx = I.clamp(px + side * (abs(rx - px) + 315), 310, W - 310)
+            by = I.clamp(py - 200, 100, H - 110)
+            if rcfg.get("bubble_avoid"):
+                ref = _bubble_ref(shot, c, side, shot.id in left or shot.id in right)
+                if ref is not None:                  # decided once per shot (no flips): offsets from the speaker's head
+                    side, dbx, dby = ref
+
+codex
+The real timeline now runs 30.00 seconds. Whisper’s base model added a stray word, so I reran alignment with the cached small English model and checked all five lines against the script. The scoped render preflight was also rejected, so I’m keeping frame generation on hold.
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; python3 -c 'import json;print([(round(a,2),w) for a,b,w in json.load(open(\"out/words.json\")) if 11<a<16 or a>24])'; sed -n '165,180p' ../pipeline/filmkit/core.py; grep -A5 'def _base' ../island/is_moves.py; sed -n '330,350p' ../island/is_sets_home.py; cat ../pipeline/filmkit/film.py | sed -n '49,55p'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+[(11.53, 'You'), (11.69, 'pinch'), (11.91, 'the'), (12.15, 'pin,'), (12.75, 'slide'), (12.89, 'the'), (13.07, 'plug'), (13.25, 'back'), (13.51, 'in,'), (13.95, 'and'), (14.01, 'the'), (14.11, 'moon'), (14.31, 'lights'), (14.61, 'up.'), (15.81, 'Miss!'), (24.12, 'at'), (24.28, 'the'), (24.4, 'moon,'), (24.92, 'then'), (24.96, 'back'), (25.28, 'at'), (25.52, 'Omar.'), (26.44, 'Omar'), (26.74, 'gets'), (27.02, 'a'), (27.2, 'tissue.'), (27.92, 'And'), (27.96, 'an'), (28.16, 'A'), (28.2, 'in'), (28.38, 'astronomy.')]
+
+
+def speaking(shot, t):
+    """Mouth opening 0..1 for the shot's speaker at time t (VO envelope, else a fake flap)."""
+    import ifnlib as I
+    line = shot.line
+    if not line["who"] or not line["t0"] <= t < line["t1"]:
+        return 0
+    index = int((t - line["t0"]) * _fps())
+    envelope = envelopes().get(line["id"])
+    if envelope is not None:
+        return I.clamp((envelope[min(index, len(envelope) - 1)] - .1) * 1.6)
+    return .18 + .65 * abs(math.sin(index * .64))
+
+
+@lru_cache(maxsize=36)
+def _base(d, yaw=.45, **kw):
+    p = {"motion_yaw": yaw * d, "look": (.6 * d, 0.)}
+    p.update(kw)
+    return p
+
+
+    # Chairs in mid (behind the sitter); desks in NEAR (drawn after the sitter, owner rule).
+    dn = L.ctx["near"]
+    for g, xs in CR_ROWS:
+        s = P(g)
+        for x in xs:
+            for side in (-1, 1):                                # chairs behind the desk (people sit facing camera)
+                cx = x + side * .35 * s
+                box(c, cx - .2 * s, g - .95 * s - .3 * s, .4 * s, .45 * s, "ef8a6b", 6, 2)
+            for side in (-1, 1):
+                cx = x + side * .35 * s
+                box(c, cx - .2 * s, g - .3 * s - .46 * s, .4 * s, .06 * s, "e07a5a", 3, 2)      # chair seat
+                for k in (-1, 1):
+                    box(c, cx + k * .17 * s - .02 * s, g - .3 * s - .42 * s, .04 * s, .42 * s, "8a8a96", 2, 1.5)
+            shadow(c, x, g, .8 * s, .25)
+            box(dn, x - .75 * s, g - .76 * s, 1.5 * s, .07 * s, "e8d8b8", 3, 2.5)
+            box(dn, x - .72 * s, g - .69 * s, 1.44 * s, .3 * s, "d8c8a8", 3, 2)                  # modesty panel
+            for k in (-1, 1):
+                box(dn, x + k * .68 * s - .025 * s, g - .7 * s, .05 * s, .7 * s, "8a8a96", 2, 2)
+            box(dn, x - .3 * s, g - .8 * s, .26 * s, .05 * s, "f7d77a", 2, 1.2)
+
+
+
+    def module(self, key):
+        """Import a film module named in [modules] (cast, sets, shots, audio, short, qa_cfg)."""
+        name = self.mod.get(key)
+        return importlib.import_module(name) if name else None
+
+    def has_module(self, key):
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; sed -i '/"'^vo_dir/a whisper = "small.en"'"' film.toml
+cat > shots.py <<'PY'
+\"\"\"The lunar incident. World units are island classroom pixels.\"\"\"
+from math import pi, sin
+import cast
+import is_moves as M
+from filmkit.core import speaking
+
+def beat(action,x,y,z,talk=False):
+    return \"classroom\",(x,y,z),\"medium\" if z>2 else \"wide\",action,talk
+
+def register(r):
+    r.cut(\"c01_n1\",[beat(\"blackout\",1430,755,1.14),beat(\"clock\",1600,884,2.05)])
+    r.cut(\"c01_b1\",[beat(\"whisper\",1410,882,3.45,True)])
+    r.cut(\"c01_n2\",[beat(\"pin\",1430,946,7),beat(\"ignite\",1390,710,1.31)],
+          min_seconds=1.6,cues=[(\"and the moon\",.57,-.03)])
+    r.cut(\"c01_o1\",[beat(\"sneeze\",1600,873,3.6,True)])
+    r.cut(\"c01_n3\",[beat(\"secret\",1510,929,2.25),beat(\"glance\",1510,731,1.22),
+                    beat(\"grade\",1730,915,3.05)],cues=[(\"the teacher\",.28),(\"omar gets\",.60)])
+
+def move(cam,shot,u):
+    cam[\"cx\"]=shot.camera[0]+shot.drift*24*u/shot.camera[2]
+    return cam
+
+def ease(x):
+    x=max(0,min(1,x))
+    return x*x*(3-2*x)
+
+def ink(c,color,a=1):
+    c.set_source_rgba(*(v/255 for v in bytes.fromhex(color)),a)
+
+def box(c,x,y,w,h,col,r=3):
+    r=min(r,w/2,h/2)
+    c.new_path()
+    for i,(a,b) in enumerate(((x+w-r,y+r),(x+w-r,y+h-r),(x+r,y+h-r),(x+r,y+r))):
+        c.arc(a,b,r,(i-1)*pi/2,i*pi/2)
+    c.close_path()
+    ink(c,col); c.fill()
+
+def circle(c,x,y,r,col,a=1):
+    c.new_path(); c.arc(x,y,r,0,2*pi); ink(c,col,a); c.fill()
+
+def line(c,x,y,X,Y,w,col):
+    c.move_to(x,y); c.line_to(X,Y); c.set_line_width(w); ink(c,col); c.stroke()
+
+def moon(c,light):
+    box(c,745,301,823,437,\"182744\",8)
+    box(c,730,288,853,19,\"d8e0ed\")
+    box(c,735,730,843,12,\"a5b5ca\")
+    if not light: return
+    c.push_group()
+    for i in range(62):
+        circle(c,760+(i*127)%788,322+(i*i*31)%400,1+i%3,\"c7edff\")
+    for r in range(210,142,-5): circle(c,1150,517,r,\"87cbff\",.045)
+    circle(c,1150,517,144,\"a9c6e7\")
+    circle(c,1135,508,132,\"fff6d5\")
+    for x,y,r in [(1060,493,26),(1140,415,16),(1207,540,34),(1107,591,21),(1193,463,9),(1077,541,7)]:
+        circle(c,x,y,r,\"dccfaa\"); circle(c,x+3,y+4,r-3,\"ede4c1\")
+    c.pop_group_to_source(); c.paint_with_alpha(light)
+
+def cart(c,t,light):
+    for x in (1456,1557):
+        box(c,x,982,10,167,\"455477\")
+        circle(c,x+5,1151,10,\"202535\"); circle(c,x+5,1151,4,\"c7d5ed\")
+    box(c,1449,1098,125,10,\"657997\")
+    box(c,1426,974,166,14,\"333b59\")
+    box(c,1426,974,166,6,\"f5af55\")
+    box(c,1445,913,127,61,\"27324c\",10)
+    box(c,1448,915,121,52,\"eaf1fb\",9)
+    box(c,1448,949,121,14,\"bdcce3\")
+    for i in range(6): box(c,1464+5*i,924,3,18,\"455477\")
+    circle(c,1504,933,4,\"47e3a4\" if light else \"f35454\")
+    for r,col in [(24,\"263556\"),(18,\"667797\"),(15,\"13284e\"),(10,\"459dc3\")]:
+        circle(c,1541,939,r,col)
+    if light:
+        circle(c,1541,939,12,\"ffffff\",light)
+        for r in range(15,54,4): circle(c,1541,939,r,\"8bebff\",.07*light)
+    box(c,1444,943,8,19,\"212943\")
+    x=1400+28*ease((t-12.75)/.8)
+    c.move_to(x,953); c.curve_to(x-44,965,1390,1088,1463,1100)
+    c.set_line_width(5); ink(c,\"212943\"); c.stroke()
+    box(c,x-9,943,26,20,\"df6033\",4)
+    box(c,x-8,945,23,5,\"ffa14c\",2)
+    line(c,x+17,953,x+24,953,4,\"d99337\")
+    line(c,x+24,953,x+33,953-12*(1-ease((t-11.9)/.52)),4,\"ffc752\")
+
+def play(c,shot,u,t,rigs):
+    light=1-ease((t-1.05)/.12)+ease((t-14.30)/.23)
+    moon(c,light)
+    cart(c,t,light)
+    def actor(w,x,y,p,view=\"front\"):
+        p[\"blink\"]=max(0,1-abs((t+(.73*x))%4.7-2.35)*12)
+        if shot.line[\"who\"]==w: p[\"mouth\"]=speaking(shot,t)
+        rigs[w]=cast.draw(c,w,x,y,p,t,view=view)
+        return rigs[w]
+    p=M.idle(t,1,emo=\"smile\" if t>14.4 else \"neutral\")
+    if 7<t<11.53: p=M.talk(t,1,emo=\"neutral\")
+    if 11.53<=t<15.8:
+        k=ease((t-11.53)/.46)*(1-ease((t-14.53)/.6))
+        p[\"look\"]=(.6,.8)
+        p[\"reach\"][\"r\"]=(.13+k*(.103+.08*ease((t-12.75)/.8)),-.355-.233*k)
+        p[\"lean\"]=.05*k
+        p[\"genius\"]=k
+    if t>21: p[\"look\"]=(.9,-.25*sin(t*3))
+    actor(\"BEN\",1318,1160,p)
+    d=-1 if t<10.5 else 1
+    p=M.idle(t,d,\"OMAR\",\"smile\" if t>20 else \"neutral\")
+    if 1.1<t<5: p=M.surprised(t,d,\"OMAR\",ease((t-1.1)/.4))
+    if 15.8<t<21.2: p=(M.point(t,1,\"OMAR\",high=True) if t<17 else M.talk(t,1,\"OMAR\",\"shock\",1))
+    if t>26.4: p=M.talk(t,1,\"OMAR\",\"happy\",.35); p[\"mouth\"]=.2
+    o=actor(\"OMAR\",1666,1160,p)
+    if t>26.4:
+        x,y=o[\"hands\"][\"r\"]
+        c.save(); c.translate(x,y); c.rotate(.2)
+        box(c,-5,-47,39,48,\"dce5f3\"); box(c,-1,-42,31,39,\"ffffff\"); c.restore()
+    p=M.idle(t,-1,\"PARK\",\"smile\" if t>25 else \"neutral\")
+    p[\"look\"]=(-.8,-.85 if 23<t<25 else .4)
+    if t>27.8: p[\"reach\"][\"l\"]=(-.22,-.48)
+    teacher=actor(\"PARK\",1910,1230,p,\"back\" if 3.56<t<15.8 else \"front\")
+    if t>27.8:
+        x,y=teacher[\"hands\"][\"l\"]
+        box(c,x-55,y-76,57,80,\"fef5d8\")
+        for i in range(3): line(c,x-48,y-25+i*7,x-10,y-25+i*7,2,\"b2bdce\")
+        c.save(); ink(c,\"cf3442\"); c.select_font_face(\"Sans\",0,1); c.set_font_size(36)
+        c.move_to(x-41,y-39); c.show_text(\"A\"); c.restore()
+PY
+cat > audio_cfg.py <<'PY'
+BED={\"classroom\":(\"roomtone\",)}
+CUES={\"blackout\":[(\"pop\",.295,.45)],\"pin\":[(\"boltsnap\",.37,.23),(\"catch\",.82,.32)],
+      \"ignite\":[(\"chime\",.25,1.1)],\"grade\":[(\"paper\",.04,.6),(\"bell\",.53,.6)]}
+GAINS={\"pop\":.075,\"boltsnap\":.048,\"catch\":.05,\"chime\":.045,\"paper\":.038,\"bell\":.029}
+PY
+../pipeline/fk . audio 2>&1 | tail -12" in /home/rasul/Desktop/Animations
+ succeeded in 4157ms:
+audio active RMS dBFS voice/bed/foley: [-19.43184978 -51.8248698  -45.81334509]
+
+codex
+The shots and sound mix are in place. I’ll check the cut timings, dialogue envelopes, and audio levels now. The sandbox still blocks the required render scope, so I can’t yet verify the picture or report render measurements.
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; PYTHONPATH=../pipeline python3 - <<'PY'
+from filmkit import film, core
+film.load('.')
+for s in core.registry().shots: print(s.action,s.start,s.stop,s.dialogue)
+print(core.envelopes().keys())
+PY
+ffmpeg -hide_banner -i out/audio.wav -filter:a ebur128=peak=true -f null - 2>&1 | tail -12; ls -lh out | tail -15; grep -nE 'def (draw|_draw)|blink' ../island/is_cast.py | head -8; grep -nE 'def |frames' ../pipeline/filmkit/__main__.py | tail -12; ls -ld ../../.claude/skills/cartoon-longform; test -e ../../research/HANDOVER_GAPS.md && echo exists || echo new" in /home/rasul/Desktop/Animations
+ succeeded in 233ms:
+blackout 0 107 False
+clock 107 214 False
+whisper 214 346 True
+pin 346 418 False
+ignite 418 474 False
+sneeze 474 636 True
+secret 636 698 False
+glance 698 794 False
+grade 794 900 False
+dict_keys(['c01_b1', 'c01_o1'])
+  Integrated loudness:
+    I:         -14.2 LUFS
+    Threshold: -25.2 LUFS
+
+  Loudness range:
+    LRA:         4.4 LU
+    Threshold: -35.1 LUFS
+    LRA low:   -17.5 LUFS
+    LRA high:  -13.1 LUFS
+
+  True peak:
+    Peak:       -1.6 dBFS
+-rw-rw-r-- 1 rasul rasul 190K Dec 22 05:37 BEN.wav
+-rw-rw-r-- 1 rasul rasul 172K Dec 22 05:37 BEN_0.wav
+-rw-rw-r-- 1 rasul rasul 848K Dec 22 05:37 N.wav
+-rw-rw-r-- 1 rasul rasul 250K Dec 22 05:37 N_0.wav
+-rw-rw-r-- 1 rasul rasul 166K Dec 22 05:37 N_1.wav
+-rw-rw-r-- 1 rasul rasul 378K Dec 22 05:37 N_2.wav
+-rw-rw-r-- 1 rasul rasul 236K Dec 22 05:37 OMAR.wav
+-rw-rw-r-- 1 rasul rasul 218K Dec 22 05:37 OMAR_0.wav
+-rw-rw-r-- 1 rasul rasul 8.3M Dec 22 05:39 audio.wav
+-rw-rw-r-- 1 rasul rasul  162 Dec 22 05:39 audio_cues.json
+-rw-rw-r-- 1 rasul rasul 1.2K Dec 22 05:39 audio_loudnorm.log
+-rw-rw-r-- 1 rasul rasul  11M Dec 22 05:39 audio_premaster.wav
+-rw-rw-r-- 1 rasul rasul 2.2K Dec 22 05:38 env.json
+-rw-rw-r-- 1 rasul rasul 6.5K Dec 22 05:38 global.json
+-rw-rw-r-- 1 rasul rasul 4.1K Dec 22 05:38 words.json
+121:def draw(c, who, x, floor, pose=None, t=0., scale=1., view="front", anime=None, **kw):
+122:    """Draw a cast member. Face extras go in the pose or kw: emo, mouth, blink, look, fx={'sweat','blush','sparkle',
+127:    for k in ("emo", "mouth", "blink", "look", "fx", "genius", "face"):
+441:def _draw_hair(c, who, p, layer, anime, back=False):
+617:    openness = 1 - clamp(p.get("blink", 0.))
+670:            # closed: happy ∩ arcs, or a blink line on the lid
+6:  frames  N [N ...] --to DIR [--png]     render single frames to DIR (proofs, spot checks; no keys touched)
+8:  assemble                               frames + audio → out/final.mp4
+14:Global: --out DIR  use another output folder (reads global.json/env.json there; frames in DIR/frames).
+21:def main(argv=None):
+58:    elif cmd == "frames":
+60:        p = argparse.ArgumentParser(prog="filmkit frames")
+61:        p.add_argument("frames", type=int, nargs="+")
+65:        render.frames_to(a.to, a.frames, a.png)
+drwxrwxr-x 2 rasul rasul 4096 Dec 17 01:51 ../../.claude/skills/cartoon-longform
+new
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; cat out/audio_cues.json; sed -n '172,185p' ../island/is_moves.py; grep -n 'def .*\\|reach' ../island/is_cast.py | head -10; grep -nE 'frames_to|workers|Pool' ../pipeline/filmkit/render.py | tail -12; cat ../pipeline/filmkit/qa.py | tail -17; head -18 ../pipeline/filmkit/core.py; ls -l ../../AGENTS.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+[
+ [
+  1.052,
+  "pop"
+ ],
+ [
+  12.421,
+  "boltsnap"
+ ],
+ [
+  13.501,
+  "catch"
+ ],
+ [
+  14.4,
+  "chime"
+ ],
+ [
+  26.608,
+  "paper"
+ ],
+ [
+  28.339,
+  "bell"
+ ]
+]
+                 reach={a: (d * front(who, .19 + .07 * energy * b), -.52 - .05 * b), bk: (-d * .125, -.36)},
+                 lean=.02 * d * b, look=(.6 * d, -.05))
+
+
+def point(t=0., d=1, who="BEN", emo="smile", high=False):
+    """leading arm straight out at a target (a finger is drawn by the props pass), the other relaxed."""
+    a, bk = lead(d)
+    w = .006 * math.sin(TAU * 1.5 * t)
+    return _base(d, .55, emo=emo, mouth=.35 + .3 * math.sin(TAU * 3.7 * t) ** 2,
+                 reach={a: (d * .40, (-.86 if high else -.68) + w), bk: (-d * .11, -.37)}, lean=d * .02,
+                 look=(.9 * d, -.35 if high else -.1), _point=a)
+
+
+def think(t=0., d=1, who="BEN", emo="focused", genius=0.):
+46:def set_anime(on=True):
+52:def _b(base, **kw):
+91:def eye_k(who):
+103:def ch_for(who, anime=None):
+114:def height(who, scale=1.):
+121:def draw(c, who, x, floor, pose=None, t=0., scale=1., view="front", anime=None, **kw):
+148:def _theta(p, back=False):
+157:def _sph(lam, phi, r, th):
+166:def _interp(pts, x):
+178:def _rand(seed):
+128:def run(workers=None, force=False, only=(), dry=False, fake_ok=False, no_overview=False, adopt=False):
+130:    workers = workers or f.cfg["render"]["workers"]
+158:        with ctx.Pool(workers) as pool:
+190:        with ctx.Pool(workers) as pool:
+208:def frames_to(directory, frames, png=False):
+def main(extra):
+    f = _film.current()
+    if "--changed" in extra:
+        extra = [a for a in extra if a != "--changed"]
+        path = f.out / "changed.txt"
+        ids = path.read_text().split()[::2] if path.exists() else []
+        if not ids:
+            print("qa: out/changed.txt is empty — nothing changed")
+            return
+        extra += ["--shots", *ids]
+    if f.mod.get("qa_cfg", "motionqa_cfg") != "motionqa_cfg":
+        sys.modules["motionqa_cfg"] = f.module("qa_cfg")
+    import motionqa_run as MR                     # longform25/ifn is on sys.path (film.load)
+    if "--out" not in extra and f.out != f.dir / "out":
+        extra += ["--out", str(f.out / "motionqa")]
+    sys.argv = ["motionqa_run", str(f.dir), "--core", "filmkit.core", *extra]
+    MR.main()
+"""Shot registry and 1920×1080 frame renderer shared by every film (generalised from hidden/hdcore.py).
+
+The film's shots module provides:
+    register(r)                      r.cut(line_id, beats, cues=..., min_seconds=...) for every line
+    play(c, shot, u, t, rigs)        draw people/props; fill rigs[name] = {"head": (x, y, r), ...}
+    overlay(c, shot, u, t, camera)   screen-space drawing after the camera (optional)
+    move(camera, shot, u)            camera tweaks (optional)
+    LANG {line_id: tag}, lang_tag(c, tag, bx, by)   (optional)
+The sets module provides bake(stage) -> PIL image of the world (2400×1350).
+New shot code imports `from filmkit.core import registry, speaking, FPS`.
+"""
+from bisect import bisect_right
+from dataclasses import dataclass, replace
+from functools import lru_cache
+import json
+import math
+
+import cairo
+-rw-rw-r-- 1 rasul rasul 2251 Dec 17 01:49 ../../AGENTS.md
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; sed -n '68,97p' ../ifn/motionqa_run.py; grep -n 'ANIME' ../island/is_cast.py | head; grep -n 'def .*\\|\\.get(\"hands\"' ../island/is_moves.py | grep hand | head -10; head -16 ../island/is_sets.py; grep -n 'movie\\|qa\\|scope' ../../memory/ram-share-chrome.md | head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    ap.add_argument("--load", help="skip rendering: analyse records from a --dump pickle")
+    a = ap.parse_args()
+    film = Path(a.film).resolve()
+    t0 = time.time()
+    _setup(film, a.core)
+    shots = G["shots"]
+    sel = [i for i, s in enumerate(shots) if not a.shots or any(s.id.startswith(p) for p in a.shots)]
+    jobs = []
+    for i in sel:
+        s = shots[i]
+        fr = list(range(s.start, s.stop, a.stride))
+        for j in range(0, len(fr), 60):
+            jobs.append((i, fr[j:j + 60]))
+    records, errors = [], []
+    if a.load:
+        import pickle
+        records, errors = pickle.load(open(a.load, "rb"))
+        keep = {shots[i].id for i in sel}
+        records = [r for r in records if r["shot"] in keep]
+    else:
+        with get_context("fork").Pool(a.workers) as pool:
+            for recs in pool.imap_unordered(_work, jobs, chunksize=1):
+                for r in recs:
+                    (errors if "error" in r else records).append(r)
+    if a.dump:
+        import pickle
+        pickle.dump((records, errors), open(a.dump, "wb"))
+    hits = G["M"].analyse(records, shots, G["cfg"], stride=a.stride)
+    stem = Path(a.out) if a.out else film / "out" / "motionqa"
+    stem.parent.mkdir(parents=True, exist_ok=True)
+1:"""Island cast + optional ANIME layer (isStyle, 2026-12-21).
+9:  * ANIME=True: a skin-coloured cel-shaded head with an ink face. The eyes are larger, with a coloured iris and 2
+12:    ANIME=False: the house IFNation head (black/brown ball with the white face) with the same hair designs;
+43:ANIME = True
+47:    global ANIME
+48:    ANIME = bool(on)
+58:# skin: anime head colour (mixed tones, none near-black). house: the IFNation ball colour for ANIME=False.
+104:    a = ANIME if anime is None else anime
+124:    a = ANIME if anime is None else anime
+68:def _hands_side(d, lo=-.355):
+209:def sit(t=0., d=1, who="BEN", emo="neutral", hands="knees", yaw=1.12, slump=0., leg_out=0.):
+246:def kneel(d=1, who="BEN", emo="focused", hands=None):
+731:def _hand(c, who, r, lab):
+"""island sets — core (layers, grades, bake, MARKS, WALK, drawing helpers). Pattern copied from longform25/loser/lo_sets.py.
+Painters: is_sets_sea.py (ferry, ferry_rail, sea_escape, rescue_ship), is_sets_beach.py (beach, camp, climax, volcano,
+zipline), is_sets_jungle.py (treehouse, treehouse_view, jungle_path, windmill, radio, kai, dam), is_sets_city.py (bencity
+camp/village/full/fun + night/empty), is_sets_home.py (tv_studio, school_hall, roof_garden, classroom).
+Island nature helpers (anime sky, sea, sand, palms, jungle, rocks, bamboo): is_nature.py.
+
+Stage key: "name[:tod][+variant][+no<layer>][+with<layer>]"  e.g. "ferry:storm", "kai+dry", "climax:red+noraft".
+  bake(key)        -> PIL RGB 2400x1350 (cached). Movable layers are composited by default unless +no<layer>;
+                      ANIMATED layers (animals, riders, blades, boats, chair...) are OFF by default (owner rule: never bake
+                      what a shot animates) and only composited with +with<layer>. bake_layers() always returns them.
+  bake_layers(key) -> dict(far RGB, mid RGBA, <movable> RGBA..., near RGBA). near is drawn OVER the cast.
+  marks(key)       -> MARKS: floor_y, stand{k:(x,y)}, hs{k: Ben px height there}, seats{k:(x,y_hip)}, seat_floors{k:y},
+                      seat_h{k: metres}, tops{k:(x0,x1,y)}, props{k:(x,y)}, water{...} water line(s), yv/yref/href.
+  walk(key)        -> WALK: floor polygons a foot may stand on, block = (label, x0, x1, top, base).
+  hs_at(key, y)    -> Ben (1.71 m) height in px for a floor point at depth y.
+World 2400x1350, people line F = 1120, 251.7 px/m at F (Ben 430 px). Depth scale P(y) = PPM*(y-yv)/(F-yv), yv=350.
+9:**How to apply:** run Codex/render jobs as `systemd-run --user --scope -p MemoryHigh=2800M -p MemoryMax=4000M --unit=<name> …` (MemoryHigh throttles/swaps instead of killing; ~3 GB stays for Chrome), every python with `ulimit -v 2500000`, render workers ≤ 2 (1 when Chrome is open), one heavy job at a time. Live change: `systemctl --user set-property --runtime <unit>.scope MemoryHigh=… MemoryMax=…`.
+11:**2026-12-20 upgrade:** run `setsid nohup bash tools/memguard.sh &` (Animations). Every 30 s it gives each Chrome scope MemoryLow=2500M, so its RAM is protected, and splits MemoryHigh=3000M across the busy cx*/rel_* job scopes with MemoryMax=infinity, so jobs are throttled into the 4 GB swap and never hard-killed. systemd-oomd kills a user cgroup that stays above 50 % memory pressure for 20 s, so keep the total job load low. Never use `pkill -f` with a pattern that also appears in my own command line: it kills my shell (exit 144). Kill by PID instead.
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; tail -18 ../ifn/motionqa_run.py; sed -n '68,74p' ../island/is_moves.py; cat ../pipeline/filmkit/__main__.py | sed -n '23,46p'; ffprobe -v error -show_entries stream=duration,sample_rate,channels out/audio.wav" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    counts = Counter(h["check"] for h in hits)
+    meta = dict(film=str(film), stride=a.stride, shots=len(sel), frames=len(records), seconds=round(time.time() - t0),
+                counts=dict(counts), render_errors=errors[:20])
+    Path(str(stem) + ".json").write_text(json.dumps(dict(meta=meta, hits=hits), indent=1))
+    lines = [f"motion QA {film.name}: {len(sel)} shots, {len(records)} frames (stride {a.stride}), "
+             f"{len(hits)} hits {dict(counts)}, {meta['seconds']} s"]
+    if errors:
+        lines.append(f"RENDER ERRORS: {len(errors)} frames, first: {errors[0]['shot']} f{errors[0]['frame']} "
+                     f"{errors[0]['error']}")
+    lines += [_fmt(h) for h in hits]
+    Path(str(stem) + ".txt").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines[:a.top + 2]))
+    if len(lines) > a.top + 2:
+        print(f"... {len(lines) - a.top - 2} more in {stem}.txt")
+
+
+if __name__ == "__main__":
+    main()
+def _hands_side(d, lo=-.355):
+    """relaxed hands at the sides (explicit, so the near arm never sticks forward in 3/4 views)."""
+    a, b = lead(d)
+    return {a: (d * .135, lo), b: (-d * .125, lo + .006)}
+
+
+@lru_cache(maxsize=None)
+    if len(argv) < 2 or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return
+    film_dir, cmd, rest = argv[0], argv[1], argv[2:]
+    if cmd == "package":            # texts + copies only, no film modules needed
+        from . import package
+        package.main([film_dir] + rest)
+        return
+    out = None
+    if "--out" in rest and cmd != "qa":
+        i = rest.index("--out")
+        out = rest[i + 1]
+        del rest[i:i + 2]
+    from . import film as F
+    film = F.load(film_dir, out)
+
+    if cmd == "timeline":
+        from . import timeline
+        p = argparse.ArgumentParser(prog="filmkit timeline")
+        p.add_argument("mode", choices=["fake", "real"])
+        p.add_argument("--model", default=None)
+        a = p.parse_args(rest)
+        timeline.build(film, a.mode, a.model)
+    elif cmd == "render":
+[STREAM]
+sample_rate=48000
+channels=2
+duration=30.000000
+[/STREAM]
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; cat > check.py <<'PY'
+\"\"\"Nonvisual timing and pose validation. Run with PYTHONPATH=../pipeline.\"\"\"
+import json,re,wave
+from filmkit import film,core
+film.load('.')
+reg=core.registry()
+assert reg.shots[-1].stop==900 and len(reg.shots)==9
+def tokens(s):
+    return re.findall(\"[a-z]+\",s.lower())
+for l in reg.lines.values():
+    assert tokens(l['text'])==tokens(' '.join(w[2] for w in l['words']))
+    if l['who']: assert max(core.envelopes()[l['id']])>.9
+with wave.open(\"out/audio.wav\") as audio:
+    assert audio.getnframes()==30*audio.getframerate()
+assert len(json.load(open('out/audio_cues.json')))==6
+from unittest.mock import Mock
+cast,sets,shots=core.modules()
+def actor(c,w,x,y,p,t,view):
+    assert w in cast.HEIGHT
+    return dict(hands={k:(x+a*cast.HEIGHT[w],y+b*cast.HEIGHT[w]) for k,(a,b) in p[\"reach\"].items()})
+cast.draw=actor
+shots.moon=shots.cart=lambda *args:None
+for i in range(900):
+    s=reg.at(i)
+    rigs={}
+    shots.play(Mock(),s,(i-s.start)/30,i/30,rigs)
+    assert len(rigs)==3
+    if 362<=i<=406:
+        x,y=rigs['BEN']['hands']['r']
+        assert abs(y-953)<3 and abs(x-1400-28*shots.ease((i/30-12.75)/.8))<3
+print(\"900 pose inputs, transcripts, dialogue envelopes, plug targets, audio length and cue count OK\")
+PY
+PYTHONPATH=../pipeline python3 check.py" in /home/rasul/Desktop/Animations
+ succeeded in 237ms:
+900 pose inputs, transcripts, dialogue envelopes, plug targets, audio length and cue count OK
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path(\"AGENTS.md\")
+s=p.read_text().replace(\"You are a helper. Claude Code is the lead on every video: it writes the story, decides the look and checks your\\nwork before the owner sees it. Do only the task you are given, and stay inside the folder it names.\",\"For solo film assignments, Codex owns story, art direction, production, QA and corrections through delivery.\\nFor helper assignments, follow the named lead and scope. Only edit the requested film and explicitly assigned files.\")
+s=s.replace(\"Channel "'`whatif.lab_daily`","Long-form channel `WhatIfVille`").replace("Lean film engine: copy'"\\n  "'`longform25/grandma/gcore.py` + `gprops.py`.","Use shared'"\\n  "'`longform25/pipeline/filmkit` and the solo runbook in cartoon-longform. Keep engine files shared.")
+s=s.replace("- Characters:","- For island-style anime, import the island cast and sets read-only as in handover_test. Its skin-toned anime heads'"\\n  replace the classic heads. Keep the blue hoodie exclusive to Ben.\\n- Classic characters:\")
+s=s.replace(\"- Never edit another film's folder, "'`memory/`, `.claude/`, or files you were not told to change.","- Leave other films untouched. Only edit `memory/` or `.claude/` when explicitly assigned those edits.")
+s=s.replace("`research/owner_errors/REGISTRY.md`.","`research/owner_errors/REGISTRY.md` when allowed. For restricted reads use the inline visual checks in cartoon-longform'"\\nand disclose any checklist you could not consult.\")
+p.write_text(s)
+PY
+cat >> .claude/skills/cartoon-longform/SKILL.md <<'EOF'
+
+## Solo filmkit runbook (2026-12-22)
+
+For a solo brief, own writing through QA. The shared filmkit section and this runbook supersede older engine
+copy, helper, voice and render recipes above. Follow the brief on format, cast, runtime and voice costs.
+Keep sources local. Do not run sync scripts or publish. The island anime head is the intended exception to
+the classic black head when that cast is requested. No captions. Show the key action and its consequence.
+
+1. From the workspace root run "'`longform25/pipeline/newfilm.sh NAME` once. Set the title, fps, render workers,
+   bubble_avoid, actual SFX directory, vo_dir and modules in film.toml. The scaffold uses four render workers.
+   Export `PYTHONDONTWRITEBYTECODE=1` before importing other films. For island reuse see handover_test/cast.py
+   and sets.py. Put longform25 and island on sys.path for package and flat dependencies, import island.cast,
+   then restore your film to first place before loading sets, shots, audio and QA. Use island.sets.marks and
+   walk for placement. is_moves reach is relative to floor in standing heights. Register both cast and internal
+   rig names (OMAR maps to IS_OMAR), heights and hero colour in motionqa_cfg.py.
+2. For local Kokoro see handover_test/voice.py. Group lines by voice. From the root run
+   `tools/kokoro/.venv/bin/python tools/kokoro/say.py am_fenrir "$F/out/N.wav" "First line" "Next line"`.
+   Map zero-based N_0.wav etc. to exact line IDs in script order within that voice. The combined WAV includes
+   trailing gaps. Convert each with `ffmpeg -v error -i "$F/out/N_0.wav" -ar 16000 -ac 1 -c:a pcm_s16le "$F/vo16/c01_n1.wav"`.
+3. Set F=longform25/NAME and FK=longform25/pipeline/fk. fk uses python3 from PATH. For cached models run
+   `HF_HUB_OFFLINE=1 PATH="$PWD/tools/whisper-venv/bin:$PATH" "$FK" "$F" timeline real --model small.en`.
+   Scope PATH to that command. Check out/global.json words against lines.py, env.json against dialogue.
+   Retry hallucinations with another cached model. Total seconds = lead_in + sum of WAV durations (raise short
+   dialogue to dialogue_hold) + one gap per line INCLUDING the last, substituting long_gap where selected.
+   Check round(total * fps) and the locked cut boundaries. One dialogue beat can exceed five seconds.
+   Narration may split automatically. Supply a cue per internal boundary and allow the minimum cut lengths.
+4. Use audio_cfg.py CUES keyed by shot action, BED keyed by stage, and an existing local category directory.
+   Verify out/audio_cues.json against the picture. filmkit suppresses score in the first and last 60 seconds.
+5. Probe the user bus early with the requested scope and true. A sandbox bus denial needs an approved host
+   invocation. If approval fails, report it and keep scoped work pending. A dry run can render preview frames.
+   For the handover limits use separate scopes from the workspace root (see handover_test/run.sh for checks).
+EOF' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+codex
+The audio measures 30.000 seconds at −14.2 LUFS. I also checked all 900 pose inputs and the intended hand position during the repair. Those checks use a stand-in for the drawing engine, so actual hand contact, framing, and motion still need visual review.
+exec
+/bin/bash -lc "cat >> .claude/skills/cartoon-longform/SKILL.md <<'EOF'
+
+"'```bash
+scope=(systemd-run --user --scope -p MemoryHigh=2.5G -p MemoryMax=3.5G)
+"${scope[@]}" "$FK" "$F" render --workers 1
+"${scope[@]}" "$FK" "$F" qa --workers 1 --stride 1
+# Inspect the report before continuing
+"$FK" "$F" audio
+"${scope[@]}" "$FK" "$F" assemble
+```
+
+6. QA has its own worker flag (default two). Avoid fk all for this limit. Check out/motionqa.json for
+   expected shots and frames, empty hits and empty meta.render_errors even after exit zero. Run full QA
+   after edits. Use --shots to force edits between sampled keyframes. For peak RAM read memory.peak inside
+   a fresh render scope before exit. Record wall seconds separately from QA and assembly. Max RSS of a
+   single process can understate the whole scope.
+7. Verify the encoded file with ffprobe, full ffmpeg decode, blackdetect, freezedetect and ebur128.
+   For the 30 s test see handover_test/qc.sh. Inspect 640 px wide tiles from every shot, including the
+   action between cuts. Check scale and grounding, seat and foot contact, direction of gaze and elbows,
+   prop contact through motion, no duplicate limbs or characters, correct face and voice, bubble tails,
+   readable English, unclipped heads, camera movement, speech and SFX aligned with visible actions.
+   Correct failures and rerun affected stages before delivery.
+EOF
+cd longform25/handover_test
+cat > qc.sh <<'"'SH'
+#"'!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/out"
+ffprobe -v error -show_streams -show_format -of json final.mp4 > probe.json
+python3 - <<'"'PY'
+import json
+d=json.load(open('probe.json'))
+v,a=d['streams']
+assert (v['width'],v['height'],int(v['nb_frames']),v['avg_frame_rate'])==(1920,1080,900,'30/1')
+assert a['codec_type']=='audio' and abs(float(a['duration'])-30)<.04
+assert abs(float(d['format']['duration'])-30)<.04
+PY
+ffmpeg -v error -xerror -i final.mp4 -f null -
+ffmpeg -hide_banner -nostats -i final.mp4 -vf blackdetect=d=0.1:pix_th=0.1,freezedetect=d=0.5 -af ebur128=peak=true -f null - 2>qc.log
+grep -E 'black_start|freeze_start|Summary:' qc.log || true
+tail -12 qc.log
+ffmpeg -v error -y -i final.mp4 -vf \"select='eq(n,20)+eq(n,65)+eq(n,146)+eq(n,276)+eq(n,351)+eq(n,374)+eq(n,406)+eq(n,449)+eq(n,530)+eq(n,592)+eq(n,666)+eq(n,730)+eq(n,813)+eq(n,875)',scale=640:-2,tile=2x7\" -frames:v 1 -q:v 2 final_sheet.jpg
+SH
+cat > finish.sh <<'SH'
+#"'!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+scope=(systemd-run --user --scope -p MemoryHigh=2.5G -p MemoryMax=3.5G)
+"${scope[@]}" bash run.sh render --workers 1 "$@" 2>&1 | tee out/render.log | tail -15
+"${scope[@]}" bash run.sh qa --workers 1 --stride 1 | tail -15
+python3 - <<'"'PY'
+import json
+report=json.load(open('out/motionqa.json'))
+m=report['meta']
+assert not report['hits'] and not m['render_errors'] and m['frames']==900 and m['shots']==9, m
+PY
+../pipeline/fk . audio
+\""'${scope[@]}" bash run.sh assemble
+"${scope[@]}" bash qc.sh
+SH
+for f in run.sh finish.sh qc.sh; do bash -n "$f"; done
+head -7 ../../AGENTS.md; tail -3 ../../.claude/skills/cartoon-longform/SKILL.md
+git status --short -- . ../../AGENTS.md ../../.claude/skills/cartoon-longform/SKILL.md | head -10' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# AGENTS.md — rules for Codex in this workspace
+
+For solo film assignments, Codex owns story, art direction, production, QA and corrections through delivery.
+For helper assignments, follow the named lead and scope. Only edit the requested film and explicitly assigned files.
+
+## Channel and format
+- Long-form channel `WhatIfVille`. Everything shown on screen is in English.
+   prop contact through motion, no duplicate limbs or characters, correct face and voice, bubble tails,
+   readable English, unclipped heads, camera movement, speech and SFX aligned with visible actions.
+   Correct failures and rerun affected stages before delivery.
+ M ../../.claude/skills/cartoon-longform/SKILL.md
+ M ../../AGENTS.md
+?? ./
+
+exec
+/bin/bash -lc 'bash longform25/handover_test/finish.sh' in /home/rasul/Desktop/Animations
+2026-12-22T01:40:43.504867Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-22T01:40:43.507169Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1; cd longform25/handover_test; sed -i 's/\"whisper\",1410,882,3.45/\"whisper\",1340,882,3.65/;s/\"sneeze\",1600,873,3.6/\"sneeze\",1616,873,4.35/;s/\"secret\",1510,929,2.25/\"secret\",1480,929,2.8/;s/\"pin\",1430,946,7/\"pin\",1430,946,7.5/' shots.py
+sed -i 's/bubble_right = \\[\\]/bubble_right = [\"c01_b1_01\"]/; /bubble_avoid/a bubble_left = [\"c01_o1_01\"]' film.toml
+PYTHONPATH=../pipeline python3 check.py; ls -1; cat ../pipeline/filmkit/film.py | sed -n '60,78p'; grep -n 'def _setup' ../ifn/motionqa_run.py -A16" in /home/rasul/Desktop/Animations
+ succeeded in 153ms:
+900 pose inputs, transcripts, dialogue envelopes, plug targets, audio length and cue count OK
+NOTES.md
+audio_cfg.py
+cast.py
+check.py
+film.toml
+finish.sh
+lines.py
+motionqa_cfg.py
+out
+qc.sh
+run.sh
+sets.py
+shots.py
+vo16
+voice.py
+def load(folder, out=None):
+    """Activate a film: paths, aliases (legacy names such as hdcore → filmkit.core)."""
+    global _FILM
+    film = Film(folder, out)
+    _FILM = film
+    d = str(film.dir)
+    # filmkit is imported already: drop the launcher dirs (cwd, pipeline/) so their files cannot shadow film modules.
+    for p in {d, "", os.getcwd(), str(Path(__file__).resolve().parents[1])}:
+        while p in sys.path:
+            sys.path.remove(p)
+    sys.path.insert(0, d)
+    for p in (str(WORKSHOP), str(IFN)):
+        if p not in sys.path:
+            sys.path.append(p)
+    from . import timeline
+    timeline.bind(film)
+    for legacy, target in film.mod.get("aliases", {}).items():
+        sys.modules[legacy] = importlib.import_module(f"filmkit.{target}")
+    return film
+23:def _setup(film, core_name):
+24-    os.chdir(film)
+25-    for p in (str(film), str(HERE)):
+26-        if p not in sys.path:
+27-            sys.path.insert(0, p)
+28-    core = importlib.import_module(core_name)
+29-    shots = core.registry().shots
+30-    core.render_frame(shots[0].start, shots[0], qa_preview=True)       # import the lazy shot modules
+31-    cfg = importlib.import_module("motionqa_cfg") if (film / "motionqa_cfg.py").exists() else None
+32-    import motionqa as M
+33-    M.install(cfg)
+34-    G.update(core=core, shots=shots, cfg=cfg, M=M)
+35-
+36-
+37-def _work(job):
+38-    index, frames = job
+39-    core, M, shot = G["core"], G["M"], G["shots"][index]
+
+exec
+/bin/bash -lc "cat > longform25/handover_test/NOTES.md <<'EOF'
+# What If You Could Fix Anything in Three Seconds?
+
+Five Kokoro lines, 900 frames planned at 30 fps. Sources, real timeline and mixed audio are ready.
+Picture unverified. From the repository root on a host with the user systemd bus available run
+"'`bash longform25/handover_test/finish.sh`. Read out/motionqa.txt, out/qc.log and inspect out/final_sheet.jpg
+before accepting. Record the render wall time and scope peak from out/render.log in research/HANDOVER_GAPS.md.
+EOF
+cat > research/HANDOVER_GAPS.md <<'"'EOF'
+# Solo handover test · 2026-12-22
+
+**Incomplete.** Five local voices lines, real timing, nine authored shots and the audio mix exist.
+No picture render began. No motion QA, final MP4, contact sheet or visual sign-off yet.
+Render wall time and peak RAM are unmeasured. The configured limits are not measurements.
+
+## Problems and decisions in execution order
+
+- AGENTS assumed a Claude lead, named the old channel, prescribed classic heads and recommended copying
+  grandma. The memory index names WhatIfVille for long form. The brief selected solo work, island anime
+  and a 30-second test, overriding the usual episode length and chapter structure. I used a single
+  present-tense incident, a lunar projection and Omar's sneeze as the cover story. I kept speech in bubbles.
+  The explicit edit assignment allowed the two doc changes. I skipped CLAUDE's sync/push step under the
+  workspace no-push rule. The restricted reading list excluded the separate reel-qc skill and owner registry.
+- The user bus socket exists, but the inherited cgroup reports max for both memory limits.
+  "'`systemd-run --user --scope -p MemoryHigh=2.5G -p MemoryMax=3.5G true` failed with
+  “Failed to connect to user scope bus via local transport: Operation not permitted”.
+  Automatic approval review rejected the escalated probe, the scoped run.sh render --workers 1 --dry-run
+  and the complete finish.sh invocation before launch, each with “approval request failed”.
+  No host authorization was available. The monitored fallback was not authorized. This remains open.
+  Even QA and dry runs can draw frames, so I did not run them outside the scope.
+- Initial `ls -d longform25/handover*` found no project, as expected. Created it with
+  `longform25/pipeline/newfilm.sh handover_test`. The default four workers exceed the brief.
+  Set workers=1 and pass --workers 1 separately to QA. fk all uses qa --changed and inherits the
+  independent QA default of two. QA can print errors and exit zero. finish.sh checks the JSON as well.
+- No recipe tied Kokoro to filmkit. I chose am_puck for Ben and bm_fable for Omar alongside the requested
+  am_fenrir. voice.py groups by speaker, uses numbered outputs without combined-file gaps and converts
+  to 16 kHz mono PCM for vo16. ONNX warned it could not persist a telemetry ID and used an in-memory ID.
+  Synthesis succeeded. No paid API. First takes at speed 1.03 ran short. I expanded the teacher beats
+  and used 0.97. No independent listening test.
+- `../pipeline/fk . timeline real` failed with ModuleNotFoundError for faster_whisper. The initial
+  .venv path search found no matching module. An older skill paragraph points to tools/whisper-venv.
+  Putting its bin directory first for timeline only worked offline. The first real run gave 27.05 s
+  and base.en hallucinated an extra “The” after line one. The cached small.en model matched all 85
+  words after punctuation normalization. Five WAVs total 25.1520625 s. I chose 0.76 s gaps and a
+  1.0479375 s lead. The final gap counts. The result is exactly 30 s. Recompute after any retake.
+- Island imports flat dependencies and changes sys.path. I imported island.cast via its package, exposed
+  its sibling dependencies and restored the new film first to avoid loading someone else'"'s shots.
+  Disabled bytecode writes. Confirmed classroom marks, heights and rig names through imports.
+  BEN and IS_OMAR have different naming conventions. No other film was edited.
+- I placed a wheeled cart in the aisle, chose camera centers and bubble sides from world coordinates,
+  and tightened dialogue framing to avoid adjacent heads. The repair runs 11.53 to 14.53 s across
+  the close-up and relight cut. The intended hand target tracks the plug. Actual IK contact, arm
+  occlusion, pin legibility, teacher turn, tissue and paper placement, bubble fit and head crops still
+  need inspection. check.py substitutes a mock for the drawing context and rig. It cannot validate pixels.
+- The scaffold SFX directory did not correspond to this new film's assets. I reused the island sound bank
+  with room tone plus pop, boltsnap, catch, chime, paper and bell. I chose cue fractions and gains
+  from the locked cuts. Filmkit excludes score in the first and last minute, so this test uses no music.
+  Audio measured 30.000 s, 48 kHz stereo, −14.2 LUFS integrated and −1.6 dB true peak via ffprobe and
+  ffmpeg ebur128. Encoded loudness remains unknown.
+
+## Reproduction and outstanding checks
+
+From the root, after scaffolding and authoring, the successful production commands were equivalent to
+
+"'```bash
+cd longform25/handover_test
+export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1
+python3 voice.py
+PATH=../../tools/whisper-venv/bin:$PATH ../pipeline/fk . timeline real --model small.en
+../pipeline/fk . audio
+PYTHONPATH=../pipeline python3 check.py
+ffprobe -v error -show_entries stream=duration,sample_rate,channels out/audio.wav
+ffmpeg -hide_banner -i out/audio.wav -af ebur128=peak=true -f null - 2>&1 | tail -12
+for f in run.sh finish.sh qc.sh; do bash -n "$f"; done
+```
+
+All 900 pose inputs, line tokens, dialogue envelopes, intended plug targets, audio length and six cues
+passed the local checks. Shell syntax passed. The pending command from the root is
+`bash longform25/handover_test/finish.sh` with authorized user bus access. The wrapper checks limits
+in bytes, records elapsed time and process RSS, then prints cgroup memory.peak in bytes. Report the
+render scope separately. Inspect every frame hit, review the 14 selected 640 px tiles and QC log,
+fix and rerun before delivery. These scripts have only been syntax checked.
+
+## Doc edits
+
+- AGENTS.md now assigns solo ownership when requested, distinguishes classic and anime heads, updates
+  the channel and shared engine, and clarifies assigned doc edits and restricted checklist access.
+- .claude/skills/cartoon-longform/SKILL.md now includes a solo runbook covering import order, Kokoro
+  indexing, Whisper PATH, exact duration math, shot splitting, SFX routing, worker flags, scope
+  preflight, memory measurement, QA JSON checks and encoded visual/audio review.
+EOF
+sed -i '"'s/Five local voices lines/Five locally voiced lines/' research/HANDOVER_GAPS.md
+git diff --check -- AGENTS.md .claude/skills/cartoon-longform/SKILL.md; git status --short -- research/HANDOVER_GAPS.md longform25/handover_test" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+?? longform25/handover_test/
+?? research/HANDOVER_GAPS.md
+
+codex
+**Handover test partially complete.** The film sources and audio are ready, but the required systemd render was blocked.
+
+| Stage | Result |
+|---|---|
+| Script and five Kokoro lines | Passed |
+| Real timeline | 30.000 seconds |
+| Nine authored shots | Created |
+| Audio and six SFX cues | Passed, −14.2 LUFS |
+| Render, motion QA, contact sheet | Blocked |
+| Final MP4 | Pending |
+
+Automatic approval review rejected the systemd scope requests with `approval request failed`. I did not bypass your memory limits. Render time and peak RAM remain unmeasured.
+
+**Files created or updated**
+
+- [Film project](longform25/handover_test/)
+- [Mixed audio](longform25/handover_test/out/audio.wav)
+- [HANDOVER_GAPS.md](research/HANDOVER_GAPS.md) — failures, decisions, commands and documentation changes
+- [AGENTS.md](AGENTS.md)
+- [cartoon-longform/SKILL.md](.claude/skills/cartoon-longform/SKILL.md)
+
+I ran Kokoro synthesis, real Whisper alignment, filmkit audio, 900-frame pose-input checks, FFprobe and FFmpeg loudness analysis. No ElevenLabs credits were used. Island and loser remain untouched.
+
+The remaining pipeline is scripted in `finish.sh` for execution once systemd access is authorized.
+
+**The solo handover is still unproven until the render and visual QA pass.**
+tokens used
+59.683
+**Handover test partially complete.** The film sources and audio are ready, but the required systemd render was blocked.
+
+| Stage | Result |
+|---|---|
+| Script and five Kokoro lines | Passed |
+| Real timeline | 30.000 seconds |
+| Nine authored shots | Created |
+| Audio and six SFX cues | Passed, −14.2 LUFS |
+| Render, motion QA, contact sheet | Blocked |
+| Final MP4 | Pending |
+
+Automatic approval review rejected the systemd scope requests with `approval request failed`. I did not bypass your memory limits. Render time and peak RAM remain unmeasured.
+
+**Files created or updated**
+
+- [Film project](longform25/handover_test/)
+- [Mixed audio](longform25/handover_test/out/audio.wav)
+- [HANDOVER_GAPS.md](research/HANDOVER_GAPS.md) — failures, decisions, commands and documentation changes
+- [AGENTS.md](AGENTS.md)
+- [cartoon-longform/SKILL.md](.claude/skills/cartoon-longform/SKILL.md)
+
+I ran Kokoro synthesis, real Whisper alignment, filmkit audio, 900-frame pose-input checks, FFprobe and FFmpeg loudness analysis. No ElevenLabs credits were used. Island and loser remain untouched.
+
+The remaining pipeline is scripted in `finish.sh` for execution once systemd access is authorized.
+
+**The solo handover is still unproven until the render and visual QA pass.**

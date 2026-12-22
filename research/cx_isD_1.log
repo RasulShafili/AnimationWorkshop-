@@ -2117,3 +2117,366 @@ Tue Dec 22 05:13:17 +04 2026
 
 exec
 /bin/bash -lc 'cd longform25/island && bash out/d/watch.sh out/d/qa.log' in /home/rasul/Desktop/Animations
+ succeeded in 99946ms:
+Tue Dec 22 05:15:02 +04 2026
+1.48 1.42 0.88 2/1154 14
+
+exec
+/bin/bash -lc "cd longform25/island && find out/c1 -name '*.txt'|head -6|xargs -n1 head -1|cut -c1-100; tail -3 out/d/qa.log; ls -l out/d/qa.log; cat /proc/loadavg; cat out/d/package/title.txt" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+2 shots, 122 frames, 0 hits, 0 errors, 18s
+8 shots, 587 frames, 7 hits, 0 errors, 186s
+26 shots, 1661 frames, 0 hits, 0 errors, 170s
+18 shots, 1039 frames, 0 hits, 0 errors, 289s
+17 shots, 1273 frames, 10 hits, 0 errors, 313s
+11 shots, 702 frames, 0 hits, 0 errors, 110s
+-rw-rw-r-- 1 rasul rasul 0 Dec 22 05:07 out/d/qa.log
+1.44 1.41 0.88 2/1151 15
+What If You Had Infinite IQ on a Deserted Island?
+
+exec
+/bin/bash -lc 'cd longform25/island && bash out/d/watch.sh out/d/qa.log' in /home/rasul/Desktop/Animations
+ succeeded in 99937ms:
+Tue Dec 22 05:16:50 +04 2026
+1.40 1.41 0.94 3/1200 14
+
+exec
+/bin/bash -lc 'test -s longform25/island/out/d/qa.log' in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+exec
+/bin/bash -lc 'cd longform25/island && bash out/d/watch.sh out/d/qa.log' in /home/rasul/Desktop/Animations
+ succeeded in 99931ms:
+Tue Dec 22 05:18:30 +04 2026
+1.50 1.51 1.02 2/1169 14
+
+exec
+/bin/bash -lc 'test -s longform25/island/out/d/qa.log' in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+exec
+/bin/bash -lc 'cd longform25/island && bash out/d/watch.sh out/d/qa.log' in /home/rasul/Desktop/Animations
+ succeeded in 69936ms:
+motion QA island: 234 shots, 7842 frames (stride 2), 0 hits {}, 719 s
+Tue Dec 22 05:19:44 +04 2026
+1.06 1.38 1.01 1/1161 12
+
+exec
+/bin/bash -lc 'test -s longform25/island/out/d/qa.log' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'cd longform25/island && ulimit -v 1500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; head -10 out/motionqa.json; ../pipeline/fk . frames 12769 --to out/d/grip && ffmpeg -v error -i out/d/grip/12769.jpg -vf scale=640:360 out/d/grip.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 2103ms:
+{
+ "meta": {
+  "film": "/home/rasul/Desktop/Animations/longform25/island",
+  "stride": 2,
+  "shots": 234,
+  "frames": 7842,
+  "seconds": 719,
+  "counts": {},
+  "render_errors": []
+ },
+out/d/grip/12769.jpg c07_o1_01
+
+exec
+/bin/bash -lc "cd longform25/island && ulimit -v 1500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; set -e
+../pipeline/fk . render >out/d/boat.log 2>&1
+../pipeline/fk . qa --changed --workers 1 --out out/d/boatqa >out/d/boatqa.log 2>&1
+grep -q '0 hits' out/d/boatqa.log
+python3 tools_d/final_sheet.py
+../pipeline/fk . audio >out/d/audio.log 2>&1
+../pipeline/fk . assemble >out/d/assemble.log 2>&1
+bash tools_d/check_master.sh >out/d/check.log 2>&1" in /home/rasul/Desktop/Animations
+codex
+Motion QA returned zero hits and zero render errors across 234 shots and 7,842 sampled frames. The corrected close-up now shows both hands on the oar. I’m rerendering the affected shots and running motion QA on them again before mixing.
+exec
+/bin/bash -lc "cd longform25/island && sed -i '/"'^## Build log/a - isD: Full fk qa 234 shots and 7842 samples clean before grip change. Proof frame 12769 shows both hands on shaft. Run incremental fk render, changed QA and serialized mix, assemble and full decode.'"' NOTES.md
+head -4 out/d/boat.log; ls -l out/d/package; head -18 motionqa_cfg.py; head -16 ../pipeline/filmkit/audio.py; sed -n '134,141p' audio_cfg.py; grep -n 'loud\\|print' ../pipeline/filmkit/audio.py|tail -8; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 16
+-rw-rw-r-- 1 rasul rasul 800 Dec 21 22:40 description.txt
+-rw-rw-r-- 1 rasul rasul 941 Dec 21 22:40 gemini_thumb_prompt.txt
+-rw-rw-r-- 1 rasul rasul 211 Dec 21 22:40 tags.txt
+-rw-rw-r-- 1 rasul rasul  50 Dec 21 22:40 title.txt
+"""Motion QA config (read only by motionqa_run via `fk <film> qa`). Keys: cartoon-longform SKILL "Motion QA (auto)".
+Wired to is_cast (via cast.py) by isC1 (2026-12-21), copied from loser + moves_qa (isK harness): LEADS, per-build
+HEIGHTS (px, by cast id AND by Ch name — Park 1.78 m, Kai 1.70 m, Rosie 1.24 m, Tank 1.62 m …), ELBOW_BACKWARD.
+Shot modules add their airborne actions (AIR) and waivers (WAIVE, each with a reason) — collected by shots.py."""
+import cast as _C
+import is_cast as _K
+
+LEADS = set(_C.LEADS) | {_C.QA_NAME[k] for k in _C.LEADS}
+HERO_COL = tuple(_K.ch_for("BEN", True).top)  # nobody else wears the hero's blue
+HEIGHTS = dict(_C.HEIGHT)
+HEIGHTS.update({_C.QA_NAME[k]: v for k, v in _C.HEIGHT.items()})
+PROPS = {}
+SEATS = {                                     # is_moves seat props (same as the isK move harness)
+    "is_moves.crate": lambda a: [(a["x"] - a["w"] * a["H"] / 2, a["x"] + a["w"] * a["H"] / 2, a["floor"] - a["h"] * a["H"])],
+    "is_moves.log_seat": lambda a: [(a["x"] - a["w"] * a["H"] / 2, a["x"] + a["w"] * a["H"] / 2, a["floor"] - a["h"] * a["H"])],
+    "is_moves.carved_chair": lambda a: [(a["x"] - .2 * a["H"], a["x"] + .2 * a["H"], a["floor"] - a["seat"] * a["H"])],
+    "is_moves.sofa_prop": lambda a: [(a["x"] - a["w"] * a["H"] / 2, a["x"] + a["w"] * a["H"] / 2, a["floor"] - a["seat"] * a["H"])]
+    if a["layer"] == "back" else [],
+"""Mix voices, recorded foley, location beds and music-box score, then master in two loudnorm passes → out/audio.wav.
+
+Generalised from hidden/naudio_hd.py. Film data comes from the module named in film.toml [modules] audio:
+    CUES {action: [(sfx_category, fraction_of_shot[, seconds]), ...]}   foley per shot action
+    BED  {stage: (category, ...)}                                       location ambience (≤3 layers)
+    BED_FILE {category: (file_prefix, folder)}  (optional)              pick a bed from another folder
+    GAINS {category: rms}  BED_LEVEL {category: factor}  (optional)    overrides of the defaults below
+Score phrases: film.toml [[audio.score]] first/last line ids + MIDI notes (0 = rest); never in the first/last 60 s.
+Recordings: <sfx_dir>/<category>/*.wav|mp3 (film.toml [audio] sfx_dir, relative to the film folder).
+"""
+import json
+import re
+import subprocess
+from functools import lru_cache
+from itertools import groupby
+
+class _Bed(dict):
+    def get(self, stage, default=()):
+        base = re.split(r"[+]", stage or "")[0]
+        name = re.split(r"[:+]", stage or "")[0]
+        return dict.get(self, stage) or dict.get(self, base) or dict.get(self, name, default)
+
+
+BED = _Bed(_BEDS)
+157:            # owner 2026-12-14: crowd voices and zoo were far too loud → crowds/gulls much lower
+199:        print(f"{key} active RMS dBFS voice/bed/foley: {10*np.log10(power/active_count)}", flush=True)
+202:        loudnorm(raw, mastered)
+205:def loudnorm(raw, output):
+206:    spec = f"loudnorm=I={_film.current().cfg['audio']['loudness']}:TP=-1.6:LRA=9"
+207:    first = ff(["-i", str(raw), "-af", spec+":print_format=json", "-f", "null", "-"])
+214:    second = ff(["-y", "-i", str(raw), "-af", spec+measured+":linear=true:print_format=json",
+217:    (output.parent / f"{output.stem}_loudnorm.log").write_text(second.stderr.decode())
+Tue Dec 22 05:20:04 +04 2026
+
+exec
+/bin/bash -lc 'cd longform25/island && tail -4 out/d/boat.log; ls -lt out/d/*log|head -4; date; cat /proc/loadavg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+-rw-rw-r-- 1 rasul rasul   0 Dec 22 05:19 out/d/boat.log
+-rw-rw-r-- 1 rasul rasul  70 Dec 22 05:19 out/d/qa.log
+-rw-rw-r-- 1 rasul rasul 216 Dec 22 05:07 out/d/resume.log
+-rw-rw-r-- 1 rasul rasul 118 Dec 21 22:57 out/d/render2.log
+Tue Dec 22 05:21:41 +04 2026
+1.04 1.27 1.01 4/1183 6
+
+exec
+/bin/bash -lc 'cd longform25/island && tail -4 out/d/boat.log; ls -lt out/d/*log|head -4; date' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+-rw-rw-r-- 1 rasul rasul   0 Dec 22 05:19 out/d/boat.log
+-rw-rw-r-- 1 rasul rasul  70 Dec 22 05:19 out/d/qa.log
+-rw-rw-r-- 1 rasul rasul 216 Dec 22 05:07 out/d/resume.log
+-rw-rw-r-- 1 rasul rasul 118 Dec 21 22:57 out/d/render2.log
+Tue Dec 22 05:24:46 +04 2026
+
+exec
+/bin/bash -lc 'cd longform25/island && tail -4 out/d/boat.log; ls -lt out/d/*log|head -4; date; head out/changed.txt; ls -t out/frames|head -1' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+render island: 234 shots, 234 previewed (code changed), 10 to render (735 frames), 0 stale tail frames
+-rw-rw-r-- 1 rasul rasul 103 Dec 22 05:26 out/d/boat.log
+-rw-rw-r-- 1 rasul rasul  70 Dec 22 05:19 out/d/qa.log
+-rw-rw-r-- 1 rasul rasul 216 Dec 22 05:07 out/d/resume.log
+-rw-rw-r-- 1 rasul rasul 118 Dec 21 22:57 out/d/render2.log
+Tue Dec 22 05:27:47 +04 2026
+c07_n6_01 12453-12534
+c07_n6_02 12535-12622
+c07_n6_03 12623-12670
+c07_n6_04 12671-12733
+c07_o1_01 12734-12803
+c07_n7_01 12804-12851
+c07_n9_01 13377-13482
+c07_n9_02 13483-13530
+c07_n9_03 13531-13610
+c07_n10_01 13611-13712
+13650.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc "cd longform25/island && tail -4 out/d/boat.log; awk -F'[ -]' '{printf \"file \\047%s/out/frames/%05d.jpg\\047\\n\",ENVIRON[\"PWD\"],("'$2+$3)/2}'"' out/changed.txt >out/d/boat.list; ffmpeg -v error -y -f concat -safe 0 -i out/d/boat.list -vf 'scale=640:360,tile=2x5' -q:v 2 out/d/boat.jpg; tail -2 out/d/boatqa.log" in /home/rasul/Desktop/Animations
+ exited 1 in 30ms:
+render island: 234 shots, 234 previewed (code changed), 10 to render (735 frames), 0 stale tail frames
+tail: cannot open 'out/d/boatqa.log' for reading: No such file or directory
+
+exec
+/bin/bash -lc 'cd longform25/island && tail -4 out/d/boat.log; tail -4 out/d/boatqa.log; tail -6 out/d/audio.log; ls -l out/d/package/final_sheet.jpg' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+render island: 234 shots, 234 previewed (code changed), 10 to render (735 frames), 0 stale tail frames
+735/735 frames
+render done in 484 s; changed shots in /home/rasul/Desktop/Animations/longform25/island/out/changed.txt
+motion QA island: 10 shots, 368 frames (stride 2), 0 hits {}, 39 s
+audio active RMS dBFS voice/bed/foley: [-21.86826705 -46.57877326 -44.19604047]
+-rw-rw-r-- 1 rasul rasul 670014 Dec 22 05:28 out/d/package/final_sheet.jpg
+
+codex
+All 735 replacement frames rendered, and the ten changed shots passed motion QA with zero hits. I reviewed the updated boat frames at 640 px. The mix is now mastering, with ambience about 25 dB below the voice during speech.
+exec
+/bin/bash -lc "cd longform25/island && sed -i 's/\\[ \\] Motion and visual review/[x] Motion and visual review/; /"'^## Build log/a - isD: Clean 368-frame follow-up across 10 boat shots. Rechecked 640 px midpoint sheet and confirmed both hands on oar. Use 98 percent black pixel threshold and 0.4s freeze threshold at -60 dB on decoded master.'"' NOTES.md
+head -10 out/d/boatqa.json; tail -4 out/d/audio.log; tail -3 out/d/assemble.log; tail -10 out/audio_loudnorm.log; grep -c '"'^  '"\\[' out/audio_cues.json; grep -i 'pour' out/audio_cues.json|head; ls -lh out/*.mp4; ffmpeg -v error -i out/d/package/final_sheet.jpg -vf scale=800:450 out/d/sheet-small.jpg" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+{
+ "meta": {
+  "film": "/home/rasul/Desktop/Animations/longform25/island",
+  "stride": 2,
+  "shots": 10,
+  "frames": 368,
+  "seconds": 39,
+  "counts": {},
+  "render_errors": []
+ },
+audio active RMS dBFS voice/bed/foley: [-21.86826705 -46.57877326 -44.19604047]
+tail: cannot open 'out/d/assemble.log' for reading: No such file or directory
+tail: cannot open 'out/audio_loudnorm.log' for reading: No such file or directory
+0
+ls: cannot access 'out/*.mp4': No such file or directory
+
+exec
+/bin/bash -lc "cd longform25/island && head -10 out/audio_cues.json; grep -c '\"' out/audio_cues.json; ls -lh out/audio*; tail -5 out/d/audio.log; tail -4 out/d/assemble.log; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+[
+ [
+  0.411,
+  "shimmer"
+ ],
+ [
+  2.86,
+  "../../longform25/island/tools_d/sfx/rumble"
+ ],
+ [
+159
+-rw-rw-r-- 1 rasul rasul  92M Dec 22 05:29 out/audio.partial.wav
+-rw-rw-r-- 1 rasul rasul 5.0K Dec 22 05:28 out/audio_cues.json
+-rw-rw-r-- 1 rasul rasul 191M Dec 22 05:28 out/audio_premaster.wav
+audio active RMS dBFS voice/bed/foley: [-21.86826705 -46.57877326 -44.19604047]
+tail: cannot open 'out/d/assemble.log' for reading: No such file or directory
+Tue Dec 22 05:29:07 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/island && cat >out/REPORT_D.md <<'EOF'
+# Island · Part D
+
+OPENING GATE: pass — Restaged the first 77 frames with front-facing Ben tracing cyan trajectories under the erupting volcano. Moved IQ = ∞ away from the sail. The first shot shows the beach, one raft and the class before 0:05. The rig stages 27 extras plus four named classmates. Some overlap in the crowd, so the count comes from staging. Reviewed all 16 opening beats through 0:30 at 640 px without sound.
+
+## Picture
+
+The interrupted run recorded midpoint review of 234 shots. Sheets and frame lists are in out/d. Changes included formula clearance, ferry and beach blocking, zipline duplication, shoreline masking, tally backing, dialogue placement, and garden and manual framing. Resumed the final 506 frames of that pass. Then corrected Omar’s rear grip to match the oar slope and rerendered 735 frames in ten shots. Inspected the corrected crossing in out/d/boat.jpg. Visual review samples frames and cannot establish every contact throughout every motion.
+
+Ran ../pipeline/fk . render with one worker under the hard memory limit. Full fk qa --workers 1 covered 234 shots and 7,842 frames at stride 2 with zero hits or render errors. After the grip change, fk qa --changed --workers 1 covered 368 samples in ten shots, also clean. See out/motionqa.json and out/d/boatqa.json. No new waivers.
+
+## Sound
+
+fk audio placed 159 cues. Dialogue and quiet reaction holds can have ambience alone. Three original music-box phrases play between chapters 3 and 7. No pour cue. During speech, premaster RMS levels were −21.9 dBFS voice, −46.6 beds and −44.2 effects.
+
+Freesound DNS failed and approval review rejected network escalation. No new categories downloaded. Used local CC0 audio, including harbor 195877, dark undercurrent 554136, fireworks 651331 and sizzle 873539. Foley substitutes include a wooden gate for creaking, staff whoosh for zipline, forest birds for parrot, snap plus bell for crab, TV static for radio, waterfall for flood, horn for rescue ship and quiet crowd/applause for classmates. These are approximations. The cue list is out/audio_cues.json.
+EOF
+tail -3 out/d/assemble.log; ls -lh out/*.mp4; tail -9 out/audio_loudnorm.log; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+-rw-rw-r-- 1 rasul rasul 23M Dec 22 05:29 out/final.2262.partial.mp4
+	"input_lra" : "6.40",
+	"input_thresh" : "-31.35",
+	"output_i" : "-14.13",
+	"output_tp" : "-1.60",
+	"output_lra" : "4.70",
+	"output_thresh" : "-24.86",
+	"normalization_type" : "dynamic",
+	"target_offset" : "0.13"
+}
+Tue Dec 22 05:29:25 +04 2026
+
+exec
+/bin/bash -lc 'cd longform25/island && tail -4 out/d/assemble.log; ls -lh out/*.mp4; tail -14 out/d/check.log; date' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+-rw-rw-r-- 1 rasul rasul 181M Dec 22 05:31 out/final.2262.partial.mp4
+tail: cannot open 'out/d/check.log' for reading: No such file or directory
+Tue Dec 22 05:31:54 +04 2026
+
+ succeeded in 821005ms:
+exec
+/bin/bash -lc 'cd longform25/island && tail -4 out/d/assemble.log; ls -lh out/*.mp4; tail -14 out/d/check.log; date' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+/home/rasul/Desktop/Animations/longform25/island/out/final.mp4
+-rw-rw-r-- 1 rasul rasul 238M Dec 22 05:32 out/final.mp4
+stream|codec_name=h264|width=1920|height=1080|r_frame_rate=30/1|duration=520.000000|nb_frames=15600
+stream|codec_name=aac|r_frame_rate=0/0|duration=520.000000|nb_frames=24376
+  Integrated loudness:
+    I:         -14.1 LUFS
+    Threshold: -24.8 LUFS
+
+  Loudness range:
+    LRA:         4.8 LU
+    Threshold: -34.8 LUFS
+    LRA low:   -17.4 LUFS
+    LRA high:  -12.6 LUFS
+
+  True peak:
+    Peak:       -1.2 dBFS
+Tue Dec 22 05:33:38 +04 2026
+
+codex
+The finished film runs 8:40 at 1080p30. The decoded MP4 measured −14.1 LUFS, and the full scan found no black frames or freezes of 0.4 seconds or longer. I’ll verify the six delivery files and copy them to the requested Desktop folder.
+exec
+/bin/bash -lc "cd longform25/island && ln out/final.mp4 'out/d/package/What If You Had Infinite IQ on a Deserted Island.mp4'; sed -i 's/\\[ \\] Audio and assembly/[x] Audio and assembly/; /"'^## Build log/a - isD: Master verified at -14.1 LUFS. Stage six files with a hard link to final.mp4, no Short, and request authorized Desktop copy.'"' NOTES.md
+grep -Ec 'pblack:|freeze_start|Error|corrupt' out/d/master.log; ls -lh out/d/package; cd out/d/package && sha256sum * >../delivery.sha256" in /home/rasul/Desktop/Animations
+ succeeded in 145ms:
+0
+total 239M
+-rw-rw-r-- 2 rasul rasul 238M Dec 22 05:32 What If You Had Infinite IQ on a Deserted Island.mp4
+-rw-rw-r-- 1 rasul rasul  800 Dec 21 22:40 description.txt
+-rw-rw-r-- 1 rasul rasul 655K Dec 22 05:28 final_sheet.jpg
+-rw-rw-r-- 1 rasul rasul  941 Dec 21 22:40 gemini_thumb_prompt.txt
+-rw-rw-r-- 1 rasul rasul  211 Dec 21 22:40 tags.txt
+-rw-rw-r-- 1 rasul rasul   50 Dec 21 22:40 title.txt
+
+exec
+/bin/bash -lc 'cd longform25/island && cp -a -n -T out/d/package /home/rasul/Desktop/YouTube_uzun_videolar/island' in /home/rasul/Desktop/Animations
+2026-12-22T01:33:49.560768Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-22T01:33:49.564272Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+/bin/bash -lc "cd longform25/island && cat >>out/REPORT_D.md <<'EOF'
+
+## Master and delivery
+
+fk assemble produced out/final.mp4. ffprobe confirmed 15,600 frames at 1920×1080, 30 fps, 520.000 seconds for H.264 and AAC. Ran bash tools_d/check_master.sh. Full FFmpeg decode showed −14.1 LUFS integrated, 4.8 LU range and −1.2 dB true peak. No black frames at 98% under level 24 or freezes of at least 0.4 seconds at −60 dB. See out/d/master.log and out/d/check.log.
+
+The six-file package is in out/d/package with checksums in out/d/delivery.sha256. It includes a 16-frame sheet, three thumbnail variants, 210 characters of tags excluding newline, no chapters and no Short. Automatic approval review rejected the copy to ~/Desktop/YouTube_uzun_videolar/island outside the workspace with “approval request failed”. Desktop delivery remains outstanding.
+EOF
+sed -i 's/\\[ \\] Package and report/[x] Package and report in out\\/d\\/package and out\\/REPORT_D.md\\n- [ ] Desktop copy (approval request failed)/; /"'^## Build log/a - isD: Desktop copy rejected by automatic approval review. Keep verified local package and SHA256 manifest. No active renders.'"' NOTES.md
+cd out/d/package && sha256sum -c ../delivery.sha256" in /home/rasul/Desktop/Animations
+ succeeded in 91ms:
+'What If You Had Infinite IQ on a Deserted Island.mp4': OK
+description.txt: OK
+final_sheet.jpg: OK
+gemini_thumb_prompt.txt: OK
+tags.txt: OK
+title.txt: OK
+
+codex
+**Film rendered and verified.** The opening gate passed.
+
+- [Final MP4](longform25/island/out/final.mp4) — 8:40, 1080p30
+- [Six-file delivery package](longform25/island/out/d/package)
+- [Final sheet](longform25/island/out/d/package/final_sheet.jpg)
+- [QA report](longform25/island/out/REPORT_D.md)
+
+Motion QA returned **zero hits** across all 234 shots. The master measured −14.1 LUFS, with no detected black frames or freezes of 0.4 seconds or longer.
+
+I ran `fk render`, `fk qa`, `fk audio`, `fk assemble`, FFmpeg verification and checksum checks. Updated `NOTES.md`, shot staging, audio configuration and QA tools.
+
+**Two limitations:** Automatic approval review rejected Freesound access and the Desktop copy. I used local CC0 sound substitutes and verified all six package files inside the island workspace.
+
+No renders remain running.
+tokens used
+72.361
+**Film rendered and verified.** The opening gate passed.
+
+- [Final MP4](longform25/island/out/final.mp4) — 8:40, 1080p30
+- [Six-file delivery package](longform25/island/out/d/package)
+- [Final sheet](longform25/island/out/d/package/final_sheet.jpg)
+- [QA report](longform25/island/out/REPORT_D.md)
+
+Motion QA returned **zero hits** across all 234 shots. The master measured −14.1 LUFS, with no detected black frames or freezes of 0.4 seconds or longer.
+
+I ran `fk render`, `fk qa`, `fk audio`, `fk assemble`, FFmpeg verification and checksum checks. Updated `NOTES.md`, shot staging, audio configuration and QA tools.
+
+**Two limitations:** Automatic approval review rejected Freesound access and the Desktop copy. I used local CC0 sound substitutes and verified all six package files inside the island workspace.
+
+No renders remain running.

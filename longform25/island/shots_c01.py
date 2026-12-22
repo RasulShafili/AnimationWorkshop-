@@ -174,7 +174,7 @@ def c01_kids_wide(k):
 
 def c01_raft(k):
     """one raft at the waterline (static plate prop), Kai checking its lashings, rocks hissing into the sea."""
-    K1.climax_frame(k, turn_t=math.inf, g=0., ben=False, only={"KAI", "TANK"}, count_t=0.)
+    K1.climax_frame(k, turn_t=math.inf, g=0., ben=False, only={"TANK"}, count_t=0.)
 
 
 def c01_board(k):
@@ -280,7 +280,7 @@ def c01_cant(k):
     hx, hy, R = r["head"]
     KT.burst(k, hx, hy - 1.6 * R, 3 * R)
     if age >= 0:
-        K1.formula(k, "ERROR", hx + 2.2 * R, hy - 1.0 * R, .5 * R, t0=k.lu - age)
+        K1.formula(k, "ERROR", hx - 2.7 * R, hy - .55 * R, .5 * R, t0=k.lu - age)
 
 
 # ------------------------------------------------------------------ c01_n6

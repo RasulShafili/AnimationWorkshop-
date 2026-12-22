@@ -15,27 +15,43 @@ NAMES = ["ferry", "ferry:storm", "ferry+mirror", "ferry_rail", "ferry_rail+mirro
 
 # ------------------------------------------------------------------ shared ship bits
 def dolphin(c, x, y, ln, ang=-.5, d=1, col="6f8fb0"):
-    """Arcing dolphin, centre x,y, length ln px, ang = body pitch."""
+    """Arcing dolphin, centre x,y, length ln px, ang = body pitch. Lead QA 12-22: rounded forehead (melon), blunt beak,
+    curved back, hooked dorsal fin, horizontal flukes, smile. The old straight fins read as a shark."""
     c.save()
     c.translate(x, y)
     c.rotate(ang * d)
-    c.scale(d, 1)
-    h = ln * .2
-    c.move_to(-ln / 2, 0)
-    c.curve_to(-ln * .3, -h, ln * .2, -h * 1.1, ln * .42, -h * .3)
-    c.line_to(ln * .56, -h * .18)                    # beak
-    c.line_to(ln * .44, h * .05)
-    c.curve_to(ln * .2, h * .7, -ln * .2, h * .6, -ln * .5, 0)
-    c.close_path()
-    S.fin(c, col, 2)
-    c.move_to(-ln * .05, h * .25)
-    c.curve_to(ln * .15, h * .55, ln * .35, h * .25, ln * .42, h * .05)
-    c.curve_to(ln * .2, h * .2, 0, h * .3, -ln * .05, h * .25)
-    c.set_source_rgb(*S.I.C("dfe8f0")); c.fill()
-    poly(c, [(-ln * .05, -h * .9), (-ln * .2, -h * 1.7), (-ln * .2, -h * .85)], dk(col, .1), 2)       # dorsal fin
-    poly(c, [(-ln * .5, 0), (-ln * .66, -h * .55), (-ln * .58, 0), (-ln * .66, h * .5)], dk(col, .1), 2)  # tail
-    poly(c, [(ln * .12, h * .35), (ln * .02, h * .9), (ln * .2, h * .45)], dk(col, .1), 1.5)
-    oval(c, ln * .3, -h * .3, 3.5, 3.5, "1b1820", 1, out=False)
+    c.scale(d * ln, ln)
+    lw = max(1.4, ln * .011) / ln
+    def fill(cc, w=lw):
+        c.set_source_rgb(*S.I.C(cc)); c.fill_preserve()
+        c.set_source_rgb(*S.I.C(dk(col, .42))); c.set_line_width(w); c.stroke()
+    # flukes: two rounded lobes seen a little from above
+    c.move_to(-.45, .075)
+    c.curve_to(-.52, .03, -.60, -.02, -.66, .0); c.curve_to(-.62, .05, -.59, .09, -.585, .125)
+    c.curve_to(-.61, .16, -.62, .20, -.60, .245); c.curve_to(-.54, .23, -.48, .17, -.44, .115)
+    c.close_path(); fill(dk(col, .1))
+    # hooked dorsal fin, its base hidden by the back
+    c.move_to(.06, -.12); c.curve_to(.02, -.21, -.06, -.265, -.13, -.26)
+    c.curve_to(-.095, -.21, -.10, -.15, -.12, -.09); c.close_path(); fill(dk(col, .1))
+    # body: tail stock -> back -> melon -> beak -> chin -> belly
+    c.move_to(-.47, .10)
+    c.curve_to(-.30, -.03, -.16, -.13, .04, -.13)
+    c.curve_to(.18, -.13, .31, -.11, .355, -.02)
+    c.curve_to(.40, -.015, .46, .005, .485, .03); c.curve_to(.495, .055, .47, .07, .44, .07)
+    c.curve_to(.36, .09, .28, .12, .16, .125)
+    c.curve_to(-.05, .135, -.25, .09, -.47, .10); c.close_path()
+    p = c.copy_path(); fill(col)
+    c.save(); c.append_path(p); c.clip()                                     # pale belly inside the outline
+    c.move_to(.46, .055); c.curve_to(.30, .03, .16, .045, 0, .07); c.curve_to(-.15, .09, -.3, .1, -.47, .11)
+    c.line_to(-.47, .3); c.line_to(.6, .3); c.close_path()
+    c.set_source_rgb(*S.I.C("e6eef4")); c.fill(); c.restore()
+    c.append_path(p); c.set_source_rgb(*S.I.C(dk(col, .42))); c.set_line_width(lw); c.stroke()
+    c.move_to(.475, .045); c.curve_to(.42, .05, .36, .045, .325, .015)      # smile
+    c.set_source_rgb(*S.I.C(dk(col, .5))); c.set_line_width(lw * .9); c.stroke()
+    c.move_to(.17, .07); c.curve_to(.13, .14, .07, .20, -.005, .215)        # flipper, swept back
+    c.curve_to(.01, .16, .03, .11, .07, .065); c.close_path(); fill(dk(col, .1))
+    c.arc(.29, -.02, .017, 0, 6.2832); c.set_source_rgb(*S.I.C("1b1820")); c.fill()
+    c.arc(.295, -.026, .006, 0, 6.2832); c.set_source_rgb(1, 1, 1); c.fill()
     c.restore()
 
 

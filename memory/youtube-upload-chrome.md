@@ -11,3 +11,4 @@ Works since 2026-12-21. Claude in Chrome extension is in Chrome **Profile 3**. S
 - Settings: not for kids, no paid promo, AI use = No, end screen "1 video, 1 subscribe".
 - Schedule time: typing into the time field fails; choose from the listbox with find + scroll_to. The time zone is local GMT+4.
 - Default slot: 22:00 Baku (same slot as the earlier uploads). Owner said "nə ən yaxşıdırsa, hər şeyi sənə buraxdım" → I choose the time. See [[buffer-api]] and [[channel-name]].
+- End screen: the template starts at the last 20 s; set both elements to the last ~8 s and drag the video box off the characters. If the extension is not connected, open Chrome with --profile-directory="Profile 3".

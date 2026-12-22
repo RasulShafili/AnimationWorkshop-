@@ -737,3 +737,55 @@ $FK $F frames 540 2780 --to /tmp/x [--png]            # single frames for spot c
   especially thumbnail top text (≤ 4 words that ANSWER the title) and facts. Checks: title ≤ 60, ≤ 5 hashtags,
   non-Latin characters. Existing package files are never overwritten without `--force`.
 - 2026-12-18: motionqa workers default 4 → 2 (each worker ~1 GB; 4 workers + render filled the 7 GB RAM and Claude Code killed the night chain).
+
+## Solo filmkit runbook (2026-12-22)
+
+For a solo brief, own writing through QA. The shared filmkit section and this runbook supersede older engine
+copy, helper, voice and render recipes above. Follow the brief on format, cast, runtime and voice costs.
+Keep sources local. Do not run sync scripts or publish. The island anime head is the intended exception to
+the classic black head when that cast is requested. No captions. Show the key action and its consequence.
+
+1. From the workspace root run `longform25/pipeline/newfilm.sh NAME` once. Set the title, fps, render workers,
+   bubble_avoid, actual SFX directory, vo_dir and modules in film.toml. The scaffold uses four render workers.
+   Export `PYTHONDONTWRITEBYTECODE=1` before importing other films. For island reuse see handover_test/cast.py
+   and sets.py. Put longform25 and island on sys.path for package and flat dependencies, import island.cast,
+   then restore your film to first place before loading sets, shots, audio and QA. Use island.sets.marks and
+   walk for placement. is_moves reach is relative to floor in standing heights. Register both cast and internal
+   rig names (OMAR maps to IS_OMAR), heights and hero colour in motionqa_cfg.py.
+2. For local Kokoro see handover_test/voice.py. Group lines by voice. From the root run
+   `tools/kokoro/.venv/bin/python tools/kokoro/say.py am_fenrir "$F/out/N.wav" "First line" "Next line"`.
+   Map zero-based N_0.wav etc. to exact line IDs in script order within that voice. The combined WAV includes
+   trailing gaps. Convert each with `ffmpeg -v error -i "$F/out/N_0.wav" -ar 16000 -ac 1 -c:a pcm_s16le "$F/vo16/c01_n1.wav"`.
+3. Set F=longform25/NAME and FK=longform25/pipeline/fk. fk uses python3 from PATH. For cached models run
+   `HF_HUB_OFFLINE=1 PATH="$PWD/tools/whisper-venv/bin:$PATH" "$FK" "$F" timeline real --model small.en`.
+   Scope PATH to that command. Check out/global.json words against lines.py, env.json against dialogue.
+   Retry hallucinations with another cached model. Total seconds = lead_in + sum of WAV durations (raise short
+   dialogue to dialogue_hold) + one gap per line INCLUDING the last, substituting long_gap where selected.
+   Check round(total * fps) and the locked cut boundaries. One dialogue beat can exceed five seconds.
+   Narration may split automatically. Supply a cue per internal boundary and allow the minimum cut lengths.
+4. Use audio_cfg.py CUES keyed by shot action, BED keyed by stage, and an existing local category directory.
+   Verify out/audio_cues.json against the picture. filmkit suppresses score in the first and last 60 seconds.
+5. Probe the user bus early with the requested scope and true. A sandbox bus denial needs an approved host
+   invocation. If approval fails, report it and keep scoped work pending. A dry run can render preview frames.
+   For the handover limits use separate scopes from the workspace root (see handover_test/run.sh for checks).
+
+```bash
+scope=(systemd-run --user --scope -p MemoryHigh=2.5G -p MemoryMax=3.5G)
+"${scope[@]}" "$FK" "$F" render --workers 1
+"${scope[@]}" "$FK" "$F" qa --workers 1 --stride 1
+# Inspect the report before continuing
+"$FK" "$F" audio
+"${scope[@]}" "$FK" "$F" assemble
+```
+
+6. QA has its own worker flag (default two). Avoid fk all for this limit. Check out/motionqa.json for
+   expected shots and frames, empty hits and empty meta.render_errors even after exit zero. Run full QA
+   after edits. Use --shots to force edits between sampled keyframes. For peak RAM read memory.peak inside
+   a fresh render scope before exit. Record wall seconds separately from QA and assembly. Max RSS of a
+   single process can understate the whole scope.
+7. Verify the encoded file with ffprobe, full ffmpeg decode, blackdetect, freezedetect and ebur128.
+   For the 30 s test see handover_test/qc.sh. Inspect 640 px wide tiles from every shot, including the
+   action between cuts. Check scale and grounding, seat and foot contact, direction of gaze and elbows,
+   prop contact through motion, no duplicate limbs or characters, correct face and voice, bubble tails,
+   readable English, unclipped heads, camera movement, speech and SFX aligned with visible actions.
+   Correct failures and rerun affected stages before delivery.

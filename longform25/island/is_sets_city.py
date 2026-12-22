@@ -153,7 +153,7 @@ def crown(c, x, y, s):
     oval(c, x, y - r * .35, r * .2, r * .08, "c8963a", 2)
 
 
-def coaster(c, s, L):
+def coaster(c, s, L, sparse=False):
     """Bamboo roller coaster at the back left: lift hill + dip + loop-less hump, X-braced bamboo trestles."""
     track = [(60, 740), (260, 330), (380, 290), (520, 420), (660, 600), (780, 640), (930, 420), (1050, 380), (1160, 520), (1240, 740)]
     pts = []
@@ -165,10 +165,10 @@ def coaster(c, s, L):
     pts.append(track[-1])
     sm = [pts[0]] + [((pts[i - 1][0] + pts[i][0] + pts[i + 1][0]) / 3, (pts[i - 1][1] + pts[i][1] + pts[i + 1][1]) / 3)
                      for i in range(1, len(pts) - 1)] + [pts[-1]]
-    for i in range(0, len(sm), 3):                              # trestles down to the sand
+    for i in range(0, len(sm), 6 if sparse else 3):                              # trestles down to the sand
         x, y = sm[i]
         if y < 740:
-            N.bamboo(c, x, 760, x, y, 10, "b49a52", 1.5)
+            N.bamboo(c, x, 760, x, y, 6 if sparse else 10, "b49a52", 1.5)
     for i in range(0, len(sm) - 6, 6):
         (x0, y0), (x1, y1) = sm[i], sm[i + 6]
         if y0 < 740 and y1 < 740:
@@ -178,9 +178,12 @@ def coaster(c, s, L):
     for i in range(0, len(sm), 2):
         x, y = sm[i]
         line(c, ((x - 4, y - 9), (x + 4, y + 7)), "6a4a30", 3)
+    c.save()
+    if sparse: c.translate(-480, 0)
     box(c, 1180, 700, 140, 60, "d4bd6e", 4, 2)                  # station
     N.thatch(c, [(1160, 705), (1340, 705), (1250, 650)], "d8b36a", 9, 2)
     label(c, "COASTER", 1250, 742, 20, "6a4a30")
+    c.restore()
     return sm
 
 
@@ -255,7 +258,8 @@ def _bencity(L, o):
         cx0 = BC_SCREEN
         cinema(c, cx0[0], cx0[1], p(cx0[1]), lit=lit, L=L)
         for bx, bg, bl in BC_BENCHES:
-            log_seat(c, bx, bg, p(bg), bl)
+            low = .52 if o.get("low") else 1.
+            log_seat(c, bx, bg, p(bg) * low, bl / low)
         shower(c, BC_SHOWER[0], BC_SHOWER[1], p(BC_SHOWER[1]))
         N.string_bulbs(c, 950, 790 - 3.5 * p(790), BC_SCREEN[0] - 4.3 * p(BC_SCREEN[1]), BC_SCREEN[1] - 5.8 * p(BC_SCREEN[1]),
                        40, 8, lit, L=L if lit else None)
@@ -276,6 +280,7 @@ def _bencity(L, o):
             oval(c, sx, tg + .1 * st - .45 * st, .2 * st, .06 * st, "d9b87a", 1.5)
         # carved sign "BEN CITY"
         sx, sg = BC_SIGN
+        if o.get("offset"): sx -= 172
         ss = p(sg)
         for k in (-1, 1):
             N.plank(c, sx + k * .7 * ss, sg, sx + k * .7 * ss, sg - 1.7 * ss, .12 * ss, "8a6040", 2)

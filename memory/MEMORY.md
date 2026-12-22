@@ -102,5 +102,5 @@
 - [Thumbnail Miko lane](thumbnail-miko-lane.md) — since 2026-12-20: 2D anime illustration, smug hero close doing one absurd proof, number on in-world neon sign, no top text
 - [Buffer API](buffer-api.md) — key in ~/.config/buffer_key, works; only channel = WhatIfVille YouTube (id 6b28c118…)
 - [YouTube upload via Chrome](youtube-upload-chrome.md) — Studio upload flow (owner picks mp4, I fill all, 3-thumb A/B, schedule 22:00 Baku); Profile 3, claude --chrome
-- [Island film](island-project.md) — Infinite IQ island, all 8 chapters built 2026-12-21; final isD job stopped at owner request — resume tomorrow (see growth-plan-dec21)
-- [Growth plan 12-21](growth-plan-dec21.md) — brainstorm decisions: 48 h cadence, hidden-power lane 2/3, opening gate, ElevenLabs voice (2nd account), ledger
+- [Island film](island-project.md) — v2 FINISHED 2026-12-22 (8:40), package YouTube_uzun_videolar/island, APPROVED by owner ("video əladır")
+- [Growth plan 12-21](growth-plan-dec21.md) — READ FIRST on "davam et": current state (island, rankzero script, handover test) + channel decisions

@@ -22,7 +22,7 @@ def credits():
             s = c.user.subscription.get()
             out.append((k, s.character_limit - s.character_count))
         except Exception:
-            out.append((k, 0))
+            out.append((k, None))
     return out
 
 
@@ -30,7 +30,9 @@ _order = None
 def _keys():
     global _order
     if _order is None:
-        _order = [k for k, left in sorted(credits(), key=lambda x: -x[1]) if left > 0] or KEYS
+        # None = the key may not read its balance (no user_read scope) but can still speak: try it after the known ones
+        c = credits()
+        _order = [k for k, left in sorted((x for x in c if x[1]), key=lambda x: -x[1])] + [k for k, left in c if left is None] or KEYS
     return _order
 
 
@@ -68,4 +70,4 @@ if __name__ == "__main__" and sys.argv[1:2] == ["voices"]:
 
 if __name__ == "__main__" and sys.argv[1:2] == ["credits"]:
     for k, left in credits():
-        print("key …" + k[-4:], left, "chars left")
+        print("key …" + k[-4:], "balance unknown (no user_read)" if left is None else f"{left} chars left")

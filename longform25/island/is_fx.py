@@ -571,7 +571,7 @@ def raft(c,x,y,t,s,crew=None):
         waves(c,t,[(-2.75*s,0),(2.75*s,0)],s*.048,1)
 
 
-def boat(c,x,y,t,s,sink=0,fold=0,crew=None):
+def boat(c,x,y,t,s,sink=0,fold=0,crew=None,rail_first=False):
     """Local crew callback (c, deck_y, ppm) before foreground gunwale."""
     f=_u(fold)
     dip=_u(sink)*(1-f)
@@ -598,8 +598,9 @@ def boat(c,x,y,t,s,sink=0,fold=0,crew=None):
             if f>0:
                 poly(c,[(236,-149),tip,(312,-145+88*f)],'ffe5ac',2,_u(f*4))
                 poly(c,[(312,-145+88*f),tip,(357,-66)],'d9a86a',2,_u(f*4))
+        if rail_first:line(c,[(-3.74*s,deck),(2.35*s,-1.54*s)],'815030',s*.105)
         if crew:crew(c,deck,s)
-        line(c,[(-3.74*s,deck),(2.35*s,-1.54*s)],'815030',s*.105)
+        if not rail_first:line(c,[(-3.74*s,deck),(2.35*s,-1.54*s)],'815030',s*.105)
     waves(c,t,[(x-3.5*s,y-.43*dip*s),(x-1.9*s,y),(x+3.49*s,y)],s*.047,1)
     if dip>.42:
         spray(c,x+3.75*s,y-.25*s,t,s*.67*dip)
@@ -731,11 +732,11 @@ def countdown(c,t,x=520,g=1080,s=None,d=90):
     return value
 
 
-def tv_banner(c,x=1200,y=455,w=1360):
+def tv_banner(c,x=1200,y=455,w=1360,inset=False):
     with _at(c,x,y,w/1360):
         box(c,-680,-95,1360,190,'d9503f',14,3)
         box(c,-660,-75,1320,150,'e8574a',10,0)
-        label(c,'GENIUS KID SAVES CLASS',0,25,82,WHITE)
+        label(c,'GENIUS KID SAVES CLASS',0,43 if inset else 25,76 if inset else 82,WHITE)
         box(c,-680,-95,220,60,'f2b733',10,2)
         label(c,'LIVE',-570,-52,40,'a93427')
 

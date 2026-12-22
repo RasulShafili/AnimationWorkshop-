@@ -30,6 +30,8 @@ $(cat $J)"
     t=$(grep -o "try again at [0-9:]* *[APM]*" $L | tail -1 | sed 's/try again at //')
     ts=$(date -d "$t" +%s 2>/dev/null || echo $(( $(date +%s) + 3600 ))); [ $ts -lt $(date +%s) ] && ts=$((ts+86400))
     echo $((ts+120)) > research/cxlimit_$k.txt; log "$k limited until $t"
+  elif grep -q "^ERROR: Your workspace is out of credits" $L; then
+    echo $(( $(date +%s) + 21600 )) > research/cxlimit_$k.txt; log "$k out of credits, skipped for 6 h"
   else log "run $i finished"; touch research/.done_$N; exit 0; fi
 done
 log "gave up after 20 runs"; touch research/.done_$N

@@ -17,8 +17,14 @@ Decisions:
 
 Studio data 2026-12-21 23:00 (research/brainstorm/SUGGESTED_HIDDEN.md): Hidden was suggested by hundreds of videos (top source 0.4 %) in one cluster = secret/underestimated power stories (Mafia boss pretending, roommate secretly ninja, "my ability ranked worst", crush hid iron weights), "In This World/Town" 1-hour compilations, French "Et si" channels. 8.5 % views from others' "World's Strongest Courier" playlists. New ideas: first-person title shapes ("My X is ranked the worst… but"), a 1-hour compilation of our films. Owner liked the findings ("əla").
 
-STATE 2026-12-21 23:05 — owner said stop everything (lesson). TOMORROW resume, in order:
-1. Island: isC1+isC2 done; restart final job `tools/cxrelay.sh research/job_isD.txt isD` (killed mid-run), then own QA, show owner. Film is for 2026-12-22 evening.
-2. Owner picks voice A/B/C in ~/Desktop/ses_testi (not answered yet).
-3. Restart script backlog (`tools/relay.sh research/job_backlog.txt backlog hesab2`) and the Codex handover test (research/cx_handover_task.txt) — Claude guests expire 12-23.
-4. Then: 1-hour compilation test, ledger fill.
+STATE 2026-12-22 05:45 (replaces all older STATE lists):
+- Island: v2 FINISHED and delivered 2026-12-22 08:15 (8:40, two fix rounds after visual QA), APPROVED by owner 2026-12-22 ("video əladır"), SCHEDULED on YouTube for 2026-12-22 22:00 Baku (youtu.be/DBJVCp0Qr8M, 3-thumb A/B: IQ split, king, day split). Lesson: motion QA 0 hits is not enough, always do visual QA per shot against its line.
+- Next film rankzero ("Ranked Zero at a School for Heroes"): owner said on 12-22 "give the helpers the next job": rzK cast (hesab2), rzA sets (hesab3), rzB FX (Codex). Voice NOT made: owner has not signed off the script text yet. All voices ElevenLabs.
+- Codex handover test runs (cxrelay handover) -> research/HANDOVER_GAPS.md.
+- Helpers now default to Opus 5.6 (HELPER_MODEL in tools/relay.sh + helper_claude.sh).
+- Claude holiday promo: 2x usage 12-21 23:00 -> 01-04 04:00 Baku, 5 h + weekly, Pro included, account must be created before 12-21 22:00 Baku (all three are). One limit reset per eligible plan, by hand in Settings > Usage, expires 12-25 11:59 Baku.
+- ElevenLabs key 2 is in .env and TTS works; it lacks user_read, so `credits` shows 0 for it. It was pasted in chat; owner advised to rotate it.
+- Sculta (3D modeller) tested 2026-12-22; owner decided: NOT needed, do not propose it again. Test files: Animations/sculta_test, ~/Desktop/Sculta_test.
+- Rankzero: v1 FINISHED 2026-12-22 11:20 (9:16), package + 3 thumbnails (A rank1 vs rank0, B fire, C school) in YouTube_uzun_videolar/rankzero, awaiting owner review, nothing posted. Known leftover: small grey ladder on the c05 rolling kit vs yellow in c03. Useful tools: rankzero/out/lead/stale3.py (parallel stale check), asm.py (faster assemble), check_master.sh.
+- Side project (separate from the films): ~/ticaret-botu = paper-trading crypto bot (fake money only), owner asked 12-22 "to see if income is possible"; backtest 2025-26 averaged -23 %. Continue it in its own chat (`cd ~/ticaret-botu && claude`), judge after 2-3 months.
+- Crypto bot: owner 12-22 said leave the coins as they are (4 coins, no 16-coin account); focus on YouTube.

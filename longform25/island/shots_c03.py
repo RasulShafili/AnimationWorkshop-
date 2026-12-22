@@ -376,7 +376,7 @@ def city_crowd(k, mood="cheer", look_at=None):
          mood=mood, look_at=look_at)
 
 
-def movie(k):
+def movie(k, projector=True):
     """the sail cinema plays: sky + sea and a dolphin leaping across the screen (per frame), projector beam on top."""
     c = k.c
     l, a, r, b = KT.S.marks(BC)["screen_rect"]
@@ -386,18 +386,17 @@ def movie(k):
     c.clip()
     KT.gradient(c, l, a, w, h, "8fd3f4", "3a8fc8")
     KT.rect(c, l, a + .62 * h, w, .38 * h, "2a6fa8")
+    if not projector:
+        for j in range(18):
+            xx=l+w*((j*.382+.028*k.t)%1)
+            yy=a+h*(.66+.061*(j%6))
+            KT.line(c,[(xx-10,yy),(xx+12,yy)],"8aceed",2,.6)
     ph = (k.t * .55) % 1.
     dx, dy = l + w * (-.1 + 1.2 * ph), a + h * (.62 - .42 * math.sin(math.pi * ph))
     ang = math.atan2(-.42 * math.pi * math.cos(math.pi * ph) * h, 1.2 * w)
-    c.save()
-    c.translate(dx, dy)
-    c.rotate(ang)
-    KT.oval(c, 0, 0, .09 * w, .035 * w, "4d6f8f", 2)
-    KT.poly(c, [(-.02 * w, -.03 * w), (.01 * w, -.06 * w), (.03 * w, -.03 * w)], "4d6f8f", 2)
-    KT.poly(c, [(-.085 * w, 0), (-.12 * w, -.03 * w), (-.12 * w, .03 * w)], "4d6f8f", 2)
+    F.Sea.dolphin(c, dx, dy, .24 * w, ang, 1, "4d6f8f")
     c.restore()
-    c.restore()
-    F.cinema(c, k.t, (1330, 850))
+    if projector: F.cinema(c, k.t, (1330, 850))
 
 
 def c03_city_invent(k):
@@ -429,22 +428,41 @@ def c03_cinema_shower(k):
 
 def omar_bike(k):
     sc = 320 / CA.height("OMAR")
-    p = M.pedal(k.t, 1, "OMAR", 55)
+    # Face left to put the rear sprocket beside the churn.
+    p = M.pedal(k.t, -1, "OMAR", 55)
+    ax,ay = M.bike_geom("OMAR")["rear"]
+    rear = (894-320*ax,985+320*ay)
+    hub = KT.S.marks(BC)["props"]["crank"]
+    a = math.atan2(hub[1]-rear[1],hub[0]-rear[0])
+    for d in (-1,1):
+        dx,dy = -d*math.sin(a),d*math.cos(a)
+        start = rear[0]+dx*14,rear[1]+dy*14
+        end = hub[0]+dx*42,hub[1]+dy*42
+        KT.line(k.c,[start,end],"382d39",7)
+        for i in range(16):
+            u = ((i+d*k.t*12)%16)/16
+            KT.oval(k.c,*lerp(start,end,u),2,2,"dfba79",0)
+
     p["emo"] = "happy"
     p["fx"] = {"sweat"}
-    return mv(k, "pedal", "OMAR", 894, 985, 1, sc, over=p)
+    r = mv(k, "pedal", "OMAR", 894, 985, -1, sc, over=p)
+    KT.oval(k.c,*rear,15,15,"514957",2)
+    KT.oval(k.c,*rear,6,6,"d6b879",1)
+    return r
 
 
 def c03_ice(k):
     """the ice cream machine: crank turning, a scoop dropping into a cup; Omar's pedals drive it."""
-    F.ice(k.c, k.t, 55)
+    from shots_c04 import churn
+    churn(k)
     omar_bike(k)
     act(k, "ROSIE", 1500, 1200, M.idle(k.t, -1, "ROSIE", "happy"), sc_at(BC, 1200))
 
 
 def c03_omar_pedal(k):
     """close: Omar pedalling, sweating, delighted — the engine of Ben City."""
-    F.ice(k.c, k.t, 55)
+    from shots_c04 import churn
+    churn(k)
     omar_bike(k)
 
 
@@ -523,7 +541,7 @@ def c03_mia_talk(k):
 def c03_silence(k):
     """the clapping stops: every kid frozen mid-clap, looking at Mia, then at you."""
     K1.shore(k, BE)
-    kids(k, BE, [(900, 950), (1080, 970), (1250, 960), (1400, 990), (700, 1000)], mood="idle", look_at=1980)
+    kids(k, BE, [(1010, 980), (1290, 995), (1405, 960), (1690, 1040), (790, 1025)], mood="idle", look_at=1980)
     mv(k, "crown", "BEN", 1150, 920, 1, sc_at(BE, 920), over=M.crown_pose(k.t, 1, "BEN") | {"emo": "surprised"})
     mia(k)
 
@@ -542,6 +560,12 @@ def c03_ben_crown_close(k):
 # ------------------------------------------------------------------ c03_n12 (smoke)
 def c03_night_view(k):
     """night from the treehouse: you at the rail (back view), the island dark — a thin line of smoke far away."""
+    # Fill gaps underneath the lower canopy and repaint the bamboo balustrade.
+    KT.rect(k.c,-20,824,2440,265,"102b29")
+    for j in range(38):
+        KT.oval(k.c,j*66,831+4*math.sin(j),59,33+5*math.cos(j),"17303e" if j%2 else "15303e",1)
+    J.N.canopy(k.c,-80,2480,1095,873,13,("0c1a28","112634","17303e"),palms=0,s=34)
+    KT.paint_layer(k.c, TV, "mid")
     x, y = KT.S.marks(TV)["props"]["smoke"]
     F.smoke(k.c, x, y, k.t, 10, 240, False)
     KT.halo(k.c, x, y + 5, 30, 14, "ffa040", .8 + .2 * math.sin(k.t * 9))

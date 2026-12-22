@@ -1,0 +1,1624 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a29b63-ce88-7e93-9657-8f777ea8eaeb
+--------
+user
+Film: longform25/rankzero — "What If You Were Ranked Zero at a School for Heroes?". Never ask questions. Decide yourself and log every decision in rankzero/NOTES.md "## Build log" with your prefix. Keep your own "## Build progress — <prefix>" checklist there and tick items as you go; an interrupted run continues from it. Other helpers append to the same NOTES.md: append or edit only your own lines, never rewrite the file.
+
+READ FIRST:
+- rankzero/lines.py (docstring = rules of the power, cast, heart object; the comment lines describe every shot)
+- rankzero/NOTES.md (build notes). Ignore "narrator = Kokoro" in lines.py/NOTES: the owner chose ElevenLabs for ALL voices on 2026-12-22. Do NOT generate any voice; the script text is not signed off yet, so do not edit lines.py either.
+- research/backlog/CAST_BIBLE.md
+- AGENTS.md
+- .claude/skills/story-longform/SKILL.md, and the filmkit + Motion QA + sets sections of .claude/skills/cartoon-longform/SKILL.md
+- research/error_audit.md
+- ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md, no-low-hand-motion.md, arm-pose-check.md, owner-error-seated-torso.md, mixed-skin-tones.md, vary-each-video.md
+
+LOOK: the owner-approved anime touch of longform25/island (is_cast.py, is_moves.py, is_sets*.py, is_fx.py; island/assets/CAST_REPORT.md, island/out/fx/FX_REPORT.md). Reuse by import or copy patterns into NEW rz_* files in rankzero/. NEVER edit island, loser, lib_anime, pipeline, ifn or other shared files: the island film is being finished right now.
+
+NEVER: git commit/push, tools/sync_github.sh, network uploads, killing processes you did not start.
+
+MEMORY (hard limit; 7 GB machine, the owner may use Chrome, several helpers run at once):
+- Prefix EVERY python run with `ulimit -v 1500000;`. One python at a time, no multiprocessing. Sheets <= 1600 px wide, image by image. Never leave a process running.
+- If you wait for something, wait on a PID or a done file, never on a pgrep pattern that matches your own command.
+
+YOUR PART B = FX + PROPS KIT (prefix "rzB:") in rankzero/rz_fx.py, test tools in rankzero/tools_b/. Other helpers build rz_cast.py/rz_moves.py and rz_sets*.py right now; do not edit those. Every FX is per frame and deterministic (same t -> same picture), never baked, with a transparent background.
+
+- THE 3 M CIRCLE: faint shimmer on the ground in correct perspective at a given px_per_m; it flashes when it bites. Powers fizzle exactly AT its edge (flames, glow, sparkles). No bars or counters.
+- FIRE: ground flames that die at the circle edge like a blown candle; fireball wind-up + throw; failed throw = sad puff of smoke; single spark; training fire that gets bigger and redder; candle-size flame; smoking hands.
+- FIRE TORNADO, 40 m: spinning column with an open EYE (separate back and front layers so characters fit inside), embers, orange light on characters, growth 0..1, doubling when wind hits it, collapse into smoke rings; rewind for the time jump. Rotation direction constant.
+- Water jets -> steam; wind gust; super-sneeze + window bulge vs tiny "achoo"; ice growing over walls and stopping at the circle; strawberry sparkle puffs; flight glow trail that dies at the circle; earlobe glow; speed lines (reuse island's).
+- PROPS: emergency kit states in order: backpack, + ladder, + wheels, fridge-size; contents (plasters, small extinguisher, rubber duck); BOUNCY CASTLE unfolding and inflating 0..1, squashing under landings; tape measure; vending machine + chocolate pouring; laundry cart; stack of capes and a thrown cape; scanner needle + beep waves (usable with the cast's scanner); photo and red-dot pins; phone; ankle band blinking (on, cut off); tiny ARM CAST with "SORRY" in green crayon; shoebox open/closed; pink note "I'M NOT SCARED. - J" sliding; TV picture frame "HERO DAY LIVE"; ranking-board rows that flip (names, numbers, HAZARD); "SAFETY SWITCH" sign; "KIT" locker plate.
+
+QA: test strips rankzero/out/fx/*.png (<= 1600 px). Look at every strip at full size: true scale, nothing floating, fire/smoke rise, water falls, text spelled right, no flat alpha rectangles, sorry-cast readable. Fix what is wrong. Finish with rankzero/out/fx/FX_REPORT.md (API + paths + limits).
+codex
+I’ll read the film notes and reference code first, then build the FX and props in `rankzero`, logging decisions under `rzB:` and checking each test strip at full size.
+exec
+/bin/bash -lc 'export PYTHONDONTWRITEBYTECODE=1; wc -l longform25/rankzero/{lines.py,NOTES.md} research/{backlog/CAST_BIBLE,error_audit}.md .claude/skills/{story,cartoon}-longform/SKILL.md ~/.claude/projects/-home-rasul/memory/{owner-error-list-*,no-low-hand-motion,arm-pose-check,owner-error-seated-torso,mixed-skin-tones,vary-each-video}.md | tail -20; head -35 longform25/rankzero/lines.py; cat longform25/rankzero/NOTES.md | head -45' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    36 longform25/rankzero/NOTES.md
+    44 research/backlog/CAST_BIBLE.md
+   154 research/error_audit.md
+   252 .claude/skills/story-longform/SKILL.md
+   739 .claude/skills/cartoon-longform/SKILL.md
+    13 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-aura.md
+     9 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-copypower.md
+    23 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-discipline.md
+    12 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-invisible.md
+    15 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-nevermiss.md
+    21 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-ninjavalley.md
+    17 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-parentskid.md
+    20 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-reaction.md
+    25 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-youtuber.md
+     9 /home/rasul/.claude/projects/-home-rasul/memory/no-low-hand-motion.md
+    15 /home/rasul/.claude/projects/-home-rasul/memory/arm-pose-check.md
+    13 /home/rasul/.claude/projects/-home-rasul/memory/owner-error-seated-torso.md
+    13 /home/rasul/.claude/projects/-home-rasul/memory/mixed-skin-tones.md
+    20 /home/rasul/.claude/projects/-home-rasul/memory/vary-each-video.md
+  1646 total
+"""What If You Were Ranked Zero at a School for Heroes? — IFNation house look, Miko-style narration. Script v1, Claude 2026-12-22.
+Lane: research/brainstorm/SUGGESTED_HIDDEN.md (Hidden Strength was suggested next to "My HEALING ability is ranked the WORST",
+"Accidentally enrolled in a School of Heroes", secret-power + school + family stakes). Own story, own cast, nothing copied.
+Backlog: research/backlog/ (PREMISES #1, OUTLINE_1). Recurring cast: research/backlog/CAST_BIBLE.md.
+NARRATION: SECOND PERSON ("you" = Ben, 17, light skin, BLUE hoodie), present tense, warm, small concrete jokes.
+VOICES: N = Kokoro; cast dialogue = ElevenLabs (budget <= 3,000 chars; see README for the count).
+HOOK v3: cold open in the climax (fire tornado, Ben walks in, flames die around him; Blaze 20 m up in the eye; the only one
+who can lift him is Rosie, who can't fly near him) + premise + ONE prophecy line + "Three weeks earlier".
+POWER (never explained): within THREE METRES of Ben every power switches off — fliers drop, fire dies, the goat girl turns
+back into a girl. Machines are not powers, so the Academy scanner reads "no power" -> Rank 0. Always on, he can't switch it off.
+Shown in-world: a faint shimmering 3 m circle on the ground when it bites; powers fizzle at its edge. No bars, no counters.
+WHY HE HIDES (fixed weakness): at 4, Rosie floated over her bed, little Ben ran to hug her, she dropped and broke her arm.
+Rosie never knew why. He is terrified she'll find out and look at him differently.
+CAST: BEN · OMAR (round, glasses, glowing EARLOBES that go dark near Ben = how he found out; the ever-growing EMERGENCY KIT:
+backpack -> + ladder -> on wheels -> fridge-size -> bouncy castle) · ROSIE (14, pink cape, youngest flier, thinks hiding is
+selfish, exposes Ben on purpose) · BLAZE (17, number one, red, fire; tall athletic; his dad films everything) · JUNE (Class
+Zero, curly hair, power = makes things smell like strawberries — innocent crush) · DR. VALE (power inspector, white coat,
+scanner like a big hair dryer with a needle) · PIP (small wind kid, super-sneeze) · GOAT GIRL (turns into a fast goat) · MOM.
+HEART OBJECT: Rosie's tiny ARM CAST with "SORRY" in green crayon — plant c02, shoebox c06, c08 the ankle band goes in beside it.
+TURN 40 %: Ben's field kills Blaze's fire in the live ranking test; Blaze falls 1 -> 40, trains alone till his hands smoke.
+COST: Omar blamed + suspended (Ben stays silent) -> Rosie overhears (midpoint), exposes him at assembly; Ben's cruel line.
+LOW POINT 70 %: Hero Day, Ben alone on the sofa, beeping ankle band, the shoebox. CLIMAX 75 %: return to cold-open frame;
+decisive line "Rosie. Pick me up." (gives up his 3-metre rule); Rosie dives, her power dies, her speed doesn't; Omar's kit
+completes it. MIRROR: c02 Ben eats alone 3 m from everyone -> c08 Rosie flies at him, stops flying on purpose, he catches her.
+L = [(chapter, id, speaker, text)]"""
+L = [
+# c01 COLD OPEN 0:00-0:30 — night stadium, HERO DAY banner; a 40 m fire tornado over the stands; crowd running; heroes hover
+# back, faces orange; one kid in a BLUE hoodie walks INTO it; around his feet a perfect 3 m circle where the flames die
+("c01", "c01_n1", "N", "Fifty thousand people are running away from the fire. One kid is walking into it. You."),
+# CLOSE: your sneakers on scorched grass; flames curl toward you and go out at the circle's edge like a blown candle
+("c01", "c01_n2", "N", "Everywhere you step, the flames just stop."),
+# TILT UP: in the eye of the tornado, 20 m up, BLAZE curled in mid-air, screaming; then ROSIE (pink cape) hovering outside
+("c01", "c01_n3", "N", "Twenty metres up, a boy is screaming. Only your little sister could lift you there. And she can't fly near you."),
+# SMASH to the school ranking board, the last line glowing: BEN — RANK 0
+("c01", "c01_n5", "N", "You're ranked zero at the best school for heroes in the world."),
+# Ranked Zero — "What If You Were Ranked Zero at a School for Heroes?"
+
+Status 2026-12-22: SCRIPT v1 only (lines.py, 1,307 words, ~9:00, check_script 0 FAIL). Not built, no audio.
+Backlog context: research/backlog/ (PREMISES #1, OUTLINE_1, CAST_BIBLE, README).
+Voice: narrator = Kokoro am_fenrir; cast dialogue = ElevenLabs, ~700 characters total (budget 3,000).
+Comment moment: Rosie's dinner question `c02_r1` at ~1:31 = the pinned comment.
+Pinned comment: "Your power switches off every hero near you — even your sister mid-flight. Tell the school, or hide it forever?"
+
+## Hook questions — where each is answered
+| Q | asked | answered | % |
+|---|---|---|---|
+| Who lifts Ben up to the eye of the fire? | `c01_n3` | `c07_n9` | 83 |
+| Does Rosie find out why she fell? | `c02_n13` | `c05_r1` | 55 |
+| What did Vale's beep find? | `c03_n10` | `c06_n3` | 61 |
+| Where do Blaze's red flames lead? | `c04_n7` | `c07_n1` | 73 |
+
+## Build notes for the next phase
+- The 3 m circle must stay visually honest: fliers drop exactly at its edge, flames die at its edge. Rosie's climax dive:
+  she swoops low and grabs Ben on the UPswing, her glow dies on contact, both keep rising (ballistic arc) — no flying inside the circle.
+- Omar's kit grows on screen in order: backpack (c02/c03) -> + ladder (c03_n5) -> wheels (c05_n2) -> fridge-size (c06_n9) -> bouncy castle (c07_n12).
+- Heart object: tiny arm cast with SORRY in green crayon (c02 flashback, c06 shoebox, c08 ankle band beside it).
+- Blaze's fire in c08 stays candle-size while Ben stands 2 m away (consistent with the rule).
+- Fact line c07_n2: Carr Fire fire whirl, Redding, California, July 2018, winds ~230 km/h (NWS EF3 rating) — source in the description.
+
+## Build progress — rzK
+- [ ] rz_cast.py: cast registered on top of island is_cast (in memory, no shared file edited)
+- [ ] capes (per-frame cloth), Omar earlobe glow, Blaze variants, Vale scanner, goat form
+- [ ] rz_moves.py: single moves (walk…sofa…phone, clap, shoebox, ankle band)
+- [ ] rz_moves.py: flight + fall + fireball + sneeze + twins + kit + scanner
+- [ ] two-person actions (swoop-grab, wrist catch, bouncy castle, finale catch-hug, little hug-drop)
+- [ ] sheets: cast_*.png, cast_lineup.png, moves_*.png
+- [ ] motion QA harness rankzero/moves_qa/rzk_qa.py = 0 hits
+- [ ] visual check of every sheet at 100 %, fixes, re-check
+- [ ] assets/CAST_REPORT.md
+
+## Build log
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; grep '"'^#'"' longform25/rankzero/lines.py | tail -70; cat AGENTS.md | tail -10; grep -nEi '"'^#.*(filmkit|motion qa|sets)'"' .claude/skills/cartoon-longform/SKILL.md; grep '"'^def '"' longform25/island/is_fx.py | head -30" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# c01 COLD OPEN 0:00-0:30 — night stadium, HERO DAY banner; a 40 m fire tornado over the stands; crowd running; heroes hover
+# back, faces orange; one kid in a BLUE hoodie walks INTO it; around his feet a perfect 3 m circle where the flames die
+# CLOSE: your sneakers on scorched grass; flames curl toward you and go out at the circle's edge like a blown candle
+# TILT UP: in the eye of the tornado, 20 m up, BLAZE curled in mid-air, screaming; then ROSIE (pink cape) hovering outside
+# SMASH to the school ranking board, the last line glowing: BEN — RANK 0
+# whoosh rewind: fire sucks back into the sky, daylight, a laundry cart full of capes
+# c02 SETUP 0:30-1:50 — Heroville Academy: floating towers, kids flying to class, a boy lifting a bus for a selfie
+# the RANKING BOARD in the hall: 1. BLAZE (flame icon) ... 411. ... last: BEN — 0
+# cape room: you with an armful of capes; BLAZE walks past throwing his red cape at your face
+# a flier swoops low over you — at 3 m she drops onto her bottom; the shimmer circle flashes; the goat by the lockers
+# turns back into a confused girl
+# OMAR (round, glasses, earlobes glowing) sits down 3 m away with a TAPE MEASURE; backpack: EMERGENCY KIT
+# courtyard: ROSIE does loops in the sky, kids cheering; poster: ROSIE — YOUNGEST FLIER — HERO DAY OPENING SHOW
+# dinner table: Mom, Rosie, you at the far end of a long table
+# flashback, warm soft edges: little Rosie floating over her bed in a yellow towel cape; little Ben runs to hug her; she drops;
+# arm cast; little Ben writes SORRY on it in green crayon
+# c03 AT FIRST AMAZING 1:50-3:10 — a secret save every 10-15 s; Omar's excuses; the kit grows
+# the kit opens: plasters, a small fire extinguisher, a rubber duck
+# JUNE (curly hair) in the cape room; she waves a hand, the capes smell like strawberries (pink sparkle puffs)
+# corridor: PIP (small) winds up a super-sneeze, the windows bulge; you walk past; tiny "achoo"
+# chemistry lab: ice spreading over the walls from a panicking girl; you walk in; the ice stops at your circle
+# Omar's kit now has a folding ladder strapped to it
+# gym: the strength twins lift a vending machine to throw; you step between; it slams to the floor; chocolate pours out
+# hallway screens: POWER GLITCHES THIS WEEK: 14
+# school gate: DR. VALE, tall, white coat, a scanner like a big hair dryer with a needle
+# cape room, door ajar: you hold your breath behind a rack of capes; outside, the needle twitches; a soft beep
+# c04 THE TURN 3:10-4:15 — ranking test, live on the school channel
+# arena; BLAZE in his lane; his DAD in the front row filming with a phone
+# you behind the lane fence with a pile of capes — 2 m from Blaze; you realise too late
+# fireball wind-up -> a sad puff of smoke; crowd laughs; second try -> one spark
+# board flips: BLAZE 1 -> 40; HERO DAY CAPTAIN: — ; Dad lowers the phone
+# night, empty arena: Blaze throws fire at a wall again and again; hands smoking; the flames bigger and redder each time
+# c05 COST WAVE 1 (Omar) + MIDPOINT (Rosie finds out) 4:15-5:30
+# Vale's office wall: city map, red dots = glitches; photos pinned beside each dot — Omar in every one, with his kit
+# behind the gym: Omar with his rolling kit; you stand 3 m away, hands in pockets
+# Omar rolls the kit away; around the corner, ROSIE hovering low, face pale — she heard everything
+# evening: Rosie walks home on foot, cape folded under her arm; she does not fly
+# c06 COST WAVE 2 (Rosie exposes him) + LOW POINT 5:30-6:40
+# assembly hall, 400 students; Vale on stage; Omar next to her like a criminal; Rosie stands up in row three
+# Vale walks at you, scanner screaming; at 3 m the needle hits NULL; a teacher floating by the ceiling drops into the front row
+# your name on the board changes: RANK 0 -> HAZARD; a red band clicks onto your ankle; kids step back
+# home hallway; Rosie at her door
+# Rosie returns with a SHOEBOX: inside, the tiny arm cast, SORRY in green crayon
+# under your door: a pink note, sparkle puff — it smells of strawberries: I'M NOT SCARED. — J
+# Hero Day: you alone on the sofa, TV: HERO DAY LIVE; ankle band blinking; the shoebox on the table
+# TV: Blaze walks out, captain again after Rosie's confession; his hands still smoking
+# c07 CLIMAX 6:40-8:05
+# TV: Blaze raises both arms; a fire column; it starts to spin; the crowd runs
+# water heroes -> clouds of steam; Pip's wind -> the tornado doubles
+# you burst out of the front door and run, the ankle band beeping red
+# EXACT cold-open frame: crowd running out, you walking in, the dying-flame circle
+# Rosie lands just outside your circle, cape smoking at the edge
+# Rosie shoots up into the smoke, turns, dives — a pink streak — swoops low and grabs you on the upswing; the circle bites:
+# her glow dies, but the two of you keep rising like a thrown ball
+# you catch Blaze's wrist; the tornado collapses into smoke rings; three kids falling 20 m
+# below: Omar yanks a cord on his fridge-size kit; a huge rainbow BOUNCY CASTLE unfolds
+# on the castle: Blaze, soot-faced, stares at you
+# c08 RESOLUTION + MIRROR 8:05-8:45
+# your cape-room door: a new sign SAFETY SWITCH; a big red button painted on it
+# training arena: Blaze practises with you two metres away; his fire stays candle-size; Vale takes notes, smiling
+# Omar's locker: KIT; June sits right next to you at lunch, her strawberry power fizzles; she shrugs
+# the shoebox: Rosie puts your cut-off ankle band in next to the little cast
+# MIRROR of c02 lunch: you at the far table; Rosie flies straight at you, fast; 3 m out she stops flying on purpose; you catch her
+- Never edit another film's folder, `memory/`, `.claude/`, or files you were not told to change.
+- Never publish, post, push to git or delete renders.
+- Keep command output short (`| tail -20`, `ffmpeg -v error`).
+- When you finish, report in plain text: the files you changed or created, the commands you ran, what you checked
+  yourself, and anything you are unsure about. Do not claim something works unless you ran it.
+
+## Owner errors — check before finishing any cast/shot job
+Run motionqa (see "Motion QA (auto)" in `.claude/skills/cartoon-longform/SKILL.md`): it must be clean (or every hit waived
+in the film's `motionqa_cfg.py` with a reason). Then go through the VISUAL checklist at the end of
+`research/owner_errors/REGISTRY.md`.
+638:## Motion QA lessons (hidden v3, 2026-12-16)
+648:## Motion QA (auto)
+688:## filmkit — the one shared film pipeline (2026-12-17, use for every new film)
+def _u(v):
+def _mix(a, b, u):
+def _at(c,x=0,y=0,k=1,a=0):
+def _dot(c,x,y,r,col=WHITE,a=1,h=1):
+def _clip(c,pts):
+def _sample(pts,x):
+def waves(c,t,shore,amp=9,rows=3):
+def spray(c,x,y,t,r=80):
+def rain(c,t,k=1):
+def lightning(c,t,x=1640,y=600):
+def ferry_tilt(c,t,k=1):
+def dolphins(c,x,y,t,length=145):
+def smoke(c,x,y,t,r=42,height=320,dark=False,age=None):
+def explosion(c,x,y,t,r=175):
+def campfire(c,x,y,t,s=150,k=1):
+def focus(c,x,y,t,s=150,lens=None):
+def still(c,t,x=1820,y=1150,s=None):
+def ripple(c,x,y,t,r=120,angle=0):
+def doorbell(c,t):
+def parrot(c,x,y,t,s=150):
+def windmill(c,t,rpm=23):
+def trolley(c,u,t=0,speed=0):
+def bike(c,x,floor,H,t,d=1,rpm=55,layer='back',drive=False):
+def ice(c,t,rpm=55):
+def cinema(c,t,source,screen=None):
+def aerial(c,x,y,t,r=150):
+def lake(c,t,level):
+def _banks(y,flood):
+def _rush(c,t,rows,force):
+def river(c,t,level=1,flood=False,front=1):
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; head -45 longform25/island/is_fx.py; grep -n 'speed' longform25/island/is_fx.py; grep -in 'sets' .claude/skills/cartoon-longform/SKILL.md | tail -6; for f in research/{backlog/CAST_BIBLE,error_audit}.md .claude/skills/story-longform/SKILL.md ~/.claude/projects/-home-rasul/memory/{owner-error-list-*,no-low-hand-motion,arm-pose-check,owner-error-seated-torso,mixed-skin-tones,vary-each-video}.md longform25/island/{assets/CAST_REPORT,out/fx/FX_REPORT}.md; do grep -Ei '("'^#|fx|prop|fire|glow|масштаб)'"' \""'$f" | cut -c1-85 | head -7; done; ls longform25/rankzero; which python3; ulimit -v 1500000; python3 -c '"'import cairo'" in /home/rasul/Desktop/Animations
+ succeeded in 34ms:
+"""Island world FX. Cairo, local seconds, s = pixels/metre, y down. See out/fx/FX_REPORT.md."""
+from contextlib import contextmanager
+from math import sin, cos, pi, tau, exp, atan2, ceil
+from random import Random
+import cairo
+import is_sets as S
+import is_sets_beach as B
+import is_sets_sea as Sea
+import is_sets_jungle as J
+import is_sets_city as City
+import is_sets_home as Home
+from is_sets import line, oval, poly, box, label, halo, shadow, P, hexmix
+
+WHITE = 'fffefa'
+FOAM = 'dcffff'
+
+
+def _u(v):
+    return min(1., max(0., v))
+
+
+def _mix(a, b, u):
+    return tuple(x+(y-x)*u for x,y in zip(a,b))
+
+
+@contextmanager
+def _at(c,x=0,y=0,k=1,a=0):
+    c.save()
+    try:
+        c.translate(x,y)
+        c.rotate(a)
+        c.scale(k,k)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        yield
+    finally:
+        c.restore()
+
+
+def _dot(c,x,y,r,col=WHITE,a=1,h=1):
+    oval(c,x,y,r,r*h,col,0,a,False)
+
+
+def _clip(c,pts):
+    c.new_path()
+284:def trolley(c,u,t=0,speed=0):
+287:    if speed:
+288:        from is_cast import speed_lines
+289:        speed_lines(c,2400,1350,x,y+s,speed,1.55*s,seed=int(t*24))
+503:- **Sets are baked with blur.** Any close-up on text or pictures that live in a set (signs, wall photos, posters) must be redrawn sharp in the shot.
+549:- `newfilm.sh` must copy the shared libs too (fsets/rsets/zsets/ssets/fcast/rcast/rshlib/slib/beasts/strips2): sets.py imports them. Fixed in the script.
+586:- `from skit import *` never exports `_names` (_clock, _window, _blob): import them from sets/fcast in every sh file.
+682:Validation (hidden, 2026-12-17): v2 code (git 7d3aad4 shots_hd + *_v2 cast/sets) → 108 hits incl. every known v2 error
+690:holds only `film.toml` + `lines.py`, cast, sets, shots modules, `audio_cfg.py` (CUES/BED/BED_FILE), `motionqa_cfg.py`,
+714:  Import `from filmkit.core import registry, speaking, FPS`. Sets module: `bake(stage) → PIL 2400×1350`.
+# Recurring cast bible — WhatIfVille (from 2026-12-22)
+## BEN — the hero (17)
+## OMAR — best friend (17)
+- **Running joke 2: the ever-growing EMERGENCY KIT.** It starts as a backpack (plaste
+## ROSIE — sister (14)
+## Continuity rules
+# Error audit: recurring error classes and automatic numeric checks (2026-12-17)
+## 1. Ranked recurring error classes
+| 2 | **Floating / detached** props and body parts | 8 | 13 | "plates/spoons floating
+| 3 | **Draw order / overlap / passing through**: prop through prop, people through f
+| 4 | **Hands not on the object/person** (holding, carrying, rescue, grip) | 6 | 8 | 
+| 12 | **World-lock / parallax**: props move with the camera or the actor, heads deta
+## 2. Numeric checks (definitions)
+# Story long-form (IFNation craft) — the house format
+## 1. Numbers
+## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+## 3. Motion & camera (from MOTION_STUDY rules — numbers there)
+- Jump/fall/land and prop-drop timings: MOTION_STUDY §6–7.
+## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+them; small objects: pulse + ✦ sparkles ~1 s; big reveals: bloom. Pair with a shimmer
+**How to apply:** never draw a sitter without a seat, never place a prop by eye — use
+**Why:** plates and shot layers are built by different helpers; nobody checks overlap
+2. Front door drawn through a window (set props overlapping).
+6. Far background kids in Rosie's pink with buns stood on top of the soccer goal → ba
+**Why:** the owner judges every frame for realism; these are set/prop layout errors m
+**How to apply:** in QA ask per shot: does any prop overlap another prop (door/window
+description: Owner review of Dragon Warrior v1 (2026-12-18) — arms folding backward, 
+3. Stroller not detailed → story props named in the narration get full detail (spoked
+**How to apply:** add these six to the QA checklist with [[owner-error-list-parentski
+Owner watched youtuber v1 (6:20) and was very angry: "every scene worse", "never work
+- Mia's braids look like horns → give her proper hair.
+**How to apply:** QA every shot as a MOTION strip (first/mid/last + diff), check worl
+**How to apply:** you may reuse the engine (gfx.ts paint/dither, the font), but each 
+# island — CAST + ACTING report (isK, 2026-12-21)
+## What exists
+| `island/is_cast.py` | the 7 characters (anime layer on the loser rig), faces, hair,
+| `island/is_moves.py` | the island acting library: 27 moves, props fitted to each ri
+## API for the shot builders
+r = M.draw(c, "carry", "BEN", x, floor, t, d=1, scale=s)     # move + its props + sea
+K.draw(c, who, x, floor, pose, t, scale=s, view="front"|"back", emo=..., fx={...}, lo
+# Island Part B · FX and props
+Import `is_fx as F` from island. Each drawing call starts with a Cairo context `c`. T
+## Layers
+## Sea and weather
+- **storm.png** uses `with F.ferry_tilt(c,t,k=1)` around the ferry mid layer, jackets
+## Camp and inventions
+- **fire.png** uses `focus(x,y,t,s=150,lens=None)` at props.fire. The default include
+NOTES.md
+__pycache__
+lines.py
+/usr/bin/python3
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; grep -A5 '"'^## 4'"' .claude/skills/story-longform/SKILL.md; sed -n '648,658p;710,720p' .claude/skills/cartoon-longform/SKILL.md; head -30 longform25/island/is_sets.py; grep -E '"'^def (line|oval|poly|box|label|halo|hexmix|P|speed_lines)'"' longform25/island/{is_sets,is_cast}.py; head -15 longform25/island/is_moves.py; grep -iE 'kit|cape|power' research/backlog/CAST_BIBLE.md; tail -10 research/owner_errors/REGISTRY.md; cd longform25/rankzero; mkdir -p tools_b out/fx; cat >> NOTES.md <<'EOF'
+- rzB: Use Cairo local seconds and pixels/metre like island. Ground contact anchors for floor props. Separate projected ground radius and upright power cutoff. No audio or script changes.
+
+## Build progress — rzB:
+- [ ] rzB: Field, fire and vortex
+- [ ] rzB: Other powers
+- [ ] rzB: Kit and props
+- [ ] rzB: Render, inspect, correct and document
+EOF" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## 4. The power effect = house signature (`ifnlib.power_disc`, `sparkles`)
+Frames 0–4: white dot + thin pink ring pulse. 5–16: disc grows with acceleration, hot-pink rim #FF3C8C + translucent
+gold band #E8B84A, the NEW version is revealed inside the disc. 17–27: rim fades. Long objects: a pink band runs along
+them; small objects: pulse + ✦ sparkles ~1 s; big reveals: bloom. Pair with a shimmer SFX. Make our own variant
+(colour/shape) but keep the timing and the "wipe-in reveal" idea.
+
+## Motion QA (auto)
+Numeric, cross-frame gate from rig data (`longform25/ifn/motionqa.py` + runner `motionqa_run.py`; checks defined in
+`research/error_audit.md` §2). Works on any film with the hdcore pattern (`registry()`, `render_frame(f, shot, qa_preview=True)`).
+It only monkey-patches at QA time (draw_char, _sleeve, bubble, camera.apply, jump, assetlib furniture `draw`/`draw_base`,
+listed prop functions); film code and rendered frames stay byte-identical. Hidden film: 176 shots, stride 2, ~40 s with 4 workers.
+```
+python3 longform25/ifn/motionqa_run.py longform25/<film>                       # whole film → out/motionqa.json + .txt
+python3 longform25/ifn/motionqa_run.py longform25/<film> --shots c03_n7 c05 --stride 1   # re-check changed shots
+```
+Output lines: `S<sev> shot f<from>-<to> CHECK who x<samples> numbers`, S1 first. Run it BEFORE strips/visual QA; visual QA then
+looks at the hits + realism. A crash in a frame is reported as RENDER ERRORS.
+  after such an edit use `--shots <id>` (or raise `key_samples`). `--adopt` once for a film rendered before filmkit
+  (trusts complete frames on disk).
+- **Shot module contract** (same as hdcore): `register(r)` with `r.cut(line_id, beats, cues=…)`, `play(c, shot, u, t, rigs)`
+  filling `rigs[who] = rig dict` (head is needed for the speech bubble), optional `overlay`, `move`, `LANG`/`lang_tag`.
+  Import `from filmkit.core import registry, speaking, FPS`. Sets module: `bake(stage) → PIL 2400×1350`.
+- **film.toml**: `[modules]` names (+ `aliases` so legacy `import hdcore/timeline/render_hd` map to filmkit — old films
+  only), `[timeline]` lead_in/gap/long_gap/long_gap_after/dialogue_hold/vo_dir, `[render]` bubble_right/key_samples/workers,
+  `[audio]` sfx_dir/loudness/score phrases (`{first, last, notes}`, 0 = rest), `[short]` (parked). Defaults: `filmkit/film.py`.
+- Proof (2026-12-17, hidden through `longform25/hidden/film.toml`): 8 frames from 8 shots md5-identical old hdcore vs
+  filmkit (and to out/frames on disk); motionqa via filmkit = identical 26 hits; audio premaster + cues md5-identical;
+  short audio identical. Editing one framing entry re-rendered exactly that shot (94 frames, 14 s).
+"""island sets — core (layers, grades, bake, MARKS, WALK, drawing helpers). Pattern copied from longform25/loser/lo_sets.py.
+Painters: is_sets_sea.py (ferry, ferry_rail, sea_escape, rescue_ship), is_sets_beach.py (beach, camp, climax, volcano,
+zipline), is_sets_jungle.py (treehouse, treehouse_view, jungle_path, windmill, radio, kai, dam), is_sets_city.py (bencity
+camp/village/full/fun + night/empty), is_sets_home.py (tv_studio, school_hall, roof_garden, classroom).
+Island nature helpers (anime sky, sea, sand, palms, jungle, rocks, bamboo): is_nature.py.
+
+Stage key: "name[:tod][+variant][+no<layer>][+with<layer>]"  e.g. "ferry:storm", "kai+dry", "climax:red+noraft".
+  bake(key)        -> PIL RGB 2400x1350 (cached). Movable layers are composited by default unless +no<layer>;
+                      ANIMATED layers (animals, riders, blades, boats, chair...) are OFF by default (owner rule: never bake
+                      what a shot animates) and only composited with +with<layer>. bake_layers() always returns them.
+  bake_layers(key) -> dict(far RGB, mid RGBA, <movable> RGBA..., near RGBA). near is drawn OVER the cast.
+  marks(key)       -> MARKS: floor_y, stand{k:(x,y)}, hs{k: Ben px height there}, seats{k:(x,y_hip)}, seat_floors{k:y},
+                      seat_h{k: metres}, tops{k:(x0,x1,y)}, props{k:(x,y)}, water{...} water line(s), yv/yref/href.
+  walk(key)        -> WALK: floor polygons a foot may stand on, block = (label, x0, x1, top, base).
+  hs_at(key, y)    -> Ben (1.71 m) height in px for a floor point at depth y.
+World 2400x1350, people line F = 1120, 251.7 px/m at F (Ben 430 px). Depth scale P(y) = PPM*(y-yv)/(F-yv), yv=350.
+Times: day, dusk (golden hour / sunset), night (navy + warm light pools), sunrise, storm (green-grey), red (volcano).
+Rain, waves/foam, sparks, smoke, lava, fire and bubbles are NEVER baked: shots draw them per frame at the MARKS spots.
+Preview: python3 is_sets.py [group|key ...] [--walk] -> assets/sets_<key>.png + assets/sets_sheet_<group>.png"""
+import math
+import os
+import random
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+import cairo
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+longform25/island/is_sets.py:def P(y, yv=350):
+longform25/island/is_sets.py:def hexmix(a, b, t):
+longform25/island/is_sets.py:def box(c, x, y, w, h, col, r=8, lw=3., a=1.):
+longform25/island/is_sets.py:def poly(c, pts, col, lw=3., a=1., out=True):
+longform25/island/is_sets.py:def oval(c, x, y, rx, ry, col, lw=3., a=1., out=True):
+longform25/island/is_sets.py:def line(c, pts, col, w=3., a=1.):
+longform25/island/is_sets.py:def halo(c, x, y, rx, ry, col, a):
+longform25/island/is_sets.py:def label(c, text, x, y, size=32, col=INK, bold=True, font="Nunito", anchor="c"):
+longform25/island/is_cast.py:def speed_lines(c, w, h, cx, cy, k, safe, seed=0, n=70, col=(1, 1, 1)):
+"""Island acting library (isK, 2026-12-21) — every move the script needs, on both facings, for the is_cast rig.
+
+Built on the house acting library (ifn/acting.py) and the loser move clips (loser/lo_moves.py walk/run), with the
+island cast (is_cast: anime head, own builds). Units: fractions of the character's standing height Hs from its floor
+point, y negative = up (head centre -.85, shoulders -.665, chest -.55, belly -.45, hips -.36, knees ~-.20).
+d = facing: +1 screen right, -1 screen left. t = seconds (loops), k = 0..1 (one-shots).
+
+    import is_moves as M
+    p   = M.pose("think", t, d=1, who="BEN")                    # a pose dict for is_cast.draw
+    rig = M.draw(c, "carry", "TANK", x, floor, t, d=-1, scale=s) # pose + its props, returns the rig (+ rig["move"])
+    M.MOVES                                                       # name -> Move(fn, props, kind, air, seat, ...)
+
+Rules kept in every move (owner error lists): elbows bend the natural way on both facings (the reach IK picks the
+bend side from the facing), the arm on the leading side stays on the leading side when the facing flips, no two hands
+together low in front of the groin (hands meet only at chest height or forward on an object), a sitter keeps the
+The power, the setting and the side cast change in every film (`vary-each-video`). These three stay the same.
+- **What he never does:** explain the power, give speeches, or win alone. Omar or Rosie always completes the final act.
+- **Running joke 1: absurd excuses.** Whenever the power shows in public, Omar shouts a cover story ("Allergy season!",
+- **Running joke 2: the ever-growing EMERGENCY KIT.** It starts as a backpack (plasters, a fire extinguisher, a rubber duck
+- **Look:** light skin like Ben, pink hoodie or cape, two puff buns, small and quick.
+- Ages, looks and relationships stay the same. Powers, towns, schools and side characters reset every film.
+   babies sit where they should; lying = head on the pillow, quilt from feet to neck (OE-025 27 28 44).
+6. Hands: a held thing is in both hands; rifles level at the shoulder or across the chest; a rescue/pull has
+   hands ON the other body; exercises physically right (OE-005 37 47 55).
+7. Facing and motion logic: hoops/desks/vehicles face the right way; projectiles start at the tip and go to the target;
+   wheels roll forward; runs have a real run cycle; birds flap; vehicles and crowds move like themselves; a removed
+   helmet takes the hat with it (OE-006 18 22 30 34 48 51 68).
+8. Scale: vehicles, wheels, buildings at real scale next to people (1 m = 240 px at s = 1) (OE-003).
+9. Text: only inside the world (bubbles, screens, paper, signs), never floating in screen space (OE-063).
+10. Camera: never inside a head or a solid (OE-031).
+11. Cast: mixed skin tones; the robot/creature matches the owner's design note (OE-007 73).
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; sed -n '31,48p;105,142p' longform25/island/is_sets.py; grep -A18 'def speed_lines' longform25/island/is_cast.py; grep -A12 'def smoke' longform25/island/is_fx.py; grep -E '"'^import |''^from '"' longform25/island/is_sets.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+HERE = Path(__file__).resolve().parent
+for _p in (str(HERE), str(HERE.parent / "ifn"), str(HERE.parent.parent)):
+    if _p not in sys.path:
+        sys.path.append(_p)
+import ifnlib as I
+import sets_kit as K
+
+W, H = 2400, 1350
+SEAM, F = 1000, 1120
+PPM = 365 / 1.45
+BEN_M = 1.71
+HREF = round(BEN_M * PPM)
+INK = "3a2f3e"
+CREAM = "fff4dc"
+TIMES = ("day", "dusk", "night", "sunrise", "storm", "red")
+
+# ---- film palette: tropical turquoise sea, golden sand, lush greens, warm golden-hour light; storm green-grey; volcano red
+PAL = dict(turq="35c6c9", turq2="7fe3dc", deep="1f7fb3", sand="f3d79a", sand2="e6bf78", wet="d2ad72", leaf="4fae4a",
+        c.fill()
+
+
+def oval(c, x, y, rx, ry, col, lw=3., a=1., out=True):
+    I.ell(c, x, y, max(rx, .1), max(ry, .1))
+    if out:
+        fin(c, col, lw, a)
+    else:
+        c.set_source_rgba(*I.C(col), a)
+        c.fill()
+
+
+def line(c, pts, col, w=3., a=1.):
+    c.move_to(*pts[0])
+    for p in pts[1:]:
+        c.line_to(*p)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.set_source_rgba(*I.C(col), a)
+    c.set_line_width(w)
+    c.stroke()
+
+
+def grad(c, x, y, w, h, top, bot, horiz=False):
+    g = cairo.LinearGradient(x, y, x + w, y) if horiz else cairo.LinearGradient(0, y, 0, y + h)
+    g.add_color_stop_rgb(0, *I.C(top))
+    g.add_color_stop_rgb(1, *I.C(bot))
+    c.rectangle(x, y, w, h)
+    c.set_source(g)
+    c.fill()
+
+
+def halo(c, x, y, rx, ry, col, a):
+    K.halo(c, x, y, max(rx, 1), max(ry, 1), col, a)
+
+
+def label(c, text, x, y, size=32, col=INK, bold=True, font="Nunito", anchor="c"):
+    c.select_font_face(font, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
+def speed_lines(c, w, h, cx, cy, k, safe, seed=0, n=70, col=(1, 1, 1)):
+    """radial anime speed lines in screen space: thin wedges from the frame edge toward (cx, cy), never inside
+    radius `safe`."""
+    if k <= 0:
+        return
+    rnd = _rand(seed)
+    far = math.hypot(w, h)
+    c.save()
+    for i in range(n):
+        a = rnd.uniform(0, math.tau)
+        r0 = safe * rnd.uniform(1.05, 1.6) + (1 - k) * far * .3
+        wd = rnd.uniform(.004, .013)
+        c.new_path()
+        c.move_to(cx + math.cos(a) * r0, cy + math.sin(a) * r0)
+        c.line_to(cx + math.cos(a - wd) * far, cy + math.sin(a - wd) * far)
+        c.line_to(cx + math.cos(a + wd) * far, cy + math.sin(a + wd) * far)
+        c.close_path()
+        c.set_source_rgba(*col, rnd.uniform(.45, .9) * k)
+        c.fill()
+def smoke(c,x,y,t,r=42,height=320,dark=False,age=None):
+    rng=Random(99)
+    for i in range(50):
+        u=(i/50+t*.24)%1
+        dx,dy=rng.uniform(-.75,.75),rng.uniform(.65,1.1)
+        if age is not None and u>age*.24:continue
+        rad=r*(.24+1.27*u)*dy
+        px=x+height*(.32*u*u+.04*sin(u*12-t*2)*u)+dx*rad
+        py=y-height*u
+        a=(1-u**3)*(.93 if dark else .34)
+        _dot(c,px,py,rad,'27222b' if dark else 'ddd8ce',a)
+        _dot(c,px-rad*.23,py-rad*.22,rad*.69,'51434a' if dark else WHITE,a*.42)
+
+import math
+import os
+import random
+import sys
+from functools import lru_cache
+from pathlib import Path
+import cairo
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import ifnlib as I
+import sets_kit as K
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; cd longform25/rankzero; cat > rz_fx.py <<'PY'
+\"\"\"Rank Zero. Cairo world px, local seconds t, s=px/metre. See out/fx/FX_REPORT.md.\"\"\"
+from contextlib import contextmanager
+from dataclasses import dataclass
+from math import sin, cos, pi, tau, hypot, sqrt
+from pathlib import Path
+import sys
+import cairo
+
+_island = str(Path(__file__).resolve().parents[1]/'island')
+if _island not in sys.path:
+    sys.path.append(_island)
+from is_sets import box, oval, line, poly, halo, label, hexmix, INK
+from is_cast import speed_lines
+
+W='fffbea'
+G='ffcb45'
+R='ed4143'
+P='ff609d'
+A='80faff'
+
+def unit(v):
+    return max(0,min(1,v))
+
+@contextmanager
+def at(c,x=0,y=0,s=100,a=0):
+    c.save()
+    try:
+        c.translate(x,y)
+        c.rotate(a)
+        c.scale(s/100,s/100)
+        yield
+    finally:
+        c.restore()
+
+def dot(c,x,y,r,col=W,alpha=1,h=1):
+    oval(c,x,y,r,r*h,col,0,alpha,False)
+
+def star(c,x,y,r,col=W):
+    poly(c,[(x+sin(i*pi/4)*r*(.23 if i%2 else .72),
+             y+cos(i*pi/4)*r*(.23 if i%2 else 1)) for i in range(8)],col,0,1,False)
+
+@dataclass(frozen=True)
+class Field:
+    x: float
+    y: float
+    px_per_m: float
+    pitch: float=.24
+    horizon: float=None
+
+    def ground(self,z):
+        \"\"\"Horizontal limits at floor scanline z; perspective scale follows set horizon.\"\"\"
+        k=1 if self.horizon is None else (z-self.horizon)/(self.y-self.horizon)
+        q=(3*self.px_per_m*k)**2-((z-self.y)/self.pitch)**2
+        return sqrt(q) if q>0 and k>0 else 0
+
+    def ring(self,c,t,bite=0):
+        r=3*self.px_per_m
+        f=0 if self.horizon is None else r*self.pitch/(self.y-self.horizon)
+        if abs(f)>=1:
+            raise ValueError('field reaches camera; reduce pitch')
+        def pt(a):
+            k=r/(1-f*sin(a))
+            return self.x+k*cos(a),self.y+k*self.pitch*sin(a)
+        with at(c):
+            for w,col,alpha in [( .045,A,.065),(.014,G,.16),(.005,W,.32)]:
+                line(c,[pt(i*tau/180) for i in range(181)],col,max(.7,w*r),alpha*(1+2*bite))
+            for i in range(18):
+                a=i*tau/18+t*.41
+                star(c,*pt(a),r*(.003+.018*bite)*(.7+.3*sin(9*t+i)))
+                line(c,[pt(a+j*.01) for j in range(9)],A,.006*r,.35+.6*bite)
+
+@contextmanager
+def outside(c,field=None,ground_y=None):
+    \"\"\"Exclude 3 m in vertical action plane, or extrude a floor scanline for wall/ground.\"\"\"
+    with at(c):
+        if field:
+            x,y=field.x,field.y
+            r=3*field.px_per_m if ground_y is None else field.ground(ground_y)
+            if r:
+                l,b,h,d=c.clip_extents()
+                c.rectangle(l,b,h-l,d-b)
+                c.new_sub_path()
+                if ground_y is None:
+                    c.arc(x,y,r,0,tau)
+                else:
+                    c.rectangle(x-r,b,2*r,d-b)
+                c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+                c.clip()
+                c.set_fill_rule(cairo.FILL_RULE_WINDING)
+        yield
+
+def smoke(c,x,y,t,s=100,u=None,steam=False):
+    with at(c,x,y,s):
+        for i in range(18):
+            p=(i/18+t*.71)%1 if u is None else unit(u)*(.65+.35*sin(i*7)**2)
+            r=(2+7*p)*(1 if u is None else sin(pi*u)**.5)
+            dx=9*p*p+sin(i*4+4*p)*r
+            dy=-48*p+cos(i*7)*r
+            dot(c,dx,dy,r,'e6f8ff' if steam else '8d8090',.46*(1-p))
+            dot(c,dx-r*.22,dy-r*.4,r*.68,W,.25*(1-p))
+
+def flame(c,x,y,t,s=100,heat=0,lean=0):
+    \"\"\"One metre tongue. Scale s to desired height.\"\"\"
+    with at(c,x,y,s):
+        halo(c,0,-34,68,88,'ff6016',.62)
+        for k,col in [(1,hexmix('ff621b','d91536',heat)),(.72,hexmix('ffbd28','ff5722',heat)),(.41,'fff6a1')]:
+            pts=[]
+            for side in (-1,1):
+                for j in (range(31) if side<0 else range(30,-1,-1)):
+                    p=j/30
+                    dx=lean*p*p+12*p*sin(8*p-9*t)+5*sin(16*p-12*t)*p
+                    w=31*sqrt(p)*(1-p)**1.4*(1+.22*sin(17*p-10*t+side))
+                    pts.append((k*(dx+side*w),-k*p*(93+7*sin(11*t))))
+            poly(c,pts,col,0,1,False)
+        for i in range(6):
+            p=(t*.87+i/6)%1
+            star(c,16*sin(i*5+p*4)+lean*p,-20-93*p,3*(1-p),G)
+
+def ground_fire(c,x,y,width,t,s,field=None):
+    with outside(c,field,y):
+        r=field.ground(y) if field else 0
+        n=max(1,int(width/(.155*s)))
+        for i in range(n+1):
+            X=x+width*i/n
+            d=X-field.x if field else 0
+            k=unit((abs(d)-r)/(.29*s)) if r else 1
+            if k:
+                flame(c,X,y,t+i*.71,s*k*(.54+.39*sin(i*13)**2),lean=(1-k)*(-75 if d>0 else 75))
+        if r:
+            for X in (field.x-r,field.x+r):
+                if x<=X<=x+width:
+                    smoke(c,X,y,t,s*.57)
+                    star(c,X,y-2,s*.04,G)
+
+def fireball(c,start,end,t,s,u,heat=0,result='throw',field=None):
+    \"\"\"First 35% charge at hand. Failed attempts use u as puff/spark age.\"\"\"
+    x,y=start
+    if result=='puff':
+        smoke(c,x,y,t,s,u)
+        return
+    if result=='spark':
+        star(c,x+s*.12*u,y+s*(.3*u*u-.26*u),s*.049*sin(pi*u),G)
+        return
+    p=unit((u-.35)/.65)
+    X,Y=x+(end[0]-x)*p,y+(end[1]-y)*p
+    k=unit(u/.35)*s*(.14+.24*heat)
+    if not k:return
+    with outside(c,field):
+        for j in range(12,0,-1):
+            q=min(p,j*.012)
+            dot(c,X-(end[0]-x)*q,Y-(end[1]-y)*q,k*(1-j/13),'ff4c18',.61)
+        flame(c,X,Y+k*.6,t,k*2.25,heat)
+        halo(c,X,Y,k*3,k*3,'ff7332',.6)
+        for f,col in [(1,hexmix('ff9617','ed1933',heat)),(.74,G),(.52,W)]:
+            dot(c,X,Y,k*f,col)
+
+def lit(c,draw,strength=.45):
+    \"\"\"Draw callback taking c, tint only its alpha.\"\"\"
+    with at(c):
+        c.push_group()
+        draw(c)
+        c.set_operator(cairo.OPERATOR_ATOP)
+        c.set_source_rgba(1,.39,.04,strength)
+        c.paint()
+        c.pop_group_to_source()
+        c.set_operator(cairo.OPERATOR_OVER)
+        c.paint()
+
+def tornado(c,x,y,t,s,layer='back',growth=1,wind=0,collapse=0,rewind=0,field=None):
+    front=layer=='front'
+    k=growth*(1+wind)
+    if not k:return
+    with outside(c,field),at(c,x,y,s*k):
+        if collapse:
+            for j in range(7):
+                for i in range(52):
+                    a=tau*i/52+t*2
+                    if (sin(a)>0)"'!=front:continue
+                    r=430+42*j+collapse*620
+                    dot(c,r*cos(a),-240-j*490-670*collapse+sin(a)*r*.19+38*sin(9*a),
+                        61+110*collapse,'"'bdabba',.48*(1-collapse))
+        if max(collapse,rewind)>=1:return
+        c.translate(0,-4000*rewind**2)
+        c.scale((1-collapse)**.8,1-rewind)
+        def radius(p):return 385+615*p**3+65*cos(8*p-3*t)
+        for j in range(9):
+            phase=t*3.8+j*tau/9
+            for w,col in [(162,'ed3020'),(112,'ff7612'),(63,'ffce36'),(19,'fff8af')]:
+                path=[]
+                for i in range(161):
+                    p=i/160
+                    a=phase-p*13
+                    sn=sin(a)
+                    r=radius(p)
+                    if (sn>0)==front and (not front or abs(cos(a))>.46+.08*sin(p*21+t)):
+                        path.append((r*cos(a)+47*sin(p*17-t*4),-4000*p+sn*r*.17))
+                    elif path:
+                        if len(path)>1:line(c,path,col,w*(1-.8*collapse),.95*(1-collapse))
+                        path=[]
+                if len(path)>1:line(c,path,col,w,.91*(1-collapse))
+        for i in range(180):
+            p=(i*.618+t*.29)%1
+            a=i*8+t*4
+            if (sin(a)>0)"'!=front:continue
+            X=radius(p)*(1.12+.45*sin(i)**2)*cos(a)
+            if front and abs(X)<240:continue
+            dot(c,X,-4000*p,13*(1-p),G,1-collapse,2.6)
+PY
+ulimit -v 1500000; python3 -c '"'import rz_fx'" in /home/rasul/Desktop/Animations
+ succeeded in 223ms:
+codex
+The field, fire, and tornado code imports successfully. I split the tornado into back and front layers so the shot builder can place characters inside the eye. Next I’ll check the edge cutoff across the other powers and build the props.
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; cd longform25/rankzero; sed -i 's/\\[ \\] rzB: Field/[x] rzB: Field/; /"'^## Build log$/a - rzB: Project the floor ring with optional set horizon. Clip vertical effects in the action plane, ground and wall at their floor depth. Wind scales the whole 40 m column to 2x. Rewind retracts upward with forward spin.'"' NOTES.md
+cat >> rz_fx.py <<'PY'
+
+def water(c,start,end,t,s):
+    x,y=start
+    X,Y=end
+    for j in range(5):
+        pts=[]
+        for i in range(51):
+            p=i/50
+            pts.append((x+(X-x)*p,y+(Y-y)*p+s*p*(-6*(1-p)+.077*sin(18*p-8*t+j))))
+        line(c,pts,'52cfff' if j<4 else W,s*(.06 if j<4 else .019),.85)
+    for j in range(23):
+        p=(j*.61+t*1.4)%1
+        dot(c,X+s*p*cos(j)*.69,Y+s*(1.54*p*p-.42*p),s*.035,A,1-p,1.8)
+    smoke(c,X,Y,t,s*4,steam=True)
+
+def gust(c,x,y,t,s,u=1,field=None):
+    with outside(c,field),at(c,x,y,s):
+        for j in range(6):
+            pts=[]
+            for i in range(61):
+                p=i/60
+                a=unit((p-.73)/.27)*tau
+                r=17*(1-a/8)
+                pts.append((u*((195+35*sin(j*8))*min(p,.73)+r*sin(a)),
+                            (j-2.5)*19*p+5*sin(10*p-7*t+j)*p+r*(cos(a)-1)))
+            line(c,pts,W,2.4,.79)
+
+def window(c,x,y,s,u):
+    with at(c,x,y,s):
+        box(c,-70,-90,140,180,'b07960',4)
+        for j in range(2):
+            def edge(i,p):return -64+i*64+u*(19+i*6)*sin(pi*p),-84+p*168
+            poly(c,[edge(j,i/40) for i in range(41)]+[edge(j+1,i/40) for i in range(40,-1,-1)],'99dffa',3)
+            for k in [0,12]:
+                line(c,[(x+14+k,y) for x,y in [edge(j,i/40) for i in range(5,16)]],W,5,.7)
+
+def sneeze(c,x,y,t,s,u,tiny=False,field=None):
+    if tiny:
+        with at(c,x,y,s):
+            for i in range(5):
+                dot(c,17*u,7*u*(i-2)/2+6*u*u,.85,A,1-u)
+    elif u:gust(c,x,y,t,s*1.45,u,field)
+
+def ice(c,x,floor,t,s,u,field=None):
+    if not u:return
+    with outside(c,field,floor),at(c,x,floor,s*u):
+        for d in [-1,1]:
+            for i in range(34):
+                X=d*i*14
+                h=(228+63*sin(i*13)**2)*(1-i/35)**.6
+                poly(c,[(X,0),(X-19,-h*.59),(X+16,-h),(X+25,-h*.57),(X+19,0)],'62cadd',1,.9)
+                poly(c,[(X,-1),(X+16,-h),(X+24,-h*.57)],'b5f5ff',0,.95,False)
+                line(c,[(X-18,-h*.59),(X+16,-h)],W,3)
+                if i%4==0:star(c,X+15,-h*.81,6+3*sin(5*t+i))
+
+def berries(c,x,y,t,s,field=None):
+    with outside(c,field),at(c,x,y,s):
+        for i in range(22):
+            p=(i*.618+t*.81)%1
+            X,Y=49*p*cos(i*9),-p*(49+26*sin(i))
+            halo(c,X,Y,14,14,P,.5*(1-p))
+            star(c,X,Y,7*sin(pi*p),P if i%3 else W)
+
+def trail(c,points,t,s,field=None):
+    with outside(c,field):
+        for i,(a,b) in enumerate(zip(points,points[1:])):
+            k=(i+1)/len(points)
+            for w,col in [(.31,P),(.14,'ffafd0'),(.043,W)]:
+                line(c,[a,b],col,s*w*k,k*.8)
+            if i%3==0:star(c,a[0],a[1]+s*.16*sin(i+t*6),s*.044*k)
+
+def ear(c,x,y,t,s,field=None):
+    with outside(c,field):
+        halo(c,x,y,.16*s,.16*s,G,.91)
+        dot(c,x,y,.039*s,G)
+        star(c,x,y,s*(.04+.02*sin(7*t)))
+
+def wheels(c,w,travel):
+    for x in [-w,w]:
+        with at(c,x,-5,100,travel/5):
+            dot(c,0,0,5,INK)
+            dot(c,0,0,3,'a3acbf')
+            line(c,[(-2,0),(2,0)],W,1)
+
+def kit(c,x,y,s,stage=0,travel=0,opened=False):
+    with at(c,x,y,s):
+        if stage>=2:
+            wheels(c,28 if stage==3 else 14,travel)
+            box(c,-34 if stage==3 else -21,-12,68 if stage==3 else 42,4,'86889b',1,1)
+            c.translate(0,-10)
+        if stage==3:c.scale(1.72,2.88)
+        box(c,-8,-55,16,9,INK,4,1)
+        box(c,-17,-50,34,50,'9e2342',9,1.7)
+        box(c,-17,-49,32,45,'ec4646',8,1)
+        line(c,[(-13,-33),(-13,-41),(-9,-45),(8,-45)],'ff9571',1.6)
+        if opened:
+            oval(c,-1,-39,14,8,INK,1)
+            contents(c,x=0,y=-36,s=62)
+        else:
+            box(c,-4,-43,8,17,W,1,0)
+            box(c,-9,-38,18,7,W,1,0)
+        box(c,-16,-23,31,21,'bc2434',5,1)
+        line(c,[(-13,-19),(12,-19)],G,1.4)
+        label(c,'EMERGENCY',-.5,-13,3.5,W)
+        label(c,'KIT',0,-7,6,W)
+        if stage:
+            for j in range(8):
+                line(c,[(16,-j*7-4),(26,-j*7-4)],'bacadb',2.2)
+            for X in [16,26]:
+                box(c,X-1.5,-57,3,56,'e8e5d2',1,.9)
+            for Y in [-36,-14]:box(c,13,Y,16,4,'563751',1,.7)
+
+def contents(c,x,y,s):
+    with at(c,x,y,s):
+        box(c,-6,-23,12,23,R,4,1)
+        box(c,-3,-26,6,4,INK,1,.7)
+        line(c,[(-5,-26),(6,-29)],INK,1.6)
+        line(c,[(-1,-25),(-8,-23),(-10,-15)],INK,1.8)
+        box(c,-5,-15,10,8,W,1,.5)
+        label(c,'FIRE',0,-11,3)
+        oval(c,14,-4,7,4,G,.8)
+        oval(c,11,-9,4,4,G,.8)
+        dot(c,10,-10,.8,INK)
+        oval(c,7,-8,2.3,1,'ff7a29',.5)
+        oval(c,16,-4,3.6,2,'ffad24',.4)
+        for j in [-1,1]:
+            with at(c,-18,-6,100,j*.66):
+                box(c,-2,-7,4,14,'f7be91',2,.6)
+                box(c,-1.6,-2,3.2,4,W,.4,.3)
+                for Y in [-4,4]:dot(c,0,Y,.45,INK)
+
+def castle(c,x,y,s,u,squash=0,layer='all'):
+    if not u:return
+    with at(c,x,y,s):
+        c.scale(.09+.91*unit(2*u),.04+.96*unit((u-.31)/.69))
+        cols=[R,'ff912c',G,'68d37e','4bcde4','ac75da']
+        if layer"'!='"'front':
+            for i,col in enumerate(cols):
+                box(c,-348+116*i,-225,118,193,col,28,4)
+                line(c,[(-327+116*i,-178),(-327+116*i,-102)],W,8,.35)
+            for X in [-345,345]:
+                box(c,X-55,-304,110,273,'ff5678',34,5)
+                for j in range(3):box(c,X-55+39*j,-340,34,67,G,15,4)
+                box(c,X-63,-290,126,39,'9759cb',17,4)
+                line(c,[(X-33,-232),(X-33,-102)],W,11,.46)
+            box(c,-323,-140,646,122,'624096',42,4)
+        if layer"'!='"'back':
+            for i in range(15):
+                X=(i-7)*52
+                h=97-51*squash*(1-(X/390)**2)**3
+                box(c,X-28,-h,56,h,cols[i%6],22,3)
+                line(c,[(X-11,-h+13),(X+6,-h+13)],W,6,.62)
+
+def tape(c,x,y,s,length=3):
+    with at(c,x,y,s):
+        w=100*length
+        box(c,0,-3,w,3,G,.3,.45)
+        for i in range(0,int(w)+1,2):
+            line(c,[(i,-3),(i,-1 if i%10==0 else -2)],INK,.38)
+        box(c,-10,-10,11,10,'ff8025',3,1)
+        dot(c,-5,-5,3,INK)
+        box(c,w-1,-5,1,5,'bebec6',0,.4)
+PY
+sed -i 's/\\[ \\] rzB: Other/[x] rzB: Other/; /"'^## Build log$/a - rzB: Reuse island speed_lines and drawing helpers. Tiny sneeze is droplets, leave dialogue to bubble layer. Kit stages 0–3, travel in cm, two castle layers allow landings.'"' NOTES.md
+grep -A10 '"'^def label'"' ../island/is_sets.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def label(c, text, x, y, size=32, col=INK, bold=True, font="Nunito", anchor="c"):
+    c.select_font_face(font, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
+    c.set_font_size(size)
+    e = c.text_extents(text)
+    dx = {"c": e.x_advance / 2, "l": 0, "r": e.x_advance}[anchor]
+    c.move_to(x - dx, y)
+    c.set_source_rgb(*I.C(col))
+    c.show_text(text)
+    return e.x_advance
+
+
+
+codex
+The smaller powers and kit stages are in place. I’ll finish the story props, then render close-ups of the cast, note, and board alongside the motion strips so I can check lettering and placement.
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; cd longform25/rankzero; sed -i 's/halo, label, hexmix/halo, label as _label, hexmix/; /"'^def unit/i def label(c,text,x,y,size,col=INK):'"\\n    _label(c,text,x,y+.35*size,size,col)\\n' rz_fx.py
+cat >> rz_fx.py <<'PY'
+
+def vending(c,x,y,s,u=0):
+    with at(c,x,y,s):
+        box(c,-47,-187,94,187,'932842',6,3)
+        box(c,-46,-186,89,181,'dd4344',6,1)
+        label(c,'COCOA',-2,-169,14,W)
+        box(c,-39,-154,62,99,'392a40',3,2)
+        for j in range(4):
+            for i in range(4):
+                X,Y=-36+i*14,-149+j*23
+                box(c,X,Y,11,17,[P,G,'62cfbe'][i%3],1,1)
+                box(c,X,Y+3,11,9,'814238',1,.5)
+                star(c,X+5,Y+7,4)
+            line(c,[(-37,Y+19),(21,Y+19)],W,1)
+        box(c,26,-129,14,39,INK,2,1)
+        for i in range(9):dot(c,29+4*(i%3),-109+5*(i//3),1,W)
+        box(c,28,-124,10,6,A,1,0)
+        box(c,-33,-43,58,27,INK,4,1)
+        if u:
+            for j in range(6):
+                X=-25+j*8
+                p=unit(u*3-.14*j)
+                line(c,[(X,-27),(X+sin(j)*4,-27+27*p)],'713623',7)
+                line(c,[(X-2,-27),(X-2+sin(j)*4,-27+26*p)],'c47942',1)
+            if u>1/3:
+                for j in range(6):
+                    dot(c,-20+j*9,3*sin(j*5),(.5+u)*(u-1/3)*(34+j*4),'713623',1,.18)
+                line(c,[(-14,-2),(4,1),(29,0)],'db8953',1.6)
+
+def capes(c,x,y,s,n=5):
+    with at(c,x,y,s):
+        for i in range(n):
+            X=3*sin(7*i)
+            box(c,X-24,-6*i-7,48,7,[R,'884496',G,'48bca8'][i%4],3,1)
+            line(c,[(X-17,-6*i-4),(X+19,-6*i-4)],INK,.8,.55)
+
+def cart(c,x,y,s,travel=0):
+    with at(c,x,y,s):
+        wheels(c,39,travel)
+        capes(c,0,-66,136)
+        poly(c,[(-51,-73),(51,-73),(44,-9),(-44,-9)],'95c8cb',2)
+        for i in range(8):
+            box(c,-39+i*10,-59,5,37,'527281',2,1)
+        line(c,[(-64,-81),(-52,-81),(-48,-71),(52,-71)],INK,7)
+        line(c,[(-64,-81),(-52,-81),(-48,-71),(52,-71)],W,3)
+
+def cape(c,start,end,t,s,u):
+    x,y=start
+    with at(c,x+(end[0]-x)*u,y+(end[1]-y)*u-2*s*u*(1-u),s,.4*sin(u*tau)):
+        def edge(i,d):
+            p=i/40
+            return -96*p,9*p*sin(10*p-13*t)+d*(8+24*p)
+        poly(c,[edge(i,-1) for i in range(41)]+[edge(i,1) for i in range(40,-1,-1)],R,2)
+        for d in [-.7,.3]:line(c,[edge(i,d) for i in range(41)],'ab2841',3)
+        oval(c,0,0,6,7,G,1)
+
+def scanner(c,x,y,t,s,u,beep=0,d=1):
+    with at(c,x,y,s):
+        oval(c,0,0,10,10,W,1)
+        for i in range(9):
+            a=(i-4)*.31
+            line(c,[(7*sin(a),3-7*cos(a)),(9*sin(a),3-9*cos(a))],R if i>=7 else INK,.7)
+        a=(u-.5)*2.48
+        line(c,[(0,3),(8*sin(a),3-8*cos(a))],R,1)
+        dot(c,0,3,1,INK)
+        label(c,'NULL',0,6,2.8,R if u>.94 else INK)
+        if beep:
+            for j in range(3):
+                p=(t*3+j/3)%1
+                line(c,[(d*(12+15*p)*cos(i*.06),(12+15*p)*sin(i*.06)) for i in range(-10,11)],G,1,beep*(1-p))
+
+def pin(c,x,y,s):
+    with at(c,x,y,s):
+        oval(c,0,0,1.45,1.45,R,.25)
+        dot(c,-.45,-.56,.39,W)
+
+def screen(c,x,y,w,h,draw):
+    with at(c):
+        c.rectangle(x,y,w,h)
+        c.clip()
+        draw(c,x,y,w,h)
+
+def photo(c,x,y,s,draw,a=0):
+    with at(c,x,y,s,a):
+        box(c,-11,0,22,19,W,.1,.34)
+        screen(c,-10,1,20,15,draw)
+        pin(c,0,1,83)
+
+def phone(c,x,y,s,draw=None,a=0):
+    with at(c,x,y,s,a):
+        box(c,-4,-8,8,16,'38314b',1,.5)
+        if draw:
+            screen(c,-3.5,-7,7,14,draw)
+        else:
+            for Y in [-6,-4]:
+                oval(c,-2.3,Y,.84,.84,'181a29',.25)
+                dot(c,-2.5,Y-.2,.26,A)
+            dot(c,-.52,-5,.48,W)
+
+def band(c,x,y,t,s,cut=False):
+    with at(c,x,y,s):
+        box(c,-8,-3,16,6,'af2037',1,.55)
+        if cut:
+            poly(c,[(7,-3),(13,-5),(14,0),(8,3)],R,.5)
+            for X in [9,11,13]:dot(c,X,-1,.5,INK)
+        box(c,-4,-4,8,8,R,1,.5)
+        dot(c,0,0,2,INK)
+        if not cut:
+            k=.5+.5*cos(12*t)
+            halo(c,0,0,11,11,R,k)
+            dot(c,0,0,1.7,'ff9079',k)
+
+def arm_cast(c,x,y,s):
+    with at(c,x,y,s):
+        poly(c,[(-13,0),(-14,-10),(-10,-13),(-5,-12),(9,-12),(13,-9),(12,-1),(8,0)],'ffefd8',.65)
+        for i in range(-10,10,4):
+            line(c,[(i,-11),(i+2,-1)],'dacabb',.43)
+        oval(c,11,-6,2.6,5.4,W,.5)
+        oval(c,11.5,-6,1.46,3.53,'b69482',.3)
+        glyphs=[[(3,0),(0,0),(0,2),(3,2),(3,4),(0,4)],
+                [(0,0),(3,0),(3,4),(0,4),(0,0)],
+                [(0,4),(0,0),(3,0),(3,2),(0,2),(3,4)],
+                [(0,0),(1.5,2),(3,0),(1.5,2),(1.5,4)]]
+        for j,i in enumerate([0,1,2,2,3]):
+            for n in range(4):
+                line(c,[(-11+j*4+X+.13*sin(n*8+m),-8+Y+.16*cos(j+n+m)) for m,(X,Y) in enumerate(glyphs[i])],'17853e',.53,.78)
+
+def shoebox(c,x,y,s,opened=True,kept=False):
+    with at(c,x,y,s):
+        box(c,-19,-19,38,19,'c9784d',1,.6)
+        if opened:
+            box(c,-19,-36,38,18,'efbe84',1,.6)
+            box(c,-17,-34,34,14,'f8dba9',1,.4)
+            box(c,-18,-18,36,13,'945340',.5,.4)
+            arm_cast(c,-5,-6,86)
+            if kept:
+                with at(c,12,-12,55,-1.42):band(c,0,0,0,100,True)
+        else:box(c,-20,-20,40,16,'f6b370',1,.7)
+        box(c,-19,-6,38,6,'c87e54',.4,.42)
+
+def note(c,x,y,s,u):
+    with at(c,x,y+15*(1-u)*-s/100,s):
+        c.rectangle(-12,12*(1-u),24,12*u)
+        c.clip()
+        box(c,-11,0,22,12,'ffafcd',.4,.3)
+        label(c,\"I'M NOT SCARED.\",0,4.8,1.85)
+        label(c,'- J',6,9,2.5)
+
+def tv(c,x,y,s,draw):
+    with at(c,x,y,s):
+        box(c,-84,-48,168,96,INK,3,1)
+        screen(c,-80,-45,160,90,draw)
+        box(c,-78,-42,61,10,R,1,0)
+        label(c,'HERO DAY LIVE',-47,-37,6.5,W)
+
+def row(c,x,y,s,name,old,new,u):
+    with at(c,x,y,s):
+        box(c,-84,-12,168,24,'25243a',2,1)
+        label(c,name,-42,0,11,W)
+        if u"'!=.5:
+            with at(c,40,0):
+                c.scale(1,abs(1-2*u))
+                value=str(old if u<.5 else new)
+                box(c,-40,-10,80,20,'"'a8203e' if value=='HAZARD' else '444662',1,.5)
+                label(c,value,0,0,11,G if value"'!='"'HAZARD' else W)
+                line(c,[(-39,0),(39,0)],INK,.4,.55)
+
+def sign(c,x,y,s,locker=False):
+    with at(c,x,y,s):
+        w=12 if locker else 46
+        box(c,-w,-9,w*2,18,G,2,1)
+        for X in (-w+2,w-2):dot(c,X,0,.7,INK)
+        if locker:label(c,'KIT',0,0,7)
+        else:
+            oval(c,-33,0,7,7,R,1)
+            dot(c,-35,-2,1.7,W)
+            label(c,'SAFETY SWITCH',8,0,6.5)
+PY
+sed -i 's/\\[ \\] rzB: Kit/[x] rzB: Kit/; /"'^## Build log$/a - rzB: Photo, TV and phone accept clipped live scene callbacks. Hand-drawn green SORRY glyphs. Board values are caller strings. Prop travel and drawing are separate except cape and note.'"' NOTES.md
+ls; grep -A9 '"'^def box'"' ../island/is_sets.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+NOTES.md
+__pycache__
+lines.py
+out
+rz_core.py
+rz_fx.py
+rz_sets.py
+tools_b
+def box(c, x, y, w, h, col, r=8, lw=3., a=1.):
+    I.rrect(c, x, y, w, h, max(0, min(r, abs(w) / 2, abs(h) / 2)))
+    fin(c, col, lw, a)
+
+
+def rect(c, x, y, w, h, col, a=1.):
+    c.rectangle(x, y, w, h)
+    c.set_source_rgba(*I.C(col), a)
+    c.fill()
+
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; cd longform25/rankzero; head -22 rz_core.py; grep -A5 'def fin' ../island/is_sets.py; grep -A6 'def P(' rz_sets.py; tail -18 NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""rankzero sets core (rzA, 2026-12-22). Built on lib_anime (la_core / la_props / la_nature, imported read-only).
+Film palette: bright white + gold academy, violet-blue skies, red-orange fire climax. Nobody but Ben wears hero blue, so
+the sets use VIOLET (never 2879dc) as the cool colour.
+
+One lens rule in every plate: a Cam has a horizon yv, an eye height (m) and a focal length; verticals stay vertical, so
+  px per metre on floor row y = (y - yv) / eye          <- the only scale rule a shot needs (S: ppm(key, y))
+Library camera = Cam(560, 2.2249, 1088). Other sets register their own Cam and run the lib props through `with cam.on():`."""
+import contextlib
+import math
+import random
+import sys
+from pathlib import Path
+
+import cairo
+
+HERE = Path(__file__).resolve().parent
+LIB = HERE.parent / "lib_anime"
+if str(LIB) not in sys.path:
+    sys.path.insert(0, str(LIB))
+import la_core as S
+import la_nature as N
+import la_props as K
+def fin(c, col, lw=3., a=1.):
+    r = I.C(col)
+    c.set_source_rgba(*r, a)
+    c.fill_preserve()
+    c.set_source_rgba(*I.mix(r, I.C(INK), .44), a)
+    c.set_line_width(lw)
+- [ ] home: dinner, upstairs, ben_room, living_room, home_street, flashback
+- [ ] stadium: wide night/red, ground, high, landing + crowd layers
+- [ ] numeric check of all marks = 0 errors
+- [ ] every plate looked at at full size, fixed
+- [ ] sheets assets/sets_sheet_*.png + rzA summary
+
+## Build log
+- rzB: Photo, TV and phone accept clipped live scene callbacks. Hand-drawn green SORRY glyphs. Board values are caller strings. Prop travel and drawing are separate except cape and note.
+- rzB: Reuse island speed_lines and drawing helpers. Tiny sneeze is droplets, leave dialogue to bubble layer. Kit stages 0–3, travel in cm, two castle layers allow landings.
+- rzB: Project the floor ring with optional set horizon. Clip vertical effects in the action plane, ground and wall at their floor depth. Wind scales the whole 40 m column to 2x. Rewind retracts upward with forward spin.
+- rzA 2026-12-22: sets import lib_anime (la_core/la_props/la_nature) read-only; the film palette, skies and all hero sets live in rz_sets*.py. One lens rule: scale on the floor is (y - yv) / eye px per metre in every plate.
+- rzB: Use Cairo local seconds and pixels/metre like island. Ground contact anchors for floor props. Separate projected ground radius and upright power cutoff. No audio or script changes.
+
+## Build progress — rzB:
+- [x] rzB: Field, fire and vortex
+- [x] rzB: Other powers
+- [x] rzB: Kit and props
+- [ ] rzB: Render, inspect, correct and document
+
+codex
+The set helper’s camera model is available now. I’ll connect the circle to its horizon, eye height, and focal length, then test the projected boundary and repeat renders for determinism.
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; cd longform25/rankzero; grep -A13 '"'^class Cam'"' rz_core.py; grep -n 'rzB:' NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+class Cam:
+    def __init__(self, yv=S.YV, eye=S.EYE, foc=S.FOC, vx=1200):
+        self.yv, self.eye, self.foc, self.vx = yv, eye, foc, vx
+
+    def pt(self, xm, hm, z, *_):
+        p = self.foc / z
+        return self.vx + xm * p, self.yv + p * (self.eye - hm)
+
+    def pz(self, z):
+        return self.foc / z
+
+    def zy(self, z, *_):
+        return self.yv + self.foc * self.eye / z
+
+47:- rzB: Photo, TV and phone accept clipped live scene callbacks. Hand-drawn green SORRY glyphs. Board values are caller strings. Prop travel and drawing are separate except cape and note.
+48:- rzB: Reuse island speed_lines and drawing helpers. Tiny sneeze is droplets, leave dialogue to bubble layer. Kit stages 0–3, travel in cm, two castle layers allow landings.
+49:- rzB: Project the floor ring with optional set horizon. Clip vertical effects in the action plane, ground and wall at their floor depth. Wind scales the whole 40 m column to 2x. Rewind retracts upward with forward spin.
+51:- rzB: Use Cairo local seconds and pixels/metre like island. Ground contact anchors for floor props. Separate projected ground radius and upright power cutoff. No audio or script changes.
+53:## Build progress — rzB:
+54:- [x] rzB: Field, fire and vortex
+55:- [x] rzB: Other powers
+56:- [x] rzB: Kit and props
+57:- [ ] rzB: Render, inspect, correct and document
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; cd longform25/rankzero; sed -i '/    horizon: float=None/a\\    vx: float=None\\n\\n    @classmethod\\n    def camera(cls,x,y,cam):\\n        return cls(x,y,(y-cam.yv)/cam.eye,(y-cam.yv)/cam.foc,cam.yv,cam.vx)\\n\\n    def centre(self,z):\\n        if self.vx is None or self.horizon is None:return self.x\\n        return self.x+(self.x-self.vx)*(z-self.y)/(self.y-self.horizon)' rz_fx.py
+sed -i 's/return self.x+k\\*cos(a),self.y+k\\*self.pitch\\*sin(a)/z=self.y+k*self.pitch*sin(a)\\n            return self.centre(z)+k*cos(a),z/; /x,y=field.x,field.y/a\\            if ground_y is not None:x=field.centre(ground_y)
+s/X-field.x if/X-field.centre(y) if/;s/field.x-r,field.x+r/field.centre(y)-r,field.centre(y)+r/; s/y+15\\*(1-u)\\*-s/y+12*(1-u)*-s/' rz_fx.py
+cat > tools_b/check.py <<'PY'
+from pathlib import Path
+import sys
+root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root))
+from rz_fx import *
+from rz_core import Cam
+
+def strip(name,w,h,n,draw):
+    assert w*n<=1600
+    a=cairo.ImageSurface(cairo.FORMAT_ARGB32,w*n,h)
+    for i in range(n):
+        def render():
+            b=cairo.ImageSurface(cairo.FORMAT_ARGB32,w,h)
+            c=cairo.Context(b)
+            draw(c,i,i*.29,i/(n-1))
+            return b
+        b=render()
+        assert bytes(b.get_data())==bytes(render().get_data())
+        c=cairo.Context(a)
+        c.translate(w*i,0)
+        c.rectangle(0,0,w,h)
+        c.clip()
+        c.set_source_rgb(.145,.115,.23)
+        c.paint()
+        c.set_source_surface(b,0,0)
+        c.paint()
+        line(c,[(0,0),(0,h)],INK,2)
+    a.write_to_png(str(root/'out/fx'/(name+'.png')))
+
+def field(c,i,t,u):
+    f=Field.camera(176+69*u,137,Cam(27,2.2,450,210))
+    f.ring(c,t,u)
+    ground_fire(c,0,137,420,t,50,f)
+    trail(c,[(j*5,92) for j in range(54)],t,50,f)
+    berries(c,327,100,t,100,f)
+    ice(c,418,301,t,43,1,Field(190,301,43))
+    ear(c,77,213,t,167)
+    ear(c,111,213,t,167,Field(190,213,43))
+    flame(c,185,292,t,21)
+    smoke(c,243,295,t,127)
+strip('field',420,310,3,field)
+
+def fire(c,i,t,u):
+    fireball(c,(39,98),(222,98),t,115,u,u)
+    fireball(c,(64,212),None,t,155,u,result='puff')
+    fireball(c,(173,208),None,t,223,u,result='spark')
+    flame(c,135,365,t,49+74*u,u)
+strip('fire',268,374,5,fire)
+
+def twister(c,i,t,u):
+    for l in ['back','front']:
+        tornado(c,117,406,t,9.4 if i"'!=3 else 4.7,l,.51 if i==0 else 1,1 if i==3 else 0,.63 if i==4 else 0,.67 if i==5 else 0)
+        if l=='"'back':
+            lit(c,lambda cc:phone(cc,117,218,t*0+106))
+strip('vortex',234,432,6,twister)
+
+def wind(c,i,t,u):
+    water(c,(26,129),(302,89),t,51)
+    window(c,295,264,102,u)
+    sneeze(c,20,268,t,86,u)
+    sneeze(c,35,391,t,260,u,True)
+    berries(c,282,420,t,185)
+    if i==3:speed_lines(c,380,450,211,255,.7,109,seed=1,n=24)
+strip('wind',380,450,4,wind)
+
+def kit_test(c,i,t,u):
+    kit(c,115,360,186,i,i*12,i==0)
+    castle(c,143,565,34,u,.86 if i==3 else 0)
+    if i==0:contents(c,155,186,482)
+    if i==1:kit(c,127,190,284)
+    tape(c,26,607,80)
+strip('kit',290,620,4,kit_test)
+
+def laundry(c,i,t,u):
+    vending(c,89,332,165,u)
+    cart(c,293,332,174,10*i)
+    cape(c,(228,124),(386,124),t,131,u)
+    capes(c,289,207,182)
+strip('laundry',394,358,4,laundry)
+
+def heart(c,i,t,u):
+    shoebox(c,185,345,882,i>0,i==2)
+    note(c,182,360,1440,u)
+    band(c,187,600,t,1072,i==2)
+strip('heart',370,667,3,heart)
+
+def devices(c,i,t,u):
+    scanner(c,118,85,t,716,u,1)
+    phone(c,280,85,870)
+    pin(c,354,82,684)
+    row(c,192,208,210,'BLAZE',1,40,u)
+    row(c,192,266,210,'BEN','RANK 0','HAZARD',u)
+    sign(c,140,341,273)
+    sign(c,323,342,284,True)
+    def scene(cc,x,y,w,h):
+        box(cc,x,y,w,h,'6c4062',0,0)
+        tornado(cc,x+w*.55,y+h,t,h/43)
+    tv(c,165,478,187,scene)
+    photo(c,329,452,496,lambda cc,x,y,w,h:kit(cc,x+w*.49,y+h,26,1),.12)
+strip('devices',394,596,4,devices)
+
+cam=Cam(120,2,850,960)
+f=Field.camera(652,390,cam)
+for i in range(120):
+    a=i*tau/120
+    x,y=cam.pt((652-960)/135+3*cos(a),0,850/135-3*sin(a))
+    assert abs(abs(x-f.centre(y))-f.ground(y))<.0001
+print('projection and repeat renders OK')
+PY
+ulimit -v 1500000; python3 tools_b/check.py" in /home/rasul/Desktop/Animations
+ succeeded in 737ms:
+projection and repeat renders OK
+
+codex
+The first strips passed the repeat-render and perspective checks. At full size, the tornado looked too much like coiled tubing, the thrown cape clipped the strip, and the fridge-size kit stretched its lettering. I’ll revise those and recheck the renders.
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; cd longform25/rankzero; ulimit -v 1500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('rz_fx.py')
+s=p.read_text()
+a=s.index('        for j in range(9):')
+b=s.index('        for i in range(180):',a)
+s=s[:a]+'''        # A luminous core behind the actors, with irregular, tapering sheets on the rim.
+        alpha=1-collapse
+        if not front:
+            for i in range(17):
+                p=i/16
+                halo(c,0,-4000*p,radius(p)*1.94,607,'ff510a',.44*alpha)
+            for side in [-1,1]:
+                for j in range(10):
+                    p=.88+.008*j
+                    flame(c,side*radius(p)*(.45+.063*j),-3340,t+j*.47,630+185*sin(j),.76,side*25)
+        for j in range(7):
+            phase=t*3.8+j*tau/7
+            for w,col,op in [(227,'dc2522',.85),(156,'ff6710',.94),(85,'ffb414',1),(28,'fff690',.96)]:
+                left,right=[],[]
+                def paint():
+                    if len(left)>1:
+                        poly(c,left+right[::-1],col,0,op*alpha,False)
+                    left.clear()
+                    right.clear()
+                for i in range(241):
+                    p=i/240
+                    a=phase-p*11
+                    sn=sin(a)
+                    r=radius(p)
+                    edge=abs(cos(a))-.46-.08*sin(p*21+t)
+                    if (sn>0)"'!=front or (front and edge<0):
+                        paint()
+                        continue
+                    f=p*57-t*10+j
+                    X=r*cos(a)+33*sin(p*17-t*4)+16*sin(f)
+                    Y=-4000*p+sn*r*.13+32*cos(f*.7)
+                    taper=unit(edge*5) if front else 1
+                    width=w*taper*(.88+.19*sin(f*2)+.12*sin(f*4.3))
+                    left.append((X-width*.58,Y+width))
+                    right.append((X+width*.57,Y-width*(1+.9*max(0,cos(f*3))**5)))
+                paint()
+'"''' +s[b:]
+s=s.replace('flame(c,side*radius','if not collapse:flame(c,side*radius')
+s=s.replace('for i in range(180):','for i in range(310):').replace(\"13*(1-p),G,1-collapse,2.6\",\"(10+13*sin(i)**2)*(1-p**5),G,1-collapse,2.6\")
+s=s.replace(\"        label(c,'EMERGENCY',-.5,-13,3.5,W)\\n        label(c,'KIT',0,-7,6,W)\",\"\"\"        with at(c,0,-11):
+            if stage==3:c.scale(1,.69)
+            label(c,'EMERGENCY',-.5,-2,3.5,W)
+            label(c,'KIT',0,4,6,W)\"\"\")
+s=s.replace(\"        for j in range(12,0,-1):\",\"\"\"        if p:
+            from math import atan2
+            with at(c,X,Y,k,atan2(end[1]-y,end[0]-x)-pi/2):
+                for j in range(5):
+                    flame(c,(j-2)*31,30,t+j,122+176*unit(p*6)*sin(j+2)**2,heat)
+        for j in range(12,0,-1):\"\"\")
+s=s.replace('dot(c,X,Y,k*f,col)','dot(c,X,Y,k*f,col)\\n        star(c,X-k*.36,Y-k*.41,k*.4)')
+s=s.replace('s,k','s,k')
+p.write_text(s)
+PY
+sed -i 's/(228,124),(386,124),t,131/(270,96),(375,96),t,87/;s/295,264/264,264/;s/302,89/302,110/;s/s\\*4,steam/s*4,steam/;s/118,85,t,716/91,85,t,562/;s/165,478,187/131,478,149/;s/329,452,496/330,452,461/;s/115,u,u/88,u,u/;s/222,98/210,98/' tools_b/check.py
+ulimit -v 1500000; python3 tools_b/check.py" in /home/rasul/Desktop/Animations
+ succeeded in 979ms:
+projection and repeat renders OK
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; cd longform25/rankzero; sed -i \"/        # A luminous/i\\        c.rectangle(-2800,-4800,5600,4800)\\n        c.clip()\" rz_fx.py
+sed -i 's/if not collapse:flame(c,side\\*radius(p)\\*(.45+.063\\*j),-3340,t+j\\*.47,630+185\\*sin(j),.76,side\\*25)/flame(c,side*radius(p)*(.45+.063*j),-3340,t+j*.47,(630+185*sin(j))*alpha,.76,side*25)/; /        for i in range(310):/i\\        if not front:\\n            for i in range(12):\\n                halo(c,0,-175-i*330,340+210*(i/12)**3,561,\"6b142c\",.46*alpha)' rz_fx.py
+sed -i 's/117,406,t,9.4 if i"'!=3 else 4.7/117,409,t,8.4 if i!=3 else 4.2/;s/117,218,t'"\\*0+106/117,241,110/;s/270,96/270,105/;s/375,96/375,105/;s/89,332,165/104,332,146/;s/\\.63 if i==4/.87 if i==4/' tools_b/check.py
+ulimit -v 1500000; python3 tools_b/check.py" in /home/rasul/Desktop/Animations
+ succeeded in 992ms:
+projection and repeat renders OK
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; cd longform25/rankzero; ls; grep -nE 'scanner|rz_fx' rz_cast.py rz_moves.py 2>/dev/null | head -10; grep -A8 '"'^def speed_lines'"' ../island/is_cast.py; grep -n '"'^## Build'"' NOTES.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+NOTES.md
+__pycache__
+assets
+lines.py
+moves_qa
+out
+rz_cast.py
+rz_core.py
+rz_fx.py
+rz_sets.py
+rz_sheets.py
+tools_b
+def speed_lines(c, w, h, cx, cy, k, safe, seed=0, n=70, col=(1, 1, 1)):
+    """radial anime speed lines in screen space: thin wedges from the frame edge toward (cx, cy), never inside
+    radius `safe`."""
+    if k <= 0:
+        return
+    rnd = _rand(seed)
+    far = math.hypot(w, h)
+    c.save()
+    for i in range(n):
+17:## Build notes for the next phase
+25:## Build progress — rzK
+36:## Build progress — rzA
+46:## Build log
+53:## Build progress — rzB:
+
+codex
+The revised strips show the open eye, readable kit lettering, and the full cape arc. The projected circle also matched 120 sampled points from the set camera. I’ll add a crossing test to make sure a fast trail can’t reappear on the far side of the field.
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; cd longform25/rankzero; ulimit -v 1500000; python3 - <<'PY'
+from pathlib import Path
+p=Path('rz_fx.py')
+s=p.read_text().replace('    def ring(self,c,t,bite=0):','''    def entry(self,start,end):
+        \"\"\"First fraction on the segment in the vertical 3 m disc, or None.\"\"\"
+        x,y=start[0]-self.x,start[1]-self.y
+        dx,dy=end[0]-start[0],end[1]-start[1]
+        a=dx*dx+dy*dy
+        b=x*dx+y*dy
+        q=x*x+y*y-(3*self.px_per_m)**2
+        if q<=0:return 0.
+        if not a or b>=0 or b*b<a*q:return None
+        p=(-b-sqrt(b*b-a*q))/a
+        return p if p<=1 else None
+
+    def ring(self,c,t,bite=0):''')
+s=s.replace('    k=unit(u/.35)*s','''    contact=field.entry(start,end) if field else None
+    if contact is not None and p>=contact:return
+    k=unit(u/.35)*s''')
+s=s.replace('            k=(i+1)/len(points)','''            hit=field.entry(a,b) if field else None
+            if hit==0:break
+            if hit is not None:
+                b=tuple(v+hit*(z-v) for v,z in zip(a,b))
+            k=(i+1)/len(points)''').replace('def ear(c,','            if hit is not None:break\\n\\ndef ear(c,')
+s=s.replace('        c.rectangle(-2800,-4800,5600,4800)','        c.rectangle(-2800,-4800,5600,4800)')
+s=s.replace('        if not front:\\n            for i in range(17):','        if not front:\\n            for i in range(17):')
+p.write_text(s)
+PY
+cat >> tools_b/check.py <<'PY'
+f=Field(200,100,40)
+assert f.entry((0,100),(400,100))==.2
+assert f.entry((200,100),(400,100))==0
+assert f.entry((0,221),(400,221)) is None
+for fn in (lambda c:trail(c,[(0,100),(400,100)],0,40,f),
+           lambda c:fireball(c,(0,100),(400,100),0,40,1,field=f)):
+    b=cairo.ImageSurface(cairo.FORMAT_ARGB32,400,200)
+    fn(cairo.Context(b))
+    data=bytes(b.get_data())
+    assert not any(data[4*(i*400+330):4*(i*400+400)].strip(b'\\0') for i in range(200))
+print('fast crossings OK')
+PY
+ulimit -v 1500000; python3 tools_b/check.py" in /home/rasul/Desktop/Animations
+ succeeded in 1010ms:
+projection and repeat renders OK
+fast crossings OK
+
+exec
+/bin/bash -lc "export PYTHONDONTWRITEBYTECODE=1; cd longform25/rankzero; cat > out/fx/FX_REPORT.md <<'EOF'
+# Ranked Zero • FX and props
+
+Import "'`rz_fx as F` from rankzero. Pass a Cairo context first to all painters. Coordinates are world pixels, y down, t local seconds, s pixels per metre, angles radians. Use 0…1 for progress u and effect intensities. Everything paints directly into the current layer. The purple matte is only in the QA strips. Island drawing helpers and speed lines are imported read-only.
+
+## Field and fire
+
+[Field](field.png) · [Fire](fire.png) · [Vortex](vortex.png)
+
+```python
+f = F.Field.camera(ben_x, floor_y, cam)  # rz_core.Cam
+f.ring(c,t,bite)                        # animate bite 0 → 1 → 0
+F.ground_fire(c,left,floor_y,width,t,s,f)
+F.tornado(c,x,y,t,s,'"'back',growth,wind,collapse,rewind,f)
+F.lit(c,draw_actor,.38)
+F.tornado(c,x,y,t,s,'front',growth,wind,collapse,rewind,f)
+"'```
+
+- For a flat lens use Field(x,y,px_per_m,pitch=.24). Ground half-width at row z is f.ground(z), centred on f.centre(z). Perspective requires the camera farther than 3 m. For a close insert crop the projected wide view. Ground fire takes a pixel width. Draw one row per depth and pass its scale.
+- Vertical effects use the actor plane. Use a separate Field centred at Ben'"'s airborne anchor when he leaves the ground. f.entry(start,end) gives the first fraction inside, or None. Use it for the switch to ballistic motion. Recompute in relative coordinates for moving Ben. F.outside(c,field,ground_y=None) is a clip context for other powers. Leave ordinary objects unmasked.
+- flame(c,x,y,t,s,heat=0,lean=0) takes nominal height in pixels. Use .09*s for the scripted c08 candle exception. smoke(c,x,y,t,s,u=None,steam=False) loops at each hand or plays a single puff with u.
+- fireball(c,start,end,t,s,u,heat=0,result='throw',field=None) takes pixel pairs. Charge through .35 then travel. Raise heat across training throws. Use result='puff' or 'spark' with start at the hand and u as age.
+- Vortex anchor is base centre. Nominal height 40*s*growth*(1+wind), plus tip flicker. Match both layer times and parameters. Keep t increasing during sky rewind. Collapse expands smoke rings and fades to clear at 1. Draw the actor at y-20*s for the normal full-height eye. lit calls draw_actor(c) on a transparent group. The strip uses a phone as a layer marker, and halves camera scale on the double-size sample.
+
+## Other powers
+
+[Wind and water](wind.png)
+
+- water(c,start,end,t,s) draws an arc with falling spray and steam at end. gust(c,x,y,t,s,u=1,field=None) blows right. Mirror the local transform for left. sneeze(c,x,y,t,s,u,tiny=False,field=None) starts at the mouth. Tiny droplets leave the spoken achoo to the dialogue layer. window(c,x,y,s,u) replaces a pane at its centre.
+- ice(c,x,floor,t,s,u,field=None) grows along a wall. Clip to the wall polygon. berries and ear both take (c,x,y,t,s,field=None). trail(c,points,t,s,field=None) takes oldest to newest pixel pairs. Reset points after losing flight. The field clips the visible power and ends the trail at first entry. The shot controls the duration of emission.
+- speed_lines(c,w,h,cx,cy,k,safe,seed=0,n=70,col=(1,1,1)) comes from is_cast. Use a deterministic frame seed.
+
+## Props
+
+[Kit](kit.png) · [Laundry](laundry.png) · [Heart object](heart.png) · [Devices](devices.png)
+
+- Bottom centre unless noted. kit(c,x,y,s,stage=0,travel=0,opened=False) uses stages 0 backpack, 1 ladder, 2 wheels, 3 fridge. Wheel travel in signed centimetres. contents(c,x,y,s) draws all three items. tape(c,x,y,s,length=3) extends right in metres from the housing.
+- castle(c,x,y,s,u,squash=0,layer='all') unfolds then inflates to about 8 × 3.4 m. Use back, actors, front. Fully inflated centre contact is y-(.97-.51*squash)*s. Animate squash back to zero on rebound.
+- vending(c,x,y,s,u=0) uses u for spill progress after landing. cart(c,x,y,s,travel=0) includes folded laundry. capes(c,x,y,s,n=5) draws a separate stack. cape(c,start,end,t,s,u) follows the clasp on a rightward throw.
+- arm_cast(c,x,y,s) is 27 cm wide. shoebox(c,x,y,s,opened=True,kept=False) includes the cast when open. kept adds the cut band. band(c,x,y,t,s,cut=False) centres on the ankle. note(c,x,y,s,u) emerges downwards from the door gap at top centre.
+- Centre anchors for scanner(c,x,y,t,s,u,beep=0,d=1), pin(c,x,y,s), phone(c,x,y,s,draw=None,a=0), tv(c,x,y,s,draw), row(c,x,y,s,name,old,new,u), sign(c,x,y,s,locker=False). Scanner is a dial overlay of diameter .20*s with NULL at u=1. Scale to the cast housing. Beep is visual. Use locker=True for KIT. Board accepts short strings and numbers.
+- photo(c,x,y,s,draw,a=0) hangs from top centre with its own red pin. Photo, TV and phone callbacks receive (c,left,top,width,height) in local coordinates with clipping applied. Supply the actual Omar portrait or live scene in the shot. Phone defaults to rear cameras.
+
+## Verification
+
+From rankzero run "'`ulimit -v 1500000; python3 -B tools_b/check.py`. Eight strips, maximum width 1576 px. Each sampled transparent tile was rendered twice and compared byte for byte. Checked 120 projected boundary samples against Cam.pt and tested high-speed trail and fireball crossings. Inspected all strips at native size, including text, contact, direction and scale. These are isolated component views with independent close-up scales. Cast attachment, set occlusion, camera motion, dialogue and film motionqa require assembled shots.
+EOF
+sed -i '"'s/\\[ \\] rzB: Render/[x] rzB: Render/; /"'^## Build log$/a - rzB: QA replaced tubular spirals with tapered flame sheets, darkened the eye, corrected kit type and cape framing. Cam projection includes off-axis shift. Stop fast trails and throws at first crossing. Eight strips reviewed, repeated tile bytes and projection checks passed. Shot integration pending.'"' NOTES.md
+ls -1 out/fx; grep 'rzB:' NOTES.md | tail -5" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+FX_REPORT.md
+devices.png
+field.png
+fire.png
+heart.png
+kit.png
+laundry.png
+vortex.png
+wind.png
+## Build progress — rzB:
+- [x] rzB: Field, fire and vortex
+- [x] rzB: Other powers
+- [x] rzB: Kit and props
+- [x] rzB: Render, inspect, correct and document
+
+codex
+Completed Part B in `longform25/rankzero/`.
+
+Created:
+- [rz_fx.py](longform25/rankzero/rz_fx.py) — deterministic FX and props kit.
+- [tools_b/check.py](longform25/rankzero/tools_b/check.py) — QA renderer and automated checks.
+- [FX_REPORT.md](longform25/rankzero/out/fx/FX_REPORT.md) — API, integration guidance, limits and eight test strips.
+
+Updated only my `rzB:` entries in `NOTES.md`.
+
+**QA passed.** Inspected all eight strips at full size, verified repeat-render determinism, checked 120 projected circle points and tested fast boundary crossings.
+
+Ran `ulimit -v 1500000; python3 tools_b/check.py` and import checks.
+
+**Remaining limitation:** Actor attachment, scene occlusion and film-level motionqa require assembled shots. No voices generated or script/shared files edited.
+tokens used
+61.983
+Completed Part B in `longform25/rankzero/`.
+
+Created:
+- [rz_fx.py](longform25/rankzero/rz_fx.py) — deterministic FX and props kit.
+- [tools_b/check.py](longform25/rankzero/tools_b/check.py) — QA renderer and automated checks.
+- [FX_REPORT.md](longform25/rankzero/out/fx/FX_REPORT.md) — API, integration guidance, limits and eight test strips.
+
+Updated only my `rzB:` entries in `NOTES.md`.
+
+**QA passed.** Inspected all eight strips at full size, verified repeat-render determinism, checked 120 projected circle points and tested fast boundary crossings.
+
+Ran `ulimit -v 1500000; python3 tools_b/check.py` and import checks.
+
+**Remaining limitation:** Actor attachment, scene occlusion and film-level motionqa require assembled shots. No voices generated or script/shared files edited.

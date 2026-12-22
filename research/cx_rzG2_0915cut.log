@@ -1,0 +1,3293 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a29c29-af65-75c0-905e-247f900bc94d
+--------
+user
+Film: longform25/rankzero — "What If You Were Ranked Zero at a School for Heroes?". Never ask questions. Decide yourself and log every decision in rankzero/NOTES.md "## Build log" with your prefix. Keep your own "## Build progress — <prefix>" checklist there and tick items as you go; an interrupted run continues from it. Other helpers append to the same NOTES.md: append or edit only your own lines, never rewrite the file.
+
+READ FIRST:
+- rankzero/lines.py (docstring = rules of the power, cast, heart object; the comment lines describe every shot)
+- research/backlog/CAST_BIBLE.md
+- AGENTS.md
+- .claude/skills/story-longform/SKILL.md, and the filmkit + Motion QA + sets sections of .claude/skills/cartoon-longform/SKILL.md
+- research/error_audit.md
+- ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md, no-low-hand-motion.md, arm-pose-check.md, owner-error-seated-torso.md, mixed-skin-tones.md, vary-each-video.md
+
+LOOK: the owner-approved anime touch of longform25/island (is_cast.py, is_moves.py, is_sets*.py, is_fx.py; island/assets/CAST_REPORT.md, island/out/fx/FX_REPORT.md). Reuse by import or copy patterns into NEW rz_* files in rankzero/. NEVER edit island, loser, lib_anime, pipeline, ifn or other shared files: the island film is being finished right now.
+
+NEVER: git commit/push, tools/sync_github.sh, network uploads, killing processes you did not start.
+
+MEMORY (hard limit; 7 GB machine, the owner may use Chrome, several helpers run at once):
+- Prefix EVERY python run with `ulimit -v 1500000;`. One python at a time, no multiprocessing. Sheets <= 1600 px wide, image by image. Never leave a process running.
+- If you wait for something, wait on a PID or a done file, never on a pgrep pattern that matches your own command.
+
+UPDATE 2026-12-22: the owner APPROVED the story. Voice (vo16/, ElevenLabs, final) and real timeline (out/global.json, words.json; 556 s) are DONE: never regenerate them, never edit lines.py.
+DONE AND APPROVED BY THE LEAD: cast + moves (rz_cast.py, rz_moves.py, assets/CAST_REPORT.md, assets/moves_*.png), sets (rz_sets*.py, rz_core.py, "## rzA summary" in NOTES, assets/sets_sheet_*.png), FX + props (rz_fx.py, out/fx/FX_REPORT.md). Read their reports first and USE them. Fix a kit only with small additive edits (new parameter, old default), logged in NOTES.
+REFERENCE for wiring: longform25/island/{cast,sets,shots,audio_cfg,motionqa_cfg,is_kit,is_action}.py and shots_c0*.py. sys.path trap: island/loser modules have the same names (cast, sets, shots); see how island/cast.py handles it and make sure rankzero's own modules win.
+
+SHOT RULES (lessons from the island film, where automatic motion QA said 0 hits and the lead still found about 55 visible errors):
+- The picture shows exactly what the line says, at the moment the word is spoken. "Thirty kids laugh" = many kids, laughing poses, not arms-up cheering. "Fifty thousand people run" = a moving crowd.
+- No crowd in one straight row in the same pose: 2-3 depth rows, different phases, all looking at the right thing. Static crowd plates need a slight per-frame motion.
+- Continuity: keep one list of who is where, wearing/holding what, in every scene (kit state, ankle band, cape, scanner, board rows). Nobody appears before their entrance or vanishes in mid-scene. The cold open and c07_n5 are the SAME frame with the SAME people.
+- A move may draw its own prop (e.g. "wave" draws a rail): pass props=False when the prop does not belong.
+- Hands touch what they hold; tools hit something; writing follows the hand; things poured land in something.
+- Sitters: shoes on the floor, not on the furniture's front; seat fits the rig.
+- Text (board, bubbles, signs, screens) fully inside the frame and inside its panel; bubble tails end at the cheek, not on the eyes.
+- FX and water follow the ground line of the plate; no hard cut ends. Moving things stay on their track and behind/in front of the right layers.
+- No nearly empty or blurred 5x-zoom shots; re-stage instead. Something must change every 2-3 s.
+- The 3 m circle is true to scale: flames, glow and flight stop exactly at its edge, always.
+- Never both hands low in front of the body.
+
+RENDER only your own shots, one render at a time across both helpers, from longform25/rankzero:
+  flock out/.render.lock bash -c 'ulimit -v 1500000; ../pipeline/fk . render --workers 1 --no-overview --shots <ids>'
+Check drafts as single frames first. Then motion QA for your shots (0 hits). Then LOOK at 4 frames of EVERY shot at 640 px and at full size where anything is busy; compare each with its line; fix and re-check. Do not run audio/assemble/package.
+
+PREFIX rzG2. YOUR FILES: shots_c03.py, shots_c04.py (another helper owns c01, c02).
+FIX ROUND after an independent visual QA. All shots c01-c04 are built and rendered; keep everything that is not listed. Read research/rz_findings_c01_c04.txt (30 numbered findings with frames and fixes) and the "rzC1" lines in NOTES.md. Look at the present frames of each finding first, then fix the cause. A finding you judge wrong: leave it and say why. The sound (audio_cfg.py) is finished: do not touch it.
+Shared kits (rz_*.py): additive changes only (new parameter, old default), because other helpers use them now; check every other shot that uses what you touch, in all chapters.
+RENDER only the listed or affected shots with the direct renderer pattern of out/rzF3/render.py (copy it to out/rzG2/ and adapt chapter + bounds), under flock out/.render.lock, one process, ulimit -v 1500000. Not `fk render`: it re-renders others' shots.
+Then motion QA for your shots (0 hits), then look at 4 full-size frames of every changed shot AND the first/last frame at each cut next to it. No audio, assemble or package. Never change shot boundaries or lines.py. Report: out/REPORT_rzG2.md, one row per finding: fixed / not fixed, frames checked, what is still weak. Credits may run out: render each finished fix at once, do MUST first, and keep a checklist in NOTES so that a successor can go on.
+YOUR FINDINGS: 2, 3, 6-16, 29, 30. For 2 the kit is one picture in the whole film: check c05, c07 (cord, castle) and c08 (locker) and re-render the shots where the second ladder shows. For 3 June's cape must look the same wherever it appears later.
+codex
+I’ll use the story-longform and cartoon-longform skills, check the existing frames against the findings, and start with the MUST fixes. I’ll log each change and render it under the shared lock.
+exec
+/bin/bash -lc "cd longform25/rankzero; cat ../../research/rz_findings_c01_c04.txt; cat out/rzF3/render.py; grep '"'^#'"' NOTES.md | tail -25" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+**MUST**
+1. c02_n13_01 | 3548-3596 | The calendar is titled "HERO DAY MONTH" with a red ring on 19, so it reads as "Hero Day is in nine days". The line says Rosie finds out in nine days, and the hall posters say "HERO DAY IN 3 WEEKS" before and after it. | Title it with a neutral month name. Label the 19 ring with a small Rosie face or "?". Mark Hero Day separately, about 3 weeks from TODAY.
+2. c03_n5_01, n5_02, n8_01 | 5044-5193, 5644-5700 | Omar's kit has TWO ladders: the tall yellow one, plus a small grey one strapped to the left of the bag. It looks like a prop drawn twice, and the line says "a ladder". | Delete the grey one and put its two straps on the yellow one.
+3. c03_n0b_03 | 4019-4124 | June's "cape" is a stiff blue box with a yellow lid band (lunchbox or treasure chest). Hands are two balls stuck on its front with no wrists. The line "thank you for her cape" does not read. | Draw a soft folded cape with a drooping corner and collar clasp, or let her put it on. Hands go at the side or bottom edges, with the forearms visible.
+4. c02_n11_03 (flashback hug) | 3223-3290 | Little Rosie hovers exactly over the bed's footboard with her shoes on its top edge. She reads as standing on the bedpost, not floating, just before the emotional fall. In n11_02 she was over the middle of the bed. | Raise her about 80-100 px and move her clear of the footboard, with air and a shadow under her feet.
+
+**SHOULD**
+5. c02_n7_04 | about 2500-2532 | "He's the only one who knows": the secret gesture is a closed fist on Omar's nose, elbow out. It looks like he is holding his nose at Ben. | Use a raised finger on the lips (his o2 pointing hand has a finger), with the hand below the nose.
+6. c03_n3_01 | 4622-4690 | Omar's near arm lies straight across his chest and the other arm is missing. It looks like a sling or a broken crossed-arm pose, held large for 2 s. | Use hand behind neck, thumbs up, or a wiped forehead, with both arms visible.
+7. c03_n2_05 | about 4470-4495 | The payoff "just a sneeze" is a tiny floating cluster of white pills with green dashes, away from his mouth. His mouth is barely open. | Give a clear small "achoo": head dip, tissue at the nose (he had one in n2_02), one small outlined puff at the mouth.
+8. c03_o2 | 4962-5044 | Omar stands on the ice, outside the melted circle, but his earlobes are dark. This breaks the 3 m rule. | Make the lobes glow, or move him inside the circle.
+9. c03_n6_04 to n7_02 | 5405-5554 | Ben leaves the gym twice. He walks out right BEHIND the kids at 5412-5450, then walks out right again IN FRONT at 5515-5550. He also jumps from front (5400) to back (5412) at the cut. | Keep him standing at the side in n6_04 and let him leave only in n7_02.
+10. c03_n6_03 to n7_01 | 5400 / 5412 / 5470 | The curly-haired girl in purple vanishes at the cut. The big messy chocolate heap becomes about 13 bars in a neat zigzag row. | Keep her in, and reuse the same heap layout with a few bars missing.
+11. c04_n4_02 | 6970-7040 | The key joke puff is a grey see-through smudge, like a dirty blur, hanging in front of the fence. The outlined puffs in n4_03 look good. | Use that outlined puff here, starting at his hand, then drifting up and fading.
+12. c04_n5_02, n5_03 | 7184-7286 | "Then everybody laughs", but the big seated crowd stares ahead with blank dot eyes and flat mouths, very visible at 7190-7225. Live standing kids are also painted over the seated ones, so two crowd styles mix. | Make a laughing version of the seated plate (closed eyes, open mouths, small bob) and put the live kids in clear gaps. Do this at least for these two shots.
+13. c04_n1_02 | 6445-6518 | The TV crowd is four straight, evenly spaced rows of small standing kids with repeating figures. It does not match the full arena one cut earlier. | Use a crop of the real arena plate inside the TV.
+14. c04_n9_02 | 8033-8081 | Ben walks past house No. 12, the same house he runs out of at 13050. He walks past his own front door. | Have him turn up the path to the door, or use another house or number.
+15. c04_n9_02 | 8033-8081 | Window lights are white star flares in the centre of each pane, and there is a white blob on the porch floor. They read as lens errors. | Use an even warm fill in the panes and a soft warm porch pool.
+16. c04_n7_05 | about 7795-7805 | The fireball's tail and orange glow are painted over Blaze's face and body, so he looks on fire. The ball itself is a flat cream disc with a hard edge, like a fried egg. | Start the tail at his hand and draw the glow behind him. Give the core a flame-shaped edge and gradient.
+17. c01_n3_02 | 389-437 | Blaze's only close-up in the hook: his legs come out of the SIDES of his torso above the belt, and both hands are behind his head, which reads as lounging. The same rig is at 13330. | Attach the legs under the belt, and use one arm reaching out or hands at the cheeks with a wider mouth.
+18. c01_n3_03 | 437-503 | The stadium floor below Rosie is empty: no runners, no flames. One cut earlier and later it is full of both. | Add small runners and ground flames to the visible field.
+19. c01_n1_03 | 131-140 | A large runner in purple crosses the front left edge of the circle, body over the ring line, right after the cut. | Start her further left or later, or remove her.
+20. c02_n2_01 | about 1273-1310 | The boy entering on the left has his shoes and shadow on the front panel of the white desk. | Lower him to the floor in front of the desk, or start him right of it.
+21. c02_bz1 | about 1720-1730 | The thrown red cape flies BEHIND Blaze's speech bubble, which hides part of it, and it has a straight-cut flag edge. The cape Ben was folding vanishes from his hands on the same beat. | Move the bubble right or higher, or draw the cape above it. Let Ben drop or keep his cape.
+22. c02_r2 | 3040-3098 | The bubble tail runs down over the front of Rosie's face and covers her far eye. | Move the bubble left so the tail reaches her mouth from the side.
+23. c02_n12_01 to n12_02 | 3351-3449 | The cast flips between cuts: her hand sticks out on the right in the close-up, on the left in the next shot. | Mirror the close-up's arm (hand left), keeping SORRY readable.
+
+**MINOR**
+24. c02_r1, r2 | 2920-3098 | The gold trophy behind Mom sticks out above her head like horns or a crown. | Move it beside the flowers.
+25. c02_n1_01 | 1000-1040 | The green flier crosses the HEROVILLE ACADEMY lettering for most of the shot, just as the town is named. Another flier does it in c01_n5_02 at about 690. | Fly above the arch.
+26. c02_n1_03 | 1110-1160 | The blonde flier's pink trail floats above her and is not attached. It is also Rosie's trail colour. | Attach it at her feet and use another colour.
+27. c02_n1_04 | about 1215-1220 | The goat transformation puff fades into separate see-through circles. | Use the solid cloud from c02_n5_04 (2097).
+28. c02_o1 | 2532-2626 | Omar's shadow is a hard black blob; everyone else has a soft grey one. | Use the standard shadow.
+29. c03_n6_03 | 5383-5390 | Chocolate bars appear across the front panel and keypad, not from the slot. | Spawn them at the slot or bottom edge.
+30. c04_n7_01 | 7550-7651 | The pink light pool on the floor stays beside Blaze while the fireball flies away. | Move or fade it with the ball.
+
+**Key beats.** Work well: Ben walking calmly into the fire (clear by 0:05, ring visible, red ankle band in every Ben shot I opened except close-ups that frame out his feet), the RANK 0 board, fliers drop / fire out / goat girl, lunch alone with 3 m of space, the fall and SORRY cast, the ice stopping at the circle, Vale and the NULL needle, Blaze dropping to 40, and Ben watching him at night. Do not work fully yet: the moment before the hug (Rosie stands on the bedpost), the nine-days calendar, June's cape, Omar's ladder kit, the "just a sneeze" payoff, and the sad-dragon puff plus laughing crowd.import sys,json,time
+sys.path.insert(0,'../pipeline')
+from filmkit import film,core,render
+film.load('.')
+ss={s.id:s for s in core.registry().shots if s.id.startswith('c07_')}
+bounds={i:[s.start,s.stop] for i,s in ss.items()}
+base='out/rzF3/'
+assert sys.argv[1:]
+assert bounds==json.load(open(base+'bounds.json'))
+for sid in sys.argv[1:]:
+ if sid.isdigit():
+  n=int(sid)
+  s=next(s for s in ss.values() if s.start<=n<s.stop)
+  render.write_frame(n,film.current().out/'rzF3'/f'{n}.jpg',s)
+ else:
+  s=ss[sid]
+  assert sid in open(base+'ids').read().split()
+  t=time.time()
+  render.batch((sid,s.start,s.stop))
+  print(sid,s.start,s.stop,round(time.time()-t,2),flush=True)
+# Ranked Zero — "What If You Were Ranked Zero at a School for Heroes?"
+## Hook questions — where each is answered
+## Build notes for the next phase
+## Build progress — rzK
+## Build progress — rzA
+## Build log
+## Build progress — rzB:
+## lead 2026-12-22
+## rzA summary (sets, 2026-12-22)
+## Build progress — rzC1
+## rzC1 build log
+## Build progress — rzC2
+## rzC2 build log
+### rzC1: what is weak (honest list)
+## rzC2 build log (2)
+### rzC2: what is weak (honest list)
+## Requests for rzC1
+## Build progress — rzF3
+## Build progress — rzF2
+## Build log
+
+exec
+/bin/bash -lc "cd longform25/rankzero; ls out; ls out/frames|head; rg -n 'ladder|cape|kit\\(' shots_c0{3,4,5,6,7,8}.py rz_fx.py|head -80; wc -l shots_c0{3,4}.py; cat ../../AGENTS.md; grep -n '"'^#'"' ../../.claude/skills/cartoon-longform/SKILL.md|grep -Ei 'set|motion|filmkit'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+audio.wav
+audio_cues.json
+audio_loudnorm.log
+audio_premaster.wav
+c1
+c1_render.done
+c1_render.log
+c2_o56.txt
+c2_order.txt
+c2_qa_n7.json
+c2_qa_n7.txt
+c2_render.log
+c2_render2.log
+c2_render3.log
+c2_shots.txt
+c2a.jpg
+c2b.jpg
+c2p.jpg
+c7a.jpg
+c7b.jpg
+c7c.jpg
+c8a.jpg
+c8b.jpg
+env.json
+frames
+fx
+global.json
+home_living_night+tv.jpg
+home_living_night.jpg
+hq.jpg
+jn.jpg
+l1.jpg
+l2.jpg
+l3.jpg
+l4.jpg
+l5.jpg
+l6.jpg
+l7.jpg
+lead
+m1.jpg
+m2.jpg
+m3.jpg
+m4.jpg
+m5.jpg
+m6.jpg
+m7.jpg
+m8.jpg
+m9.jpg
+motionqa.json
+motionqa.txt
+rzF2
+rzF3
+rzG1
+sets_cache
+sets_walk
+shotkeys.json
+words.json
+y1.jpg
+y1s.jpg
+y2.jpg
+y3.jpg
+y4.jpg
+y5.jpg
+z1.jpg
+z2.jpg
+zr.jpg
+00000.jpg
+00001.jpg
+00002.jpg
+00003.jpg
+00004.jpg
+00005.jpg
+00006.jpg
+00007.jpg
+00008.jpg
+00009.jpg
+ls: Broken pipe
+shots_c05.py:6:                       photo, photo_sf, aura, folded_cape, tuck)
+shots_c05.py:133:    k.at(1024, lambda: F.kit(k.c, 1555, 1024, RS.ppm(OFF, 1024), 2))
+shots_c05.py:175:        k.at(OMAR[1] - 6, lambda: F.kit(k.c, OMAR[0] - 128, OMAR[1] - 6, m, 2))
+shots_c05.py:260:def cape_walk(k, x0, y, t1=None, emo="sad", look=(.5, .55), to=False, stand_emo=None, d=1):
+shots_c05.py:262:        folded_cape(k.c, "ROSIE", r, d)
+shots_c05.py:263:    ov = lambda p: tuck(d, dict(p, _cape=False, look=look))
+shots_c05.py:264:    return walk(k, "ROSIE", x0, y, d, t1=t1, to=to, emo=emo, over=ov, after=after, stand_over=lambda p: tuck(d, dict(p, _cape=False, look=look, emo=stand_emo or emo)))
+shots_c05.py:280:    """everybody flies home over the roofs; Rosie walks, her cape under her arm."""
+shots_c05.py:282:    cape_walk(k, 470, 982)
+shots_c05.py:297:    cape_walk(k, 830, 982, look=(.4, .65))
+shots_c05.py:304:    cape_walk(k, 1150, 984, t1=.55, look=lerp((.4, .7), (.8, -.25), q), stand_emo="sad" if q < .5 else "focused")
+shots_c05.py:317:        KT.mv(k, "idle", "ROSIE", sx, R[1] + 158, -1, .46, over=dict(_cape=False))
+shots_c06.py:28:    k.at(719, lambda: F.kit(k.c, ST["kit"]["x"], ST["kit"]["y"], ST["kit"]["ppm"], 2))
+shots_c06.py:63:    p["_cape"] = False
+shots_c06.py:332:    P(k, "ROSIE", mv, x, y, d, over=dict(dict(_cape=False), **ov))
+shots_c06.py:359:        w = lambda p: {**M.pose("walk", (k.u - t0) * .94, 1, "ROSIE", emo="cry"), "_cape": False, "mouth": 0.}
+shots_c06.py:370:        q = dict(_cape=False, emo="sad", look=(d * .8, .1), mouth=0.)
+shots_c06.py:414:    P(k, "ROSIE", "shoebox", 1180, ROS_H[1] - 8, -1, over=dict(_cape=False, emo="sad" if last < .4 else "cry", look=(-.8, -.05) if k.lu > .9 else (-.45, .8)))
+shots_c06.py:455:        KT.mv(k, "idle", "ROSIE", ROS_IN[0] + 6, 1024, -1, KT.sc(k, 1034), over=dict(_cape=False, emo="sad", look=(-.4, .7), reach={"l": (-.15, -.37), "r": (.16, -.50)}))
+shots_c03.py:3:Continuity: kit = backpack until Tuesday (stage 0), backpack + ladder from Wednesday (stage 1). Pip's windows stay broken on
+shots_c03.py:19:HW, CR, LAB, GYM, AC, CD = "hallway", "cape_room+withcapes+withcart", "chem_lab", "gym", "academy", "cape_door"
+shots_c03.py:48:    ("c03_n5", [B(HW, 1230, 800, 1.35, "c03_ladder", "wide"),
+shots_c03.py:80:    "c03_ladder": dict(z=(1., 1.05), curve="lin"),
+shots_c03.py:97:def own_kit(k, who="OMAR", stage=0):
+shots_c03.py:106:def omar_kit(k, xm, z, d=1, stage=0, move="idle", glow=1., over=None, **kw):
+shots_c03.py:111:    k.at(y - 3, lambda: F.kit(k.c, kx, y - 4, m * .92, stage))
+shots_c03.py:158:    walk(k, "OMAR", x, y, 1, gait="kit_wear", t1=1.35, stand="kit_wear", stand_over=own_kit(k), over=dict(glow=1.))
+shots_c03.py:239:    """June at the pile of clean capes in the laundry; she turns to us and waves shyly. Ben folds at the other side."""
+shots_c03.py:244:    P(k, "BEN", "fold_cape", bx, by, -1, over=dict(emo="smile", look=(-.8, .1)))
+shots_c03.py:248:    """the folded capes on a small trolley table, waist high."""
+shots_c03.py:257:        F.capes(c, x, y - .64 * m, m, n)
+shots_c03.py:262:    """she moves her hand over the capes: pink puffs and strawberries of smell rise from them (Ben is out of reach)."""
+shots_c03.py:292:    """Ben hands June her clean cape; she hugs it and says thank you. Both smile."""
+shots_c03.py:316:        KT.rrect(c, X - .165 * h, Y - .085 * h, .33 * h, .20 * h, .03 * h, "4a9ad8", KT.INK, 3)      # a neatly folded cape
+shots_c03.py:372:    if TAG["shot"] != shot.id or not shot.id.startswith("c03") or shot.action not in ("c03_monday", "c03_ice_grow", "c03_ladder", "c03_twins_up", "c03_vale_gate"):
+shots_c03.py:457:    x, y, m = omar_kit(k, -.55, 4.5, 1, move="talk", over=dict(emo="happy", look=(.5, 0), brow="up", fx={"sweat"}))
+shots_c03.py:668:    omar_kit(k, 1.95, 4.4, -1, move="point", glow=0., over=dict(emo="happy", brow="up", look=(-.5, 0), fx={"sweat"}))
+shots_c03.py:671:# ------------------------------------------------------------------ Wednesday: the ladder
+shots_c03.py:672:def tall_ladder(k, x, y, d=1):
+shots_c03.py:673:    """a real folding ladder strapped to the backpack: it stands out half a metre over his head."""
+shots_c03.py:685:def ladder(k):
+shots_c03.py:686:    """the same backpack, now with a ladder on it: it sticks out, two kids duck."""
+shots_c03.py:691:    k.at(y - 1, lambda: tall_ladder(k, xo, y))
+shots_c03.py:699:    """Ben looks at the ladder, Omar looks at the ceiling."""
+shots_c03.py:703:    k.at(y - 1, lambda: tall_ladder(k, x, y))
+shots_c03.py:704:    P(k, "OMAR", "kit_wear", x, y, 1, stage=1, over=lambda p: dict(own_kit(k)(p), emo="neutral", look=(lerp(.7, -.5, q), lerp(0, -.8, q)), face_roll=-.05 * q, glow=0., mouth=.12 if q > .8 else 0.))
+shots_c03.py:907:    k.at(oy - 1, lambda: tall_ladder(k, ox, oy))
+shots_c03.py:908:    P(k, "OMAR", "kit_wear", ox, oy, 1, stage=1, over=lambda p: dict(own_kit(k)(p), emo="neutral" if k.u < 1. else "shock", look=(.7, -.7), glow=0.))
+shots_c03.py:1054:    def front_capes():                                           # two capes of the rack hang in front of his shoulders
+shots_c03.py:1061:    k.at(y + 1, front_capes)
+shots_c03.py:1066:    tiny_sneeze=tiny_sneeze, allergies=allergies, phew=phew, excuses=excuses, ice_grow=ice_grow, ice_pencil=ice_pencil, ice_stop=ice_stop, flare=flare, ladder=ladder,
+shots_c07.py:558:    # Rebuild the ring crown with a clear patch for the smoking cape.
+shots_c07.py:575:    F.smoke(k.c, rx - .30 * m, ry - .35 * m, k.t, .75 * m)        # the hem of her cape smokes
+shots_c07.py:973:def left_kit(k, xm=-5.35, z=11.4):
+shots_c07.py:978:    k.at(y - 1, lambda: F.kit(k.c, M.big_kit_x(x + .10 * H, 1, H, m), y, m, 3))
+shots_c07.py:1028:    left_kit(k)
+shots_c07.py:1039:    left_kit(k)
+shots_c07.py:1051:    left_kit(k)
+shots_c07.py:1103:    left_kit(k)
+shots_c04.py:18:AR, AN, MH, HB = "arena+withcrowd+withcapes", "arena:night", "main_hall", "main_hall+board"
+shots_c04.py:143:    """Ben behind the fence next to the cape cart (fence rails are drawn over him)."""
+shots_c04.py:259:    """you stand behind the fence, folding clean capes."""
+shots_c04.py:262:    ben_fence(k, over=dict(emo="smile", look=(.4, .4)), d=1, move="fold_cape")
+shots_c04.py:272:    ben_fence(k, over=dict(emo="neutral", look=(.4, .4)), d=1, move="fold_cape")
+rz_fx.py:358:def kit(c,x,y,s,stage=0,travel=0,opened=False):
+rz_fx.py:467:def capes(c,x,y,s,n=5):
+rz_fx.py:477:        capes(c,0,-66,136)
+rz_fx.py:484:def cape(c,start,end,t,s,u):
+shots_c08.py:14:HB, CDS, AR, HK, CF, LV = "main_hall+board", "cape_door+switch", "arena", "hallway+withkit", "cafeteria", "home_living"
+shots_c08.py:56:    """Rosie's old practice cape over the sign; u 0..1 it slides off and falls."""
+shots_c08.py:81:    """your door: a pink cape hangs over something new; Rosie holds the corner, everybody waits."""
+shots_c08.py:94:    """the cape drops: SAFETY SWITCH, and the big red button under it."""
+shots_c08.py:292:        p.update(_cape=False, face_roll=0., band=None); p.update(over(q["x"], fl, s, p) if callable(over) else over)
+ 1068 shots_c03.py
+  622 shots_c04.py
+ 1690 total
+# AGENTS.md — rules for Codex in this workspace
+
+For solo film assignments, Codex owns story, art direction, production, QA and corrections through delivery.
+For helper assignments, follow the named lead and scope. Only edit the requested film and explicitly assigned files.
+
+## Channel and format
+- Long-form channel `WhatIfVille`. Everything shown on screen is in English.
+- The only format is a long 16:9 YouTube story video, "What If You…?", in the IFNation look. The full spec is in
+  `.claude/skills/story-longform/SKILL.md`. Pipeline, QA and the owner's error lists are in
+  `.claude/skills/cartoon-longform/SKILL.md`. Read the parts that matter for your task.
+- Drawing engine: `longform25/ifn/ifnlib.py` (characters, bubbles, power disc). Use shared
+  `longform25/pipeline/filmkit` and the solo runbook in cartoon-longform. Keep engine files shared.
+
+## Look rules you must keep
+- For island-style anime, import the island cast and sets read-only as in handover_test. Its skin-toned anime heads
+  replace the classic heads. Keep the blue hoodie exclusive to Ben.
+- Classic characters: glossy black ball head, face drawn in white, pink blush, hoodie, navy trousers, white sneakers.
+  The hero always wears the BLUE hoodie, and nobody else wears blue. Skin tones are mixed, never near-black.
+- ifnlib arm signs: to raise or point an arm outward, `la` upper is NEGATIVE and `ra` upper is POSITIVE.
+- Anyone who is sitting needs a real chair or bed under them. Nothing floats. No limbs drawn twice.
+  Real-world scale. No empty backgrounds.
+- No captions, stat panels or title cards. All text lives inside the world (speech bubbles, screens, paper, signs).
+- The camera always moves slightly (push-in 2–4 %/s or a lateral drift).
+
+## Working rules
+- Leave other films untouched. Only edit `memory/` or `.claude/` when explicitly assigned those edits.
+- Never publish, post, push to git or delete renders.
+- Keep command output short (`| tail -20`, `ffmpeg -v error`).
+- When you finish, report in plain text: the files you changed or created, the commands you ran, what you checked
+  yourself, and anything you are unsure about. Do not claim something works unless you ran it.
+
+## Owner errors — check before finishing any cast/shot job
+Run motionqa (see "Motion QA (auto)" in `.claude/skills/cartoon-longform/SKILL.md`): it must be clean (or every hit waived
+in the film's `motionqa_cfg.py` with a reason). Then go through the VISUAL checklist at the end of
+`research/owner_errors/REGISTRY.md` when allowed. For restricted reads use the inline visual checks in cartoon-longform
+and disclose any checklist you could not consult.
+638:## Motion QA lessons (hidden v3, 2026-12-16)
+648:## Motion QA (auto)
+688:## filmkit — the one shared film pipeline (2026-12-17, use for every new film)
+741:## Solo filmkit runbook (2026-12-22)
+
+exec
+/bin/bash -lc "cd longform25/rankzero; mkdir -p out/rzG2
+cat >> NOTES.md <<'EOF'
+
+## Build progress — rzG2
+- [ ] rzG2 2 ladder and downstream continuity
+- [ ] rzG2 3 June
+- [ ] rzG2 6–10,29 gym and lab
+- [ ] rzG2 11–16,30 arena and house
+- [ ] rzG2 motionqa, frame/cut review and report
+## Build log
+- rzG2 Follow independent findings only. Preserve bounds and audio. Inspect downstream kit uses before selecting renders.
+EOF
+cat lines.py ../../research/backlog/CAST_BIBLE.md ../../.claude/skills/{story-longform,cartoon-longform}/SKILL.md ../../research/error_audit.md ~/.claude/projects/-home-rasul/memory/{owner-error-list-*,no-low-hand-motion,arm-pose-check,owner-error-seated-torso,mixed-skin-tones,vary-each-video}.md {.,../island}/{assets/CAST_REPORT.md,out/fx/FX_REPORT.md} NOTES.md >out/rzG2/context
+grep -Ei 'rzC1|motionqa .*shots|"'^.{0,10}JUNE|''^.{0,10}OMAR|''^.{0,10}kit'"\\(' out/rzG2/context|tail -22
+sed -n '358,395p' rz_fx.py; rg -n 'kit\\(|ladder' rz_sets* rz_moves.py shots_c07.py; identify out/frames/05050.jpg; head -c 300 out/shotkeys.json" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+- rzC1 c03: Ben walks between the twins in FRONT of the lifted machine (z 6.6; the machine is at z 7.4) and is past twin II when it falls.
+- rzC1 c04: at night Ben stands at (.5 m, z 3.1), 3.2 m from the fire lane: the fire works, and he still sees it all. c04_n9 ends on the street at night, not in the hallway (it was daytime there).
+- rzC1: board after c04: ROSIE 1, TWIN I 2, TWIN II 3, BLAZE 40 (5,570, same as c06), PIP 57, GOAT GIRL 203, OMAR 410, BEN RANK 0.
+- rzC1: WARNING `fk render --shots X` also renders every other shot that has no valid frames (it only forces X). I render with tools_c2/render.py through tools_c1/render_mine.sh (lock taken line by line).
+- rzC1: 640 px look at 4 frames of all 120 shots done by two subagents (CLAUDE.md token rule) on out/c1/p; their A/B findings fixed, except those in the weak list.
+- rzC1 c04: Ben and the cape cart enter only in c04_n3 (stage key without `withcapes` before that): while he is not there Blaze's hand may burn; from n3 on nothing of his catches fire.
+- rzC1 c03: the ladder is drawn by shots_c03.tall_ladder (kit stage 1 alone shows only a stub). C2 can import it for kit scenes of c05.
+- rzC1 c02: Omar steps over the line and his lobes go out by the true distance (< 2.97 m); "shh" gesture on "the only one who knows".
+- rzC1 tools: tools_c1/sheet.py (--page N = 640 px pages), tools_c1/qa.py (same rules and hits as `fk qa`, no painting), tools_c1/words.py (words spoken in every shot).
+- rzC1: the red ankle band is on Ben in every Hero Day shot of c01 (request of rzC2): `k.wear = {"BEN": dict(band="r")}`, a new optional field read by KT.finish (nothing changes without it).
+- rzC1: c01_panic_run (request of rzC2): the runners in front of the lens now start behind Ben and stay outside his 3 m.
+- rzC1: shots.py empties the paint queues after every frame (closures kept about 6 MB per frame alive, long shots ended in MemoryError). Bubble tail: cheek or hair is decided once per line, cheek tip .62 R below the eyes. **c05-c08 dialogue shots rendered before 08:27 still show the older, slightly higher tail.**
+- rzC1 c03: ice melts back to the 3 m circle in .55 s as Ben walks in; his pencil lies at the bench end (the plate's own pencil is painted over by bench_pencil) and he takes it in the picture. Twins really pull (shear about the floor). Kids keep their order through n6_04, n7_01 and n7_02. Vale carries the scanner through the gate. Her shadow in the door pane runs right to left (seen from inside).
+- rzC1 c04: nape() fills the back of Blaze's head with hair, in c04_n6_01 only.
+- rzC1: waivers HEAD_EDGE / EDGE_CUT for c03_chocolate and c03_nobody_knows: Ben walks out of the frame.
+- rzC1 c02: Omar stays inside the circle with dark lobes in c02_omar_knows (he jumped back over the line on the cut before); in c02_tape he kneels outside the line again and they glow.
+### rzC1: what is weak (honest list)
+**rzC1 DONE** (wiring, climax frame, c01-c04: 120 shots, frames 0-8077 rendered, motion QA 0 hits with the waivers written in the shots files, 4 frames of every shot looked at, changed shots looked at again).
+- rzC2: Omar's kit has ONE place on the landing plate from "below" to the silence (-5.35 m, 11.4 m deep): it no longer vanishes when the castle is up, and he no longer jumps between shots.
+- c07_n5 differs from the cold open until rzC1 adds the ankle band there (see requests).
+## Requests for rzC1
+- rzC2: KIT BUG fixed (rz_kit.py `ring`, one number: clip height 9000 -> 3e4). Since 07:05 the ring was INVISIBLE on every set without a WALL_Y entry (stadium, street, courtyard, assembly, air): the clip box ended at y = -1000. Sets with an entry are unchanged. **rzC1: please re-render your ring shots on those sets (cold open c01 and any street / courtyard / assembly shot rendered between 07:05 and 07:25).**
+def kit(c,x,y,s,stage=0,travel=0,opened=False):
+    with at(c,x,y,s):
+        if stage>=2:
+            wheels(c,28 if stage==3 else 14,travel)
+            box(c,-34 if stage==3 else -21,-12,68 if stage==3 else 42,4,'86889b',1,1)
+            c.translate(0,-10)
+        if stage==3:c.scale(1.72,2.88)
+        box(c,-8,-55,16,9,INK,4,1)
+        box(c,-17,-50,34,50,'9e2342',9,1.7)
+        box(c,-17,-49,32,45,'ec4646',8,1)
+        line(c,[(-13,-33),(-13,-41),(-9,-45),(8,-45)],'ff9571',1.6)
+        if opened:
+            oval(c,-1,-39,14,8,INK,1)
+            contents(c,x=0,y=-36,s=62)
+        else:
+            box(c,-4,-43,8,17,W,1,0)
+            box(c,-9,-38,18,7,W,1,0)
+        box(c,-16,-23,31,21,'bc2434',5,1)
+        line(c,[(-13,-19),(12,-19)],G,1.4)
+        with at(c,0,-11):
+            if stage==3:c.scale(1,.69)
+            label(c,'EMERGENCY',-.5,-2,3.5,W)
+            label(c,'KIT',0,4,6,W)
+        if stage:
+            for j in range(8):
+                line(c,[(16,-j*7-4),(26,-j*7-4)],'bacadb',2.2)
+            for X in [16,26]:
+                box(c,X-1.5,-57,3,56,'e8e5d2',1,.9)
+            for Y in [-36,-14]:box(c,13,Y,16,4,'563751',1,.7)
+
+def contents(c,x,y,s):
+    with at(c,x,y,s):
+        box(c,-6,-23,12,23,R,4,1)
+        box(c,-3,-26,6,4,INK,1,.7)
+        line(c,[(-5,-26),(6,-29)],INK,1.6)
+        line(c,[(-1,-25),(-8,-23),(-10,-15)],INK,1.8)
+        box(c,-5,-15,10,8,W,1,.5)
+        label(c,'FIRE',0,-11,3)
+shots_c07.py:973:def left_kit(k, xm=-5.35, z=11.4):
+shots_c07.py:978:    k.at(y - 1, lambda: F.kit(k.c, M.big_kit_x(x + .10 * H, 1, H, m), y, m, 3))
+shots_c07.py:1028:    left_kit(k)
+shots_c07.py:1039:    left_kit(k)
+shots_c07.py:1051:    left_kit(k)
+shots_c07.py:1103:    left_kit(k)
+rz_moves.py:258:    """walk with the kit on the back (stage 0; stage=1 adds the ladder in draw(..., stage=1))."""
+rz_moves.py:696:    if stage and d > 0:                                       # the ladder always on the outside: a mirrored kit gives the
+rz_moves.py:697:        c.save(); c.translate(bx, by); c.scale(-1, 1)         # ladder on the left, the plain one on top keeps the text readable
+rz_moves.py:698:        X.kit(c, 0, 0, m * .92, stage); c.restore()
+rz_moves.py:700:    c.save(); X.kit(c, bx, by, m * .92, stage); c.restore()
+rz_moves.py:724:    X.kit(c, kx, q["floor"], m, 2, d * q["p"].get("travel", 0.) * d * hm(q["who"]) * 100)
+rz_moves.py:740:    """centre of the fridge-size kit so that its face meets the palms (the ladder side is .19 m wider)."""
+rz_moves.py:745:    X.kit(c, big_kit_x(q["x"], q["d"], q["H"], q["m"]), q["floor"], q["m"], 3, q["p"].get("travel", 0.) * hm(q["who"]) * 100)
+rz_moves.py:749:    X.kit(c, big_kit_x(q["x"] + q["d"] * .10 * q["H"], q["d"], q["H"], q["m"]), q["floor"], q["m"], 3)
+/bin/bash: line 15: identify: command not found
+{
+"_src": "a2cb3496c7065f3fa9fb181c89f81cf5ef87d083",
+"shots": {
+"c05_n1_01": {
+"fields": "acd357f98481a17a5a806a96b4b7fce70f95f52d",
+"src": "de86830db4cf1987134b354328abda99c74fab1d",
+"key": "e7773a0d158fc828ed84af231c10aace72f1a6a3"
+},
+"c05_n1_02": {
+"fields": "227e37692b1f19e9544c129704b63968997c
+exec
+/bin/bash -lc "cd longform25/rankzero; rg -n 'tall_ladder|stage=1|kit_wear|JUNE' shots_c0*.py; sed -n '291,334p' shots_c03.py; head -40 tools_c1/qa.py; head -30 lines.py; ls out/rzG1; file out/frames/05050.jpg; sed -n '648,657p' ../../.claude/skills/cartoon-longform/SKILL.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+shots_c03.py:98:    """Omar standing with the kit on his back (pose for P(..., 'kit_wear', over=...))."""
+shots_c03.py:158:    walk(k, "OMAR", x, y, 1, gait="kit_wear", t1=1.35, stand="kit_wear", stand_over=own_kit(k), over=dict(glow=1.))
+shots_c03.py:241:    P(k, "JUNE", "wave" if k.u < 1.5 else "idle", x, y, 1, over=dict(emo="happy", brow="up"))
+shots_c03.py:265:    P(k, "JUNE", "strawberry", x, y, 1, over=dict(emo="happy", mouth=.3))
+shots_c03.py:321:        for w_, rr in ((("JUNE", r),) if k.u >= 1. else (("BEN", rb),)):
+shots_c03.py:324:    A(k, "JUNE", pj, jx, y + 2, after=cloth)
+shots_c03.py:672:def tall_ladder(k, x, y, d=1):
+shots_c03.py:690:    xo = walk(k, "OMAR", x, y, 1, gait="kit_wear", stage=1, over=dict(glow=1., emo="focused"))
+shots_c03.py:691:    k.at(y - 1, lambda: tall_ladder(k, xo, y))
+shots_c03.py:703:    k.at(y - 1, lambda: tall_ladder(k, x, y))
+shots_c03.py:704:    P(k, "OMAR", "kit_wear", x, y, 1, stage=1, over=lambda p: dict(own_kit(k)(p), emo="neutral", look=(lerp(.7, -.5, q), lerp(0, -.8, q)), face_roll=-.05 * q, glow=0., mouth=.12 if q > .8 else 0.))
+shots_c03.py:907:    k.at(oy - 1, lambda: tall_ladder(k, ox, oy))
+shots_c03.py:908:    P(k, "OMAR", "kit_wear", ox, oy, 1, stage=1, over=lambda p: dict(own_kit(k)(p), emo="neutral" if k.u < 1. else "shock", look=(.7, -.7), glow=0.))
+shots_c02.py:615:    walk(k, "OMAR", ox, oy, 1, gait="kit_wear", t1=1.15, to=True, stand="kit_wear", stand_over=lambda p: stand_kit(k, 1), props=True)
+shots_c02.py:645:    ox, moving = KT.gait_x(k, "OMAR", KT.sc(k, oy), ox + .25 * RS.ppm(k.st, oy), 1, "kit_wear", .0, 1.25)
+shots_c02.py:655:    P(k, "OMAR", "kit_wear", ox, oy, 1, over=pose)
+shots_c02.py:686:    P(k, "OMAR", "kit_wear", ox, oy, 1, over=pose, after=finger)
+shots_c08.py:84:    P(k, "JUNE", "idle", 1420, 1262, -1, over=dict(emo="smile", look=(-.5, -.9)))
+shots_c08.py:206:M.seat_top("JUNE")                                               # measure her sitting height at import: the motion QA must not record that scratch drawing
+shots_c08.py:226:    h = KT.H("JUNE",seat["ppm"]/PPM)
+shots_c08.py:230:        p = M.B.sit(k.t,1,"JUNE",emo=j_emo,hands={"r":(.25,-.415),"l":(.16,-.41)})
+shots_c08.py:232:        r = KT.act(k,"JUNE",x,seat["y"]+M.seat_top("JUNE")*h,p,seat["ppm"]/PPM)
+shots_c08.py:244:    h = KT.H("JUNE", KT.sc(k, q["floor"]))
+shots_c08.py:248:        walk(k, "JUNE", q["x"] + .07 * h - .30*q["ppm"], q["floor"], 1, t1=t1, to=True, emo="smile")
+shots_c08.py:388:    sit(k, "JUNE", "ben_far2", -1, emo=mood, hands={"l": (-.25, -.415), "r": (-.16, -.41)}, over=dict(look=(look, -.05), mouth=.4))
+shots_c08.py:566:    sit(k, "JUNE", "ben_far2", -1, emo="happy", hands={"l": (-.25, -.415), "r": (-.16, -.41)}, over=dict(look=(-.6, 0), mouth=.3))
+def thanks(k):
+    """Ben hands June her clean cape; she hugs it and says thank you. Both smile."""
+    st = k.st
+    y = XY(st, 0, 4.4)[1]
+    jx, bx = XY(st, .15, 4.4)[0], XY(st, .95, 4.4)[0]
+    q = ease(seg(k.u, .55, 1.05))
+    m = RS.ppm(st, y)
+    hB = KT.H("BEN", KT.sc(k, y))
+    ends = []
+    g = lerp(1., 0., ease(seg(k.u, 1.15, 1.6)))
+    pb = M._base(-1, .5, emo="smile", look=(-.8, 0), reach={"l": (lerp(-.17, -.29, q) * g - .12 * (1 - g), lerp(-.50, -.56, q) * g - .36 * (1 - g)), "r": (lerp(-.05, -.18, q) * g + .12 * (1 - g), lerp(-.50, -.55, q) * g - .36 * (1 - g))})
+    A(k, "BEN", pb, bx, y)
+    w = ease(seg(k.u, .8, 1.05)); hug = ease(seg(k.u, 1.15, 1.55))
+    pj = M._base(1, .5, emo="happy" if hug > .3 else "smile", look=(.8, 0), mouth=.35 * abs(math.sin(k.t * 7)) * (hug > .2) * (k.u < 2.4), lean=.05 * hug, root_y=.012 * hug * abs(math.sin(k.t * 5)),
+                 reach={"r": (lerp(lerp(.125, .28, w), .13, hug), lerp(lerp(-.36, -.55, w), -.53, hug)), "l": (lerp(lerp(-.12, .14, w), .06, hug), lerp(lerp(-.36, -.52, w), -.48, hug))})
+
+    def cloth(r):
+        c = k.c
+        rb = k.rigs.get("BEN")
+        h = r["h"]
+        if k.u < 1.0 and rb:
+            (ax, ay), (cx_, cy_) = rb["hands"]["l"], rb["hands"]["r"]
+        else:
+            (ax, ay), (cx_, cy_) = r["hands"]["l"], r["hands"]["r"]
+        X, Y = (ax + cx_) / 2, (ay + cy_) / 2
+        KT.rrect(c, X - .165 * h, Y - .085 * h, .33 * h, .20 * h, .03 * h, "4a9ad8", KT.INK, 3)      # a neatly folded cape
+        for v in (.045, .078):
+            K._line(c, [(X - .150 * h, Y + v * h), (X + .150 * h, Y + v * h)], "2c6aa0", 3)
+        K._poly(c, [(X - .165 * h, Y - .055 * h), (X + .165 * h, Y - .055 * h), (X + .165 * h, Y - .030 * h), (X - .165 * h, Y - .030 * h)], "ffd76a")
+        F.star(c, X, Y + .008 * h, .036 * h, "ffe9a8")
+        for w_, rr in ((("JUNE", r),) if k.u >= 1. else (("BEN", rb),)):
+            if rr:
+                M._hand(c, w_, rr, "l"); M._hand(c, w_, rr, "r")
+    A(k, "JUNE", pj, jx, y + 2, after=cloth)
+    pile(k, XY(st, -.75, 4.5)[0] + 170, XY(st, 0, 4.5)[1])
+    if k.u > 1.2:
+        k.post.append(lambda: KT.I.bubble(k.c, "Thank you!", 2, jx - 150, y - 1.62 * m, (jx - 30, y - 1.22 * m), (k.u - 1.2) * 30, 30, 300))
+    if hug > .4:
+        for i in range(3):
+            q2 = (k.u - 1.35 - i * .25) / .9
+            if 0 < q2 < 1:
+                k.post.append(lambda q2=q2, i=i: heart(k.c, jx + 40 * (i - 1), y - 1.45 * m - 80 * q2, 15, 1 - q2))
+
+
+"""Fast motion QA (same runner, same checks, same frames): python3 tools_c1/qa.py c01 c02_n1 ...
+Paint-only code that never reaches the rig records is skipped: fire/smoke/trail painters, hair strands, plates."""
+import sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(HERE.parent / "pipeline"))
+from filmkit import film, qa
+film.load(HERE)
+from filmkit import core
+core.modules()
+import rz_fx as F, rz_cast as K, rz_kit as KT, sets as S
+import cairo
+nop = lambda *a, **k: None
+for n in ("flame", "smoke", "tornado", "trail", "star", "dot", "halo", "ground_fire", "ice", "berries"):
+    setattr(F, n, nop)
+K.B._draw_hair = nop
+KT.halo = nop
+_blank = cairo.ImageSurface(cairo.FORMAT_RGB24, 8, 8)
+core.background = lambda *a: _blank
+core.background.cache_info = lambda: type("I", (), dict(currsize=0))
+core.background.cache_clear = nop
+S.surface = lambda *a, **k: None; S.surface.cache_clear = nop
+KT._sprite = None; KT.spr = nop
+qa.main(["--shots", *sys.argv[1:], "--workers", "1", "--out", str(HERE / "out/c1/qa")])
+"""What If You Were Ranked Zero at a School for Heroes? — IFNation house look, Miko-style narration. Script v1, Claude 2026-12-22.
+Lane: research/brainstorm/SUGGESTED_HIDDEN.md (Hidden Strength was suggested next to "My HEALING ability is ranked the WORST",
+"Accidentally enrolled in a School of Heroes", secret-power + school + family stakes). Own story, own cast, nothing copied.
+Backlog: research/backlog/ (PREMISES #1, OUTLINE_1). Recurring cast: research/backlog/CAST_BIBLE.md.
+NARRATION: SECOND PERSON ("you" = Ben, 17, light skin, BLUE hoodie), present tense, warm, small concrete jokes.
+VOICES: N = Kokoro; cast dialogue = ElevenLabs (budget <= 3,000 chars; see README for the count).
+HOOK v3: cold open in the climax (fire tornado, Ben walks in, flames die around him; Blaze 20 m up in the eye; the only one
+who can lift him is Rosie, who can't fly near him) + premise + ONE prophecy line + "Three weeks earlier".
+POWER (never explained): within THREE METRES of Ben every power switches off — fliers drop, fire dies, the goat girl turns
+back into a girl. Machines are not powers, so the Academy scanner reads "no power" -> Rank 0. Always on, he can't switch it off.
+Shown in-world: a faint shimmering 3 m circle on the ground when it bites; powers fizzle at its edge. No bars, no counters.
+WHY HE HIDES (fixed weakness): at 4, Rosie floated over her bed, little Ben ran to hug her, she dropped and broke her arm.
+Rosie never knew why. He is terrified she'll find out and look at him differently.
+CAST: BEN · OMAR (round, glasses, glowing EARLOBES that go dark near Ben = how he found out; the ever-growing EMERGENCY KIT:
+backpack -> + ladder -> on wheels -> fridge-size -> bouncy castle) · ROSIE (14, pink cape, youngest flier, thinks hiding is
+selfish, exposes Ben on purpose) · BLAZE (17, number one, red, fire; tall athletic; his dad films everything) · JUNE (Class
+Zero, curly hair, power = makes things smell like strawberries — innocent crush) · DR. VALE (power inspector, white coat,
+scanner like a big hair dryer with a needle) · PIP (small wind kid, super-sneeze) · GOAT GIRL (turns into a fast goat) · MOM.
+HEART OBJECT: Rosie's tiny ARM CAST with "SORRY" in green crayon — plant c02, shoebox c06, c08 the ankle band goes in beside it.
+TURN 40 %: Ben's field kills Blaze's fire in the live ranking test; Blaze falls 1 -> 40, trains alone till his hands smoke.
+COST: Omar blamed + suspended (Ben stays silent) -> Rosie overhears (midpoint), exposes him at assembly; Ben's cruel line.
+LOW POINT 70 %: Hero Day, Ben alone on the sofa, beeping ankle band, the shoebox. CLIMAX 75 %: return to cold-open frame;
+decisive line "Rosie. Pick me up." (gives up his 3-metre rule); Rosie dives, her power dies, her speed doesn't; Omar's kit
+completes it. MIRROR: c02 Ben eats alone 3 m from everyone -> c08 Rosie flies at him, stops flying on purpose, he catches her.
+L = [(chapter, id, speaker, text)]"""
+L = [
+# c01 COLD OPEN 0:00-0:30 — night stadium, HERO DAY banner; a 40 m fire tornado over the stands; crowd running; heroes hover
+# back, faces orange; one kid in a BLUE hoodie walks INTO it; around his feet a perfect 3 m circle where the flames die
+("c01", "c01_n1", "N", "Fifty thousand people are running away from the fire. One kid is walking into it. You."),
+# CLOSE: your sneakers on scorched grass; flames curl toward you and go out at the circle's edge like a blown candle
+bounds.json
+render.py
+view.jpg
+out/frames/05050.jpg: JPEG image data, JFIF standard 1.01, aspect ratio, density 1x1, segment length 16, baseline, precision 8, 1920x1080, components 3
+## Motion QA (auto)
+Numeric, cross-frame gate from rig data (`longform25/ifn/motionqa.py` + runner `motionqa_run.py`; checks defined in
+`research/error_audit.md` §2). Works on any film with the hdcore pattern (`registry()`, `render_frame(f, shot, qa_preview=True)`).
+It only monkey-patches at QA time (draw_char, _sleeve, bubble, camera.apply, jump, assetlib furniture `draw`/`draw_base`,
+listed prop functions); film code and rendered frames stay byte-identical. Hidden film: 176 shots, stride 2, ~40 s with 4 workers.
+```
+python3 longform25/ifn/motionqa_run.py longform25/<film>                       # whole film → out/motionqa.json + .txt
+python3 longform25/ifn/motionqa_run.py longform25/<film> --shots c03_n7 c05 --stride 1   # re-check changed shots
+```
+Output lines: `S<sev> shot f<from>-<to> CHECK who x<samples> numbers`, S1 first. Run it BEFORE strips/visual QA; visual QA then
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '291,326p;672,687p' shots_c03.py; cat out/rzG1/render.py; head -25 tools_c1/qa.py; rg -n 'kit|ladder' shots_c08.py; grep -E 'c0[34]\"' lines.py |cut -c 23- |head -32" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def thanks(k):
+    """Ben hands June her clean cape; she hugs it and says thank you. Both smile."""
+    st = k.st
+    y = XY(st, 0, 4.4)[1]
+    jx, bx = XY(st, .15, 4.4)[0], XY(st, .95, 4.4)[0]
+    q = ease(seg(k.u, .55, 1.05))
+    m = RS.ppm(st, y)
+    hB = KT.H("BEN", KT.sc(k, y))
+    ends = []
+    g = lerp(1., 0., ease(seg(k.u, 1.15, 1.6)))
+    pb = M._base(-1, .5, emo="smile", look=(-.8, 0), reach={"l": (lerp(-.17, -.29, q) * g - .12 * (1 - g), lerp(-.50, -.56, q) * g - .36 * (1 - g)), "r": (lerp(-.05, -.18, q) * g + .12 * (1 - g), lerp(-.50, -.55, q) * g - .36 * (1 - g))})
+    A(k, "BEN", pb, bx, y)
+    w = ease(seg(k.u, .8, 1.05)); hug = ease(seg(k.u, 1.15, 1.55))
+    pj = M._base(1, .5, emo="happy" if hug > .3 else "smile", look=(.8, 0), mouth=.35 * abs(math.sin(k.t * 7)) * (hug > .2) * (k.u < 2.4), lean=.05 * hug, root_y=.012 * hug * abs(math.sin(k.t * 5)),
+                 reach={"r": (lerp(lerp(.125, .28, w), .13, hug), lerp(lerp(-.36, -.55, w), -.53, hug)), "l": (lerp(lerp(-.12, .14, w), .06, hug), lerp(lerp(-.36, -.52, w), -.48, hug))})
+
+    def cloth(r):
+        c = k.c
+        rb = k.rigs.get("BEN")
+        h = r["h"]
+        if k.u < 1.0 and rb:
+            (ax, ay), (cx_, cy_) = rb["hands"]["l"], rb["hands"]["r"]
+        else:
+            (ax, ay), (cx_, cy_) = r["hands"]["l"], r["hands"]["r"]
+        X, Y = (ax + cx_) / 2, (ay + cy_) / 2
+        KT.rrect(c, X - .165 * h, Y - .085 * h, .33 * h, .20 * h, .03 * h, "4a9ad8", KT.INK, 3)      # a neatly folded cape
+        for v in (.045, .078):
+            K._line(c, [(X - .150 * h, Y + v * h), (X + .150 * h, Y + v * h)], "2c6aa0", 3)
+        K._poly(c, [(X - .165 * h, Y - .055 * h), (X + .165 * h, Y - .055 * h), (X + .165 * h, Y - .030 * h), (X - .165 * h, Y - .030 * h)], "ffd76a")
+        F.star(c, X, Y + .008 * h, .036 * h, "ffe9a8")
+        for w_, rr in ((("JUNE", r),) if k.u >= 1. else (("BEN", rb),)):
+            if rr:
+                M._hand(c, w_, rr, "l"); M._hand(c, w_, rr, "r")
+    A(k, "JUNE", pj, jx, y + 2, after=cloth)
+    pile(k, XY(st, -.75, 4.5)[0] + 170, XY(st, 0, 4.5)[1])
+    if k.u > 1.2:
+def tall_ladder(k, x, y, d=1):
+    """a real folding ladder strapped to the backpack: it stands out half a metre over his head."""
+    h = KT.H("OMAR", KT.sc(k, y))
+    c = k.c
+    b = .008 * h * math.sin(k.t * 11)
+    x0, x1, y0, y1 = x - d * .30 * h, x - d * .16 * h, y - .28 * h + b, y - 1.34 * h + b
+    for j in range(9):
+        yy = lerp(y0, y1, (j + .5) / 9)
+        K._line(c, [(x0, yy), (x1, yy)], KT.INK, .034 * h); K._line(c, [(x0, yy), (x1, yy)], "ffd84a", .020 * h)
+    for xx in (x0, x1):
+        K._line(c, [(xx, y0), (xx, y1)], KT.INK, .046 * h); K._line(c, [(xx, y0), (xx, y1)], "ffc02a", .030 * h)
+
+
+def ladder(k):
+    """the same backpack, now with a ladder on it: it sticks out, two kids duck."""
+    day_tag(k, "WED")
+import sys,json,time
+sys.path.insert(0,'../pipeline')
+from filmkit import film,core,render
+film.load('.')
+ss={s.id:s for s in core.registry().shots if s.id.startswith(('c01_', 'c02_', 'c07_'))}
+bounds={i:[s.start,s.stop] for i,s in ss.items()}
+base='out/rzG1/'
+if len(sys.argv)==1: json.dump(bounds,open(base+'bounds.json','w'));quit()
+assert sys.argv[1:]
+assert bounds==json.load(open(base+'bounds.json'))
+for sid in sys.argv[1:]:
+ if sid.isdigit():
+  n=int(sid)
+  s=next(s for s in ss.values() if s.start<=n<s.stop)
+  render.write_frame(n,film.current().out/'rzG1'/f'{n}.jpg',s)
+ else:
+  s=ss[sid]
+  assert sid in open(base+'ids').read().split()
+  t=time.time()
+  render.batch((sid,s.start,s.stop))
+  print(sid,s.start,s.stop,round(time.time()-t,2),flush=True)
+"""Fast motion QA (same runner, same checks, same frames): python3 tools_c1/qa.py c01 c02_n1 ...
+Paint-only code that never reaches the rig records is skipped: fire/smoke/trail painters, hair strands, plates."""
+import sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(HERE.parent / "pipeline"))
+from filmkit import film, qa
+film.load(HERE)
+from filmkit import core
+core.modules()
+import rz_fx as F, rz_cast as K, rz_kit as KT, sets as S
+import cairo
+nop = lambda *a, **k: None
+for n in ("flame", "smoke", "tornado", "trail", "star", "dot", "halo", "ground_fire", "ice", "berries"):
+    setattr(F, n, nop)
+K.B._draw_hair = nop
+KT.halo = nop
+_blank = cairo.ImageSurface(cairo.FORMAT_RGB24, 8, 8)
+core.background = lambda *a: _blank
+core.background.cache_info = lambda: type("I", (), dict(currsize=0))
+core.background.cache_clear = nop
+S.surface = lambda *a, **k: None; S.surface.cache_clear = nop
+KT._sprite = None; KT.spr = nop
+qa.main(["--shots", *sys.argv[1:], "--workers", "1", "--out", str(HERE / "out/c1/qa")])
+6:import rz_kit_c2 as K2
+10:from rz_kit_c2 import (KT, K, M, F, RS, RC, S, I, CA, Chap, P, A, walk, sit, seg, lerp, ease, clamp, cue_u, since, eout, lead, TAU,
+14:HB, CDS, AR, HK, CF, LV = "main_hall+board", "cape_door+switch", "arena", "hallway+withkit", "cafeteria", "home_living"
+188:    """a locker with a brass plate for the kit; Omar polishes it, ears shining."""
+510:    from filmkit import core
+515:        # Give filmkit a dialogue anchor just above the hair between the faces.
+, "Omar carries an emergency kit. Plasters, a fire extinguisher and a rubber duck. The duck is for morale."),
+, "In Class Zero there's also June. She makes things smell like strawberries. She always says thank you for her cape."),
+ "At first, it's actually amazing."),
+ "Monday. Pip, the wind kid, has a cold. His sneezes break windows. You walk past him. His next sneeze is just a sneeze."),
+R", "Allergies! Big allergy season!"),
+ "That's Omar's first excuse. He'll need a lot more."),
+ "Tuesday, the ice girl freezes the chemistry lab. You walk in to get your pencil. The ice stops growing."),
+R", "Solar flare! It's in the news!"),
+ "By Wednesday, Omar's kit has a ladder in it. He won't say why."),
+ "Thursday, the strength twins fight over a vending machine. You walk between them. Suddenly it's very heavy. Free chocolate for everyone."),
+ "Nobody gets hurt. Nobody knows. You've never felt this useful in your life."),
+ "But the Academy notices. Fourteen power glitches in one week."),
+ "On Friday, they hire Doctor Vale. She hunts broken powers. Her scanner beeps at anything strange."),
+E", "There's a hole in this school. I will find it."),
+, "When she walks past the cape room, her scanner goes beep. Very softly. You're inside, holding your breath."),
+ "Next week is the ranking test. Live on the school channel."),
+ "Blaze goes first. He has been number one for three years. His dad films every second."),
+ "You're behind the fence with the clean capes. Two metres from his lane. You didn't think."),
+ "Blaze throws his biggest fireball. A small puff of smoke comes out. Like a sad dragon."),
+ "He tries again. One spark. Somebody laughs. Then everybody laughs."),
+ "By the end of the day, Blaze is number forty. He loses the Hero Day captaincy. His dad stops filming."),
+ "That night, Blaze trains alone in the empty arena. He throws fire until his hands smoke. The flames get bigger. And redder."),
+ "You could fix it with one sentence. You say nothing."),
+ "That's the first time your secret hurts somebody. It won't be the last."),
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed \"s/rzF3/rzG2/g;s/startswith('c07_')/startswith(('c03','c04','c05','c06','c07','c08'))/;/assert sys.argv/i if len(sys.argv)==1: json.dump(bounds,open(base+'bounds.json','w'));quit()\" out/rzF3/render.py >out/rzG2/render.py
+echo c03_n5_01 c03_n5_02 c03_n8_01 c03_n0b_03 c03_n3_01 c03_n2_05 c03_o2 c03_n6_03 c03_n6_04 c03_n7_01 c03_n7_02 c04_n4_02 c04_n5_02 c04_n5_03 c04_n1_02 c04_n9_02 c04_n7_05 c04_n7_01 >out/rzG2/ids
+echo 'flock out/.render.lock bash -c '\\''ulimit -v 1500000; python3 out/rzG2/render.py \""'$@"'"'\\'' _ \""'$@"'"' >out/rzG2/run
+bash out/rzG2/run; rg 'withkit|ladder' rz_core.py sets.py; rg 'kit|cord|castle' lines.py | tail -10" in /home/rasul/Desktop/Animations
+ succeeded in 137ms:
+("c05", "c05_n1", "N", "Doctor Vale pins a map to her wall. A red dot for every glitch. And in every photo, there's Omar. With his kit."),
+("c05", "c05_n2", "N", "The kit has wheels now."),
+# behind the gym: Omar with his rolling kit; you stand 3 m away, hands in pockets
+# Omar rolls the kit away; around the corner, ROSIE hovering low, face pale — she heard everything
+("c05", "c05_n4", "N", "Omar rolls his kit away. And around the corner, someone has heard every word."),
+("c06", "c06_n9", "N", "Saturday. Hero Day. Fifty thousand people. Rosie flies the opening show. Omar brings a kit the size of a fridge."),
+# below: Omar yanks a cord on his fridge-size kit; a huge rainbow BOUNCY CASTLE unfolds
+("c07", "c07_n12", "N", "Down below, Omar pulls one cord. The last thing in his kit unfolds. A bouncy castle."),
+# on the castle: Blaze, soot-faced, stares at you
+("c08", "c08_n3", "N", "Omar's kit gets its own locker. June sits next to you at lunch. Her power doesn't work there. She doesn't mind."),
+
+exec
+/bin/bash -lc "cd longform25/rankzero; cat >out/rzG2/view.py <<'PY'
+import sys,json
+from PIL import Image
+b=json.load(open('out/rzG2/bounds.json'))
+w,n=map(int,sys.argv[1:3]);h=w*9//16
+a=sys.argv[3:]
+v=Image.new('RGB',(w*n,h*((len(a)+n-1)//n)))
+for i,f in enumerate(a):
+ if f in b:f=str(sum(b[f])//2)
+ p='out/rzG2/'+f[1:]+'.jpg' if f.startswith('d') else 'out/frames/'+f.zfill(5)+'.jpg'
+ with Image.open(p) as im:v.paste(im.resize((w,h)),(i%n*w,i//n*h))
+v.save('out/rzG2/v.jpg',quality=92)
+PY
+ulimit -v 1500000; python3 -c \"import json;b=json.load(open('out/rzG2/bounds.json'));print([(k,v) for k,v in b.items() if k in open('out/rzG2/ids').read().split() or k.startswith(('c07_n12','c08_n3','c05_n2'))])\"" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+[('c03_n0b_03', [4019, 4124]), ('c03_n2_05', [4452, 4535]), ('c03_n3_01', [4622, 4690]), ('c03_n5_01', [5044, 5145]), ('c03_n5_02', [5145, 5193]), ('c03_n6_03', [5352, 5405]), ('c03_n6_04', [5405, 5458]), ('c03_n7_01', [5458, 5506]), ('c03_n7_02', [5506, 5554]), ('c03_n8_01', [5644, 5700]), ('c04_n1_02', [6445, 6518]), ('c04_n4_02', [6970, 7040]), ('c04_n5_02', [7184, 7232]), ('c04_n5_03', [7232, 7286]), ('c04_n7_01', [7531, 7651]), ('c04_n7_05', [7795, 7843]), ('c04_n9_02', [8033, 8081]), ('c05_n2_01', [8357, 8413]), ('c07_n12_01', [14500, 14548]), ('c07_n12_02', [14548, 14596]), ('c07_n12_03', [14596, 14649]), ('c07_n12_04', [14649, 14702]), ('c08_n3_01', [15710, 15796]), ('c08_n3_02', [15796, 15856]), ('c08_n3_03', [15856, 15904]), ('c08_n3_04', [15904, 15952])]
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; ulimit -v 1500000; python3 out/rzG2/view.py 400 3 5055 5150 5670 4030 4051 4090 c05_n2_01 c07_n12_01 c08_n3_01' in /home/rasul/Desktop/Animations
+ succeeded in 116ms:
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i 's/stage=1, over=/stage=0, over=/; /def ladder(k):/i\\    for level in (.405, .615):\\n        yy = y - level*h + b\\n        KT.rrect(c, x0-.037*h, yy, .22*h, .043*h, .009*h, \"563751\", KT.INK, 2)\\n        KT.rrect(c, x0-.017*h, yy+.008*h, .035*h, .027*h, .005*h, \"ffc95e\", KT.INK, 1)\\n' shots_c03.py
+bash out/rzG2/run 5150 5055 5670; rg 'def (_poly|_line)' rz_cast.py; rg -n 'def |glow=' shots_c03.py|sed -n '24,58p'" in /home/rasul/Desktop/Animations
+ succeeded in 900ms:
+def _line(c, pts, col, w, a=1.):
+def _poly(c, pts, fill, line=None, lw=.004):
+340:def bounce(k):
+350:def monday(k):
+363:def day_tag(k, s):
+371:def overlay(c, shot, u, t, camera):
+383:def sniffle(k):
+389:    def nose(r):
+402:def big_sneeze(k):
+425:def walk_past(k):
+439:def tiny_sneeze(k):
+450:def allergies(k):
+463:def phew(k):
+466:    P(k, "OMAR", "relief", x, y, 1, over=dict(glow=1., fx={"sweat"}) if k.u < 1.2 else dict(glow=1., emo="smile", look=(.4, 0)))
+469:def excuses(k):
+510:def ice_front(k, r, ben=None, gap=None, br=3.0):
+524:        def row(z=z, half=half, n=n, y=y, m=m):
+563:def ice_girl(k, emo=None):
+570:def frost_walls(k, a):
+582:def ice_grow(k):
+595:def bench_pencil(k, there=True):
+602:    def paint():
+610:def ice_pencil(k):
+630:def pencil(k, r, lab="r"):
+638:def ice_stop(k):
+657:def flare(k):
+668:    omar_kit(k, 1.95, 4.4, -1, move="point", glow=0., over=dict(emo="happy", brow="up", look=(-.5, 0), fx={"sweat"}))
+672:def tall_ladder(k, x, y, d=1):
+690:def ladder(k):
+695:    xo = walk(k, "OMAR", x, y, 1, gait="kit_wear", stage=0, over=dict(glow=1., emo="focused"))
+703:def wont_say(k):
+709:    P(k, "OMAR", "kit_wear", x, y, 1, stage=0, over=lambda p: dict(own_kit(k)(p), emo="neutral", look=(lerp(.7, -.5, q), lerp(0, -.8, q)), face_roll=-.05 * q, glow=0., mouth=.12 if q > .8 else 0.))
+718:def gym_kids(k, mood="idle", skip=()):
+727:def twins_up(k):
+733:    def tug():                                                   # shear about the floor: feet stay, bodies and machine are pulled left and right
+749:def twins_between(k):
+760:def twins_drop(k):
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; ulimit -v 1500000; python3 out/rzG2/view.py 400 3 d5150 d5055 d5670 4650 4480 5000 5386 5402 5414 5475 5520 6455 7000 7200 7250 8055 7802 7600' in /home/rasul/Desktop/Animations
+ succeeded in 347ms:
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i 's/(.405, .615)/(.36, .695)/' shots_c03.py
+bash out/rzG2/run c03_n5_01 c03_n5_02 c03_n8_01 >out/rzG2/render.log" in /home/rasul/Desktop/Animations
+codex
+I found the duplicate ladder in all three listed c03 shots. The later rolling kit and castle kit each show one folded ladder, and the locker shot shows no duplicate. I’ve kept the change local to c03.
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '383,402p;439,450p;760,891p' shots_c03.py; rg 'o2' shots_c03.py; cat out/rzG2/render.log; rg -n 'def |crowd|halo' shots_c04.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def sniffle(k):
+    """Pip with a red nose, a tissue in his hand, building up a sneeze."""
+    x, y = XY(k.st, -1.7, 3.7)
+    b = math.sin(k.t * 5)
+    p = M._base(-1, .4, emo="sad", mouth=.15, look=(-.5, .2), reach={"r": (-.105, -.565 + .008 * b), "l": (-.135, -.36)}, face_roll=.03 * b, shrug=.01 + .006 * b)
+
+    def nose(r):
+        hx, hy, R = r["head"]
+        h = r["h"]
+        lx, ly = r["hands"]["r"]
+        q = lambda pts: [(lx + dx * h, ly + dy * h) for dx, dy in pts]              # a hanky hanging out of his fist
+        K._poly(k.c, q([(-.035, -.045), (.0, -.065), (.04, -.04), (.055, .05), (.075, .135), (.02, .105), (-.015, .165), (-.05, .11), (-.085, .12), (-.055, .04)]), "ffffff", "7d76a0", 4)
+        for u_ in (-.028, .004, .034):
+            K._line(k.c, q([(u_ * .6, -.01), (u_ * 1.3, .10)]), "c0b8d8", 3)
+        M._hand(k.c, "PIP", r, "r")
+        KT.halo(k.c, hx - .55 * R, hy + .42 * R, .22 * R, .16 * R, "ff5a5a", .55)
+    A(k, "PIP", p, x, y, after=nose)
+
+
+def big_sneeze(k):
+def tiny_sneeze(k):
+    """… and it is just a sneeze. He looks at the unbroken world."""
+    x, y = XY(k.st, -1.7, 3.7)
+    t = k.u + .55
+    P(k, "PIP", "sneeze", x, y, -1, t=t, tiny=True, over=(dict(emo="surprised", look=(-.6, 0), brow="up") if t > 1.75 else None))
+    if 1.25 < t < 2.0:
+        u = (t - 1.25) / .75
+        h = KT.H("PIP", KT.sc(k, y))
+        k.post.append(lambda: F.sneeze(k.c, x - .24 * h, y - .66 * h, k.t, -h * .7, u, tiny=True))
+
+
+def allergies(k):
+def twins_drop(k):
+    """their strength is gone: strain … it comes down like a meteor behind him."""
+    st = k.st
+    x, y = XY(st, *TW)
+    t0 = cue(k, "heavy", .8) - .02
+    t = min(1.0 + (k.lu - t0) + .30, 9.) if k.lu > t0 - .30 else .98
+    strain = seg(k.u, .1, .5) if t < 1. else 0.
+    bx, by = XY(st, 1.05, BEN_Z)
+    xb = walk(k, "BEN", bx, by, 1, t1=k.u - k.lu + t0 + .15, emo="neutral", over=dict(look=(.6, .1)), stand="surprised", stand_over=dict(fx=set()))   # he walks until the crash
+    KT.ring(k, xb, by, math.exp(-2.0 * max(0, k.u - .1)))
+    KT.pair(k, "twins_lift", x + 5 * strain * math.sin(k.t * 60), y, t, 1)
+    ti = 1.0 + .47
+    if t > ti:
+        a = (t - ti) / .6
+        if a < 1:
+            for j in range(12):
+                s_ = -1 if j % 2 else 1
+                k.at(y + 2, lambda j=j, s_=s_, a=a: KT.halo(k.c, x + s_ * (150 + 60 * (j // 2) + 200 * a), y - 14 - 50 * a, 70 + 90 * a, 40 + 46 * a, "e8d2b8", .8 * (1 - a)))
+    gym_kids(k, "fear" if t > ti else "idle")
+    if strain:
+        KT.fizzle(k, x - 230, y - 330, 60, k.u, "ffd76a"); KT.fizzle(k, x + 230, y - 330, 60, k.u, "ffd76a")
+
+
+def chocolate(k):
+    """free chocolate: bars slide out over the floor, everybody runs in and grabs."""
+    st = k.st
+    x, y = XY(st, *TW)
+    KT.pair(k, "twins_lift", x, y, 3.0 + k.u, 1)
+    c = k.c
+    m = RS.ppm(st, y)
+
+    def bars():
+        for j in range(26):
+            q = eout(clamp(k.u * 1.6 - j * .015 + .25))
+            sx = x + (j - 12.5) * .145 * m * q
+            sy = y + (.12 + .10 * (j % 4)) * m * q
+            c.save(); c.translate(sx, sy); c.rotate(math.sin(j * 7) * .6)
+            KT.rrect(c, -.10 * m, -.032 * m, .20 * m, .064 * m, 3, ("713623", "c03a4a", "d9a03a")[j % 3], KT.INK, 2)
+            c.restore()
+    k.at(y + 3, bars)
+    bx, by = XY(st, 2.0, 7.6)
+    walk(k, "BEN", bx, by, 1, emo="smile")
+    for i, (w, xm, z, d, tx) in enumerate((("S0", -3.6, 6.9, 1, -2.25), ("S9", 3.6, 6.8, -1, 2.2), ("S5", -3.5, 6.2, 1, -1.45), ("S6", 3.6, 6.1, -1, 1.5))):
+        x0, yy = XY(st, xm, z)
+        x1 = XY(st, tx, z)[0]
+        go = abs(x1 - x0) / (KT.RUN_MPS * RS.ppm(st, yy))
+        if k.u < go:
+            walk(k, w, x0, yy, d, gait="run", emo="happy")
+        else:
+            up = .5 + .5 * math.sin(k.t * 5 + i)
+            p = M._base(d, .4, emo="happy", mouth=.6, look=(.5 * d, -.3), reach={KT.lead(d)[0]: (d * .22, lerp(-.62, -.80, up)), KT.lead(d)[1]: (d * .10, -.50)}, root_y=-.0)
+
+            def bar(r, d=d):
+                h = r["h"]
+                for lab in "lr":
+                    hx, hy = r["hands"][lab]
+                    KT.rrect(c, hx - .05 * h, hy - .06 * h, .10 * h, .05 * h, 3, "713623", KT.INK, 2)
+                    M._hand(c, w, r, lab)
+            A(k, w, p, x1, yy, after=bar)
+
+
+def nobody_hurt(k):
+    """the twins on the floor side by side, sharing a chocolate, laughing. Everybody fine."""
+    st = k.st
+    x, y = XY(st, *TW)
+    c = k.c
+    m = RS.ppm(st, y)
+
+    def machine():
+        c.save(); c.translate(x - .935 * m, y - 8); c.rotate(math.pi / 2); c.translate(-.47 * m, 0); F.vending(c, 0, 0, m, 0); c.restore()
+    k.at(y - 40, machine)
+    for i, (w, xm, d) in enumerate((("TWINA", -.42, 1), ("TWINB", .42, -1))):
+        xx, yy = XY(st, xm, 6.5)
+        b = abs(math.sin(k.t * 4 + i))
+        p = M._base(d, .5, emo="happy", mouth=.35 + .4 * b, look=(.7 * d, 0), reach={KT.lead(d)[0]: (d * .20, -.56 - .05 * b), KT.lead(d)[1]: (d * .08, -.50)}, lean=-d * .03 * b)
+
+        def bar(r, w=w):
+            hx, hy = r["hands"][KT.lead(d)[0]]
+            h = r["h"]
+            KT.rrect(c, hx - .045 * h, hy - .065 * h, .09 * h, .05 * h, 3, "713623", KT.INK, 2); M._hand(c, w, r, KT.lead(d)[0])
+        A(k, w, p, xx, yy, after=bar)
+    for i, (w, xm, z, d) in enumerate((("S5", -1.75, 7.0, 1), ("S6", 1.75, 6.9, -1), ("S0", -2.55, 7.4, 1), ("S9", 2.55, 7.3, -1))):
+        xx, yy = XY(st, xm, z)
+        P(k, w, "cheer" if i in (0, 3) else "clap", xx, yy, d, t=k.t + i * .4, over=dict(emo="happy"))
+    for j in range(12):
+        xx, yy = XY(st, -1.6 + j * .29, 6.1 + .25 * math.sin(j * 5))
+        k.at(yy, lambda xx=xx, yy=yy, j=j: KT.rrect(c, xx - 16, yy - 8, 32, 11, 3, ("713623", "c03a4a", "d9a03a")[j % 3], KT.INK, 2))
+
+
+def nobody_knows(k):
+    """behind the happy crowd Ben walks out of the gym, unseen; Omar beside the door holds a thumb up."""
+    st = k.st
+    x, y = XY(st, *TW)
+    c = k.c
+    m = RS.ppm(st, y)
+    k.at(y - 40, lambda: (c.save(), c.translate(x - .935 * m, y - 8), c.rotate(math.pi / 2), c.translate(-.47 * m, 0), F.vending(c, 0, 0, m, 0), c.restore()))
+    for i, (w, xm, z, d) in enumerate((("TWINA", -.5, 6.7, 1), ("TWINB", .5, 6.6, -1), ("S5", -1.8, 7.2, 1), ("S6", 1.6, 7.3, -1), ("S0", -2.6, 6.9, 1), ("S9", 2.45, 7.5, -1))):
+        xx, yy = XY(st, xm, z)
+        P(k, w, "cheer" if i % 2 else "clap", xx, yy, d, t=k.t + i * .31, over=dict(emo="happy"))
+    for j in range(12):
+        xx, yy = XY(st, -1.6 + j * .29, 6.1 + .25 * math.sin(j * 5))
+        k.at(yy, lambda xx=xx, yy=yy, j=j: KT.rrect(c, xx - 16, yy - 8, 32, 11, 3, ("713623", "c03a4a", "d9a03a")[j % 3], KT.INK, 2))
+    bx, by = XY(st, 1.75, 5.5)
+    walk(k, "BEN", bx, by, 1, emo="smile", over=dict(look=(.6, .3)))
+
+
+def useful(k):
+    """hallway, sun through the windows: he stops, looks at his hands, and a big quiet smile comes."""
+    x, y = XY(k.st, .2, 3.4)
+    q = ease(seg(k.u, .9, 1.7))
+    KT.halo(k.c, x - 40, y - 420, 520, 520, "ffe9a8", .55 * q)
+    p = M._base(1, .45, emo="neutral" if q < .3 else "smile" if q < .8 else "happy", look=(lerp(.5, .3, q), lerp(.6, -.25, q)), mouth=.35 * seg(q, .8, 1), brow="up" if q > .3 else None,
+                reach={"r": lerp((.20, -.60), (.11, -.52), q), "l": (-.125, -.36)}, root_y=.006 * math.sin(k.t * 2), shrug=.012 * q)
+    if p["brow"] is None:
+        p.pop("brow")
+    A(k, "BEN", p, x, y)
+    for i in range(14):
+        q2 = (k.t * .12 + i * .37) % 1
+        k.post.append(lambda i=i, q2=q2: F.dot(k.c, x - 500 + (i * 211) % 1000, y - 100 - 700 * q2, 5, "fff3c8", .7 * math.sin(math.pi * q2) * q))
+
+
+# ------------------------------------------------------------------ the counter
+def glitch_screen(k, n, big=False):
+    c = k.c
+    x, y, w, h = RS.marks(k.st)["rects"]["screen"]
+    KT.rrect(c, x, y, w, h, 4, "2a1440")
+    for i in range(12):
+        c.rectangle(x, y + i * h / 12, w, 1.6); K._rgb(c, "ff5a4a", .10); c.fill()
+    pul = .75 + .25 * math.sin(k.t * 8)
+    KT.rrect(c, x, y, w, h * .24, 4, "d63b44", None, a=pul)
+    KT.text(c, "POWER GLITCHES", x + w / 2, y + h * .12, h * .15, "ffffff", maxw=w * .9)
+    KT.text(c, "THIS WEEK", x + w * .27, y + h * .52, h * .13, "cfc6ea", maxw=w * .42)
+    ("c03_o2", [B(LAB, 1190, 840, 1.45, "c03_flare", "wide", True)], []),
+17:A1 = "arena+withcrowd"                                            # before Ben brings the cart
+18:AR, AN, MH, HB = "arena+withcrowd+withcapes", "arena:night", "main_hall", "main_hall+board"
+83:def crowd(k, mood="idle", amp=1.):
+84:    """live people in the first rows of the stand in front of the (slightly breathing) plate crowd; everybody looks at the lane."""
+87:    KT.blit(c, st, "crowd", 0, 2.2 * math.sin(k.t * 3.1) * amp)
+90:def dad_xy(k):
+95:def base(k, mood="idle", ben=None, laughing=0., screen=None):
+96:    """what is in every arena day shot: crowd, rows of live kids, Dad, the big screen."""
+97:    crowd(k, mood, 1. + 2 * laughing)
+102:def stand_kids(k, laughing=0.):
+120:def big_screen(k, what=None):
+136:def dad(k, move="film_phone", **kw):
+142:def ben_fence(k, over=None, d=-1, move="idle", after=None):
+149:def blaze(k, move="idle", over=None, d=1, at=BZ, **kw):
+155:def arena(k):
+163:def live(k):
+201:def blaze_walks(k):
+209:def medal(c, x, y, r):
+218:def number_one(k):
+220:    crowd(k)
+227:    def fire(r):
+230:        KT.halo(k.c, hx, hy - .1 * h, .22 * h, .22 * h, "ff9a3a", .55 * f)
+244:def dad_films(k):
+251:def rec_dot(k):
+258:def fence_shot(k):
+266:def two_metres(k):
+278:        def arrow():
+286:def didnt_think(k):
+293:def windup(k):
+306:    KT.halo(k.c, x, y - 4, (.5 + .5 * gr) * m, .12 * m, "fff0c8", .5 * gr)
+309:        KT.halo(k.c, x + (j - 2.5) * .22 * m, y - 8 - 60 * q * gr, 26 + 20 * q, 16 + 12 * q, "f3d9c8", .55 * (1 - q) * gr)
+312:def puff_cloud(k, x, y, s, u):
+318:        KT.halo(c, x + r * math.cos(a), y + r * .7 * math.sin(a) - .35 * s * u, rr * 1.5, rr * 1.3, "77738a" if j % 2 else "8f8b9c", .95 * (1 - max(0, u - .5) / .5))
+321:def puff(k):
+333:def dragon(k):
+335:    crowd(k)
+340:    def nose(r):
+353:def spark(k):
+365:            k.post.append(lambda: (KT.halo(k.c, sx, sy, 34, 34, "ffb52e", .8), F.star(k.c, sx, sy, 13 + 4 * math.sin(k.t * 40), "fff3b8")))
+367:            k.post.append(lambda: KT.halo(k.c, sx, y - 6, 26, 12, "9a96a4", 1.1 - ui))
+370:def ha(c, x, y, s, a, rot=0.):
+377:def one_laughs(k):
+380:    crowd(k, amp=.6)
+399:def all_laugh(k):
+416:def nape(k, r):
+427:def forty(k):
+442:def captain(k):
+466:def dad_stops(k):
+482:def shot_fire(k, period=1.5, heat=0., size=1., t0=0., x=None, target=True):
+504:            def ball(X=X, Y=Y, R=R):
+505:                KT.halo(c, X, Y, R * 4.2, R * 4.2, "ff3a1a" if heat > .5 else "ff8a2a", .55)
+514:            def hit(a=a):
+516:                KT.halo(c, txx, tyy, R * 1.9, R * 1.9, "ff3a1a" if heat > .5 else "ff9a3a", .8 * (1 - a))
+522:    KT.halo(c, x + .4 * m, y - .8 * m, 420 * grow, 330 * grow, "ff3a1a" if heat > .5 else "ff9a3a", glow * .6)
+526:def scorch(k, grow, heat):
+531:        KT.halo(c, tx + tw * (.15 + .7 * ((i * .37) % 1)), ty + th * (.1 + .8 * ((i * .61) % 1)), 60 * grow, 56 * grow, "1a0a10", .45)
+536:def smoke_hands(k, r):
+542:            KT.halo(k.c, hx + .03 * h * math.sin(q * 7 + j), hy - .03 * h - .28 * h * q, (.03 + .07 * q) * h, (.03 + .07 * q) * h, "e4e0ec", .75 * (1 - q))
+545:def night(k):
+550:def throws(k):
+554:def smoking(k):
+561:    def hands(r):
+565:            KT.halo(k.c, hx, hy, .11 * h, .11 * h, "ff5a2a", .55 + .2 * math.sin(k.t * 12))
+568:    KT.halo(k.c, x + 300, y - 380, 520, 420, "ff8a3a", .28)
+571:def bigger(k):
+575:def redder(k):
+582:def far_blaze(k, heat=1., size=1.5):
+586:def ben_sees(k):
+592:    KT.halo(k.c, x - 90, y - 230, 190, 260, "ff5a2a", .18 + .10 * math.sin(k.t * 7))
+595:def nothing(k):
+601:    KT.halo(k.c, x - 170, y - 330, 230, 330, "ff5a2a", .22 + .10 * math.sin(k.t * 7))
+604:def walks_off(k):
+612:def wont_be_last(k):
+
+exec
+/bin/bash -lc "cd longform25/rankzero; cat out/rzG2/render.log; sed -n '714,727p' shots_c03.py; rg -n 'choc|twins_lift|vending' rz_moves.py; rg -n 'def _poly' -A8 rz_cast.py; head -18 shots_c03.py; tail -15 ../../research/owner_errors/REGISTRY.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+# ------------------------------------------------------------------ Thursday: the twins
+TW = (0., 7.4)
+
+
+def gym_kids(k, mood="idle", skip=()):
+    for i, (w, xm, z, d) in enumerate((("S0", -3.5, 8.8, 1), ("S5", -2.9, 9.4, 1), ("S9", 3.2, 8.9, -1), ("S6", 3.9, 9.3, -1), ("S2", -4.2, 9.2, 1), ("S7", 2.7, 9.6, -1))):
+        if w in skip:
+            continue
+        x, y = XY(k.st, xm, z)
+        m = {"idle": "idle", "fear": "surprised", "cheer": "cheer"}[mood]
+        P(k, w, m, x, y, d, t=k.t + i * .37, over=dict(emo="scared", look=(.8 * d, -.2)) if mood == "idle" else None)
+
+
+def twins_up(k):
+1445:def twins_lift(c, x, floor, t, d, scale, props=True):
+1446:    """the twins hold a vending machine lying across their raised hands, one at each end, glaring at each other; at
+1475:        X.vending(c, 0, 0, m, 0)
+1482:            for j in range(9):                                   # free chocolate
+1526:    "twins_lift": Pair(twins_lift, 2.4, ("TWINA", "TWINB"), (.4, 2.1)),
+306:def _poly(c, pts, fill, line=None, lw=.004):
+307-    c.new_path(); c.move_to(*pts[0])
+308-    for q in pts[1:]:
+309-        c.line_to(*q)
+310-    c.close_path()
+311-    _rgb(c, fill)
+312-    if line is None:
+313-        c.fill()
+314-    else:
+"""c03 AT FIRST AMAZING (rzC1): Omar's kit and duck, June, three secret saves (Pip, ice lab, vending machine), Omar's excuses,
+the glitch counter, Dr. Vale and the first beep.
+Continuity: kit = backpack until Tuesday (stage 0), backpack + ladder from Wednesday (stage 1). Pip's windows stay broken on
+Monday only. June, Pip, the ice girl, the twins and Vale enter here. Omar carries the kit in every save."""
+import math
+
+import cairo
+
+import rz_kit as KT
+import rz_fx as F
+import rz_moves as M
+import rz_cast as K
+import rz_sets as RS
+import rz_core as RC
+import sets as S
+import is_action as AX
+from rz_kit import B, P, A, walk, sit, seg, lerp, eout, ease, clamp, cue, cue_u, since, FR, XY
+
+   no door through a window; screen effects inside their screen; people inside vehicles clipped to the window;
+   rope/lines drawn on their object (OE-009 13 33 54 64 69 70 72).
+4. Contact: car doors on hinges, handles on mugs, stands under things, table legs under the top, one quilt per bed,
+   glasses/beard/headphones on the face at eye level and moving with it, tails on the body (OE-014 15 16 42 61 19).
+5. Seats and beds: sitter's hips on a seat, behind the table (not on it), feet on the floor, facing what they use;
+   babies sit where they should; lying = head on the pillow, quilt from feet to neck (OE-025 27 28 44).
+6. Hands: a held thing is in both hands; rifles level at the shoulder or across the chest; a rescue/pull has
+   hands ON the other body; exercises physically right (OE-005 37 47 55).
+7. Facing and motion logic: hoops/desks/vehicles face the right way; projectiles start at the tip and go to the target;
+   wheels roll forward; runs have a real run cycle; birds flap; vehicles and crowds move like themselves; a removed
+   helmet takes the hat with it (OE-006 18 22 30 34 48 51 68).
+8. Scale: vehicles, wheels, buildings at real scale next to people (1 m = 240 px at s = 1) (OE-003).
+9. Text: only inside the world (bubbles, screens, paper, signs), never floating in screen space (OE-063).
+10. Camera: never inside a head or a solid (OE-031).
+11. Cast: mixed skin tones; the robot/creature matches the owner's design note (OE-007 73).
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '1470,1501p' rz_moves.py; rg -n 'twins_lift' shots*; cat out/rzG2/render.log; ls -l out/.render.lock; head -6 out/rzG2/render.py; rg 'JUNE|S7|S2' rz_cast.py|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    if props:
+        c.save()                                                 # upright machine turned on its side
+        shake = .02 * m * math.exp(-7 * (t - ti)) * math.sin(50 * (t - ti)) if down else 0.
+        c.translate(x - half, floor - hold_y + y + sh + shake); c.rotate(math.pi / 2)
+        c.translate(-.47 * m, 0)
+        X.vending(c, 0, 0, m, 0)
+        c.restore()
+        if t < DROP_T + .10:
+            for w, sd in (("TWINA", -d), ("TWINB", d)):
+                _hand(c, w, rigs[w], "l"); _hand(c, w, rigs[w], "r")
+        if down:
+            u = t - ti
+            for j in range(9):                                   # free chocolate
+                q = clamp(u * 1.8 - j * .06)
+                if q > 0:
+                    sx = x + (j - 4) * .17 * m + math.sin(j * 5) * .1 * m * q
+                    sy = floor + (.05 + .022 * (j % 3)) * m * q - .30 * m * math.sin(math.pi * q)
+                    c.save(); c.translate(sx, sy); c.rotate(math.sin(j * 7) * .5 + 3 * (1 - q))
+                    I.rrect(c, -.07 * m, -.022 * m, .14 * m, .044 * m, .008 * m); K._rgb(c, ("713623", "c03a4a", "d9a03a")[j % 3]); c.fill_preserve()
+                    K._rgb(c, INK); c.set_line_width(max(1, .007 * m)); c.stroke(); c.restore()
+    rigs["impact"] = ti
+    return rigs
+
+
+def hug(c, x, floor, t, d, scale, k=None, emo="happy"):
+    """standing hug of Ben and Rosie: both on their feet, a step together, heads side by side. x = the middle."""
+    m = ppm(scale)
+    k = ease(seg(t, .1, .9)) if k is None else k
+    gap = lerp(.66, .43, k)
+    e = -d
+    bx = x - d * gap * .5 * m
+    bp, (rx, rf, rp) = _hug_poses(bx, floor, d, scale, 0., 1., t, emo, 1., gap)
+shots_c03.py:736:        M.pair(c, "twins_lift", x, y, .55, 1, KT.sc(k, y))
+shots_c03.py:756:    KT.pair(k, "twins_lift", x + 2 * math.sin(k.t * 9), y, .55, 1)
+shots_c03.py:770:    KT.pair(k, "twins_lift", x + 5 * strain * math.sin(k.t * 60), y, t, 1)
+shots_c03.py:787:    KT.pair(k, "twins_lift", x, y, 3.0 + k.u, 1)
+-rw-rw-r-- 1 rasul rasul 0 Dec 22 06:57 out/.render.lock
+import sys,json,time
+sys.path.insert(0,'../pipeline')
+from filmkit import film,core,render
+film.load('.')
+ss={s.id:s for s in core.registry().shots if s.id.startswith(('c03','c04','c05','c06','c07','c08'))}
+bounds={i:[s.start,s.stop] for i,s in ss.items()}
+_add("JUNE", "JUNE", "f0b93a", "b9764c", "june", "6a2f1c",
+LEADS = ["BEN", "OMAR", "ROSIE", "BLAZE", "JUNE", "VALE", "PIP", "GOATG", "MOM", "ICE", "TWINA", "TWINB", "DAD",
+    if who == "JUNE":                                         # strawberry hair clip
+
+exec
+/bin/bash -lc "cd longform25/rankzero; rg -A12 '"'^def pair'"' rz_{moves,kit}.py; cat out/rzG2/render.log; lslocks |grep render; rg 'def (sneeze|relief)' -A15 rz_moves.py; rg 'c03_o2' out/rzG2/bounds.json -o" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+rz_kit.py:def pair(k, name, x, y, t, d=1, after=None, s=1., over=None, **kw):
+rz_kit.py-    def paint():
+rz_kit.py-        rigs = M.pair(k.c, name, x, y, t, d, sc(k, y) * s, **kw)
+rz_kit.py-        for w, r in rigs.items():
+rz_kit.py-            if isinstance(r, dict):
+rz_kit.py-                store(k, w, r)
+rz_kit.py-        if after:
+rz_kit.py-            after(rigs)
+rz_kit.py-    k.at(y, paint)
+rz_kit.py-
+rz_kit.py-
+rz_kit.py-def _trav(who, t, d, gait, **kw):
+rz_kit.py-    return M.pose(gait, t, d, who, **kw)["travel"]
+--
+rz_moves.py:def pair(c, name, x, floor, t=0., d=1, scale=1., **kw):
+rz_moves.py-    """Draw a two/three-person action. Returns {who: rig, ...}."""
+rz_moves.py-    return PAIRS[name].fn(c, x, floor, t, d, scale, **kw)
+def relief(t=0., d=1, who="BEN"):
+    """a long breath out: the shoulders drop, one hand rests on the chest."""
+    u = .5 - .5 * math.cos(TAU * .5 * t)
+    a, bk = lead(d)
+    return _base(d, .35, emo="happy", mouth=.12 + .15 * u, shrug=.0, root_y=.006 * u, fx={"sweat"},
+                 reach={bk: (d * front(who, .07), -.545 + .006 * u), a: (d * .135, -.355)}, face_roll=-d * .05 * u)
+
+
+def wave(t=0., d=1, who="JUNE"):
+    p = B.wave(t, d, who)
+    p["reach"][lead(d)[1]] = (-d * .125, -.355)
+    return p
+
+
+def clap(t=0., d=1, who="GOATG"):
+    """clap at chest height in front of the body, palms meeting."""
+--
+def sneeze(t=0., d=1, who="PIP", tiny=False):
+    """2.0 s: ah... aah... (head back, mouth opens, shoulders rise) CHOO at 1.25 s, sniff. tiny=True: a small achoo."""
+    a, bk = lead(d)
+    u = kf(t, [(0, 0.), (.45, .45), (.6, .35), (1.15, 1.), (1.25, 1.)])
+    v = seg(t, 1.25, 1.35) * (1 - seg(t, 1.55, 1.95))
+    k = .45 if tiny else 1.
+    p = _base(d, .55, emo="scared" if t < 1.0 else "neutral", blink=seg(t, .9, 1.1) * (1 - seg(t, 1.7, 1.9)), mouth=.25 + .75 * max(u if t < 1.25 else 0, v),
+              lean=d * k * (-.13 * u * (t < 1.25) + .30 * v), face_roll=d * k * (-.32 * u * (t < 1.25) + .18 * v), shrug=.012 * u,
+              reach={a: lerp((d * .14, -.36), (d * .22, -.56), max(u, v)), bk: (-d * .125 - d * .03 * v, -.36)}, look=(.4 * d, -.5 * u),
+              _gust=v * k, _tiny_sneeze=tiny)
+    if t < 1.25:
+        p["head_x"] = -d * .012 * u * k
+    return p
+
+
+def ice_panic(t=0., d=1, who="ICE"):
+c03_o2
+
+exec
+/bin/bash -lc "cd longform25/rankzero; cat out/rzG2/render.log; ps -eo pid,etime,comm,pcpu,rss|grep -E 'python|flock'|tail; rg -n 'c03_o2|dialog' shots_c03.py; sed -n '83,120p;163,199p;321,353p;377,415p;482,525p;612,625p' shots_c04.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+47:    ("c03_o2", [B(LAB, 1190, 840, 1.45, "c03_flare", "wide", True)], []),
+def crowd(k, mood="idle", amp=1.):
+    """live people in the first rows of the stand in front of the (slightly breathing) plate crowd; everybody looks at the lane."""
+    st = k.st
+    c = k.c
+    KT.blit(c, st, "crowd", 0, 2.2 * math.sin(k.t * 3.1) * amp)
+
+
+def dad_xy(k):
+    q = RS.marks(k.st)["front_row"]["dad"]                      # (x, seat y, floor y, px height of a 1.4 m kid)
+    return q[0], q[2]
+
+
+def base(k, mood="idle", ben=None, laughing=0., screen=None):
+    """what is in every arena day shot: crowd, rows of live kids, Dad, the big screen."""
+    crowd(k, mood, 1. + 2 * laughing)
+    stand_kids(k, laughing)
+    big_screen(k, screen)
+
+
+def stand_kids(k, laughing=0.):
+    """sprites in two loose rows on the walkway in front of the stand; laughing 0..1 = how many of them laugh already."""
+    st = k.st
+    x0, y0 = dad_xy(k)
+    h = RS.marks(st)["front_row"]["dad"][3]
+    i = 0
+    for row, (dy, s_, xs) in enumerate(((-34, .93, range(300, 1960, 92)), (0, 1., range(250, 1960, 101)))):
+        for x in xs:
+            i += 1
+            xx = x + 17 * math.sin(i * 7.3)
+            if row == 1 and abs(xx - x0) < 105 or row == 0 and abs(xx - x0) < 46:
+                continue
+            order = (math.sin(i * 12.9) * .5 + .5) * .75 + .25 * abs(xx - 1330) / 1000
+            lf = laughing > order
+            d = 1 if xx < 900 else -1
+            KT.spr(k.c, i, "laugh" if lf else "watch", xx, y0 + dy + (3 * math.sin(k.t * 9 + i) if lf else 1.2 * math.sin(k.t * 2 + i)), h * s_ * (.94 + .1 * math.sin(i * 5)), k.t * (1.5 if lf else .5) + i * .37, d)
+
+
+def big_screen(k, what=None):
+def live(k):
+    """insert: the school channel on a phone: LIVE, the lane, hearts, the viewer number climbing."""
+    c = k.c
+    RC.grad(c, 0, 0, 2400, 1350, "8f7fe0", "5a48b0")
+    for i in range(60):
+        F.star(c, (i * 433) % 2400, (i * 271) % 1350, 12, "a596ee")
+    KT.rrect(c, 330, 165, 1760, 1050, 80, "1c1530", None, a=.35)
+    KT.rrect(c, 300, 130, 1760, 1050, 80, "2c2558", KT.INK, 9)
+    X, Y, W, H = 370, 195, 1620, 920
+    c.save(); KT.I.rrect(c, X, Y, W, H, 26); c.clip()
+    RC.grad(c, X, Y, W, H, "9ab8ff", "dfe8ff")
+    for r in range(4):                                           # the stand
+        yy = Y + 330 + r * 74
+        KT.rrect(c, X, yy, W, 76, 0, ("6a55b8", "7a66c8")[r % 2])
+        for j in range(22):
+            KT.spr(c, j * 5 + r * 3, "clap" if (j + r) % 3 else "watch", X + 40 + j * 76 + 30 * (r % 2), yy + 72 + 3 * math.sin(k.t * 5 + j), 116, k.t * 1.2 + j * .3 + r, 1)
+    KT.rrect(c, X, Y + 640, W, 300, 0, "cf8574")
+    for i in range(5):
+        K._line(c, [(X + 200 + i * 330, Y + 640), (X - 60 + i * 440, Y + H)], "f4d9cf", 9)
+    c.restore()
+    p = M.hands_hips(k.t, 1, "BLAZE")
+    KT.act(k, "BLAZE", X + W * .5, Y + H - 30, p, 1.52)
+    KT.rrect(c, X + 40, Y + 40, 250, 96, 20, "e23b3b", KT.INK, 5)
+    if math.sin(k.t * 7) > -.4:
+        KT.I.ell(c, X + 86, Y + 88, 19, 19); K._rgb(c, "ffffff"); c.fill()
+    KT.text(c, "LIVE", X + 190, Y + 88, 66, "ffffff")
+    KT.rrect(c, X + 1210, Y + 40, 370, 96, 20, "1c1530", None, a=.75)
+    KT.text(c, f"{int(2100 + 900 * k.u):,} watching", X + 1395, Y + 88, 46, "ffffff", maxw=330)
+    KT.rrect(c, X, Y + H - 120, W, 120, 0, "3a2a78", None, a=.92)
+    KT.text(c, "HERO SCHOOL TV", X + 50, Y + H - 60, 62, "ffd76a", "l"); KT.text(c, "RANKING TEST", X + W - 50, Y + H - 60, 62, "ffffff", "r")
+    for i in range(9):
+        q = (k.t * .5 + i * .23) % 1
+        hx, hy = X + W - 120 + 50 * math.sin(i * 2 + q * 5), Y + H - 160 - 560 * q
+        r = 26
+        c.new_path(); c.move_to(hx, hy + r); c.curve_to(hx - 1.6 * r, hy - .1 * r, hx - .8 * r, hy - 1.2 * r, hx, hy - .4 * r); c.curve_to(hx + .8 * r, hy - 1.2 * r, hx + 1.6 * r, hy - .1 * r, hx, hy + r)
+        K._rgb(c, ("ff5a8c", "ffd76a", "ffffff")[i % 3], .9 * (1 - q)); c.fill()
+
+def puff(k):
+    """… pff. A small grey cloud leaves his hand and hangs there; he stares at it."""
+    base(k)
+    dad(k)
+    x, y, m = blaze(k, "fireball", t=1.05 + k.u * .75, mode="fail", props=False)
+    ben_fence(k, over=dict(emo="shock", look=(-.8, 0)), d=-1)
+    u = clamp((k.u - .02) / 2.4)
+    k.post.append(lambda: puff_cloud(k, x + (.62 + .28 * eout(u)) * m, y - 1.02 * m, .50 * m, u))
+    bx, by = XY(k.st, *BEN)
+    KT.ring(k, bx, by, math.exp(-1.8 * k.u))
+
+
+def dragon(k):
+    """close: a last curl of smoke comes out of his nostrils, like a sad dragon."""
+    crowd(k)
+    stand_kids(k)
+    x, y = XY(k.st, -2.2, 4.4)
+    p = M._base(1, .55, emo="sad", look=(.5, .6), reach={"r": (.20, -.50), "l": (-.125, -.36)}, lean=.02)
+
+    def nose(r):
+        hx, hy, R = r["head"]
+        for j in range(4):                                       # small round clouds, one after the other
+            q = (k.t * .55 + j * .25) % 1
+            X, Y = hx + (.72 + 1.15 * q) * R, hy + .42 * R - .70 * R * q * q + .05 * R * math.sin(q * 8 + j)
+            rr, al = (.07 + .17 * q) * R, min(1, 2.2 * (1 - q)) * seg(k.u, .05, .25)
+            blobs = [(X + rr * .75 * math.cos(a_), Y + rr * .55 * math.sin(a_), rr * .72) for a_ in (.3, 2.0, 3.6, 5.0)] + [(X, Y, rr)]
+            for grow_, col in ((.012 * R, "6f6a80"), (0, "c9c5d4")):
+                for bx, by, br in blobs:
+                    KT.I.ell(k.c, bx, by, br + grow_, br * .9 + grow_); K._rgb(k.c, col, al); k.c.fill()
+    A(k, "BLAZE", p, x, y, after=nose)
+
+
+def spark(k):
+def one_laughs(k):
+    """the stand, close: one kid bends with laughing, the ones beside him look at him … and start to grin."""
+    x0, y0 = dad_xy(k)
+    crowd(k, amp=.6)
+    st = k.st
+    s = RS.marks(st)["front_row"]["dad"][3] / KT.H("BEN", 1.)
+    sx = lambda y: s / KT.sc(k, y)
+    for i, (w, x) in enumerate((("S2", 1472), ("S5", 1552), ("S0", 1622), ("S6", 1702), ("S9", 1784), ("S7", 1860), ("S11", 1936))):
+        y = y0 + (0 if i % 2 else -16)
+        if w == "S6":
+            p = KT.laugh(k.t, -1, w)
+            p.update(mouth=.95, lean=.13 + .05 * math.sin(k.t * 13), face_roll=.16)
+            A(k, w, p, x, y, s=sx(y), depth=y)
+            for j in range(3):
+                q = (k.u * 1.3 - j * .33) % 1
+                if k.u * 1.3 > j * .33:
+                    k.post.append(lambda q=q, j=j, x=x, y=y: ha(k.c, x - 34 + 34 * j, y - 178 - 34 * q, 20, 1 - q, .25 * (j - 1)))
+        else:
+            near = abs(x - 1702) < 100
+            P(k, w, "idle", x, y, 1 if x < 1702 else -1, t=k.t + i, s=sx(y), depth=y, over=dict(emo="smile" if near and k.u > .7 else "neutral", look=((.8 if near else .2) * (1 if x < 1702 else -1), .1)))
+
+
+def all_laugh(k):
+    """then everybody: it runs through the stand like a wave. Blaze stands alone in front of it, back bent."""
+    n = seg(k.u, -.1, 1.1)
+    base(k, laughing=.35 + .75 * n)
+    dad(k, over=dict(emo="shock", mouth=.1, look=(-.8, 0)))
+    x, y, m = blaze(k, "stare_hands", props=False, over=dict(emo="sad"))
+    ben_fence(k, over=dict(emo="sad", look=(-.6, .5)), d=-1)
+    for i in range(7):                                           # over the heads, in the sky of the stand
+        q = (k.t * .8 + i * .37) % 1
+        xx = 520 + i * 200
+        k.post.append(lambda q=q, xx=xx, i=i: ha(k.c, xx, 452 - 60 * q + 22 * (i % 2), 44 + 12 * (i % 3), min(1, 2.2 * (1 - q)) * n, .25 * math.sin(i * 5)) if n > .1 else None)
+
+
+# ------------------------------------------------------------------ forty
+ROWS = [("1", "BLAZE", "9,870", "fire"), ("2", "ROSIE", "9,415", "wing")]
+
+
+def shot_fire(k, period=1.5, heat=0., size=1., t0=0., x=None, target=True):
+    """Blaze throws again and again; each ball flies to the target board and bursts there. heat 0 orange … 1 red."""
+    st = k.st
+    c = k.c
+    x, y = XY(st, *(x or RED["at"]))
+    m = RS.ppm(st, y)
+    t = k.u + t0
+    n = int(t // period)
+    ph = (t % period) * (1.5 / period)
+    grow = size * (1 + .12 * n)
+    tx, ty, tw, th = RS.marks(st)["rects"]["target"]
+    txx, tyy = tx + tw * .40, ty + th * .47
+    P(k, "BLAZE", "fire_loop", x, y, 1, t=ph, over=dict(emo="angry"), after=lambda r: smoke_hands(k, r))
+    for back in (0, 1):
+        q = (ph + 1.5 * back - (1.03 - .15)) / .62
+        if n - back < 0 and back:
+            continue
+        sx, sy = x + .80 * m, y - 1.08 * m
+        if 0 < q < 1:
+            X, Y = lerp(sx, txx, q), lerp(sy, tyy, q) - 60 * math.sin(math.pi * q)
+            R = .30 * m * grow * min(1, .35 + 3 * q)
+
+            def ball(X=X, Y=Y, R=R):
+                KT.halo(c, X, Y, R * 4.2, R * 4.2, "ff3a1a" if heat > .5 else "ff8a2a", .55)
+                for i, (sz, dy_) in enumerate(((5.2, 0), (4.0, .38), (4.0, -.38), (3.0, .62), (3.0, -.62))):      # tongues of flame trailing behind
+                    c.save(); c.translate(X + .55 * R, Y + dy_ * R); c.rotate(-math.pi / 2 + .10 * math.sin(k.t * 13 + i)); F.flame(c, 0, 0, k.t * 1.5 + i * .4, sz * R * min(1, .3 + 2.2 * q), heat); c.restore()
+                KT.I.ell(c, X, Y, R * .92, R * .92); K._rgb(c, KT.I.mix(KT.I.C("ffb23a"), KT.I.C("ff3a22"), heat)); c.fill()
+                KT.I.ell(c, X + .12 * R, Y, R * .62, R * .62); K._rgb(c, KT.I.mix(KT.I.C("fffbe0"), KT.I.C("ffe9a0"), heat)); c.fill()
+            k.post.append(ball)
+        elif 1 <= q < 2.1 and target:
+            a = (q - 1) / 1.1
+
+            def hit(a=a):
+                R = 210 * grow * (.4 + .8 * eout(a))
+                KT.halo(c, txx, tyy, R * 1.9, R * 1.9, "ff3a1a" if heat > .5 else "ff9a3a", .8 * (1 - a))
+                for i in range(11):                               # one bush of fire standing on the board, no loose flames
+                    v = (i - 5) / 5
+                    F.flame(c, txx + v * min(.62 * R, 118), tyy + min(.42 * R, 130) - 46 * abs(v), k.t + i, (1.55 - .7 * abs(v)) * R * (1 - a) + 2, heat, v * 24)
+            k.post.append(hit)
+    glow = .35 + .2 * math.sin(k.t * 9)
+    KT.halo(c, x + .4 * m, y - .8 * m, 420 * grow, 330 * grow, "ff3a1a" if heat > .5 else "ff9a3a", glow * .6)
+    scorch(k, grow, heat)
+
+
+def wont_be_last(k):
+    """the street at night: he walks home alone, his circle walks with him."""
+    x, y = XY(k.st, -.9, RS.marks(k.st).get("z_main", 6.))
+    xb = walk(k, "BEN", x, y, 1, emo="sad", over=dict(look=(.3, .7)))
+    KT.ring(k, xb, y, .35 + .2 * math.sin(k.t * 4))
+
+
+ACT = {f"c04_{n}": f for n, f in dict(
+    arena=arena, live=live, blaze_walks=blaze_walks, number_one=number_one, dad=dad_films, fence=fence_shot, two_metres=two_metres, didnt_think=didnt_think, windup=windup, puff=puff,
+    dragon=dragon, spark=spark, one_laughs=one_laughs, all_laugh=all_laugh, forty=forty, captain=captain, dad_stops=dad_stops, night=night, throws=throws, smoking=smoking,
+    bigger=bigger, redder=redder, ben_sees=ben_sees, nothing=nothing, walks_off=walks_off, wont_be_last=wont_be_last).items()}
+
+exec
+/bin/bash -lc "cd longform25/rankzero; cat out/rzG2/render.log; cat out/rzG2/run; ls -lt out/rzG2|head; stat out/frames/05045.jpg|tail -3; rg 'c03_o2' out/rzG2/bounds.json -o -r 'ok'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c03_n5_01 5044 5145 14.0
+flock out/.render.lock bash -c 'ulimit -v 1500000; python3 out/rzG2/render.py "$@"' _ "$@"
+total 1656
+-rw-rw-r-- 1 rasul rasul     25 Dec 22 09:13 render.log
+-rw-rw-r-- 1 rasul rasul 530080 Dec 22 09:12 v.jpg
+-rw-rw-r-- 1 rasul rasul 370673 Dec 22 09:12 5670.jpg
+-rw-rw-r-- 1 rasul rasul 305551 Dec 22 09:12 5055.jpg
+-rw-rw-r-- 1 rasul rasul 235271 Dec 22 09:12 5150.jpg
+-rw-rw-r-- 1 rasul rasul    422 Dec 22 09:12 view.py
+-rw-rw-r-- 1 rasul rasul   5250 Dec 22 09:12 bounds.json
+-rw-rw-r-- 1 rasul rasul    178 Dec 22 09:12 ids
+-rw-rw-r-- 1 rasul rasul     91 Dec 22 09:12 run
+Modify: 2026-12-22 09:13:05.407002733 +0400
+Change: 2026-12-22 09:13:05.407002733 +0400
+ Birth: 2026-12-22 09:13:05.399002661 +0400
+ok
+
+ succeeded in 47012ms:
+exec
+/bin/bash -lc "cd longform25/rankzero; cat >out/rzG2/cloth <<'EOF'
+        # Soft pleats converge on the clasp. Both hands grasp the outer folds.
+        c.save(); c.translate(X,Y); c.scale(h,h)
+        c.move_to(-.048,-.074)
+        c.curve_to(-.08,-.045,-.086,.066,-.142,.163)
+        c.curve_to(-.073,.128,-.072,.202,-.017,.177)
+        c.curve_to(.051,.146,.061,.235,.143,.236)
+        c.curve_to(.084,.103,.111,.04,.042,-.074)
+        c.curve_to(.023,-.049,-.028,-.048,-.048,-.074)
+        K._rgb(c,\"3883c9\"); c.fill_preserve(); K._rgb(c,KT.INK); c.set_line_width(.007); c.stroke()
+        for dx in (-.068,.027,.092):
+            c.move_to(dx*.33,-.038); c.curve_to(dx*.4,.06,dx*.5,.115,dx,.164)
+            c.curve_to(dx*.5,.137,dx*.1,.05,dx*.33,-.038)
+            K._rgb(c,\"20559f\"); c.fill()
+        c.move_to(-.125,.144); c.curve_to(-.065,.112,-.058,.19,-.014,.16)
+        c.curve_to(.052,.132,.077,.218,.133,.217)
+        K._rgb(c,\"ffd76a\"); c.set_line_width(.01); c.stroke()
+        for d in (-1,1):
+            K._poly(c,[(0,-.055),(.042*d,-.096),(.074*d,-.059),(.047*d,-.014)],\"8edbff\",KT.INK,.005)
+        KT.I.ell(c,0,-.052,.027,.027); K._rgb(c,\"ffd358\"); c.fill_preserve()
+        K._rgb(c,KT.INK); c.set_line_width(.004); c.stroke()
+        c.restore()
+        F.star(c,X,Y-.052*h,.021*h,\"fffbe0\")
+EOF
+sed -i '315r out/rzG2/cloth
+316,320d
+s/lerp(-.17, -.29/lerp(-.21, -.30/;s/lerp(-.05, -.18/lerp(-.025, -.13/;s/.28, w), .13/.28, w), .115/;s/.14, w), .06/.105, w), -.074/
+s/move=\"point\", glow=0/move=\"point\", glow=1/
+s/backpack + ladder from Wednesday (stage 1)/backpack + tall_ladder from Wednesday/' shots_c03.py
+sed -n '313,319p;338,344p' shots_c03.py; cat out/rzG2/render.log; grep -o '\"c03_o2["'^]]*'"' out/rzG2/bounds.json" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+        else:
+            (ax, ay), (cx_, cy_) = r["hands"]["l"], r["hands"]["r"]
+        X, Y = (ax + cx_) / 2, (ay + cy_) / 2
+        # Soft pleats converge on the clasp. Both hands grasp the outer folds.
+        c.save(); c.translate(X,Y); c.scale(h,h)
+        c.move_to(-.048,-.074)
+        c.curve_to(-.08,-.045,-.086,.066,-.142,.163)
+        for w_, rr in ((("JUNE", r),) if k.u >= 1. else (("BEN", rb),)):
+            if rr:
+                M._hand(c, w_, rr, "l"); M._hand(c, w_, rr, "r")
+    A(k, "JUNE", pj, jx, y + 2, after=cloth)
+    pile(k, XY(st, -.75, 4.5)[0] + 170, XY(st, 0, 4.5)[1])
+    if k.u > 1.2:
+        k.post.append(lambda: KT.I.bubble(k.c, "Thank you!", 2, jx - 150, y - 1.62 * m, (jx - 30, y - 1.22 * m), (k.u - 1.2) * 30, 30, 300))
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+"c03_o2_01": [4962, 5044
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i 's/c03_o2 /c03_o2_01 /' out/rzG2/ids
+sed -i 's/\\[ \\] rzG2 2 /[x] rzG2 2 /' NOTES.md
+echo '- rzG2 2 use the plain pack plus strapped yellow ladder. c05, c07 and locker have no second ladder. 3 keep June’s blue and gold, pleat fabric below a clasp. Later June has no cape prop.' >>NOTES.md
+bash out/rzG2/run 4030 4050 4090 5000" in /home/rasul/Desktop/Animations
+ succeeded in 1052ms:
+exec
+/bin/bash -lc "cd longform25/rankzero; rg 'def (crowd|.*arena|.*street)|withcrowd' rz_sets*.py; sed -n '344,352p;545,555p;575,582p' shots_c04.py; ls out/rzG2/*jpg; rg 'def P\\(' -A12 rz_kit.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+rz_sets_stadium.py:NAMES = ["stadium:night", "stadium:night+withcrowd", "stadium:red+withfleeing+withrunners", "stadium:red", "stadium_ground:red", "stadium_high:red", "stadium_high:red+withfleeing+withrunners", "stadium_high:night+withcrowd",
+rz_sets_stadium.py:         "stadium_landing:red", "stadium_landing:red+withfleeing+withrunners", "stadium_landing:night+withcrowd"]
+rz_sets_campus.py:NAMES = ["academy", "academy:dusk", "courtyard", "courtyard+withstudents", "courtyard+withbus", "arena", "arena+withcrowd+withcapes", "arena:night", "behind_gym"]
+rz_sets_campus.py:def _arena(L, o):
+rz_sets_home.py:def _street(L, o):
+            X, Y = hx + (.72 + 1.15 * q) * R, hy + .42 * R - .70 * R * q * q + .05 * R * math.sin(q * 8 + j)
+            rr, al = (.07 + .17 * q) * R, min(1, 2.2 * (1 - q)) * seg(k.u, .05, .25)
+            blobs = [(X + rr * .75 * math.cos(a_), Y + rr * .55 * math.sin(a_), rr * .72) for a_ in (.3, 2.0, 3.6, 5.0)] + [(X, Y, rr)]
+            for grow_, col in ((.012 * R, "6f6a80"), (0, "c9c5d4")):
+                for bx, by, br in blobs:
+                    KT.I.ell(k.c, bx, by, br + grow_, br * .9 + grow_); K._rgb(k.c, col, al); k.c.fill()
+    A(k, "BLAZE", p, x, y, after=nose)
+
+
+def night(k):
+    """the empty arena at night, one small figure and one light."""
+    shot_fire(k, 1.5, .0, .75, t0=.25)
+
+
+def throws(k):
+    shot_fire(k, 1.15, .15, .9, t0=.45)
+
+
+def smoking(k):
+    """close: his hands smoke; he shakes them, looks, clenches."""
+def redder(k):
+    shot_fire(k, 1.2, 1., 2.2, t0=.62)
+
+
+BEN_N = (.5, 3.1)                                                  # 3.2 m in front of the fire lane: just outside
+
+
+def far_blaze(k, heat=1., size=1.5):
+out/rzG2/4030.jpg
+out/rzG2/4050.jpg
+out/rzG2/4090.jpg
+out/rzG2/5000.jpg
+out/rzG2/5055.jpg
+out/rzG2/5150.jpg
+out/rzG2/5670.jpg
+out/rzG2/v.jpg
+def P(k, who, move, x, y, d=1, after=None, before=None, dy=0., s=1., depth=None, **kw):
+    """queue `who` doing `move` with the feet at (x, y) on this plate. dy (px) lifts the body (flying). after(rig)/before()"""
+    def paint():
+        if before:
+            before()
+        r = mv(k, move, who, x, y - dy, d, sc(k, y) * s, **kw)
+        if after:
+            after(r)
+    k.at(depth if depth is not None else y, paint)
+
+
+def A(k, who, pose, x, y, after=None, dy=0., s=1., depth=None, **kw):
+    def paint():
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; ulimit -v 1500000; python3 out/rzG2/view.py 560 2 d4030 d4050 d4090 d5000' in /home/rasul/Desktop/Animations
+ succeeded in 320ms:
+exec
+/bin/bash -lc 'cd longform25/rankzero; bash out/rzG2/run c03_n0b_03 c03_o2_01 >>out/rzG2/render.log' in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/rankzero; rg -n 'crowd|row|seated' rz_sets_campus.py |tail -18; rg -n 'street|12\"|halo|glow' rz_sets_home.py|tail -22; rg -A16 'def mv\\(' rz_kit.py; sed -n '1445,1471p' rz_moves.py; rg -n 'S7|purple' assets/CAST_REPORT.md; rg -n 'def .*kid|def .*fan|def .*crowd' rz_core.py; grep -o '\"c03_n6_0.\": ["'^]]*'"' out/rzG2/bounds.json" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+543:            z, h_ = row_zh(k)
+545:            seat_row(f, z, h_, k)
+546:        # aisles (stairs) over the rows
+549:                z, h_ = row_zh(k)
+551:        cr = L.layer("crowd", under=True, off=True)
+554:            z, h_ = row_zh(k)
+555:            sit_crowd(cr, z, h_, r2, k)
+607:            K.hquad(c, -3.15, -3.0, z0, z1, .006, GOLD, 0, out=False)                 # throw line
+613:        for q in range(1, 5):                                            # distance numbers beside the throw line grid
+616:        for q in range(3):                                               # gold chevrons = throwing direction
+639:def seat_row(c, z, h_, k):
+640:    """Folding seats of one row (empty, .30 m high)."""
+653:def sit_crowd(c, z, h_, rng, k):
+654:    """Seated spectators of one row (R.kid sit); row 0 keeps the seat at x = 2.2 free for Blaze's dad."""
+735:         props=dict(target=AR.P2(5.57, 1.5, 6.35), capes=AR.P2(-.35, .87, 8.15), throw_line=AR.P2(-3.07, 0, 6.5)),
+736:         front_row=dict(dad=AR.P2(2.2, row_zh(0)[1] + SEAT_M, row_zh(0)[0]) + (AR.P2(2.2, row_zh(0)[1], row_zh(0)[0])[1], round(1.71 * AR.pz(row_zh(0)[0])))),
+738:         note="Blaze stands on lane 1 (z 6.5), Ben behind the fence (z 8.4): true distance 2.3 m, inside the 3 m rule. front_row.dad = "
+739:              "(x, seat y, feet y, hs): his seat stays free in the crowd layer. rects.screen = live picture. crowd and capes are layers (OFF).")
+1:"""rankzero HOME sets (rzA): home_dinner, home_hall (upstairs), ben_room (+gap), home_living (+tv), home_street, flashback. See rz_core."""
+11:         "home_street", "home_street:dusk", "home_street:night", "flashback"]
+13:              ben_room={}, home_living={}, home_street=dict(door_open="front door standing open, warm hall inside (off)"), flashback={})
+461:@stage("home_street")
+462:def _street(L, o):
+491:        K.mailbox(c, 1.75, 7.15, VIO); K.streetlamp(L, "mid", -4.3, 6.0, 4.2, "4a4468", tod != "day"); K.bin_(c, 5.2, 7.15, MINT, .9, .5); K.bicycle(c, 3.6, 7.35, CRIM, 1)
+529:        if on and min(math.hypot(u - 530, v - 530), math.hypot(u - 1965, v - 500)) > 175:      # no glow through the tree crowns
+549:    q = K.pt(xd + .86, 1.75, z - .06); S.box(f, q[0] - 20, q[1] - 14, 40, 28, NAVY, 3, 1.3); R.fit(f, "12", q[0], q[1] + 9, 30, 24, "fff2cc")
+552:register("home_street", HS, dict(door=(.4, 9.2), path=(.4, 8.4), ben=(.3, 6.5), rosie=(-3.2, 6.6), walk_l=(-5.2, 6.5), walk_r=(5.0, 6.5), road=(0, 4.2), exit_l=(-9, 6.5), exit_r=(9, 6.5), front=(1.6, 3.4)),
+def mv(k, name, who, x, floor, d=1, scale=1., t=None, over=None, travel=False, props=True, key=None, stage=0, view=None,
+       cape=None, **kw):
+    """rz_moves move with blink + mouth; caller places walkers (travel=False)."""
+    tt = k.t if t is None else t
+    p = M.pose(name, tt, d, who, **kw)
+    if over:
+        p.update(over(p) if callable(over) else over)
+    p = finish(k, who, p)
+    return store(k, who, M.draw(k.c, name, who, x, floor, tt, d, scale, props=props, p=p, travel=travel, stage=stage, cape=cape), key)
+
+
+def P(k, who, move, x, y, d=1, after=None, before=None, dy=0., s=1., depth=None, **kw):
+    """queue `who` doing `move` with the feet at (x, y) on this plate. dy (px) lifts the body (flying). after(rig)/before()"""
+    def paint():
+        if before:
+            before()
+        r = mv(k, move, who, x, y - dy, d, sc(k, y) * s, **kw)
+def twins_lift(c, x, floor, t, d, scale, props=True):
+    """the twins hold a vending machine lying across their raised hands, one at each end, glaring at each other; at
+    DROP_T their strength goes out: it slams down between them and they jump back. x = its middle."""
+    m = ppm(scale)
+    H = K.height("TWINA", scale)
+    half = .935 * m                                              # the machine is 1.87 m long
+    fallm = .5 * G * max(0., t - DROP_T) ** 2
+    hold_y = .945 * H
+    y = min(hold_y - 0., fallm * m)
+    down = y >= hold_y
+    ti = DROP_T + math.sqrt(2 * hold_y / m / G)
+    jolt = ease(seg(t, DROP_T + .10, DROP_T + .35))
+    sh = .004 * H * math.sin(t * 40) * (t < DROP_T)
+    rigs = {}
+    for w, sd in (("TWINA", -d), ("TWINB", d)):
+        e = -sd
+        a, bk = lead(e)
+        px = x + sd * (half + .150 * H)
+        p = _base(e, .55, emo="angry" if t < DROP_T else "shock", mouth=.45 if t < DROP_T else .6, look=(.9 * e, -.1 if t < DROP_T else .6),
+                  root_y=.012 * (1 - jolt), root_x=-e * .025 * jolt, lean=-e * .09 * jolt, arms_back=jolt < .3)
+        up = {a: (e * .235, -.945), bk: (e * .165, -.940)}
+        off = {a: (e * .24, -.62), bk: (e * .11, -.585)}
+        p["reach"] = {q: lerp(up[q], off[q], jolt) for q in "lr"}
+        p["reach"] = {q: (v[0], v[1] + sh / H) for q, v in p["reach"].items()}
+        rigs[w] = K.draw(c, w, px, floor, p, t, scale)
+    if props:
+        c.save()                                                 # upright machine turned on its side
+31:| TWINA, TWINB | gold "I" / purple "II"; meant to look alike |
+740:def kid(c, xm, z, rng, pose="stand", hm=None, face=None, h0=0., top=None, back=False):
+"c03_n6_01": [5193, 5304
+"c03_n6_02": [5304, 5352
+"c03_n6_03": [5352, 5405
+"c03_n6_04": [5405, 5458
+
+exec
+/bin/bash -lc "cd longform25/rankzero; cat >out/rzG2/fix3.py <<'PY'
+p='shots_c03.py'
+s=open(p).read()
+i=s.index('    P(k, \"PIP\", \"sneeze\"',s.index('def tiny_sneeze'))
+j=s.index('def allergies',i)
+s=s[:i]+'''    dip = seg(t,1.18,1.34)*(1-seg(t,1.51,1.94))
+    p = M.sneeze(t,-1,\"PIP\",tiny=True)
+    p[\"reach\"][\"r\"] = (-.145-.065*dip,-.46-.16*dip)
+    p.update(root_y=.032*dip, mouth=max(p[\"mouth\"],dip))
+    if t>1.75:
+        p.update(emo=\"surprised\",look=(-.6,0),brow=\"up\")
+
+    def tissue(r):
+        c,h = k.c,r[\"h\"]
+        lx,ly = r[\"hands\"][\"r\"]
+        K._poly(c,[(lx+a*h,ly+b*h) for a,b in [(-.06,-.045),(.025,-.095),(.068,-.045),(.042,.03),(.078,.09),(.003,.065),(-.06,.11),(-.04,.015)]],\"ffffff\",\"786c92\",3)
+        K._line(c,[(lx,ly),(lx+.024*h,ly+.052*h)],\"c0b8d8\",3)
+        M._hand(c,\"PIP\",r,\"r\")
+        u = seg(t,1.26,1.87)
+        if 0<u<1:
+            hx,hy,R = r[\"head\"]
+            X,Y = hx-(.98+1.32*u)*R,hy+(.56+.32*u)*R
+            rr = (.09+.22*u)*R
+            c.push_group()
+            for edge,col in ((.03*R,\"716280\"),(0,\"ffffff\")):
+                for dx,dy in ((-.62,0),(.25,-.47),(.25,.47),(.86,.12)):
+                    KT.I.ell(c,X+dx*rr,Y+dy*rr,rr+edge,.79*rr+edge)
+                    K._rgb(c,col); c.fill()
+            c.pop_group_to_source(); c.paint_with_alpha(1-seg(u,.57,1))
+    A(k,\"PIP\",p,x,y,after=tissue)
+
+
+'''+s[j:]
+i=s.index('    P(k, \"OMAR\", \"relief\"',s.index('def phew'))
+s=s[:i]+'''    p=M.relief(k.u,1,\"OMAR\")
+    p.update(glow=1., reach={\"l\":(-.19,-.61-.07*math.sin(k.u*3)), \"r\":(.195,-.47)})
+    if k.u>1.2:
+        p.update(emo=\"smile\",look=(.4,0),fx=set())
+    A(k,\"OMAR\",p,x,y)'''+s[s.index('\\n',i):]
+s=s.replace('y, t, 1)\\n    ti =','y, t, 1, floor_spill=True)\\n    ti =')
+i=s.index('    def bars():',s.index('def chocolate'));j=s.index('    for i, (w, xm, z, d, tx)',i)
+bars=s[i:s.index('    bx, by',i)].replace('            q = eout(clamp(k.u * 1.6 - j * .015 + .25))','            if taken and j in (3,7,10,16,21,24): continue\\n            q = 1 if taken else eout(clamp(k.u * 1.6 - j * .015 + .25))').replace('(.12 + .10 * (j % 4))','(.12 + .11 * (j % 4) + .055*math.sin(j*5))')
+s=s[:i]+'''    spill(k,False)
+    bx, by = XY(st, 2.7, BEN_Z)
+    P(k,\"BEN\",\"idle\",bx,by,-1,over=dict(emo=\"smile\",look=(-.7,.35)))
+'''+s[j:]
+s=s.replace('def chocolate(k):','''def spill(k,taken=True):
+    x,y = XY(k.st,*TW)
+    c,m = k.c,RS.ppm(k.st,y)
+    for who,xm,d in ((\"S7\",3.46,-1),(\"S2\",-3.36,1)):
+        xx,yy=XY(k.st,xm,8.2)
+        P(k,who,\"clap\",xx,yy,d,t=k.t+xm,over=dict(emo=\"happy\"))
+'''+bars+'\\n\\ndef chocolate(k):')
+for name in ['nobody_hurt','nobody_knows']:
+ i=s.index('    for j in range(12):',s.index('def '+name));j=s.index('\\n',s.index('        k.at(yy',i))
+ s=s[:i]+'    spill(k)'+s[j:]
+s=s.replace('XY(st, 1.75, 5.5)','XY(st, 2.7, BEN_Z)')
+open(p,'w').write(s)
+PY
+cat out/rzG2/render.log; sed -n '653,669p' rz_sets_campus.py; sed -n '740,794p' rz_core.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+def sit_crowd(c, z, h_, rng, k):
+    """Seated spectators of one row (R.kid sit); row 0 keeps the seat at x = 2.2 free for Blaze's dad."""
+    xm = -25.6
+    while xm < 25.6:
+        if not (abs(abs(xm) - 8.3) < .85) and rng.random() < .88 and not (k == 0 and abs(xm - 2.2) < .9):
+            if -60 < K.pt(xm, h_, z)[0] < W + 60:
+                R.kid(c, xm, z, rng, "sit", face=rng.uniform(-.25, .25), h0=h_)
+        xm += .62
+
+
+def fence(c, x0, x1, z):
+    p = K.pz(z)
+    for hh in (.35, .7, 1.0):
+        K.quad(c, x0, x1, hh - .025, hh + .025, z, GOLD if hh == 1.0 else WHITE, 1.4)
+    xm = x0
+    while xm <= x1 + .01:
+        K.quad(c, xm - .045, xm + .045, 0, 1.06, z - .01, WHITE, 1.6)
+def kid(c, xm, z, rng, pose="stand", hm=None, face=None, h0=0., top=None, back=False):
+    """One far person standing at world (xm, z), height hm metres. pose: stand | walk | run | cheer | sit (on a .30 m seat)."""
+    x, y = K.pt(xm, h0, z)
+    p = K.pz(z) * (hm or rng.uniform(1.52, 1.78)) / 1.71
+    face = rng.uniform(-.7, .7) if face is None else face
+    top = top or rng.choice(KID_TOPS)
+    pants = rng.choice(KID_PANTS)
+    d = 1 if face >= 0 else -1
+    lw = max(1., .012 * p)
+    if pose != "sit":
+        S.shadow(c, x, y, .32 * p, .2)
+    hipy, shy = y - .66 * p, y - 1.13 * p
+    if pose == "sit":
+        hipy, shy = y - .34 * p, y - .84 * p
+        for s in (-1, 1):
+            line(c, ((x + s * .12 * p, y - .3 * p), (x + s * .13 * p, y - .05 * p)), pants, .13 * p)
+            oval(c, x + s * .12 * p, y - .33 * p, .1 * p, .085 * p, pants, lw)
+            oval(c, x + s * .14 * p, y - .03 * p, .1 * p, .05 * p, "f0ecf4", lw)
+    else:
+        sw = dict(walk=.17, run=.34).get(pose, 0)
+        for s in (-1, 1):
+            fx = x + s * .1 * p + (s * sw * p if sw else 0)
+            lift = .16 * p if pose == "run" and s != d else 0
+            if pose == "run":
+                kx, ky = x + s * (.16 if s == d else .06) * p + (0 if s == d else -d * .02 * p), y - .36 * p
+                line(c, ((x + s * .06 * p, hipy + .02 * p), (kx, ky), (fx, y - .06 * p - lift)), pants, .13 * p)
+            else:
+                line(c, ((x + s * .1 * p, hipy), (fx, y - .07 * p)), pants, .14 * p)
+            oval(c, fx + d * .03 * p, y - .035 * p - lift, .11 * p, .052 * p, "f0ecf4", lw)
+    skin_state = rng.getstate()
+    skin = rng.choice(SKINS); rng.setstate(skin_state)
+    arms = dict(stand=((.27, .5), (-.27, .5)), walk=((.33, .42), (-.3, .44)), run=((.36, .2), (-.34, .3)), cheer=((.34, -.42), (-.34, -.42)),
+                sit=((.2, .42), (-.2, .42))).get(pose)
+    S.box(c, x - .23 * p, shy, .46 * p, hipy - shy + .06 * p, top, .11 * p, lw)
+    rect(c, x - .21 * p, shy + .24 * p, .42 * p, .07 * p, lt(top, .5))
+    for ax, ay in arms:
+        s = 1 if ax > 0 else -1
+        a, b = (x + s * .19 * p, shy + .09 * p), (x + ax * p, shy + ay * p)
+        m = (x + s * .29 * p, shy + ay * .5 * p)
+        line(c, (a, m, b), dk(top, .3), .125 * p); line(c, (a, m, b), top, .1 * p)
+        oval(c, b[0], b[1] + (.03 if ay > 0 else -.03) * p, .06 * p, .06 * p, skin, lw)
+    head_s(c, x + face * .02 * p, shy - .25 * p, .285 * p, rng, face, back=back)
+
+
+def dots(c, x0, x1, y, r, rng, dense=1.):
+    """Very far crowd row (< 9 px heads): shirt + skin dot + hair arc."""
+    x = x0 + rng.uniform(0, r)
+    while x < x1:
+        yy = y + rng.uniform(-r * .2, r * .2)
+        rect(c, x - r, yy + r * .5, 2 * r, r * 1.7, rng.choice(KID_TOPS))
+        c.new_path(); c.arc(x, yy, r, 0, math.tau); c.set_source_rgb(*I.C(rng.choice(SKINS))); c.fill()
+        c.new_path(); c.arc(x, yy - r * .1, r * 1.02, math.pi, math.tau); c.set_source_rgb(*I.C(rng.choice(HAIRS))); c.fill()
+        x += r * rng.uniform(2.2, 2.9) / dense
+
+
+
+codex
+June’s handoff now shows a draped cape with a collar clasp and gold hem. I checked the handoff and her thank-you pose. I also traced the chocolate crossing the keypad to the shared twins move, so I’ll add an optional floor-level spill for this shot and preserve the existing default.
+exec
+/bin/bash -lc "cd longform25/rankzero; cat out/rzG2/render.log; sed -n '512,552p' rz_sets_home.py; sed -n '532,556p' rz_sets_campus.py; rg -A24 'def head_s' rz_core.py; rg -n 'def (surface|blit)|import rz_sets_campus' sets.py rz_kit.py; cat out/rzG1/ids|cut -c1-200; df -h .|tail -1" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+    for s, q in ((-1, a), (1, b)):
+        poly(f, [q, t, (t[0], t[1] + .42 * p), (q[0] + s * -.5 * p, q[1] + .1 * p), (q[0], q[1] + .2 * p)], roof, 2.2)
+    x, y = K.pt(xc, 6.5, z - .02)
+    oval(f, x, y, .42 * p, .42 * p, WHITE, 1.8); oval(f, x, y, .33 * p, .33 * p, "ffd98a" if lit else "aab6ee", 1.5); line(f, ((x - .33 * p, y), (x + .33 * p, y)), WHITE, 4); line(f, ((x, y - .33 * p), (x, y + .33 * p)), WHITE, 4)
+    rng = random.Random(seed)
+    K.quad(f, x0, x1, 2.85, 3.0, z - .03, WHITE, 1.5)
+
+    def win(xm, h0, wd, hh):
+        on = rng.random() < lit
+        K.quad(f, xm - wd / 2 - .1, xm + wd / 2 + .1, h0 - .1, h0 + hh + .1, z - .04, WHITE, 1.8); K.quad(f, xm - wd / 2, xm + wd / 2, h0, h0 + hh, z - .05, "ffd98a" if on else "aab6ee", 1.5)
+        rect(f, K.pt(xm, 0, z)[0] - 3, K.pt(0, h0 + hh, z)[1], 6, hh * p, WHITE); rect(f, K.pt(xm - wd / 2, 0, z)[0], K.pt(0, h0 + hh / 2, z)[1] - 3, wd * p, 6, WHITE)
+        for s in (-1, 1):
+            K.quad(f, xm + s * (wd / 2 + .3) - .17, xm + s * (wd / 2 + .3) + .17, h0 - .05, h0 + hh + .05, z - .05, roof, 1.5)
+        K.box3(f, xm - wd / 2 - .1, xm + wd / 2 + .1, z - .3, z - .05, h0 - .32, h0 - .1, "b9804e")
+        for k in range(6):
+            q = K.pt(xm - wd / 2 + k * wd / 5, h0 - .06, z - .2); oval(f, q[0], q[1], .1 * p, .09 * p, (ROSE, WHITE, "f7d77a")[k % 3], 1.2)
+        u, v = K.pt(xm, h0 + hh / 2, z)
+        if on and min(math.hypot(u - 530, v - 530), math.hypot(u - 1965, v - 500)) > 175:      # no glow through the tree crowns
+            L.light("mid" if f is c else "far", *K.pt(xm, h0 + hh / 2, z), 1.5 * p, "ffcf8a", .4)
+    for xm in (xc - wm * .3, xc + wm * .3):
+        win(xm, 1.15, 1.35, 1.25); win(xm, 3.55, 1.25, 1.2)
+    if not hero:
+        K.quad(f, xc - .5, xc + .5, 0, 2.15, z - .04, WHITE, 1.8); K.quad(f, xc - .42, xc + .42, 0, 2.05, z - .05, roof, 1.6)
+        return
+    win(xc, 3.55, 1.0, 1.2)
+    xd, wd, hd = HS_D
+    K.quad(f, xd - wd / 2 - .14, xd + wd / 2 + .14, .3, .44 + hd, z - .04, WHITE, 2); K.quad(f, xd - wd / 2, xd + wd / 2, .3, .3 + hd, z - .05, VIO, 2)
+    K.quad(f, xd - .36, xd + .36, .45, 1.15, z - .055, dk(VIO, .12), 1.4); K.quad(f, xd - .3, xd + .3, 1.55, 2.2, z - .055, "ffd98a" if lit else "cfd6ff", 1.5)
+    q = K.pt(xd + .4, 1.3, z - .06); oval(f, q[0], q[1], 6, 6, GOLD, 1.3); q = K.pt(xd, 1.36, z - .06); R.star(f, q[0], q[1], .1 * p, GOLD, 1.2)
+    K.box3(f, xd - 1.3, xd + 1.3, z - 1.1, z, .15, .3, "d9cfe0"); K.box3(f, xd - 1.0, xd + 1.0, z - 1.45, z - 1.1, 0, .15, "d9cfe0")
+    for s in (-1, 1):
+        K.box3(f, xd + s * 1.15 - .07, xd + s * 1.15 + .07, z - 1.05, z - .91, .3, 2.7, WHITE)
+    K.box3(f, xd - 1.45, xd + 1.45, z - 1.25, z, 2.7, 2.86, WHITE)
+    poly(f, [K.pt(xd - 1.6, 2.84, z - 1.25), K.pt(xd + 1.6, 2.84, z - 1.25), K.pt(xd, 3.5, z - 1.25)], roof, 2)
+    q = K.pt(xd - .85, 2.1, z - .06); S.box(f, q[0] - 9, q[1] - 16, 18, 32, "ffe9b0", 4, 1.4)
+    if lit:
+        L.light("mid", q[0], q[1], 170, "ffd890", .6)
+    q = K.pt(xd + .86, 1.75, z - .06); S.box(f, q[0] - 20, q[1] - 14, 40, 28, NAVY, 3, 1.3); R.fit(f, "12", q[0], q[1] + 9, 30, 24, "fff2cc")
+
+
+register("home_street", HS, dict(door=(.4, 9.2), path=(.4, 8.4), ben=(.3, 6.5), rosie=(-3.2, 6.6), walk_l=(-5.2, 6.5), walk_r=(5.0, 6.5), road=(0, 4.2), exit_l=(-9, 6.5), exit_r=(9, 6.5), front=(1.6, 3.4)),
+        for xm, z, h0, wm, hm, rf, sd in ((-52, 100, 18.5, 4.4, 7.5, 4, 1), (44, 100, 18, 4.4, 7.5, 4, 2)):
+            R.tower(f, xm, z, h0, wm, hm, rf, L, .5 if night else 0, sd, rock=True, banner=(CRIM, VIO)[sd % 2])
+        # stand: back wall, stepped rows with seats, side walls
+        zt, ht = row_zh(AR_ROWS - 1)
+        K.quad(f, -26, 26, 0, ht + 2.0, zt + 1.0, "ded6f0", 2)
+        K.quad(f, -26, 26, ht + 1.85, ht + 2.1, zt + .98, GOLD, 1.4)
+        for k in range(14):                                              # wall panels behind the last row
+            xm = -24 + k * 3.7
+            K.quad(f, xm - .75, xm + .75, ht + .5, ht + 1.65, zt + .97, VIO if k % 2 else VIO2, 1.4)
+            R.star(f, *K.pt(xm, ht + 1.08, zt + .96), .38 * K.pz(zt), GOLD, 1.2)
+        for k in reversed(range(AR_ROWS)):
+            z, h_ = row_zh(k)
+            K.box3(f, -26, 26, z - .35, z + .6, h_ - .48 if k else 0, h_, "efe9f6", top="e2daf0", side="cfc6e4")
+            seat_row(f, z, h_, k)
+        # aisles (stairs) over the rows
+        for xa in (-8.3, 8.3):
+            for k in range(AR_ROWS):
+                z, h_ = row_zh(k)
+                K.box3(f, xa - .55, xa + .55, z - .37, z + .6, h_ - .48 if k else 0, h_, "fff6dc", top="f4e4b8")
+        cr = L.layer("crowd", under=True, off=True)
+        r2 = random.Random(5)
+        for k in reversed(range(AR_ROWS)):
+            z, h_ = row_zh(k)
+            sit_crowd(cr, z, h_, r2, k)
+        # roof on gold masts with flood lights
+def head_s(c, x, y, r, rng, face=0., eyes=True, back=False):
+    """Skin-coloured anime head of radius r centred at (x, y): hair cap, ink rim, eyes."""
+    skin, hair = rng.choice(SKINS), rng.choice(HAIRS)
+    kind = rng.randint(0, 5)
+    lw = max(1., r * .07)
+    if kind == 1:                                                    # long hair behind the head
+        S.box(c, x - r * 1.08, y - r * .5, r * 2.16, r * 1.75, hair, r * .5, lw)
+    elif kind == 2:                                                  # curly volume
+        for k in range(9):
+            a = math.pi * (.92 + k * 1.16 / 8)
+            oval(c, x + math.cos(a) * r * .95, y + math.sin(a) * r * .9, r * .36, r * .34, hair, lw)
+    elif kind == 3:
+        oval(c, x, y - r * 1.22, r * .42, r * .38, hair, lw)
+    oval(c, x, y, r, r, skin if not back else hair, lw)
+    if back:
+        return
+    if r > 5:                                                        # soft cheek shade
+        c.save(); c.new_path(); c.arc(x, y, r * .96, 0, math.tau); c.clip()
+        oval(c, x + r * .3, y + r * .95, r * 1.1, r * .55, dk(skin, .12), 0, .5, out=False)
+        c.restore()
+    c.new_path(); c.arc(x, y, r * 1.04, math.pi * 1.04, math.pi * 1.96)
+    if kind in (0, 4):
+        for k in range(6):
+            u = k / 5
+            c.line_to(x + r * (.98 - 1.96 * u), y - r * (.34 + (.2 if k % 2 else 0)))
+rz_kit.py:326:def blit(c, stage, name, dx=0., dy=0., a=1., vig=True):
+sets.py:61:def surface(stage, name, vig=True):
+c02_n13_01 c02_n11_03 c02_n11_04 c02_n7_04 c01_n3_02 c07_n6_01 c01_n3_03 c01_n1_03 c02_n2_01 c02_bz1_01 c02_r2_01 c02_n12_01 c02_r1_01 c02_n1_01 c01_n5_02 c02_n1_03 c02_n1_04 c02_o1_01
+/dev/nvme0n1p2  233G  167G   55G  76% /home/rasul/Desktop/Animations
+
+exec
+/bin/bash -lc "cd longform25/rankzero; cat out/rzG2/render.log; sed -n '462,501p' rz_sets_home.py; sed -n '42,89p' sets.py; sed -n '722,740p' rz_core.py; rg -n 'def .*\\(|"'^class '"' rz_core.py|grep -E 'project|using|use|camera|with|bind|layer|light|stage'; sed -n '375,383p' shots_c04.py; ls -lt out/frames|head -3" in /home/rasul/Desktop/Animations
+ succeeded in 105ms:
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+def _street(L, o):
+    """Ben's house: front door with steps, garden, pavement and road, neighbours, far Academy towers."""
+    tod = o["tod"]
+    lit = 0 if tod == "day" else (.4 if tod == "dusk" else .75)
+    L.night_k = .34
+    f, c = L.ctx["far"], L.ctx["mid"]
+    with HS.on():
+        R.sky_layer(L, tod, 690, seed=12, sun=(1950, 210, 56) if tod == "day" else ((2050, 560, 70) if tod == "dusk" else None))
+        for xm, z, h0, cc in ((-82, 170, 56, ROSE), (91, 160, 50, VIO)):
+            R.tower(f, xm, z, h0, 7, 17, 9, L, lit, int(xm), 4, True, cc)
+        rng = random.Random(8)
+        for k in range(22):                                                 # far trees and roofs
+            xm = -60 + k * 5.6 + rng.uniform(-1, 1)
+            if k % 3 == 0:
+                K.facade(f, xm - 3, xm + 3, 46, rng.uniform(5, 7), rng.choice(("e9d2c0", "d8cbe6", "f0e2c8", "e6c4c4")), 2, "aab6ee", 1.1, 1.0, WHITE, 6, "b0607a" if k % 2 else "7a66a8", tod, rng, lit)
+            else:
+                R.tree_round(f, xm, 44, rng.uniform(5, 7.5), k)
+        K.ground_band(c, .8, 46, "8cc070", "74ae5e")
+        # neighbours
+        house(L, c, c, -11.5, 13.5, 7.2, "d8cbe6", "7a66a8", tod, lit, 3, False); house(L, c, c, 13.2, 13.5, 7.0, "f3dcc0", "b0607a", tod, lit, 5, False)
+        house(L, c, c, .4, HS_Z, 8.6, "fbeede", "c8614a", tod, lit, 1, True)
+        # path, lawn, hedge/fence, pavement, road
+        K.path_strip(c, -.35, 1.15, 7.3, HS_Z - 1.1, "e6dccf", 1.0)
+        for xm, z, s in ((-3.3, 10.2, .9), (-2.2, 10.3, .75), (3.2, 10.3, .8), (4.3, 10.2, .95)):
+            K.bush3(c, xm, z, 1.3, s, int(xm * 5), flowers=(ROSE, WHITE, "f7d77a"))
+        R.tree_round(c, -5.9, 8.8, 5.0, 4); K.tree3(c, 7.2, 9.4, 5.6, 9)
+        for x0, x1 in ((-9.6, -.75), (1.55, 9.6)):
+            K.fence_picket(c, x0, x1, 7.6, .75, WHITE)
+        K.sidewalk(c, 5.7, 7.3, "d9d2de", 1.2); K.kerb(c, 5.55, "c0b8c8", .13, .18); K.road(c, 1.0, 5.45, "75708a", "f4f0e0", 3.4)
+        K.mailbox(c, 1.75, 7.15, VIO); K.streetlamp(L, "mid", -4.3, 6.0, 4.2, "4a4468", tod != "day"); K.bin_(c, 5.2, 7.15, MINT, .9, .5); K.bicycle(c, 3.6, 7.35, CRIM, 1)
+        K.hydrant(c, -2.6, 6.1, CRIM)
+        dl = L.layer("door_open", off=True)
+        xd, wd, hd = HS_D
+        z = HS_Z - .06
+        K.quad(dl, xd - wd / 2, xd + wd / 2, .3, .3 + hd, z, "ffdf9e", 2); K.quad(dl, xd - wd / 2, xd + wd / 2, .3, .95, z - .001, "e8b878", 0, out=False); K.quad(dl, xd - .2, xd + .25, 1.6, 2.0, z - .002, "c98f5a", 1.3)
+        a, b, d, e = K.pt(xd - wd / 2, .3, z), K.pt(xd - wd / 2, .3 + hd, z), K.pt(xd - wd / 2 - .42, .3 + hd, z - .85), K.pt(xd - wd / 2 - .42, .3, z - .85)
+        poly(dl, [a, b, d, e], VIO, 2)
+        if tod != "day":
+            L.light("mid", *K.pt(xd, .3, z - 1), 190, "ffcf8a", .45)
+
+    (x1, z1), (x2, z2) = world(stage, *a), world(stage, *b)
+    return ((x1 - x2) ** 2 + (z1 - z2) ** 2) ** .5
+
+
+def _meta(stage):
+    hit = RS._load(stage)
+    if not hit:
+        RS._store(stage)
+        hit = RS._load(stage)
+    return hit
+
+
+def _vignette(stage):
+    tod = RC.S.parse(stage)[1]
+    v = Image.radial_gradient("L").resize((2400, 1350))
+    return np.asarray(v.point(lambda q: int(max(0, q - 150) * (.2 if tod == "day" else .5)))).astype(np.float32) / 255.
+
+
+@lru_cache(maxsize=10)
+def surface(stage, name, vig=True):
+    """(cairo surface, x, y) of a layer cropped to its ink, with the plate's vignette; None if empty."""
+    d, meta = _meta(stage)
+    path = d / (f"front_{name[6:]}.png" if name.startswith("front_") else f"l_{name}.png")
+    if not path.exists():
+        return None
+    im = Image.open(path).convert("RGBA")
+    bb = im.getbbox()
+    if bb is None:
+        return None
+    a = np.asarray(im.crop(bb)).astype(np.float32)
+    if vig:
+        v = _vignette(stage)[bb[1]:bb[3], bb[0]:bb[2], None]
+        a[..., :3] = a[..., :3] * (1 - v) + np.array([18, 16, 40], np.float32) * v
+    al = a[..., 3:4] / 255.
+    rgb = a[..., :3] * al
+    out = np.concatenate([rgb[..., 2:3], rgb[..., 1:2], rgb[..., 0:1], a[..., 3:4]], axis=2).astype(np.uint8)
+    h, w = out.shape[:2]
+    sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+    np.ndarray((h, sf.get_stride() // 4, 4), np.uint8, sf.get_data())[:, :w] = out
+    sf.mark_dirty()
+    return sf, bb[0], bb[1]
+
+
+@lru_cache(maxsize=8)
+def fronts(stage):
+    _, meta = _meta(stage)
+    flags = RC.S.parse(stage)[3]
+    lz = {k: v for k, v in meta["lz"].items()}
+        c.restore()
+    c.new_path(); c.arc(x, y, r * 1.04, math.pi * 1.04, math.pi * 1.96)
+    if kind in (0, 4):
+        for k in range(6):
+            u = k / 5
+            c.line_to(x + r * (.98 - 1.96 * u), y - r * (.34 + (.2 if k % 2 else 0)))
+    else:
+        c.curve_to(x + r * .5, y - r * .5, x - r * .3, y - r * .62, x - r * 1.0, y - r * .12)
+    c.close_path(); fin(c, hair, lw)
+    if eyes:
+        for s in (-1, 1):
+            ex = x + (s * .36 + face * .3) * r
+            oval(c, ex, y + r * .12, r * .17, r * .22, "ffffff", 1, out=False)
+            oval(c, ex + face * r * .04, y + r * .14, r * .1, r * .16, "33241f", 1, out=False)
+        if r > 9:
+            line(c, ((x + face * r * .3 - r * .12, y + r * .55), (x + face * r * .3 + r * .12, y + r * .55)), "6a3a34", max(1, r * .06))
+
+
+def kid(c, xm, z, rng, pose="stand", hm=None, face=None, h0=0., top=None, back=False):
+182:def sky_layer(L, tod, hz, **kw):
+276:def arch_window(L, layer, xm, h0, wm, hm, z, tod, view="sky", frame=GOLD, seed=1, bars=2):
+
+
+def one_laughs(k):
+    """the stand, close: one kid bends with laughing, the ones beside him look at him … and start to grin."""
+    x0, y0 = dad_xy(k)
+    crowd(k, amp=.6)
+    st = k.st
+    s = RS.marks(st)["front_row"]["dad"][3] / KT.H("BEN", 1.)
+    sx = lambda y: s / KT.sc(k, y)
+total 5136536
+-rw-rw-r-- 1 rasul rasul 231452 Dec 22 09:14 13334.jpg
+-rw-rw-r-- 1 rasul rasul 234702 Dec 22 09:14 13333.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc "cd longform25/rankzero; head -58 sets.py; rg 'HS_Z|L.light' rz_sets_home.py|tail -10; sed -n '1,42p' shots_c04.py; ls out/sets_cache|grep -E 'home_street|arena'; cat out/rzG2/render.log; ls -lt out/frames|head -2" in /home/rasul/Desktop/Animations
+ succeeded in 207ms:
+"""Sets for filmkit (rzC1 2026-12-22): stage key → rz_sets plate ("name[:tod][+variant][+with<layer>][+no<layer>]").
+bake(stage) → PIL RGB 2400×1350. surface(stage, layer) → one premultiplied cairo layer read straight from the plate cache
+(never the whole stack: 7 GB machine). fronts(stage) → [(base_y, name)] furniture / visible movables a person can stand behind."""
+from functools import lru_cache
+
+import cairo
+import numpy as np
+from PIL import Image
+
+import rz_sets as RS
+import rz_core as RC
+import cast as CA
+
+
+def bake(stage):
+    return RS.bake(stage)
+
+
+marks, walk, ppm = RS.marks, RS.walk, RS.ppm
+
+
+def cam(stage):
+    return RC.cam_of(stage)
+
+
+def scale(stage, y):
+    """draw scale of any cast member whose feet are at screen row y (true metres)."""
+    return RS.ppm(stage, y) / CA.PPM
+
+
+def world(stage, x, y):
+    return cam(stage).world(x, y)
+
+
+def pt(stage, xm, z, h=0.):
+    """screen point of (xm metres right of centre, z metres from the lens, h metres above the floor)."""
+    return cam(stage).pt(xm, h, z)
+
+
+def dist(stage, a, b):
+    """floor distance in metres between two screen floor points."""
+    (x1, z1), (x2, z2) = world(stage, *a), world(stage, *b)
+    return ((x1 - x2) ** 2 + (z1 - z2) ** 2) ** .5
+
+
+def _meta(stage):
+    hit = RS._load(stage)
+    if not hit:
+        RS._store(stage)
+        hit = RS._load(stage)
+    return hit
+
+
+def _vignette(stage):
+    tod = RC.S.parse(stage)[1]
+    v = Image.radial_gradient("L").resize((2400, 1350))
+    return np.asarray(v.point(lambda q: int(max(0, q - 150) * (.2 if tod == "day" else .5)))).astype(np.float32) / 255.
+
+        L.light("mid", *K.pt(0, .2, 3.8), 620, "cfd8ff", .2)
+HS_Z, HS_D = 11.0, (0.4, 1.05, 2.15)
+        house(L, c, c, .4, HS_Z, 8.6, "fbeede", "c8614a", tod, lit, 1, True)
+        K.path_strip(c, -.35, 1.15, 7.3, HS_Z - 1.1, "e6dccf", 1.0)
+        z = HS_Z - .06
+            L.light("mid", *K.pt(xd, .3, z - 1), 190, "ffcf8a", .45)
+            L.light("mid" if f is c else "far", *K.pt(xm, h0 + hh / 2, z), 1.5 * p, "ffcf8a", .4)
+        L.light("mid", q[0], q[1], 170, "ffd890", .6)
+         porch=dict(x=HS.P2(.4, .3, 10.4)[0], y=HS.P2(.4, .3, 10.4)[1], hs=round(1.71 * HS.pz(10.4))), rects=dict(front_door=HS.rect(-.125, .925, .3, 2.45, HS_Z - .05)), z_main=6.5,
+        L.light("mid", *K.pt(-1.4, 0, 3.2), 700, "ffe2a0", .5); L.light("far", x0 + 150, y0 + 120, 900, "ffe9b0", .35)
+"""c04 THE TURN (rzC1): the live ranking test, Dad films, Ben behind the fence 2 m away, the sad puff, one spark, the laughing
+stand, number forty, the captaincy gone, Dad lowers the phone, Blaze alone at night, Ben says nothing.
+Continuity: Blaze stands at (-2.2, 6.5), Ben behind the fence at (-.9, 8.4) = 2.3 m; Dad front row, seat at 2.2 m. The arena stays
+the same day until c04_n6. At night Ben stands far outside his circle (>= 5 m), so the fire works."""
+import math
+
+import rz_kit as KT
+import rz_fx as F
+import rz_moves as M
+import rz_cast as K
+import rz_sets as RS
+import rz_core as RC
+import sets as S
+import is_action as AX
+from rz_kit import B, P, A, walk, sit, seg, lerp, eout, ease, clamp, cue, cue_u, since, FR, XY
+
+A1 = "arena+withcrowd"                                            # before Ben brings the cart
+AR, AN, MH, HB = "arena+withcrowd+withcapes", "arena:night", "main_hall", "main_hall+board"
+HW = "hallway"
+AIR = set()
+WAIVE = {"ELBOW": {"c04_smoking"},                              # he shakes his burnt hands
+         "HEAD_EDGE": {"c04_walks_off"}}                        # he walks out of the picture
+INSERTS = {"c04_live", "c04_captain", "c04_puff"}
+NO_NEAR = {"c04_live", "c04_captain"}
+BZ, BEN = (-2.2, 6.5), (-.9, 8.4)
+
+CUTS = [
+    ("c04_n1", [B(A1, 1200, 640, 1.0, "c04_arena", "wide"),
+                B("academy", 1200, 675, .82, "c04_live", "wide")], [("live", .5, -.12)]),
+    ("c04_n2", [B(A1, 900, 790, 1.5, "c04_blaze_walks", "wide"),
+                B(A1, *FR(A1, -2.2, 4.4, 1.6, "medium", dx=.2), "c04_number_one", "medium"),
+                B(A1, 1370, 690, 3.3, "c04_dad", "medium")], [("he", .24, -.1), ("his", .68, -.1)]),
+    ("c04_n3", [B(AR, 1105, 810, 2.15, "c04_fence", "wide"),
+                B(AR, 960, 830, 1.55, "c04_two_metres", "wide"),
+                B(AR, *FR(AR, -.9, 8.4, 1.4, "close"), "c04_didnt_think", "medium")], [("two", .48, -.1), ("you", .75, -.1)]),
+    ("c04_n4", [B(AR, 1020, 760, 1.55, "c04_windup", "wide"),
+                B(AR, 1100, 800, 2.3, "c04_puff", "medium"),
+                B(AR, *FR(AR, -2.2, 4.4, 1.6, "medium", dx=.1), "c04_dragon", "medium")], [("a", .38, -.12, 1), ("like", .74, -.1)]),
+    ("c04_n5", [B(AR, 1020, 780, 1.7, "c04_spark", "wide"),
+                B(AR, 1700, 715, 4.0, "c04_one_laughs", "medium"),
+                B(AR, 1130, 740, 1.45, "c04_all_laugh", "wide")], [("somebody", .45, -.1), ("then", .68, -.1)]),
+    ("c04_n6", [B(HB, 1200, 640, 1.04, "c04_forty", "wide"),
+arena
+arena_night
+arena_withcrowd
+arena_withcrowd_withcapes
+home_street
+home_street_dusk
+home_street_night
+home_street_night_withdoor_open
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+total 5136700
+-rw-rw-r-- 1 rasul rasul 456248 Dec 22 09:14 00439.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc "cd longform25/rankzero; ls out/sets_cache/home_street_night; rg -A32 'def bake' rz_sets.py; rg 'def (bake|light)|lights' rz_core.py; rg -n 'def (walk|gait_x)' -A23 rz_kit.py; rg 'def .*puff|puff_cloud' shots_c04.py; cat out/rzG2/render.log; ls -lt out/frames|head -2" in /home/rasul/Desktop/Animations
+ succeeded in 169ms:
+comp.png
+l_door_open.png
+l_far.png
+l_mid.png
+l_near.png
+meta.json
+def bake(key, blur=0):
+    return _comp(key, blur)
+
+
+@lru_cache(maxsize=1)
+def layers(key):
+    hit = _load(key)
+    if not hit:
+        _store(key)
+        hit = _load(key)
+    d, meta = hit
+    RC.LAYER_Z.setdefault(S.parse(key)[0], {}).update(meta["lz"])
+    out = {}
+    for k, extra in meta["order"]:
+        if k == "fronts":
+            out[k] = [(b, Image.open(d / f"front_{b}.png").convert("RGBA")) for b in extra]
+        else:
+            out[k] = Image.open(d / f"l_{k}.png").convert("RGB" if k == "far" else "RGBA")
+    out["off"] = tuple(meta["off"])
+    return out
+
+
+bake_layers = layers
+
+
+def marks(key):
+    return S.marks(key)
+
+
+def walk(key):
+    return S.walk(key)
+
+
+              beams=True, lights="panel", nl=(3, 2), ceil_col="f3effa", light_col="fff0cc"):
+    g = K.room(L, zw, wid, ceil, wall, side or dk(wall, .05), floor, kind, tile, ceil_col, lights, nl, dk(LAV2, .15), wains=dado,
+185:def gait_x(k, who, scale, x, d, gait="walk", t0=0., t1=None, to=False, **kw):
+186-    """foot-locked x of a walker: starts at x at shot time t0 (to=False) or ARRIVES at x at t1 (to=True). → (x now, moving)"""
+187-    h, ts = H(who, scale), k.t - k.u
+188-    t1 = k.dur if t1 is None else t1
+189-    a, b, n = _trav(who, ts + t0, d, gait, **kw), _trav(who, ts + t1, d, gait, **kw), _trav(who, ts + clamp(k.u, t0, t1), d, gait, **kw)
+190-    return (x - h * (b - n) if to else x + h * (n - a)), t0 <= k.u < t1
+191-
+192-
+193:def walk(k, who, x, y, d=1, gait="walk", t0=0., t1=None, to=False, stand="idle", emo="neutral", over=None, after=None,
+194-         depth=None, props=True, stage=0, stand_over=None, **kw):
+195-    """queue a walker/runner; it stands (move `stand`) before t0 and after t1. Returns its x now."""
+196-    scale = sc(k, y)
+197-    ekw = dict(emo=emo) if gait in ("walk", "run") else {}
+198-    xx, moving = gait_x(k, who, scale, x, d, gait, t0, t1, to, **ekw, **kw)
+199-    if moving:
+200-        P(k, who, gait, xx, y, d, after=after, over=over, depth=depth, props=props, stage=stage, **ekw, **kw)
+201-    else:
+202-        P(k, who, stand, xx, y, d, after=after, over=stand_over if stand_over is not None else dict(emo=emo), depth=depth, props=props, stage=stage)
+203-    return xx
+204-
+205-
+206-def sit(k, who, seat, d=1, move=None, over=None, emo="neutral", hands="knees", after=None, s=1.):
+207-    """queue `who` on a plate seat: the rig's hips land ON the seat top (standing torso), feet where the rig's shin ends."""
+208-    q = RS.seat(k.st, seat)
+209-    scale = sc(k, q["floor"]) * s
+210-    h = H(who, scale)
+211-    x, floor = q["x"] + d * .07 * h, q["y"] + M.seat_top(who) * h
+212-
+213-    def paint():
+214-        MQ.seat(k.c, q["x"] - .2 * h, q["x"] + .2 * h, q["y"])
+215-        p = M.pose(move, k.t, d, who) if move else M.B.sit(k.t, d, who, emo=emo, hands=hands)
+216-        if over:
+def puff_cloud(k, x, y, s, u):
+def puff(k):
+    k.post.append(lambda: puff_cloud(k, x + (.62 + .28 * eout(u)) * m, y - 1.02 * m, .50 * m, u))
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+total 5137272
+-rw-rw-r-- 1 rasul rasul 454836 Dec 22  2026 00451.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc "cd longform25/rankzero; rg -n 'def (.*surface|.*sf|.*image)|create_for_data' rz_kit*.py; rg 'def _store' -A38 rz_sets.py; head -c 350 out/sets_cache/home_street_night/meta.json; rg -n 'def (fire_loop|fireball)' -A20 rz_moves.py; rg -n 'def .*|glow' shots_c04.py|tail -17; cat out/rzG2/render.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+rz_kit_c2.py:141:def photo_sf(i, dark=False, w=400, h=300):
+rz_kit_c2.py:150:    bg = cairo.ImageSurface.create_for_data(data, cairo.FORMAT_ARGB32, w, h)
+def _store(key):
+    """Bake once and write every layer to out/sets_cache/<key>/ (atomic: meta.json is written last)."""
+    lay = S.bake_layers(key)
+    comp = RC.compose(key, lay)
+    d = CACHE / fname(key)
+    os.makedirs(d, exist_ok=True)
+    (d / "meta.json").unlink(missing_ok=True)
+    order = []
+    for k, v in lay.items():
+        if k == "off":
+            continue
+        if k == "fronts":
+            for b, im in v:
+                im.save(d / f"front_{b}.png", compress_level=1)
+            order.append(["fronts", [b for b, _ in v]])
+        else:
+            v.save(d / f"l_{k}.png", compress_level=1)
+            order.append([k, None])
+    comp.save(d / "comp.png", compress_level=1)
+    (d / "meta.json").write_text(json.dumps(dict(src=_src(), order=order, off=list(lay["off"]), lz=RC.LAYER_Z.get(S.parse(key)[0], {}))))
+    S.clear_cache()
+
+
+@lru_cache(maxsize=3)
+def _comp(key, blur):
+    hit = _load(key)
+    if not hit:
+        _store(key)
+        hit = _load(key)
+    im = Image.open(hit[0] / "comp.png").convert("RGB")
+    return im.filter(ImageFilter.GaussianBlur(blur)) if blur else im
+
+
+def bake(key, blur=0):
+    return _comp(key, blur)
+
+
+@lru_cache(maxsize=1)
+def layers(key):
+{"src": "2874c14fc390229d", "order": [["far", null], ["mid", null], ["fronts", []], ["door_open", null], ["near", null]], "off": ["door_open"], "lz": {}}317:def fireball(t=0., d=1, who="BLAZE", mode="fail"):
+318-    """2.6 s: wind-up (0-.9, the orb grows in the cocked near hand), throw (.9-1.1), then mode 'fail': he stares at his
+319-    empty hands; mode 'fire': follow-through. rig['orb'] = (x, y) of the throwing hand, pose['_orb'] = size 0..1."""
+320-    a, bk = lead(d)
+321-    near = [(0, (d * .06, -.52)), (.55, (-d * .135, -.565)), (.88, (-d * .150, -.575)), (1.06, (d * .30, -.655)), (1.3, (d * .29, -.58))]
+322-    far = [(0, (d * .18, -.53)), (.55, (d * .27, -.60)), (.88, (d * .28, -.60)), (1.06, (d * .17, -.47)), (1.3, (d * .17, -.46))]
+323-    if mode == "fail":
+324-        near += [(1.55, (d * .27, -.56)), (1.9, (d * .095, -.52)), (9, (d * .095, -.52))]
+325-        far += [(1.55, (d * .18, -.47)), (1.9, (d * .245, -.535)), (9, (d * .245, -.535))]
+326-    lean = kf(t, [(0, 0.), (.88, -d * .13), (1.06, d * .17), (1.3, d * .13), (1.9, 0.)])
+327-    p = _base(d, kf(t, [(0, .5), (.88, .75), (1.9, .40)]), lean=lean, reach={bk: kf(t, near), a: kf(t, far)}, look=(.9 * d, 0.),
+328-              emo="angry", mouth=.2 + .6 * seg(t, .85, 1.05) * (1 - seg(t, 1.35, 1.5)))
+329-    rest = I._rest_ankles(p["motion_yaw"])
+330-    sp = kf(t, [(0, 0.), (.5, 1.), (1.3, 1.), (1.9, 0.)])                   # wide stance for the throw
+331-    p["ankles"] = {a: (rest[a][0] + d * .055 * sp, -SOLE), bk: (rest[bk][0] - d * .055 * sp, -SOLE)}
+332-    p["root_y"] = .012 * sp
+333-    p["_orb"] = seg(t, .1, .85) * (1 - seg(t, .98, 1.04))
+334-    if mode == "fail" and t > 1.5:
+335-        p.update(emo="shock" if t < 2.0 else "sad", mouth=.15, look=(.5 * d, .75))
+336-    p["_vel"] = (d * 2.2 * seg(t, .88, 1.) * (1 - seg(t, 1.1, 1.6)), 0.)
+337-    return p
+--
+340:def fire_loop(t=0., d=1, who="BLAZE"):
+341-    """trains alone at night: throw after throw, the hands smoking."""
+342-    p = fireball((t % 1.5) + .15, d, who, "fire")
+343-    p["smoke"] = 1.
+344-    return p
+345-
+346-
+347-def stare_hands(t=0., d=1, who="BLAZE"):
+348-    """confused look at his own smoking hands."""
+349-    p = fireball(2.2, d, who)
+350-    p.update(smoke=1., look=(.5 * d, .75 + .05 * math.sin(t)), root_y=.003 * math.sin(TAU * .4 * t), _orb=0.)
+351-    return p
+352-
+353-
+354-def sneeze(t=0., d=1, who="PIP", tiny=False):
+355-    """2.0 s: ah... aah... (head back, mouth opens, shoulders rise) CHOO at 1.25 s, sniff. tiny=True: a small achoo."""
+356-    a, bk = lead(d)
+357-    u = kf(t, [(0, 0.), (.45, .45), (.6, .35), (1.15, 1.), (1.25, 1.)])
+358-    v = seg(t, 1.25, 1.35) * (1 - seg(t, 1.55, 1.95))
+359-    k = .45 if tiny else 1.
+360-    p = _base(d, .55, emo="scared" if t < 1.0 else "neutral", blink=seg(t, .9, 1.1) * (1 - seg(t, 1.7, 1.9)), mouth=.25 + .75 * max(u if t < 1.25 else 0, v),
+504:            def ball(X=X, Y=Y, R=R):
+514:            def hit(a=a):
+521:    glow = .35 + .2 * math.sin(k.t * 9)
+522:    KT.halo(c, x + .4 * m, y - .8 * m, 420 * grow, 330 * grow, "ff3a1a" if heat > .5 else "ff9a3a", glow * .6)
+526:def scorch(k, grow, heat):
+536:def smoke_hands(k, r):
+545:def night(k):
+550:def throws(k):
+554:def smoking(k):
+561:    def hands(r):
+571:def bigger(k):
+575:def redder(k):
+582:def far_blaze(k, heat=1., size=1.5):
+586:def ben_sees(k):
+595:def nothing(k):
+604:def walks_off(k):
+612:def wont_be_last(k):
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+
+exec
+/bin/bash -lc "cd longform25/rankzero; rg -A17 '"'^def compose'"' rz_core.py; sed -n '323,337p' rz_kit.py; rg 'def .*orb|\\[\"orb\"\\]' rz_moves.py; ls -lt out/frames |head -2; cat out/rzG2/render.log; head -16 rz_sets_campus.py; rg 'def _src' -A5 rz_sets.py" in /home/rasul/Desktop/Animations
+ succeeded in 63ms:
+def compose(key, lay, cast=(), on=(), hide=(), vignette=True):
+    """Layer stack -> RGB. Movables with a LAYER_Z base are depth-sorted with fronts and cast; others lie over the fronts."""
+    from PIL import Image
+    name, tod, _, flags = S.parse(key)[:4]
+    im = lay["far"].convert("RGBA")
+    names = list(lay)
+    lz = LAYER_Z.get(name, {})
+
+    def vis(k):
+        return k in on or (k not in hide and flags.get(k, k not in lay["off"]))
+    for k in names[1:names.index("mid")]:
+        if vis(k):
+            im.alpha_composite(lay[k])
+    im.alpha_composite(lay["mid"])
+    over = [k for k in names[names.index("fronts") + 1:names.index("near")] if vis(k)]
+    items = [(y, 1, f) for y, f in cast] + [(b, 2, q) for b, q in lay["fronts"]] + [(lz[k], 0, lay[k]) for k in over if k in lz]
+    for y, kind, o in sorted(items, key=lambda t: (t[0], t[1])):
+        o(im) if kind == 1 else im.alpha_composite(o)
+NO_NEAR = set()                                             # actions that must not get furniture put back over the cast
+
+
+def blit(c, stage, name, dx=0., dy=0., a=1., vig=True):
+    """paint one plate layer (also movables that are OFF in the key) at an offset."""
+    q = S.surface(stage, name, vig)
+    if q:
+        c.set_source_surface(q[0], q[1] + dx, q[2] + dy); c.paint_with_alpha(a)
+
+
+def flush(k):
+    """draw the queue far → near with the plate's fronts between; then near layer, then k.post."""
+    c = k.c
+    items = [(y, 1, n, f) for y, n, f in k.items]
+    if k.a not in NO_NEAR and k.fronts:
+    r["orb"] = (hx, hy)
+total 5138352
+-rw-rw-r-- 1 rasul rasul 442983 Dec 22 09:15 00475.jpg
+ls: Broken pipe
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+"""rankzero outdoor campus sets (rzA): academy (gate), courtyard, arena, behind_gym. World metres, see rz_core."""
+import math
+import random
+
+import rz_core as R
+from rz_core import (K, N, S, I, Cam, W, H, WHITE, IVORY, GOLD, GOLD2, VIO, VIO2, LAV, LAV2, NAVY, CRIM, ROSE, MINT, SAND, TOPS, SEAT_M,
+                     box_floor, register, sky_layer, stage, rect, poly, oval, line, grad, halo, label, lt, dk, hexmix, fin)
+
+NAMES = ["academy", "academy:dusk", "courtyard", "courtyard+withstudents", "courtyard+withbus", "arena", "arena+withcrowd+withcapes", "arena:night", "behind_gym"]
+LAYERS = dict(academy=dict(bus="yellow school bus parked on the forecourt (off)"),
+              courtyard=dict(bus="school bus on the plaza for the selfie gag (off)", students="far standing / walking students (off)"),
+              arena=dict(crowd="spectators in the stand; the seat for Blaze's dad stays free (off)", capes="pile of clean capes behind the fence (off)"),
+              behind_gym={})
+GRASS = ("7cbc68", "5a9c58")
+PAVE = "e9e2f0"
+
+def _src():
+    h = hashlib.sha1()
+    for p in sorted(HERE.glob("rz_sets_*.py")) + [HERE / "rz_core.py"] + sorted(RC.LIB.glob("la_*.py")):
+        h.update(p.read_bytes())
+    return h.hexdigest()[:16]
+
+
+exec
+/bin/bash -lc "cd longform25/rankzero; cat >out/rzG2/fix4.py <<'PY'
+p='shots_c04.py'
+s=open(p).read().replace('import math','import math\\nimport random\\nfrom functools import lru_cache\\nimport cairo\\nimport rz_sets_campus as campus')
+i=s.index('    for r in range(4):',s.index('def live'));j=s.index('    KT.rrect(c, X, Y + 640',i)
+s=s[:i]+'''    c.save()
+    c.translate(X-120,Y+25)
+    c.scale(.78,.78)
+    c.set_source_surface(plate(\"arena\"),0,0); c.paint()
+    KT.blit(c,A1,\"crowd\",0,2*math.sin(k.t*3))
+    c.restore()
+'''+s[j:]
+s=s.replace('def live(k):','''@lru_cache(maxsize=1)
+def plate(stage):
+    return cairo.ImageSurface.create_from_png(str(S._meta(stage)[0]/\"comp.png\"))
+
+
+def live(k):''')
+i=s.index('    c = k.c',s.index('def puff_cloud'));j=s.index('def puff(k)',i)
+s=s[:i]+'''    c=k.c
+    rr=s*(.08+.27*eout(u))
+    c.push_group()
+    for edge,col in ((.038*s,\"635b78\"),(0,\"cbc8d9\")):
+        for j in range(6):
+            a=j*math.tau/6+.42*u
+            bx,by=x+.8*rr*math.cos(a),y+.54*rr*math.sin(a)
+            KT.I.ell(c,bx,by,rr*.72+edge,rr*.68+edge)
+            K._rgb(c,col); c.fill()
+        KT.I.ell(c,x,y,rr,rr*.78); K._rgb(c,col); c.fill()
+    K._line(c,[(x-.85*rr,y-.45*rr),(x-.62*rr,y-.71*rr),(x-.33*rr,y-.72*rr)],\"faf9ff\",.13*rr)
+    c.pop_group_to_source(); c.paint_with_alpha(1-seg(u,.65,1))
+
+
+'''+s[j:]
+s=s.replace('k.post.append(lambda: puff_cloud(k, x + (.62 + .28 * eout(u)) * m, y - 1.02 * m, .50 * m, u))','''def cloud():
+        hx,hy = k.rigs[\"BLAZE\"][\"hands\"][KT.lead(1)[0]]
+        a=seg(u,0,.22)
+        puff_cloud(k,lerp(hx,x+.58*m,a)+.40*eout(u)*m,lerp(hy,y-1.04*m,a)-.55*u*m,.5*m,u)
+    k.post.append(cloud)''')
+i=s.index('def one_laughs')
+s=s[:i]+'''@lru_cache(maxsize=2)
+def audience(close):
+    # Replay the arena seating seed. Leave the occupied walkway clear.
+    sf=cairo.ImageSurface(cairo.FORMAT_ARGB32,2400,1000)
+    c=cairo.Context(sf)
+    rng=random.Random(5)
+    with campus.AR.on():
+        for row in reversed(range(campus.AR_ROWS)):
+            z,h=campus.row_zh(row)
+            xm=-25.6
+            while xm<25.6:
+                x,y=RC.K.pt(xm,h,z)
+                if abs(abs(xm)-8.3)>=.85 and rng.random()<.88 and not(row==0 and abs(xm-2.2)<.9) and -60<x<2460:
+                    face=rng.uniform(-.25,.25)
+                    ht=rng.uniform(1.52,1.78)
+                    pix=RC.K.pz(z)*ht/1.71
+                    c.save()
+                    if row<2 and ((close and 1420<x<1990) or (not close and 1330<x<1465)):
+                        c.rectangle(0,0,0,0); c.clip()
+                    RC.kid(c,xm,z,rng,\"sit\",hm=ht,face=face,h0=h)
+                    c.restore()
+                xm+=.62
+    return sf
+
+
+def laughing_stand(k,close):
+    c=k.c
+    c.set_source_surface(audience(close),0,2.5*math.sin(k.t*9)); c.paint()
+
+
+'''+s[i:]
+s=s.replace('    crowd(k, amp=.6)','    laughing_stand(k,True)').replace('    base(k, laughing=.35 + .75 * n)','    laughing_stand(k,False)\\n    big_screen(k)')
+s=s.replace('if w == \"S6\":','if w == \"S6\" or k.u > .50 + abs(x-1702)*.003:').replace('for j in range(3):\\n                q = (k.u * 1.3','for j in range(3 if w==\"S6\" else 0):\\n                q = (k.u * 1.3')
+s=s.replace('                    RC.kid(c,xm,z,rng,\"sit\",hm=ht,face=face,h0=h)','''                    state=rng.getstate()
+                    RC.kid(c,xm,z,rng,\"sit\",hm=ht,face=face,h0=h)
+                    tail=rng.getstate()
+                    rng.setstate(state); rng.choice(RC.KID_TOPS); rng.choice(RC.KID_PANTS)
+                    r=.285*pix
+                    xx,yy=x+face*.02*pix,y-1.09*pix
+                    RC.head_s(c,xx,yy,r,rng,face,eyes=False)
+                    rng.setstate(tail)
+                    xx+=face*.3*r
+                    for d in (-1,1):
+                        ex=xx+d*.36*r
+                        K._line(c,[(ex-.17*r,yy+.2*r),(ex,yy+.045*r),(ex+.17*r,yy+.2*r)],\"45213a\",.095*r)
+                    KT.I.ell(c,xx,yy+.54*r,.27*r,.235*r); K._rgb(c,\"582139\"); c.fill()
+                    KT.I.ell(c,xx,yy+.65*r,.17*r,.08*r); K._rgb(c,\"ff8b90\"); c.fill()''')
+open(p,'w').write(s)
+PY
+sed -n '312,317p' shots_c04.py; cat out/rzG2/render.log; ls -lt out/frames |head -2" in /home/rasul/Desktop/Animations
+ succeeded in 53ms:
+def puff_cloud(k, x, y, s, u):
+    c = k.c
+    for j in range(9):
+        a = j * 2.4
+        r = s * (.10 + .20 * eout(u)) * (1 if j else 0)
+        rr = s * (.20 + .14 * u) * (1.15 if j == 0 else .8 + .2 * math.sin(j * 5))
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+total 5139520
+-rw-rw-r-- 1 rasul rasul 293826 Dec 22 09:15 04030.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i 's/def twins_lift(c, x, floor, t, d, scale, props=True):/def twins_lift(c, x, floor, t, d, scale, props=True, floor_spill=False):/; /sy = floor + (.05 + .022/a\\                    if floor_spill:\\n                        sy = floor + m * (.045 + (.05 + .026 * (j % 3)) * q)' rz_moves.py
+cat >>NOTES.md <<'EOF'
+- rzG2 6–10,29 separate Omar’s arms, tie tissue and puff to Pip, glow on ice, keep Ben at the side until n7_02, reuse scattered bars and keep S7/S2. Optional rz_moves.twins_lift floor_spill defaults False. Only n6_03 opts in. n6_01/02 are pre-drop, n6_04 settled.
+- rzG2 11–13 use hand-anchored smoke, restage seated arena with the original random seed and laughing faces, use arena plate on TV.
+EOF
+rg 'def .*light|class Layers' ../lib_anime |head -10; cat out/rzG2/render.log; ls -lt out/frames |head -2; rg 'def (head_s|kid)|KID_TOPS|KID_PANTS' rz_core.py|head; rg 'BEN_Z' shots_c03.py|head" in /home/rasul/Desktop/Animations
+ succeeded in 138ms:
+../lib_anime/la_props.py:def traffic_light(L, layer, xm, z, hm=3.0, lit="g"):
+../lib_anime/la_core.py:def string_lights(c, x0, y0, x1, y1, sag=40, n=14, cols=("ffd86b", "ef8a6b", "f4a3b4", "bfe3c2", "fff4dc"), glow=False):
+../lib_anime/la_core.py:class Layers:
+../lib_anime/la_core.py:    def light(self, layer, x, y, r, col="ffcf86", a=.7):
+../lib_anime/la_core.py:def _grade(L, kind, lights_only=False):
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+total 5139652
+-rw-rw-r-- 1 rasul rasul 280144 Dec 22 09:15 04086.jpg
+ls: Broken pipe
+KID_TOPS = ("c9c0b0", "b4cf86", "d8d2c6", "a85448", "8a8880", "dfc49a", "76805e", "9a6684", "4a464c", "cfa03e", "a47c50", "8f6fb4")
+KID_PANTS = ("3a3544", "4a4050", "5a4a40", "33303c")
+def head_s(c, x, y, r, rng, face=0., eyes=True, back=False):
+def kid(c, xm, z, rng, pose="stand", hm=None, face=None, h0=0., top=None, back=False):
+    top = top or rng.choice(KID_TOPS)
+    pants = rng.choice(KID_PANTS)
+        rect(c, x - r, yy + r * .5, 2 * r, r * 1.7, rng.choice(KID_TOPS))
+BEN_Z = 6.6
+    bx, by = XY(st, -1.15, BEN_Z)
+    bx, by = XY(st, 1.05, BEN_Z)
+
+exec
+/bin/bash -lc "cd longform25/rankzero; rg -A15 'class Layers|def _grade' ../lib_anime/la_core.py; sed -n '496,510p;545,551p' rz_sets_home.py; rg 'def stage|"'^import .* as '"' rz_core.py|head -15; cat out/rzG2/render.log; grep -A3 'def _trav' rz_kit.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+class Layers:
+    def __init__(self, tod, opts):
+        self.tod = tod
+        self.opts = opts
+        self.surf = {k: cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H) for k in ("sky", "far", "mid", "near")}
+        self.ctx = {k: cairo.Context(v) for k, v in self.surf.items()}
+        self.movable = {}
+        self.under = set()
+        self.off = set()
+        self.fronts = {}        # base y -> surface (depth-sorted occluders)
+        self.lights = []
+        self.post = []          # fn(L) after the grade (window views, lit screens)
+        self.sky_fn = None
+        self.interior = False   # gentler night grade for rooms lit by lamps
+        self.night_k = None
+
+--
+def _grade(L, kind, lights_only=False):
+    for surf in (() if lights_only else _surfaces(L)):
+        a = _arr(surf)
+        f = a.astype(np.float32)
+        al = f[..., 3:4] / 255
+        if kind == "night":
+            k = L.night_k or (.52 if L.interior else .3)
+            lum = f[..., :3].mean(axis=2, keepdims=True)
+            f[..., :3] = f[..., :3] * k + lum * .1
+            f[..., 0] = f[..., 0] * 1.45 + 16 * al[..., 0]
+            f[..., 1] = f[..., 1] * 1.02 + 4 * al[..., 0]
+            f[..., 2] = f[..., 2] * (1.08 if L.interior else .95) + 2 * al[..., 0]
+        elif kind == "dusk":
+            f[..., 0] = f[..., 0] * .78
+            f[..., 1] = f[..., 1] * .88
+            f[..., 2] = f[..., 2] * 1.04 + 10 * al[..., 0]
+        K.quad(dl, xd - wd / 2, xd + wd / 2, .3, .3 + hd, z, "ffdf9e", 2); K.quad(dl, xd - wd / 2, xd + wd / 2, .3, .95, z - .001, "e8b878", 0, out=False); K.quad(dl, xd - .2, xd + .25, 1.6, 2.0, z - .002, "c98f5a", 1.3)
+        a, b, d, e = K.pt(xd - wd / 2, .3, z), K.pt(xd - wd / 2, .3 + hd, z), K.pt(xd - wd / 2 - .42, .3 + hd, z - .85), K.pt(xd - wd / 2 - .42, .3, z - .85)
+        poly(dl, [a, b, d, e], VIO, 2)
+        if tod != "day":
+            L.light("mid", *K.pt(xd, .3, z - 1), 190, "ffcf8a", .45)
+
+
+def house(L, f, c, xc, z, wm, col, roof, tod, lit, seed, hero):
+    """Two-floor gabled house front at z (centre xc). hero = Ben's: front door with porch at HS_D (floor .3 m above the path)."""
+    p = K.pz(z)
+    x0, x1 = xc - wm / 2, xc + wm / 2
+    K.box3(f, x0, x1, z, z + 7, 0, 5.4, col, side=dk(col, .12))
+    K.quad(f, x0, x1, 0, .35, z - .02, "b9aec4", 1.6)
+    a, b, t = K.pt(x0 - .45, 5.3, z - .3), K.pt(x1 + .45, 5.3, z - .3), K.pt(xc, 8.1, z - .3)
+    poly(f, [a, b, t], lt(col, .3), 0, out=False)
+    poly(f, [K.pt(xd - 1.6, 2.84, z - 1.25), K.pt(xd + 1.6, 2.84, z - 1.25), K.pt(xd, 3.5, z - 1.25)], roof, 2)
+    q = K.pt(xd - .85, 2.1, z - .06); S.box(f, q[0] - 9, q[1] - 16, 18, 32, "ffe9b0", 4, 1.4)
+    if lit:
+        L.light("mid", q[0], q[1], 170, "ffd890", .6)
+    q = K.pt(xd + .86, 1.75, z - .06); S.box(f, q[0] - 20, q[1] - 14, 40, 28, NAVY, 3, 1.3); R.fit(f, "12", q[0], q[1] + 9, 30, 24, "fff2cc")
+
+
+import la_core as S
+import la_nature as N
+import la_props as K
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+def _trav(who, t, d, gait, **kw):
+    return M.pose(gait, t, d, who, **kw)["travel"]
+
+
+
+exec
+/bin/bash -lc "cd longform25/rankzero; cat out/rzG2/render.log; ls -lt out/frames|head -2; rg 'stage =' rz_core.py; rg 'def stage' -A8 ../lib_anime/la_core.py; rg 'def _grade' -A38 ../lib_anime/la_core.py|tail -19" in /home/rasul/Desktop/Animations
+ succeeded in 10ms:
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+c03_n0b_03 4019 4124 16.13
+total 5139748
+-rw-rw-r-- 1 rasul rasul 356959 Dec 22 09:15 04974.jpg
+ls: Broken pipe
+def stage(name, marks=None, walk=None, native=False, tod="day", pals=None, info=""):
+    """Register painter fn(L, o). pals = list of palette dicts (p0, p1, p2...)."""
+    def wrap(fn):
+        DRAW[name] = fn
+        if marks is not None:
+            MARKS[name] = marks
+        if walk is not None:
+            WALK[name] = walk
+        if native:
+            f[..., 1] = f[..., 1] * 1.0 + 16 * al[..., 0]
+            f[..., 2] = f[..., 2] * .86 + 6 * al[..., 0]
+        elif kind == "red":
+            lum = f[..., :3].mean(axis=2, keepdims=True)
+            f[..., :3] = f[..., :3] * .5 + lum * .2
+            f[..., 0] = f[..., 0] * .55
+            f[..., 1] = f[..., 1] * .72
+            f[..., 2] = f[..., 2] * 1.12 + 26 * al[..., 0]
+        else:
+            f[..., 0] = f[..., 0] * .9 + 6 * al[..., 0]
+            f[..., 1] = f[..., 1] * .92
+            f[..., 2] = f[..., 2] * 1.02 + 10 * al[..., 0]
+        f[..., :3] = np.minimum(f[..., :3], f[..., 3:4])
+        a[:] = np.clip(f, 0, 255).astype(np.uint8)
+        surf.mark_dirty()
+    for layer, x, y, r, col, a in L.lights:
+        c = L.ctx[layer]
+        c.save(); c.set_operator(cairo.OPERATOR_ADD)
+        k_ = .55 if kind in ("night", "storm") else .3
+
+ succeeded in 126051ms:
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i 's/\\[ \\] rzG2 3 /[x] rzG2 3 /' NOTES.md
+ulimit -v 1500000; python3 out/rzG2/fix3.py && python3 out/rzG2/fix4.py && bash out/rzG2/run 4478 4482 4650 5386 5415 5470 5510 6455 7000 7200 7250" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/rankzero; ls out/rzG2/*.jpg|tail; rg -n 'def (fire|_fire)|_orb' rz_moves.py|tail -14; rg 'def (ring|halo)' rz_kit.py; sed -n '45,56p' shots_c04.py; rg 'def _street' -B3 rz_sets_home.py; ls -lt out/frames|head -2" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+out/rzG2/5150.jpg
+out/rzG2/5386.jpg
+out/rzG2/5415.jpg
+out/rzG2/5470.jpg
+out/rzG2/5510.jpg
+out/rzG2/5670.jpg
+out/rzG2/6455.jpg
+out/rzG2/7000.jpg
+out/rzG2/7200.jpg
+out/rzG2/v.jpg
+317:def fireball(t=0., d=1, who="BLAZE", mode="fail"):
+319:    empty hands; mode 'fire': follow-through. rig['orb'] = (x, y) of the throwing hand, pose['_orb'] = size 0..1."""
+333:    p["_orb"] = seg(t, .1, .85) * (1 - seg(t, .98, 1.04))
+340:def fire_loop(t=0., d=1, who="BLAZE"):
+350:    p.update(smoke=1., look=(.5 * d, .75 + .05 * math.sin(t)), root_y=.003 * math.sin(TAU * .4 * t), _orb=0.)
+797:    if p.get("_orb", 0) > .02:
+798:        k = p["_orb"]
+def halo(c, x, y, rx, ry, col, a=.5):
+def ring(k, x, y, bite=0., stage=None, a=1., r=3., clip=None):
+                B(AR, 1130, 740, 1.45, "c04_all_laugh", "wide")], [("somebody", .45, -.1), ("then", .68, -.1)]),
+    ("c04_n6", [B(HB, 1200, 640, 1.04, "c04_forty", "wide"),
+                B(HB, 1200, 675, .84, "c04_captain", "wide"),
+                B("arena", 1370, 690, 3.3, "c04_dad_stops", "medium")], [("he", .5, -.1), ("his", .76, -.1)]),
+    ("c04_n7", [B(AN, 1200, 690, .9, "c04_night", "wide"),
+                B(AN, 1090, 800, 1.6, "c04_throws", "wide"),
+                B(AN, *FR(AN, -2.2, 4.4, 1.6, "medium"), "c04_smoking", "medium"),
+                B(AN, 1250, 740, 1.2, "c04_bigger", "wide"),
+                B(AN, 1200, 760, 1.15, "c04_redder", "wide")], [("he", .33, -.1), ("until", .5, -.05), ("the", .7, -.1, 1), ("and", .88, -.05)]),
+    ("c04_n8", [B(AN, 1250, 780, 1.15, "c04_ben_sees", "wide"),
+                B(AN, *FR(AN, .5, 3.1, 1.4, "close"), "c04_nothing", "medium")], [("you", .6, -.1, 1)]),
+    ("c04_n9", [B(AN, 1100, 780, 1.1, "c04_walks_off", "wide"),
+
+
+@stage("home_street")
+def _street(L, o):
+total 5139752
+-rw-rw-r-- 1 rasul rasul 359468 Dec 22 09:15 05043.jpg
+ls: Broken pipe
+
+ succeeded in 5546ms:
+exec
+/bin/bash -lc 'cd longform25/rankzero; ulimit -v 1500000; python3 out/rzG2/view.py 470 3 d4478 d4482 d4650 d5386 d5415 d5470 d5510 d6455 d7000 d7200 d7250' in /home/rasul/Desktop/Animations
+ succeeded in 153ms:
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '792,813p' rz_moves.py; rg -n 'def lead|def _base' -A6 rz_moves.py; sed -n '93,109p' shots_c03.py; rg -n 'def (get|context|load)|background' shots.py; rg 'def (.*|.*)' ../lib_anime/la_core.py|grep -E 'parse|bake|stage' |head; rg 'def .*|head' rz_cast.py |grep -E 'draw\\(|pose|arm'|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def pr_fire(c, q):
+    p, r, H, d, t = q["p"], q["r"], q["H"], q["d"], q["t"]
+    bk = lead(d)[1]
+    hx, hy = r["hands"][bk]
+    r["orb"] = (hx, hy)
+    if p.get("_orb", 0) > .02:
+        k = p["_orb"]
+        R = .075 * H * k
+        for rr, col, a in ((2.6, "ff7332", .22), (1.7, "ff8a2a", .35)):
+            I.ell(c, hx - d * .01 * H, hy - .055 * H, R * rr, R * rr); K._rgb(c, col, a); c.fill()
+        K.flame_shape(c, hx - d * .01 * H, hy + .010 * H, .24 * H * k, t)
+        I.ell(c, hx - d * .01 * H, hy - .050 * H, R * .75, R * .75); K._rgb(c, "fff3b8"); c.fill()
+        _hand(c, q["who"], r, bk)
+    elif q["name"] == "fireball" and 1.02 < t < 2.4:          # a sad puff of smoke
+        u = (t - 1.02) / 1.38
+        ox, oy = q["x"] + d * (.36 + .22 * ease(u)) * H, q["floor"] - (.66 + .22 * u) * H
+        for j in range(5):
+            I.ell(c, ox + math.cos(j * 1.3) * .05 * H * (.6 + u), oy + math.sin(j * 1.3) * .035 * H, (.03 + .04 * u) * H, (.026 + .035 * u) * H)
+            K._rgb(c, "8d8a90", .75 * (1 - u)); c.fill()
+
+
+def pr_sneeze(c, q):
+AX.HITS.update({"c03_big_sneeze": [(-1.27, .9, "none")], "c03_twins_drop": [(-.62, 1., "none")]})
+
+
+# ------------------------------------------------------------------ helpers
+def own_kit(k, who="OMAR", stage=0):
+    """Omar standing with the kit on his back (pose for P(..., 'kit_wear', over=...))."""
+    def f(p):
+        q = M.B.idle(k.t, 1, who, "smile")
+        q.setdefault("ankles", KT.I._rest_ankles(q["motion_yaw"])); q.setdefault("root_y", 0.); q.setdefault("root_x", 0.); q.setdefault("lean", 0.)
+        return dict(q, reach=p["reach"], _kit=0, travel=0.)
+    return f
+
+
+def omar_kit(k, xm, z, d=1, stage=0, move="idle", glow=1., over=None, **kw):
+    """Omar with his kit standing on the floor beside him; true size."""
+    x, y = XY(k.st, xm, z)
+    m = RS.ppm(k.st, y)
+55:        if core.background.cache_info().currsize > 2:
+56:            core.background.cache_clear()
+def stage(name, marks=None, walk=None, native=False, tod="day", pals=None, info=""):
+def parse(key):
+def _key(stage_key, **kw):
+def _bake(k, blur):
+def bake(stage_key, blur=0, **kw):
+def bake_layers(stage_key, **kw):
+def _lookup(table, stage_key):
+def marks(stage_key):
+def walk(stage_key):
+def hs_at(stage_key, y):
+     _b("kid_small", height=1.00, head_scale=1.20, shoulder_w=.205, hip_w=.20, arm_thick=.064, leg_thick=.058,
+     _b("kid_small", height=.82, head_scale=1.26, shoulder_w=.20, hip_w=.21, arm_thick=.066, leg_thick=.062,
+def _garment(c, ch, p, b, f, w, v, top, bot):
+    """back of the head + a clean back of the garment. Hoodies keep the island hood."""
+def arm_cast(c, r, lab, H):
+def draw(c, who, x, floor, pose=None, t=0., scale=1., view="front", cape=None, vel=None, **kw):
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i 's/p=M.relief(k.u,1,\"OMAR\")/p=M.wave(k.u,1,\"OMAR\")/;s/p.update(glow=1., reach=.*/p.update(glow=1.,fx={\"sweat\"})/;s/(\"S7\",3.46/(\"S7\",1.75/;s/(\"S2\",-3.36/(\"S2\",-1.77/;s/2.7, BEN_Z/3.05, BEN_Z/g;s/-.46-.16\\*dip/-.46-.185*dip/' shots_c03.py
+sed -i '/def laughing_stand(k,close):/{n;a\\    c.save(); c.rectangle(0,0,2400,810); c.clip()\\n    c.set_source_surface(plate(\"arena\"),0,0); c.paint(); c.restore()
+}' shots_c04.py
+sed -i 's/\\[\"hands\"\\]\\[KT.lead(1)\\[0\\]\\]/[\"hands\"][KT.lead(1)[1]]/' shots_c04.py
+bash out/rzG2/run 4650 4480 5430 5475 5520 7205 7255" in /home/rasul/Desktop/Animations
+codex
+The first arena draft still showed blank faces through gaps in the laughing crowd. I found a second crowd already painted into the background and switched those shots to the empty arena before drawing the spectators. I’m checking the new frames for overlaps.
+exec
+/bin/bash -lc "cd longform25/rankzero; ls -lt out/frames|head -2; rg -n 'def (.*)|.*halo' rz_kit.py |grep -A5 'def ring'; sed -n '53,59p' shots_c04.py; sed -n '325,330p' rz_moves.py; rg -n 'def (_build|_render|bake_layers|parse)' -A9 ../lib_anime/la_core.py|tail -29; rg -n 'def _street|"'^HS'"' rz_sets_home.py; rg 'def (.*)|light' rz_fx.py|grep -A1 'def flame'" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 5140212
+-rw-rw-r-- 1 rasul rasul 293850 Dec 22 09:16 15611.jpg
+ls: Broken pipe
+477:def ring(k, x, y, bite=0., stage=None, a=1., r=3., clip=None):
+483:    def path():
+503:def _flames(seed, n, x0, x1, z0, z1):
+512:def fire_field(k, ben, n=150, x=(-14, 14), z=(5., 24.), seed=4, size=1., heat=.1, stage=None, r=3., rim=True):
+540:def hit_age(k, i=0):
+545:def burst(k, x, y, h, kind=None):
+                B(AN, 1200, 760, 1.15, "c04_redder", "wide")], [("he", .33, -.1), ("until", .5, -.05), ("the", .7, -.1, 1), ("and", .88, -.05)]),
+    ("c04_n8", [B(AN, 1250, 780, 1.15, "c04_ben_sees", "wide"),
+                B(AN, *FR(AN, .5, 3.1, 1.4, "close"), "c04_nothing", "medium")], [("you", .6, -.1, 1)]),
+    ("c04_n9", [B(AN, 1100, 780, 1.1, "c04_walks_off", "wide"),
+                B("home_street:night", 1200, 780, 1.35, "c04_wont_be_last", "wide")], [("it", .68, -.1)]),
+]
+
+        far += [(1.55, (d * .18, -.47)), (1.9, (d * .245, -.535)), (9, (d * .245, -.535))]
+    lean = kf(t, [(0, 0.), (.88, -d * .13), (1.06, d * .17), (1.3, d * .13), (1.9, 0.)])
+    p = _base(d, kf(t, [(0, .5), (.88, .75), (1.9, .40)]), lean=lean, reach={bk: kf(t, near), a: kf(t, far)}, look=(.9 * d, 0.),
+              emo="angry", mouth=.2 + .6 * seg(t, .85, 1.05) * (1 - seg(t, 1.35, 1.5)))
+    rest = I._rest_ankles(p["motion_yaw"])
+    sp = kf(t, [(0, 0.), (.5, 1.), (1.3, 1.), (1.9, 0.)])                   # wide stance for the throw
+546:def parse(key):
+547-    """'classroom:night+empty+p1+c2+nocar' -> ('classroom', 'night', variant, flags, pal, clutter, empty)."""
+548-    base, *opts = key.split("+")
+549-    name, _, tod = base.partition(":")
+550-    variant, flags, pal, clutter, empty = "", {}, 0, 1, False
+551-    for o in opts:
+552-        if o == "empty":
+553-            empty = True
+554-        elif len(o) == 2 and o[0] == "p" and o[1].isdigit():
+555-            pal = int(o[1])
+--
+637:def bake_layers(stage_key, **kw):
+638-    """Paint order: far, <under movables>, mid, fronts [(base_y, RGBA)...] (depth-sort the cast against them),
+639-    <over movables>, near (over the cast). Movables listed in d['off'] are animated props, not in comp by default."""
+640-    d = _layers(*_key(stage_key, **kw))
+641-    out = dict(far=d["far"])
+642-    out.update({k: v for k, v in d["movable"].items() if k in d["under"]})
+643-    out["mid"] = d["mid"]
+644-    out["fronts"] = d["fronts"]
+645-    out.update({k: v for k, v in d["movable"].items() if k not in d["under"]})
+646-    out["near"] = d["near"]
+457:HS = Cam(690, 1.9, 1000)
+458:HS_Z, HS_D = 11.0, (0.4, 1.05, 2.15)
+462:def _street(L, o):
+def flame(c,x,y,t,s=100,heat=0,lean=0):
+def ground_fire(c,x,y,width,t,s,field=None):
+
+exec
+/bin/bash -lc "cd longform25/rankzero; rg -n 'light\\(|halo\\(' rz_sets_campus.py|tail -10; ls out/rzG2/72*; rg -n 'def _layers' -A15 ../lib_anime/la_core.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+30:        L.light("far", (x0 + x1) / 2, (y0 + y1) / 2, .9 * K.pz(z), "ffd27a", .7)
+90:    halo(c, x - 1.6 * p, y - 3.6 * p, 1.6 * p, 1.4 * p, "ffffff", .55)
+134:        L.light(layer, x, y - (hm + .2) * p, 1.2 * p, "ffd98a", .95)
+135:        L.light("mid", x, y, 2.4 * p, "ffd98a", .45)
+315:            L.light("mid", lx, ly, 1.3 * p, "ffd98a", .9)
+570:                L.light("far", x, y + 14, 170, "cfc4ff", .45)
+579:            L.light("mid", *AR.pt(-1.6, 0, 6.3), 620, "ffcf8a", .3)
+580:            L.light("mid", *AR.pt(AR_WALL, 1.5, 6.3), 330, "ffb070", .32)
+710:            halo(c, x, y, rng.uniform(14, 34), rng.uniform(26, 60), "2a1a20", .4)
+out/rzG2/7200.jpg
+out/rzG2/7250.jpg
+576:def _layers(name, tod, variant, flags, pal, clutter, empty):
+577-    if tod not in TIMES:
+578-        raise ValueError(tod)
+579-    if name not in DRAW:
+580-        raise KeyError(f"unknown set {name!r}; known: {sorted(DRAW)}")
+581-    opts = dict(flags)
+582-    opts.update(variant=variant, pal=_pal(name, pal if not isinstance(pal, tuple) else dict(pal)), clutter=clutter,
+583-                empty=empty, tod=tod)
+584-    L = Layers(tod, opts)
+585-    DRAW[name](L, opts)
+586-    if tod != "day":
+587-        _grade(L, tod, lights_only=name in NATIVE)
+588-        if L.sky_fn and name not in NATIVE:
+589-            sc = L.ctx["sky"]
+590-            sc.save(); sc.set_operator(cairo.OPERATOR_CLEAR); sc.paint(); sc.restore()
+591-            L.sky_fn(sc, tod)
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '520,531p;571,585p' rz_sets_campus.py; rg 'def _surfaces' -A7 ../lib_anime/la_core.py; ls -lt out/frames|head -2; cat out/rzG2/render.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+
+
+@stage("arena")
+def _arena(L, o):
+    """Training arena: two test lanes running left to right, target wall, lane fence, stand with a front row, live screen."""
+    tod, night = o["tod"], o["tod"] == "night"
+    f, c, n = L.ctx["far"], L.ctx["mid"], L.ctx["near"]
+    rng = random.Random(31)
+    L.night_k = .3
+    with AR.on():
+        sky_layer(L, tod, AR.yv, seed=14, sun=lambda t: (330, 120, 46) if t == "day" else (300, 130, 40),
+                  clouds=[(250, 420, 700, 260), (1400, 330, 760, 200), (2250, 430, 700, 300)], streaks=3)
+        for k in range(-13, 14):                                         # roof ribs, violet stripes and hanging pennant banners
+            line(f, (K.pt(k * 2, 9.1, zt + 1.4), K.pt(k * 1.9, 10.3, 14.5)), "d8cfe8", 3)
+        for u in (.33, .66):
+            zz, hh = zt + 1.4 + (14.5 - zt - 1.4) * u, 9.1 + 1.2 * u
+            K.quad(f, -26, 26, hh - .05, hh + .05, zz, GOLD if u < .5 else VIO, 1)
+        for xm in (-11.6, -6.6, 6.6, 11.6):
+            R.hang_banner(f, xm, 9.6, 16.5, 1.1, 2.2, VIO if abs(xm) > 9 else CRIM, "star")
+        if night:                                                        # one warm work light on lane 1
+            L.light("mid", *AR.pt(-1.6, 0, 6.3), 620, "ffcf8a", .3)
+            L.light("mid", *AR.pt(AR_WALL, 1.5, 6.3), 330, "ffb070", .32)
+        # live screen in the middle, hung from the roof front
+        x0, x1, h0, h1, zs = AR_SCREEN
+        for xm in (x0 + .7, x1 - .7):
+            line(f, (K.pt(xm, h1, zs), K.pt(xm, 9.9, zs)), "8a80b0", 6)
+        R.screen(f, 0, h0, zs, x1 - x0, h1 - h0, .1)
+def _surfaces(L):
+    out = [L.surf[k] for k in ("sky", "far", "mid", "near")]
+    out += list(L.movable.values()) + list(L.fronts.values())
+    return out
+
+
+def _grade(L, kind, lights_only=False):
+    for surf in (() if lights_only else _surfaces(L)):
+total 5140520
+-rw-rw-r-- 1 rasul rasul 282951 Dec 22 09:16 15653.jpg
+ls: Broken pipe
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+c03_n0b_03 4019 4124 16.13
+c03_o2_01 4962 5044 13.39
+
+ succeeded in 32481ms:
+exec
+/bin/bash -lc "cd longform25/rankzero; cat >out/rzG2/night.py <<'PY'
+p='shots_c04.py'
+s=open(p).read()
+i=s.index('def shot_fire')
+s=s[:i]+'''@lru_cache(maxsize=1)
+def night_mid(name):
+    # Private copy of the mid layer. Suppress the baked lamp bloom here only.
+    opts=dict(tod=\"night\")
+    layers=RC.S.Layers(\"night\",opts)
+    RC.S.DRAW[name](layers,opts)
+    layers.lights=[]
+    RC.S._grade(layers,\"night\")
+    return layers.surf[\"mid\"]
+
+
+def ember(c,X,Y,R,t,heat):
+    c.save(); c.translate(X,Y); c.scale(R,R)
+    grad=cairo.RadialGradient(.18,-.08,.06,0,0,1.18)
+    for stop,color in [(0,\"fffce1\"),(.36,\"ffdd66\"),(.66,\"ff8f1e\"),(.91,\"ff2910\" if heat>.5 else \"ff6416\"),(1,\"e82d17\")]:
+        grad.add_color_stop_rgb(stop,*KT.I.C(color))
+    c.move_to(1,0)
+    c.curve_to(.95,-.68,.55,-.89,-.34,-.93)
+    c.line_to(-.85,-1.16-.13*math.sin(t*18))
+    c.curve_to(-.74,-.75,-.62,-.56,-.27,-.46)
+    c.curve_to(-.92,-.5,-1.1,-.07,-1.62,-.22*math.sin(t*19))
+    c.curve_to(-1.3,.32,-.74,.51,-.38,.47)
+    c.line_to(-1.08,.91+.18*math.sin(t*15))
+    c.curve_to(-.25,.82,.83,1.22,1,0)
+    c.set_source(grad); c.fill()
+    c.restore()
+
+
+'''+s[i:]
+s=s.replace('    t = k.u + t0','''    revised=k.a in (\"c04_redder\",\"c04_night\")
+    if revised:
+        c.set_source_surface(night_mid(\"arena\"),0,0); c.paint()
+    t = k.u + t0''')
+s=s.replace('            def ball(X=X, Y=Y, R=R):','''            if revised:
+                fire=\"ff401a\" if heat>.5 else \"ff9c38\"
+                KT.halo(c,X,Y,R*4.2,R*4.2,fire,.55)
+                KT.halo(c,X,y,2.8*R,.65*R,fire,.38)
+                c.save()
+                # Limit trail to the distance travelled since release.
+                c.rectangle(x+.41*m,0,3000,1600); c.clip()
+                for i in range(5):
+                    c.save(); c.translate(X+.55*R,Y+(i-2)*.28*R)
+                    c.rotate(-math.pi/2+.09*math.sin(k.t*16+i))
+                    length=min((5.4-.84*abs(i-2))*R,(X+.55*R-x-.42*m)*(.95-.08*abs(i-2)))
+                    F.flame(c,0,0,k.t*1.5+i*.4,length,heat)
+                    c.restore()
+                ember(c,X,Y,R,k.t,heat)
+                c.restore()
+                continue
+
+            def ball(X=X, Y=Y, R=R):''').replace('    KT.halo(c, x + .4 * m,','    if revised: glow *= seg(ph,.18,.75)*(1-seg(ph,.86,.99))\\n    KT.halo(c, x + .4 * m,')
+s=s.replace('    x, y = XY(k.st, -.9, RS.marks(k.st).get(\"z_main\", 6.))','''    c=k.c
+    c.set_source_surface(night_mid(\"home_street\"),0,0); c.paint()
+    # Next-door house. Warm light inside the sash, keeping all four muntins.
+    cam=S.cam(k.st)
+    for xm,h,w,ht in ((-2.18,1.15,1.35,1.25),(.4,3.55,1.,1.2),(2.98,3.55,1.25,1.2)):
+        x,y=cam.pt(xm,h+ht/2,10.95)
+        a,b=w*cam.pz(10.95)/2,ht*cam.pz(10.95)/2
+        for dx in (-a,0):
+            for dy in (-b,0):
+                KT.rrect(c,x+dx+3,y+dy+3,a-6,b-6,1,\"ffce83\",a=.92)
+        KT.halo(c,x,y,1.8*a,1.8*b,\"ffc36a\",.22)
+    x,y=cam.pt(1.26,1.75,10.94)
+    KT.rrect(c,x-21,y-15,42,30,3,\"191736\")
+    KT.text(c,\"16\",x,y,23,\"ffeac4\")
+    x,y=cam.pt(-.45,2.1,10.94)
+    KT.rrect(c,x-8,y-14,16,28,3,\"ffe1a0\")
+    KT.halo(c,x,y,82,88,\"ffb557\",.42)
+    x,y=cam.pt(.4,.3,9.94)
+    KT.halo(c,x,y,140,40,\"ffbc68\",.4)
+    x, y = XY(k.st, -.9, RS.marks(k.st).get(\"z_main\", 6.))''')
+open(p,'w').write(s)
+PY
+ls -lt out/rzG2/*jpg|head -3; ls -lt out/frames|head -2" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+-rw-rw-r-- 1 rasul rasul 543681 Dec 22 09:16 out/rzG2/7255.jpg
+-rw-rw-r-- 1 rasul rasul 365256 Dec 22 09:16 out/rzG2/7205.jpg
+-rw-rw-r-- 1 rasul rasul 382859 Dec 22 09:16 out/rzG2/5520.jpg
+total 5140584
+-rw-rw-r-- 1 rasul rasul 516896 Dec 22 09:17 00143.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; ulimit -v 1500000; python3 out/rzG2/view.py 456 3 d4650 d4480 d5430 d5475 d5520 d7205 d7255' in /home/rasul/Desktop/Animations
+ succeeded in 112ms:
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -i 's/(\"S7\",1.75/(\"S7\",.69/;s/(\"S2\",-1.77/(\"S2\",-.69/;s/3.05, BEN_Z/2.81, BEN_Z/g;s/-.46-.185\\*dip/-.46-.166*dip/' shots_c03.py
+echo '- rzG2 14–16,30 use a neighbour numbered 16. Repaint local night mid layers without additive lamp flares. Restrict new flame, light and trail to n7_01 and n7_05.' >>NOTES.md
+ulimit -v 1500000; python3 out/rzG2/night.py && bash out/rzG2/run 5440 5480 5525 7555 7802 8055" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/rankzero; rg -n 'def main|--shots|--stride|--out|import|--workers' ../pipeline/filmkit/qa.py|tail -20; sed -n '336,353p' rz_kit.py; ls -lt out/rzG2/*.jpg|head -3; cat out/rzG2/ids; rg -n 'c03_chocolate|c03_nobody_knows' shots_c03.py; rg 'def .*|class .*' ../pipeline/filmkit/render.py|head -13" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+6:import sys
+8:from . import film as _film
+11:def main(extra):
+20:        extra += ["--shots", *ids]
+23:    import motionqa_run as MR                     # longform25/ifn is on sys.path (film.load)
+24:    if "--out" not in extra and f.out != f.dir / "out":
+25:        extra += ["--out", str(f.out / "motionqa")]
+    items = [(y, 1, n, f) for y, n, f in k.items]
+    if k.a not in NO_NEAR and k.fronts:
+        lo = min([y for y, *_ in items], default=1e9)
+        items += [(b, 0, j, nm) for j, (b, nm) in enumerate(S.fronts(k.st)) if b > lo]
+        items += [(1e8, 0, 0, "near")] if k.items else []
+    g = None if k.a in GRADES_OFF else grade_of(k.st)
+    open_ = False
+    for y, kind, _, f in sorted(items, key=lambda q: q[:3]):
+        if kind == 1:
+            if g and not open_:
+                c.push_group(); open_ = True
+            f()
+        else:
+            if open_:
+                _tint(c, g); open_ = False
+            blit(c, k.st, f)
+    if open_:
+        _tint(c, g)
+-rw-rw-r-- 1 rasul rasul 265300 Dec 22 09:17 out/rzG2/v.jpg
+-rw-rw-r-- 1 rasul rasul 543681 Dec 22 09:16 out/rzG2/7255.jpg
+-rw-rw-r-- 1 rasul rasul 365256 Dec 22 09:16 out/rzG2/7205.jpg
+c03_n5_01 c03_n5_02 c03_n8_01 c03_n0b_03 c03_n3_01 c03_n2_05 c03_o2_01 c03_n6_03 c03_n6_04 c03_n7_01 c03_n7_02 c04_n4_02 c04_n5_02 c04_n5_03 c04_n1_02 c04_n9_02 c04_n7_05 c04_n7_01
+21:WAIVE = {"HEAD_EDGE": {"c03_chocolate", "c03_nobody_knows"}, "EDGE_CUT": {"c03_nobody_knows"},    # Ben walks out of the frame on purpose
+53:                B(GYM, 1200, 730, 1.75, "c03_chocolate", "wide")], [("you", .4, -.1), ("suddenly", .56, -.1), ("free", .78, -.1)]),
+55:                B(GYM, 1300, 740, 1.6, "c03_nobody_knows", "wide"),
+83:    "c03_nobody_knows": dict(z=(1., 1.08), curve="lin"),
+def __getattr__(name):     # legacy `from render_hd import FRAMES`
+def shot_fields(shot):
+def source_hash():
+def sample_frames(shot, n):
+def preview_key(index):
+def frame_ok(path):
+def write_frame(frame, path, shot=None):
+def batch(job):
+def overview():
+def _save(path, data):
+def check_film(film, fake_ok):
+def run(workers=None, force=False, only=(), dry=False, fake_ok=False, no_overview=False, adopt=False):
+    def frames_present(s):
+
+exec
+/bin/bash -lc "cd longform25/rankzero; cat ../pipeline/filmkit/qa.py|tail -23; rg -n 'workers|Pool|stride' ../ifn/motionqa_run.py|tail -12; ls -lt out/frames|head -2; ls out/rzG2/78*; grep '"'^##'"\\|"'^# '"' out/rzG2/context |grep -Ei 'shot|style|story|set|owner|quality|cast|error'|head -20" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""
+import sys
+
+from . import film as _film
+
+
+def main(extra):
+    f = _film.current()
+    if "--changed" in extra:
+        extra = [a for a in extra if a != "--changed"]
+        path = f.out / "changed.txt"
+        ids = path.read_text().split()[::2] if path.exists() else []
+        if not ids:
+            print("qa: out/changed.txt is empty — nothing changed")
+            return
+        extra += ["--shots", *ids]
+    if f.mod.get("qa_cfg", "motionqa_cfg") != "motionqa_cfg":
+        sys.modules["motionqa_cfg"] = f.module("qa_cfg")
+    import motionqa_run as MR                     # longform25/ifn is on sys.path (film.load)
+    if "--out" not in extra and f.out != f.dir / "out":
+        extra += ["--out", str(f.out / "motionqa")]
+    sys.argv = ["motionqa_run", str(f.dir), "--core", "filmkit.core", *extra]
+    MR.main()
+4:    python3 longform25/ifn/motionqa_run.py longform25/hidden --shots c03_n7 c05 --stride 1
+62:    ap.add_argument("--stride", type=int, default=2)
+63:    ap.add_argument("--workers", type=int, default=2)
+78:        fr = list(range(s.start, s.stop, a.stride))
+88:        with get_context("fork").Pool(a.workers) as pool:
+95:    hits = G["M"].analyse(records, shots, G["cfg"], stride=a.stride)
+99:    meta = dict(film=str(film), stride=a.stride, shots=len(sel), frames=len(records), seconds=round(time.time() - t0),
+102:    lines = [f"motion QA {film.name}: {len(sel)} shots, {len(records)} frames (stride {a.stride}), "
+total 5140256
+-rw-rw-r-- 1 rasul rasul 422523 Dec 22 09:17 00487.jpg
+ls: Broken pipe
+ls: cannot access 'out/rzG2/78*': No such file or directory
+# c02 SETUP 0:30-1:50 — Heroville Academy: floating towers, kids flying to class, a boy lifting a bus for a selfie
+# arm cast; little Ben writes SORRY on it in green crayon
+# Rosie returns with a SHOEBOX: inside, the tiny arm cast, SORRY in green crayon
+# below: Omar yanks a cord on his fridge-size kit; a huge rainbow BOUNCY CASTLE unfolds
+# on the castle: Blaze, soot-faced, stares at you
+# the shoebox: Rosie puts your cut-off ankle band in next to the little cast
+# Recurring cast bible — WhatIfVille (from 2026-12-22)
+# Story long-form (IFNation craft) — the house format
+## 5. Sets, light, graphics
+## 6. Story — follow `refs_watch/ifnation/STORY_STUDY.md` §10 "SCRIPT RECIPE v1" (word targets + 20-item checklist)
+## 12. Hybrid 3D sets (owner APPROVED 2026-12-12) — `longform3d/hybrid/` (read its NOTES.md)
+## Description rule (owner, 2026-12-12)
+## Hook rule v3 — DEFAULT since 2026-12-20 (owner, after Miko "Beat EVERY Martial Art" 224K day 1)
+## Hook rule v2 (owner, 2026-12-16 — hidden film)
+## Script tools (2026-12-17) — run before showing ANY script to the owner
+## 1. Story recipe (from the 4.7M-view reference + our own Part 1)
+## 2. Shot design (what the reference does better — follow it)
+## 3b. Props, vehicles, liquids (owner: "maşınlar, polis maşını, kofenin dağılması çox pis görünür", 2026-11-14)
+## 12. Robots — skeleton rig (learned 2026-11-17, for an "AI turns against us" story)
+## 14. Physical-logic checklist (owner 2026-11-17: "every scene has errors; fix them yourself")
+
+exec
+/bin/bash -lc "cd longform25/rankzero; sed -n '68,91p' ../ifn/motionqa_run.py; sed -n '405,420p' shots_c04.py; grep -A5 '### rzC1: what' NOTES.md; grep -A6 -i 'visual checklist' ../../research/owner_errors/REGISTRY.md|head -8; ls -lt out/rzG2/*.jpg|head -3" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    ap.add_argument("--load", help="skip rendering: analyse records from a --dump pickle")
+    a = ap.parse_args()
+    film = Path(a.film).resolve()
+    t0 = time.time()
+    _setup(film, a.core)
+    shots = G["shots"]
+    sel = [i for i, s in enumerate(shots) if not a.shots or any(s.id.startswith(p) for p in a.shots)]
+    jobs = []
+    for i in sel:
+        s = shots[i]
+        fr = list(range(s.start, s.stop, a.stride))
+        for j in range(0, len(fr), 60):
+            jobs.append((i, fr[j:j + 60]))
+    records, errors = [], []
+    if a.load:
+        import pickle
+        records, errors = pickle.load(open(a.load, "rb"))
+        keep = {shots[i].id for i in sel}
+        records = [r for r in records if r["shot"] in keep]
+    else:
+        with get_context("fork").Pool(a.workers) as pool:
+            for recs in pool.imap_unordered(_work, jobs, chunksize=1):
+                for r in recs:
+                    (errors if "error" in r else records).append(r)
+            z,h=campus.row_zh(row)
+            xm=-25.6
+            while xm<25.6:
+                x,y=RC.K.pt(xm,h,z)
+                if abs(abs(xm)-8.3)>=.85 and rng.random()<.88 and not(row==0 and abs(xm-2.2)<.9) and -60<x<2460:
+                    face=rng.uniform(-.25,.25)
+                    ht=rng.uniform(1.52,1.78)
+                    pix=RC.K.pz(z)*ht/1.71
+                    c.save()
+                    if row<2 and ((close and 1420<x<1990) or (not close and 1330<x<1465)):
+                        c.rectangle(0,0,0,0); c.clip()
+                    state=rng.getstate()
+                    RC.kid(c,xm,z,rng,"sit",hm=ht,face=face,h0=h)
+                    tail=rng.getstate()
+                    rng.setstate(state); rng.choice(RC.KID_TOPS); rng.choice(RC.KID_PANTS)
+                    r=.285*pix
+### rzC1: what is weak (honest list)
+- c02_n11_03 (flashback): little Ben is nearer than 3 m for a moment while Rosie still floats. Kept on purpose: the power bites for the first time at the hug.
+- c02_n7_04 > o1: Omar is inside the circle, on the next cut he kneels outside it with the tape; the step back is not shown.
+- c02_n10_03: Rosie leaves the frame in the last .5 s, only her trail and the cheering kids stay.
+- c01: the stands are thin (red plate with little crowd); the running mass is on the grass. Runners right of the tornado also run left, past the fire.
+- c01_n3_02: Blaze's scream is a small open mouth; the kit draws none bigger. Hands and eyes carry it.
+## VISUAL checklist (prompt for the QA subagent; motionqa must already be clean)
+
+Read each sheet/strip at ≥ 960 px. Report `shot time — problem — OE id`. Look for:
+1. Realism: every vehicle, animal, baby, machine and big set piece looks like the real thing; props named in the
+   narration have full detail; hair reads as hair; brows symmetric (OE-001 2 7 12 19 20 50 59 62).
+2. Backgrounds: no empty grey/green wall or floor; foreground, middle and background layers; big beats (water, crowds,
+   cities) layered; only far walls blurred; the key object is sharp (OE-021 43 45 65).
+-rw-rw-r-- 1 rasul rasul 265300 Dec 22 09:17 out/rzG2/v.jpg
+-rw-rw-r-- 1 rasul rasul 543681 Dec 22 09:16 out/rzG2/7255.jpg
+-rw-rw-r-- 1 rasul rasul 365256 Dec 22 09:16 out/rzG2/7205.jpg
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; head -55 ../ifn/motionqa_run.py; ls -lt out/frames|head -2; ls out/rzG2/8055*; tail -10 out/rzG2/render.log' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Run Motion QA on a film built on the hdcore pattern (render_frame(frame, shot, qa_preview=True) + registry()).
+
+    python3 longform25/ifn/motionqa_run.py longform25/hidden                 # whole film, every 2nd frame
+    python3 longform25/ifn/motionqa_run.py longform25/hidden --shots c03_n7 c05 --stride 1
+Writes <film>/out/motionqa.json and <film>/out/motionqa.txt (sorted by severity) and prints the text summary.
+Optional film config <film>/motionqa_cfg.py: LEADS, HERO_COL, PROPS, SEATS, STATIC_SEATS, AIR_ACTIONS, ALLOW_FACE,
+WAIVE, THRESH (see motionqa.py / cartoon-longform SKILL "Motion QA (auto)").
+"""
+import argparse
+import importlib
+import json
+import os
+import sys
+import time
+from collections import Counter
+from multiprocessing import get_context
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+G = {}
+
+
+def _setup(film, core_name):
+    os.chdir(film)
+    for p in (str(film), str(HERE)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    core = importlib.import_module(core_name)
+    shots = core.registry().shots
+    core.render_frame(shots[0].start, shots[0], qa_preview=True)       # import the lazy shot modules
+    cfg = importlib.import_module("motionqa_cfg") if (film / "motionqa_cfg.py").exists() else None
+    import motionqa as M
+    M.install(cfg)
+    G.update(core=core, shots=shots, cfg=cfg, M=M)
+
+
+def _work(job):
+    index, frames = job
+    core, M, shot = G["core"], G["M"], G["shots"][index]
+    out = []
+    for f in frames:
+        M.begin(f, shot)
+        try:
+            core.render_frame(f, shot, qa_preview=True)
+        except Exception as e:                       # a crash is a finding too
+            M.end()
+            out.append(dict(frame=f, shot=shot.id, stage=shot.stage, error=repr(e)[:200]))
+            continue
+        out.append(M.end())
+    return out
+
+
+def _fmt(h):
+    return (f"S{h['sev']} {h['shot']:<12} f{h['frames'][0]}-{h['frames'][1]} {h['check']:<14} {h['who']:<18} "
+            f"x{h['n']:<3} {h['detail']}")
+total 5140152
+-rw-rw-r-- 1 rasul rasul 460454 Dec 22 09:17 00634.jpg
+ls: Broken pipe
+ls: cannot access 'out/rzG2/8055*': No such file or directory
+c03_n5_01 5044 5145 14.0
+c03_n5_02 5145 5193 5.42
+c03_n8_01 5644 5700 11.6
+c03_n0b_03 4019 4124 16.13
+c03_o2_01 4962 5044 13.39
+
+exec
+/bin/bash -lc "cd longform25/rankzero; cat >out/rzG2/qa.py <<'PY'
+import sys
+sys.path.insert(0,'../pipeline')
+from filmkit import film,qa
+film.load('.')
+import motionqa_run
+class Serial:
+    def Pool(self,n):
+        assert n==1
+        return self
+    def __enter__(self):return self
+    def __exit__(self,*args):pass
+    def imap_unordered(self,f,jobs,chunksize):
+        return map(f,jobs)
+motionqa_run.get_context=lambda mode:Serial()
+qa.main(['--stride','1','--workers','1','--out','out/rzG2/qa','--shots',*(sys.argv[1:] or open('out/rzG2/ids').read().split())])
+PY
+ls -lt out/frames |head -2; ls -lt out/rzG2/*.jpg|head -2
+rg -n 'def (draw|.*_kit)|kit\\(' rz_kit_c2.py |head -10
+sed -n '/"'^### rzC1: what/,/''^'"\\*\\*rzC1 DONE/p' NOTES.md|tail -9" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 5140188
+-rw-rw-r-- 1 rasul rasul 462996 Dec 22 09:17 00666.jpg
+ls: Broken pipe
+-rw-rw-r-- 1 rasul rasul 265300 Dec 22 09:17 out/rzG2/v.jpg
+-rw-rw-r-- 1 rasul rasul 543681 Dec 22 09:16 out/rzG2/7255.jpg
+169:            F.kit(c, x - d * 105, f - 60, 190, min(2, i // 5))
+- c04_n5 all_laugh: the seated plate crowd does not laugh, only the two rows of live kids in front do.
+- c04_n7 > n8: "bigger, redder" ends on a huge ball, the next one is smaller: at full size it would cut into Ben's 3 m.
+- c04_n9_02: he walks past a lit door on his way home.
+- c03_n0a: the kit is a backpack outside and a wide case in the open close-up.
+- Speech bubbles have their final size from the first word, so for about 1 s they look half empty (core behaviour).
+- c02_lunch_alone is calm: about 2.6 s with only a camera move.
+- Checking was done on 4 frames per shot plus motion QA (every 2nd frame), not on the running video.
+
+**rzC1 DONE** (wiring, climax frame, c01-c04: 120 shots, frames 0-8077 rendered, motion QA 0 hits with the waivers written in the shots files, 4 frames of every shot looked at, changed shots looked at again).
+
+exec
+/bin/bash -lc 'cd longform25/rankzero; ls -lt out/frames |head -2; ls -lt out/rzG2/*.jpg|head -2; tail -6 NOTES.md; cat out/rzG1/render.py|tail -7' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 5140200
+-rw-rw-r-- 1 rasul rasul 253076 Dec 22 09:18 02518.jpg
+ls: Broken pipe
+-rw-rw-r-- 1 rasul rasul 265300 Dec 22 09:17 out/rzG2/v.jpg
+-rw-rw-r-- 1 rasul rasul 543681 Dec 22 09:16 out/rzG2/7255.jpg
+- rzG2 2 use the plain pack plus strapped yellow ladder. c05, c07 and locker have no second ladder. 3 keep June’s blue and gold, pleat fabric below a clasp. Later June has no cape prop.
+- rzG1 5/28 lower fist, extend finger, remove 29 repeated kneeling draws from tick loop. 20 move entrant right. 21 keep folded cloth, scallop cape edge and position dialogue by shot. 22/24 widen selfish shot, offset balloon, use sideboard wall sample and smaller cup. 23 mirror plaster only. 26 cyan wake, 27 opaque lobed cloud contracts as one (both old shots use same transparent painter).
+- rzG2 6–10,29 separate Omar’s arms, tie tissue and puff to Pip, glow on ice, keep Ben at the side until n7_02, reuse scattered bars and keep S7/S2. Optional rz_moves.twins_lift floor_spill defaults False. Only n6_03 opts in. n6_01/02 are pre-drop, n6_04 settled.
+- rzG2 11–13 use hand-anchored smoke, restage seated arena with the original random seed and laughing faces, use arena plate on TV.
+- rzG1 draft corrections: #19 is climax_ben (disable near runners there only, restore panic_run). Paint high field behind tornado. Anchor cyan trail to returned ankle, place trophy right of flowers and lift Blaze balloon above flight.
+- rzG2 14–16,30 use a neighbour numbered 16. Repaint local night mid layers without additive lamp flares. Restrict new flame, light and trail to n7_01 and n7_05.
+  render.write_frame(n,film.current().out/'rzG1'/f'{n}.jpg',s)
+ else:
+  s=ss[sid]
+  assert sid in open(base+'ids').read().split()
+  t=time.time()
+  render.batch((sid,s.start,s.stop))
+  print(sid,s.start,s.stop,round(time.time()-t,2),flush=True)
+
+codex
+The pink pool came from a fixed work light painted into the arena. I’ve removed it locally in the two revised night shots and tied the light to the moving fireball. The drafts are queued behind another render on the shared lock.
+ exited 143 in 108502ms:
+turn interrupted
+tokens used
+91.698

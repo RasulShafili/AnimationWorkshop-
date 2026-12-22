@@ -1,0 +1,33 @@
+# filmkit config — run: longform25/pipeline/fk longform25/handover_test <timeline|render|audio|assemble|qa|all>
+title = "What If You Could Fix Anything in Three Seconds?"
+fps = 30
+
+[modules]
+lines = "lines.py"
+cast = "cast"
+sets = "sets"
+shots = "shots"            # split by chapter later if it grows: shots.py imports shots_c01.py ...
+audio = "audio_cfg"
+short = ""                 # Shorts are parked (memory/no-shorts.md)
+qa_cfg = "motionqa_cfg"
+
+[timeline]
+lead_in = 1.0479375              # seconds of picture before the first line (cold-open hook)
+gap = 0.76
+long_gap = 0.36
+long_gap_after = []        # line ids followed by a longer breath
+dialogue_hold = 1.75
+vo_dir = "vo16"
+whisper = "small.en"
+
+[render]
+bubble_avoid = true
+bubble_left = ["c01_o1_01"]
+bubble_right = ["c01_b1_01"]          # shot ids whose bubble must sit right of the speaker (avoid: motionqa BUBBLE_FLIP)
+key_samples = 5            # qa_preview frames per shot in the incremental-render key
+workers = 1
+
+[audio]
+sfx_dir = "../../sfx_library/island"
+loudness = -14
+score = []                 # { first = "c02_n5", last = "c02_n6", notes = [67, 72, 76, 0, 74] }  (0 = rest)

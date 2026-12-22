@@ -44,3 +44,18 @@ def grasp(k,w,x,d,y=1150,emo='sad',height=.55):
 
 def rehand(k,w,r):
     for a in 'lr':M._hand(k.c,w,r,a)
+
+def beach_surf(k):
+    """Follow the beach plate's sloping foam line in every light."""
+    import is_kit_c1 as K1
+    # BH_SHORE extends behind both palms. Fade at the exposed water's edges.
+    c=k.c
+    c.save()
+    c.push_group()
+    K1.shore(k,k.shot.stage)
+    c.pop_group_to_source()
+    mask=F.cairo.LinearGradient(0,0,2400,0)
+    for x,a in ((815,0),(935,1),(2140,1),(2240,0)):
+        mask.add_color_stop_rgba(x/2400,1,1,1,a)
+    c.mask(mask)
+    c.restore()

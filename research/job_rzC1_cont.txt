@@ -1,0 +1,46 @@
+NOTE: this is a CONTINUATION of an interrupted run. Read the progress checklist in the "## Build progress" checklist in the film NOTES.md first; skip done items; keep updating it.
+Film: longform25/rankzero — "What If You Were Ranked Zero at a School for Heroes?". Never ask questions. Decide yourself and log every decision in rankzero/NOTES.md "## Build log" with your prefix. Keep your own "## Build progress — <prefix>" checklist there and tick items as you go; an interrupted run continues from it. Other helpers append to the same NOTES.md: append or edit only your own lines, never rewrite the file.
+
+READ FIRST:
+- rankzero/lines.py (docstring = rules of the power, cast, heart object; the comment lines describe every shot)
+- research/backlog/CAST_BIBLE.md
+- AGENTS.md
+- .claude/skills/story-longform/SKILL.md, and the filmkit + Motion QA + sets sections of .claude/skills/cartoon-longform/SKILL.md
+- research/error_audit.md
+- ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md, no-low-hand-motion.md, arm-pose-check.md, owner-error-seated-torso.md, mixed-skin-tones.md, vary-each-video.md
+
+LOOK: the owner-approved anime touch of longform25/island (is_cast.py, is_moves.py, is_sets*.py, is_fx.py; island/assets/CAST_REPORT.md, island/out/fx/FX_REPORT.md). Reuse by import or copy patterns into NEW rz_* files in rankzero/. NEVER edit island, loser, lib_anime, pipeline, ifn or other shared files: the island film is being finished right now.
+
+NEVER: git commit/push, tools/sync_github.sh, network uploads, killing processes you did not start.
+
+MEMORY (hard limit; 7 GB machine, the owner may use Chrome, several helpers run at once):
+- Prefix EVERY python run with `ulimit -v 1500000;`. One python at a time, no multiprocessing. Sheets <= 1600 px wide, image by image. Never leave a process running.
+- If you wait for something, wait on a PID or a done file, never on a pgrep pattern that matches your own command.
+
+UPDATE 2026-12-22: the owner APPROVED the story. Voice (vo16/, ElevenLabs, final) and real timeline (out/global.json, words.json; 556 s) are DONE: never regenerate them, never edit lines.py.
+DONE AND APPROVED BY THE LEAD: cast + moves (rz_cast.py, rz_moves.py, assets/CAST_REPORT.md, assets/moves_*.png), sets (rz_sets*.py, rz_core.py, "## rzA summary" in NOTES, assets/sets_sheet_*.png), FX + props (rz_fx.py, out/fx/FX_REPORT.md). Read their reports first and USE them. Fix a kit only with small additive edits (new parameter, old default), logged in NOTES.
+REFERENCE for wiring: longform25/island/{cast,sets,shots,audio_cfg,motionqa_cfg,is_kit,is_action}.py and shots_c0*.py. sys.path trap: island/loser modules have the same names (cast, sets, shots); see how island/cast.py handles it and make sure rankzero's own modules win.
+
+SHOT RULES (lessons from the island film, where automatic motion QA said 0 hits and the lead still found about 55 visible errors):
+- The picture shows exactly what the line says, at the moment the word is spoken. "Thirty kids laugh" = many kids, laughing poses, not arms-up cheering. "Fifty thousand people run" = a moving crowd.
+- No crowd in one straight row in the same pose: 2-3 depth rows, different phases, all looking at the right thing. Static crowd plates need a slight per-frame motion.
+- Continuity: keep one list of who is where, wearing/holding what, in every scene (kit state, ankle band, cape, scanner, board rows). Nobody appears before their entrance or vanishes in mid-scene. The cold open and c07_n5 are the SAME frame with the SAME people.
+- A move may draw its own prop (e.g. "wave" draws a rail): pass props=False when the prop does not belong.
+- Hands touch what they hold; tools hit something; writing follows the hand; things poured land in something.
+- Sitters: shoes on the floor, not on the furniture's front; seat fits the rig.
+- Text (board, bubbles, signs, screens) fully inside the frame and inside its panel; bubble tails end at the cheek, not on the eyes.
+- FX and water follow the ground line of the plate; no hard cut ends. Moving things stay on their track and behind/in front of the right layers.
+- No nearly empty or blurred 5x-zoom shots; re-stage instead. Something must change every 2-3 s.
+- The 3 m circle is true to scale: flames, glow and flight stop exactly at its edge, always.
+- Never both hands low in front of the body.
+
+RENDER only your own shots, one render at a time across both helpers, from longform25/rankzero:
+  flock out/.render.lock bash -c 'ulimit -v 1500000; ../pipeline/fk . render --workers 1 --no-overview --shots <ids>'
+Check drafts as single frames first. Then motion QA for your shots (0 hits). Then LOOK at 4 frames of EVERY shot at 640 px and at full size where anything is busy; compare each with its line; fix and re-check. Do not run audio/assemble/package.
+
+YOUR PART C1 (prefix "rzC1:") = shared wiring + SHOTS c01-c04.
+1. Wire cast.py (HEIGHTS, extras), sets.py, shots.py, motionqa_cfg.py (LEADS, HEIGHTS, SEATS, ELBOW_BACKWARD=True), audio_cfg.py (keyword CUES), rz_kit.py. shots.py must show a placeholder for shots modules that do not exist yet. Then `touch research/.rz_is_wired`; helper C2 waits for it. After the flag never edit C2's files.
+2. OPENING GATE: by 0:05 the thumbnail promise is on screen: Ben, calm, walking INTO the fire tornado while everybody runs away and the flames die in a perfect circle around him; the premise is clear by 0:15 without sound. Blaze high in the eye, Rosie outside. Then the board BEN - RANK 0. Build the climax frame as a reusable function (c07_n5 imports it).
+3. shots_c01.py ... shots_c04.py from the comment lines in lines.py, cut on real word times: median shot about 2 s, in c01-c02 a visible change at least every 2 s; strong action = anticipation, strike, impact FX, hold; close-ups, low angles, over-the-shoulder; dialogue in speech bubbles.
+4. The flashback (little Rosie, hug, fall, SORRY cast) gets time and warmth: it carries the whole film.
+5. Finish with a "rzC1 DONE" line and an honest list of what is weak.

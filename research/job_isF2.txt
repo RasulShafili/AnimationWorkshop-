@@ -1,0 +1,31 @@
+Film: longform25/island (8:40, finished, but my visual QA found real errors). FIX JOB. Never ask questions; log decisions in island/NOTES.md "## Build log" with your prefix and keep a "## Build progress — <prefix>" checklist there (an interrupted run continues from it).
+READ FIRST: island/lines.py (comments describe every shot), island/shots.py, is_kit*.py, is_moves.py, is_fx.py, assets/CAST_REPORT.md, out/fx/FX_REPORT.md, the Motion QA section of .claude/skills/cartoon-longform/SKILL.md, and ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md.
+The owner sees every frame of this film, and automatic motion QA reported 0 hits while all the errors below were visible. So LOOK at real frames, at full size, before and after.
+
+TWO HELPERS work at the same time: isF1 owns shots_c03/c04/c05.py; isF2 owns shots_c06/c07/c08.py. Shared files (is_kit*.py, is_fx.py, is_moves.py, is_sets*.py, sets.py, film.toml): make only small, additive edits (new parameter with the old default, new function, new plate variant); re-read the file right before editing; never reformat, never revert the other helper's or the lead's edits. Baking a changed plate: bake only that plate. shots_c01/c02.py, lines.py and the voice stay untouched. The lead already fixed: Omar and Kai removed from climax_frame, the ERROR label, and the dolphin drawing (is_sets_sea.dolphin).
+Never edit loser, rankzero, lib_anime, pipeline. No git, no sync script, no uploads, no killing of processes you did not start.
+Keep shot ids, durations and the cue timing the same, because the audio is placed on them.
+
+ROUND 2: read out/REPORT_isE1.md and _isE2.md for what was already changed (keep all of it). Check every shot that shares the stage or layer you touch, so that a fix does not break its neighbours: that is how the new errors below appeared.
+
+RENDER: only your shots, one render at a time across both helpers, from the island folder:
+  flock out/.render.lock bash -c 'ulimit -v 1500000; ../pipeline/fk . render --workers 1 --shots <ids>'
+Prefix every other python run with `ulimit -v 1500000;`. For drafts draw single frames instead of whole shots.
+QA per fix: at least 4 frames through the shot at 1920x1080, compared with the finding. Then run motion QA for your shots (0 hits). Do NOT run audio, assemble or package: the lead does it.
+Finish with island/out/REPORT_<prefix>.md: a table finding -> fixed / not fixed + frame number that proves it. Say honestly what you could not fix. MUST items first, then SHOULD, then MINOR.
+
+Render note: `fk render --shots` also re-renders unrelated changed shots. Use the direct renderer the last round used (out/isE2/render.py with your ids, same lock, one process, ulimit).
+PREFIX isF2. FINDINGS (verified by eye at full size on the new frames; everything else from round 1 is fixed, keep it):
+MUST
+1. c07_n9_02 f13377-13712 | the middle rock's landing mark and splash sit on the raft's mast (13523, 13530), while the line says "None of them on you" | land in clearly empty water, far from both boats during the WHOLE movement; check every 15th frame.
+SHOULD
+2. c06_n4b_01-04 f10525-10796 | Mia is drawn too big (head higher and larger than Ben's) | true scale, same floor line. The map is a flat unreadable strip while the narrator describes it ("Ben City is very small. The sea around it is very big") | a frame-filling top view of the map on those words, tiny labelled Ben City, big sea.
+3. c07_n7_01 -> n7_02 f12851-12853 | boat nose-down with water, next frame level and dry; Ben and Rosie suddenly aboard | they jump/step aboard in n7_01; bow stays down with water in n7_02/03 and levels only during the fold in n8.
+4. c07_n8b_01/02 f13163-13311 | zipline riders pass across Kai's and Omar's faces | raise the cable over the stern or draw riders behind the crew. Make the orange handlebar dark enough to see.
+5. c07_n7_02 -> n8_03 f12852-13162 | Kai smiles and waves while the boat sinks | bail pose; wave only from n8b.
+6. c07_n3_01/02 f11798-11940 | formulas over the kids' faces | clear space behind Ben or no formulas there.
+7. c07_b1_01 -> r1_01 f12008-12300 (also 11783, 11933) | the left group hides the countdown board | board fully readable.
+8. crown: on the table at 9942-10107, gone from the same table in c06_n5_01 (10905) and c06_n7_02 (11412), and the table changes shape | same table and crown in all c06 city wides after 10111. The logs change height between c06_n5 and n6/n7: same lowered logs.
+9. c06_n1_01/02 f9492-9559 | foam runs over rocks, palm trunk and bush, starts with a hard cut | start right of the rocks, fade like c05_n10_03, draw behind palm and bush.
+MINOR
+10. c06_n3_01/02 hammock rolls look like wrapped sweets: limp rope ends, sagging roll, arms around it. 11. c08_n2b_01-03 Ms. Park walks backwards while writing: still stance or side-steps; Ben not in front of her legs. 12. c07_n7_03 f12966 the glowing paper boat covers DUMB; c07_n7_02 white formulas on the white sail. 13. c07_n10_02/03 SURTSEY sign on posts in the sea: caption without posts. 14. c08_n1_03 f14050 Kai's floor shadow on the ship's side while climbing. 15. c08_n1_01 -> 02 f13923 sky jumps from noon to sunset. 16. c07_n2_01 foam starts abruptly on the sand left of the raft.
