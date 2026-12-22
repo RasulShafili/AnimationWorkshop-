@@ -9,13 +9,17 @@ Job libA (2026-12-21): a durable SET LIBRARY every future film can import. Look 
 - [x] la_nature.py (copied island nature kit: anime sky, cumulus, rays, sea, sand, palms, bushes, rocks)
 - [x] la_props.py (room shell with perspective ceiling/floor, windows with tod views, furniture, street kit, bus, shelter, bike)
 - [x] sets 1-4 school: classroom(+board), hallway(+lockers), cafeteria, school_front(+close, bus layer) — looked at full size, fixed
-- [ ] sets 5-8 home: kitchen, living_room, bedroom, front_yard
-- [ ] sets 9-10, 14, 15 city: city_street, park_lake, supermarket, rooftop
-- [ ] sets 11-13 venues: stadium, hospital_room, news_studio
-- [ ] sets 16-20 wild: forest_path, mountain_cliff, reef, space_station, castle_hall
-- [x] sets_lib.py public API (one function per set + bake/marks/walk/layers/seat helpers)
-- [ ] sheets/*.png (≤1600 px) + seated/standing QA figures; full-size look at every plate
-- [ ] README.md (API)
+- [x] 2026-12-22 (sets helper): all 20 planned places + 19 ports from rankzero. New engine sets_engine.py, new sets_lib.py API, sheets, README.md, catalog.html
+
+## Engine change (2026-12-22)
+- `sets_engine.py` = rankzero's rz_core copied and extended: a camera per set, marks in metres, clouds as an own layer, 6 colour themes,
+  disk cache. libA's three home sets were bare and were replaced. The old per-set functions and `plate()` of sets_lib are gone: use `SL.bake(key)`.
+- la_core / la_props / la_nature stay UNTOUCHED: the frozen film rankzero imports them. Fix things in sets_engine (example: `R.bush` replaces K.bush3).
+- Night lamps: `glow()` uses screen blending and a shared budget. Additive pools burnt white floors out (hospital, lab, classroom, market).
+- Lamp-lit rooms: add the name to `S.NATIVE` and call `R.home_grade(L, tod)`; other sets get la_core's cold night grade.
+- `S.K.room` paints its ceiling into the sky layer. A set that also sets `L.sky_fn` loses it (castle bug; in space_station it became the glass roof).
+- `L.post` closures run later: bind loop / reused variables as default arguments (campfire was drawn at the sign).
+- LOOK at every optional layer once; the sheets only show the variants listed in NAMES.
 
 ## Decisions
 - Copied (not imported) island's is_sets core + is_nature into lib_anime so the library never breaks when a film
@@ -29,7 +33,7 @@ Job libA (2026-12-21): a durable SET LIBRARY every future film can import. Look 
   people with feet behind the base first, then the front, then the rest (owner: sitter in front of a table reads as ON it).
 - `+empty` = no baked people and no loose hand props; animated things (fish, flames, screens content) are separate
   movable layers.
-- Library camera: horizon YV = 560 (eye 2.22 m), FOC 1088, F = z 4.32 m. Rooms are 3D boxes (back wall + side walls +
+- Library camera of the 4 old school sets: horizon YV = 560 (eye 2.22 m), FOC 1088, F = z 4.32 m. Rooms are 3D boxes (back wall + side walls +
   ceiling with lights/vents/pennants) — the ceiling is real perspective, so wide plates show it; shots crop.
 - Flags are school/club flags (field + emblem), never a national flag (first draft looked Dutch).
 - QA fixes so far: poster over the board, cabinet in front of a door, extras standing on bikes / in front of a table,

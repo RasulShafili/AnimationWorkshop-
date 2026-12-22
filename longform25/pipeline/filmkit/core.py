@@ -150,8 +150,11 @@ def modules():
 
 @lru_cache(maxsize=1)
 def registry():
+    path = _film.current().out / "global.json"
+    if not path.exists():
+        raise SystemExit(f"{path} is missing: run `fk <film> timeline fake` (draft) or `timeline real` (after the voices) first")
     _, _, shots = modules()
-    result = Registry(json.loads((_film.current().out / "global.json").read_text()))
+    result = Registry(json.loads(path.read_text()))
     shots.register(result)
     if result.real:
         result.lock_picture()
@@ -230,7 +233,7 @@ def _bubble_box(c, text, size=40, maxw=475):
     return bw, bh
 
 
-def _bubble_clear(c, text, px, py, prad, side, pinned, others, W, H):
+def _bubble_clear(c, text, px, py, prad, side, pinned, others, W, H, face=False):
     """Bubble centre that keeps the bubble off every other head on screen (render.bubble_avoid): lift it above the
     heads it would cover, else (when the side is not pinned by bubble_left/right) take the other side, else push it
     outward. Returns (bx, by, side)."""
@@ -251,7 +254,7 @@ def _bubble_clear(c, text, px, py, prad, side, pinned, others, W, H):
     def place(sd, push=0.):
         if sd == 0:                                     # straight above the speaker's own head
             bx = I.clamp(px, 310, W - 310)
-            by = I.clamp(py - prad * M - bh / 2 - pad, top_lim, H - 110)
+            by = I.clamp(py - prad * M - bh / 2 - pad - (3 if face else 0), top_lim, H - 110)
             return bx, by
         bx = I.clamp(px + sd * (prad + 315 + push), 310, W - 310)
         by = I.clamp(py - 200, top_lim, H - 110)
@@ -274,7 +277,7 @@ def _bubble_clear(c, text, px, py, prad, side, pinned, others, W, H):
             bx, by = place(sd, push)
             tail = math.hypot(I.clamp(px, bx - bw / 2, bx + bw / 2) - px, I.clamp(py, by - bh / 2, by + bh / 2) - py)
             score = (100 * over(bx, by, others) + 30 * over(bx, by, me) + 8 * above_other(bx, by)
-                     + tail / 120 + 1.5 * (sd != side) + .5 * (push > 0))
+                     + tail / 120 + (5 if face and sd == -side else 1.5) * (sd != side) + .5 * (push > 0))
             if best is None or score < best[0]:
                 best = (score, bx, by, sd or side)
     return best[1], best[2], best[3]
@@ -344,6 +347,9 @@ def _bubble_ref(shot, c, side, pinned):
         _BUBBLE_REF[key] = None
         return None
     hx, hy, radius = rigs[line["who"]]["head"]
+    face = bool(not pinned and _film.current().cfg["render"].get("bubble_face") and rigs[line["who"]].get("d"))
+    if face:
+        side = 1 if rigs[line["who"]]["d"] > 0 else -1       # the bubble hangs in front of the face, not behind the head
     px, py = CM.world_to_screen(camera, hx, hy)
     rx, _ = CM.world_to_screen(camera, hx + radius, hy)
     others = []
@@ -355,7 +361,7 @@ def _bubble_ref(shot, c, side, pinned):
         sr = abs(CM.world_to_screen(camera, ox + orad, oy)[0] - sx)
         if -200 < sx < W + 200 and -200 < sy < H + 200:
             others.append((sx, sy, sr))
-    bx, by, sd = _bubble_clear(c, line["text"], px, py, abs(rx - px), side, pinned, others, W, H)
+    bx, by, sd = _bubble_clear(c, line["text"], px, py, abs(rx - px), side, pinned, others, W, H, face)
     _BUBBLE_REF[key] = (sd, bx - px, by - py)
     return _BUBBLE_REF[key]
 
@@ -408,8 +414,12 @@ def render_frame(frame, shot=None, *, qa_preview=False):
                     side, dbx, dby = ref
                     bx = I.clamp(px + dbx, 310, W - 310)
                     by = I.clamp(py + dby, 100, H - 110)
-            I.bubble(c, line["text"], visible, bx, by,
-                     (px + side * abs(rx - px) * .84, py + 12),
+            tip = (px + side * abs(rx - px) * .84, py + 12)
+            if rcfg.get("bubble_face"):              # on the hair under a bubble that hangs above the head, else on the cheek
+                r_ = abs(rx - px)
+                above = abs(bx - px) < .9 * r_ + 110
+                tip = (px + side * .35 * r_, py - 1.12 * r_) if above else (px + side * .92 * r_, py + .62 * r_)
+            I.bubble(c, line["text"], visible, bx, by, tip,
                      (t - max(line["t0"], shot.start / FPS)) * FPS, 40, 475)
             tag = getattr(shots, "LANG", {}).get(line["id"])
             if tag:

@@ -1,0 +1,4 @@
+- flame_a.png — Six uneven tongues with tapered ends. Full-size check confirmed 80% width, baseline y=578 and pure #00FF00 background.
+- flame_b.png — Split central tip and taller left tongue. Same bounds at the base, slightly lighter yellow core.
+- flame_c.png — Central hook reverses and right curl rises. Checked C to A as stills only, with the same baseline and width.
+- flame_out.png — Three tiny flames and five detached licks. A thin red line still connects the bases at y=578.

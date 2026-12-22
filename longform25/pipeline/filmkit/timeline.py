@@ -5,8 +5,14 @@ real: faster-whisper word timestamps on <film>/<vo_dir>/<line id>.wav (16-bit mo
 Generalised from hidden/timeline.py; the film's lines.py provides L = [(chapter, line_id, speaker|"N", text), ...].
 Legacy shot code may `from timeline import FPS, OUT, ROOT` (alias in film.toml) — these names are bound by `bind()`.
 """
+import difflib
 import importlib.util
 import json
+import os
+import re
+import resource
+import subprocess
+from pathlib import Path
 
 FPS = 30
 OUT = None
@@ -18,12 +24,37 @@ def bind(film):
     FPS, OUT, ROOT = film.fps, film.out, film.dir
 
 
-def lines(film, rel=None):
+def module(film, rel=None):
     path = film.dir / (rel or film.mod["lines"])
     spec = importlib.util.spec_from_file_location(f"filmkit_lines_{path.stem}", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.L
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def lines(film, rel=None):
+    return module(film, rel).L
+
+
+def whisper_python():
+    """A python that has faster-whisper: this one, else tools/whisper-venv (found by itself, no PATH tricks)."""
+    if importlib.util.find_spec("faster_whisper"):
+        return None
+    from .film import WORKSHOP
+    python = WORKSHOP / "tools" / "whisper-venv" / "bin" / "python3"
+    if not python.exists():
+        raise SystemExit(f"faster-whisper is missing: no module here and no {python}")
+    return str(python)
+
+
+def _plain(text):
+    return re.sub(r"[^a-z0-9 ]", "", text.casefold().replace("-", " ")).split()
+
+
+def heard(script, local):
+    """Share of the script's words that whisper heard, in order (1 = all)."""
+    a, b = _plain(script), _plain(" ".join(w for _, _, w in local))
+    return sum(m.size for m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks()) / max(1, len(a))
 
 
 def estimated_words(text, start, end):
@@ -40,6 +71,20 @@ def build(film, mode, model_name=None):
     model_name = model_name or cfg["whisper"]
     long_after = set(cfg["long_gap_after"])
     model = None
+    missing = [lid for _, lid, _, _ in lines(film) if not (film.dir / cfg["vo_dir"] / f"{lid}.wav").exists()]
+    if mode == "real" and missing:
+        raise SystemExit(f"{len(missing)} voice files missing in {cfg['vo_dir']}/ (fk voice): {' '.join(missing[:12])}")
+    limit = resource.getrlimit(resource.RLIMIT_AS)[0]
+    if mode == "real" and limit != resource.RLIM_INFINITY and limit < 6e9:
+        raise SystemExit("whisper needs more address space than this shell allows: run `timeline real` in a shell without ulimit -v")
+    if mode == "real" and (python := whisper_python()):
+        env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])}
+        r = subprocess.run([python, "-m", "filmkit", str(film.dir), "timeline", "real", "--model", model_name,
+                            "--out", str(film.out)], env=env)
+        if r.returncode:
+            raise SystemExit("timeline real failed in tools/whisper-venv")
+        return
+    odd = []
     if mode == "real":
         from faster_whisper import WhisperModel
         import numpy as np
@@ -68,6 +113,8 @@ def build(film, mode, model_name=None):
                 segments, _ = model.transcribe(audio16, language="en", word_timestamps=True, beam_size=5,
                                                condition_on_previous_text=False)
                 local = [[w.start, w.end, w.word.strip()] for s in segments for w in s.words]
+            if heard(script, local) < .8:
+                odd.append((lid, heard(script, local), script, " ".join(w for _, _, w in local)))
             local = local[:nw + 1]                       # drop hallucinated tail words on silence
             if not local:
                 raise RuntimeError(f"Whisper returned no words for {lid}")
@@ -88,4 +135,8 @@ def build(film, mode, model_name=None):
     film.out.mkdir(parents=True, exist_ok=True)
     for name, payload in (("global", dict(mode=mode, total=t, lines=out_lines)), ("words", words), ("env", envelopes)):
         (film.out / f"{name}.json").write_text(json.dumps(payload, indent=1))
+    if mode == "real":
+        (film.out / "vo_check.txt").write_text("".join(f"{i} {k:.0%}\n  script: {a}\n  heard:  {b}\n" for i, k, a, b in odd))
+        for i, k, a, b in odd:
+            print(f"LISTEN {i}: only {k:.0%} of the words were heard. Script: {a[:70]} | heard: {b[:70]}")
     print(f"{mode}: {len(out_lines)} lines, {len(words)} words, {t:.2f}s")

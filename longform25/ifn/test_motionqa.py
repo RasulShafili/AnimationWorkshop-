@@ -49,6 +49,101 @@ def expect(name, codes, code, fire):
     return ok
 
 
+# ---- checks.py (2026-12-22)
+def film(shot_chars, cfg=None, who=None, bubble=None, stage="room", cam=(960., 540., 1.), air=False, **rec):
+    """One consecutive shot per entry of shot_chars (fn(frame in shot) -> chars); returns {(shot id, code)}."""
+    shots, recs = [], []
+    for n, make in enumerate(shot_chars):
+        s = NS(id=f"s{n}", start=100 * n, stop=100 * (n + 1), stage=stage, action="fly" if air else "talk",
+               line=dict(id=f"l{n}", who=who))
+        shots.append(s)
+        for u in range(2, 98, 2):
+            chars = make(u)
+            seen = {}
+            for i, c in enumerate(chars):
+                k = seen[c["name"]] = seen.get(c["name"], -1) + 1
+                c.update(order=i + 1, key=c["name"] + (f"#{k}" if k else ""))
+            extra = {k: (v(u) if callable(v) else v) for k, v in rec.items()}
+            recs.append(dict(frame=s.start + u, shot=s.id, stage=stage, chars=chars, seats=[], z=1., cam=cam,
+                             bubbles=[bubble] if bubble else [], **{"props": [], **extra}))
+    return {(h["shot"], h["check"]) for h in M.analyse(recs, shots, cfg)}
+
+
+def fly(name="BEN", x=960., up=0., **kw):
+    c = char(name, x, 900. - up, **kw)
+    c["air"] = True
+    return c
+
+
+def extra_tests():
+    two = lambda a, b: (lambda u: [char("BEN", a), char("ROSIE", b)])
+    say = lambda x0, y0, x1, y1, tail: dict(x=(x0 + x1) / 2, tail=tail, side=1, order=9, box=(x0, y0, x1, y1))
+    hx, hy, R = char()["head"]
+    zone = NS(WALK=lambda s: dict(floor=[[(0, 800), (1920, 800), (1920, 1000), (0, 1000)]], block=[("desk", 850, 1100, 700, 950)]))
+    couch = NS(WALK=lambda s: dict(floor=[], block=[("sofa", 850, 1100, 700, 950)]))
+    crowd = NS(CROWDS=lambda s: ["crowd"])
+    ball = lambda u: [dict(name="box", anchor=(960, 700), w_anchor=(960, 700), box=(950, 690, 970, 710), held_by=None,
+                           wear=False, static=False, order=3)]
+    hold = lambda u: [dict(char(), hands={"l": (960, 700)})]
+    cases = [
+        ("rise starts again at the cut", film([lambda u: [fly(up=3 * u)], lambda u: [fly(up=3 * u)]]), "s1", "CUT_LEVEL", True),
+        ("rise goes on over the cut", film([lambda u: [fly(up=u)], lambda u: [fly(up=98 + u)]]), "s1", "CUT_LEVEL", False),
+        ("body size changes at the cut", film([lambda u: [char(Hs=400)], lambda u: [char(Hs=280)]]), "s1", "CUT_SIZE", True),
+        ("body size stays", film([lambda u: [char()], lambda u: [char()]]), "s1", "CUT_SIZE", False),
+        ("two people swap sides", film([two(500, 1300), two(1300, 500)]), "s1", "CUT_SIDE", True),
+        ("people keep their sides", film([two(500, 1300), two(600, 1250)]), "s1", "CUT_SIDE", False),
+        ("girl vanishes at the cut", film([two(500, 1300), lambda u: [char("BEN", 500)]]), "s1", "CUT_GONE", True),
+        ("girl stays", film([two(500, 1300), two(500, 1300)]), "s1", "CUT_GONE", False),
+        ("other place after the cut", film([two(500, 1300), lambda u: [char("BEN", 500)]], NS(NEW_TIME={"s1"})), "s1", "CUT_GONE", False),
+        ("same extra twice", film([lambda u: [char("S7", 500), char("S7", 1300)]], NS(LEADS={"BEN"})), "s0", "EXTRA_TWICE", True),
+        ("bubble over the face", film([lambda u: [char()]], who="BEN", bubble=say(hx - 200, hy - 60, hx + 200, hy + 40, (hx, hy))),
+         "s0", "BUBBLE_FACE", True),
+        ("tail across the face", film([lambda u: [char(face=1)]], who="BEN", bubble=say(hx - 200, hy - 300, hx + 300, hy - 150,
+                                                                                    (hx + .4 * R, hy + .7 * R))), "s0", "BUBBLE_FACE", True),
+        ("tail ends beside the cheek", film([lambda u: [char(face=1)]], who="BEN", bubble=say(hx + 150, hy - 300, hx + 600, hy - 150,
+                                                                                           (hx + .95 * R, hy + .5 * R))), "s0", "BUBBLE_FACE", False),
+        ("tail at the back of the head", film([lambda u: [char(face=-1)]], who="BEN", bubble=say(hx + 150, hy - 300, hx + 600, hy - 150,
+                                                                                              (hx + .95 * R, hy + .5 * R))), "s0", "TAIL_BEHIND", True),
+        ("same in a three-quarter view", film([lambda u: [char(face=-.39)]], who="BEN", bubble=say(hx + 150, hy - 300, hx + 600, hy - 150,
+                                                                                               (hx + .84 * R, hy + 12))), "s0", "TAIL_BEHIND", True),
+        ("feet on the wall", film([lambda u: [char(floor=700.)]], zone), "s0", "FEET_OFF_FLOOR", True),
+        ("feet on the floor", film([lambda u: [char(x=500)]], zone), "s0", "FEET_OFF_FLOOR", False),
+        ("stands on the desk front", film([lambda u: [char()]], zone), "s0", "ON_PROP", True),
+        ("stands beside the desk", film([lambda u: [char(x=500)]], zone), "s0", "ON_PROP", False),
+        ("sitter's shoes on the sofa front", film([lambda u: [dict(char(sit=True), w_ankles={"l": (960, 860)})]], couch), "s0", "SHOES_ON_FRONT", True),
+        ("sitter's shoes on the floor", film([lambda u: [dict(char(sit=True), w_ankles={"l": (960, 950)})]], couch), "s0", "SHOES_ON_FRONT", False),
+        ("text wider than its sign", film([lambda u: []], texts=[("BANK", 20., (0, 0, 90, 20))]), "s0", "TEXT_OUT", True),
+        ("effect outside its circle", film([lambda u: []], fx=[dict(name="ring", out=.3, flat=0)]), "s0", "FX_OUT", True),
+        ("effect cut flat", film([lambda u: []], fx=[dict(name="fire", out=0, flat=200)]), "s0", "FX_FLAT", True),
+        ("painted crowd stands still", film([lambda u: []], crowd, layers=[("crowd", 0, 0)]), "s0", "CROWD_FROZEN", True),
+        ("painted crowd bobs", film([lambda u: []], crowd, layers=lambda u: [("crowd", 0, u % 7)]), "s0", "CROWD_FROZEN", False),
+        ("empty start of the shot", film([lambda u: [char()] if u > 25 else []]), "s0", "EMPTY_EDGE", True),
+        ("short empty doorway", film([lambda u: [char()] if u > 10 else []]), "s0", "EMPTY_EDGE", False),
+        ("held box is gone after the cut", film([hold, hold], props=lambda u: ball(u)), "s1", "CUT_ITEM", False),
+    ]
+    ok = [expect(n, {c for s_, c in got if s_ == sid}, code, fire) for n, got, sid, code, fire in cases]
+    s0, s1 = (NS(id=i, start=a, stop=a + 100, stage="room", action="talk", line=dict(id=i, who=None)) for i, a in (("s0", 0), ("s1", 100)))
+    recs = [dict(frame=f, shot=s.id, stage="room", chars=[dict(hold(0)[0], order=1)], bubbles=[], seats=[], z=1., cam=(960, 540, 1.),
+                 props=ball(0) if s is s0 else []) for s, f in [(s0, 50), (s0, 96), (s1, 102), (s1, 150)]]
+    ok.append(expect("held box vanishes at the cut", {h["check"] for h in M.analyse(recs, [s0, s1])}, "CUT_ITEM", True))
+    return ok + fx_tests()
+
+
+def fx_tests():
+    """_measure_fx on real cairo paint: a flat-cut column, a rounded one, a disc larger than its circle."""
+    import cairo
+    def paint(draw, circle=None):
+        sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 480, 270); sf.set_device_scale(.25, .25)
+        c = cairo.Context(sf); c.push_group(); c.set_source_rgb(1, .5, 0); draw(c); pat = c.pop_group()
+        return M._measure_fx(c, pat, circle)
+    def disc(c): c.arc(900, 500, 200, 0, 7); c.fill()
+    def column(c): c.rectangle(800, 200, 300, 400); c.fill()
+    return [expect("column with a straight foot", {"FX_FLAT"} if paint(column)[1] else set(), "FX_FLAT", True),
+            expect("round foot", {"FX_FLAT"} if paint(disc)[1] else set(), "FX_FLAT", False),
+            expect("disc larger than its circle", {"FX_OUT"} if paint(disc, (900, 500, 120))[0] > .06 else set(), "FX_OUT", True),
+            expect("disc inside its circle", {"FX_OUT"} if paint(disc, (900, 500, 200))[0] > .06 else set(), "FX_OUT", False)]
+
+
 SH, EL_FWD, EL_BACK = (960, 520), (1020, 580), (900, 580)
 WR = (960, 640)
 cfg = NS(LEADS={"BEN", "ROSIE", "TYLER"}, HEIGHTS={"BEN": 400, "ROSIE": 400})
@@ -80,5 +175,6 @@ res = [
     expect("static prop travels with the actor", run_props(4.), "WORLD_LOCK", True),
     expect("static prop stays put", run_props(0.), "WORLD_LOCK", False),
 ]
+res += extra_tests()
 print(f"{sum(res)}/{len(res)} passed")
 sys.exit(0 if all(res) else 1)

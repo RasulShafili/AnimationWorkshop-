@@ -17,6 +17,9 @@ import inspect
 import math
 import sys
 from collections import defaultdict
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parent.parent / "pipeline"))      # filmkit.checks
 
 FW, FH = 1920, 1080
 SOLE = .0385
@@ -171,6 +174,114 @@ def prop(c, name, anchor, held_by=None, box=None, wear=False, static=False):
                                   wear=wear, static=static, order=_tick()))
 
 
+def layer(name, dx=0., dy=0.):
+    """Register where a plate layer (a painted crowd) is drawn this frame: checks.py CROWD_FROZEN. No-op unless recording."""
+    if _rec is not None:
+        _rec.setdefault("layers", []).append((name, float(dx), float(dy)))
+
+
+def _rrect(c, x, y, w, h, *a, **kw):
+    if _rec is not None:
+        p0, p1 = c.user_to_device(x, y), c.user_to_device(x + w, y + h)
+        _rec["_panels"].append((min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1])))
+    return _orig["rrect"](c, x, y, w, h, *a, **kw)
+
+
+def _text(c, s):
+    """Text just drawn at the current point: does it stick out of the last panel painted under its middle?"""
+    if _rec is None or not s.strip() or not c.has_current_point():
+        return
+    e = c.text_extents(s)
+    x, y = c.get_current_point()
+    q = [c.user_to_device(*p) for p in ((x + e.x_bearing, y + e.y_bearing), (x + e.x_bearing + e.width, y + e.y_bearing + e.height))]
+    x0, x1 = sorted((q[0][0], q[1][0])); y0, y1 = sorted((q[0][1], q[1][1]))
+    if len(s.strip()) < 3 or y1 - y0 < 9 or x1 < 0 or x0 > FW or y1 < 0 or y0 > FH:
+        return
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    for a0, b0, a1, b1 in reversed(_rec["_panels"][-60:]):
+        if a0 < mx < a1 and b0 < my < b1 and b1 - b0 > .8 * (y1 - y0):
+            over = max(a0 - x0, x1 - a1)
+            if over > max(3., .02 * (x1 - x0)):
+                _rec["texts"].append((s, over, (x0, y0, x1, y1)))
+            return
+
+
+def _qa_context():
+    """cairo.Context that reports show_text (functions that draw text need no change)."""
+    import cairo
+
+    class Context(cairo.Context):
+        def show_text(self, s):
+            _text(self, s)
+            return super().show_text(s)
+    return Context
+
+
+class _Cairo:
+    """Stands in for the cairo module inside filmkit.core while QA runs."""
+    def __init__(self):
+        import cairo
+        self._m, self.Context = cairo, _qa_context()
+
+    def __getattr__(self, name):
+        return getattr(self._m, name)
+
+
+def _wrap_effect(fn, name, opts):
+    """Draw an effect through a group and measure its paint: share outside its circle, straight bottom edge."""
+    sig = inspect.signature(fn)
+
+    def wrapped(*args, **kwargs):
+        c = _ctx(args, kwargs) if _rec is not None else None
+        if c is None:
+            return fn(*args, **kwargs)
+        c.push_group()
+        try:
+            out = fn(*args, **kwargs)
+        finally:
+            pat = c.pop_group()
+            c.save(); c.set_source(pat); c.paint(); c.restore()
+        ba = sig.bind(*args, **kwargs); ba.apply_defaults()
+        circle = opts["circle"](ba.arguments) if opts.get("circle") else None
+        q = _measure_fx(c, pat, circle, opts.get("base", True))
+        if q:
+            _rec.setdefault("fx", []).append(dict(name=name, out=q[0], flat=q[1]))
+        return out
+    wrapped._mq = True
+    return wrapped
+
+
+def _measure_fx(c, pat, circle, flat_too=True):
+    import numpy as np
+    g = pat.get_surface()
+    k = g.get_device_scale()[0] or 1
+    ox, oy = g.get_device_offset()
+    al = np.frombuffer(g.get_data(), np.uint8).reshape(g.get_height(), g.get_stride() // 4, 4)[:, :g.get_width(), 3]
+    solid = al > 60
+    if solid.sum() < 30:
+        return None
+    ys, xs = np.nonzero(solid)
+    out = 0.
+    if circle:
+        x, y, rx, *ry = circle
+        (dx, dy), ex, ey = c.user_to_device(x, y), c.user_to_device_distance(rx, 0), c.user_to_device_distance(0, (ry or [rx])[0])
+        rx_, ry_ = math.hypot(*ex) * 1.04, math.hypot(*ey) * 1.04
+        d = (((xs - ox) / k - dx) / rx_) ** 2 + (((ys - oy) / k - dy) / ry_) ** 2
+        out = float((d > 1).mean())
+    flat = 0.
+    if flat_too:
+        strong = al > 110
+        rows = np.nonzero(strong.any(1))[0]
+        low = rows[-1] if len(rows) else 0
+        if len(rows) > 6 and (low + 1 - oy) / k < FH - 2 and low + 1 < al.shape[0]:      # the bottom is inside the picture
+            run = lambda y: int(strong[y].sum())
+            wide = np.nonzero(strong.any(0))[0]
+            w = wide[-1] - wide[0] + 1
+            if run(low) >= .9 * run(low - 2) and run(low) > .3 * w and run(low) / k > 60:
+                flat = run(low) / k
+    return out, flat
+
+
 def lid(c, who, side, centre, eyes):
     """v4 (ninjavalley E10): register an eyelid overlay — centre (user coords of c) vs the eye the face code drew
     (ifnlib.LAST_EYES: (side, x, y, rx) device px). analyse() flags LID_OFFSET when the lid centre is more than
@@ -255,15 +366,31 @@ def _asset_spans(meta):
     return spans
 
 
+def _hook(path, wrap):
+    """Replace "module.function" by wrap(function) in every loaded module, also where it was imported by name."""
+    mod, fname = path.rsplit(".", 1)
+    old = getattr(sys.modules.get(mod), fname, None)
+    if old is None:
+        raise SystemExit(f"motionqa_cfg names {path}, but there is no such function (or its module is not loaded)")
+    if getattr(old, "_mq", False):
+        return
+    new = wrap(old, fname)
+    for m in list(sys.modules.values()):
+        for attr, v in list(getattr(m, "__dict__", {}).items()):
+            if v is old:
+                setattr(m, attr, new)
+
+
 def install(cfg=None):
     """Patch the engine. cfg: module/obj with optional PROPS {"mod.func": {...}}, SEATS {"mod.func": spans_fn}."""
     import camera as CM
     import ifnlib as I
     if not _orig:
-        _orig.update(draw_char=I.draw_char, sleeve=I._sleeve, bubble=I.bubble, apply=CM.apply, jump=I.jump)
-    swap = {_orig["draw_char"]: _draw_char, _orig["bubble"]: _bubble, _orig["apply"]: _apply, _orig["jump"]: _jump}
+        _orig.update(draw_char=I.draw_char, sleeve=I._sleeve, bubble=I.bubble, apply=CM.apply, jump=I.jump, rrect=I.rrect)
+    swap = {_orig["draw_char"]: _draw_char, _orig["bubble"]: _bubble, _orig["apply"]: _apply, _orig["jump"]: _jump,
+            _orig["rrect"]: _rrect}
     for m in list(sys.modules.values()):
-        for attr in ("draw_char", "bubble", "apply", "jump"):
+        for attr in ("draw_char", "bubble", "apply", "jump", "rrect"):
             f = getattr(m, attr, None)
             if callable(f) and f in swap:
                 try:
@@ -271,6 +398,9 @@ def install(cfg=None):
                 except Exception:
                     pass
     I._sleeve = _sleeve
+    core = sys.modules.get("filmkit.core")
+    if core is not None and not isinstance(core.cairo, _Cairo):
+        core.cairo = _Cairo()
     import importlib
     from pathlib import Path
     try:                                                   # import every asset so lazily imported ones get patched too
@@ -293,20 +423,33 @@ def install(cfg=None):
                     if not getattr(getattr(m, fname), "_mq", False):
                         setattr(m, fname, _wrap_seat(getattr(m, fname), m.meta.get("name", mname), spans))
     for path, opts in (getattr(cfg, "PROPS", None) or {}).items():
-        mod, fname = path.rsplit(".", 1)
-        m = sys.modules[mod]
-        if not getattr(getattr(m, fname), "_mq", False):
-            setattr(m, fname, _wrap_prop(getattr(m, fname), fname, opts))
+        _hook(path, lambda fn, name: _wrap_prop(fn, name, opts))
     for path, spans in (getattr(cfg, "SEATS", None) or {}).items():
-        mod, fname = path.rsplit(".", 1)
-        m = sys.modules[mod]
-        if not getattr(getattr(m, fname), "_mq", False):
-            setattr(m, fname, _wrap_seat(getattr(m, fname), fname, spans))
+        _hook(path, lambda fn, name: _wrap_seat(fn, name, spans))
+    for path, opts in (getattr(cfg, "EFFECTS", None) or {}).items():
+        _hook(path, lambda fn, name: _wrap_effect(fn, name, opts))
+    for path, where in (getattr(cfg, "LAYERS", None) or {}).items():
+        _hook(path, lambda fn, name: _wrap_layer(fn, where))
+
+
+def _wrap_layer(fn, where):
+    sig = inspect.signature(fn)
+
+    def wrapped(*args, **kwargs):
+        if _rec is not None:
+            ba = sig.bind(*args, **kwargs); ba.apply_defaults()
+            q = where(ba.arguments)
+            if q:
+                layer(*q)
+        return fn(*args, **kwargs)
+    wrapped._mq = True
+    return wrapped
 
 
 def begin(frame, shot):
     global _rec
-    _rec = dict(frame=frame, shot=shot.id, stage=shot.stage, cam=None, chars=[], bubbles=[], seats=[], props=[], n=0)
+    _rec = dict(frame=frame, shot=shot.id, stage=shot.stage, cam=None, chars=[], bubbles=[], seats=[], props=[], n=0,
+                texts=[], _panels=[])
 
 
 def end():
@@ -317,6 +460,8 @@ def end():
         return None
     k = rec.pop("cam") or dict(cx=FW / 2, cy=FH / 2, z=1.)
     rec["z"] = k["z"]
+    rec["cam"] = (k["cx"], k["cy"], k["z"])
+    rec.pop("_panels", None)
     seen = defaultdict(int)
     for i, ch in enumerate(rec["chars"]):
         n = seen[ch["name"]]; seen[ch["name"]] += 1
@@ -888,7 +1033,11 @@ def analyse(records, shots, cfg=None, stride=2, fps=30):
     # e.g. ninjavalley placeqa FEET_OFF_FLOOR / ON_PROP against the set's walkable zones, 2026-12-18)
     for fn in getattr(cfg, "CHECKS", None) or ():
         fn(by_shot, shot_of, H.add, T)
+    from filmkit import checks                              # the checks of 2026-12-22 (continuity at cuts, bubbles, text, …)
+    SEV.update(checks.SEV)
+    checks.run(by_shot, shots, cfg, H.add, stride, fps)
     # cfg.WAIVE applies to EVERY check (2026-12-17): checks without their own _waived() call are filtered here
     by_id = {s.id: s for s in shots}
+    blink = lambda h: h["check"] == "ELBOW" and stride == 1 and h["n"] <= 2      # one or two frames of a pose blend
     return [h for h in H.grouped(fps + 2 * stride)
-            if not (h["shot"] in by_id and _waived(waive, h["check"], by_id[h["shot"]]))]
+            if not blink(h) and not (h["shot"] in by_id and _waived(waive, h["check"], by_id[h["shot"]]))]

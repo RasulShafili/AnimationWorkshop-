@@ -1,4 +1,6 @@
 #!/bin/bash
 # filmkit wrapper: longform25/pipeline/fk <film_dir> <command> [options]   (python3 -m filmkit with the right path)
 HERE="$(cd "$(dirname "$0")" && pwd)"
+# one maths thread per process: filmkit runs one process per shot, and 12 threads reserve about 500 MB each time
+export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}" OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
 PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m filmkit "$@"

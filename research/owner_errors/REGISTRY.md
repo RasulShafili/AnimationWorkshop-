@@ -40,8 +40,8 @@ on the object, 5 arms, 6 walk in place/slide, 7 facing logic, 8 empty/low detail
 | OE-022 | 11-26 adults | A person faces backwards for the job (bus driver) | "bus driver faced backwards" | 7 | VISUAL |
 | OE-023 | 11-26 adults (dogs .15 m); 11-27 mafia (plaster); 11-28 discipline (girl behind barrier, volcano); 12-12 backpack; 12-13 luck | Person floating above the floor | "Lily floating", "floating girl" | 2 | FLOATING |
 | OE-024 | 11-27 mafia; 11-29 aura; 12-11 youtuber; 12-13 luck | Sitter with no seat: in the air, on nothing, on a box, beside the blanket | "card players sat on nothing", "Sam sitting in air" | 1 | SEAT_MISSING |
-| OE-025 | 11-27 mafia; 11-28 discipline; 12-15 nevermiss; 12-11 youtuber | Sitter reads as sitting ON the table or in front of it | "Mom seated in front of the table reads as sitting ON it" | 1, 3 | TODO:SIT_FRONT_OF_TABLE (`M.table(x0,x1,top,front)`: sitter drawn after the table while behind it) |
-| OE-026 | 11-27 mafia | A person stands inside furniture or on stairs (inside the armchair, between chairs) | "Sal stood inside the guest armchair" | 3 | TODO:STAND_IN_FURNITURE (standing feet inside a seat span of a drawn assetlib asset) |
+| OE-025 | 11-27 mafia; 11-28 discipline; 12-15 nevermiss; 12-11 youtuber | Sitter reads as sitting ON the table or in front of it | "Mom seated in front of the table reads as sitting ON it" | 1, 3 | SHOES_ON_FRONT for sofas and beds (cfg WALK); tables: TODO:SIT_FRONT_OF_TABLE (`M.table(x0,x1,top,front)`: sitter drawn after the table while behind it) |
+| OE-026 | 11-27 mafia | A person stands inside furniture or on stairs (inside the armchair, between chairs) | "Sal stood inside the guest armchair" | 3 | ON_PROP / FEET_OFF_FLOOR (cfg WALK, 2026-12-22) |
 | OE-027 | 11-27 mafia; 12-11 youtuber; 12-12 backpack | Sitting with the back to what they use (FBI agent to the desk, defendants to the judge, Sam to his monitors) | "back to the desk", "Sam backwards to monitors" | 7 | VISUAL |
 | OE-028 | 11-27 mafia | Baby stands where he should sit (playpen) | "Nico standing in the playpen" | 1 | VISUAL |
 | OE-029 | 11-27 mafia; 12-03 iq_alien; 12-05 reaction; 12-16 hidden | Held/carried thing not in the hands or not on screen when the line names it (bear on the floor, Nico not carried in 5 shots, hands not on props) | "Don not carrying Nico"; "hands not on props" | 4 | PROP_DETACHED (cfg) + SCRIPT |
@@ -51,7 +51,7 @@ on the object, 5 arms, 6 walk in place/slide, 7 facing logic, 8 empty/low detail
 | OE-033 | 11-28 discipline | Table legs in the wrong place, furniture misplaced | "table legs in wrong places" | 3 | VISUAL |
 | OE-034 | 11-28 discipline | Run has no run cycle (no knee lift, arm pump, lean) | "the most visible, stupid error" | 6 | VISUAL |
 | OE-035 | 11-28 discipline; 11-29 aura; 12-13 luck (truck) | Characters slide sideways with no steps | "characters SLID" | 6 | SLIDE_NO_STEPS |
-| OE-036 | 11-28 discipline | Characters pop in/out (culled crowds, city popped in) | "pop in/out" | 10 | POP |
+| OE-036 | 11-28 discipline | Characters pop in/out (culled crowds, city popped in) | "pop in/out" | 10 | POP, across cuts CUT_GONE |
 | OE-037 | 11-28 discipline | Exercises look fake (paralysed push-up, barbell thrown) | "the barbell looks thrown, not lifted" | 4 | VISUAL (+ PROP_DETACHED for the bar, cfg) |
 | OE-038 | 11-28 discipline | Sitter as tall as a stander: seats too high, feet dangle | "sitters read as standing" | 1 | SEAT_TORSO |
 | OE-039 | 12-14 (owner-error-seated-torso) | Seated torso shrinks (head on the knees, waist too short) | "boyları balacalaşır, bel uzunluqları azalmış" | 1 | SEAT_TORSO |
@@ -69,7 +69,7 @@ on the object, 5 arms, 6 walk in place/slide, 7 facing logic, 8 empty/low detail
 | OE-051 | 12-03 iq_alien | Hat stays on after the helmet is pulled off (rig not swapped) | (iq_alien review) | 10 | VISUAL |
 | OE-052 | 12-04 parentskid | Bike riders sit inside the bike frame | "riders look like they sit inside the bike" | 1 | SEAT_MISSING (cfg: register the saddle in SEATS) |
 | OE-053 | 12-04 parentskid | Head looks one way, arms point/reach the other way | "head looks one way and the arms point the other" | 7 | ARM_DIR |
-| OE-054 | 12-05 reaction | Screen effect drawn past its screen (cracks outside the phone) | "cracks drawn past the phone body" | 3 | VISUAL |
+| OE-054 | 12-05 reaction | Screen effect drawn past its screen (cracks outside the phone) | "cracks drawn past the phone body" | 3 | FX_OUT (cfg EFFECTS circle) + VISUAL |
 | OE-055 | 12-05 reaction | Rescuer pulls a person without touching him | "pulled the old man without touching him" | 4 | PROP_DETACHED (cfg: `M.prop(c, "victim", point, held_by=(who, side))`) |
 | OE-056 | 12-05 reaction | Line says "last car" but the picture shows one car | "showed only one car" | S | SCRIPT |
 | OE-057 | 12-05 reaction | Count out of sync: a rider who fell out is still in the car | "the car still showed 2 heads" | 10 | TODO:COUNT_CHANGE (`M.count(group, n)` per beat must not grow without `M.add`) |
@@ -89,6 +89,22 @@ on the object, 5 arms, 6 walk in place/slide, 7 facing logic, 8 empty/low detail
 | OE-071 | 12-15 nevermiss | Background extra dressed like a lead, standing on a big prop | "duplicate look-alike on top of soccer goal" | 14 | LOOKALIKE (+ FLOATING if off the floor) |
 | OE-072 | 12-16 hidden | Rope marks not on the rope line | (owner list #3) | 3 | VISUAL |
 | OE-073 | 12-07/12-10 (cast rule) | Cast all dark-skinned (owner wants a mixed cast) | "not everyone dark-skinned" | 8 | VISUAL |
+
+## C. Found by our critics in rankzero (2026-12-22; the owner has not seen them, frames = before the fix)
+
+| id | Error | Frame | CHECK |
+|---|---|---|---|
+| RZ-01 | A rise or fall starts again from the ground at a cut | 13987, 14065 | CUT_LEVEL |
+| RZ-02 | Two people swap sides, or one changes size, at a cut | 3351, 5462 | CUT_SIDE, CUT_SIZE |
+| RZ-03 | A person standing in both pictures is gone after the cut | 5412 | CUT_GONE (S3; only when the rest of the scene goes on) |
+| RZ-04 | A held thing vanishes at the cut | 1720 | CUT_ITEM (cfg PROPS) + VISUAL for things on tables |
+| RZ-05 | The same extra is on screen twice | 12560 | EXTRA_TWICE |
+| RZ-06 | Bubble or tail over the face; tail at the back of the head | 3040, 14950 | BUBBLE_FACE, TAIL_BEHIND; `[render] bubble_face` avoids both |
+| RZ-07 | Shoes and shadow on the front of a sofa, bed or desk | 11420, 1273 | SHOES_ON_FRONT, ON_PROP (cfg WALK) |
+| RZ-08 | A fire column ends in a straight cut | 13155 | FX_FLAT (cfg EFFECTS: register the whole effect, body + foot) |
+| RZ-09 | A painted crowd stands still | 7190 | CROWD_FROZEN (cfg CROWDS + LAYERS) |
+| RZ-10 | Text wider than its sign | - | TEXT_OUT (live text only; text inside baked sets: sets_lib check + VISUAL) |
+| RZ-11 | Power lost outside the radius, crowd over a screen, wrong pose, prop unreadable, picture against line | many | VISUAL: longform25/pipeline/VISUAL_QA.md |
 
 ## B. Outside the picture (story, audio, package)
 
@@ -119,6 +135,9 @@ HEAD_DETACH, WORLD_LOCK. Test: `python3 longform25/ifn/test_motionqa.py` (17 syn
 
 **How to add a new owner error:** add a row (next free id), give it a class and a CHECK. If the check could be numeric,
 write `TODO:<CODE> (rule)`; when it is built, add a case to `test_motionqa.py` and change the CHECK to the code.
+
+Since 2026-12-22: checks of `pipeline/filmkit/checks.py` (section C), tests now 51 cases. The short list for eyes with example
+frames is `longform25/pipeline/VISUAL_QA.md`; the owner's older list follows here.
 
 ## VISUAL checklist (prompt for the QA subagent; motionqa must already be clean)
 

@@ -23,6 +23,7 @@ DEFAULTS = {
     "render": {"bubble_right": [], "bubble_left": [], "min_shot": 1.6, "min_narr_shot": 1.2, "key_samples": 5, "workers": 4,
                "quality": 90},
     "audio": {"sfx_dir": "", "loudness": -14, "score": []},
+    "voice": {"engine": "kokoro", "speed": 1.0, "kokoro": {}, "eleven": {}},
     "short": {"lines": "short/lines.py", "vo_dir": "short/vo16", "min_s": 36, "max_s": 50},
 }
 _FILM = None
@@ -50,7 +51,13 @@ class Film:
     def module(self, key):
         """Import a film module named in [modules] (cast, sets, shots, audio, short, qa_cfg)."""
         name = self.mod.get(key)
-        return importlib.import_module(name) if name else None
+        if not name:
+            return None
+        m = importlib.import_module(name)
+        mine = self.dir / f"{name}.py"
+        if mine.exists() and Path(m.__file__).resolve() != mine:       # another film's cast.py came first on sys.path
+            raise ImportError(f"'{name}' was loaded from {m.__file__}, not from {self.dir.name}/: do not import other films")
+        return m
 
     def has_module(self, key):
         name = self.mod.get(key)

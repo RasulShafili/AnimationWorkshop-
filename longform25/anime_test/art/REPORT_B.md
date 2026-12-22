@@ -1,0 +1,12 @@
+- bg_stadium.png — Clear field, open grass and track, blank board. The crowd is too small to confirm panic individually.
+- bg_ground.png — Cracked foreground and flame wall are clear. A twisting funnel remains visible behind the flames.
+- bg_eye.png — Violet sky opening surrounded by spiraling flame, no figures.
+- bg_edge.png — Distant stadium at lower left, fire wall at right, no visible figures.
+- bg_board.png — Second attempt places the empty dark display inside a vaulted school hall.
+- run_a.png — Five distinct runners on exact green. Some trailing fingers overlap and the outer hands have tight margins.
+- run_b.png — Edited opposite stride with stable heads. Jacket folds shift and some trailing fingers are hard to count.
+- blaze_a.png — Both hands have five digits. His teeth are clenched and visible, with little clearance above the cape.
+- blaze_b.png — Edited scream with wider eyes and a lowered jaw. Silhouette differs across 0.068% of frame pixels.
+- rosie_a.png — Reaching hand has five digits, rear fist closed, red clip and clasp visible. Shoes close to bottom edge.
+- rosie_b.png — Worried expression and parted lips. Slight line drift with silhouette differences across 0.217% of frame pixels.
+- rosie_fall.png — Two five-digit hands, raised cape and bent legs fully visible, tight vertical clearance.

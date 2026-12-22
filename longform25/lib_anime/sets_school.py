@@ -9,9 +9,25 @@ from la_core import (W, H, VX, YV, EYE, INK, CREAM, SEAT_M, TABLE_M, DESK_M, COU
 from la_props import quad, hquad, sidequad, box3, leg, fshadow
 
 NAMES = ["classroom", "classroom+board", "classroom:dusk+c2", "classroom:night+empty", "classroom+p1+c0", "classroom+board+p2",
-         "hallway", "hallway+lockers", "hallway:night+empty", "hallway+p2",
-         "cafeteria", "cafeteria+empty", "cafeteria:dusk+p1",
-         "school_front", "school_front+close", "school_front:dusk+withbus", "school_front:night+close"]
+         "hallway", "hallway+lockers", "hallway:night+empty", "hallway+p2", "hallway+withpeople",
+         "cafeteria", "cafeteria+withpeople", "cafeteria:dusk+p1",
+         "school_front", "school_front+close", "school_front+withpeople", "school_front:dusk+withbus", "school_front:night+close"]
+
+
+LAYERS = {n: dict(people="far background students in the house look (off)") for n in ("hallway", "cafeteria", "school_front")}
+
+
+def person(L, name, xm, z, rng, pose="stand", face=None, top=None, over=None):
+    """Background person on the optional `people` layer (never baked). over = (height m, z) of a counter in front of them."""
+    import sets_engine as E
+    c = L.layer("people", off=True)
+    d = E.LAYER_Z.setdefault(name, {})
+    d["people"] = max(d.get("people", 0), round(zy(z)))
+    c.save()
+    if over:
+        c.rectangle(0, 0, W, pt(0, *over)[1]); c.clip()
+    E.kid(c, xm, z, rng, pose, None, face, 0., top)
+    c.restore()
 
 
 def R(v):
@@ -416,7 +432,7 @@ def _hallway(L, o):
     if not o["empty"]:
         people_far = random.Random(5)
         for z, xm in ((13.2, -.9), (12.6, 1.4), (14.2, .5)):
-            K.extra(c, xm, z, people_far)
+            person(L, "hallway", xm, z, people_far, "walk")
         if cl >= 1:
             K.backpack(c, -HW_HW + .3, 4.2, "9cbf7a")
     # trophy case on the right wall, front part (camera side)
@@ -561,7 +577,7 @@ def _cafeteria(L, o):
                 S.fin(c_, "fdfaf2", 1.5)
     zc = zw - 1.0
     if not o["empty"]:
-        K.extra(c, -3.4, zc + .5, random.Random(4), face=0., top="ffffff", pose=dict(emo="smile"))   # server behind the counter
+        person(L, "cafeteria", -3.4, zc + .5, random.Random(4), face=0., top="fdfbf6", over=(COUNTER_M, zc))   # server behind the counter
     K.counter(c, -4.6, 1.4, zc, .7, .95, pal["counter"], "a8acb4", doors=True, drawers=False)
     # food pans + sneeze guard
     for k in range(6):
@@ -600,7 +616,7 @@ def _cafeteria(L, o):
         K.poster(f, -6.0, 1.4, zw, .8, 1.0, "EAT YOUR", "9cbf7a", "GREENS")
         for k, col in enumerate(("2f6aa8", "2f8a5a", "d9a03a")):
             K.bin_(c, -6.6 + k * .5, CF_ZW - .5, col, .9, .42)
-        K.pennants(f, -7, 7, 6.0, 3.3, sag=.35)
+        K.pennants(f, -7, 7, 6.0, 3.42, sag=.12)
         K.vent(sk, -3, 4.0, 3.4)
         K.vent(sk, 3, 4.0, 3.4)
     if cl >= 2:
@@ -618,7 +634,7 @@ def _cafeteria(L, o):
     if not o["empty"]:
         r2 = random.Random(9)
         for k, xm in enumerate((-1.5, -.6, .4)):               # lunch line in the aisle at the counter
-            K.extra(c, xm, zc - .75 - .05 * k, r2, face=-.5)
+            person(L, "cafeteria", xm, zc - .75 - .05 * k, r2, face=-.5)
 
 
 def _cf_marks():
@@ -744,9 +760,9 @@ def _school_front(L, o):
             K.hydrant(c, 4.6, 5.6)
         if not o["empty"]:
             r2 = random.Random(3)
-            K.extra(c, -.4, 14.0, r2)
-            K.extra(c, .7, 15.0, r2)
-            K.extra(c, .9, 9.2, r2)
+            person(L, "school_front", -.4, 14.0, r2)
+            person(L, "school_front", .7, 15.0, r2)
+            person(L, "school_front", .9, 9.2, r2)
         return
     # wide: lawn, hedges, far sidewalk with the shelter, road, near sidewalk
     K.ground_band(c, 12.2, zs, pal["grass"][1], pal["grass"][0])
@@ -780,9 +796,9 @@ def _school_front(L, o):
         K.tree3(n, 3.7, 3.25, 6.5, 2)
     if not o["empty"]:
         r2 = random.Random(5)
-        K.extra(c, sx + .9, sz - .2, r2)
-        K.extra(c, -.5, 16.0, r2)
-        K.extra(c, 1.0, 18.5, r2)
+        person(L, "school_front", sx + .9, sz - .2, r2)
+        person(L, "school_front", -.5, 16.0, r2)
+        person(L, "school_front", 1.0, 18.5, r2)
     bc = L.layer("bus", off=True)
     K.school_bus(bc, -3.2, 8.0, 1)
 

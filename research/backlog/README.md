@@ -30,3 +30,8 @@ cluster) and comments per 1K views from the pinned dilemma.
 | BLAZE | 30 |
 | **Cast total (ElevenLabs)** | **707** (budget 3,000) |
 | Narrator N (Kokoro) | 6,328 |
+
+## Added 2026-12-22 (helper "scripts")
+Four finished scripts with storyboards, NOTES (loops, critique, package, voices): `longform25/{lastplace,nolook,drawn,healer}`.
+Owner summary: `SUMMARY_AZ.md`. New premises: `PREMISES_20.md`. Patterns: `longform25/story/BANK.md` section 4.
+Tools: `storyboard_check.py <film>` (coverage, order, shot length, voice characters), `edit_lines.py <film> <edits.py>` (rewrite lines by id).

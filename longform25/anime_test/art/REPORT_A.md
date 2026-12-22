@@ -1,0 +1,10 @@
+- ben_back_a.png — Left foot forward, right sole visible, hands hidden. Tight vertical clearance.
+- ben_back_b.png — Feet pass close together with a slight crossover. Upper body locked above the hem.
+- ben_back_c.png — Right foot forward, left sole visible. Trouser folds change with the stride.
+- ben_face_a.png — Open eyes and closed mouth. Highest spike touches the top edge.
+- ben_face_b.png — Narrow blue slits. Brows shift slightly with the lids.
+- ben_face_c.png — Fully closed eyes. Slight brow movement remains.
+- ben_smug_a.png — Half-lidded smirk. Coral replaces green for keying. Grip obscures some digits.
+- ben_smug_b.png — Closed eyes with slight brow movement. Cape stack and partially hidden fingers match A.
+- shoe_a.png — Leading toe lifted with the sole facing camera. Heel sits lower in frame than rear sole.
+- shoe_b.png — Leading foot flat. Front cuff folds and apparent shoe length change with rotation.

@@ -476,7 +476,7 @@ Study: `refs_watch/INFINITE_IQ_STYLE.md`. Engine: `longform25/aura` (rlib/sets/p
 - **Lose the hat, swap the rig:** if a prop leaves the head (helmet pulled off), switch to the capless Ch (`GENERAL_NOCAP`).
 - Spend longer on every scene: give it 2–3 beats inside (e.g. jets → missiles → birds, each with a tag).
 
-## Pipeline for 2–3 long videos a day (built 2026-12-03 on "frozen") — USE THIS ORDER
+## Pipeline for 2–3 long videos a day (built 2026-12-03 on "frozen"): OLD FILMS ONLY, new films use "From script to upload, alone" at the end
 1. (Old films only — new films use the **filmkit** section at the end.) `longform25/pipeline/newfilm.sh <last_project> <new>` copies the engine (rlib/core/show/shlib/tpl/props/cast/sets/timeline/audio/assemble/strips/crop/package/thumb/teaser).
 2. Write `lines.py` (L + `VOICES = {speaker: dict(ref=, exag=, fx=None|"kid"|"old"|"robot", tempo=)}`), refs in `vo/refs/` (new voice = Kokoro line as ref).
 3. Start voices at once in the background: `python3 pipeline/voices.py <new> all` → Chatterbox → trim/fx → `vo16/` → Whisper check → auto re-take of bad
@@ -675,6 +675,11 @@ shot median), WORLD_LOCK (props with `{"static": True}` in cfg PROPS or `M.prop(
 world), BUBBLE_OVER_HEAD (S2, speech-bubble box within 1.15 R of a non-speaker's head; filmkit bubble_avoid places the
 bubble off every drawn head incl. extras, margin 1.3 R). Tests: `python3 longform25/ifn/test_motionqa.py`. `--dump rec.pkl` keeps the records; `--load rec.pkl` re-analyses
 in ~1 s (retune THRESH without rendering). Every new owner error gets a REGISTRY row; numeric ones become a check + test.
+Checks of 2026-12-22 (`pipeline/filmkit/checks.py`, meanings and config in its header): across cuts in the same set CUT_LEVEL, CUT_SIZE,
+CUT_SIDE, CUT_GONE, CUT_ITEM; in a shot EXTRA_TWICE, BUBBLE_FACE, TAIL_BEHIND, FEET_OFF_FLOOR / ON_PROP / SHOES_ON_FRONT (cfg WALK), TEXT_OUT,
+FX_OUT / FX_FLAT (cfg EFFECTS), CROWD_FROZEN (cfg CROWDS, LAYERS), EMPTY_EDGE. `qa --shots X` also draws the frame on the other side of each cut.
+ELBOW hits of one or two frames at stride 1 (pose blends) are dropped. The runner exits 1 when there are hits.
+On the finished rankzero: 81 hits in 243 shots at stride 4, 29 of them people in a stand whose floor is not in the walk zone (waive those).
 Per-film config `<film>/motionqa_cfg.py` (optional, read only by the runner): `LEADS`, `HERO_COL`, `PROPS {"module.func": {"wear":
 True}}` (ink box of each call = the prop), `SEATS {"module.func": spans_fn}` for seats painted by shot code, `STATIC_SEATS
 {stage: [(x0, x1, top_world)]}` for seats baked into a set, `AIR_ACTIONS`, `WAIVE {"CHECK": {action / shot id}}` (comment why),
@@ -685,107 +690,60 @@ v3 → 21 hits, ~3 false (pod FLOATING, pod CUT_JUMP, one doubtful CUT_JUMP). No
 hanging from a rope" (logic — needs a `hang` flag from the shot) and seats painted inside set/robot code unless registered.
 
 
-## filmkit — the one shared film pipeline (2026-12-17, use for every new film)
-`longform25/pipeline/filmkit/` replaces the per-film copies of timeline/render/audio/assemble/short/hdcore. A film folder
-holds only `film.toml` + `lines.py`, cast, sets, shots modules, `audio_cfg.py` (CUES/BED/BED_FILE), `motionqa_cfg.py`,
-`vo16/`, `out/`, `NOTES.md`. A bug fixed in filmkit is fixed for every film. Never copy filmkit files into a film.
+## filmkit: the one shared film pipeline (2026-12-17, rebuilt 2026-12-22)
+`longform25/pipeline/filmkit/` does timeline, voice, render, QA, sound, video and checks for every film. A film folder holds only
+text: `film.toml`, `lines.py`, `cast.py`, `sets.py`, `shots.py` + `shots_c01.py` …, `audio_cfg.py`, `motionqa_cfg.py`, `vo16/`, `out/`.
+Never copy filmkit into a film, never import another film. `fk` without arguments prints all commands.
 ```
-longform25/pipeline/newfilm.sh <name>                 # skeleton (renders out of the box: blue HERO + friend in a room)
-FK=longform25/pipeline/fk; F=longform25/<name>        # fk = python3 -m filmkit with the right path
-$FK $F timeline fake|real                             # fake = estimated timing for building shots; real = whisper on vo16/
-$FK $F render [--fake-ok] [--force] [--shots c03_n7 c05] [--dry-run] [--adopt]
-$FK $F qa --changed                                   # motionqa only on the shots the last render changed (or: qa --shots …)
-$FK $F audio ; $FK $F assemble                        # → out/audio.wav (-14 LUFS), out/final.mp4
-$FK $F all                                            # render → qa --changed → audio → assemble
-$FK $F frames 540 2780 --to /tmp/x [--png]            # single frames for spot checks (no keys touched)
---out DIR (any command)                               # other output folder (needs global.json/env.json there)
+FK=longform25/pipeline/fk; F=longform25/<name>
+longform25/pipeline/newfilm.sh <name>        # skeleton on lib_anime; renders and passes QA as it is
+$FK $F timeline fake | timeline real          # estimated timing | whisper on vo16/ (tools/whisper-venv is found by itself)
+$FK $F voice [--go] [--paid-ok]               # plan of missing voices | make them (Kokoro free; ElevenLabs only with the owner's yes)
+$FK $F render [--shots X Y]                   # changed shots | ONLY X and Y, always
+$FK $F stale [--shots X]                      # full-size compare of 4 frames per shot with the code → out/stale.txt
+$FK $F qa --pending --stride 1                # motion QA of everything drawn since it last passed; exit 1 when there are hits
+$FK $F sheet [--shots c03]                    # 4 frames per shot + the words spoken in it → out/sheets (look at them)
+$FK $F assemble ; $FK $F master               # video | length, frames, freeze, black, silence, loudness, contact sheet; exit 1 = FAIL
+$FK $F finish                                 # stale → render → qa → sound → assemble → master; stops at the first problem, start it again
+$FK $F frames 540 2780 --to /tmp/x            # single frames; --out DIR on any command = other output folder
 ```
-- **Incremental render** (no more `rm -rf out/frames`, no hand-written changed lists): per shot, key = sha1(all Shot fields +
-  line timing/words + mouth envelope) + raw pixels of `key_samples` (default 5) quarter-size qa_preview frames first…last.
-  `out/shotkeys.json` also stores a source hash of every `.py` next to any loaded film/engine module (film, ifn, assetlib,
-  luck, …). Nothing edited → skip in < 1 s. Code edited → previews of all shots (hidden: 176 shots in 8 s) and only shots
-  whose preview pixels or fields changed re-render; the list goes to `out/changed.txt` (`<id> <first>-<last>`), which
-  `qa --changed` and strip QA read. A shot's key is saved only after all its frames are written (crash = re-render); frames
-  past a shortened film's end are deleted. Limit: a change visible only between the sampled frames of a shot is missed —
-  after such an edit use `--shots <id>` (or raise `key_samples`). `--adopt` once for a film rendered before filmkit
-  (trusts complete frames on disk).
-- **Shot module contract** (same as hdcore): `register(r)` with `r.cut(line_id, beats, cues=…)`, `play(c, shot, u, t, rigs)`
-  filling `rigs[who] = rig dict` (head is needed for the speech bubble), optional `overlay`, `move`, `LANG`/`lang_tag`.
-  Import `from filmkit.core import registry, speaking, FPS`. Sets module: `bake(stage) → PIL 2400×1350`.
-- **film.toml**: `[modules]` names (+ `aliases` so legacy `import hdcore/timeline/render_hd` map to filmkit — old films
-  only), `[timeline]` lead_in/gap/long_gap/long_gap_after/dialogue_hold/vo_dir, `[render]` bubble_right/key_samples/workers,
-  `[audio]` sfx_dir/loudness/score phrases (`{first, last, notes}`, 0 = rest), `[short]` (parked). Defaults: `filmkit/film.py`.
-- Proof (2026-12-17, hidden through `longform25/hidden/film.toml`): 8 frames from 8 shots md5-identical old hdcore vs
-  filmkit (and to out/frames on disk); motionqa via filmkit = identical 26 hits; audio premaster + cues md5-identical;
-  short audio identical. Editing one framing entry re-rendered exactly that shot (94 frames, 14 s).
-- Self-test: `python3 longform25/pipeline/filmkit/test_filmkit.py` (~10 s) after any filmkit change.
+- **Speed** (rankzero, 16694 frames, 4 workers): stale 100 s (unchanged shots that passed are skipped), motion QA of 250 frames 5 s,
+  first assemble about 3.5 min, after a fix only the touched 20 s pieces, master 36 s, sound mix 41 s.
+- **Workers**: one process per shot; the count comes from free RAM (650 MB each) and cores. `FK_WORKERS=4` is an upper limit; set it when
+  other helpers work. A killed process is repeated once, alone. Two renders of one film may run side by side (lock per shot).
+- **Incremental render**: shot key = shot fields + words + mouth + pixels of 5 small previews. A change between the previews is missed:
+  `stale` finds it (`finish` runs it first). Editing QA, sound or tools does not count as a change of the picture.
+- **Shots module**: `shots.py` = `from filmkit.chapters import *`; chapter files hold `CUTS`, one function per action, `AIR`, `WAIVE`,
+  `NEW_TIME` (contract: `filmkit/chapters.py`). `s` = `Scene` (`filmkit/lib.py`): `s.on("BEN", "talk", "left")`, `s.seat(...)`,
+  `s.walk(...)`, `s.pair(...)`, `s.put(y, fn)`; mouth, depth order and furniture in front come by themselves.
+  `from filmkit.lib import K, M, A, SL, FX, OB` = cast, moves, acting, sets, effects, objects, always from lib_anime.
+- **film.toml**: `[voice]`, `[timeline]` lead_in/gap/long_gap/long_gap_after/dialogue_hold/whisper, `[render]` bubble_avoid (off every
+  head), bubble_face (side the speaker looks to), bubble_left/right, `[audio]` sfx_dir/score. Defaults: `filmkit/film.py`.
+- **Package**: `$FK $F package [--dest DIR] [--force] [--no-copy] [--chapters]` writes title, description, tags, thumbnail prompt and copies
+  of the video to `~/Desktop/YouTube_uzun_videolar/<film>/` from the `[package]` table in film.toml (template
+  `filmkit/examples/hidden_package.toml`). Fields listed as DRAFT must be rewritten. Never overwrites without `--force`.
+- Tests after any change: `python3 longform25/pipeline/filmkit/test_filmkit.py` (~70 s; one test: add its name) and
+  `python3 longform25/ifn/test_motionqa.py` (1 s).
+- Old films (hidden … rankzero) still work; their `motionqa_cfg.py` does not switch on WALK, EFFECTS and CROWDS.
 
-<!-- To append to the filmkit section of .claude/skills/cartoon-longform/SKILL.md (helper had no .claude write access). -->
-
-- **Package** (`$FK $F package [--dest DIR] [--force] [--no-copy] [--chapters] [--cfg F]`, code `filmkit/package.py`):
-  writes `~/Desktop/YouTube_uzun_videolar/<film>/` title.txt, description.txt (hook + "Would you…? Tell us in the
-  comments." + `#WhatIf #AnimatedStory #<Topic>` + "Is any of this real?" facts; NO chapters unless `--chapters`, owner
-  rule 2026-12-12), tags.txt (… except ben, animated story, cartoon story, whatifville; ≤ 500 chars), short_text.txt
-  ("In this town, everybody …. Except Ben." + 4 hashtags), gemini_thumb_prompt.txt (neon-night STYLE BLOCK + Hero/Girl +
-  A/B/C variants), chapters.txt (from out/global.json, kept for reference), and copies out/final.mp4 as "<title>.mp4",
-  out/SHORT*.mp4 and final_sheet.jpg (out/final_sheet.jpg, else a 4-column ffmpeg sheet every 15 s).
-  Creative copy comes from a `[package]` table in film.toml (or `<film>/package.toml`, or `--cfg`): hook, question,
-  topic, town, tags, facts, hero_look, girl_look, mood, `[[package.thumb]]` {label, top, yellow, where, scene,
-  bubble_from, bubble}. Template = `filmkit/examples/hidden_package.toml` (reproduces the published hidden package).
-  Missing fields are DRAFTED from the film (hook ← short/lines.py pitch, town/hero ← "In this town…/Except X.", looks ←
-  lines.py "Cast:", thumb scenes ← chapter comments HOOK / middle / CLIMAX) and listed as `DRAFT` — rewrite those,
-  especially thumbnail top text (≤ 4 words that ANSWER the title) and facts. Checks: title ≤ 60, ≤ 5 hashtags,
-  non-Latin characters. Existing package files are never overwritten without `--force`.
-- 2026-12-18: motionqa workers default 4 → 2 (each worker ~1 GB; 4 workers + render filled the 7 GB RAM and Claude Code killed the night chain).
-
-## Solo filmkit runbook (2026-12-22)
-
-For a solo brief, own writing through QA. The shared filmkit section and this runbook supersede older engine
-copy, helper, voice and render recipes above. Follow the brief on format, cast, runtime and voice costs.
-Keep sources local. Do not run sync scripts or publish. The island anime head is the intended exception to
-the classic black head when that cast is requested. No captions. Show the key action and its consequence.
-
-1. From the workspace root run `longform25/pipeline/newfilm.sh NAME` once. Set the title, fps, render workers,
-   bubble_avoid, actual SFX directory, vo_dir and modules in film.toml. The scaffold uses four render workers.
-   Export `PYTHONDONTWRITEBYTECODE=1` before importing other films. For island reuse see handover_test/cast.py
-   and sets.py. Put longform25 and island on sys.path for package and flat dependencies, import island.cast,
-   then restore your film to first place before loading sets, shots, audio and QA. Use island.sets.marks and
-   walk for placement. is_moves reach is relative to floor in standing heights. Register both cast and internal
-   rig names (OMAR maps to IS_OMAR), heights and hero colour in motionqa_cfg.py.
-2. For local Kokoro see handover_test/voice.py. Group lines by voice. From the root run
-   `tools/kokoro/.venv/bin/python tools/kokoro/say.py am_fenrir "$F/out/N.wav" "First line" "Next line"`.
-   Map zero-based N_0.wav etc. to exact line IDs in script order within that voice. The combined WAV includes
-   trailing gaps. Convert each with `ffmpeg -v error -i "$F/out/N_0.wav" -ar 16000 -ac 1 -c:a pcm_s16le "$F/vo16/c01_n1.wav"`.
-3. Set F=longform25/NAME and FK=longform25/pipeline/fk. fk uses python3 from PATH. For cached models run
-   `HF_HUB_OFFLINE=1 PATH="$PWD/tools/whisper-venv/bin:$PATH" "$FK" "$F" timeline real --model small.en`.
-   Scope PATH to that command. Check out/global.json words against lines.py, env.json against dialogue.
-   Retry hallucinations with another cached model. Total seconds = lead_in + sum of WAV durations (raise short
-   dialogue to dialogue_hold) + one gap per line INCLUDING the last, substituting long_gap where selected.
-   Check round(total * fps) and the locked cut boundaries. One dialogue beat can exceed five seconds.
-   Narration may split automatically. Supply a cue per internal boundary and allow the minimum cut lengths.
-4. Use audio_cfg.py CUES keyed by shot action, BED keyed by stage, and an existing local category directory.
-   Verify out/audio_cues.json against the picture. filmkit suppresses score in the first and last 60 seconds.
-5. Probe the user bus early with the requested scope and true. A sandbox bus denial needs an approved host
-   invocation. If approval fails, report it and keep scoped work pending. A dry run can render preview frames.
-   For the handover limits use separate scopes from the workspace root (see handover_test/run.sh for checks).
-
-```bash
-scope=(systemd-run --user --scope -p MemoryHigh=2.5G -p MemoryMax=3.5G)
-"${scope[@]}" "$FK" "$F" render --workers 1
-"${scope[@]}" "$FK" "$F" qa --workers 1 --stride 1
-# Inspect the report before continuing
-"$FK" "$F" audio
-"${scope[@]}" "$FK" "$F" assemble
-```
-
-6. QA has its own worker flag (default two). Avoid fk all for this limit. Check out/motionqa.json for
-   expected shots and frames, empty hits and empty meta.render_errors even after exit zero. Run full QA
-   after edits. Use --shots to force edits between sampled keyframes. For peak RAM read memory.peak inside
-   a fresh render scope before exit. Record wall seconds separately from QA and assembly. Max RSS of a
-   single process can understate the whole scope.
-7. Verify the encoded file with ffprobe, full ffmpeg decode, blackdetect, freezedetect and ebur128.
-   For the 30 s test see handover_test/qc.sh. Inspect 640 px wide tiles from every shot, including the
-   action between cuts. Check scale and grounding, seat and foot contact, direction of gaze and elbows,
-   prop contact through motion, no duplicate limbs or characters, correct face and voice, bubble tails,
-   readable English, unclipped heads, camera movement, speech and SFX aligned with visible actions.
-   Correct failures and rerun affected stages before delivery.
+## From script to upload, alone (one page, 2026-12-22)
+Rules first: AGENTS.md, `memory/`, story-longform. Everything on screen is English. Publish only on the owner's word.
+1. **Script**: `research/backlog/README.md` has finished scripts. Line = one sentence, 3 to 6 s. Mark dialogue with the speaker's id.
+2. **Start**: `longform25/pipeline/newfilm.sh NAME`; put the lines into `lines.py`; `fk F timeline fake`.
+3. **Shots**: one chapter file at a time. For each line write what the viewer SEES that proves the words, then beats of 2 to 5 s.
+   Search instead of drawing: `M.find("sad sit")`, `SL.find("night street")`, `FX.find("fire")`, README_CAST/README_FX/sheets in lib_anime.
+   Name actions with plain verbs (`c03_rosie_run`): the sound table reads them (`ben_calls` = a phone buzzes, `ben_talks` = silent).
+4. **Draft**: `fk F render --fake-ok`, `fk F qa --pending --stride 1`, `fk F sheet --shots c01`. Fix a chapter before the next one.
+   Every hit is fixed, or waived in the chapter file with the reason. A jump in time in the same set goes into `NEW_TIME`.
+5. **Voice**: `fk F voice` (look at the plan), `fk F voice --go`. ElevenLabs: ask the owner, then `[voice] engine = "eleven"` and
+   `--go --paid-ok`. `fk F timeline real` (in a shell without `ulimit -v`; it uses 0.8 GB for real) prints `LISTEN` for lines whose words were not heard: listen, make them again with `--lines`.
+   Now the cuts move with the voice: look at the sheets again.
+6. **Sound**: `python3 longform25/pipeline/sound_index.py draft longform25/NAME` lists shots without sound; fill `CUES`.
+7. **Finish**: `fk F finish`. It stops at the first problem and goes on from there when started again. Low RAM or helpers around:
+   `FK_WORKERS=2 fk F finish`. Longer than ten minutes: start it in the background and wait for its exit.
+8. **Eyes**: `fk F sheet`, every page with `longform25/pipeline/VISUAL_QA.md`; then watch `out/master_sheet.jpg` and the video once with sound.
+   Fix → `fk F finish` again (only changed shots, pieces and checks run).
+   Tested on the skeleton 2026-12-22: voice + timing 25 s, finish 39 s for 6 s of film; a full film has not gone this way yet.
+9. **Package**: `[package]` in film.toml, `fk F package`, thumbnail with the skill thumbnail-style.
+10. **Hand over**: show the owner the video, the sheet and the open points. Upload (skill publish) only when the owner says so.
+    Write facts and bugs into the film's NOTES.md; a new kind of error gets a row in REGISTRY.md, and a check + test if numbers can see it.

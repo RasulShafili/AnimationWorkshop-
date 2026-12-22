@@ -1,17 +1,29 @@
 """python3 -m filmkit <film_dir> <command> [options]      (or: longform25/pipeline/fk <film_dir> <command> ...)
 
+  finish  [--workers N] [--full-qa] [--all] [--fake-ok]
+                                         stale → render → qa → audio (if needed) → assemble → master; stops at the
+                                         first problem (exit 1); start it again and it goes on where it stopped
   timeline fake|real [--model base.en]   line/word timing → out/global.json, words.json, env.json
-  render  [--force] [--shots P ...] [--dry-run] [--workers N] [--fake-ok] [--no-overview] [--adopt]
-                                         incremental render; writes out/shotkeys.json + out/changed.txt
+  voice   [--go] [--engine kokoro|eleven] [--paid-ok] [--lines ID ...]
+                                         plan of the missing voice files; --go makes them (Kokoro is free, ElevenLabs
+                                         needs --paid-ok = the owner said yes) → vo16/<line id>.wav
+  stale   [--shots P ...] [--samples 4] [--all]
+                                         shots whose frames on disk are not what the code draws now → out/stale.txt
+  render  [--shots P ...] [--force] [--dry-run] [--workers N] [--fake-ok] [--no-overview] [--adopt]
+                                         changed shots; with --shots ONLY those (id or prefix, always drawn)
   frames  N [N ...] --to DIR [--png]     render single frames to DIR (proofs, spot checks; no keys touched)
+  qa      [--pending | --changed | --shots P ...] [--stride N] [--no-fail]
+                                         numeric motion QA → out/motionqa.txt; exit 1 when there are hits
+  sheet   [--shots P ...] [-n 4]         frames of every shot + its spoken line → out/sheets/*.jpg (visual QA)
   audio                                  mix + master → out/audio.wav
-  assemble                               frames + audio → out/final.mp4
+  assemble                               frames + audio → out/final.mp4 (only changed pieces are encoded)
+  master  [--file F]                     check the video: length, frames, freeze, black, silence, loudness + sheet
+  all                                    render → qa --changed → audio → assemble   (older; prefer finish)
   short                                  vertical short (parked format)
-  qa      [--changed] [motionqa_run args: --shots P ... --stride N]   numeric motion QA → out/motionqa.txt
-  all                                    render → qa --changed → audio → assemble
   package [--dest DIR] [--force] [--no-copy] [--chapters] [--cfg F]
                                          upload package → ~/Desktop/YouTube_uzun_videolar/<film>/ (see package.py)
 Global: --out DIR  use another output folder (reads global.json/env.json there; frames in DIR/frames).
+Workers: from free RAM and cores; FK_WORKERS=N in the environment is an upper limit.
 """
 import argparse
 import sys
@@ -55,6 +67,24 @@ def main(argv=None):
         p.add_argument("--adopt", action="store_true")
         a = p.parse_args(rest)
         render.run(a.workers, a.force, a.shots, a.dry_run, a.fake_ok, a.no_overview, a.adopt)
+    elif cmd == "voice":
+        from . import voice
+        p = argparse.ArgumentParser(prog="filmkit voice")
+        p.add_argument("--go", action="store_true")
+        p.add_argument("--paid-ok", action="store_true")
+        p.add_argument("--engine", choices=["kokoro", "eleven"], default=None)
+        p.add_argument("--lines", nargs="*", default=[])
+        a = p.parse_args(rest)
+        voice.main(film, a.go, a.paid_ok, a.engine, a.lines)
+    elif cmd == "stale":
+        from . import render
+        p = argparse.ArgumentParser(prog="filmkit stale")
+        p.add_argument("--shots", nargs="*", default=[])
+        p.add_argument("--samples", type=int, default=render.SAMPLES)
+        p.add_argument("--workers", type=int, default=None)
+        p.add_argument("--all", action="store_true")
+        a = p.parse_args(rest)
+        render.stale(a.shots, a.samples, a.workers, a.all)
     elif cmd == "frames":
         from . import render
         p = argparse.ArgumentParser(prog="filmkit frames")
@@ -69,6 +99,27 @@ def main(argv=None):
     elif cmd == "assemble":
         from . import assemble
         assemble.main()
+    elif cmd == "master":
+        from . import master
+        p = argparse.ArgumentParser(prog="filmkit master")
+        p.add_argument("--file", default=None)
+        master.main(p.parse_args(rest).file)
+    elif cmd == "sheet":
+        from . import sheet
+        p = argparse.ArgumentParser(prog="filmkit sheet")
+        p.add_argument("--shots", nargs="*", default=[])
+        p.add_argument("-n", type=int, default=4)
+        a = p.parse_args(rest)
+        sheet.main(a.shots, a.n)
+    elif cmd == "finish":
+        from . import finish
+        p = argparse.ArgumentParser(prog="filmkit finish")
+        p.add_argument("--workers", type=int, default=None)
+        p.add_argument("--full-qa", action="store_true")
+        p.add_argument("--all", action="store_true")
+        p.add_argument("--fake-ok", action="store_true")
+        a = p.parse_args(rest)
+        finish.main(a.workers, a.fake_ok, a.full_qa, a.all)
     elif cmd == "short":
         from . import short
         short.main()

@@ -85,3 +85,72 @@ Rotate: home, sibling, best friend, bully, school, parent, money. Hide the heart
 - No fact cards: numbers belong to story objects (a dial, a reward), not to science trivia.
 - Vary how narration lines start; three "Now…" lines in a row only belong in the resolution montage.
 - A list of three is a joke rhythm ("fame, free pizza and a TV interview"). Use at most one per chapter.
+
+## 4. Added 2026-12-22 (healer, drawn, lastplace, nolook + the approved island, rankzero)
+Film ids in brackets show where the pattern lives. Use the pattern, never the line again.
+
+### Hooks that carry a film (cold open v3)
+- **The impossible amount**: a number that can't be right, then the reason. "You've been under it for six hours. For them, it's been less than one second." (lastplace)
+- **The crowd is the problem**, not the help. "Thirty thousand people are watching. And that's the problem." (nolook)
+- **The sum**: one use shown in three seconds, then how many are left. "Two hundred and ninety-nine to go." (healer)
+- **You are guilty**: the monster is yours. "Because you drew it." (drawn)
+- **The riddle prophecy**: name three huge things and one tiny one, the tiny one wins. "…by the end, only two tiny lines will matter." (drawn)
+- **Second twist inside the hook**: when the premise is clear, break its rule. "In a world where nobody can move, somebody moves." (lastplace)
+- Soft landing after the hook = something embarrassing: a dry cake, an angry grandpa, a boy with one shoe, stuck on a roof again.
+
+### Rules of a good power (check before writing line 1)
+1. One sentence, a child can repeat it. 2. It has a PRICE or a LOCK the viewer can count (yawn/nap, pairs of eyes, legs). 3. The first
+clever objection ("why doesn't he just…?") is answered by a joke within 20 seconds. 4. The ending uses the rule in a way that was
+possible from the start. 5. The rule makes ordinary things dangerous (an eye, an empty bed, a bad mood).
+
+### Reversals
+- The kindest act does the damage (healed patients close the hospital).
+- The secret is not hidden, it is just not believed (nolook). His first LIE is the first thing they believe.
+- The mocked thing is a message: a prank with laces = "talk to me" (lastplace).
+- The insult becomes the applause (arm flapping).
+- The sceptic is the only one who can convince the crowd, because he has never lied.
+- The victim agrees: "You're so right, Rosie." (drawn)
+- The parent knew all along; one look at the shoes.
+- The friend helps while he can't even move.
+- A person who asked "is it your fault?" later blocks the door.
+
+### Turn at 40 %: small careless cause → a stranger pays
+Second moon → a café · borrowed road sign → a postwoman · hidden camera → an old man · dam → a garden · nobody shouts: the stranger
+is kind, and that hurts more ("I was going to wash the floor anyway").
+
+### Chapter-end cliffhangers (shapes)
+- An official starts counting something. · "Remember that answer. You won't." · An object that shouldn't be there (a bow, a bite).
+- "That's how you lose your best friend." (says WHAT, hides HOW) · A number jumps overnight (eleven → nine million).
+- "Somebody does argue. He's standing right behind you." · A small sound: a rope, a window, a scale.
+
+### Two waves of cost
+Wave 1 the friend: he is right AND hurt ("I know. You were right. I still can't look at you."). Wave 2 the sister: give her a moral reason, never envy.
+Cruel lines are short and use something from earlier ("You wanted a hero, Rosie. Get in line."). The next line shows her face, no comment.
+
+### Climax locks
+Open them one after another; the last lock is a person, not a thing: crowd → baby → the sister's own eyes. Decisive lines so far:
+"Take my seat." · "Pick me up." · "Take my hand." · "I was wrong. I'm sorry." · "Run with me." · "Close your eyes." Next one must not start with "Rosie."
+
+### Omar's excuses (used: do not repeat)
+allergies, solar flare, the new soup, growth spurt, cramp / in both legs / and the sack, sleepwalking, leg day (Ben).
+Free: a school play, a science project, "it's his birthday", a very local earthquake, new shoes, "he's from the north".
+
+### Emergency kit pay-offs (used)
+bouncy castle (rankzero), bed + megaphone (healer), stepladder + bank pen (drawn), shopping trolley (lastplace), umbrella (nolook).
+Free: rowing boat, parachute, whistle, folding table, a very long rope, a second duck.
+
+### Joke shapes that worked
+- Logic taken seriously: he was hungry when he drew the sandwich, so the sandwich is hungry.
+- List with a wrong last item: "fake ghosts, fake psychics and one fake dentist".
+- Consequence in the next sentence: "It's wet. Nobody ever tells you that."
+- A minor object gets a career: prize soup, parrot at the front desk, pigeon who can't leave.
+- Dry button after a big moment: "One man is still holding his hot dog."
+- Comic price list: a knee is a yawn, a leg is a nap.
+
+### Mirror endings (new)
+gloves "only for winter" · crayon, "so nobody climbs out" · lunch in stopped time, now two of them · the mask, "Higher than the tree."
+Rule: the same place or object, one thing changed, and the change is that somebody else is there.
+
+### Overused: rest these for five films
+Rosie hurt as a small child (rankzero, healer) · Ben says something cruel, then a box or bed scene · public event with a crowd number ·
+everyone goes silent, then claps · a friend arrives with the last item of the kit. Pick at most two of them per film.
