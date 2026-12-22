@@ -147,4 +147,4 @@ L12 (added 15:20) Pigeon eye covers the whole head: use eye=True on lp_kit.pigeo
 
 - 2026-12-22 17:40 v1b: mood names that do not exist (worried, tired, surprised, relief) had drawn NEUTRAL faces in ~28 shots; mapped to sad/scared/surprise/smile. 49 shots redrawn with the reviewed library (hug, kneel, chairs). Old film: out/lead/final_v1.mp4. New films: keep [render] strict = true.
 
-- 2026-12-22 20:00: new thumbnails from the agent council (research/thumbs_dec22) replaced the old ones in the package; old ones in old_thumbnails/. Awaiting owner.
+- 2026-12-22: council thumbnails REJECTED by the owner; V2 (cinematic) = thumbnail_NEW_* in the package beside the first ones. Awaiting owner.

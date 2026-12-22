@@ -107,4 +107,4 @@
 - [Durable jobs 12-22](durable-jobs-dec22.md) — hesab2/3 last day: shared library, pipeline, 4 scripts, proof film; status in Animations/research/durable
 - [Anime key-art test](anime-keyart-test.md) — 23 s test of AI-drawn layered anime animated in code; owner chose to stay with the present look
 - [Lastplace film](lastplace-project.md) — "Fastest Human but Always Came Last": v1 FINISHED 2026-12-22 (9:40), package YouTube_uzun_videolar/lastplace, awaiting owner review
-- [Thumbnail council](thumbnail-council-dec22.md) — newest thumbnail rules: two big shapes, loud opposite emotion, one proof object, paired signs; awaiting owner verdict
+- [Thumbnail council](thumbnail-council-dec22.md) — meme-face thumbnails REJECTED; beauty first: island-level cinematic light, handsome calm Ben; V2 awaiting verdict
