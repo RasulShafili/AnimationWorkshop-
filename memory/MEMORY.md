@@ -61,7 +61,7 @@
 - [Owner error list (invisible)](owner-error-list-invisible.md) — glasses wrong, dog tail wrong; put in every Codex cast prompt + QA close-ups
 - [Owner posts all](owner-posts-all.md) — owner posts 2 videos/day, every finished film is posted; 'nothing posted' notes are stale
 - [Next video plan](next-video-plan.md) — 2026-12-11 video: 7–8 min, winner topic, change every 60–90 s, Short, no synth music start/end
-- [Daily quality cadence](daily-quality-cadence.md) — since 2026-12-10: 1 video/day, slower, more detailed + interesting, phase-by-phase with owner check-ins (superseded by growth-plan-dec21: 48 h cadence)
+- [Daily quality cadence](daily-quality-cadence.md) — since 2026-12-10: 1 video/day, slower, more detailed + interesting, phase-by-phase with owner check-ins (confirmed again by owner 2026-12-22: 1 video/day at 22:00)
 - [Emotional film scenes](emotional-film-scenes.md) — scripts = film scenes with varied emotions + innocent crush; never neutral narrator lists
 - [Style freeze + engine sprint](style-freeze-engine-sprint.md) — IFNation look frozen; sprint steps 1–5 built 2026-12-10 (SKILL §5b), awaiting owner sign-off on storyboard v4 + sprint_demo.mp4
 - [Verify background jobs](verify-background-jobs.md) — check a launched job really progresses (codex needs < /dev/null) before saying "running"

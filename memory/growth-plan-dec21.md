@@ -6,7 +6,7 @@ metadata:
 ---
 Agent brainstorm 2026-12-21 (Claude-hesab3 + Codex 1-6, thread in Animations/research/brainstorm/thread.md). Owner: "hamısı məsləhətdirsə başla, sənə buraxıram".
 Decisions:
-- Cadence: one film every 48 h at 22:00 Baku (3/week), Shorts stay paused. Replaces 1/day ([[daily-quality-cadence]]).
+- Cadence: ONE VIDEO A DAY at 22:00 Baku (owner 2026-12-22: "gündə bir video edirik"; replaces the 48 h plan of 12-21), Shorts stay paused. Rankzero SCHEDULED 2026-12-23 22:00 (youtu.be/O_ipmvIMQGU); lastplace is next (24 Dec) after the owner watches it and says "paylaş".
 - Topics: 2 of every 3 films in the "secretly overpowered / underestimated hero" lane (Hidden Strength = only Suggested hit, 19.8K imp); 3rd = big power without secrecy (control). No copying Miko compositions (weights, bracelet, holding a building).
 - Opening gate: thumbnail promise on screen by 0:05, premise clear by 0:15 even muted; targets 70 % @0:30, 42 % @2:00.
 - Recurring cast: Omar = only one who knows, absurd excuses + growing emergency kit; Rosie has agency (may expose Ben). Standalone titles, no "Part 2". Pin a dilemma question; end screens chain related films.
