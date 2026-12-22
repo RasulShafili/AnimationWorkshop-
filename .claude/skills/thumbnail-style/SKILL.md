@@ -8,19 +8,15 @@ description: House thumbnail style for every long YouTube video on whatif.lab_da
 The owner makes the image himself in the free Gemini app. **My job = a prompt file, not a render**
 (`<project>/gemini_thumb_prompt.txt`). Render nothing unless he asks.
 
-## BEAUTY FIRST 2026-12-22 (owner verdict; wins over everything below)
-The owner REJECTED the "agent council" thumbnails ("what are these, they look very bad") although 4 blind AI jurors had put them first:
-screaming giant mouths, an ugly tired Ben, flat empty background, clumsy giant LED boards. **AI jurors do not replace the owner's taste.**
-1. Quality bar = `YouTube_uzun_videolar/island/thumbnail_A/B` and `loser/*.png`: cinematic light (warm source against a cool world, rim light,
-   haze), deep painted place, handsome calm confident Ben at 40-50 %, one breathtaking impossible moment, elegant neon sign of the place.
-2. No wide open mouths, bulging eyes, meme faces or melting-shoe gags in the foreground. No empty flat backgrounds.
-3. Contradiction by a split picture (small lonely Ben in the rain + sign | big confident Ben in golden light + sign) or two neon lines.
-4. Ben waist-up at eye level/slightly low, face big. Not from above, not full body with a tiny head.
-5. Signs and props must be true to the film; never show the opposite power (fire round Ben reads as his aura).
-6. Prompt: `research/thumbs_dec22/COMMON_V2.md` + one scene paragraph (`v2_*.txt`), Codex image tool via cxrelay, ~4 min per picture.
-   Look at the sheet next to the island pictures before showing. V2 result awaits the owner's verdict.
+## SIMPLE HOUSE STYLE — DEFAULT since 2026-12-22 (owner: "not anime style; like IFNation, simple and understandable"); wins over everything below
+Prompt = `PROMPT_SIMPLE.md` (COMMON block) + one scene paragraph; examples `refs/house_simple_2026-12-22.jpg`; Ben = `refs/ben_reference.png` in EVERY picture.
+Formula: very big top text (quote or `∞ SPEED`, white + one yellow part, <= 3 words) · Ben (light round head ~45 % of height, smug, blue hoodie,
+pink neon rim) on one side · 1-3 others reacting · ONE glowing pink proof object · dark navy blurred background · nothing else.
+Rejected the same day: anime faces with screaming mouths and LED boards ("look very bad"), then cinematic anime posters (owner wants no anime).
+AI jurors do not replace the owner's taste. Picture must be true to the film; never show the opposite power.
+Codex draws each new picture with a slightly different Ben: always give ben_reference.png and say "SAME Ben". Take the craft of a channel, never its characters or jokes.
 
-## MIKO LANE — DEFAULT since 2026-12-20 (owner: "copy power thumb not professional, looks like AI trash; we need Miko-style thumbs")
+## MIKO LANE — old default 2026-12-20 to 12-22 (owner: "copy power thumb not professional, looks like AI trash; we need Miko-style thumbs")
 Reference sheet: `refs/outliers_2026-12-20_miko_thumbs.jpg` (Miko's top 9, 0.3–8.2 M views). What makes them work:
 1. **Hand-drawn 2D anime/cartoon ILLUSTRATION**, not a glossy 3D render: crisp confident black lineart, cel shading
    with soft gradient shadows, painterly detailed background, dramatic warm light + neon accent. Glossy Pixar 3D and

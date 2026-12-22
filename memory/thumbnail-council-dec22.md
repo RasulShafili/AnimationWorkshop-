@@ -1,9 +1,9 @@
 ---
 name: thumbnail-council-dec22
-description: Owner rejected grotesque meme-face thumbnails (2026-12-22); beauty first, island-level cinematic light and handsome calm Ben; AI jurors don't replace owner's taste
+description: Thumbnail style since 2026-12-22 = simple IFNation-like cartoon, NOT anime; formula and references in skill thumbnail-style
 metadata:
   type: feedback
 ---
-Owner 2026-12-22 asked all agents (Codex + Claude) to make better thumbnails, then rejected the result: "bunlar nədir, çox pis görünür".
-**Why:** optimised for phone readability and loud reactions: ugly screaming faces, flat backgrounds, clumsy LED boards. A blind AI jury had preferred them.
-**How to apply:** section "BEAUTY FIRST 2026-12-22" in the Animations skill `thumbnail-style`; compare with the island thumbnails before showing. V2 files are `thumbnail_NEW_*` in packages lastplace and rankzero, next to the first ones; verdict pending. Refines [[thumbnail-miko-lane]].
+Owner 2026-12-22: "gəl tamb üçün anime stili etməyək, IFNation kimi edək, sadə və anlaşılan". Before that they rejected anime meme faces ("çox pis görünür").
+**Why:** a stranger must understand the picture in one second; anime detail and drama hide the idea.
+**How to apply:** section "SIMPLE HOUSE STYLE" in the Animations skill `thumbnail-style`: big top text white + yellow, smug light-skinned Ben with pink rim, one reaction, one glowing proof object, plain dark background, same Ben every time. Files: `thumbnail_SIMPLE_*` in packages lastplace and rankzero; verdict on these pictures pending. Replaces [[thumbnail-miko-lane]].

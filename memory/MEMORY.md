@@ -99,7 +99,7 @@
 - [Owner error list (copypower)](owner-error-list-copypower.md) — animal drawn twice (plate+layer), no bench under sitters, head inside truck, baked frozen rain
 - [Loser 10x film](loser-project.md) — APPROVED by owner 2026-12-20 23:30 (v1, 9:37), package YouTube_uzun_videolar/loser; loE fix jobs stopped
 - [Agent panel + Codex seats](agent-panel.md) — GTK panel of agents/limits/RAM; cxrelay.sh rotates ChatGPT Business Codex seats
-- [Thumbnail Miko lane](thumbnail-miko-lane.md) — since 2026-12-20: 2D anime illustration, smug hero close doing one absurd proof, number on in-world neon sign, no top text
+- [Thumbnail Miko lane](thumbnail-miko-lane.md) — SUPERSEDED 2026-12-22 by simple style; was: 2D anime illustration, smug hero close doing one absurd proof, number on in-world neon sign, no top text
 - [Buffer API](buffer-api.md) — key in ~/.config/buffer_key, works; only channel = WhatIfVille YouTube (id 6b28c118…)
 - [YouTube upload via Chrome](youtube-upload-chrome.md) — Studio upload flow (owner picks mp4, I fill all, 3-thumb A/B, schedule 22:00 Baku); Profile 3, claude --chrome
 - [Island film](island-project.md) — v2 FINISHED 2026-12-22 (8:40), package YouTube_uzun_videolar/island, APPROVED by owner ("video əladır")
@@ -107,4 +107,4 @@
 - [Durable jobs 12-22](durable-jobs-dec22.md) — hesab2/3 last day: shared library, pipeline, 4 scripts, proof film; status in Animations/research/durable
 - [Anime key-art test](anime-keyart-test.md) — 23 s test of AI-drawn layered anime animated in code; owner chose to stay with the present look
 - [Lastplace film](lastplace-project.md) — "Fastest Human but Always Came Last": v1 FINISHED 2026-12-22 (9:40), package YouTube_uzun_videolar/lastplace, awaiting owner review
-- [Thumbnail council](thumbnail-council-dec22.md) — meme-face thumbnails REJECTED; beauty first: island-level cinematic light, handsome calm Ben; V2 awaiting verdict
+- [Thumbnail style now](thumbnail-council-dec22.md) — since 2026-12-22: simple IFNation-like cartoon, NOT anime; big top text, smug Ben, one glowing proof object
