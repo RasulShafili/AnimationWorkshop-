@@ -66,3 +66,4 @@ soft old man.
 - 10937 c06_r1 Ben sits with the mask in his lap, 16619 c08_n6 and 8096 c05: mask held low in front of the body with both hands. Hold it at chest height.
 - 11221 c06_n7: biscuits must look wet and soft early in the shot.
 - 14631: Rosie's hand must close round the rope. 12926 c07_b1/n5: nothing behind Ben, add crowd lights or balloons.
+- 2026-12-23: V4 thumbnail approved by the owner (package only, not uploaded yet) (research/thumbs_v4/nolook.png).

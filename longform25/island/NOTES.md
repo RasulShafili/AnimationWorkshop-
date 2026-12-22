@@ -232,3 +232,4 @@ cropped (aerial top at marks props.aerial_top, just above the frame top edge).
 - 2026-12-22 08:15: v2 FINISHED (8:40, -14.1 LUFS), 2 fix rounds after visual QA; delivered to Desktop, awaiting owner review. Old faulty master = out/final_v1_faulty.mp4. Some Freesound effects are local substitutes.
 - 2026-12-22: owner APPROVED v2 ("video eladir").
 - 2026-12-22: scheduled on YouTube for 22:00 Baku, https://youtu.be/DBJVCp0Qr8M, A/B test of 3 thumbnails.
+- 2026-12-23: V4 thumbnail approved by the owner, set in Studio, old A/B test removed (research/thumbs_v4/island.png).

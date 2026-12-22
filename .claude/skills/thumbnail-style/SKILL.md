@@ -8,6 +8,10 @@ description: House thumbnail style for every long YouTube video on whatif.lab_da
 The owner makes the image himself in the free Gemini app. **My job = a prompt file, not a render**
 (`<project>/gemini_thumb_prompt.txt`). Render nothing unless he asks.
 
+## V4 = RIVALS FORMULA — DEFAULT since 2026-12-23 (owner approved)
+Rules: `PROMPT_V4.md` (drawn by Codex via tools/cxrelay.sh, examples research/thumbs_v4). Huge smug Ben, bright, crisp ink, 1-3 giant words, one physical proof, shocked others.
+Rivals' data: research/thumbs_rivals (scan.py, sheets.py). Everything below is older; the simple style is superseded.
+
 ## SIMPLE HOUSE STYLE — DEFAULT since 2026-12-22 (owner: "not anime style; like IFNation, simple and understandable"); wins over everything below
 Prompt = `PROMPT_SIMPLE.md` (COMMON block) + one scene paragraph; examples `refs/house_simple_2026-12-22.jpg`; Ben = `refs/ben_reference.png` in EVERY picture.
 Formula: very big top text (quote or `∞ SPEED`, white + one yellow part, <= 3 words) · Ben (light round head ~45 % of height, smug, blue hoodie,

@@ -299,3 +299,4 @@ Key = `name[:tod][+variant][+with<layer>][+no<layer>]`. CLI: `python3 rz_sets.py
 - LEAD 11:20: final.mp4 (556.5 s, -14.2 LUFS, no freezes/black/silence) + 3 thumbnails delivered to YouTube_uzun_videolar/rankzero. Waiting for the owner.
 
 - 2026-12-22 FINAL thumbnails: thumbnail_1.png = "my powers?!" fire stops at the bubble (main), thumbnail_2.png = "my powers?!" with Blaze (A/B). Upload JPGs: research/thumbs_dec22/rz_up_1.jpg, rz_up_2.jpg. Owner approved the film 2026-12-22 ("paylaş"). SCHEDULED on YouTube for 2026-12-23 22:00 Baku: youtu.be/O_ipmvlMQGU, 2-thumb A/B set, end screen last 8 s.
+- 2026-12-23: V4 thumbnail approved by the owner, set in Studio, old A/B test removed (research/thumbs_v4/rankzero.png).

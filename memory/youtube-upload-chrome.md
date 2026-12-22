@@ -12,3 +12,4 @@ Works since 2026-12-21. Claude in Chrome extension is in Chrome **Profile 3**. S
 - Schedule time: typing into the time field fails; choose from the listbox with find + scroll_to. The time zone is local GMT+4.
 - Default slot: 22:00 Baku (same slot as the earlier uploads). Owner said "nə ən yaxşıdırsa, hər şeyi sənə buraxdım" → I choose the time. See [[buffer-api]] and [[channel-name]].
 - End screen: the template starts at the last 20 s; set both elements to the last ~8 s and drag the video box off the characters. If the extension is not connected, open Chrome with --profile-directory="Profile 3".
+- Replacing a thumbnail that has an A/B test: Save fails while any test exists (running, stopped or not started). Test menu → View test report → (running: Set this option → Stop) → New test → Continue (deletes it) → close the window → upload into the file input → Save, wait for "Changes saved" before leaving.

@@ -1,0 +1,9 @@
+---
+name: thumbnail-rivals-v4
+description: 2026-12-23 owner: "change the thumbnail style completely, copy the rivals"; V4 formula from 24 rival channels, APPROVED by the owner, the default style
+metadata:
+  type: feedback
+---
+Owner 2026-12-23 01:15: thumbs are the weak part, change everything and copy YouTube rivals. V4 rules: Animations/.claude/skills/thumbnail-style/PROMPT_V4.md; rivals data + sheets: Animations/research/thumbs_rivals (rivals.json, scan.py, sheets.py). First four (island, rankzero, lastplace, nolook): research/thumbs_v4 and YouTube_uzun_videolar/yeni_tamblar. Owner approved all four ("bunlar yaxşıdır") and had island, rankzero, lastplace changed in Studio at 01:30.
+**Why:** rivals' winners = huge smug face, bright, inked, 1-3 giant words, one physical proof, shocked others. DOOMPERK's video with the same title as our island film has 2.3M views with "∞ IQ".
+**How to apply:** V4 is the default for every new film; take craft and formula, never a rival's character or a 1:1 composition. Look at impressions before blaming a thumbnail: island had 2 impressions after 3 h. See [[thumbnail-council-dec22]].
