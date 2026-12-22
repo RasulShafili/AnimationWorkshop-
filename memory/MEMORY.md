@@ -6,7 +6,7 @@
 - [Low-poly premium style](lowpoly-premium-style.md) — 3D low-poly = smooth premium (golden light, soft shadows, detailed props, bloom+fog, floating diorama); NO pixel filter (pixel only for 2D)
 - [Pixel calm-music format](pixel-calm-music-format.md) — approved main format: detailed 2D pixel, shareable random fact, ~18 s, calm melody + SFX, 'send this to X'
 - [GitHub sync](github-sync.md) — after changing rules/skills/notes/sources in Animations run tools/sync_github.sh; repo holds only video-making essentials
-- [Channel name](channel-name.md) — long videos: WhatIfVille (since 2026-12-13); Shorts/old: whatif.lab_daily
+- [Channel name](channel-name.md) — long videos: WhatIfVille (since 2026-12-13, YT account gameuni11@gmail.com); Shorts/old: whatif.lab_daily
 - [Bədən Bələdçisi channel](beden-beledcisi-channel.md) — IG channel for Alviora value-first health videos (Azerbaijani, DİZ comment CTA); render with systemd-inhibit
 - [Outliers + captions](outliers-and-captions.md) — pick topics via topic-research/outliers.py; word-by-word captions (tools/captions) on every narrated line
 - [Long-form cartoon format](longform-cartoon-format.md) — ~7–8 min 16:9 YouTube what-ifs, cinematic 2D like the Ifverse reference, own characters; 3–5 h per video OK
@@ -61,7 +61,7 @@
 - [Owner error list (invisible)](owner-error-list-invisible.md) — glasses wrong, dog tail wrong; put in every Codex cast prompt + QA close-ups
 - [Owner posts all](owner-posts-all.md) — owner posts 2 videos/day, every finished film is posted; 'nothing posted' notes are stale
 - [Next video plan](next-video-plan.md) — 2026-12-11 video: 7–8 min, winner topic, change every 60–90 s, Short, no synth music start/end
-- [Daily quality cadence](daily-quality-cadence.md) — since 2026-12-10: 1 video/day, slower, more detailed + interesting, phase-by-phase with owner check-ins
+- [Daily quality cadence](daily-quality-cadence.md) — since 2026-12-10: 1 video/day, slower, more detailed + interesting, phase-by-phase with owner check-ins (superseded by growth-plan-dec21: 48 h cadence)
 - [Emotional film scenes](emotional-film-scenes.md) — scripts = film scenes with varied emotions + innocent crush; never neutral narrator lists
 - [Style freeze + engine sprint](style-freeze-engine-sprint.md) — IFNation look frozen; sprint steps 1–5 built 2026-12-10 (SKILL §5b), awaiting owner sign-off on storyboard v4 + sprint_demo.mp4
 - [Verify background jobs](verify-background-jobs.md) — check a launched job really progresses (codex needs < /dev/null) before saying "running"
@@ -97,6 +97,10 @@
 - [Copy-power film](copypower-project.md) — FINISHED 2026-12-19 (9:26), owner: "video əladır"; 5 owner errors fixed (fix4), package YouTube_uzun_videolar/copypower
 - [RAM share with Chrome](ram-share-chrome.md) — jobs in systemd scope MemoryHigh 2.8G / Max 4G so owner's Chrome lessons keep ~3 GB and nothing gets OOM-killed
 - [Owner error list (copypower)](owner-error-list-copypower.md) — animal drawn twice (plate+layer), no bench under sitters, head inside truck, baked frozen rain
-- [Loser 10x film](loser-project.md) — 2026-12-20 'What If You Got 10x Stronger Every Time You Lost?' longform25/loser; Miko topic lane, own story, varied body builds; built; assembled + package on Desktop 2026-12-20 22:35; NEXT = my independent QA, then show owner
+- [Loser 10x film](loser-project.md) — APPROVED by owner 2026-12-20 23:30 (v1, 9:37), package YouTube_uzun_videolar/loser; loE fix jobs stopped
 - [Agent panel + Codex seats](agent-panel.md) — GTK panel of agents/limits/RAM; cxrelay.sh rotates ChatGPT Business Codex seats
 - [Thumbnail Miko lane](thumbnail-miko-lane.md) — since 2026-12-20: 2D anime illustration, smug hero close doing one absurd proof, number on in-world neon sign, no top text
+- [Buffer API](buffer-api.md) — key in ~/.config/buffer_key, works; only channel = WhatIfVille YouTube (id 6b28c118…)
+- [YouTube upload via Chrome](youtube-upload-chrome.md) — Studio upload flow (owner picks mp4, I fill all, 3-thumb A/B, schedule 22:00 Baku); Profile 3, claude --chrome
+- [Island film](island-project.md) — Infinite IQ island, all 8 chapters built 2026-12-21; final isD job stopped at owner request — resume tomorrow (see growth-plan-dec21)
+- [Growth plan 12-21](growth-plan-dec21.md) — brainstorm decisions: 48 h cadence, hidden-power lane 2/3, opening gate, ElevenLabs voice (2nd account), ledger

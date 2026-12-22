@@ -234,3 +234,33 @@ loC1 (for Codex/lead, lo_cast/lo_moves are not mine): (1) Ben's mitten size grow
 - 21:45 lead: hesab3 OAuth expired mid-loD (render D1 done, D2 partial); hesab2 limited to 00:02. Remaining loD (D2–D6) handed to Codex via tools/cxrelay.sh (6 Business seats logged in: ~/.codex + seat1–6), task research/cx_loD_task.txt, log research/cxrelay_loD2.log.
 - 22:10 lead: handoff before /clear — loD2 on Codex seats; next = check research/.done_loD2, independent QA subagent, show owner. Thumb prompts redone in Miko lane (also copypower/ninjavalley/heavyhouse packages: thumb_prompt_miko.txt).
 - 22:35 lead: loD D2–D5 done by Codex (relay looped only because cxrelay grep matched 'usage limit' inside its own continuation text → fixed to the real ERROR line). Package copied to ~/Desktop/YouTube_uzun_videolar/loser (+ Miko thumb prompt). NEXT SESSION: independent QA (subagent, 640 px strips out/d/qa + final_sheet), listen-check audio, fix, then show owner. NOT shown to owner yet.
+- 22:30 lead (new session): final.mp4 9:37, -14.2 LUFS, no black/silence; 2 Sonnet QA subagents on out/d/qa 000-061 / 062-123 running. Not shown to owner yet.
+
+## Build progress — loE1
+- [x] loE1: Read handoff and QA list. HANDS_LOW already runs in ifn/motionqa.py via autoqa.
+- [x] loE1: Shared arms and vehicle contacts. loE2 use K.mv("carry_car",0,e["x"],1145,H("KRUSHER"),1,who="KRUSHER",legs=e["pose"]) after heavy_walk, then K.play_move. Camera centre on e["x"], car centre y=1145-1.39*H. Verified call present in shots_c07.
+- loE1: Far axle is fixed. Projected bus wheelbase shortened for 15° tilt, car 17°. Full carry uses both palms. Keep passengers in vehicle coordinates.
+- loE1: fk --shots forces those shots AND scans other changes, so use filmkit.render.batch only on selected IDs, with motionqa.begin/end at stride 1. Leave shared shotkeys to loE2.
+- loE1: Use complete digits for screen and watch changes, whole lines for math. Preview and work logs under out/d/review/E1.
+- [x] loE1: Shots c01–04
+- loE1: 22:44 concurrent full fk render detected through changed.txt and shotkeys.json. Old and new frames mixed in c02_n3_01. Verify disk against current code before marker. First sheets 1–16 inspected, redo list out/d/review/E1/redo.
+- [x] loE1: First render and 90 visual sheets inspected. Corrected Sticks and aisle CUT_JUMP and two Ben EDGE_CUT compositions. Re-run after overlapping stale full render. Fingerprint final JPEGs during second pass.
+- loE1: Second pass in out/d/review/E1/final.log. Rechecked changed sheets through #62, identical strips compared against seen.md5. Overlapping full job has passed c04. Retake list E1/redo for Omar and sill alignment, run E1/check.py after retakes.
+- [x] loE1: Reviewed all 90 sheets including retakes. Reframed Pim reveal, flick and wedding aftermath for feet, cat and mooring post clearance. Final stride 1 motionqa 6538 frames, zero hits. All JPEG hashes matched. Four vehicle moves, both facings, 41 samples each, max wrist error 0.000 px rounded.
+- [x] loE1: Changed list and marker. out/d/review/changed_E1.txt contains 90 IDs. Assembly left to loE2.
+
+## Build progress — loE2
+- [x] Read QA B and ownership rules. Vehicle and common arm changes belong to loE1.
+- [x] Local fixes A. Changed shots in out/d/review/changed_E2.txt. Used loE1 carry_car with heavy_walk and a tracking camera.
+- [x] Changed render, motionqa and visual sheets B. 30 shots, 2052 frames stride 1, 0 hits (out/d/qaE2final.log). All 640 px strips inspected. Seat flag now follows the fold onto the mat, adjusted car tilt with palm targets, redrew the banner behind stairs and crowd.
+- [x] Wait for research/.done_loE1_work then full render, QA and sheets C
+- [x] Audio, assembly, checks and local package D
+- 22:33 lead: independent QA done (out/d/review/qa_A.txt 26 items, qa_B.txt 20 items; main: HANDS_LOW everywhere, level one-end car/bus lifts, coach catch no contact, Krusher no stool, sign text). Codex loE1 (lib + c01–c04) ∥ loE2 (c05–c08, then full re-render/audio/assemble/package) via cxrelay on seat2/seat3. Next: my check of new sheets, show owner.
+- loE2: Filmkit render --force overrides shot selection. Used filmkit.render.batch, two workers, for B. First 13 shots all 982 frames passed QA and sheets reviewed. Raised seated hips and eased the mat sit after first visual pass. out/d/e2b.log ran through hands before SIGTERM, remaining shots resumed in e2b2.log.
+- loE2: Correction at 22:46. Session 11209 reported exit 130 but its fk --force child continued writing out/d/e2a.log. The process namespace hides it and escalation failed. Waiting for it to finish and loE1 marker before fresh --force. loE1 can use render.batch on c01–04 once the older run has passed f8507. Do not rely on disk until then.
+- [x] loE2: 22:59 prior render finished (17314/17314) and marker seen. Combined clean render started in out/d/e2full.log, then fk qa, then sheets.
+- loE2: 23:19 full render 937s complete. fk qa found ELBOW Omar in c08_n3_01 and 03. Added local kick balance pose and included both in changed_E2.
+- loE2: 23:25 Both kicks clean at stride 1 (152 frames). Full recheck 248 shots 8710 samples 0 hits, no new waivers. Inspected all 122 changed strips (four 640 px samples per ID), including both c07 vehicle shots. Minor c03_b1_01 bubble overlap with raised flag at f4985 in loE1 scope.
+- loE2: fk audio with OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MALLOC_ARENA_MAX=2 after initial allocation failure. audio_cfg.py unchanged. fk assemble, tools_d/final_sheet.py, ffprobe, ffmpeg ebur128, blackdetect and freezedetect. 1920×1080, 17,314 frames, 577.133 s, -14.2 LUFS, no black or freeze (0.5 s, -60 dB) events. Final sheet inspected. cmp matched out/final.mp4 to staged copy. No renders left running.
+- [ ] loE2: Desktop delivery blocked. Sandbox read-only, escalated cp returned approval request failed. SHA-256 confirms old files still there. From longform25/loser copy only these two files when authorized by environment: cp 'out/d/package/What If You Got 10x Stronger Every Time You Lost.mp4' out/d/package/final_sheet.jpg ~/Desktop/YouTube_uzun_videolar/loser/
+- 23:3x lead: OWNER watched v1 (22:27 package): 'xəta yoxdur' → APPROVED as is. loE1/loE2 Codex jobs stopped mid-way (source files may hold partial loE edits; the package mp4 is the approved v1).

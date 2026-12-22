@@ -26,18 +26,18 @@ WAIVE = {}
 NO_NEAR = set()
 
 CUTS = [
-    ("c04_n1", [B(LK, 1480, 880, 1.8, "c04_small", "full"),
-                B(LK, 1610, 905, 4.4, "c04_old", "close"),
-                B(LK, 1610, 1010, 3.3, "c04_knit", "close")], [("she is very old", .35), ("and", .65)]),
-    ("c04_p1", [B(LK, 1440, 930, 2.3, "c04_winner", "medium", True)], None),
+    ("c04_n1", [B(LK, 1480, 926, 1.74, "c04_small", "full"),
+                B(LK, 1570, 905, 4.7, "c04_old", "close"),
+                B(LK, 1610, 983, 3.0, "c04_knit", "close")], [("she is very old", .35), ("and", .65)]),
+    ("c04_p1", [B(LK, 1470, 938, 1.98, "c04_winner", "medium", True)], None),
     ("c04_b1", [B(LK, 1220, 900, 3.4, "c04_what", "close", True)], None),
-    ("c04_n2", [B(LK, 1700, 930, 2.3, "c04_flick", "medium"),
-                B(LK, 1300, 760, 1.15, "c04_skip", "wide"),
+    ("c04_n2", [B(LK, 1750, 950, 1.89, "c04_flick", "medium"),
+                B(LK, 1360, 780, 1.06, "c04_skip", "wide"),
                 B(LK, 1250, 650, 3.2, "c04_horizon", "close")], [("it", .35), ("it", .65)]),
     ("c04_n3", [B(LK, 1400, 880, 1.6, "c04_wait", "full"),
                 B(LK, 1240, 880, 3.0, "c04_tap", "close"),
-                B(LK, 1250, 880, 4.0, "c04_stone", "close")], [("something", .3, -.3), ("the", .62)]),
-    ("c04_p2", [B(LK, 1440, 930, 2.3, "c04_bingo_talk", "medium", True)], None),
+                B(LK, 1280, 913, 3.15, "c04_stone", "close")], [("something", .3, -.3), ("the", .62)]),
+    ("c04_p2", [B(LK, 1470, 938, 1.98, "c04_bingo_talk", "medium", True)], None),
     ("c04_n4", [B(BH, 1150, 820, 1.3, "c04_bingo", "wide"),
                 B(LK, 1740, 965, 1.9, "c04_cane", "full"),
                 B(LK, 1800, 1000, 2.6, "c04_cat_dog", "medium")], [("she", .35), ("her", .68)]),
@@ -48,13 +48,13 @@ CUTS = [
     ("c04_n6", [B(MSN, 1200, 760, .9, "c04_wedding", "wide"),
                 B(MSN, 1250, 960, 1.3, "c04_dog_run", "full"),
                 B(MSN, 820, 1080, 1.9, "c04_stamp", "medium")], [("a", .2), ("you", .62)]),
-    ("c04_n7", [B(MSN, 1200, 740, 1.02, "c04_ripple", "wide"),
+    ("c04_n7", [B(MSN, 1200, 795, .92, "c04_ripple", "wide"),
                 B(MSN, 1450, 760, 1.3, "c04_cake_fly", "wide"),
                 B(MSN, 1090, 740, 2.2, "c04_groom", "medium")], [("the", .4), ("it", .7)]),
     ("c04_n8", [B(MSN, 1150, 680, 3.2, "c04_bride", "close"),
                 B(MSN, 760, 935, 2.8, "c04_guilty", "close")], [("that's", .66)]),
-    ("c04_n9", [B(MSN, 1100, 850, 1.25, "c04_after", "wide"),
-                B(MSN, 700, 1000, 1.6, "c04_walk_away", "full")], [("it", .55)]),
+    ("c04_n9", [B(MSN, 1100, 865, 1.12, "c04_after", "wide"),
+                B(MSN, 1080, 1030, 1.45, "c04_walk_away", "full")], [("it", .55)]),
 ]
 
 K1.THUMPW.update({"c04_bingo": (None, 0, 1.2)})
@@ -122,9 +122,9 @@ def c04_flick(k):
         FX.stone(k.c, px, py - 280 * flight * (1 - flight), .06 * m * (1 - .4 * flight))
     else:
         FX.skip_stone(k.c, P0, PH, m, k.u - 1.2, hops=20)
-    K1.cat(k.c, PIM_BENCH[0] + 190, PIM_BENCH[1] - .21 * sc_at(LK, PIM_BENCH[1]) * PPM,
+    K1.cat(k.c, PIM_BENCH[0] + 117, PIM_BENCH[1] - .21 * sc_at(LK, PIM_BENCH[1]) * PPM,
            sc_at(LK, PIM_BENCH[1]) * PPM * .8, -1, k.t, sit=1, kind="grey", look=1)    # on the bench = behind you
-    ben_lake(k, dict(emo="neutral", look=(-.6, .2)), x=2000, fl=1180, d=-1)
+    ben_lake(k, dict(emo="neutral", look=(-.6, .2)), x=2140, fl=1180, d=-1)
 
 
 def c04_skip(k):
@@ -160,7 +160,7 @@ def c04_tap(k):
 
 def c04_stone(k):
     """The same stone in your palm, still warm, a thread of steam. You look from it to her. She keeps knitting."""
-    b = ben_lake(k, dict(emo="shock", reach={"l": (.4, -.6)}, palms="l", look=(.7, .8)), x=1250)
+    b = ben_lake(k, dict(emo="shock", reach={"l": (.24, -.58)}, elbows={"l":(.003,-.431)}, palms="l", look=(.7, .8)), x=1250)
     m = sc_at(LK, BEN_F) * PPM
     hx, hy = b["hands"]["l"]
     FX.stone(k.c, hx, hy - .045 * m, .045 * m)
@@ -356,11 +356,12 @@ def couple(k, age=-1., groom_over=None, bride_over=None, cake_hit=None):
     return k.rigs["GROOM"], k.rigs["BRIDE"]
 
 
-def guests(k, age=-1., stare=0.):
+def guests(k, age=-1., stare=0., omit=()):
     """the front row of guests, seated in profile on the white chairs, turned to the couple (aisle in the middle)."""
     st = MSN
     mk = KT.S.marks(st)
     for j, key in enumerate(GUESTS):
+        if key in omit: continue
         sx, sy = mk["seats"][key]
         fl = mk["seat_floors"][key]
         dy, rot = dy_at(k, sx, age)
@@ -498,7 +499,7 @@ def c04_bride(k):
 
 def c04_guilty(k):
     """You: a small embarrassed smile that dies. You shrink an inch. A bead of sweat."""
-    guests(k, -1., stare=1.)
+    guests(k, -1., stare=1., omit={"guest0l1","guest1l1"})
     q = seg(k.u, .3, 1.3)
     b = ben_street(k, dict(emo="smile" if q < .5 else "sad", shrug=.02 * q, look=(.8, -.1), lean=-.03 * q), x=760,
                    fl=1240)
@@ -513,21 +514,25 @@ def c04_after(k):
     hx, hy, r = g["head"]
     FX.cake_on_head(k.c, hx, hy, r, sc_at(MSN, 1100) * PPM * .9, 6.)
     guests(k, -1., stare=1.)
-    ben_street(k, dict(emo="sad", look=(.8, -.1)), x=760, fl=1240)
+    ben_street(k, dict(emo="sad", look=(.8, -.1)), x=1120, fl=1300)
 
 
 def c04_walk_away(k):
     """You walk away down the pavement, looking at your hands. It won't be the last."""
     guests(k, -1., stare=1.)
-    fl = 1250
+    fl = 1325
     h = hp("BEN", MSN, fl)
-    x = walk_from(k, h, 760, -1, .55)
-    act(k, "BEN", x, fl, A.merge(walking(k, -1, .55, "sad"), reach={"l": (-.2, -.5), "r": (-.14, -.5)}, look=(-.3, .8)),
+    x = walk_from(k, h, 1180, -1, .36)
+    act(k, "BEN", x, fl, A.merge(walking(k, -1, .36, "sad"), look=(-.3, .8)),
         sc_at(MSN, fl))
 
 
 CAM = {
-    "c04_soft": lambda cam, u, d: dict(cam, z=cam["z"] * (1 + .03 * u)),
+    "c04_flick": lambda cam,u,d: dict(cam,cx=1790+10*u,z=1.81+.04*u),
+    "c04_after": lambda cam,u,d: dict(cam,cy=885,z=1.10+.022*u),
+    "c04_bingo_talk": lambda cam, u, d: dict(cam, cx=1460+8*u, z=1.86+.04*u),
+    "c04_soft": lambda cam, u, d: dict(cam, cx=1430+4*u, z=1.92+.045*u),
+    "c04_losers": lambda cam, u, d: dict(cam, cx=1450-4*u, z=1.97+.04*u),
     "c04_skip": lambda cam, u, d: dict(cam, cx=cam["cx"] - 20 * u),
     "c04_horizon": lambda cam, u, d: dict(cam, z=cam["z"] * (1 + .05 * u)),
     "c04_cake_fly": lambda cam, u, d: dict(cam, cy=cam["cy"] - 60 * math.sin(math.pi * min(1, u / 1.4))),

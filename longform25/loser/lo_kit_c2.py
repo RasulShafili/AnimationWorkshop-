@@ -1,6 +1,7 @@
 """loC2 helpers for shots_c05 … shots_c08 (2026-12-20). Built on lo_kit (C1) — import only, never edited here.
 Football (ball, kit players, keeper), stadium floodlights going dark, the family in the lit window, birthday cake +
 balloons tied to a chair, water-bottle crate, the cube rescue crowd, poses (soft kick, scarecrow, tap finger)."""
+from functools import lru_cache
 import math
 import random
 
@@ -240,3 +241,9 @@ def water_crate(c, x, base_y, s=1., n=6):
 
 # ------------------------------------------------------------------ people trapped under the cube
 TRAPPED = [(-1.05, .55), (-.6, .65), (-.15, .6), (.3, .62), (.75, .58), (1.1, .52)]
+
+
+@lru_cache(maxsize=1)
+def park_blur():
+    from PIL import ImageFilter
+    return KT._premul(KT.S.bake("lake").filter(ImageFilter.GaussianBlur(26)))

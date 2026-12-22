@@ -169,6 +169,9 @@ def _flight(p0, p1, kk, apex):
 def c05_pen_kap(k):
     """Kap (the giant twin, other team) smashes his penalty into the top corner; our keeper dives the wrong way."""
     stands_flash(k, 4)
+    # Reduce contrast in the net and stands behind the keeper.
+    l, t, r, b = KT.S.marks(ST)["goal_mouth"]
+    KT.rect(k.c, l+7, t+8, r-l-14, b-t-12, "152444", .46)
     hit = .35
     kk = KT.clamp((k.p - hit) / .2)
     # keeper dives right (screen) at the kick
@@ -358,7 +361,7 @@ def c05_ben_notlike(k):
 
 def c05_omar_what(k):
     """Omar: 'Then what is it like?' — open hands."""
-    _two(k, A.merge(A.plead(k.t, 1), emo="sad", face=.6, look=(.6, -.1)),
+    _two(k, A.merge(idle(k, 1, "sad"), reach={"l": (-.12, -.45), "r": (.32, -.66)}, elbows={"l": (-.21, -.49), "r": (.17, -.53)}, emo="sad", face=.6, look=(.6, -.1)),
          A.merge(idle(k, -1, "sad"), face=-.6, look=(-.6, .1)))
 
 
@@ -373,7 +376,7 @@ def c05_want_say(k):
 def c05_silence(k):
     """Wide on the two of them on the empty penalty spot; Omar waits for an answer that doesn't come."""
     _two(k, A.merge(idle(k, 1, "sad"), face=.6, look=(.6, -.1)),
-         A.merge(A.look_down_shame(-1), face=-.3))
+         A.merge(idle(k, -1, "sad"), motion_yaw=-.17, look=(-.36,.8), reach={"l": (-.28,-.34), "r": (.27,-.34)}, face=-.3))
 
 
 # ------------------------------------------------------------------ c05_n7
@@ -402,7 +405,7 @@ def c05_omar_leaves(k):
 def c05_ben_alone(k):
     """The lights are out. Ben alone on the spot, the ball still at his feet; slow push in."""
     ball(k.c, 1120, FL - 8, ball_r(FL), 0, FL)
-    act(k, "BEN", 1250, FL, A.merge(A.look_down_shame(-1), emo="sad"), sc(FL))
+    act(k, "BEN", 1250, FL, A.merge(idle(k, -1, "sad"), motion_yaw=-.17, look=(-.36,.8), reach={"l": (-.28,-.34), "r": (.27,-.34)}, emo="sad"), sc(FL))
 
 
 ACT = {name: fn for name, fn in globals().items() if name.startswith("c05_") and callable(fn)}

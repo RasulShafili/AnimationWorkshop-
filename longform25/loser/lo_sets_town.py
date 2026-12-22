@@ -286,10 +286,19 @@ def _lake(L, o):
     poly(f, [(dx, dy), (dx + 540, dy), (dx + 420, dy - 150), (dx + 70, dy - 150)], "c98d5a", 2.5)
     for k in range(9):
         line(f, ((dx + 40 + k * 58, dy - 4), (dx + 80 + k * 41, dy - 146)), "a9714a", 2)
-    bx_, by_ = 1650, 900                                              # moored rowboat (mid layer: over the water glints)
+    bx_, by_ = 1650, 750                                              # moored rowboat (mid layer: over the water glints)
     poly(c, [(bx_, by_ - 40), (bx_ + 300, by_ - 40), (bx_ + 260, by_), (bx_ + 40, by_)], "ef8a6b", 2.5)
-    rect(c, bx_ + 10, by_ - 44, 280, 9, "fff4dc")
-    line(c, ((bx_, by_ - 36), (bx_ - 120, by_ + 40)), "8a6a55", 2)
+    # Gunwale, recessed seats and waterline reflection.
+    oval(c,bx_+150,by_-40,148,14,"a45436",2)
+    for u in (85,191):
+        box(c,bx_+u,by_-52,28,23,"eab87c",2,1)
+    rect(c, bx_ + 10, by_ - 33, 280, 7, "fff4dc")
+    for i,(dx,w) in enumerate(((26,248),(60,186),(80,96))):
+        line(c,((bx_+dx,by_+i*6),(bx_+dx+w,by_+i*6)),("beeaf2","569bad","a0d7e3")[i],4)
+    box(c,bx_+363,by_+10,14,51,"916041",3,1.5)
+    oval(c,bx_+370,by_+10,7,3,"dab683",1)
+    line(c,((bx_+352,by_+61),(bx_+392,by_+61)),"beeaf2",3)
+    line(c, ((bx_+300, by_ - 36), (bx_+370, by_ + 40)), "8a6a55", 2)
     # shore: lawn strip with reeds, bench, lamp post, bin, path
     lawn(c, 955, "b2d47a", "8cbf5c", seed=13, tufts=40)
     line(c, ((0, 956), (W, 956)), "8aa860", 3)

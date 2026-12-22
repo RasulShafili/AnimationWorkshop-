@@ -415,7 +415,7 @@ def math_pad(c, x, y, w, k, t):
         if n <= j:
             break
         c.save()
-        c.rectangle(-w * .45, -h * .45 + j * h * .11 * 1.0 + h * .02, w * .9 * clamp(n - j), h * .2)
+        c.rectangle(-w * .45, -h * .45 + j * h * .11 * 1.0 + h * .02, w * .9, h * .2)
         c.clip()
         KT.text(c, s, -w * .4, -h * .35 + j * h * .11 + h * .06, w * .085, "2a4b8c", "l")
         c.restore()

@@ -1,0 +1,42 @@
+Film: longform25/island — "What If You Had Infinite IQ on a Deserted Island?". Never ask questions. Decide yourself and log every decision in island/NOTES.md "## Build log" with your prefix. Keep your own "## Build progress — <part>" checklist in NOTES and tick items as you go; an interrupted run continues from it.
+READ FIRST:
+- island/lines.py (the comment lines describe every shot)
+- island/NOTES.md
+- island/film.toml
+- AGENTS.md
+- .claude/skills/story-longform/SKILL.md
+- the filmkit, Motion QA and sets sections of .claude/skills/cartoon-longform/SKILL.md
+- research/error_audit.md
+- ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md, plus no-low-hand-motion.md, arm-pose-check.md and owner-error-seated-torso.md. Rules from them:
+  - never draw an animated thing in a plate (use "+empty" variants)
+  - every sitter needs a seat
+  - hands must TOUCH what they hold or push
+  - feet stay on walkable floor
+  - water, rain, smoke and lava are per-frame FX
+REFERENCE: the owner-approved pipeline is longform25/loser (shots_c0*.py, lo_kit*.py, cast.py, sets.py, shots.py, audio_cfg.py, motionqa_cfg.py). Copy its patterns into is_* files. NEVER edit loser files.
+MEMORY (hard limit): this is a 7 GB machine, and other helpers run at the same time.
+- Prefix EVERY python run with `ulimit -v 1500000;`.
+- Run one python at a time.
+- Render with workers = 1.
+- Never leave renders running.
+LOOK: the owner APPROVED the anime-touch cast in island/is_cast.py + is_moves.py (read island/assets/CAST_REPORT.md). The sets are in is_sets*.py + assets/; the FX kit is in is_fx.py (read island/out/fx/FX_REPORT.md). Read them; do not rewrite them. Small logged fixes in is_sets/is_fx are allowed.
+OWNER DATA (2026-12-21): our best video lost 70 % of viewers in the first 2 minutes. So c01–c03 must be FAST and full of motion:
+- a new image every 2 s
+- camera always moving
+- impact frames and speed lines on big beats
+- no static talking
+YOUR PART C2 (prefix "isC2:") = SHOTS c05–c08 in shots_c05.py … shots_c08.py, plus your own island/is_kit_c2.py if needed.
+- FIRST wait in a loop (sleep 60) until the file research/.is_wired exists. Helper C1 wires cast.py and shots.py first.
+- Do not edit shots_c01–c04, cast.py or motionqa_cfg.py. If you need a shared change, log it in NOTES under "## Requests for C1" and work around it.
+- Cut on the real word times (out/words.json):
+  - median shot about 2–2.5 s
+  - 4–6 s holds ONLY in the soft moments: Rosie's paper boat, the empty lit Ben City, "I stay. Take my seat."
+- c07_n1 must reuse the cold-open framing from shots_c01 (import it).
+- Exact beats:
+  - the lava hits the dam → the dam bursts → the flood carries Omar's boat
+  - the bow folds like the paper boat, with Rosie holding the other side (hands ON the bamboo)
+  - the kids ride the zipline INTO the boat
+  - two boats pull away while the rocks land on Ben's predicted arcs
+- The c08 mirror: the same ferry-deck angle as c02 opening, the manual closed, dolphins.
+- Render your chapters, get motionqa to 0 hits, then look at 640 px strips of EVERY shot yourself and fix what is wrong.
+- Write a "## Build progress — isC2" checklist in NOTES.

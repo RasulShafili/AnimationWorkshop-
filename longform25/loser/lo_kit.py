@@ -144,6 +144,10 @@ def talk(k, d, emo="smile", energy=.5, **over):
 
 def walking(k, d, speed=.9, emo="neutral", run=False, **over):
     pose = (I.run if run else I.walk)(k.t, speed, facing=d)
+    if not run and speed>0:
+        for side,lab in ((-1,"la"),(1,"ra")):
+            up,_=pose[lab]
+            pose[lab]=(1.32*up+side*.19-d*.13,d*.27)
     return A.merge(pose, emo=emo, **over)
 
 

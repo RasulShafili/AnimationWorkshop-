@@ -161,7 +161,7 @@ def walk(t,x,y,h,d=1,who="BEN",speed=1.,emo="neutral"):
         dy=-SOLE-.078*math.sin(math.pi*v)
         p["ankles"][lab]=(dx*d,dy)
         if a<.5: planted[lab]=(wx+d*h*dx,y+h*dy)
-        p[lab+"a"]=(d*(-.56*math.cos(math.tau*a)+.045),d*1.56)
+        p[lab+"a"]=(d*(-.44*math.cos(math.tau*a)-.18)+(.37 if lab=="r" else -.37),d*.36)
     p["stance"]=tuple(planted)
     return move([ch(who,wx,y,p,h/CA.height(who))],planted={who:planted})
 
@@ -328,16 +328,42 @@ def lockers(t,x,y,h,d=1,who="BEN",other="TANK"):
         cast.append(ch(other,px,y,q,scale))
     return move(cast,under=[wall],air=(who,) if 0<hit<1 else ())
 
-def lift(t,x,y,h,d=1,who="BEN",bus=False):
-    k=ease(seg(t,.21,1.29))
-    radius=.035*(CA.BODY[who]["arm_thick"]/.075)**.62
+def lift(t,x,y,h,d=1,who="BEN",bus=False,carry=False,legs=None,passengers=None):
+    """Pivot on the rear axle, or carry overhead using a supplied gait.
+
+    passengers(h) draws in vehicle-local pixels. The chassis is under[0]
+    so a caller can rock it without rotating the ground shadow.
+    """
+    L,R=(6.32,.214) if bus else (2.61,.177)
     base=.265 if bus else .206
-    Y=y-h*(base+.54*k)
-    p=stance(d,(.29,(Y-y)/h+radius),(.159,-.327-.132*k),root_y=.215*(1-k),
-             lean=d*.08*(1-k),emo="focused",face_yaw=d*.69)
+    k=ease(seg(t,.21,1.29))
+    # A three-quarter bus view shortens the projected wheelbase.
+    sx=(.86 if carry else .44) if bus else 1.
+    pivot=(L-(.86 if bus else .498))*sx
+    angle=0 if carry else math.radians(15 if bus else 17)*k
+    co,si=math.cos(angle),math.sin(angle)
+    if carry:
+        p=dict(legs or {})
+        X=-L*sx/2
+        Y=-1.065+p.get("root_y",0)
+        p.update(motion_yaw=d*.24,lean=0.,arms_front=True,
+                 reach={lab:(side*.236,Y+.016) for lab,side in zip("lr",(-1,1))})
+    else:
+        # Rotate about the far axle. Its tyre bottom stays exactly at y.
+        X=.229+pivot*(1-co)+(base-R)*si
+        Y=-R-pivot*si-(base-R)*co
+        p=dict(motion_yaw=d*.75,root_y=.21*(1-k),lean=d*.05*(1-k),
+               emo="focused",face_yaw=d*.69,arms_front=True,
+               reach={lab:mx(d,(X+u*co,Y+u*si+.016)) for lab,u in zip(labs(d),(.015,.134))})
+    p["palms"]="lr"
+    def shadow(c):
+        c.save();c.translate(x,y);c.scale(d*h,h)
+        I.ell(c,X+L*sx*co/2,0,L*sx*.49,.052)
+        c.set_source_rgba(.08,.05,.12,.23);c.fill()
+        c.restore()
     def vehicle(c):
-        c.save();c.translate(x+d*.229*h,Y);c.scale(d*h,h)
-        L,R=(6.32,.214) if bus else (2.61,.177)
+        c.save();c.translate(x,y);c.scale(d*h,h)
+        c.translate(X,Y);c.rotate(angle);c.scale(sx,1)
         if bus:
             panel(c,0,-1.45,L,1.45,"ffbc29",.075)
             for j in range(12):
@@ -376,14 +402,20 @@ def lift(t,x,y,h,d=1,who="BEN",bus=False):
             panel(c,.56,-.412,.146,.069,"ff6655",.03)
         panel(c,0,-.061,L,.061,"393741")
         for u in ((.78,L-.86) if bus else (.576,L-.498)):
+            c.save();c.translate(u,0);c.scale(1/sx,1);c.translate(-u,0)
             for size,col in ((1,"25232b"),(.62,"acb2ba"),(.29,"494a55")):
                 I.ell(c,u,base-R,R*size,R*size);I.fill_line(c,C(col),.005)
             for j in range(6):
                 a=j*math.pi/3
                 I.ell(c,u+.446*R*math.cos(a),base-R+.446*R*math.sin(a),.015,.015)
                 I.fill_line(c,C("515263"),.003)
+            c.restore()
+        if passengers:
+            c.scale(1/h,1/h)
+            passengers(h)
         c.restore()
-    return move([ch(who,x,y,p,h/CA.height(who))],under=[vehicle],grip={"under":(x+d*.29*h,Y+radius*h)})
+    return move([ch(who,x,y,p,h/CA.height(who))],under=[vehicle,shadow],
+                grip={lab:(x+h*u,y+h*v) for lab,(u,v) in p["reach"].items()})
 
 def cane_trip(t,x,y,h,d=1,who="PIM",other="BEN"):
     scale=h/CA.height(who)
@@ -408,8 +440,10 @@ arm_wrestle_win=partial(wrestle,win=True)
 arm_wrestle_lose=wrestle
 lift_bus=partial(lift,bus=True)
 lift_car=lift
+carry_car=partial(lift,carry=True)
+carry_bus=partial(lift,bus=True,carry=True)
 MOVES={key:globals()[key] for key in (
-    "arm_wrestle_win arm_wrestle_lose fall get_up lockers lift_bus lift_car punch block sumo_push "
+    "arm_wrestle_win arm_wrestle_lose fall get_up lockers lift_bus lift_car carry_bus carry_car punch block sumo_push "
     "karate_kick jab hook cane_trip walk run talk cry hug phone").split()}
 
 

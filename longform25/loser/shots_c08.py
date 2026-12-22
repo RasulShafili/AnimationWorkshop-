@@ -76,9 +76,13 @@ def embrace(k):
 def match(k):
     if k.a=="cx_water":
         x=K.walk_from(k,H("BEN"),1050,1,.93)
-        r=act(k,"BEN",x,1120,walking(k,1,.93,"smile",motion_yaw=.16,reach={"l":(-.12,-.49),"r":(.214,-.49)}))
+        p=walking(k,1,.93,"smile",motion_yaw=.08,face_yaw=.53)
+        level=-.425+p.get("root_y",0)
+        p.update(reach={"l":(-.095,level),"r":(.175,level)},
+                 elbows={"l":(-.18,level-.07),"r":(.2,level-.07)})
+        r=act(k,"BEN",x,1120,p)
         l,y=r["hands"]["l"]
-        sports.water_crate(k.c,l+59,y+26)
+        sports.water_crate(k.c,(l+r["hands"]["r"][0])/2,y-6)
         return
     a=cue(k,"scores",4.12) if k.a=="cx_goal" else -1
     s=K.sc_at("stadium",1150)
@@ -86,6 +90,8 @@ def match(k):
     x=1110
     hit=seg(a,-.16,0)
     p=sports.kick_pose(1,hit)
+    p.update(motion_yaw=.48, elbows={"l":(-.21,-.515),"r":(.13,-.49)},
+             reach={"l":(-.30,-.42),"r":(.27,-.54)})
     if a>.57:
         p=idle(k,-1,"happy",reach={"l":(-.364,-.665),"r":(.19,-.9)},look=(-.85,0))
     omar=act(k,"OMAR",x,1150,p,s)
@@ -130,6 +136,8 @@ def family(k,clap):
         spread=.019+.085*abs(sin(k.t*10+i*.62)) if clap else .147
         p=dict(motion_yaw=.74*d if clap else .17*d,face_yaw=.49*d,emo="happy" if clap else "smile",look=(.7*d,.28),
                reach={s:((.156 if clap else .054)*d+sign*spread,-.565) for s,sign in zip("lr",(-1,1))})
+        if name=="OMAR" and k.a=="cx_rematch":
+            p.update(reach={"l":(-.23,-.74),"r":(.12,-.45)},elbows={"l":(-.23,-.55),"r":(.22,-.49)})
         if name=="ROSIE":
             p["watch"]="x10" if k.shot.id.startswith("c08_n7") else "x1"
             if k.a=="cx_thump": p.update(look=(.3,.89),reach={"l":(.024,-.57),"r":(.18,-.445)})
@@ -159,6 +167,8 @@ def yard(k):
             pp.update(reach={s:(d*.14+sign*.063,(top-e["y"])/H(e["who"])-.037) for s,sign in zip("lr",(-1,1))})
         bp.update(lean=.39*dip,root_x=-.069*dip,upright=True,emo="shock" if dip>.15 else "smile",blink=dip)
         lp.update(emo="happy",mouth=.3 if t>4 else 0)
+    if a=="cake":
+        bp.update(face_yaw=.17,look=(.42,.62))
     if after:
         bp.update(face_yaw=-.55 if a in ("look","grin") else .07,emo="shock" if a in ("thump","look") else "smile",look=(-.62,-.14))
     K.play_move(k,m)
@@ -168,8 +178,10 @@ def yard(k):
         press=ease(seg(t,4.94,5.22))
         cupcake(k.c,1322,top,17-5*press)
     if t>=5.04:
+        lift=ease(seg(t,5.68,6.54)) if a=="cake" else 1.
+        smear=lerp((1322,top-25),(hx+bp.get("face_yaw",.2)*.36*rad,hy+.69*rad),lift)
         for i in range(5):
-            oval(k.c,hx+((i-2)*.135+bp.get("face_yaw",.2)*.36)*rad,hy+rad*(.69+.065*sin(i*4)),.135*rad,.076*rad,"ffb4c7",.5)
+            oval(k.c,smear[0]+(i-2)*.12*rad,smear[1]+.045*rad*sin(i*4),.135*rad,.076*rad,"ffb4c7",.5)
     age=cue(k,"thump",3.4) if a=="thump" else -1
     if a=="thump":
         cx,cy=K.chest(r)

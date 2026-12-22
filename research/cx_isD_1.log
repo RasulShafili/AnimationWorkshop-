@@ -1,0 +1,2119 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a29b48-6b77-7b42-8b17-fd1684e033f7
+--------
+user
+Film: longform25/island — "What If You Had Infinite IQ on a Deserted Island?". Never ask questions. Decide yourself and log every decision in island/NOTES.md "## Build log" with your prefix. Keep your own "## Build progress — <part>" checklist in NOTES and tick items as you go; an interrupted run continues from it.
+READ FIRST:
+- island/lines.py (the comment lines describe every shot)
+- island/NOTES.md
+- island/film.toml
+- AGENTS.md
+- .claude/skills/story-longform/SKILL.md
+- the filmkit, Motion QA and sets sections of .claude/skills/cartoon-longform/SKILL.md
+- research/error_audit.md
+- ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md, plus no-low-hand-motion.md, arm-pose-check.md and owner-error-seated-torso.md. Rules from them:
+  - never draw an animated thing in a plate (use "+empty" variants)
+  - every sitter needs a seat
+  - hands must TOUCH what they hold or push
+  - feet stay on walkable floor
+  - water, rain, smoke and lava are per-frame FX
+REFERENCE: the owner-approved pipeline is longform25/loser (shots_c0*.py, lo_kit*.py, cast.py, sets.py, shots.py, audio_cfg.py, motionqa_cfg.py). Copy its patterns into is_* files. NEVER edit loser files.
+MEMORY (hard limit): this is a 7 GB machine, and other helpers run at the same time.
+- Prefix EVERY python run with `ulimit -v 1500000;`.
+- Run one python at a time.
+- Render with workers = 1.
+- Never leave renders running.
+LOOK: the owner APPROVED the anime-touch cast in island/is_cast.py + is_moves.py (read island/assets/CAST_REPORT.md). The sets are in is_sets*.py + assets/; the FX kit is in is_fx.py (read island/out/fx/FX_REPORT.md). Read them; do not rewrite them. Small logged fixes in is_sets/is_fx are allowed.
+STATE: shots c01–c08 are built and rendered by C1/C2. YOUR PART D (prefix "isD:"):
+1. Full fk render (workers 2).
+2. fk qa / motionqa = 0 hits.
+3. INDEPENDENT strict QA of EVERY shot at 640 px. Use tools like loser/tools_d/sheets.py (copy to island/tools_d). Check for:
+   - double-drawn props or animals
+   - sitters without seats
+   - frozen baked FX
+   - hands not touching what they hold
+   - feet off the floor
+   - wrong scale
+   - creepy faces
+   - eyelids off the eyes, hair over the eyes
+   - two characters that look alike
+   - elbows bent backward, hands together low in front
+   - boats or rafts that do not float ON the water line
+   Fix what you find and re-render the changed shots.
+4. fk audio:
+   - one SFX per visible action, from real CC0 sounds in sfx_library; a Freesound key is in ~/.config/freesound_key, download new categories into sfx_library/island: waves, storm, explosion, fire crackle, windmill creak, zipline whizz, parrot, crab click, radio static, volcano rumble, lava hiss, flood rush, wood creak, ship horn, crowd of kids cheering (quiet)
+   - a calm ORIGINAL underscore, no pour sounds, quiet beds
+5. fk assemble → out/final.mp4. Check loudness ≈ -14 LUFS and that there are no black or frozen frames.
+6. Package to ~/Desktop/YouTube_uzun_videolar/island:
+   - "What If You Had Infinite IQ on a Deserted Island.mp4"
+   - title.txt
+   - description.txt: 2–3 hook sentences + "Would you…? Tell us in the comments." + hashtags incl. #WhatIfVille; NO chapters; plus "Is any of this real?" facts from the script (solar still, 3 days without water, Surtsey 1963, fire from glasses)
+   - tags.txt, under 400 characters
+   - final_sheet.jpg
+   - gemini_thumb_prompt.txt in the Miko lane:
+     - 2D anime illustration
+     - smug Ben close-up doing one absurd genius proof (genius-mode cyan formulas, the volcano erupting behind)
+     - an in-world sign "IQ: ∞"
+     - shocked classmates at the edge
+     - no top text
+     - 3 variants A/B/C
+NO Short. Finally write island/out/REPORT_D.md.
+
+ADDED 21:55 by lead (channel brainstorm decision): OPENING GATE. Before audio/package, review 0:00–0:30 at 640 px:
+- by 0:05 the thumbnail promise must be on screen: Ben on the beach under the erupting volcano, calmly drawing the trajectory lines of the burning rocks (genius-mode FX), 31 kids + one raft visible.
+- the premise (infinite IQ, island) must be clear by 0:15 even WITHOUT sound. If the first 15 s are only wide landscape or the eruption without Ben's genius visible, recut/re-stage c01 shots so it is.
+- Write the result as "OPENING GATE: pass/fail + what changed" in REPORT_D.md.
+codex
+I’ll use the story-longform and cartoon-longform guides, check the existing renders, and start the resumable log. I’ll follow the one-worker memory limit and verify the opening before audio or packaging.
+exec
+/bin/bash -lc 'cd longform25/island && ls; wc -l lines.py NOTES.md ../../.claude/skills/{story,cartoon}-longform/SKILL.md; tail -15 NOTES.md; cat film.toml | head -25; ls out; df -h .' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+NOTES.md
+__pycache__
+assets
+audio_cfg.py
+cast.py
+cast_sheets.py
+cast_sheets_more.py
+film.toml
+is_action.py
+is_cast.py
+is_fx.py
+is_kit.py
+is_kit_c1.py
+is_kit_c2.py
+is_moves.py
+is_nature.py
+is_sets.py
+is_sets_beach.py
+is_sets_city.py
+is_sets_home.py
+is_sets_jungle.py
+is_sets_sea.py
+lines.py
+motionqa_cfg.py
+moves_qa
+out
+sets.py
+shots.py
+shots_c01.py
+shots_c02.py
+shots_c03.py
+shots_c04.py
+shots_c05.py
+shots_c06.py
+shots_c07.py
+shots_c08.py
+style_test
+tools_b
+tools_c1
+tools_d
+vo
+vo16
+vo_durations.txt
+vo_log.txt
+vo_run.log
+voices_eleven.py
+   178 lines.py
+   154 NOTES.md
+   252 ../../.claude/skills/story-longform/SKILL.md
+   739 ../../.claude/skills/cartoon-longform/SKILL.md
+  1323 total
+- [x] Render and motion QA
+- [x] Inspect 640 px strips and correct
+
+
+## Requests for C1
+- isC2: Please expose cold open and ferry opening through CUTS and ACT for reuse in c07 and c08.
+- isC2: Cold-open staging compares extras X1 and X11 to Kai in LOOKALIKE. Please adjust shared extra colours if needed. The c07 import will pick it up.
+
+## Build progress — D
+- [x] 640 px midpoint review of 234 shots and 0–30 s opening gate
+- [ ] Opening and full render
+- [ ] Motion and visual review
+- [ ] Audio and assembly
+- [ ] Package and report
+22:58 lead: OWNER ASKED TO STOP ALL (has a lesson). isC1+isC2 DONE (all 8 chapters built). isD (Codex final render/QA/audio/package, job_isD.txt incl. OPENING GATE) was killed during run 1 at its partial re-render — resume with: tools/cxrelay.sh research/job_isD.txt isD (relay adds continuation note). Then my own QA. Handover test + backlog waiters also stopped; restart research/handover_after.sh (needs .is_chain_done → touch it after isD) and tools/relay.sh research/job_backlog.txt backlog hesab2.
+# filmkit config — run: longform25/pipeline/fk longform25/island <timeline|render|audio|assemble|qa|all>
+title = "What If You Had Infinite IQ on a Deserted Island?"
+fps = 30
+
+[modules]
+lines = "lines.py"
+cast = "cast"
+sets = "sets"
+shots = "shots"            # split by chapter later if it grows: shots.py imports shots_c01.py ...
+audio = "audio_cfg"
+short = ""                 # Shorts are parked (memory/no-shorts.md)
+qa_cfg = "motionqa_cfg"
+
+[timeline]
+lead_in = 1.0              # seconds of picture before the first line (cold-open hook)
+gap = 0.18
+long_gap = 0.36
+long_gap_after = []        # line ids followed by a longer breath
+dialogue_hold = 1.75
+vo_dir = "vo16"
+
+[render]
+bubble_avoid = true
+bubble_right = ["c04_k2_01"]   # isC1: Kai close, the left side touched his hair
+key_samples = 5
+c1
+c2_c05_announce.jpg
+c2_c05_answer.jpg
+c2_c05_away.jpg
+c2_c05_bad.jpg
+c2_c05_blink.jpg
+c2_c05_cheer.jpg
+c2_c05_coil.jpg
+c2_c05_dance.jpg
+c2_c05_deck.jpg
+c2_c05_deny.jpg
+c2_c05_dumb.jpg
+c2_c05_empty.jpg
+c2_c05_engine.jpg
+c2_c05_fast.jpg
+c2_c05_fun.jpg
+c2_c05_hurt.jpg
+c2_c05_idea.jpg
+c2_c05_joy.jpg
+c2_c05_laugh.jpg
+c2_c05_lie.jpg
+c2_c05_lift.jpg
+c2_c05_look.jpg
+c2_c05_mean.jpg
+c2_c05_plan.jpg
+c2_c05_public.jpg
+c2_c05_radio.jpg
+c2_c05_ride.jpg
+c2_c05_sand.jpg
+c2_c05_shell.jpg
+c2_c05_shout.jpg
+c2_c05_storm.jpg
+c2_c05_tools.jpg
+c2_c05_truth.jpg
+c2_c06_alone.jpg
+c2_c06_anything.jpg
+c2_c06_arrive.jpg
+c2_c06_book.jpg
+c2_c06_city.jpg
+c2_c06_crease.jpg
+c2_c06_depart.jpg
+c2_c06_dot.jpg
+c2_c06_dusk.jpg
+c2_c06_finish.jpg
+c2_c06_forgot.jpg
+c2_c06_found.jpg
+c2_c06_give.jpg
+c2_c06_knew.jpg
+c2_c06_last.jpg
+c2_c06_mia.jpg
+c2_c06_minute.jpg
+c2_c06_movie.jpg
+c2_c06_ocean.jpg
+c2_c06_open.jpg
+c2_c06_paper.jpg
+c2_c06_roll.jpg
+c2_c06_shake.jpg
+c2_c06_sixty.jpg
+c2_c06_slow.jpg
+c2_c06_time.jpg
+c2_c06_wait.jpg
+c2_c06_wheel.jpg
+c2_c07_again.jpg
+c2_c07_bail.jpg
+c2_c07_burst.jpg
+c2_c07_clock.jpg
+c2_c07_count.jpg
+c2_c07_dip.jpg
+c2_c07_flood.jpg
+c2_c07_fold.jpg
+c2_c07_getin.jpg
+c2_c07_hit.jpg
+c2_c07_hold.jpg
+c2_c07_island.jpg
+c2_c07_lava.jpg
+c2_c07_leave.jpg
+c2_c07_lift.jpg
+c2_c07_math.jpg
+c2_c07_model.jpg
+c2_c07_mountain.jpg
+c2_c07_predict.jpg
+c2_c07_return.jpg
+c2_c07_rise.jpg
+c2_c07_rock.jpg
+c2_c07_short.jpg
+c2_c07_solve.jpg
+c2_c07_stay.jpg
+c2_c07_steer.jpg
+c2_c07_step.jpg
+c2_c07_still.jpg
+c2_c07_thirty.jpg
+c2_c07_too.jpg
+c2_c07_ugly.jpg
+c2_c07_valley.jpg
+c2_c07_who.jpg
+c2_c07_zip.jpg
+c2_c07_zip2.jpg
+c2_c08_banner.jpg
+c2_c08_bro.jpg
+c2_c08_chair.jpg
+c2_c08_chalk.jpg
+c2_c08_closed.jpg
+c2_c08_credit.jpg
+c2_c08_crooked.jpg
+c2_c08_eat.jpg
+c2_c08_end.jpg
+c2_c08_ferry.jpg
+c2_c08_garden.jpg
+c2_c08_gift.jpg
+c2_c08_grin.jpg
+c2_c08_keep.jpg
+c2_c08_listen.jpg
+c2_c08_map.jpg
+c2_c08_mia.jpg
+c2_c08_red.jpg
+c2_c08_route.jpg
+c2_c08_rule.jpg
+c2_c08_ship.jpg
+c2_c08_sixteen.jpg
+c2_c08_smile.jpg
+c2_c08_team.jpg
+c2_c08_tv.jpg
+c2_c08_watch.jpg
+c2_c08_wave.jpg
+c2check.txt
+c2crowd
+c2crowdcheck.txt
+c2files
+c2final.json
+c2final.log
+c2final.txt
+c2index.txt
+c2last
+c2lastcheck.txt
+c2list
+c2log
+c2pass
+c2passcheck.txt
+c2preview56
+c2preview78
+c2qa.json
+c2qa.txt
+c2run
+c2sheet.jpg
+changed.txt
+d
+env.json
+first7
+frames
+fx
+global.json
+overview_real.jpg
+shotkeys.json
+timeline.log
+words.json
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  233G  157G   64G  72% /home/rasul/Desktop/Animations
+
+exec
+/bin/bash -lc "cd longform25/island && grep 'isD:\\|## Build log' NOTES.md; ls tools_d out/d |tail -20; tail -20 film.toml; head -15 audio_cfg.py; head -15 ../pipeline/fk; ls out/frames|wc -l; head -14 lines.py; cat ../../AGENTS.md |tail -5; grep '"'^## '"' ../../.claude/skills/{story,cartoon}-longform/SKILL.md|cut -d: -f2|tail -25" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## Build log
+- isD: Opening pass at 640 px after actual render. Reviewed all 234 shot midpoints. Although shell exited 143, first fk log later reported 77/77 done in 485s. Second invocation may have overlapped it. Await completion before any Python. Use local harbor bed and CC0 substitutes with restrained crowd gains.
+- isD: Review midpoints 13–234. Separate sign pointers, add backing under chair tallies, mask beach waves off palms, transform Omar bubble from boat space, remove short standalone ferry rail, frame garden and manual closer to their subjects.
+- isD: c03 keep only the FX trolley and plate cable, disable the rig duplicate. Clip waves to open water between camp foliage and shift Ben clear of bottles.
+- isD: Midpoint review found clipped coconut equation, Ben drawn over selfie group, Park pointing into a face and shoes on deck props and beach crate. Lower formula and adjust staging in c01 and c02. Check again during QA. Three original music-box motifs between chapters 3 and 7.
+- isD: Added 7317 padded hard links for C1 frames, preserving originals. Replace first 77 frames with front-facing pointing Ben and move IQ formula left off the sail. Keep original timeline. Stage delivery in out/d/package. Stop slow dry run and use real adoption pass.
+- isD: Enforce hard single-worker limit over step 1. Reuse complete verified frame ranges and rebuild opening. Freesound DNS failed and escalation rejected, check local CC0 inventory.
+00030.jpg
+mid
+mid.list
+new.jpg
+open.list
+open1.jpg
+open2.jpg
+open3.jpg
+package
+render.log
+render2.log
+shots.json
+start.jpg
+wide.jpg
+
+tools_d:
+final_sheet.py
+mids.sh
+open.sh
+sheets.py
+gap = 0.18
+long_gap = 0.36
+long_gap_after = []        # line ids followed by a longer breath
+dialogue_hold = 1.75
+vo_dir = "vo16"
+
+[render]
+bubble_avoid = true
+bubble_right = ["c04_k2_01"]   # isC1: Kai close, the left side touched his hair
+key_samples = 5
+workers = 1
+
+[audio]
+sfx_dir = "../../sfx_library/island"
+loudness = -14
+score = [
+  { first="c03_n1", last="c04_n1", notes=[62,69,74,0,76,73,69,0,59,66,71,74,69,0,64,0] },
+  { first="c05_n1", last="c06_n1", notes=[55,62,71,69,0,66,62,0,57,64,69,0,71,64,0,0] },
+  { first="c06_n1", last="c07_n1", notes=[59,66,74,0,73,69,0,64,55,62,71,0,69,66,62,0] }
+]
+"""Sound data for filmkit audio — "What If You Had Infinite IQ on a Deserted Island?" (isC1 2026-12-21, adapted from
+loser/audio_cfg.py). Recordings: sfx_library/island = links to the loser/ninjavalley categories (all CC0, real-sfx).
+
+Shots are written by two builders (C1 c01–c04, C2 c05–c08), so both tables work by MATCHING instead of exact keys:
+  CUES.get(action) → the exact entry if there is one, else the sounds of every KEYWORD found in the action name
+                     (e.g. "c03_zip_tank" → zip; "c02_engine_boom" → engine + boom). At most 3 sounds per action.
+  BED.get(stage)   → the bed of the set name before ':' or '+' ("ferry:storm" → ferry:storm, else ferry).
+Rules: no pour sounds (owner); crowd beds very quiet; the genius "click" (shimmer + pop) is the film's signature sound
+and plays on every invention beat (action names containing "genius" or "invent").
+Pairs: (category, fraction of the shot, seconds); a NEGATIVE fraction = seconds from the shot start (is_action rule).
+"""
+import re
+
+# ── keyword → sounds ────────────────────────────────────────────────────────────────────────────────────────────────
+KEYWORDS = [
+#!/bin/bash
+# filmkit wrapper: longform25/pipeline/fk <film_dir> <command> [options]   (python3 -m filmkit with the right path)
+HERE="$(cd "$(dirname "$0")" && pwd)"
+PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m filmkit "$@"
+22917
+"""What If You Had Infinite IQ on a Deserted Island? — IFNation house look, Miko-style narration. Script v1, Claude 2026-12-21.
+Topic from outlier scan research/outliers_2026-12-21.txt ("Infinite IQ in X" cluster, Deserted Island 2.3M = 55x median).
+Own story, own cast, no scene copied.
+NARRATION: SECOND PERSON ("you" = Ben, 17, light skin, blue hoodie), present tense, warm, small concrete jokes.
+HOOK v3: cold open inside the climax (volcano, one raft, ninety seconds) + ONE prophecy line + "Forty days earlier".
+RETENTION (Studio 2026-12-21: hidden lost 70 % in the first 2 min): shipwreck by 1:10, island by 1:30, a new invention every 10–15 s in c03.
+POWER: Ben has always had infinite IQ (never explained). Shown by: glowing blue thought lines / formulas around his head.
+LADDER (world transforms): beach → camp → treehouse → windmill + electricity → zipline → BEN CITY (cinema, showers,
+ice cream machine) → radio → dam → volcano. Each a big new image.
+CAST (different builds, mixed skin): BEN 17 · OMAR best friend (round, glasses, snacks) · ROSIE sister 14 (pigtails) ·
+TANK football captain (huge) · MIA quiet map-drawer (innocent crush: she is the only one not impressed) ·
+MS. PARK teacher (broken ankle, sits on a crate) · KAI old castaway (22 years, white beard AND white hair, a carved chair).
+HEART OBJECT: Rosie's PAPER BOAT (one every birthday) — plant c02, she leaves #15 at the low point c06, its fold saves
+everyone in c07, Ben folds one himself in c08.
+
+## Owner errors — check before finishing any cast/shot job
+Run motionqa (see "Motion QA (auto)" in `.claude/skills/cartoon-longform/SKILL.md`): it must be clean (or every hit waived
+in the film's `motionqa_cfg.py` with a reason). Then go through the VISUAL checklist at the end of
+`research/owner_errors/REGISTRY.md`.
+## 5. Audio
+## 6. Render, assemble, QA
+## 7. Publishing
+## 8. Engine backlog (do these to close the gap with the reference)
+## 9. Lessons 2026-11-14 (after hearing-100x got 21 views in 36 h)
+## 10. Lessons 2026-11-15 (zombie-us)
+## 11. Lessons 2026-11-16 (ice-age)
+## 12. Robots — skeleton rig (learned 2026-11-17, for an "AI turns against us" story)
+## 13. Lessons 2026-11-17 (ai-takeover)
+## 14. Physical-logic checklist (owner 2026-11-17
+## 15. Watching reference videos (2026-11-18)
+## 9. The 2.5D engine (2026-11-25, owner
+## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+## Owner's 50-error list (discipline, 2026-11-28) — check these BEFORE saying "done"
+## Reference style "Infinite IQ" — the HOUSE STYLE since 2026-11-29 (owner
+## Pipeline for 2–3 long videos a day (built 2026-12-03 on "frozen") — USE THIS ORDER
+## Lessons from timecoin (2026-12-07)
+## Lessons from asleep (2026-12-07)
+## Lessons from strength (2026-12-07)
+## Lessons from strength (2026-12-08)
+## Gates and doors — ALWAYS with `ifn/gatekit.py` (owner 2026-12-19
+## Faces, lids and carries (ninjavalley v4, owner 2026-12-19)
+## Motion QA lessons (hidden v3, 2026-12-16)
+## Motion QA (auto)
+## filmkit — the one shared film pipeline (2026-12-17, use for every new film)
+
+exec
+/bin/bash -lc 'cd longform25/island && tail -4 out/d/render2.log; ls out/d/package; head -c300 out/d/shots.json; ps -C python3 -o pid,etime,comm|head; tail -30 ../../.claude/skills/cartoon-longform/SKILL.md|cut -c1-145; cat tools_d/final_sheet.py|head -18; ls ../../sfx_library/island|xargs; ls -lt shots_c*|head; date' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+render island: 234 shots, 234 previewed (new/forced), 28 to render (1694 frames), 0 stale tail frames
+750/1694 frames
+description.txt
+gemini_thumb_prompt.txt
+tags.txt
+title.txt
+[
+{
+"id": "c01_n1_01",
+"start": 0,
+"stop": 77,
+"action": "c01_sleep",
+"stage": "climax:red"
+},
+{
+"id": "c01_n1_02",
+"start": 77,
+"stop": 132,
+"action": "c01_rumble",
+"stage": "volcano"
+},
+{
+"id": "c01_n1_03",
+"start": 132,
+"stop": 180,
+"action": "c01_erupt_impact",
+"stage": "volcano:red"
+},
+{
+"id":     PID     ELAPSED COMMAND
+  after such an edit use `--shots <id>` (or raise `key_samples`). `--adopt` once for a film rendered before filmkit
+  (trusts complete frames on disk).
+- **Shot module contract** (same as hdcore): `register(r)` with `r.cut(line_id, beats, cues=…)`, `play(c, shot, u, t, rigs)`
+  filling `rigs[who] = rig dict` (head is needed for the speech bubble), optional `overlay`, `move`, `LANG`/`lang_tag`.
+  Import `from filmkit.core import registry, speaking, FPS`. Sets module: `bake(stage) → PIL 2400×1350`.
+- **film.toml**: `[modules]` names (+ `aliases` so legacy `import hdcore/timeline/render_hd` map to filmkit — old films
+  only), `[timeline]` lead_in/gap/long_gap/long_gap_after/dialogue_hold/vo_dir, `[render]` bubble_right/key_samples/workers,
+  `[audio]` sfx_dir/loudness/score phrases (`{first, last, notes}`, 0 = rest), `[short]` (parked). Defaults: `filmkit/film.py`.
+- Proof (2026-12-17, hidden through `longform25/hidden/film.toml`): 8 frames from 8 shots md5-identical old hdcore vs
+  filmkit (and to out/frames on disk); motionqa via filmkit = identical 26 hits; audio premaster + cues md5-identical;
+  short audio identical. Editing one framing entry re-rendered exactly that shot (94 frames, 14 s).
+- Self-test: `python3 longform25/pipeline/filmkit/test_filmkit.py` (~10 s) after any filmkit change.
+
+<!-- To append to the filmkit section of .claude/skills/cartoon-longform/SKILL.md (helper had no .claude write access). -->
+
+- **Package** (`$FK $F package [--dest DIR] [--force] [--no-copy] [--chapters] [--cfg F]`, code `filmkit/package.py`):
+  writes `~/Desktop/YouTube_uzun_videolar/<film>/` title.txt, description.txt (hook + "Would you…? Tell us in the
+  comments." + `#WhatIf #AnimatedStory #<Topic>` + "Is any of this real?" facts; NO chapters unless `--chapters`, owner
+  rule 2026-12-12), tags.txt (… except ben, animated story, cartoon story, whatifville; ≤ 500 chars), short_text.txt
+  ("In this town, everybody …. Except Ben." + 4 hashtags), gemini_thumb_prompt.txt (neon-night STYLE BLOCK + Hero/Girl +
+  A/B/C variants), chapters.txt (from out/global.json, kept for reference), and copies out/final.mp4 as "<title>.mp4",
+  out/SHORT*.mp4 and final_sheet.jpg (out/final_sheet.jpg, else a 4-column ffmpeg sheet every 15 s).
+  Creative copy comes from a `[package]` table in film.toml (or `<film>/package.toml`, or `--cfg`): hook, question,
+  topic, town, tags, facts, hero_look, girl_look, mood, `[[package.thumb]]` {label, top, yellow, where, scene,
+  bubble_from, bubble}. Template = `filmkit/examples/hidden_package.toml` (reproduces the published hidden package).
+  Missing fields are DRAFTED from the film (hook ← short/lines.py pitch, town/hero ← "In this town…/Except X.", looks ←
+  lines.py "Cast:", thumb scenes ← chapter comments HOOK / middle / CLIMAX) and listed as `DRAFT` — rewrite those,
+  especially thumbnail top text (≤ 4 words that ANSWER the title) and facts. Checks: title ≤ 60, ≤ 5 hashtags,
+  non-Latin characters. Existing package files are never overwritten without `--force`.
+- 2026-12-18: motionqa workers default 4 → 2 (each worker ~1 GB; 4 workers + render filled the 7 GB RAM and Claude Code killed the night chain).
+"""Build the delivery sheet serially from the finished shot frames."""
+from pathlib import Path
+from PIL import Image
+import json
+out = Path(__file__).resolve().parents[1] / "out"
+shots = {s["action"]:s for s in json.loads((out/"d/shots.json").read_text())}
+sheet = Image.new("RGB",(1600,900))
+for i, action in enumerate("""
+c01_sleep c02_deck_selfie c02_storm_tilt c03_fire_focus_genius
+c03_treehouse_invent c03_zip_ride c03_crown c04_kai_chair
+c04_dam_invent c05_radio c06_paper c07_flood
+c07_fold c07_rock c08_ship c08_gift
+""".split()):
+    shot = shots[action]
+    fraction = .54
+    n = int(shot["start"] + (shot["stop"]-shot["start"])*fraction)
+    with Image.open(out/f"frames/{n:05d}.jpg") as frame:
+        sheet.paste(frame.resize((400,225),Image.Resampling.LANCZOS),(i%4*400,i//4*225))
+alarm applause arenacheer bamboo bell birds bodyfall boltsnap bounce boxbell breeze broom bubble buzzer cafeteria camera cardoor catch chatter cheer chime confetti crowdcheer crowdgasp crowdscream door doorknock drone eggcrack engine festivalcrowd fireworks gasp gatecreak glassbreak heartbeat hit keys kick laugh meow metalcrash metalcreak newspaper paper phonebuzz plate pop punch rain schoolyard shimmer siren skid sneeze snowsteps splash splat squelch starter stomp storm stream street studio swish thump thunder truckhorn tvstatic waterfall whistle whoosh wind
+-rw-rw-r-- 1 rasul rasul  4219 Dec 21 22:46 shots_c06.py
+-rw-rw-r-- 1 rasul rasul  5148 Dec 21 22:46 shots_c08.py
+-rw-rw-r-- 1 rasul rasul  7110 Dec 21 22:46 shots_c07.py
+-rw-rw-r-- 1 rasul rasul 14489 Dec 21 22:45 shots_c04.py
+-rw-rw-r-- 1 rasul rasul 22821 Dec 21 22:45 shots_c03.py
+-rw-rw-r-- 1 rasul rasul 21694 Dec 21 22:44 shots_c02.py
+-rw-rw-r-- 1 rasul rasul 13764 Dec 21 22:43 shots_c01.py
+-rw-rw-r-- 1 rasul rasul  4550 Dec 21 21:37 shots_c05.py
+Tue Dec 22 05:06:02 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/island && cat out/changed.txt|head -c500; tail -4 out/d/render.log; grep -nE 'shotkeys|save|adopt|workers' ../pipeline/filmkit/render.py|tail -14; cat out/d/package/description.txt; ls -l out/shotkeys.json; ls -a out/d|head; cat tools_d/open.sh|head" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c01_n1_01 0-76
+c01_n4_03 741-797
+c02_n1_02 1103-1150
+c02_n1_03 1151-1198
+c02_n2_01 1357-1404
+c02_n2_02 1405-1477
+c02_n5_02 2317-2365
+c02_n6_01 2366-2416
+c02_n8_02 2781-2828
+c02_n9_01 3065-3122
+c03_n1_01 3183-3245
+c03_n2_01 3403-3454
+c03_n2_02 3455-3502
+c03_n3_01 3503-3594
+c03_n7_01 4318-4409
+c03_n7_02 4410-4483
+c03_n7_03 4484-4531
+c03_n7_04 4532-4579
+c03_n9_01 4893-4958
+c04_n2b_01 6023-6070
+c06_n1_01 9475-9545
+c06_n1_02 9546-9597
+c06_n1_03 9598-9648
+c07_o1_01 12734-12803
+c08_n3_01 14563-14643
+c0render island: 234 shots, 234 previewed (new/forced), 1 to render (77 frames), 0 stale tail frames
+77/77 frames
+render done in 485 s; changed shots in /home/rasul/Desktop/Animations/longform25/island/out/changed.txt
+81:    core.render_frame(frame, shot).save(temp, format="JPEG", quality=q, subsampling=0)
+107:    sheet.save(f.out / "overview_real.jpg", quality=93)
+110:def _save(path, data):
+128:def run(workers=None, force=False, only=(), dry=False, fake_ok=False, no_overview=False, adopt=False):
+130:    workers = workers or f.cfg["render"]["workers"]
+137:    keys_path = f.out / "shotkeys.json"
+158:        with ctx.Pool(workers) as pool:
+166:        if not forced and frames_present(s) and (e and e.get("key") == new[s.id] or adopt and not e):
+167:            keep[s.id] = entry          # pixels unchanged (or --adopt: trust frames rendered before shotkeys existed)
+185:    _save(keys_path, result)
+190:        with ctx.Pool(workers) as pool:
+196:                    _save(keys_path, result)
+215:        image.save(directory / f"{i:05d}.jpg", format="JPEG", quality=q, subsampling=0)
+217:            image.save(directory / f"{i:05d}.png")
+Thirty-one kids, one raft, and ninety seconds before the volcano buries the beach. You can predict where every burning rock will land, but can you get everyone off the island when nobody trusts you anymore?
+
+Would you trade infinite IQ for one friend who still believes in you? Tell us in the comments.
+
+Is any of this real?
+A solar still uses sunlight to evaporate water. The vapor condenses on a cooler cover and drips into a cup.
+Three days without water is a rough estimate. Heat and exertion can shorten that time considerably.
+Surtsey emerged off Iceland during a volcanic eruption in 1963.
+Some glasses have convex lenses that can focus sunlight intensely enough to ignite dry fibers. Ordinary nearsighted glasses spread light out.
+
+#WhatIfVille #WhatIf #InfiniteIQ #DesertedIsland #Animation
+-rw-rw-r-- 1 rasul rasul 39192 Dec 21 22:58 out/shotkeys.json
+.
+..
+00030.jpg
+mid
+mid.list
+new.jpg
+open.list
+open1.jpg
+open2.jpg
+open3.jpg
+set -eu
+awk -F'[: ,]+' '/"start"/{s=$2}/"stop"/ && s<900 {printf "file \047%s/out/frames/%05d.jpg\047\n",ENVIRON["PWD"],int((s+$2)/2)}' out/d/shots.json >out/d/open.list
+ffmpeg -y -v error -f concat -safe 0 -i out/d/open.list -vf 'scale=640:360,tile=2x3' -vsync 0 -q:v 2 out/d/open%d.jpg
+
+exec
+/bin/bash -lc "cd longform25/island && sed -i '/"'^## Build log/a - isD: Resume after owner pause using saved shotkeys, one worker and serial QA. Retain completed 234-shot review and repeat changed frames.'"' NOTES.md
+ulimit -v 1500000; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; ../pipeline/fk . render >out/d/resume.log 2>&1 && ../pipeline/fk . qa --workers 1 >out/d/qa.log 2>&1" in /home/rasul/Desktop/Animations
+exec
+/bin/bash -lc "cd longform25/island && tail -3 out/d/resume.log; grep -nE 'qa|workers' ../pipeline/filmkit/__main__.py|tail; cat out/d/package/gemini*; tail -22 audio_cfg.py; cat tools_d/mids.sh; ls ~/.claude/projects/-home-rasul/memory/owner-error-list*|wc -l; ls -ld ~/Desktop/YouTube_uzun_videolar{,/island}; curl -sS --max-time 8 -o /dev/null -w '%{http_code}' https://freesound.org/apiv2/" in /home/rasul/Desktop/Animations
+ exited 6 in 0ms:
+10:  qa      [--changed] [motionqa_run args: --shots P ... --stride N]   numeric motion QA → out/motionqa.txt
+11:  all                                    render → qa --changed → audio → assemble
+32:    if "--out" in rest and cmd != "qa":
+52:        p.add_argument("--workers", type=int, default=None)
+57:        render.run(a.workers, a.force, a.shots, a.dry_run, a.fake_ok, a.no_overview, a.adopt)
+75:    elif cmd == "qa":
+76:        from . import qa
+77:        qa.main(rest)
+79:        from . import render, qa, audio, assemble
+81:        qa.main(["--changed"])
+Each variant is a separate 16:9 YouTube thumbnail. Use the attached film sheet for Ben’s spiky brown hair, blue hoodie and classmates. Bold 2D anime illustration, thick ink silhouettes, hot orange eruption behind a smug close-up of Ben, cyan genius-mode formulas reflecting in his eyes. Keep two distinct shocked classmates at the edge. A battered wooden sign planted in the beach reads “IQ: ∞”. No top text, captions, logos or other words.
+
+A — Ben traces one cyan parabola with a fingertip. A flaming boulder follows it perfectly into a tiny coconut shell. Show the single bamboo raft beyond the shell.
+B — Ben tilts a teaspoon. His cyan reflection diagram shows a huge volcanic rock bouncing off the spoon and back into the crater. Low angle, foreshortened spoon.
+C — Ben holds up a folded paper boat. A cyan force diagram shows the boat balancing an enormous glowing lava bomb on its tip. Frame the tip against dark smoke.
+    "heartbeat":"clock thirty short cant hurt truth",
+    "chime":"bulb ice ice_close ice_night time",
+    "pop":"still_drops kai_pick kai_pocket coconut",
+    "wind":"lava smoke_mid smoke_zoom",
+    "truckhorn":"ship",
+    "laugh":"laugh",
+    "squelch":"omar_crisps eat",
+}.items():
+    for chapter in range(1,9):
+        for action in actions.split():
+            CUES[f"c{chapter:02}_{action}"] = [(category,.16,.85)]
+for action, category, offset in [
+    ("c01_erupt_impact","thunder",.22), ("c01_eyes_genius","shimmer",.25),
+    ("c01_iq_impact","shimmer",1.), ("c03_fire_focus_genius","whoosh",.75),
+    ("c03_crab_bell","bell",.55), ("c03_treehouse_invent","shimmer",.9),
+    ("c03_windmill_invent","metalcreak",.45), ("c03_city_invent","crowdcheer",.12),
+]:
+    import json
+    from pathlib import Path
+    rows = json.loads((Path(__file__).parent/"out/d/shots.json").read_text())
+    shot = next(s for s in rows if s["action"]==action)
+    CUES[action] = [(category, min(.95,offset*30/(shot["stop"]-shot["start"])),1.)]
+set -eu
+mkdir -p out/d/mid
+awk -F'[: ,]+' '/"start"/{s=$2}/"stop"/ {printf "file \047%s/out/frames/%05d.jpg\047\n",ENVIRON["PWD"],int((s+$2)/2)}' out/d/shots.json >out/d/mid.list
+ffmpeg -y -v error -f concat -safe 0 -i out/d/mid.list -vf 'scale=640:360,tile=3x4' -vsync 0 -q:v 2 out/d/mid/%02d.jpg
+9
+ls: cannot access '/home/rasul/Desktop/YouTube_uzun_videolar/island': No such file or directory
+drwxrwxr-x 41 rasul rasul 4096 Dec 20 22:27 /home/rasul/Desktop/YouTube_uzun_videolar
+curl: (6) Could not resolve host: freesound.org
+000
+exec
+/bin/bash -lc 'cd longform25/island && curl -sS --max-time 8 -o /dev/null -w "%{http_code}" https://freesound.org/apiv2/' in /home/rasul/Desktop/Animations
+2026-12-22T01:06:20.106970Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-22T01:06:20.111159Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+/bin/bash -lc "cd longform25/island && for f in lines.py NOTES.md ../../.claude/skills/{story,cartoon}-longform/SKILL.md ../../research/{error_audit,owner_errors/REGISTRY}.md ~/.claude/projects/-home-rasul/memory/{owner-error-list-*,no-low-hand-motion,arm-pose-check,owner-error-seated-torso}.md assets/CAST_REPORT.md out/fx/FX_REPORT.md is_{cast,moves,sets*,fx}.py ../loser/{shots_c01,lo_kit*,cast,sets,shots,audio_cfg,motionqa_cfg}.py; do awk 'NR==1{printf \"%s \",FILENAME} /"'^(#|def )/{n++} END{print n,substr($0,1,38)}'"' \""'$f"; done|tail -45; tail -4 out/d/resume.log; grep -nE '"'workers|stride' ../pipeline/filmkit/qa.py; cat ../pipeline/filmkit/assemble.py |head -40" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+lines.py 55 ]
+NOTES.md 10 22:58 lead: OWNER ASKED TO STOP ALL (h
+../../.claude/skills/story-longform/SKILL.md 20   sibling/friend completes the act, mi
+../../.claude/skills/cartoon-longform/SKILL.md 42 - 2026-12-18: motionqa workers default
+../../research/error_audit.md 5    checklist prose.
+../../research/owner_errors/REGISTRY.md 5 11. Cast: mixed skin tones; the robot/
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-aura.md  **How to apply:** never draw a sitter 
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-copypower.md  **How to apply:** any animal/vehicle/p
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-discipline.md  (feet on floor, hips on seat, hands on
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-invisible.md  In QA I check every glasses wearer and
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-nevermiss.md  **How to apply:** in QA ask per shot: 
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-ninjavalley.md  v3 review 2026-12-19 15:00: carried pe
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-parentskid.md  **How to apply:** check all three on e
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-reaction.md  **How to apply:** add these six to the
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-list-youtuber.md  Show the owner the first 60 s rendered
+/home/rasul/.claude/projects/-home-rasul/memory/no-low-hand-motion.md  **How to apply:** nervous/shy = hands 
+/home/rasul/.claude/projects/-home-rasul/memory/arm-pose-check.md  (elbow on the wrong side of the should
+/home/rasul/.claude/projects/-home-rasul/memory/owner-error-seated-torso.md  character standing next to the sitter;
+assets/CAST_REPORT.md 5 - Big hands in profile/3/4 hide behind
+out/fx/FX_REPORT.md 8 All 30 strips inspected at native size
+is_cast.py 41     return out
+is_moves.py 77     return r
+is_sets.py 52     _load()
+is_sets_beach.py 28 S.MARKS["zipline"]["hs"]["platform"] =
+is_sets_city.py 12 S.MARKS["bencity+village"]["props"] = 
+is_sets_home.py 12                       [("teacher_desk"
+is_sets_jungle.py 24                 block=[("dam", 640, 17
+is_sets_sea.py 18       walk=dict(floor=[], block=[]))(_
+is_fx.py 51             label(c,'HOME',154,43,20,'
+../loser/shots_c01.py 33 ACT = {n: f for n, f in globals().item
+../loser/lo_kit.py 53     return rig["hands"][lab]
+../loser/lo_kit_c1.py 42     return dict(cam, cy=cam["cy"] + dy
+../loser/lo_kit_c2.py 23     return KT._premul(KT.S.bake("lake"
+../loser/lo_kit_cx.py 5     F.crowd_flashes(k.c,100,120,2310,5
+../loser/cast.py 2 LEADS = set(_L.LEADS) - {"REF"} - {k f
+../loser/sets.py 5     return S.hs_at(stage, y)
+../loser/shots.py 6     return KT.fx_camera(cam, shot, u)
+../loser/audio_cfg.py 2              "street": .5, "studio": .
+../loser/motionqa_cfg.py      pass
+"""Encode out/frames/%05d.jpg + out/audio.wav → out/final.mp4 (x264 crf 18, AAC 192k). Refuses missing frames."""
+import subprocess
+from os import getpid
+
+from . import core
+from . import film as _film
+
+
+def main():
+    f = _film.current()
+    frames = core.registry().shots[-1].stop
+    for i in range(frames):
+        path = f.frames / f"{i:05d}.jpg"
+        if not path.is_file() or path.stat().st_size < 5000:
+            raise SystemExit(f"Missing or incomplete frame {i} — run render first")
+    partial = f.out / f"final.{getpid()}.partial.mp4"
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-y", "-threads", "2", "-framerate", str(f.fps),
+        "-i", str(f.frames / "%05d.jpg"), "-i", str(f.out / "audio.wav"),
+        "-filter_threads", "2", "-vf", "format=yuv420p", "-t", f"{frames / f.fps:.9f}",
+        "-c:v", "libx264", "-threads", "4", "-preset", "veryfast", "-crf", "18",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(partial),
+    ], check=True)
+    partial.replace(f.out / "final.mp4")
+    print(f.out / "final.mp4")
+
+exec
+/bin/bash -lc "cd longform25/island && ps -C python3 -o pid,etime,rss,pcpu; tail -4 out/d/resume.log; tail -12 ../../research/owner_errors/REGISTRY.md; grep -E '("'^# |''^class |''^BED|''^CUES|''^GAIN)'"' audio_cfg.py|cut -c1-96; ls ../../sfx_library; cat ../pipeline/filmkit/qa.py|tail -27; du -sh out/frames" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    PID     ELAPSED   RSS %CPU
+render island: 234 shots, 8 previewed (new/forced), 8 to render (506 frames), 0 stale tail frames
+   glasses/beard/headphones on the face at eye level and moving with it, tails on the body (OE-014 15 16 42 61 19).
+5. Seats and beds: sitter's hips on a seat, behind the table (not on it), feet on the floor, facing what they use;
+   babies sit where they should; lying = head on the pillow, quilt from feet to neck (OE-025 27 28 44).
+6. Hands: a held thing is in both hands; rifles level at the shoulder or across the chest; a rescue/pull has
+   hands ON the other body; exercises physically right (OE-005 37 47 55).
+7. Facing and motion logic: hoops/desks/vehicles face the right way; projectiles start at the tip and go to the target;
+   wheels roll forward; runs have a real run cycle; birds flap; vehicles and crowds move like themselves; a removed
+   helmet takes the hat with it (OE-006 18 22 30 34 48 51 68).
+8. Scale: vehicles, wheels, buildings at real scale next to people (1 m = 240 px at s = 1) (OE-003).
+9. Text: only inside the world (bubbles, screens, paper, signs), never floating in screen space (OE-063).
+10. Camera: never inside a head or a solid (OE-031).
+11. Cast: mixed skin tones; the robot/creature matches the owner's design note (OE-007 73).
+# ── keyword → sounds ──────────────────────────────────────────────────────────────────────────
+class _Cues(dict):
+CUES = _Cues(EXACT)
+# ── beds ──────────────────────────────────────────────────────────────────────────────────────
+class _Bed(dict):
+BED = _Bed(_BEDS)
+BED_FILE = {}
+BED_LEVEL = {"crowdcheer": .35, "chatter": .3, "festivalcrowd": .35, "schoolyard": .35, "street"
+# isD: one foreground recording per action. Beds cover holds and reaction shots.
+# Use the harbor field recording for beach ambience, with no new library links.
+BED_FILE["breeze"] = ("195877", "../language/waves")
+GAINS = dict(crowdcheer=.009, festivalcrowd=.008, cheer=.009, crowdscream=.012,
+hidden
+island
+language
+learnall
+loser
+luck
+nevermiss
+ninjavalley
+"""Motion QA gate: runs longform25/ifn/motionqa_run.py on the loaded film through filmkit.core.
+
+`--changed` checks only the shots listed in out/changed.txt (written by `render`). Writes out/motionqa.json/.txt.
+The film's QA config is the module named in [modules] qa_cfg (default motionqa_cfg.py, optional).
+"""
+import sys
+
+from . import film as _film
+
+
+def main(extra):
+    f = _film.current()
+    if "--changed" in extra:
+        extra = [a for a in extra if a != "--changed"]
+        path = f.out / "changed.txt"
+        ids = path.read_text().split()[::2] if path.exists() else []
+        if not ids:
+            print("qa: out/changed.txt is empty — nothing changed")
+            return
+        extra += ["--shots", *ids]
+    if f.mod.get("qa_cfg", "motionqa_cfg") != "motionqa_cfg":
+        sys.modules["motionqa_cfg"] = f.module("qa_cfg")
+    import motionqa_run as MR                     # longform25/ifn is on sys.path (film.load)
+    if "--out" not in extra and f.out != f.dir / "out":
+        extra += ["--out", str(f.out / "motionqa")]
+    sys.argv = ["motionqa_run", str(f.dir), "--core", "filmkit.core", *extra]
+    MR.main()
+3.9G	out/frames
+
+exec
+/bin/bash -lc "cd longform25/island && cat out/changed.txt; ps ax -o pid,etime,rss,pcpu,args|grep '[f]ilmkit'|cut -c1-130|head; grep -E 'workers|stride' ../ifn/motionqa_run.py|tail -8; find ../../sfx_library -iname '*.wav'|grep -Ei 'parrot|whizz|crackl|ship.horn|zipline|lava|eruption|explosion|seagull|hiss|rumbl|ocean'|head -20; tail -59 audio_cfg.py|head -39" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c06_n1_01 9475-9545
+c06_n1_02 9546-9597
+c06_n1_03 9598-9648
+c07_o1_01 12734-12803
+c08_n3_01 14563-14643
+c08_n3_02 14644-14705
+c08_n5_01 14953-15002
+c08_n5_02 15003-15071
+    python3 longform25/ifn/motionqa_run.py longform25/hidden --shots c03_n7 c05 --stride 1
+    ap.add_argument("--stride", type=int, default=2)
+    ap.add_argument("--workers", type=int, default=2)
+        fr = list(range(s.start, s.stop, a.stride))
+        with get_context("fork").Pool(a.workers) as pool:
+    hits = G["M"].analyse(records, shots, G["cfg"], stride=a.stride)
+    meta = dict(film=str(film), stride=a.stride, shots=len(sel), frames=len(records), seconds=round(time.time() - t0),
+    lines = [f"motion QA {film.name}: {len(sel)} shots, {len(records)} frames (stride {a.stride}), "
+        return dict.get(self, stage) or dict.get(self, base) or dict.get(self, name, default)
+
+
+BED = _Bed(_BEDS)
+BED_FILE = {}
+BED_LEVEL = {"crowdcheer": .35, "chatter": .3, "festivalcrowd": .35, "schoolyard": .35, "street": .5, "studio": .5,
+             "engine": .35, "storm": .55, "rain": .5, "stream": .45, "wind": .45}
+
+# isD: one foreground recording per action. Beds cover holds and reaction shots.
+# Use the harbor field recording for beach ambience, with no new library links.
+BED_FILE["breeze"] = ("195877", "../language/waves")
+for stage, tracks in list(BED.items()):
+    if stage.split(":")[0] not in {"beach","camp","ferry","ferry_rail","rescue_ship"}:
+        BED[stage] = tuple("wind" if x=="breeze" else x for x in tracks)
+for tracks in BED.values():
+    for name in tracks:
+        BED_LEVEL[name] = min(.28, BED_LEVEL.get(name, .28))
+GAINS = dict(crowdcheer=.009, festivalcrowd=.008, cheer=.009, crowdscream=.012,
+             thunder=.023, tvstatic=.013, truckhorn=.015, waterfall=.018, snowsteps=.012)
+for category, actions in {
+    "shimmer":"sleep arcs twice amazing city_flash tally_genius math solve predict idea",
+    "thunder":"rumble erupt_impact hatch_rumble worse mountain shake rise",
+    "whoosh":"rock rewind zip_ride zip_scream zip zip2 fast",
+    "gatecreak":"raft chair_detail windmill_seat dip lift hold",
+    "camera":"deck_selfie nobody_selfie",
+    "paper":"rosie_fold rosie_keep fourteen mia_map manual plan paper forgot anything give dot open slow crease finish model fold gift crooked keep closed",
+    "snowsteps":"jackets_grab rosie_walk valley_walk dam_carry away depart roll step stay",
+    "swish":"give_jacket grab tools scratch_close scratch scratches chalk rule team crown bail",
+    "splash":"omar_dolphins storm_tilt lake_rise fish steer leave watch bro",
+    "birds":"parrot_bulb morning_beach island",
+    "metalcrash":"engine_boom burst",
+    "metalcreak":"windmill_build windmill_invent omar_pedal ride wheel",
+    "bell":"crab_bell",
+    "bamboo":"still_build dam_invent treehouse_invent kai_chair chair",
+    "tvstatic":"radio coil answer bad",
+    "crowdcheer":"city_invent cheer dance joy fun",
+    "waterfall":"flood valley",
+    "heartbeat":"clock thirty short cant hurt truth",
+    "chime":"bulb ice ice_close ice_night time",
+
+codex
+The saved render records show eight shots still needed work, totaling 506 frames. I’ve resumed those. Automatic approval review rejected the Freesound connection after DNS failed, so I’ll use local recordings and document the substitutions.
+exec
+/bin/bash -lc "cd longform25/island && tail -5 out/d/resume.log; head -4 out/d/qa.log; ls -lt out/frames|head -3; cat out/d/package/{title,tags}.txt; grep -nE 'CUES|BED_FILE|GAINS|float|ffmpeg|wav' ../pipeline/filmkit/audio.py|tail -22; ls ../../sfx_library/language/waves; cat out/d/open.list|wc -l; head -16 shots_c01.py" in /home/rasul/Desktop/Animations
+ succeeded in 39ms:
+render island: 234 shots, 8 previewed (new/forced), 8 to render (506 frames), 0 stale tail frames
+head: cannot open 'out/d/qa.log' for reading: No such file or directory
+total 5514640
+-rw-rw-r-- 1 rasul rasul 247511 Dec 22 05:06 09564.jpg
+-rw-rw-r-- 1 rasul rasul 246772 Dec 22 05:06 09563.jpg
+ls: Broken pipe
+What If You Had Infinite IQ on a Deserted Island?
+what if, what if you had infinite IQ, deserted island, infinite intelligence, Ben City, island survival, volcano eruption, animated story, genius, class trip, solar still, Surtsey, whatif.lab_daily, WhatIfVille
+77:    onset = np.flatnonzero(level > max(.001, float(level.max())*.025))
+88:    result = np.empty((count, 2), dtype=np.float32)
+91:    cross = np.linspace(0, 1, overlap, dtype=np.float32)[:, None]
+102:    rate, signal = wavfile.read(path)
+105:    return resample_poly(signal.astype(np.float32)/32768, SR//factor, rate//factor)
+110:        self.voice = np.zeros(round(duration*SR), np.float32)
+111:        self.beds = np.zeros((len(self.voice), 2), np.float32)
+139:        audio = audio * min(gain/max(rms(audio), 1e-6), .18/max(float(abs(audio).max()), 1e-6))
+153:                audio = np.repeat(audio.astype(np.float32)[:, None], 2, axis=1)
+167:            t = np.arange(round(1.08*SR), dtype=np.float32)/SR
+176:        raw, mastered = out / f"{key}_premaster.wav", out / f"{key}.wav"
+178:        activity = sosfilt(butter(1, 10, fs=SR, output="sos"), abs(self.voice)).astype(np.float32)
+180:        peak = max(float(abs(self.voice).max()), .01)
+182:        power = np.zeros(3, dtype=np.float64)
+194:            power += [np.sum(np.square(voice[speaking]), dtype=np.float64),
+195:                      np.sum(np.square(bed[speaking]), dtype=np.float64)/2,
+196:                      np.sum(np.square(fx[speaking]), dtype=np.float64)/2]
+200:        wavfile.write(raw, SR, self.beds)
+213:    partial = output.with_suffix(".partial.wav")
+222:    return data().get("CUES", {}).get(shot.action, [])
+236:        samples = voice_clip(vo / f"{line['id']}.wav")
+243:    gains = {**GAINS, **data().get("GAINS", {})}
+195877_130723_Brela_HarborJump_F_4824.json
+195877_130723_Brela_HarborJump_F_4824.mp3
+16
+"""c01 COLD OPEN (isC1 2026-12-21) — the volcano wakes (aerial, impact), the climax beach (31 kids, one raft, the 90
+board), every face turns to you; your eyes + the cyan landing arcs; INFINITE (impact frames); flash-forward to Ben City;
+day forty's unsolvable problem (the rings glitch red); rewind whoosh → seasick on the ferry.
+Fast by owner data (2026-12-21): a new image every ~2 s, the camera always moving, impact frames on the big beats.
+The climax frame is is_kit_c1.climax_frame (c07_n1 calls it with the same camera: CLIMAX_CAM)."""
+import math
+
+import is_kit as KT
+import is_kit_c1 as K1
+import is_fx as F
+import is_moves as M
+import is_cast as K
+import is_action as AX
+import cast as CA
+from is_kit import B, act, mv, seg, lerp, eout, sc_at, cue, since
+from is_kit_c1 import CX, ease, clamp
+
+exec
+/bin/bash -lc "cd longform25/island && sed -n '24,66p;108,118p;228,275p' ../pipeline/filmkit/audio.py; tail -3 out/d/resume.log; head -c 300 ../../sfx_library/language/waves/*.json; grep -E '31|EXTRAS|range\\(' is_kit_c1.py|tail -10; tail -6 out/d/shots.json" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+SR = 48000
+FFMPEG = ["ffmpeg", "-hide_banner", "-nostats"]
+AUDIO_SUFFIXES = {".mp3", ".wav"}
+GAINS = {"shimmer": .022, **{k: .018 for k in ("cheer", "applause", "gasp", "arenacheer", "crowdcheer", "crowdscream",
+                                                "crowdgasp", "engine")}}
+DEFAULT_GAIN = .030
+# owner 2026-12-14: crowd voices and zoo were far too loud → crowds/gulls much lower
+BED_LEVEL = {"chatter": .4, "cafeteria": .4, "schoolyard": .4, "airport": .45, "crowdcheer": .45, "street": .6,
+             "gulls": .55, "wind": .6}
+
+
+@lru_cache(maxsize=1)
+def data():
+    m = _film.current().module("audio")
+    return {k: getattr(m, k) for k in ("CUES", "BED", "BED_FILE", "GAINS", "BED_LEVEL") if m and hasattr(m, k)}
+
+
+def lib():
+    f = _film.current()
+    return (f.dir / f.cfg["audio"]["sfx_dir"]).resolve()
+
+
+def ff(args):
+    return subprocess.run(FFMPEG + args, check=True, capture_output=True)
+
+
+def rms(sound):
+    return float(np.sqrt(np.mean(np.square(sound), dtype=np.float64)))
+
+
+def fade(sound, seconds=.025):
+    n = min(round(seconds*SR), len(sound)//2)
+    if n:
+        ramp = np.linspace(0, 1, n, dtype=np.float32)[:, None]
+        sound[:n] *= ramp
+        sound[-n:] *= ramp[::-1]
+    return sound
+
+
+@lru_cache(maxsize=28)
+def recording(category, variant=0, ambient=False):
+    folder = lib() / category
+    paths = sorted(path for path in folder.iterdir() if path.suffix.lower() in AUDIO_SUFFIXES)
+class Mix:
+    def __init__(self, duration):
+        self.voice = np.zeros(round(duration*SR), np.float32)
+        self.beds = np.zeros((len(self.voice), 2), np.float32)
+        self.foley = np.zeros_like(self.beds)
+        self.variants = {}
+        self.cues = []
+
+    def add(self, target, start, sound):
+        i = round(start * SR)
+        if i < 0:
+
+def main():
+    f = _film.current()
+    fps = f.fps
+    film = core.registry()
+    mix = Mix(film.shots[-1].stop / fps)
+    vo = f.dir / f.cfg["timeline"]["vo_dir"]
+    for line in film.lines.values():
+        samples = voice_clip(vo / f"{line['id']}.wav")
+        assert abs(len(samples) / SR - (line["t1"] - line["t0"])) <= 1 / SR, line["id"]
+        mix.say(line["t0"], samples)
+    for names, shots in groupby(film.shots, key=lambda s: bed(s.stage)):
+        group = list(shots)
+        if names:
+            mix.ambience(names, group[0].start / fps, group[-1].stop / fps)
+    gains = {**GAINS, **data().get("GAINS", {})}
+    for shot in film.shots:
+        for name, fraction, *length in shot_effects(shot):
+            start = shot.start / fps + shot.duration * fraction
+            mix.effect(name, start, length[0] if length else .85, gains.get(name, DEFAULT_GAIN))
+    # Calm original music-box phrases (owner rule): never in the first or last 60 s.
+    end = film.shots[-1].stop / fps
+    for phrase in f.cfg["audio"]["score"]:
+        start = max(60, film.lines[phrase["first"]]["t0"])
+        stop = min(film.lines[phrase["last"]]["t1"], end - 60)
+        if stop > start + 3:
+            mix.score(start, stop, tuple(n or None for n in phrase["notes"]))
+    mix.write("audio")
+render island: 234 shots, 8 previewed (new/forced), 8 to render (506 frames), 0 stale tail frames
+{
+ "id": 195877,
+ "name": "130723_Brela_HarborJump_F_4824.wav",
+ "username": "blaukreuz",
+ "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+ "url": "https://freesound.org/people/blaukreuz/sounds/195877/",
+ "duration": 24.0552,
+ "tags": [
+  "atmo",
+  "close-range",
+  "crickets",
+  "fie- climax_frame(k, ...): THE cold-open frame (climax:red): volcano erupting, 31 kids + Ms. Park on the crate + Kai,
+    for j in range(16):                                         # portholes
+    for j in range(9):
+    for j in range(10):
+    for j in range(6):
+    for j in range(60):
+# (who, x, floor) — 27 extras + Omar, Rosie, Tank, Mia = 31 kids; Ms. Park on the crate; Kai by the raft
+"start": 15543,
+"stop": 15600,
+"action": "c08_end",
+"stage": "roof_garden"
+}
+]
+exec
+/bin/bash -lc "cd longform25/island && sed -n '65,80p;123,144p;218,224p' ../pipeline/filmkit/audio.py; grep -A14 'class _Cues' audio_cfg.py; grep -n 'c01_sleep\\|climax_frame' shots_c01.py; cat out/d/resume.log|tail -4; ls -t out/frames|head -1" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    folder = lib() / category
+    paths = sorted(path for path in folder.iterdir() if path.suffix.lower() in AUDIO_SUFFIXES)
+    if ambient and category in data().get("BED_FILE", {}):
+        prefix, source = data()["BED_FILE"][category]
+        paths = sorted(p for p in (lib() / source).glob(prefix+"*") if p.suffix.lower() in AUDIO_SUFFIXES)
+    if not paths:
+        raise FileNotFoundError(folder)
+    path = paths[variant % len(paths)]
+    result = ff(["-loglevel", "error", "-i", str(path), "-t", "14" if ambient else "5",
+                 "-ac", "2", "-ar", str(SR), "-f", "f32le", "pipe:1"])
+    audio = np.frombuffer(result.stdout, np.float32).reshape(-1, 2)
+    level = np.max(np.abs(audio), axis=1)
+    onset = np.flatnonzero(level > max(.001, float(level.max())*.025))
+    if not len(onset):
+        raise ValueError(f"Silent recording {path}")
+    if not ambient:
+    def say(self, start, signal):
+        self.add(self.voice, start, signal)
+
+    def effect(self, name, start, duration=.85, gain=.03):
+        variant = self.variants.get(name, 0)
+        self.variants[name] = variant+1
+        try:
+            audio = recording(name, variant)
+        except (subprocess.CalledProcessError, ValueError, FileNotFoundError):
+            audio = recording(name)
+        length = round(duration*SR)
+        if len(audio) > length:
+            # Keep the strongest part of a recording with a late transient.
+            peak = int(np.argmax(np.max(abs(audio), axis=1)))
+            offset = max(0, min(peak-length//3, len(audio)-length))
+            audio = audio[offset:offset+length]
+        audio = audio * min(gain/max(rms(audio), 1e-6), .18/max(float(abs(audio).max()), 1e-6))
+        self.add(self.foley, start, fade(audio))
+        self.cues.append((round(start, 3), name))
+
+    def ambience(self, names, start, stop):
+        count = round((stop-start)*SR)
+
+
+
+def shot_effects(shot):
+    return data().get("CUES", {}).get(shot.action, [])
+
+
+class _Cues(dict):
+    def get(self, action, default=None):
+        if action in self:
+            return dict.__getitem__(self, action)
+        a = (action or "").lower()
+        out = []
+        for key, sounds in KEYWORDS:
+            if re.search(r"(^|_)" + key, a):
+                out += sounds
+                if len(out) >= 3:
+                    break
+        return out[:3] if out else (default if default is not None else [])
+
+
+CUES = _Cues(EXACT)
+5:The climax frame is is_kit_c1.climax_frame (c07_n1 calls it with the same camera: CLIMAX_CAM)."""
+28:NO_NEAR = {"c01_sleep", "c01_eyes_genius", "c01_twice", "c01_iq_impact", "c01_cant", "c01_board", "c01_day40", "c01_arcs",
+32:    ("c01_n1", [B(CX, 1200, 675, .81, "c01_sleep", "wide"),
+53:    "c01_sleep": dict(z=(1., 1.045), y=(0, 12), curve="lin"),
+125:def c01_sleep(k):
+129:    K1.climax_frame(k, predict=True, ben_pose=p, ben_view="front")
+167:    K1.climax_frame(k, turn_t=math.inf, g=.0, ben=False, count_t=0.)
+172:    K1.climax_frame(k, turn_t=math.inf, g=.0, ben=False, count_t=0.)
+177:    K1.climax_frame(k, turn_t=math.inf, g=0., ben=False, only={"KAI", "TANK"}, count_t=0.)
+183:    K1.climax_frame(k, turn_t=math.inf, g=0., ben=False, bombs=False, only={"MIA"},
+191:    K1.climax_frame(k, turn_t=tt, g=g, count_t=1.5 + k.u)
+212:    K1.climax_frame(k, turn_t=None, g=1., ben=True, predict=True, count_t=4 + k.u)
+269:    K1.climax_frame(k, turn_t=None, g=0., ben=False, bombs=False, only={"MIA"}, count_t=8 + 6 * k.u)
+289:    K1.climax_frame(k, turn_t=None, g=1., count_t=20.)
+render island: 234 shots, 8 previewed (new/forced), 8 to render (506 frames), 0 stale tail frames
+09648.jpg
+ls: Broken pipe
+
+exec
+/bin/bash -lc "cd longform25/island && sed -n '15,56p' audio_cfg.py; ls -t out/frames|head -1; tail -4 out/d/resume.log; grep -E '"'^(#|def)'"' motionqa_cfg.py|tail -10; grep -n 'def climax_frame' -A30 is_kit_c1.py|tail -24" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+KEYWORDS = [
+    ("genius", [("shimmer", .05, 1.0), ("pop", .1, .2)]),
+    ("invent", [("shimmer", .05, 1.0), ("pop", .1, .2)]),
+    ("impact", [("whoosh", .0, .4), ("hit", .05, .5)]),
+    ("boom", [("metalcrash", .1, .8), ("thunder", .12, 1.6)]),
+    ("explode", [("metalcrash", .1, .8), ("thunder", .12, 1.6)]),
+    ("erupt", [("thunder", .05, 2.0), ("stomp", .1, .6)]),
+    ("volcano", [("thunder", .1, 1.5)]),
+    ("rock", [("whoosh", .2, .8), ("stomp", .6, .5)]),
+    ("lava", [("storm", .0, 2.0)]),
+    ("rewind", [("whoosh", .1, 1.0)]),
+    ("whoosh", [("whoosh", .2, .8)]),
+    ("engine", [("engine", .0, 2.0)]),
+    ("manual", [("paper", .3, .5)]),
+    ("page", [("paper", .3, .5)]),
+    ("selfie", [("camera", .4, .3)]),
+    ("dolphin", [("splash", .3, .8)]),
+    ("crisp", [("squelch", .4, .3)]),
+    ("lightning", [("thunder", .05, 1.6)]),
+    ("storm", [("storm", .0, 2.0)]),
+    ("rain", [("rain", .0, 2.0)]),
+    ("jacket", [("swish", .3, .4)]),
+    ("tilt", [("metalcreak", .2, 1.2)]),
+    ("wave", [("splash", .3, .8)]),
+    ("splash", [("splash", .3, .8)]),
+    ("wreck", [("metalcreak", .2, 1.2)]),
+    ("glasses", [("pop", .4, .2)]),
+    ("fire", [("whoosh", .4, .6)]),
+    ("still", [("pop", .5, .2)]),
+    ("drop", [("pop", .5, .2)]),
+    ("crab", [("swish", .2, .3)]),
+    ("bell", [("bell", .3, .8)]),
+    ("tree", [("wind", .1, 1.5)]),
+    ("windmill", [("wind", .0, 1.6), ("metalcreak", .3, .8)]),
+    ("bulb", [("pop", .3, .2), ("chime", .35, .6)]),
+    ("parrot", [("birds", .2, 1.2)]),
+    ("zip", [("whoosh", .1, 1.0), ("metalcreak", .2, 1.0)]),
+    ("scream", [("crowdscream", .1, 1.0)]),
+    ("shower", [("waterfall", .0, 1.5)]),
+    ("ice", [("chime", .4, .6)]),
+    ("bike", [("bamboo", .1, 1.0)]),
+    ("crown", [("chime", .4, 1.0), ("applause", .45, 1.4)]),
+12775.jpg
+ls: Broken pipe
+render island: 234 shots, 8 previewed (new/forced), 8 to render (506 frames), 0 stale tail frames
+254-    t = k.t if tt is None else tt
+255-    F.volcano(c, *CX_CRATER, t, .62)
+256-    F.lava(c, CX_LAVA, t, front=1, w=26)
+257-    if bombs:
+258-        for j, (a, b, h, off) in enumerate(CX_BOMBS):
+259-            F.bomb(c, a, b, h, (t + off) % 2.6 - .3, 2.0, predict=predict, r=12)
+260-    shore(k, CX, amp=5, rows=2)
+261-    KT.paint_layer(c, CX, "raft")                           # the raft sits IN the water: over the waves
+262-    F.countdown(c, count_t, *CX_BOARD)
+263-    bx = CX_BEN[0]
+264-    for i, (who, x, fl) in enumerate(CX_KIDS):
+265-        if only is not None and who not in only:
+266-            continue
+267-        if not kids and who.startswith("X"):
+268-            continue
+269-        sc = sc_at(CX, fl)
+270-        q = climax_turn(i, k.t, turn_t)
+271-        d = 1 if x < bx else -1
+272-        if q < .5:                                          # still watching the volcano (back to us)
+273-            dv = 1 if x < CX_CRATER[0] else -1
+274-            p = M.idle(t + i * .3, dv, who if not who.startswith("X") else "BEN", "shock")
+275-            p["look"] = (.3 * dv, -.8)
+276-            view = "back"
+277-        else:
+
+exec
+/bin/bash -lc "cd longform25/island && find -L ../../sfx_library/island -name '*.json' -exec grep -Li 'publicdomain/zero' {} + | head; find -L ../../sfx_library/island -name '*.json'|wc -l; find -L ../../sfx_library/island -name '*.mp3'|wc -l; cat out/d/shots.json|awk -F'\"' '/\"action\"/{printf \"%s \",substr("'$4,5)}'"'|fold -s -w110; tail -1 tools_d/final_sheet.py; tail -4 out/d/resume.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+110
+110
+sleep rumble erupt_impact beach_look kids_wide raft board faces eyes_genius arcs twice iq_impact city_flash 
+coconut day40 cant rewind seasick ferry_ext deck_selfie park_count manual ben_lying nobody nobody_selfie 
+first_grade teacher_cry omar_dolphins omar_crisps ben_omar_rail only_one rosie_walk rosie_fold fourteen 
+rosie_keep hatch_rumble engine_boom storm_tilt count_genius jackets_grab give_jacket omar_face morning_beach 
+kids_wake park_crate no_home park_talk listening ben_smile amazing fire_kneel fire_focus_genius omar_blind 
+omar_fire fire_warm thirst still_genius still_build still_drops drink treehouse_invent crab_bell 
+windmill_build windmill_seat windmill_invent parrot_bulb zip_hill zip_tank_ready zip_ride zip_scream 
+tank_again city_invent cinema_shower ice omar_pedal city_sign crown mia_rock mia_map mia_unimpressed mia_talk 
+silence ben_crown_close night_view smoke_mid smoke_zoom valley_walk kai_chair beard_weather kai_talk 
+chair_detail scratch_close scratches tally_genius kai_rule ben_rules dam_carry dam_invent lake_rise ice_night 
+ice_close hut_night river_quiet garden_dust fish wilt kai_quiet kai_pick kai_pocket ben_guilt ben_guilt_close 
+worse radio engine coil answer storm bad look dance joy lie lift announce cheer blink truth deny mean idea 
+sand plan dumb public laugh hurt away tools fun ride shell deck shout fast empty wait dusk last found book 
+sixty knew depart roll wheel arrive paper forgot anything mia give dot ocean city movie alone open slow 
+crease finish time shake return mountain clock thirty count math short who stay still step too lava burst 
+valley flood ugly steer bail getin dip solve model fold lift hold zip zip2 again leave predict hit rock rise 
+island ship wave chair tv banner credit eat rule chalk team grin garden red map route mia smile ferry closed 
+bro watch sixteen gift crooked keep listen end sheet.save(out/"d/package/final_sheet.jpg",quality=94,subsampling=0)
+render island: 234 shots, 8 previewed (new/forced), 8 to render (506 frames), 0 stale tail frames
+
+exec
+/bin/bash -lc "cd longform25/island && ls -t out/frames|head -1; sed -n '57,92p' audio_cfg.py; grep -n -E 'flood|hit|lift|wave|zip|hold' shots_c07.py|head -15; tail -6 out/d/resume.log; head -5 out/d/qa.log" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+14643.jpg
+ls: Broken pipe
+    ("cheer", [("crowdcheer", .0, 2.0)]),
+    ("clap", [("applause", .1, 1.5)]),
+    ("map", [("paper", .3, .5)]),
+    ("smoke", [("wind", .1, 1.5)]),
+    ("dam", [("stomp", .3, .5), ("stream", .0, 1.6)]),
+    ("log", [("stomp", .4, .5)]),
+    ("river", [("stream", .0, 2.0)]),
+    ("fish", [("splash", .3, .3)]),
+    ("tomato", [("swish", .4, .3)]),
+    ("chair", [("bamboo", .3, .5)]),
+    ("scratch", [("broom", .2, .6)]),
+    ("radio", [("tvstatic", .1, .8)]),
+    ("cone", [("buzzer", .2, .4)]),
+    ("dance", [("festivalcrowd", .0, 2.0)]),
+    ("cinema", [("festivalcrowd", .0, 1.5)]),
+    ("fold", [("paper", .3, .6)]),
+    ("paper", [("paper", .3, .6)]),
+    ("flood", [("waterfall", .0, 2.0)]),
+    ("burst", [("metalcrash", .1, .6), ("waterfall", .15, 2.0)]),
+    ("raft", [("splash", .4, .6)]),
+    ("boat", [("splash", .4, .6)]),
+    ("ship", [("truckhorn", .2, 1.5)]),
+    ("hug", [("shimmer", .3, 1.2)]),
+    ("count", [("heartbeat", .0, 1.5)]),
+    ("walk", [("snowsteps", .1, 1.0)]),
+    ("run", [("snowsteps", .0, 1.2)]),
+    ("thump", [("heartbeat", .2, .8)]),
+]
+
+EXACT = {
+    # c01 cold open
+    "c01_wide": [("thunder", .1, 1.8), ("crowdscream", .3, 1.2)],
+    "c01_faces": [("heartbeat", .1, 1.2)],
+    "c01_eyes_genius": [("shimmer", .05, 1.2), ("pop", .1, .2)],
+    "c01_title_ninety": [("heartbeat", .05, 1.2)],
+    # c02 — the left engine
+5:V='kai:red+flood'
+15:('n6',V,[('flood',1200,680,.88),('ugly',1200,670,.83,S),('steer',806,820,2.32,S),('bail',1400,820,1.99,S)],['big','omar','kai']),
+18:('n8',S,[('fold',1260,803,1.55),('lift',1290,790,2.05),('hold',1290,790,2.13)],['paper','rosie']),
+19:('n8b',S,[('zip',1200,675,.84),('zip2',1120,690,1.10)],['into']),
+21:('n9',S,[('leave',1200,675,.82),('predict',1200,675,.86),('hit',1330,690,.94)],['every','exactly']),
+23:AIR={'c07_'+a for a in 'step stay zip zip2 flood dip leave predict hit'.split()}
+33:        mv(k,'bail' if mode=='steer' else 'wave','KAI',1.25*s,y,-1,s/PPM)
+35:            for i,x in zip((0,6,2,3),(-1.5,-.8,.48,2)):
+64:    q={'solve':0,'model':0,'fold':.42*p,'lift':.42+.48*p,'hold':.9+.1*p}[n]
+66:    # Lash the lifting crosspiece to the two longitudinal spars. Grip centres come from IK.
+72:             over={'reach':{a:(d*b,-(.43+.157*q)*(1.12 if w=='ROSIE' else 1)) for a,b in zip(M.lead(d),(.26,.09))}})
+85:def zipride(k,n):
+90:        person(k,'TANK',1600,-1,'wave','happy',y,.74)
+98:            person(k,w,x,-1,'wave','happy',y,.74)
+102:        r=mv(k,'zipline',w,xx,lerp(yy+H(w,.74)*1.42,y+10,seg(u,.85,1)**2),1,.74,props=False)
+render island: 234 shots, 8 previewed (new/forced), 8 to render (506 frames), 0 stale tail frames
+head: cannot open 'out/d/qa.log' for reading: No such file or directory
+
+exec
+/bin/bash -lc "cd longform25/island && sed -n '92,121p' audio_cfg.py; tail -7 out/d/resume.log; grep -E '"'^(#|-) '"' assets/CAST_REPORT.md|tail -5; grep -E '"'^#'"' out/fx/FX_REPORT.md; grep 'c0[1-8]_n1\"' lines.py|cut -c1-95; tail -8 ../../research/error_audit.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    # c02 — the left engine
+    "c02_ben_lying": [],
+    "c02_teacher_cry": [("laugh", .3, .8)],
+    # c03 — Tank's "Again!" is the scream's echo
+    "c03_tank_again": [("crowdcheer", .2, 1.0)],
+    # c04 — quiet valley
+    "c04_kai_pocket": [],
+    "c04_kai_chair": [],
+}
+
+
+class _Cues(dict):
+    def get(self, action, default=None):
+        if action in self:
+            return dict.__getitem__(self, action)
+        a = (action or "").lower()
+        out = []
+        for key, sounds in KEYWORDS:
+            if re.search(r"(^|_)" + key, a):
+                out += sounds
+                if len(out) >= 3:
+                    break
+        return out[:3] if out else (default if default is not None else [])
+
+
+CUES = _Cues(EXACT)
+
+# ── beds ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+_BEDS = {
+    "ferry": ("engine", "breeze"), "ferry:storm": ("storm", "rain"), "ferry_rail": ("breeze", "birds"),
+render island: 234 shots, 8 previewed (new/forced), 8 to render (506 frames), 0 stale tail frames
+- `surprised` throws the head back; on Tank it looks blocky — prefer a close shot with `fx={"shockwhite"}` for him.
+- `bail` has both hands low together around the chair while scooping — fine because they hold a big prop and the
+- Zipline: `floor` = the rider's feet, the handle bar is drawn at `floor − M.ZIP_DROP·H` (plus a short cable stub); in a
+- Sofa is front view only (thighs foreshortened); for 3/4 seated shots use `sit` / `sit_crate` style moves.
+- Big hands in profile/3/4 hide behind huge torsos (Tank, Omar) if a pose reaches across the body; check close-ups.
+# Island Part B · FX and props
+## Layers
+## Sea and weather
+## Camp and inventions
+## Dam and eruption
+## Vessels and paper
+## Story props
+## Checks
+("c01", "c01_n1", "N", "The volcano has been asleep for six hundred years. It wakes up at twelv
+("c02", "c02_n1", "N", "Class trip. One ferry, thirty-one students, one teacher. And you, readi
+("c03", "c03_n1", "N", "At first, it's amazing. Before lunch, you make fire with Omar's glasses
+("c04", "c04_n1", "N", "His name is Kai. He has been here for twenty-two years. His beard has i
+("c05", "c05_n1", "N", "Day twenty-six. You build a radio from the ferry's engine and a coconut
+("c06", "c06_n1", "N", "On day ten, everyone waits on the beach until dark. Rosie waits the lon
+("c07", "c07_n1", "N", "And that's how you got here. One volcano. One raft. Ninety seconds."),
+("c08", "c08_n1", "N", "Now. On day forty-one, a ship finds two boats. Thirty-two people. One c
+   next film copies blindly. Put the framing in the `beat(...)` registration (shots_hd.py:41), and let BUBBLE_FLIP
+   justify the side automatically.
+7. **QA rules repeated as prompt text.** The ELBOW, HANDS_LOW, glasses and tails rules are pasted into every Codex
+   prompt (AGENTS.md, luck/NOTES:8). Once the checks exist, the prompt line becomes "`python3 hdcore.py qa all` must
+   print 0 hits", which is shorter and can be verified.
+8. **Owner as the final detector.** Every owner review re-reports classes 1–6. Log each new owner error with a
+   check code (or "no check possible") in `research/owner_errors/`, so the next film's gate grows instead of the
+   checklist prose.
+
+exec
+/bin/bash -lc "cd longform25/island && ls -t out/frames|head -1; tail -3 out/d/resume.log; cat out/d/mid.list|head -1; cat out/d/mid.list|cut -d\"'\" -f2|while read f; do if [[ \""'$f" -nt shots_c01.py ]];then echo "file '"'"'$f'"'\";fi;done >out/d/review.list; wc -l out/d/review.list; head -3 out/d/qa.log" in /home/rasul/Desktop/Animations
+ exited 1 in 0ms:
+14963.jpg
+ls: Broken pipe
+render island: 234 shots, 8 previewed (new/forced), 8 to render (506 frames), 0 stale tail frames
+file '/home/rasul/Desktop/Animations/longform25/island/out/frames/00038.jpg'
+26 out/d/review.list
+head: cannot open 'out/d/qa.log' for reading: No such file or directory
+
+exec
+/bin/bash -lc 'cd longform25/island && bash tools_d/open.sh; tail -3 out/d/resume.log' in /home/rasul/Desktop/Animations
+ succeeded in 101ms:
+render island: 234 shots, 8 previewed (new/forced), 8 to render (506 frames), 0 stale tail frames
+
+exec
+/bin/bash -lc "cd longform25/island && tail -4 out/d/resume.log; tail -3 out/d/qa.log; ls -t out/frames|head -1; date; cat out/d/mid.list|cut -d\"'\" -f2|while read f; do if [[ \""'$f" -nt shots_c01.py ]];then echo "file '"'"'$f'"'\";fi;done >out/d/review.list; wc -l out/d/review.list; ffmpeg -y -v error -f concat -safe 0 -i out/d/review.list -vf 'scale=640:360,tile=3x3' -vsync 0 -q:v 2 out/d/recheck%d.jpg" in /home/rasul/Desktop/Animations
+ succeeded in 297ms:
+render island: 234 shots, 8 previewed (new/forced), 8 to render (506 frames), 0 stale tail frames
+tail: cannot open 'out/d/qa.log' for reading: No such file or directory
+15035.jpg
+ls: Broken pipe
+Tue Dec 22 05:07:31 +04 2026
+27 out/d/review.list
+
+exec
+/bin/bash -lc "cd longform25/island && sed 's@.*/@@' out/d/review.list|xargs; tail -4 out/d/resume.log; tail -2 out/d/qa.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+xargs: unmatched single quote; by default quotes are special to xargs unless you use the -0 option
+render island: 234 shots, 8 previewed (new/forced), 8 to render (506 frames), 0 stale tail frames
+506/506 frames
+render done in 84 s; changed shots in /home/rasul/Desktop/Animations/longform25/island/out/changed.txt
+
+exec
+/bin/bash -lc "cd longform25/island && sed -i 's/\\[ \\] Opening and full render/[x] Opening and full render/; /"'^## Build log/a - isD: Resumed 8 missing keys (506 frames), passed opening again at 640 px. Freesound escalation rejected again. Verified all 110 local island recording sidecars list CC0.'"' NOTES.md
+tail -3 out/d/qa.log; cut -d/ -f9 out/d/review.list|paste -sd,; grep -n 'oar\\|paddle\\|OMAR' shots_c07.py; ffmpeg -v error -y -i out/frames/15037.jpg -vf scale=640:360 out/d/last.jpg" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames,frames
+29:        r=mv(k,'steer','OMAR',-2.35*s,y,1,s/PPM)
+
+exec
+/bin/bash -lc 'cd longform25/island && tail -4 out/d/qa.log; for i in 1 2;do convert out/d/recheck$i.jpg -resize 960 out/d/r$i.jpg; done; sed -n '"'25,34p' shots_c07.py; grep -A8 'def steer' is_moves.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+/bin/bash: line 1: convert: command not found
+/bin/bash: line 1: convert: command not found
+def crew(k,mode='steer'):
+    world=k.c.get_matrix()
+    world.invert()
+    def people(c,y,s):
+        r=mv(k,'steer','OMAR',-2.35*s,y,1,s/PPM)
+        if k.shot.action=='c07_getin':
+            hx,hy,rad=r['head']
+            r['head']=(*world.transform_point(*c.user_to_device(hx,hy)),rad)
+        mv(k,'bail' if mode=='steer' else 'wave','KAI',1.25*s,y,-1,s/PPM)
+        if mode=='escape':
+def steer(t=0., d=1, who="OMAR"):
+    """steer the boat with a long steering oar held at chest height in both hands, leaning into it."""
+    a, bk = lead(d)
+    sw = math.sin(TAU * .5 * t)
+    return _base(d, .75, emo="focused", lean=d * (.06 + .04 * sw), root_x=d * .01 * sw,
+                 reach={a: (d * (.27 + .03 * sw), -.56), bk: (d * (.06 + .03 * sw), -.58)},
+                 look=(.85 * d, -.05), _oar=sw, mouth=.2)
+
+
+
+2026-12-22T01:07:46.855804Z ERROR codex_core::tools::router: error=unable to locate image at `/home/rasul/Desktop/Animations/longform25/island/out/d/r1.jpg`: No such file or directory (os error 2)
+exec
+/bin/bash -lc "cd longform25/island && grep -n -C4 '_oar' is_moves.py|tail -18; tail -3 out/d/qa.log; for i in 1 2;do ffmpeg -v error -i out/d/recheck"'$i.jpg -vf scale=960:-1 out/d/r$i.jpg;done' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+369-    a, bk = lead(d)
+370-    sw = math.sin(TAU * .5 * t)
+371-    return _base(d, .75, emo="focused", lean=d * (.06 + .04 * sw), root_x=d * .01 * sw,
+372-                 reach={a: (d * (.27 + .03 * sw), -.56), bk: (d * (.06 + .03 * sw), -.58)},
+373:                 look=(.85 * d, -.05), _oar=sw, mouth=.2)
+374-
+375-
+376-def row(t=0., d=1, who="BEN"):
+377-    """row seated on a boat bench: both hands on one oar, pulling from forward-low to the chest."""
+
+exec
+/bin/bash -lc "cd longform25/island && grep -n -E 'oar|steer' is_{kit*,cast,action,moves}.py|grep -v board|tail -16; grep -n 'crew(' shots_c07.py; tail -4 out/d/qa.log; cat out/d/review.list|cut -d/ -f10|paste -sd," in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+is_moves.py:367:def steer(t=0., d=1, who="OMAR"):
+is_moves.py:368:    """steer the boat with a long steering oar held at chest height in both hands, leaning into it."""
+is_moves.py:373:                 look=(.85 * d, -.05), _oar=sw, mouth=.2)
+is_moves.py:377:    """row seated on a boat bench: both hands on one oar, pulling from forward-low to the chest."""
+is_moves.py:476:    """Ben wearing the steering-wheel crown: a proud, slightly embarrassed smile, hands on the hips."""
+is_moves.py:886:def oar_prop(c, r, who, d, layer="front"):
+is_moves.py:887:    """long steering oar: shaft through both hands, blade down-back into the water behind."""
+is_moves.py:949:    """the ferry's steering wheel worn as a crown: a wooden ring seen from slightly above, resting on the hair,
+is_moves.py:1039:    "steer": Move(steer, ("OMAR",), props="oar"),
+is_moves.py:1133:    elif pr == "oar":
+is_moves.py:1134:        oar_prop(c, r, who, d)
+is_moves.py:1135:    elif pr == "oar_row":
+is_moves.py:1136:        oar_prop(c, r, who, d)
+25:def crew(k,mode='steer'):
+119:        if n=='flood':F.flood_boat(c,t,p,crew(k))
+125:            F.boat(c,1200,1150,t,155,p if n=='dip' else 0,crew=crew(k))
+132:            F.boat(c,1420+415*u,990+144*u,t,105,fold=1,crew=crew(k,'escape'))
+00038.jpg',00769.jpg',01127.jpg',01175.jpg',01381.jpg',01441.jpg',02341.jpg',02391.jpg',02805.jpg',03094.jpg',03214.jpg',03429.jpg',03479.jpg',03549.jpg',04364.jpg',04447.jpg',04508.jpg',04556.jpg',04926.jpg',06047.jpg',09510.jpg',09572.jpg',09623.jpg',12769.jpg',14603.jpg',14675.jpg',14978.jpg'
+
+exec
+/bin/bash -lc "cd longform25/island && sed -n '886,909p' is_moves.py; sed -n '113,135p' shots_c07.py; grep -n 'def mv' is_kit.py; tail -4 out/d/qa.log; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+def oar_prop(c, r, who, d, layer="front"):
+    """long steering oar: shaft through both hands, blade down-back into the water behind."""
+    a, bk = lead(d)
+    H = r["h"]
+    (ax, ay), (bx, by) = r["hands"][a], r["hands"][bk]
+    ux, uy = bx - ax, by - ay
+    n = math.hypot(ux, uy) or 1
+    ux, uy = ux / n, uy / n
+    # shaft runs from in front of the leading hand, back-down past the trailing hand
+    top = (ax - ux * .06 * H, ay - uy * .06 * H)
+    dirx, diry = -d * .80, .60
+    blade = (bx + dirx * .55 * H, by + diry * .55 * H)
+    _line(c, [top, blade], "5a3a1e", .03 * H)
+    _line(c, [top, blade], "b5834c", .018 * H)
+    c.save(); c.translate(*blade); c.rotate(math.atan2(diry, dirx))
+    _box(c, -.02 * H, -.045 * H, .2 * H, .09 * H, "b5834c", "5a3a1e", max(1., H * .004), .03 * H)
+    c.restore()
+    _hand(c, who, r, a); _hand(c, who, r, bk)
+
+
+def chair_bail_prop(c, r, who, d, k):
+    """Kai's carved chair held upside-down by two legs; water pours out at the top of the swing."""
+    a, bk = lead(d)
+    H = r["h"]
+        F.lava(c,[(260,120),(630,280),(750,490),(1000,658)],t,clamp(p*1.55),69)
+        F.smoke(c,1000,640,t,80,300,age=max(0,k.u-.9))
+    elif n=='burst':
+        F.burst(c,k.u); K1.flash(k,k.u,.15); K.speed(k,1210,720,.8)
+    elif n in ('valley','flood'):
+        F.river(c,t,flood=True,front=p if n=='valley' else 1)
+        if n=='flood':F.flood_boat(c,t,p,crew(k))
+    elif n in ('rise','island'):
+        F.volcano(c,1250,170,t,.95);F.smoke(c,1250,190,t,117)
+    else:
+        F.waves(c,t,920)
+        if n in ('ugly','steer','bail','getin','dip'):
+            F.boat(c,1200,1150,t,155,p if n=='dip' else 0,crew=crew(k))
+        elif n in ('solve','model','fold','lift','hold'):fold(k,n)
+        elif n in ('zip','zip2','again'):zipride(k,n)
+        else:
+            u=k.lp if n!='rock' else 1
+            F.volcano(c,1500,80,t,.66)
+            F.raft(c,450+420*u,1070+110*u,t,107,crew=lambda c,y,s: [mv(k,'wave',w,x*s,y,1,s/PPM) for w,x in [('BEN',-1.7),('TANK',-.8),('ROSIE',1.4)]])
+            F.boat(c,1420+415*u,990+144*u,t,105,fold=1,crew=crew(k,'escape'))
+            for i,end in enumerate([(355,900),(1170,835),(2240,819)]):
+                F.bomb(c,(1500,95),end,153,k.lu-2.3-i*.97 if n!='rock' else k.u-.25*i,1.54,True,18)
+CUTS,ACT=register('c07',rows,draw)
+160:def mv(k, name, who, x, floor, d=1, scale=1., t=None, over=None, genius=None, travel=False, props=True, key=None,
+Tue Dec 22 05:07:58 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/island && head -6 shots_c07.py; sed -n '160,177p' is_kit.py; tail -3 out/d/qa.log; grep -n 'def lead' -A2 is_moves.py; grep -n 'def _base' -A7 is_moves.py; ls out/motion*" in /home/rasul/Desktop/Animations
+ exited 2 in 0ms:
+"""One seat short. The breach, the fold and the crossing."""
+from is_kit_c2 import *
+C='climax:red+noraft'
+S='sea_escape:red'
+V='kai:red+flood'
+rows=[
+def mv(k, name, who, x, floor, d=1, scale=1., t=None, over=None, genius=None, travel=False, props=True, key=None,
+       **kw):
+    """is_moves move `name` (props, seats and genius FX included) with blink + mouth. travel=False by default: the
+    caller places walkers (walk_to / walk_from)."""
+    tt = k.t if t is None else t
+    p = M.pose(name, tt, d, who, **kw)
+    if over:
+        p.update(over)
+    p = finish(k, who, p)
+    r = M.draw(k.c, name, who, x, floor, tt, d, scale, props=props, p=p, travel=travel, genius=genius)
+    _store(k, who, r, key)
+    return r
+
+
+def _travel(who, t, d, speed=1., run=False):
+    g = M.run if run else M.walk
+    return g(t, d, who, speed)["travel"]
+
+52:def lead(d):
+53-    """(leading, trailing) arm labels for facing d. The leading arm is on the screen side the character faces,
+54-    so it never swaps sides when the facing flips (owner 2026-12-11)."""
+62:def _base(d, yaw=.45, **kw):
+63-    p = {"motion_yaw": yaw * d, "look": (.6 * d, 0.)}
+64-    p.update(kw)
+65-    return p
+66-
+67-
+68-def _hands_side(d, lo=-.355):
+69-    """relaxed hands at the sides (explicit, so the near arm never sticks forward in 3/4 views)."""
+ls: cannot access 'out/motion*': No such file or directory
+
+codex
+The opening passes the muted review. Ben, the eruption, the cyan paths, the class, and the raft appear in the first shot. I also found Omar’s rear hand sitting above the oar in a close-up. I’ll adjust his grip and rerender the boat shots.
+exec
+/bin/bash -lc "cd longform25/island && sed -i \"s@        r=mv(k,'steer','OMAR',-2.35\\*s,y,1,s/PPM)@        # Keep the grip parallel to the steering blade's 4:3 slope.\\n        reach=M.steer(k.t)['reach']\\n        front,back=M.lead(1)\\n        x0,y0=reach[front]\\n        reach[back]=(x0-.21,y0+.1575)\\n        r=mv(k,'steer','OMAR',-2.35*s,y,1,s/PPM,over={'reach':reach})@\" shots_c07.py
+sed -i '/"'^## Build log/a - isD: c07 close-up shows Omar rear hand above oar. Align steering reach to blade slope in crew without editing approved rig. Recheck affected shots.'"' NOTES.md
+tail -4 out/d/qa.log; head -15 is_kit_c2.py; grep -A3 'def lead' is_moves.py; grep -nE 'analysis|print\\(' ../ifn/motionqa_run.py|tail -6; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+"""Shared staging helpers for the second half."""
+from math import sin,cos,pi
+import is_kit as K
+from is_kit import B,F,M,box,oval,line,poly,lerp,seg,ease,clamp,sc_at,mv,act,H,PPM
+
+def register(ch,rows,draw):
+    cuts=[]; actions={}
+    for lid,stage,views,words in rows:
+        beats=[]
+        for i,(name,x,y,z,*override) in enumerate(views):
+            key=ch+'_'+name
+            actions[key]=lambda k,n=name:draw(k,n)
+            beats.append(B(override[0] if override else stage,x,y,z,key,
+                           'wide' if z<=1 else 'medium' if z>=2 else 'full',lid[0]!='n' and len(views)==1))
+        cuts.append((ch+'_'+lid,beats,[(w,(i+1)/len(views)) for i,w in enumerate(words)]))
+def lead(d):
+    """(leading, trailing) arm labels for facing d. The leading arm is on the screen side the character faces,
+    so it never swaps sides when the facing flips (owner 2026-12-11)."""
+    return ("r", "l") if d > 0 else ("l", "r")
+109:    print("\n".join(lines[:a.top + 2]))
+111:        print(f"... {len(lines) - a.top - 2} more in {stem}.txt")
+Tue Dec 22 05:08:09 +04 2026
+
+ exited 143 in 131343ms:
+exec
+/bin/bash -lc "cd longform25/island && tail -6 out/d/qa.log; ls out/motion*; cat /sys/fs/cgroup/memory.events|head; grep -A12 'if a.workers\\|with get_context' ../ifn/motionqa_run.py; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+ls: cannot access 'out/motion*': No such file or directory
+cat: /sys/fs/cgroup/memory.events: No such file or directory
+        with get_context("fork").Pool(a.workers) as pool:
+            for recs in pool.imap_unordered(_work, jobs, chunksize=1):
+                for r in recs:
+                    (errors if "error" in r else records).append(r)
+    if a.dump:
+        import pickle
+        pickle.dump((records, errors), open(a.dump, "wb"))
+    hits = G["M"].analyse(records, shots, G["cfg"], stride=a.stride)
+    stem = Path(a.out) if a.out else film / "out" / "motionqa"
+    stem.parent.mkdir(parents=True, exist_ok=True)
+    counts = Counter(h["check"] for h in hits)
+    meta = dict(film=str(film), stride=a.stride, shots=len(sel), frames=len(records), seconds=round(time.time() - t0),
+                counts=dict(counts), render_errors=errors[:20])
+Tue Dec 22 05:08:26 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/island && tail -3 out/d/qa.log; ls out/motion*; sed -n '44,59p' ../pipeline/filmkit/__main__.py; sed -n '59,80p' ../ifn/motionqa_run.py; grep -nE 'reach.*items|reach\\[' is_cast.py|head; cat /proc/loadavg" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+ls: cannot access 'out/motion*': No such file or directory
+        a = p.parse_args(rest)
+        timeline.build(film, a.mode, a.model)
+    elif cmd == "render":
+        from . import render
+        p = argparse.ArgumentParser(prog="filmkit render")
+        p.add_argument("--force", action="store_true")
+        p.add_argument("--shots", nargs="*", default=[])
+        p.add_argument("--dry-run", action="store_true")
+        p.add_argument("--workers", type=int, default=None)
+        p.add_argument("--fake-ok", action="store_true")
+        p.add_argument("--no-overview", action="store_true")
+        p.add_argument("--adopt", action="store_true")
+        a = p.parse_args(rest)
+        render.run(a.workers, a.force, a.shots, a.dry_run, a.fake_ok, a.no_overview, a.adopt)
+    elif cmd == "frames":
+        from . import render
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("film")
+    ap.add_argument("--core", default="hdcore")
+    ap.add_argument("--stride", type=int, default=2)
+    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--shots", nargs="*", help="shot-id prefixes (default: all)")
+    ap.add_argument("--out", default=None, help="output stem (default <film>/out/motionqa)")
+    ap.add_argument("--top", type=int, default=60, help="summary lines to print")
+    ap.add_argument("--dump", help="also pickle the raw records here (retune thresholds later with --load)")
+    ap.add_argument("--load", help="skip rendering: analyse records from a --dump pickle")
+    a = ap.parse_args()
+    film = Path(a.film).resolve()
+    t0 = time.time()
+    _setup(film, a.core)
+    shots = G["shots"]
+    sel = [i for i, s in enumerate(shots) if not a.shots or any(s.id.startswith(p) for p in a.shots)]
+    jobs = []
+    for i in sel:
+        s = shots[i]
+        fr = list(range(s.start, s.stop, a.stride))
+        for j in range(0, len(fr), 60):
+            jobs.append((i, fr[j:j + 60]))
+1.25 0.82 0.45 2/858 8
+
+exec
+/bin/bash -lc "cd longform25/island && tail -5 out/d/qa.log; ls out/motion*; grep -n 'reach' is_cast.py|tail -7; sed -n '139,170p' ../pipeline/filmkit/render.py; grep 'c07_' out/c2index.txt|tail -19" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+ls: cannot access 'out/motion*': No such file or directory
+    old_src = stored.get("_src")
+    src = source_hash()
+    entries = stored.get("shots", {})
+
+    def frames_present(s):
+        return all(frame_ok(f.frames / f"{i:05d}.jpg") for i in range(s.start, s.stop))
+
+    fields = {s.id: shot_fields(s) for s in shots}
+    todo, need_preview, keep = [], [], {}
+    for index, s in enumerate(shots):
+        e = entries.get(s.id)
+        forced = force or any(s.id.startswith(p) for p in only)
+        if not forced and e and e["fields"] == fields[s.id] and e["src"] == src and frames_present(s):
+            keep[s.id] = e
+        else:
+            need_preview.append(index)
+    ctx = get_context("fork")
+    new = {}
+    if need_preview:
+        with ctx.Pool(workers) as pool:
+            for sid, key in pool.imap_unordered(preview_key, need_preview, chunksize=2):
+                new[sid] = key
+    for index in need_preview:
+        s = shots[index]
+        e = entries.get(s.id)
+        forced = force or any(s.id.startswith(p) for p in only)
+        entry = dict(fields=fields[s.id], src=src, key=new[s.id])
+        if not forced and frames_present(s) and (e and e.get("key") == new[s.id] or adopt and not e):
+            keep[s.id] = entry          # pixels unchanged (or --adopt: trust frames rendered before shotkeys existed)
+        else:
+            todo.append(s)
+    # The film may have become shorter: frames past the end would be stale.
+c07_n6_02 12535 12622 2.933 c2_c07_ugly.jpg
+c07_n6_03 12623 12670 1.6 c2_c07_steer.jpg
+c07_n6_04 12671 12733 2.1 c2_c07_bail.jpg
+c07_o1_01 12734 12803 2.333 c2_c07_getin.jpg
+c07_n7_01 12804 12851 1.6 c2_c07_dip.jpg
+c07_n7_02 12852 12914 2.1 c2_c07_solve.jpg
+c07_n7_03 12915 12974 2.0 c2_c07_model.jpg
+c07_n8_01 12975 13027 1.767 c2_c07_fold.jpg
+c07_n8_02 13028 13102 2.5 c2_c07_lift.jpg
+c07_n8_03 13103 13162 2.0 c2_c07_hold.jpg
+c07_n8b_01 13163 13225 2.1 c2_c07_zip.jpg
+c07_n8b_02 13226 13318 3.1 c2_c07_zip2.jpg
+c07_t2_01 13319 13376 1.933 c2_c07_again.jpg
+c07_n9_01 13377 13482 3.533 c2_c07_leave.jpg
+c07_n9_02 13483 13530 1.6 c2_c07_predict.jpg
+c07_n9_03 13531 13610 2.667 c2_c07_hit.jpg
+c07_n10_01 13611 13712 3.4 c2_c07_rock.jpg
+c07_n10_02 13713 13760 1.6 c2_c07_rise.jpg
+c07_n10_03 13761 13841 2.7 c2_c07_island.jpg
+
+exec
+/bin/bash -lc "cd longform25/island && head -2 out/c2final.txt; tail -4 out/d/qa.log; date; cat /proc/loadavg; grep -n 'def source_hash' -A12 ../pipeline/filmkit/render.py; head -10 ../pipeline/filmkit/__main__.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+motion QA island: 122 shots, 4167 frames (stride 2), 0 hits {}, 394 s
+Tue Dec 22 05:08:38 +04 2026
+1.23 0.83 0.45 2/861 6
+42:def source_hash():
+43-    """Hash of all Python source next to any loaded film/engine module (covers lazy imports in those folders)."""
+44-    f = _film.current()
+45-    roots = {f.dir, Path(__file__).resolve().parent}
+46-    for m in list(sys.modules.values()):
+47-        path = getattr(m, "__file__", None)
+48-        if path and Path(path).resolve().is_relative_to(_film.LONGFORM):
+49-            roots.add(Path(path).resolve().parent)
+50-    h = hashlib.sha1()
+51-    for root in sorted(roots):
+52-        for p in sorted(root.glob("*.py")):
+53-            h.update(str(p).encode())
+54-            h.update(p.read_bytes())
+"""python3 -m filmkit <film_dir> <command> [options]      (or: longform25/pipeline/fk <film_dir> <command> ...)
+
+  timeline fake|real [--model base.en]   line/word timing → out/global.json, words.json, env.json
+  render  [--force] [--shots P ...] [--dry-run] [--workers N] [--fake-ok] [--no-overview] [--adopt]
+                                         incremental render; writes out/shotkeys.json + out/changed.txt
+  frames  N [N ...] --to DIR [--png]     render single frames to DIR (proofs, spot checks; no keys touched)
+  audio                                  mix + master → out/audio.wav
+  assemble                               frames + audio → out/final.mp4
+  short                                  vertical short (parked format)
+  qa      [--changed] [motionqa_run args: --shots P ... --stride N]   numeric motion QA → out/motionqa.txt
+
+exec
+/bin/bash -lc "cd longform25/island && cat /proc/loadavg; grep 'cpu ' /proc/stat|head -1; sleep 5; grep 'cpu ' /proc/stat|head -1; tail -3 out/d/qa.log; cat out/d/package/tags.txt|wc -m; grep -n 'def _work' -A14 ../ifn/motionqa_run.py" in /home/rasul/Desktop/Animations
+ succeeded in 4921ms:
+1.21 0.83 0.46 2/858 3
+cpu  1706342 7695 308696 53945713 47576 0 19776 0 0 0
+cpu  1706894 7696 308771 53951026 47585 0 19777 0 0 0
+211
+37:def _work(job):
+38-    index, frames = job
+39-    core, M, shot = G["core"], G["M"], G["shots"][index]
+40-    out = []
+41-    for f in frames:
+42-        M.begin(f, shot)
+43-        try:
+44-            core.render_frame(f, shot, qa_preview=True)
+45-        except Exception as e:                       # a crash is a finding too
+46-            M.end()
+47-            out.append(dict(frame=f, shot=shot.id, stage=shot.stage, error=repr(e)[:200]))
+48-            continue
+49-        out.append(M.end())
+50-    return out
+51-
+
+exec
+/bin/bash -lc "cd longform25/island && cat > tools_d/check_master.sh <<'EOF'
+#"'!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration,r_frame_rate -of compact out/final.mp4 >out/d/probe.txt
+ffmpeg -hide_banner -nostats -threads 2 -i out/final.mp4 -filter_threads 2 -vf '"'blackframe=amount=98:threshold=24,freezedetect=n=-60dB:d=0.4' -af 'ebur128=peak=true:framelog=verbose' -f null - 2>out/d/master.log
+cat out/d/probe.txt
+grep -E 'freeze_(start|duration|end)|pblack:' out/d/master.log |head
+tail -12 out/d/master.log
+EOF
+tail -2 out/d/qa.log; grep -n 'def finish' -A18 is_kit.py; grep -n 'def draw(' -A14 is_moves.py; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+116:def finish(k, who, pose, seed=None):
+117-    p = dict(pose)
+118-    if p.pop("noblink", False):
+119-        p["blink"] = p.get("blink", 0)
+120-    else:
+121-        p["blink"] = max(p.get("blink", 0), E.blink_track(k.t, seed if seed is not None else len(who) * 7))
+122-    m = mouth_of(k, who)
+123-    if m is not None:
+124-        p["mouth"] = m
+125-    elif k.shot.line["who"] == SPEAKS_AS.get(who, who) and k.shot.dialogue is False and "mouth" not in pose:
+126-        p["mouth"] = 0
+127-    elif k.shot.dialogue and "mouth" not in pose:
+128-        p["mouth"] = 0
+129-    return p
+130-
+131-
+132-def _store(k, who, rig, key=None):
+133-    if rig is not None and not who.startswith("X"):
+134-        k.rigs[key or SPEAKS_AS.get(who, who)] = rig
+1058:def draw(c, name, who, x, floor, t=0., d=1, scale=1., props=True, p=None, travel=None, genius=None, **kw):
+1059-    """Draw move `name` for `who` with its props. Walk/run/carry add H·travel to x unless travel=False (then move
+1060-    the camera by that much instead). Returns the rig (+ 'floor', 'x', 'move', 'seat' = (x0, x1, top) if seated)."""
+1061-    mv = MOVES[name]
+1062-    p = dict(p if p is not None else mv.fn(t, d=d, who=who, **kw))
+1063-    p.setdefault("book", name in BOOK_OK)                 # Mia's sketchbook only where her near hand is free
+1064-    H = K.height(who, scale)
+1065-    if (mv.travel if travel is None else travel) and "travel" in p:
+1066-        x = x + H * p["travel"]
+1067-    seat = None
+1068-    pr = mv.props if props else None
+1069-    sk = mv.seat if props else None
+1070-    if sk:
+1071-        if sk == "sofa":
+1072-            top = SOFA_SEAT(who)
+Tue Dec 22 05:08:54 +04 2026
+
+exec
+/bin/bash -lc "cd longform25/island && cat /proc/loadavg; ls -lh out/d/qa.log; grep -nE '"'^(    "|def )'"' audio_cfg.py|grep -E 'beach|raft|storm|ferry|dam|zip|boat|city|lava|windmill|camp'|tail -12; sed -n '144,165p;200,218p' ../pipeline/filmkit/audio.py; grep -nE '([a-z]+_n[0-9]|"'^#)'"' lines.py|grep '"'^.*:#'"'|tail -10" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+1.25 0.86 0.47 4/902 3
+-rw-rw-r-- 1 rasul rasul 0 Dec 22 05:07 out/d/qa.log
+128:    "dam": ("stream", "birds"), "dam:red": ("storm",),
+129:    "bencity": ("chatter", "birds"), "bencity:dusk": ("chatter",), "bencity:night": ("breeze",),
+158:    "shimmer":"sleep arcs twice amazing city_flash tally_genius math solve predict idea",
+160:    "whoosh":"rock rewind zip_ride zip_scream zip zip2 fast",
+161:    "gatecreak":"raft chair_detail windmill_seat dip lift hold",
+164:    "snowsteps":"jackets_grab rosie_walk valley_walk dam_carry away depart roll step stay",
+166:    "splash":"omar_dolphins storm_tilt lake_rise fish steer leave watch bro",
+167:    "birds":"parrot_bulb morning_beach island",
+169:    "metalcreak":"windmill_build windmill_invent omar_pedal ride wheel",
+171:    "bamboo":"still_build dam_invent treehouse_invent kai_chair chair",
+173:    "crowdcheer":"city_invent cheer dance joy fun",
+178:    "wind":"lava smoke_mid smoke_zoom",
+        count = round((stop-start)*SR)
+        if count < SR//10:
+            return
+        for j, name in enumerate(names):
+            if name == "roomtone":       # quiet indoor air, no events (the old kitchen file had pouring)
+                rng = np.random.default_rng(7)
+                audio = np.cumsum(rng.standard_normal(count)) 
+                audio -= np.convolve(audio, np.ones(4410) / 4410, mode="same")
+                audio *= .006 / max(rms(audio), 1e-6)
+                audio = np.repeat(audio.astype(np.float32)[:, None], 2, axis=1)
+                self.add(self.beds, start, fade(audio, .3))
+                continue
+            audio = loop(recording(name, ambient=True), count)
+            # owner 2026-12-14: crowd voices and zoo were far too loud → crowds/gulls much lower
+            target = (.033, .016, .013)[j] * data().get("BED_LEVEL", BED_LEVEL).get(name, 1)
+            audio *= target/max(rms(audio), 1e-6)
+            self.add(self.beds, start, fade(audio, .05))
+
+    def score(self, start, stop, motif):
+        for i, note in enumerate(motif):
+            when = start + i*1.12
+            if note is None or when+1.08 > stop:
+        wavfile.write(raw, SR, self.beds)
+        (out / f"{key}_cues.json").write_text(json.dumps(sorted(self.cues), indent=1)+"\n")
+        loudnorm(raw, mastered)
+
+
+def loudnorm(raw, output):
+    spec = f"loudnorm=I={_film.current().cfg['audio']['loudness']}:TP=-1.6:LRA=9"
+    first = ff(["-i", str(raw), "-af", spec+":print_format=json", "-f", "null", "-"])
+    stats = json.loads(re.findall(r"\{[^{}]+\}", first.stderr.decode())[-1])
+    keys = {"I": "input_i", "LRA": "input_lra", "TP": "input_tp", "thresh": "input_thresh",
+            "offset": "target_offset"}
+    measured = "".join(f":{key if key == 'offset' else 'measured_'+key}={stats[name]}"
+                       for key, name in keys.items())
+    partial = output.with_suffix(".partial.wav")
+    second = ff(["-y", "-i", str(raw), "-af", spec+measured+":linear=true:print_format=json",
+                 "-ar", str(SR), "-c:a", "pcm_s24le", str(partial)])
+    partial.replace(output)
+    (output.parent / f"{output.stem}_loudnorm.log").write_text(second.stderr.decode())
+
+153:# two boats pull away from the beach as the mountain glows red; rocks hiss into the sea where you calculated
+154:# the kids go down your zipline straight into the boat, Tank first
+160:# c08 RESOLUTION + MIRROR 8:30-9:20
+161:# a big rescue ship; kids waving; Kai carrying his chair up the ladder
+163:# TV studio: you on a sofa, GENIUS KID SAVES CLASS banner; Omar next to you eating the studio's biscuits
+165:# school roof garden; Kai watering tomatoes; red tomatoes
+166:# classroom: Ms. Park (cast off) writes on the board: BEN IS NOT IN CHARGE. BEN IS ON THE TEAM.
+169:# school hallway: Mia's map framed on the wall, the way home in red; Mia smiles at you for the first time
+171:# MIRROR of c02: next class trip, ferry deck; the engine manual stays closed in your bag
+175:# Rosie's 16th birthday: you give her a slightly crooked paper boat you folded yourself
+
+exec
+/bin/bash -lc "cd longform25/island && cat >out/d/watch.sh <<'EOF'
+for ((i=0;i<10;i++)); do
+  if test -s \""'$1"; then tail -5 "$1";break;fi
+  sleep 10
+done
+date
+cat /proc/loadavg
+EOF
+bash out/d/watch.sh out/d/qa.log' in /home/rasul/Desktop/Animations
+ succeeded in 99957ms:
+Tue Dec 22 05:10:44 +04 2026
+1.51 1.10 0.61 2/1121 15
+
+exec
+/bin/bash -lc "cd longform25/island && sed -n '121,135p' audio_cfg.py; grep '"'^#'"' lines.py|sed -n '14,37p'; ls -l out/d/qa.log; grep '"'^[ ]*if n'"\\|elif n' shots_c05.py|head -20; ls -l ../../sfx_library/island/{gatecreak,storm,birds,thunder,swish} |head -12" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+    "ferry": ("engine", "breeze"), "ferry:storm": ("storm", "rain"), "ferry_rail": ("breeze", "birds"),
+    "beach": ("breeze", "birds"), "beach:dusk": ("breeze",), "camp": ("breeze", "birds"), "camp:dusk": ("breeze",),
+    "climax": ("storm",), "volcano": ("breeze", "birds"), "volcano:red": ("storm",), "volcano:erupt": ("storm",),
+    "zipline": ("wind", "birds"), "zipline:red": ("storm",), "sea_escape": ("storm",), "rescue_ship": ("breeze",),
+    "treehouse": ("birds", "breeze"), "treehouse_view": ("breeze",), "jungle_path": ("birds",),
+    "jungle_path:night": ("breeze",), "windmill": ("wind", "birds"), "windmill:dusk": ("wind",),
+    "radio": ("wind", "birds"), "radio:dusk": ("wind",), "kai": ("stream", "birds"), "kai:night": ("stream",),
+    "dam": ("stream", "birds"), "dam:red": ("storm",),
+    "bencity": ("chatter", "birds"), "bencity:dusk": ("chatter",), "bencity:night": ("breeze",),
+    "tv_studio": ("studio",), "school_hall": ("chatter",), "roof_garden": ("street", "birds"), "classroom": ("schoolyard",),
+}
+
+
+class _Bed(dict):
+    def get(self, stage, default=()):
+# treehouse in a giant tree; a crab clamps a string = doorbell, it rings a shell
+# windmill from a ferry seat and the wreck's propeller; light bulbs on a string; a parrot stares at a bulb
+# zipline from a hill to the beach; TANK (huge) flying down screaming
+# wide: bamboo houses, cinema screen made of a sail, hot showers, an ice cream machine; Omar pedals a bike that drives it
+# kids put a crown on your head: the ferry's steering wheel; a carved sign BEN CITY
+# MIA (dark curly hair, sketchbook) on a rock drawing a map, not clapping
+# night: from the treehouse you see a thin line of smoke on the far side of the island
+# c04 KAI + THE TURN 3:15-4:30
+# a hut in a green valley; tomato garden; KAI (white hair + white beard, patched shirt) on a beautiful carved chair
+# Ben City needs more water: you and the kids build a dam of logs and stones across the river; the lake rises
+# night: ice cream machine running; Kai's valley: the river bed goes dry, fish flapping, tomatoes wilting
+# c05 THE LIE + COST WAVE 1 (Omar) 4:30-5:50
+# the radio: the ferry's engine block, a coconut full of copper wire, an aerial up the tallest palm
+# you look down at the beach: kids dancing in the cinema light
+# cheering; Omar does not cheer; he looks at you
+# Omar draws in the sand: one big boat, everyone building it together
+# Omar walks into the jungle with his backpack; later, he sits next to Kai, both holding hammers
+# montage: roller coaster of bamboo, a hot tub in a giant clam, a viewing deck on the volcano; kids screaming happily
+# c06 COST WAVE 2 + LOW POINT 5:50-7:05
+# day ten: kids on the beach all day looking at the horizon; Rosie stands the longest
+# day eleven: Tank holding your notebook, page: "60 DAYS"
+# the kids carry their hammocks away; the steering-wheel crown left on a table
+# Rosie last; she puts a paper boat on your table; a little cake made of mango with one candle, unlit
+# LOW POINT: night, Ben City fully lit, cinema playing to empty benches, ice cream machine dripping; you alone
+-rw-rw-r-- 1 rasul rasul 0 Dec 22 05:07 out/d/qa.log
+    if n=='storm':
+        if n in ('lift','announce'):
+    elif n in ('dance','joy'):
+    elif n=='away':
+    elif n=='tools':
+    elif n=='empty':F.waves(c,t,735)
+    elif n=='shell':
+    elif n=='deck':
+        if n in ('fun','shout'):school(k)
+        if n in ('public','cheer','laugh','hurt'):
+        if n in ('sand','plan'):
+lrwxrwxrwx 1 rasul rasul 14 Dec 21 21:13 ../../sfx_library/island/birds -> ../loser/birds
+lrwxrwxrwx 1 rasul rasul 18 Dec 21 21:13 ../../sfx_library/island/gatecreak -> ../loser/gatecreak
+lrwxrwxrwx 1 rasul rasul 14 Dec 21 21:13 ../../sfx_library/island/storm -> ../loser/storm
+lrwxrwxrwx 1 rasul rasul 14 Dec 21 21:13 ../../sfx_library/island/swish -> ../loser/swish
+lrwxrwxrwx 1 rasul rasul 16 Dec 21 21:13 ../../sfx_library/island/thunder -> ../loser/thunder
+
+exec
+/bin/bash -lc 'cd longform25/island && for c in birds thunder gatecreak snowsteps storm pop tvstatic metalcreak crowdcheer bamboo whoosh truckhorn;do ls ../../sfx_library/island/$c|grep mp3|head -3;done; grep -n '"'def.*\\|if n' shots_c06.py|tail -18; tail -3 out/d/qa.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+427085_Forest_Birds_singing.mp3
+807391_Magic_-_Finger_snap.mp3
+788015_Wooden_Gate.mp3
+335416_Walking_in_Snow_-_Stereo.mp3
+237732_Rain_and_Thunder_3.mp3
+554136_dark_undercurrent.mp3
+242502_Pop-up_notification.mp3
+760369_Message_Receive.mp3
+585861_Estática_Televisor__T.mp3
+399449_cemeterygate16.mp3
+267246_BerlinGameScene.mp3
+777709_Synced_applause_edited_1.mp3
+588244_Bamboo_Knock.mp3
+422495_Swinging_staff_whoosh__low__03.mp3
+830856_whoosh_low.mp3
+546528_powerfull_horn.mp3
+721413_Honk_Honk_High_Pitched_Car_Horn.mp3
+19:    if n in ('wait','dusk','last'):
+21:        if n!='last':
+22:            K.crowd(k,[470,720,940,1530,1730,1880] if n=='wait' else [790,1730],1140,sc_at(k.shot.stage,1140),view='back')
+24:    elif n in ('found','book','sixty','knew'):
+27:    elif n in ('depart','roll','wheel'):
+29:        if n!='wheel':
+42:    elif n in ('arrive','paper','forgot','anything','minute'):
+43:        drop=ease(p) if n=='paper' else 0 if n=='arrive' else 1
+48:        F.paper_boat(c,x,min(940,y+15) if n in ('arrive','paper') else 940,number=15,width=93)
+49:        if n in ('arrive','paper'):rehand(k,'ROSIE',r)
+50:    elif n in ('mia','give','dot','ocean'):
+51:        drop=ease(p) if n=='give' else 0 if n=='mia' else 1
+59:    elif n in ('city','movie','alone'):
+65:    elif n in ('open','slow','crease','finish'):
+67:        r=mv(k,'fold_boat','BEN',1200,1150,1,sc_at(N,1150),props=False,genius=.6*max(0,sin(15*t)) if n!='finish' else 0,over={'emo':'sad','_paper':q})
+72:        person(k,'BEN',1170,1,'surprised' if n=='shake' else 'think','focused')
+73:        if n=='shake':K.speed(k,1170,800,.45)
+74:def move(cam,shot,u):
+
+exec
+/bin/bash -lc "cd longform25/island && find -L ../../sfx_library -name '*.mp3' -printf '%f\\n'|sort -u|grep -Ei 'explos|bang|rumbl|rain|thunder|fire|parrot|sizzle|hiss|horn|wave|sea_|steps|footstep|wood|click|cheer|bird|creak|crash'|head -45; for c in hit metalcrash thump swish laugh squelch shimmer splash paper heartbeat engine waterfall;do ls ../../sfx_library/island/"'$c|grep mp3|head -3;done; tail -2 out/d/qa.log' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+237732_Rain_and_Thunder_3.mp3
+384485_cell_phone_vibrate_wood_table_loopable.mp3
+427085_Forest_Birds_singing.mp3
+438305_G24-06-Body_Fall_on_Wooden_Floor.mp3
+546528_powerfull_horn.mp3
+548430_Piano_crash_sound.mp3
+553297_Knock_on_Door_Wood___Knocking_3_Times_on.mp3
+588509_WoodDoorSqueak.mp3
+637099_Lantern_Drop_On_Wood.mp3
+651331_Firework_Show_Ambience_1.mp3
+671409_forest_heavy_rain_loop.mp3
+700776_Crash2_p.mp3
+721413_Honk_Honk_High_Pitched_Car_Horn.mp3
+768870_heavy_rain_outside.mp3
+788015_Wooden_Gate.mp3
+813053_Big_robot_footstep_002.mp3
+813056_Big_robot_footstep.mp3
+873539_Frying_Sausages_Sizzle.mp3
+676465_Hit_5.mp3
+232549_Introduce_Coin_Coffe_Machine.mp3
+637099_Lantern_Drop_On_Wood.mp3
+757897_Riser_Hit_sfx_108.mp3
+381410_Outdoor_Basketball_Shot.mp3
+518048_Basketball_Net_Swish_Sound.mp3
+480750_R07-25-Many_Laughs_at_a_Party.mp3
+148974_Squelch_2.mp3
+879797_Shine_Chime.mp3
+880768_Twinkle_Star_Sparkle.mp3
+398039_water_splash_2.mp3
+425140_Small_Splash__field_recording_walk_with_.mp3
+551680_Thick_Hard_Hand_Paper_01.mp3
+751976_Aggressively_turning_paper_pages__1.mp3
+232481_RWHeart.mp3
+701100_Heartbeat_Loop_73_146_BPM.mp3
+398675_Engine__motor__loopable_.mp3
+348822_Distant_Waterfall_3.mp3
+
+exec
+/bin/bash -lc "cd longform25/island && find -L ../../sfx_library -name '*.mp3'|grep -E '/(873539|700776|237732|588509|651331|757897|554136)'|head -24; ls ../../sfx_library/island/{wind,cheer,whistle,rain,breeze,stomp,confetti,fireworks}/*.mp3|cut -d/ -f4-; cat /proc/loadavg; tail -2 out/d/qa.log" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+../../sfx_library/hidden/door/588509_WoodDoorSqueak.mp3
+../../sfx_library/hidden/storm/554136_dark_undercurrent.mp3
+../../sfx_library/hidden/storm/237732_Rain_and_Thunder_3.mp3
+../../sfx_library/language/kitchen/873539_Frying_Sausages_Sizzle.mp3
+../../sfx_library/language/door/588509_WoodDoorSqueak.mp3
+../../sfx_library/ninjavalley/fireworks/651331_Firework_Show_Ambience_1.mp3
+../../sfx_library/ninjavalley/door/588509_WoodDoorSqueak.mp3
+../../sfx_library/ninjavalley/storm/554136_dark_undercurrent.mp3
+../../sfx_library/ninjavalley/storm/237732_Rain_and_Thunder_3.mp3
+../../sfx_library/nevermiss/door/588509_WoodDoorSqueak.mp3
+../../sfx_library/loser/fireworks/651331_Firework_Show_Ambience_1.mp3
+../../sfx_library/loser/thump/757897_Riser_Hit_sfx_108.mp3
+../../sfx_library/loser/door/588509_WoodDoorSqueak.mp3
+../../sfx_library/loser/storm/554136_dark_undercurrent.mp3
+../../sfx_library/loser/storm/237732_Rain_and_Thunder_3.mp3
+../../sfx_library/luck/pianocrash/700776_Crash2_p.mp3
+../../sfx_library/luck/kitchen/873539_Frying_Sausages_Sizzle.mp3
+../../sfx_library/luck/storm/554136_dark_undercurrent.mp3
+../../sfx_library/luck/storm/237732_Rain_and_Thunder_3.mp3
+../../sfx_library/island/fireworks/651331_Firework_Show_Ambience_1.mp3
+../../sfx_library/island/thump/757897_Riser_Hit_sfx_108.mp3
+../../sfx_library/island/door/588509_WoodDoorSqueak.mp3
+../../sfx_library/island/storm/554136_dark_undercurrent.mp3
+../../sfx_library/island/storm/237732_Rain_and_Thunder_3.mp3
+island/breeze/181253_a_gentle_breeze__wind_4.mp3
+island/cheer/267246_BerlinGameScene.mp3
+island/cheer/777709_Synced_applause_edited_1.mp3
+island/confetti/26349_partypopper.mp3
+island/confetti/418431_FNP90_burst.mp3
+island/fireworks/651331_Firework_Show_Ambience_1.mp3
+island/rain/671409_forest_heavy_rain_loop.mp3
+island/rain/768870_heavy_rain_outside.mp3
+island/stomp/813053_Big_robot_footstep_002.mp3
+island/stomp/813056_Big_robot_footstep.mp3
+island/whistle/538422_Referee_whistle_sound.mp3
+island/wind/693460_wind3.mp3
+island/wind/726317_wind_6.mp3
+1.40 1.11 0.62 3/883 8
+
+exec
+/bin/bash -lc "cd longform25/island && grep license ../../sfx_library/language/kitchen/873539*.json; ls ../../sfx_library/island/{schoolyard,studio,chatter,stream,bell,chime,glassbreak,keys}/*.mp3|cut -d/ -f4-; grep -n 'def _\\|def get' audio_cfg.py|tail; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+ "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+island/bell/549897_bell2.mp3
+island/chatter/260122_Indoor_adult_murmur__medium_group.mp3
+island/chatter/653920_Small_Crowd_Walla.mp3
+island/chime/644684_Wind_Chime.mp3
+island/glassbreak/369070_Breaking_Mirror.mp3
+island/keys/485116_Keys_Jingling_2_2.mp3
+island/schoolyard/396529_Baltic_Shipyard3.mp3
+island/schoolyard/479539_R05-37-Playground_Sounds.mp3
+island/stream/818647_r18_babbling_brook.mp3
+island/studio/432327_Medium_Crowd_Clapping_4.mp3
+island/studio/777709_Synced_applause_edited_1.mp3
+104:    def get(self, action, default=None):
+135:    def get(self, stage, default=()):
+Tue Dec 22 05:11:11 +04 2026
+
+exec
+/bin/bash -lc 'cd longform25/island && mkdir -p tools_d/sfx/{hiss,rumble,crash}
+ln -s ../../../../../../sfx_library/language/kitchen/873539*.mp3 tools_d/sfx/hiss/ 2>/dev/null || true
+ls -l tools_d/sfx/hiss; cat /proc/loadavg; tail -2 out/d/qa.log' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+total 0
+lrwxrwxrwx 1 rasul rasul 58 Dec 22 05:11 873539*.mp3 -> ../../../../../../sfx_library/language/kitchen/873539*.mp3
+1.49 1.14 0.64 4/880 6
+
+exec
+/bin/bash -lc "cd longform25/island && mv 'tools_d/sfx/hiss/873539*.mp3' tools_d/sfx/hiss/873539.mp3
+ln -srf ../../sfx_library/language/kitchen/873539*.mp3 tools_d/sfx/hiss/873539.mp3
+ln -sr ../../sfx_library/island/storm/554136*.mp3 tools_d/sfx/rumble/
+ln -sr ../../sfx_library/island/fireworks/651331*.mp3 tools_d/sfx/crash/
+find -L tools_d/sfx -type f
+sed -i 's/return out\\[:3\\]/return out[:1]/;s/At most 3 sounds/At most one sound/;s/(\"shimmer\", .05, 1.0), (\"pop\", .1, .2)/(\"shimmer\", .05, 1.0)/g' audio_cfg.py
+cat >> audio_cfg.py <<'EOF'
+
+# isD: pin individual CC0 source files where the stock category rotates unrelated sounds.
+BED_FILE[\"schoolyard\"] = (\"479539\", \"schoolyard\")
+BED_FILE[\"storm\"] = (\"554136\", \"storm\")
+_local = \"../../longform25/island/tools_d/sfx/\"
+for category, level, actions in [
+    (_local+\"rumble\", .021, \"c01_rumble c02_hatch_rumble c04_worse c06_shake c07_mountain c07_rise\"),
+    (_local+\"crash\", .024, \"c01_erupt_impact c02_engine_boom c07_burst\"),
+    (_local+\"hiss\", .011, \"c03_omar_fire c03_fire_warm c07_lava c07_rock\"),
+    (\"thunder\", .012, \"c03_crab_bell\"),  # 807391 is a finger snap, used for the claw
+    (\"bamboo\", .017, \"c05_tools c03_zip_tank_ready c06_wheel\"),
+    (\"splash\", .015, \"c05_shell c07_bail c07_hit\"),
+    (\"paper\", .015, \"c06_found c06_book c08_map c08_route\"),
+    (\"swish\", .011, \"c05_sand c05_plan c08_chalk c08_rule\"),
+    (\"shimmer\", .019, \"c02_count_genius c03_still_genius\"),
+    (\"tvstatic\", .011, \"c08_tv\"),
+    (\"whoosh\", .016, \"c03_zip_hill c07_again\"),
+    (\"snowsteps\", .009, \"c06_arrive c07_getin\"),
+]:
+    GAINS[category] = level
+    for action in actions.split():
+        CUES[action] = [(category,.16,.95)]
+CUES[\"c03_crab_bell\"].append((\"bell\",.54,.75))
+for action in (\"c03_mia_rock\",\"c06_city\",\"c08_wave\",\"c02_teacher_cry\",\"c07_still\"):
+    CUES[action] = []
+EOF
+sed -i '/"'^## Build log/a - isD: Pin local CC0 low rumble, fireworks, sizzle and playground by ID. Stock thunder is a finger snap, use for crab claw only, then ring bell. Remove spurious effects from keyword matches and leave reaction holds quiet.'"' NOTES.md
+tail -2 out/d/qa.log; date" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+tools_d/sfx/hiss/873539.mp3
+tools_d/sfx/crash/651331_Firework_Show_Ambience_1.mp3
+tools_d/sfx/rumble/554136_dark_undercurrent.mp3
+Tue Dec 22 05:11:33 +04 2026
+
+codex
+I checked the sound files against their labels. The library’s “thunder” recording is a finger snap, so I assigned it to the crab claw and used a low rumble and fireworks for the eruption. The full motion check hasn’t reported a result yet.
+exec
+/bin/bash -lc 'cd longform25/island && bash out/d/watch.sh out/d/qa.log' in /home/rasul/Desktop/Animations
+ succeeded in 99948ms:
+Tue Dec 22 05:13:17 +04 2026
+2.10 1.44 0.81 2/1156 14
+
+exec
+/bin/bash -lc 'cd longform25/island && bash out/d/watch.sh out/d/qa.log' in /home/rasul/Desktop/Animations

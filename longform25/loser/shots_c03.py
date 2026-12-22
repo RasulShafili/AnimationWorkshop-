@@ -29,7 +29,7 @@ LK = "lake"
 INSERTS = {"c03_watch_1m"}
 AIR = {"c03_fall", "c03_catch", "c03_sunrise", "c03_proud", "c03_tank_cake"}
 WAIVE = {}
-NO_NEAR = set()
+NO_NEAR = {"c03_catch","c03_tap","c03_fall"}
 
 CUTS = [
     ("c03_n1", [B(BSN, 1150, 820, 1.05, "c03_morning", "wide"),
@@ -37,18 +37,18 @@ CUTS = [
                 B(BSN, 1800, 900, 2.0, "c03_thump3", "medium")], [("you", .4), ("thump", .85, -.35)]),
     ("c03_n2", [B(BSN, 1300, 820, 1.1, "c03_bus_arrive", "wide"),
                 B(BSN, 1250, 760, .9, "c03_bus_lift", "wide"),
-                B(SF, 1250, 860, .85, "c03_bus_carry", "wide")], [("that", .45), ("like", .78)]),
+                B(SF, 1170, 675, .8, "c03_bus_carry", "wide")], [("that", .45), ("like", .78)]),
     ("c03_n3", [B(PK, 1150, 900, 1.3, "c03_throw", "wide"),
                 B(PK, 1000, 420, 1.6, "c03_sky", "medium"),
                 B("park:night", 1300, 905, 1.4, "c03_dog_night", "full")], [("it", .3), ("the", .62)]),
     ("c03_n4", [B("park:sunrise", 1350, 900, 1.6, "c03_sunrise", "full"),
-                B("park:sunrise", 1300, 1000, 2.4, "c03_proud", "medium")], [("the", .5)]),
+                B("park:sunrise", 1330, 997, 2.18, "c03_proud", "medium")], [("the", .5)]),
     ("c03_n5", [B(CF, 1200, 800, 1.0, "c03_purpose", "wide"),
                 B(CFN, 1200, 880, 1.9, "c03_contest", "full"),
                 B(CFN, 1020, 860, 3.0, "c03_tank_cake", "close")], [("a", .3), ("who", .62)]),
     ("c03_b1", [B(CFN, 1220, 860, 2.4, "c03_surrender", "medium", True)], None),
     ("c03_n6", [B(GYN, 1300, 820, 1.1, "c03_limbo_wide", "wide"),
-                B(GYN, 1300, 920, 1.6, "c03_sticks_fold", "full"),
+                B(GYN, 1360, 890, 1.34, "c03_sticks_fold", "full"),
                 B(GYN, 1300, 880, 1.5, "c03_bar_hit", "full")], [("the", .25), ("you", .65)]),
     ("c03_n7", [B(BX, 1470, 760, 1.6, "c03_ring", "wide"),
                 B(BX, 1545, 680, 3.0, "c03_tap", "close"),
@@ -58,11 +58,11 @@ CUTS = [
                 B(HW, 1150, 820, 2.8, "c03_thump4", "medium"),
                 B(OKN, 1150, 660, .85, "c03_oak", "wide")], [("thump", .35, -.35), ("your", .5)]),
     ("c03_y1", [B(OKB, 1000, 900, 1.9, "c03_maya_again", "full", True)], None),
-    ("c03_n9", [B(HW, 1200, 820, 1.2, "c03_chant", "wide"),
+    ("c03_n9", [B(HW, 1200, 820, .94, "c03_chant", "wide"),
                 B(HW, 1200, 930, 2.6, "c03_love_it", "close"),
                 B(HW, 1200, 675, .8, "c03_watch_1m", "close")], [("you", .45), ("rosie's", .68)]),
     ("c03_n10", [B(LK, 900, 820, 1.2, "c03_park_walk", "wide"),
-                 B(LK, 1500, 880, 1.7, "c03_pim_reveal", "full")], [("you", .45)]),
+                 B(LK, 1450, 915, 1.57, "c03_pim_reveal", "full")], [("you", .45)]),
 ]
 
 K1.THUMPW.update({"c03_thump3": ("thump", 0, 0.), "c03_surrender": ("surrender", 0, .45),
@@ -111,8 +111,7 @@ def c03_thump3(k):
 # ------------------------------------------------------------------ the school bus
 def bus_layer(k, dx):
     x, fl, h = 1430 + dx, 986, hp("BEN", BSN, 1000)
-    KT.mv("lift_bus", 0., x, fl, h, 1)["under"][0](k.c)
-    kids_in_windows(k, x, fl - .265 * h, h, wave=False)
+    KT.mv("lift_bus", 0., x, fl, h, 1, passengers=lambda H:kids_in_windows(k,-.229*H,0,H,wave=False))["under"][0](k.c)
 
 
 def c03_bus_arrive(k):
@@ -129,7 +128,8 @@ def kids_in_windows(k, x, Y, h, d=1, wave=True):
     for j in (0, 1, 3, 5, 7, 9, 11):
         cx = x + d * (.229 + .07 + .517 * j + .23) * h
         cy = Y - .865 * h
-        r = .104 * h
+        r = (.104 if k.a=="c03_bus_carry" else .078) * h
+        k.c.save(); k.c.translate(cx,cy); k.c.scale(1.12 if k.a=="c03_bus_carry" else 1.86,1); k.c.translate(-cx,-cy)
         coat = ("665049", "9cbf7a", "c7b2e0")[j % 3]
         box(k.c, cx - r, cy + .66 * r, 2 * r, Y - .671 * h - cy - .66 * r, coat, .2 * r, 1)
         oval(k.c, cx, cy, r, r, ("3a2a24", "1b1820", "2b1e18")[j % 3], 2)
@@ -141,50 +141,27 @@ def kids_in_windows(k, x, Y, h, d=1, wave=True):
             hx, hy = cx + r * 1.2 + math.sin(a) * r * .5, cy - r * 1.1
             line(k.c, [(cx + r * .7, cy + r * .5), (hx, hy)], ("ef8a6b", "9cbf7a", "c7b2e0")[j % 3], r * .35)
             oval(k.c, hx, hy, r * .22, r * .22, "1d1a22", 1.5)
+        k.c.restore()
 
 
-def bus_lift(k, x, fl, t, stage, over=None, legs=None):
-    h = hp("BEN", stage, fl)
-    m = KT.mv("lift_bus", t, x, fl, h, 1)
-    if legs:
-        e = m["cast"][0]
-        e["pose"] = dict(e["pose"])
-        for key in ("ankles", "root_y", "travel", "lean", "stance", "foot_roll", "knees", "motion_yaw"):
-            if key in legs:
-                e["pose"][key] = legs[key]
-        if "lean" in legs:
-            e["pose"]["lean"] = legs["lean"] * .3
-
-        e["x"] = x
-    KT.play_move(k, m, {"BEN": over or {}})
-    kk = ease(seg(t, .21, 1.29))
-    Y = fl - h * (.265 + .54 * kk)
-    kids_in_windows(k, x, Y, h)
+def bus_lift(k,x,fl,t,stage,legs=None):
+    h=hp("BEN",stage,fl)
+    m=KT.mv("carry_bus" if legs else "lift_bus",t,x,fl,h,1,legs=legs,
+            passengers=lambda H:kids_in_windows(k,-.229*H,0,H))
+    KT.play_move(k,m,{"BEN":dict(emo="happy")})
 
 
 def c03_bus_lift(k):
-    """That morning: you slide one hand under the bus and lift it. Kids press their faces to the windows and wave."""
-    bus_lift(k, 520, 1130, .1 + k.u * .9, BSN, dict(emo="happy"))
+    """That morning: you slide both hands under the bumper and lift it. Kids press their faces to the windows and wave."""
+    bus_lift(k, 520, 1130, .1 + k.u * .9, BSN)
 
 
 def c03_bus_carry(k):
-    """You walk it to school like a pizza box: the bus flat on one raised palm above your head, kids waving from the
-    windows."""
-    fl = 1250
-    h = hp("BEN", SF, fl)
-    x = walk_from(k, h, 500, 1, .8)
-    p = A.merge(walking(k, 1, .8, "happy"), reach={"r": (.05, -1.22), "l": (-.14, -.45)}, palms="r", look=(.2, -.6))
-    m = KT.mv("lift_bus", 5., x, fl, h, 1)
-    veh = m["under"][0]
-    kk = 1.
-    Y0 = fl - h * (.265 + .54 * kk)
-    hand_y = fl - 1.22 * h - .008 * h                # arm straight up: the bus rides on the flat palm
-    dx = -(.229 + 3.16) * h
-    dy = hand_y - Y0
-    k.c.save(); k.c.translate(dx, dy); veh(k.c)
-    kids_in_windows(k, x, Y0, h)
-    k.c.restore()
-    act(k, "BEN", x, fl, p, sc_at(SF, fl))
+    """Carry the chassis centred above both open hands."""
+    fl=1120
+    h=hp("BEN",SF,fl)
+    x=walk_from(k,h,1100,1,.55)
+    bus_lift(k,x,fl,5.,SF,walking(k,1,.55,"happy"))
 
 
 # ------------------------------------------------------------------ frisbee
@@ -197,7 +174,7 @@ def c03_throw(k):
     sc = sc_at(PK, fl)
     m = sc * PPM
     thr = seg(k.u, .3, .55)
-    b = act(k, "BEN", 1000, fl, A.merge(idle(k, 1, "happy"), reach={"r": lerp((.25, -.5), (.12, -1.08), ease(thr))},
+    b = act(k, "BEN", 1000, fl, A.merge(idle(k, 1, "happy"), reach={"r": lerp((.25, -.5), (.238, -.981), ease(thr))},
                                          look=(.2, -.9 if thr > .5 else -.1)), sc)
     if thr < 1:
         FX.frisbee(k.c, *b["hands"]["r"], m, tilt=.4)
@@ -245,9 +222,9 @@ def c03_proud(k):
     fl = 1180
     sc = sc_at("park:sunrise", fl)
     m = sc * PPM * .75
-    x = lerp(1700, 1400, ease(seg(k.u, 0, 1.)))
+    x = lerp(1540, 1450, ease(seg(k.u, 0, 1.)))
     K1.dog(k.c, x, fl, m, -1, k.t, run=.6 * (1 - seg(k.u, .9, 1.1)), frisbee="ff5a3c", col=DOG_C, wag=2., look=k.u > 1.2)
-    p = A.merge(A.crouch(1, "happy"), look=(.6, .4), reach={"r": (.29, -.51 + .015 * math.sin(k.t * 6))})
+    p = A.merge(A.crouch(1, "happy"), look=(.6, .4), reach={"r": (.31, -.54 + .015 * math.sin(k.t * 6))})
     act(k, "BEN", 1180, fl, p, sc)
 
 
@@ -354,7 +331,7 @@ def c03_limbo_wide(k):
     """Limbo in the gym: kids clap, the bar between its yellow stands, Sticks (tallest boy in school) warming up."""
     kids_gym(k)
     bar(k)
-    act(k, "STICKS", 1750, 1150, A.merge(idle(k, -1, "confident"), lean=-.1 * math.sin(k.t * 3)), sc_at(GY, 1150))
+    act(k, "STICKS", 1240, 1060, A.merge(idle(k, -1, "confident"), lean=-.1 * math.sin(k.t * 3)), sc_at(GY, 1060))
     act(k, "BEN", 760, 1150, A.merge(idle(k, 1, "happy"), look=(.6, -.1)), sc_at(GY, 1150))
 
 
@@ -366,16 +343,12 @@ def depth_walk(k, y0, y1, t0, t1):
 def c03_sticks_fold(k):
     """Sticks folds like a beach chair — knees forward, back flat — and shuffles under the bar toward us."""
     q = ease(seg(k.u, 0, .4))
-    fl, moving = depth_walk(k, 1060, 1300, .3, k.dur - .3)
+    fl, moving = depth_walk(k, 1060, 1220, .3, k.dur - .3)
     sc = sc_at(GYN, fl)
     sh = .015 * math.sin(k.t * 9) if moving else 0.
-    p = dict(root_y=.3 * q, lean=.7 * q, motion_yaw=-1.1, emo="confident", look=(.3, -.8), root_x=sh)
-    if fl < BAR_D:
-        act(k, "STICKS", 1300, fl, p, sc)
-        bar(k)
-    else:
-        bar(k)
-        act(k, "STICKS", 1300, fl, p, sc)
+    p = dict(root_y=.211 * q, lean=1.02 * q, motion_yaw=-1.1, emo="confident", look=(.3, -.8), root_x=sh)
+    bar(k)
+    act(k,"STICKS",1240,fl,p,sc)
 
 
 def c03_bar_hit(k):
@@ -450,11 +423,11 @@ def c03_tap(k):
         FX.sparkle(k.c, hx + r * 1.02, hy + r * .1, r * .35, 1 - abs(k.u - .8) / .15)
 
 
-def tree_fall(k, ang):
+def tree_fall(k, ang, rise=0.):
     """you fall backwards stiff as a tree, rotating round your heels (rot about the feet)."""
     s = ring_sc()
     p = A.merge(idle(k, 1, "shock"), reach={"l": (.18, -.55), "r": (.2, -.5)}, noblink=True)
-    m = MV.move([MV.ch("BEN", BENX, RING_F, p, s, rot=(-ang, BENX, RING_F))], air={"BEN"})
+    m = MV.move([MV.ch("BEN", BENX, RING_F-rise, p, s, rot=(-ang, BENX, RING_F-rise))], air={"BEN"})
     KT.play_move(k, m)
     return k.rigs["BEN"]
 
@@ -463,20 +436,28 @@ def c03_fall(k):
     """You fall like a tree — straight, slow, timber — backwards toward the ropes."""
     kap(k, dict(emo="shock"))
     q = seg(k.u, .1, k.dur)
-    tree_fall(k, .62 * q * q)
+    tree_fall(k, .62 * q * q, .072*hp("BEN",BX,RING_F)*q*q)
     kip(k, dict(emo="shock", reach={"l": (-.16, -.72), "r": (-.1, -.62)}))
 
 
 def c03_catch(k):
-    """…and Kap, his giant brother, catches you with one arm without looking up. Thump."""
-    with KT.no_rec():                                  # dry run: where does your head land?
-        k.c.push_group(); hb = tree_fall(k, .62); k.c.pop_group()
-    hx, hy, r = hb["head"]
-    h = hp("KAP", BX, RING_F) * .93
-    kx = KAPX - 40
-    kap(k, dict(emo="smile", reach={"r": ((hx + r * .4 - kx) / h, (hy + r * 1.4 - RING_F) / h), "l": (-.15, -.5)},
-                look=(.6, .2)))
-    b = tree_fall(k, .62)
+    """Kap catches Ben under the shoulder blades and thighs."""
+    q=ease(seg(k.u,0,.58))
+    settle=math.sin(math.pi*seg(k.u,.58,1.))
+    h=hp("BEN",BX,RING_F)*.93
+    H=hp("KAP",BX,RING_F)*.93
+    a=.62+.61*q
+    rise=h*(.078+.232*q-.04*settle)
+    kx=BENX-.62*h
+    def support(u,thickness):
+        dx=-u*math.sin(a)-thickness*math.cos(a)
+        dy=-u*math.cos(a)+thickness*math.sin(a)
+        return ((BENX-kx+dx*h)/H,(dy*h-rise)/H+.07*(1-q))
+    kap(k,dict(emo="smile",motion_yaw=.26,arms_front=True,arms_back=False,
+               root_y=.13+.035*settle,elbows={"l":(-.17,-.26),"r":(.14,-.15)},
+               reach={"l":support(.60,.155),"r":support(.29,.105)},
+               look=(.6,.2)),x=kx)
+    b=tree_fall(k,a,rise)
     kip(k, dict(emo="happy"))
     K1.thump(k, b)
 
@@ -541,13 +522,13 @@ def c03_maya_again(k):
 
 # ------------------------------------------------------------------ LOSER BEN
 def chant_kids(k, seed=10):
-    sp = [(300, 1150, 1), (480, 1100, 1), (650, 1170, 1), (1750, 1160, -1), (1930, 1110, -1), (2120, 1170, -1)]
+    sp = [(383, 1150, 1), (562, 1100, 1), (742, 1170, 1), (1655, 1160, -1), (1830, 1110, -1), (2010, 1170, -1)]
     for j, (x, fl, d) in enumerate(sp):
         r = extra(k, j + seed, x, fl, A.merge(A.cheer(k.t + j * .4, d), emo="happy"), sc_at(HW, fl),
                   build=dict(CA.BUILD["teen_girl" if j % 2 else "average"], height=1.45 + .05 * (j % 3)))
         if j in (1, 4):
             (lx, ly), (rx, ry) = r["hands"]["l"], r["hands"]["r"]
-            K1.sign_board(k.c, (lx + rx) / 2, min(ly, ry) - 30, 230, 70, "LOSER BEN", "fff4dc", "2879dc",
+            K1.sign_board(k.c, (lx + rx) / 2, min(ly, ry) - 27, 286, 70, "LOSER BEN", "fff4dc", "2879dc",
                           rot=.06 * math.sin(k.t * 4 + j))
 
 
@@ -619,10 +600,11 @@ def c03_pim_reveal(k):
 
 
 CAM = {
+    "c03_pim_reveal": lambda cam,u,d: dict(cam,cx=1430+14*u,cy=929,z=1.46+.035*u),
     "c03_bus_carry": lambda cam, u, d: dict(cam, cx=cam["cx"] + 120 * u),
     "c03_sky": lambda cam, u, d: dict(cam, cy=cam["cy"] - 140 * ease(u / d)),
     "c03_fall": lambda cam, u, d: dict(cam, rot=-.02 * u),
-    "c03_chant": lambda cam, u, d: dict(cam, cx=cam["cx"] + 60 * u),
+    "c03_chant": lambda cam, u, d: dict(cam, cx=cam["cx"] + 12 * u),
     "c03_oak": lambda cam, u, d: dict(cam, z=cam["z"] * (1 + .03 * u)),
 }
 

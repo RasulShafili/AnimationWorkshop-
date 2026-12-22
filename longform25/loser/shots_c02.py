@@ -32,25 +32,25 @@ CUTS = [
     ("c02_l1", [B(PY, 1350, 900, 2.1, "c02_pin", "full", True)], None),
     ("c02_n1", [B(PY, 1080, 820, 1.05, "c02_party_wide", "wide"),
                 B(PYN, 930, 900, 2.0, "c02_beaten", "full"),
-                B(PYN, 790, 860, 3.2, "c02_cake_face", "close"),
-                B(PYN, 1050, 900, 1.5, "c02_kids_laugh", "full")],
+                B(PYN, 850, 890, 2.35, "c02_cake_face", "close"),
+                B(PYN, 1125, 900, 1.43, "c02_kids_laugh", "full")],
      [("she", .25), ("the", .55), ("her", .85)]),
     ("c02_n2", [B(PYN, 900, 840, 3.4, "c02_always", "close"),
                 B("egg_race", 860, 1080, 1.5, "c02_egg_race", "full"),
                 B("egg_race", 2060, 1150, 3.0, "c02_egg_wins", "close")], [("at", .35), ("to", .82)]),
-    ("c02_n3", [B("musical_chairs", 1220, 900, 1.25, "c02_chairs", "wide"),
+    ("c02_n3", [B("musical_chairs", 1190, 900, 1.02, "c02_chairs", "wide"),
                 B("musical_chairs", 1565, 930, 2.0, "c02_dog_sits", "full"),
                 B("musical_chairs", 1600, 860, 2.7, "c02_dog_bored", "close")], [("to", .35), ("the", .62)]),
     ("c02_o1", [B(PYN, 960, 870, 2.4, "c02_omar_pro", "medium", True)], None),
-    ("c02_n4", [B(PYN, 1000, 860, 2.0, "c02_omar_intro", "full"),
+    ("c02_n4", [B(PYN, 1000, 900, 1.85, "c02_omar_intro", "full"),
                 B("gym", 1300, 880, 1.6, "c02_omar_cheer", "full"),
                 B("gym:dusk", 1300, 860, 1.7, "c02_omar_stays", "full")], [("he", .4), ("and", .7)]),
     ("c02_n5", [B(KI, 1150, 800, 1.1, "c02_kitchen", "wide"),
                 B(KI, 960, 740, 9.0, "c02_bird", "close"),
-                B(KI, 1060, 800, 2.5, "c02_nobody", "medium")], [("grandpa", .4), ("nobody", .65)]),
+                B(KI, 975, 800, 2.2, "c02_nobody", "medium")], [("grandpa", .4), ("nobody", .65)]),
     ("c02_m1", [B(KI, 1120, 820, 2.5, "c02_mom_gives", "medium", True)], None),
-    ("c02_n6", [B(KI, 1130, 800, 4.6, "c02_hold_air", "close"),
-                B(KI, 1100, 820, 2.3, "c02_put_back", "medium"),
+    ("c02_n6", [B(KI, 1130, 825, 4.1, "c02_hold_air", "close"),
+                B(KI, 1100, 850, 2.2, "c02_put_back", "medium"),
                 B(KI, 1300, 830, 1.5, "c02_kettle", "full")], [("you", .45, -.1), ("kettle", .75, -.4)]),
     ("c02_n7", [B(KI, 1500, 880, 2.0, "c02_waffle", "full"),
                 B(KI, 1200, 675, .8, "c02_rps", "close"),
@@ -70,10 +70,10 @@ CUTS = [
                  B(KI, 1560, 960, 2.6, "c02_thump2", "close"),
                  B(DRN, 1300, 900, 1.15, "c02_car_lift", "wide"),
                  B(DRN, 1300, 1010, 1.9, "c02_keys", "medium")], [("thump", .3, -.35), ("ten", .5), ("to", .8)]),
-    ("c02_d1", [B(DRN, 1000, 870, 1.25, "c02_dad_gently", "wide", True)], None),
+    ("c02_d1", [B(DRN, 1200, 845, .96, "c02_dad_gently", "wide", True)], None),
     ("c02_n12", [B(DRN, 560, 880, 2.6, "c02_math", "medium"),
                  B(KI, 1200, 675, .8, "c02_watch_x1000", "close"),
-                 B(DRN, 1000, 880, 1.3, "c02_grin", "wide")], [("every", .3), ("and", .62)]),
+                 B(DRN, 1200, 850, .98, "c02_grin", "wide")], [("every", .3), ("and", .62)]),
 ]
 
 K1.THUMPW.update({"c02_thump1": ("thump", 0, 0.), "c02_thump2": ("thump", 0, 0.)})
@@ -151,6 +151,11 @@ def ben_bench(k, d=-1, over=None, key="picnic_r"):
     p = dict(emo="sad", look=(d * .5, .2))
     if over:
         p.update(over)
+    sx,sy=KT.S.marks(PYN)["seats"][key]
+    box(k.c,sx+57,sy+8,19,1090-sy-8,"a96139",2,2)
+    box(k.c,sx-49,sy,140,16,"de9056",3,2)
+    p.update(motion_yaw=d*.83, ankles={"l":(-.069,-I._SOLE),"r":(.071,-I._SOLE)})
+    p.setdefault("reach",{"l":(-.084,-.36),"r":(.092,-.36)})
     return KT.sit_at(k, "BEN", PYN, key, d, p)
 
 
@@ -186,7 +191,7 @@ def c02_kids_laugh(k):
     cake_on_table(k, splat=1., smashed=True)
     r = ben_bench(k, 1, dict(emo="sad", look=(.4, .1)), key="picnic_r")
     frosting_face(k, r)
-    kids(k, [(1150, 1000, -1), (1300, 1040, -1), (1450, 980, -1), (1600, 1060, -1)], laugh=1., point=True, seed=4)
+    kids(k, [(1150, 1000, -1), (1300, 1040, -1), (1450, 1085, -1), (1600, 1085, -1)], laugh=1., point=True, seed=4)
     act(k, "LILY", 1250, 1150, A.merge(A.cheer(k.t, -1), emo="laugh"), sc_at(PY, 1150))
 
 
@@ -268,7 +273,7 @@ def c02_chairs(k):
             act(k, "BEN", x, fl, p, sc, build=K1.kid(1.3, 1.12))
         else:
             extra(k, j, x, fl, p, sc, build=K1.kid(1.25 + .03 * j, 1.12))
-    dx = walk_from(k, h * .6, 1400, 1, .7)
+    dx = walk_from(k, h * .6, 1810, 1, .7)
     K1.dog(k.c, dx, fl + 6, sc * PPM * .7, 1, k.t, run=.5)
     bx, by = KT.S.marks(st)["props"]["boombox"]
     for j in range(3):
@@ -328,15 +333,15 @@ def c02_omar_pro(k):
 
 
 def c02_omar_intro(k):
-    """That's Omar: best friend since nursery. He stands behind you, one hand on your shoulder, grinning."""
+    """That's Omar: best friend since nursery. He stands beside you, one hand on your shoulder, grinning."""
     r = ben_bench(k, 1, dict(emo="smile", look=(.6, -.3)), key="picnic_r")
     frosting_face(k, r, .6)
     cake_on_table(k, splat=1., smashed=True)
-    fl = 1050
+    fl = 1150
     h = hp("OMAR", PYN, fl)
-    x = r["head"][0] - 120
+    x = r["head"][0] + 129
     sh = r.get("collar", (r["head"][0], r["head"][1] + r["head"][2]))
-    p = A.merge(idle(k, 1, "happy"), reach={"r": ((sh[0] - 10 - x) / h, (sh[1] + 4 - fl) / h)}, look=(.5, .1))
+    p = A.merge(idle(k, -1, "happy"), reach={"l": ((sh[0] + 27 - x) / h, (sh[1] + 15 - fl) / h)}, look=(-.5, .1))
     act(k, "OMAR", x, fl, p, sc_at(PYN, fl))
 
 
@@ -415,10 +420,13 @@ def c02_nobody(k):
     bird_light(k, *SILL)
     FX.glass_bird(k.c, *SILL, m, t=k.t)
     reach = ease(seg(k.u, .1, .7)) * (1 - ease(seg(k.u, 1.0, 1.4)))
-    act(k, "ROSIE", 1200, 1040, A.merge(idle(k, -1, "smile"), reach={"r": (-.3 - .12 * reach, -.6 - .25 * reach)} if reach > .05
+    rosie = act(k, "ROSIE", 1110, 1040, A.merge(idle(k, -1, "smile"), reach={"r": (-.3 - .12 * reach, -.6 - .25 * reach)} if reach > .05
                                         else {}, look=(-.6, -.3)), sc_at(KI, 1040))
-    tap = seg(k.u, .8, 1.1)
-    mom_at(k, 880, 1, "neutral", dict(reach={"r": (.28 + .1 * tap, -.62)}, look=(.6, -.1)), fl=1065)
+    tap = ease(seg(k.u,.48,.81)) * (1-ease(seg(k.u,1.,1.28)))
+    hx,hy = rosie["hands"]["r"]
+    h = hp("MOM",KI,1065)
+    tip = lerp((.25,-.62),((hx-808)/h-.028,(hy-1065)/h),tap)
+    mom_at(k, 808, 1, "neutral", dict(reach={"r": tip}, look=(.6, -.1)), fl=1065)
 
 
 def c02_mom_gives(k):
@@ -439,24 +447,28 @@ def c02_mom_gives(k):
 def c02_hold_air(k):
     """CLOSE: you hold the bird like it's made of air — cupped hands, not breathing."""
     m = sc_at(KI, 1065) * PPM
-    br = act(k, "BEN", 1130, 1065, A.merge(idle(k, 1, "neutral"), reach={"l": (.12, -.6), "r": (.2, -.6)}, palms="lr",
+    br = act(k, "BEN", 1130, 1065, A.merge(idle(k, 1, "neutral"), motion_yaw=.28, reach={"l": (.116, -.54), "r": (.216, -.54)}, palms="lr", arms_front=True,
                                             look=(.4, .7), noblink=True, mouth=0.), sc_at(KI, 1065))
     p = lerp(br["hands"]["l"], br["hands"]["r"], .5)
     FX.glass_bird(k.c, p[0], p[1] - .02 * br["h"], m, t=k.t)
 
 
-def c02_put_back(k):
+def c02_put_back(k, placed=False):
     """You put it back on the sill in tiny slow millimetres."""
     m = sc_at(KI, 1000) * PPM
     fl = 1050
     sc = sc_at(KI, fl)
-    q = ease(seg(k.u, .2, k.dur))
-    br = act(k, "BEN", 1070, fl, A.merge(idle(k, -1, "focused"), reach={"l": (-.34, -.74 - .15 * q),
-                                                                         "r": (-.28, -.73 - .15 * q)},
-                                          palms="lr", look=(-.6, .4), lean=-.05), sc)
-    p = lerp(br["hands"]["l"], br["hands"]["r"], .5)
-    target = SILL
-    bx, by = lerp((p[0], p[1] - .02 * br["h"]), target, ease(seg(q, .9, 1.)))
+    q = 1. if placed else ease(seg(k.u, .2, k.dur))
+    h = hp("BEN",KI,fl)
+    x = SILL[0]+.42*h
+    ty = (SILL[1]-fl)/h+.017
+    cy = lerp(-.57,ty,q)
+    br = act(k,"BEN",x,fl,dict(motion_yaw=-.83,face_yaw=-.7,emo="focused",
+             reach={"l":(-.47,cy),"r":(-.37,cy)}, palms="lr",
+             elbows={"r":(-.205,-.45-.16*q),"l":(-.352,-.49-.13*q)},
+             arms_front=True,look=(-.6,.2),lean=-.02),sc)
+    bx,by = lerp(br["hands"]["l"], br["hands"]["r"], .5)
+    by -= .017*h
     FX.glass_bird(k.c, bx, by, m, t=k.t)
 
 
@@ -466,9 +478,7 @@ def c02_kettle(k):
     boil = abs(math.sin(math.pi * k.p * 2))
     K1.kettle(k.c, 1540, 812, m, k.t, boil)
     K1.steam(k.c, 1540 + .2 * m, 812 - .2 * m, m * 2.2, k.t, boil, 10, 4)
-    FX.glass_bird(k.c, *SILL, m, t=k.t)
-    act(k, "BEN", 1070, 1050, A.merge(idle(k, -1, "focused"), reach={"l": (-.4, -.86), "r": (-.34, -.85)}, palms="lr",
-                                      look=(-.6, .4)), sc_at(KI, 1050))
+    c02_put_back(k, placed=True)
     act(k, "MOM", 1850, 1080, A.merge(A.arms_crossed(-1, "neutral"), look=(-.6, 0)), sc_at(KI, 1080))
     act(k, "ROSIE", 2020, 1090, A.merge(A.arms_crossed(-1, "neutral"), look=(-.6, 0)), sc_at(KI, 1090))
 
@@ -631,6 +641,10 @@ def fridge_scene(k, gone, ben_over=None, door_at=None, fl=1080):
     p = A.merge(idle(k, 1, "neutral"), look=(.5, 0))
     if ben_over:
         p.update(ben_over)
+    if door_at is not None:
+        dx,dy=p["reach"]["r"]
+        height=hp("BEN",KIN,fl)
+        FX.fridge_door(k.c,door_at+dx*height,fl+dy*height,FM,turn=.6,d=-1,rot=.1)
     return act(k, "BEN", door_at or 1700, fl, p, sc)
 
 
@@ -648,16 +662,15 @@ def c02_fridge(k):
     hb = hp("BEN", KIN, 1080)
     info = FX.fridge(k.c, x, top + h, FM, door="gone", t=k.t)
     hx, hy = lerp((x + w * .86, top + h * .42), (1890 + .3 * hb, 1080 - .74 * hb), ease(pull))
+    FX.fridge_door(k.c,hx,hy,FM,turn=1-.4*pull,d=-1,rot=.12*pull)
     b = act(k, "BEN", 1890, 1080, A.merge(idle(k, 1, "shock"), reach={"r": ((hx - 1890) / hb, (hy - 1080) / hb)},
                                            lean=-.06 * pull), sc_at(KIN, 1080))
-    FX.fridge_door(k.c, *b["hands"]["r"], FM, turn=1 - .4 * pull, d=-1, rot=.12 * pull)
     FX.hinge_snap(k.c, x + 4, top + 30, FM, k.u - .4)
     FX.hinge_snap(k.c, x + 4, top + h * .85, FM, k.u - .45)
 
 
 def door_hold(k, emo="neutral", look=(-.3, .1), x=1700):
     b = fridge_scene(k, True, dict(emo=emo, look=look, reach={"r": (.3, -.74)}), door_at=x)
-    FX.fridge_door(k.c, *b["hands"]["r"], FM, turn=.6, d=-1, rot=.1)
     return b
 
 
@@ -716,7 +729,7 @@ def c02_thumbwar(k):
 
 def c02_thump2(k):
     """THUMP. Rings from your chest; the window and the cups rattle. Rosie's eyes narrow."""
-    b = KT.sit_at(k, "BEN", KI, "chair_r", -1, dict(emo="shock", look=(0, .5)))
+    b = KT.sit_at(k, "BEN", KI, "chair_r", -1, dict(emo="shock", look=(0, .5), palms="lr", reach={"l":(-.22,-.437),"r":(.06,-.365)}))
     K1.thump(k, b)
     table_props(k, waffle=False, src=KT.chest(b))
     KT.sit_at(k, "ROSIE", KI, "chair_l", 1, dict(emo="happy", look=(.6, 0)))
@@ -734,7 +747,7 @@ def lift_car(k, t, over=None, show_keys=True):
 
 
 def c02_car_lift(k):
-    """Ten minutes later, the driveway: you lift Dad's red car with one hand to look under it for his keys."""
+    """Ten minutes later, the driveway: you lift the nose of Dad's red car to look under it for his keys."""
     lift_car(k, .2 + k.u * .8, dict(emo="focused"))
 
 
@@ -746,7 +759,7 @@ def keys(c, x, y, m, glint=0.):
 
 
 def c02_keys(k):
-    """There they are — the keys glint on the concrete under the car. You hold the car up with one hand like a tray."""
+    """There they are — the keys glint on the concrete under the car. Both palms brace the bumper."""
     lift_car(k, 3., dict(emo="happy", look=(.5, .8)), show_keys=False)
     m = sc_at(DRN, CAR_F) * PPM
     keys(k.c, 1450, CAR_F - 12, m * 2.2, .6 + .4 * math.sin(k.t * 5))
@@ -757,7 +770,7 @@ def c02_dad_gently(k):
     lift_car(k, 3., dict(emo="smile", look=(-.6, 0)))
     fl = 1050
     sc = sc_at(DRN, fl)
-    d = act(k, "DAD", 580, fl, A.merge(talk(k, 1, "shock", energy=.2), reach={"r": (.2, -.55), "l": (.3, -.62)}), sc)
+    d = act(k, "DAD", 580, fl, A.merge(talk(k, 1, "shock", energy=.2), reach={"r": (.26, -.55), "l": (-.19, -.35)}), sc)
     FX.mug(k.c, d["hands"]["r"][0] + 4, d["hands"]["r"][1] + 8, sc * PPM)
 
 
@@ -768,17 +781,17 @@ def c02_math(k):
     r = act(k, "ROSIE", 470, fl, A.merge(idle(k, 1, "focused"), reach={"l": (.2, -.5), "r": (.3, -.52)},
                                          look=(.4, .6), watch="x1,000"), sc)
     hx, hy = lerp(r["hands"]["l"], r["hands"]["r"], .5)
-    K1.math_pad(k.c, hx + 70, hy + 10, 130, seg(k.u, .1, k.dur * .9), k.t)
+    K1.math_pad(k.c, hx + 52, hy + 10, 130, seg(k.u, .1, k.dur * .9), k.t)
 
 
 def c02_watch_x1000(k):
-    watch_cut(k, "x100", "x1,000", "park")
+    FX.watch_insert(k.c, 2400, 1350, k.u, "x100" if k.u < .36 else "x1,000", t=k.t, bg="park")
 
 
 def c02_grin(k):
     """You set the car down soft as a feather and grin. Behind you, Dad finally breathes; Rosie grins too."""
     q = ease(seg(k.u, 0, 1.0))
-    lift_car(k, 3. - 1.7 * q if q < 1 else 1.29 * 0, dict(emo="happy", look=(-.3, -.1)))
+    lift_car(k, 1.29 - 1.08*q, dict(emo="happy", look=(-.3, -.1)))
     fl = 1050
     sc = sc_at(DRN, fl)
     d = act(k, "DAD", 600, fl, A.merge(idle(k, 1, "smile"), reach={"r": (.2, -.55)}), sc)

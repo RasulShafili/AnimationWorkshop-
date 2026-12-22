@@ -544,7 +544,7 @@ def _ben_arm(c,ch,sh,el,wr,width,front,stage):
     cuff=I._between(el,wr,(0,.63,.31,0,0,0)[stage])
     if stage<3: I._sleeve(c,ch,sh,el,cuff,width/.075,.004,front)
     skin=I.dark(ch.head,0 if front else .16)
-    radius=(0,.024,.029,.078,.052,.066)[stage]
+    radius=(0,.024,.029,.049,.052,.066)[stage]
     c.save();c.translate(*cuff);c.rotate(math.atan2(wr[1]-cuff[1],wr[0]-cuff[0]))
     L=math.dist(cuff,wr)
     # Elliptical head-material gradient fitted to the solved forearm.
@@ -891,6 +891,12 @@ def _render(c,ch,x,y,h,p,t):
         if target is not None:
             wr=I._rotate_at(target,(root,hip),-lean)
             el=I._natural_elbow(sh,wr,1,f,s)
+            # Preserve the contact point on long reaches. The stock solver
+            # collapses the elbow to the midpoint past two bone lengths.
+            if not guard and math.dist(sh,wr)>.308 and name in ("BEN","MOM","OMAR","KRUSHER","KAP"):
+                dx,dy=wr[0]-sh[0],wr[1]-sh[1]
+                turn=math.copysign(.17,f) if abs(f)>.2 else -s*.17
+                el=(sh[0]+.5*dx-turn*dy,sh[1]+.5*dy+turn*dx)
             if guard and abs(f)<=.25:
                 el=(sh[0]+s*.104,sh[1]+.112)
             if lab in p.get("elbows",{}):
@@ -899,10 +905,10 @@ def _render(c,ch,x,y,h,p,t):
             up,lo=p.get(lab+"a",(s*(.12+.32*b["belly"])*co+f*(-.33 if front else .43),f*(.33 if front else 1.16)))
             if name in ("DAD","TANK") and not front and lab+"a" not in p:
                 up,lo=s*.41*co-.18*f,1.26*f
-            if lab+"a" not in p and name=="BEN":
-                up=s*co*(.13,.16,.21,.39,.34,.44)[stage]+f*(-.26 if front else .33)
-                lo=f*(1.52 if front else .94)
-                if stage>=4: lo+=.63*f**3
+            if lab+"a" not in p and name in ("BEN","MOM","OMAR","KRUSHER") and not sit:
+                # Keep the near wrist outside the thigh even in profile.
+                up=s*(.22+.17*abs(f)+.025*stage)-.11*f
+                lo=.22*f
             k=1.19 if name=="STICKS" else .9 if name=="LILY" else 1
             el=(sh[0]+.16*k*math.sin(up),sh[1]+.16*k*math.cos(up))
             wr=(el[0]+.15*k*math.sin(up+lo),el[1]+.15*k*math.cos(up+lo))
@@ -910,6 +916,7 @@ def _render(c,ch,x,y,h,p,t):
         return sh,el,wr
     behind=[order[0]] if abs(f)>.12 else []
     if p.get("arms_back"): behind=list(order)
+    if p.get("arms_front"): behind=[]
     joints={lab:solve(lab,lab not in behind) for lab in order}
     if boxer:
         radius=_glove_radius(arm,p["gloves"])
@@ -957,7 +964,7 @@ def _render(c,ch,x,y,h,p,t):
             I._sleeve(c,cloth,sh,el,wr,arm/.075,.004,front)
         elif name=="BEN":
             if fight: cloth.top=ch.head
-            _ben_arm(c,cloth,sh,el,wr,arm,front,stage)
+            _ben_arm(c,cloth,sh,el,wr,arm,front,4 if stage==3 and lab in p.get("palms",()) else stage)
         elif name in ("KRUSHER","TANK","KAP"):
             _athlete_arm(c,cloth,sh,el,wr,arm,front)
         else:
@@ -979,7 +986,7 @@ def _render(c,ch,x,y,h,p,t):
                 I.ell(c,*wr,.056,.016);I.fill_line(c,ch.head,.003)
                 I.ell(c,wr[0]-s*.032,wr[1]-.011,.016,.013);I.fill_line(c,ch.head,.002)
                 return
-            size=(.54,.88,1,1.85,1.55,1.98)[stage] if name=="BEN" else (arm/.075)**.62
+            size=(.54,.88,1,1.19,1.55,1.98)[stage] if name=="BEN" else (arm/.075)**.62
             I._mitten(c,cloth,*wr,size,0)
     for lab in behind: sleeve(lab,False)
     c.save();c.translate(root,0)

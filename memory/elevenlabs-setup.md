@@ -12,3 +12,5 @@ Whisper check: tools/whisper-venv python + numpy array input (file path input br
 UPDATE 2026-12-15: owner bought Starter ($1). Child voices are BLOCKED by ElevenLabs safety even on paid (owner then made the cast 17-year-olds).
 House voices saved in account: Narrator = Brian nPczCjzI2devNBz1zQrb; WIV Ben 7KFuQ6QildjS2Dsxi5Fz; WIV Maya dvnSEVCQ6vDz61zZEfSd, WIV Omar DcrNEA3xSROuf66LiMhp, WIV Rosie LiBiN3P3jwZbBz8WCrA5, WIV Tommy eLBeGGwPEgvI0vLVC1v3 (reuse in next films). No audio player on the PC: play with pw-play (wav).
 Related: [[nevermiss-project]], [[quality-program]].
+
+2026-12-21: the owner is on the Starter plan (32,907 chars/month). After island the usage is 26,868, so about 6,000 chars are left until the reset on 2027-01-15 (one more film needs about 6.5–8k). `npx @elevenlabs/cli onboard init` reports that the key (last4 c98c) in Animations/.env works. No SDK was installed; our tools/eleven/eleven_tts.py already calls the API.

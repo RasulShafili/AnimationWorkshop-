@@ -1,0 +1,13 @@
+---
+name: youtube-upload-chrome
+description: How I upload long videos to WhatIfVille via Claude in Chrome (YouTube Studio); owner lets me decide publish time
+metadata:
+  type: reference
+---
+Works since 2026-12-21. Claude in Chrome extension is in Chrome **Profile 3**. Start Claude Code with `claude --chrome`.
+- The owner must pick the mp4 in "Select files", because file_upload allows ≤10 MB. Thumbnails: convert to 1280x720 JPG (~0.3 MB) and upload through the hidden file inputs.
+- Thumbnail → Experiments → A/B test → "Thumbnail only" gives 3 slots; YouTube picks the winner in about 2 weeks.
+- Channel default tags already fill most of the 500-character limit, so delete generic ones before adding the film's tags.
+- Settings: not for kids, no paid promo, AI use = No, end screen "1 video, 1 subscribe".
+- Schedule time: typing into the time field fails; choose from the listbox with find + scroll_to. The time zone is local GMT+4.
+- Default slot: 22:00 Baku (same slot as the earlier uploads). Owner said "nə ən yaxşıdırsa, hər şeyi sənə buraxdım" → I choose the time. See [[buffer-api]] and [[channel-name]].

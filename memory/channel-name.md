@@ -16,3 +16,5 @@ channel IDs are unchanged. The same day the user also renamed YouTube (was "Limi
 here may be posted to the other channel ([[beden-beledcisi-channel]]). Ask nothing about channels here.
 
 2026-12-13: owner confirms the long-video channel is now named **WhatIfVille** (@WhatIfVille); whatif.lab_daily keeps Shorts.
+
+The WhatIfVille YouTube channel is on Google account gameuni11@gmail.com (owner, 2026-12-21). It is NOT on qiyasogluzefer@gmail.com. When uploading through Chrome/YouTube Studio, make sure this account is the one selected.

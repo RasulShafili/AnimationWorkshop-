@@ -1,0 +1,44 @@
+NOTE: this is a CONTINUATION of an interrupted run. Read the progress checklist in the "## Build progress" checklist in the film NOTES.md first; skip done items; keep updating it.
+Film: longform25/island — "What If You Had Infinite IQ on a Deserted Island?". Never ask questions. Decide yourself and log every decision in island/NOTES.md "## Build log" with your prefix. Keep your own "## Build progress — <part>" checklist in NOTES and tick items as you go; an interrupted run continues from it.
+READ FIRST:
+- island/lines.py (the comment lines describe every shot)
+- island/NOTES.md
+- island/film.toml
+- AGENTS.md
+- .claude/skills/story-longform/SKILL.md
+- the filmkit, Motion QA and sets sections of .claude/skills/cartoon-longform/SKILL.md
+- research/error_audit.md
+- ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md, plus no-low-hand-motion.md, arm-pose-check.md and owner-error-seated-torso.md. Rules from them:
+  - never draw an animated thing in a plate (use "+empty" variants)
+  - every sitter needs a seat
+  - hands must TOUCH what they hold or push
+  - feet stay on walkable floor
+  - water, rain, smoke and lava are per-frame FX
+REFERENCE: the owner-approved pipeline is longform25/loser (shots_c0*.py, lo_kit*.py, cast.py, sets.py, shots.py, audio_cfg.py, motionqa_cfg.py). Copy its patterns into is_* files. NEVER edit loser files.
+MEMORY (hard limit): this is a 7 GB machine, and other helpers run at the same time.
+- Prefix EVERY python run with `ulimit -v 1500000;`.
+- Run one python at a time.
+- Render with workers = 1.
+- Never leave renders running.
+LOOK: the owner APPROVED the anime-touch cast in island/is_cast.py + is_moves.py (read island/assets/CAST_REPORT.md). The sets are in is_sets*.py + assets/; the FX kit is in is_fx.py (read island/out/fx/FX_REPORT.md). Read them; do not rewrite them. Small logged fixes in is_sets/is_fx are allowed.
+OWNER DATA (2026-12-21): our best video lost 70 % of viewers in the first 2 minutes. So c01–c03 must be FAST and full of motion:
+- a new image every 2 s
+- camera always moving
+- impact frames and speed lines on big beats
+- no static talking
+YOUR PART C1 (prefix "isC1:") = shared wiring + SHOTS c01–c04.
+1. First wire cast.py, motionqa_cfg.py, sets.py, shots.py and audio_cfg.py to is_cast, is_sets and is_fx:
+   - LEADS and HEIGHTS (per-build heights; adults clearly taller than the kids)
+   - ELBOW_BACKWARD=True
+   - audio_cfg keyword CUES, adapted from loser
+   Then `touch research/.is_wired`. Helper C2 waits for this flag and builds c05–c08 in parallel. After the flag, never edit the registry lines for c05–c08; C2 owns shots_c05..c08.py.
+2. Build shots_c01.py … shots_c04.py from the comment lines in lines.py, cut on the real word times (out/words.json):
+   - median shot about 2 s
+   - action = anticipation → strike → impact FX → hold
+   - low angles, close-ups, OTS
+   - Ben's genius_mode on every invention beat
+3. The COLD OPEN c01 is the volcano-beach climax frame (31 kids, one raft, the 90 board, every face turning to Ben). Build it as a reusable function so c07_n1 can show the SAME framing.
+4. Dialogue gets speech bubbles.
+5. Real scale: ferry, palms, windmill, treehouse.
+6. Render your chapters, get motionqa to 0 hits, then look at 640 px strips of EVERY shot yourself and fix what is wrong.
+7. Write a "## Build progress — isC1" checklist in NOTES.

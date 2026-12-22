@@ -1,5 +1,5 @@
 """The title fight, rescue and choice. Coordinates in the two opposing arena views."""
-from math import sin, pi
+from math import sin, pi, tan
 import lo_kit as K
 import lo_fx as F
 from lo_kit import act, idle, talk, walking, seg, ease, lerp, H, PPM
@@ -34,7 +34,7 @@ def wind(k):
 
 CUTS=[
  ("c07_nw1",[b("news",1470,542,1.19,"news_desk"),b("live",1860,436,2.23,"news_desk")],[("the world",.32)]),
- ("c07_n1",[b("crack",1200,690,2.5,S),b("roar",1200,656,3.4,S),b("carry",1350,835,1.15,S),b("grip",1865,693,1.46,S)],[("you are",.31),("he walks",.55),("car",.76)]),
+ ("c07_n1",[b("crack",1200,690,2.5,S),b("roar",1200,656,3.4,S),b("carry",1200,635,.91,S),b("grip",1500,585,1.83,S)],[("you are",.31),("he walks",.55),("car",.76)]),
  ("c07_n2",[b("ready",1100,525,2.6),b("plan",1100,482,5.1),b("power",1200,675,.8)],[("one reason",.24),("ten million",.64)]),
  ("c07_n3",[cold,b("contact",1190,454,3.95),b("hair",1064,477,8.2)],[("the punch",.35),("your hair",.6)]),
  ("c07_n4",[b("drop",1180,532,3.5),b("snap",1190,180,2.55)],[("then",.46)]),
@@ -78,12 +78,30 @@ def entrance(k):
     flashes(k,20)
     if k.a in ("cx_crack","cx_roar"):
         m=K.mv("knuckle_crack" if k.a=="cx_crack" else "roar",k.u,1200,1145,H("KRUSHER"),1,fx=True)
+        if k.a=="cx_crack":
+            p=m["cast"][0]["pose"]
+            p["reach"]={s:(x*1.1,y-.122) for s,(x,y) in p["reach"].items()}
     else:
         m=K.mv("heavy_walk",cue(k,"walks",5.1),987,1145,H("KRUSHER"),1)
         e=m["cast"][0]
-        e["pose"].update(F.car_pose())
-        F.krusher_car(k.c,e["x"]+.394*H("KRUSHER"),1145-1.045*H("KRUSHER"),PPM,
-                      swing=.047*sin(k.t*4),ground=1145,lights=1)
+        m=K.mv("carry_car",0,e["x"],1145,H("KRUSHER"),1,who="KRUSHER",legs=e["pose"])
+        # Balance the chassis across the palms as his weight shifts.
+        h=H("KRUSHER")
+        p=m["cast"][0]["pose"]
+        angle=.063+.022*sin(k.t*5)
+        pivot=1145+h*(p["reach"]["l"][1]-.016)
+        vehicle=m["under"][0]
+        def tilted(c):
+            c.save()
+            c.translate(e["x"],pivot)
+            c.rotate(angle)
+            c.translate(-e["x"],-pivot)
+            vehicle(c)
+            c.restore()
+        m["under"][0]=tilted
+        for side,(dx,dy) in p["reach"].items():
+            p["reach"][side]=(dx,dy+dx*tan(angle))
+            m["grip"][side]=(e["x"]+dx*h,1145+p["reach"][side][1]*h)
     K.play_move(k,m,{"KRUSHER":dict(robe=True,aura=True)})
 
 def ring(k):
@@ -120,7 +138,7 @@ def ring(k):
         p.update(root_y=.1*max(0,1-abs(t)*8),reach={"l":(-.23,-1.02),"r":(.23,-1.02)},no_shadow=True)
         act(k,"BEN",1100,660-294*j*(1.42-.42*j),p,BS,aura=True)
         return
-    act(k,"BEN",1100,660,p,BS,aura=a in ("plan","ready"))
+    act(k,"BEN",1100,660,p,BS,aura=a in ("plan","ready"),gloves=a=="hands")
 
 def punch(k):
     age=cue(k,"lands",2.54)
@@ -147,7 +165,10 @@ def rows(k,happy=False):
         pose=K.A.cheer(k.t+i*.2,1) if happy else dict(look=(.2,-.9),blink=float(sin(k.t*5+i)>.8))
         pose.pop("root_y",None)
         pose["emo"]="happy" if happy else "shock"
-        K.sit_front(k,"EXTRA"+str(i%6),x,1160,.95,pose,ch=K.CA.extra(i))
+        ch=K.CA.extra(i)
+        if k.a=="cx_roars" and ch.hair in ("cap","beanie"):
+            ch.hair="bun"
+        K.sit_front(k,"EXTRA"+str(i%6),x,1160,.95,pose,ch=ch)
 
 def falling(k):
     a=k.a[3:]
@@ -191,10 +212,20 @@ def hold(k):
     hand=lerp(floor-1.113*H("BEN")+shake,996,j)
     p=dict(palms="lr",emo="focused" if j<.99 else "neutral",look=(0,-.9+j),root_y=.05*sin(pi*j),
            reach={s:reach(1200,floor,H("BEN"),(1200+d*87,hand)) for s,d in zip("lr",(-1,1))})
+    if k.a=="cx_strain":
+        p.update(emo="angry",_snarl=True,noblink=True,blink=0,
+                 reach={s:reach(1200,floor,H("BEN"),(1200+d*87,bottom-4)) for s,d in zip("lr",(-1,1))})
     act(k,"BEN",1200,floor,p)
     if k.a=="cx_cube_save": F.slowmo_debris(k.c,1200,699,160,k.u,k=1-k.p)
 
+def banner(k):
+    K.rect(k.c,-100,753,2600,64,"0d1232")
+    for x in (240,1440):
+        K.label(k.c,"WORLD CHAMPIONSHIP",x,787,30,"ffe29c")
+        K.label(k.c,"LIVE",x+530,787,30,"ffe29c")
+
 def steps(k):
+    banner(k)
     # A tread per footfall. The fixed shoe stays on its own step through support.
     t=k.lu
     h=H("OMAR")*.86
@@ -207,21 +238,23 @@ def steps(k):
     for i in range(24):
         left=494+(i-.11)*width
         top=502+i*rise
-        K.box(k.c,left,top,width+1,1175-top,"252d59",2,1)
-        K.box(k.c,left,top,width+1,6,"f9bf54",1,0)
-        if i%3==1:
-            K.box(k.c,left+5,top+27,width-10,10,"151b37",4,1)
-            K.box(k.c,left+10,top+29,width-20,5,"f7c266",2,0)
+        K.rect(k.c,left,top,width+1,1175-top,"1a2144")
+        K.poly(k.c,[(left,top),(left+24,top-15),(left+width+24,top-15),(left+width,top)],"7484aa",1)
+        K.poly(k.c,[(left+width,top),(left+width+24,top-15),(left+width+24,top+rise-15),(left+width,top+rise)],"414b72",1)
+        K.rect(k.c,left,top,width,5,"f9bf54")
+        K.box(k.c,left+6,top+10,width-12,7,"080e26",2,1)
+        K.rect(k.c,left+10,top+12,width-20,3,"ffdf9e")
+        K.line(k.c,[(left,top+rise),(left+width,top+rise)],"343c62",2)
     p=K.I.run(t,.85,facing=1)
     p["root_y"]+=((2*phase-tread)*rise-9)/h
     p["_mq_air"]=not p["stance"]
     p.update(emo="focused",reach={"r":(.21,-.54+.11*sin(13*t)),"l":(-.04,-.53-.10*sin(13*t))})
     for side,offset in (("l",0),("r",.5)):
         u=(phase+offset)%1
-        swing=seg(u,.39,1)
+        swing=seg(u,.5,1)
         step=2*(phase-u+ease(swing))
         dx=(step+.39)*width+494-x
-        dy=502+step*rise-y-46*sin(pi*swing)
+        dy=502+step*rise-y-61*sin(pi*swing)
         p["ankles"][side]=(dx/h,dy/h-K.MV.SOLE)
     act(k,"OMAR",x,y,p,.86)
 
@@ -241,6 +274,8 @@ def pull(k):
 
 def safe(k):
     a=k.a[3:]
+    if a in ("clear","roars"):
+        banner(k)
     if a in ("cheers","roars"):
         rows(k,True)
         flashes(k,33)
@@ -262,23 +297,34 @@ def finish(k):
     p=idle(k,-1,"shock",blink=1 if 2.2<t<2.35 or 2.66<t<2.8 else 0,
            motion_yaw=-.12,ankles={"l":(-.05-.15*sit,-.0385),"r":(.05-.024*sit,-.0385)},lean=-.12*j*(1-sit),root_y=(K.CA.BODY["KRUSHER"]["leg_len_ratio"]-86/h)*sit,
            seat_contact=float(sit>.96),reach={"l":(-.279,-.47+.13*sit),"r":(.279,-.47+.13*sit)},elbows={"l":(-.32,-.54+.14*sit),"r":(.32,-.54+.14*sit)})
-    if sit>.96: K._mq_seat(k.c,1604,1676,541)
+    # Match the padded seat to the back corner of the ring.
+    for side in (-1,1):
+        leg=[(1640+side*44,550),(1640+side*55,627)]
+        K.line(k.c,leg,"10142b",14)
+        K.line(k.c,leg,"c7cce1",8)
+    K.box(k.c,1599,554,82,64,"26223c",5,2)
+    K.line(k.c,[(1591,601),(1689,601)],"a2a8bd",6)
+    K.box(k.c,1574,541,132,23,"981e39",8,3)
+    K.box(k.c,1576,541,128,9,"ff7056",4,1)
+    K.rect(k.c,1580,556,120,3,"ffd16b")
+    if sit>.96: K._mq_seat(k.c,1574,1706,541)
     if 0<j<1:
         F.dust_burst(k.c,x-39,floor,142,t)
         for i in range(4):
             K.line(k.c,[(x-246,floor-140-i*22),(x-80,floor-140-i*22)],"ffdea1",3,1-j)
     act(k,"KRUSHER",x,floor,p,scale,robe=False)
     if a in ("stool","win"): return
-    tip=(1255-.174*KH,660-.59*KH)
+    tip=(1255-.112*KH,660-.59*KH)
     j= ease(seg(k.lu,.32,1.22))*(1-ease(seg(t,0,.58)))
-    end=lerp((1135,552),(tip[0]-20,tip[1]),j)
+    end=lerp((1135,552),(tip[0]-27,tip[1]),j)
     r=act(k,"BEN",1100,660,idle(k,1,"smile",reach={"r":reach(1100,660,BH,end)}),BS)
     hx,hy=r["hands"]["r"]
     extend=ease(seg(j,.32,.92))
     if extend<.01: return
-    K.line(k.c,[(hx+6,hy),(hx+6+14*extend,hy)],"14141f",8)
-    K.line(k.c,[(hx+7,hy-2),(hx+7+11*extend,hy-2)],"474550",1.5)
-    F.sparkle(k.c,*tip,9,max(0,1-abs(cue(k,"softly",3))/.38))
+    K.line(k.c,[(hx+6,hy),(hx+6+21*extend,hy)],"14141f",8)
+    K.line(k.c,[(hx+7,hy-2),(hx+7+18*extend,hy-2)],"747182",1.5)
+    if j>.995 and a=="finger":
+        F.sparkle(k.c,*tip,14,.36+.64*sin(pi*k.p)**2)
 
 ACT={}
 for fn,names in [(news,"news live"),(entrance,"crack roar carry grip"),(ring,"ready plan power drop call jump offer hands refuse win first reset knees laugh"),
@@ -288,6 +334,11 @@ for fn,names in [(news,"news live"),(entrance,"crack roar carry grip"),(ring,"re
 
 
 def move(cam,shot,u):
+    if shot.action in ("cx_carry","cx_grip"):
+        start=next((a for a,_,w in shot.line["words"] if w.lower().strip(".,!?")=="walks"),shot.line["t0"]+5.1)
+        age=shot.start/30+u-start
+        cam=dict(cam)
+        cam["cx"]=K.mv("heavy_walk",age,987,1145,H("KRUSHER"),1,fx=False)["cast"][0]["x"]
     if shot.action=="cx_wind":
         return opening.CAM[wide[3]](cam,u,shot.duration)
     if shot.action=="cx_live":

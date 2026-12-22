@@ -92,11 +92,11 @@ def c06_handle_off(k):
     hb = CA.height("BEN") * s
     m = m_at(HALL, fl)
     pull = eout(seg(k.p, .35, .7))
-    x = hx + 230
-    reach = ((hx + 22 - x) / hb - .12 * pull * 0, (hy - fl) / hb)
-    tgt = (reach[0] + .25 * pull, reach[1] + .02 * pull)
+    x = hx + 155
+    reach = ((hx + 22 - x) / hb, (hy - fl) / hb)
+    tgt = (reach[0] + .19 * pull, reach[1] + .02 * pull)
     rig = act(k, "BEN", x, fl, dict(motion_yaw=-1.1, face_yaw=-.4, emo="shock" if pull > .5 else "neutral",
-                                    look=(-.6, .2), reach={"l": tgt}), s)
+                                    look=(-.6, .2), reach={"l": tgt}, elbows={"l": (-.22 + .08*pull, -.45)}), s)
     gx, gy = rig["hands"]["l"]
     if pull <= 0:
         FX.door_handle(k.c, hx, hy, m)
@@ -135,7 +135,9 @@ def c06_hug_coming(k):
     xm, w = walk_to(k, hm, 1830, -1, .4, t_stop=k.dur * .85)
     act(k, "MOM", xm, HFL, walking(k, -1, .4, "smile", reach={"l": (-.42, -.7), "r": (-.2, -.72)}) if w else
         A.merge(idle(k, -1, "smile"), reach={"l": (-.42, -.7), "r": (-.2, -.72)}), s)
-    act(k, "BEN", 1380, HFL, A.merge(A.recoil(1), emo="scared"), s)
+    act(k, "BEN", 1380, HFL, dict(motion_yaw=.04, face_yaw=.51, look=(.7,-.3),
+        emo="scared", lean=-.07, reach={"l":(-.32,-.81),"r":(.36,-.82)},
+        elbows={"l":(-.31,-.56),"r":(.32,-.56)}), s)
 
 
 # ------------------------------------------------------------------ c06_n2  scarecrow
@@ -145,14 +147,14 @@ def _hug(k, kk):
     s = sc_at(HALL, HFL)
     hm, hb = CA.height("MOM") * s, CA.height("BEN") * s
     xb = 1480
-    xm = xb + .14 * hb                                  # she is already behind him (she walked in, c06_hug_coming)
-    chest = HFL - .6 * hb
+    xm = xb + .255 * hb                                  # she is already behind him (she walked in, c06_hug_coming)
+    chest = HFL - .659 * hb
     tl, tr = (xb - .14 * hb, chest + .02 * hb), (xb + .12 * hb, chest)
     rest = {"l": (-.2, -.5), "r": (.2, -.5)}
     reach = {"l": lerp(rest["l"], ((tl[0] - xm) / hm, (tl[1] - HFL) / hm), kk),
              "r": lerp(rest["r"], ((tr[0] - xm) / hm, (tr[1] - HFL) / hm), kk)}
     act(k, "MOM", xm, HFL - 14, dict(motion_yaw=-.35, face=-.25, emo="laughcry" if kk > .6 else "smile", look=(-.5, .2),
-                                     lean=-.06 * kk, reach=reach), sc_at(HALL, HFL - 14))
+                                     lean=.045 * kk, reach=reach), sc_at(HALL, HFL - 14))
     shake = .004 * math.sin(k.t * 37) * kk
     stiff = dict(motion_yaw=0., face=0., emo="scared", look=(0, -.15), mouth=0, noblink=True, blink=0, lean=shake,
                  reach={"l": (-.56, -.66 + .02 * (1 - kk)), "r": (.56, -.66 + .02 * (1 - kk))})
@@ -160,10 +162,10 @@ def _hug(k, kk):
     if kk > .45:                                         # Mom's forearms wrap round his chest, hands meet in front
         a = min(1, (kk - .45) / .4)
         r = .04 * hm
-        y0 = chest + .02 * hb
+        y0 = chest
         for side in (-1, 1):
             sx0 = xb + side * .23 * hb
-            ex = xb + side * lerp(.2, .05, a) * hb
+            ex = xb + side * lerp(.2, .098, a) * hb
             line(k.c, [(sx0, y0 + side * 3), (ex, y0 + 4 + side * 3)], "6e3420", r * 1.75)
             line(k.c, [(sx0, y0 + side * 3), (ex, y0 + 4 + side * 3)], "bd5f39", r * 1.45)
             oval(k.c, ex - side * r * .2, y0 + 4 + side * 3, r, r * .9, "2a2430", 2)
@@ -271,7 +273,10 @@ def _party(k, show_ben=True, rosie_pose=None, ben_pose=None, bird=None, mom_emo=
         tie = KT.S.marks(KIT)["seats"]["chair_l" if bx < 1500 else "chair_r"]
         K2.balloon(c, bx, 640 + 30 * (j % 2), 46, col, k.t, tie=(tie[0], tie[1] - 120), seed=j)
     act(k, "MOM", 1340, fl, A.merge(idle(k, 1, mom_emo), look=(.6, .1)), s)
-    _dad(k, 1660, A.merge(idle(k, -1, "smile"), look=(-.6, .1)))
+    dad = A.merge(idle(k, -1, "smile"), look=(-.6, .1))
+    if k.a == "c06_bird_offer":
+        dad.update(arms_back=True, reach={"l":(-.10,-.43),"r":(.12,-.44)})
+    _dad(k, 1660, dad)
     def rosie():
         return act(k, "ROSIE", 1410, fl + 30, rosie_pose or A.merge(idle(k, 1, "happy"), look=(.6, 0)), sc_at(KIT, fl + 30))
     rb = None
@@ -389,6 +394,13 @@ def _ben_in_tent(k, over=None):
     p["lean"] = .012 * math.sin(k.t * 1.4)              # slow breathing (never a frozen rig)
     if over:
         p.update(over)
+    if k.shot.id.startswith("c06_n6"):
+        fold = ease(seg(k.p, .55, .82)) if k.a == "c06_yard_wide" else 1.
+        seated = fold >= .995
+        p.update(sit=seated, motion_yaw=0., face_yaw=-.35*fold, root_y=.24*fold-.127*seated, palms=(),
+                 knees={side:lerp((d*.11,-.195),(d*.255,-.125),fold) for side,d in zip("lr",(-1,1))},
+                 ankles={side:lerp((d*.12,-.04),(-d*.145,-.04),fold) for side,d in zip("lr",(-1,1))},
+                 reach={side:(d*.235,-.42+.22*fold) for side,d in zip("lr",(-1,1))})
     rig = act(k, "BEN", TENT_X - .13 * m_at(YARDN, TENT_G), mk["mat_y"], p, s)
     return rig, mk
 
@@ -398,11 +410,12 @@ def c06_yard_wide(k):
     K2.window_family(k, YARDN, k.t)
     s = sc_at(YARDN, TENT_G)
     if k.p < .55:
-        _tent(k, "back")
+        mk = _tent(k, "back")
         h = CA.height("BEN") * s
-        x, w = walk_to(k, h, TENT_X - 140, 1, .6, t_stop=k.dur * .5)
+        x, w = walk_to(k, h, TENT_X - .13*m_at(YARDN,TENT_G), 1, .93, t_stop=k.dur * .55)
         _tent(k, "front")
-        act(k, "BEN", x, TENT_G + 10, walking(k, 1, .6, "sad") if w else idle(k, 1, "sad"), s)
+        ground = lerp(TENT_G+18, mk["mat_y"], ease(seg(k.p,.34,.55)))
+        act(k, "BEN", x, ground, walking(k, 1, .93, "sad"), s)
     else:
         rig, mk = _ben_in_tent(k, dict(face=-.6, look=(-.7, -.1)))
         _tent(k, "front")
@@ -486,6 +499,8 @@ def c06_bubble_macro(k):
     """Insert: one huge soap bubble on a soft gold-blue blur; a single hair crosses the frame for scale."""
     c = k.c
     gradient(c, 0, 0, 2400, 1350, "9fd3ef", "f3e2b8")
+    c.set_source_surface(K2.park_blur(), 0, 0)
+    c.paint_with_alpha(.46)
     for j in range(9):
         oval(c, 200 + j * 260, 300 + 400 * ((j * 7) % 3) / 2, 120, 120, "ffffff", 0, .08, out=False)
     r = 470 + 12 * math.sin(k.t * 1.3)

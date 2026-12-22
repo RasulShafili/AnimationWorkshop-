@@ -1,0 +1,61 @@
+Film: longform25/island — "What If You Had Infinite IQ on a Deserted Island?". Never ask questions. Decide yourself and log every decision in island/NOTES.md "## Build log" with your prefix. Keep your own "## Build progress — <part>" checklist in NOTES and tick items as you go; an interrupted run continues from it.
+READ FIRST:
+- island/lines.py (the comment lines describe every shot)
+- island/NOTES.md
+- island/film.toml
+- AGENTS.md
+- .claude/skills/story-longform/SKILL.md
+- the filmkit, Motion QA and sets sections of .claude/skills/cartoon-longform/SKILL.md
+- research/error_audit.md
+- ~/.claude/projects/-home-rasul/memory/owner-error-list-*.md, plus no-low-hand-motion.md, arm-pose-check.md and owner-error-seated-torso.md. Rules from them:
+  - never draw an animated thing in a plate (use "+empty" variants)
+  - every sitter needs a seat
+  - hands must TOUCH what they hold or push
+  - feet stay on walkable floor
+  - water, rain, smoke and lava are per-frame FX
+REFERENCE: the owner-approved pipeline is longform25/loser (shots_c0*.py, lo_kit*.py, cast.py, sets.py, shots.py, audio_cfg.py, motionqa_cfg.py). Copy its patterns into is_* files. NEVER edit loser files.
+MEMORY (hard limit): this is a 7 GB machine, and other helpers run at the same time.
+- Prefix EVERY python run with `ulimit -v 1500000;`.
+- Run one python at a time.
+- Render with workers = 1.
+- Never leave renders running.
+LOOK: the owner APPROVED the anime-touch cast in island/is_cast.py + is_moves.py (read island/assets/CAST_REPORT.md). The sets are in is_sets*.py + assets/; the FX kit is in is_fx.py (read island/out/fx/FX_REPORT.md). Read them; do not rewrite them. Small logged fixes in is_sets/is_fx are allowed.
+STATE: shots c01–c08 are built and rendered by C1/C2. YOUR PART D (prefix "isD:"):
+1. Full fk render (workers 2).
+2. fk qa / motionqa = 0 hits.
+3. INDEPENDENT strict QA of EVERY shot at 640 px. Use tools like loser/tools_d/sheets.py (copy to island/tools_d). Check for:
+   - double-drawn props or animals
+   - sitters without seats
+   - frozen baked FX
+   - hands not touching what they hold
+   - feet off the floor
+   - wrong scale
+   - creepy faces
+   - eyelids off the eyes, hair over the eyes
+   - two characters that look alike
+   - elbows bent backward, hands together low in front
+   - boats or rafts that do not float ON the water line
+   Fix what you find and re-render the changed shots.
+4. fk audio:
+   - one SFX per visible action, from real CC0 sounds in sfx_library; a Freesound key is in ~/.config/freesound_key, download new categories into sfx_library/island: waves, storm, explosion, fire crackle, windmill creak, zipline whizz, parrot, crab click, radio static, volcano rumble, lava hiss, flood rush, wood creak, ship horn, crowd of kids cheering (quiet)
+   - a calm ORIGINAL underscore, no pour sounds, quiet beds
+5. fk assemble → out/final.mp4. Check loudness ≈ -14 LUFS and that there are no black or frozen frames.
+6. Package to ~/Desktop/YouTube_uzun_videolar/island:
+   - "What If You Had Infinite IQ on a Deserted Island.mp4"
+   - title.txt
+   - description.txt: 2–3 hook sentences + "Would you…? Tell us in the comments." + hashtags incl. #WhatIfVille; NO chapters; plus "Is any of this real?" facts from the script (solar still, 3 days without water, Surtsey 1963, fire from glasses)
+   - tags.txt, under 400 characters
+   - final_sheet.jpg
+   - gemini_thumb_prompt.txt in the Miko lane:
+     - 2D anime illustration
+     - smug Ben close-up doing one absurd genius proof (genius-mode cyan formulas, the volcano erupting behind)
+     - an in-world sign "IQ: ∞"
+     - shocked classmates at the edge
+     - no top text
+     - 3 variants A/B/C
+NO Short. Finally write island/out/REPORT_D.md.
+
+ADDED 21:55 by lead (channel brainstorm decision): OPENING GATE. Before audio/package, review 0:00–0:30 at 640 px:
+- by 0:05 the thumbnail promise must be on screen: Ben on the beach under the erupting volcano, calmly drawing the trajectory lines of the burning rocks (genius-mode FX), 31 kids + one raft visible.
+- the premise (infinite IQ, island) must be clear by 0:15 even WITHOUT sound. If the first 15 s are only wide landscape or the eruption without Ben's genius visible, recut/re-stage c01 shots so it is.
+- Write the result as "OPENING GATE: pass/fail + what changed" in REPORT_D.md.

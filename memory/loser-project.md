@@ -1,6 +1,6 @@
 ---
 name: loser-project
-description: "What If You Got 10x Stronger Every Time You Lost?" — film started 2026-12-20 in longform25/loser; script v1 written, Codex building body-build cast
+description: APPROVED by owner 2026-12-20 23:30 (v1, 9:37, no errors) — "What If You Got 10x Stronger Every Time You Lost?" — film started 2026-12-20 in longform25/loser; script v1 written, Codex building body-build cast
 metadata:
   type: project
 ---
@@ -19,3 +19,8 @@ Codex job research/cx_lo1 (lo_cast.py builds/presets, cast, lo_moves.py). Next: 
 - **Next:** independent QA by a subagent on 640 px strips, fixes, then show the owner.
 - **Account status:** hesab3 OAuth expired; hesab2 is limited until 00:02.
 - **Thumbnail prompt:** Miko lane, written in loser/gemini_thumb_prompt.txt.
+
+**22:33 2026-12-20:** package exists (9:37). Independent QA → out/d/review/qa_A/B.txt. Codex fix jobs loE1 ∥ loE2 (cxrelay; flags research/.done_loE1, .done_loE2; loE2 re-renders all + re-packages). Next: check new sheets myself, then show owner. Owner said: use Codex freely, decide alone.
+
+**23:30 2026-12-20: OWNER APPROVED v1 as is ('xəta yoxdur').** Package ~/Desktop/YouTube_uzun_videolar/loser. loE Codex fix jobs stopped; lo_* sources may contain partial loE edits (don't trust them as clean).
+**2026-12-21 10:40:** uploaded by me via Chrome/YouTube Studio, SCHEDULED public 2026-12-21 22:00 GMT+4, https://youtu.be/o7D1UpWG9TI. Set: 3-thumbnail A/B test, not for kids, no paid promo, AI=No, end screen 1 video + subscribe, tags 470/500.

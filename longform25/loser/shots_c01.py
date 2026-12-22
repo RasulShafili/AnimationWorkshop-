@@ -132,7 +132,7 @@ def c01_screen(k):
     flashes(k, 18)
     q = K1.cue(k, "forty", fb=.33)
     kk = ease(seg(q, -.3, 1.4))
-    FX.watching_counter(k.c, 948, 198, 46, 40_000_000, frm=39_412_806, k=kk, t=k.t)
+    FX.watching_counter(k.c, 948, 198, 46, 39_412_806 + round(587194 * kk), t=k.t)
 
 
 def seat_row(k, stage, keys, emo_fn, rosie=None, scale_k=1., front=None):

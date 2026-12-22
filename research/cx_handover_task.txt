@@ -1,0 +1,12 @@
+HANDOVER TEST (channel decision 2026-12-21). The guest Claude accounts expire on 2026-12-23. From then on Codex must be able to make a film ALONE. Prove it, and write down every gap.
+
+Rules: read ONLY AGENTS.md, CLAUDE.md, memory/MEMORY.md (+ the files it lists that matter), .claude/skills/story-longform/SKILL.md and .claude/skills/cartoon-longform/SKILL.md, then whatever code those docs point to. Do NOT read research/*.txt job prompts or island/loser NOTES.md for instructions (you may read code). Do not touch longform25/island or longform25/loser.
+
+Task: make a 30-second mini film in longform25/handover_test with the anime cast/sets of the island film (reuse by import, do not copy-edit their files):
+ - 5 lines: narrator (Kokoro am_fenrir via tools/kokoro/say.py — NO ElevenLabs, credits are scarce), Ben and Omar dialogue (Kokoro voices too).
+ - Story: Ben quietly fixes the broken school projector in 3 seconds; Omar invents a ridiculous excuse so nobody notices. Second person narration.
+ - Full pipeline: film.toml, lines.py, timeline, shots, render, motion QA, audio (SFX), assemble → longform25/handover_test/out/final.mp4.
+ - Run reel-qc style checks (640 px contact sheet), fix what you find.
+Work inside a systemd-run --user --scope -p MemoryHigh=2.5G -p MemoryMax=3.5G for renders; workers=1.
+
+Write research/HANDOVER_GAPS.md: every place where the docs were missing, wrong or out of date, every manual step you had to guess, every command that failed and how you fixed it, render time and peak RAM. Then FIX the docs yourself: update cartoon-longform/SKILL.md (and AGENTS.md if needed) so the next Codex run would not hit the same gap. List the doc edits at the end of HANDOVER_GAPS.md.
