@@ -1,5 +1,6 @@
 # No Look — "What If You Could Fly, but Only When Nobody Was Watching?"
-Status 2026-12-22: SCRIPT v3 (after the critic pass) + storyboard ready, no voices, no build. **The owner approves the story first.**
+Status 2026-12-22 night: PAUSED, the owner said "dayan, sabah davam edəcəyik". Done: voices final (owner approved Omar), 213 shots built and rendered once (17046 frames, 9:28), sound built (audio_cfg.py lifted afterwards: run `fk . audio` again), package folder has 2 thumbnails, title, description, tags.
+NEXT when the owner says go: 1) read research/durable/nlq{A,B,C,D}_REPORT.md: all four visual reviews are finished (nlqC was stopped just after its report: check its last item); 2) LEAD checks below, on the new pictures; 3) `fk . finish`, watch the result, mp4 into YouTube_uzun_videolar/nolook; 4) show the owner; upload only when the owner says so, slot 2026-12-25 22:00.
 Lane: underestimated hero. 1,400 words, about 9:31. Both gates 0 FAIL.
 
 ## Hook questions — where each is answered
@@ -58,3 +59,10 @@ hot air balloon, brother and sister, animated story, WhatIfVille
 ## Voices (ElevenLabs characters, not generated)
 N 6,460 · ROSIE 290 · MAX 177 · BEN 136 · OMAR 129 · ALDER 19 → cast 751, all 7,211. New: MAX, clear polite boy 17 (not mocking); ALDER,
 soft old man.
+- 2026-12-22 21:55: thumbnails in the package: 1 "he can't fly" (Max selfie, Ben hovers behind him), 2 "DON'T LOOK!" (baby). Sources research/thumbs_nolook. Owner has not seen them yet.
+
+## LEAD checks after the first full render (2026-12-22 23:06, frame numbers of that render)
+- 14915 c07_b2: hard vertical blue lines in the sky look like posts: soften or remove, Ben alone against the moon.
+- 10937 c06_r1 Ben sits with the mask in his lap, 16619 c08_n6 and 8096 c05: mask held low in front of the body with both hands. Hold it at chest height.
+- 11221 c06_n7: biscuits must look wet and soft early in the shot.
+- 14631: Rosie's hand must close round the rope. 12926 c07_b1/n5: nothing behind Ben, add crowd lights or balloons.

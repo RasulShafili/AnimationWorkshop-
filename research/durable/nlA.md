@@ -1,0 +1,53 @@
+# nlA
+- [x] Read brief and kit
+- [x] c01 shots, QA, sheets and strips
+- [x] c02 shots, QA, sheets and strips
+- [x] Report
+- Serial filmkit QA via /tmp/nlaqa.py, isolated chapters during concurrent edits. /tmp/nla.py for sheets.
+- c01: corrected cake height, peek reveal, locker feet, frozen sit. Basket in opening pullback, envelope clearest in festival wide.
+- [x] c01_n1_01
+- [x] c01_n1_02
+- [x] c01_n1_03
+- [x] c01_n2_01
+- [x] c01_n3_01
+- [x] c01_n3_02
+- [x] c01_n4_01
+- [x] c01_n4_02
+- [x] c01_n5_01
+- [x] c01_n5_02
+- [x] c01_n6_01
+- Extra cut at "broken" for the torn balloon. New c01_n1_02, crowd and Ben are now 03 and 04.
+- [x] c02_n1_01
+- [x] c02_n1_02
+- [x] c02_n1_03
+- [x] c02_o1_01
+- [x] c02_n2_01
+- [x] c02_n2_02
+- [x] c02_n2_03
+- [x] c02_n3_01
+- [x] c02_n4_01
+- [x] c02_n4_03
+- [x] c02_n5_01
+- [x] c02_n5b_01
+- [x] c02_n5b_02
+- [x] c01_n1_04
+- [x] c02_n3_02
+- [x] c02_n3_03
+- [x] c02_n4_02
+- [x] c02_n6_01
+- [x] c02_n6_02
+- [x] c02_n7_01
+- [x] c02_n7_02
+- [x] c02_n7_03
+- [x] c02_n8_01
+- [x] c02_n8_02
+- [x] c02_n9_01
+- New words/global observed while checking. The dialogue retiming test uses these in memory. TEMP_VOICES.txt no longer present.
+- Covered raised marks via actor inside Frame. Two-age dissolve and poster pan waivers documented. All eye and spoon changes sampled.
+- [x] c02_r1_01
+- [x] c02_b1_01
+- Retiming .6x and 1.4x all three dialogue beats passed every frame after fixing Rosie drift. Smoothed roof impact and registered both chins.
+- Renamed unseen and pudding to avoid other chapter functions.
+- Integrated serial fk . qa --stride 1 --shots in batches passed with commented exceptions. Pending list empty.
+- All 38 IDs checked. Reviewed four-frame sheets and eight-frame strips. q.no_watchers passed all 549 flight-beat frames.
+- Handoff in nlA_REPORT.md. No audio or full render.

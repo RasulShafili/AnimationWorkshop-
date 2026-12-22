@@ -108,3 +108,4 @@
 - [Anime key-art test](anime-keyart-test.md) — 23 s test of AI-drawn layered anime animated in code; owner chose to stay with the present look
 - [Lastplace film](lastplace-project.md) — "Fastest Human but Always Came Last": FINISHED 2026-12-22 (9:40), SCHEDULED on YouTube 2026-12-24 22:00
 - [Thumbnail style now](thumbnail-council-dec22.md) — since 2026-12-22: simple IFNation-like cartoon, NOT anime; big top text, smug Ben, one glowing proof object
+- [Nolook film](nolook-project.md) — "Fly Only When Nobody Watches", STARTED 2026-12-22 21:00, target 2026-12-25 22:00; voices final (account 2, new Omar = Harry)

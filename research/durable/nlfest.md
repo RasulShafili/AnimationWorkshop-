@@ -1,0 +1,24 @@
+# nlfest progress (festival, crowd, lawn, tower_air of longform25/nolook)
+- [x] read docs
+- [x] nl_fest_core.py (painter, sloped camera, shared pieces)
+- [x] nl_fest_crowd.py states + waves + speed
+- [x] festival+ots (faces) night, dusk
+- [x] festival+mic (close at microphone), +monitor insert
+- [x] festival (wide from the crowd: backs, stage, church tower, torn balloon)
+- [x] tower_air scroll
+- [x] lawn, lawn+tent, lawn+stand
+- [x] festival+aerial, +low, +field (balloon launch, peg)
+- [x] test file + review sheets assets/fest_*.jpg
+- [x] report research/durable/nlfest_REPORT.md
+## Decisions
+- Own live painter (nl_fest_core.Fest), pattern of lastplace lp_world.Scene: baked layers + live balloons + crowd + people. Set names nl_fest_<view>, storyboard aliases "festival:night+ots".
+- Crowd stands on a hill (camera with ground height), so rows of faces rise up the picture. Near rows = cached single people, far rows = cached clumps of 5.
+- Wave = cue with world start point and speed in m/s; everybody has his own small reaction time.
+- Only Rosie's balloon is coral with a turquoise band. No other balloon uses coral.
+- Night people get a night tint; heroes stay in full colour (as in lastplace).
+- Each view = own file nl_fest_<view>.py (an edit bakes only that view); shared pieces nl_fest_parts.py; the film imports only nl_fest.py. Test and sheets: nl_fest_test.py.
+- Moon only on the church-tower side (wide, mic, tower), sunset only behind the hill (ots, lawn, stand).
+- "happy" and "laugh" faces have CLOSED eyes in la_cast: crowd states flap / laugh / slow use "smile" with blink 0, because open eyes decide the plot.
+- shut = phones off = 26 % darker people. Clock of the tower 21:08.
+- tower_air: horizon stays at eye level, the ground picture grows when h falls; ladder tip at 24.5 m, Rosie's feet at about 31 m.
+- Church cock redrawn, report written. All units done; open points are listed in nlfest_REPORT.md.
