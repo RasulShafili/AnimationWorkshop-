@@ -14,10 +14,10 @@ VID = {"N": "cjVigY5qzO86Huf0OWal", "BEN": _c.get("BEN"), "OMAR": _c.get("OMAR")
        "PIZZA": "TX3LPaxmHKxFdv7VOQHJ", "BAKER": "Xb7hH8MSUJpSbSDYk0k2", "MIA": "cgSgspJ2msm6clMCkdW9"}
 STAB = {"N": .5}
 PITCH = {}
-TAGS = {k: f"[{v}] " for k, v in {'c01_n1': 'intense, low',
- 'c01_n2': 'quietly, tense',
- 'c01_n3': 'tense',
- 'c01_n4': 'low, guilty',
+TAGS = {k: f"[{v}] " for k, v in {'c01_n1': 'amused, confiding',
+ 'c01_n2': 'delighted',
+ 'c01_n3': 'amused, happy',
+ 'c01_n4': 'suddenly serious, low',
  'c01_n5': 'serious, quietly',
  'c01_n6': 'amused',
  'c02_r1': 'flat, bored',

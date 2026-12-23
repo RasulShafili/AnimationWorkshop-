@@ -1,6 +1,6 @@
 ---
 name: sayno-project
-description: "Nobody Could Say NO to You" film, BUILT 2026-12-23 (9:33); owner approved the script, has not watched the film yet
+description: Say-YES film (sayno) v2 BUILT 2026-12-23 21:42 (9:40): new light opening (police, fire engine), No Book number 638; package ready, owner has not watched it
 metadata:
   type: project
 ---

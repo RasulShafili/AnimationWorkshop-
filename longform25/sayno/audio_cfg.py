@@ -132,6 +132,7 @@ def tok(key, t):
 for key in ("c03_first_tok","c03_pike_tok","c03_question","c03_pizza_tok","c03_see_you",
             "c04_unbutton","c05_yes","c05_tok","c06_family","c07_yes"):
     tok(key,word(key,"yes"))
+tok("c01_police",word("c01_police","yes"))
 tok("c01_flat_yes",word("c01_flat_yes","tiny"))
 tok("c03_driver_tok",word("c03_driver_tok","stops")-.1)
 tok("c03_lend",word("c03_lend","lends")-.02)
@@ -186,8 +187,10 @@ for i in range(9):
 FIXED = {
     "first_picture":[("splash_big",.47,1.35)],
     "grip_picture":[("metal_creak",.38,.44)],
-    "c01_chest":[("splash_small",.73,.86)],
-    "c01_three_hundred":[("bed_crowd_out",0,2.6)],
+    "c01_own_mouth":[("pop_soft",.25,.18)],
+    "c01_fire_engine":[("siren_far",0,2.42),("car_horn",1.5,.4)],
+    "c01_carried":[("crowd_cheer",.08,1.36)],
+    "c01_push_ups":[("referee_whistle",.11,.32)],
     "c01_pockets":[("wood_rattle",word("c01_pockets","everything")+.26,.45)],
     "c01_dark":[("splash_big",0,1.05)],
     "c02_no":[("crunch_eat",.18,.31)],
@@ -198,7 +201,7 @@ FIXED = {
     "c02_chair_taken":[("hit_soft",word("c02_chair_taken","two"),.24)],
     "c02_writes":[("paper_rustle",.32,.62)],
     "c02_no_book":[("hit_soft",word("c02_no_book","book",1)+.12,.18)],
-    "c02_412":[("paper_rustle",word("c02_412","four"),.75)],
+    "c02_last_no":[("paper_rustle",word("c02_last_no","six"),.75)],
     "c02_smaller_things":[("paper_rustle",word("c02_smaller_things","ask",1)-.4,.51)],
     "c02_crisp_in_mouth":[("crunch_eat",.6,.44)],
     "c02_big_rock":[("splash_small",.69,.74)],
@@ -276,7 +279,7 @@ FIXED = {
     "c08_cold":[("crunch_eat",.64,.43)],
     "c08_sunday":[("bed_seagulls",.65,.71)],
     "c08_fear":[("heartbeat",.36,1.48)],
-    "c08_record":[("paper_rustle",.16,1.1),("paper_rustle",word("c08_record","four"),.93)],
+    "c08_record":[("paper_rustle",.16,1.1),("paper_rustle",word("c08_record","six"),.93)],
     "c08_breakfast":[("bed_birds",0,1.7)],
     "c08_no":[("crunch_eat",.17,.32)],
     "c08_slide":[("broom_sweep",.16,.9)],

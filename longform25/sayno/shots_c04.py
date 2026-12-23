@@ -253,7 +253,12 @@ def c04_engine(s):
     """Ben at the wheel, helmet too big, Omar holds on, Kevin rings the bell. Street lamps slide over the glass"""
     if s.u < KEY_CUT:
         return patrol(s)
-    t = s.u; b = 2.5 * math.sin(23 * t) + 1.5 * math.sin(37 * t)
+    engine(s, s.u)
+
+
+def engine(s, t):
+    """the cab from the front; t runs from KEY_CUT on. Also the second line of the film (c01_n2)"""
+    b = 2.5 * math.sin(23 * t) + 1.5 * math.sin(37 * t)
     with Frame(s, driver=None, flash=True) as f:
         # The truck pulls away. Shrink the bakery toward the vanishing point.
         def street(c):
@@ -647,7 +652,7 @@ def c04_give_back(s):
 
 
 def c04_heavy(s):
-    """412 noes: the arms go down with it"""
+    """638 noes: the arms go down with it"""
     t = s.u
     with Frame(s) as f:
         d_ = ramp(t, .30, .48); b = bell(t, .48, .75); m = ppm(s, 1120); X = B_AT[0] - 78; Y = 925 + 52 * d_ - 14 * b
@@ -659,7 +664,7 @@ def c04_heavy(s):
 def c04_mouths(s):
     """the lines come alive: a small mouth beside every NO"""
     with Frame(s) as f:
-        f.page(q.rows_before(412, 9) + [(412, "Rosie (milk)", "NO")], mouths=ramp(s.u, .3, 1.0))
+        f.page(q.rows_before(638, 9) + [(638, "Rosie (milk)", "NO")], mouths=ramp(s.u, .3, 1.0))
 
 
 PAN["c04_mouths"] = (0, 330, 1.0, "ease")

@@ -695,7 +695,7 @@ def c03_rule_two(s):
     t = s.u
     with Frame(s) as f:
         a, b = w(f, "the", .1), w(f, "wins", .9) + .35; rub = w(f, "can't", 2.) - .05
-        f.page([(412, "Rosie (milk)", "NO"), (0, "RULE 1: ASK. DON'T ORDER.", None)] + RULE, write=(2, 1, a, b - a), rub=(t - rub) if t > rub else None)
+        f.page([(638, "Rosie (milk)", "NO"), (0, "RULE 1: ASK. DON'T ORDER.", None)] + RULE, write=(2, 1, a, b - a), rub=(t - rub) if t > rub else None)
 
 
 PAN["c03_rule_two"] = (175, 0)                                   # against the drift: the whole sentence stays in the picture

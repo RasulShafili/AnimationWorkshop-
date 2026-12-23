@@ -175,9 +175,9 @@ def c07_read(s):
 
 def c07_blank(s):
     with Frame(s) as f:
-        f.page(q.rows_before(413,4)+[(413,"ROSIE","","rosie")],finger=(4,"answer") if s.u>f.said("after") else None)
+        f.page(q.rows_before(639,4)+[(639,"ROSIE","","rosie")],finger=(4,"answer") if s.u>f.said("after") else None)
 
-line("n8",[shot(c07_read,"boat",(1180+DX,723,2.34)),shot(c07_blank,"page",(1200,846,.96),"close")],"four hundred")
+line("n8",[shot(c07_read,"boat",(1180+DX,723,2.34)),shot(c07_blank,"page",(1200,846,.96),"close")],"six hundred")
 
 def c07_hint(s):
     with Frame(s) as f:

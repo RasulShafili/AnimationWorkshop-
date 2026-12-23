@@ -4,18 +4,18 @@ NARRATION: SECOND PERSON ("you" = Ben, 17, light skin, BLUE hoodie), present ten
 POWER: when Ben ASKS, people say yes, and then they have to do it. Only questions count, orders don't.
 RULE 2 (planted with the pizza): the first yes wins. A yes without an ending never stops.
 LOCK / WAY OUT, possible from the start: "Will you say no to me?" She has to say yes, so she has to say no. The first no ends it.
-HEART OBJECT: the No Book (c02 plant 412, c04 thrown away, c05 Rosie dries it, c07 line 413, c08 framed + 414).
+HEART OBJECT: the No Book (c02 plant 638, c04 thrown away, c05 Rosie dries it, c07 line 639, c08 framed + 640).
 RUNNING GAGS: pizza man and the pizza tower; Omar's armbands (he can't swim); Mr. Pike's push-ups.
 CAST: BEN, OMAR, ROSIE (14), PIZZA man, BAKER Mrs. Bell, MIA; silent: Mr. Pike, TV host, harbour master.
 TURN 40 %: the baker who couldn't close. MIDPOINT: "Are we okay?" "Yes." LOW 70 %: a whole town that has to smile.
 CLIMAX: his best friend can't leave the rock, because he said yes. One no sets everybody free. Then a yes that is real.
 L = [(chapter, id, speaker, text)]"""
 L = [
-# c01 COLD OPEN — harbour at night, high tide, storm; Omar on the rock at the red pole; a smiling crowd on the wall
-("c01", "c01_n1", "N", "Your best friend is standing on a rock in the sea. The water is up to his chest. And he can't leave."),
-("c01", "c01_n2", "N", "Nobody tied him up. You asked him to stay there. He said yes."),
-("c01", "c01_n3", "N", "There are three hundred people on the harbour wall. They could help him. They're all smiling."),
-("c01", "c01_n4", "N", "You asked for that, too."),
+# c01 COLD OPEN (v2, 2026-12-23 evening) — the power at work: police car, fire engine, football team; then the harbour at night, Omar at the red pole
+("c01", "c01_n1", "N", "You ask a policeman if you could borrow his car. He says yes. Then he looks down at his own mouth."),
+("c01", "c01_n2", "N", "You ask the firemen for one little turn at the wheel. They say yes. The penguin rings the bell."),
+("c01", "c01_n3", "N", "Everyone in town says yes to you now. Even when they don't want to. It's the best week of your life."),
+("c01", "c01_n4", "N", "And it ends here. Your best friend is in the sea, and he can't leave. Because he said yes to you."),
 ("c01", "c01_n5", "N", "Tonight, you'd give everything you own to hear one tiny word. The word you've hated all your life."),
 ("c01", "c01_n6", "N", "Nine days earlier, you hear it before breakfast."),
 
@@ -24,7 +24,7 @@ L = [
 ("c02", "c02_n1", "N", "You only asked for the milk."),
 ("c02", "c02_n2", "N", "People say no to you. They always have. The bus driver says it before you open your mouth."),
 ("c02", "c02_n3", "N", "The football team said no. The chess club said no. The chess club has two members."),
-("c02", "c02_n4", "N", "So you write them all down in a book. The No Book. You're at number four hundred and twelve."),
+("c02", "c02_n4", "N", "So you write them all down in a book. The No Book. You're at number six hundred and thirty-eight."),
 ("c02", "c02_o1", "OMAR", "You should ask for smaller things. Ask me for a crisp."),
 ("c02", "c02_n5", "N", "That's Omar. He's your best friend, and he's the only person who isn't in the book."),
 ("c02", "c02_n6", "N", "Every day after school, you two go fishing on the big rock in the harbour. Omar can't swim. He wears armbands. To fish."),
@@ -61,7 +61,7 @@ L = [
 ("c04", "c04_n6", "N", "She isn't even angry. In the morning, she sends you a cake. That's worse."),
 ("c04", "c04_n7", "N", "Then you remember Mister Pike. He's still in the sports hall. He's on push-up forty thousand."),
 ("c04", "c04_o1", "OMAR", "Give it back, Ben. Whatever it is."),
-("c04", "c04_n8", "N", "You could try. But you think about four hundred and twelve little lines. You drop the No Book in the bin."),
+("c04", "c04_n8", "N", "You could try. But you think about six hundred and thirty-eight little lines. You drop the No Book in the bin."),
 ("c04", "c04_n9", "N", "Somebody takes it out again. You don't see who."),
 
 # c05 MIDPOINT — a yes is worth nothing
@@ -105,7 +105,7 @@ L = [
 ("c07", "c07_n5", "N", "Will you let go? Yes, he says. Will you come with me? Yes. Yes. And nothing moves. The first yes wins."),
 ("c07", "c07_n6", "N", "And that's how you got here. The water is at his chin. One armband is gone."),
 ("c07", "c07_n7", "N", "Then a book hits you on the head. Rosie is at the end of the wall. She has a very good arm."),
-("c07", "c07_n8", "N", "It's open at the last page. Four hundred and thirteen. She's written her own name there. And after it, nothing."),
+("c07", "c07_n8", "N", "It's open at the last page. Six hundred and thirty-nine. She's written her own name there. And after it, nothing."),
 ("c07", "c07_n9", "N", "She can't refuse you. Nobody can. Unless you ask for it."),
 ("c07", "c07_b1", "BEN", "Rosie! Will you say no to me?"),
 ("c07", "c07_r1", "ROSIE", "Yes!"),
@@ -129,11 +129,11 @@ L = [
 ("c08", "c08_n2", "N", "Missus Bell closes at five. Exactly at five. She pulls the blind down right in front of your nose."),
 ("c08", "c08_n3", "N", "Mister Pike can't lift his arms, but he can open a tin with his chest."),
 ("c08", "c08_n4", "N", "You eat cold pizza for eleven weeks. Kevin goes back to the zoo. Omar visits him on Sundays."),
-("c08", "c08_n5", "N", "And number four hundred and thirteen has a frame now. It hangs in the kitchen. Rosie signed it."),
+("c08", "c08_n5", "N", "And number six hundred and thirty-nine has a frame now. It hangs in the kitchen. Rosie signed it."),
 ("c08", "c08_n6", "N", "There's still one empty line, with one name on it. You've never been so scared of a question."),
 ("c08", "c08_b1", "BEN", "Do you want to go to the dance with me?"),
 ("c08", "c08_m1", "MIA", "No."),
-("c08", "c08_n7", "N", "You write it down. Four hundred and fourteen."),
+("c08", "c08_n7", "N", "You write it down. Six hundred and forty."),
 ("c08", "c08_m2", "MIA", "I hate dancing. Do you want an ice cream?"),
 ("c08", "c08_n8", "N", "And in the morning, at breakfast, you ask your sister for the milk."),
 ("c08", "c08_r1", "ROSIE", "No."),

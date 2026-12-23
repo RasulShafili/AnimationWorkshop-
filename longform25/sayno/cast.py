@@ -104,9 +104,12 @@ def after(line, other):
     return ORDER[line] >= ORDER[other]
 
 
+FUN = ("c01_n1", "c01_n2", "c01_n3")                       # the cold open starts with the power at work, by day, long before the storm
+
+
 def town_smiles(line):
     """True while the order holds the town. c01 is the same night, told first."""
-    return line[:3] == "c01" or ORDER[FIRST_SMILE] <= ORDER[line] <= ORDER[LAST_SMILE]
+    return (line[:3] == "c01" and line not in FUN) or ORDER[FIRST_SMILE] <= ORDER[line] <= ORDER[LAST_SMILE]
 
 
 def smiles(who, line):
@@ -127,7 +130,7 @@ def state(line):
                 whistle=ch in ("c01", "c02", "c05", "c06", "c07"),
                 book="wavy" if after(line, "c04_n9") else "flat",
                 captain=ch in ("c03", "c04", "c05") and after(line, "c03_n5"),
-                town=town_smiles(line), storm=ch in ("c01", "c07"),
+                town=town_smiles(line), storm=ch == "c07" or (ch == "c01" and line not in FUN),
                 coat=ch == "c04" and not after(line, "c04_n2"),
                 poster="SUMMER DANCE" if ch == "c08" else "DANCE, SATURDAY")
 

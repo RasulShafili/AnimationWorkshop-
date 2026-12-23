@@ -536,7 +536,7 @@ def book(c, x, y, m, state="flat", rot=0., view="front", band=True):
 
 
 def open_book(c, x, y, m, state="wavy", rot=0., mark="ROSIE"):
-    """open book held up (c07_b1) or in the hands: (x, y) = middle of the spine; the right page shows 413 ROSIE and the EMPTY field"""
+    """open book held up (c07_b1) or in the hands: (x, y) = middle of the spine; the right page shows 639 ROSIE and the EMPTY field"""
     p = WAVY if state != "flat" else PAPER; lw = max(1.3, .008 * m); c.save(); c.translate(x, y); c.rotate(rot)
     _box(c, -.235 * m, -.155 * m, .47 * m, .32 * m, "b04038", .012 * m, lw)
     for d in (-1, 1):
@@ -546,9 +546,9 @@ def open_book(c, x, y, m, state="wavy", rot=0., mark="ROSIE"):
         for i in range(5):
             line(c, [(d * .02 * m, (-.095 + .045 * i) * m), (d * .205 * m, (-.095 + .045 * i) * m)], BLUE_LINE, lw * .7)
             if d < 0:
-                text(c, -.112 * m, (-.11 + .045 * i) * m, ("410 a dog NO", "411 ice cream NO", "412 Rosie NO")[i] if i < 3 else "", .030 * m, w=.17 * m)
+                text(c, -.112 * m, (-.11 + .045 * i) * m, ("636 a dog NO", "637 ice cream NO", "638 Rosie NO")[i] if i < 3 else "", .030 * m, w=.17 * m)
     if mark:
-        text(c, .112 * m, -.075 * m, "413", .055 * m); text(c, .112 * m, -.005 * m, mark, .062 * m, w=.17 * m); I.rrect(c, .035 * m, .045 * m, .155 * m, .068 * m, 3); K._rgb(c, "c23b3b"); c.set_line_width(lw * 1.3); c.stroke()
+        text(c, .112 * m, -.075 * m, "639", .055 * m); text(c, .112 * m, -.005 * m, mark, .062 * m, w=.17 * m); I.rrect(c, .035 * m, .045 * m, .155 * m, .068 * m, 3); K._rgb(c, "c23b3b"); c.set_line_width(lw * 1.3); c.stroke()
     c.restore()
 
 
@@ -558,7 +558,7 @@ HAND = "Nunito"
 
 def rows_before(n, count):
     """[(number, who, "NO")] of the lines above number n (always the same names at the same numbers)"""
-    return [(k, "Rosie (milk)" if k == 412 else NAMES[(k * 5) % len(NAMES)], "NO") for k in range(n - count, n)]
+    return [(k, "Rosie (milk)" if k == 638 else NAMES[(k * 5) % len(NAMES)], "NO") for k in range(n - count, n)]
 
 
 def page(c, rows=None, t=0., wavy=False, write=None, box=(300, 60, 1800, 1230), title=True, mouths=0., rub=None, finger=None):
@@ -566,7 +566,7 @@ def page(c, rows=None, t=0., wavy=False, write=None, box=(300, 60, 1800, 1230), 
     rows   [(number, who, answer[, hand])]; hand "ben" (neat, dark blue) or "rosie" (big, round, pink-red). answer "" = empty field, None = no field (a rule)
     write  (row, column 0..2 or "rule", t0, seconds): this field is being written now, a pen follows it
     mouths 0..1: small mouths open in the writing (c04_n8). finger = row that a finger points at; (row, "answer") = it points at the answer field of that row"""
-    x, y, w, h = box; rows = rows if rows is not None else rows_before(412, 6) + [(412, "Rosie (milk)", "NO")]
+    x, y, w, h = box; rows = rows if rows is not None else rows_before(638, 6) + [(638, "Rosie (milk)", "NO")]
     paper = WAVY if wavy else PAPER
     wob = (lambda i, k: 9 * math.sin(k * .55 + i * 1.3) + 5 * math.sin(k * 1.3 + i)) if wavy else (lambda i, k: 0.)
     c.save()
@@ -645,12 +645,12 @@ def pointing_hand(c, x, y, k=1., sleeve=K.BLUE, skin="f2c9a4"):
 
 
 def framed_page(c, x, y, m, crooked=0.):
-    """c08_n5: 413 ROSIE NO! in a gold frame, signed with a flourish and a star. (x, y) = middle"""
+    """c08_n5: 639 ROSIE NO! in a gold frame, signed with a flourish and a star. (x, y) = middle"""
     c.save(); c.translate(x, y); c.rotate(crooked); w, h, lw = .23 * m, .29 * m, max(1.5, .008 * m)
     _box(c, -w, -h, 2 * w, 2 * h, "e9b949", .012 * m, lw, "6b4a10"); _box(c, -w * .84, -h * .87, w * 1.68, h * 1.74, WAVY, 2, lw, "6b4a10")
     for i in range(7):
         line(c, [(-w * .76, -h * .62 + i * h * .23), (w * .76, -h * .62 + i * h * .23)], BLUE_LINE, lw * .7)
-    text(c, 0, -h * .60, "413", .105 * m); text(c, 0, -h * .27, "ROSIE", .10 * m, "c2486a", w=w * 1.4); text(c, 0, h * .15, "NO!", .19 * m, "c23b3b")
+    text(c, 0, -h * .60, "639", .105 * m); text(c, 0, -h * .27, "ROSIE", .10 * m, "c2486a", w=w * 1.4); text(c, 0, h * .15, "NO!", .19 * m, "c23b3b")
     line(c, _curve((-w * .55, h * .58), (-w * .2, h * .36), (0, h * .80), (w * .28, h * .52)), "c2486a", .013 * m); text(c, -w * .2, h * .54, "Rosie", .066 * m, "c2486a", slant=.25)
     K._star(c, w * .52, h * .55, .045 * m, K.C("c2486a")); c.restore()
 
@@ -1470,11 +1470,11 @@ def _props():
     def tile(i, fn, k=.333, w=2400, h=1350):
         c.save(); c.translate(i % 3 * 800, i // 3 * 450); c.rectangle(4, 4, 792, 442); c.clip(); c.scale(k, k); fn(); c.restore()
     tile(0, lambda: page(c, t=1., write=(6, 2, .3, 1.2))); tile(1, lambda: page(c, [(0, "Mia", "")], box=(300, 300, 1800, 700)))
-    tile(2, lambda: page(c, [(412, "Rosie (milk)", "NO"), (413, "ROSIE", "", "rosie")], wavy=True, finger=None)); tile(3, lambda: page(c, rows_before(413, 7), mouths=1., t=1.3))
-    tile(4, lambda: page(c, [(0, "RULE 2:", None), (0, "THE FIRST YES WINS.", None)], rub=.7)); tile(5, lambda: page(c, [(413, "ROSIE", "NO!", "rosie"), (414, "Mia", "NO")], wavy=True, write=(1, 2, 0., 2.), t=1.2))
+    tile(2, lambda: page(c, [(638, "Rosie (milk)", "NO"), (639, "ROSIE", "", "rosie")], wavy=True, finger=None)); tile(3, lambda: page(c, rows_before(639, 7), mouths=1., t=1.3))
+    tile(4, lambda: page(c, [(0, "RULE 2:", None), (0, "THE FIRST YES WINS.", None)], rub=.7)); tile(5, lambda: page(c, [(639, "ROSIE", "NO!", "rosie"), (640, "Mia", "NO")], wavy=True, write=(1, 2, 0., 2.), t=1.2))
     for i, (k, b, wv) in enumerate(((.25, False, False), (.5, False, False), (.75, False, True), (.3, True, False))):
         tile(6 + i, lambda: (K._rgb(c, "6fae9a"), c.paint(), page_turn(c, k, b, wv)), .4167)
-    tile(10, lambda: flutter(c, 2.0), .4167); tile(11, lambda: page(c, rows_before(413, 6), finger=3))
+    tile(10, lambda: flutter(c, 2.0), .4167); tile(11, lambda: page(c, rows_before(639, 6), finger=3))
     save(sf, "kit_pages.jpg")
 
 

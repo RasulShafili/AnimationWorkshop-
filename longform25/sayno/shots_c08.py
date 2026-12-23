@@ -190,7 +190,7 @@ def poster(c):
 
 def c08_empty(s):
     with Frame(s) as f:
-        f.page(q.rows_before(413,4)+[(None,"Mia","")],finger=(4,"answer"))
+        f.page(q.rows_before(639,4)+[(None,"Mia","")],finger=(4,"answer"))
 
 def hall(s):
     action=s.shot.action
@@ -230,10 +230,10 @@ add("m1",(c08_refuse,H,(1300,812,5.55),"close"))
 
 def c08_record(s):
     with Frame(s) as f:
-        t=s.u; a=f.said("four")
-        f.page(q.rows_before(413,4)+[(None,"Mia","")])
+        t=s.u; a=f.said("six")
+        f.page(q.rows_before(639,4)+[(None,"Mia","")])
         def ink(c):
-            for word,x,width,start,dur in (("NO",1612,142,.16,1.13),("414",379,181,a,.93)):
+            for word,x,width,start,dur in (("NO",1612,142,.16,1.13),("640",379,181,a,.93)):
                 k=min(1,max(0,(t-start)/dur))
                 if k>0:
                     c.save(); c.rectangle(x-9,781,(width+18)*k,150); c.clip()

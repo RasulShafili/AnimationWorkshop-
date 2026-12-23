@@ -265,16 +265,16 @@ def c02_no_book(s):
         s.put(1300, go)
 
 
-def c02_412(s):
-    """the pen finishes 412 and rules a line under it"""
-    a = w(s, "four", .5)
+def c02_last_no(s):
+    """the pen finishes 638 and rules a line under it"""
+    a = w(s, "six", .5)
     with Frame(s) as f:
-        rows = q.rows_before(412, 5) + [(412, "Rosie (milk)", "NO")]
-        b = w(s, "twelve", 1.2)
+        rows = q.rows_before(638, 5) + [(638, "Rosie (milk)", "NO")]
+        b = w(s, "eight", 1.2)
         f.page(rows, write=(5, 1, .05, max(.6, a + .55)) if s.u < a + .75 else (5, 2, a + .75, .35) if s.u < max(b, a + 1.15) else (5, "rule", max(b, a + 1.15), .45))
 
 
-CUTS.append(("c02_n4", [cut(KE, "c02_writes", (1510, 850, 2.7), "medium"), cut("page:dusk", "c02_no_book", (1200, 690, .95), "close"), cut("page:dusk", "c02_412", (1090, 880, 1.02), "close")],
+CUTS.append(("c02_n4", [cut(KE, "c02_writes", (1510, 850, 2.7), "medium"), cut("page:dusk", "c02_no_book", (1200, 690, .95), "close"), cut("page:dusk", "c02_last_no", (1090, 880, 1.02), "close")],
              [("the no", .42), ("you're at", .63)]))
 
 
@@ -345,7 +345,7 @@ def c02_crisp_in_mouth(s):
 
 def c02_not_in_book(s):
     """his finger runs down the names: no Omar anywhere"""
-    rows = q.rows_before(413, 6)
+    rows = q.rows_before(639, 6)
     with Frame(s) as f:
         f.page(rows)
 
@@ -501,7 +501,7 @@ def c02_tips(s):
 def c02_empty_line(s):
     """at the bottom, alone: Mia, and nothing after it"""
     with Frame(s) as f:
-        f.page(q.rows_before(413, 4) + [("", "", None), ("", "Mia", "")], write=(5, 1, w(s, "her", 1.8) - .1, .5))
+        f.page(q.rows_before(639, 4) + [("", "", None), ("", "Mia", "")], write=(5, 1, w(s, "her", 1.8) - .1, .5))
 
 
 CUTS.append(("c02_n7", [cut("class:day", "c02_mia", (745, 815, 2.7), "medium"), cut("class:day", "c02_tips", (850, 815, 2.55), "medium"), cut("page:day", "c02_empty_line", (1200, 675, .86), "close")],

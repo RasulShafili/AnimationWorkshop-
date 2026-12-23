@@ -5,8 +5,7 @@ Topic signal: TV Head Kid, same title, 1.4M views, 14x the channel's median (id 
 ## Hook questions — where each is answered
 | Q | asked | answered | % |
 |---|---|---|---|
-| Why can't Omar leave the rock? | `c01_n1` | `c05_n10` | 53 |
-| Why is everybody smiling? | `c01_n3` | `c06_n3` | 60 |
+| Why can't Omar leave the rock? | `c01_n4` | `c05_n10` | 53 |
 | Which tiny word does he want to hear? | `c01_n5` | `c07_r2` | 80 |
 | Who took the No Book out of the bin? | `c04_n9` | `c06_n9` | 65 |
 
@@ -31,3 +30,10 @@ Pinned: "Nobody can say no to you for one day. What is the ONE thing you would n
 
 ## Title (2026-12-23, owner gave a free hand)
 Final title: "What If Everyone Said YES to You, Even When They Didn't Want To?" (0 near-same titles). The old one, "What If Nobody Could Say NO to You?", had 22.
+
+## v2 (2026-12-23 evening, owner said yes)
+- Why: a 265k rival film (dH9ORC3_qtA) shares the rules and the number 412; our opening was 28 s of disaster. See research/rivals/RIVALS_2026-12-23.md.
+- New c01_n1..n4: police car, fire engine, team/push-ups/cinema, then the harbour ("And it ends here"). n5, n6 unchanged. cast.FUN = the daytime lines of c01.
+- No Book numbers: 638 Rosie (milk), 639 ROSIE, 640 Mia. Lines c02_n4, c04_n8, c07_n8, c08_n5, c08_n7 recorded again (996 characters with c01).
+- v1 sources and voices: research/durable/sayno_v1_backup. v1 mp4 stays in the package until v2 has passed QA.
+- v2 BUILT 21:42 (9:40, 220 shots, 17,403 frames): motion QA 0 hits, -14.1 LUFS, -1.5 dBTP; silences 292/365/469/512 s and black 1039 are the same wanted ones. In the package; v1 mp4 in research/durable/sayno_v1_backup. Nobody has listened to it.
