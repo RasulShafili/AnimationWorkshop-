@@ -1,0 +1,2 @@
+
+IMPORTANT from the lead (19:42): YouTube asked for a bot check, so we stopped all downloads. Do NOT download anything from YouTube, no yt-dlp video or caption requests, no cookies, no workaround. Skip the caption fetch in step 3. For the title check in step 4 use the local file channels.json (7,496 titles) only. Work with the files that exist; if few words/*.json come, code openings from what is there and say the n.

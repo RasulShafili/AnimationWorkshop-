@@ -3,6 +3,9 @@ name: story-longform
 description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (glossy black ball heads, white eyes, pink cheeks, hoodie cast, hero in one fixed hoodie colour, bright clean 2D vector sets, speech bubbles, pink power-disc effect, no captions). Use for every new long video, script, storyboard, thumbnail prompt or engine change. Engine module longform25/ifn/ifnlib.py; pipeline, voices and QA from cartoon-longform.
 ---
 
+> **2026-12-23 rival study: read `research/rivals/RIVALS_2026-12-23.md` before a script or thumbnail.** Tests for the next films: power works in a small funny scene in 0-10 s, premise by 0:15, first fun before 0:45, disaster + rewind in at most 1 of 3 films, one counter on screen.
+
+
 # Story long-form (IFNation craft) — the house format
 
 Reference channel **IFNation** (@IFNation-f4z, 66 videos; top: Infinite IQ in a Doomsday Bunker 2.7M, Crush's Little
