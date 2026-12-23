@@ -113,3 +113,5 @@
 - [Thumbnail V4 = rivals formula](thumbnail-rivals-v4.md) — 2026-12-23: huge smug Ben, bright, inked, 1–3 giant words; PROMPT_V4.md; APPROVED, default for every film
 - [Title clone check](title-clone-check.md) — copied hit titles (Island 24 clones, Luck 20) got no reach; 1-5 near-same titles is best, 6+ bad for us; both renamed 2026-12-23
 - [Rival study 12-23](rival-study-dec23.md) — READ before a script or thumbnail: 7,496 titles + 420 thumbs; gap + reaction thumbs, power shown fun in first 10 s, no disaster-rewind by default
+- [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", BUILT 2026-12-24 (9:57), owner has not watched it, slot 2026-12-28 22:00
+- [Sleep compilation 2 h](sleepmix-project.md) — 14 films, 2:04, package sleepmix_2h, planned 2026-12-27 22:00, not uploaded

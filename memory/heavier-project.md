@@ -1,0 +1,9 @@
+---
+name: heavier-project
+description: "100x Heavier Than Everyone Else" film (longform25/heavier) — BUILT 2026-12-24 02:37 (9:57), package ready, owner has not watched it, slot 2026-12-28 22:00
+metadata:
+  type: project
+---
+Owner approved topic, voices and a whole-night build on 2026-12-24 ("beli basla, butun gece dayanmadan davam et"). First film written by the rival-study rules: funny power in second 1, no disaster rewind. Rule: Ben gets heavier each time he says "I'm fine" and it isn't true; a hundred people hold the cable. Built by Codex seats (jobs research/durable/job_hv*.txt, start with research/durable/cxjobs.sh NAME), state in longform25/heavier/NOTES.md. BUILT in about two hours (idea to mp4) with five Codex seats. Upload only on the owner's word.
+**Why:** the calendar has nothing after 27 December.
+**How to apply:** on "davam et" read NOTES.md and research/cxrelay_hv*.log. Related: [[sleepmix-project]], [[rival-study-dec23]], [[second-account-helper]].

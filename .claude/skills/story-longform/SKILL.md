@@ -253,3 +253,8 @@ Owner: a list of spoken questions feels like spoilers ("What happened the day he
 - Write the NOTES.md loop table together with the script. Without it the loop check is only a WARN.
 - `longform25/story/BANK.md`: hook bank (our openings + researched hits) and beat bank (escalation ladders, low points,
   sibling/friend completes the act, mirror endings, callbacks). Pick patterns from it when drafting c01, the climax and c08.
+
+## Night build with Codex seats (2026-12-24, heavier: idea to mp4 in about 2 hours)
+- Order: script + critic → voices → `fk timeline real` (11 min, run it at once and only after `long_gap_after` is final) → places jobs (two) → storyboard → kit → four chapter builders in parallel → `fk <film> sheet --mid` (whole film on six pages) → lead's list in research/durable/<x>_LEAD.md → four reviewers + one fixer for shared files + sound job in parallel → `fk finish --full-qa`.
+- Job texts: `python3 research/durable/mkjob.py NAME body.txt` (common head), start with `research/durable/cxjobs.sh NAME...`; job_hv*.txt are the models.
+- What builders always get wrong the first time, put it into the first job: faces too small and too calm in the big feelings, summer behind the window in December, "arm around" that only touches the near shoulder, black ring round a thumb, people standing in the road.

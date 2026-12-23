@@ -88,3 +88,29 @@ def main(only=(), n=4, dest=None):
         pages.append(out)
     print(f"{len(pages)} sheets in {dest}: " + " ".join(p.name for p in pages))
     return pages
+
+
+def mids(only=(), cols=5, rows=8, at=.62, dest=None):
+    """The lead's quick look at a whole film: one picture per shot (at 62 % of it) with id and words, 40 shots a page."""
+    f = _film.current()
+    shots = core.registry().shots
+    dest = dest or f.out / "sheets_mid"
+    dest.mkdir(parents=True, exist_ok=True)
+    idx = render.pick(only) if only else range(len(shots))
+    w, h, bar, font, pages = WIDTH // cols, round(WIDTH / cols * 9 / 16), 30, _font(11), []
+    for a in range(0, len(idx), cols * rows):
+        part = [shots[i] for i in idx[a:a + cols * rows]]
+        page = Image.new("RGB", (WIDTH, -(-len(part) // cols) * (h + bar)), "#17181d")
+        d = ImageDraw.Draw(page)
+        for k, s in enumerate(part):
+            x, y = k % cols * w, k // cols * (h + bar)
+            p = f.frames / f"{int(s.start + (s.stop - s.start) * at):05d}.jpg"
+            if render.frame_ok(p):
+                with Image.open(p) as im:
+                    im.draft("RGB", (w, h))
+                    page.paste(im.convert("RGB").resize((w - 4, h - 2), Image.Resampling.BILINEAR), (x + 2, y))
+            d.text((x + 4, y + h), "\n".join(textwrap.wrap(f"{s.id[1:]} {spoken(s, f.fps)}", w // 6)[:2]), fill="white", font=font, spacing=1)
+        page.save(dest / f"mid_{a // (cols * rows) + 1:02d}.jpg", quality=88)
+        pages.append(dest / f"mid_{a // (cols * rows) + 1:02d}.jpg")
+    print(f"{len(pages)} pages in {dest}")
+    return pages
