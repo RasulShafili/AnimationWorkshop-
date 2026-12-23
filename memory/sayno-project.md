@@ -4,6 +4,7 @@ description: "Nobody Could Say NO to You" film, BUILT 2026-12-23 (9:33); owner a
 metadata:
   type: project
 ---
+NEW TITLE since 2026-12-23: "What If Everyone Said YES to You, Even When They Didn't Want To?"
 Film `longform25/sayno`: "What If Nobody Could Say NO to You?" Owner picked idea 1 of 3 on 2026-12-23 and approved the story ("yaxşıdır, dayanmadan irəlilə").
 All 113 voices made that morning on ElevenLabs account 2 (Baker = Alice, Pizza = Liam, Mia = Jessica), 9:33.
 BUILT 2026-12-23 about 11:00, motion QA 0 hits; package `YouTube_uzun_videolar/sayno` (thumbnail B main, A = thumbnail_2). Free slot 2026-12-26 22:00.

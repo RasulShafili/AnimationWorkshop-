@@ -233,3 +233,5 @@ cropped (aerial top at marks props.aerial_top, just above the frame top edge).
 - 2026-12-22: owner APPROVED v2 ("video eladir").
 - 2026-12-22: scheduled on YouTube for 22:00 Baku, https://youtu.be/DBJVCp0Qr8M, A/B test of 3 thumbnails.
 - 2026-12-23: V4 thumbnail approved by the owner, set in Studio, old A/B test removed (research/thumbs_v4/island.png).
+
+- 2026-12-23 19:30: YouTube title changed to "What If Your Class Got Stranded on an Island and Only You Had Infinite IQ?" (old title had 24 near-same titles, 28 impressions in 21 h). Check impressions on 2026-12-24 evening.

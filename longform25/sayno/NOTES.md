@@ -28,3 +28,6 @@ Pinned: "Nobody can say no to you for one day. What is the ONE thing you would n
 - Thumbnail promise kept: policeman with car keys in c04_n2_02, Mister Pike with pizza boxes in c03_n1_02.
 - c08_n3_02: no hands on the tin is right, he opens it with his chest muscles.
 - Weak, left as is: c02_n7_02 (chair stays still when Ben tips), c07_n12_03 (small faces), c05_n5_01 (no homework on the bed), HIGH TIDE sign only in c02_n6_01.
+
+## Title (2026-12-23, owner gave a free hand)
+Final title: "What If Everyone Said YES to You, Even When They Didn't Want To?" (0 near-same titles). The old one, "What If Nobody Could Say NO to You?", had 22.
