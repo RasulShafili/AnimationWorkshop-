@@ -150,3 +150,4 @@ L12 (added 15:20) Pigeon eye covers the whole head: use eye=True on lp_kit.pigeo
 - 2026-12-22 FINAL thumbnails: package thumbnail_1.png (main) + thumbnail_2.png (A/B test), simple style. The owner left the choice to Claude. Older ones: research/thumbs_dec22/first_* .
 - 2026-12-22 21:00: owner uploaded it themselves; SCHEDULED on YouTube for 2026-12-24 22:00 Baku: youtu.be/7eQARRD7XS8, thumbnails you-came-last / infinite-speed A/B, end screen last 6 s.
 - 2026-12-23: V4 thumbnail approved by the owner, set in Studio, old A/B test removed (research/thumbs_v4/lastplace.png).
+- 2026-12-23 23:05: thumbnail in Studio changed to "1ST 22 MPH / 8TH ∞ MPH" with a deadpan Ben (research/thumbs_v4/lastplace_c.png), owner approved. First test of the gap + deadpan rule; compare the CTR with loser 4.5 % and copypower 6.7 %.

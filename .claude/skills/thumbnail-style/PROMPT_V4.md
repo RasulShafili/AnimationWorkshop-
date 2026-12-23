@@ -10,3 +10,5 @@ WHAT THE WINNERS SHARE
 6. TEXT: 1-3 words or number tags, gigantic (20-26 % of the height), heavy rounded comic sans, yellow or white, thick black outline plus dark drop shadow, slightly tilted allowed. Only the words given.
 7. No empty areas, but at most four things in the picture. Bottom right corner free of text.
 CHECK at full size and at 168x94: idea clear in one second to a 12-year-old, hands correct, no extra limbs, text spelled right, head not cut by text. Built-in image generation tool, at most 6 tries, keep the best. 1280x720 PNG under 2 MB in research/thumbs_v4/. Touch nothing else. No git, no uploads. Never ask questions.
+
+ADDED 2026-12-23 (420 thumbnails studied, research/rivals/rvT_REPORT.md): one glance must show TWO OPPOSITE STATES and somebody must REACT. Default face = DEADPAN (flat mouth), smug only as an A/B variant. Numbers only when they measure the gap. Model prompt: research/thumbs_v4/lastplace_c.txt.
