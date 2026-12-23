@@ -258,6 +258,7 @@ def _cord(c, pts, w, tod):
 def rope(c, t, h, o, start, edge):
     """from the basket over the stone edge down to her hand; threads 3..0 at the edge (0 = snapped)"""
     tod, th = o["tod"], o.get("threads", 3)
+    t = t + o.get("rope_dt", 0.)                                       # same clock as the hand when hang() gets its own t
     ex, ey = edge[0] + GRIP_X * PM, edge[1] - .16 * PM
     w = .085 * PM
     _cord(c, [start, ((start[0] + ex) / 2, (start[1] + ey) / 2 + 22), (edge[0] - .02 * PM, ey - 10), (ex, ey + 2)], w, tod)

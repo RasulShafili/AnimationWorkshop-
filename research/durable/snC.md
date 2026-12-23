@@ -1,0 +1,4 @@
+- [ ] Read rules, film, library and timings
+- [ ] c05 shots, visual review, QA, render and inspect
+- [ ] c06 shots, visual review, QA, render and inspect
+- [ ] Report

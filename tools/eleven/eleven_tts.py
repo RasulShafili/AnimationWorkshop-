@@ -51,7 +51,9 @@ def tts(text, voice_id, out, model="eleven_v4", stability=.4, similarity=.75, pr
         except Exception as e:
             msg = str(e).lower()
             if "quota" in msg or "credits" in msg or "voice_not_found" in msg or "401" in msg:
-                last = e; _order.remove(k); continue      # this account is empty / lacks the voice: try the next key
+                last = e
+                if "voice_not_found" not in msg: _order.remove(k)      # a missing voice says nothing about the credits
+                continue      # this account is empty / lacks the voice: try the next key
             raise
     else:
         raise last or RuntimeError("no ElevenLabs key with credits")

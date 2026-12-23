@@ -72,7 +72,7 @@ GAINS = {k: v * 1.4 for k, v in GAINS.items()}
 FIXED = {
     "promise": [("net_swish", .6)], "torn_silk": [("paper_rip", .08)],
     "witnesses": [("crowd_gasp", 0, 1.35)], "trapped": [("heartbeat", 0, 1.6)],
-    "fridge": [("splat", .44)], "taunts": [("crowd_laugh", .25, 1.6)],
+    "fridge": [("splat", .56)], "taunts": [("crowd_laugh", .25, 1.6)],
     "c01_pudding": [("crowd_laugh", .1, 1.1)],
     "stage_mic": [("hand_catch", .39, .15)], "sunrise": [("bed_birds", .12, 3)],
     "grounded": [("hit_soft", .42)], "believes": [("paper_rustle", .48)],
@@ -81,7 +81,7 @@ FIXED = {
     "two_spoons": [("splat", 1.06)], "one_push": [("door_creak", .87, .85)],
     "c03_train": [("engine_run", 0, 2.24)],
     "c03_kite": [("paper_rustle", .85)], "c03_tile": [("click_metal", .58, .17)],
-    "c03_hedge": [("body_fall", .28, .39), ("paper_rustle", .4), ("cat_meow", 1.04, .96)],
+    "c03_hedge": [("body_fall", .33, .39), ("paper_rustle", .46), ("cat_meow", 1.04, .96)],
     "c03_found": [("bike_bell", .08, .64)], "c03_choc": [("crunch_eat", 1.16, .35)],
     "c03_shirts": [("wings_flap", .65, .9)], "c03_kit": [("net_swish", .35)],
     "c03_small_umbrella": [("pop_soft", .22, .2)],
@@ -89,7 +89,7 @@ FIXED = {
     "c03_forty": [("broom_sweep", 1.2, 1.1)], "c03_ladder": [("metal_creak", .69)],
     "c03_cat_help": [("net_swish", 1.25, .33)],
     "c04_slipper": [("broom_sweep", 1.18, .44)],
-    "c04_catch": [("hand_catch", .48)], "c04_drop": [("body_fall", 1.32, .42)],
+    "c04_catch": [("hand_catch", .48)], "c04_drop": [("body_fall", .82, .42), ("paper_rustle", .95)],
     "c04_max_rewinds": [("click_metal", .51, .15)], "c04_pencil": [("ball_roll", .01, 1.74)],
     "c05_pine_top": [("wind_gust", .2, 2.6)],
     "c05_hall_full": [("bed_crowd_room", 0, 1.82)], "c05_four_hundred": [("bed_crowd_room", 0, 1.7)],
@@ -140,6 +140,21 @@ def spots(s):
                "c05_out_over_them", "c05_aerial", "c07_gone", "c07_big", "c07_rocket",
                "c07_has_her", "c07_round", "c07_under_them", "c08_higher", "c08_away"):
         fly(.1)
+    # pictures moved in the review rounds of 22 Dec: landings, lamps, ropes
+    if key == "people_count":
+        add("hit_soft", word("people")+.42, .2)
+        add("hit_soft", word("cameras")+.46, .2)
+    elif key == "cat_count":
+        add("hit_soft", word("cats")+.40, .2)
+    elif key == "c03_on_the_ground":
+        add("hit_soft", .53, .2)
+    elif key == "c03_psychic":
+        add("click_metal", .52, .16)
+    elif key == "c03_ladder":
+        for j in range(5):
+            add("click_metal", word("cameras", 1.6)+.30*j, .12)
+    elif key == "c06_extra_pudding":
+        add("plate_set", word("gives", .7)-.02, .28)
     if key == "canvas":
         eye(d*.78)
     elif key == "curtains":
@@ -149,7 +164,7 @@ def spots(s):
         eye(word("people"))
         eye(word("cameras", .7*d))
     elif key in ("cat_count", "class_eyes", "c03_cat_eye", "c05_max_eye_opens", "c08_cat"):
-        eye(dict(cat_count=.12, class_eyes=.32, c03_cat_eye=.25, c05_max_eye_opens=.55, c08_cat=.43)[key])
+        eye(dict(cat_count=.12, class_eyes=.32, c03_cat_eye=.25, c05_max_eye_opens=.67, c08_cat=.43)[key])
     elif key == "trust":
         fly(word("shoes", .78*d)-.32)
     elif key == "desk_jump":

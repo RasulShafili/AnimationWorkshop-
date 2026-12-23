@@ -1,6 +1,6 @@
 # No Look — "What If You Could Fly, but Only When Nobody Was Watching?"
-Status 2026-12-22 night: PAUSED, the owner said "dayan, sabah davam edəcəyik". Done: voices final (owner approved Omar), 213 shots built and rendered once (17046 frames, 9:28), sound built (audio_cfg.py lifted afterwards: run `fk . audio` again), package folder has 2 thumbnails, title, description, tags.
-NEXT when the owner says go: 1) read research/durable/nlq{A,B,C,D}_REPORT.md: all four visual reviews are finished (nlqC was stopped just after its report: check its last item); 2) LEAD checks below, on the new pictures; 3) `fk . finish`, watch the result, mp4 into YouTube_uzun_videolar/nolook; 4) show the owner; upload only when the owner says so, slot 2026-12-25 22:00.
+Status 2026-12-23 09:00: FINISHED (9:28), all LEAD checks fixed, motion QA 0 hits on every frame; mp4 goes into YouTube_uzun_videolar/nolook. Owner has not watched it.
+NEXT: owner watches it; upload only when the owner says so, slot 2026-12-25 22:00.
 Lane: underestimated hero. 1,400 words, about 9:31. Both gates 0 FAIL.
 
 ## Hook questions — where each is answered

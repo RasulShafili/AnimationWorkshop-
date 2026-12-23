@@ -99,16 +99,16 @@ def snap(c, x, y, u):
         line(c, [(x + r * math.cos(a), y + r * math.sin(a) + 50 * k * k), (x + (r + 20 * (1 - k)) * math.cos(a + .3), y + (r + 20 * (1 - k)) * math.sin(a + .3) + 50 * k * k)], "f3dcae", 4 * (1 - k) + .5)
 
 
-def streaks(c, t, speed, n=16, x0=300, x1=2100, seed=0, up=False):
+def streaks(c, t, speed, n=16, x0=300, x1=2100, seed=0, up=False, size=1.):
     """air rushing past: long thin wedges, fast enough to read as speed"""
     for i in range(n):
         x = x0 + (i * 617 + seed) % (x1 - x0)
-        ln = 260 + 60 * (i % 5)
+        ln = (260 + 60 * (i % 5)) * size
         y = (i * 431 + speed * t * (.8 + .1 * (i % 4))) % (1350 + 2 * ln) - ln
         y = 1350 - y if up else y
         a = .20 + .10 * (i % 3)
         g = MC_grad(x, y, ln, up, a)
-        c.set_source(g); w = 3 + 1.5 * (i % 3)
+        c.set_source(g); w = (3 + 1.5 * (i % 3)) * (.45 + .55 * size)
         c.new_path(); c.move_to(x, y); c.line_to(x + w, y + (-ln if up else ln)); c.line_to(x - w, y + (-ln if up else ln)); c.close_path(); c.fill()
 
 
@@ -718,7 +718,7 @@ def c07_last_pair(s):
     """he comes up under her, she looks up at the rope; then in to the last open eyes. The next shot goes on without a cut"""
     k = pair_push(s.u, s.shot)
     h = 31 + 2 * k
-    with Frame(s, live=dict(h=h, crowd="shut", threads=2, ladder=False)) as f:
+    with Frame(s, live=dict(h=h, crowd="shut", threads=2, ladder=False, sway=.03, rope_dt=s.t - s.shot.line["t0"] + 5 - s.u)) as f:
         hang(f, h, t=s.t - s.shot.line["t0"] + 5, a=.03, sees=1, over=dict(emo="scared", look=(-.25, -.6 - .3 * (1 - k)), mouth=.2, face_roll=.06))
         if k < .9:
             air(f, "BEN", "fly_up", BEN_AT[0] - .3 * (1 - k), 26.0 + 2.2 * ease(s.u / 1.5) + .06 * math.sin(3 * s.u), h, over=dict(emo="happy", look=(.3, -1.)))
@@ -733,7 +733,7 @@ def c07_hers(s):
     """she looks down: the eyes get big"""
     t0 = max(.35, when(s, "sees", .5) - .25)
     k = ease((s.u - t0) / .22)
-    with Frame(s, live=dict(h=33, crowd="shut", threads=2, ladder=False)) as f:
+    with Frame(s, live=dict(h=33, crowd="shut", threads=2, ladder=False, sway=.03, rope_dt=s.t - s.shot.line["t0"] + 5 - s.u)) as f:
         hang(f, 33, t=s.t - s.shot.line["t0"] + 5, a=.03, over=dict(emo="scared" if k < .5 else "shock", look=(-.25 - .3 * k, -.6 + 1.6 * k), face_roll=.06 - .16 * k, mouth=.2 + .5 * k, blink=1. if t0 - .12 < s.u < t0 else 0.))
 
 
@@ -757,7 +757,7 @@ def c07_dont_look(s):
     h = 25 - 7.5 * s.u
     with Frame(s, live=dict(h=h, crowd="shut", ladder=False)) as f:
         air(f, "BEN", "fall_away", -.3, h + 1.55 + .08 * math.sin(5 * s.u), h, t=.8, flying=False, over=dict(emo="shout", mouth=mouth(s)))
-        s.put(1499, lambda c: streaks(c, s.u, 3800, 16, 560, 1800, up=True))
+        s.put(1499, lambda c: streaks(c, s.u, 3800, 30, 560, 1800, up=True, size=.36))
     bubble_at(s, -30, -235)
 
 

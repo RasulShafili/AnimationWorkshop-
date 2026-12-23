@@ -273,7 +273,7 @@ def c08_mask_down(s):
     u, k = s.u - t0, ease((s.u - t1) / .5)
     with Frame(s, live=dict(extra=dict(ang=0))) as f:
         if u < 0:
-            f.on("ROSIE", "idle", (RX, GY), 1, hold=("sleep_mask", "l"), over=dict(emo="smile", look=(.4, -.5), face_yaw=.3))
+            f.on("ROSIE", "idle", (RX, GY), 1, hold=("sleep_mask", "l"), over=dict(emo="smile", look=(.4, -.5), face_yaw=.3, reach={"l": (-.05, -.50), "r": (.15, -.38)}))
         else:
             def loose(c, r):                              # the mask stays in her fist until it reaches the face
                 if u < .42:
@@ -283,7 +283,13 @@ def c08_mask_down(s):
                     q.mask(c, x + .11 * m * (1 - e) + .03 * m * e, y + .04 * m * (1 - e), m)
                     oval(c, x, y, .035 * m, .035 * m, "f1c7a3", "70432f", .007 * m)
             f.watch("ROSIE", RX, 1, True)
-            f.on("ROSIE", "idle", (RX, GY), 1, after=loose, over=lambda p: {**X.mask_arm({**p, "emo": "smile", "reach": dict(p["reach"])}, u, 1, "ROSIE", "l"),
+
+            def lift(p):                                  # from the chest straight up to the face, no dip to the hip
+                p = X.mask_arm({**p, "emo": "smile", "reach": dict(p["reach"])}, u, 1, "ROSIE", "l")
+                e, (x, y) = ease(u / .34), p["reach"]["l"]
+                p["reach"]["l"] = (-.05 + (x + .05) * e, -.50 + (y + .50) * e)
+                return p
+            f.on("ROSIE", "idle", (RX, GY), 1, after=loose, over=lambda p: {**lift(p),
                  **({"reach": {"l": (-.15, -.37), "r": (.16 + .15 * k, -.38 - .14 * k)}} if u > 1.1 else {})})
         f.on("BEN", "idle", (BX, GY), -1, over=dict(emo="smile", look=(-.5, .1), face_yaw=-.35, reach={"l": (-.15 - .06 * k, -.37 - .15 * k), "r": (.15, -.37)}))
 

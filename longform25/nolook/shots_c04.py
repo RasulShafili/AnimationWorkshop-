@@ -600,7 +600,13 @@ def c04_old_box(s):
                         a_ = i * 2.4 + g_
                         balls.append((mx - 40 - (120 + 95 * g_) * (1 - (1 - v) ** 2.2) + 17 * math.cos(a_) * (1 + v), my + 88 * min(1, v * 2.2) - 60 * v * v + 11 * math.sin(a_) * (1 + v),
                                       (21 + 5 * (i % 3)) * min(1., 5 * v) * (1 - v ** 1.7)))
-                FX.puffs(c, balls, "e6d9bd", 1., 2.)
+                for bx, by, br in balls:                          # soft dust, no outlines (inked balls looked like popcorn)
+                    r_ = 2.6 * br
+                    if r_ < 1:
+                        continue
+                    gr = cairo.RadialGradient(bx, by, 0, bx, by, r_)
+                    gr.add_color_stop_rgba(0, .93, .87, .76, .42); gr.add_color_stop_rgba(.55, .91, .84, .72, .22); gr.add_color_stop_rgba(1, .9, .82, .7, 0)
+                    c.set_source(gr); c.arc(bx, by, r_, 0, 2 * math.pi); c.fill()
         s.put(ry + 5, dust)
 
 

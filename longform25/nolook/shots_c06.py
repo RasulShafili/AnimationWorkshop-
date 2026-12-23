@@ -644,7 +644,7 @@ def c06_clock_stops(s):
 def c06_biscuits_soup(s):
     """FOR THE WIND. Nobody came for them: they swell, sink and are soup."""
     u, sh = s.u, s.shot
-    a = cue(sh, "go soft", .4) - .1
+    a = min(.12, cue(sh, "go soft", .4) - .1)
     k = seg(u, a, a + 1.3)
     with Frame(s, live=dict(extra=dict(plate="soup", inside="light", open=.35))) as f:
         if k < 1:
@@ -658,6 +658,10 @@ def c06_biscuits_soup(s):
                 c.scale(1 + .10 * k, 1 - .55 * k)
                 c.translate(-x, -y - .02 * m)
                 ST.biscuit_plate(c, x, y, m, "full", u, None)
+                c.set_operator(cairo.OPERATOR_ATOP)                 # soaked: darker from the first moment
+                K._rgb(c, "7a4a22", .20 + .28 * seg(u, 0., .5))
+                c.paint()
+                c.set_operator(cairo.OPERATOR_OVER)
                 c.pop_group_to_source()
                 c.paint_with_alpha(1 - ease((k - .45) / .55))
                 c.restore()
