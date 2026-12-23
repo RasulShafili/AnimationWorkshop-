@@ -385,7 +385,7 @@ BENCH, BOW_SEAT = -.25, .62                                                     
 OARLOCK = (.28, .56)
 
 
-def hull(c, m, tod, part, wetk=0.):
+def hull(c, m, tod, part, wetk=0., name="NO. 7"):
     """rowing boat from the side, bow at +x, (0, 0) = middle at the waterline. part "in" = far side and benches, "out" = near side"""
     q = lambda col: lc(col, tod); lw = max(1.6, .016 * m); P_ = lambda pts: [(x * m, -y * m) for x, y in pts]
     L = BOAT_L / 2
@@ -407,10 +407,10 @@ def hull(c, m, tod, part, wetk=0.):
     c.restore()
     c.new_path(); c.move_to(*T[0]); c.curve_to(*T[1], *T[2], 0, -.42 * m); c.curve_to(.6 * m, -.42 * m, 1.2 * m, -.52 * m, *T[-1])
     c.set_source_rgb(*I.C(q("4a2016"))); c.set_line_width(.075 * m); c.stroke_preserve(); c.set_source_rgb(*I.C(q("f0c08a"))); c.set_line_width(.045 * m); c.stroke()
-    S.box(c, .70 * m, -.425 * m, .64 * m, .19 * m, q("fff1d6"), .03 * m, lw * .8); label(c, "NO. 7", 1.02 * m, -.305 * m, .14 * m, q("5a2417"))
+    S.box(c, .70 * m, -.425 * m, .64 * m, .19 * m, q("fff1d6"), .03 * m, lw * .8); label(c, name, 1.02 * m, -.305 * m, .14 * m, q("5a2417"))
 
 
-def boat(s=None, x=-2.6, d=None, act="row", dir=1, who="BEN", hand=None, emo=None, over=None, t=None, lamp=None, wear=None):
+def boat(s=None, x=-2.6, d=None, act="row", dir=1, who="BEN", hand=None, emo=None, over=None, t=None, lamp=None, wear=None, name="NO. 7"):
     """The rowing boat with Ben. It lies on the waves by itself (heave and pitch come from the water).
     act  row    he pulls the oars (he looks to -dir, as rowers do)    sit   sits and looks to +dir
          reach  leans over the near side with one hand out            pull  the same, both hands
@@ -492,7 +492,7 @@ def boat(s=None, x=-2.6, d=None, act="row", dir=1, who="BEN", hand=None, emo=Non
             c.save()
             if dd < 0:
                 c.scale(-1, 1)
-            _hull_out(c, m, f.tod, dd)
+            _hull_out(c, m, f.tod, dd, name)
             c.restore()
             r = res.get("r")
             if act in ("reach", "pull") and r:                           # the arm goes over the side of the boat
@@ -545,30 +545,30 @@ def rescue(s=None, x=-3.6, d=None, reach=0., act="reach", pole=False, bands=1, e
     return [b, o]
 
 
-def _hull_out(c, m, tod, dd):
+def _hull_out(c, m, tod, dd, name="NO. 7"):
     """near side; the name on it is never mirrored"""
     global label
     if dd > 0:
-        hull(c, m, tod, "out"); return
+        hull(c, m, tod, "out", name=name); return
     keep = label
     try:
         def label(c, txt, x, y, sz, col):                              # noqa: F811
             c.save(); c.translate(x, y); c.scale(-1, 1); keep(c, txt, 0, 0, sz, col); c.restore()
-        hull(c, m, tod, "out")
+        hull(c, m, tod, "out", name=name)
     finally:
         label = keep
 
 
 def helpers_boats(f, u):
-    """three boats with lamps come out from the wall, u = seconds since they left"""
-    out = []
+    """three boats with lamps come out from the wall, u = seconds since they left; (u, far, shift): far < 1 = they are still near the wall, shift = metres along it"""
+    out = []; u, far, shift = u if isinstance(u, tuple) else (u, 1., 0.)
     for i, (x0, x1, d1, v) in enumerate(((-9.5, -4.2, 9.2, 1.), (8.6, 4.4, 8.4, .85), (-14.5, -8.0, 7.0, .7))):
         k = min(1., max(0., (u - .8 * i) * v / 9.)); k = k * k * (3 - 2 * k)
         if u - .8 * i <= 0:
             continue
-        d = 1.0 + (d1 - 1.0) * k; x = x0 + (x1 - x0) * k; dr = 1 if x1 > x0 else -1
+        d = 1.0 + (d1 - 1.0) * k * far; x = x0 + (x1 - x0) * k + shift; dr = 1 if x1 > x0 else -1
         who = pool(2)[(5, 11, 17)[i]]; m = f.lens.m(d)
-        b = boat(None, x, d, "row", dr, who=who, emo="focused")
+        b = boat(None, x, d, "row", dr, who=who, emo="focused", name=("NO. 3", "NO. 12", "NO. 5")[i])
         out.append((f.lens.z(d), 4, lambda c, b=b: b(c, f)))
     return out
 

@@ -169,7 +169,7 @@ def _tint(a, tod, spots=()):
         new = new * .86 + .14 * f[..., :3] * np.array((.72, .9, 1.08), np.float32)          # the lamps on the wall warm them a little
         yy, xx = np.ogrid[:a.shape[0], :a.shape[1]]
         for x, y, r, k in spots:                                                             # face and lamp keep more light
-            w = np.clip(1.25 - np.hypot(xx - x, yy - y) / r, 0, 1)[..., None] * k
+            w = (np.clip(1.25 - np.hypot((xx - x).astype(np.float32), (yy - y).astype(np.float32)) / r, 0, 1) * k).astype(np.float32)[..., None]
             new = new * (1 - w) + f[..., :3] * w
     a[..., :3] = np.clip(np.minimum(new, f[..., 3:4]), 0, 255).astype(np.uint8)
 
@@ -183,6 +183,9 @@ def _put(key, val):
     while _bytes[0] > CACHE_MB * 1e6 and len(_cache) > 8:
         o = _cache.popitem(last=False)[1]; _bytes[0] -= o[0].get_width() * o[0].get_height() * 4
     return val
+
+
+PX_MAX = 900.                                                   # sharper than the screen is a waste: close-ups ran out of memory
 
 
 def sprite(who, state, i, px, tod):
@@ -305,7 +308,7 @@ class Crowd:
                 X, Y = lens.pt(x, q["h"], q["d"]); h = lens.m(q["d"]) * C.height(q["who"], 1.) / C.PPM
                 if not (x0 - h < X < x1 + h and y0 < Y + .2 * h and Y - 1.7 * h < y1):
                     continue
-                px = size(h * zoom); f = q["f"]; sway = .010 * math.sin(TAU * .22 * t + q["ph"] * 5); i = 0
+                px = min(size(h * zoom), PX_MAX); f = q["f"]; sway = .010 * math.sin(TAU * .22 * t + q["ph"] * 5); i = 0
                 st = name
                 if name == "smile_wave":
                     i = round((1.5 + 1.5 * math.sin(TAU * (.55 + .2 * q["lag"]) * t + q["ph"])))

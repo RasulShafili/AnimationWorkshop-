@@ -1,5 +1,5 @@
 # Say No: "What If Nobody Could Say NO to You?"
-Status 2026-12-23: script APPROVED by the owner, 113 voices final (9:33). Helpers build it: research/durable/sn_after.sh, reports sn*_REPORT.md. Topic chosen by the owner ("1 olsun").
+Status 2026-12-23 11:00: BUILT (9:33, 220 shots), motion QA stride 1 over 17,189 frames 0 hits, -14.0 LUFS. Package YouTube_uzun_videolar/sayno. Owner has NOT watched it; nobody has listened to the mix. Free slot: 2026-12-26 22:00, upload only on the owner's word.
 Topic signal: TV Head Kid, same title, 1.4M views, 14x the channel's median (id k43QoOU01l8). Only the topic is shared; I have not watched that film.
 
 ## Hook questions — where each is answered
@@ -22,3 +22,9 @@ Description: "Please never climb on rocks at high tide." Never make the rock loo
 
 ## Comments
 Pinned: "Nobody can say no to you for one day. What is the ONE thing you would never ask?"
+
+## Build notes (2026-12-23)
+- `fk master` says FAIL for silence 285 / 358 / 462 / 505 s and black at 842: all on purpose (Omar's hurt "Yes", the wave, the hold after "No!", the grip; the wave that covers the screen before the No Book).
+- Thumbnail promise kept: policeman with car keys in c04_n2_02, Mister Pike with pizza boxes in c03_n1_02.
+- c08_n3_02: no hands on the tin is right, he opens it with his chest muscles.
+- Weak, left as is: c02_n7_02 (chair stays still when Ben tips), c07_n12_03 (small faces), c05_n5_01 (no homework on the bed), HIGH TIDE sign only in c02_n6_01.

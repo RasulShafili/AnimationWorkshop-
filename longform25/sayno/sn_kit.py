@@ -147,7 +147,7 @@ def tremble(t, salt=0.):
 TOK = dict(mouth=0., nod=.12, eyes=.30, end=1.15)             # seconds after the yes begins. The sound "tok" belongs to TOK["nod"].
 
 
-def feel(who, t, *, yes=None, smile=False, out=None, fight=None, stay=False, voice=0., plain=False, d=1, salt=None, no=None, eyes=None):
+def feel(who, t, *, yes=None, smile=False, out=None, fight=None, stay=False, voice=0., plain=False, d=1, salt=None, no=None, eyes=None, tears=None):
     """fn(pose) -> pose changes for one face. The signature of the film lives here and nowhere else.
     yes    second(s) of a TOK: 0 mouth says yes in a neat little smile, .12 head dips, .30 eyes look down at the mouth, then the old face comes back
     plain  TOK of Omar on the pole: mouth and head only, no smile
@@ -155,6 +155,7 @@ def feel(who, t, *, yes=None, smile=False, out=None, fight=None, stay=False, voi
     out    second at which this smile goes out (c07_n12)
     fight  (t0, t1) Rosie fights for the word: one corner falls, comes back, falls; at the end the tongue finds the N
     no     second at which the word breaks out: mouth and eyes say the same thing (c07_r2)
+    tears  0..1 length of the tear tracks of the held smile (None = the story's own); eyes = another expression above the held mouth
     voice  0..1 opening of the mouth from the voice (Frame gives it)"""
     salt = (sum(map(ord, who)) % 97) * .37 if salt is None else salt
     hits = [] if yes is None else sorted(yes) if isinstance(yes, (tuple, list)) else [yes]
@@ -191,7 +192,7 @@ def feel(who, t, *, yes=None, smile=False, out=None, fight=None, stay=False, voi
                 tongue = ramp(v, .78, .92); op = max(op, .32 * ramp(v, .76, .90))
                 q["face_roll"] = base.get("face_roll", 0.) + .05 * math.sin(TAU * 5.3 * t) * ramp(v, .1, .4)
             q.update(emo=eyes or ("scared" if who in cast.LEADS else "sad"), mouth=0., blink=0., look=q.get("look", (.25 * d + .1 * math.sin(.9 * t + salt), .0)))
-            own_mouth(q, k=k, open_=op if who in cast.LEADS else max(op, .10), width=1.22, left=l, right=r, tears=.55 + .35 * math.sin(salt) ** 2, t=t + salt, tongue=tongue)
+            own_mouth(q, k=k, open_=op if who in cast.LEADS else max(op, .10), width=1.22, left=l, right=r, tears=.55 + .35 * math.sin(salt) ** 2 if tears is None else tears, t=t + salt, tongue=tongue)
             return q
         if u is None:
             return q
@@ -522,7 +523,7 @@ def book(c, x, y, m, state="flat", rot=0., view="front", band=True):
             c.line_to(w + o + (0 if state == "flat" else .007 * m * math.sin(k * 1.7 + i)), -h + o + (k + 1) * 2 * h / 9)
         c.line_to(-w + o, h + o); c.close_path(); K._rgb(c, paper); c.fill_preserve(); K._rgb(c, "8a6a4a"); c.set_line_width(lw * .6); c.stroke()
     _box(c, -w, -h, 2 * w, 2 * h, red, .012 * m, lw); _box(c, -w, -h, .028 * m, 2 * h, "7a2428", .008 * m, 0)
-    _box(c, -.075 * m, -.115 * m, .165 * m, .105 * m, paper, .004 * m, lw * .7); text(c, .008 * m, -.083 * m, "THE", .032 * m); text(c, .008 * m, -.042 * m, "NO BOOK", .042 * m, w=.15 * m)
+    _box(c, -.086 * m, -.115 * m, .148 * m, .105 * m, paper, .004 * m, lw * .7); text(c, -.012 * m, -.083 * m, "THE", .032 * m); text(c, -.012 * m, -.042 * m, "NO BOOK", .042 * m, w=.132 * m)
     if state == "wet":
         for i in range(5):
             oval(c, (-.08 + .04 * i) * m, (.02 + .03 * (i * 7 % 4)) * m, .007 * m, .012 * m, "bfe3f4")
@@ -564,7 +565,7 @@ def page(c, rows=None, t=0., wavy=False, write=None, box=(300, 60, 1800, 1230), 
     """full-frame page of the No Book: No. | WHO | ANSWER.
     rows   [(number, who, answer[, hand])]; hand "ben" (neat, dark blue) or "rosie" (big, round, pink-red). answer "" = empty field, None = no field (a rule)
     write  (row, column 0..2 or "rule", t0, seconds): this field is being written now, a pen follows it
-    mouths 0..1: small mouths open in the writing (c04_n8). finger = row that a finger points at"""
+    mouths 0..1: small mouths open in the writing (c04_n8). finger = row that a finger points at; (row, "answer") = it points at the answer field of that row"""
     x, y, w, h = box; rows = rows if rows is not None else rows_before(412, 6) + [(412, "Rosie (milk)", "NO")]
     paper = WAVY if wavy else PAPER
     wob = (lambda i, k: 9 * math.sin(k * .55 + i * 1.3) + 5 * math.sin(k * 1.3 + i)) if wavy else (lambda i, k: 0.)
@@ -621,7 +622,8 @@ def page(c, rows=None, t=0., wavy=False, write=None, box=(300, 60, 1800, 1230), 
             if k < 1:
                 pen = (a + (b - a) * k, yy - 8)
     if finger is not None:
-        pointing_hand(c, cols[1] + 380, top + rh * (finger + 1) - rh * .28, 1.5)
+        row_, field = finger if isinstance(finger, tuple) else (finger, None)
+        pointing_hand(c, cols[2] + 150 if field else cols[1] + 380, top + rh * (row_ + 1) - rh * (.22 if field else .28), 1.5)
     if rub is not None:                                        # he rubs, the ink stays
         u, v = cols[1] + 380 + 130 * math.sin(11 * rub), top + rh * n - rh * .45
         for i in range(9):
@@ -875,15 +877,16 @@ def insert_phone(s, kind="tv", who="BEN", shake=1., thumb=None):
     s.put(1300, go)
 
 
-def insert_shake(s, act="shake", armband_=True, let_go=1.4):
+def insert_shake(s, act="shake", armband_=True, let_go=1.4, sky=None):
     """INSERT Ben's and Omar's handshake over the calm sea: shake (c03_n7/2; Kevin's wing on top from .9 s) | part (c05_n7/3: the same grip, then Ben's fingers let go at let_go)"""
     t = s.u
     def go(c):
         dusk = act == "shake"
-        g = cairo.LinearGradient(0, 0, 0, 1350); [g.add_color_stop_rgb(i, *K.C(v)) for i, v in ((0, "ffc58a" if dusk else "cbd6dc"), (.45, "ffe2ae" if dusk else "dfe6e8"))]; c.set_source(g); c.paint()
-        c.rectangle(-10, 610, 2420, 760); K._rgb(c, "4f8f9c" if dusk else "7d9aa6"); c.fill()
+        g = cairo.LinearGradient(0, 0, 0, 1350); pal = sky or (("ffc58a", "ffe2ae", "4f8f9c", "ffd9a0") if dusk else ("cbd6dc", "dfe6e8", "7d9aa6", "b9cbd2"))     # sky = (top, horizon, sea, glints)
+        [g.add_color_stop_rgb(i, *K.C(v)) for i, v in ((0, pal[0]), (.45, pal[1]))]; c.set_source(g); c.paint()
+        c.rectangle(-10, 610, 2420, 760); K._rgb(c, pal[2]); c.fill()
         for i in range(8):
-            v = 660 + 90 * i; line(c, [(x, v + 9 * math.sin(x * .008 + i * 2 + t)) for x in range(-20, 2440, 40)], "ffd9a0" if dusk else "b9cbd2", 6, .5)
+            v = 660 + 90 * i; line(c, [(x, v + 9 * math.sin(x * .008 + i * 2 + t)) for x in range(-20, 2440, 40)], pal[3], 6, .5)
         k = 0. if act == "shake" else ramp(t, let_go, let_go + .7); y = 700 + (34 * math.sin(TAU * 1.6 * t) * (t < 1.25) if act == "shake" else 0.); dark = K.spec("OMAR")["skin"]
         big_hand(c, 1345, y + 46, 1.75, "hold" if k < .15 else "reach", math.pi + .14, dark, K.spec("OMAR")["top"], False, t, -1, bands=armband_)
         big_hand(c, 985 - 560 * k, y + 90 * k, 1.75, "hold" if k < .15 else "reach", .08 + .10 * k, wet=False, t=t)
@@ -1128,7 +1131,7 @@ class Frame:
         return go
 
     # ---- people. Every keyword of the library works too (t, hold, outfit, wear ...)
-    FACE = ("yes", "smile", "out", "fight", "no", "real", "laugh", "plain", "stay", "salt", "eyes", "turn")
+    FACE = ("yes", "smile", "out", "fight", "no", "real", "laugh", "plain", "stay", "salt", "eyes", "tears", "turn")
 
     def _split(self, who, d, over, kw):
         fk = {k: kw.pop(k) for k in self.FACE if k in kw}
