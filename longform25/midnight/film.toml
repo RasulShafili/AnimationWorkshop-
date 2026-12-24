@@ -1,0 +1,60 @@
+# filmkit config. Commands: longform25/pipeline/fk longform25/midnight --help
+title = "What If You Had Infinite IQ but Forgot Everything at Midnight?"
+fps = 30
+
+[modules]
+lines = "lines.py"
+cast = "cast"
+sets = "sets"
+shots = "shots"            # shots.py loads shots_c01.py, shots_c02.py ... (one file per chapter)
+audio = "audio_cfg"
+short = ""                 # Shorts are parked (memory/no-shorts.md)
+qa_cfg = "motionqa_cfg"
+
+[voice]                    # fk voice = plan, fk voice --go = make (Kokoro is free)
+engine = "kokoro"          # "eleven" costs characters: only after the owner's yes (--paid-ok)
+speed = 0.88               # Kokoro at 1.0 reads about 185 words a minute; .88 = the house pace (about 163)
+[voice.kokoro]             # speaker -> voice; N = narrator
+N = "am_fenrir"
+BEN = "am_puck"
+OMAR = "bm_fable"
+ROSIE = "af_heart"
+
+[timeline]
+lead_in = 1.0              # seconds of picture before the first line (cold-open hook)
+gap = 0.18
+long_gap = 0.85
+long_gap_after = ["c04_o1", "c05_o3", "c06_n7", "c07_n7", "c07_n9"]
+dialogue_hold = 1.75
+vo_dir = "vo16"
+whisper = "small.en"
+
+[render]
+strict = true              # an unknown expression name (emo="worried") is an error, not a silent neutral face
+bubble_avoid = true        # keep bubbles off every head
+bubble_face = true         # bubble on the side the speaker looks to
+bubble_right = []          # shot ids whose bubble must sit right of the speaker
+bubble_left = []
+key_samples = 5            # preview frames per shot in the render key
+
+[audio]
+sfx_dir = "../../sfx_library/_shared/lib"      # missing? python3 longform25/pipeline/sound_index.py unpack
+loudness = -14
+# "tune" is played by audio_cfg.underscore after the silences are cut; "notes" stays empty (the default player would double it).
+# Theme "Hi, I'm Omar" = 60 64 67 69. It breaks off when the door shuts (c06_n6) and when the phone stays silent (c08_n7).
+score = [
+  {first="c01_n4", last="c01_n4", notes=[], tune=[60,64,67,69]},
+  {first="c02_n4", last="c02_n5", notes=[], tune=[60,64,67,69,0,67,64,60]},
+  {first="c02_n8", last="c02_n9", notes=[], tune=[67,0,71,72,0,74,72,0,67]},
+  {first="c03_n2", last="c03_n2", notes=[], tune=[67,71,74,0,76,74,71]},
+  {first="c03_n4", last="c03_n5", notes=[], tune=[55,0,62,0,55,59,62,0,67]},
+  {first="c03_o2", last="c03_o2", notes=[], tune=[60,64,67,69]},
+  {first="c04_n3", last="c04_n3", notes=[], tune=[57,0,60,0,64,62]},
+  {first="c06_n4", last="c06_n5", notes=[], tune=[60,64,67,69,0,0,60,64,67,69,0,0,60,64,67,69]},
+  {first="c06_n6", last="c06_n6", notes=[], tune=[60,64,0,0,0,0,0]},
+  {first="c06_n7", last="c06_n7", notes=[], tune=[57,0,60,64,67,69,72]},
+  {first="c07_n12", last="c07_o3", notes=[], tune=[60,0,64,67,0,69,72]},
+  {first="c08_n4", last="c08_n5", notes=[], tune=[60,64,67,69,0,67,64,0,60,64,67,69,72]},
+  {first="c08_n7", last="c08_n7", notes=[], tune=[60,64,0,0]},
+  {first="c08_b2", last="c08_n10", notes=[], tune=[60,64,67,69]},
+]

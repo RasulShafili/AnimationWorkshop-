@@ -35,5 +35,5 @@ fi
 n=$(git diff --cached --name-only | wc -l)
 git commit -q -m "Sync workshop ($n files, $(date '+%Y-%m-%d %H:%M'))
 
-Co-Authored-By: Claude <noreply@anthropic.com>" || exit 1
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" || exit 1
 timeout 120 git push -q origin main 2>&1 | tail -2

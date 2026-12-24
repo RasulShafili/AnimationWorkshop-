@@ -1,0 +1,21 @@
+# mnC
+- [x] Read brief and references
+- [x] c05 shots, QA, sheets, render review
+- [x] c06 shots, QA, sheets, render review
+- [x] c08 shots, QA, sheets, render review
+- [x] Report
+
+- c05 all 20 actions authored. Initial previews checked. Corrected portrait wardrobe, frontal thumbs, box grip. QA rerun.
+- [x] c05 four-frame review and fast strips. QA 1669 frames clean before reframing.
+- c05_n1_01 ROLL depends on c04 finale currently TODO. Defer that render until real outgoing image.
+- [x] c05_n1_02/03 c05_n2_01/02/03 c05_n3_01/02 c05_n4_01/02 c05_o1_01 c05_n5_01 c05_o2_01/02 c05_n6_01/02 c05_o3_01/02 c05_n7_01/02 authored and QA. Portrait and timer corrected.
+- c06 20 beats drafted during c05 render. Day 20 bell insert, hide writing with right fist.
+- [x] c05_n1_01 real c04 outgoing shot rendered and inspected. All 20 rendered.
+- [x] c06_n1_01/02/03 c06_n2_01 c06_n3_01/02 c06_n4_01/02 c06_n5_01/02/03 c06_n6_01/02/03 c06_n7_01/02/03 c06_n8_01/02/03 sheets, motion, fixes. Rosie arrival cut waiver. Render started.
+- c06 render interrupted after two shots (143). Resumed in 3 batches. Checked all c05/c06 frame paths, midpoint sheets and extra action strips.
+- c08 all 28 rows drafted. Review found double watch, extra jam, visible silent phone caller name, shoe gap. Corrected. QA in batches.
+- [x] c08_n1_01/02 c08_b1_01/02 c08_n2_01/02/03 c08_n3_01/02 c08_n4_01/02 c08_o1_01 c08_n5_01/02 sheets and QA. Fixed leg placement and jam reach.
+- [x] c08_n6_01/02/03 c08_n7_01/02 c08_n8_01/02/03 c08_n9_01/02 c08_b2_01 c08_n10_01/02/03 sheets and QA. Smoothed dialing between keys, no cropped live head in final insert.
+- c08 4 render batches started. Sideways pillow, video call and crops have written exceptions.
+- c08 all batches rendered and inspected. Stale found c05_n1_01 after c04 edits. Last fixes: c06 day14 grip, c08 yawning contact and joke arm. First retest interrupted (143), retried smaller.
+- [x] Five corrections QA 0, rendered, fk sheet and neighbouring frames inspected. fk stale --shots c05 c06 c08 --workers 1 clean, 0 missing. Report ready.

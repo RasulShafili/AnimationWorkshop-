@@ -108,10 +108,12 @@
 - [Anime key-art test](anime-keyart-test.md) — 23 s test of AI-drawn layered anime animated in code; owner chose to stay with the present look
 - [Lastplace film](lastplace-project.md) — "Fastest Human but Always Came Last": FINISHED 2026-12-22 (9:40), SCHEDULED on YouTube 2026-12-24 22:00
 - [Thumbnail simple style](thumbnail-council-dec22.md) — SUPERSEDED 2026-12-23 by V4; was: simple IFNation-like cartoon, NOT anime; big top text, smug Ben, one glowing proof object
-- [Nolook film](nolook-project.md) — "Fly Only When Nobody Watches", STARTED 2026-12-22 21:00, target 2026-12-25 22:00; voices final (account 2, new Omar = Harry); BUILT 2026-12-23 morning (9:28), mp4 in package, owner has not watched it yet
+- [Nolook film](nolook-project.md) — "Fly Only When Nobody Watches", STARTED 2026-12-22 21:00, target 2026-12-25 22:00; voices final (account 2, new Omar = Harry); BUILT 2026-12-23 (9:28), APPROVED by owner 2026-12-24 ("baxdım, yüklə"), SCHEDULED 2026-12-25 22:00 (youtu.be/IaS6Cjbh-v8)
 - [Say-No film](sayno-project.md) — now titled "Everyone Said YES to You, Even When They Didn't Want To", v2 BUILT 2026-12-23 21:42 (9:40, new opening, number 638), package ready, owner has not watched it; free slot 12-26 22:00
 - [Thumbnail V4 = rivals formula](thumbnail-rivals-v4.md) — 2026-12-23: huge smug Ben, bright, inked, 1–3 giant words; PROMPT_V4.md; APPROVED, default for every film
 - [Title clone check](title-clone-check.md) — copied hit titles (Island 24 clones, Luck 20) got no reach; 1-5 near-same titles is best, 6+ bad for us; both renamed 2026-12-23
 - [Rival study 12-23](rival-study-dec23.md) — READ before a script or thumbnail: 7,496 titles + 420 thumbs; gap + reaction thumbs, power shown fun in first 10 s, no disaster-rewind by default
 - [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", BUILT 2026-12-24 (9:57), owner has not watched it, slot 2026-12-28 22:00
 - [Sleep compilation 2 h](sleepmix-project.md) — 14 films, 2:04, package sleepmix_2h, planned 2026-12-27 22:00, not uploaded
+- [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", FINISHED 2026-12-24 (9:09), package ready, owner has not watched it, slot 2026-12-29 22:00
+- [Deadline 31 January](deadline-jan31.md) — owner 2026-12-24: go on until 2027-01-31, then judge by numbers; low views tire them, money tight: no new spending, weekly honest report
