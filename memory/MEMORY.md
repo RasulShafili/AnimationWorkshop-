@@ -121,5 +121,5 @@
 - [Disk space](disk-space.md) — each film leaves 4–6 GB of frames; delete out/frames after upload with the owner's OK; 49 GB free on 2026-12-24
 - [Memes + easter eggs](memes-and-easter-eggs.md) — owner 2026-12-24: funny memes in films (own drawings, known formats), eggs from our other films, none in the sad part
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
-- [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", voices made 2026-12-24 night (owner OK), build in progress; slot idea 12-31
+- [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", FINISHED 2026-12-25 (9:11), package lacks only the thumbnail, owner has not watched it, slot idea 2026-12-31 22:00
 - [Helpers ended 12-24](helpers-ended-dec24.md) — Codex seats have no credits, hesab2/3 plans ended: work alone, test a seat before planning jobs

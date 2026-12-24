@@ -1,7 +1,7 @@
 import sys
 sys.path[:0]=['/home/rasul/Desktop/Animations/longform25/pipeline','/home/rasul/Desktop/Animations/longform25/giants']
 import filmkit.lib
-import cairo,importlib,gi_places as P
+import cairo,cast,gi_places as P
 from PIL import Image
 from filmkit.lib import K,M,SL
 import inspect
@@ -18,6 +18,6 @@ def sheet(out,items,cols=2):
     for i,(k,ppl,kw) in enumerate(items):im.paste(shot(k,ppl,**kw),(i%cols*800,i//cols*450))
     im.save(out,quality=86)
 if __name__=='__main__':
-    B='BEN'
-    sheet('assets/places_a.jpg',[('gi_table:dusk',[(B,1190,1200)],dict(seat=True)),('gi_kitchen:day',[(B,700,1225)],{}),('gi_door:day',[(B,1180,1096)],{}),
-        ('gi_shelf:dusk',[(B,1330,1190)],{}),('gi_hill:day',[(B,900,1200)],{}),('gi_hill:dusk',[(B,900,1200)],{})])
+    B,O='BEN','OMAR'
+    sheet('assets/places_b.jpg',[('gi_home:night',[('MOM',1200,1190)],{}),('gi_town:day',[(B,560,1200),(O,1420,1200)],dict(painted=5)),('gi_town:night+edge',[(B,1200,1200)],{}),('gi_town:day+river',[(B,1180,1250)],{}),
+     ('gi_town:day+high',[],{}),('gi_town:day',[(O,700,1200)],dict(water=1120)),('gi_omar:day',[(B,560,1130),(O,1900,1160)],dict(ben=True)),('gi_omar:night+bed',[],{}),('gi_field:day',[(B,700,1190)],{}),('gi_box:night',[(B,1000,1180),(O,1420,1180)],{})])
