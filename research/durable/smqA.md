@@ -1,0 +1,5 @@
+- [x] Read film, pipeline, error lists and lead notes
+- [ ] Inspect both chapters, cuts, fast motion and log findings
+- [ ] c01 fixes, render and review
+- [ ] c02 fixes, render and review
+- [ ] Motion QA and report

@@ -1,0 +1,26 @@
+- [x] Read brief and production rules
+- [x] M1–M12 code, stage review, timing
+- [x] E1–E8 code, stage review, timing
+- [x] Integration notes and report
+Use exact lead copy in custom UI. Phase long counters by word. Tower pivot from clocktower.
+- [x] M1 drawn and stage sheet checked
+- [x] M2 drawn and stage sheet checked
+- [x] M3 drawn and stage sheet checked
+- [x] M4 drawn and stage sheet checked
+- [x] M5 drawn and stage sheet checked
+- [x] M6 drawn and stage sheet checked
+- [x] M7 drawn and stage sheet checked
+- [x] M8 drawn and stage sheet checked
+- [x] M9 drawn and stage sheet checked
+- [x] M10 drawn and stage sheet checked
+- [x] M11 drawn and stage sheet checked
+- [x] M12 drawn and stage sheet checked
+- [x] E7 drawn and stage sheet checked
+- [x] E1 drawn and stage sheet checked
+- [x] E2 drawn and stage sheet checked
+- [x] E3 drawn and stage sheet checked
+- [x] E4 drawn and stage sheet checked
+- [x] E5 drawn and stage sheet checked
+- [x] E6 drawn and stage sheet checked
+- [x] E8 drawn and stage sheet checked
+Verified 1100 samples and 23 sheets. Hold E7 across cuts. Chapter placement pending builders.
