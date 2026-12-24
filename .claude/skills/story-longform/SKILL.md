@@ -258,3 +258,11 @@ Owner: a list of spoken questions feels like spoilers ("What happened the day he
 - Order: script + critic → voices → `fk timeline real` (11 min, run it at once and only after `long_gap_after` is final) → places jobs (two) → storyboard → kit → four chapter builders in parallel → `fk <film> sheet --mid` (whole film on six pages) → lead's list in research/durable/<x>_LEAD.md → four reviewers + one fixer for shared files + sound job in parallel → `fk finish --full-qa`.
 - Job texts: `python3 research/durable/mkjob.py NAME body.txt` (common head), start with `research/durable/cxjobs.sh NAME...`; job_hv*.txt are the models.
 - What builders always get wrong the first time, put it into the first job: faces too small and too calm in the big feelings, summer behind the window in December, "arm around" that only touches the near shoulder, black ring round a thumb, people standing in the road.
+
+## Solo build without helpers (2026-12-25, giants: 87 voiced lines to finished mp4 in one evening)
+- Before any render: `python3 longform25/pipeline/draft.py longform25/<film> OUT.jpg c04_63-84` draws 3 frames per shot in seconds without touching frame keys. Needs shot actions named `c04_63`. Fix on drafts, render the whole film once.
+- After the first render look at every shot (3 frames each), then at ~25 doubtful ones at 800 px. The big look found what the small sheet and the motion QA missed: four arms on one body (a drawn body plus the rig), a prop through the face, a roof pigeon floating in set variants that have no lamp post, a table drawn twice.
+- Anything added to a set for one variant must be checked in ALL variants of that set.
+- A runner in a 3 s shot leaves the picture after 1 s at gait speed: use `f.fig(who,'run',x0+720*t,...)` or start the later runners far outside.
+- Giant faces: the bubble tail to the mouth crosses the eyes; keep it at the side of the head and waive TAIL_BEHIND.
+- The planned silences of `holds()` make `master` stop with FAIL silence: compare the five times with holds(), then copy the mp4 by hand.
