@@ -12,3 +12,7 @@ Production chain (finished): `research/durable/sn_after.sh` (unit snafter): snki
 Next topic candidates from the same list: Infinite IQ in PRISON (wait for island results), Doubled in Size Every Night, reserve script `drawn`.
 **Why:** next film in the one-a-day queue after [[nolook-project]].
 **How to apply:** on "davam et" read research/durable/sn*_REPORT.md and longform25/sayno/NOTES.md; upload only when the owner says so.
+
+**2026-12-26 01:10:** owner said upload it, for 26 Dec 22:00. v2.1 fixes the last page (415 -> 641 YOU), package mp4 replaced. First private upload (hxazJIm5IS8) is the OLD file with the error: never publish it, delete only with the owner's yes. The owner must pick the new mp4 in Studio, then I fill in the details + schedule. Check: not finished until this note says SCHEDULED.
+
+**SCHEDULED 2026-12-26 22:00 Baku: youtu.be/V_b7T_c5At8** (v2.1, checked on YouTube: last page = 641 YOU; 3-thumb A/B, crying policeman first; end screen 9:32). TODO after 22:00: post + pin pinned_comment.txt. Old draft hxazJIm5IS8 (415 error) DELETED 2026-12-26 with the owner's yes.

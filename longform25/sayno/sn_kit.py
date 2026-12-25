@@ -546,7 +546,7 @@ def open_book(c, x, y, m, state="wavy", rot=0., mark="ROSIE"):
         for i in range(5):
             line(c, [(d * .02 * m, (-.095 + .045 * i) * m), (d * .205 * m, (-.095 + .045 * i) * m)], BLUE_LINE, lw * .7)
             if d < 0:
-                text(c, -.112 * m, (-.11 + .045 * i) * m, ("636 a dog NO", "637 ice cream NO", "638 Rosie NO")[i] if i < 3 else "", .030 * m, w=.17 * m)
+                text(c, -.112 * m, (-.11 + .045 * i) * m, ("636 Gran NO", "637 dentist NO", "638 Rosie NO")[i] if i < 3 else "", .030 * m, w=.17 * m)
     if mark:
         text(c, .112 * m, -.075 * m, "639", .055 * m); text(c, .112 * m, -.005 * m, mark, .062 * m, w=.17 * m); I.rrect(c, .035 * m, .045 * m, .155 * m, .068 * m, 3); K._rgb(c, "c23b3b"); c.set_line_width(lw * 1.3); c.stroke()
     c.restore()

@@ -37,3 +37,7 @@ Final title: "What If Everyone Said YES to You, Even When They Didn't Want To?" 
 - No Book numbers: 638 Rosie (milk), 639 ROSIE, 640 Mia. Lines c02_n4, c04_n8, c07_n8, c08_n5, c08_n7 recorded again (996 characters with c01).
 - v1 sources and voices: research/durable/sayno_v1_backup. v1 mp4 stays in the package until v2 has passed QA.
 - v2 BUILT 21:42 (9:40, 220 shots, 17,403 frames): motion QA 0 hits, -14.1 LUFS, -1.5 dBTP; silences 292/365/469/512 s and black 1039 are the same wanted ones. In the package; v1 mp4 in research/durable/sayno_v1_backup. Nobody has listened to it.
+
+## v2.1 (2026-12-26 01:09)
+- Last page said 415 YOU (left over from v1), now 641; the hand-held No Book now says 636 Gran, 637 dentist like the page. 7 shots drawn again, motion QA 0 hits, master as v2 (same wanted silences + black). Package mp4 replaced; old mp4 in research/durable/sayno_v2_backup.
+- The first YouTube upload (hxazJIm5IS8, private) has the 415 error: do not publish it.

@@ -332,6 +332,12 @@ def clock(lid,stage="",t=None,real=False,phase=None):
     if "watch" in stage and phase is not None:
         if lid=="c01_n3" and phase>=.5:raw="23:59:59"
         if lid=="c08_n2" and phase<.5:raw="00:01"
+    if t is not None and cast.ORDER["c07_n1"]<=cast.ORDER[lid]<cast.ORDER["c07_n5"]:
+        # The hall clock shows seconds, so they must run.
+        base="c07_n4" if cast.ORDER[lid]>=cast.ORDER["c07_n4"] else "c07_n1"
+        raw=f"{raw[:5]}:{min(59,max(0,int(t-timeline()[base]['t0']+1e-6))):02}"
+    if t is not None and lid=="c07_n5":
+        raw=f"23:59:{50-max(0,min(9,math.ceil(count_cues(real)[10]-t-1e-6))):02}"
     if t is not None and cast.ORDER["c07_n6"]<=cast.ORDER[lid]<cast.ORDER["c07_o3"]:
         elapsed=math.floor(t-count_cues(real)[0]+1e-6)
         count=countdown(t,real)

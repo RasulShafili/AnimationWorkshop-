@@ -109,7 +109,7 @@
 - [Lastplace film](lastplace-project.md) — "Fastest Human but Always Came Last": FINISHED 2026-12-22 (9:40), SCHEDULED on YouTube 2026-12-24 22:00
 - [Thumbnail simple style](thumbnail-council-dec22.md) — SUPERSEDED 2026-12-23 by V4; was: simple IFNation-like cartoon, NOT anime; big top text, smug Ben, one glowing proof object
 - [Nolook film](nolook-project.md) — "Fly Only When Nobody Watches", STARTED 2026-12-22 21:00, target 2026-12-25 22:00; voices final (account 2, new Omar = Harry); BUILT 2026-12-23 (9:28), APPROVED by owner 2026-12-24 ("baxdım, yüklə"), SCHEDULED 2026-12-25 22:00 (youtu.be/IaS6Cjbh-v8)
-- [Say-No film](sayno-project.md) — now titled "Everyone Said YES to You, Even When They Didn't Want To", v2 BUILT 2026-12-23 21:42 (9:40, new opening, number 638), package ready, owner has not watched it; free slot 12-26 22:00
+- [Say-No film](sayno-project.md) — now titled "Everyone Said YES to You, Even When They Didn't Want To", v2.1 SCHEDULED 2026-12-26 22:00 (youtu.be/V_b7T_c5At8); pin the comment after 22:00
 - [Thumbnail V4 = rivals formula](thumbnail-rivals-v4.md) — 2026-12-23: huge smug Ben, bright, inked, 1–3 giant words; PROMPT_V4.md; APPROVED, default for every film
 - [Title clone check](title-clone-check.md) — copied hit titles (Island 24 clones, Luck 20) got no reach; 1-5 near-same titles is best, 6+ bad for us; both renamed 2026-12-23
 - [Rival study 12-23](rival-study-dec23.md) — READ before a script or thumbnail: 7,496 titles + 420 thumbs; gap + reaction thumbs, power shown fun in first 10 s, no disaster-rewind by default
@@ -123,4 +123,6 @@
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
 - [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 9:11, CLEANED UP 2026-12-25, package mp4 replaced, 2 thumbnails ready (LITTLE SISTER first, I'M BIG second), owner has not watched it, slot idea 2026-12-31 22:00
 - [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended; Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
-- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; 13 done 2026-12-25, nolook STILL TO DO (timer lost in a restart)
+- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; 14 done incl. nolook (2026-12-26); NEXT = sayno V_b7T_c5At8 after 12-26 22:00
+- [Channel art 12-26](channel-art.md) — profile + banner = sharp comic Ben like V4 thumbs, no soft plush look; banner safe box + files
+- [Lunch chef film](lunchchef-project.md) — "World's Best Chef but Worked in the School Cafeteria", script v1 2026-12-26 (10:38), waiting for owner OK, no voices yet

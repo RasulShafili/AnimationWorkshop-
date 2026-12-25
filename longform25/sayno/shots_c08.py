@@ -347,7 +347,7 @@ def c08_you(s): cereal(s)
 
 def c08_next(s):
     with Frame(s) as f:
-        f.page([(415,"YOU","")],box=(300,440,1800,900))
+        f.page([(641,"YOU","")],box=(300,440,1800,900))
         def close(c):
             k=ramp(s.u,s.length-.62,s.length-.22)
             if k:
