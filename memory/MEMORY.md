@@ -117,10 +117,10 @@
 - [Sleep compilation 2 h](sleepmix-project.md) — 14 films, 2:04, package sleepmix_2h, planned 2026-12-27 22:00, not uploaded
 - [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", 9:09, CLEANED UP 2026-12-25 (about 28 errors fixed), package mp4 replaced, owner has not watched it, slot 2026-12-29 22:00
 - [Deadline 31 January](deadline-jan31.md) — owner 2026-12-24: go on until 2027-01-31, then judge by numbers; low views tire them, money tight: no new spending, weekly honest report; 12-25: 5,261 views, lastplace best start (421 in 14 h)
-- [Strong Mom film](strongmom-project.md) — FIXED 2026-12-25 (9:14), package mp4 replaced, owner has not watched it; the same clean-up of midnight, heavier, giants is DONE too (14:26)
+- [Strong Mom film](strongmom-project.md) — FIXED 2026-12-25 (9:14), package mp4 replaced, owner has not watched it; the same clean-up of midnight, heavier, giants is DONE too; READ on "davam et": next steps are at its end
 - [Disk space](disk-space.md) — each film leaves 4–6 GB of frames; delete out/frames after upload with the owner's OK; 49 GB free on 2026-12-24
 - [Memes + easter eggs](memes-and-easter-eggs.md) — owner 2026-12-24: funny memes in films (own drawings, known formats), eggs from our other films, none in the sad part
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
 - [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 9:11, CLEANED UP 2026-12-25, package mp4 replaced, 2 thumbnails ready (LITTLE SISTER first, I'M BIG second), owner has not watched it, slot idea 2026-12-31 22:00
 - [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended; Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
-- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; 13 done 2026-12-25, nolook waits for 22:00
+- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; 13 done 2026-12-25, nolook STILL TO DO (timer lost in a restart)
