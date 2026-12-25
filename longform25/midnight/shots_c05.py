@@ -45,7 +45,7 @@ def phone(c,r,side="l",front=False,width=1):
     with local(c,x,y-36):
         c.scale(width,1)
         q.phone(c,0,0,.6,back=not front,screen=lambda c:q.entry(c,0,0,.16))
-    q.M._hand(c,O if side=="l" else B,r,side)
+    q.grasp(c,O if side=="l" else B,r,side)
 
 def page(c,shift=0,cake=False,clear=True):
     c.save()
@@ -97,7 +97,8 @@ row("n2",snap,(S,(1350,688,3.38)),(S,two,"you give"),(L,W,"and he"))
 
 def doubt(s,i,t,u):
     with Frame(s) as f:
-        k=R(u,.06,.39) if not i else 1-R(u,.24,.89)
+        k=.62*R(u,.06,.39)                                   # the hand starts, then stops: he does not move
+        if i:k=.62
         # Count on the red watch while the phone still shows its family case.
         f.data["time"]="22:00:0"+str(3 if i else min(3,int(t)))
         f.on(B,at=a,emo="ashamed",over=lambda p:dict(reach(s,B,a,r=(1140+54*k,838-112*k))(p),emo="shame",look=(.55,.5+.4*(1-k)),blink=.22+.64*H(u,.31,.58)*i))
@@ -176,10 +177,10 @@ def leave(s,i,t,u):
             def pack(c,r):
                 x,y=r["hands"]["r"]
                 q.magic_box(c,x-28,y+38,.83)
-                q.M._hand(c,O,r,"r")
+                q.grasp(c,O,r,"r")
                 x,y=r["hands"]["l"]
                 q.pen(c,x,y,.68)
-                q.M._hand(c,O,r,"l")
+                q.grasp(c,O,r,"l")
             k=R(u,.12,.57)
             f.on(O,at=(1810,980),d=-1,emo="sad",over=reach(s,O,(1810,980),r=(2013-64*k,747+53*k),l=(1700,794-100*R(u,.52,.84))),after=pack)
         else:

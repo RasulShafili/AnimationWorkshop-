@@ -65,7 +65,9 @@ def draw(s,j,t,u):
         elif j==153:q.face(f,DA,1200,570,400,-1,y=1000,emo='sad',look=(-.5,.8),blink=bell(t,.9,1.3))
         elif j==154:
             def night(c):
-                P.halo(c,1560,520,700,500,'ffcf6a',.25);box(c,1500,-60,760,1250,'8a5c40',12,8);box(c,1600,60,560,460,'9d6b4c',12,6);box(c,1600,620,560,440,'9d6b4c',12,6);P.rect(c,1500,1172,760,24,'ffe08a',.9)
+                P.halo(c,1300,620,700,500,'ffcf6a',.22);box(c,1340,-60,1200,1262,'6b5a72',4,8)
+                for i in range(9):line(c,[(1344,60+i*140),(2400,60+i*140)],'54465c',7)
+                box(c,1300,1196,1200,60,'7d7688',6,7);box(c,1460,-60,840,1250,'4a3550',8,7);box(c,1500,-60,760,1250,'8a5c40',12,8);box(c,1600,60,560,460,'9d6b4c',12,6);box(c,1600,620,560,440,'9d6b4c',12,6);P.rect(c,1500,1172,760,24,'ffe08a',.9)
                 boot(c,960,1240,.85,-.03);rain(c,t)
                 if (t%2.6)<.16:P.rect(c,0,0,2400,1350,'e6ecff',.45)
             f.put(1100,night)
@@ -88,13 +90,13 @@ def draw(s,j,t,u):
             n=kw['n'];h=160+400*years/16
             f.fig(w,'idle',1180,1240-9*n,h,1,1101,emo='happy' if years%2 else 'smile')
             f.put(2000,lambda c:text(c,1700,420,f'{years+1}',300,'fff6dc'));f.put(2001,lambda c:text(c,1700,610,'years old',90,'fff6dc'))
-        elif j==161:q.face(f,B,1180,680,330,1,y=1200,emo='cry',look=(-.1,1))
+        elif j==161:q.face(f,B,1180,680,330,1,y=1200,feeling='sob',look=(-.1,1),after=q.streams)
         elif j==162:q.face(f,MO,1200,580,400,1,y=1000,feeling='tearful_smile',look=(-.3,.9))
         elif j==163:
-            f.put(1100,lambda c:q.flat_palm(c,1150,1010,1.75,MO,1));eat(f,1130,1015,480,t);f.put(1130,lambda c:[P.cube(c,1290+(i%3)*66,1010-(i//3)*56,62,i) for i in range(7)])
+            f.put(1100,lambda c:q.flat_palm(c,1150,1010,1.75,MO,-1));eat(f,1130,1015,480,t);f.put(1130,lambda c:[P.cube(c,1290+(i%3)*66,1010-(i//3)*56,62,i) for i in range(7)])
             q.face(f,MO,2010,330,300,-1,y=900,emo='smile',look=(-.8,.8))
         elif j==164:
-            f.put(1100,lambda c:q.flat_palm(c,1150,1010,1.75,MO,1));eat(f,1130,1015,480,t,True);f.put(1130,lambda c:[P.cube(c,1290+(i%3)*66,1010,62,i) for i in range(2)])
+            f.put(1100,lambda c:q.flat_palm(c,1150,1010,1.75,MO,-1));eat(f,1130,1015,480,t,True);f.put(1130,lambda c:[P.cube(c,1290+(i%3)*66,1010,62,i) for i in range(2)])
             q.face(f,MO,2010,380,300,-1,y=900,emo='smile',blink=1,face_roll=.12)
             f.put(2000,lambda c:[text(c,1660-i*50,330-i*90-20*math.sin(2*t+i),'z',90+30*i,'fff6dc') for i in range(3)])
         elif j==165:
@@ -111,7 +113,7 @@ def draw(s,j,t,u):
         elif j==167:
             q.face(f,RO,1830,820,330,-1,y=1000,emo='happy',look=(-.8,0))
             def arm(c):
-                _ink_shape(c,'f7c63d',INK,(1560,1000),(1200,760,900,900,420,1190),(560,1260),(900,1050,1200,960,1540,1230),(1560,1000),lw=7);_ink_shape(c,*q.SKIN[RO][:2],(420,1190),(330,1230,250,1250,190,1262),(520,1268),(560,1260),(420,1190),lw=6)
+                q.flat_palm(c,330,1212,.62,RO,-1,arm=False,sleeve='f7c63d');_ink_shape(c,'f7c63d',INK,(1720,1230),(1600,1010,1380,850,1160,850),(900,850,700,1000,470,1195),(560,1310),(800,1120,980,1010,1150,1010),(1330,1010,1470,1180,1600,1400),(1720,1230),lw=7)
             f.put(1050,arm)
             for i,w in enumerate(('BOY','KEEPER','PIANO')):
                 v=(t*.55+i*.37)%1;x=1330-830*v;y=850+390*v**1.6;f.put(1060+i,lambda c,x=x,y=y,w=w:K.draw(c,w,x,y+60,dict(M.pose('sit_floor',t,-1,w),emo='laugh'),t,scale=300/K.height(w)))
@@ -121,7 +123,7 @@ def draw(s,j,t,u):
             f.put(1300,th)
         elif j==169:
             f.fig(B,'idle',560,1240,560,1,1200,emo='scared',reach=lambda p:{'r':(.28,-.62)},look=(.8,-.7),after=lambda c,r:q.splinter(c,r['hands']['r'][0],r['hands']['r'][1],.12,-.8))
-            y=R(t,.2,2.4);f.put(1300,lambda c:tweezers(c,2500-1560*y,420+330*y,1.0,60-40*y,.26))
+            y=R(t,.2,2.4);f.put(1300,lambda c:tweezers(c,2500-1745*y,420+462*y,1.0,60-40*y,math.pi-.24))
         elif j==170:q.face(f,RO,1230,600,420,-1,y=1000,emo='focused',look=(-.5,.9));f.put(1200,lambda c:tweezers(c,520,1100,.75,34,-2.9))
         elif j==171:
             n=kw['n'];f.fig(B,'idle',1180,1240-9*n,560,1,1101,emo='smile',look=(.3,.8))

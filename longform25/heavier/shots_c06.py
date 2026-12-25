@@ -19,7 +19,7 @@ def practise(s):
         def paper(c,r):
             x,y=r['hands']['l']
             q.envelope(c,x+49-16*a,y-22+13*a,.74,'desk' if a<.76 else 'pocket')
-            M._hand(c,'BEN',r,'l')
+            q.grasp(c,'BEN',r,'l',1)
         def gesture(p):
             p=dict(p,mouth=.46*abs(math.sin(12*s.u))*ramp(s.u,f.said('practise')-.3,f.said('practise')+.2))
             return A.touch(p,'BEN',838,1030,s.scale(1030),l=(690+130*a,784+94*a))
@@ -39,7 +39,14 @@ def glass(s):
                     M.draw(c,'idle','BEN',0,0,s.u,1,1,over=f.face('BEN',over=dict(emo='smile' if f.id=='c06_n4' and s.u<f.said('dad') else 'sad',face_yaw=-.46)),**q.cast.clothes('BEN',f.id,s.stage))
                 c.pop_group_to_source()
                 c.paint_with_alpha(.71 if f.id=='c06_n4' else .32)
-        f.put(1450,pane)
+        def frame(c):                                        # we look in from the garden: the window frame is between us
+            if s.shot.action=='outside':
+                for a in ((0,0,2400,64),(0,1262,2400,88),(0,0,70,1350),(2330,0,70,1350),(1770,0,44,1350)):q.box(c,*a,'f3ead8',0,4)
+                q.box(c,-20,1240,2440,34,'ffffff',16,3)
+            elif s.shot.action=='promise':
+                q.box(c,560,0,136,1350,'f3ead8',0,4);q.box(c,1386,0,60,1350,'f3ead8',0,4)
+                q.box(c,500,783,1000,200,'f3ead8',0,4);q.box(c,500,768,1000,24,'ffffff',11,3)
+        f.put(1450,pane);f.put(1460,frame)
 outside=clean_plate=read_note=promise=glass
 row(2,[(K,'outside',(1240,692,.86)),(K,'clean_plate',(1370,784,1.46))],'only')
 row(3,[(K,'read_note',(856,611,4.6))])

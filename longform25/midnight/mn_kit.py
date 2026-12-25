@@ -483,7 +483,7 @@ class Frame:
         # Mirror the leading target onto anatomical right for either facing.
         who="BEN" if d>0 else "OMAR"
         over=dict(kw.pop("over",None) or {})
-        over[who]=_right_reach(over.get(who),(-.095,-.455) if self.data["BEN"]=="towel" else (.137,-.292),lift=self.data["BEN"]!="towel")
+        over[who]=_right_reach(over.get(who),(.205,-.345) if self.data["BEN"]=="towel" else (.137,-.292),lift=self.data["BEN"]!="towel")
         if d<0 and self.data["BEN"]=="towel":
             base=over.get("BEN")
             def rest(p):
@@ -735,7 +735,7 @@ def whisper(f,at="center",d=1):
         hand=M.lead(d)[0]
         x1,y1=r["hands"][hand]
         ear(c,x1,y1-h*.05,h/400,-d*.18)
-        M._hand(c,"BEN",r,hand)
+        grasp(c,"BEN",r,hand)
     f.put(y+.1,held)
 
 PROMISE_CAM=(1200,677,3.54)
@@ -883,7 +883,7 @@ def cards(c,x,y,k=1,state="fan",u=0,drop=172):
         elif state in ("falling","floor"):
             for i in range(52):
                 t=1 if state=="floor" else min(1,max(0,(u-.005*i)*1.36))
-                if t==0:continue
+                if t<.05:continue
                 a=math.sin(i*11.4)*t*(22+i%8*11)
                 b=drop*t*t-7*(i%5)*t
                 with local(c,a,b,.46):
@@ -1416,6 +1416,22 @@ def swipe(c,x,y,k=1,skin="BEN",sleeve=None,angle=0,facing=1,show_sleeve=True):
         line(c,[(32,85),(50,100),(56,118)],p[1],1.35)
         if show_sleeve:_cuff(c,70,186,102,p[4])
 
+def grasp(c,who,r,lab,d=None,n=4,k=1.):
+    """Fingers of the hand r[lab] round the thing it holds. They point away from the forearm, or to d."""
+    x,y=r['hands'][lab]
+    if d is None:d=-1 if M._forearm_dir(r,lab)[0]<0 else 1
+    if who not in ('BEN','OMAR','ROSIE'):k*=K.hand_size(who)
+    u=.037*r['h']/23*k
+    fill,shade,light,edge,_=_tones(who if who in ('BEN','OMAR') else K.spec(who)['skin'],None)
+    with local(c,x,y,u):
+        c.scale(-d,1)
+        _ink_shape(c,fill,edge,(-14,-22),(2,-28,22,-20,23,2),(23,20,8,26,-12,22),(-20,8,-20,-8,-14,-22),lw=1.6)
+        for i in range(n):
+            L=(27,33,32,25)[i%4]
+            box(c,-L,-22+11.4*i,L+6,10.8,fill,5.3,0)
+            _ink_shape(c,fill,edge,(4,-21.6+11.4*i),(-L+5,-21.6+11.4*i),(-L-2,-21.6+11.4*i,-L-2,-11.6+11.4*i,-L+5,-11.6+11.4*i),(4,-11.6+11.4*i),lw=1.4)
+        _ink_shape(c,fill,fill,(2,-20),(16,-20),(19,18),(2,20),(2,-20),lw=.5)
+
 def photo_thumb(c,x,y,k=1,skin="BEN",sleeve=None,angle=0,facing=1,show_sleeve=True):
     # Foreground thumb overlaps the paper. Put the other fingers behind the print.
     swipe(c,x,y,k,skin,sleeve,angle-.39*facing,facing,show_sleeve)
@@ -1482,6 +1498,23 @@ def watch_hand(c,x,y,k=1,skin="BEN",sleeve=None,angle=0,facing=1,time="00:00"):
         c.scale(facing,1)
         watch(c,0,0,2.75,time)
 
+def index_up(c,x,y,k=1,skin="BEN",angle=0,facing=1,wrist=False):
+    """A raised index finger that cannot be read as a rude one: the finger stands at the EDGE of a closed fist,
+    the thumb lies across the folded fingers. (x,y) = fingertip, or the wrist with wrist=True."""
+    p=_tones(skin,None)
+    if wrist:
+        a,b=40*facing,226
+        x-=k*(a*math.cos(angle)-b*math.sin(angle));y-=k*(a*math.sin(angle)+b*math.cos(angle))
+    with local(c,x,y,k,angle):
+        c.scale(facing,1)
+        _ink_shape(c,p[0],p[3],(-19,16),(-19,-6,19,-6,19,16),(20,110),(104,112),(112,150,100,192,80,238),(4,238),(0,196,-26,180,-24,130),(-19,16),lw=5)
+        for i in range(3):
+            a=20+i*28;b=92+i*7
+            _ink_shape(c,p[0],p[3],(a,b+44),(a,b+10),(a,b-7,a+28,b-7,a+28,b+10),(a+28,b+44),(a+28,b+58,a,b+58,a,b+44),lw=4.5)
+        _ink_shape(c,p[0],p[3],(-12,176),(-6,150,24,140,60,136),(82,134,84,160,62,164),(36,168,22,176,14,196),lw=4.5)
+        _nail(c,0,20,1.4,p)
+        line(c,[(-9,62),(9,62)],p[1],2);line(c,[(-9,86),(8,86)],p[1],2)
+
 def bed_arm(c,x,y,k=1,mode="phone",angle=0,facing=1,*,back=True,screen=None,
             elbow=None,blanket=None,sleeve="3162ad",draw_prop=True):
     """Bed coordinates. Anchor at phone centre, fingertip or photo thumb.
@@ -1492,7 +1525,7 @@ def bed_arm(c,x,y,k=1,mode="phone",angle=0,facing=1,*,back=True,screen=None,
     def at(a,b):
         return (x+k*(a*facing*math.cos(angle)-b*math.sin(angle)),
                 y+k*(a*facing*math.sin(angle)+b*math.cos(angle)))
-    hx,hy=at(*{"phone":(0,65),"eye":(4,34),"photo":(30,23)}[mode])
+    hx,hy=at(*{"phone":(0,65),"eye":(5,48),"photo":(30,23)}[mode])
     # The quilt edge occludes the shoulder and the round sleeve cap.
     with local(c,0,0):
         c.rectangle(0,0,bx,1350);c.clip()
@@ -1506,7 +1539,7 @@ def bed_arm(c,x,y,k=1,mode="phone",angle=0,facing=1,*,back=True,screen=None,
         box(c,w-10,-12,13,24,sleeve,3,1.7)
         for a in (-6,0,6):line(c,[(w-7,a),(w,a)],"244683",1.3)
     if mode=="eye":
-        point(c,x,y,.18*k,angle=angle,facing=facing,sleeve=sleeve,show_sleeve=False)
+        index_up(c,x,y,.24*k,angle=angle,facing=facing)
         return
     if mode=="photo":
         if draw_prop:photo(c,x-56*k*facing,y-28*k,.83*k)

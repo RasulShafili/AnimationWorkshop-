@@ -157,8 +157,8 @@ def piano(f,t):
         for d in (-318,-206):box(c,x+d,y-110,20,110,'5a3a26',3,3)
         line(c,[(x+100,y-450),(x+80,y-600),(x+230,y-600)],'c9d6e0',6);box(c,x+80,y-600,150,130,'fffef8',4,3)
     f.put(1100,pi)
-    f.fig('PIANO','sofa',x-255,y,430,1,1102,emo='happy',reach=lambda p:{'l':(.26+.015*math.sin(9*t),-.50),'r':(.30+.015*math.sin(9*t+2),-.50)},arms_front=True)
-    f.fig(B,'lift_over',x,1300,480,1,1099,emo='smile')
+    f.fig(OM,'sofa',x-255,y,470,1,1102,emo='happy',reach=lambda p:{'l':(.26+.015*math.sin(9*t),-.50),'r':(.30+.015*math.sin(9*t+2),-.50)},arms_front=True)
+    f.fig(B,'lift_over',x,1300,480,1,1099,emo='smile',t0=2.)
     f.put(1250,lambda c:[text(c,x-120+i*120+30*math.sin(3*t+i),300-70*((t*.9+i*.3)%1),'♪',90,'6d4a7c',font='DejaVu Sans') for i in range(4)])
 def feet(f,t):
     a=R(t,.25,.9)

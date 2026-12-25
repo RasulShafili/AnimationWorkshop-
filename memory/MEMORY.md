@@ -103,7 +103,7 @@
 - [Buffer API](buffer-api.md) — key in ~/.config/buffer_key, works; only channel = WhatIfVille YouTube (id 6b28c118…)
 - [YouTube upload via Chrome](youtube-upload-chrome.md) — Studio upload flow (owner picks mp4, I fill all, 3-thumb A/B, schedule 22:00 Baku); Profile 3, claude --chrome
 - [Island film](island-project.md) — v2 FINISHED 2026-12-22 (8:40), package YouTube_uzun_videolar/island, APPROVED by owner ("video əladır")
-- [Growth plan 12-21](growth-plan-dec21.md) — READ FIRST on "davam et": current state (island, rankzero script, handover test) + channel decisions
+- [Growth plan 12-21](growth-plan-dec21.md) — channel decisions of 21-22 Dec (its state list is old)
 - [Durable jobs 12-22](durable-jobs-dec22.md) — hesab2/3 last day: shared library, pipeline, 4 scripts, proof film; status in Animations/research/durable
 - [Anime key-art test](anime-keyart-test.md) — 23 s test of AI-drawn layered anime animated in code; owner chose to stay with the present look
 - [Lastplace film](lastplace-project.md) — "Fastest Human but Always Came Last": FINISHED 2026-12-22 (9:40), SCHEDULED on YouTube 2026-12-24 22:00
@@ -113,13 +113,14 @@
 - [Thumbnail V4 = rivals formula](thumbnail-rivals-v4.md) — 2026-12-23: huge smug Ben, bright, inked, 1–3 giant words; PROMPT_V4.md; APPROVED, default for every film
 - [Title clone check](title-clone-check.md) — copied hit titles (Island 24 clones, Luck 20) got no reach; 1-5 near-same titles is best, 6+ bad for us; both renamed 2026-12-23
 - [Rival study 12-23](rival-study-dec23.md) — READ before a script or thumbnail: 7,496 titles + 420 thumbs; gap + reaction thumbs, power shown fun in first 10 s, no disaster-rewind by default
-- [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", BUILT 2026-12-24 (9:57), owner has not watched it, slot 2026-12-28 22:00
+- [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", 9:57, CLEANED UP 2026-12-25, package mp4 replaced, owner has not watched it, slot 2026-12-28 22:00
 - [Sleep compilation 2 h](sleepmix-project.md) — 14 films, 2:04, package sleepmix_2h, planned 2026-12-27 22:00, not uploaded
-- [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", FINISHED 2026-12-24 (9:09), package ready, owner has not watched it, slot 2026-12-29 22:00
-- [Deadline 31 January](deadline-jan31.md) — owner 2026-12-24: go on until 2027-01-31, then judge by numbers; low views tire them, money tight: no new spending, weekly honest report
-- [Strong Mom film](strongmom-project.md) — "Your Mom Was Secretly the Strongest Person Alive", FINISHED 2026-12-24 night (9:14), package ready, owner has not watched it, slot 2026-12-30 22:00
+- [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", 9:09, CLEANED UP 2026-12-25 (about 28 errors fixed), package mp4 replaced, owner has not watched it, slot 2026-12-29 22:00
+- [Deadline 31 January](deadline-jan31.md) — owner 2026-12-24: go on until 2027-01-31, then judge by numbers; low views tire them, money tight: no new spending, weekly honest report; 12-25: 5,261 views, lastplace best start (421 in 14 h)
+- [Strong Mom film](strongmom-project.md) — FIXED 2026-12-25 (9:14), package mp4 replaced, owner has not watched it; the same clean-up of midnight, heavier, giants is DONE too (14:26)
 - [Disk space](disk-space.md) — each film leaves 4–6 GB of frames; delete out/frames after upload with the owner's OK; 49 GB free on 2026-12-24
 - [Memes + easter eggs](memes-and-easter-eggs.md) — owner 2026-12-24: funny memes in films (own drawings, known formats), eggs from our other films, none in the sad part
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
-- [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", FINISHED 2026-12-25 (9:11), package lacks only the thumbnail, owner has not watched it, slot idea 2026-12-31 22:00
-- [Helpers ended 12-24](helpers-ended-dec24.md) — Codex seats have no credits, hesab2/3 plans ended: work alone, test a seat before planning jobs
+- [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 9:11, CLEANED UP 2026-12-25, package mp4 replaced, 2 thumbnails being drawn, owner has not watched it, slot idea 2026-12-31 22:00
+- [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended; Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
+- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; 13 done 2026-12-25, nolook waits for 22:00

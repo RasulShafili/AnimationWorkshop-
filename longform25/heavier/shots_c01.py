@@ -64,12 +64,12 @@ def friday(s):
             hands=[(w,lab) for w in cast.TEAM for lab in ("l","r")]+[("BEN","l")]
             pts=sorted(s.rigs[w]["hands"][lab] for w,lab in hands)
             rope(c,[(-20,782),*pts],17)
-            for w,lab in hands: M._hand(c,w,s.rigs[w],lab)
+            for w,lab in hands: q.fist(c,w,s.rigs[w],lab)
             r=s.rigs["BEN"]
             f.mark(c,r)
             x,y=r["hands"]["r"]
             sandwich(c,x-24,y-23,.92,int(last or s.u>f.said("sandwich")+.22),-.11)
-            M._hand(c,"BEN",r,"r")
+            q.grasp(c,"BEN",r,"r",-1)
         f.put(1150,grips)
 
 c01_team=c01_grips=c01_reveal=c01_bite=c01_ask=c01_peer=c01_ink=friday

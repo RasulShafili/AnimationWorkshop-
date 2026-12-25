@@ -7,8 +7,18 @@ K.CAST['BEN']['body'].update(height=1.59)
 K.CAST['ROSIE']['body'].update(height=1.41)
 K.CAST['LBEN']['body'].update(height=.94)
 for who in ('BEN','ROSIE','LBEN'):K.HEIGHT[who]=K.M(K.CAST[who]['body']['height'])
+# Shoulder-length hair for THIS film: the stock 'mom' locks stop at the cheek, so with her arms up she looked like a man.
+def _long_mom():
+    lk=[K._dr(a,74,47-(2 if a<-20 else 0),.30,.0,lam2=a+(28 if a>-20 else -22),bulge=.07) for a in (-46,-30,-10,8,24)]
+    for s in (-1,1):
+        lk+=[K._hg(s*78,26,1.40,.30,.02,.06),K._hg(s*96,20,1.52,.42,.02,.13),
+             K._hg(s*118,14,1.46,.50,.02,.14),K._hg(s*142,8,1.40,.52,.02,.08)]
+    lk+=[K._hg(a,6,1.40,.56,.02,.05) for a in (162,180,198)]
+    return dict(cap=(1.07,[(0,56),(35,51),(75,22),(105,-6),(180,-28)]),locks=lk,bald=False)
+K._MODELS['momlong']=_long_mom()
+K.CAST['MOM']['hair']='momlong'
 K._spec.cache_clear()
-K.add('MOM10','MOM',age='kid',pants='39756a')
+K.add('MOM10','MOM',age='kid',pants='39756a',hair='braid',top='f4c14f',costume='shirt')
 K.CAST['MOM10']['body']=dict(K.CAST['LROSIE']['body'],height=1.26)
 K.add('MOMICE','MOM')
 K.add('MOMSEA','MOM',shoes='eec09a')
@@ -43,7 +53,7 @@ def costume(c,ch,p,b,f,w,v,top,bot):
         K.I.ell(c,*at(0,.65),.046,.05)
         K._rgb(c,'ffe182');c.fill()
     else:
-        K._poly(c,[at(-.39,0),at(.39,0),at(.31,1.1),at(-.31,1.1)],'19877f')
+        if name!='MOM10':K._poly(c,[at(-.39,0),at(.39,0),at(.31,1.1),at(-.31,1.1)],'19877f')
         if name=='MOM10':
             for d in (-1,1):K._line(c,[at(.53*d,0),at(.48*d,.55)],'39756a',.035)
             K._poly(c,[at(-.72,.36),at(.72,.36),at(.85,1),at(-.85,1)],'39756a')

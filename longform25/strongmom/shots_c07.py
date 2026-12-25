@@ -26,10 +26,17 @@ def bird(f,k):
 
 SHOPPERS=tuple(q.K.extra(6080+i,'adult') if who.startswith('X5553:') else who for i,who in enumerate(q.cast.CROWD[:24]))
 DINERS=tuple(q.K.crowd(40,seed=83,ages=('adult','teen','elder')))
-def shoppers(f):
+def shoppers(f,fear=0):
     for i,who in enumerate(SHOPPERS):
         x=60+i%12*204+(i//12)*92+36*sin(i*7)
         y=1162+i//12*78+i*37%36
+        if fear:                                             # all heads turn to the tower, hands up, a step back
+            d=1 if x<1090 else -1
+            a=ramp(fear,.04+.03*(i%6),.2+.03*(i%6))
+            f.on(who,'idle',(x-d*46*ramp(fear,.3+.04*(i%5),.75+.04*(i%5)),y),d,t=f.t+i*.4,
+                 over=dict(emo='shock' if a>.4 else 'neutral',mouth=.6*a,look=(d*.6,-.9*a),arms_front=True,
+                           reach={'l':(-.15-.03*(1-a),-.40-.17*a),'r':(.15+.03*(1-a),-.40-.17*a)}))
+            continue
         f.on(who,('idle','talk','idle','wave')[i%4],(x,y),1 if i%2==0 else -1,t=f.t+i*.4)
 
 def market(s,j,t,u):
@@ -45,18 +52,18 @@ sequence('n1',140,market,[(E,1200,675,.8),(E,2040,1140,2.55),(E,1320,1245,5.2)],
 def runner(f,j,t,u):
     def slip(c,r):
         a,b=r['hands']['l']
-        with local(c,a,b,.039*(1-ramp(u,0,.34) if j==142 else 1),.23*sin(16*t)):
+        with local(c,a,b,.039,.23*sin(16*t)):
             q.ticket(c,-416,0)
     if j==142:
         a=ramp(t,f.said("crack")-.24,f.said("crack")+.15)
         def split(c):
-            pts=[(1080,1170),(1190,1210),(1170,1220),(1260,1266),(1243,1282),(1350,1326),(1430,1340)]
-            P.line(c,pts[:2+int(5*a)],P.ink,1+3*a)
-        f.put(1300,split)
+            pts=[(1085,1092),(1112,1129),(1106,1146),(1150,1177),(1143,1196),(1192,1231),(1184,1248),(1226,1281),(1221,1296),(1262,1327),(1291,1331)]
+            P.crack(c,pts,15,a,((3,(38,-6)),(5,(-44,16)),(7,(46,-3))))
+        f.put(805,split)
     if j==141:
         f.walk(B,(2340,1310),(1320,1310),-.1,gait='run',after=slip,feeling='understanding')
     else:
-        f.on(B,'idle',(1320,1310),-1,feeling='jaw_drop',after=slip if u<.34 else None,over=dict(reach={"l":(-.105,-.45)}))
+        f.on(B,'idle',(1320,1310),-1,feeling='jaw_drop',after=slip)
 def move(camera,shot,u):
     if shot.action=="sat_141":
         camera=dict(camera,cx=max(1320,2040-440*u))
@@ -70,19 +77,16 @@ def collapse(s,j,t,u):
         if j==143:
             a=ramp(t,f.said('opens')-.45,f.said('opens')+.45)
             def cave(c):
-                with local(c,1120,1086):
-                    c.scale(1,.08+a)
-                    pts=[(-270,-15),(-160,-39),(-100,-14),(114,-24),(245,-4),(120,23),(76,46),(-123,27)]
-                    P.poly(c,pts,'301f33')
-                    for i in range(14):
-                        x=i*34-228
-                        b=ramp(a,i%4*.1,.93)
-                        if b<.96:
-                            with local(c,x,35*b,1,(-1)**i*b):
-                                P.box(c,-19,-13,39,24,'bd8362',4)
-            f.put(900,cave)
+                P.pit(c,a,1085,1072,238,40)
+                for i in range(13):                          # paving slabs tip in from the rim
+                    b=ramp(a,.1+i%5*.12,.55+i%5*.11)
+                    x=1085+(i-6)*36
+                    if 0<b<1:
+                        with local(c,x,1100-6*abs(i-6)+34*b,1-.45*b,(-1)**i*1.2*b):
+                            P.poly(c,[(-17,-7),(12,-9),(19,4),(-11,8)],'d9a878',2)
+            f.put(790,cave)
         elif j==144:
-            shoppers(f)
+            shoppers(f,max(u,.01))
             f.on(M,'idle',(840,1162),feeling='jaw_drop')
             f.on(B,'idle',(1320,1310),-1,feeling='jaw_drop')
         else: cafe(f,j,t,u)
@@ -121,9 +125,10 @@ def cafe(f,j,t,u):
         with local(c,1626,971,.1):
             c.set_source_surface(q.cafe_window(round(t*12)/12))
             c.paint()
-        with local(c,1561,979,1,.5*abs(sin(10*t))):
-            P.oval(c,0,0,6,6,P.gold)
-            P.line(c,[(0,0),(-20,0)],P.gold,5)
+        with local(c,1569,991,1,-.42*abs(sin(10*t))):
+            P.line(c,[(0,0),(-21,0)],P.ink,7)
+            P.line(c,[(0,0),(-21,0)],P.gold,4.5)
+            P.oval(c,0,0,4.5,4.5,P.gold,1)
     f.put(799,glass)
 
 def scatter(s,j,t,u):
@@ -137,7 +142,7 @@ def scatter(s,j,t,u):
             if j==148 and d>0:continue
             f.walk(who,(x,y),(x+d*2100,y),-.3-.025*(i%6)-(2 if j==148 else 0),gait='run_scared')
         if j==147:f.on(B,'idle',(1320,1310),-1,feeling='jaw_drop')
-        if j==147:f.on(M,'idle',(840,1162),feeling='understanding')
+        if j==147:f.walk(M,(330,1190),(1010,1190),max(.3,s.length-1.3),gait='sprint',emo='focused')
         else:f.walk(M,(450,1162),(1900,1162),-.05,gait='sprint',emo='focused')
 sequence('n3',147,scatter,[(E,1200,881,1.13),(E,860,1085,3.0)],'one person')
 
@@ -165,11 +170,19 @@ def grit(c,t):
         y=1230-sin(a*3.14)*(15+i*37%52)
         q.oval(c,x,y,4+i%8,2+i%4,'97664d',a=.56*(1-a))
 
+def trapped(f):
+    # the forty stay visible behind the cafe window until they are out
+    def glass(c):
+        with local(c,1626,971,.1):
+            c.set_source_surface(q.cafe_window(round(f.t*4)/4));c.paint()
+    f.put(799,glass)
+
 def wide(f,k=1,ben=True,late=False,glow=False):
     bird(f,k)
     x=1180
     pts=[(a,P.edge(k,'wide',a)) for a in (1162,1198)]
     f.lift('tower',x=x,g=1093,h=79,contacts=pts,paint=False)
+    trapped(f)
     if glow:f.put(1080,lambda c:P.halo(c,x,1052,120,95,'fff3b8',.62))
     if ben:f.on(B,'idle',(1280 if late else 1460,1093 if late else 1180),-1,feeling='understanding' if late else 'jaw_drop')
 
@@ -197,7 +210,7 @@ def abyss(f,t,u):
 def crew(f,t,u):
     wide(f)
     for i in range(3):
-        y=1165+i*31
+        y=1116+i*17                                          # they pass behind Ben, never over him
         f.walk('FIRE'+str(i+1),(1200-310*i,y),(2250,y),-.24+i*.12,gait='run')
 
 
@@ -205,24 +218,36 @@ def rear(f,j,t,u):
     opening=.65+.35*ramp(u,.08,.95) if j==153 else 1
     if j!=186:
         def waiting(c):
+            c.save()
             with local(c,1190,900,opening):
-                c.rectangle(-186,-306,366,300);c.clip()
-                for i in range(3):
-                    with local(c,-112+i*122,25,.64):
-                        q.M.draw(c,"idle",DINERS[i+1],0,0,t+i,1)
+                c.new_path()
+                for q_ in P.WALL_HOLE:c.line_to(*q_)
+                c.close_path()
+            c.clip()
+            for i in range(3):                               # full-size people: the hole is low, so we see them from the knees up
+                who=DINERS[i+1]
+                q.M.draw(c,'idle',who,1190+(i-1)*138,968,t+i,1-2*(i==2),scale=.94*f.s.scale(976),
+                         over=dict(emo='happy' if j!=153 else 'scared',look=(0,0)))
+            c.restore()
+            with local(c,1190,900,opening):
+                for i in range(11):P.box(c,-324+59*i,-16+i%3*8,61,39,'e1ae7b')
         f.put(975.5,waiting)
     def saw(c,r):
         x,y=r['hands']['r']
-        P.line(c,[(x,y),(x+96,y)],P.gold,32)
+        P.line(c,[(x-6,y+4),(x+96,y)],'5b6470',20)
+        P.box(c,x-86,y-34,92,58,P.gold,12,4);P.box(c,x-70,y-20,34,30,'5b6470',5,3)
+        P.line(c,[(x-10,y-32),(x+6,y-58),(x+46,y-52),(x+52,y-12)],P.ink,10)
         for radius,col in [(66,P.ink),(58,'c9d0d0'),(20,P.red)]:P.oval(c,x+114,y,radius,radius,col)
         for i in range(7):
             a=(t*4+i*.17)%1
             P.line(c,[(x+162+a*70,y+36+a*i*9),(x+177+a*70,y+36+a*i*9)],P.gold,4)
-    f.on('FIRE1','idle',(671,976),1,after=saw if j==153 else None,
-         over=dict(reach={'r':(.37,-.46+.132*cos(t*5))}) if j==153 else {})
-    f.on('FIRE2','wave' if j==186 else 'idle',(1870,978),-1)
-    if j!=153:
-        f.walk(DINERS[0 if j==170 else 39],(1180,980),(2390,980),.13)
+        for lab,(hx,hy) in dict(l=r['hands']['l'],r=(x+24,y-54)).items():   # one hand on the grip, one on the front handle
+            P.oval(c,hx,hy,17,16,q.K.spec('FIRE1')['skin'],3)
+    f.on('FIRE1','idle' if j==153 else 'wave',(671,976),1,after=saw if j==153 else None,
+         over=dict(arms_front=True,reach={'r':(.37,-.46+.132*cos(t*5)),'l':(.16,-.44+.132*cos(t*5))}) if j==153 else {})
+    if j==153:f.on('FIRE2','idle',(1870,978),-1)
+    else:                                                    # one firefighter waves them on: the way out stays free
+        f.walk(DINERS[0 if j==170 else 39],(1180,990),(2390,990),.13)
 
 def public(s,j,t,u):
     down=.4*u if j==184 else .4+.6*u if j==185 else 0
@@ -242,7 +267,7 @@ def ashamed_one(c,s,t,u):
     v=ramp(u,.30,.62)
     seen=ramp(u,.08,.26)
     p=q.M.pose('idle',t,1,'Q1')
-    p.update(emo='sad' if u>.2 else 'neutral',mouth=.04,arms_front=True,face_yaw=.55,face_roll=.10*v,
+    p.update(emo='shame' if u>.2 else 'neutral',mouth=.04,arms_front=True,face_yaw=.55,face_roll=.10*v,
              look=(.9-.6*ramp(u,.66,.9),.35-.55*seen+1.1*ramp(u,.66,.9)),blink=0,
              reach={'r':(.30-.10*v,-.66+.33*v),'l':(-.12,-.36)})
     r=q.K.draw(c,'Q1',640,1880,p,t,scale=2.75)
@@ -326,6 +351,12 @@ def plunge(s,j,t,u):
         clock=.34+.22*ramp(t,f.said('drops')-.13,f.said('drops')+.13)
         load(f,clock)
         f.on(B,'idle',(1460,1180),-1,feeling='jaw_drop')
+        a=ramp(t,f.said('drops')-.02,f.said('drops')+.3)     # and everybody screams
+        for i,(x,y) in enumerate(((210,1236),(470,1270),(730,1232),(1700,1262),(1960,1236),(2220,1268))):
+            d=1 if x<1100 else -1
+            f.on(SHOPPERS[(5,9,2,14,7,17)[i]],'idle',(x-d*70*ramp(a,.1,1),y),d,
+                 over=dict(emo='shock' if a>.2 else 'neutral',mouth=a*(.65+.3*abs(sin(17*t+i))),look=(d*.6,-.8*a),arms_front=True,lean=-d*.10*a,
+                           reach={'l':(-.17-.05*a,-.40-.42*a),'r':(.17+.05*a,-.40-.42*a)}))
 
 def load(f,clock,wobble=0,down=0,crane=False):
     drop=ramp(clock,.34,.52)+.13*bell(clock,.49,.65)
@@ -342,6 +373,7 @@ def load(f,clock,wobble=0,down=0,crane=False):
     f.put(850,lambda c:q.phones(c,1-down))
     pts=[(a,P.edge(1,'wide',a)+wobble) for a in (1162,1198)]
     f.lift('jolt',x=1180,g=1093,h=79,contacts=pts,paint=False,t=clock)
+    if not crane:trapped(f)
 
 sequence('n8',162,intimate,[(U,1170,499,1.87),(U,1085,603,2.46),(W,1260,896,1.16),(U,1520,724,1.52),(F,1200,675,.85)],'but now','the tower','right under','and you put')
 
@@ -375,13 +407,13 @@ def shelter(s,j,t,u):
             if j in (178,179):mood='quiet_cry'
             if j in (182,183):mood='tired_proud'
             if j in (173,177,179):face.update(mouth=0)
-            face.update(look=(.95,-.08),emo="sad",blink=.04+.6*bell(u,.4,.54))
+            face.update(look=(.95,-.08),emo="sad",blink=1. if abs(t-.47*s.length)<.075 else 0.)
             if s.shot.dialogue and s.shot.line["who"]==M:face["mouth"]=f.voice(M)
         if j==183:
-            face.update(emo='smile',mouth=.35*bell(u,.12,.7),blink=.62*bell(u,.3,.85))
+            face.update(emo='smile',mouth=.35*bell(u,.12,.7),blink=1. if abs(t-.8)<.075 else 0.)
         if j==182:face.update(mouth=.15+.14*sin(t*12))
         if j==181:
-            face.update(blink=.95*bell(u,.2,.8),mouth=0)
+            face.update(blink=1. if .22<u<.78 else 0.,mouth=0)
             mood='quiet_cry' if u<.5 else 'tired_proud'
             def wipe(c):
                 a=1-ramp(u,.02,.30)+ramp(u,.74,.98)
@@ -404,21 +436,18 @@ def beside(f,j,t,u):
     if j in (172,173):
         pose.update(emo='smile',reach={'l':(-.244,-.497)},arms_front=True)
     if 174<=j<=180:
-        a=ramp(u,.13,.74) if j==174 else 1 if j==175 else 1-.52*ramp(u,.02,.52) if j==176 else .48*(1-ramp(u,.13,.66)) if j==180 else .48
+        a=ramp(u,.10,.62) if j==174 else 1 if j==175 else 1-.52*ramp(u,.02,.52) if j==176 else .48*(1-ramp(u,.36,.74)) if j==180 else .48
         pose.update(reach={"l":(-.10-.13*a,-.29-.21*a)},arms_front=True)
         if j==174:pose.update(look=(-.54,1))
     if j==179:
-        pose.update(look=(-1,.68-.6*ramp(u,.23,.64)),reach={'r':(-.03,-.49+.21*ramp(u,.4,.76))})
+        pose.update(look=(-1,.68-.6*ramp(u,.23,.64)))
     if j in (175,176):pose['mouth']=f.voice(B)
     if j in (182,183):pose={k:v for k,v in pose.items() if k not in ('emo','look')}
     if j==183:pose.update(emo="smile",mouth=.42*ramp(u,.43,.81))
     def gesture(c,r):
-        if 174<=j<=180 and a>0:
-            x,y=r["hands"]["l"]
-            with local(c,x,y,.177,-.1):
-                c.rectangle(-875,-925*a,980,925*a+65);c.clip()
-                q.ticket(c,-407,-421)
-                q.oval(c,-24,-51,67,108,"f1c198","995b42",6)
+        if 174<=j<=180 and j!=179 and a>.16:
+            fold=ramp(u,.50,.86) if j==174 else 1-ramp(u,.03,.34) if j==180 else 1
+            q.held_slip(c,r,'l',fold=fold,angle=-.08)
         if j in (172,173):
             x,y=r['hands']['l']
             q.point(c,x-6,y-93,.74,angle=-.16,show_sleeve=False)
@@ -432,7 +461,7 @@ sequence('n10',173,intimate,[(U,1345,600,1.75),(U,1470,796,2.49)],'and you')
 sequence('b3',175,intimate,[(U,1360,692,3.25),(U,1340,625,1.45)],'how are')
 sequence('n11',177,intimate,[(U,1350,630,1.84)])
 sequence('m4',178,intimate,[(U,1060,640,2.75)])
-sequence('b4',179,intimate,[(U,1570,638,2.41)])
+sequence('b4',179,intimate,[(U,1510,638,2.41)])
 
 def overlay(c,shot,u,t,camera):
     if shot.action not in ('sat_167','sat_175','sat_176'):return
@@ -441,8 +470,8 @@ def overlay(c,shot,u,t,camera):
     text='Number four hundred and thirteen.' if shot.action=='sat_175' else 'How are you, Mom?'
     visible,_=core._aligned_visible(shot.line,t)
     if shot.action=='sat_167':
-        x,y=cam.world_to_screen(camera,654,876)
-        if visible:q.I.bubble(c,shot.line['text'],visible,327,183,(x,y),u*30,40,475)
+        x,y=cam.world_to_screen(camera,742,905)
+        if visible:q.I.bubble(c,shot.line['text'],visible,262,905,(x,y),u*30,40,475)
         return
     if shot.action=='sat_176':visible=max(0,visible-5)
     if visible:
@@ -468,12 +497,16 @@ banks={'sat_'+str(i) for i in (150,154,155,161,164,184,185,187)}
 WAIVE={
     'POP':banks|{'sat_145','sat_146'}, # cached window reuses all forty diners
     'FEET_OFF_FLOOR':banks|{'sat_145','sat_146', # diners clipped to their own pane
-                            'sat_153','sat_170'}, # inside the building, behind the sill
-    'SLIDE_NO_STEPS':{'sat_185'}, # cache measured against pan. Feet baked in place.
+                            'sat_153','sat_170', # (feet) inside
+                            'sat_151','sat_152'}, # cached bank + rescuers beside the crack. inside the building, behind the sill
+    'SLIDE_NO_STEPS':{'sat_185','sat_150','sat_154','sat_161','sat_164'},
+    'CUT_SIZE':{'sat_152','sat_155','sat_185'}, # same cached bank, other zoom
+    # # cache measured against pan. Feet baked in place.
     'FACE_COVER':{'sat_184'}, # offscreen banks only
     'FLOATING':{'sat_164'}, # single airborne sprint frame
     'HEAD_EDGE':{'sat_174','sat_175'}, # inserts crop at the ticket, deliberately
     'EDGE_CUT':{'sat_174','sat_175'},
+    'ELBOW':{'sat_145','sat_144','sat_161'}, # hands on their heads (scream); # diners press their palms against the pane
     'TEXT_OUT':{'sat_141','sat_142'}, # small rotated ticket, ink inside local paper
     'FROZEN':{'sat_150','sat_151','sat_161','sat_171'}, # held breath, moving stone / face
 }

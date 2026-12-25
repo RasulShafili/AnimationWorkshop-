@@ -33,7 +33,7 @@ def bags(c,r,u,two=False):
                 oval(c,a+7,b-20,10,5,"549644")
             box(c,-78,69,156,112,"e8b664",6,3)
             line(c,[(-65,79),(-65,167),(62,167)],"ffe29e",6)
-        M._hand(c,"BEN",r,side)
+        q.fist(c,"BEN",r,side)
 
 def c02_carry(s):
     with Frame(s) as f:
@@ -60,6 +60,8 @@ def postcard(c,x,y,k=1):
         text(c,-111,-5,"See you at the fair",23,q.PEN,slant=.18,align="l")
         text(c,-111,22,"on Saturday!",23,q.PEN,slant=.18,align="l")
         text(c,60,51,"Dad",30,q.PEN,slant=.23)
+        oval(c,0,92,74,11,"3a2430",None,a=.25)
+        box(c,-58,66,116,24,"8a5a38",6,3);line(c,[(-46,71),(46,71)],"c08a5c",4)   # it stands in a wooden card holder
 
 def wristwatch(c,r):
     _,elbow,hand,_=next(a for a in r["arms"] if a[2]==r["hands"]["r"])
@@ -87,7 +89,7 @@ def hill(s):
             x,y=r["hands"]["r"]
             with local(c,x,y,r["h"]/440,.24+.48*turn):
                 q.P.cello(c,17,14)
-            M._hand(c,"BEN",r,"r")
+            q.grasp(c,"BEN",r,"r")
         def carry(p):
             return dict(face_yaw=.26,look=(.85,0),emo="happy" if lift else "focused",reach={"l":(-.25,-.44-.052*lift),"r":(.29,-.46-.025*lift)})
         def book(c,r):
@@ -99,7 +101,7 @@ def hill(s):
                 text(c,-65,-10,"Lessons",20)
                 oval(c,-65,34,28,27,"f19168",q.PEN)
                 text(c,-65,34,"1",31)
-            M._hand(c,"ROSIE",r,"r")
+            q.grasp(c,"ROSIE",r,"r")
         if first:
             f.walk("BEN",(748,1100),(1260,1100),f.said("so"),over=carry,after=cargo)
             f.walk("ROSIE",(309,1060),(810,1060),f.said("so"),after=book,emo="happy",over=dict(reach={"r":(.19,-.46),"l":(-.16-.09*turn,-.35-.44*turn)}))
@@ -166,7 +168,7 @@ def c02_goose(s):
                 q.snapshot(c,-164,-26,1,max(0,t))
                 k=ramp(t,.15,.55) if f.id=="c02_o1" else 0
                 if k: q.poly(c,[(13,-199),(13,-199+153*k),(13-112*k,-199)],"ffefbc",3)
-            M._hand(c,"OMAR",r,"l")
+            q.grasp(c,"OMAR",r,"l")
         f.on("OMAR","idle",(1320,1070),-1,over=dict(reach={"l":(-.27,-.57)},emo="surprise" if s.u>1.6 else "smile"),after=show)
 c02_angry=c02_goose
 
@@ -219,7 +221,8 @@ def c02_promise(s):
         def set_down(c):
             r=s.rigs["ROSIE"]
             q.plate(c,tx,ty)
-            for lab in "lr":M._hand(c,"ROSIE",r,lab)
+            for lab in "lr":
+                M.redraw_arm(c,"ROSIE",r,lab);q.grasp(c,"ROSIE",r,lab,-1)
         f.put(1230,set_down)
 c02_practise=c02_align=c02_promise
 
@@ -236,7 +239,7 @@ def hall(s):
                 a=ramp(u,.47,.79); b=ramp(u,.79,1.28)
                 if b:oval(c,389+121*b,1082,82,24,"663835",a=.22*b)
                 with local(c,389+121*b,790+254*a*a+27*b,1,.12*bell(u,.51,1.05)):
-                    c.scale(1,.1+.9*a-.33*b)
+                    c.scale(1,.1+.9*a-.58*b)
                     if u>.47:q.envelope(c,0,0,1.13)
                 if .45<u<.95:box(c,301,782-17*bell(u,.45,.95),174,17,"df9a33",3,2)
             f.put(970,slip)
@@ -252,7 +255,7 @@ def hall(s):
                 c.clip()
                 box(c,8-width,top,width,29-top,q.PAPER,3,3)
                 line(c,[(12-width,(top+29)/2),(4,(top+29)/2)],"dac4ad",2)
-            M._hand(c,"BEN",r,"r")
+            q.grasp(c,"BEN",r,"r")
         def ben(p):
             a={}
             if read:
@@ -270,7 +273,7 @@ def hall(s):
                     box(c,-142,-43,151,91,"a7353c",4,3)
                     text(c,-65,-17,"WINTER",27,"fff2ca")
                     text(c,-65,16,"FAIR",35,"fff2ca")
-                M._hand(c,"ROSIE",r,"l")
+                q.grasp(c,"ROSIE",r,"l")
             f.on("ROSIE","talk" if f.id=="c02_r1" else "idle",(1770,1060),-1,
                  over=dict(reach={"l":(-.17,-.51)},emo="smile",look=(-.75,-.25),fx={"sparkle"}),after=ticket)
         if crack:

@@ -30,6 +30,9 @@ def street(s,j,t,u):
             oval(c,x+12,y-h,21,11,'ffffff')
             if j<60 or j==60 and t<release:
                 q.snowball(c,0,[r['hands']['r'],(0,0)],1.45)
+                x,y=r['hands']['r']                          # fingers cup the ball from below and behind
+                q.grasp(c,B,dict(r,hands=dict(r=(x-23,y+13))),'r',1)
+                q.grasp(c,B,r,'l',1)
         if j==60:q.LOCK(f)
         pose=reach(s,B,'ben',r=(338+90*v,832-100*v-16*math.sin(t*6)*(j==59)),l=(322-175*v,819+76*v))
         f.on(B,at='ben',emo='happy' if j<60 else 'angry',after=cap,over=pose)
@@ -83,7 +86,7 @@ def market(s,j,t,u):
             with local(c,x,y,1,-.32):
                 box(c,-36,-49,72,63,'fffdf5',6,2)
                 line(c,[(-22,-42),(5,-12),(26,-39)],'bdd1dc',4)
-            q.M._hand(c,'CASHIER',r,'l')
+            q.grasp(c,'CASHIER',r,'l')
         sneeze=j==67 and u>.56
         rise=ramp(u,.14,.59) if j==67 else 0
         f.on('CASHIER',at=(2020,1090),d=-1,emo='shock' if j>64 else 'smile',
@@ -97,13 +100,14 @@ def market(s,j,t,u):
         foreground.on(B,at=customer,emo='smile',over=reach(foreground.s,B,customer,r=(1790,805)))
         def groceries(c):
             line(c,[(1370,866),(1405,876),(1427,1073),(1554,1073)],'657182',12)
-            q.M._hand(c,'MOM',s.rigs['MOM'],'r')
+            q.grasp(c,'MOM',s.rigs['MOM'],'r')
             for x in (1431,1546):oval(c,x,1094,20,20,q.INK)
             box(c,1400,874,176,98,'cc5249',9,4)
             for i in range(5):
                 oval(c,1423+i*32,866-i%2*21,24,26,'efb742' if i%2 else 'b8cc58',q.INK)
                 box(c,1411+i*32,902,11,43,'843a43',5)
             q.milk(c,1829,852+22*ramp(u,.1,.7) if j==64 else 874,.86)
+            box(c,2164,862,22,44,'5d4a60',3,4);box(c,2128,898,94,14,'463447',6,4)   # the display stands on the counter
             box(c,2080,790,190,78,'463447',10,4)
             text(c,2175,830,'$32.17' if j>66 or j==66 and u>.32 else '$0.00',47,'8efbd0')
             if j==65 or j==67 and u<.42:
@@ -140,7 +144,7 @@ def stroll(s,j,t,u):
         def bag(c,r):
             x,y=r['hands']['l']
             q.snacks(c,x,y+60,1.1)
-            q.M._hand(c,O,r,'l')
+            q.grasp(c,O,r,'l')
             if j==74:
                 x,y=r['hands']['r']
                 with local(c,x+6,y-19,1,-.2):
@@ -151,7 +155,7 @@ def stroll(s,j,t,u):
                         q.K._rgb(c,col)
                         c.set_line_width(w)
                         c.stroke()
-                q.M._hand(c,O,r,'r')
+                q.grasp(c,O,r,'r')
         if j==73:
             f.walk(B,(850,1190),(1220,1190),0,emo='smile')
             f.walk(O,(550,1190),(928,1190),0,after=bag,emo='happy')

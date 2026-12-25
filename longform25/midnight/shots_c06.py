@@ -37,7 +37,7 @@ def stairs(s,i,t,u):
         def show(c,r):
             x,y=r["hands"]["r"]
             q.phone(c,x,y-29,.5,"ROSIE",False,lambda c:q.day_card(c,20,-37,-22,.155))
-            q.M._hand(c,"ROSIE",r,"r")
+            q.grasp(c,"ROSIE",r,"r")
         if pair and not crying:
             lift=R(u,.34,.83)
             f.seat("ROSIE","next",move="sit_down",d=-1,emo="sad",after=show,over=dict(mouth=0,reach={"r":(-.23-.05*lift,-.32-.17*lift),"l":(-.04,-.28)},face_roll=-.08*lift))
@@ -73,7 +73,7 @@ def record(s,i,t,u):
             x,y=r["hands"]["l"]
             if day==1:q.cake(c,x,y,1.02)
             if day==31:q.cards(c,x,y,.56)
-            if day in (1,31):q.M._hand(c,O,r,"l")
+            if day in (1,31):q.grasp(c,O,r,"l")
         v=H(u,.24,.84)
         k=R(u,.23,.64)
         if day==2 or day==31:
@@ -83,7 +83,7 @@ def record(s,i,t,u):
                 y=668+(34*k if i==2 else 0)
                 box(c,1111,y,178,48,"a5283b",19,3)
                 for x in (1140,1150,1245,1255):line(c,[(x,y+3),(x,y+45)],"ffb55a",5)
-                q.M._hand(c,O,r,"l")
+                q.grasp(c,O,r,"l")
             f.on(O,at="visitor",d=-1,emo="sad",after=wool,over=lambda p:dict(reach(s,O,"visitor",l=(1118,697+(34*k if i==2 else 0)))(p),mouth=v,blink=.9*H(u,.2,.6),face_roll=.09))
             def glass(c):
                 box(c,850,370,710,670,"c2e5ed",0,0,.14)
@@ -133,10 +133,15 @@ def decision(s,i,t,u):
             else:
                 # Hide the ink until midnight. The nib travels along two short lines.
                 q.palm(c,1040,677,3.75,progress=0,time="23:10",rot=-.15)
-                turn=R(u,.43,.56)
-                v=R(u,0,.43)-turn+R(u,.56,1)
-                x=864+344*v+12*q.math.sin(73*u)
-                y=614+138*turn-95*H(u,.43,.56)+23*q.math.sin(115*u)-.15*(x-1040)
+                def nib(u):
+                    turn=R(u,.43,.56)
+                    v=R(u,0,.43)-turn+R(u,.56,1)
+                    x=864+344*v+12*q.math.sin(73*u)
+                    return x,614+138*turn-95*H(u,.43,.56)+23*q.math.sin(115*u)-.15*(x-1040)
+                for lo,hi in ((0,.43),(.56,1)):              # the ink follows the nib, too scribbled to read yet
+                    pts=[nib(lo+(hi-lo)*n/90) for n in range(91) if lo+(hi-lo)*n/90<=u]
+                    if len(pts)>1:line(c,pts,'28385b',6)
+                x,y=nib(u)
                 q.writing_hand(c,x,y,3.64,angle=.09)
         f.put(2200,draw)
 row("n8",decision,("mn_list",W),("mn_list",W,"you delete"),(S,W,"then"))

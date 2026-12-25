@@ -1,0 +1,185 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: none
+reasoning summaries: none
+session id: 01a2ac6e-21d0-7f80-80cf-1ba40101af65
+--------
+user
+You are the QA reviewer of a finished 2D cartoon film (IFNation-like style). READ ONLY: change nothing, write nothing, run no renders.
+Film: strongmom. The narration is in longform25/strongmom/lines.py. Contact sheets: research/qa_dec25/strongmomA/*.jpg. Each row is one shot = 3 rendered frames (12 %, 50 %, 92 %), and the yellow caption gives: action name, line id, start, length, line text.
+Open EVERY sheet with the image viewing tool, one at a time, and look at EVERY row against its line. Do not guess from code. Do not skip sheets.
+The house style is simple: round heads, ball hands in wide shots, no fingers. That is NOT an error in wide shots. Report only what a normal viewer would notice as wrong:
+1 anatomy: broken or backward arm, arm across the face, missing or floating hand, bare ball hand holding something in a close-up, a sitter's free arm bent behind the hip, a sitter's torso shorter than standing
+2 objects: floating, cut off, transparent, wrong scale, held by nobody, drawn twice, flat things standing upright on a table, door/furniture unclear or changing
+3 perspective and space: people standing over holes, walking through each other or through things, crowd as a stacked wall of heads, things in front that belong behind
+4 logic against the line: the picture does not show what the line says, wrong count or number, wrong time of day, calm people during danger, wrong reaction
+5 text: speech bubble covers a face, tail does not point to the speaker, text cut or misspelled
+6 women who look like men, half-closed annoyed eyes in a warm moment, unreadable characters
+Answer with one line per problem, sorted by film time:  ACTION | severity A (viewers will notice at once) / B (visible) / C (small) | what is wrong and where in the picture | short fix idea
+Then "SHARED:" = errors repeated in many shots that come from one shared drawing. Then "CHECKED: n sheets" with the real number you opened, and list any sheet you could not open. If you are unsure about a problem, say "unsure". Do not pad the list.
+codex
+I’ll use the story-longform and cartoon-longform QA guidance, then open each sheet individually and compare every row with its narration. I’ll keep the review read-only.
+exec
+/bin/bash -lc "ls research/qa_dec25/strongmomA; grep -inE 'visual|anatomy' .claude/skills/{story-longform,cartoon-longform}/SKILL.md | tail -10; head -8 longform25/strongmom/lines.py" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+clue_00.jpg
+clue_01.jpg
+clue_02.jpg
+clue_03.jpg
+friday_00.jpg
+friday_01.jpg
+friday_02.jpg
+friday_03.jpg
+friday_04.jpg
+reveal_00.jpg
+reveal_01.jpg
+reveal_02.jpg
+service_00.jpg
+service_01.jpg
+service_02.jpg
+service_03.jpg
+service_04.jpg
+.claude/skills/story-longform/SKILL.md:14:- `refs_watch/ifnation/VISUAL_STUDY_2videos.md` — shot stats, shot mix, sets, graphics, ageing, emotional/climax recipes
+.claude/skills/story-longform/SKILL.md:99:  motion-every-second rule. Run it on EVERY rendered frame of a film; fix all hits before any visual QA.
+.claude/skills/cartoon-longform/SKILL.md:31:7. Write the script first (SCRIPT.md, scene-by-scene: VISUAL / NARRATOR / CHARACTER lines / FACT CARD); get approval.
+.claude/skills/cartoon-longform/SKILL.md:164:  recurring visual language for the power, 15+ locations per video (IFNation reference, `assets/refs/ifnation`).
+.claude/skills/cartoon-longform/SKILL.md:657:Output lines: `S<sev> shot f<from>-<to> CHECK who x<samples> numbers`, S1 first. Run it BEFORE strips/visual QA; visual QA then
+.claude/skills/cartoon-longform/SKILL.md:749:8. **Eyes**: `fk F sheet`, every page with `longform25/pipeline/VISUAL_QA.md`; then watch `out/master_sheet.jpg` and the video once with sound.
+"""What If Your Mom Was Secretly the Strongest Person Alive? — script v2 (after the critic), 2026-12-24 evening.
+Status: SCRIPT ONLY, waiting for the owner's OK. No voices made.
+NARRATION: SECOND PERSON ("you" = Ben, 17, light skin, BLUE hoodie), present tense, warm, dry small jokes. Summer, small harbour town.
+RULE: Mom can lift anything. Everything else about her is ordinary: she gets tired, her hands hurt, her nose itches.
+WHY SHE HIDES: when people know, they stop asking how she is and only ask what she can carry. Then Ben does exactly that.
+COUNTER: the paper number tickets from the butcher's machine (1 ... 412, 413) and the red "now serving" sign.
+HEART OBJECT: the jam jar. c01 "I'm not strong enough" (a white lie), c04 she opens it herself, c06 ticket 413, c08 it is true; then he loosens it for her.
+CLIMAX: no lifting helps. She holds the tower, he holds everything else: one finger, one question, forty minutes. She cannot put it down: there is no ground left to put it on. She tried one hand: it dropped.
+
+exec
+/bin/bash -lc "grep -E 'c0[1-4]_' longform25/strongmom/lines.py | head -37; sed -n '95,100p' .claude/skills/story-longform/SKILL.md; sed -n '657,660p' .claude/skills/cartoon-longform/SKILL.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+("c01", "c01_n1", "N", "Mom's bringing the shopping home. The bags are in one hand. The car's in the other."),
+("c01", "c01_n2", "N", "She puts it down very gently. She even checks that it's straight."),
+("c01", "c01_n3", "N", "You jump away from the window. She comes into the kitchen, and gives you a jar of jam."),
+("c01", "c01_m1", "MOM", "Ben, can you open this for me? I'm not strong enough."),
+("c01", "c01_n4", "N", "Your mom is the strongest person alive. She's kept it secret for seventeen years. And you just happened to look out of the window."),
+("c01", "c01_n5", "N", "In nine days, she'll be holding up a clock tower, in front of the whole town. And you'll have to save everybody. With one finger."),
+("c02", "c02_n1", "N", "You open the jar. You always open the jar. You've been very proud of that, since you were four."),
+("c02", "c02_n2", "N", "But now, you start to think. When you were small, she used to vacuum under the sofa. You were on the sofa. So was Grandma."),
+("c02", "c02_n3", "N", "And last summer, you wanted more sun in your bedroom. The next morning, you had more sun."),
+("c02", "c02_b1", "BEN", "Mom? Did you turn the house around?"),
+("c02", "c02_m1", "MOM", "Only a little."),
+("c02", "c02_n4", "N", "Then she tells you, very quietly. When she was ten, she lifted a tractor off a dog. The dog was fine."),
+("c02", "c02_n5", "N", "But the next morning, there was a line outside her door."),
+("c02", "c02_m2", "MOM", "Nobody asked me how I was anymore. They only asked me what I could carry."),
+("c02", "c02_n6", "N", "So her family moved away, and she's hidden it ever since. You promise that you won't tell anybody."),
+("c02", "c02_n7", "N", "And you don't. For almost eleven hours."),
+("c03", "c03_n1", "N", "Omar is your best friend, so he doesn't count. Mom looks at you for a long time. Then she picks up the garden shed. Omar is in it."),
+("c03", "c03_o1", "OMAR", "Again!"),
+("c03", "c03_n2", "N", "That afternoon, the school bus gets stuck in the mud. Mom walks around behind it, where nobody can see. The bus comes out. Good girl, says the driver, and he pats the wheel."),
+("c03", "c03_n3", "N", "And at home, she cleans under the fridge. Then under the piano. Then under the neighbor's car."),
+("c03", "c03_n4", "N", "And she's laughing. You've never seen her laugh like that. It must be hard work, pretending that a bag is heavy."),
+("c03", "c03_n5", "N", "Then, on Saturday, there's a whale on the beach. Thirty tons. Two hundred people are standing around it with little buckets."),
+("c03", "c03_n6", "N", "The whale is breathing very slowly. You look at Mom. She looks at all those people, and she shakes her head."),
+("c03", "c03_b1", "BEN", "Please, Mom."),
+("c03", "c03_n7", "N", "She takes off her shoes. She gives you her bag. And she carries the whale into the sea."),
+("c03", "c03_n8", "N", "Nobody says a word. The whale swims away. Then two hundred phones come out."),
+("c04", "c04_n1", "N", "On Sunday morning, there's a line outside your door."),
+("c04", "c04_n2", "N", "But these are nice people. They really need help. So you make it fair. Omar brings the number machine from the butcher's shop."),
+("c04", "c04_n3", "N", "Every ticket has one question on it. What's too heavy? By the evening, four hundred and twelve tickets are gone."),
+("c04", "c04_n4", "N", "Number one is a piano. Number nine is a fishing boat. Number thirty is a bridge that squeaks. She holds it up, and Omar puts in the oil."),
+("c04", "c04_n5", "N", "You sit at a little table with a big red stamp. Somebody calls you boss. Mom sits down to eat her sandwich. You look at the line. And you stamp the next ticket."),
+("c04", "c04_n6", "N", "Number one hundred and six wants to see his sofa by the window. Then he wants to see it where it was before."),
+("c04", "c04_n7", "N", "Number two hundred is late for work, and he needs a lift. So Mom picks him up. He meant in the car."),
+("c04", "c04_n8", "N", "On Tuesday evening, Mom puts a jar of jam down, right on top of your tickets."),
+("c04", "c04_m1", "MOM", "Ben, can you open this for me?"),
+("c04", "c04_b1", "BEN", "Mom. You can lift a boat."),
+("c04", "c04_n9", "N", "You don't even look up. So she opens it herself. Click. It's a very small sound."),
+  hammer, cash, bill, coin, cup, necklace, notice, jar, bell, calculator, phone_flat (×1.35 readability scale).
+  Forced/brave smile = smile with mouth 0 (talking with mouth>0 on "smile" reads as surprise).
+- `autoqa.py` — `watch(ifnlib, shotmodule, heights=HT)`, `begin(label, wide, allow_touch)` … `end()` → HEAD_CUT,
+  FACE_CLASH, BUBBLE_FACE, BUBBLE_OUT, SUBJECT_LOST, TINY_CAST, DEPTH_SCALE; `static_check(frames,fps)` for the
+  motion-every-second rule. Run it on EVERY rendered frame of a film; fix all hits before any visual QA.
+  HANDS_LOW: never both hands together low in front of the body (groin height), least of all moving — owner
+Output lines: `S<sev> shot f<from>-<to> CHECK who x<samples> numbers`, S1 first. Run it BEFORE strips/visual QA; visual QA then
+looks at the hits + realism. A crash in a frame is reported as RENDER ERRORS.
+Checks: WALK_IN_PLACE / FOOT_SLIDE (world root Δx vs `Hs·Δtravel` per 1-s gait window; ratio < .35 / outside .6–1.6),
+SLIDE_NO_STEPS, RUBBER_ARM (|hand−shoulder| > .58 Hs; rig max is .31, .45–.57 still reads fine), FACE_COVER (an arm segment
+
+codex
+reveal_2 | B | Mom’s hand looks like a rectangular strip stuck across the grocery bag | Draw fingers wrapping around the handle.  
+reveal_8 | C | The kitchen clock reads 2:00 despite the sunset outside | Match the evening clock in clue_40.  
+reveal_14 | A | The tower appears suspended above the hole, with tiny people standing directly over the opening | Establish solid footing and make Mom’s supporting hands visible.  
+clue_23 | B | Little Ben appears to have only one leg on the raised sofa | Separate both legs and show both shoes.  
+clue_24 | B | Grandma’s newspaper appears suddenly, and the finger holding its top edge looks detached | Establish the newspaper in the preceding shot and connect the grip.  
+clue_29 | B | Mom’s pinching hand resembles a two-pronged claw | Draw a curved thumb, index finger and folded remaining fingers.  
+clue_30 | C | Ben’s medal returns after disappearing during his question in clue_28 | Keep the medal consistent across the kitchen conversation.  
+clue_37 | B | The bearded man and woman from the queue are now driving the family away, making the strangers look like Mom’s parents | Give the parents distinct designs.  
+clue_41 | C | The phone reads 6:55, while eleven hours after the displayed 8:00 would be approximately 6:59 | Synchronize the phone and elapsed timer.  
+friday_44 | B | Omar and the shed look miniature beside Mom when she lifts them | Increase the shed and occupant together to believable scale.  
+friday_50 | B | The driver keeps both hands low on the steering wheel throughout the sampled frames, with no readable pat | Raise one hand and show it landing on the wheel.  
+friday_55 | B | Ben looks angry while Mom is sharing a joyful moment | Soften his eyebrows and give him an amused expression.  
+friday_59 | B | The beach crowd forms tightly stacked rows of heads across the background | Break the crowd into irregular groups with visible gaps.  
+friday_65 | B | The grocery bag suddenly appears between Ben and Mom, although neither carried it in the preceding beach shots | Establish the bag before the handoff.  
+friday_68 | B | The beach spectators face the camera with their backs to the swimming whale | Turn the crowd toward the water.  
+service_70 | B | The queue is packed so tightly that several faces disappear behind other heads | Increase spacing and stagger the line in depth.  
+service_83 | B | The yellow-shirted man’s raised hand lands directly over the blonde customer’s eye | Move his gesture into clear space.  
+service_84 | A | Seated Mom’s free arm bends backward against the chair, with her hand behind her hip | Rest her free hand on her lap or the table.  
+service_86 | A | Mom retains the same backward arm while eating | Bring the elbow forward and rest the hand naturally.  
+service_87 | A | The sofa appears to float against the back wall, with Mom’s hand barely touching its side | Show a firm grip underneath and a clear separation from the floor.  
+service_88 | A | The sofa remains suspended at waist height behind Mom, with no convincing support | Position Mom beneath the lifted end or lower the sofa onto the floor.  
+service_89 | B | The returned sofa’s feet do not line up with the paired marks on the rug | Match the sofa’s original footprint to the marks.  
+service_94 | C | The kitchen clock again reads 2:00 during the explicitly narrated Tuesday evening | Set the clock to evening.  
+service_95 | B | Mom’s lower hand is a bare ball pressed against the jar in close-up | Draw fingers supporting the jar’s side.
+
+SHARED:
+- reveal_6, clue_40–41, friday_46, friday_51–53, friday_69, service_83, service_91 | B | Floating computer windows, counters, reviews and game-style graphics repeatedly break the in-world text rule | Put the jokes on physical screens, signs or other scene objects.
+- friday_57–59, friday_66–69 | B | The repeated beach crowd drawing creates dense, uniformly front-facing rows, including spectators facing away from the rescue | Vary spacing, orientation and reactions.
+- service_82–86, service_93, service_96–97 | B | Ben’s seated pose repeatedly pulls his free arm backward and shortens his visible torso | Correct the shared seated pose and rest his free forearm naturally.
+- reveal_7–9, reveal_13, service_93–94 | C | The closed jam jar’s gold lid repeatedly appears separated from the jar by a narrow gap | Seat the lid directly on the neck.
+
+CHECKED: 17 sheets, 98 shots, 294 sampled frames. All sheets opened successfully. No files changed or renders run.
+tokens used
+67.509
+reveal_2 | B | Mom’s hand looks like a rectangular strip stuck across the grocery bag | Draw fingers wrapping around the handle.  
+reveal_8 | C | The kitchen clock reads 2:00 despite the sunset outside | Match the evening clock in clue_40.  
+reveal_14 | A | The tower appears suspended above the hole, with tiny people standing directly over the opening | Establish solid footing and make Mom’s supporting hands visible.  
+clue_23 | B | Little Ben appears to have only one leg on the raised sofa | Separate both legs and show both shoes.  
+clue_24 | B | Grandma’s newspaper appears suddenly, and the finger holding its top edge looks detached | Establish the newspaper in the preceding shot and connect the grip.  
+clue_29 | B | Mom’s pinching hand resembles a two-pronged claw | Draw a curved thumb, index finger and folded remaining fingers.  
+clue_30 | C | Ben’s medal returns after disappearing during his question in clue_28 | Keep the medal consistent across the kitchen conversation.  
+clue_37 | B | The bearded man and woman from the queue are now driving the family away, making the strangers look like Mom’s parents | Give the parents distinct designs.  
+clue_41 | C | The phone reads 6:55, while eleven hours after the displayed 8:00 would be approximately 6:59 | Synchronize the phone and elapsed timer.  
+friday_44 | B | Omar and the shed look miniature beside Mom when she lifts them | Increase the shed and occupant together to believable scale.  
+friday_50 | B | The driver keeps both hands low on the steering wheel throughout the sampled frames, with no readable pat | Raise one hand and show it landing on the wheel.  
+friday_55 | B | Ben looks angry while Mom is sharing a joyful moment | Soften his eyebrows and give him an amused expression.  
+friday_59 | B | The beach crowd forms tightly stacked rows of heads across the background | Break the crowd into irregular groups with visible gaps.  
+friday_65 | B | The grocery bag suddenly appears between Ben and Mom, although neither carried it in the preceding beach shots | Establish the bag before the handoff.  
+friday_68 | B | The beach spectators face the camera with their backs to the swimming whale | Turn the crowd toward the water.  
+service_70 | B | The queue is packed so tightly that several faces disappear behind other heads | Increase spacing and stagger the line in depth.  
+service_83 | B | The yellow-shirted man’s raised hand lands directly over the blonde customer’s eye | Move his gesture into clear space.  
+service_84 | A | Seated Mom’s free arm bends backward against the chair, with her hand behind her hip | Rest her free hand on her lap or the table.  
+service_86 | A | Mom retains the same backward arm while eating | Bring the elbow forward and rest the hand naturally.  
+service_87 | A | The sofa appears to float against the back wall, with Mom’s hand barely touching its side | Show a firm grip underneath and a clear separation from the floor.  
+service_88 | A | The sofa remains suspended at waist height behind Mom, with no convincing support | Position Mom beneath the lifted end or lower the sofa onto the floor.  
+service_89 | B | The returned sofa’s feet do not line up with the paired marks on the rug | Match the sofa’s original footprint to the marks.  
+service_94 | C | The kitchen clock again reads 2:00 during the explicitly narrated Tuesday evening | Set the clock to evening.  
+service_95 | B | Mom’s lower hand is a bare ball pressed against the jar in close-up | Draw fingers supporting the jar’s side.
+
+SHARED:
+- reveal_6, clue_40–41, friday_46, friday_51–53, friday_69, service_83, service_91 | B | Floating computer windows, counters, reviews and game-style graphics repeatedly break the in-world text rule | Put the jokes on physical screens, signs or other scene objects.
+- friday_57–59, friday_66–69 | B | The repeated beach crowd drawing creates dense, uniformly front-facing rows, including spectators facing away from the rescue | Vary spacing, orientation and reactions.
+- service_82–86, service_93, service_96–97 | B | Ben’s seated pose repeatedly pulls his free arm backward and shortens his visible torso | Correct the shared seated pose and rest his free forearm naturally.
+- reveal_7–9, reveal_13, service_93–94 | C | The closed jam jar’s gold lid repeatedly appears separated from the jar by a narrow gap | Seat the lid directly on the neck.
+
+CHECKED: 17 sheets, 98 shots, 294 sampled frames. All sheets opened successfully. No files changed or renders run.

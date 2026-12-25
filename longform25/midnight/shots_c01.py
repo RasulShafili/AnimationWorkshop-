@@ -31,7 +31,7 @@ def spoon(c,r):
     line(c,[(x+16,y+24),(x-38,y-47)],'53606c',10)
     oval(c,x-42,y-50,19,11,'edeff0','53606c',3)
     for j in range(3):oval(c,x-53+10*j,y-56,5,4,'d69845')
-    q.M._hand(c,B,r,'r')
+    q.grasp(c,B,r,'r')
 
 def breakfast(s,n,u):
     with Frame(s) as f:
@@ -39,7 +39,7 @@ def breakfast(s,n,u):
         def fan(c,r):
             x,y=r['hands']['l']
             q.cards(c,x,y,.72+.15*ramp(u,0,.36) if n==3 else .72,state='missing',u=u)
-            q.M._hand(c,O,r,'l')
+            q.grasp(c,O,r,'l')
         if n!=3:
             f.on(B,at='ben',emo='shock' if n==2 else 'neutral',over=reach(s,B,'ben',dict(look=(.9,0),face_roll=-.13*bell(u,0,.8) if n==2 else 0),r=(1077,783-lift*43)),after=spoon)
         if n!=2:
@@ -52,7 +52,7 @@ def answer(s,n,u):
         if n==6:
             def cards(c,r):
                 q.cards(c,*r['hands']['l'],.72,'missing')
-                q.M._hand(c,O,r,'l')
+                q.grasp(c,O,r,'l')
             f.on(O,at='omar',d=-1,emo='shock',over=reach(s,O,'omar',dict(mouth=.34+.62*f.voice(O),look=(-1,0)),l=(1286,739)),after=cards)
         else:
             def socks(c):
@@ -155,7 +155,7 @@ def clasp(c,rigs):
 def meet(s,n,u):
     if n==15:return q.promise_right(s)
     with Frame(s) as f:
-        if n==16:f.handshake((1200,1190),over={B:dict(arms_front=True),O:dict(arms_front=True)},after=clasp)
+        if n==16:f.handshake((1200,1190),over={B:dict(arms_front=True,elbows={'r':(.165,-.475)}),O:dict(arms_front=True)},after=clasp)
         if n==17:f.on(O,at='omar',d=-1,emo='waiting',over=dict(emo='happy' if u>.31 else 'sad',look=(-.8,.15),mouth=.74*ramp(u,.06,.58),blink=.19))
         if n==18:f.put(1400,lambda c:tally(c,u))
         if n==19:
@@ -165,3 +165,4 @@ def meet(s,n,u):
         if n==20:f.options['reaction']=((0,'watch'),(.95-.29*ramp(u,.2,.72),'gasp'))
 sequence('n4',15,['nice','he','it\'s'],[(H,q.PROMISE_CAM),(1200,792,2.87),(1430,665,5.7),(1245,742,3.6)],meet)
 sequence('n5',19,['in front'],[(H,(1200,515,1.12)),('mn_hall:night+audience',(1200,675,.815))],meet)
+WAIVE.setdefault('HANDS_LOW',set()).add('mn016')  # 3 frames while his hand comes up for the handshake

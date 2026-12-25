@@ -24,8 +24,10 @@ def draw(s,j,t,u):
             if j==70:
                 def door(c):
                     x=520-718*ramp(u,.01,.65)
-                    box(c,x,40,682,1400,'97452d')
-                    box(c,x+66,166,550,1070,'bc6640')
+                    box(c,x,40,682,1400,P.teal,6,6)
+                    for y0,h0 in ((130,430),(640,560)):
+                        box(c,x+92,y0,470,h0,'1b6f6b',14,5)
+                        box(c,x+118,y0+26,418,h0-52,P.teal,10,3)
                     oval(c,x+601,855,32,32,'ffb637')
                 f.put(1400,door)
             if j==71:
@@ -34,21 +36,22 @@ def draw(s,j,t,u):
                     G.E4(c,x+46,y,u,.37)
                 f.on('FISHER',at=(1560,1250),over=dict(reach={'r':(.31,-.36)}),after=goose)
             if j in (72,73):
-                f.put(1030,lambda c:(c.set_source_surface(P.queue(3),1020,642),c.paint()))
-                def dolly(c,r):
-                    x,y=r['hands']['l']
-                    line(c,[(x,y),(x-32,1098),(x+78,1098)],'445452',13)
-                    oval(c,x-35,1113,34,22,'333041',3)
-                    oval(c,x-35,1113,14,12,'df9254',2)
-                f.on('PIANO',at=(874,1142),d=-1,emo='sad',after=dolly,over=dict(reach={'l':(-.31,-.48)}))
-                f.on(B,at=(491,1080),emo='smile',over=dict(arms_front=True,reach={'r':(.3,-.54+.15*ramp(u,.2,.7))}),
-                     after=(lambda c,r:q.ticket(c,*r['hands']['r'],.135,1)) if j==72 else None)
+                f.put(1030,lambda c:(c.set_source_surface(P.queue(3),1020,362),c.paint()))
+                def photo(c,r):                              # he shows them what he cannot move: a photo of his piano
+                    def card(c):
+                        with q.local(c,-52,-46,1,-.07+.02*math.sin(t*3)):
+                            box(c,-62,-58,124,104,'fffaf0',5,3)
+                            box(c,-53,-49,106,74,'a9d3dc',2,1.5)
+                            with q.local(c,0,20,.27):P.piano(c,0,0,232)
+                    q.held(c,r,'l',card,'PIANO')
+                f.on('PIANO',at=(874,1142),d=-1,emo='sad',after=photo,over=dict(arms_front=True,reach={'l':(-.27,-.50)}))
+                f.on(B,at=(491,1080),emo='smile',over=dict(arms_front=True,reach={'r':(.17,-.47+.05*ramp(u,.2,.7))}))
             if j==74:
                 def red(c,r):
-                    x,y=r['hands']['l']
-                    poly(c,[(x-34,y),(x+47,y),(x+65,y+132),(x-60,y+122)],'fff0ca')
-                    P.machine(c,x-27,y,1.17)
-                f.walk(O,(1460,1150),(1030,1150),t0=0,emo='happy',over=dict(arms_front=True,reach={'l':(-.26,-.34)}),after=red)
+                    (a,y),(b,y2)=r['hands']['l'],r['hands']['r']
+                    P.machine(c,(a+b)/2,max(y,y2)+3,1.17)
+                    q.M._hands(c,dict(who=O,r=r))
+                f.walk(O,(1460,1150),(1030,1150),t0=0,emo='happy',over=dict(arms_front=True,reach={'l':(-.36,-.40),'r':(-.02,-.40)}),after=red)
     elif j<=77:
         with Frame(s,neighbor=False) as f:
             def paper(c):
@@ -58,32 +61,20 @@ def draw(s,j,t,u):
                 n=1 if j==75 else 412 if j==77 else (58,127,196,249,318,387)[k]
                 y=649+65*(1-ramp(u,0,.28)) if j==75 else 640 if j==76 else 640
                 x=1460
-                skin,sleeve,rot='eec09a','81365a',0
+                who,rot='PIANO',0
                 if j==76:
                     # A new customer every beat: the ticket is snatched up and away.
                     v=u*6-k
                     pull=ramp(v,.62,1)
-                    skin,sleeve=[('8a5636','669542'),('f3c9a5','d16933'),('5f3a28','f8b638'),('eec09a','914576'),('b87850','246a53')][k%5]
+                    who=('Q3','Q1','Q4','Q2','Q5')[k%5]
                     x,y,rot=1460+900*pull,640+130*(1-ramp(v,0,.3))-420*pull,.35*pull
-                if j==77:
-                    x,rot=1500+30*ramp(u,.4,1),.05
-                with q.local(c,x,y,1,rot):
-                    q.ticket(c,0,0,.94,n,None if j==75 and t>=f.said('heavy')+.35 else ('','',''))
-                    q.point(c,390,182,3,skin=skin,sleeve=sleeve,facing=-1)
+                if j==77:who,x,rot='Q2',1480+30*ramp(u,.4,1),.05
+                q.big_slip(c,x,y,n,who,912,None if j==75 and t>=f.said('heavy')+.35 else ('','',''),rot)
                 if j==77:
                     # The roll is empty: a bare cardboard core swings out of the slot.
                     with q.local(c,576,655,1,.12*math.sin(5*t)):
                         oval(c,0,0,64,64,'b98553',7)
                         oval(c,0,0,30,30,'5b3a2c',5)
-                return
-                q.ticket(c,x,y,.94,n)
-                # Keep the two scheduling fields as labels. Only the load is a question.
-                with q.local(c,x,y,.94):
-                    for a,title in ((82,"Helper"),(266,"Day")):
-                        c.set_source_rgb(1,234/255,201/255)
-                        c.rectangle(-415,a-52,441,60);c.fill()
-                        P.label(c,title,-394,a,51,P.ink,True,"Nunito","l")
-                q.point(c,x+390,y+182,3,skin='eec09a',sleeve='81365a',facing=-1)
             f.put(1900,paper)
     elif j<82:loads(s,j,t,u)
     elif j<87:office(s,j,t,u)
@@ -132,28 +123,33 @@ def office(s,j,t,u):
     n=32 if j==86 and press>.92 else 31
     with Frame(s,length=3,number=n,neighbor=False,stamped=False) as f:
         if j==85:
-            f.on("FISHER",at=(1081,1150),d=-1,emo="smile")
-            def leave(c):
-                with q.local(c,1300+1750*ramp(u,.02,.86),1190,.89):
-                    P.bus(c,0,0)
-            f.put(1450,leave)
+            # The next numbers wait: the sofa man with 106, the late man with his watch.
+            f.on('FISHER',at=(1090,1112),d=-1,emo='smile')
+            f.on('SOFA',at=(1475,1190),d=-1,emo='focused',over=dict(arms_front=True,reach={'l':(-.24,-.52)}),after=lambda c,r:q.held_slip(c,r,'l','SOFA',118,106,1.,-.1))
+            tap=.5+.5*math.sin(t*9)
+            def watch(c,r):
+                x,y=r['hands']['l']
+                box(c,x-9,y-9,30,18,'5b3a2c',5,2);oval(c,x+6,y,13,13,'f7e3b0',3)
+                line(c,[(x+6,y-8),(x+6,y),(x+12,y+3)],'321c2c',2)
+            f.on('LATE',at=(1905,1200),d=-1,emo='scared',over=dict(arms_front=True,look=(-.5,.8),face_roll=.05*tap,reach={'l':(-.13,-.56-.012*tap)}),after=watch)
             return
         if j==83:
             f.put(1043,lambda c:G.M9(c,490,884,u,.59))
         if j in (82,83,84,86):
-            f.on('FISHER',at=(1081,1150),d=-1,emo='happy' if j==83 else 'smile',over=dict(reach={'l':(-.33,-.72)} if j==83 else {}))
+            f.on('FISHER',at=(1010,1108),d=-1,emo='happy' if j==83 else 'smile',over=dict(arms_front=True,reach={'l':(-.31,-.47-.02*math.sin(9*t))}) if j==83 else {})
         if j>=84:
             def food(c,r):
                 x,y=r['hands']['r']
                 for i,col in enumerate(('ae572b','a7cd52','ac3949','ffdb91')):
                     box(c,x-43,y-11*i,86,14,col,5,2)
-            f.seat(M,'lunch','table',1,emo='sad' if j==86 else 'smile',over=dict(arms_front=True,reach={'r':(.21,-.46-.06*ramp(u,0,.55))}),after=food)
+            f.seat(M,'lunch','table',1,emo='sad' if j==86 else 'smile',over=dict(arms_front=True,reach={'r':(.21,-.46-.06*ramp(u,0,.55)),'l':(.07,-.335)}),after=food)
         def stamp(c):
             x,y=s.rigs[B]['hands']['r']
-            q.ticket(c,x,941,.135,32 if j==86 else 31,stamped=press>.94)
-            P.stamp(c,x,y+69,1)
+            q.flat(c,x+4,922,150,32 if j==86 else 31,-.10,('','','') if press<.94 else None,press>.94)
+            P.stamp(c,x,y+72,1)
+            q.M._hands(c,dict(who=B,r=s.rigs[B]),'r')
         f.seat(B,'boss','table',1,emo='confident' if j==83 else 'focused',
-               over=dict(arms_front=True,reach={'r':(.14,-.51+.072*press)}))
+               over=dict(arms_front=True,reach={'r':(.14,-.505+.066*press)}))
         f.put(1170,stamp)
 
 # P.queue draws 13 people once into an offscreen surface at local y=452.
@@ -235,20 +231,20 @@ def kitchen(s,j,t,u):
                 return pose
             f.seat(M,'right','table',-1,over=hand,feeling='sweet_helpless' if j<98 or u<.32 else None)
         def work(c):
-            c.save();c.translate(0,567);c.scale(1,.4)
-            for i in range(14):
-                a=681+(i%3)*39+203*(i//7)
-                q.ticket(c,a,943-7*(i%7),.153,11+i,stamped=i<6)
-            q.ticket(c,990+23*math.sin(t*5),921,.19,9,handwriting=('Fishing boat.','',''))
-            c.restore()
+            for i in range(9):                               # paper everywhere, all of it lying on the table
+                q.flat(c,640+(i*83)%330+18*math.sin(i*5),926+(i*7)%17,150,11+i,.5*math.sin(i*2.3),stamped=i<6)
+            q.flat(c,958+14*math.sin(t*5),934,172,9,-.12)
             if j!=93:
-                for i in range(4):q.ticket(c,1343+i*8,951-i*4,.103,7+i)
+                for i in range(4):q.flat(c,1350+i*13,938-i*3,150,7+i,.22*math.sin(i*2.1+1))
                 c.save();c.rectangle(x-50,y-100,100,110);c.clip()
                 P.jar(c,x,y,.82,1);c.restore()
                 with q.local(c,lid_x,lid_y,1,-.17*twist):
                     box(c,-35,-7,70,15,"db9021",3,2)
                     for i in range(12):line(c,[(-31+i*5+4*twist,-5),(-31+i*5+4*twist,5)],"ffe093",2)
                     for i in range(3):oval(c,9+9*i,-4,5,11,"efbe95",1)
+                q.wrap(c,s.rigs[M],'r',M)                    # the other hand holds the glass
         f.put(1221,work)
 # Tickets are snatched away and rotate in flight; the checker compares their text with an unrotated panel.
 WAIVE['TEXT_OUT']={'c04_n3_02'}
+# Tickets lying flat on the table are squashed with their text; the checker measures the text unsquashed.
+WAIVE['TEXT_OUT']|={'c04_n8_01','c04_n9_01','c04_b1_01'}

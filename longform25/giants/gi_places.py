@@ -301,7 +301,11 @@ def season(c,k):
     c.restore();rect(c,x+w/2-14,y,28,h,plum);box(c,x-80,y+h+30,w+160,44,'8d63a0',10,5)
 
 # ---------- the town
-def house(c,x,g,w,h,col='fffaf0',roof=coral,tod='day',shut=0,seed=0,door=True):
+def broken_pane(c,x,y,w,h):
+    box(c,x-9,y-9,w+18,h+18,cream);rect(c,x,y,w,h,'2b2b45')
+    for a,b,d,e in ((0,0,.42,.30),(1,0,.55,.42),(0,1,.36,.66),(1,1,.62,.78)):poly(c,[(x+w*a,y+h*b),(x+w*d,y+h*b),(x+w*(a+d)/2,y+h*(b+e)/2),(x+w*a,y+h*e)],'a8d4dd',1.5)
+    rect(c,x+w*.5-4,y,8,h,cream);rect(c,x,y+h*.43,w,7,cream)
+def house(c,x,g,w,h,col='fffaf0',roof=coral,tod='day',shut=0,seed=0,door=True,broken=False):
     rect(c,x-6,g-6,w+12,12,ink,.25)
     box(c,x,g-h,w,h,col,3,4);rect(c,x+w*.8,g-h+3,w*.2-3,h-6,'7d86a8',.22)
     poly(c,[(x-26,g-h+6),(x+w*.16,g-h-w*.42),(x+w*.84,g-h-w*.42),(x+w+26,g-h+6)],roof,4)
@@ -312,7 +316,7 @@ def house(c,x,g,w,h,col='fffaf0',roof=coral,tod='day',shut=0,seed=0,door=True):
         for i in range(n):
             if door and r==m-1 and i==n//2:continue
             a=x+w*(i+.5)/n-34;b=g-h+42+r*200
-            pane(c,a,b,68,92,tod)
+            broken_pane(c,a,b,68,92) if broken else pane(c,a,b,68,92,tod)
             for d in (-1,1):
                 sx=a+(34+d*(56-39*shut))-17
                 box(c,sx,b-6,34,104,cobalt if seed%2 else '4f9c86',4,2)
@@ -353,20 +357,20 @@ def far_hills(c,g,tod):
         poly(c,[(-60,g+30)]+[(x*150-60,g-190+i*80+44*sin(x*.6+2*i)) for x in range(18)]+[(2500,g+30)],col,0)
 
 street=dict(left=(560,1190),center=(1200,1200),right=(1840,1190),omar=(1420,1190),front=(1200,1290))
-for v in ('','+edge','+fence'):layout('town'+v,street,1085)
-layout('town+river',dict(left=(420,1235),center=(1180,1240),right=(1900,1235),wade=(1200,1120)),1090)
-layout('town+high',dict(left=(560,1300),center=(1200,1300),right=(1840,1300)),1200,lens=R.Cam(700,6,1080))
+for v in ('','+edge','+fence','+bare','+smash'):layout('town'+v,street,1085)
+for v in ('+river','+riverx'):layout('town'+v,dict(left=(420,1235),center=(1180,1240),right=(1900,1235),wade=(1200,1120)),1090)
+for v in ('+high','+highx'):layout('town'+v,dict(left=(560,1300),center=(1200,1300),right=(1840,1300)),1200,lens=R.Cam(700,6,1080))
 @stage('town')
 def town(L,o):
     """White town with cobalt and coral roofs."""
-    c=L.ctx['mid'];tod=o['tod'];v=o['variant'];sky={'night':'night','dusk':'dusk'}.get(tod,'day')
+    c=L.ctx['mid'];tod=o['tod'];v=o['variant'];br=v in ('smash','riverx','highx');bare=v in ('bare','smash');v={'smash':'','bare':'','riverx':'river','highx':'high'}.get(v,v);sky={'night':'night','dusk':'dusk'}.get(tod,'day')
     R.hsky(c,tod,900,sun=(1980,200,80));far_hills(c,1062 if v!='river' else 850,tod)
     if v=='high':                                              # over the roofs: a giant stands behind them
-        for i in range(9):house(c,-90+i*290,1230+(i%3)*26,250,250+i%4*40,('fffaf0','f8e6cc','e6eef8')[i%3],(coral,cobalt,'d95f4c')[i%3],tod,seed=i,door=False)
+        for i in range(9):house(c,-90+i*290,1230+(i%3)*26,250,250+i%4*40,('fffaf0','f8e6cc','e6eef8')[i%3],(coral,cobalt,'d95f4c')[i%3],tod,broken=br,seed=i,door=False)
         for i in range(5):tree_round(c,170+i*530,1330,.8,i)
         cobble_y=1270;cobbles(c,cobble_y,tod)
     elif v=='river':
-        for i in range(7):house(c,-60+i*372,880,300,250+i%3*50,('fffaf0','f8e6cc','e6eef8')[i%3],(coral,cobalt,'d95f4c')[i%3],tod,seed=i)
+        for i in range(7):house(c,-60+i*372,880,300,250+i%3*50,('fffaf0','f8e6cc','e6eef8')[i%3],(coral,cobalt,'d95f4c')[i%3],tod,broken=br,seed=i)
         box(c,-20,872,2440,56,'d8c3a0',4,4)
         for i in range(17):rect(c,i*150,876,4,48,'a98a62',.6)
         grad(c,0,928,2400,250,'4aa8d8','9adcf0')
@@ -375,11 +379,11 @@ def town(L,o):
         box(c,-20,1170,2440,40,'e3d0ae',4,4);cobbles(c,1206,tod)
     else:
         if v=='edge':
-            for i,(x,w,h) in enumerate(((-120,330,380),(230,300,300),(1880,300,310),(2200,330,390))):house(c,x,1090,w,h,('fffaf0','f8e6cc','e6eef8')[i%3],(coral,cobalt)[i%2],tod,seed=i)
+            for i,(x,w,h) in enumerate(((-120,330,380),(230,300,300),(1880,300,310),(2200,330,390))):house(c,x,1090,w,h,('fffaf0','f8e6cc','e6eef8')[i%3],(coral,cobalt)[i%2],tod,broken=br,seed=i)
             poly(c,[(520,1100),(1890,1100),(1600,930),(860,930)],'7fc46a',0)
         else:
-            for i,(x,w,h) in enumerate(((-150,340,430),(210,300,350),(1250,320,360),(1590,330,440),(1960,290,350),(2270,300,420))):house(c,x,1090,w,h,('fffaf0','f8e6cc','e6eef8')[i%3],(coral,cobalt,'d95f4c')[i%3],tod,seed=i)
-            church(c,860,1086,700)
+            for i,(x,w,h) in enumerate(((-150,340,430),(210,300,350),(1250,320,360),(1590,330,440),(1960,290,350),(2270,300,420))):house(c,x,1090,w,h,('fffaf0','f8e6cc','e6eef8')[i%3],(coral,cobalt,'d95f4c')[i%3],tod,broken=br,seed=i)
+            church(c,860,1086,700,arrow=not bare)
             tree_round(c,1130,1092,1.15,3)
         cobbles(c,1088,tod)
         for x in (560,1880) if v!='edge' else (560,1840):
@@ -396,9 +400,9 @@ def fence(c,x,g,n=9,done=5):
 def flood(c,y,t=0,a=.88):
     """rising water in a street"""
     c.save();c.move_to(-10,1360)
-    for i in range(61):c.line_to(i*40-10,y+9*sin(i*.7+t*3)+5*sin(i*1.9-t*2))
-    c.line_to(2410,1360);c.close_path();K._rgb(c,'4fb4e0',a);c.fill();c.restore()
-    line(c,[(i*40-10,y+9*sin(i*.7+t*3)+5*sin(i*1.9-t*2)) for i in range(62)],'effcff',10,.9)
+    for i in range(69):c.line_to(i*40-10,y+9*sin(i*.7+t*3)+5*sin(i*1.9-t*2))
+    c.line_to(2710,1360);c.close_path();K._rgb(c,'4fb4e0',a);c.fill();c.restore()
+    line(c,[(i*40-10,y+9*sin(i*.7+t*3)+5*sin(i*1.9-t*2)) for i in range(69)],'effcff',10,.9)
     for i in range(22):
         x,b=(i*397+40*t)%2400,y+40+(i*61)%200;line(c,[(x,b),(x+70,b)],'d9f6ff',5,.5)
 def town_live(put,t,tod,v,empty,painted=None,water=None,nave=0):

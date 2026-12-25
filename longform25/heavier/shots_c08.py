@@ -68,12 +68,12 @@ def eight_tug(s):
             if fly<.16:hands.append(('BEN','l'))
             pts=sorted(s.rigs[w]['hands'][lab] for w,lab in hands)
             q.rope(c,[(-30,765-tug*20),*pts],16)
-            for w,lab in hands:M._hand(c,w,s.rigs[w],lab)
+            for w,lab in hands:q.fist(c,w,s.rigs[w],lab)
             r=s.rigs.get('BEN')
             if fly==0:
                 a,b=r['hands']['r']
                 q.sandwich(c,a-16,b-23,.9)
-                M._hand(c,'BEN',r,'r')
+                q.grasp(c,'BEN',r,'r',-1)
         f.put(1120 if fly>=.16 else 1145,rope)
         def leaves(c):
             q.P.hedge(c,-45,532,1150,335,'447e4b')
@@ -105,7 +105,9 @@ def move(camera,shot,u):
     return camera
 
 def speaker(c):
-    with q.local(c,1678,942,1,-.1):
+    q.oval(c,1682,950,46,15,'4a2d2a',None,a=.35)
+    with q.local(c,1678,944,1.25,0):                        # it lies on the table, screen up
+        c.scale(1,.42);c.rotate(-.12)
         q.box(c,-33,-53,66,106,'24232e',9,2)
         q.box(c,-29,-47,58,89,'325457',5,1)
         q.text(c,0,-14,'Dad',21,'ffffff')
@@ -206,7 +208,7 @@ def eight_shopping(s):
                 who,side=(w,h) if s.u>=f.said('everybody') else ('BEN','l' if w=='MOM' else 'r')
                 r=s.rigs[who]
                 bag(c,*r['hands'][side],s.rigs['BEN']['h'],t)
-                M._hand(c,who,r,side)
+                q.fist(c,who,r,side)
         f.put(1170,goods)
 eight_places=eight_handoff=eight_share=eight_shopping
 row(6,[(E,'places',(1540,846,1.55)),(E,'handoff',(817,841,1.61)),(E,'share',(820,843,1.76))],'and when','everybody')
@@ -240,7 +242,7 @@ def eight_line(s):
         q.seal('BEN',{},p)
         r=K.draw(c,'BEN',x,y,p,s.u,k)
         G.wire(c,[(24+.71*prev[0],171+.71*prev[1]),*sorted(r['hands'].values()),(2460,825)],28)
-        for side in 'lr':M._hand(c,'BEN',r,side)
+        for side in 'lr':q.fist(c,'BEN',r,side,.07)
         q.FX.snow(c,0,0,s.u*.24,1350,width=2400,k=.23)
     s.put(100,crowd)
 eight_grip=eight_line

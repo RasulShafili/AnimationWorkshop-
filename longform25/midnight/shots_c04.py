@@ -25,13 +25,18 @@ def video(s,j,t,u):
     with Frame(s,progress=.12+.6*(j-86+u)/8,
                over=dict(emo='happy' if grin>.58 else 'neutral',blink=grin*.69,
                          motion_yaw=-.56*turn,look=(-turn,0),
-                         mouth=.08+.19*abs(math.sin(13*t))+.5*grin)) as f:
+                         mouth=.08+.19*abs(math.sin(13*t))+.5*grin,
+                         **(dict(reach={'l':(-.03,-.40),'r':(.137,-.30)},elbows={'l':(-.055,-.50)},arms_front=False,arms_back=True) if j==88 else {}))) as f:
         def art(c):
             if j==87:q.point(c,1200,951-95*ramp(u,.08,.43),4.1,angle=-.18)
             if j==88:
-                with local(c,610,797-112*ramp(u,.1,.55),3,-.09):
+                y=112*ramp(u,.1,.55)                         # his own arm holds the picture up to the camera
+                with local(c,610,797-y,2.7,-.09):
                     q.photo(c,0,0,1.15)
-                q.photo_thumb(c,714,876-127*ramp(u,.1,.55),3.5,angle=.42,facing=-1)
+                wx,wy=893,968-y                               # upper arm down from the shoulder, elbow, forearm up to the hand
+                for w,col in ((104,q.INK),(94,'3985e4')):line(c,[(1002,1000),(1012,1165),(wx+30,wy+38)],col,w)
+                with local(c,wx+12,wy+16,1,-.69):box(c,-56,-20,112,44,'2e65b6',12,5)
+                q.photo_thumb(c,704,858-y,1.36,angle=-.3,show_sleeve=False)
         f.put(2100,art)
 
 def notes(s,j,t,u):
@@ -82,7 +87,7 @@ def home(s,j,t,u):
         def held(c,r):
             x,y=r['hands']['r']
             q.phone(c,x,y-42,.82,rot=-.19)
-            q.M._hand(c,B,r,'r')
+            q.grasp(c,B,r,'r')
         def pose(p):
             x,y=s.xy('ben')
             a=q.A.touch(p,B,x,y,s.scale(y),r=(1090,681 if j not in (99,92) else 775))
@@ -149,7 +154,7 @@ def lie(s,j,t,u):
             def secret(c,r):
                 x,y=r['hands']['l']
                 q.phone(c,x,y-36,.79,rot=.32)
-                q.M._hand(c,B,r,'l')
+                q.grasp(c,B,r,'l')
             f.on(B,at=ben,emo='forced' if j>=103 else 'shock',
                  feeling_start=t-.52 if j==103 else s.length,after=secret,
                  over=hands(B,ben,l=(1010+17*hide,915+148*hide)))
@@ -162,7 +167,7 @@ def lie(s,j,t,u):
                 with local(c,1450-143*drop,907+282*drop*drop,1,0):
                     c.scale(1,1-.7*drop**4)
                     q.card(c,0,0,.94,rot=drop*4)
-                q.M._hand(c,O,r,'l')
+                q.grasp(c,O,r,'l')
             f.on(O,at=omar,d=-1,emo='relief' if j==106 else 'waiting' if j in (101,102,103) else 'shock',
                  over=hands(O,omar,l=(1450,950)),after=deck)
         elif j in (107,108):

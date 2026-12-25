@@ -69,7 +69,7 @@ def playback(s,n,u):
             def slide(c):
                 q.milk(c,899,793)
                 q.phone(c,x,737,.63,rot=.19)
-                for who,side in ((B,'r'),(R,'l')):q.M._hand(c,who,s.rigs[who],side)
+                for who,side in ((B,'r'),(R,'l')):q.grasp(c,who,s.rigs[who],side)
             f.put(1300,slide)
         elif n<=26:
             f.options.update(progress=(s.t-q.timeline()["c02_n1"]["words"][6][0])/9.2,
@@ -104,7 +104,8 @@ def playback(s,n,u):
                 def clothes(c,r):
                     x,y=r['hands']['l']
                     hoodie(c,x,y,.83)
-                    q.M._hand(c,R,r,'l')
+                    q.M.redraw_arm(c,R,r,'l')        # her sleeve lies over the collar she holds
+                    q.grasp(c,R,r,'l')
                 f.on(R,at=(1390,1190),d=-1,emo='stranger',after=clothes,
                      over=reach(s,R,(1390,1190),dict(look=(-.9,0)),l=(1250,963-96*(ramp(u,0,.55) if n==28 else 1))))
 sequence('n1',21,["there's","it's"],[(1100,711,3.4),(V,wide),(V,(1200,611,1.36))],playback)
@@ -196,14 +197,16 @@ def family(s,n,u):
                     line(c,[(x-95,y-128),(x+96,y-128)],'915c40',2)
                     if x==1190:text(c,x,y-37,'OMAR',33,INK)
                 if n in (36,37):
+                    c.save();c.translate(822,1000);c.scale(1.5,1.5);c.translate(-814,-995)   # a truck is taller than the door
                     box(c,405,609,409,322,'fff1d7',19)
                     box(c,267,737,195,194,'e85948',22)
                     box(c,290,749,113,86,'b4dce4',14)
                     for x in (380,711):
                         oval(c,x,933,62,62,INK)
                         oval(c,x,933,31,31,'99949e')
-                    text(c,610,725,'MOVING',65,INK)
-                    text(c,610,808,'DEC 1',52,'af3442')
+                    text(c,640,725,'MOVING',58,INK)
+                    text(c,640,800,'DEC 1',48,'af3442')
+                    c.restore()
             f.on(O,at='visitor',d=-1,emo='happy',over=dict(motion_yaw=0,root_y=.35*(1-ramp(u,.04,.54))-.13 if n==37 else .22,look=(-.7,0)))
             f.put(1300,cartons)
         if n==38:
@@ -251,8 +254,7 @@ def clues(s,n,u):
             at=(1200,928)
             def finger(c,r):
                 x,y=r['hands']['r']
-                line(c,[(x,y),(x,y-27)],INK,14)
-                line(c,[(x,y),(x,y-27)],q.K.spec(R)['skin'],10)
+                q.index_up(c,x,y+4,.27,skin=q.K.spec(R)['skin'],angle=.42,wrist=True)
             f.on(R,at=at,emo='focused',after=finger,over=reach(s,R,at,dict(motion_yaw=0,face_yaw=0,mouth=f.voice(R)),
                  r=(1307,718-56*ramp(u,0,.31))))
         if n==41:
@@ -260,13 +262,14 @@ def clues(s,n,u):
             f.on(B,at='ben',emo='focused',over=dict(face_yaw=0,look=(.6*ramp(u,.58,.8),.5-.6*ramp(u,.65,.86))))
         if n==42:
             at=(1320,1190)
-            f.on(O,at=at,d=-1,over=reach(s,O,at,{},r=(1447,911)))
-            def toast(c):
-                with local(c,1472,928,1,.19):
+            def toast(c,r):                                  # the toast hangs from his fingers, jam side out
+                x,y=r['hands']['r']
+                with local(c,x+5,y+49,.9,.12):
                     box(c,-35,-61,70,78,'bf7542',15)
                     box(c,-28,-55,56,65,'ffd997',13,1)
                     oval(c,0,-25,23,24,'ad2245')
-            f.put(1100,toast)
+                q.grasp(c,O,r,'r',d=1)
+            f.on(O,at=at,d=-1,over=reach(s,O,at,{},r=(1447,899)),after=toast)
         if n==43:
             def glint(c,r):
                 x,y,k=r['head']
@@ -301,7 +304,7 @@ def magic(s,n,u):
                 if n!=53:
                     a=ramp(u,.22,.94) if n==47 else 1
                     if a>0 or n==47:
-                        x,y=1200+211*a,493+343*a-191*bell(a,0,1)
+                        x,y=1200+211*a,493+361*a-191*bell(a,0,1)
                         # Reach down through the open lid, then release into the roll.
                         lift=1-ramp(u,.02,.22)+ramp(u,.53,.73)
                         hx,hy=x+34,y-19-665*lift
@@ -312,7 +315,7 @@ def magic(s,n,u):
                         oval(c,x,901,59,9,'91563d',a=.43*a)
                         if n==48 or u>.21:
                             k=1 if n==48 else ramp(u,.21,.28)
-                            q.ear(c,x,y,2.66*max(.001,k),.31-6.28*(1-a))
+                            q.ear(c,x,y,2.66*max(.001,k),1.36-6.28*(1-a))
                         if n==47:oval(c,hx-23,hy+8,23,14,'bd784e',INK,3)
                 else:
                     for i in range(12):
@@ -328,15 +331,15 @@ def magic(s,n,u):
                     def held(c,r):
                         x,y=r['hands']['r']
                         q.ear(c,x,y-28,1.33,-.22)
-                        q.M._hand(c,B,r,'r')
+                        q.grasp(c,B,r,'r')
                         x,y=r['hands']['l']
                         q.milk(c,x+28-17*lift,y+36-25*lift,1.37,.72)
-                        q.M._hand(c,B,r,'l')
+                        q.grasp(c,B,r,'l')
                     f.on(B,at=at,emo='laughing' if n==51 else 'milk' if n==50 and s.u>=f.said('milk') else 'smile',
-                         over=reach(s,B,at,dict(motion_yaw=0,elbows=dict(l=(-.193,-.55)),face_yaw=.18,look=(.9,.2)),r=(1200,883),l=(1046+43*lift,947-120*lift)),after=held)
+                         over=reach(s,B,at,dict(motion_yaw=0,elbows=dict(l=(-.193,-.55)),face_yaw=.18,look=(.9,.2)),r=(1224,846),l=(1046+43*lift,947-120*lift)),after=held)
                 else:
                     f.on(O,at=at,d=-1,emo='laughing' if n>=50 else 'smile',
-                         over=reach(s,O,at,dict(look=(-.82,.35),**(dict(mouth=.35+.25*q.math.sin(25*s.u)) if n==49 else {})),l=(1247,867 if n==49 else 952)))
+                         over=reach(s,O,at,dict(look=(-.82,.35),**(dict(mouth=.35+.25*q.math.sin(25*s.u)) if n==49 else {})),l=(1262,905 if n==49 else 952)))
         if n==51:
             a=ramp(u,0,.45)
 
@@ -349,7 +352,7 @@ def magic(s,n,u):
                 with local(c,x,y,1,-.19):
                     box(c,-25,-58,72,226,'fff6db',12)
                     for j in (111,125):line(c,[(-22,j),(44,j)],'dd695e',7)
-                q.M._hand(c,R,r,'r')
+                q.grasp(c,R,r,'r')
                 for i in range(7):
                     b=min(1,u*2.55+i*.062)
                     dx=(i*17)%31-14

@@ -40,8 +40,8 @@ def draw(s,j,t,u):
             f.put(999,lambda c:q.lunchbox(c,1210,1130+8*math.sin(2*t),.62))
         elif j==89:
             f.walk('KEEPER',(200,1130),(2700,1130),-.2,gait='run_scared');f.walk('PIANO',(2300,1140),(-200,1140),-.2,gait='run_scared')
-            x=260+520*u;f.put(1230,lambda c:q.cannon(c,x+420,1250,1.25,.35,1))
-            f.fig('MAYOR','push',x-70,1250,620,1,1240,emo='angry');f.fig('BAKER','push',x-290,1260,640,1,1239,emo='scared')
+            x=260+520*u;f.put(1230,lambda c:q.cannon(c,x+520,1250,1.7,.35,1))
+            f.fig('MAYOR','push',x+10,1262,620,1,1240,emo='angry',arms_front=True,reach=lambda p:{'l':(.24,-.44),'r':(.29,-.42)});f.fig('BAKER','push',x-190,1255,640,1,1229,emo='scared',arms_front=True,reach=lambda p:{'l':(.24,-.58),'r':(.28,-.54)})
         elif j==90:
             f.on(O,'idle',(1500,1210),-1,emo='scared',over=lambda p:dict(p,reach={'r':(-.30,-.56),'l':(-.28,-.50)}));f.on(B,'idle',(1090,1210),1 if t>.5 else -1,emo='sad',over=lambda p:dict(p,look=(.2,.6)))
         elif j==91:

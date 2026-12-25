@@ -5,7 +5,7 @@ import sm_memes as G
 from sm_kit import Frame,cut,ramp as R,bell,local,oval,box,line,K,M,P
 CUTS,AIR,WAIVE,NEW_TIME=[],set(),{},set()
 H='sm_kitchen:dusk'
-S='sm_street:day'
+S='sm_street:dusk'
 W=S+'+window'
 U='sm_square:day+under+empty'
 B,T='BEN','MOM'
@@ -43,7 +43,9 @@ def draw(s,j,t,u):
             y=616+534*v+8*bell(v,.89,1)
             cx=1564-477*v-30*n
             def park(c):
-                oval(c,cx,1151,655,38,'784834',a=.18+.25*v)
+                oval(c,cx,1153,560,24,'784834',a=.10+.30*v)
+                if v>.9:                                     # tyres press on the ground
+                    for q_ in (-513,505):oval(c,cx+q_,1152,104,12,'4a2a26',a=.6*R(v,.9,1))
                 with local(c,cx,y,1,.015*v*(1-n)):P.car(c,0,0,364)
                 p=M.walk(v*.91,1,T) if 0<v<1 else M.pose('idle',t,-1,T)
                 p.update(q.acting(T,'bored_carrying' if j==4 else 'sweet_helpless',t)(p))
@@ -58,7 +60,7 @@ def draw(s,j,t,u):
             v=R(t,f.said('jump')-.1,f.said('away')+.16)
             f.on(B,move='jump',t=.04+1.11*v,at=(1100-424*v,982),feeling='jaw_drop',amount=1,over=dict(mouth=.91,face_yaw=.55))
             f.put(932,lambda c:G.E1(c,396,641+56*R(v,.88,1),t,.23))
-            f.put(2100,lambda c:G.M1(c,1208,600,(t-f.said('jump'))/1.4,.47))
+            f.put(2100,lambda c:G.M1(c,1262,560,(t-f.said('away')-.12)/1.4,.47))
         elif j==7:
             def bags(c,r):
                 a,b=r['hands']['r']
@@ -74,7 +76,7 @@ def draw(s,j,t,u):
                     q.jar(c,a+16,b+37,.64)
                 f.on(B,at=(919,975),feeling='jaw_drop',amount=.64,over=dict(face_yaw=.24+.56*glance,reach={'r':(.24,-.51)},arms_front=True,mouth=.27+.43*glance),after=jam)
             if j!=13:
-                f.on(T,'talk',(1330,990),-1,feeling='sweet_helpless',over=dict(mouth=f.voice(T),face_roll=.09*bell(u,.1,.9) if j==10 else 0,reach={'l':(-.25+.006*math.sin(19*t)*(j==10),-.51-.11*R(u,.1,.68)-.10*(j==10)*R(u,.05,.5))},arms_front=True))
+                f.on(T,'talk',(1330,990),-1,feeling='sweet_helpless',after=(lambda c,r:q.real_hand(c,r,'l','MOM',2.75)) if j==10 else None,over=dict(mouth=f.voice(T),face_roll=.09*bell(u,.1,.9) if j==10 else 0,reach={'l':(-.25+.006*math.sin(19*t)*(j==10),-.51-.11*R(u,.1,.68)-.10*(j==10)*R(u,.05,.5))},arms_front=True))
         elif j==12:
             def birthday(c):
                 box(c,194,397,345,259,'fff1d4',7)
@@ -90,7 +92,7 @@ def draw(s,j,t,u):
                     x=247+14.9*i
                     box(c,x-3,559,6,24,'81d4ca',1,1)
                     oval(c,x,553,4,7+2*math.sin(8*t+i),'ffda4c','db6739',1)
-                P.car(c,492,444,27)
+                P.car(c,476,690,27)
             f.put(950,birthday)
         elif j==14:
             v=R(t,.42,2.3)
@@ -103,16 +105,20 @@ def draw(s,j,t,u):
                     box(c,-205,-361,410,722,'29243b',41)
                     box(c,-186,-338,372,676,'524969',32)
                     for x in [-128,-41]:oval(c,x,-274,35,35,'14182d','928b99',5)
-                    oval(c,0,49,103,103,'776b84')
+                    oval(c,-30,20,80,80,'776b84')
+                    q._ink_shape(c,'d69a75','61372c',(196,60),(250,40,330,90,330,190),(330,330),(212,330),(190,250,186,120,196,60),lw=5)
+                    for i in range(4):                       # somebody holds it: four fingers round the back
+                        with local(c,212,78+66*i,1,-.06+.03*i):box(c,-(132,146,140,112)[i],-29,(150,164,158,130)[i],56,'d69a75',27,5)
+                    q._cuff(c,268,330,170,'4f8d6d')
             f.put(2100,phone)
         elif j==16:
-            f.on(B,at='ben',d=-1,feeling='quiet_anger',over=dict(root_y=.14-.12*R(u,.12,.66),face_yaw=-.48))
+            f.on(B,at='ben',d=-1,over=dict(emo='focused',root_y=.14-.12*R(u,.12,.66),face_yaw=-.48))
         elif j==17:
             f.put(2200,lambda c:q.point(c,1210,935-621*R(t,.03,f.said('finger')+.23),4.1,angle=-.18))
 
 seq('n3',6,[(H,(899,624,1.61)),(H,(1630,730,1.77)),(H,q.JAR_CAM)],('she comes',),('and gives',))
 reveal_8=q.jar_shot('c01_n3')
-seq('m1',9,[(H,(1123,591,1.94)),(H,(1335,640,3.35))],("i'm",))
+seq('m1',9,[(H,(1123,591,1.94)),(H,(1318,622,4.0))],("i'm",))
 seq('n4',11,[(W,(1200,675,.8)),(H,(365,528,4.63)),(H,(915,642,3.67))],("she's",),('and you',))
 seq('n5',14,[('sm_square:day',(1200,675,.8)),(U,(1100,540,1.41)),(U,(1510,600,1.8)),('sm_square:day+face+empty',(1200,675,.8))],('in front',),('and',),('with',))
 

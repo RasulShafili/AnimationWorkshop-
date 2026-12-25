@@ -70,11 +70,11 @@ def tug(s,i,t,u):
                 q.rope(c,[(110+j*84,790+5*j*k+93*math.sin(.42*j+6*t)*(1-k)+214*k) for j in range(21)],16)
             else:
                 q.rope(c,[(-20,782),*sorted(s.rigs[w]['hands'][l] for w,l in pts)],17)
-            for w,l in pts:M._hand(c,w,s.rigs[w],l)
+            for w,l in pts:q.fist(c,w,s.rigs[w],l)
             f.mark(c,r)
             x,y=r['hands']['r']
             q.sandwich(c,x-24,y-23,.92,int(n!='c04_n1' or (i==2 and t>f.said('sandwich')+.09)),-.11)
-            M._hand(c,B,r,'r')
+            q.grasp(c,B,r,'r',-1)
         f.put(1150,grips)
 sequence('n1',F,tug,[q.FIRST_CAM,(1510,894,1.49),(1920,761,1.82)],['one rope','and you'],{0:'forward'})
 def breakfast(s,i,t,u):
@@ -151,13 +151,16 @@ def ambulance(s,i,t,u):
         q.P.ambulance(SimpleNamespace(ctx={'mid':c}),{},background=False)
     with Frame(s,opening=opening,flash=1) as f:
         f.put(0,vehicle)
+        # the same size as his friend, a step further away
+        f.put(930,lambda c:(c.save(),c.translate(1350,1044),c.scale(1.33,1.33),c.translate(-1350,-1010)))
+        f.put(1051,lambda c:c.restore())
         f.seat(O,'bench',d=-1,emo='sad',over=dict(reach={'l':(.035,-.51),'r':(.09,-.43)}))
         f.put(1052,lambda c:c.restore())
         def board(p):
             p=A.touch(p,B,910,1180,s.scale(1180),r=(1040-66*depart,913+153*depart))
             return dict(p,ankles={'l':(-.1,-.039),'r':(.104,-.039-.23*load)})
         f.on(B,at=(910,1180),emo='sad',over=board)
-sequence('n7','hv_ambulance:day',ambulance,[(1190,838,1.29),(1130,947,1.56),'wide'],['you want','but'])
+sequence('n7','hv_ambulance:day',ambulance,[(1190,838,1.29),(1150,885,1.42),'wide'],['you want','but'])
 
 H='hv_hall:dusk'
 C='hv_cellar:dusk'
@@ -237,7 +240,10 @@ def leaving(s,i,t,u):
         if not i:
             def seam(c):
                 pts=[(824+j*53,1200-11*j+18*math.sin(3*j)) for j in range(22)]
-                line(c,pts[:2+int(20*ramp(u,.05,.86))],q.INK,7)
+                c.save();c.rectangle(0,0,2400,1350)        # the boards crack, the rug on top of them does not
+                c.save();c.translate(1220,1240);c.scale(566,142);c.arc(0,0,1,0,math.tau);c.restore()
+                c.set_fill_rule(q.cairo.FILL_RULE_EVEN_ODD);c.clip()
+                line(c,pts[:2+int(20*ramp(u,.05,.86))],q.INK,7);c.restore()
             f.put(992,seam)
             f.on(R,at='door',d=-1,emo='sad',over=dict(look=(-.35,.8)))
         else:

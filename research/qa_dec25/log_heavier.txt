@@ -1,0 +1,285 @@
+warning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: none
+reasoning summaries: none
+session id: 01a2ac50-2b86-7d40-976a-22e8bed0d906
+--------
+user
+You are the QA reviewer of a finished 2D cartoon film (IFNation-like style). READ ONLY: change nothing, write nothing, run no renders.
+Film: heavier. The narration is in longform25/heavier/lines.py. Contact sheets: research/qa_dec25/heavier/*.jpg. Each row is one shot = 3 rendered frames (12 %, 50 %, 92 %), and the yellow caption gives: action name, line id, start, length, line text.
+Open EVERY sheet with the image viewing tool, one at a time, and look at EVERY row against its line. Do not guess from code. Do not skip sheets.
+The house style is simple: round heads, ball hands in wide shots, no fingers. That is NOT an error in wide shots. Report only what a normal viewer would notice as wrong:
+1 anatomy: broken or backward arm, arm across the face, missing or floating hand, bare ball hand holding something in a close-up, a sitter's free arm bent behind the hip, a sitter's torso shorter than standing
+2 objects: floating, cut off, transparent, wrong scale, held by nobody, drawn twice, flat things standing upright on a table, door/furniture unclear or changing
+3 perspective and space: people standing over holes, walking through each other or through things, crowd as a stacked wall of heads, things in front that belong behind
+4 logic against the line: the picture does not show what the line says, wrong count or number, wrong time of day, calm people during danger, wrong reaction
+5 text: speech bubble covers a face, tail does not point to the speaker, text cut or misspelled
+6 women who look like men, half-closed annoyed eyes in a warm moment, unreadable characters
+Answer with one line per problem, sorted by film time:  ACTION | severity A (viewers will notice at once) / B (visible) / C (small) | what is wrong and where in the picture | short fix idea
+Then "SHARED:" = errors repeated in many shots that come from one shared drawing. Then "CHECKED: n sheets" with the real number you opened, and list any sheet you could not open. If you are unsure about a problem, say "unsure". Do not pad the list.
+codex
+I’ll use the story-longform and cartoon-longform QA guidance, then open each sheet individually and compare every row with its narration. I’ll keep the review read-only.
+exec
+/bin/bash -lc "ls research/qa_dec25/heavier | tail -20; ls research/qa_dec25/heavier | wc -l; for f in .claude/skills/{story,cartoon}-longform/SKILL.md; do grep -inE '"'^#.*(visual|look|owner|style)'"' \""'$f" | tail -10; done; head -10 longform25/heavier/lines.py; identify research/qa_dec25/heavier/*.jpg | head -2' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c07_05.jpg
+c07_06.jpg
+c07_07.jpg
+c07_08.jpg
+clean_00.jpg
+eight_00.jpg
+eight_01.jpg
+eight_02.jpg
+eight_03.jpg
+falling_00.jpg
+for_00.jpg
+go_00.jpg
+goose_00.jpg
+last_00.jpg
+offer_00.jpg
+old_00.jpg
+pink_00.jpg
+plaster_00.jpg
+read_00.jpg
+six_00.jpg
+52
+203:## 12. Hybrid 3D sets (owner APPROVED 2026-12-12) — `longform3d/hybrid/` (read its NOTES.md)
+213:## Description rule (owner, 2026-12-12)
+225:## Hook rule v3 — DEFAULT since 2026-12-20 (owner, after Miko "Beat EVERY Martial Art" 224K day 1)
+238:## Hook rule v2 (owner, 2026-12-16 — hidden film)
+246:## Script tools (2026-12-17) — run before showing ANY script to the owner
+273:## 9. The 2.5D engine (2026-11-25, owner: "never seen such a beautiful video") — DEFAULT for new long videos
+306:### Owner's 25-screenshot review of adults_gone (2026-11-26 evening) — rules for every new film
+362:### Owner review of mafia_baby (2026-11-27): "the same errors again, position and placement in almost every scene"
+388:### Owner review #2 of mafia_baby (2026-11-27 night): 28 timestamps, "details extremely low, many errors"
+423:## Owner's 50-error list (discipline, 2026-11-28) — check these BEFORE saying "done"
+434:## Reference style "Infinite IQ" — the HOUSE STYLE since 2026-11-29 (owner: "artıq belə edəcəyik")
+463:### iq_alien owner review (2026-12-03), 10 errors
+537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+604:## Gates and doors — ALWAYS with `ifn/gatekit.py` (owner 2026-12-19: "the gate opening and placement has been a problem in ALL our videos")
+626:## Faces, lids and carries (ninjavalley v4, owner 2026-12-19)
+"""What If You Were 100x Heavier Than Everyone Else? — island/rankzero look, Miko-style narration. Script v2 (after the critic), 2026-12-24.
+Status: SCRIPT, topic and night build approved by the owner 2026-12-24 00:35.
+NARRATION: SECOND PERSON ("you" = Ben, 17, light skin, BLUE hoodie), present tense, warm, dry small jokes.
+POWER: Ben's body gets heavier (same look, never fat jokes). RULE: it jumps every time he says he's fine and it isn't true.
+The viewer can see the rule from c03_b1 on; Omar proves it in c05. COUNTER: the number Omar writes on Ben's hand (x2 5 20 50 100).
+SUM: 140 lb x 100 = 14,000 lb = seven tons = the iron weight of the cable car = one hundred people on a rope.
+HEART OBJECT: Dad's envelope (c02 arrives, c03 on the desk, c05 read, c07 Rosie knew since Tuesday).
+RUNNING GAGS: the rope and the sandwich; the two doors as shoes; Omar weighs everything (the goose); the cello; the plate.
+CAST: BEN, OMAR, ROSIE (14), MOM; silent: Brock, football team, three grandmothers, van driver.
+TURN 40 %: Omar's arm. LOW 60-65 %: the letter. CLIMAX: he has to ask for help. No power wins it, a hundred people do.
+/bin/bash: line 1: identify: command not found
+
+exec
+/bin/bash -lc 'ls /home/rasul/Desktop/Animations/research/qa_dec25/heavier/' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+bus_00.jpg
+c01_00.jpg
+c01_01.jpg
+c01_02.jpg
+c02_00.jpg
+c02_01.jpg
+c02_02.jpg
+c02_03.jpg
+c02_04.jpg
+c02_05.jpg
+c03_00.jpg
+c03_01.jpg
+c03_02.jpg
+c03_03.jpg
+c03_04.jpg
+c03_05.jpg
+c03_06.jpg
+c04_00.jpg
+c04_01.jpg
+c04_02.jpg
+c04_03.jpg
+c04_04.jpg
+c05_00.jpg
+c05_01.jpg
+c05_02.jpg
+c06_00.jpg
+c06_01.jpg
+c07_00.jpg
+c07_01.jpg
+c07_02.jpg
+c07_03.jpg
+c07_04.jpg
+c07_05.jpg
+c07_06.jpg
+c07_07.jpg
+c07_08.jpg
+clean_00.jpg
+eight_00.jpg
+eight_01.jpg
+eight_02.jpg
+eight_03.jpg
+falling_00.jpg
+for_00.jpg
+go_00.jpg
+goose_00.jpg
+last_00.jpg
+offer_00.jpg
+old_00.jpg
+pink_00.jpg
+plaster_00.jpg
+read_00.jpg
+six_00.jpg
+
+exec
+/bin/bash -lc "sed -n '626,631p' .claude/skills/cartoon-longform/SKILL.md; grep -i 'face' .claude/skills/story-longform/SKILL.md | head -2; file research/qa_dec25/heavier/* | head -1" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## Faces, lids and carries (ninjavalley v4, owner 2026-12-19)
+- Any overlay ON an eye (half-lids, glints, tears, custom brows) must take the eye from `ifnlib.eye_geom(p)` — the
+  exact centre/size/tilt/turn `_face` draws (eyes follow `face_yaw`/`motion_yaw` as sin·1.28, NOT `p["face"]`).
+  Clip the lid to the eye as drawn (ry × openness), skip it when the eye is closed. Report it with
+  `motionqa.lid(c, who, side, centre, ifnlib.LAST_EYES)` → motionqa `LID_OFFSET`.
+- Hair/tufts never on the face disc at eye level: side hair goes BEHIND the head (clip to outside the ball) and
+- Face drawn in WHITE on the ball: two white oval eyes with big black pupils + catch-light, white arc brows,
+  helpers (hug_pair, hold_hands, grab_collar, hand_on_shoulder). Merge with face params via `A.merge`.
+research/qa_dec25/heavier/bus_00.jpg:     JPEG image data, JFIF standard 1.01, aspect ratio, density 1x1, segment length 16, baseline, precision 8, 1560x310, components 3
+
+codex
+I’ve opened 32 of 52 sheets. I’m checking the remaining inserts against the surrounding shots, especially where a later close-up could explain an apparent mismatch.
+exec
+/bin/bash -lc "grep -E 'c07_n13|c07_n19|c06_n1|c03_n6|c04_n3' longform25/heavier/lines.py | head -10" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+("c03", "c03_n6", "N", "On Wednesday, Mom asks if you miss Dad. You're fine. Times twenty. A storm takes every umbrella in town. Three grandmothers hold on to you."),
+("c04", "c04_n3", "N", "They pull for ten minutes. Then you sneeze. Eleven players land in the hedge."),
+("c06", "c06_n1", "N", "You'll tell her in the morning. You practise on one of the buses. It takes it quite well."),
+("c07", "c07_n13", "N", "Something lets go of your chest. Times fifty. A hundred pairs of shoes slide through the snow. Times twenty. Times five."),
+("c07", "c07_n19", "N", "Then she hugs you so hard that you lose your balance. You haven't lost your balance all week."),
+
+codex
+c01_grips | B | The players’ hands are bare balls resting on the rope in the close-up | Draw fingers wrapping around the rope.  
+c01_bite | B | Ben holds the sandwich and rope with bare ball hands in the close-up | Add gripping fingers and a supporting thumb.  
+c01_ink | A | The extreme close-up shows a perfectly round ×100 hand with the rope ending against it | Use the detailed gripping hand from the rescue sequence.  
+c01_strand | B | The gorge is viewed from directly above, but the cabin and passengers remain front-facing | Draw the cabin roof from above or change the camera angle.  
+c02_distance | B | Dad’s postcard stands upright unsupported between the plates | Lay it flat or prop it against something.  
+c02_shop | B | The close-up shows ball hands against the shopping handle and cello strings | Draw a grip around the handle and cello neck.  
+c02_lesson | C | Rosie’s bare ball hand sits on the edge of the lesson book | Add a thumb and fingers around the cover.  
+c02_promise | B | Dad’s postcard again stands vertically on the table without support | Give it a folded stand or lay it down.  
+c02_align | B | Rosie’s two hands appear detached above the tabletop because both forearms disappear behind its edge | Draw the forearms over the table.  
+c02_name | B | The envelope appears to stand upright on the hallway floor beside Ben’s shoes | Flatten its perspective and align its shadow with the floor.  
+c02_again | B | Ben looks ahead above the letter while supposedly reading it again | Lower his pupils toward the page.  
+c02_pocket | B | The hand carrying the letter becomes an isolated ball on Ben’s pocket with no visible connecting arm | Keep the wrist and sleeve visible during the pocket movement.  
+c03_n13_2 | B | A bare hand appears in the middle of the clean hoodie like a button, with no visible wrist | Grip the garment at its edge.  
+c03_n14_1 | A | The envelope is standing vertically on the desk despite the narration explicitly saying it is lying there | Draw it flat on the desktop.  
+c03_n6_5 | B | The grandmother in green at far left never reaches Ben and instead touches the other grandmother | Bring her closer and give her a clear grip on Ben.  
+c03_n8_1 | B | Ben stands partly over an existing footprint hole, and the holes are much larger than his shoes | Match the footprints to his soles and position them behind his steps.  
+c04_n3_2 | B | Ben shows no visible sneeze preparation before the team flies away | Add a pronounced inhale, closed eyes and forward head movement.  
+c04_n3_3 | B | The hedge suddenly appears over the leftmost players, obscuring the launch | Establish the hedge beside the team before the sneeze.  
+c04_n4_2 | C | Ben’s ×100 hand becomes transparent over Omar’s shoulder in the middle frame | Move the opaque hand around the shoulder with correct layering.  
+c04_n7_1 | A | Omar is miniature inside the ambulance compared with Ben and the rear doors, with extremely short folded legs | Enlarge Omar and seat him at a believable height on the bench.  
+c04_n8_3 | A | The broken staircase becomes a solid upright black human silhouette spanning several intact steps and the floor | Cut the opening into the stair surfaces and expose broken edges.  
+c04_n11_1 | B | The floor crack runs across the top of the bedroom rug as though the rug were solid flooring | Mask the crack beneath the rug or visibly tear the fabric.  
+c04_n11_2 | B | Ben is suddenly back upstairs beside the hole immediately after being trapped in the cellar | Add a brief exit or return shot.  
+recorded | B | Omar’s notebook is held by a large bare ball hand in close-up | Draw fingers around the notebook edge.  
+pocket | B | A large tilted blue rectangle covers Ben’s original hoodie pocket and extends beyond his torso | Integrate the envelope into the existing pocket.  
+goose_time | B | The goose photograph floats unsupported in front of the scrapyard | Show Omar holding it or use a full-frame photograph insert.  
+practise | B | Ben holds the envelope with a bare ball hand in extreme close-up | Use the detailed paper grip from the preceding letter shot.  
+practise | B | The scrapyard is already brightly lit during the rehearsal, although the next line introduces the morning | Keep the rehearsal at night or establish dawn.  
+outside | A | A transparent full-body Ben stands in the middle of the supposedly empty kitchen | Frame his reflection within a clearly visible foreground window.  
+promise | A | The cooker and extractor hood show through Ben’s face and torso | Separate his reflection from the interior with a visible pane and window frame.  
+c07_halt | B | The overhead gorge view again shows the front of the cabin and all passengers | Use a matching overhead cabin drawing.  
+c07_white | C | A small orange triangular fragment floats above the cable against Ben’s hoodie | Remove it or connect it visibly to the damaged wood.  
+c07_help_me | B | Ben’s detailed cable grips revert to bare ball hands in the emotional close-up | Keep the detailed grips through the cut.  
+c07_tally | B | Omar’s notebook appears attached to his chest while the pencil is in his other hand, with no clear supporting grip | Show the cast supporting the notebook.  
+c07_last | B | Omar’s plaster looks like a detached horizontal white capsule across his stomach | Connect the cast to a visible bent elbow and hand.  
+c07_breakaway | B | Black floor-crack lines extend below the wooden platform into open air | Clip the cracks to the wood.  
+c07_empty | B | The sampled hand close-ups go from ×20 directly to blank while the narration says ×5, unsure whether ×5 appears between samples | Give ×5 a clearly readable hold before it disappears.  
+c07_lock | B | The small red umbrella floats beside the pink sleeves above the cable | Hook it visibly onto an arm or remove it.  
+c07_boy | B | Brock’s and Ben’s hands revert to bare balls in a close view of their shared grip | Use the detailed cable-gripping hands.  
+c07_dock | B | The broken platform is suddenly intact and the entire rescue team has disappeared | Preserve the cracked boards and establish the team releasing the cable.  
+c07_approach | B | Opening the cabin door makes several passengers on the left disappear instantly | Reveal the cabin interior and keep the passengers behind the opening.  
+c07_balance | B | Both characters remain upright with planted feet throughout the sampled frames despite Ben losing his balance | Give Ben a visible stumble or lift one door off the ground.  
+eight_stairs | B | The cello appears suspended inside the black staircase silhouette without a visible support | Rest its base on a broken tread or show a supporting bracket.  
+eight_call | A | The phone stands vertically on the tabletop without a hand or stand | Lay it screen-up or add a visible phone stand.  
+eight_morning | B | A second dining table and chair are visible behind the family’s new table at the right edge | Remove the duplicate dining furniture.  
+eight_memory | B | The close-up again shows bare ball hands holding the sandwich and rope | Reuse detailed food and rope grips.  
+eight_grip | B | The final close view shows Ben holding the cable with two bare balls | Finish with the detailed gripping hands used during the rescue.
+
+SHARED:
+- Close-up held-object drawings repeatedly use wide-shot ball hands, especially the sandwich, rope, paper and notebook.
+- The envelope and postcard drawings retain a front-facing orientation on horizontal surfaces.
+- The overhead gorge drawing reuses the front-facing cabin.
+- The staircase hole reads as a black standing figure, repeated in the cellar aftermath and cello ending.
+- The oversized blue pocket overlay makes Ben’s envelope look strapped across his waist.
+- The rescue-line drawing makes Omar’s plaster appear detached from his arm.
+
+CHECKED: 52 sheets  
+Could not open: none.  
+All rows reviewed against their captions. Read-only inspection completed with no files changed and no renders run.
+tokens used
+142.560
+c01_grips | B | The players’ hands are bare balls resting on the rope in the close-up | Draw fingers wrapping around the rope.  
+c01_bite | B | Ben holds the sandwich and rope with bare ball hands in the close-up | Add gripping fingers and a supporting thumb.  
+c01_ink | A | The extreme close-up shows a perfectly round ×100 hand with the rope ending against it | Use the detailed gripping hand from the rescue sequence.  
+c01_strand | B | The gorge is viewed from directly above, but the cabin and passengers remain front-facing | Draw the cabin roof from above or change the camera angle.  
+c02_distance | B | Dad’s postcard stands upright unsupported between the plates | Lay it flat or prop it against something.  
+c02_shop | B | The close-up shows ball hands against the shopping handle and cello strings | Draw a grip around the handle and cello neck.  
+c02_lesson | C | Rosie’s bare ball hand sits on the edge of the lesson book | Add a thumb and fingers around the cover.  
+c02_promise | B | Dad’s postcard again stands vertically on the table without support | Give it a folded stand or lay it down.  
+c02_align | B | Rosie’s two hands appear detached above the tabletop because both forearms disappear behind its edge | Draw the forearms over the table.  
+c02_name | B | The envelope appears to stand upright on the hallway floor beside Ben’s shoes | Flatten its perspective and align its shadow with the floor.  
+c02_again | B | Ben looks ahead above the letter while supposedly reading it again | Lower his pupils toward the page.  
+c02_pocket | B | The hand carrying the letter becomes an isolated ball on Ben’s pocket with no visible connecting arm | Keep the wrist and sleeve visible during the pocket movement.  
+c03_n13_2 | B | A bare hand appears in the middle of the clean hoodie like a button, with no visible wrist | Grip the garment at its edge.  
+c03_n14_1 | A | The envelope is standing vertically on the desk despite the narration explicitly saying it is lying there | Draw it flat on the desktop.  
+c03_n6_5 | B | The grandmother in green at far left never reaches Ben and instead touches the other grandmother | Bring her closer and give her a clear grip on Ben.  
+c03_n8_1 | B | Ben stands partly over an existing footprint hole, and the holes are much larger than his shoes | Match the footprints to his soles and position them behind his steps.  
+c04_n3_2 | B | Ben shows no visible sneeze preparation before the team flies away | Add a pronounced inhale, closed eyes and forward head movement.  
+c04_n3_3 | B | The hedge suddenly appears over the leftmost players, obscuring the launch | Establish the hedge beside the team before the sneeze.  
+c04_n4_2 | C | Ben’s ×100 hand becomes transparent over Omar’s shoulder in the middle frame | Move the opaque hand around the shoulder with correct layering.  
+c04_n7_1 | A | Omar is miniature inside the ambulance compared with Ben and the rear doors, with extremely short folded legs | Enlarge Omar and seat him at a believable height on the bench.  
+c04_n8_3 | A | The broken staircase becomes a solid upright black human silhouette spanning several intact steps and the floor | Cut the opening into the stair surfaces and expose broken edges.  
+c04_n11_1 | B | The floor crack runs across the top of the bedroom rug as though the rug were solid flooring | Mask the crack beneath the rug or visibly tear the fabric.  
+c04_n11_2 | B | Ben is suddenly back upstairs beside the hole immediately after being trapped in the cellar | Add a brief exit or return shot.  
+recorded | B | Omar’s notebook is held by a large bare ball hand in close-up | Draw fingers around the notebook edge.  
+pocket | B | A large tilted blue rectangle covers Ben’s original hoodie pocket and extends beyond his torso | Integrate the envelope into the existing pocket.  
+goose_time | B | The goose photograph floats unsupported in front of the scrapyard | Show Omar holding it or use a full-frame photograph insert.  
+practise | B | Ben holds the envelope with a bare ball hand in extreme close-up | Use the detailed paper grip from the preceding letter shot.  
+practise | B | The scrapyard is already brightly lit during the rehearsal, although the next line introduces the morning | Keep the rehearsal at night or establish dawn.  
+outside | A | A transparent full-body Ben stands in the middle of the supposedly empty kitchen | Frame his reflection within a clearly visible foreground window.  
+promise | A | The cooker and extractor hood show through Ben’s face and torso | Separate his reflection from the interior with a visible pane and window frame.  
+c07_halt | B | The overhead gorge view again shows the front of the cabin and all passengers | Use a matching overhead cabin drawing.  
+c07_white | C | A small orange triangular fragment floats above the cable against Ben’s hoodie | Remove it or connect it visibly to the damaged wood.  
+c07_help_me | B | Ben’s detailed cable grips revert to bare ball hands in the emotional close-up | Keep the detailed grips through the cut.  
+c07_tally | B | Omar’s notebook appears attached to his chest while the pencil is in his other hand, with no clear supporting grip | Show the cast supporting the notebook.  
+c07_last | B | Omar’s plaster looks like a detached horizontal white capsule across his stomach | Connect the cast to a visible bent elbow and hand.  
+c07_breakaway | B | Black floor-crack lines extend below the wooden platform into open air | Clip the cracks to the wood.  
+c07_empty | B | The sampled hand close-ups go from ×20 directly to blank while the narration says ×5, unsure whether ×5 appears between samples | Give ×5 a clearly readable hold before it disappears.  
+c07_lock | B | The small red umbrella floats beside the pink sleeves above the cable | Hook it visibly onto an arm or remove it.  
+c07_boy | B | Brock’s and Ben’s hands revert to bare balls in a close view of their shared grip | Use the detailed cable-gripping hands.  
+c07_dock | B | The broken platform is suddenly intact and the entire rescue team has disappeared | Preserve the cracked boards and establish the team releasing the cable.  
+c07_approach | B | Opening the cabin door makes several passengers on the left disappear instantly | Reveal the cabin interior and keep the passengers behind the opening.  
+c07_balance | B | Both characters remain upright with planted feet throughout the sampled frames despite Ben losing his balance | Give Ben a visible stumble or lift one door off the ground.  
+eight_stairs | B | The cello appears suspended inside the black staircase silhouette without a visible support | Rest its base on a broken tread or show a supporting bracket.  
+eight_call | A | The phone stands vertically on the tabletop without a hand or stand | Lay it screen-up or add a visible phone stand.  
+eight_morning | B | A second dining table and chair are visible behind the family’s new table at the right edge | Remove the duplicate dining furniture.  
+eight_memory | B | The close-up again shows bare ball hands holding the sandwich and rope | Reuse detailed food and rope grips.  
+eight_grip | B | The final close view shows Ben holding the cable with two bare balls | Finish with the detailed gripping hands used during the rescue.
+
+SHARED:
+- Close-up held-object drawings repeatedly use wide-shot ball hands, especially the sandwich, rope, paper and notebook.
+- The envelope and postcard drawings retain a front-facing orientation on horizontal surfaces.
+- The overhead gorge drawing reuses the front-facing cabin.
+- The staircase hole reads as a black standing figure, repeated in the cellar aftermath and cello ending.
+- The oversized blue pocket overlay makes Ben’s envelope look strapped across his waist.
+- The rescue-line drawing makes Omar’s plaster appear detached from his arm.
+
+CHECKED: 52 sheets  
+Could not open: none.  
+All rows reviewed against their captions. Read-only inspection completed with no files changed and no renders run.
+exit 0

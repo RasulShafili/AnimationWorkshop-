@@ -42,7 +42,7 @@ def draw(s,j,t,u):
             f.seat(B,'reel','sofa',d=1,emo='happy',over=lambda p:dict(p,reach={'r':(.30,-.98+.05*math.sin(12*t))},look=(.7,-.9)))
         elif j==9:
             f.put(1000,lambda c:P.church(c,1000,1150,760))
-            f.put(1100,lambda c:f.s.rigs.__setitem__('ROSIE',K.draw(c,'ROSIE',1500,1160,dict(M.pose('idle',t,-1,'ROSIE'),emo='happy',reach={'r':(-.44,-.90+.05*abs(math.sin(5*t)))}),t,scale=760/K.height('ROSIE'))))
+            f.put(1100,lambda c:f.s.rigs.__setitem__('ROSIE',K.draw(c,'ROSIE',1500,1160,dict(M.pose('idle',t,-1,'ROSIE'),emo='happy',reach={'l':(-.44,-.90+.05*abs(math.sin(5*t)))}),t,scale=760/K.height('ROSIE'))))
         elif j==10:
             q.face(f,'MOM',640,250,300,1,y=900,emo='smile',look=(.9,0),blink=bell(t,1.6,1.9))
             q.face(f,'DAD',1700,230,310,-1,y=901,emo='neutral' if t<1.2 else 'smile',look=(-.9,0))
@@ -72,12 +72,12 @@ def draw(s,j,t,u):
             f.fig(B,'sprint',-20+740*t,1240,560,1,1240,emo='focused')
         elif j==15:
             f.put(900,lambda c:q.sole(c,1200,420,1.5,1,.4*math.sin(21*t)))
-            for d,x in ((-1,1020),(1,1390)):
-                f.put(1900+d,lambda c,d=d,x=x:hand_on(c,x,760,d,t))
-def hand_on(c,x,y,d,t):
+            for d,x,y in ((-1,1244,756),(1,1266,666)):
+                f.put(1900-d,lambda c,d=d,x=x,y=y:hand_on(c,x,y,d,t,1.75))
+def hand_on(c,x,y,d,t,k=2.3):
     """Ben's hand closing round the pole"""
     a=R(t,.1,.8)
-    with local(c,x+d*(1-a)*260,y+(1-a)*160,2.3,d*-.5):
+    with local(c,x+d*(1-a)*260,y+(1-a)*160,k,d*-.5):
         box(c,-40,30,80,900,'2e65b6',18,3);box(c,-44,20,88,30,'3985e4',9,2)
         _ink_shape(c,'f2c9a4','995b42',(-36,30),(-46,-10,-40,-40,-24,-44),(26,-44),(44,-36,44,0,36,30),(-36,30),lw=2)
         for i in range(4):box(c,-34,-48+i*17,66,18,'f2c9a4',9,2)

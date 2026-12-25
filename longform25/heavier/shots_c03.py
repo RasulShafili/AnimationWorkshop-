@@ -100,8 +100,8 @@ def laundry(s,i,t,u):
         def toss(c):
             x,y=s.rigs[B]['hands']['r']
             rx,ry=s.rigs[R]['hands']['l']
-            hoodie(c,x*a+rx*(1-a),y*a+ry*(1-a)-195*math.sin(math.pi*a),.94,.4*math.sin(6.28*a))
-            M._hand(c,B if a>.5 else R,s.rigs[B if a>.5 else R],'r' if a>.5 else 'l')
+            hoodie(c,x*a+rx*(1-a)+61*(2*a-1),y*a+ry*(1-a)+20-195*math.sin(math.pi*a),.94,.4*math.sin(6.28*a))
+            q.grasp(c,B if a>.5 else R,s.rigs[B if a>.5 else R],'r' if a>.5 else 'l',1 if a>.5 else -1)
         f.put(1300,toss)
 def desk(s,i,t,u):
     with Frame(s) as f:

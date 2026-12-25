@@ -465,6 +465,7 @@ def puller(i,H,d,active,phase=0,settle=0,chest=False):
         c.restore()
     if i==99:
         shoulder,elbow,wrist,_=next(a for a in r['arms'] if a[2]==r['hands']['l'])
+        oval(c,wrist[0]+.03*H,wrist[1]+.008*H,.036*H,.036*H,'a8714c',lw=.007*H)
         stroke(c,[elbow,wrist],ink,H*.081)
         stroke(c,[elbow,wrist],snow,H*.067)
     return surf,H,r['hands']

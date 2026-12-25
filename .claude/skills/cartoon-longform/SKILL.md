@@ -754,3 +754,23 @@ Rules first: AGENTS.md, `memory/`, story-longform. Everything on screen is Engli
 9. **Package**: `[package]` in film.toml, `fk F package`, thumbnail with the skill thumbnail-style.
 10. **Hand over**: show the owner the video, the sheet and the open points. Upload (skill publish) only when the owner says so.
     Write facts and bugs into the film's NOTES.md; a new kind of error gets a row in REGISTRY.md, and a check + test if numbers can see it.
+
+## Large-frame QA lessons (strongmom, midnight, heavier, giants, 2026-12-25) — sheets with small frames hid all of these
+Look at every shot ENLARGED (at least 650 px wide, 3 per row) before saying "done". The motion QA gave 0 hits on a film with 90 visible errors.
+- **Hands hold things.** A plain oval hand next to an object looks like a floating object. Use `grasp(c,who,rig,'l'|'r',d)` (fingers round the thing;
+  in giants/gi_kit, midnight/mn_kit, heavier/hv_kit, copy it into a new film's kit) and draw the object at the rig hand, in `after=`, never at fixed plate numbers.
+- **Every close-up of a tool has an owner.** Scissors, lanterns, tweezers, a sandwich: the arm must come from the body that is in the picture, from the right side.
+  Tweezers, forearms and slides made of an arm must end at the shoulder, not in the air.
+- **A thing that was taken away stays away.** The golden arrow fell off the tower and was still on it in ten later shots. Make a stage variant (`+bare`, `+smash`)
+  the moment the story changes the place: missing parts, broken windows, water level.
+- **Water level is continuous** through a chapter: write one table j -> water, not single shots.
+- **`emo='cry'` has a smiling mouth.** Use `feeling='wail'` (child, open mouth, corners down) or `feeling='sob'` + `after=q.streams` (speaks while crying), both in gi_kit.
+- **Who does it in the text does it in the picture**: Omar's mom plays the piano, not the piano teacher; "twenty men" is more than five; "little finger" is not the thumb.
+- **Pushing, pulling, holding on = contact.** Compute the hand point from the object and put the body there (`hold()` in giants/shots_c07).
+- `reach={'r':...}` with d=-1 crosses the chest when the target is in front: take the other hand.
+- **Things on a table or floor are drawn flat**, in the perspective of the surface (phone, letter, envelope, lid).
+- A phone, clock or sign must agree with the story time in every shot.
+- Night to midday in one cut needs a dawn picture between.
+- Pointing finger: draw the index at the EDGE of a closed fist (`mn_kit.index_up`); an index in the middle of the fist reads as a rude gesture.
+- A plain ball at the end of a plaster/sleeve is fine in wide shots only; in a close-up it needs fingers and a thumb.
+- Look at AI thumbnails enlarged: shoes, shirts and cars may carry a real brand logo (heavier: a swoosh). Write "no brand signs" in the prompt.

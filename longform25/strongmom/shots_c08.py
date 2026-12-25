@@ -60,12 +60,13 @@ def insert(c,j,t,u):
         oval(c,1173,1029,774,106,'416473',ink,6)
         for col,w in [(ink,128),('afc8d1',111),('edfaff',26)]:
             line(c,[(515,955),(515,368),(1120,368),(1120,429)],col,w)
-        q.jar(c,x,1003,k)
-        line(c,[(1120,435),(1120,486)],'b5f4ff',66)
+        oval(c,1120,1082,520,54,'7fdcf0',None,a=.75)         # the jar stands in hot water on the floor of the sink
+        q.jar(c,x,1090,k)
+        line(c,[(1120,435),(1120,573)],'b5f4ff',66)
         for d in (-1,1):
             for i in range(7):
                 z=(i/7+t*2)%1
-                line(c,[(1120+d*278*z,498+443*z**3),(1120+d*278*(z+.07),498+443*(z+.07)**3)],'91edfd',23,.86)
+                line(c,[(1120+d*278*z,585+443*z**3),(1120+d*278*(z+.07),585+443*(z+.07)**3)],'91edfd',23,.86)
         for i in range(3):
             line(c,[(1350+i*88+22*sin(t*7+n*.33),720-12*n) for n in range(30)],'ffffff',23,.53)
         return
@@ -82,10 +83,10 @@ def insert(c,j,t,u):
     q.grip(c,x+31*a,530,k,M if j==197 else B,-.22*a)
     if j==194:
         for i in range(4):
-            line(c,[(1480+77*i,433-20*a*i),(1522+77*i,558-20*a*i)],'1858a4',14)
+            with local(c,x+31*a,530,1,-.22*a):line(c,[(360+77*i,-82),(396+77*i,34)],'1858a4',12)
 
 def seated(f,w,pos,d,feeling=None,after=None,**over):
-    pose={'reach':{'l':(-.105,-.34),'r':(.105,-.34)},'arms_front':True}
+    pose={'arms_front':True}
     pose.update(over)
     f.seat(w,pos,'table',d,feeling=feeling,after=after,over=pose)
 
@@ -100,47 +101,64 @@ def draw(s,j,t,u):
             if j==192:seated(f,B,'left',1,'understanding',lean=.024*sin(t*2))
             a=sin(u*pi)*.055+.004*sin(t*41) if j==193 else 0
             seated(f,M,'middle',-1,'sweet_helpless' if j==192 else 'exhausted' if j==193 else 'delighted',
-                   mouth=f.voice(M),reach={'l':(-.267,-.38-a),'r':(.102,-.335)},look=(-.8,.42 if j==193 else .03))
-            f.put(1300,lambda c:q.jar(c,975,952,.94))
+                   mouth=f.voice(M),reach={'l':(-.292,-.375-a)},look=(-.8,.42 if j==193 else .03))
+            def table(c):
+                q.jar(c,975,948,.94)
+                if j!=198:q.wrap(c,s.rigs[M],'l',M)
+            f.put(1300,table)
             return
         if j==196:
             seated(f,'LBEN','left',1,'delighted',reach={'l':(-.34,-.79),'r':(.3,-.51)})
             seated(f,M,'middle',-1,'delighted')
-            f.put(1290,lambda c:(opened(c,956,952,.78),lid(c,1037,944)))
+            f.put(1290,lambda c:(opened(c,956,948,.78),lid(c,1052,938)))
             return
+        def both(p,jx,top,turn=0.):
+            """right hand on the lid, left hand round the glass"""
+            return q.A.touch(dict(p,arms_front=True),B,840,1081,s.scale(1090),r=(jx+3+7*turn,top-15),l=(jx-44,top+60))
+        def grips(c,jx,turn=0.,hands='rl'):
+            r=s.rigs[B]
+            if 'l' in hands:q.wrap(c,r,'l',B,d=1,k=.92)
+            if 'r' in hands:
+                X,Y=r['hands']['r']
+                with local(c,X,Y,1,1.52+.10*turn):q.wrap(c,dict(hands=dict(r=(0,0)),h=r['h']),'r',B,d=1,k=.95)
         if j==195:
-            def tryagain(c,r):
-                x,y=r['hands']['r']
-                q.jar(c,x+16,y+80,.71)
-                oval(c,x,y,13,10,'ffdbba',ink)
-            seated(f,B,'left',1,'jaw_drop',tryagain,reach={'r':(.17,-.49+.027*sin(t*20)),'l':(-.105,-.34)},lean=.04*sin(t*13))
+            turn=sin(t*13)
+            f.seat(B,'left','table',1,feeling='jaw_drop',over=lambda p:dict(both(p,930,838,turn),lean=.03*turn))
+            f.put(1290,lambda c:(q.jar(c,930,948,.92),grips(c,930,turn)))
             return
-        if j==201:
-            def plead(c,r):
-                x,y=r['hands']['r']
-                q.jar(c,x+29,y+46,.95)
-                oval(c,x,y,15,12,'ffdbba',ink)
-            seated(f,B,'left',1,None,plead,emo='angry',mouth=.5+.32*sin(23*t),reach={'r':(.29,-.585),'l':(-.105,-.34)})
+        if j==201:                                       # he leans over the jar and shouts at it
+            seated(f,B,'left',1,None,emo='angry',mouth=.5+.32*sin(23*t),lean=.05+.012*sin(23*t))
+            f.put(1290,lambda c:q.jar(c,1010+2*sin(41*t),948,.95))
             return
         click=f.said('click')
         a=ramp(t,click,click+.58)
         def triumph(c,r):
-            x,y,h=r['head']
-            if t<click:
-                q.jar(c,929,952,1.02)
-            else:
-                opened(c,929,952,1.02)
+            if t>=click:
+                x,y,h=r['head']
                 lid(c,929+(x-929)*a+74*sin(pi*a),832+(y-h-841)*a-164*sin(pi*a),1.04,4*pi*a)
-        seated(f,B,'left',1,'delighted' if t>click else 'understanding',triumph,
-               reach={'r':(.189+.16*a,-.508-.117*a),'l':(-.105,-.34)},lean=.02*sin(t*17)*(1-a))
-        def clock(c):
-            oval(c,1263,757,123,123,'ffe6af',ink,7)
+        turn=sin(t*11)
+        def work(p):
+            if t<click:return dict(both(p,929,828,turn),lean=.018*turn)
+            z=both(p,929,828,0)                              # one fist goes up, the other hand stays on the jar
+            x0,y0=z['reach']['r'];z['reach']=dict(z['reach'],r=(x0+(.36-x0)*a,y0+(-.86-y0)*a))
+            return z
+        f.seat(B,'left','table',1,feeling='delighted' if t>click else 'understanding',after=triumph,over=work)
+        def glass(c):
+            if t<click:q.jar(c,929,948,1.02);grips(c,929,turn)
+            else:opened(c,929,948,1.02);grips(c,929,0,'l')
+        f.put(1290,glass)
+        def clock(c):                                    # the kitchen timer on the table
+            X,Y=1300,882
+            for d in (-1,1):
+                line(c,[(X+d*34,Y+42),(X+d*46,Y+64)],ink,9)
+                oval(c,X+d*32,Y-52,20,14,'d9483f',ink)
+            box(c,X-5,Y-70,10,16,ink,3)
+            oval(c,X,Y,60,60,'d9483f',ink,4);oval(c,X,Y,48,48,'fff3d3',ink,2.5)
             for i in range(12):
-                z=i*pi/6
-                oval(c,1263+101*sin(z),757-101*cos(z),5,5,ink)
+                z=i*pi/6;oval(c,X+39*sin(z),Y-39*cos(z),2.6,2.6,ink)
             z=1.152*ramp(t,f.said('eleven')-.3,click-.5)
-            line(c,[(1201,785),(1263,757),(1263+87*sin(z),757-87*cos(z))],ink,9)
-        f.put(975,clock)
+            line(c,[(X-20,Y+13),(X,Y)],ink,6);line(c,[(X,Y),(X+34*sin(z),Y-34*cos(z))],ink,4);oval(c,X,Y,4,4,'d9483f')
+        f.put(1285,clock)
 
 def overlay(c,shot,u,t,camera):
     if not shot.action.startswith('sc_'):return
@@ -155,13 +173,13 @@ def overlay(c,shot,u,t,camera):
         if 0<=phase<=1:
             with local(c,0,0,.8):G.M12(c,1200,171,phase,hit=hit)
         if j==201 and age>=-.28:
-            q.I.bubble(c,"I'm seventeen!",2,1230,375,(829,569),u*30,60)
+            q.I.bubble(c,"I'm seventeen!",2,1230,375,(893,628),u*30,60)
     if j in (198,212,213):
         start={197:0,198:6,212:0,213:4}[j]
         phrase={197:'I always loosened it for you.',198:'Just a little.',212:'Oh! Look at that.',213:'I must be getting stronger.'}[j]
         n=sum(a<=t for a,b,w in ws)-start
         if n>0:q.I.bubble(c,phrase,n,453 if j!=212 else 944,320 if j!=212 else 136,
-                          (695,550) if j!=212 else (1095,476),u*30,49)
+                          (640,612) if j!=212 else (1070,418),u*30,49)
 
 def spoon(c,x,y,d,a):
     end=x+68*d,y-21-42*a
@@ -169,8 +187,10 @@ def spoon(c,x,y,d,a):
     line(c,[(x-18*d,y+9),end],'c7d9de',7)
     oval(c,*end,22,11,'d6e7ea',ink,3)
     oval(c,end[0],end[1]-6,14,6,'bd1640')
-    oval(c,x,y,14,12,'ffcfaa',ink,2)
+    for i in range(3):                               # fingers over the handle
+        with local(c,x-3*d+6*d*(i-1),y-3,1,-.5*d):box(c,-4,-10,8,19,'ffdbb7',4,1.4)
 
+HOME=('Math homework.','','')
 def supper(f,j,t,u):
     if j==209:
         f.options['tickets']=False
@@ -178,7 +198,7 @@ def supper(f,j,t,u):
         seated(f,B,'left',1,'sweet_helpless',lean=.022*sin(t*3))
         seated(f,M,'middle',1,'delighted',look=(.93,.02))
         seated(f,R,'right',-1,None,mouth=.3+.28*sin(t*13),lean=-.02*sin(4*t),
-               after=lambda c,r:q.ticket(c,*r['hands']['l'],.074,1),reach={'l':(-.25,-.52),'r':(.105,-.34)})
+               after=lambda c,r:q.held_slip(c,r,'l',R,104,7,1.,-.08,handwriting=HOME),reach={'l':(-.20,-.47)})
         return
     for i,(w,pos,d) in enumerate([(B,'left',1),(M,'middle',-1),(R,'right',-1)]):
         a=.5+.5*sin(6*t+i*2.2)
@@ -224,38 +244,39 @@ def later(s,j,t,u):
                 if j==205:
                     def door(c):
                         a=1-ramp(u,0,.42)
-                        if a>.001:box(c,0,0,1630*a,1350,'975233',6)
+                        if a>.001:
+                            with local(c,1000*(a-1),0):
+                                box(c,-20,-20,1020,1400,P.teal,6,6)
+                                for y0,h0 in ((130,470),(690,560)):
+                                    box(c,110,y0,760,h0,'1b6f6b',14,5);box(c,142,y0+32,696,h0-64,P.teal,10,3)
+                                oval(c,936,700,34,34,'ffb637',ink,4)
                     f.put(1520,door)
             return
         if j==208:
             f.put(935,lambda c:q.machine(c,322,641,.94))
             a=ramp(t,f.said('takes')-.54,f.said('ticket')+.15)
             def paper(c,r):
-                x,y=r['hands']['l']
-                if a<.85:
-                    line(c,[(322,588),(x,y-20)],ink,27)
-                    line(c,[(322,588),(x,y-20)],'fff6e2',22)
-                    for i in range(1,5):
-                        X,Y=322+(x-322)*i/5,588+(y-608)*i/5
-                        line(c,[(X-9,Y+5),(X+9,Y-5)],'e2574a',2.5)
-                q.ticket(c,x,y,.078,1)
+                q.held_slip(c,r,'l',R,120,7,1.,-.08+.10*sin(3*t)*a,handwriting=HOME)
             f.on(R,at=(520,980),d=-1,feeling='delighted',after=paper,over={'reach':{'l':(-.31,-.84+.31*a+.018*sin(4*t)),'r':(.12,-.37)}})
             return
         if j==210:
             a=ramp(t,f.said('take')-.25,f.said('jar')+.44)
-            def pantry(c):
-                box(c,530,520,334,265,'935036')
-                box(c,555,542,274,205,'542e34')
-                box(c,545,739,291,24,'f2ba73')
-                box(c,455,529,95,255,'439783')
-                oval(c,488,662,10,10,'ffcf68')
+            def pantry(c):                                   # the lower cupboard stands open
+                box(c,723,640,190,250,'5a3038',4,5)
+                P.rect(c,732,800,172,9,'c98b55')
+                for i in range(2):
+                    with local(c,762+i*52,800,.62):box(c,-30,-92,60,92,('7aa05a','d9a441')[i],10,3);box(c,-31,-104,62,16,'b98a4a',4,3)
+                for i in range(3):q.jar(c,764+i*52,886,.52)
+                P.poly(c,[(723,640),(723,890),(664,908),(664,626)],'439783',5)
+                P.poly(c,[(713,662),(713,868),(675,880),(675,650)],'50a598',3)
+                oval(c,676,770,8,10,'ffcf68',ink)
             f.put(920,pantry)
             def pull(c,r):
                 x,y=r['hands']['l']
-                q.jar(c,x-22,y+43,.79)
-                oval(c,x,y,13,11,'ffceb7',ink)
+                q.jar(c,x-37,y+44,.79)
+                q.wrap(c,r,'l',B,k=1.0)
             f.on(B,at=(965,972),d=-1,feeling='proud_smug',after=pull,
-                 over={'reach':{'l':(-.35+.17*a,-.644+.09*a),'r':(.127,-.38)},'lean':.02*sin(t*2),'look':(.8-1.6*ramp(u,.22,.49),.39)})
+                 over={'arms_front':True,'reach':{'l':(-.32+.10*a,-.52-.05*a),'r':(.127,-.38)},'lean':.02*sin(t*2),'look':(.8-1.6*ramp(u,.22,.49),.39)})
             return
         if j==211:
             f.put(2030,lambda c:insert(c,j,t,u))
@@ -263,13 +284,10 @@ def later(s,j,t,u):
         if j in (212,213):
             a=ramp(u,.06,.57) if j==212 else 1
             if j==212:seated(f,B,'left',1,'delighted')
-            def jar(c,r):
-                x,y=r['hands']['l']
-                opened(c,1014,954,.89)
-                lid(c,x-14,y+7,.9,.32*a)
-                oval(c,x,y,13,11,'ffcca6',ink,2)
+            def jar(c,r):q.held(c,r,'l',lambda c:lid(c,-38,-16,.9,.32*a),M,d=-1)
+            f.put(1290,lambda c:opened(c,1000,948,.89))
             seated(f,M,'middle',-1,'jaw_drop' if j==212 else 'sweet_helpless',jar,
-                   reach={'l':(-.23,-.51-.068*a),'r':(.105,-.34)},mouth=f.voice(M),look=(-.91,.67-.6*a),blink=.38*ramp(u,.5,.95) if j==213 else 0)
+                   reach={'l':(-.23,-.51-.068*a)},mouth=f.voice(M),look=(-.91,.67-.6*a),blink=.38*ramp(u,.5,.95) if j==213 else 0)
             return
         def window(c):
             c.save()
@@ -319,7 +337,9 @@ def move(camera,shot,u):
     return camera
 
 def queue_mark(i):
-    return 825+i*129,1120-i%2*94-i*5,426-i%2*61-i*8+(i*23%41)
+    y=1120-i%2*94-i*5
+    who=__import__('cast').QUEUE[i] if i<6 else q.K.extra(353+i,'adult')
+    return 850+i*138,y,q.K.height(who)*(y-515)/1.85/q.K.PPM
 
 @lru_cache(maxsize=1)
 def neighbours():

@@ -486,7 +486,8 @@ def hold(c,thing,contacts=None,*,x=1200,g=1170,h=510,t=0,d=1,lean=.65,
             else:raise KeyError(thing)
     if jolt and .4<t<1.4:FX.dust(c,x,g,t-.4,size=h*.48)
     p=M.walk(t,d,'MOM') if walk else M.pose('idle',t,d,'MOM')
-    p.update(root_y=bend,arms_front=True,motion_yaw=d*(.94 if thing=='move' else .18),
+    overhead=thing not in ('move','car')
+    p.update(root_y=bend,arms_front=not overhead,arms_back=overhead,motion_yaw=d*(.94 if thing=='move' else .18),
              reach={},ankles=p.get('ankles') if walk else {'l':(-.13,-.038),'r':(.13,-.038)})
     if thing=='move':
         high,low=('r','l') if d>0 else ('l','r')
@@ -506,15 +507,33 @@ def hold(c,thing,contacts=None,*,x=1200,g=1170,h=510,t=0,d=1,lean=.65,
     if thing=='car':p['reach']['r' if d>0 else 'l']=(d*.135,-.45)
     p.update(acting('MOM',feeling or ('exhausted' if thing in ('tower','jolt') else 'bored_carrying'),t if amount is None else amount,over)(p))
     rear=thing in ('bus','whale') if back is None else back
+    scratch=None
+    if release>.02 and len(hand)==2:                         # the free hand goes to the itching nose, one finger out
+        i=1 if d>0 else 0
+        hx,hy,hr=M.probe('MOM',x,g,p,t,k)['head']
+        nx,ny=_nose_center(p)
+        ang=-1.05*d
+        far=.08*h
+        ball=(hx+hr*(nx+.05*d)-math.sin(ang)*far,hy+hr*(ny+.03)+math.cos(ang)*far)
+        a,b,side,_=hand[i]
+        w=ramp(release,0,1)
+        a+=(ball[0]-a)*w;b+=(ball[1]-b)*w
+        p['reach']['l' if side<0 else 'r']=((a-x)/h,(b-g)/h)
+        hand[i]=(a,b,side,angle+w*d*.35)
+        scratch=(i,w,ang,far)
     rig=K.draw(c,'MOMSEA' if thing=='whale' else 'MOM',x,g,p,t,scale=k,view='back' if rear else 'front')
     if thing=='move':
         for lab in (high,low):
             _flat_hand(c,*rig['hands'][lab],k,d,lab==high)
-    for a,b,side,rot in hand:palm(c,a,b,k,side,rot)
+    for i,(a,b,side,rot) in enumerate(hand):
+        if scratch and scratch[0]==i and scratch[1]>.45:
+            _,_,ang,far=scratch
+            one_finger(c,a+math.sin(ang)*far,b-math.cos(ang)*far,.00048*h,'efc29d',angle=ang,facing=side,show_sleeve=False)
+        else:palm(c,a,b,k,side,rot)
     if thing=='car':
         a,b=rig['hands']['r' if d>0 else 'l']
         groceries(c,a+d*28*k,b,k)
-        for i in range(4):line(c,[(a-d*25*k,b+i*5*k),(a+d*(8-i)*k,b+(i*5-4)*k)],'efbe95',6*k)
+        wrap(c,rig,'r' if d>0 else 'l','MOM',d=d)
     return rig
 
 def check_lifts():
@@ -599,6 +618,104 @@ def jar_grip(c,x,y,k=1,lid=0,skin='MOM'):
     u=max(0,(lid-.38)/.62)
     grip(c,x+112*k*u,y-k*(119+62*u),k,skin,.48*u)
 
+def paper_fold(c,number=413,fold=1.,handwriting=None):
+    """the slip about its middle fold: 0 = folded in half (blank back), 1 = open"""
+    if fold>=.995:return ticket(c,0,0,1,number,handwriting)
+    g=-math.cos(math.pi*fold)
+    c.save();c.rectangle(-520,0,1040,520);c.clip();ticket(c,0,0,1,number,handwriting);c.restore()
+    if g>0:
+        c.save();c.scale(1,max(g,.01));c.rectangle(-520,-520,1040,520);c.clip();ticket(c,0,0,1,number,handwriting);c.restore()
+    else:
+        box(c,-485,0,970,max(6,-470*g),'f4e2b8',10,5)
+        line(c,[(-470,8),(470,8)],'c9a877',5)
+
+def held_slip(c,r,lab,who='BEN',size=172,number=413,fold=1.,angle=-.1,d=-1,hand=True,handwriting=None):
+    """A real hand round the corner of a paper slip: palm behind it, thumb in front. d=-1: the slip points to screen left."""
+    x,y=r['hands'][lab]
+    u=.037*r['h']/23
+    fill,shade,light,edge,_=_tones(who if who in ('BEN','OMAR') else K.spec(who)['skin'],None)
+    with local(c,x,y,u):
+        c.scale(-d,1)
+        _ink_shape(c,fill,edge,(-20,18),(-33,3,-35,-24,-20,-36),(0,-46,25,-31,25,-6),(25,12,15,23,0,24),(-9,24,-15,23,-20,18),lw=1.7)
+    with local(c,x,y,1,angle):
+        with local(c,d*(size*.5+31*u),-size*.485+1*u,size/970):paper_fold(c,number,fold,handwriting)
+    with local(c,x,y,u):
+        c.scale(-d,1)
+        _ink_shape(c,fill,edge,(12,-2),(1,-20,-20,-33,-38,-36),(-52,-37,-54,-23,-43,-20),(-29,-15,-19,-5,-11,8),(-4,17,10,9,12,-2),lw=1.7)
+        with local(c,-43,-29,.8,-1.35):_nail(c,0,0,1,_tones('BEN',None) if who!='OMAR' else _tones('OMAR',None))
+        line(c,[(-20,-19),(-17,-23)],shade,1.4)
+
+def wrap(c,r,lab,who='BEN',d=-1,n=4,k=1.):
+    """Fingers of the hand r[lab] round something they hold (jar, glass): they lie over its near edge and point to d."""
+    x,y=r['hands'][lab];u=.037*r['h']/23*k
+    fill,shade,light,edge,_=_tones(who if who in ('BEN','OMAR') else K.spec(who)['skin'],None)
+    with local(c,x,y,u):
+        c.scale(-d,1)
+        _ink_shape(c,fill,edge,(-14,-22),(2,-28,22,-20,23,2),(23,20,8,26,-12,22),(-20,8,-20,-8,-14,-22),lw=1.6)
+        for i in range(n):
+            L=(27,33,32,25)[i%4]
+            box(c,-L,-22+11.4*i,L+6,10.8,fill,5.3,0)
+            _ink_shape(c,fill,edge,(4,-21.6+11.4*i),(-L+5,-21.6+11.4*i),(-L-2,-21.6+11.4*i,-L-2,-11.6+11.4*i,-L+5,-11.6+11.4*i),(4,-11.6+11.4*i),lw=1.4)
+        _ink_shape(c,fill,fill,(2,-20),(16,-20),(19,18),(2,20),(2,-20),lw=.5)
+
+def pen_hand(c,x,y,u,who='MOM',wag=0.):
+    """Writing hand. x,y: tip of the pen on the paper."""
+    fill,shade,light,edge,_=_tones('BEN',None)
+    with local(c,x,y,u,.06*wag):
+        line(c,[(0,0),(4,-7)],'2a2130',2.4)
+        line(c,[(4,-7),(37,-70)],'2a2130',8.5);line(c,[(5,-9),(36,-69)],'d6453f',5.5)
+        _ink_shape(c,fill,edge,(22,-34),(40,-44,66,-34,66,-12),(64,6,40,8,28,2),(18,-6,14,-22,22,-34),lw=1.6)
+        _ink_shape(c,fill,edge,(40,-40),(26,-42,14,-34,7,-22),(2,-15,8,-9,14,-14),(20,-22,28,-26,38,-26),(40,-40),lw=1.5)
+        _ink_shape(c,fill,edge,(34,-8),(26,-6,18,-8,12,-13),(6,-16,10,-24,17,-21),(24,-18,32,-19,38,-20),(34,-8),lw=1.5)
+
+def flat(c,x,y,w,number=413,rot=0.,handwriting=None,stamped=False,squash=.27):
+    """A ticket lying on a table top (centre x,y; w px wide), seen from sitting height."""
+    c.save();c.translate(x,y);c.scale(1,squash);c.rotate(rot)
+    with local(c,9,15,1):box(c,-w*.5,-w*.485,w,w*.97,'7a4a2a',4,0,.28)
+    ticket(c,0,0,w/970,number,handwriting,stamped)
+    c.restore()
+
+def big_slip(c,x,y,number,who='Q1',size=900,handwriting=None,rot=0.,u=4.4,thumb=True):
+    """Close-up: a real hand and sleeve hold the ticket by its lower right corner. x,y: centre of the ticket."""
+    with local(c,x,y,1,rot):
+        hx,hy=size*.5+4*u,size*.485-46*u
+        s=K.spec(who)
+        with local(c,hx,hy,u,-.16):
+            _ink_shape(c,s['top'],'33222b',(-21,34),(-30,120),(-34,190,44,190,44,120),(30,34),(16,28,-8,28,-21,34),lw=1.7)
+            _ink_shape(c,s['top'],'33222b',(-23,18),(-24,38),(-10,43,18,43,33,38),(32,18),(18,13,-8,13,-23,18),lw=1.7)
+        held(c,dict(hands=dict(l=(hx,hy)),h=u*23/.037),'l',lambda c:ticket(c,-hx,-hy,size/970,number,handwriting),who,d=-1)
+
+def held(c,r,lab,paint,who='BEN',d=-1):
+    """palm, then paint(c) with the origin at the hand, then the thumb over it. For phones and other flat things."""
+    x,y=r['hands'][lab]
+    u=.037*r['h']/23
+    fill,shade,light,edge,_=_tones(who if who in ('BEN','OMAR') else K.spec(who)['skin'],None)
+    with local(c,x,y,u):
+        c.scale(-d,1)
+        _ink_shape(c,fill,edge,(-20,18),(-33,3,-35,-24,-20,-36),(0,-46,25,-31,25,-6),(25,12,15,23,0,24),(-9,24,-15,23,-20,18),lw=1.7)
+    with local(c,x,y):paint(c)
+    with local(c,x,y,u):
+        c.scale(-d,1)
+        _ink_shape(c,fill,edge,(12,-2),(1,-20,-20,-33,-38,-36),(-52,-37,-54,-23,-43,-20),(-29,-15,-19,-5,-11,8),(-4,17,10,9,12,-2),lw=1.7)
+        with local(c,-43,-29,.8,-1.35):_nail(c,0,0,1,_tones('OMAR' if who=='OMAR' else 'BEN',None))
+
+def real_hand(c,r,lab,who='BEN',angle=0.,k=1.):
+    """relaxed hand with fingers over the ball hand, for close-ups. Fingers hang down at angle 0."""
+    x,y=r['hands'][lab]
+    u=.037*r['h']/23*k
+    side=1 if lab=='r' else -1
+    fill,shade,light,edge,_=_tones(who if who in ('BEN','OMAR') else K.spec(who)['skin'],None)
+    with local(c,x,y,u,angle):
+        c.scale(side,1)
+        _ink_shape(c,fill,edge,(-14,6),(-26,14,-30,30,-25,40),(-21,46,-14,40,-13,32),(-11,24,-8,20,-4,18),(-14,6),lw=1.5)
+        for i in (3,2,1,0):
+            with local(c,-9+9.4*i,24,1,-.05*(i-1)):
+                h=(24,28,26,19)[i]
+                _ink_shape(c,fill,edge,(-5.6,-4),(-5.6,h),(-5,h+7,5,h+7,5.6,h),(5.6,-4),lw=1.5)
+                line(c,[(-3,h*.45),(3,h*.45)],shade,1.1)
+        _ink_shape(c,fill,fill,(-17,-8),(-17,24),(-10,31,22,30,24,22),(24,-8),(12,-17,-10,-17,-17,-8),lw=.6)
+        line(c,[(-17,-6),(-16.5,8)],edge,1.5);line(c,[(24,-6),(24.4,22)],edge,1.5)
+
 def fingers(c,x,y,k=1,d=1,opened=5,ice=False,cuff=True):
     with local(c,x,y,k):
         c.scale(d,1)
@@ -626,22 +743,44 @@ def fingers(c,x,y,k=1,d=1,opened=5,ice=False,cuff=True):
                 box(c,a-15,b-15,30,30,'e3fbfa',7,1)
             line(c,[(-50,-1),(51,-1)],PAPER,11)
 
+def _tip(i,opened):
+    """tip of Mom's finger i (3 index .. 0 little, 4 thumb) in fingers() units at this moment"""
+    if i==4:
+        u=ramp(opened,4,5);q=-1.12+u*1.97
+        return 39+70*math.sin(q),32-70*math.cos(q)
+    u=ramp(opened,3-i,4-i);q=(i-1.5)*.13*u
+    h=(66,94,103,85)[i]*u+18
+    return -39+26*i+(h+8)*math.sin(q),-32-(h+8)*math.cos(q)
+
 def ten(c,x=1200,y=675,k=3,progress=0,ice=False,t=0):
+    """Her ten stiff fingers. Ben's finger lies under the one that opens and lifts it; his other hand steadies her wrist."""
     with local(c,x,y,k):
         if not ice:
             P.masonry(c,-480,-385,960,320,80)
             box(c,-480,-85,960,45,'ae7751',8,2)
         for j,d in enumerate((1,-1)):
-            n=progress*10-j*5
+            n=min(5,max(0,progress*10-j*5))
             a=-d*113+(3*math.sin(39*t+j) if ice else 0)
             b=(4*math.sin(47*t+j) if ice else 44*ramp(n,0,5))
-            if not ice:
-                with local(c,a-d*45,b+88,1,d*.74):_cuff(c,0,0,140,'3985e4')
             fingers(c,a,b,1,d,5 if ice else n,ice)
-            if not ice:
-                for z in range(4):
-                    line(c,[(a-d*67,b+51+10*z),(a-d*29,b+57+10*z)],'90533e',12)
-                    line(c,[(a-d*67,b+51+10*z),(a-d*29,b+57+10*z)],'f2c9a4',10)
+            if ice:continue
+            if progress<=0:continue                           # at first nobody touches them: they just will not open
+            live=(0<=progress*10-j*5<=5.2) if j else progress*10<5.2
+            if live:
+                step=min(4,int(n));part=n-step
+                nxt=min(4,step+1)
+                order=(3,2,1,0,4)
+                ax,ay=_tip(order[step],n)
+                if part>.74 and step<4:                      # slide to the next finger
+                    v=ramp(part,.74,1);qx,qy=_tip(order[nxt],n)
+                    ax+=(qx-ax)*v;ay+=(qy-ay)*v+10*math.sin(math.pi*v)
+                one_finger(c,a+d*ax-d*2,b+ay+7,.80,'BEN','3985e4',angle=.98*d,facing=-d)
+            else:
+                X,Y=a-d*30,b+72                              # a whole hand round her wrist, and its sleeve
+                line(c,[(X-d*26,Y+17),(X-d*230,Y+205)],'2a4f8f',57)
+                line(c,[(X-d*26,Y+17),(X-d*230,Y+205)],'3985e4',52)
+                line(c,[(X-d*41,Y+1),(X-d*10,Y+35)],'2f6fc6',15)
+                wrap(c,dict(hands=dict(r=(X,Y)),h=590),'r','BEN',d=d)
 def ice_hands(c,x,y,k=1,t=0):ten(c,x,y,k,ice=True,t=t)
 
 machine,stamp,pot,jar=P.machine,P.stamp,P.pot,P.jar
@@ -684,7 +823,7 @@ def jar_shot(line,lid=0):
                 box(c,-80,1000,2560,370,"d49c64",10,3)
                 box(c,-80,1000,2560,173,"f0bc7c",10,3)
                 if line.startswith('c04'):
-                    for j in range(4):ticket(c,1160+j*10,1134-j*8,.28,9+j)
+                    for j in range(4):flat(c,1185+j*22,1092-j*7,600,9+j,(.05,-.11,.16,-.03)[j],squash=.27)
                 dy=-98*(1-ramp(s.u,0,.42))
                 if line.startswith('c08'):dy=0
                 jar(c,1200,1066+dy,4.2,lid)
@@ -718,11 +857,19 @@ def check_hands():
     sheet('hands',12,3,480,320,draw)
 
 def ice_wrap(c,r):
-    for x,y in r['hands'].values():
-        with local(c,x,y,r['h']/420):
-            box(c,-21,-21,42,40,'bbeced',8,1)
-            box(c,-16,-16,18,14,'f0fcfa',4,1)
-            line(c,[(-21,2),(21,2)],PAPER,6)
+    """A bag of ice lying over both of Mom's hands. Her fingers show under it."""
+    (a,b),(x,y)=r['hands']['l'],r['hands']['r']
+    cx,cy,u=(a+x)/2,(b+y)/2,r['h']/418
+    fill,shade,light,edge,_=_tones('BEN',None)
+    for hx,d in ((a,1),(x,-1)):
+        for i in range(4):
+            with local(c,hx+d*(-9+7*i)*u,cy+5*u,u,.10*d*(1.5-i)):
+                box(c,-4,0,8,17+(3 if i in (1,2) else 0),fill,4,1.4)
+    with local(c,cx,cy-9*u,u):
+        _ink_shape(c,'cfeef4','7fb4c4',(-46,12),(-52,-4,-44,-22,-28,-23),(-10,-30,14,-29,30,-22),(47,-20,52,-2,45,12),(30,20,-30,20,-46,12),lw=1.8)
+        for i in range(8):
+            with local(c,-35+i*10,-5+7*math.sin(i*2.7),1,.5*math.sin(i*3)):
+                box(c,-7,-7,14,14,'f1fcff',3,1);line(c,[(-4,-3),(1,-4)],'ffffff',2)
 
 import sets
 import json
@@ -743,6 +890,12 @@ def sm_state(shot,**actual):
             warnings.warn(f'{lid} {field}={value!r}, expected {allowed}',StateWarning,stacklevel=2)
     return row
 
+TABLE={('sm_kitchen',n):(948,1220) for n in ('left','middle','right')}
+TABLE.update({('sm_street',n):(934,1160) for n in ('boss','lunch')})
+def q0(p,H,place,y):
+    '''reach y that puts a hand at screen height y for this sitter'''
+    return p.get('_table_y') or (y-(place['seat'][1]+SIT_DROP*H))/H
+SIT_DROP=.172
 class Frame:
     def __init__(self,s,*,set_live=True,**options):
         self.s,self.t,self.id=s,s.u,s.shot.line['id']
@@ -770,7 +923,7 @@ class Frame:
                 warnings.warn(f'{self.id} {who} wardrobe override',StateWarning)
         if who=='MOMICE':
             kw.setdefault('after',ice_wrap)
-            kw.setdefault('over',dict(reach={a:(d*.12,-.4+.007*math.sin(self.t*42+d)) for a,d in zip('lr',(-1,1))},arms_front=True))
+            kw.setdefault('over',dict(reach={a:(d*.055,-.42+.006*math.sin(self.t*42+d)) for a,d in zip('lr',(-1,1))},arms_front=True))
         build=acting(who,feeling,amount,kw.pop('over',None))
         def pose(p):
             q=build(p)
@@ -785,7 +938,68 @@ class Frame:
     def on(self,who,move="idle",at="center",d=1,**kw):
         self.s.on(who,move,at,d,**self._args(who,kw))
     def seat(self,who,seat,move="sofa",d=None,**kw):
-        self.s.seat(who,move,seat,d=d,**self._args(who,kw))
+        probe=kw.get('over') or {}
+        args=self._args(who,kw)
+        top=TABLE.get((self.s.stage.split(':')[0].split('+')[0],seat)) if move=='table' else None
+        if top is None:return self.s.seat(who,move,seat,d=d,**args)
+        s,edge,layer=self.s,*top
+        place=A.on_seat(SL,s.stage,seat,who,d)
+        base,after=args.get('over'),args.pop('after',None)
+        if who=='LBEN':                                      # a small child sits on a cushion, so that his arms reach the table
+            place=dict(place,seat=(place['seat'][0],place['seat'][1]-58,*place['seat'][2:]))
+        H=K.height(who,place['scale'])
+        def pose(p):
+            """a hand nobody placed lies on the table, never behind the hip"""
+            q=base(p) if base else p
+            sx=place['seat'][0]
+            reach=dict(q.get('reach') or {})
+            asked=kw_reach
+            for lab,k in (('l',-1),('r',1)):
+                if lab not in asked:reach[lab]=(k*.155,q0(q,H,place,edge-15))
+            return dict(q,reach=reach,arms_front=True)
+        try:kw_reach=set((probe(dict()) if callable(probe) else probe).get('reach') or {})
+        except Exception:kw_reach={'l','r'}
+        over=dict(args,over=pose)
+        rig={}
+        def mark(c,r):
+            rig.update(r)
+            if after:after(c,r)
+        if who=='LBEN':
+            y0=A.seat_y(who,A.on_seat(SL,s.stage,seat,who,d))
+            def cushion(c):
+                x,y=place['seat'][:2]
+                box(c,x-62,y-6,124,34,'e07a4f',14,3);box(c,x-58,y+26,116,32,'5a8fc0',14,3)
+            self.put(y0-.5,cushion)
+            s.q.at(y0,s._keep(who,lambda:M.draw(s.c,move,who,t=s.u,over=s._face(who,pose),**place),None,mark,place['scale']*K.PPM))
+        else:s.seat(who,move,seat,d=d,after=mark,**over)
+        def arms(c):
+            """forearms again, in front of the table top"""
+            if not rig:return
+            u=.075*H
+            c.save();c.new_path()
+            any_=False
+            for sh,el,ha,_f in rig['arms']:
+                if ha[1]<edge+14 and max(el[1],ha[1])>edge-44:
+                    any_=True
+                    c.save();a=math.atan2(ha[1]-el[1],ha[0]-el[0]);L=math.dist(el,ha)
+                    c.translate(*el);c.rotate(a);c.rectangle(0,-u,L+1.5*u,2*u);c.new_sub_path();c.arc(0,0,u,0,TAU);c.restore()
+                    c.save();a=math.atan2(sh[1]-el[1],sh[0]-el[0]);c.translate(*el);c.rotate(a);c.rectangle(0,-.86*u,.75*math.dist(el,sh),1.72*u);c.restore()
+            if any_:
+                c.set_fill_rule(cairo.FILL_RULE_WINDING);c.clip()
+                mq=K._mq();rec=getattr(mq,'_rec',None) if mq else None
+                if mq:mq._rec=None
+                garment=K._garment
+                def bare(c,*a,**kw):                         # only the arms: wipe the legs, skip the body
+                    c.save();c.set_operator(cairo.OPERATOR_CLEAR);c.paint();c.restore()
+                K._garment=bare
+                c.push_group()
+                try:M.draw(c,move,who,t=s.u,over=s._face(who,pose),**place)
+                finally:
+                    K._garment=garment
+                    if mq:mq._rec=rec
+                    c.pop_group_to_source();c.paint()
+            c.restore()
+        self.put(layer+.5,arms)
     def walk(self,who,start,end,t0=.2,**kw):
         return self.s.walk(who,start,end,t0,**self._args(who,kw))
     def put(self,y,fn,layer=0):self.s.put(y,fn,layer)

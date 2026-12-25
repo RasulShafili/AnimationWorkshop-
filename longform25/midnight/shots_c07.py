@@ -197,7 +197,7 @@ seq('o3',name,[(N,(1200,685,3.06)),(H,D)],'what')
 def rubber(c,r):
     x,y=r['hands']['l']
     q.ear(c,x+12,y-23,1.32,.41)
-    M._hand(c,O,r,'l')
+    q.grasp(c,O,r,'l')
 
 def shrug(s,i,t):
     with hall(s,rain=False) as f:
@@ -235,8 +235,11 @@ def tumble(s,i,t):
 seq('n14',tumble,[(N,(1100,811,1.63)),(N,(1020,831,1.79))],"it")
 
 def photo_floor(c,drop=1):
-    with local(c,1018+70*drop,799+261*drop**2,1,.22+.11*drop):
-        c.scale(1,1-.38*drop)
+    x,y=1018+70*drop,799+261*drop**2
+    if drop>.8:oval(c,x+3,y+13,88,19,'4a2436',None,a=.42)
+    with local(c,x,y):
+        c.scale(1,1-.64*drop)                                # it lands flat on the boards
+        c.rotate(.22+1.05*drop)
         q.phone(c,0,0,.91)
 
 # Before Ben volunteers the left chair is tucked against Omar's.
@@ -252,8 +255,8 @@ def deck(s,i,t):
             x,y=r['hands']['r']
             if i<2:
                 for a in range(6):q.card(c,x-35+a*1.7,y-14+a,.8,7,.05*a-.22,True)
-                M._hand(c,O,r,'l')
-                M._hand(c,O,r,'r')
+                q.grasp(c,O,r,'l',1)
+                q.grasp(c,O,r,'r',-1)
                 return
             for a,(X,Y) in enumerate(cards_xy):
                 u=max(0,min(1,(t-.035*a)/(.76+.036*a)))

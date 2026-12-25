@@ -75,7 +75,7 @@ FACES={
  'delighted':('laugh',.9,0),'itch':('neutral',0,0),
  'relief':('happy',0,1),'exhausted':('sad',0,.58),
  'tearful_smile':('smile',.25,.18),'ashamed':('shame',0,.32),
- 'quiet_anger':('angry',0,.29),'understanding':('neutral',0,.35)}
+ 'quiet_anger':('angry',0,.29),'wail':('sad',0,0),'sob':('sad',0,0),'understanding':('neutral',0,.35)}
 FACES.update(quiet_cry=('sad',0,0),tired_proud=('smile',0,0),
              effort=('focused',0,0),listening=('smile',0,0))
 _FACE_ALIASES={'cry':'quiet_cry','crying':'quiet_cry','proud_tired':'tired_proud','listen':'listening'}
@@ -263,7 +263,7 @@ def acting(who,feeling=None,t=0,over=None):
             nod=q.pop('head_nod')
             q['face_roll']=q.get('face_roll',0)+math.copysign(.083*nod,K._theta({**p,**q}))
             q['root_y']=q.get('root_y',p.get('root_y',0))+.008*nod
-        if feeling in ('jaw_drop','proud_smug','bored_carrying'):
+        if feeling in ('jaw_drop','proud_smug','bored_carrying','wail','sob'):
             f=K._theta({**p,**q})/.93
             previous=q.get('head_overlay')
             def mouth(c):
@@ -277,6 +277,13 @@ def acting(who,feeling=None,t=0,over=None):
                         _ink_shape(c,'fff8e8','682431',(-.145,-.047),(-.094,-.203,.11,-.18,.14,-.055),
                                    (.025,-.079,-.035,-.078,-.145,-.047),lw=.008)
                         oval(c,0,.15,.115,.051,'f16c75')
+                    elif feeling=='sob':                                   # speaks with the corners of the mouth down
+                        o=p.get('_talk',0)
+                        if o>.06:_ink_shape(c,'682431','431e25',(-.15,.09),(-.16,-.08-.16*o,.16,-.08-.16*o,.15,.09),(.07,.04+.05*o,-.07,.04+.05*o,-.15,.09),lw=.025)
+                    elif feeling=='wail':                                  # corners down, open: a child that cries
+                        b=.03*math.sin(9*t)
+                        _ink_shape(c,'682431','431e25',(-.22,.16),(-.25,-.20-b,.25,-.20-b,.22,.16),(.10,.05,-.10,.05,-.22,.16),lw=.027)
+                        oval(c,0,.045,.09,.035,'f16c75')
                     elif feeling=='proud_smug':
                         _ink_shape(c,'fff6dc','60352b',(-.18,-.04),(-.10,.11,.10,.12,.19,-.09),
                                    (.085,-.019,-.12,.015,-.18,-.04),lw=.024)
@@ -400,6 +407,7 @@ def face(f,who,cx,cy,r,d=1,y=1900,feeling=None,move='idle',amount=None,outfit=No
         a=acting(who,feeling,t if amount is None else amount,over)
         p.update(a(p))
         if who==f.s.shot.line['who'] and f.s.shot.dialogue:p['mouth']=max(p.get('mouth',0)*.2,f.voice(who))
+        if feeling=='sob':p['_talk']=p.get('mouth',0);p['mouth']=0
         kw=dict(PJ) if outfit=='pyjama' else dict(outfit=outfit) if outfit else {}
         hx,hy,hr=M.probe(who,0,0,dict(M.pose('idle',.4,d,who)),.4,1)['head']
         k=r/hr
@@ -447,15 +455,16 @@ def hand_down(c,x,y,k=1,who='MOM',spread=.35,sleeve=None,ang=0):
         with local(c,-104,-260,1,.62):box(c,-26,0,52,150,fill,26,5)
 
 def fist(c,x,y,k=1,who='ROSIE',opened=0,sleeve='f3a6c8',up=False):
-    """Hand on the ground, fingers toward us. opened 0..1. (x,y) = bottom middle."""
+    """Hand on the ground, fingers toward us, little finger on the left. opened 0..1. (x,y) = bottom middle."""
     fill,edge,light=SKIN[who]
     with local(c,x,y,k):
+        c.scale(-1,1)
         c.save();box(c,-150,-1300,300,1010,sleeve,40,6);c.rectangle(-146,-1300,292,1000);c.clip()
         if sleeve=='f3a6c8':pyj(c,-120,-1280,120,-330,3,9)
         c.restore();box(c,-164,-330,328,70,'fff1c9',24,5)
         _ink_shape(c,fill,edge,(-150,-270),(-196,-150,-176,-60,-150,-40),(150,-40),(180,-70,196,-160,150,-270),(-150,-270),lw=6)
         for i in range(4):
-            a=-112+i*75;h=96+opened*(118,150,144,108)[i]
+            a=-112+i*75;h=96+opened*(118,150,144,96)[i]
             with local(c,a,-112,1,(i-1.5)*-.13*opened):
                 box(c,-36,0,72,h,fill,34,5)
                 if opened>.3:_nail(c,0,h-34,2.2,(fill,edge,light))
@@ -501,6 +510,26 @@ def splinter(c,x,y,k=1,ang=0):
     with local(c,x,y,k,ang):
         _ink_shape(c,'c98a4e','7a4a26',(0,0),(150,-20),(420,-14),(440,2),(420,16),(120,16),(0,0),lw=4)
         line(c,[(60,-2),(400,-2)],'8f5a30',3)
+def grasp(c,who,r,lab,d=None,n=4,k=1.):
+    """Fingers of the hand r[lab] round the thing it holds. They point away from the forearm, or to d."""
+    x,y=r['hands'][lab][:2]
+    if d is None:d=-1 if M._forearm_dir(r,lab)[0]<0 else 1
+    if who not in ('BEN','OMAR','ROSIE'):k*=K.hand_size(who)
+    u=.037*r['h']/23*k;fill,edge=SKIN[who][:2] if who in SKIN else (_tones(who if who=='OMAR' else K.spec(who)['skin'],None)[i] for i in (0,3))
+    with local(c,x,y,u):
+        c.scale(-d,1)
+        _ink_shape(c,fill,edge,(-14,-22),(2,-28,22,-20,23,2),(23,20,8,26,-12,22),(-20,8,-20,-8,-14,-22),lw=1.6)
+        for i in range(n):
+            L=(27,33,32,25)[i%4]
+            box(c,-L,-22+11.4*i,L+6,10.8,fill,5.3,0)
+            _ink_shape(c,fill,edge,(4,-21.6+11.4*i),(-L+5,-21.6+11.4*i),(-L-2,-21.6+11.4*i,-L-2,-11.6+11.4*i,-L+5,-11.6+11.4*i),(4,-11.6+11.4*i),lw=1.4)
+        _ink_shape(c,fill,fill,(2,-20),(16,-20),(19,18),(2,20),(2,-20),lw=.5)
+def streams(c,r):
+    """two tear lines under the eyes; the mouth stays sad (emo cry has a smiling mouth)"""
+    x,y,h=r['head'][:3];d=1
+    for s in (.10,.74):
+        a=x+d*s*h
+        line(c,[(a,y+.24*h),(a+.012*h*d,y+.40*h),(a-.01*h*d,y+.58*h)],'5fb2de',.062*h);line(c,[(a,y+.24*h),(a+.012*h*d,y+.40*h),(a-.01*h*d,y+.58*h)],'aee6f8',.038*h)
 def lunchbox(c,x,g,k=1,lid=0):
     """red with a white dot; bottom middle. k=1: 1000 px wide"""
     with local(c,x,g,k):

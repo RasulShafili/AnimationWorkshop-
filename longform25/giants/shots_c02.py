@@ -73,9 +73,12 @@ def draw(s,j,t,u):
             f.fig(B,'pull',900+6*math.sin(5*t),948,430,1,999,emo='smile',arms_front=True,reach=lambda p:{'l':(.27,-.47),'r':(.31,-.49)})
         elif j==29:
             y=R(t,.35,.5)
-            f.put(900,lambda c:finger(c,500,1240,1.7,RO,30*bell(t,.35,.8),1))
-            f.put(1000,lambda c:q.splinter(c,1230+260*y,865-560*y-90*bell(t,.45,1.5),1.4,-2.6-2.2*y))
-            if t>.35:f.put(1500,lambda c:[line(c,[(1230+150*math.cos(a),840+150*math.sin(a)),(1230+(200+240*R(t,.35,.8))*math.cos(a),840+(200+240*R(t,.35,.8))*math.sin(a))],'fff3b0',16,1-R(t,.7,1.1)) for a in [i*math.pi/5+math.pi for i in range(6)]])
+            f.put(900,lambda c:finger(c,680,1240,1.7,RO,30*bell(t,.35,.8),1))
+            def out(c,r):                                              # the splinter stays in his hands, he falls back on the nail
+                (a,b),(m,n)=r['hands']['l'][:2],r['hands']['r'][:2];e=.62*(1-y)-.55*y;q.splinter(c,(a+m)/2-28*math.cos(e),(b+n)/2-28*math.sin(e),1.34,e)
+                for lab in 'lr':q.grasp(c,B,r,lab,1,k=.9)
+            f.fig(B,'pull',680-40*y,914,620,1,1001,emo='focused' if t<.4 else 'happy',arms_front=True,reach=lambda p:{'l':(.27,-.47-.12*y),'r':(.31,-.49-.12*y)},body_roll=-.10-.22*y+.10*R(t,.8,1.3),after=out)
+            if t>.35:f.put(1500,lambda c:[line(c,[(1410+150*math.cos(a),840+150*math.sin(a)),(1410+(200+240*R(t,.35,.8))*math.cos(a),840+(200+240*R(t,.35,.8))*math.sin(a))],'fff3b0',16,1-R(t,.7,1.1)) for a in [i*math.pi/5+math.pi for i in range(6)]])
         elif j==30:q.face(f,RO,1240,640,450,-1,y=1200,feeling='jaw_drop' if t>9 else 'quiet_anger')
         elif j==31:
             f.on(B,'idle',(1200,1230),1,feeling='proud_smug',over=lambda p:dict(p,arms_front=True,reach={'r':(.30,-.56)}),after=lambda c,r:(q.splinter(c,r['hands']['r'][0]-14,r['hands']['r'][1]+120,.95,-1.45),oval(c,r['hands']['r'][0],r['hands']['r'][1],17,16,'f2c9a4','995b42',3)))
@@ -86,11 +89,11 @@ def draw(s,j,t,u):
         elif j==33:
             f.on(B,'idle',(560,1230),1,feeling='jaw_drop');f.put(990,fireflies(t))
         elif j==34:
-            f.on(B,'idle',(1130,1200),1,emo='surprise',over=lambda p:dict(p,reach={'r':(.27,-.80)},look=(.6,-.1)))
-            def tiny(c):
-                x,y=1290,830;K.draw(c,'BOY',x,y,M.pose('walk',t,1,'BOY'),t,scale=.12)
-                line(c,[(1258,846),(1322,846)],'f2c9a4',14);line(c,[(1262,748),(1322,748)],'f2c9a4',14)
-            f.put(1250,tiny)
+            def pinch(c,r):                                            # far boy between thumb and finger
+                x,y=r['hands']['r'][:2];K.draw(c,'BOY',x+56,y+13,M.pose('walk',t,1,'BOY'),t,scale=48/K.height('BOY'))
+                for pts in ([(x+2,y-8),(x+22,y-46),(x+66,y-52)],[(x+4,y+6),(x+30,y+26),(x+66,y+20)]):line(c,pts,'995b42',19);line(c,pts,'f2c9a4',13)
+                oval(c,x,y,17,18,'f2c9a4','995b42',3);oval(c,x+4,y,13,13,'f2c9a4')
+            f.on(B,'idle',(1130,1200),1,emo='surprise',over=lambda p:dict(p,reach={'r':(.27,-.80)},look=(.9,.1)),after=pinch)
         elif j==35:
             q.face(f,DA,1330,560,400,-1,y=1000,emo='scared' if t<1 else 'smile',look=(-.2,-1),after=lambda c,r:oval(c,1130,330+260*u,22,34,'9fdcf2','5aa0c8',4))
         elif j==36:q.face(f,B,1200,700,330,1,y=1000,feeling='listening' if False else None,emo='smile',face_roll=.06*math.sin(6*t)*(t<1.4))
@@ -143,3 +146,5 @@ WAIVE.setdefault('CUT_JUMP',set()).update(['c02_n6_02'])
 WAIVE.setdefault('TAIL_BEHIND',set()).update(['c02_d2_01'])
 WAIVE.setdefault('CUT_GONE',set()).update(['c02_n2_01'])
 WAIVE.setdefault('TAIL_BEHIND',set()).update(['c02_r1_01'])  # one face alone in the picture; a tail to the mouth would cross the eyes
+WAIVE['FEET_OFF_FLOOR'].update(['c02_n5_03','c02_b2_01'])  # Ben stands on her thumbnail; the far boy between thumb and finger
+WAIVE.setdefault('CUT_SIZE',set()).update(['c02_n5_03'])      # closer view of the same thumb

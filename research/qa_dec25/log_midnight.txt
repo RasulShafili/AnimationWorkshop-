@@ -1,0 +1,240 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: none
+reasoning summaries: none
+session id: 01a2ac50-2b8b-7c92-9090-2a5cf2b8496e
+--------
+user
+You are the QA reviewer of a finished 2D cartoon film (IFNation-like style). READ ONLY: change nothing, write nothing, run no renders.
+Film: midnight. The narration is in longform25/midnight/lines.py. Contact sheets: research/qa_dec25/midnight/*.jpg. Each row is one shot = 3 rendered frames (12 %, 50 %, 92 %), and the yellow caption gives: action name, line id, start, length, line text.
+Open EVERY sheet with the image viewing tool, one at a time, and look at EVERY row against its line. Do not guess from code. Do not skip sheets.
+The house style is simple: round heads, ball hands in wide shots, no fingers. That is NOT an error in wide shots. Report only what a normal viewer would notice as wrong:
+1 anatomy: broken or backward arm, arm across the face, missing or floating hand, bare ball hand holding something in a close-up, a sitter's free arm bent behind the hip, a sitter's torso shorter than standing
+2 objects: floating, cut off, transparent, wrong scale, held by nobody, drawn twice, flat things standing upright on a table, door/furniture unclear or changing
+3 perspective and space: people standing over holes, walking through each other or through things, crowd as a stacked wall of heads, things in front that belong behind
+4 logic against the line: the picture does not show what the line says, wrong count or number, wrong time of day, calm people during danger, wrong reaction
+5 text: speech bubble covers a face, tail does not point to the speaker, text cut or misspelled
+6 women who look like men, half-closed annoyed eyes in a warm moment, unreadable characters
+Answer with one line per problem, sorted by film time:  ACTION | severity A (viewers will notice at once) / B (visible) / C (small) | what is wrong and where in the picture | short fix idea
+Then "SHARED:" = errors repeated in many shots that come from one shared drawing. Then "CHECKED: n sheets" with the real number you opened, and list any sheet you could not open. If you are unsure about a problem, say "unsure". Do not pad the list.
+codex
+I’ll use the story-longform and cartoon-longform QA guidance, then open each sheet individually and compare every row with its narration. I’ll keep the review read-only.
+exec
+/bin/bash -lc "ls research/qa_dec25/midnight; wc -l longform25/midnight/lines.py; for f in .claude/skills/{story,cartoon}-longform/SKILL.md; do grep -inE '"'^#.*(visual|look|qa|style)'"' \""'$f" | tail -10; done' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c01_00.jpg
+c01_01.jpg
+c01_02.jpg
+c01_03.jpg
+c02_00.jpg
+c02_01.jpg
+c02_02.jpg
+c02_03.jpg
+c02_04.jpg
+c02_05.jpg
+c03_00.jpg
+c03_01.jpg
+c03_02.jpg
+c03_03.jpg
+c03_04.jpg
+c04_00.jpg
+c04_01.jpg
+c04_02.jpg
+c04_03.jpg
+c04_04.jpg
+c05_00.jpg
+c05_01.jpg
+c05_02.jpg
+c05_03.jpg
+c06_00.jpg
+c06_01.jpg
+c06_02.jpg
+c06_03.jpg
+c08_00.jpg
+c08_01.jpg
+c08_02.jpg
+c08_03.jpg
+c08_04.jpg
+mn7_00.jpg
+mn7_01.jpg
+mn7_02.jpg
+mn7_03.jpg
+mn7_04.jpg
+mn7_05.jpg
+mn7_06.jpg
+121 longform25/midnight/lines.py
+218:## Lessons 2026-12-15 (nevermiss QA)
+111:## 6. Render, assemble, QA
+410:## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+434:## Reference style "Infinite IQ" — the HOUSE STYLE since 2026-11-29 (owner: "artıq belə edəcəyik")
+451:### iq_alien QA lessons (2026-12-03) — check these too
+537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+638:## Motion QA lessons (hidden v3, 2026-12-16)
+648:## Motion QA (auto)
+
+exec
+/bin/bash -lc 'ls research/qa_dec25/midnight | sort -k1.3,1.3 -k1.5' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+c01_00.jpg
+c01_01.jpg
+c01_02.jpg
+c01_03.jpg
+c02_00.jpg
+c02_01.jpg
+c02_02.jpg
+c02_03.jpg
+c02_04.jpg
+c02_05.jpg
+c03_00.jpg
+c03_01.jpg
+c03_02.jpg
+c03_03.jpg
+c03_04.jpg
+c04_00.jpg
+c04_01.jpg
+c04_02.jpg
+c04_03.jpg
+c04_04.jpg
+c05_00.jpg
+c05_01.jpg
+c05_02.jpg
+c05_03.jpg
+c06_00.jpg
+c06_01.jpg
+c06_02.jpg
+c06_03.jpg
+mn7_00.jpg
+mn7_01.jpg
+mn7_02.jpg
+mn7_03.jpg
+mn7_04.jpg
+mn7_05.jpg
+mn7_06.jpg
+c08_00.jpg
+c08_01.jpg
+c08_02.jpg
+c08_03.jpg
+c08_04.jpg
+
+exec
+/bin/bash -lc "sed -n '218,222p' .claude/skills/story-longform/SKILL.md; sed -n '434,439p' .claude/skills/cartoon-longform/SKILL.md; head -5 longform25/midnight/lines.py; head -5 longform25/pipeline/VISUAL_QA.md; tail -5 research/owner_errors/REGISTRY.md" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## Lessons 2026-12-15 (nevermiss QA)
+- Held props: a ball held overhead must sit BETWEEN the hands (grip width ≈ ball width), never float above spread hands; signs/papers
+  are positioned from the rig's hand points, or lie flat on a surface — a card with no hand under it reads as floating.
+- Thin set lines (cables, wires) crossing the whole frame read as render glitches: 2 px, muted colour, and keep their props away from the rim/key action.
+- A "miss" gag must still show the character aiming at the target (ball clangs off the backboard), otherwise it reads as a facing error.
+## Reference style "Infinite IQ" — the HOUSE STYLE since 2026-11-29 (owner: "artıq belə edəcəyik")
+Study: `refs_watch/INFINITE_IQ_STYLE.md`. Engine: `longform25/aura` (rlib/sets/props/core/shlib, shots in sh_a/b/c).
+- Flat 2D side view, no 3D turning: black round heads + big white eyes + warm rim crescent, capsule torsos, stick limbs.
+  Emotion = eyes (+ small mouth when talking). Lip-sync from `out/env.json` (RMS per frame of the speaker's line).
+- Sets are drawn once at 2400×1350, desaturated (.72) and blurred (6 px) = depth of field; cast + props stay sharp.
+  Vignette + slow dust/bokeh on every frame. Muted palettes; every set full of props.
+"""What If You Had Infinite IQ but Forgot Everything at Midnight? — script v2 (after the critic), 2026-12-24 (night).
+Status: SCRIPT ONLY, waiting for the owner's OK. No voices made.
+NARRATION: SECOND PERSON ("you" = Ben, 17, light skin, BLUE hoodie), present tense, warm, dry small jokes.
+RULE: infinite IQ since 1 December, but at midnight everything since 1 December is gone. The IQ stays. Family and November stay.
+WAY OUT, possible from the start: whoever meets him just AFTER midnight is still known at breakfast.
+# VISUAL_QA: what only eyes can check (motion QA must be clean first)
+
+`fk <film> sheet` → out/sheets/*.jpg: 6 shots per page, 4 frames per shot, the words spoken in that shot under it.
+Read every page once, then open full frames of the shots you doubt. Write: `shot | frames | what is wrong | fix`.
+Frame numbers = rankzero, where the error was found before it was fixed (texts in research/rz_findings_*.txt).
+   helmet takes the hat with it (OE-006 18 22 30 34 48 51 68).
+8. Scale: vehicles, wheels, buildings at real scale next to people (1 m = 240 px at s = 1) (OE-003).
+9. Text: only inside the world (bubbles, screens, paper, signs), never floating in screen space (OE-063).
+10. Camera: never inside a head or a solid (OE-031).
+11. Cast: mixed skin tones; the robot/creature matches the owner's design note (OE-007 73).
+
+codex
+I’ve checked 20 of 40 sheets. I’m tracking recurring drawings separately so the report can point to a single fix where several shots share the same problem.
+codex
+mn002 | B | Ben’s spoon is attached to a bare ball hand in the breakfast close-up. | Draw a thumb and fingers around the handle.  
+mn003, mn006 | B | Omar’s hand looks like a brown ball stuck to the front of the cards. | Draw a grip around the bottom of the fan.  
+mn016 | A | Ben’s arms cross unnaturally over his chest, with the watch arm hanging separately beside the towel. | Repose both arms from their respective shoulders.  
+mn028 | B | Rosie’s hand appears detached inside the floating blue hoodie collar. | Show her sleeve and grip supporting the garment.  
+mn036 | A | The moving truck on the left is approximately the size of two packing boxes. | Enlarge the truck and park it beyond the porch.  
+mn040 | B | Rosie’s raised hand is a single long rounded stick without a visible palm. | Draw a small fist with one raised index finger.  
+mn042 | B | The jam-covered toast appears tucked beneath the tabletop behind Omar’s wrist. | Move the toast onto the visible tabletop.  
+mn048 | B | The rubber ear balances vertically on its narrow bottom without support. | Lay it flat or tilt it against the box.  
+mn049 | B | Omar speaks from a distance while the rubber ear remains well below his mouth. | Have him lean toward the ear to whisper.  
+mb59 | B | The snowball close-up shows a bare ball hand and a snowball covering the other hand completely. | Draw fingers cupping the snowball.  
+mb66 | B | The checkout total appears suspended above the conveyor without a register or support. | Attach the display to a register stand.  
+mb88 | A | A large hand holding the photograph enters from the left while recorded Ben has both arms down. It looks like somebody else is presenting it. | Connect the photograph to Ben’s raised arm.  
+mb104 | B | The falling pack initially appears as a second miniature bundle of cards over the original fan. | Release the original cards progressively without duplicating the fan.  
+c05_n3_1, c05_n3_2 | A | Ben reaches toward the phone and retracts his arm during the explicit line “You don’t move.” | Keep his arm still and convey temptation through his eyes.  
+c06_n5_3 | B | Behind feverish Omar, the snowy street abruptly becomes the dark open doorway during the same window sequence. | Preserve the exterior background and window reflections.  
+c06_n8_3 | A | The pen moves across Ben’s palm, but the palm remains completely blank through the final sample. | Reveal ink progressively while keeping the message unreadable until the later reveal.  
+mn7_n1_1 | A | Both hands are bare brown balls against the pack in the extreme close-up of Omar shaking. | Draw two trembling grips around the cards.  
+mn7_n2_2 | B | Ben’s raised arm runs tightly against the left side of his head with an awkwardly folded elbow. | Move the elbow outward and straighten the raised forearm.  
+mn7_n8_0 | B | The phone suddenly rises in front of Ben’s eye during the memory reset without a visible supporting hand. | Establish it in his hand before the close-up.  
+mn7_n8_1 | A | The dropped phone stands diagonally upright on the stage floor in front of Ben. | Lay it flat with perspective and a contact shadow.  
+mn7_n9_1 | B | Ben looks knowingly amused, with narrowed eyes, immediately after forgetting the crying boy beside him. | Give him open, politely puzzled eyes.  
+mn7_n13_1 | B | The rubber ear is attached to a bare ball hand in the close-up beside Omar’s mouth. | Add a visible thumb and supporting fingers.  
+mn7_n14_0, mn7_n14_1 | A | The phone remains standing upright in the foreground throughout Ben’s fall and the aftermath. | Use the same flat dropped-phone pose throughout.  
+c08_n5_1, c08_n5_2 | A | The breakfast tray stands upright across both boys’ torsos, with vertical toast slices and Ben’s arm apparently passing through it. | Place the tray flat on the table and restore the seated bodies behind it.  
+c08_n7_2 | A | A large black phone floats upright in the lower foreground, separate from the bedside table. | Keep it on the nightstand beside the clock.  
+c08_b2_1 | A | Ben’s tiny pointing hand appears to sprout directly from the middle of his phone-holding arm. | Connect the second hand to its own visible forearm and correct its scale.  
+
+SHARED:
+
+- **Watch drawing** | B | The watch display is frequently upside down or sideways in character shots, including mn002, mn028 and mn7_n4_0. Keep the digits readable in close-ups.
+- **Phone grip** | B | The same bare ball pinned to the back of the phone recurs in mb85, mb94, c05_n3_1 and c05_n4_2. Add a reusable close-up grip around the phone edges.
+- **Audience drawing** | B | mn020, c05_n1_1 and the chapter-seven audience shots have densely overlapping middle rows that read as a wall of heads. Increase row spacing and expose more shoulders.
+- **Stage seating** | B | Omar’s feet repeatedly hang well above the floor while seated, particularly in mn019 and mn7_n14_0–1. Lower the seat or extend his lower legs.
+- **Watch transition** | B | The full-width arm in mb64, mb68, mb78 and later time transitions continues far beyond the watch as a long, featureless strip of skin. Shorten the exposed wrist and include the base of the hand.
+
+CHECKED: 40 sheets. All opened individually. No inaccessible sheets.
+
+Read-only review of the supplied contact sheets and their narration captions. No files changed, no renders run. Motion between the three sampled frames remains unverified.
+tokens used
+136.393
+mn002 | B | Ben’s spoon is attached to a bare ball hand in the breakfast close-up. | Draw a thumb and fingers around the handle.  
+mn003, mn006 | B | Omar’s hand looks like a brown ball stuck to the front of the cards. | Draw a grip around the bottom of the fan.  
+mn016 | A | Ben’s arms cross unnaturally over his chest, with the watch arm hanging separately beside the towel. | Repose both arms from their respective shoulders.  
+mn028 | B | Rosie’s hand appears detached inside the floating blue hoodie collar. | Show her sleeve and grip supporting the garment.  
+mn036 | A | The moving truck on the left is approximately the size of two packing boxes. | Enlarge the truck and park it beyond the porch.  
+mn040 | B | Rosie’s raised hand is a single long rounded stick without a visible palm. | Draw a small fist with one raised index finger.  
+mn042 | B | The jam-covered toast appears tucked beneath the tabletop behind Omar’s wrist. | Move the toast onto the visible tabletop.  
+mn048 | B | The rubber ear balances vertically on its narrow bottom without support. | Lay it flat or tilt it against the box.  
+mn049 | B | Omar speaks from a distance while the rubber ear remains well below his mouth. | Have him lean toward the ear to whisper.  
+mb59 | B | The snowball close-up shows a bare ball hand and a snowball covering the other hand completely. | Draw fingers cupping the snowball.  
+mb66 | B | The checkout total appears suspended above the conveyor without a register or support. | Attach the display to a register stand.  
+mb88 | A | A large hand holding the photograph enters from the left while recorded Ben has both arms down. It looks like somebody else is presenting it. | Connect the photograph to Ben’s raised arm.  
+mb104 | B | The falling pack initially appears as a second miniature bundle of cards over the original fan. | Release the original cards progressively without duplicating the fan.  
+c05_n3_1, c05_n3_2 | A | Ben reaches toward the phone and retracts his arm during the explicit line “You don’t move.” | Keep his arm still and convey temptation through his eyes.  
+c06_n5_3 | B | Behind feverish Omar, the snowy street abruptly becomes the dark open doorway during the same window sequence. | Preserve the exterior background and window reflections.  
+c06_n8_3 | A | The pen moves across Ben’s palm, but the palm remains completely blank through the final sample. | Reveal ink progressively while keeping the message unreadable until the later reveal.  
+mn7_n1_1 | A | Both hands are bare brown balls against the pack in the extreme close-up of Omar shaking. | Draw two trembling grips around the cards.  
+mn7_n2_2 | B | Ben’s raised arm runs tightly against the left side of his head with an awkwardly folded elbow. | Move the elbow outward and straighten the raised forearm.  
+mn7_n8_0 | B | The phone suddenly rises in front of Ben’s eye during the memory reset without a visible supporting hand. | Establish it in his hand before the close-up.  
+mn7_n8_1 | A | The dropped phone stands diagonally upright on the stage floor in front of Ben. | Lay it flat with perspective and a contact shadow.  
+mn7_n9_1 | B | Ben looks knowingly amused, with narrowed eyes, immediately after forgetting the crying boy beside him. | Give him open, politely puzzled eyes.  
+mn7_n13_1 | B | The rubber ear is attached to a bare ball hand in the close-up beside Omar’s mouth. | Add a visible thumb and supporting fingers.  
+mn7_n14_0, mn7_n14_1 | A | The phone remains standing upright in the foreground throughout Ben’s fall and the aftermath. | Use the same flat dropped-phone pose throughout.  
+c08_n5_1, c08_n5_2 | A | The breakfast tray stands upright across both boys’ torsos, with vertical toast slices and Ben’s arm apparently passing through it. | Place the tray flat on the table and restore the seated bodies behind it.  
+c08_n7_2 | A | A large black phone floats upright in the lower foreground, separate from the bedside table. | Keep it on the nightstand beside the clock.  
+c08_b2_1 | A | Ben’s tiny pointing hand appears to sprout directly from the middle of his phone-holding arm. | Connect the second hand to its own visible forearm and correct its scale.  
+
+SHARED:
+
+- **Watch drawing** | B | The watch display is frequently upside down or sideways in character shots, including mn002, mn028 and mn7_n4_0. Keep the digits readable in close-ups.
+- **Phone grip** | B | The same bare ball pinned to the back of the phone recurs in mb85, mb94, c05_n3_1 and c05_n4_2. Add a reusable close-up grip around the phone edges.
+- **Audience drawing** | B | mn020, c05_n1_1 and the chapter-seven audience shots have densely overlapping middle rows that read as a wall of heads. Increase row spacing and expose more shoulders.
+- **Stage seating** | B | Omar’s feet repeatedly hang well above the floor while seated, particularly in mn019 and mn7_n14_0–1. Lower the seat or extend his lower legs.
+- **Watch transition** | B | The full-width arm in mb64, mb68, mb78 and later time transitions continues far beyond the watch as a long, featureless strip of skin. Shorten the exposed wrist and include the base of the hand.
+
+CHECKED: 40 sheets. All opened individually. No inaccessible sheets.
+
+Read-only review of the supplied contact sheets and their narration captions. No files changed, no renders run. Motion between the three sampled frames remains unverified.
+exit 0

@@ -36,7 +36,7 @@ def latch(s):
         def book(c,r):
             x,y=r['hands']['r']
             q.page(c,x+18,y-6,.16,rot=-.17)
-            M._hand(c,'OMAR',r,'r')
+            q.grasp(c,'OMAR',r,'r')
         f.on('OMAR',at=(1292,831),emo='sad',after=book,over=dict(face_yaw=-.25))
 
 def visit(s):
@@ -47,7 +47,7 @@ def visit(s):
         def book(c,r):
             x,y=r['hands']['r']
             q.page(c,x+24,y-8,.228,rot=-.17)
-            M._hand(c,'OMAR',r,'r')
+            q.grasp(c,'OMAR',r,'r')
         if arriving:
             f.walk('OMAR',(1390,1125),(1570,1125),0,after=book,emo='sad')
         else:
@@ -86,13 +86,16 @@ def pocket(s):
         def paper(c,r):
             x,y=r['hands']['l']
             q.envelope(c,x+34 if b else 1230,y-11 if b else 1015,.76,'desk' if b>.25 else 'pocket')
-            M._hand(c,'BEN',r,'l')
+            q.grasp(c,'BEN',r,'l')
         f.seat('BEN','mat',d=1,emo='sad',over=touch,after=paper)
         if f.id!='c05_n7':
             f.on('OMAR',at=(1570,1125),d=-1,emo='sad',after=lambda c,r:q.page(c,r['hands']['r'][0]+24,r['hands']['r'][1],.22))
 def goose_time(s):
     with Frame(s) as f:
-        f.put(1500,lambda c:q.snapshot(c,1200,755,1,s.u))
+        def held(c):                                         # Omar holds his photo up
+            q.snapshot(c,1200,755,1,s.u)
+            with q.local(c,1186,755,1,-.05):q._grip(c,99,"a8714c","694238")
+        f.put(1500,held)
 waits=go_home=alone=pocket
 row('n5',[('pocket',(1220,1010,5)),('waits',(1570,794,3.95)),('goose_time',(1200,755,2.55))],'he sees','he waited')
 row('b1',[('go_home',(1250,812,4.13))])
@@ -107,7 +110,7 @@ def unfolding(s):
         def read(c,r):
             x,y=r['hands']['l']
             q.page(c,x-45,y-42,.33,'letter',-.17)
-            M._hand(c,'BEN',r,'l')
+            q.grasp(c,'BEN',r,'l')
         f.seat('BEN','mat',d=1,emo='shame',after=read,over=lift)
 row('n7',[('alone',(1200,824,1.06)),('unfolding',(1200,899,2.27))],'one sheet')
 

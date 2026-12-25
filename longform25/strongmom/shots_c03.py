@@ -26,12 +26,14 @@ def draw(s,j,t,u):
             f.put(510,lambda c:P.shed(c,1990,861,lift))
             if j<=43:
                 v=ramp(u,.38,.86) if j==43 else 0
-                def thumbs(c,r):
-                    for x,y in r['hands'].values():
-                        oval(c,x,y,16,15,'f6bf96',2)
-                        oval(c,x+7,y-16+32*v,7,15,'f6bf96',1)
+                def thumbs(c,r):                             # one proud thumb up, then it sinks
+                    x,y=r['hands']['r'];k=r['h']/23*.040
+                    with q.local(c,x,y,k,1.9*v):
+                        q._ink_shape(c,'ffdbb7','854e3d',(-9,-9),(-12,-20,-13,-36,-5,-38),(4,-40,6,-28,5,-12),(-9,-9),lw=1.5)
+                        box(c,-19,-14,38,34,'ffdbb7',12,1.5)
+                        for i in range(1,4):line(c,[(2,-14+8.6*i),(18,-14+8.6*i)],'854e3d',1.3)
                 f.on(B,at=(1410,1105),emo='happy' if v<.5 else 'shame',after=thumbs,
-                     over=dict(reach={a:(d*.24,-.52+.18*v) for a,d in zip('lr',(-1,1))}))
+                     over=dict(arms_front=True,reach={'r':(.24,-.52+.18*v)}))
                 if j==42:f.walk(O,(1870,839),(1990,839),emo='happy')
                 f.on(M,at=(1730,1105),d=-1,emo='focused')
             else:
@@ -39,7 +41,10 @@ def draw(s,j,t,u):
                 if j==44:f.lift("shed",x=1990,g=1040,h=429,paint=False,contacts=[(1894,861-lift),(2086,861-lift)])
                 def leaves(c,r):
                     x,y,h=r['head']
-                    for i in range(4):oval(c,x+(i-2)*22,y-h+9+i%2*8,15,7,'9cb949',2)
+                    for i,(a,b,w) in enumerate(((-.42,-.93,-.5),(.06,-1.06,.35),(.52,-.86,.8))):   # three real leaves stuck in his hair
+                        with q.local(c,x+a*h,y+b*h,h/52,w):
+                            poly(c,[(-13,0),(-5,-6.5),(5,-6),(14,0),(5,6),(-5,6.5)],'8fb53f',1.3)
+                            line(c,[(-17,0),(9,0)],'55752a',1.2)
                 f.put(870,lambda c:s._keep(O,lambda:q.M.draw(c,'talk' if j==46 else 'idle',O,1990,839-lift,t,-1,s.scale(839),over=s._face(O,dict(emo='laugh'))),after=leaves)())
                 if j==46:f.put(2000,lambda c:G.M6(c,1695,435,u,.32))
     elif j<50:
@@ -64,7 +69,7 @@ def draw(s,j,t,u):
                     c.translate(0,5*math.sin(t*11))
                     c.set_source_surface(q.bus_inside(t),-1200,-675);c.paint()
             f.put(700,bus)
-            f.on('DRIVER',at=(1200,1150),emo='happy',over=dict(arms_front=True,motion_yaw=0,reach={'l':(-.22,-.44),'r':(.22,-.44-.13*pat)}),after=wheel)
+            f.on('DRIVER',at=(1200,1150),emo='happy',over=dict(arms_front=True,motion_yaw=0,reach={'l':(-.22,-.44),'r':(.22,-.44-.20*pat)}),after=wheel)
     elif j<=54:
         # Same sweep in three locations. The grip and broom share a wrist.
         def brush(c,r):
@@ -94,7 +99,7 @@ def draw(s,j,t,u):
                 def bag(c,r,d=d):
                     x,y=r['hands']['r' if d==1 else 'l']
                     q.groceries(c,x+25*d,y,.96)
-                f.on(who,at=(x,1140),d=d,emo=('focused' if v<.55 else 'happy') if act else 'laugh',
+                f.on(who,at=(x,1140),d=d,emo=('happy' if j==55 or v>=.55 else 'focused') if act else 'laugh',
                      over=dict(arms_front=True,reach={'r' if d==1 else 'l':(d*.32,-.28-v*.41)} if act else {}),
                      after=bag if act else None)
 seq('n2',47,R,[(920,933,2.05),(1142,665,.92),(1050,790,1.73),(1200,671,1.56)],'mom','the bus','good')
@@ -104,7 +109,7 @@ seq('n4',54,S,[(1140,768,3.55),(1160,862,1.57),(1190,820,1.69)],'it must','prete
 WAIVE['FEET_OFF_FLOOR']={'c03_n1_01','c03_n1_03','c03_o1_01','c03_n1_04'}
 
 seq('n5',57,E,[(1200,675,.8),(1750,956,1.35),(460,851,2.05)],'thirty','two')
-seq('n6',60,E,[(1490,676,2.33),(1200,1004,2.82),(1340,957,4.85)],'you','she')
+seq('n6',60,E,[(1490,632,2.33),(1200,1004,2.82),(1340,957,4.85)],'you','she')
 seq('b1',63,E,[(1060,974,4.7)])
 seq('n7',64,[E,E,E+'+behind'],[(1390,1140,3.4),(1200,1033,2.62),(1200,675,.8)],'she gives','and')
 seq('n8',67,E,[(503,977,2.56),(1250,607,1.16),(1200,675,.8)],'the whale','then')
@@ -126,13 +131,15 @@ def shore(s,j,t,u):
                     f.on(who,at=(x,1245),d=d,over=dict(arms_front=True,face_yaw=.4*d,
                          reach={('r' if d==1 else 'l'):(d*(.24+.09*give),-.44-.05*give)}),after=bucket)
             if j==60:
-                def breath(c):
-                    v=ramp(u,.49,.88)
-                    y=1150-556*(1+.024*math.sin(t*1.23))
-                    oval(c,1450,y,41,3+8*v,'22354a',0)
-                    for i in range(22):
-                        a=math.sin(i*97)*v
-                        oval(c,1450+86*a,y-(91+i*5)*v,12,21,'eefafa',0,.42*math.sin(math.pi*v))
+                def breath(c):                               # one slow breath: a soft cloud leaves the blowhole and drifts away
+                    y=1150-545*(1+.024*math.sin(t*1.23))
+                    line(c,[(1412,y+13),(1436,y+7),(1462,y+8),(1486,y+15)],'22354a',9)
+                    v=(t-.35)/2.2
+                    if 0<v<1:
+                        for i in range(16):
+                            w=min(1,v*1.5)*(.35+.65*((i*7)%16)/15)
+                            side=math.sin(i*2.4)
+                            oval(c,1450+side*(18+105*w*w)+34*v*w,y-12-150*w,17+46*w,15+36*w,'ffffff',0,.40*math.sin(math.pi*min(1,v*1.02))**.7)
                 f.put(1200,breath)
     elif j<=65:
         with Frame(s,mode='gone') as f:
@@ -162,7 +169,14 @@ def shore(s,j,t,u):
         with Frame(s,mode='carry',x=1200,y=g,progress=1.57*v,who='MOMSEA') as f:
             f.put(581,inlet)
             if v>.53:
-                f.put(1200,lambda c:oval(c,1200,g,225*(v-.53),114*(v-.53),'50baba',0,.88))
+                def wade(c):                              # only her feet go under; rings run out from her legs
+                    a=min(1,(v-.53)/.2)
+                    oval(c,1200,g+4,58*a,13*a,'50c4c8',0)
+                    for k in (0,.5):
+                        w=(t*.8+k)%1
+                        with q.local(c,1200,g+4):
+                            c.scale(1,.24);c.arc(0,0,(58+60*w)*a,0,math.tau);c.set_source_rgba(1,1,.95,.8*(1-w));c.set_line_width(7);c.stroke()
+                f.put(1200,wade)
     else:
         v=ramp(u,.02,.86)
         with Frame(s,mode='swim' if j==68 else 'gone',phones=float(round(ramp(u,.06,.8)*24)/24) if j==69 else False,x=1040+1090*v) as f:
@@ -174,7 +188,7 @@ def shore(s,j,t,u):
                 f.on('Q3',at=(605,1170),d=-1,emo='surprise',over=dict(reach={'l':(-.32,-.5)}))
             if j>=68:f.put(581,inlet)
             if j==68:
-                f.put(602,lambda c:FX.splash(c,925,597,t,size=670))
+                f.put(574,lambda c:FX.splash(c,585,602,t,size=300))
                 f.on('MOMSEA',at=(1200,852),emo='sad')
                 f.put(860,lambda c:oval(c,1200,844,160,26,'53bbb8',0,.94))
             if j==69:

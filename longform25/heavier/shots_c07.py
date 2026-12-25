@@ -47,6 +47,7 @@ def deck(f, sit=1, grip=1, damage=0, tail=False, emo='focused', look=(1,0),
         G.wire(c,[(-40 if line else L[0]-44+300*(1-grip),end[1]),end,(1374,350)],24)
         p=A.touch(p,'BEN',x,y,k,l=(L[0]-85*(1-grip),Y+93*(1-grip)),r=R)
         r=K.draw(c,'BEN',x,y,p,u,k)
+        for lab in 'lr':q.fist(c,'BEN',r,lab)
         for i,lab in enumerate(('l','r')):
             ax,ay=r['ankles'][lab]
             d=2*i-1
@@ -92,6 +93,7 @@ def nail(f,d):
             x,y=835,1019+92*d*d
             for sign in (1,-1):
                 pts=[(x+sign*a,y+b) for a,b in [(0,0),(55,17),(39,32),(129,40),(111,56),(240,80),(285,78),(388,94),(443,89),(575,114),(712,113)]]
+                pts=[(a,1019+92*d*d+(b-1019-92*d*d)*(1-.5*d)) for a,b in pts]   # stays inside the top boards
                 q.line(c,pts[:2+int(10*d)],q.INK,5+10*d)
         with q.local(c,655,1084+92*d*d,1,d*1.65):
             q.line(c,[(0,0),(0,-60*d)],q.INK,8)
@@ -371,6 +373,7 @@ def rise(f,k):
             else: hands['l']=(x-25,528)
             p=A.touch(p,who,x,732,scale,**hands)
             r=K.draw(c,who,x,732,p,f.t,scale)
+            for lab in ('r' if who=='OMAR' else 'lr'):q.fist(c,who,r,lab)
             if who=='OMAR': q.plaster(c,r,False)
     f.put(10,team)
 

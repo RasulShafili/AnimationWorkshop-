@@ -105,7 +105,7 @@ def night(s,i,t,u):
     quiet=lid=="n7"
     talk=lid in ("o1","n9","b2")
     end=lid=="n10"
-    with Frame(s,ring=ring,phone=not (talk or end or (i and (ring or quiet)))) as f:
+    with Frame(s,ring=ring,phone=not (talk or end or (i and ring))) as f:
         def pillow(c):
             eyes=1-R(u,.24,.61) if ring else .75*H(u,.22,.52) if lid=="o1" else .94*H(u,.12,.25)
             if end and i==2:
@@ -125,7 +125,7 @@ def night(s,i,t,u):
                     a1=H(t,f.said("one")-.22,f.said("eye")+.46)
                     a2=H(t,f.said("other")-.31,f.said("eye",1)+.35)
                     xx,yy=1049-65*a1-77*a2,877-66*a1-117*a2
-                    q.bed_arm(c,min(984,xx-7),min(837,yy+6),mode="eye",angle=-.3)
+                    q.bed_arm(c,min(984,xx-7),min(837,yy+6),mode="eye",angle=-.22,elbow=(1004,938),blanket=(1040,928))
             if end:
                 if i==1:
                     q.bed_arm(c,816,782,elbow=(922,869))
@@ -136,11 +136,10 @@ def night(s,i,t,u):
         if not (i and (ring or quiet)):f.put(1220,pillow)
         if i and (ring or quiet):
             def wrist(c):
-                with local(c,1184,635,1,-.18):
+                with local(c,1184,635 if ring else 470,1,-.18):
                     box(c,-1960,-190,1940,380,"3366aa",50,13)
                     box(c,-145,-144,1840,288,"ffcfac",78,11)
                     q.watch(c,0,0,16,"00:01" if ring else "00:01:0"+str(int(t)%10))
-                if quiet:q.phone(c,1640,1010,3.3,back=False,screen=lambda c:None)
             f.put(2200,wrist)
 row("n4",night,(D,(887,724,1.78)),(D,W,"one minute"))
 row("o1",night,(D,(914,791,4.35)))
@@ -152,14 +151,16 @@ def jam(s,i,t,u):
         f.on(B,at=(1090,990),emo="smile",over=lambda p:dict(reach(s,B,(1090,990),r=(x-41,782))(p),blink=v,mouth=.7*v,head_x=.062*v,face_roll=.2*v))
         f.on(O,at=(1270,990),d=-1,emo="smile",over=dict(blink=v,mouth=.65*v,head_x=-.062*v,face_roll=-.2*v))
         def toast(c):
-            box(c,845,735,654,121,"bc7146",28,4)
-            box(c,855,742,634,105,"edb97e",21,2)
+            q.P.box(c,1129,729,101,45,"77b899",0,0)          # only one jar on the table: his
+            q.P.box(c,1169,743,91,13,q.P.wood)
+            q.P.box(c,1129,775,101,57,"ffce8d",0,0)
+            line(c,[(1129,775),(1230,775)],q.P.ink,3)
             r=s.rigs[B]
             q.M.redraw_arm(c,B,r,"r")
             q.detail(c,r,B,f.data)
             for xx in (958,1389):
-                oval(c,xx,810,92,22,"fff5dd",q.INK,2)
-                with local(c,xx,789,1,.10 if xx<1100 else -.11):
+                with local(c,xx,815,1.12):                   # the slice lies on the plate
+                    c.scale(1,.42)
                     for scale,col in ((1,"803d27"),(.94,"d5813a"),(.78,"ffe3a2")):
                         with local(c,0,0,scale):
                             box(c,-46,-20,92,53,col,10)
@@ -167,7 +168,7 @@ def jam(s,i,t,u):
                     for dx,dy in ((-21,-15),(12,13),(23,9),(18,-8),(-6,19),(-22,2)):
                         oval(c,dx,dy,3,2,"dc9d50")
             jar(c,x,739)
-            q.M._hand(c,B,r,"r")
+            q.grasp(c,B,r,"r")
         f.put(1150,toast)
 row("n5",jam,(K,(1170,729,2.34)),(K,(1183,695,3.02),"you're both"))
 def loss(s,i,t,u):

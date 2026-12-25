@@ -60,32 +60,34 @@ def draw(s,j,t,u):
             f.put(1300,palm)
         elif j==105:snip(f,t)
         elif j==106:
-            q.face(f,MO,1200,470,330,1,y=1100,emo='focused',look=(.1,1),after=spect);f.put(900,lambda c:lampglow(c))
-            f.put(1400,lambda c:(box(c,-20,1130,2440,300,'e3a066',12,5),[P.cube(c,820+i*70,1180+i%2*24,56,i) for i in range(5)],scissors(c,1340,1130,.75,.5+.5*math.sin(7*t))))
+            q.face(f,MO,1200,470,330,1,y=1100,emo='focused',look=(.1,1),arms_front=True,reach={'l':(-.10,-.60),'r':(.13,-.635)},after=spect);f.put(900,lambda c:lampglow(c))
+            f.put(1400,lambda c:(box(c,-20,1130,2440,300,'e3a066',12,5),[P.cube(c,820+i*70,1180+i%2*24,56,i) for i in range(5)],snips(c,f.s.rigs[MO],.75,.5+.5*math.sin(7*t))))
         elif j==107:
             k=int(min(3,u*4));f.put(3,lambda c:P.season(c,k))
-            f.seat(MO,'middle','sofa',d=1,emo='focused' if k<3 else 'smile',over=lambda p:dict(p,look=(.2,.9),reach={'l':(.05,-.46),'r':(.20+.02*math.sin(8*t),-.47)},arms_front=True),after=lambda c,r:spect(c,r))
-            f.put(1230,lambda c:([P.cube(c,800+i*46,956+i%2*12,34,i) for i in range(2+k*2)],scissors(c,1330,930,.32,.5+.5*math.sin(8*t))));f.put(40,lambda c:lampglow(c,1200,620))
+            f.seat(MO,'middle','sofa',d=1,emo='focused' if k<3 else 'smile',over=lambda p:dict(p,look=(.2,.9),reach={'l':(-.17,-.42),'r':(.22+.02*math.sin(8*t),-.47)},arms_front=True),after=lambda c,r:spect(c,r))
+            f.put(1230,lambda c:([P.cube(c,800+i*46,956+i%2*12,34,i) for i in range(2+k*2)],snips(c,f.s.rigs[MO],.30,.5+.5*math.sin(8*t))));f.put(40,lambda c:lampglow(c,1200,620))
         elif j==108:
             # three ages, the same box
             v=u*3;k=int(min(2,v));w=(B if k==2 else 'LBEN');h=(300,430,600)[k];x=500+1500*(v-k)
             f.put(1000,lambda c:q.hand_down(c,430-200*min(1,(v-k)*2),760,.9,MO,.3,ang=-.35))
             f.fig(w,'run',x,1230,h,1,1200,emo='happy' if k<2 else 'confident',speed=1.1,reach=lambda p:{'r':(.22,-.40)},arms_front=True,after=lambda c,r:q.lunchbox(c,r['hands']['r'][0]+20,r['hands']['r'][1]+90*h/600+20,.17*h/600+.02))
         elif j==109:
-            q.face(f,B,1120,640,320,1,y=1200,feeling='tearful_smile' if t>99 else 'ashamed');f.put(1300,lambda c:P.cube(c,1730,1230,250))
-        elif j==110:q.face(f,B,1200,660,330,1,y=1200,emo='cry',look=(.1,.3))
+            q.face(f,B,1120,640,320,1,y=1200,feeling='tearful_smile' if t>99 else 'ashamed');f.put(1300,lambda c:(line(c,[(1390,1290),(1530,1180)],INK,136),line(c,[(1390,1290),(1530,1180)],'3985e4',126),q.flat_palm(c,1710,1130,.62,B,1,arm=False),P.cube(c,1700,1144,215)))
+        elif j==110:q.face(f,B,1200,660,330,1,y=1200,feeling='sob',look=(.1,.3),after=q.streams)
         elif j==111:
-            f.on(O,'idle',(1200,1230),1,emo='sad',over=lambda p:dict(p,look=(.7,.7)));f.on(B,'idle',(760,1230),-1,feeling='ashamed')
+            f.on(O,'idle',(1200,1230),1,emo='sad',over=lambda p:dict(p,look=(.7,.7),reach={'r':(.24,-.46)}),after=lant);f.on(B,'idle',(760,1230),-1,feeling='ashamed')
         elif j==112:
-            q.face(f,O,1180,680,320,1,y=1200,emo='sad',look=(.9,-.5));f.put(1500,lambda c:q.lantern(c,1830,820,2.4))
+            q.face(f,O,1180,680,320,1,y=1200,emo='sad',look=(.9,-.5),arms_front=True,reach={'r':(.27,-.80)},after=lambda c,r:(q.lantern(c,r['hands']['r'][0],r['hands']['r'][1]+75,2.4),q.grasp(c,O,r,'r',1)))
         elif j==113:
             f.put(5,q.town_lights);f.walk(B,(420,1240),(2400,1100),-.1,emo='sad',after=lant)
         elif j==114:
-            f.put(5,q.town_lights)
             f.on(B,'look_up' if t>.7 else 'walk',(620+40*min(t,.7),1240),1,emo='surprise' if t>.7 else 'sad',after=lant)
             x=-500+2130*R(t,.35,1.9);y=1130-900*bell(t,.35,1.9)
             f.put(1300,lambda c:(q.leg(c,x,y+80,1.7,'pj',1,toe=-.4*bell(t,.35,1.9)),))
-            if t>1.85:f.put(1301,lambda c:q.FX.dust(c,1640,1210,t-1.85,420,night=1))
+            if t>1.85:f.put(1301,lambda c:q.FX.dust(c,1640,1210,t-1.85,420))
+def snips(c,r,k,open_,a=-.32):
+    """nail scissors in Mom's right hand, blades to the left and down"""
+    x,y=r['hands']['r'][:2];scissors(c,x-170*k*math.cos(a),y-170*k*math.sin(a),k,open_,a);q.grasp(c,MO,r,'r',-1)
 def lant(c,r):
     x,y=r['hands']['r'][:2];q.lantern(c,x,y+10,.9);oval(c,x,y,15,14,'f2c9a4','995b42',2)
 def spect(c,r):
@@ -116,7 +118,7 @@ seq('n4',[(HM,(1200,650,1.0)),('gi_table:day+empty',(1200,850,.9))],"that's six"
 seq('n5',[(BX,(1200,700,.95))])
 seq('b1',[(BX,(1200,680,1.1),1)])
 seq('n6',[(BX,(1000,860,1.1)),(BX,(1250,680,.95))],'then he')
-seq('n7',[(HN,(1200,820,.95)),(HN,(1150,760,.86))],'but halfway')
+seq('n7',[(HN,(1200,820,.95)),('gi_hill:sunrise',(1150,760,.86))],'but halfway')
 # QA: They walk in from outside; Ben grows up in one shot; a new place on the same hill.
 WAIVE.setdefault('FEET_OFF_FLOOR',set()).update(['c06_n1_02'])
 WAIVE.setdefault('POP',set()).update(['c06_n4_02'])

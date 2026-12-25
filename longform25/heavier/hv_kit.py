@@ -384,6 +384,36 @@ def sandwich(c,x,y,k=1,bites=0,rot=0):
             for j in range(3): oval(c,-48+15*i,-22+9*j,12,9,"ffffff")
         c.set_operator(cairo.OPERATOR_OVER);c.pop_group_to_source();c.paint()
 
+def _skins(who):
+    skin={"BEN":"f2c9a4","OMAR":"a8714c"}.get(who) or K.spec(who)["skin"]
+    rgb=K.C(skin)[:3]
+    return skin,"%02x%02x%02x"%tuple(int(255*v*f) for v,f in zip(rgb,(.62,.47,.44)))
+
+def fist(c,who,r,lab,rot=0,k=1.):
+    """Four knuckles over a rope, a handle or a cable."""
+    x,y=r["hands"][lab]
+    if who not in ("BEN","OMAR","ROSIE"):k*=K.hand_size(who)
+    skin,edge=_skins(who)
+    with local(c,x,y,.037*r["h"]/23*k,rot):
+        for i in range(4):
+            box(c,-24+11.6*i,-20+2*abs(i-1),13.2,38-3*abs(i-1),edge,6.4,0)
+            box(c,-22.7+11.6*i,-18.7+2*abs(i-1),10.6,35.4-3*abs(i-1),skin,5.2,0)
+
+def grasp(c,who,r,lab,d=None,k=1.):
+    """Fingers round the thing the hand holds. They point away from the forearm, or to d."""
+    x,y=r["hands"][lab]
+    if d is None:d=-1 if M._forearm_dir(r,lab)[0]<0 else 1
+    if who not in ("BEN","OMAR","ROSIE"):k*=K.hand_size(who)
+    skin,edge=_skins(who)
+    with local(c,x,y,.037*r["h"]/23*k):
+        c.scale(d,1)
+        oval(c,-3,1,20,24,skin,edge,1.6)
+        for i in range(4):
+            w=(25,31,30,23)[i]
+            box(c,-4,-22.5+11.3*i,w+5.4,13,edge,6.4,0)
+            box(c,-6,-21.2+11.3*i,w+6,10.4,skin,5.2,0)
+        box(c,-10,-17,13,36,skin,6,0)
+
 def flying(c,start,end,u,k=1,height=340,bites=1):
     a,b=start; x,y=end
     sandwich(c,a+(x-a)*u,b+(y-b)*u-height*4*u*(1-u),k,bites,math.tau*u)
@@ -418,12 +448,20 @@ def page(c,x,y,k=1,kind="book",rot=0,*,grip=None,skin=None):
 
 def envelope(c,x,y,k=1,state="post"):
     if state=="open": return page(c,x,y,k,"letter",-.035)
-    with local(c,x,y,k,-.14 if state=="pocket" else .03):
+    with local(c,x,y,k*(.93 if state=="pocket" else 1),-.03 if state=="pocket" else .03):
         P.envelope(c,0,0,130,72)
         text(c,-35,15,"Ben",19,PEN,slant=.2)
         if state=="pocket":
-            box(c,-70,-7,140,58,K.BLUE,10,2)
-            line(c,[(-64,0),(64,0)],"84aff5",2)
+            box(c,-64,-7,128,50,K.BLUE,10,2)
+            line(c,[(-58,0),(58,0)],"84aff5",2)
+
+def flat_letter(c,x,y,k=1):
+    """The envelope lying on a table: squashed and turned with the surface."""
+    c.save();c.translate(x,y);c.scale(1,.36)
+    oval(c,3,7,72*k,46*k,"3a2430",None,a=.25)
+    with local(c,0,0,k,-.13):
+        P.envelope(c,0,0,130,84);text(c,-35,20,"Ben",22,PEN,slant=.2)
+    c.restore()
 
 def note(c,x=856,y=611,k=1):
     with local(c,x,y,k,-.047):
@@ -474,6 +512,13 @@ def plaster(c,r,signed=False):
     h=r["h"]
     with local(c,x,y,h/400,math.atan2(b-y,a-x)):
         w=math.hypot(a-x,b-y)*400/h
+        skin,edge=_skins("OMAR")
+        if signed:                                          # seen large: a real hand, not a ball
+            oval(c,w+5,0,15,14.5,skin,edge,1)
+            for i in range(4):box(c,w+7,-13.6+6.7*i,(17,21,20,15)[i],7.4,skin,3.6,1);line(c,[(w+15,-11.8+6.7*i),(w+15,-8.2+6.7*i)],edge,.5)
+            box(c,w-1,-12,13,24,skin,5,0)
+            with local(c,w+3,11,1,.5):box(c,-3,-4,19,8,skin,4,1)
+        else:oval(c,w+7,0,14,14,skin,INK,1.8)               # his own hand comes out of the cast
         box(c,-8,-17,w+6,34,"fffdf1",9,3)
         for j in range(3):
             z=w*(.2+.25*j);line(c,[(z,-16),(z-6,16)],"dedddd",1)
@@ -574,7 +619,7 @@ class Frame:
             if self.id=="c04_n11":opt.setdefault("state","hole")
         if stage=="hv_bedroom":
             if opt.pop("envelope_on",self.id=="c03_n14"):
-                s.put(932,lambda c:envelope(c,*P.desk_xy,.73,"desk"))
+                s.put(932,lambda c:flat_letter(c,P.desk_xy[0],P.desk_xy[1]+5,.95))
             opt["envelope_on"]=False
         if stage=="hv_yard":
             weight=self.beat["weight"] if self.beat else self.data["weight"]
@@ -823,12 +868,12 @@ def first_picture(s):
             hands=[(w,lab) for w in cast.TEAM for lab in ("l","r")]+[("BEN","l")]
             pts=sorted(s.rigs[w]["hands"][lab] for w,lab in hands)
             rope(c,[(-20,782),*pts],17)
-            for w,lab in hands: M._hand(c,w,s.rigs[w],lab)
+            for w,lab in hands: fist(c,w,s.rigs[w],lab)
             r=s.rigs["BEN"]
             f.mark(c,r)
             x,y=r["hands"]["r"]
             sandwich(c,x-24,y-23,.92,int(s.u>.85),-.11)
-            M._hand(c,"BEN",r,"r")
+            grasp(c,"BEN",r,"r",-1)
         f.put(1150,grips)
 
 def first_cut():

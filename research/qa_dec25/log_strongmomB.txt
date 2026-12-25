@@ -1,0 +1,188 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/rasul/Desktop/Animations
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: none
+reasoning summaries: none
+session id: 01a2ac6e-21e2-7481-885b-30f5a6b39af3
+--------
+user
+You are the QA reviewer of a finished 2D cartoon film (IFNation-like style). READ ONLY: change nothing, write nothing, run no renders.
+Film: strongmom. The narration is in longform25/strongmom/lines.py. Contact sheets: research/qa_dec25/strongmomB/*.jpg. Each row is one shot = 3 rendered frames (12 %, 50 %, 92 %), and the yellow caption gives: action name, line id, start, length, line text.
+Open EVERY sheet with the image viewing tool, one at a time, and look at EVERY row against its line. Do not guess from code. Do not skip sheets.
+The house style is simple: round heads, ball hands in wide shots, no fingers. That is NOT an error in wide shots. Report only what a normal viewer would notice as wrong:
+1 anatomy: broken or backward arm, arm across the face, missing or floating hand, bare ball hand holding something in a close-up, a sitter's free arm bent behind the hip, a sitter's torso shorter than standing
+2 objects: floating, cut off, transparent, wrong scale, held by nobody, drawn twice, flat things standing upright on a table, door/furniture unclear or changing
+3 perspective and space: people standing over holes, walking through each other or through things, crowd as a stacked wall of heads, things in front that belong behind
+4 logic against the line: the picture does not show what the line says, wrong count or number, wrong time of day, calm people during danger, wrong reaction
+5 text: speech bubble covers a face, tail does not point to the speaker, text cut or misspelled
+6 women who look like men, half-closed annoyed eyes in a warm moment, unreadable characters
+Answer with one line per problem, sorted by film time:  ACTION | severity A (viewers will notice at once) / B (visible) / C (small) | what is wrong and where in the picture | short fix idea
+Then "SHARED:" = errors repeated in many shots that come from one shared drawing. Then "CHECKED: n sheets" with the real number you opened, and list any sheet you could not open. If you are unsure about a problem, say "unsure". Do not pad the list.
+codex
+I’ll check the narration and sheet list, then open each sheet individually and compare every row with its line. I’ll keep the review read-only.
+exec
+/bin/bash -lc 'ls research/qa_dec25/strongmomB/*.jpg | sort -V;' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+research/qa_dec25/strongmomB/sat_00.jpg
+research/qa_dec25/strongmomB/sat_01.jpg
+research/qa_dec25/strongmomB/sat_02.jpg
+research/qa_dec25/strongmomB/sat_03.jpg
+research/qa_dec25/strongmomB/sat_04.jpg
+research/qa_dec25/strongmomB/sat_05.jpg
+research/qa_dec25/strongmomB/sat_06.jpg
+research/qa_dec25/strongmomB/sat_07.jpg
+research/qa_dec25/strongmomB/sat_08.jpg
+research/qa_dec25/strongmomB/sc_00.jpg
+research/qa_dec25/strongmomB/sc_01.jpg
+research/qa_dec25/strongmomB/sc_02.jpg
+research/qa_dec25/strongmomB/sc_03.jpg
+research/qa_dec25/strongmomB/sc_04.jpg
+research/qa_dec25/strongmomB/sc_05.jpg
+research/qa_dec25/strongmomB/sc_06.jpg
+research/qa_dec25/strongmomB/sc_07.jpg
+research/qa_dec25/strongmomB/sc_08.jpg
+research/qa_dec25/strongmomB/sc_09.jpg
+research/qa_dec25/strongmomB/sc_10.jpg
+
+exec
+/bin/bash -lc "wc -l longform25/strongmom/lines.py; head -8 longform25/strongmom/lines.py; grep -inE '"'^#.*(visual|qa|look)'"' .claude/skills/{story-longform,cartoon-longform}/SKILL.md | tail -10" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+118 longform25/strongmom/lines.py
+"""What If Your Mom Was Secretly the Strongest Person Alive? — script v2 (after the critic), 2026-12-24 evening.
+Status: SCRIPT ONLY, waiting for the owner's OK. No voices made.
+NARRATION: SECOND PERSON ("you" = Ben, 17, light skin, BLUE hoodie), present tense, warm, dry small jokes. Summer, small harbour town.
+RULE: Mom can lift anything. Everything else about her is ordinary: she gets tired, her hands hurt, her nose itches.
+WHY SHE HIDES: when people know, they stop asking how she is and only ask what she can carry. Then Ben does exactly that.
+COUNTER: the paper number tickets from the butcher's machine (1 ... 412, 413) and the red "now serving" sign.
+HEART OBJECT: the jam jar. c01 "I'm not strong enough" (a white lie), c04 she opens it herself, c06 ticket 413, c08 it is true; then he loosens it for her.
+CLIMAX: no lifting helps. She holds the tower, he holds everything else: one finger, one question, forty minutes. She cannot put it down: there is no ground left to put it on. She tried one hand: it dropped.
+.claude/skills/story-longform/SKILL.md:218:## Lessons 2026-12-15 (nevermiss QA)
+.claude/skills/cartoon-longform/SKILL.md:111:## 6. Render, assemble, QA
+.claude/skills/cartoon-longform/SKILL.md:410:## 2.5D QA lessons (discipline, 2026-11-28) — run these checks before rendering
+.claude/skills/cartoon-longform/SKILL.md:451:### iq_alien QA lessons (2026-12-03) — check these too
+.claude/skills/cartoon-longform/SKILL.md:537:### shift QA lessons (2026-12-06, animals + transformations; owner: "no errors in morphs or animals")
+.claude/skills/cartoon-longform/SKILL.md:638:## Motion QA lessons (hidden v3, 2026-12-16)
+.claude/skills/cartoon-longform/SKILL.md:648:## Motion QA (auto)
+
+codex
+I found 20 sheets. I’ll use the story-longform and cartoon-longform visual QA guidance and stick to the supplied frames.
+exec
+/bin/bash -lc "sed -n '218,221p' .claude/skills/story-longform/SKILL.md; sed -n '638,641p' .claude/skills/cartoon-longform/SKILL.md; grep '"'^#'"' longform25/strongmom/lines.py | tail -12" in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+## Lessons 2026-12-15 (nevermiss QA)
+- Held props: a ball held overhead must sit BETWEEN the hands (grip width ≈ ball width), never float above spread hands; signs/papers
+  are positioned from the rig's hand points, or lie flat on a surface — a card with no hand under it reads as floating.
+- Thin set lines (cables, wires) crossing the whole frame read as render glitches: 2 px, muted colour, and keep their props away from the rim/key action.
+## Motion QA lessons (hidden v3, 2026-12-16)
+- Owner rejects walking in place: every walk/run must travel by the gait's own `travel` (ifnlib `pose["travel"]`):
+  `x = x0 + h*(walk(t)["travel"] - walk(t-u)["travel"])` (helper `walk_dx/kdx` in hidden/shots_hd.py), or the camera follows
+  by the same dx. Never `x0 + N*p` slides with a walk cycle. Background walkers go in a back lane (floor-45, h*.9), one direction per lane.
+# c01 Thursday evening: the power at work, funny; premise; promise
+# c02 Thursday evening: the clues, the reason, the promise
+# c03 Friday and Saturday: it's amazing
+# c04 Sunday to Tuesday: the line, and THE TURN
+# c05 Friday: the tower, the price
+# c06 Friday night: LOW, ticket 413
+# c07 Saturday: CLIMAX
+# c08 RESOLUTION
+
+exec
+/bin/bash -lc 'tail -16 longform25/strongmom/lines.py' in /home/rasul/Desktop/Animations
+ succeeded in 0ms:
+("c07", "c07_n16", "N", "But Mom's fingers won't let go. So you open them for her. One by one. All ten."),
+
+# c08 RESOLUTION
+("c08", "c08_n1", "N", "That evening, there's a jar of jam on the table."),
+("c08", "c08_m1", "MOM", "Ben, can you open this for me? I'm not strong enough."),
+("c08", "c08_n2", "N", "And this time, it's true."),
+("c08", "c08_n3", "N", "You turn it. Nothing happens. You try again. Nothing. But you've been opening these since you were four!"),
+("c08", "c08_m2", "MOM", "I always loosened it for you. Just a little."),
+("c08", "c08_n4", "N", "You try a towel. You try hot water. You tell the jar how old you are. It takes you eleven minutes. And then, click."),
+("c08", "c08_n5", "N", "You, Mom and Rosie eat the whole jar. With spoons."),
+("c08", "c08_n6", "N", "On Sunday morning, there's a line outside your door. But nobody's brought anything heavy. They've all brought soup."),
+("c08", "c08_n7", "N", "The number machine is on your fridge now. Every evening, somebody takes a ticket. And everybody else has to listen."),
+("c08", "c08_n8", "N", "And next Thursday, before Mom comes home, you take the new jar out of the cupboard. And you loosen it. Just a little."),
+("c08", "c08_m3", "MOM", "Oh! Look at that. I must be getting stronger."),
+("c08", "c08_n9", "N", "So, if your mom could lift anything in the world, would you tell your best friend? Or would you keep her secret?"),
+]
+
+codex
+sc_110 | B | Mom spreads both arms straight sideways against the tower, with no visible grip around it. | Bend her elbows and have her hands grip the projecting stone ledge.
+sc_116 | B | Rosie's ball hand presses against the ice pack in the close-up. | Draw fingers curled over the pack.
+sc_125 | B | Ben's free arm bends backward behind his hip while he sits on the bed. | Rest his hand on his thigh or the mattress.
+sc_130 | C | A colored jam jar illustration suddenly appears on ticket 413, although the preceding full ticket has no illustration. | Keep the ticket artwork consistent.
+sc_134 | B | The jam jar is already open, with its lid beside it, while Mom takes a ticket asking Ben to open it. | Show a closed jar.
+sc_135 | B | Mom writes on a ticket facing the viewer, upside down from her position. | Rotate the paper toward Mom.
+sc_137 | C | Ben appears downstairs already and walks calmly toward the table despite the line saying he runs down. | Give him a hurried running pose.
+sat_147 | B | Ben's ticket disappears from his hand after the pavement cracks. | Show him pocketing it before the rescue.
+sat_148 | B | The tower's entire base hangs above the hole before Mom reaches it, with clear daylight underneath. | Keep one corner supported until she catches it.
+sat_150 | B | The fleeing crowd suddenly reappears standing in orderly rows immediately beside the collapsing tower. | Keep spectators farther back and show them turning to watch.
+sat_153 | A | The firefighter's cutting disc appears attached directly to her sleeve, with no visible hand or convincing saw body. | Draw a handled rescue saw held in both hands.
+sat_160 | B | Mom brings a flat, outward-facing palm to her temple instead of reaching toward her itchy nose. | Turn the wrist inward and extend a finger toward her nose.
+sat_161 | B | Spectators remain posed with phones raised when the tower drops and everybody supposedly screams. | Add recoiling bodies, raised shoulders and frightened faces.
+sat_189 | A | Ben's supporting hand consists of four tiny fingers sticking out of an enormous blue cuff, with no palm or wrist. | Draw a complete hand wrapping around Mom's wrist.
+sat_190 | B | Ben's supporting fingers remain disconnected-looking against Mom's wrist throughout the release. | Show the thumb and palm joining the sleeve.
+sc_194 | A | A floating game health bar reading “THE JAR, final boss” appears above the kitchen. | Remove the overlay and sell the joke through Ben's struggle.
+sc_194 | B | Dark sleeve creases protrude below Ben's raised blue arm in the middle frame. | Clip the crease lines to the sleeve.
+sc_199 | A | The floating game health bar returns with “Towel: 0 damage.” | Remove the overlay.
+sc_200 | A | Another floating game panel reads “Hot water: 0 damage.” | Remove the overlay.
+sc_200 | B | The jam jar appears suspended above the dark sink basin with nobody holding it. | Show Ben holding it under the tap or resting it on a visible basin floor.
+sc_201 | A | The floating “Age: 0 damage” panel competes with Ben's speech bubble. | Keep only the speech bubble.
+sc_202 | A | In the final frame Ben's raised arms cross his face, and the detached lid sits directly on his hair. | Spread his arms clear of his face and send the lid off to one side.
+sc_205 | B | The soup visitors form a dense block facing the camera, while Ben stands far behind them at the doorway. | Arrange a receding queue facing Ben.
+sc_206 | B | Several background visitors are reduced to overlapping heads wedged between the front row. | Stagger the queue and leave visible gaps between bodies.
+sc_209 | C | Rosie's ticket is held directly against Mom's nose and mouth. | Lower it slightly and leave space between the paper and her face.
+sc_213 | C | The speech-bubble tail lands against Mom's eye in the close-up. | Move the bubble left and aim the tail toward her mouth.
+
+SHARED:
+- The side-view kitchen seating pose repeatedly bends the free arm backward behind the hip, especially in sc_134–135, sc_192–193, sc_196, sc_201, sc_203–204, sc_209 and sc_212. Rest the free forearm naturally in front of the sitter.
+- The kitchen wall clock appears fixed at approximately two o'clock across sunset and daytime shots, including sc_191, sc_194, sc_197, sc_199–200 and sc_211. Set its hands to match each scene.
+- The café window loses its trapped occupants in exterior wide shots after sat_145–146, including sat_150, sat_152, sat_154 and sat_161. Retain simplified silhouettes until evacuation.
+- The jar health-bar graphic in sc_194 and sc_199–201 is a repeated out-of-world stat panel.
+
+CHECKED: 20 sheets — sat_00 through sat_08 and sc_00 through sc_10. All opened successfully. No files changed, no renders run.
+tokens used
+78.203
+sc_110 | B | Mom spreads both arms straight sideways against the tower, with no visible grip around it. | Bend her elbows and have her hands grip the projecting stone ledge.
+sc_116 | B | Rosie's ball hand presses against the ice pack in the close-up. | Draw fingers curled over the pack.
+sc_125 | B | Ben's free arm bends backward behind his hip while he sits on the bed. | Rest his hand on his thigh or the mattress.
+sc_130 | C | A colored jam jar illustration suddenly appears on ticket 413, although the preceding full ticket has no illustration. | Keep the ticket artwork consistent.
+sc_134 | B | The jam jar is already open, with its lid beside it, while Mom takes a ticket asking Ben to open it. | Show a closed jar.
+sc_135 | B | Mom writes on a ticket facing the viewer, upside down from her position. | Rotate the paper toward Mom.
+sc_137 | C | Ben appears downstairs already and walks calmly toward the table despite the line saying he runs down. | Give him a hurried running pose.
+sat_147 | B | Ben's ticket disappears from his hand after the pavement cracks. | Show him pocketing it before the rescue.
+sat_148 | B | The tower's entire base hangs above the hole before Mom reaches it, with clear daylight underneath. | Keep one corner supported until she catches it.
+sat_150 | B | The fleeing crowd suddenly reappears standing in orderly rows immediately beside the collapsing tower. | Keep spectators farther back and show them turning to watch.
+sat_153 | A | The firefighter's cutting disc appears attached directly to her sleeve, with no visible hand or convincing saw body. | Draw a handled rescue saw held in both hands.
+sat_160 | B | Mom brings a flat, outward-facing palm to her temple instead of reaching toward her itchy nose. | Turn the wrist inward and extend a finger toward her nose.
+sat_161 | B | Spectators remain posed with phones raised when the tower drops and everybody supposedly screams. | Add recoiling bodies, raised shoulders and frightened faces.
+sat_189 | A | Ben's supporting hand consists of four tiny fingers sticking out of an enormous blue cuff, with no palm or wrist. | Draw a complete hand wrapping around Mom's wrist.
+sat_190 | B | Ben's supporting fingers remain disconnected-looking against Mom's wrist throughout the release. | Show the thumb and palm joining the sleeve.
+sc_194 | A | A floating game health bar reading “THE JAR, final boss” appears above the kitchen. | Remove the overlay and sell the joke through Ben's struggle.
+sc_194 | B | Dark sleeve creases protrude below Ben's raised blue arm in the middle frame. | Clip the crease lines to the sleeve.
+sc_199 | A | The floating game health bar returns with “Towel: 0 damage.” | Remove the overlay.
+sc_200 | A | Another floating game panel reads “Hot water: 0 damage.” | Remove the overlay.
+sc_200 | B | The jam jar appears suspended above the dark sink basin with nobody holding it. | Show Ben holding it under the tap or resting it on a visible basin floor.
+sc_201 | A | The floating “Age: 0 damage” panel competes with Ben's speech bubble. | Keep only the speech bubble.
+sc_202 | A | In the final frame Ben's raised arms cross his face, and the detached lid sits directly on his hair. | Spread his arms clear of his face and send the lid off to one side.
+sc_205 | B | The soup visitors form a dense block facing the camera, while Ben stands far behind them at the doorway. | Arrange a receding queue facing Ben.
+sc_206 | B | Several background visitors are reduced to overlapping heads wedged between the front row. | Stagger the queue and leave visible gaps between bodies.
+sc_209 | C | Rosie's ticket is held directly against Mom's nose and mouth. | Lower it slightly and leave space between the paper and her face.
+sc_213 | C | The speech-bubble tail lands against Mom's eye in the close-up. | Move the bubble left and aim the tail toward her mouth.
+
+SHARED:
+- The side-view kitchen seating pose repeatedly bends the free arm backward behind the hip, especially in sc_134–135, sc_192–193, sc_196, sc_201, sc_203–204, sc_209 and sc_212. Rest the free forearm naturally in front of the sitter.
+- The kitchen wall clock appears fixed at approximately two o'clock across sunset and daytime shots, including sc_191, sc_194, sc_197, sc_199–200 and sc_211. Set its hands to match each scene.
+- The café window loses its trapped occupants in exterior wide shots after sat_145–146, including sat_150, sat_152, sat_154 and sat_161. Retain simplified silhouettes until evacuation.
+- The jar health-bar graphic in sc_194 and sc_199–201 is a repeated out-of-world stat panel.
+
+CHECKED: 20 sheets — sat_00 through sat_08 and sc_00 through sc_10. All opened successfully. No files changed, no renders run.

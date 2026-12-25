@@ -64,14 +64,26 @@ def masonry(c,x,y,w,h,size=60):
             if b>max(0,a):
                 box(c,x+max(0,a),y+i*size,b-max(0,a),size,('f2c997','fedba6','efc48e','ffdeaf')[(i*7+j*j)%4],5,2)
 
+def _beach_spots():
+    """200 people in loose groups on the sand, 100 each side, size by the beach lens (horizon 680). Far to near."""
+    r=Random(17);out=[]
+    for y,n in ((768,22),(792,19),(824,16),(862,14),(904,12),(950,10),(996,7)):
+        for side in (0,1):
+            lo,hi=(6,790 if y<800 else 850) if not side else (1612 if y<800 else 1555,2394)
+            step=(hi-lo)/n;a=lo+step*.5
+            for j in range(n):
+                shift=step*.30*sin(j*1.9+y)+r.uniform(-.16,.16)*step     # groups of two and three, then a gap
+                yy=y+r.uniform(-9,9)
+                out.append((a+j*step+shift,yy,max(48,1.66*(yy-680)/2.92*r.uniform(.93,1.07)*1.06)))
+    return sorted(out,key=lambda q:q[1])
+BEACH_SPOTS=_beach_spots()
+
 def citizen(c,i,x,y,h,down=1,bucket=False,fire=False,soup=False,*,face_yaw=None):
     who=K.extra(321+i,'adult')
     # Preserve all 200 beach extras in two staggered banks of five rows.
     if 80<=i<280:
-        row,j=divmod(i-80,40)
-        x=19+(j%20)*41+row%2*13+(1570 if j>=20 else 0)
-        y=142+row*68
-        h=113+7*row+(i*31%13)
+        x,y,h=BEACH_SPOTS[i-80]
+        y-=603
         if 0<down<1:
             down=max(0,min(1,1-((1-down)*210-((i-80)*73%200))/11))
             bucket=False
@@ -81,7 +93,7 @@ def citizen(c,i,x,y,h,down=1,bucket=False,fire=False,soup=False,*,face_yaw=None)
     scale=h/K.height(who)
     if fire or 32<=i<38:
         pose=M.pose('idle',.3+i*.04,1 if fire else -1,who)
-        if soup:pose.update(reach={'l':(-.15*_pot_size(i),-.47),'r':(.15*_pot_size(i),-.47)},arms_front=True)
+        if soup:pose.update(reach={'l':(-.15*_pot_size(i),-.47),'r':(.15*_pot_size(i),-.47)},arms_front=True,emo='happy' if i%3 else 'smile')
         rig=K.draw(c,who,x,y,pose,scale=scale)
         if soup:
             pot(c,x,y-.47*h+.3*h*250/530*_pot_size(i),h/530,variant=i)
@@ -94,7 +106,7 @@ def citizen(c,i,x,y,h,down=1,bucket=False,fire=False,soup=False,*,face_yaw=None)
         pose['reach']['r']=(.11+.06*down,-.98+.58*down)
     if face_yaw is not None:
         pose.update(face_yaw=face_yaw,motion_yaw=.19 if x<1200 else -.19,look=(0,-.46))
-    if soup: pose=dict(reach={'l':(-.15*_pot_size(i),-.47),'r':(.15*_pot_size(i),-.47)},arms_front=True)
+    if soup: pose=dict(emo='happy' if i%2 else 'smile',reach={'l':(-.15*_pot_size(i),-.47),'r':(.15*_pot_size(i),-.47)},arms_front=True)
     rig=K.draw(c,who,x,y,pose,scale=scale,top=ink if fire else top,outfit='worker' if fire else 'tee')
     if fire:
         oval(c,x,y-h*.965,h*.159,h*.078,gold,2)
@@ -130,19 +142,98 @@ def crane(c,x,y,tip,hook,col=gold):
     oval(c,a,b,14,14,col)
     oval(c,*hook,9,9,red)
 
-def clocktower(c,state='before',lean=1,time=(10,8),shift=None):
+def _rim(x=1040,y=1056,rx=240,ry=44,seed=5,n=34):
+    r=Random(seed)
+    out=[]
+    for i in range(n):
+        t=i*2*pi/n
+        k=1+(r.uniform(-.085,.06) if i%2 else r.uniform(-.02,.085))
+        out.append((x+rx*k*cos(t),y+ry*k*sin(t)))
+    return out
+
+def pit(c,grow=1,x=1040,y=1056,rx=240,ry=44,ledge=False):
+    """Sinkhole seen from standing height: paving edge, sand, dark earth, broken old pipe. Mom's place is the near lip at x 1180."""
+    if grow<=.02:return
+    pts=_rim(x,y,rx*grow,ry*(.25+.75*grow))
+    c.save()
+    c.new_path();c.move_to(*pts[0])
+    for q in pts[1:]:c.line_to(*q)
+    c.close_path()
+    K._rgb(c,'241a2e');c.fill_preserve();c.clip()
+    for dy,col in ((0,'e3b283'),(6,'b9794f'),(9,'d9a266'),(19,'a5683f'),(31,'6b4038'),(45,'3a2736'),(58,'1f1729')):
+        poly(c,[(a,b+dy*grow) for a,b in pts],col,0)
+    r=Random(9)
+    for i in range(26):
+        a=x+r.uniform(-.8,.8)*rx*grow
+        oval(c,a,y-ry*grow*(1-((a-x)/rx/max(grow,.1))**2)**.5+r.uniform(13,33)*grow,r.uniform(2,5),r.uniform(1.5,3),('8d5a3e','c58d5b')[i%2])
+    if grow>.6:                                             # the old pipe that broke, still running
+        px,py=x-128,y-ry*.55+15
+        box(c,px-42,py-8,54,16,'7d8c94',3)
+        box(c,px+5,py-11,10,22,'98a6ad',2)
+        oval(c,px+16,py,4.5,8,'2b3440')
+        poly(c,[(px+15,py-4),(px+30,py+2),(px+37,py+40),(px+24,py+40),(px+22,py+6),(px+15,py+5)],'9fdcee',0,.85)
+    c.restore()
+    line(c,pts+[pts[0]],'8a5638',2.2)
+    if ledge:                                               # the last solid stone, under her feet
+        shelf=[(1122,1106),(1131,1083),(1150,1074),(1181,1071),(1230,1070),(1262,1078),(1278,1096)]
+        poly(c,[(a,b+13) if 1131<a<1270 else (a,b) for a,b in shelf],'8a5638',0)
+        poly(c,shelf,'f0d09c',0)
+        line(c,shelf,'8a5638',2.2)
+    near=[q for q in pts if q[1]>y+3]
+    line(c,sorted((a,b+2.2) for a,b in near),'fbe0b4',2.4)
+    for i,(a,b) in enumerate(pts):                          # short cracks and loose paving round the rim
+        if i%4==1:
+            dx,dy=(a-x)/rx,(b-y)/ry
+            line(c,[(a,b),(a+17*dx+5,b+7*dy),(a+36*dx,b+11*dy+1)],'8a5638',1.8)
+
+def crack(c,pts,w=9,share=1.,branches=()):
+    """Split in the paving: a tapering dark wedge with a lit far edge, never a drawn line."""
+    if share<=.01:return
+    m=max(2,int(round(1+share*(len(pts)-1))))
+    use=pts[:m]
+    up,down=[],[]
+    for i,(a,b) in enumerate(use):
+        k=w*(1-i/(len(use)-.98))**.8*(1.25 if i%2 else .8)
+        up.append((a+(i%2)*3,b-k*.42));down.append((a-(i%2)*4,b+k*.58))
+    poly(c,[(a,b+2.4) for a,b in up]+[(a,b+2.6) for a,b in down[::-1]],'ffe8bf',0)
+    poly(c,up+down[::-1],'3a2433',0)
+    for i,(dx,dy) in branches:
+        if i<m-1:
+            a,b=use[i]
+            poly(c,[(a-3,b),(a+dx*.5+2,b+dy*.42),(a+dx,b+dy),(a+dx*.5-3,b+dy*.6)],'3a2433',0)
+
+SPLIT=[(1262,1062),(1300,1078),(1322,1074),(1361,1090),(1380,1085),(1424,1100),(1450,1096),(1502,1108)]
+
+def rubble(c,x=1535,g=1096):
+    """Fallen stones heaped against the café door, never a laid wall."""
+    r=Random(21)
+    rows=((0,((-118,31),(-72,39),(-21,44),(33,41),(82,37),(125,27))),(-31,((-84,31),(-35,38),(17,40),(68,33),(103,21))),(-62,((-55,29),(-10,33),(36,29))),(-88,((-27,23),(7,21))))
+    oval(c,x+3,g+8,158,15,'8a5638',0,.28)
+    for j,(dy,stones) in reversed(list(enumerate(rows))):
+        for i,(dx,sz) in enumerate(stones):
+            tilt=r.uniform(-.5,.5)
+            n=6+(i+j)%2
+            pts=[]
+            for q in range(n):
+                t=tilt+q*2*pi/n
+                rr=sz*r.uniform(.84,1.08)
+                pts.append((x+dx+rr*cos(t)*.80,g+dy-sz*.40+rr*sin(t)*.60))
+            col=('d9a878','c48d66','e8bf8b','b87c58')[(i*3+j)%4]
+            poly(c,pts,col,2)
+            top=[(a,b) for a,b in pts if b<g+dy-sz*.40]
+            if len(top)>1:line(c,[(a+1,b+4) for a,b in sorted(top)],'ffe2b4',3)
+    for i in range(9):
+        a=x-172+i*41+r.uniform(-9,9)
+        oval(c,a,g+10+r.uniform(-3,9),r.uniform(5,10),r.uniform(3.5,6),('c48d66','d9a878','b87c58')[i%3],1.6)
+
+def clocktower(c,state='before',lean=1,time=(10,8),shift=None,hole=1):
     k=lean if state in ('open','cranes') else 0
     x=1140-55*((state!='before') if shift is None else shift)
     y=1080-86*k
     if state in ('open','cranes'):
-        pts=[(x-220,1064),(x-102,1030),(x+208,1038),(x+256,1088),(x+144,1082),(x+94,1076),(x+51,1084),(x+27,1119),(x-134,1110)]
-        poly(c,pts,ink)
-        line(c,pts[:3],'ab6956',13)
-        line(c,[pts[3],(1430,1110),(1413,1120),(1575,1157)],ink,6)
-        for row in range(3):
-            for j in range(6-row):
-                a=1410+39*j+19*row
-                box(c,a,1058-row*32,47,37,('ae7351','e2b487','bd876a')[(j+row)%3],8)
+        pit(c,hole,ledge=lean>.95)
+        crack(c,SPLIT,10,1,((2,(14,-9)),(4,(24,13))))
+        rubble(c)
     if state=='repaired':
         box(c,x-200,1064,400,34,'aaa1a0')
     if state=='cranes':
@@ -220,7 +311,11 @@ def square(L,o):
     masonry(c,1420,710,460,360,45)
     box(c,1402,690,493,34,wood)
     for x in (1486,1660): pane(c,x,752,121,94)
-    box(c,1490,940,91,133,teal)
+    box(c,1482,932,107,141,cream,4)
+    box(c,1490,940,91,133,teal,3)
+    pane(c,1507,953,57,30)
+    box(c,1504,1010,63,52,'1b6f6b',4)
+    box(c,1564,985,11,24,gold,3)
     pane(c,1620,967,177,76)
     canopy(c,1408,907,483,red)
     box(c,1550,853,202,56,teal)
@@ -264,13 +359,22 @@ def onlookers(close,down):
                 citizen(c,i,a,floor+(i*13%11)-5,height+(i*17%15)-7,d,face_yaw=yaw)
     return sf
 
+WALL_HOLE=[(-256,0),(-278,-121),(-225,-166),(-241,-347),(-127,-388),(-52,-448),(82,-423),(200,-450),(245,-253),(212,-199),(280,0)]
+
 def market(put,t,tod,v,empty,state='before',lean=1,time=(10,8),phones_down=0,shift=None,hole=1):
     def draw(c):
         if v=='back':
             c.save()
             c.translate(1190,900)
             c.scale(max(.001,hole),max(.001,hole))
-            poly(c,[(-256,0),(-278,-121),(-225,-166),(-241,-347),(-127,-388),(-52,-448),(82,-423),(200,-450),(245,-253),(212,-199),(280,0)],ink,16)
+            poly(c,WALL_HOLE,'5b3a35',16)
+            poly(c,[(a*.93+5,b*.95) for a,b in WALL_HOLE],'3a2a3a',0)
+            c.save()
+            c.new_path()
+            for q in WALL_HOLE:c.line_to(*q)
+            c.clip()
+            halo(c,0,-330,330,300,'ffbe6b',.55)
+            c.restore()
             for i in range(11): box(c,-324+59*i,-16+i%3*8,61,39,'e1ae7b')
             c.restore()
             if not empty:
@@ -329,10 +433,16 @@ def pot(c,x,y,p=1,t=0,*,variant=None):
     return anchors
 
 def desk(c,x,y,w,h):
+    """Front edge at y-h-13. The top is seen from above: 40 px deep, so flat things lie ON it."""
+    for a in (x-w/2+44,x+w/2-76):box(c,a,y-h,24,h-26,'5f3427',2)      # far legs
     for a in (x-w/2+23,x+w/2-55):
         box(c,a,y-h,32,h,wood)
     box(c,x-w/2,y-h,w,47,wood)
-    box(c,x-w/2-6,y-h-13,w+12,27,'edaf6c')
+    e=y-h-13
+    poly(c,[(x-w/2+24,e-38),(x+w/2-24,e-38),(x+w/2+5,e+9),(x-w/2-5,e+9)],'f4c283',5)
+    line(c,[(x-w/2+34,e-24),(x+w/2-34,e-24)],'dfa765',2.5)
+    line(c,[(x-w/2+20,e-8),(x+w/2-20,e-8)],'dfa765',2.5)
+    box(c,x-w/2-6,e+4,w+12,23,'d99a58',5)
 
 def chair(c,x,g,h):
     for a in (x-66,x+46): box(c,a,g-h-191,20,h+191,wood)
@@ -370,14 +480,17 @@ def shed(c,x,g,lift=0):
 
 @lru_cache(maxsize=6)
 def queue(length,soup=False):
-    sf=cairo.ImageSurface(cairo.FORMAT_ARGB32,1780,480)
+    """Feet at local y 732-14i; paint at y 362. Everyone has the size the street lens gives that floor line."""
+    sf=cairo.ImageSurface(cairo.FORMAT_ARGB32,2000,780)
     c=cairo.Context(sf)
     for i in reversed(range((0,3,7,13)[length])):
-        citizen(c,32+i,171+i*122,452-i*14,407-i*12,soup=soup)
+        who=__import__('cast').QUEUE[i] if i<6 else K.extra(353+i,'adult')
+        h=K.height(who)*(1094-i*14-515)/1.85/K.PPM
+        citizen(c,32+i,171+i*128,732-i*14,h,soup=soup)
     return sf
 
 street_points=dict(door=(523,897),drive=(1340,1150),shed=(1980,954),front=(880,1260))
-for v in ('','+turned','+window'):
+for v in ('','+turned','+window','+old'):
     layout('street'+v,street_points,seats=dict(boss=(462,1090,.30),lunch=(135,1090,.30)),
            zones=[(0,886,810,1090),(0,1100,2400,1350),(1590,935,2399,1100)])
 
@@ -398,22 +511,24 @@ def street(L,o):
     if o['variant']=='turned':
         c.translate(135,-17)
         c.transform(cairo.Matrix(.87,.044,0,1,0,0))
-    rect(c,-140,151,1070,731,'ffd392')
-    poly(c,[(930,151),(1095,238),(1095,822),(930,882)],'cd895e')
-    poly(c,[(-180,183),(335,12),(943,137),(1130,261),(930,187)],red)
+    # Mom's childhood home is another house: pale blue walls, brown roof and door
+    wall,side,roof,shut=('cfe0e6','93aebc','7a5644','a0603a') if o['variant']=='old' else ('ffd392','cd895e',red,teal)
+    rect(c,-140,151,1070,731,wall)
+    poly(c,[(930,151),(1095,238),(1095,822),(930,882)],side)
+    poly(c,[(-180,183),(335,12),(943,137),(1130,261),(930,187)],roof)
     rect(c,-110,165,1056,31,wood)
     rect(c,-60,469,990,28,cream)
     for x,y in [(20,259),(361,259),(678,259),(38,569),(679,565)]:
         for a in (x-56,x+201):
-            box(c,a,y,43,159,teal,4)
-            for b in range(10,150,18): line(c,[(a,b+y),(a+42,b+y)],'16585b',3)
+            box(c,a,y,43,159,shut,4)
+            for b in range(10,150,18): line(c,[(a,b+y),(a+42,b+y)],dk(shut),3)
         pane(c,x,y,184,158)
     box(c,364,529,245,352,cream)
-    box(c,377,544,219,339,teal)
+    box(c,377,544,219,339,shut)
     pane(c,417,573,138,117)
-    box(c,417,738,132,111,'1e706f')
+    box(c,417,738,132,111,dk(shut))
     oval(c,564,739,13,13,gold)
-    canopy(c,313,504,327,red)
+    canopy(c,313,504,327,red if o['variant']!='old' else '4f7d9c')
     box(c,329,865,314,24,'deb48b')
     for a in (258,775): plant(c,a,886,.95)
     c.restore()
@@ -433,7 +548,7 @@ def street_live(put,t,tod,v,empty,length=0,number=None,soup=False,desk_on=False,
         put(919,lambda c:car(c,1270,919-neighbor_lift,183,'silver'))
     if length and not empty:
         def people(c):
-            c.set_source_surface(queue(length,soup),660,642)
+            c.set_source_surface(queue(length,soup),660,362)
             c.paint()
         put(1040,people)
     if number is not None or desk_on:
@@ -444,7 +559,7 @@ def street_live(put,t,tod,v,empty,length=0,number=None,soup=False,desk_on=False,
                 box(c,114,333,331,215,red,23)
                 label(c,'NOW SERVING',279,380,36,cream)
                 box(c,144,417,271,109,ink)
-                label(c,str(number),279,470,97,'ff7650')
+                label(c,str(number),279,503,86,'ff7650')
         put(972,seats)
         def station(c):
             desk(c,470,1160,561,213)
@@ -519,6 +634,12 @@ def kitchen(L,o):
     oval(c,1474,590,99,21,wood)
     for i in range(5): oval(c,1400+i*35,572-i%2*23,26,24,(red,gold)[i%2])
     wall_clock(c,1847,247,96,red)
+    if tod!='day':                                           # the hands follow the light: 8 in the evening, 7 at sunrise
+        a=2*pi*(8 if tod in ('dusk','night') else 7)/12
+        oval(c,1847,247,62,62,'fffdf6',0)
+        line(c,[(1847,247),(1847+34*sin(a),247-34*cos(a))],ink,5)
+        line(c,[(1847,247),(1847,247-55)],ink,3.5)
+        oval(c,1847,247,5,5,ink,0)
     for i in range(8):
         a=1890+i*72
         b=848-i*84
@@ -1062,10 +1183,9 @@ def corner(c,x,y,slope=0,scale=1):
 @lru_cache(maxsize=400)
 def beach_tile(n,phase):
     # Two endpoints per person keep the ripple affordable. Only moving arms repaint.
-    row,j=divmod(n,40)
-    x=19+(j%20)*41+row%2*13+(1570 if j>=20 else 0)-48
-    y=142+row*68-177
-    tile=cairo.ImageSurface(cairo.FORMAT_ARGB32,96,188)
+    x,y,h=BEACH_SPOTS[n]
+    x,y=round(x-.5*h),round(y-603-1.32*h)
+    tile=cairo.ImageSurface(cairo.FORMAT_ARGB32,int(h)+2,int(1.40*h)+3)
     ctx=cairo.Context(tile)
     ctx.translate(-x,-y)
     citizen(ctx,80+n,0,0,0,down=1-phase)
@@ -1139,43 +1259,44 @@ def cafe_window(t=0):
 def bus_inside(t=0):
     """2400 x 1350 bus insert with clear central room for a driver."""
     sf,c=_plate()
-    grad(c,0,0,2400,1350,'d99344','edc892')
-    for a in range(0,420,86):
-        line(c,[(0,a),(2400,a)],'ac652f',6)
-    box(c,144,201,2112,858,ink,84,10)
-    c.save()
-    c.rectangle(180,242,2040,752);c.clip()
-    grad(c,180,242,2040,420,'72cbed','fff8cc')
-    oval(c,1731,345,63,63,'fff3ab',0)
-    for i in range(10):
-        oval(c,195+i*233,623,205,92+53*cos(i),'75af7c',0)
-    rect(c,180,617,2040,440,'a9c85f')
-    poly(c,[(1143,610),(1257,610),(2052,1005),(349,1005)],'666573',0)
+    # The driver faces us, so behind him is the inside of the bus: side windows, seats, rear door with the road we leave.
+    grad(c,0,0,2400,1350,'c98a45','e6bd7e')
+    poly(c,[(0,0),(2400,0),(1640,232),(760,232)],'f0d9ae',3)
+    for a in range(5):line(c,[(300+a*450,0),(892+a*154,232)],'cfa565',5)
     for d in (-1,1):
-        line(c,[(1200+d*51,615),(1200+d*745,998)],cream,13)
-        for i in range(5):
-            u=((i+.86*t)%5)/5
-            a=u*u
-            x=1200+d*(127+1292*a)
-            y=618+341*a
-            line(c,[(x,y),(x,y-25-352*a)],wood,6+52*a)
-            oval(c,x,y-29-360*a,23+159*a,32+196*a,'47895c',3)
-    for i in range(6):
-        a=((i+2*t)%6)/6
-        y=617+a*a*428
-        box(c,1197-16*a,y,6+32*a,5+67*a*a,cream,1,0)
+        line(c,[(1200+d*330,60),(1200+d*262,232)],'fff6d8',16)
+        poly(c,[(1200+d*1200,0),(1200+d*440,232),(1200+d*440,930),(1200+d*1200,1350)],'e2a34f',4)
+        for i,(u0,u1) in enumerate(((.03,.30),(.36,.60),(.65,.93))):
+            def at(u,v):                                    # u: from the camera to the rear, v: down the wall
+                q=1-(1-u)**1.35
+                x=1200+d*(1200-760*q);top=232*q;bot=1350-420*q
+                return x,top+(bot-top)*v
+            win=[at(u0,.20),at(u1,.20),at(u1,.52),at(u0,.52)]
+            c.save();c.new_path()
+            for q in win:c.line_to(*q)
+            c.close_path();c.clip()
+            grad(c,0,150,2400,560,'74c6ea','e9f6e4')
+            for j in range(9):
+                x=(j*331+(-d)*0+t*520*(1 if d>0 else -1))%2700-150
+                oval(c,x,640+20*(j%3),120,110,'7db27a',0)
+            c.restore()
+            line(c,win+[win[0]],ink,13);line(c,win+[win[0]],'fff0cc',4)
+    box(c,760,232,880,700,'eeb25a',10,6)
+    for x in (806,1410):                                    # rear corner windows
+        box(c,x,318,184,232,ink,16,3);grad(c,x+11,329,162,210,'74c6ea','bfe0b0')
+    box(c,1016,268,368,664,'d9923c',14,6)                   # rear door
+    box(c,1046,304,308,268,ink,18,3)
+    c.save();c.rectangle(1058,316,284,244);c.clip()
+    grad(c,1058,316,284,130,'74c6ea','f3f8d8');rect(c,1058,436,284,130,'9cc367')
+    poly(c,[(1192,436),(1208,436),(1300,566),(1100,566)],'9a5f45',0)
+    for i in range(5):
+        k=((i-1.1*t)%5)/5;a=k*k
+        for d in (-1,1):oval(c,1200+d*(16+190*a),434-26*a,8+46*a,10+52*a,'5f9f5b',2)
     c.restore()
-    for x in (460,1940):line(c,[(x,232),(x,996)],ink,31)
-    box(c,0,977,2400,460,'524756',32)
-    for x in (889,1510):
-        line(c,[(x,987),(x+77,919),(x+271,894)],ink,16)
-    line(c,[(1200,12),(1200,189)],ink,24)
-    box(c,966,98,468,162,ink,36)
-    box(c,985,114,430,129,'93c5cd',22)
-    for j in range(3):
-        for d in (-1,1):
-            box(c,1200+d*(77+j*42)-35,158-j*8,70,74,'85453d',16)
-    poly(c,[(1080,114),(1153,114),(1064,243),(998,243)],cream,0,.42)
+    label(c,'EMERGENCY EXIT',1200,626,28,ink)
+    line(c,[(1300,700),(1348,700)],ink,16)
+    poly(c,[(1030,932),(1370,932),(1660,1350),(740,1350)],'7d6460',3)
+    for a in range(5):line(c,[(1030-a*a*14,955+a*a*20),(1370+a*a*14,955+a*a*20)],'6b5351',5)
     for i,(x,y,h) in enumerate(((288,797,654),(2074,790,623),(660,1034,791),(1736,1038,792),(206,1300,956),(2191,1306,963))):
         w=h*.55
         box(c,x-w*.5,y-h*.47,w,h*.54,'7e3941',54,9)
@@ -1221,28 +1342,18 @@ blurred_beach=beach_blur
 beach_close=beach_blur
 
 def shoes_flat(c,x=1445,y=1180,k=.59,d=1,lift=0):
-    """Pair midpoint at sole line. lift is the second shoe's height in local px."""
+    """Her two empty shoes on the sand, seen from the side. lift is the second shoe's height in local px."""
     c.save();c.translate(x,y);c.scale(k*d,k)
     for i in range(2):
         c.save()
-        c.translate((i-.5)*72,-4)
-        oval(c,2,-12,36,16,'633745',0,.22)
-        c.translate(0,-lift*i)
-        c.rotate(.12 if i else -.13)
-        box(c,-18,-96,36,40,'4b3237',8,2)
-        def shape(offset,col):
-            c.new_path();c.move_to(-21,-63+offset)
-            c.curve_to(-20,-90+offset,21,-91+offset,21,-63+offset)
-            c.curve_to(21,-38+offset,34,-27+offset,25,-10+offset)
-            c.curve_to(15,5+offset,-19,5+offset,-26,-10+offset)
-            c.curve_to(-34,-31+offset,-20,-40+offset,-21,-63+offset)
-            fin(c,col,2)
-        shape(0,'4c3034')
-        shape(-6,'934e3b')
-        oval(c,0,-59,18,26,'efaf7a',2)
-        oval(c,0,-57,15,22,'573332',0)
-        oval(c,0,-49,14,14,'cd8459',0)
-        line(c,[(-17,-32),(0,-28),(17,-32)],'e9956b',3)
-        oval(c,-13,-19,6,3,'e99b78',0,.66)
+        c.translate(-26+58*i,-16+15*i)
+        oval(c,4,3,64,9,'8a5a3a',0,.30)
+        c.translate(0,-lift*i);c.rotate(-.30*min(1,lift/40)*i)
+        c.new_path();c.move_to(-54,-4);c.curve_to(-62,-30,-58,-52,-44,-55)
+        c.curve_to(-30,-50,-14,-50,-2,-44);c.curve_to(16,-34,50,-34,60,-14);c.curve_to(63,-6,60,-2,58,-2);c.close_path()
+        fin(c,'934e3b',3)
+        oval(c,-27,-50,20,6.5,'4c2b29',2.4)
+        line(c,[(-4,-43),(6,-33),(20,-30)],'e9956b',3)
+        box(c,-57,-7,118,10,'4c3034',4,2)
         c.restore()
     c.restore()

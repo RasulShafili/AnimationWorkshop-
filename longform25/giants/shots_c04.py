@@ -50,7 +50,7 @@ def draw(s,j,t,u):
             f.walk(B,(1020,1240),(1500,1240),-.1,emo='confident')
         elif j==72:
             f.on(B,'idle',(1100,1220),1,feeling='relief' if False else None,emo='happy',over=lambda p:dict(p,reach={'l':(.02,-.56),'r':(.14,-.54)},arms_front=True),after=held)
-            f.on('BOY','idle',(1540,1220),-1,emo='happy',over=lambda p:dict(p,reach={'r':(-.30,-.80)}))
+            f.on('BOY','idle',(1540,1220),-1,emo='happy',over=lambda p:dict(p,reach={'l':(-.30,-.80)}))
         elif j==73:f.put(1300,lambda c:calendar(c,t))
         elif j==74:pass
         elif j==75:street(f,t)
