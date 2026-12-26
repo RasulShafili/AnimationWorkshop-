@@ -125,4 +125,5 @@
 - [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended; Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
 - [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; 14 done incl. nolook (2026-12-26); NEXT = sayno V_b7T_c5At8 after 12-26 22:00
 - [Channel art 12-26](channel-art.md) — profile + banner = sharp comic Ben like V4 thumbs, no soft plush look; banner safe box + files
-- [Lunch chef film](lunchchef-project.md) — "World's Best Chef but Worked in the School Cafeteria", script v1 2026-12-26 (10:38), waiting for owner OK, no voices yet
+- [Lunch chef film](lunchchef-project.md) — "World's Best Chef but Worked in the School Cafeteria", script v2 2026-12-26 (22:08, food carries feelings; v1 dropped = too close to IFNation), waiting for owner OK, no voices yet
+- [Longer films](longer-films-20min.md) — owner 2026-12-26: new films 20-22 min, lunchchef first, learn from the newest IFNation films

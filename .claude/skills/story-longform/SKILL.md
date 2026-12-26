@@ -266,3 +266,8 @@ Owner: a list of spoken questions feels like spoilers ("What happened the day he
 - A runner in a 3 s shot leaves the picture after 1 s at gait speed: use `f.fig(who,'run',x0+720*t,...)` or start the later runners far outside.
 - Giant faces: the bubble tail to the mouth crosses the eyes; keep it at the side of the head and waive TAIL_BEHIND.
 - The planned silences of `holds()` make `master` stop with FAIL silence: compare the five times with holds(), then copy the mp4 by hand.
+
+## Before writing a script (2026-12-26, lunchchef)
+- If a rival has a film on the same topic, read its transcript FIRST. lunchchef v1 turned out nearly the same story as IFNation's chef film and was thrown away.
+- 20-22 minutes = about 3,200-3,300 words, 16,500-17,000 ElevenLabs characters.
+- Seen in their newest films: one physical rule used three ways (joke, pain, ending), one counter to one date, small named people with a win, a loss and a repair, and a hero who refuses the easy way at the loudest moment.

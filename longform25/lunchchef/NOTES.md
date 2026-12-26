@@ -1,22 +1,19 @@
 # lunchchef: "What If You Were the World's Best Chef but Worked in the School Cafeteria?"
-Status 2026-12-26: SCRIPT v1 only. Waiting for the owner's OK before any voice (ElevenLabs credits) or drawing.
-## Why this topic (checked 2026-12-26)
-- IFNation "What If You Could Cook Better Than Any Chef Alive?" = 2.0 M views (published about 16 Dec). Our title has 0 near-same titles in a 30-result search. Take the topic only; that film was not watched.
-- Lane: secretly the best, everybody thinks he is a nobody (Hidden 2.9K, Lastplace 432 in a day = our two best starts). The title pattern is still only a guess from two films.
-## Opening gate
-Power works at 0:00 (600 kids licking plates), reaction at 0:08 (teacher, headmaster), premise by 0:25. No rewind.
+Status 2026-12-26: SCRIPT v2, 20-22 min. Waiting for the owner's OK before voices (ElevenLabs credits) or drawing. v1 (soup, taste lost) = lines_v1_soup.py, DROPPED.
+## Why v1 was dropped
+IFNation "What If You Could Cook Better Than Any Chef Alive?" (dAjwozSOUTg, 15 Dec, 2.08 M views) already has: mother's burnt dish as the heart, home food nobody wants after his food, school cafeteria, live final, "it's burnt". v1 was written before that film was read and was nearly the same story. Lesson: read the rival's film on the same topic BEFORE writing.
+## v2 idea
+Whoever eats his food feels what he felt while cooking. He never says what he feels ("Cool."). Known older idea in books and films (food that carries feelings); not on IFNation's list. Lane: secretly the best.
+## What we took from IFNation's newest films (technique only)
+One rule that is a joke, then the pain, then the ending; day dates every 20-40 s; a counter to one date; small named people with a win, a loss and a repair; the hero gives up the easy way out at the loudest moment.
 ## Hook questions — where each is answered
 | Q | asked | answered | % |
 |---|---|---|---|
-| How can a great cook ruin dinner for a city? | `c01_n5` | `c04_n7` | 41 |
-| What is in the boxes for? | `c02_n9` | `c06_n6` | 61 |
-| Why does he always take one bite? | `c03_n7` | `c06_n11` | 66 |
+| Will the secret of the cook come out? | `c02_g3` | `c08_g1` | 60 |
+| Will Omar get an honest word? | `c06_o1` | `c10_b2` | 80 |
+| Why do forty thousand people cry? | `c01_n7` | `c11_n2` | 84 |
 ## Logic
-- Taste comes back after about five bites. Nobody finds out, because one bite of "nothing" makes everybody stop.
-- Freezer: 11 boxes in c02 + 1 from the last Friday = 12. Mom made the last one AFTER the quarrel.
-- Ben keeps his gift. The Tuesday rule plus the sign "finish your dinner" keeps it harmless.
-- Ben's own food always tastes perfect, to him too. In c06 it does not help, because nobody made it for him.
-- Not Ratatouille: no childhood memory, no dish that wins. The critic is happy because he can taste that it is BAD.
-## Thumbnail ideas (V4)
-A: critic sobbing and hugging a tray of beans, Ben deadpan with mop + hairnet. Text: BEANS?!
-B: left grey school tray 0/10, right the same tray glowing 10/10, chef on his knees, Ben deadpan.
+- Lasts until bedtime. The numb soup gives nothing, so people stay as empty as they want to be.
+- Mrs. Grubb cannot taste: lost her smell after a bad cold (happens in real life). She does not get it back.
+- Gus keeps the ring 26 days (24 Nov to 20 Dec). Party 11 Dec = 9 days on the clock. Crumb Thu 17 Dec.
+- Omar still leaves. No train is stopped, nobody pulls a brake.
