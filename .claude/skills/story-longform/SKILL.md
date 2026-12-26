@@ -222,6 +222,8 @@ YouTube description = 2–3 hook sentences + one "Would you…? Tell us in the c
 - A "miss" gag must still show the character aiming at the target (ball clangs off the backboard), otherwise it reads as a facing error.
 - Semi-transparent "dust/glow" rectangles look like ghost boxes — use specks or a halo, never a flat alpha rectangle.
 
+> **2026-12-26, measured on our own 10 retention curves: the "three weeks earlier" restart of v3 is the worst kind of line we have; forecasts hold. Read `research/openings/OPENINGS_2026-12-26.md` (rule v4, proposed, waiting for the owner's OK) before writing an opening.**
+
 ## Hook rule v3 — DEFAULT since 2026-12-20 (owner, after Miko "Beat EVERY Martial Art" 224K day 1)
 Owner: a list of spoken questions feels like spoilers ("What happened the day he finally won?" gives the ending away).
 - COLD OPEN inside the biggest scene (usually the climax), present tense, sensory, no explanation, by 0:03:
