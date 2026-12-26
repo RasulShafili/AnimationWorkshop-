@@ -95,7 +95,8 @@ def notes_table(film):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("film"); ap.add_argument("--premise", help="line id that states the premise (overrides detection)")
-    ap.add_argument("--hook", default="v3", choices=["v2", "v3"], help="v3 (default since 2026-12-20, Miko style): cold open in "
+    ap.add_argument("--hook", default="v4", choices=["v2", "v3", "v4"], help="v4 (default since 2026-12-26, measured): no time jump back in the "
+                    "first 2 min, no question list, somebody speaks or acts by 0:30; v3 (2026-12-20, Miko style): cold open in "
                     "the action, no spoken question list, one prophecy line; v2: mystery + >=3 spoken questions")
     a = ap.parse_args()
     film = Path(a.film).resolve()
@@ -136,7 +137,20 @@ def main():
     c01 = [r for r in rows if r["ch"] == rows[0]["ch"]]
     narr = [r for r in rows if r["spk"] in NARR]
     fn = narr[0] if narr else None
-    if a.hook == "v3":
+    if a.hook == "v4":
+        p("\nOPENING RULE v4 (research/openings/OPENINGS_2026-12-26.md)")
+        if not fn or fn["t0"] > 1.2: FAIL(f"first line at {mmss(fn['t0']) if fn else '—'} — speak at once")
+        else: OK(f"opens with {fn['id']}: {fn['txt'][:70]}")
+        jump = [r for r in rows if r["t0"] < 120 and r["spk"] in NARR and re.search(
+            r"\b(second|minute|hour|day|night|week|month|year)s? (earlier|before that)\b|\blet'?s go back\b|\brewind\b|\bit all (started|began)\b", r["txt"], re.I)]
+        if jump: FAIL("time jump back in the first 2 minutes: " + "; ".join(f"{r['id']} {mmss(r['t0'])} {r['txt'][:50]}" for r in jump) + " — our worst kind of line, go forward")
+        else: OK("no time jump back in the first 2 minutes")
+        q30 = [r for r in c01 if r["spk"] in NARR and "?" in r["txt"]]
+        (FAIL if len(q30) >= 3 else WARN if q30 else OK)(f"{len(q30)} narrator questions in chapter 1 (no question list)")
+        talk = [r for r in rows if r["t0"] < 30 and r["spk"] not in NARR]
+        (OK if talk else WARN)("a character speaks before 0:30: " + (talk[0]["id"] if talk else "nobody; is there a visible reaction?"))
+        p("  judge by eye: 15-30 s the first small scene has a RESULT; 30-60 s it causes the next problem; no two attempts with the same outcome")
+    elif a.hook == "v3":
         p("\nHOOK RULE v3 (cold open, no question list, prophecy)")
         if not fn or fn["t0"] > 3:
             FAIL(f"first narration starts at {mmss(fn['t0']) if fn else '—'} (> 0:03) — open INSIDE the action")

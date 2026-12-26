@@ -222,9 +222,19 @@ YouTube description = 2–3 hook sentences + one "Would you…? Tell us in the c
 - A "miss" gag must still show the character aiming at the target (ball clangs off the backboard), otherwise it reads as a facing error.
 - Semi-transparent "dust/glow" rectangles look like ghost boxes — use specks or a halo, never a flat alpha rectangle.
 
-> **2026-12-26, measured on our own 10 retention curves: the "three weeks earlier" restart of v3 is the worst kind of line we have; forecasts hold. Read `research/openings/OPENINGS_2026-12-26.md` (rule v4, proposed, waiting for the owner's OK) before writing an opening.**
+## Opening rule v4 — DEFAULT since 2026-12-26 (owner OK; evidence: `research/openings/OPENINGS_2026-12-26.md`)
+Measured on our 10 retention curves: lines that jump back in time ("Three weeks earlier") lose the most viewers; a short forecast holds them.
+- 0–5 s: voice by 0.2 s (`lead_in = 0.1` in film.toml). The odd detail of the title readable at thumbnail size, a face or hand big, the scale reference in the picture.
+- 5–15 s: somebody answers it, tries it or reacts. 15–30 s: this small scene gets its RESULT; the rule in one sentence.
+- After the first result ONE short forecast ("In nine days, she'll be holding up a clock tower"). No jump back; the story goes forward.
+- 30–60 s: the result causes the next problem. Name, age, family only when they explain an action or pay off later.
+- 60–120 s: a benefit, then a limit, then a decision. Never two attempts in a row with the same outcome.
+- Kept from v3: second person, small funny details, no narrator question list, a one-line cliffhanger at the end of each chapter.
+- `check_script.py` defaults to `--hook v4`. Model: strongmom after the re-cut.
+- A finished film can be re-ordered without new voices: `python3 longform25/pipeline/recut.py longform25/<film> [--preview]` with `<film>/recut.json` (see its head). Keep the line that explains the title's premise.
+- One film proves nothing: compare 6–8 films (5 s, 15/5, 60/15, 120/60 in Studio).
 
-## Hook rule v3 — DEFAULT since 2026-12-20 (owner, after Miko "Beat EVERY Martial Art" 224K day 1)
+## Hook rule v3 (legacy since 2026-12-26, its time jump back loses viewers) — 2026-12-20 (owner, after Miko "Beat EVERY Martial Art" 224K day 1)
 Owner: a list of spoken questions feels like spoilers ("What happened the day he finally won?" gives the ending away).
 - COLD OPEN inside the biggest scene (usually the climax), present tense, sensory, no explanation, by 0:03:
   "That punch could knock over a truck. Forty million people are watching it come. Every one of them flinches. Except you."
@@ -235,7 +245,7 @@ Owner: a list of spoken questions feels like spoilers ("What happened the day he
 - Narration SECOND PERSON ("you"), warm and slow, small concrete funny details (Miko: "Your kimono is an old bed sheet your mom
   cut up and sewed. The bear got the scraps."). Side characters still use the hero's name.
 - Keep loops alive with a one-line cliffhanger at the end of every chapter instead of hook questions.
-- `check_script.py` defaults to `--hook v3`; `--hook v2` checks the old rule. v2 below is legacy.
+- `check_script.py --hook v3` / `--hook v2` check the old rules.
 
 ## Hook rule v2 (owner, 2026-12-16 — hidden film)
 - Second 0–3: SHOW an unexplained result/object (handprint dent in a truck grille) — never say the power in line 1.
