@@ -41,3 +41,4 @@ One rule that is a joke, then the pain, then the ending; day dates every 20-40 s
 - Thumbnails: research/thumbs_v4/lunchchef_a.png (ONE BITE, first), lunchchef_b.png (I COOKED, second).
 - Second mix (lcS2, 18:10): voice/bed/foley -22.7 / -48.2 / -48.3 dB, 457 foley events, shutters only at c02–10 and c13. Final -14.2 LUFS, -0.7 dBTP.
 - Package: ~/Desktop/YouTube_uzun_videolar/lunchchef (mp4, 2 thumbnails, texts). Nobody has LISTENED to effects + music yet. Owner has not watched it. Nothing uploaded.
+- Full motion QA 18:22: 463 shots, 38,757 frames, stride 1, 0 hits (with the written waivers in motionqa_cfg.py).
