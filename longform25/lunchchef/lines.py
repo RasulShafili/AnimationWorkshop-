@@ -1,5 +1,5 @@
 """What If You Were the World's Best Chef but Worked in the School Cafeteria? — script v2 (20-22 min), 2026-12-26.
-Status: SCRIPT ONLY, waiting for the owner's OK. No voices made, no credits used.
+Status: story and voices approved by the owner 2026-12-26; 163/163 voices made and checked with Whisper.
 NARRATION: SECOND PERSON ("you" = Ben, 17, light skin, BLUE hoodie + hairnet), present tense, warm, dry small jokes. Autumn to snow, red-brick school, steel kitchen, yellow light.
 RULE: whoever eats Ben's food feels what he felt while he cooked it, until bedtime. The food can't lie.
 WHY SECRET: pupils may not touch the stove, and Mrs. Grubb has lost her sense of smell and taste. If one secret comes out, so does the other.
@@ -138,7 +138,7 @@ L = [
 ("c10", "c10_n4", "N", "Six hundred kids stand up. The headmaster sits down. In the last row, somebody in a big winter hat drops her glasses."),
 ("c10", "c10_n5", "N", "You climb the ladder. You stir with a boat oar. You think about the first snow. You think about the swans. Come on. Joy. Then you give Rosie a spoon. She'll tell you the truth."),
 ("c10", "c10_n6", "N", "She tries it. Her face opens. And then it falls apart."),
-("c10", "c10_r1", "ROSIE", "Ben. That isn't joy."),
+("c10", "c10_r1", "ROSIE", "Oh, Ben. That isn't joy."),
 ("c10", "c10_n7", "N", "You know. You knew it when you put in the onions. Vicky Vance is smiling at the camera. She talks to you through her teeth."),
 ("c10", "c10_v1", "VANCE", "There's a truck outside. Two thousand cans of tomato soup. Nobody has to know."),
 ("c10", "c10_n8", "N", "It would be so easy. They'd eat it. They'd clap. They'd go home. You look at the floor. And then, for the first time in weeks, you look up."),

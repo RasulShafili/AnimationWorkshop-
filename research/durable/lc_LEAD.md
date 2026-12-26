@@ -1,0 +1,19 @@
+# Lead's notes for lunchchef builders (MUST)
+- This film is 21:32. It lives from FACES and from pictures that come back. Big feeling = face 45-60 % of the height, strong brows and eyes, nothing else moving, 3-5 s.
+- c01 is the hook: the first frame already moves (worm between dancing kids on tables, many of them, laughing with wide mouths). A viewer without sound must laugh in the first 5 s. The mop and hairnet of Ben are the punch line.
+- The dance needs more than twelve dancers: use the low, six, dance and gallery views in quick change, different heights and moves, arms at different times.
+- Steam is soft (new lc_things.steam). It never covers a face. No steam at all over the numb food.
+- taste(): bite .55, chew to 1.12, freeze to 1.52, breath, new face at 1.93. When a line is shorter than 3 s start the bite in the shot before.
+- "Cool." (c05_b2): Ben's face, he looks at the floor, hold. After the word nothing moves for almost a second. The same framing comes back at c12_n6 / c12_b2, there he looks UP.
+- c05_n4 to n11: the comedy dies step by step; c05_n8 has no joke; the ring is held still for 3 s.
+- c06-c07: grey, but not ugly: clear shapes, much empty space, slow. The numb people are calm, not zombies.
+- c07_n9 to n12: Omar's hope must be visible before he bites. Silence. The two pairs of footprints from above at the end.
+- c08_g2, g3: Mrs. Grubb's face, snow, one shot each, at most one reaction of Ben.
+- c09: one lamp. He cries for the first time; do not hide the face behind the arm all the time.
+- c10_b2 is the turning point: Ben alone, microphone, the whole stadium out of focus behind him. c11_n3-n4: ONE phone light, then a few, then the starry sky over the whole stand; the wide picture stays at least 3 s.
+- c11_g1 "Hot.": same framing as c02_g2, now with a tear.
+- c12_n2-n4: the train really leaves. Red lights small, then nothing. Ben in hoodie, apron and hairnet with the mop on an empty platform: funny and very sad at the same time.
+- c12_b2: his face, eyes up, the longest close-up of the film. Then Omar's face at the train window, then Walter in the background eating.
+- c13 repeats framings of c01-c04. The last picture: Ben sits down, the free place is towards us, everybody eats, warm light.
+- Skin tones mixed in every group. Only Ben wears blue. Snow behind every window on snow days. No dashes in GOODBYE. Phone names in capitals.
+- Memes and small eggs from our older films: c01-c04 and c13 only, two or three per chapter, inside the world, never explained; log them in your report.

@@ -1,0 +1,54 @@
+# filmkit config. Commands: longform25/pipeline/fk longform25/lunchchef --help
+title = "What If You Were the World's Best Chef but Worked in the School Cafeteria?"
+fps = 30
+
+[modules]
+lines = "lines.py"
+cast = "cast"
+sets = "sets"
+shots = "shots"            # shots.py loads shots_c01.py, shots_c02.py ... (one file per chapter)
+audio = "audio_cfg"
+short = ""                 # Shorts are parked (memory/no-shorts.md)
+qa_cfg = "motionqa_cfg"
+
+[voice]                    # fk voice = plan, fk voice --go = make (Kokoro is free)
+engine = "kokoro"          # "eleven" costs characters: only after the owner's yes (--paid-ok)
+speed = 0.88               # Kokoro at 1.0 reads about 185 words a minute; .88 = the house pace (about 163)
+[voice.kokoro]             # speaker -> voice; N = narrator
+N = "am_fenrir"
+BEN = "am_puck"
+OMAR = "bm_fable"
+ROSIE = "af_heart"
+
+[timeline]
+lead_in = 1.0              # seconds of picture before the first line (cold-open hook)
+gap = 0.18
+long_gap = 0.85
+long_gap_after = ["c01_n7", "c02_g2", "c02_n9", "c03_n12", "c04_n11", "c05_b2", "c05_n10", "c05_n11", "c06_n9", "c07_n10", "c07_o1", "c07_o2", "c07_n12", "c08_g1", "c08_g3", "c08_n10", "c09_n3", "c09_n6", "c09_n10", "c10_r1", "c10_b2", "c10_b3", "c11_n1", "c11_b1", "c11_g1", "c11_n10", "c12_n3", "c12_n5", "c12_b2", "c12_o3", "c12_n9", "c13_n8"]
+dialogue_hold = 1.75
+vo_dir = "vo16"
+whisper = "small.en"
+
+[render]
+strict = true              # an unknown expression name (emo="worried") is an error, not a silent neutral face
+bubble_avoid = true        # keep bubbles off every head
+bubble_face = true         # bubble on the side the speaker looks to
+bubble_right = []          # shot ids whose bubble must sit right of the speaker
+bubble_left = []
+key_samples = 5            # preview frames per shot in the render key
+
+[audio]
+sfx_dir = "../../sfx_library/_shared/lib"      # missing? python3 longform25/pipeline/sound_index.py unpack
+loudness = -14
+# Empty stock lanes. audio_cfg plays slices of the same nine notes with word timing.
+score = [
+ {first="c02_n3", last="c02_n4", notes=[], tune=[62,69,66,64,71,69,61,64,62], word="hummed", step=0.32, mode="solo"},
+ {first="c02_n4", last="c02_n5", notes=[], word="humming", step=0.36, mode="choir"},
+ {first="c03_n5", last="c03_n5", notes=[], step=0.49},
+ {first="c04_n6", last="c04_n6", notes=[], step=0.48},
+ {first="c05_n2", last="c05_b2", notes=[], step=0.75, mode="cut", count=4},
+ {first="c09_n5", last="c09_n6", notes=[], word="say", step=0.7, count=1},
+ {first="c11_n4", last="c11_n4", notes=[], step=0.68},
+ {first="c12_n6", last="c12_n7", notes=[], word="laugh", step=0.82, count=4},
+ {first="c12_n9", last="c12_n9", notes=[], word="bench", step=0.82, mode="answer", skip=4},
+]

@@ -1,5 +1,5 @@
 # lunchchef: "What If You Were the World's Best Chef but Worked in the School Cafeteria?"
-Status 2026-12-26: SCRIPT v2, 20-22 min. Waiting for the owner's OK before voices (ElevenLabs credits) or drawing. v1 (soup, taste lost) = lines_v1_soup.py, DROPPED.
+Status 2026-12-26 15:20: story + voices APPROVED by the owner. 163/163 voices made (account 2, about 7,300 credits, 10,983 left, reset 2027-01-22), Whisper check clean. Timeline real 1,291.9 s = 21:32. v1 (soup, taste lost) = lines_v1_soup.py, DROPPED.
 ## Why v1 was dropped
 IFNation "What If You Could Cook Better Than Any Chef Alive?" (dAjwozSOUTg, 15 Dec, 2.08 M views) already has: mother's burnt dish as the heart, home food nobody wants after his food, school cafeteria, live final, "it's burnt". v1 was written before that film was read and was nearly the same story. Lesson: read the rival's film on the same topic BEFORE writing.
 ## v2 idea
@@ -17,3 +17,12 @@ One rule that is a joke, then the pain, then the ending; day dates every 20-40 s
 - Mrs. Grubb cannot taste: lost her smell after a bad cold (happens in real life). She does not get it back.
 - Gus keeps the ring 26 days (24 Nov to 20 Dec). Party 11 Dec = 9 days on the clock. Crumb Thu 17 Dec.
 - Omar still leaves. No train is stopped, nobody pulls a brake.
+## Build log
+- BIBLE.md (lead) is binding: looks, days, colours, set keys, steam signature.
+- Round 1 (Codex seats 1-6, done 15:10): places A/B/C, people + things, storyboard A (231 shots) + B (240). Lead looked at kitchen, cafeteria, stadium, cast line, faces, taste; NOT yet at placesB, station, train, bus, food sheets.
+- Round 2 (started 15:20): lcfixP, lcfixA, lckit, lcS. Then six builders: c01-02, c03, c04-05, c06-08, c09-10, c11-13. Then draft.py, lead looks, fixers, render, QA.
+- c10_r1 changed to "Oh, Ben. That isn't joy." (the bare "Ben." was heard as "Then"). Other takes in vo/takes.
+- Timeline again: tools/whisper-venv/bin/python longform25/pipeline/timeline_par.py longform25/lunchchef 3 (7 min while six helpers were running).
+- Voices alone for listening: out/lunchchef_sesler.mp3.
+- 15:33 round 2 done: steam soft, faces strong, hatch shows the hall, kit (KIT.md, 12 examples), sound (audio_cfg.py, SOUND.md, 5 planned silences). Lead fixed GOODBYE (no dashes) and the bare arms in SWIM.
+- 15:34 round 3 started: builders lcA (c01-02), lcB (c03, c06), lcC (c04-05), lcD (c07-08), lcE (c09-10), lcF (c11-12), lcG (c13, waits for a free seat). Lead's notes: research/durable/lc_LEAD.md. NEXT: lead looks at every shot, list of errors, fixers, render, `fk finish --full-qa`.
