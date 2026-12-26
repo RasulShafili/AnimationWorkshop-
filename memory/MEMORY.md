@@ -127,4 +127,4 @@
 - [Channel art 12-26](channel-art.md) — profile + banner = sharp comic Ben like V4 thumbs, no soft plush look; banner safe box + files
 - [Lunch chef film](lunchchef-project.md) — "World's Best Chef but Worked in the School Cafeteria", 21:32, BUILT 2026-12-26, package ready with 2 thumbnails, owner has not watched it, no slot yet
 - [Longer films](longer-films-20min.md) — owner 2026-12-26: new films 20-22 min, lunchchef first, learn from the newest IFNation films
-- [Openings study 12-26](openings-study-dec26.md) — first 2 minutes measured; no "three weeks earlier" restart, rule v4 = default since owner OK 12-26; file research/openings/OPENINGS_2026-12-26.md
+- [Openings study 12-26](openings-study-dec26.md) — first 2 minutes measured; no "three weeks earlier" restart, rule v4 = default since owner OK 12-26; 5 ready films re-cut, good file = out/recut/final.mp4 (not out/final.mp4); file research/openings/OPENINGS_2026-12-26.md

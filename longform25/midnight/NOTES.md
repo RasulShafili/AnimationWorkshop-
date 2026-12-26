@@ -24,3 +24,4 @@ Status 2026-12-24 03:00: IN PRODUCTION (owner: "sesleri yazdir ve davam et").
 
 ## Stage clock fix (2026-12-26 01:51)
 The hall clock shows seconds but stood still from c07_n1 to c07_n5. `mn_kit.clock()` now runs it: 11:57:00 up from c07_n1, 11:58:00 up from c07_n4, jump to 11:59:46 on "jumps" (c07_n5), 11:59:50 at "Ten". 19 shots re-rendered, motion QA 0 hits, master: only the known silences and freezes. Package mp4 replaced; old one in research/durable/midnight_v1_backup.
+- 2026-12-26 20:35: RE-CUT opening (rule v4): recut.json + pipeline/recut.py -> out/recut/final.mp4 = package mp4. 9:08, only the empty first .9 s removed (c02_n3 kept: it explains the endless brain). No new voices. Same planned silences/holds as before, no new fault. Older cut = out/final.mp4, do not copy it over the package. Owner has not watched it.

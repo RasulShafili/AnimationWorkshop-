@@ -42,3 +42,4 @@ One rule that is a joke, then the pain, then the ending; day dates every 20-40 s
 - Second mix (lcS2, 18:10): voice/bed/foley -22.7 / -48.2 / -48.3 dB, 457 foley events, shutters only at c02–10 and c13. Final -14.2 LUFS, -0.7 dBTP.
 - Package: ~/Desktop/YouTube_uzun_videolar/lunchchef (mp4, 2 thumbnails, texts). Nobody has LISTENED to effects + music yet. Owner has not watched it. Nothing uploaded.
 - Full motion QA 18:22: 463 shots, 38,757 frames, stride 1, 0 hits (with the written waivers in motionqa_cfg.py).
+- 2026-12-26 20:35: RE-CUT opening (rule v4): recut.json + pipeline/recut.py -> out/recut/final.mp4 = package mp4. 21:21, c01_n3 (teacher at the radiator), 'You think that's strange.' and 'Most of what you call taste is really smell.' removed, voice at 0.1 s. No new voices. Same planned silences/holds as before, no new fault. Older cut = out/final.mp4, do not copy it over the package. Owner has not watched it.
