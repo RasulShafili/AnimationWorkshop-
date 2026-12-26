@@ -1,7 +1,93 @@
 # lcB
-- [ ] Read rules and timing
-- [ ] Rough c03 and c06 and inspect all
-- [ ] Improve weakest third
+- [x] Read rules and timing
+- [x] Rough c03 and c06 and inspect all
+- [x] Improve weakest third
 - [ ] QA, sheets, strips
-- [ ] Render one worker and inspect
+- [x] Render one worker and inspect
 - [ ] Report
+52 + 26 rows. Single-process stills. No shared edits.
+Draft 234 stills seen. c03 isolated first due to c10 lock failure, c06 registry recovered. Fix table contact, phone, football, mirror, floor, grips.
+Single-worker combined stride 1 started 15:40. /tmp/lcBqa.log.
+- [x] c03_1 c03_n1 (render seen)
+- [x] c03_2 c03_n1 (render seen)
+- [x] c03_3 c03_n1 (render seen)
+- [x] c03_4 c03_o1 (render seen)
+- [x] c03_5 c03_n2 (render seen)
+- [x] c03_6 c03_n2 (render seen)
+- [x] c03_7 c03_n2 (render seen)
+- [x] c03_8 c03_n2 (render seen)
+- [x] c03_9 c03_n2 (render seen)
+- [x] c03_10 c03_n3 (render seen)
+- [x] c03_11 c03_n3 (render seen)
+- [x] c03_12 c03_n3 (render seen)
+- [x] c03_13 c03_n4 (render seen)
+- [x] c03_14 c03_n4 (render seen)
+- [x] c03_15 c03_n4 (render seen)
+- [x] c03_16 c03_n4 (render seen)
+- [x] c03_17 c03_r1 (render seen)
+- [x] c03_18 c03_n5 (render seen)
+- [x] c03_19 c03_n5 (render seen)
+- [x] c03_20 c03_n5 (render seen)
+- [x] c03_21 c03_n5 (render seen)
+- [x] c03_22 c03_n5 (render seen)
+- [x] c03_23 c03_n5 (render seen)
+- [x] c03_24 c03_n6 (render seen)
+- [x] c03_25 c03_n6 (render seen)
+- [x] c03_26 c03_n6 (render seen)
+- [x] c03_27 c03_n6 (render seen)
+- [x] c03_28 c03_n6 (render seen)
+- [x] c03_29 c03_n6 (render seen)
+- [x] c03_30 c03_n7 (render seen)
+- [x] c03_31 c03_n7 (render seen)
+- [x] c03_32 c03_n7 (render seen)
+- [x] c03_33 c03_n7 (render seen)
+- [x] c03_34 c03_n7 (render seen)
+- [x] c03_35 c03_n9 (render seen)
+- [x] c03_36 c03_n9 (render seen)
+- [x] c03_37 c03_n9 (render seen)
+- [x] c03_38 c03_n9 (render seen)
+- [x] c03_39 c03_n9 (render seen)
+- [x] c03_40 c03_a1 (render seen)
+- [x] c03_41 c03_n10 (render seen)
+- [x] c03_42 c03_n10 (render seen)
+- [x] c03_43 c03_n10 (render seen)
+- [x] c03_44 c03_n10 (render seen)
+- [x] c03_45 c03_n11 (render seen)
+- [x] c03_46 c03_n11 (render seen)
+- [x] c03_47 c03_n11 (render seen)
+- [x] c03_48 c03_n11 (render seen)
+- [x] c03_49 c03_n11 (render seen)
+- [x] c03_50 c03_n12 (render seen)
+- [x] c03_51 c03_n12 (render seen)
+- [x] c03_52 c03_n12 (render seen)
+- [x] c06_1 c06_n1 (render seen)
+- [x] c06_2 c06_n1 (render seen)
+- [x] c06_3 c06_o1 (render seen)
+- [x] c06_4 c06_b1 (render seen)
+- [x] c06_5 c06_n2 (render seen)
+- [x] c06_6 c06_n2 (render seen)
+- [x] c06_7 c06_n2 (render seen)
+- [x] c06_8 c06_n3 (render seen)
+- [x] c06_9 c06_n3 (render seen)
+- [x] c06_10 c06_n3 (render seen)
+- [x] c06_11 c06_n4 (render seen)
+- [x] c06_12 c06_n4 (render seen)
+- [x] c06_13 c06_n5 (render seen)
+- [x] c06_14 c06_n6 (render seen)
+- [x] c06_15 c06_n6 (render seen)
+- [x] c06_16 c06_n6 (render seen)
+- [x] c06_17 c06_n6 (render seen)
+- [x] c06_18 c06_n7 (render seen)
+- [x] c06_19 c06_n7 (render seen)
+- [x] c06_20 c06_n8 (render seen)
+- [x] c06_21 c06_n8 (render seen)
+- [x] c06_22 c06_n8 (render seen)
+- [x] c06_23 c06_n9 (render seen)
+- [x] c06_24 c06_n9 (render seen)
+- [x] c06_25 c06_n9 (render seen)
+- [x] c06_26 c06_n9 (render seen)
+QA1 5893 frames 44 hits + 50 steam errors. Corrected steam, swan gait, head crops, continuity, pose and dialogue.
+Reviewed 10 line-sheets and 16 x 8 fast strips. Tightened door POV, recipe photo and floor. Window gets a brick return.
+All original hits addressed in code or documented. Final focused 488 frames zero hits. free -m 2876 available. Render 1 worker.
+Render completed 5939 frames 1804s. fk sheet -n 3 generated 13 sheets. Rechecking scoped pending shots only, other helpers have pending IDs.
+Combined post-render QA exited 143 before output. Retrying by line.

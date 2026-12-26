@@ -1,0 +1,6 @@
+- [ ] Read brief and references
+- [ ] Shared skin fix, inspect and test
+- [ ] Review chapters and fix lead list plus ten other shots
+- [ ] Motion QA
+- [ ] Confirm shared fixes, render and inspect
+- [ ] Report

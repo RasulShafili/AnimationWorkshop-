@@ -214,8 +214,21 @@ def _aligned_visible(line, t):
     return visible, word_count
 
 
-def _bubble_box(c, text, size=40, maxw=475):
+def _bubble_size():
+    """(text px, max line px) of speech bubbles: film.toml [render] bubble_size, default 40."""
+    n = _film.current().cfg["render"].get("bubble_size", 40)
+    return n, round(475 * n / 40)
+
+
+def _bubble_half():
+    """Half width of the widest bubble + margin: 310 px at the default size 40 (older films stay pixel-equal)."""
+    n, w = _bubble_size()
+    return 310 if n == 40 else round(w / 2 + .65 * n + 24)
+
+
+def _bubble_box(c, text, size=None, maxw=None):
     """(w, h) of ifnlib.bubble for this text (same wrapping)."""
+    if size is None: size, maxw = _bubble_size()
     import cairo
     import ifnlib as I
     c.save()
@@ -239,7 +252,7 @@ def _bubble_clear(c, text, px, py, prad, side, pinned, others, W, H, face=False)
     outward. Returns (bx, by, side)."""
     import ifnlib as I
     bw, bh = _bubble_box(c, text)
-    pad = 18
+    pad, half = 18, _bubble_half()
 
     me = [(px, py, prad)]
     top_lim = 100 if bh < 160 else bh / 2 + 20
@@ -253,10 +266,10 @@ def _bubble_clear(c, text, px, py, prad, side, pinned, others, W, H, face=False)
 
     def place(sd, push=0.):
         if sd == 0:                                     # straight above the speaker's own head
-            bx = I.clamp(px, 310, W - 310)
+            bx = I.clamp(px, half, W - half)
             by = I.clamp(py - prad * M - bh / 2 - pad - (3 if face else 0), top_lim, H - 110)
             return bx, by
-        bx = I.clamp(px + sd * (prad + 315 + push), 310, W - 310)
+        bx = I.clamp(px + sd * (prad + half + 5 + push), half, W - half)
         by = I.clamp(py - 200, top_lim, H - 110)
         if over(bx, by, list(others) + me):
             # lift above the covered heads (and the speaker's own head)
@@ -406,13 +419,14 @@ def render_frame(frame, shot=None, *, qa_preview=False):
             rcfg = _film.current().cfg["render"]
             right, left = rcfg["bubble_right"], rcfg.get("bubble_left", [])
             side = -1 if shot.id in left else 1 if shot.id in right or px <= W * .5 else -1
-            bx = I.clamp(px + side * (abs(rx - px) + 315), 310, W - 310)
+            half = _bubble_half()
+            bx = I.clamp(px + side * (abs(rx - px) + half + 5), half, W - half)
             by = I.clamp(py - 200, 100, H - 110)
             if rcfg.get("bubble_avoid"):
                 ref = _bubble_ref(shot, c, side, shot.id in left or shot.id in right)
                 if ref is not None:                  # decided once per shot (no flips): offsets from the speaker's head
                     side, dbx, dby = ref
-                    bx = I.clamp(px + dbx, 310, W - 310)
+                    bx = I.clamp(px + dbx, half, W - half)
                     by = I.clamp(py + dby, 100, H - 110)
             tip = (px + side * abs(rx - px) * .84, py + 12)
             if rcfg.get("bubble_face"):              # on the hair under a bubble that hangs above the head, else on the cheek
@@ -420,7 +434,7 @@ def render_frame(frame, shot=None, *, qa_preview=False):
                 above = abs(bx - px) < .9 * r_ + 110
                 tip = (px + side * .35 * r_, py - 1.12 * r_) if above else (px + side * .92 * r_, py + .62 * r_)
             I.bubble(c, line["text"], visible, bx, by, tip,
-                     (t - max(line["t0"], shot.start / FPS)) * FPS, 40, 475)
+                     (t - max(line["t0"], shot.start / FPS)) * FPS, *_bubble_size())
             tag = getattr(shots, "LANG", {}).get(line["id"])
             if tag:
                 shots.lang_tag(c, tag, bx, by)

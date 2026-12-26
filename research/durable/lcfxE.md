@@ -1,0 +1,5 @@
+- [ ] Read rules and review both chapters
+- [ ] c09 fixes, look, QA
+- [ ] c10 fixes, look, QA
+- [ ] Check ten additional shots and shared fixes
+- [ ] Render stale chapter shots, inspect and report

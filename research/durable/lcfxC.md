@@ -1,0 +1,7 @@
+- [ ] Read brief and inspect frames
+- [ ] Taste hand
+- [ ] Football shirts
+- [ ] c04 corrections and QA
+- [ ] c05 corrections and QA
+- [ ] Check shared fixes, render and review
+- [ ] Report

@@ -26,3 +26,8 @@ One rule that is a joke, then the pain, then the ending; day dates every 20-40 s
 - Voices alone for listening: out/lunchchef_sesler.mp3.
 - 15:33 round 2 done: steam soft, faces strong, hatch shows the hall, kit (KIT.md, 12 examples), sound (audio_cfg.py, SOUND.md, 5 planned silences). Lead fixed GOODBYE (no dashes) and the bare arms in SWIM.
 - 15:34 round 3 started: builders lcA (c01-02), lcB (c03, c06), lcC (c04-05), lcD (c07-08), lcE (c09-10), lcF (c11-12), lcG (c13, waits for a free seat). Lead's notes: research/durable/lc_LEAD.md. NEXT: lead looks at every shot, list of errors, fixers, render, `fk finish --full-qa`.
+- Voices approved by the owner (listened, "səslər hamısı yaxşıdır, davam et"): do not re-record without a reason.
+- 15:50 lead looked at the draft of c01: list in research/durable/lc_LEAD2.md (goes into the fix round). New tool pipeline/leadsheet.py.
+- 16:50 round 3 done: all 13 chapters drawn and rendered once (38,757 frames, about 460 shots). Lead looked at one picture of every shot: list for all chapters in research/durable/lc_LEAD2.md.
+- filmkit: new film.toml option [render] bubble_size (default 40 = old films unchanged, checked on strongmom); lunchchef uses 54.
+- 16:50 round 4 started: fixers lcfxA (c01-02), lcfxB (c03, c06 + skin colour in the drain), lcfxC (c04-05 + hand in taste(), football shirts), lcfxD (c07-08), lcfxE (c09-10), lcfxF (c11-13, waits for a seat). NEXT: lead looks again, then `fk finish --full-qa`, audio, assemble, master, package, show the owner.

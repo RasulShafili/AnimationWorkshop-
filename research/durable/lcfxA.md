@@ -1,0 +1,4 @@
+- [ ] Read briefs and inspect both chapters
+- [ ] c01 fixes, additional review, QA and look
+- [ ] c02 fixes, additional review, QA and look
+- [ ] Confirm B/C, stale, render, inspect and report

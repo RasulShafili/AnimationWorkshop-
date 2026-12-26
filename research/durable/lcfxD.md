@@ -1,0 +1,5 @@
+- [ ] Read guidance and lead list
+- [ ] c07 inspect fix review test
+- [ ] c08 inspect fix review test
+- [ ] Verify ten other fixes and shared changes
+- [ ] Render, inspect, report
