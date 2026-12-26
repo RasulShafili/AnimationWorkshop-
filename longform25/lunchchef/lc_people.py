@@ -105,6 +105,10 @@ if not hasattr(K,'_lc_base'):
 _info,_face,_hair,_hat,_shirt=K._lc_base
 K.EMOS.update((*FACES,'surprised','holding tears back'))
 
+def floor_look(drop=1):
+    """Ben on the word Cool. Preserve the live mouth envelope."""
+    return dict(look=(1-drop,drop),tilt=.09*drop,_floor_look=drop,face_yaw=.27-.17*drop)
+
 def info(p):
     emo,fx,e=_info(p)
     if emo=='numb':
@@ -128,6 +132,11 @@ def info(p):
     if p.get('_who')=='CRUMB':
         if emo=='shock': e.update(ry=.95,brow_up=.19)
         emo='focused'
+    if p.get('_floor_look'):
+        drop=p['_floor_look']
+        e.update(lid=.55*drop,look_down=drop>.45,slant=-.085*drop,brow_tilt=-.06*drop)
+    if p.get('_quiet'):
+        e.update(brow_up=.109,brow_tilt=-.12,lid=.08)
     return emo,fx,e
 
 def anime(c,p,t):
@@ -142,7 +151,7 @@ def anime(c,p,t):
     bite=p.get('_bite',0)
     speech=p.get('mouth',0)
     speaking=speech>.05 and mood in ("numb","hurt","holding","holding tears back","proud","furious")
-    special=who in PEOPLE and abs(f)<=.94 and who!="CRUMB" and not speaking and (
+    special=(who in PEOPLE or p.get("_weep")) and abs(f)<=.94 and who!="CRUMB" and not speaking and (
         bite or mood in (*FACES[1:],'surprised','holding tears back','shout'))
     c.save()
     if special:
@@ -155,7 +164,7 @@ def anime(c,p,t):
     _face(c,p,t)
     c.restore()
     if abs(f)>.94:return
-    if who in PEOPLE:
+    if who in PEOPLE or p.get("_weep"):
         for side,ex,ey,rx,ry,tilt in I.eye_geom(p)[1]:
             if mood in ('surprise','surprised') and p.get('blink',0)<.2:
                 oval(c,ex,ey,rx*1.11,rx*1.16,'fffefa','31212b',.036)
@@ -163,6 +172,8 @@ def anime(c,p,t):
                 oval(c,px,ey,rx*.34,rx*.4,'37212a')
                 oval(c,px-.018,ey-.022,.017,.017,'ffffff')
             if mood in ('holding','holding tears back','cry','sob'):
+                if p.get("_weep"):
+                    L(c,[(ex,ey+ry*.7),(ex+side*.025,ey+ry*1.55),(ex+side*.019,ey+ry*2.42)],"9de5ff",.058,.86)
                 y=ey+ry*(.6 if mood=='sob' else .92)
                 oval(c,ex+side*.045,y,.105,.035,'a6e7ff',a=.85)
                 oval(c,ex+side*.08,y-.012,.04,.016,'ffffff')
@@ -237,8 +248,44 @@ def hats(c,p,layer):
             oval(c,(i-6)*.177,-.56+.005*(i-6)**2,.225,.247,'906143' if i%2 else '98694a')
     if p['_who']=='VANCE': headset(c,1 if K._theta(p)>=0 else -1)
 
+def football(number,colour='db662a'):
+    """Pose override for a numbered field strip. Use after=gloves on the keeper."""
+    return dict(_outfit=dict(costume='tee',top=colour,pants='skin',hat=None,
+                             shoes='342739',scarf=None),_team=str(number))
+
+def gloves(c,r):
+    a=r['h']
+    for x,y in r['hands'].values():
+        oval(c,x,y,.049*a,.053*a,'fff7d9','372635',.005*a)
+        for j in (-1,0,1):
+            L(c,[(x-.024*a,y+j*.015*a),(x+.024*a,y+j*.015*a)],'d68c39',.006*a)
+
 def garment(c,ch,p,b,f,w,v,top,bot):
+    if p.get('_team'):
+        hip=bot-.02
+        for side,lab in [(-1,'l'),(1,'r')]:
+            spread=.277*b['hip_w']*math.cos(p['motion_yaw'])
+            start=(side*spread,hip)
+            foot=p.get('ankles',{}).get(lab,(side*(spread+.042*abs(f))+f*.17*bool(p.get('sit')),-I._SOLE))
+            knee=p.get('knees',{}).get(lab,(foot[0],hip) if p.get('sit') else
+                I._joint(start,foot,(b['leg_len_ratio']-I._SOLE)*.5,f+side*(1-abs(f))*.3))
+            end=I._between(start,knee,.62)
+            L(c,[start,end],'302638',b['leg_thick']*1.35)
+            L(c,[start,end],'504052',b['leg_thick']*1.21)
     _shirt(c,ch,p,b,f,w,v,top,bot)
+    if p.get('_team'):
+        c.save()
+        K._shirt_clip(c,b,f,w,v,top,bot)
+        c.clip()
+        c.translate(.51*f*w,top)
+        L(c,[(-w,.007),(0,.051),(w,.007)],'fff2cc',.014)
+        c.select_font_face('DejaVu Sans',0,1)
+        c.set_font_size(.115)
+        c.move_to(-c.text_extents(p['_team'])[4]/2,(bot-top)*.69)
+        K._rgb(c,'fff8e7')
+        c.show_text(p['_team'])
+        c.restore()
+        return
     who=p['_who']
     if p['_back'] or who not in ('HEADMASTER','GRANDMA','GRUBB','WALTER','BEN'): return
     c.save()

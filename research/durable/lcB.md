@@ -2,9 +2,9 @@
 - [x] Read rules and timing
 - [x] Rough c03 and c06 and inspect all
 - [x] Improve weakest third
-- [ ] QA, sheets, strips
+- [x] QA, sheets, strips
 - [x] Render one worker and inspect
-- [ ] Report
+- [x] Report
 52 + 26 rows. Single-process stills. No shared edits.
 Draft 234 stills seen. c03 isolated first due to c10 lock failure, c06 registry recovered. Fix table contact, phone, football, mirror, floor, grips.
 Single-worker combined stride 1 started 15:40. /tmp/lcBqa.log.
@@ -91,3 +91,4 @@ Reviewed 10 line-sheets and 16 x 8 fast strips. Tightened door POV, recipe photo
 All original hits addressed in code or documented. Final focused 488 frames zero hits. free -m 2876 available. Render 1 worker.
 Render completed 5939 frames 1804s. fk sheet -n 3 generated 13 sheets. Rechecking scoped pending shots only, other helpers have pending IDs.
 Combined post-render QA exited 143 before output. Retrying by line.
+25/25 post-render QA line checks passed. 78 rendered shots inspected. See lcB_REPORT.md for weak beats.

@@ -22,13 +22,13 @@ seq('n4',8,[(P,'wide'),(P,(740,458,1.18)),(H,'bell')],'it\'s','as long')
 seq('n5',11,[(P,(780,774,1.63))])
 seq('o1',12,[(R,(939,738,2.38))])
 seq('b1',13,[(P,ben)])
-seq('o2',14,[(R,(1110,779,1.63)),(R,(1210,776,1.54))],"he's had")
+seq('o2',14,[(R,(1110,695,1.42)),(R,(1080,695,1.42))],"he's had")
 seq('n6',16,[(P,ben),(P,'hill'),(P,(795,703,2.14)),(R,(1150,758,1.72))],'you can','you could','he already')
 seq('n7',20,[(P,(765,598,2.68))])
 seq('b2',21,[(P,ben)])
 seq('n8',22,[(R,omar),(R,(1200,724,1.66))],'you can hear walter')
 seq('o3',24,[(R,omar)])
-seq('n9',25,[(P,(944,823,1.02)),(R,(942,664,2.55)),(P,q.INSERT),(P,(810,780,1.13))],'you talk','the sun','and neither')
+seq('n9',25,[(P,(944,823,1.02)),(R,(1160,726,1.91)),(P,q.INSERT),(P,(1070,707,1.01))],'you talk','the sun','and neither')
 
 def held(kind,side,scale=1.45,angle=0):
     return lambda c,r:T.prop(c,kind,*r['hands'][side],scale,angle=angle)
@@ -41,7 +41,7 @@ def draw(s,n):
             f.walk('BEN',(80,1170),(2040,1170),t0=0,gait='run',over={'reach':{'l':(-.21,-.39),'r':(.29,-.51)}},after=held('mop','l',1.53,.87-.72*ramp(u,.35,.52)))
         elif n==2:
             o.update(view='row30',cry=1,phones=1,free=(2,3),screen='19:51')
-            f.seat('GUS','s2',emo='surprise',over={'look':(1,.8)})
+            f.seat('GUS','s2',emo='holding',over={'look':(1,.8)})
             f.seat('BELL','s3',emo='holding',over={'reach':{'r':(.36,-.54)}},after=held('ring','r'))
         elif n==3:
             o.update(state='racing',door=1-ramp(u),distance=0)
@@ -78,7 +78,7 @@ def draw(s,n):
                     a=s.shot.line
                     text=a['text'].split('. ',1)[n-14]+('.' if n==14 else '')
                     shown=core._aligned_visible(a,s.t)[0]-(7 if n==15 else 0)
-                    if shown>0:T.I.bubble(c,text,shown,736,529,(r['head'][0]-.87*r['head'][2],r['head'][1]+38),t*30,25,305)
+                    if shown>0:T.I.bubble(c,text,shown,809,455,(r['head'][0]-.87*r['head'][2],r['head'][1]+38),t*30,54,610)
             f.seat('OMAR','omar',d=-1,emo='laugh' if n==26 else 'cry',over={'lean':.47*lean+.014*sin(t*2.2),'reach':{'r':(.161+.15*lean,-.654+.106*lean),'l':(-.125,-.338)},'look':(-1,.35),'mouth':core.speaking(s.shot,s.t),'face_roll':.11*sin(t) if n==26 else .045+.21*lean},after=lunch)
             def cheese(c,r):
                 if n in (12,14,15,19,22,23,24,26):
@@ -87,7 +87,7 @@ def draw(s,n):
                     label(c,'WALTER',1413,1027,32,'fff2c7')
                 x,y=r['hands']['r']
                 T.food(c,'cheese',x,y-12,1.02,bitten=True,plate=False)
-            f.seat('WALTER','walter',emo='cry',d=1 if n>=23 else -1,over={'lean':-.28 if n in (14,15) else .1 if n==23 else 0,'reach':{'r':(.176,-.43-.1*abs(sin(t*1.7)))}},after=cheese)
+            f.seat('WALTER','walter',emo='laugh' if n==26 else 'cry',d=-1,over={'lean':-.28 if n in (14,15) else .1 if n==23 else 0,'reach':{'r':(.176,-.43-.1*abs(sin(t*1.7)))}},after=cheese)
         elif n==27:
             def battery(c,t):
                 T.prop(c,'phone',0,0,7,label='OMAR')
@@ -95,15 +95,16 @@ def draw(s,n):
                 q.finger(c,115,92,.33)
             q.insert(f,battery)
         else:
-            o.update(parked=True,depart=.639 if n<17 else 1,clock='06:48' if n==28 else '19:59' if n==8 or n==9 and t<2.1 else '20:00',sunrise=n==28)
+            o.update(parked=True,depart=.639 if n<17 else 1,clock='06:48' if n==28 else '19:59' if n==8 or n==9 and t<2.1 else '20:00',sunrise=n==28,sleeping=n==28)
             if n in (8,9):
                 f.carry('BEN','mop',(790,1210),emo='holding')
                 return
             f.put(1120,lambda c:T.prop(c,'mop',302,761,1.38,angle=.13))
             gaze=1-ramp(u,.2,.89)*1.4 if n==20 else .95 if n==18 else -.4
-            mood='laugh' if n==16 and t<1 else 'hurt' if n in (16,28) else 'holding'
+            mood='laughcry' if n==13 else 'smile' if n==28 else 'laugh' if n==16 and t<1 else 'hurt' if n==16 else 'holding'
             pose={'look':(.49,gaze),'reach':{'r':(.196,-.78 if n!=11 else -.32-.46*ramp(u,.48,1))}}
             call=held('phone','r',1.61)
+            if n==28:pose.update(emo='laugh',face_roll=-.06)
             if n in (25,28):pose['reach']['r']=(.176,-.62)
             if n==25:
                 a=q.A.Rise('BEN',(815,970),844,1210,s.scale(1210),0)
@@ -118,7 +119,13 @@ def draw(s,n):
                     return r
                 f.actor('BEN',1210,lower)
             elif n==28:f.seat('BEN','end',emo=mood,over=pose,after=call)
-            else:f.on('BEN',at=(790,1210),emo=mood,over=pose,after=call)
+            else:
+                f.on('BEN',at=(790,1210),emo=mood,over=pose,after=call)
+                if n==13:
+                    def tear(c):
+                        x,y,h=s.rigs['BEN']['head']
+                        q.oval(c,x-.18*h,y+h*(.16+.36*ramp(u)),8,12,'9ae3fc',1)
+                    f.put(1250,tear)
 
 # Separate stage landing and truck exit use the same lc_stadium stage.
 NEW_TIME={'c12_n1_01'}

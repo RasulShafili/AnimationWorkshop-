@@ -29,7 +29,7 @@ def invitation(c,t):
 seq('n1',[g,h,h,h,g],[q.LENSES['SWANS'],I,'sign','wide',(740,805,1.68)],('somebody',.15,1.1),'by friday','the school','one of')
 seq('n3',[h]+[g+'+line']*3,['sign','wide',(1550,780,1.12),(1993,964,2.13)],'the line','and into',"they've")
 seq('n4',[r,r,a,a,r,r],['wide',(1200,797,1.15),(1160,804,1.57),I,(1200,804,1.29),'wide'],'twenty',"you've",'bake',('they eat',.65,-.44),'by four')
-seq('n5',[b,g,b,'city_street',k],[(630,751,1.63),(761,798,1.59),q.LENSES['WINDOW'],(1200,790,1.5),(1075,729,2.05)],'miss bell',"they've","you're",'when you')
+seq('n5',[b,g,b,'city_street',k],[(630,751,1.63),(761,798,1.59),q.LENSES['WINDOW'],(1200,807,1.94),(1075,729,2.05)],'miss bell',"they've","you're",'when you')
 seq('n6',[h]*4,[(1660,830,2.73),(2120,830,2.86),I,(1890,874,1.73)],'miss bell','the wedding\'s','they')
 seq('n7',[h,h,k],[(1090,740,1.26),(1200,675,1.76),(1220,737,1.62)],'the newspapers','a reporter')
 seq('g1',[k],[(1410,721,1.72)])
@@ -68,7 +68,7 @@ def screens(c,t,tv=False):
         c.rectangle(-401,-208,802,416);c.clip()
         for l in range(3 if tv else 1):
             for m in range(6):
-                M.draw(c,'wave' if tv else 'idle',X[m+6*l],-345+m*136+(0 if tv else 29*t-24),157+l*141,t+.15*m,1,.71,travel=False)
+                M.draw(c,'wave' if tv else 'walk',X[m+6*l],-345+m*136+(0 if tv else 195*t-160),157+l*141,t+.15*m if tv else t*195/(K.height(X[m],.71)*M.pose("walk",1,1,X[m])["travel"])+.15*m,1,.71,travel=False)
         oval(c,344,-159,16,16,'e43126')
         T.text(c,254,-159,'LIVE' if tv else 'REC',105,36,'ffffff')
         c.restore()
@@ -78,6 +78,18 @@ def pot(c,t,kind):
     box(c,1024,853,309,164,'768896',31,6)
     oval(c,1179,856,154,31,'ded3aa',5)
     T.steam(c,1190,842,kind,1,t,scale=1.45)
+
+def passenger(c,x,d,t):
+    w=K.extra(83,'adult','m') if d==1 else K.extra(22,'teen','f')
+    hand='r'
+    rig=M.draw(c,'sit',w,seat=(x,-83),scale=204/K.PPM,d=d,t=t,
+               over={'reach':{hand:(.19 if d==1 else -.115,-.45 if d==1 else -.354)},'emo':'happy' if d==1 else 'neutral'})
+    gx,gy=rig['hands'][hand]
+    if d==1:T.prop(c,'tray',gx,gy-9,1.07,contents='pie')
+    else:
+        box(c,gx-22,gy-49,89,48,'fff6cd',5,3)
+        T.text(c,gx+22,gy-26,'1999',80,30,'983835')
+    T.grip(c,w,rig,gx,gy,d)
 
 def draw(s,n,t,p):
     with Frame(s,set_live=n not in (2,13,23,26,30)) as f:
@@ -104,10 +116,10 @@ def draw(s,n,t,p):
                 c.restore()
             f.put(919,strip)
         elif n in (4,5):
-            f.on('POLICEMAN',at='center',over={'look':(sin(4*t),0)})
+            f.on('POLICEMAN',at='center',over={'look':(sin(4*t),0),'motion_yaw':-1.1 if n==5 else -.25})
             if n==5:
-                for i in range(4):f.on(X[i],at=(235+i*310,955),d=-1)
-        elif n<=9:f.opts.update(advance=0)
+                for i,x in enumerate((205,462,998,1290)):f.on(X[i],at=(x,955),d=-1)
+        elif n<=9:f.opts.update(advance=0,passengers=passenger)
         elif n==10:q.HEDGE(f)
         elif n in (11,14,15):
             if n==15:f.opts.update(height=1-ramp(t,0,.72))
@@ -135,15 +147,15 @@ def draw(s,n,t,p):
             f.opts.update(view='outside',riders=(U,),state='normal',distance=0)
             f.on(L,at=(1780,1080),d=-1,emo='hurt' if t<1 else 'laugh',over={'look':(-1,0)})
         elif n==19:
-            f.on(B,at=(970,1110),emo='hurt')
-            f.carry(X[3],'tray',(1420,1110),-1,'proud',contents='cheese')
+            f.on(B,at=(970,1110),emo='holding',over={'look':(1,.18),'tilt':-.06})
+            f.carry(X[3],'tray',(1420,1110),-1,'proud',contents='pie')
         elif n in (20,39,40,41,42):
-            if n in (39,40,41):f.on(G,at=(1470,1060),d=-1,emo='surprise',over={'look':(-1,ramp(t))})
+            if n in (39,40,41):f.on(G,at=(1470,1060),d=-1,emo='surprise' if n==39 else 'holding',over={'look':(-1,ramp(t)),'tilt':-.09*ramp(t)})
             f.on(B,at=(920,1060),emo='surprise' if n<42 and n!=20 else 'laugh',over={'look':(1,ramp(t)),'reach':{'r':(.215,-.53+.05*sin(t*6))}})
             def cook(c):
                 pot(c,t,'love' if n==20 else 'joy')
                 x,y=s.rigs[B]['hands']['r']
-                if n==20:
+                if n in (20,41):
                     q.stroke(c,[(x-16,y-17),(x+96+22*sin(t*6),852)],'b35a2d',12)
                     oval(c,x,y,15,15,'ffd2ae',3)
                 if n==42:
@@ -154,36 +166,48 @@ def draw(s,n,t,p):
                     c.restore()
             f.put(1400,cook)
         elif n in (21,22,24,31,32,33,34,35):
+            for dx in ([1805,2010] if n<24 else [1805] if n>=31 else []):
+                f.put(600,lambda c,x=dx:T.steam(c,x,941,'love' if n<24 else 'joy',1,t,scale=1.3))
             for i,w in enumerate((U,L) if n<=24 else (V,)):
                 seat=['left','right'][i]
                 if n==21 and i==1:f.seat(w,seat,'table',eat=False)
                 elif n in (21,22,31):f.taste(w,'love' if n<=22 else 'joy',seat=seat,kind='custard' if n<=22 else 'soup',start=(i-(n-21))*1.61-.26 if n<=22 else -.2)
                 else:
                     over={'look':(1-2*i,.8*sin(t*4) if n==33 else 0),'motion_yaw':.31*(1-2*i),'tilt':.12*sin(t*(8 if n==32 else 3)) if n>31 else 0}
-                    if n>=32:over.update(reach={'r':(.225,-.48-.072*sin(5*t)),'l':(.2,-.38)})
+                    if n>=32:over.update(reach={'r':(.23,-.463-.032*sin(5*t)),'l':(.085,-.34)})
                     if n>=34:
                         from filmkit import core
                         over['mouth']=core.speaking(s.shot,s.t)
                     f.seat(w,seat,'table',eat=False,emo='laugh' if n in (24,32) else 'proud',over=over)
+            if n>=32:
+                def spoon(c):
+                    rig=s.rigs[V]
+                    x,y=rig['hands']['r']
+                    tip=(x+58,y-61)
+                    line(c,[(x,y),tip],INK,8)
+                    line(c,[(x,y),tip],'eef4fa',4)
+                    oval(c,*tip,15,7,'dae3ea',2)
+                    T.grip(c,V,rig,x,y,1)
+                f.put(1460,spoon)
             def tabletop(c):
                 if n==24:
                     box(c,1747,942,304,74,'fff2d8',6)
                     T.text(c,1899,980,'NOV 24   •   3 PM',281,30)
-                elif n==34:
-                    box(c,1700,888,395,146,'fff7db')
-                    oval(c,1895,954,167,67,'cfdbc6')
-                    T.text(c,1895,926,'DEC 20',215,32)
-                    T.text(c,1895,978,'40,000 SEATS',258,34)
+                elif n>=34:
+                    box(c,1830,906,353,121,'fff7db')
+                    oval(c,2007,965,149,53,'cfdbc6')
+                    T.text(c,2007,941,'DEC 20',215,32)
+                    T.text(c,2007,984,'40,000 SEATS',258,34)
                 else:
-                    T.dish(c,'custard' if n<25 else 'soup',1805,968,'love' if n<25 else 'joy',t,1.3)
-                    if n<25:T.dish(c,'custard',2010,968,'love',t,1.3)
+                    T.food(c,'custard' if n<25 else 'soup',1805,968,1.3)
+                    if n<25:T.food(c,'custard',2010,968,1.3)
             f.put(1450,tabletop)
         elif n==23:q.insert(f,invitation)
         elif n==25:
-            f.on(G,at=(1190,1085));press(f)
+            f.on(G,at=(1190,1085),d=-1,over={'look':(-1,.3)});press(f)
         elif n==26:q.insert(f,paper)
         elif n in (27,28):
-            f.carry(X[25],'mic',(968,1060))
+            f.carry(X[25],'mic',(1062,1060))
             f.on(G,at=(1380,1060),d=-1,over={'reach':{'l':(-.21,-.48+.07*sin(t*3))}})
             if n==28:
                 def oven(c):
@@ -213,7 +237,7 @@ def overlay(c,shot,u,t,camera):
     words=shot.line['text'].split()
     text=' '.join(words[:6] if not i else words[6:])
     px,py=CM.world_to_screen(camera,1750,804)
-    if visible>i:I.bubble(c,text,visible-i,min(1580,px+371),py-205,(px,py),u*30,40,475)
+    if visible>i:I.bubble(c,text,visible-i,min(1500,px+432),max(210,py-217),(px,py),u*30,54,660)
 
 # Phone mosaic repeats one recording. The TV and phone actors occupy
 # screen coordinates, not the cafeteria floor. Gate queue starts inside
@@ -224,6 +248,10 @@ WAIVE={'EXTRA_TWICE':{'c04_2'},'FEET_OFF_FLOOR':{'c04_2','c04_7','c04_30'},
        'FROZEN':{'c04_26'}} # Grubb is printed on the newspaper.
 
 def move(camera,shot,u):
+    if shot.action in ('c04_32','c04_35','c04_41'):
+        # Keep the spoon bowl, plan and both cooks inside the push.
+        x={'c04_32':1695,'c04_35':1840,'c04_41':1200}[shot.action]
+        return dict(camera,cx=x,z=shot.camera[2]*(1+.021*u))
     if shot.action=='c04_26':
         return dict(camera,cx=1200,z=1.76*(1+.025*u))
     return camera

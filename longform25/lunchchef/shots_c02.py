@@ -5,7 +5,7 @@ from lc_kit import Frame,T,INSERT,box,grad,line,oval,poly,rect,ramp
 B,G='BEN','GRUBB'
 K='lc_kitchen+snow'
 S,P,D,U=['lc_kitchen+'+k+'+withsnow' for k in ('sink','stove','door','sack')]
-F='lc_gate+snow'
+F='lc_gate'  # October flashback before the first snowfall
 H='lc_cafeteria+snow'
 W='lc_kitchen+cold'
 CUTS=[]
@@ -24,12 +24,12 @@ def seq(lid,keys,views,*words):
 seq('n1',[D,F,F,F],[(782,714,1.7),(574,751,1.56),(588,800,1.84),(544,751,1.60)],'kicked','then','and')
 seq('n2',[S,K,S,S],[(948,797,1.61),INSERT,(1310,707,2.15),pair],'every','mrs','two')
 seq('g1',[P],[(1020,662,1.58)])
-seq('n3',[U,U,P,K,P,P],[(375,468,2.25),q.LENSES['SACK'],pan,(1510,300,2.21),(1040,628,2.73),(959,711,1.89)],'asleep','beans','snowing','so','spoon')
-seq('n4',[H,H],[(1275,179,1.92),'wide'],'six')
-seq('n5',[U,K,P,P,P],[(359,502,2.86),(906,431,2.46),pan,(1162,694,2.96),pair],'she','she','she','you')
+seq('n3',[U,U,P,K,P,P],[(375,468,2.25),q.LENSES['SACK'],pan,(1500,313,3.17),(1040,628,2.73),(959,711,1.89)],'asleep','beans','snowing','so','spoon')
+seq('n4',[H,'lc_cafeteria+six+withsnow'],[(1250,215,1.48),(1220,762,1.16)],'six')
+seq('n5',[U,K,P,P,P],[(359,502,2.86),(906,380,2.96),(758,843,3.73),(1115,704,2.76),pair],'she','she','she','you')
 seq('b1',[K],['HOT'])
 seq('g2',[K],['HOT'])
-seq('n6',[K,S,S,K],[(1031,532,1.52),pair,cook,INSERT],'you','milk','date')
+seq('n6',[K,S,S,K],[(1135,565,1.56),(1080,692,2.12),(1245,730,2.86),INSERT],'you','milk','date')
 seq('n7',[W]*6,[cook,pair,(863,642,3.01),cook,(1243,686,3.12),cook],'either','really','four','the cold','took')
 seq('n8',[W]*4,[INSERT,INSERT,pair,(1322,749,2.7)],'clock',"she's never",'a cook')
 seq('g3',[P],[(1020,662,1.58)])
@@ -63,10 +63,10 @@ def football(f,n):
     k=n-2
     f.opts['broken']=int(n>2)+int(u==1)
     if n==3:
-        f.on(B,at=(X,Y),d=-1,emo='hurt',over={'reach':{'l':(-.24,-.52),'r':(-.18,-.54)},'look':(-1,1)})
+        f.s.on(B,at=(X,Y),d=-1,over={'emo':'hurt','reach':{'l':(-.24,-.52),'r':(-.18,-.54)},'look':(-1,1)})
         x=449+202*ramp(t,0,f.s.length); y=990-96*(1-ramp(t,0,f.s.length))**2
     else:
-        f.on(B,'kick',(X,Y),-1,t=min(.95,t),emo='surprise' if t>.45 else 'proud',over={'look':(-1,-u)})
+        f.s.on(B,'kick',(X,Y),-1,t=min(.95,t),over={'emo':'surprise' if t>.45 else 'proud','look':(-1,-u)})
         x=651+(75+173*(n==4)-651)*u;y=990-409*u-186*sin(pi*u)
     if u<1:f.put(1110,lambda c:ball(c,x,y,49-22*u,-t*5))
     elif t<1.46:
@@ -102,7 +102,7 @@ def closeup(f,n):
         grad(c,-700,-410,1400,820,'475469','d0dadd')
         if n==6:
             box(c,-420,-232,840,464,'fff2cd',19,6)
-            T.text(c,0,-165,'LUNCH DUTY     NOV – DEC',718,48)
+            T.text(c,0,-165,'LUNCH DUTY     NOV / DEC',718,48)
             for i in range(28):
                 x=-324+108*(i%7);y=-72+77*(i//7)
                 box(c,x-54,y-38,108,77,'fffcdf' if i<27 else 'bc4032',3,2)
@@ -121,9 +121,12 @@ def closeup(f,n):
         if n==36:
             clock(c,-217,-8,186,ramp(t,0,1.1))
             box(c,18,-179,415,366,'323747',24,6)
-            oval(c,218,33,158,85,'ba6029',5)
+            crust='ba6029' if t>1 else 'e79c46' if t>.54 else 'f9d690'
+            oval(c,218,33,158,85,crust,5)
             for x in [135,213,291]:line(c,[(x-26,46),(x+24,-12)],'f3b76b',18)
-            for i,col in enumerate(['f9d690','ba6029','562d26']):box(c,57+i*111,-142,102,64,col,6,3)
+            for i,col in enumerate(['f9d690','ba6029','562d26']):
+                box(c,57+i*111,-142,102,64,col,6,3)
+                if i==1 and t>1:line(c,[(196,-110),(212,-94),(244,-129)],'fffbe4',9)
         if n==40:
             y=32*sin(t*10)
             for d,col,skin in [(-1,'2064c6','ffdbb9'),(1,'865c80','bd865d')]:
@@ -159,6 +162,27 @@ def sniff(f,n):
     def pose(p):
         return q.A.touch(dict(p,emo='neutral' if n!=32 else 'surprise',look=(-.65,.65),blink=int(n==32 and .5<t<1.2)),G,x,y,f.s.scale(y),l=(x-h*.205,y-h*(.49+.152*a)))
     f.on(G,at=(x,y),d=-1,over=pose,after=prop)
+def chorus(c,t):
+    from lc_school import heads,plank,pupil
+    heads(c,t,'hum')
+    plank(c,0,714,2400,220)
+    plank(c,0,1137,2400,170)
+    sway=sin(4.6*t)
+    for i in range(6):
+        x=182+407*i
+        rig=q.M.draw(c,'table',pupil(18+i),seat=(x,1137),scale=1.92,
+                 t=t,d=1 if i<3 else -1,eat=False,
+                 over=dict(emo='happy',face_yaw=.23 if i<3 else -.23,face=.15,blink=1,lean=.13*sway,face_roll=.14*sway,mouth=0))
+        hx,hy,r=rig['head']
+        x0=hx+r*(.2 if i<3 else -.2)
+        line(c,[(x0+j*r*.06,hy+r*(.52-.007*j*j)) for j in range(-4,5)],'512435',4)
+    plank(c,0,1055,2400,243)
+    for i in range(6):
+        x=182+407*i
+        oval(c,x,1032,108,21,'fff7ee',3)
+        oval(c,x,1028,85,15,'af4821',1)
+        for j in range(9):oval(c,x+15*j-60,1025+5*sin(j*4),10,5,'efa34c',1)
+
 def draw(s,n):
     t=s.u
     with Frame(s,set_live=n not in (6,28,35,36,40,41),crowd=n in (16,17,19,25),mood='dance' if n>=18 else 'eat',steam=False) as f:
@@ -195,18 +219,27 @@ def draw(s,n):
                 for i in range(31):
                     oval(c,645+i*11,825+6*sin(i*5),12,6,'623021' if i<6 else 'e88536',1)
                 T.steam(c,715,813,'ordinary' if n<15 else 'joy',1,t,scale=3)
+                if n==12:
+                    for j in range(12):
+                        v=(j/12+t*.62)%1
+                        oval(c,676+30*sin(v*6+j*.22),810-224*v,10+38*v,13+45*v,'584539',0,.77*(1-v),False)
             f.put(1810,beans)
         elif n==13:
             def flakes(c):
-                for i in range(17):
-                    x=1270+(i*63)%452+10*sin(t*3+i)
-                    y=172+(i*79+99*t)%260
-                    oval(c,x,y,6,6,'ffffff',0)
+                from lc_school import window
+                window(c,1245,154,510,312,False,False)
+                for i in range(45):
+                    x=1260+(i*63)%470+10*sin(t*3+i)
+                    y=167+(i*79+99*t)%282
+                    if abs(x-1415)>12 and abs(x-1585)>12 and abs(y-291)>13:
+                        oval(c,x,y,3+i%5,3+i%5,'ffffff',0)
             f.put(902,flakes)
         elif n==16:
             f.opts.update(mood='hum')
-            f.put(920,lambda c:clock(c,1574,171,123,ramp(t,.05,1.03)))
-        elif n==17:f.crowd('hum')
+            f.put(920,lambda c:clock(c,1665,144,123,ramp(t,.05,1.03)))
+        elif n==17:
+            f.opts.update(crowd=False,mood='hum')
+            f.put(915,lambda c:chorus(c,t))
         elif n==19:f.opts.update(mood='dance')
         elif n in (23,24):q.HOT(f)
         elif n in (27,29,30,31,32,33,34):

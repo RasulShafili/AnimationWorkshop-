@@ -20,13 +20,13 @@ def seq(lid,keys,views,*words):
         globals()[name]=lambda s,n=n:draw(s,n)
         beats.append(q.cut(key,name,v,push=v!='wide'))
     CUTS.append(('c01_n'+str(lid),beats,[(w,(i+1)/len(beats)) for i,w in enumerate(words)]))
-seq(1,[L,H,hall('six'),L,L],[q.LENSES['WORM'],'wide',(710,638,1.23),(1110,1110,2.03),(1242,1120,3.08)],'dancing','tables',"headmaster's",'worm')
-seq(2,[A,A],[INSERT,INSERT],"it's beans")
-seq(3,[A]*4,[(439,698,2.23),(363,632,3.42),(318,729,2.53),(488,814,1.91)],'laughing','has','radiator')
-seq(4,[hall('gallery'),P,S,S,S],['wide',(707,790,1.66),(1020,742,1.26),(746,628,3.35),q.LENSES['MOP']],'cook','you','hairnet','mop')
-seq(5,[P,S,A,A,A,P,A],[(877,684,1.86),(1160,721,.99),'wall',(1635,773,2.70),(1650,817,2.68),(950,658,2.45),(1635,747,3.18)],'nobody','because','eat','they','felt','made')
+seq(1,[L,H,hall('six'),L,L],[(1200,702,.81),(1200,660,.94),(1190,611,1.07),(1110,1110,2.03),(1242,1120,3.08)],'dancing','tables',"headmaster's",'worm')
+seq(2,[A,A],[(425,305,2.2),INSERT],"it's beans")
+seq(3,[A]*4,[(439,698,2.23),(363,632,3.42),(318,728,2.33),(488,794,1.86)],'laughing','has','radiator')
+seq(4,[hall('gallery'),P,S,S,S],['wide',(707,790,1.66),(1020,742,1.26),(746,628,3.35),(817,788,2.01)],'cook','you','hairnet','mop')
+seq(5,[P,S,A,A,A,P,A],[(877,684,1.86),(883,719,1.46),'wall',(1635,773,2.70),(1650,817,2.68),(1020,621,3.22),(1655,777,2.89)],'nobody','because','eat','they','felt','made')
 seq(6,[S],[(984,729,1.64)])
-seq(7,['lc_town',Z,Z,Z],[INSERT,q.LENSES['BOWL'],(1190,593,2.74),'wide'],'forty','cry',"it'll")
+seq(7,['lc_town',Z,Z,Z],[INSERT,(1200,609,1.04),(1190,593,2.74),'wide'],'forty','cry',"it'll")
 def calendar(c,t):
     grad(c,-700,-400,1400,800,'594133','c88250')
     box(c,-418,-224,836,448,'fff5d8',19,6)
@@ -57,14 +57,79 @@ def math(f,n):
     def grip(p):
         return q.A.touch(dict(p,emo='laugh',root_y=.012*sin(t*17)+.019*u), 'MATH',365,1060,f.s.scale(1060),l=(233,737+72*u),r=(307,813)) if n>=10 else q.A.touch(dict(p,emo='laugh' if n==9 else 'neutral',blink=int(n==9)),'MATH',365,1060,f.s.scale(1060),l=(249,754))
     f.on('MATH',at=(365,1060),d=-1,emo='laugh',over=grip,after=paper)
+from lc_school import pupil,heads
+
+def party(c,t,low):
+    if low:heads(c,t,'dance')
+    for i,x in enumerate((269,625,1775,2131) if low else (585,986,1391,1792)):
+        u=t+.21*i
+        a=sin(8*u)
+        jump=96*max(0,sin(7*u))**2 if i==2 else 0
+        p=q.M.dance(u,1,pupil(i))
+        p.update(emo='laugh',blink=1,face_roll=.13*a,lean=.11*a,
+                 reach={'l':(-.27,-.78-.13*a),'r':(.27,-.82+.11*a)})
+        r=q.K.draw(c,pupil(i),x,(1015 if low else 1028)-jump,p,u,1.43)
+        hx,hy,hr=r['head']
+        hx+=hr*.18*a
+        oval(c,hx,hy+.51*hr,.32*hr,.17*hr,'592334',3)
+        oval(c,hx,hy+.59*hr,.20*hr,.065*hr,'fb7981',0)
+
+def train(c,t):
+    for i in range(12):
+        y=510+i*75
+        x=1200+216*sin(i*.84)
+        q.M.draw(c,'dance',pupil(i+36),x,y,t=t+i*.13,scale=.74+i*.018,
+                 over=dict(emo='laugh',lean=.14*cos(i*.84+t*2)))
+
+def surf(c,t):
+    c.save()
+    c.translate(1180+15*sin(5*t),1182+23*t)
+    c.scale(1.45,1.45)
+    oval(c,0,0,219,22,'52362b',0,.36,False)
+    a=7*t
+    for d in (-1,1):
+        y=-156-62*sin(a-1.9)
+        q.stroke(c,[(d*31,-108),(d*77,-136),(d*103,y)],'483743',42)
+        q.stroke(c,[(d*103,y),(d*123,y-15)],'292537',28)
+    h=-97-39*sin(a)
+    q.stroke(c,[(0,-121-35*sin(a-.9)),(0,h)],'80513c',114)
+    for d in (-1,1):
+        q.stroke(c,[(d*48,h),(d*130,h*.68),(d*109,-14)],'80513c',32)
+        oval(c,d*110,-10,26,13,'ae6947',4)
+    c.translate(0,h-32)
+    c.rectangle(-111,-136,222,204);c.clip()
+    q.K.draw(c,'HEADMASTER',0,349,q.C.pose('HEADMASTER',t,1,'laugh'),t)
+    c.restore()
+
 def draw(s,n):
     t=s.u
     for num,lens,dt in pickups(s.shot,t):n=num
     with Frame(s,set_live=n!=25) as f:
         if n<25:f.opts.update(steam=False,crowd=n in (1,2,3,4,5,12,18),mood="dance")
-        if n in (1,4,5):q.WORM(f)
-        elif n in (2,3,12):q.DANCE(f)
-        elif n==6:q.sign(f,'TUESDAY   NOV 3')
+        if n==1:
+            f.opts['crowd']=False
+            f.put(950,lambda c:party(c,t,True))
+            f.put(1190,lambda c:surf(c,t))
+        elif n in (4,5):q.WORM(f)
+        elif n==3:
+            f.opts['crowd']=False
+            f.put(950,lambda c:party(c,t,False))
+        elif n==12:
+            q.DANCE(f)
+            f.put(940,lambda c:train(c,t))
+        elif n==2:q.DANCE(f)
+        elif n==6:
+            def board(c):
+                rect(c,32,82,729,516,'ffddac')
+                for y in range(98,591,81):line(c,[(32,y),(761,y)],'dfaf80',2)
+                for x in (195,655):line(c,[(x,112),(x,155)],'74432e',8)
+                box(c,126,146,600,310,'885437',9,6)
+                box(c,142,162,568,278,'25423a',3,3)
+                T.text(c,426,243,'TUESDAY',478,74,'fff4cb')
+                line(c,[(191,296),(651,296)],'eee5c9',3)
+                T.text(c,426,364,'NOV 3',362,72,'ffffff')
+                box(c,528,425,63,11,'fff9dd',4)
+            f.put(910,board)
         elif n==7:q.BEANS(f)
         elif n<=11:math(f,n)
         elif n in (13,17,22):
@@ -75,13 +140,17 @@ def draw(s,n):
             else:f.carry(B,'mop','left',emo='surprise' if n==15 else 'neutral')
         elif n in (19,20,21,23):
             phase=(s.u+s.shot.start/30-next(x for x,y,w in s.shot.line['words'] if w=='eat')+.34) if n!=23 else 3
+            f.put(1000,lambda c:T.steam(c,1872,951,'joy',.78,t,scale=1.1))
             f.taste('DEX','joy',at='wall',seat='left',kind='beans',start=t-phase)
             f.seat('NIA','right','table',eat=False,emo='surprise')
-            f.put(1310,lambda c:T.dish(c,'beans',1828,981,'joy',t,1.23,bitten=t+phase>.55))
+            f.put(1310,lambda c:T.dish(c,'beans',1828,981,'nothing',t,1.23,bitten=t+phase>.55))
         elif n==24:
             f.actor(B,1040,lambda c:T.carry(c,B,'mop',740,1040,t,1,s.scale(1040),p=dict(q.C.pose(B,t,1,'laugh','net'),lean=.15*sin(6*t),root_y=.023*sin(12*t)),angle=.12*sin(6*t)))
         elif n==25:q.insert(f,calendar)
-        elif n==26:q.BOWL(f)
+        elif n in (26,28):
+            f.opts.update(view='pitch',cry=.66,phones=.02 if n==26 else .09+.68*ramp(t,0,3.4),screen='19:45',snow=1)
+            if n==28:
+                f.put(1100,lambda c:q.K.draw(c,B,1850,1080,q.C.pose(B,t,1,'neutral','net'),t,.59,view='back'))
         else:
             f.opts=dict(view='mic',mic=False,screen='',cry=ramp(t,0,1) if n==27 else 1,snow=1)
             if n==27:f.on('DEX',emo='cry',over={'look':(0,-.5)})
@@ -105,6 +174,7 @@ def move(cam,shot,u):
         cam=dict(cam,cx=x,cy=y,z=z*(1+.025*dt))
     return cam
 
+# The opening and six-view dancers stand or jump on raised tabletops outside the floor polygon.
 # Gallery dancers are on the transformed table banks. The tiny dancers
 # beyond the sink are through the hatch on cafeteria tables, not kitchen tile.
-WAIVE={'FEET_OFF_FLOOR':{'c01_12','c01_18'}}
+WAIVE={'FEET_OFF_FLOOR':{'c01_1','c01_3','c01_12','c01_18'}}

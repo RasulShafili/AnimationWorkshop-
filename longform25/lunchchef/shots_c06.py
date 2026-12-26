@@ -24,7 +24,7 @@ seq('n3',8,H,[I,(1490,713,3.03),(1710,790,1.48)],'so','if')
 seq('n4',11,M,[(1120,449,1.65),(1000,397,2.49)],'when something sad')
 seq('n5',13,M,[(1175,397,2.05)])
 seq('n6',14,[S,L,L+'+gallery',L],[(1430,721,1.82),q.LENSES['HATCH'],(1200,670,.81),(1070,784,1.85)],'two','nobody dances','they put')
-seq('n7',18,[S,'lc_kitchen'],[(1560,638,3.37),(1560,1033,3.21)],'you look')
+seq('n7',18,[S,S],[(1560,638,3.37),(1560,645,4.06)],'you look')
 seq('n8',20,[G,G+'+line',L],[(816,760,1.61),(1200,720,.85),(1690,859,2.06)],'you wait','it turns')
 seq('n9',23,['hospital_room',G+'+snow',L+'+withsnow',L+'+withsnow'],[(1010,824,1.26),(880,790,1.32),(1780,789,1.8),(1200,661,.82)],'gus','he eats','the sign')
 def invite(c,x,y,z=1):
@@ -40,7 +40,7 @@ def invite(c,x,y,z=1):
 def draw(s,n,t,u):
     with Frame(s,set_live=n!=19) as f:
         if n<=5:
-            f.on(B,at='center',emo='numb',over={'look':(0,1) if n>=4 else (1,.27)})
+            f.on(B,at='center',emo='numb',over=C.floor_look() if n>=4 else {'look':(1,.27)})
             f.carry(O,'box','omar',-1,'holding',opened=n>=2,contents='mash' if n>=2 else None)
         elif n==6:
             f.opts['tape']=ramp(t,.45,1.31)
@@ -66,12 +66,12 @@ def draw(s,n,t,u):
             q.insert(f,paper)
         elif n in (9,10):
             f.opts['table']=True
-            f.seat(B,'left',emo='hurt' if n==9 and u<.37 else 'numb',over={'look':(0,1),'lean':.07*sin(t*2)})
+            f.seat(B,'left',emo='hurt' if n==9 and u<.37 else 'numb',over={**C.floor_look(),'lean':.07*sin(t*2)})
             f.put(1240,lambda c:T.prop(c,'spoon',1510,963,1.35,angle=1.45))
         elif n<=13:
             down=ramp(t,3.38,3.93) if n==11 else ramp(t,1.32,1.89) if n==12 else 1
             emo='numb' if down>.65 or n==11 and t<2.2 else 'proud' if n==11 else 'holding'
-            p=C.pose(B,t,1,emo);p.update(look=(0,down),tilt=.09*down)
+            p=C.pose(B,t,1,emo);p.update(C.floor_look(down))
             f.opts.update(reflect=B,pose=p)
             
             def notes(c):
@@ -91,7 +91,8 @@ def draw(s,n,t,u):
             f.put(1280,notes)
         elif n in (14,18,19):
             f.opts['steam']=False
-            f.on(B,at='right',d=-1,emo='proud' if n==18 and .33<u<.72 else 'numb',over={'look':(0,1 if n!=18 or u>.74 else 0)})
+            down=ramp(u,.72,.97) if n==18 else 1
+            f.on(B,at='right',d=-1,emo='proud' if n==18 and .33<u<.72 else 'numb',over=C.floor_look(down))
             if n==14:
                 def soup(c):
                     box(c,1050,489,221,117,'fff1cd',6,4)
@@ -127,10 +128,32 @@ def draw(s,n,t,u):
                 f.put(978,window)
             if n==26:
                 f.seat('GUS','left','table',eat=False,emo='numb',over={'look':(0,1),'lean':.06*sin(t*2)})
-            else:f.taste('GUS' if n==25 else X[3],'nothing',seat='left',kind='cold_soup',before='numb' if n==25 else 'surprise',after='numb')
+            else:f.taste('GUS' if n==25 else X[3],'nothing',seat='left',kind='cold_soup',before='numb',after='numb')
             for x in ([1810,2010] if n in (25,26) else [1810]):
                 f.put(1320,lambda c,x=x:T.food(c,'cold_soup',x,997,1.25))
         elif n in (23,24):
+            if n==23:
+                def snowfall(c):
+                    # Inner panes of the hospital window below the lowered blind.
+                    c.save();c.rectangle(1257,501,331,186);c.clip()
+                    rect(c,1257,501,331,186,'9bb5cc')
+                    for j in range(7):
+                        x=1257+49*j
+                        y=581+24*sin(j*3.7)
+                        rect(c,x,y,46,136,'72869a')
+                        rect(c,x,y,46,7,'fffefa')
+                        for k in range(6):
+                            rect(c,x+9+20*(k%2),y+16+19*(k//2),9,11,'ffe7ae')
+                    rect(c,1257,651,331,36,'e9f3fa')
+                    for i in range(46):
+                        oval(c,1257+(i*77+13*t)%331,501+(i*49+57*t)%186,3,3,'ffffff',0)
+                    rect(c,1418,501,8,186,'ffffff')
+                    rect(c,1257,561,331,8,'ffffff')
+                    c.restore()
+                    c.move_to(1563,522);c.curve_to(1515,480,1490,547,1563,587)
+                    c.curve_to(1636,547,1611,480,1563,522)
+                    c.set_source_rgb(.72,.24,.32);c.fill()
+                f.put(750,snowfall)
             if n==24:
                 f.opts.update(queue=17,boat=False)
                 f.carry('GUS','bag','right',-1,'numb')

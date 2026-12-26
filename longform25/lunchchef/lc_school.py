@@ -578,12 +578,15 @@ def gate(L,o):
             box(c,x,y,w,20,white)
     if o['tod']!='day': rect(c,0,0,2400,1350,'50234c',.25)
 
-def boat_people(c,t,bob):
+def boat_people(c,t,bob,passengers=None):
     c.save(); c.translate(2040+11*cos(t),1094+bob*8*sin(3*t))
     oval(c,0,21,310,35,ink,0,.25)
     oval(c,0,-75,299,56,'703e28')
     box(c,-211,-85,421,33,'b97b49')
     for j,d in [(-115,1),(111,-1)]:
+        if passengers:
+            passengers(c,j,d,t)
+            continue
         M.draw(c,'sit',K.extra(500+j,'adult'),seat=(j,-83),scale=204/K.PPM,d=d,t=t)
     poly(c,[(-318,-111),(-202,-68),(207,-68),(318,-111),(238,11),(159,27),(-204,27)],red)
     line(c,[(-310,-103),(-200,-63),(201,-63),(312,-103)],cream,16)
@@ -618,7 +621,7 @@ def gate_live(put,t,tod,v,queue=None,boat=None,bob=1,broken=0,advance=0,**kw):
         y=747+min(5,u)*31+max(0,u-5)*7
         put(y,lambda c,i=i,x=x,y=y:M.draw(c,'idle',K.extra(690+i,'teen'),x,y,
             t=t+i*.3,d=-1,scale=yard.ppm(y)/K.PPM))
-    if boat: put(1128,lambda c:boat_people(c,t,bob))
+    if boat: put(1128,lambda c:boat_people(c,t,bob,kw.get('passengers')))
 actions['lc_gate']=gate_live
 
 pitch=R.Cam(380,2.28,1090)

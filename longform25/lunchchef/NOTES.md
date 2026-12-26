@@ -31,3 +31,13 @@ One rule that is a joke, then the pain, then the ending; day dates every 20-40 s
 - 16:50 round 3 done: all 13 chapters drawn and rendered once (38,757 frames, about 460 shots). Lead looked at one picture of every shot: list for all chapters in research/durable/lc_LEAD2.md.
 - filmkit: new film.toml option [render] bubble_size (default 40 = old films unchanged, checked on strongmom); lunchchef uses 54.
 - 16:50 round 4 started: fixers lcfxA (c01-02), lcfxB (c03, c06 + skin colour in the drain), lcfxC (c04-05 + hand in taste(), football shirts), lcfxD (c07-08), lcfxE (c09-10), lcfxF (c11-13, waits for a seat). NEXT: lead looks again, then `fk finish --full-qa`, audio, assemble, master, package, show the owner.
+
+## Round 4 and first full build (2026-12-26 evening)
+- Six fixers (lcfxA–F) worked through research/durable/lc_LEAD2.md. After that the lead looked at one picture of all 463 shots.
+- Lead's own fixes: stadium clock 19:40 from c10_n5 on, 19:45 and normal soup colour in the c01_n7 preview.
+- `fk finish`: 38,757 frames, 21:32, -14.1 LUFS, true peak -0.7, QA of the changed shots 0 hits. `master` stops on purpose-made things only:
+  five planned silences (391.6, 640.9, 984.9, 998.4, 1125.7 s) and the ring held still for 3.00 s twice (c05_n10_03, c11_n6_03).
+- First sound mix was too thin (foley -59.8 dB, about 90 spot sounds; approved films -45 to -50) → job lcS2.
+- Thumbnails: research/thumbs_v4/lunchchef_a.png (ONE BITE, first), lunchchef_b.png (I COOKED, second).
+- Second mix (lcS2, 18:10): voice/bed/foley -22.7 / -48.2 / -48.3 dB, 457 foley events, shutters only at c02–10 and c13. Final -14.2 LUFS, -0.7 dBTP.
+- Package: ~/Desktop/YouTube_uzun_videolar/lunchchef (mp4, 2 thumbnails, texts). Nobody has LISTENED to effects + music yet. Owner has not watched it. Nothing uploaded.

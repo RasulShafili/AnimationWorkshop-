@@ -199,11 +199,11 @@ def arena(put,t,view='pitch',spoons=0,cry=0,phones=0,snow=1,screen='00:00',free=
     if snow: put(1400,lambda c:FX.snow(c,0,0,t,1350,2400,.34*snow,night=1))
 moves['lc_stadium']=arena
 
-def hills(c,dawn=False,shift=0):
+def hills(c,dawn=False,shift=0,dawn_lift=0):
     grad(c,0,0,2400,960,*(['aabde7','ffcca1'] if dawn else ['101634','486694']))
     if dawn:
-        halo(c,1680,380,825,495,'ffcc82',1)
-        dot(c,1680,380,103,white)
+        halo(c,1680,380-dawn_lift,825,495,'ffcc82',1)
+        dot(c,1680,380-dawn_lift,103,white)
     for i in range(2):
         pts=[(x,437+i*131+74*sin((x+shift*.14)/294+i*4)+30*sin(x/132)) for x in range(0,2420,20)]
         poly(c,pts+[(2400,1100),(0,1100)],(['a39bb3','796e8e'] if dawn else ['324574','1d335e'])[i],0,out=False)
@@ -255,9 +255,9 @@ def train_tail(c,u):
 def station(L,o):
     platform(L.ctx['mid'],0)
 
-def platform(c,t,depart=0,clock='19:59',sunrise=False,view='wide',snow=1,parked=False):
+def platform(c,t,depart=0,clock='19:59',sunrise=False,view='wide',snow=1,parked=False,sleeping=False):
     if view=="high": return overlook(c,t,"station",sunrise=sunrise,snow=snow)
-    hills(c,sunrise)
+    hills(c,sunrise,dawn_lift=95*min(1,t/2.5)-68 if sleeping else 0)
     poly(c,[(0,750),(1530,608),(2400,823),(2400,1350),(0,1350)],'8297b9')
     for i in range(15):
         d=((i+1)/15)**2
@@ -271,8 +271,17 @@ def platform(c,t,depart=0,clock='19:59',sunrise=False,view='wide',snow=1,parked=
         line(c,[(0,y),(1520+(y-600)*.21,y)],'657a9f',4,.52)
     line(c,[(1460,611),(1588,1350)],gold,24)
     if parked:
-        schoolbus(c,680,716,80)
-        M.draw(c,'idle','GUS',1170,721,scale=80/K.PPM)
+        schoolbus(c,470 if sleeping else 680,716,80)
+        if sleeping:
+            c.save()
+            c.translate(470+310*80/180,716)
+            c.scale(80/180,80/180)
+            c.rectangle(-83,-439,166,130)
+            c.clip()
+            M.draw(c,'idle','GUS',0,-157,scale=.61,over={'blink':1,'face_roll':.33,'lean':.08,'mouth':.08})
+            line(c,[(43,-305),(78,-360)],ink,12)
+            c.restore()
+        else:M.draw(c,'idle','GUS',1170,721,scale=80/K.PPM)
     for i in range(3):
         x,y,s=1340-i*i*274,726+i*i*75,.24+i*i*.19
         rect(c,x-17*s,y-879*s,34*s,879*s,ink)

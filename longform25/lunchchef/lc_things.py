@@ -423,7 +423,7 @@ def dish(c,kind,x,y,feeling,t,s=1,bitten=False):
         steam(c,x,y-(21 if kind in BOWLS else 31)*s,feeling,1,t,scale=s)
 
 def taste(c,who,x,floor,feeling,t,d=1,scale=1,kind='soup',seat=None,
-          version=None,before='neutral',after=None):
+          version=None,before='neutral',after=None,over=None):
     """One actor, local seconds. Supply a real seat mark for a seated bite."""
     key=feeling_key(feeling)
     if kind in ('cake','slice','cold_soup') or who=='GRUBB':key='nothing'
@@ -433,6 +433,7 @@ def taste(c,who,x,floor,feeling,t,d=1,scale=1,kind='soup',seat=None,
     clock=t if t<.55 else .55+min(1,(t-.55)/.57)*1.02
     move='table' if seat is not None else 'eat'
     p=pose(who,clock,d,before,version,move)
+    if over:p.update(over)
     p.update(mouth=0,face_yaw=d*.36,
              _bite=max(0,min(1,(t-.32)/.13,(.68-t)/.08)))
     if .68<t<1.12:
@@ -445,9 +446,13 @@ def taste(c,who,x,floor,feeling,t,d=1,scale=1,kind='soup',seat=None,
     hx,hy,hr=r['head']
     f=K._theta(p)/.93
     mx,my=hx+hr*.85*math.sin(f*1.11),hy+.47*hr
-    lift=min(1,(t-.22)/.29,max(0,1-(t-.55)/.17))
+    lift=min(1,max(0,(t-.22)/.29),max(0,1-(t-.55)/.17))
     lift=lift*lift*(3-2*lift)
-    tx,ty=(gx-d*42*scale)*(1-lift)+lift*mx,(gy-12*scale)*(1-lift)+lift*my
+    tx,ty=(gx-d*63*scale)*(1-lift)+lift*mx,(gy-31*scale)*(1-lift)+lift*my
+    if key in REACTIONS and 1.52<t<3.03:
+        cx,cy=r['collar']
+        steam(c,cx+d*hr*.49,cy+hr*.22,key,min(1,(t-1.52)*3,(3.03-t)*1.6),t,
+              scale=hr/63*min(1,.4+(t-1.52)*1.1),side=d)
     if kind in BOWLS or kind in ('pasta','mash','pancakes'):
         L(c,[(gx,gy),(tx,ty)],'50424a',6*scale)
         L(c,[(gx,gy),(tx,ty)],STEEL,3*scale)
@@ -466,8 +471,4 @@ def taste(c,who,x,floor,feeling,t,d=1,scale=1,kind='soup',seat=None,
         food(c,'slice' if kind=='cake' else kind,-29,14 if kind=='toast' else 24,1,t>=.55,False)
         c.restore()
     grip(c,who,r,gx,gy,d,math.atan2(d*(gy-ty),d*(gx-tx))-.5*d)
-    if key in REACTIONS and 1.52<t<3.03:
-        cx,cy=r['collar']
-        steam(c,cx+d*hr*.49,cy+hr*.22,key,min(1,(t-1.52)*3,(3.03-t)*1.6),t,
-              scale=hr/63*min(1,.4+(t-1.52)*1.1),side=d)
     return r

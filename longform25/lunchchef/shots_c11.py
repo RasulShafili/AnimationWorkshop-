@@ -15,13 +15,13 @@ def seq(lid,j,views,*words):
         beats.append(b)
     CUTS.append(('c11_'+lid,beats,[(w,(i+1)/len(views)) for i,w in enumerate(words)]))
 I=q.INSERT
-seq('n1',1,['wide',(960,1040,1.8),(860,704,2.25),'row9'],'then','gus','all')
-seq('n2',5,[(1190,455,1.2),q.LENSES['BOWL'],(900,815,2.5),(1020,840,1.55)],'forty','but','they miss')
-seq('n3',9,[(1060,800,1.6),I,(1220,733,1.41),(960,470,1.2)],'dex','then','whole')
+seq('n1',1,['wide',(919,909,1.69),(860,704,2.25),'row9'],'then','gus','all')
+seq('n2',5,[(1200,639,1.1),q.LENSES['BOWL'],(900,815,2.5),(1020,840,1.55)],'forty','but','they miss')
+seq('n3',9,[(1060,800,1.6),I,(1220,733,1.41),(1200,628,1.07)],'dex','then','whole')
 seq('n4',13,['wide',(1150,633,1.1),(860,720,2.33)],'and everybody\'s','hi')
 seq('n5',16,[I])
-seq('n6',17,[(1500,656,1.12),'steps',I,(1030,847,1.62)],'over','he\'s still','twenty')
-seq('n7',21,[(900,803,1.66),I,(860,735,2.65),(880,740,2.1)],'he calls','he doesn\'t','so')
+seq('n6',17,[(1500,656,1.12),'steps',I,(1095,789,2.43)],'over','he\'s still','twenty')
+seq('n7',21,[(900,803,1.66),I,(886,763,2.53),(900,795,1.88)],'he calls','he doesn\'t','so')
 seq('n8',25,['steps',(1200,705,1.49),(1400,685,1.88),'wide'],'she takes','she tastes','forty')
 seq('b1',29,[None])
 seq('n9',30,[(1200,758,1.6),(1200,646,2.54),I],'but','and it')
@@ -64,6 +64,9 @@ def draw(s,n):
     with Frame(s,set_live=n not in (10,16,19,22,32),view='mic',mic=n==1,screen='',cry=int(n>=6),phones=int(n>=13)) as f:
         o=f.opts
         def row(free=(2,),v='row9'):o.update(view=v,free=free)
+        if n in (5,12,13):
+            f.put(1090,lambda c:stadium.pot(c,t))
+            f.put(1100,lambda c:K.draw(c,'BEN',1850,1080,q.C.pose('BEN',t,1,'neutral','net'),t,.59,view='back'))
         if n==1:
             f.put(1190,lambda c:box(c,0,1060,2400,160,'374355'))
             for x in range(190,2300,336):f.put(1200,lambda c,x=x:T.dish(c,'soup',x,1120,'sad',t,1.55))
@@ -84,9 +87,9 @@ def draw(s,n):
             f.seat(q.C.CROWD[15],'s2',emo='cry',over={'tilt':.022*sin(24*t),'look':(u,-.4)})
             f.seat('X22:adult:m','s3',d=-1,emo='holding',over={'reach':{'l':(-.355,-.414)}})
         elif n in (9,11,14,15):
-            row((2,3,4))
+            row((2,4))
             if n==11:o.update(phones=.005 if u<.55 else .01)
-            f.seat('DEX','s2',emo='holding' if n==9 else 'cry',over={'look':(1,.5),'mouth':.16*abs(sin(10*t)) if n==15 else 0,'reach':{'r':(.173,-.32-.12*u if n==9 else -.598)}},after=None if n==9 else hand('phone'))
+            f.seat('DEX','s2',emo='holding' if n==9 else 'cry',over={'look':(1,.65 if n==9 else -.18),'mouth':.16*abs(sin(10*t)) if n==15 else 0,'reach':{'r':(.173,-.32-.12*u if n==9 else -.598)}},after=None if n==9 else hand('phone'))
             f.seat('X21:adult:f','s4',emo='cry',over={'reach':{'r':(.21,-.35-.31*(ramp(u) if n==11 else int(n>11)))}},after=hand('phone') if n!=9 else None)
         elif n==10:q.CALL(f)
         elif n==12:o.update(phones=.01+.99*ramp(u))
@@ -102,7 +105,7 @@ def draw(s,n):
             take=ramp(u,.07,.53)
             release=ramp(u,.61,.96)
             f.seat('GUS','s2',emo='holding',over={'reach':{'r':(.274-.078*release,-.49+.115*release)}})
-            f.seat('BELL','s3',d=-1,emo='cry',over={'reach':{'l':(-.158-.107*take,-.36-.13*take)}})
+            f.seat('BELL','s3',d=-1,emo='laughcry' if u>.54 else 'holding',over={'look':(-.8,.65-release),'reach':{'l':(-.158-.107*take+.22*release,-.36-.13*take-.022*release),'r':(.155-.14*take,-.36-.15*take)}})
             def gold(c):
                 giver=s.rigs['GUS']['hands']['r']
                 receiver=s.rigs['BELL']['hands']['l']
@@ -112,7 +115,7 @@ def draw(s,n):
             f.put(1330,gold)
         elif n in (21,23,24):
             row(v='row30')
-            f.seat('CRUMB','s2',emo='neutral',over={'look':(0,.6 if n!=23 else 0),'reach':{'r':(.17,-.39 if n==21 else -.606)}},after=hand('folder' if n==21 else 'phone',angle=1.45*ramp(u) if n==21 else 0))
+            f.seat('CRUMB','s2',emo='neutral',over={'lean':.045*ramp(u,.15,.9) if n==24 else 0,'mouth':.09*abs(sin(8*t)) if n==24 else 0,'look':(0,.6 if n==21 else -.32),'reach':{'r':(.17,-.39 if n==21 else -.606)}},after=hand('folder' if n==21 else 'phone',angle=1.45*ramp(u) if n==21 else 0))
             f.put(1235,lambda c:box(c,0,1136,2400,87,'4f5467'))
             f.put(1240,lambda c:T.dish(c,'soup',1020,1170,'sad',t,1.38))
         elif n==22:
@@ -138,7 +141,9 @@ def draw(s,n):
                 if u>.34:T.grip(c,'GRUBB',grubb,*b,-1)
             f.put(1210,transfer)
         elif n==27:f.taste('GRUBB','nothing',(1400,1170),-1)
-        elif n==28:q.BOWL(f)
+        elif n==28:
+            q.BOWL(f)
+            f.put(1310,lambda c:K.draw(c,'GRUBB',1690,2400,q.C.pose('GRUBB',t,-1,'holding','reveal'),t,2.85,view='back'))
         elif n==29:q.HOT(f)
         elif n==33:
             q.HOT(f)
@@ -158,7 +163,7 @@ def draw(s,n):
                    after=lambda c,r:hand('spoon','l',1.5,-1.43)(c,r['GRUBB']))
         elif n==37:
             a=ramp(u)
-            f.on('BEN',at=(1095-a*265,1170),emo='surprise' if n==37 else 'cry',over={'reach':{'r':(.32,-.53)}},after=hand('mop','l') if n==37 else None)
+            f.on('BEN',at=(1095-a*265,1170),emo='holding',over={'reach':{'r':(.32,-.53)}},after=hand('mop','l') if n==37 else None)
             f.on('GRUBB',at=(1315+a*45,1170),d=-1,emo='cry',over={'reach':{'l':(-.35,-.59)},'look':(0,-u)},after=hand('spoon'))
         elif n==36:o.update(screen='19:51')
         if n>=13 and f.set_live:lit(f)
@@ -187,8 +192,6 @@ def lit(f):
 # separate locations. Ben is already waiting at the pot below the staircase.
 NEW_TIME={'c11_n8_02'}
 WAIVE={
-    # The spoon insert intentionally crops Gus to cuff, bowl and ROW 9.
-    'HEAD_EDGE':{'c11_2'},
     # X244 is the stock second chair occupant. The kit places the rig on
     # chair s1 with A.on_seat. Its estimated hip is 0.08H off the slim cushion.
     'SEAT_MISSING':{'c11_'+str(i) for i in (2,4,7,8,9,11,14)},
@@ -197,7 +200,7 @@ WAIVE={
     'LOOKALIKE':{'c11_'+str(i) for i in (2,3,4,20,21,23,24)},
     # The hug leans in on planted feet for six frames of the library contact.
     'SLIDE_NO_STEPS':{'c11_34'},
-    # Crumb holds still to get the sentence out. Soup and camera keep moving.
-    'FROZEN':{'c11_24'},
+
+
     'CUT_GONE':{'c11_26'}, # from steps to separate pot landing
 }

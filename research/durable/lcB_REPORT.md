@@ -29,3 +29,9 @@ Other limitations
 - c06_14 shows the finished soup. c06_17 holds the tray through the shot.
 - Dialogue and meal timing follow Filmkit minimum durations. Short reaction beats straddle cuts.
 - No explicit older-film cameos. The carpet textbook runs to Chapter 88.
+
+Post-render combined QA exited 143 before results. Retried by line prefix (e.g. c03_n1_).
+All 25 scoped fk qa --stride 1 --workers 1 runs passed with documented waivers.
+78 shots cleared. The shared pending queue was left to other helpers for their chapters.
+Checked visual and registry checklists. Full motion and voice sync were not played back.
+Logs /tmp/lcBparts.log and /tmp/lcBrender.log are local temporary files.

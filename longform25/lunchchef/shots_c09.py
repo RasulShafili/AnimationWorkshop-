@@ -7,6 +7,9 @@ N='lc_kitchen:night'
 S=N+'+sack'
 H='lc_omar:night'
 I=q.INSERT
+K.add('TOOTH_OMAR','OMAR')
+K.CAST['TOOTH_OMAR']['body']=K.CAST['LBEN']['body'].copy()
+K.HEIGHT['TOOTH_OMAR']=K.HEIGHT['LBEN']
 CUTS=[]
 def sequence(lid,start,cameras,*words):
     beats=[]
@@ -21,14 +24,14 @@ def sequence(lid,start,cameras,*words):
 sequence(1,1,['clock','wide'],"you're")
 sequence(2,3,[(798,632,1.67),q.LENSES['WORM'],(740,672,3.16),I],'you think','you smile','then')
 sequence(3,7,[(740,689,2.81)])
-sequence(4,8,[(788,1081,2.62),I,I,(796,655,2.48)],'you open',"omar's",'wasp')
+sequence(4,8,[(788,1005,2.28),I,I,(796,655,2.48)],'you open',"omar's",'wasp')
 sequence(5,12,[I,(1200,778,2.42)],'the label')
-sequence(6,14,[q.LENSES['SACK'],(302,417,3.51)],'and it')
-sequence(7,16,[I,(1720,788,1.66),I,'wall'],'the tooth','thirteen','the empty')
-sequence(8,20,[(302,417,3.14),(770,672,1.63),I],'and when','make')
+sequence(6,14,[q.LENSES['SACK'],(300,432,3.98)],'and it')
+sequence(7,16,[I,(1720,788,1.66),I,I],'the tooth','thirteen','the empty')
+sequence(8,20,[(352,432,3.94),(770,672,1.63),I],'and when','make')
 sequence(9,23,[I,'wide','cases','bell'],'you walk','there are','you put your')
 sequence(10,27,[(1140,642,2.63),(1060,824,1.13)],'you put')
-PAN={'c09_8':(372,-29),'c09_16':(0,55),'c09_28':(-95,0)}
+PAN={'c09_8':(372,-29),'c09_16':(0,55),'c09_28':(147,35)}
 
 def cupboard(c,t,n):
     grad(c,-600,-360,1200,720,'26192b','995a33')
@@ -60,11 +63,6 @@ def parcel(c,t,n):
     opened=n==13 or (t>1.29 if n==12 else t<1.53)
     if n==23 and opened:T.steam(c,-95,20,'sad',.9,t,scale=2)
     T.prop(c,'box',0,93,6.28,opened=opened,label=q.cast.EMPTY,contents='cheese' if n==23 and opened else None)
-    if n==12 and opened:
-        for x in (-68,68):
-            oval(c,x,-106,37,21,'afbfbd',0,.62,False)
-            oval(c,x,-103,15,18,'394e65',0,.6,False)
-            oval(c,x-5,-109,5,5,'ffffff',0,.7,False)
     if n!=13:q.finger(c,249,22,.23,s=1.5)
 
 def spoon(c,t):
@@ -96,9 +94,9 @@ def seated(f,n):
         x,y=[sum(v)/2 for v in zip(*r['hands'].values())]
         T.prop(c,'box',x,y-9,r['h']/390,label=q.cast.EMPTY,opened=True)
         M._hands(c,dict(who=B,r=r))
-    emotion='holding' if n==14 or n==15 and f.t<.48 else 'cry' if n==15 else 'sob'
-    f.seat(B,'sack','sit',hands='lap',yaw=.45,slump=.18,emo=emotion,after=box_in_lap,
-           over=dict(look=(0,.9),tilt=.06*sin(f.t*10) if n==20 else .04))
+    emotion='holding' if n==14 or n==15 and f.t<.48 else 'sob'
+    f.seat(B,'sack','sit',hands='lap',yaw=.45,slump=.18+.12*sin(19*f.t)*(n!=14),emo=emotion,after=box_in_lap,
+           over=dict(look=(0,.9),tilt=.067*sin(f.t*16) if n!=14 else .04))
 
 def leaving(f):
     s,t=f.s,f.t
@@ -112,6 +110,8 @@ def leaving(f):
     def paint(c):
         land=ramp(t,.13,1.35)
         bx,by=1361+6*land,803+115*land
+        for j in range(9):
+            oval(c,bx,by,188-j*15,105-j*9,'ffd279',0,.058,False)
         if x<0:
             T.prop(c,'box',bx,by,1.34,label=q.cast.EMPTY)
             return {}
@@ -120,6 +120,10 @@ def leaving(f):
             p.update(A.touch(p,B,x,y,k,r=(bx-55,by)) if t<1.55 else {})
         elif t<run+.12:
             p.update(A.touch(p,B,x,y,k,l=(x-83,y-236)))
+        if moving:
+            flutter=22*sin(19*t)
+            q.poly(c,[(x,y-326),(x+116,y-291),(x+195,y-158+flutter),(x+47,y-187)],'214c95',5)
+            line(c,[(x+48,y-320),(x+149,y-342+flutter),(x+232,y-319-flutter)],'eee8da',23)
         r=M.draw(c,'run' if moving else 'idle',B,x,y,t,-1 if moving else 1,k,p=p,travel=False)
         T.prop(c,'box',bx,by,1.34,label=q.cast.EMPTY)
         if t<1.55:M._hands(c,dict(who=B,r=r))
@@ -133,8 +137,15 @@ def clock(c,x,y,words):
 
 def scene(s,n):
     t=s.u
-    with Frame(s,set_live=n not in (6,9,10,12,13,16,18,22,23)) as f:
-        if f.key=='lc_kitchen':f.opts.update(shutter=1,crowd=False)
+    with Frame(s,set_live=n not in (6,9,10,12,13,16,18,19,22,23)) as f:
+        if f.key=='lc_kitchen':f.opts.update(shutter=.62,crowd=False)
+        if n in (2,3,5,7):
+            def pot(c):
+                box(c,867,795,318,192,'899bab',26,7)
+                rect(c,902,809,26,163,'c3d3d9')
+                oval(c,1026,799,162,33,'d6dcdb',6)
+                oval(c,1026,801,148,25,'ad6037',3)
+            f.put(1330,pot)
         if n==1:f.opts.update(flip=max(.001,ramp(t,2.61,3)),winter=True)
         elif n==2:f.carry(B,'spoon','left',emo='holding')
         elif n==3:
@@ -149,7 +160,7 @@ def scene(s,n):
                         line(c,[(u+10,v),(u+10,v-43),(u+32,v-35)],'ffd667',7)
             f.put(1200,music)
         elif n==4:q.WORM(f)
-        elif n==5:f.on(B,at='left',emo='smile' if t<1.32 else 'holding',over=dict(look=(0,1),tilt=.034*sin(30*t)*ramp(t,1,2)))
+        elif n==5:f.on(B,at='left',emo='smile' if t<1.32 else 'hurt',over=dict(look=(0,1),tilt=.034*sin(30*t)*ramp(t,1,2)))
         elif n==6:q.insert(f,spoon)
         elif n==7:f.taste(B,'nothing','left',kind='cold_soup')
         elif n==8:
@@ -164,7 +175,7 @@ def scene(s,n):
             f.put(700,tiles)
         elif n in (9,10):q.insert(f,lambda c,t:cupboard(c,t,n))
         elif n==11:
-            f.on(B,at='left',emo='surprise' if t>.51 else 'neutral',over=dict(look=(1,.57)))
+            f.on(B,at='left',emo='sad' if t>.51 else 'neutral',over=dict(look=(1,.57)))
             def door(c):
                 x=1028-91*ramp(t,0,.54)+37*ramp(t,.54,.77)
                 box(c,x,112,456,858,'69868b',17,7)
@@ -174,18 +185,51 @@ def scene(s,n):
         elif n in (12,13,23):q.insert(f,lambda c,t:parcel(c,t,n))
         elif n in (14,15,20):seated(f,n)
         elif n==16:q.SWIM(f)
+        if n==20:
+            def pans(c):
+                line(c,[(397,248),(720,248)],'aaaab0',9)
+                for i in range(2):
+                    c.save();c.translate(496+i*125,247)
+                    c.rotate(.145*sin(26*t+i))
+                    oval(c,0,6,9,15,'b3bec8',4)
+                    box(c,-9,17,18,70,'788195',6,4)
+                    oval(c,0,121,56,57,'b5bbc2',5)
+                    oval(c,0,121,43,43,'65687a',3)
+                    oval(c,-12,106,17,8,'a6acb3',0)
+                    c.restore()
+            f.put(1,pans)
         elif n==17:
             f.opts.update(table=True)
-            f.seat(B,'left',emo='surprise',over=dict(tilt=.14*ramp(t,0,.8),look=(.2,1),reach={'l':(-.14,-.31),'r':(.19,-.34-.14*ramp(t,.5,1.29))}))
-            f.seat('OMAR','right',emo='laugh')
+            f.seat('LBEN','left',emo='sad',over=dict(tilt=.14*ramp(t,0,.8),look=(.2,1),reach={'l':(-.14,-.31),'r':(.19,-.34-.14*ramp(t,.5,1.29))}))
+            f.seat('TOOTH_OMAR','right',emo='laugh')
             def tooth(c):
                 T.food(c,'cheese',1490,962,1.81,plate=False)
                 for x in (1484,1496):oval(c,x,891,10,13,'fffef4',2)
             f.put(1220,tooth)
         elif n==18:q.insert(f,summers)
         elif n==19:
-            f.crowd('still')
-            f.seat('NIA','right','table',eat=False)
+            def monday(c,t):
+                grad(c,-650,-380,1300,760,'76848c','d7caba')
+                box(c,-630,-302,663,271,'365660',8,9)
+                box(c,64,-250,575,73,'946148',6,5)
+                for x,col in [(174,'489554'),(408,'935954')]:
+                    box(c,x-30,-249,60,68,col,7,3)
+                    oval(c,x,-204,11,11,'e3ccb5',3)
+                box(c,337,-173,155,259,'83364b',42,6)
+                line(c,[(410,-197),(410,61)],'d6997e',6)
+                rect(c,-650,123,1300,250,'826354')
+                for x,name in [(-251,'BEN'),(185,'OMAR')]:
+                    for dx in (-102,102):box(c,x+dx-9,-48,18,280,'454558',5,4)
+                    box(c,x-123,-106,246,126,'bb7542',22,6)
+                    box(c,x-129,87,258,40,'975831',9,6)
+                    for dx in (-169,169):box(c,x+dx-13,132,26,213,'4c4953',4,5)
+                    box(c,x-185,102,370,105,'915335',7,5)
+                    box(c,x-194,46,388,81,'e0a25e',12,5)
+                    box(c,x-85,138,170,53,'f9edc8',5,3)
+                    T.text(c,x,164,name,143,38)
+                box(c,-367,55,213,45,'284d96',6,4)
+                line(c,[(-333,66),(-205,66)],'fbcb71',7)
+            q.insert(f,monday)
         elif n==21:
             f.on(B,at='left',emo='holding',over=dict(look=(.4,1),reach={'r':(.16,-.46-.24*(1-ramp(t,.12,1.1)))}))
             def board(c):
@@ -208,7 +252,7 @@ def scene(s,n):
                 x,p,_=A.Walk(B,155,1140,k,0).at(t)
                 p.update(C.wardrobe(B,f.version(B)))
                 f.actor(B,1040,lambda c:T.carry(c,B,'box',x,1040,t,1,k,p=p,label=q.cast.EMPTY))
-            elif n==26:f.put(1030,lambda c:q.finger(c,1118-94*ramp(t,.05,.96),633,.16,s=.86))
+            elif n==26:f.put(1030,lambda c:q.finger(c,1118-132*ramp(t,.05,.96),633,.16,s=.86))
             elif n==27:
                 f.on(B,at=(1190,1040),d=-1,emo='holding',over=dict(look=(-1,.7),reach={'l':(-.28,-.67+.37*ramp(t,.43,1.32))}))
             elif n==28:leaving(f)

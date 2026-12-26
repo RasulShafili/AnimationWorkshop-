@@ -27,9 +27,11 @@ sequence(6,18,[(P,(1210,685,1.35)),(P,I)],'and every')
 sequence(7,20,[(H,I),(H,(1540,757,2.87)),(H,(1560,803,1.97)),(H,I)],'the sandwich','you don\'t','then you')
 sequence(8,24,[(H,(1540,768,2.79))])
 sequence(9,25,[(KIT,I),(C,(1200,715,.91)),(KIT,L['MOP']),(C,(1200,315,1.81)),(C,(1200,207,2.73))],'six hundred','and you','and you change','and also')
-sequence(10,30,[(C,(1880,823,1.61)),(C,L['CHAIR']),(C,(1620,818,3.12)),(C,(1810,903,1.57))],'and at','a new','moves')
-sequence(11,34,[(C,(1800,824,1.68)),(C,(1650,872,1.33))],'what would')
-PAN={'c13_4':(94,0,1.03,'ease'),'c13_27':(400,0),'c13_35':(-142,-43,.84,'ease')}
+sequence(10,30,[(C,(1880,823,1.61)),(C,(1830,948,1.70)),(C,(1655,870,3.35)),(C,(1810,903,1.57))],'and at','a new','moves')
+sequence(11,34,[(C,(1785,852,1.92)),(C,(1375,790,1.05))],'what would')
+# Keep the last question over the whole room for 3.3 seconds.
+CUTS[-1][2][0]=('what would',.34,-1.7)
+PAN={'c13_4':(94,0,1.03,'ease'),'c13_27':(400,0),'c13_35':(-64,-63,.88,'ease')}
 ink='372634'
 cream='fff3d6'
 red='ba3933'
@@ -95,7 +97,7 @@ def hatch(f,n,t):
             oval(c,x+49,y-165,34,22,'b0c3cc',4)
         if n==17:
             T.steam(c,1270,547,'love',1,u,scale=2)
-            M.draw(c,'idle','ROSIE',1420,713,u,-1,1.15,over={'look':(-1,-1),'emo':'surprise'})
+            M.draw(c,'idle','ROSIE',1420,713,u,-1,1.15,over={'look':(-1,-1),'emo':'blush'})
     f.opts['server']=server
     def cards(c):
         if n==28:
@@ -127,6 +129,22 @@ def wall(f,n,t):
             panel(c,1880,401,389,115,'ISLAND DINER')
         else:
             c.save()
+            if n==35:
+                c.rectangle(0,0,580,1350); c.clip()
+                school.heads(c,t,'eat')
+                for row,base in enumerate((767,1015)):
+                    school.plank(c,-55,base-76,610,83)
+                    for j,x in enumerate((153,407)):
+                        who=school.pupil(row*6+j)
+                        d=1-2*j
+                        r=M.draw(c,'table',who,seat=(x,base-76),scale=(198+42*row)/K.PPM,
+                                 t=t+.34*j+.57*row,d=d,eat=True)
+                        hx,hy=r['hands'][M.lead(d)[0]]
+                        poly(c,[(hx-14,hy),(hx+14,hy),(hx,hy-23)],'ffdd8d',2)
+                    school.plank(c,-55,base-127,610,146)
+                    for x in (175,386):
+                        T.food(c,'beans',x,base-164,.98)
+                c.restore(); c.save()
             c.translate(-1030,0)
             school.diners(c,t,'eat')
             c.restore()
@@ -162,18 +180,22 @@ def wall(f,n,t):
         a=ramp(t,1.08,1.68) if n==33 else float(n>33)
         f.put(1101,lambda c:chair(c,2050-130*a,1088))
         def child(c):
-            return M.draw(c,'table','NEWBOY',t=t,**place,eat=n==35,over={'look':(1,-.5),'face_yaw':.42,'face_roll':.13*sin(t*3) if n==32 else 0,'emo':'smile' if n>=33 else 'neutral'})
+            glance=ramp(t,.05,.62) if n==34 else float(n==35)
+            return M.draw(c,'table','NEWBOY',t=t,**place,eat=n==35,over={'look':(glance if n>=33 else .83*ramp(t,.56,1.5) if n==32 else 0,.65-1.15*glance),'face_yaw':.12+.51*glance,'face_roll':.13*sin(t*3) if n==32 else 0,'emo':'smile' if n>=33 else 'neutral'})
         f.actor('NEWBOY',1190,child)
         if n>=33:
-            if n==33:
-                f.walk('BEN',(2320,1190),(1840,1190),t0=.37,emo='hurt',
+            rise=A.Rise('BEN',(1920,1088),1840,1190,s.scale(1190),0)
+            if n==33 and t<2.12:
+                f.walk('BEN',(2320,1190),(rise.walk.x0,1190),t0=.12,emo='holding',
                        over=lambda p:{'reach':{'r':(.24+.036*sin(pi*a),-.31-.116*(ramp(t,.85,1.18)-ramp(t,1.64,1.99)))}} if .85<t<1.99 else {})
             else:
-                rise=A.Rise('BEN',(1920,1088),1840,1190,s.scale(1190),0)
                 def settle(c):
-                    if n==35:
-                        return M.draw(c,'table','BEN',t=t+.12,seat=(1920,1088),d=-1,scale=s.scale(1190),eat=True,over={**q.C.wardrobe('BEN','kitchen'),'emo':'smile','look':(-1,.24)})
-                    return rise.draw(c,t=max(0,1.05-t),over=lambda p:{**q.C.wardrobe('BEN','kitchen'),'emo':'smile','look':(-1,.24)})
+                    outfit=q.C.wardrobe('BEN','kitchen')
+                    if n==33:
+                        return rise.draw(c,t=max(0,3.21-t),over=lambda p:{**outfit,'emo':'smile','look':(-1,.24)})
+                    glance=(ramp(t,1.22,1.71)-ramp(t,2.51,3.12)) if n==35 else 0
+                    return M.draw(c,'table','BEN',t=t+.12,seat=(1920,1088),d=-1,scale=s.scale(1190),eat=n==35,
+                                  over={**outfit,'emo':'smile','face_yaw':-.51*(1-glance),'look':(-1+glance,.24-.6*glance)})
                 f.actor('BEN',1191,settle)
         if n>=31:
             def extension(c):
@@ -187,7 +209,7 @@ def wall(f,n,t):
             T.food(c,'beans' if n>=30 else 'pasta',x,978,1.25)
         if n>=31:
             T.food(c,'soup',1805,1005,1.25)
-            chair(c,1805,1250,True)
+            chair(c,1805,1215,True)
             if n==35:
                 for who,d in [('BEN',-1),('NEWBOY',1)]:
                     r=s.rigs[who]
@@ -259,10 +281,24 @@ def draw(s,n):
                 for x in (470,1600):
                     for i in range(7):box(c,x+i*50,170,64,984,('a4243e','851639')[i%2],24,3)
             f.put(1000,stage)
-            f.walk('NIA',(1040,1110),(1200,1110),t0=0,emo='proud' if t<1.65 else 'shouting',over={'mouth':.91*ramp(t,1.55,1.85)})
+            def crown(c,r):
+                x,y,h=r['head']
+                c.save();c.translate(x,y-.71*h);c.scale(h/100,h/100)
+                poly(c,[(-70,0),(-83,-80),(-38,-44),(0,-101),(38,-44),(83,-80),(70,0)],'f7bc42',6)
+                box(c,-72,-19,144,28,'e79735',6,4)
+                oval(c,0,-27,14,18,red,3)
+                c.restore()
+            f.walk('NIA',after=crown,start=(1040,1110),end=(1200,1110),t0=0,emo='proud' if t<1.65 else 'shouting',over={'mouth':.91*ramp(t,1.55,1.85)})
         elif n==9:
-            for j,x in enumerate((530,883,1300)):
-                f.on(K.extra(548+j,'adult'),at=(x,1090+j%2*80),d=-1,over={'face_yaw':.35-1.15*ramp(t,0,.45),'look':(-1,-1)},emo='surprise')
+            f.set_live=False
+            def asphalt(c):
+                poly(c,[(1790,665),(2400,665),(2400,1350),(1320,1350)],'646173',0)
+                line(c,[(1790,665),(1320,1350)],'f7dbac',23)
+                for y in (818,1134):
+                    line(c,[(1790-(y-665)*.65,y),(2400,y)],cream,10)
+            f.put(870,asphalt)
+            for j,x in enumerate((530,883,1250)):
+                f.on(K.extra(548+j,'adult'),at=(x,1090+j%2*80),d=-1,over={'face_yaw':.57-1.39*ramp(t,.08*j,.62+.08*j),'look':(1-2*ramp(t,0,.32),-.82)},emo='focused')
             def parking(c):
                 from lc_town import cam,P
                 for x,y,k,col in [(2090,771,.48,'ba5742'),(1920,1070,.79,'ecac32')]:

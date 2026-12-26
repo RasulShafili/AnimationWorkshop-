@@ -46,6 +46,9 @@ def world(c,line_id,stage='',**override):
             keep=((g-r>37)&(g-b>28)&(g<200))|((r-g>50)&(b-g>26)&(r>b))
             gray=(19*b+183*g+54*r).astype('uint16')>>8
             weight=np.where(keep,256,round(a['saturation']*256)).astype('uint16')
+            # Peach through umber, including cel shadows. Preserve the stronger costume keys.
+            skin=(r>107)&(r-g>21)&(r-g<91)&(g-b>12)&(g-b<58)&(r-g<3*(g-b))
+            np.maximum(weight,192,out=weight,where=skin)
             for j,ch in enumerate((b,g,r)):
                 strip[:,:,j]=(gray*(256-weight)+ch.astype('uint16')*weight)>>8
         surf.mark_dirty()
