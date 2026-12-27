@@ -113,17 +113,17 @@
 - [Thumbnail V4 = rivals formula](thumbnail-rivals-v4.md) — 2026-12-23: huge smug Ben, bright, inked, 1–3 giant words; PROMPT_V4.md; APPROVED, default for every film
 - [Title clone check](title-clone-check.md) — copied hit titles (Island 24 clones, Luck 20) got no reach; 1-5 near-same titles is best, 6+ bad for us; both renamed 2026-12-23
 - [Rival study 12-23](rival-study-dec23.md) — READ before a script or thumbnail: 7,496 titles + 420 thumbs; gap + reaction thumbs, power shown fun in first 10 s, no disaster-rewind by default
-- [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", 9:57, CLEANED UP 2026-12-25, package mp4 replaced, owner has not watched it, slot 2026-12-28 22:00
-- [Sleep compilation 2 h](sleepmix-project.md) — 14 films, 2:04, package sleepmix_2h, planned 2026-12-27 22:00, not uploaded
-- [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", 9:09, CLEANED UP 2026-12-25 (about 28 errors fixed), package mp4 replaced, owner has not watched it, slot 2026-12-29 22:00
+- [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", 9:57, CLEANED UP 2026-12-25, package mp4 replaced, owner has not watched it, slot 2026-12-29 22:00
+- [Sleep compilation 2 h](sleepmix-project.md) — 14 films, 2:04, SCHEDULED 2026-12-27 22:00 (youtu.be/Iv6pRHjpCxY); pin the comment after it
+- [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", 9:09, CLEANED UP 2026-12-25 (about 28 errors fixed), package mp4 replaced, owner has not watched it, slot 2026-12-30 22:00
 - [Deadline 31 January](deadline-jan31.md) — owner 2026-12-24: go on until 2027-01-31, then judge by numbers; low views tire them, money tight: no new spending, weekly honest report; 12-25: 5,261 views, lastplace best start (421 in 14 h)
-- [Strong Mom film](strongmom-project.md) — opening RE-CUT (9:07), owner watched 2026-12-27: good; two-mouths fault at 0:00 fixed, package mp4 replaced; READY to upload, slot to be confirmed; do not overwrite with out/final.mp4
+- [Strong Mom film](strongmom-project.md) — 9:07 after the re-cut, SCHEDULED 2026-12-28 22:00 (youtu.be/xILdEtWSnYI); pin the comment after it
 - [Disk space](disk-space.md) — each film leaves 4–6 GB of frames; delete out/frames after upload with the owner's OK; 49 GB free on 2026-12-24
 - [Memes + easter eggs](memes-and-easter-eggs.md) — owner 2026-12-24: funny memes in films (own drawings, known formats), eggs from our other films, none in the sad part
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
 - [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 9:11, CLEANED UP 2026-12-25, package mp4 replaced, 2 thumbnails ready (LITTLE SISTER first, I'M BIG second), owner has not watched it, slot idea 2026-12-31 22:00
 - [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended; Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
-- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; 14 done incl. nolook (2026-12-26); NEXT = sayno V_b7T_c5At8 after 12-26 22:00
+- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; 14 done incl. nolook (2026-12-26); NEXT = sayno V_b7T_c5At8 (public now, waiting for the owner's 'şərhi yaz'), then sleepmix Iv6pRHjpCxY, then strongmom xILdEtWSnYI
 - [Channel art 12-26](channel-art.md) — profile + banner = sharp comic Ben like V4 thumbs, no soft plush look; banner safe box + files
 - [Lunch chef film](lunchchef-project.md) — "World's Best Chef but Worked in the School Cafeteria", 21:32, BUILT 2026-12-26, package ready with 2 thumbnails, owner has not watched it, no slot yet
 - [Longer films](longer-films-20min.md) — owner 2026-12-26: new films 20-22 min, lunchchef first, learn from the newest IFNation films

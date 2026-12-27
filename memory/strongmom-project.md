@@ -19,3 +19,5 @@ Next film after midnight, longform25/strongmom (lines.py). The old mini-golf pla
 
 **2026-12-27 13:05:** owner watched the re-cut and called it good; the one fault (Ben with two mouths in the first seconds) is fixed, package mp4 replaced. Upload slot still to be confirmed by the owner.
 **Why:** I looked at the new close first shot only as a small picture. **How to apply:** look at the first shot's faces at full size and run `longform25/pipeline/mouthcheck.py` before showing a film.
+
+**2026-12-27:** UPLOADED and SCHEDULED for 2026-12-28 22:00 (youtu.be/xILdEtWSnYI), 2-thumbnail A/B test. After it is public: post + pin the comment from the package.
