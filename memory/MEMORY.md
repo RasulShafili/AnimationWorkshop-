@@ -117,7 +117,7 @@
 - [Sleep compilation 2 h](sleepmix-project.md) — 14 films, 2:04, package sleepmix_2h, planned 2026-12-27 22:00, not uploaded
 - [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", 9:09, CLEANED UP 2026-12-25 (about 28 errors fixed), package mp4 replaced, owner has not watched it, slot 2026-12-29 22:00
 - [Deadline 31 January](deadline-jan31.md) — owner 2026-12-24: go on until 2027-01-31, then judge by numbers; low views tire them, money tight: no new spending, weekly honest report; 12-25: 5,261 views, lastplace best start (421 in 14 h)
-- [Strong Mom film](strongmom-project.md) — opening RE-CUT 2026-12-26 by rule v4 (9:07), package mp4 replaced, owner has not watched it, slot 2026-12-27 22:00 once watched; do not overwrite with out/final.mp4
+- [Strong Mom film](strongmom-project.md) — opening RE-CUT (9:07), owner watched 2026-12-27: good; two-mouths fault at 0:00 fixed, package mp4 replaced; READY to upload, slot to be confirmed; do not overwrite with out/final.mp4
 - [Disk space](disk-space.md) — each film leaves 4–6 GB of frames; delete out/frames after upload with the owner's OK; 49 GB free on 2026-12-24
 - [Memes + easter eggs](memes-and-easter-eggs.md) — owner 2026-12-24: funny memes in films (own drawings, known formats), eggs from our other films, none in the sad part
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK

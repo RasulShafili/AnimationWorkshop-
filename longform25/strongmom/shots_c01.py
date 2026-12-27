@@ -32,8 +32,9 @@ def draw(s,j,t,u):
                     z=G.M2(c,0,0,(t-f.said('mom'))/1.8) if j==11 else 1
                     with local(c,460,565,z):
                         p=M.pose('idle',t,1,B)
+                        p.update(face_yaw=.68)                   # turn the head FIRST: acting() places the open mouth for this angle
                         p.update(q.acting(B,'jaw_drop',R(a,.12,.56))(p))
-                        p.update(face_yaw=.68,mouth=.97,reach={'r':(.23,-.54)})
+                        p.update(mouth=0,reach={'r':(.23,-.54)})
                         s.rigs[B]=K.draw(c,B,-76,1660,p,t,scale=4.45)
                 f.put(2260,witness)
         elif j<=5:
@@ -48,8 +49,9 @@ def draw(s,j,t,u):
                     for q_ in (-513,505):oval(c,cx+q_,1152,104,12,'4a2a26',a=.6*R(v,.9,1))
                 with local(c,cx,y,1,.015*v*(1-n)):P.car(c,0,0,364)
                 p=M.walk(v*.91,1,T) if 0<v<1 else M.pose('idle',t,-1,T)
+                p.update(motion_yaw=-.24)
                 p.update(q.acting(T,'bored_carrying' if j==4 else 'sweet_helpless',t)(p))
-                p.update(motion_yaw=-.24,root_y=.095*v,arms_front=True,reach={'l':((cx+838*v-x)/609,(y-36+67*bell(v,.375,.755)-94*R(v,.76,1)-1210)/609),'r':(.16,-.44+.1*v)})
+                p.update(root_y=.095*v,arms_front=True,reach={'l':((cx+838*v-x)/609,(y-36+67*bell(v,.375,.755)-94*R(v,.76,1)-1210)/609),'r':(.16,-.44+.1*v)})
                 r=s.rigs[T]=K.draw(c,T,x,1210,p,t,scale=609/418)
                 a,b=r['hands']['r']
                 q.groceries(c,a+32,b,1.42)

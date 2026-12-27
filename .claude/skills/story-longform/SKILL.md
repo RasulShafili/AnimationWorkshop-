@@ -232,6 +232,7 @@ Measured on our 10 retention curves: lines that jump back in time ("Three weeks 
 - Kept from v3: second person, small funny details, no narrator question list, a one-line cliffhanger at the end of each chapter.
 - `check_script.py` defaults to `--hook v4`. Model: strongmom after the re-cut.
 - A finished film can be re-ordered without new voices: `python3 longform25/pipeline/recut.py longform25/<film> [--preview]` with `<film>/recut.json` (see its head). Keep the line that explains the title's premise.
+- TWO MOUTHS (owner, 2026-12-27, first second of strongmom): a drawn mouth is placed for the head angle known when `acting()` runs. Set `face_yaw` BEFORE `acting()` and `mouth=0` under a drawn mouth. Before every finish: `python3 longform25/pipeline/mouthcheck.py longform25/<film> <kit>` must say 0 slipped. Look at the first shot at full size, face crop included.
 - One film proves nothing: compare 6–8 films (5 s, 15/5, 60/15, 120/60 in Studio).
 
 ## Hook rule v3 (legacy since 2026-12-26, its time jump back loses viewers) — 2026-12-20 (owner, after Miko "Beat EVERY Martial Art" 224K day 1)
