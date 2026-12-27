@@ -35,6 +35,9 @@ def live(s,**opts):
     default,fn=places[key]
     state=state or default
     t=opts.pop('t',s.u)
+    # Rain overrides on a dry cached plate also need a clouded sky.
+    if opts.get('rain') and (key=='gr_hill' or state in ('moon','gold','dawn','sun','fog','window','tea','both','evening','after')):
+        s.put(-100,lambda c:fn(c,state,None,t,opts))
     fn(None,state,s.put,t,opts)
     if opts.get('beam'): s.put(1450,beam(t,**opts.get('light',{})))
     if opts.get('rain',state in ('storm','long','crest','end','square','street','flood')):
@@ -74,7 +77,7 @@ pal={
 'fog':('dfafbb','fff0db','91acaf','406779','fffbdf'),
 'dawn':('937eaa','ffc3ae','66869a','284759','fff4ce'),
 'sun':('52bde3','ffefd0','40b6bd','196482','fff5b4')}
-def coast(c,state,h=525):
+def coast(c,state,h=525,wet=False):
     a,b,d,e,l=pal.get(state,pal['storm'])
     grad(c,0,0,2400,h,a,b)
     r=random.Random(43)
@@ -83,7 +86,7 @@ def coast(c,state,h=525):
     if state in pal and state!='storm':
         y=203 if state=='moon' and h>325 else h-52
         halo(c,1700,y,550,510,l,.53)
-        oval(c,1700,y,102,102,l,0)
+        if not wet: oval(c,1700,y,102,102,l,0)
     for i in range(31):
         x=r.randrange(2600)-100
         y=r.randrange(20,h-40)
@@ -234,7 +237,7 @@ def swimmer(c,t,x,y,sw,who='BEN',scale=.85,d=1):
 @place('sea','moon',dict(center=(1200,990),stern=(790,990),bow=(1580,990)),
        [zone(60,800,2280,485)],dict(high=(1200,666,2400),medium=(1200,730,1440),close=(1275,650,710)))
 def sea(c,state,put,t,o):
-    if not put: return coast(c,state,240 if o.get('high') else 525)
+    if not put: return coast(c,state,240 if o.get('high') else 525,o.get('rain'))
     sw=dict(height=o.get('height',63 if state=='storm' else 16),wind=o.get('wind',1),phase=o.get('phase',0))
     y=o.get('y',982)
     put(100,lambda c:water(c,t,state,y,sw,horizon=241 if o.get('high') else 526))
@@ -324,7 +327,7 @@ def longwall(c,t,o):
        [zone(30,969,2340,355)],dict(high=(1200,634,2070),gap=(1170,691,1080),far=(1700,780,1130)))
 def seawall(c,state,put,t,o):
     if not put:
-        coast(c,'dawn' if state=='after' else 'storm',214 if o.get('high') else 360)
+        coast(c,'dawn' if state=='after' else 'storm',214 if o.get('high') else 360,o.get('rain'))
         if state=='long': return
         pavement(c,962)
         return
@@ -474,13 +477,13 @@ def cups(c,t,both=False,visible=(True,True),inside=False):
             for j in range(2):
                 line(c,[(x-12+j*26+8*sin(t*3+k*.44+j),748-6*k) for k in range(14)],'fffbe8',6,.59)
 
-def dining(c,state,high):
+def dining(c,state,high,wet=False):
     grad(c,0,0,2400,943,'a55f40','ffcf86')
     for x in range(15,2400,74): rect(c,x,0,6,923,'ffe9ad',.22)
     grad(c,0,935,2400,415,'794d40','b37551')
     floor_lines(c,935,1350,'5b3c38')
     box(c,636,119,1128,544,'653d32',17,8)
-    c.save(); c.rectangle(672,154,1056,473); c.clip(); coast(c,'moon' if state=='tea' else 'gold',302 if high else 527); c.restore()
+    c.save(); c.rectangle(672,154,1056,473); c.clip(); coast(c,'moon' if state=='tea' else 'gold',302 if high else 527,wet); c.restore()
     rect(c,1186,151,28,483,wood)
     for x in (964,1436):
         box(c,x-114,657,228,353,'774335',35,7)
@@ -491,9 +494,9 @@ def dining(c,state,high):
     poly(c,[(1149,259),(1251,259),(1338,388),(1062,388)],'568576',7)
     halo(c,1200,400,550,567,'ffefaf',.63)
 
-def cottage(c,state):
+def cottage(c,state,wet=False):
     dark=state!='evening'
-    coast(c,'moon' if state=='window' else 'storm' if dark else 'gold',568)
+    coast(c,'moon' if state=='window' else 'storm' if dark else 'gold',568,wet)
     if state=='flood':
         poly(c,[(1470,1030),(2025,735),(2400,641),(2400,1160)],'39544a',6)
         tree_round(c,2100,737,1.91,3,('244942','486450','1f403e'))
@@ -520,7 +523,7 @@ def cottage(c,state):
        dict(elsie=(964,1108),arthur=(1436,1108)))
 def elsie(c,state,put,t,o):
     inside=state in ('tea','both')
-    if not put: return dining(c,state,o.get('high')) if inside else cottage(c,state)
+    if not put: return dining(c,state,o.get('high'),o.get('rain')) if inside else cottage(c,state,o.get('rain'))
     if inside:
         def table(c):
             c.save()
@@ -587,8 +590,8 @@ def elsie(c,state,put,t,o):
             put(max(1001,z) if hauling else z,yarn)
         put(1250,lambda c:water(c,t,'storm',y,sw,True))
 
-def road(c):
-    coast(c,'dawn',510)
+def road(c,wet=False):
+    coast(c,'dawn',510,wet)
     town(c,-34,720,.98)
     poly(c,[(0,668),(1050,710),(2400,539),(2400,1090),(0,1090)],'415b51',0)
     for i in range(6): tree_round(c,i*221,733+i%3*27,.53+i%4*.17,i,('385d58','63826b','345456'))
@@ -628,9 +631,9 @@ def landing(c):
        [zone(104,934,1174,392),zone(1100,850,260,98)],dict(high=(1270,662,2180),landing=(1420,800,1770),fork=(1600,730,1220)))
 def hill(c,state,put,t,o):
     if not put:
-        if state=='road': road(c)
+        if state=='road': road(c,o.get('rain'))
         else:
-            coast(c,'fog' if state=='fog' else 'dawn',220 if o.get('high') else 512)
+            coast(c,'fog' if state=='fog' else 'dawn',220 if o.get('high') else 512,o.get('rain'))
             town(c,-35,263 if o.get('high') else 559,.37)
         return
     if state=='road':

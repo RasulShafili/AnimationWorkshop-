@@ -292,12 +292,14 @@ def hats(c,p,layer):
     if layer!='front':return
 
     if who in GUARDS:
+        c.save();c.translate(*p.get("_cap_shift",(0,0)))
         oval(c,0,-.94,1.11,.42,'ad7935',INK,.045)
         L(c,[(-.97,-.68),(0,-.58),(.97,-.68)],'4d3526',.17)
         oval(c,.24*math.sin(K._theta(p)),-.52,.94,.12,'513625',INK,.036)
         if not p['_back']:
             P(c,[(-.18,-1.06),(.18,-1.06),(.15,-.79),(0,-.68),(-.15,-.79)],'ffd467',INK,.035)
             oval(c,0,-.89,.077,.077,'975d29')
+        c.restore()
     if who=='GUARD4':oval(c,-1.01,-.05,.224,.47,'45271e',INK,.03)
     if who=='ARTHUR':
         c.save();c.translate(0,-.22)

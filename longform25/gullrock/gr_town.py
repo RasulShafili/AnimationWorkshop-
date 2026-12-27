@@ -609,7 +609,7 @@ def jetty(put,t,tod,v,rain=None,dot=None,storm=False,bars=True,**kw):
                 from gr_storm import water
                 water(c,t,'storm',629,dict(height=46,phase=1,wind=1),front=True)
             if wet: shower(c,t,wet)
-        put(780,lambda c:prison.window(c,'storm' if storm else tod,'window',t,
+        put(780,lambda c:prison.window(c,'storm' if storm or wet else tod,'window',t,
             kw.get('open',0),kw.get('lamp_on',False),False,bars,distant))
         return
     def deck(c):

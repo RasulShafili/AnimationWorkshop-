@@ -1,7 +1,216 @@
 # grG
-- [ ] Read briefs and check timing
-- [ ] Draft and inspect c12 + c13
-- [ ] Improve weakest third and check strips
-- [ ] Motion QA and sheets
-- [ ] Render one worker and inspect
-- [ ] Report
+- [x] Read briefs and check timing
+- [x] Draft and inspect c12 + c13
+- [x] Improve weakest third and check strips
+- [x] Motion QA and sheets
+- [x] Render one worker and inspect
+- [x] Report
+94 rows. Local serial sheets because draft.py forks four. Render one worker.
+- [x] c12 rough inspected 1–62. Fix crops 3/28/34/47/52, turn gestures, duplicated n19 beat, arrival.
+c13 inspected 1–32 in isolated registry after c06_r1 timing error. Fix toaster over face, window climb, witness, hands.
+Sampling QA 785 frames. Replaced popping line with feathered fog reveal. Fixed angles, dry shop and walk zones. c12_n19 gets 2 automatic timeline slices, one continuous camera and performance. No gr_* edits.
+## Drafted and inspected (final QA below)
+- [x] c12_n1_01 rough
+- [x] c12_n1_02 rough
+- [x] c12_n1_03 rough
+- [x] c12_n2_01 rough
+- [x] c12_n2_02 rough
+- [x] c12_n3_01 rough
+- [x] c12_n3_02 rough
+- [x] c12_n3_03 rough
+- [x] c12_n4_01 rough
+- [x] c12_n4_02 rough
+- [x] c12_a1_01 rough
+- [x] c12_n5_01 rough
+- [x] c12_n5_02 rough
+- [x] c12_n5_03 rough
+- [x] c12_n5_04 rough
+- [x] c12_n6_01 rough
+- [x] c12_n6_02 rough
+- [x] c12_n7_01 rough
+- [x] c12_n7_02 rough
+- [x] c12_n7_03 rough
+- [x] c12_n8_01 rough
+- [x] c12_n8_02 rough
+- [x] c12_n8_03 rough
+- [x] c12_w1_01 rough
+- [x] c12_n10_01 rough
+- [x] c12_n10_02 rough
+- [x] c12_n10_03 rough
+- [x] c12_n10_04 rough
+- [x] c12_n10_05 rough
+- [x] c12_n10_06 rough
+- [x] c12_w2_01 rough
+- [x] c12_n11_01 rough
+- [x] c12_n12_01 rough
+- [x] c12_n12_02 rough
+- [x] c12_n12_03 rough
+- [x] c12_n13_01 rough
+- [x] c12_n13_02 rough
+- [x] c12_n13_03 rough
+- [x] c12_n14_01 rough
+- [x] c12_n14_02 rough
+- [x] c12_n15_01 rough
+- [x] c12_n15_02 rough
+- [x] c12_n15_03 rough
+- [x] c12_f1_01 rough
+- [x] c12_n16_01 rough
+- [x] c12_n16_02 rough
+- [x] c12_n16_03 rough
+- [x] c12_w3_01 rough
+- [x] c12_n17_01 rough
+- [x] c12_n17_02 rough
+- [x] c12_n17_03 rough
+- [x] c12_n17_04 rough
+- [x] c12_a2_01 rough
+- [x] c12_n18_01 rough
+- [x] c12_n18_02 rough
+- [x] c12_a3_01 rough
+- [x] c12_n19_01 rough
+- [x] c12_n20_01 rough
+- [x] c12_n20_02 rough
+- [x] c12_w4_01 rough
+- [x] c12_n21_01 rough
+- [x] c12_n21_02 rough
+- [x] c13_n1_01 rough
+- [x] c13_n1_02 rough
+- [x] c13_n1_03 rough
+- [x] c13_e1_01 rough
+- [x] c13_a1_01 rough
+- [x] c13_n2_01 rough
+- [x] c13_n2_02 rough
+- [x] c13_n2_03 rough
+- [x] c13_n2_04 rough
+- [x] c13_n4_01 rough
+- [x] c13_n4_02 rough
+- [x] c13_n4_03 rough
+- [x] c13_n4_04 rough
+- [x] c13_n5_01 rough
+- [x] c13_n5_02 rough
+- [x] c13_n5_03 rough
+- [x] c13_n5_04 rough
+- [x] c13_n7_01 rough
+- [x] c13_n7_02 rough
+- [x] c13_n7_03 rough
+- [x] c13_n7_04 rough
+- [x] c13_n7_05 rough
+- [x] c13_n8_01 rough
+- [x] c13_n8_02 rough
+- [x] c13_n8_03 rough
+- [x] c13_n8_04 rough
+- [x] c13_n9_01 rough
+- [x] c13_n9_02 rough
+- [x] c13_n9_03 rough
+- [x] c13_r1_01 rough
+- [x] c13_n10_01 rough
+- [x] c13_n10_02 rough
+- [x] c13_n2_01–04 stride 1, c13_n10_01–02 passed first group. c13 gate and boat adjustments pending rerun.
+- [x] c13 first QA pass all shots. c13_n4_04 changed (keep Rosie at the third piano and baker in frame), c13_e1 and n1_02 reframed.
+- [x] Second pass changes >32 shots: camera, hands, door, watch row, station key, boat, window, audience, fog.
+- [x] c12 1–24 stride 1 passed, including first click. c13 changed sash, cup grip, keeps Baker and Arthur across cuts.
+25–26 checked. 27 passing ferry exits right as tow fills picture, single-frame deck edges intentional. 43 uses trip at falls, recovery at gets, gait at runs.
+- [x] c12 28–42, 44–46 and 48–62 passed full QA. Retesting 27,43,47. Raised Finch lead wrist during run transition.
+- [x] c12 27/43/47 rechecked 0. All c12 stride 1, revised sheets and 7-neighbour strips inspected. c13 3-frame review, 9 strips; adjusted bread, doorway and glass.
+- [x] c13 all stride 1 in batches. No unresolved hits. c12 render began with 3337 MB available. 5971 frames.
+c13 follow-up in render wait: added soup and blanket stack, palms in tram and 2 tiny crowns. Recheck n1_01 n4_02 n5_02 n5_03 before render.
+- [x] Viewed rendered Finch trip, recovery and run in seven-frame strips from words falls / gets / runs via ffmpeg.
+- [x] fk render --shots c12 --workers 1, 5971/5971. fk sheet --shots c12 -n 3, 11 pages.
+- [x] Reviewed 11 rendered c12 sheets. Last four c13 detail shots passed stride 1 and visual recheck. c13 one worker, available 4485 MB.
+- [x] c13 render 2932/2932. Revalidate rendered chapter IDs in batches because shared pending queue includes other assignments.
+Rendered sheets c13: both landing tails crossed listener eyes despite numeric QA. Wider actor separation and fixed axis for c13_n1_03/e1/a1, recheck and rerender.
+- [x] Full stride-one QA by explicit ID, 16 batches covering 95/95. Reviewed all six c13 sheets. Landing previews revised, tails above speaker.
+- [x] Rerendered 259 landing frames after free -m (4026 available). Viewed corrected page, rechecked stride 1. 8903 frame_ok, 0 pending. Report written.
+- [x] c12_n1_01 rendered and reviewed
+- [x] c12_n1_02 rendered and reviewed
+- [x] c12_n1_03 rendered and reviewed
+- [x] c12_n2_01 rendered and reviewed
+- [x] c12_n2_02 rendered and reviewed
+- [x] c12_n3_01 rendered and reviewed
+- [x] c12_n3_02 rendered and reviewed
+- [x] c12_n3_03 rendered and reviewed
+- [x] c12_n4_01 rendered and reviewed
+- [x] c12_n4_02 rendered and reviewed
+- [x] c12_a1_01 rendered and reviewed
+- [x] c12_n5_01 rendered and reviewed
+- [x] c12_n5_02 rendered and reviewed
+- [x] c12_n5_03 rendered and reviewed
+- [x] c12_n5_04 rendered and reviewed
+- [x] c12_n6_01 rendered and reviewed
+- [x] c12_n6_02 rendered and reviewed
+- [x] c12_n7_01 rendered and reviewed
+- [x] c12_n7_02 rendered and reviewed
+- [x] c12_n7_03 rendered and reviewed
+- [x] c12_n8_01 rendered and reviewed
+- [x] c12_n8_02 rendered and reviewed
+- [x] c12_n8_03 rendered and reviewed
+- [x] c12_w1_01 rendered and reviewed
+- [x] c12_n10_01 rendered and reviewed
+- [x] c12_n10_02 rendered and reviewed
+- [x] c12_n10_03 rendered and reviewed
+- [x] c12_n10_04 rendered and reviewed
+- [x] c12_n10_05 rendered and reviewed
+- [x] c12_n10_06 rendered and reviewed
+- [x] c12_w2_01 rendered and reviewed
+- [x] c12_n11_01 rendered and reviewed
+- [x] c12_n12_01 rendered and reviewed
+- [x] c12_n12_02 rendered and reviewed
+- [x] c12_n12_03 rendered and reviewed
+- [x] c12_n13_01 rendered and reviewed
+- [x] c12_n13_02 rendered and reviewed
+- [x] c12_n13_03 rendered and reviewed
+- [x] c12_n14_01 rendered and reviewed
+- [x] c12_n14_02 rendered and reviewed
+- [x] c12_n15_01 rendered and reviewed
+- [x] c12_n15_02 rendered and reviewed
+- [x] c12_n15_03 rendered and reviewed
+- [x] c12_f1_01 rendered and reviewed
+- [x] c12_n16_01 rendered and reviewed
+- [x] c12_n16_02 rendered and reviewed
+- [x] c12_n16_03 rendered and reviewed
+- [x] c12_w3_01 rendered and reviewed
+- [x] c12_n17_01 rendered and reviewed
+- [x] c12_n17_02 rendered and reviewed
+- [x] c12_n17_03 rendered and reviewed
+- [x] c12_n17_04 rendered and reviewed
+- [x] c12_a2_01 rendered and reviewed
+- [x] c12_n18_01 rendered and reviewed
+- [x] c12_n18_02 rendered and reviewed
+- [x] c12_a3_01 rendered and reviewed
+- [x] c12_n19_01 rendered and reviewed
+- [x] c12_n20_01 rendered and reviewed
+- [x] c12_n20_02 rendered and reviewed
+- [x] c12_w4_01 rendered and reviewed
+- [x] c12_n21_01 rendered and reviewed
+- [x] c12_n21_02 rendered and reviewed
+- [x] c13_n1_01 rendered and reviewed
+- [x] c13_n1_02 rendered and reviewed
+- [x] c13_n1_03 rendered and reviewed
+- [x] c13_e1_01 rendered and reviewed
+- [x] c13_a1_01 rendered and reviewed
+- [x] c13_n2_01 rendered and reviewed
+- [x] c13_n2_02 rendered and reviewed
+- [x] c13_n2_03 rendered and reviewed
+- [x] c13_n2_04 rendered and reviewed
+- [x] c13_n4_01 rendered and reviewed
+- [x] c13_n4_02 rendered and reviewed
+- [x] c13_n4_03 rendered and reviewed
+- [x] c13_n4_04 rendered and reviewed
+- [x] c13_n5_01 rendered and reviewed
+- [x] c13_n5_02 rendered and reviewed
+- [x] c13_n5_03 rendered and reviewed
+- [x] c13_n5_04 rendered and reviewed
+- [x] c13_n7_01 rendered and reviewed
+- [x] c13_n7_02 rendered and reviewed
+- [x] c13_n7_03 rendered and reviewed
+- [x] c13_n7_04 rendered and reviewed
+- [x] c13_n7_05 rendered and reviewed
+- [x] c13_n8_01 rendered and reviewed
+- [x] c13_n8_02 rendered and reviewed
+- [x] c13_n8_03 rendered and reviewed
+- [x] c13_n8_04 rendered and reviewed
+- [x] c13_n9_01 rendered and reviewed
+- [x] c13_n9_02 rendered and reviewed
+- [x] c13_n9_03 rendered and reviewed
+- [x] c13_r1_01 rendered and reviewed
+- [x] c13_n10_01 rendered and reviewed
+- [x] c13_n10_02 rendered and reviewed

@@ -24,6 +24,8 @@ def stage(name,variants=(),seats=None,zone=(80,942,2320,1330),points=None,views=
     return add
 def live(s,**kw):
     name,tod,v,flags=SL.parse(s.stage)[:4]
+    if name=='gr_yard' and hasattr(s,'shot') and not {'hour','minute','clock'} & kw.keys():
+        kw.setdefault('line_id',s.shot.line)
     if name in actions: actions[name](s.put,s.u,tod,v,**{**flags,**kw})
 def clip(c,x,y,w,h):
     c.save()
@@ -64,7 +66,7 @@ def ocean(c,tod,t=0,lamp_on=True,h=620,town=True,sun_x=1530,lamp_x=1364):
       'dusk':('867195','ffcc78','558a99','25455b')}.get(tod,('459dd0','fff2ce','399ca8','145674'))
     grad(c,0,0,2400,h,sky,edge)
     halo(c,sun_x,h-183,320,315,cream,.36)
-    oval(c,sun_x,h-183,74,74,cream,0)
+    if tod not in ('storm','rain','flood'): oval(c,sun_x,h-183,74,74,cream,0)
     for i in range(30):
         x=i*457%2700-150
         y=(i*83)%(h-80)
@@ -121,7 +123,7 @@ def window(c,tod,v,t,open,lamp_on,weather,drawbars=True,view=None):
         lamp(c,600,202,.64)
     else:
         c.save(); c.translate(-800,-230)
-        ocean(c,tod,t,lamp_on,520)
+        ocean(c,'storm' if weather else tod,t,lamp_on,520)
         if view: view(c)
         if weather: rain(c,t)
         c.restore()
@@ -375,40 +377,35 @@ def fall(t):
     p=min(1,max(0,t/.72))
     return pi*.5*(.22*p*p+.78*p**4),max(0,min(1,(t-.68)/.32)),max(0,min(1,(t-.72)/.14))
 def surge(c,u):
-    # One continuous lip. Narrow tongues detach first, then the main body drops.
+    age=u/.79
+    if not 0<age<1:return
+    rise=4*age*(1-age)
     rng=Random(321)
-    age=u/.84
-    rise=max(0,4*age*(1-age))
-    if rise:
-        lip=[]
-        for i in range(-400,401):
-            a=i/400
-            x=1200+a*(667+340*u)
-            h=(1-a*a)**.65*(479+91*sin(9*a)+49*cos(17*a)+26*sin(39*a)
-                +19*cos(72*a)+119*max(0,sin(51*a+2*u)+.24*cos(89*a))**5)
-            lip.append((x+rise*42*sin(6*a),924-rise*h))
-        for f,col in ((1,'e4fff9'),(.955,'96dadc'),(.86,'57abba'),(.67,'337e95')):
-            pts=[(x,924-(924-y)*(f+(1-f)*.42*sin(x*.048+u*6))) for x,y in lip]
-            poly(c,pts+[(pts[-1][0],925),(pts[0][0],925)],col,0,.92)
-        for i in range(110):
-            x,y=rng.choice(lip)
-            h=(924-y)*rng.uniform(.04,.54)
-            poly(c,[(x-4,y),(x+6,y),(x+(1200-x)*h*.00043,y+h)],'edfffe',0,.45)
-    rng=Random(92)
-    for i in range(680):
-        a=rng.uniform(-1,1)
-        k=u/rng.uniform(.56,1)
-        h=rng.uniform(320,870)*(1-.52*a*a)
-        x=1200+a*(590+520*k)+rng.uniform(-120,120)*k
-        y=919-h*4*k*(1-k)
-        size=rng.uniform(1,6)
-        if k>=1: continue
-        line(c,[(x,y),(x+a*5,y-22*(1-2*k))],'ebffff',size,.84)
-    for x in range(500,2001,100):
-        halo(c,x,900,230,210,'cfffff',.39*sin(pi*u))
+    lip=[]
+    for i in range(-180,181):
+        a=i/180
+        k=(1-a*a)**.65*rise
+        x=1200+a*(650+400*age)
+        y=925-k*(504+48*sin(7*a-2*age)+28*cos(15*a)+14*sin(26*a))
+        lip.append((x,y,k))
+        if i%12==0:halo(c,x,y-14,185,183,'cefafa',.53*k)
+    for depth,col in ((0,'dbfff9'),(.08,'8adbdc'),(.24,'419dae'),(.47,'24708b'),(.77,'205575')):
+        pts=[(x,y+k*depth*(440+45*sin(x*.016-age*5))) for x,y,k in lip]
+        poly(c,pts+[(pts[-1][0],930),(pts[0][0],930)],col,0)
+    # Overlapping rolling breakers, with the underside travelling ahead of the crest.
+    for dy,col in ((58,'65bfcb'),(28,'acf0ea'),(0,'ecfffa')):
+        for j,(x,y,k) in enumerate(lip[::4]):
+            b=(x-1200)/900
+            roll=1+.45*sin(j*.65-age*4)+.2*cos(j*2)
+            oval(c,x+85*b*k*age,y+k*(dy+age*62*roll),17+54*k, k*(26+32*roll),col,0)
+    for i in range(240):
+        x,y,k=rng.choice(lip)
+        r=rng.uniform(1,5)
+        oval(c,x+(x-1200)*age*.09,y-k*rng.uniform(8,119),r,r*1.24,'efffff',0,k)
 
 def wash(c,u):
     if not 0<u<1: return
+    u=max(0,(u-.34)/.66)
     reach=sin(pi*u)**1.4
     for j in range(3):
         edge=[]
@@ -464,10 +461,24 @@ def slab(c,t,tod):
         for i in range(46):
             x=1200+(-1)**i*(812-t*rng.uniform(0,920))
             halo(c,x,rng.uniform(253,896)-530*t,104,78,'d3b994',.31*sin(10*pi*t))
-def yard_live(put,t,tod,v,fall=0,beam=False,fog=0,flash=0,hour=7,minute=0,weather=None,
-              mood=None,hide=(),state='wet',scarf=True,gate=0,wet=None,**kw):
+def yard_minutes(data):
+    if data['light']=='storm':
+        return 10 if data['ch']==11 else max(1420,data['clock'])
+    return data['clock']
+
+def yard_live(put,t,tod,v,fall=0,beam=False,fog=0,flash=0,hour=None,minute=None,weather=None,
+              mood=None,hide=(),state='wet',scarf=True,gate=0,wet=None,line_id=None,**kw):
+    clock_time=kw.get("clock")
+    if clock_time is None and line_id:
+        import cast
+        clock_time=yard_minutes(cast.state(line_id,'gr_yard:'+tod+'+'+v))
+    if clock_time is not None: hour,minute=divmod(clock_time,60)
+    if hour is None:
+        hour,default_minute=divmod(1420 if tod=="storm" or weather else 420,60)
+        if minute is None:minute=default_minute
+    if minute is None:minute=0
     def setpiece(c):
-        ocean(c,tod,t,False,520)
+        ocean(c,'storm' if weather else tod,t,False,520)
         for i in range(5):
             y=620+i*69
             pts=[(x,y+(13+i*3)*sin(x*.017+t*2+i)+9*cos(x*.046+t)) for x in range(0,2410,12)]
@@ -589,7 +600,7 @@ def gull(c,x,y,t):
     c.restore()
 def rock_live(put,t,tod,v,beam=False,lamp_on=None,gulls=9000,fog=0,open=0,weather=None,cover=True,**kw):
     def island(c):
-        ocean(c,tod,t,tod!='storm' if lamp_on is None else lamp_on,692,sun_x=2150,lamp_x=2180)
+        ocean(c,'storm' if weather else tod,t,tod!='storm' if lamp_on is None else lamp_on,692,sun_x=2150,lamp_x=2180)
         flock(c,t,gulls)
         if v=='cliff':
             masonry(c,0,0,1180,1040,tod,138)

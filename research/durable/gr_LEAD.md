@@ -28,3 +28,6 @@
 - Neutral mouths are tiny: give every listener a real feeling (smile, worry, doubt), never the neutral face for longer than a moment.
 - No sun or moon disc while it rains (c09 storm to c11). Yard clock in the storm night: 23:40 to 0:10, never 7:00. The clock in the picture always fits the line.
 - Ben in the swan race: swimming or flying, body stretched, face to the front, arms forward on the boat; never arms crossed over the face.
+- TEARS are overused and lose their value. Tears are allowed ONLY here: Arthur c04_n12 and c05_n5 (eyes shine), Rosie c06_r3 to r4, Ben c06_b2, Ben + Arthur c07_n12 to a1, Warden c08_w2 (one, held back), the end of c11, c12 from n13, c13. Everywhere else use: angry, suspicious, amused, proud, tired, startled, determined. Warden Holt before c08_w2 is strict and never sad; in c07_w3 only half a second of doubt.
+- "Back against the wall": seen from the front the person faces US: shoulders and both palms flat on the stones beside the body, knees bent, feet braced towards the camera and sliding, face straining. Never leaning sideways against nothing.
+- Big blob hands: in close pictures (hand larger than 60 px) use the drawn hand inserts with fingers, not the round rig hand in a round cuff.

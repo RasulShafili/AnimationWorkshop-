@@ -33,3 +33,6 @@ Nearest rival: DOOMPERK "What If You Had Infinite IQ in PRISON?" (2.29 M). Read 
 - Round 1 done (places A/B/C, cast, sound, storyboard A+B = 484 shots), round 2 done (gr_kit + fixes grfixP, grfixA).
 - Round 3 started 21:31: builders grA c01-02, grB c03+c06, grC c04-05, grD c07-08, grE c09-10, grF c11, grG c12-13; grfixB = water of the falling wall, clocks, moon, wall push, swan race.
 - Next: lead looks at every shot (pipeline/leadsheet.py), fix round, mouthcheck, render (22 GB disk free!), full QA, audio, master, package.
+- 22:36: all 13 chapters built and rendered once (41,106 frames, 11 GB). Lead looked at all 484 shots; fix round 22:43: grfC c01-03, grfD c04-06, grfE c07-08, grfF c11, grfG c09-10, grfH c12, grfI c13 (lists in research/durable/job_grf*.txt).
+- After the fixes: look again (scratch script = pipeline/framesheet.py), mouthcheck, fk finish --full-qa, sound sync, master, package, 2 thumbnails.
+- Frames of lastplace, nolook, sayno deleted 2026-12-27 with the owner's OK (mp4s stay; look samples in lastplace/assets/look_samples).

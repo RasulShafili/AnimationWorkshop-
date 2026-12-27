@@ -27,7 +27,8 @@ $(cat $J)"
       -o research/cx_${N}_report.txt "$T" < /dev/null > $L 2>&1
   rm -f research/.cxbusy_$k
   if grep -q "ERROR: You.ve hit your usage limit" $L; then
-    t=$(grep -o "try again at [0-9:]* *[APM]*" $L | tail -1 | sed 's/try again at //')
+    t=$(grep -oE "try again at [^.]*[AP]M" $L | tail -1 | sed -E 's/try again at //; s/([0-9])(st|nd|rd|th),/\1,/')
+    [ -z "$t" ] && t="+1 hour"   # dated messages ("Dec 28th, 2026 2:00 AM") are read too
     ts=$(date -d "$t" +%s 2>/dev/null || echo $(( $(date +%s) + 3600 ))); [ $ts -lt $(date +%s) ] && ts=$((ts+86400))
     echo $((ts+120)) > research/cxlimit_$k.txt; log "$k limited until $t"
   elif grep -q "^ERROR: Your workspace is out of credits" $L; then

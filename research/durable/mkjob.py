@@ -8,7 +8,7 @@ RULES
 - Progress file: research/durable/{n}.md. Write the checklist first, tick items at once, log decisions in short lines. An interrupted run continues from it. Finish one unit completely (code + look + test) before the next, most valuable first.
 - READ FIRST: AGENTS.md, research/error_audit.md, research/owner_errors/REGISTRY.md, longform25/lib_anime/NOTES.md, the filmkit + Motion QA + sets sections of .claude/skills/cartoon-longform/SKILL.md, and the files your job names. Read large files in parts and only what you need.
 - Finished films are FROZEN: never edit any other film folder. Copy code out of them, do not import from them. Edit only the files your job gives you; other helpers work at the same time.
-- Look approved by the owner = island, rankzero, lastplace (frames in longform25/lastplace/out/frames). Light-skinned hero Ben + mixed cast; no classic black ball heads.
+- Look approved by the owner = island, rankzero, lastplace (frames in longform25/lastplace/assets/look_samples). Light-skinned hero Ben + mixed cast; no classic black ball heads.
 - MEMORY: 7 GB machine, several helpers and a render. One python at a time per helper, prefix `ulimit -v 1500000;`. No multiprocessing except where your job says so. No Chrome. Never leave a process running; wait on a PID or done file, never on pgrep of your own command. Commands that take long: split them, and make checks finish in about a minute.
 - NEVER: git commit/push, tools/sync_github.sh, uploads, paid voice APIs, deleting files you did not create, killing processes you did not start.
 - Files stay under 4 MB each; review sheets are JPG, at most 1600 px wide. Look at your sheets yourself; one image at a time, not dozens.

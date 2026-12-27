@@ -8,3 +8,7 @@ Owner 2026-12-25: "her videoma yorum pinleye bilersen mi, men etmemisem". Done t
 **Why:** the owner does not get round to it, and comments were at 0–1 per film.
 **How to apply:** every package gets a `pinned_comment.txt` (one short English question about the film's idea). A private/scheduled video does not accept comments, so post + pin after it goes public (22:00 Baku). nolook (IaS6Cjbh-v8) DONE 2026-12-26. NEXT: sayno (V_b7T_c5At8) after it goes public 2026-12-26 22:00.
 Chrome: watch page → scroll to the comment box → type → Comment → three dots → Pin → confirm; toast "Comment pinned". See [[youtube-upload-chrome]].
+
+2026-12-27: owner chose the jam question for strongmom (xILdEtWSnYI): "What flavour should Mom put in the next jar?" instead of the easter-egg question; text in the package. Post + pin after it is public (28 Dec 22:00). **How to apply:** the comment promises that the winning jam shows up later, so put the winning flavour's jar on a shelf in a later film (gullrock already has strawberry jam). See [[rival-loyalty-dec27]].
+
+2026-12-27 22:50: sayno (V_b7T_c5At8) and sleepmix (lv6pRHjpCxY) posted + pinned, owner's OK. NEXT: strongmom (xILdEtWSnYI) after 28 Dec 22:00, text approved, needs open Chrome.

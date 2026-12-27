@@ -1,5 +1,5 @@
 """Shared Gull Rock staging. See KIT.md for executable examples."""
-from math import sin,cos,pi
+from math import sin,cos,pi,hypot
 from functools import lru_cache
 from pathlib import Path
 import json,warnings,cairo
@@ -103,8 +103,45 @@ def finish(c,r,a,t):
     if a['scarf']:T.scarf_wear(c,r)
     return r
 
+# The face transform already contains camera zoom and any local actor scale.
+from contextvars import ContextVar
+_mouth_mode=ContextVar('gr_wide_neutral',default=None)
+
+def _close_face(c,p,t):
+    mode=_mouth_mode.get()
+    radius=hypot(*c.user_to_device_distance(1,0))
+    if (mode is False or (mode is None and radius<=150) or
+            p.get('mouth',0)>.05 or p.get('emo','neutral')!='neutral'):
+        return C.anime(c,p,t)
+    f=K._theta(p)/.93
+    mx=.85*sin(f*1.11)
+    width=.113*(1-.32*abs(f))*(.8 if p['_s']['male'] else 1)
+    c.save()
+    c.rectangle(-2,-2,4,4)
+    c.rectangle(mx-.12,.417,.24,.11)
+    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    c.clip();c.set_fill_rule(cairo.FILL_RULE_WINDING)
+    C.anime(c,p,t)
+    c.restore()
+    c.save();c.translate(mx,.47);c.rotate(-.12*f)
+    c.move_to(-width,-.004)
+    c.curve_to(-width*.35,.009,width*.35,.009,width,-.004)
+    K._rgb(c,'49222a');c.set_line_width(.028);c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.stroke();c.restore()
+
+K._anime_face=_close_face
+
 class Frame:
-    def __init__(self,s,*,set_live=True,**opts):
+    def __init__(self,s,*,set_live=True,wide_neutral=None,**opts):
+        if wide_neutral is not None:
+            flush=s.flush
+            def draw_queue():
+                token=_mouth_mode.set(wide_neutral)
+                try:return flush()
+                finally:
+                    _mouth_mode.reset(token)
+                    s.flush=flush
+            s.flush=draw_queue
         self.s,self.t,self.id=s,s.u,s.shot.line['id']
         self.opts,self.set_live=opts,set_live
         self.key,tod,v=SL.parse(s.stage)[:3]
@@ -114,6 +151,8 @@ class Frame:
             strike=next(t for t,_,w in s.shot.line['words'] if w.startswith('seven'))
             if s.t<strike:a['clock']=419
         h,m=divmod(a['clock'],60)
+        if self.key=='gr_yard':
+            h,m=divmod(opts.get('clock',P.yard_minutes(a)),60)
         defaults={}
         if self.key in ('gr_yard','gr_hall'):
             defaults.update(hour=h,minute=m,state=a['state'],scarf=a['scarf'])
@@ -143,6 +182,8 @@ class Frame:
         if 'hour' in o:check['clock']=60*o['hour']+o['minute']
         if 'minutes' in o:check['clock']=o['minutes']
         if 'rain' in o or 'weather' in o:check['rain']=bool(o.get('rain',o.get('weather')))
+        if self.key=='gr_yard' and check.get('clock')==P.yard_minutes(self.data):
+            check.pop('clock')
         if self.id=='c07_n9' and check.get('clock')==self.data['clock']:check.pop('clock')
         gr_state(self.s.shot,**check)
         sets.live(self.s,**o)
@@ -519,39 +560,52 @@ def climb(f,p=None,*,out=False,jar=True):
             c.restore()
     f.put(730,hands)
 
-def push_wall(f,p=None,fall=None):
+def _edge(c,x):
+    P.masonry(c,x,0,2400-x,1015,'storm',114)
+    for y in range(0,1000,114):
+        line(c,[(x+3,y+4),(x+3,y+108)],'afc9cb',7)
+        line(c,[(x+6,y+3),(x+83,y+3)],'afc9cb',4,.45)
+    line(c,[(x,0),(x,1016)],P.ink,5)
+
+def push_wall(f,p=None,fall=None,view='side',emo='holding'):
     u=f.p if p is None else p
     if fall is not None:f.opts['fall']=fall
-    strain=ramp(u,.1,.8)
-    slip=58*strain
-    x,y,h=1150-slip,1002,510
-    p=f.pose('BEN',1,'holding')
-    targets=dict(l=(1333,716),r=(1323,766))
-    p.update(motion_yaw=1.23,face_yaw=1.13,lean=.35+.12*strain,root_y=.046,
-             ankles=dict(l=(-.19,-.0385),r=(.15,-.0385)),
-             reach={k:((a-x)/h,(b-y)/h) for k,(a,b) in targets.items()})
-    def draw(c):
+    amount=ramp(u,.1,.8)
+    if view in ('back','behind'):
+        f.actor('BEN',1010,lambda c:brace(c,'BEN',1200,1010,1.16,f.t,amount,36*amount,state=f.data['state']))
+        return
+    edge=1328
+    f.put(901,lambda c:_edge(c,edge))
+    f.actor('BEN',1002,lambda c:brace(c,'BEN',edge,1002,1.17,f.t,amount,58*amount,view='side',state=f.data['state'],emo=emo))
 
-        for dx in (-97,77):
-            line(c,[(x+dx,y),(x+dx+slip,y-1)],'ac9674',6,.85)
-        r=K.draw(c,'BEN',x,y,p,f.t,h/430)
-        for a,b in r['hands'].values():
-            C.oval(c,a+4,b-6,17,16,T.BEN,'78453b',2)
-            for j in range(4):
-                T.finger(c,[(a+j*6-4,b-10),(a+j*7-5,b-20),(a+j*9-7,b-34+abs(j-2)*4)],6)
-        return finish(c,r,cast.clothes('BEN',f.id,f.s.stage),f.t)
-    f.actor('BEN',y,draw)
-
-def brace(c,who,x,y,k,t,amount=1,slip=0,mom=False):
+def brace(c,who,x,y,k,t,amount=1,slip=0,mom=False,view='back',state='muddy',emo='holding'):
     h=K.height(who,k)
-    p=C.pose(who,t,1,'holding','gown' if mom else None,state='muddy')
-    p.update(motion_yaw=1.18,face_yaw=.54,root_y=.055,lean=-.22-.12*amount,
-             ankles=dict(l=(-.07+slip/h,-.0385),r=(.185+slip/h,-.0385)),
-             reach=dict(l=(-.15,-.37),r=(.09,-.35)),look=(.5,-.1))
-    # la_cast leaves Ch.hair unset. Give the uniform comparison the actual anime haircut.
+    p=C.pose(who,t,1,emo,'gown' if mom else None,state=state)
+    side=view=='side'
+    p.update(root_y=.067+.015*amount,look=(.64,-.32))
+    if side:
+        x-=.595*h
+        p.update(motion_yaw=1.24,face_yaw=1.06,lean=.54+.08*amount,
+                 ankles=dict(l=(-.22-slip/h,-.0385),r=(.025-slip/h,-.0385)),
+                 reach=dict(l=(.575,-.57),r=(.575,-.455)))
+        for dx in (-.22,.025):
+            line(c,[(x+h*dx-slip,y),(x+h*dx,y)],'ac9674',5,.82)
+    else:
+        p.update(lean=.026*sin(t*3),ankles=dict(l=(-.14-slip/h,-.0385),r=(.16,-.0385)),
+                 reach=dict(l=(-.225,-.72),r=(.225,-.735)))
     spec=K.spec(who,p["_outfit"])
     spec["_ch"].hair=spec["hair"]
-    r=K.draw(c,who,x,y,p,t,k)
+    r=K.draw(c,who,x,y,p,t,k,view='front' if side else 'back')
+    skin=K.CAST[who]['skin']
+    for lab,(a,b) in r['hands'].items():
+        sign=1 if lab=='l' else -1
+        if not side:
+            C.oval(c,a,b-.012*h,.026*h,.03*h,skin,'78453b',max(.5,.004*h))
+        for j in range(4):
+            dx=h*(.014-j*.007 if side else (j-1.5)*.012)
+            T.finger(c,[(a+dx,b-.01*h),(a+dx*(1 if side else 1.3),b-h*(.068-.006*abs(j-1)))],h*.011,skin)
+        if not side:
+            T.finger(c,[(a,b),(a+sign*h*.033,b-.028*h)],h*.014,skin)
     drops(c,r,t)
     return r
 
@@ -560,9 +614,34 @@ _NEAR=['BEN','MOM','TINA','BORIS',*C.CROWD[:15]]
 _HAIR={K.CAST[n]['hair'] for n in _NEAR+['FINCH','ARTHUR']}
 _WALL=_NEAR+[n for n in C.CROWD if K.CAST[n]['hair'] not in _HAIR]
 
-def backs(f,p=None,many=False,mom=False):
+def backs(f,p=None,many=False,mom=False,view='back'):
     u=f.p if p is None else p
     amount=ramp(u,.08,.64)
+    if view=='side' and many:
+        def ranks(c):
+            S.pavement(c,580)
+            def joint(x,j):
+                return x,1080+(x-1390)*.105-j*(60+x*.052)
+            poly(c,[(0,-10),(2400,-10),joint(2400,0),joint(0,0)],'496273',6)
+            for j in range(13):
+                line(c,[joint(0,j),joint(2400,j)],P.ink,6)
+                for x in range(110*(j%2),2400,220):
+                    line(c,[joint(x,j),joint(x,j+1)],P.ink,5)
+            line(c,[(1480,0),joint(1480,0)],P.ink,8)
+            line(c,[(1486,0),joint(1486,0)],"9ebabc",4)
+            for i in reversed(range(9)):
+                k=1.08-.089*i
+                x=1480-i*150
+                c.save();c.translate(x,joint(x,0)[1]+38*k)
+                brace(c,_WALL[i],0,0,k,f.t,amount,45*amount,i==1,"side")
+                c.restore()
+        f.opts.update(pusher=lambda *args:None)
+        f.put(830,ranks)
+        return
+    if view=='side':
+        f.put(901,lambda c:_edge(c,1380))
+        f.actor('BEN',1010,lambda c:brace(c,'BEN',1380,1010,1.16,f.t,amount,48*amount,view='side'))
+        return
     if many:
         def row(c,i,k,t):
             who=_WALL[i]
@@ -570,9 +649,9 @@ def backs(f,p=None,many=False,mom=False):
         f.opts.update(pusher=row)
         return
     f.opts.update(slide=16*amount)
-    f.actor('BEN',1020,lambda c:brace(c,'BEN',1100,1020,1.16,f.t,amount,48*amount))
+    f.actor('BEN',1020,lambda c:brace(c,'BEN',1050,1020,1.16,f.t,amount,48*amount))
     if mom:
-        f.actor('MOM',1027,lambda c:brace(c,'MOM',1283,1027,1.18,f.t,amount,mom=True))
+        f.actor('MOM',1027,lambda c:brace(c,'MOM',1350,1027,1.18,f.t,amount,mom=True))
 
 def slipper(f,p=None):
     u=f.p if p is None else p
@@ -702,7 +781,41 @@ def race(f,p=None):
     y=983
     sw=dict(height=16,wind=1,phase=0)
     f.opts.update(x=x,y=y,**sw)
-    SWAN(f,('BEN' if u<.18 else None,'OMAR'),rate=16,pedals=u<.105,lift=lift,wake=1.2-fly)
+    def ben(c,sx,sy,now,k):
+        jump=ramp(u,.18,.36)
+        land=ramp(u,.79,.96)
+        stretch=jump-land
+        if stretch<=0:
+            return M.draw(c,'sit','BEN',t=now,d=1,scale=k,seat=(sx,sy),
+                          over=f.pose('BEN',move='sit'))
+        h=K.height('BEN',k)
+        seated=M.sit(now,1,'BEN')
+        kick=sin(15*now)*stretch
+        angle=stretch*(pi*.5-.13*fly)
+        hx=sx+.07*h
+        hy=sy-.035*h
+        px=hx+(-646-hx)*stretch
+        py=hy+(-76-hy)*stretch-316*sin(pi*jump)-321*sin(pi*land)
+        c.save();c.translate(px,py);c.rotate(angle)
+        p=f.pose('BEN',1,'holding')
+        def blend(a,b):return a+(b-a)*stretch
+        hip=blend(M.seat_top('BEN')+.035,M.legs('BEN')['hip'])
+        p.update(no_shadow=True,_mq_air=True,motion_yaw=1.04,face_yaw=.87,face_roll=-angle*.94,
+                 head_x=-.095*stretch,root_y=M.legs('BEN')['hip']-hip,lean=.03*(1-stretch),
+                 look=(.88,0),arms_back=True,ankles={},reach={})
+        for lab,d in [('l',-1),('r',1)]:
+            ax,ay=seated['ankles'][lab]
+            p['ankles'][lab]=(blend(ax,d*.045)+d*.11*kick,blend(ay,-.045-.03*d*kick))
+            rx,ry=seated['reach'][lab]
+            # Two points along the raked stern, expressed in the swimmer's axes.
+            p['reach'][lab]=(blend(rx,(8+d*27+41*fly)/h),blend(ry,-hip-(311+d*19-5*fly)/h))
+        r=K.draw(c,'BEN',0,hip*h,p,now,k)
+        if stretch>.88:
+            for a,b in r["hands"].values():
+                C.oval(c,a,b,11,11,T.BEN,"78453b",2)
+            drops(c,r,now)
+        c.restore()
+    SWAN(f,(ben,'OMAR'),rate=16,pedals=u<.105,lift=lift,wake=1.2-fly)
     _,v,a=S.afloat(x,y,t,sw,180)
     def loose(c):
         if not .105<=u<.29:return
@@ -716,21 +829,8 @@ def race(f,p=None):
         c.restore()
     f.put(840,loose)
     def swimmer(c):
-        jump=ramp(u,.18,.36)
-        lag=123*ramp(u,.59,.82)
-        # Hands and hull are in one rotating space up to release.
-        c.save();c.translate(x,v);c.rotate(a)
-        c.translate(-146-634*jump-lag,-45-200*sin(pi*jump)-46*jump+29*ramp(u,.57,.68))
-        c.rotate(jump*pi*.5)
-        p=f.pose('BEN',1,'holding')
-        p.update(no_shadow=True,_mq_air=True,motion_yaw=.1,face_yaw=.31,look=(0,-.6),
-                 ankles=dict(l=(-.075+.072*sin(t*15),-.045),r=(.075-.071*sin(t*15),-.05)),
-                 reach=dict(l=(-.138,-.976),r=(.009,-1.042)))
-        r=K.draw(c,'BEN',0,0,p,t,411/430)
-        if jump>.88:drops(c,r,t)
-        c.restore()
-        if jump>.85:
-            S.spray(c,x-685-lag,v,t,2,.79)
+        if .33<u<.66:
+            S.spray(c,x-780,v,t,2,.75*(1-fly))
         if u>.91:
             for j in range(4):S.spray(c,x+190*j-270,v,t,j,1.3*sin(pi*(u-.91)/.09))
     if u>=.18:f.put(845,swimmer)

@@ -123,7 +123,7 @@
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
 - [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 9:11, CLEANED UP 2026-12-25, package mp4 replaced, 2 thumbnails ready (LITTLE SISTER first, I'M BIG second), owner has not watched it, slot idea 2026-12-31 22:00
 - [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended; Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
-- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; 14 done incl. nolook (2026-12-26); NEXT = sayno V_b7T_c5At8 (public now, waiting for the owner's 'şərhi yaz'), then sleepmix lv6pRHjpCxY, then strongmom xILdEtWSnYI
+- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; 16 done incl. sayno + sleepmix (2026-12-27); NEXT = strongmom xILdEtWSnYI after 28 Dec 22:00 (jam question, approved)
 - [Channel art 12-26](channel-art.md) — profile + banner = sharp comic Ben like V4 thumbs, no soft plush look; banner safe box + files
 - [Gull Rock prison film](gullrock-project.md) — "Escaped Prison Every Night but Always Came Back", next 22 min film, story + voices APPROVED 2026-12-27; chapters being built since 21:31, state in longform25/gullrock/NOTES.md
 - [Rival loyalty study 12-27](rival-loyalty-dec27.md) — why viewers return: familiar look, answered requests, seasons; NOT the pinned question; ideas not yet approved
