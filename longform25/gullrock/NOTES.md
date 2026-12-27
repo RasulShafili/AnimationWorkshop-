@@ -1,5 +1,5 @@
 # gullrock — "What If You Escaped Prison Every Night but Always Came Back?"
-Status 2026-12-27: script v4 is a DRAFT for the owner. No voices, no pictures yet. Package folder will be YouTube_uzun_videolar/gullrock.
+Status 2026-12-27: story v4 APPROVED by the owner ("hə, hekayə yaxşıdır, səsləri hazırla"). 188/188 voices made and checked with Whisper; the owner has not listened yet. No pictures yet. Package folder will be YouTube_uzun_videolar/gullrock.
 Why this topic: prison is the best theme in our rival base (40 % hits against 22 %), and hidden strength is our own most-watched film. Title: 0 near-same titles on 2026-12-27.
 Nearest rival: DOOMPERK "What If You Had Infinite IQ in PRISON?" (2.29 M). Read from its public description only: genius, wrongly convicted, wins in court. It also has a moment where the gate is open and the hero walks back to the count line. Ours: strength, night errands, 212 people come back.
 ## Hook questions — where each is answered
@@ -21,3 +21,8 @@ Nearest rival: DOOMPERK "What If You Had Infinite IQ in PRISON?" (2.29 M). Read 
 - The first count ends before seven; the clock strikes during her slow second count.
 - Critics (3 Codex seats, 2026-12-27): logic, length, language. Kept against their advice: doors as boats (cartoon joke, tied behind the ferry), the last question to the viewer.
 - Scarf: about 11,300 days x 5 mm = about 57 m.
+## Build log
+- 2026-12-27 voices: N Eric, BEN/OMAR/ROSIE house copies, ARTHUR Bill, WARDEN Alice, TINA Matilda (x0.92), FINCH Callum, ELSIE Nana Margaret. 0.40 credits per character; account 2 has 3,078 left until 2027-01-22 (small retakes only).
+- c01_n1 without a tag (the "amused" take was 239 Hz, the narrator is about 160). c12_n4 is spoken "It would take". Older takes in vo/takes. Whisper writes "fairy" for "ferry": the picture must show the boat at c10_n8.
+- Voices alone for listening: out/gullrock_sesler.mp3 (22:00). Timing: unit gull_tl, log timeline.log.
+- NEXT after the owner's OK: BIBLE.md, storyboard, places/people/kit jobs for the Codex seats (as in lunchchef NOTES).

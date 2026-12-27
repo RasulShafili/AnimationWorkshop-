@@ -16,3 +16,5 @@ Related: [[nevermiss-project]], [[quality-program]].
 2026-12-21: the owner is on the Starter plan (32,907 chars/month). After island the usage is 26,868, so about 6,000 chars are left until the reset on 2027-01-15 (one more film needs about 6.5–8k). `npx @elevenlabs/cli onboard init` reports that the key (last4 c98c) in Animations/.env works. No SDK was installed; our tools/eleven/eleven_tts.py already calls the API.
 
 2026-12-26: account 2 (key …ca5d, 40,000 a month, reset 2027-01-22) was charged about 0.4 credit per character on eleven_v4 (17,700 characters = about 7,100 credits). Check with `eleven_tts.py credits` before telling the owner that credits are short. Nana Margaret works on account 2 by id.
+
+2026-12-27: gullrock voices made; account 2 has 3,078 credits left until 2027-01-22 (0.40 credits per character measured), account 1 has 2 until 2027-01-15.
