@@ -1,0 +1,4 @@
+- [ ] Read rules and continuity
+- [ ] Draft and inspect c07 and c08
+- [ ] Improve weakest third and inspect motion
+- [ ] QA, single worker render, inspect and report

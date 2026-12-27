@@ -1,0 +1,7 @@
+- [x] Read guidance
+- [ ] Wave and ten frames
+- [ ] Moon and clock
+- [ ] Wall pushes
+- [ ] Swan
+- [ ] Mouths
+- [ ] Examples and report

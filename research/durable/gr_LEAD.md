@@ -23,3 +23,8 @@
 - c13: everything opens: no doors, light, colour. The last picture: kitchen window like the prison window in c01, Ben climbing in, three at the table, the free chair is his.
 - Wet is wet: from c10 on hair and clothes are wet, from c11 muddy, in c12 grey with mud, c13_n1 blankets.
 - Crowds: really different people; the same twenty near faces always.
+- One painter per thing: the BOARD comes from ONE function in hall and inserts (the hall draft wrote BEN and TINA twice; the names must be the same 212 everywhere, ARTHUR on top, BEN last). The hall paints its own scarf: never a second one. Jam jar: one drawing.
+- Seen in the kit examples by the lead: Ben pushing the great wall had his hands in the air in front of a frontal wall. Palms must lie ON the thing he pushes: side view with the wall edge at the picture side, or seen from behind with both palms on the stones.
+- Neutral mouths are tiny: give every listener a real feeling (smile, worry, doubt), never the neutral face for longer than a moment.
+- No sun or moon disc while it rains (c09 storm to c11). Yard clock in the storm night: 23:40 to 0:10, never 7:00. The clock in the picture always fits the line.
+- Ben in the swan race: swimming or flying, body stretched, face to the front, arms forward on the boat; never arms crossed over the face.

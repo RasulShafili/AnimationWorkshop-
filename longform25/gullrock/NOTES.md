@@ -28,3 +28,8 @@ Nearest rival: DOOMPERK "What If You Had Infinite IQ in PRISON?" (2.29 M). Read 
 - NEXT after the owner's OK: BIBLE.md, storyboard, places/people/kit jobs for the Codex seats (as in lunchchef NOTES).
 - Voices APPROVED by the owner 2026-12-27 evening ("sesler yaxsidir"): do not re-record without a reason. Timeline real 1,370.2 s = 22:50.
 - BIBLE.md (binding) and research/durable/gr_LEAD.md written by the lead. Round 1 started 21:00: grplA prison, grplB town, grplC sea + storm, grcast people + things, grbdA/B storyboard, grS sound. NEXT: lead looks at every sheet, fix round + kit (grkit), then six chapter builders.
+
+## Build log 2026-12-27, evening
+- Round 1 done (places A/B/C, cast, sound, storyboard A+B = 484 shots), round 2 done (gr_kit + fixes grfixP, grfixA).
+- Round 3 started 21:31: builders grA c01-02, grB c03+c06, grC c04-05, grD c07-08, grE c09-10, grF c11, grG c12-13; grfixB = water of the falling wall, clocks, moon, wall push, swan race.
+- Next: lead looks at every shot (pipeline/leadsheet.py), fix round, mouthcheck, render (22 GB disk free!), full QA, audio, master, package.
