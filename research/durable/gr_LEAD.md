@@ -1,0 +1,25 @@
+# Lead's notes for gullrock builders (MUST)
+- The film is 22:50. It lives from three rhymes: BARS (in, not out), the empty place in the LINE (c07 and c12), the DOOR (c05 and c13). Same framing each time, so that a viewer feels it without being told.
+- c01 is the hook. First frame: two thumbs already bend the bars, Ben climbs IN from the cliff, jam jar with him. Without sound a viewer must think "he is breaking INTO prison?" at 0 s. His face is calm and a bit late for breakfast, never heroic. Squeak joke: he takes the oil can from his hoodie pocket, one drop, silence.
+- c01_w1: the clicker 210, 211, 212 exactly on the words, then along the line to Ben. n5: big face, real jam on the chin, the warden's eyes on it for half a second.
+- Ben's strength is shown by things (car, fridge, wall), played as housework. No glow, no hero pose, no speed lines except the swan.
+- c03 swan: first a dramatic dark silhouette behind the rock with moonlight, then the light shows a swan pedal boat with a chipped beak. Omar completely serious. The banana is never shown, only a yellow corner behind him.
+- c04 post office comedy: short vignettes, every one with a small face at the end (Boris reads the answer and has to take his glasses off).
+- c04_n12 scarf: twelve turns, faster and faster, then only two eyes. Do not cover the feeling with a joke afterwards: hold 1.5 s.
+- c05_n8 / c13_n2 DOOR: same side, same distance, same small hand movement. He laughs at himself; in c13 he does not laugh.
+- c06: one kitchen, but the light tells the time. Dark with one lamp, then grey, then the first gold line on the wall behind Rosie which nobody notices, but we do (from n7 on). n8 jam glows. n9 Ben's face stops chewing.
+- c06_r3 to r4: both faces large, no other movement. She is hurt, not angry any more.
+- c07_n1 to n7 is a race: short shots, the clock between them, the guard with the bread is painfully slow. n6: he sees the shadows of the line through the high window.
+- c07_n8 to a1: no music, no jokes. n8 GAP for three seconds. n9 the warden counts slowly and looks at the door, not at the people. This must be drawn already here, because c12_n14 explains it.
+- c07_n12: the socks. Hands of an old man, four pairs, one by one.
+- c08_w1 to w3: two faces, one lamp, the small girl by the window only once and short (she counts with chalk strokes on the glass).
+- c09_n9 to a2: Ben between the window (sea, storm) on the left and the corridor (doors) on the right. He is exactly in the middle of the picture.
+- c10_b1: he stutters. 211 wet faces, no comic. b3 is shouted against the rain, then nothing moves for 1.5 s.
+- c10_n5: the wall falls OUT. Very slow, first a line of light, then the whole sea. The longest picture of the chapter (5 s).
+- c10_n8, f1: "ferry" sounds like "fairy": the boat must be big in the picture on the word.
+- c11: always know where we are: sea left, town right, Elsie's house far end, hill behind. The lighthouse beam passes about every 3 s. Red coat = the only red.
+- c11_n14: feet slide in mud, slipper stops the foot, Mom's face beside his, then all the backs. This is the feeling the film was built for.
+- c12: fog is empty first. The clicker is quiet. n8 / w1: only Ben and the warden in a yard for 212. n10 slowly everybody. n12 GAP as in c07. n13 to n15: her thumb waits, eyes on the fog. n14: Sunday from her side. f1: comedy returns for five seconds. w3 to a3: faces and hands only. n19: ten seconds of face in short time: she holds, holds, and then not any more.
+- c13: everything opens: no doors, light, colour. The last picture: kitchen window like the prison window in c01, Ben climbing in, three at the table, the free chair is his.
+- Wet is wet: from c10 on hair and clothes are wet, from c11 muddy, in c12 grey with mud, c13_n1 blankets.
+- Crowds: really different people; the same twenty near faces always.
