@@ -12,3 +12,5 @@ Chrome: watch page → scroll to the comment box → type → Comment → three 
 2026-12-27: owner chose the jam question for strongmom (xILdEtWSnYI): "What flavour should Mom put in the next jar?" instead of the easter-egg question; text in the package. Post + pin after it is public (28 Dec 22:00). **How to apply:** the comment promises that the winning jam shows up later, so put the winning flavour's jar on a shelf in a later film (gullrock already has strawberry jam). See [[rival-loyalty-dec27]].
 
 2026-12-27 22:50: sayno (V_b7T_c5At8) and sleepmix (lv6pRHjpCxY) posted + pinned, owner's OK. NEXT: strongmom (xILdEtWSnYI) after 28 Dec 22:00, text approved, needs open Chrome.
+
+2026-12-28 22:05: strongmom done (jam question). To do: count the answers, draw the winning jam on a shelf in a later film. Next: heavier (29 Dec), midnight (30 Dec).

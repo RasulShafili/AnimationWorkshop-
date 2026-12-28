@@ -67,3 +67,6 @@ man 50, IVY small child. Megaphone lines: `c03_o2`, `c07_o1`, `c07_o2` (band-pas
 9:32 (17,159 frames), package ~/Desktop/YouTube_uzun_videolar/healer, thumbnail "NOT ME"; second one (job hethB2) queued. master silences = planned pauses.
 
 - 2026-12-28 21:10: OMAR + ROUND HANDS (owner): new Omar from la_cast.py (plain ears, flat-top cut, squarer jaw), every drawn finger replaced by lib_anime/la_hands.py, whole film rendered again (`render --force`, log omar_render.log). The six-finger gloves are story and stay.
+- 2026-12-28 22:00: Envelope hand (c04_n4_01) also made round. Thumbnails: "NOT ME" first, healer_b2 "ME NEXT!" second.
+- 2026-12-28 22:00: ON HOLD. The owner asked if a boy who heals by touch is shirk/magic; they will ask an imam first. Do NOT upload or schedule before their word. Possible changes: a line that the power is a gift from God, 'Saint' out of the hospital name.
+- 2026-12-28 22:03: owner's decision: NOT published.

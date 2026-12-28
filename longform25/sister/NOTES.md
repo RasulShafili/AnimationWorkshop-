@@ -9,3 +9,4 @@ Why: owner asked for a training story. Rivals: grandma version 41.5 M (TOI), dad
 | Who comes back for her? | `c07_n13` | `c07_n16` | 90 |
 
 - 2026-12-28 21:10: OMAR + ROUND HANDS (owner): new Omar from la_cast.py (plain ears, flat-top cut, squarer jaw), every drawn finger replaced by lib_anime/la_hands.py, whole film rendered again (`render --force`, log omar_render.log).
+- 2026-12-28 22:00: Thumbnails: sister_a "LEVEL 98" first, sister_b "IT WAS TRAINING" second.

@@ -102,7 +102,6 @@ def c04_8(s):
             k=ramp(f.p,.53,.99)
             c.translate(0,-90*k);c.rotate(-.09+.11*k)
             sk,H=K.CAST[A]['skin'],340*(1-k)
-            for i in range(4):T.tube(c,[(560+H,58+i*41),(462+H,52+i*41)],sk,42)
             box(c,-498,-221,996,462,'fff5e2',18,6)
             for a in [-1,1]:line(c,[(a*490,-201),(0,65)],'d1baa4',6)
             box(c,-262,-33,524,130,'fffdf7',9,3)
@@ -110,9 +109,7 @@ def c04_8(s):
             with T.at(c,H,0):
                 T.tube(c,[(1010,190),(720,150)],K.CAST[A]['top'],168)
                 T.tube(c,[(690,146),(600,130),(566,122)],sk,132)
-                T.tube(c,[(610,88),(520,60),(438,84)],sk,50)
-                line(c,[(610,90),(632,150)],sk,60)
-                with T.at(c,440,82,1,1,.28):box(c,-20,-15,34,28,'d9a184',11,2)
+                from la_hands import ball;ball(c,512,118,86,A)     # owner 2026-12-28: round hand, no fingers
         q.insert(f,letter)
 def c04_9(s):
     with Frame(s) as f:

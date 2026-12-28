@@ -7,3 +7,5 @@ metadata:
 Owner 2026-12-23 01:15: thumbs are the weak part, change everything and copy YouTube rivals. V4 rules: Animations/.claude/skills/thumbnail-style/PROMPT_V4.md; rivals data + sheets: Animations/research/thumbs_rivals (rivals.json, scan.py, sheets.py). First four (island, rankzero, lastplace, nolook): research/thumbs_v4 and YouTube_uzun_videolar/yeni_tamblar. Owner approved all four ("bunlar yaxşıdır") and had island, rankzero, lastplace changed in Studio at 01:30.
 **Why:** rivals' winners = huge smug face, bright, inked, 1-3 giant words, one physical proof, shocked others. DOOMPERK's video with the same title as our island film has 2.3M views with "∞ IQ".
 **How to apply:** V4 is the default for every new film; take craft and formula, never a rival's character or a 1:1 composition. Look at impressions before blaming a thumbnail: island had 2 impressions after 3 h. See [[thumbnail-council-dec22]].
+
+2026-12-28 (owner called the Midnight 11:59/12:00 thumbnail meaningless): the picture must show the TITLE's own idea in one second. Best answer so far: one huge split face with number tags ("IQ ∞" / "IQ 0"), prompt in research/durable/job_mnthC.txt.
