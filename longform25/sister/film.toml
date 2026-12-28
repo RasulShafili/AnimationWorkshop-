@@ -1,0 +1,72 @@
+# filmkit config. Commands: longform25/pipeline/fk longform25/sister --help
+title = "What If Your Little Sister Secretly Trained You for 10 Years and You Had No Idea?"
+fps = 30
+
+[modules]
+lines = "lines.py"
+cast = "cast"
+sets = "sets"
+shots = "shots"            # shots.py loads shots_c01.py, shots_c02.py ... (one file per chapter)
+audio = "audio_cfg"
+short = ""                 # Shorts are parked (memory/no-shorts.md)
+qa_cfg = "motionqa_cfg"
+
+[voice]                    # fk voice = plan, fk voice --go = make (Kokoro is free)
+engine = "kokoro"          # "eleven" costs characters: only after the owner's yes (--paid-ok)
+speed = 0.88               # Kokoro at 1.0 reads about 185 words a minute; .88 = the house pace (about 163)
+[voice.kokoro]             # speaker -> voice; N = narrator
+N = "am_fenrir"
+BEN = "am_puck"
+OMAR = "bm_fable"
+ROSIE = "af_heart"
+
+[timeline]
+lead_in = 0.1              # seconds of picture before the first line (cold-open hook)
+gap = 0.18
+long_gap = 0.75
+long_gap_after = ["c01_n2", "c01_n4", "c01_n6", "c02_n3", "c02_n8", "c03_r1", "c03_n9", "c04_n5", "c04_b1", "c04_n6", "c04_n7", "c04_n8", "c05_r1", "c05_n4b", "c05_r2", "c05_b1", "c05_n8", "c06_n3", "c06_n4", "c06_n6", "c06_n8", "c07_n4", "c07_n13", "c07_n14", "c07_r3", "c07_n16", "c07_b1", "c07_r4", "c07_b2", "c07_n17", "c08_r1", "c08_b1", "c08_n6", "c08_n7", "c08_n7b"]        # line ids followed by a longer breath
+dialogue_hold = 1.75
+vo_dir = "vo16"
+whisper = "small.en"
+
+[render]
+strict = true              # an unknown expression name (emo="worried") is an error, not a silent neutral face
+bubble_avoid = true        # keep bubbles off every head
+bubble_face = true         # bubble on the side the speaker looks to
+bubble_size = 54
+bubble_right = []          # shot ids whose bubble must sit right of the speaker
+bubble_left = []
+key_samples = 5            # preview frames per shot in the render key
+
+[audio]
+sfx_dir = "../../sfx_library/_shared/lib"      # missing? python3 longform25/pipeline/sound_index.py unpack
+loudness = -14
+score = [
+ {first="c01_n1", last="c01_n1", notes=[], cue="carry", count=6, step=0.72, box=true},
+ {first="c01_n6", last="c01_n6", notes=[], cue="secretly", count=5, step=0.8},
+ {first="c02_n1", last="c02_n1", notes=[], cue="gladys", count=7, step=0.75, box=true},
+ {first="c02_n4", last="c02_n5", notes=[], cue="oh", count=8, step=1.05},
+ {first="c02_n7", last="c02_n7", notes=[], cue="summer", count=7, step=0.62, box=true},
+ {first="c03_n1", last="c03_n1", notes=[], cue="fantastic", count=6, step=0.55, box=true},
+ {first="c03_n4", last="c03_n4", notes=[], cue="harbour", count=6, step=0.5, box=true},
+ {first="c03_n5", last="c03_n5", notes=[], cue="party", count=8, step=0.7, box=true},
+ {first="c03_n8", last="c03_n8", notes=[], cue="children", count=5, step=0.8},
+ {first="c04_n2", last="c04_n3", notes=[], cue="level", count=8, step=1.3},
+ {first="c04_n4", last="c04_n4", notes=[], cue="bed", count=6, step=0.8},
+ {first="c04_n7", last="c04_n7", notes=[], cue="name", count=4, step=1.1},
+ {first="c05_n1", last="c05_n2", notes=[], cue="museum", count=8, step=1.4, box=true},
+ {first="c05_n4", last="c05_n4", notes=[], cue="home", count=5, step=0.8},
+ {first="c05_n6", last="c05_n6", notes=[], cue="carry", count=7, step=1.05, low=12},
+ {first="c06_n2", last="c06_n4", notes=[], cue="page", count=8, step=2.0},
+ {first="c06_n8", last="c06_n8", notes=[], cue="mountain", count=4, step=0.6, low=12},
+ {first="c07_n5", last="c07_n5", notes=[], cue="roof", count=8, step=0.55, low=12},
+ {first="c07_n8", last="c07_n8", notes=[], cue="two", count=8, step=0.5, low=12},
+ {first="c07_n13", last="c07_n13", notes=[], cue="trained", count=7, step=0.9},
+ {first="c07_n16", last="c07_n16", notes=[], cue="whole", count=5, step=0.45, low=12},
+ {first="c07_n17", last="c07_n17", notes=[], cue="further", count=4, step=0.8},
+ {first="c08_n1", last="c08_n1", notes=[], cue="nobody", count=6, step=0.65, box=true},
+ {first="c08_n2", last="c08_n2", notes=[], cue="carry", count=4, step=0.45, box=true},
+ {first="c08_n5", last="c08_n5", notes=[], cue="monday", count=8, step=1.05},
+ {first="c08_n6", last="c08_n6", notes=[], cue="arms", count=5, step=0.8},
+ {first="c08_n8", last="c08_n8", notes=[], cue="silly", count=6, step=0.8, box=true},
+]

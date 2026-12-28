@@ -1,14 +1,14 @@
 # Healer — "What If You Secretly Healed Everyone You Touched?"
-Status 2026-12-22: SCRIPT v3 (after the critic pass) + storyboard ready, no voices, no build. **The owner approves the story first.**
+Status 2026-12-28: script v4 (new opening, new title in lines.py), waits for the owner; BIBLE.md written, seven Codex jobs started 16:31 (places, people, storyboard). No voices yet.
 Lane: secret power. 1,400 words, about 9:34. Gates: `check_script.py` and `research/backlog/storyboard_check.py` = 0 FAIL.
 
 ## Hook questions — where each is answered
-| Q | asked | answered | % |
+| Q | asked | answered | ~% by words |
 |---|---|---|---|
-| How can one boy heal three hundred people? | `c01_n4` | `c07_n12` | 86 |
-| Will Rosie learn why he slept four days? | `c02_n10` | `c05_r1` | 55 |
-| Why does a man count the beds? | `c03_n14` | `c04_n6` | 42 |
-| What happens when he runs out? | `c01_n5` | `c06_n6` | 65 |
+| How can one boy heal three hundred people? | `c01_n7` | `c07_n12` | 85 |
+| Will Rosie learn why he slept four days? | `c02_n10` | `c05_r1` | 52 |
+| Why does a man count the beds? | `c03_n14` | `c04_n6` | 39 |
+| What happens when he runs out? | `c01_n6` | `c06_n6` | 62 |
 
 ## Changed from OUTLINE_2
 - Paper wristband → six-fingered glove: it hides the hands, it is on screen all the time, and it is funny.
@@ -61,3 +61,7 @@ hospital story, underestimated hero, animated story, WhatIfVille
 N 6,383 · ROSIE 380 · OMAR 244 · BEN 139 · AMARA 64 · VOSS 49 · PIKE 32 · IVY 20 → cast 928, all 7,311.
 House voices: BEN, OMAR, ROSIE, N = Eric (ids in rankzero/voices_eleven.py). New: PIKE old loud man, AMARA warm woman 45, VOSS dry
 man 50, IVY small child. Megaphone lines: `c03_o2`, `c07_o1`, `c07_o2` (band-pass filter in audio_cfg).
+- 2026-12-28 18:16 lead round 1: all chapters except c07 looked at; fixes in LEAD_FIX1.md done by the lead (wrist grab close-up, BEN6 + ROSIE3 pyjamas in the memory, torn knee, reception with the parrot, empty CARDS stand, chair for Omar, bubbles off faces). Renders he_rfix, he_rfix2; afterwards force `render --shots c06_r2 c06_n9 c06_n10_01` (Rosie breathes). Audio mixed: -22.43/-48.13/-48.11. Next: c07 look, full QA, synccheck, assemble, master, thumbs hethA/B, package.
+
+## Finished 2026-12-28 18:42
+9:32 (17,159 frames), package ~/Desktop/YouTube_uzun_videolar/healer, thumbnail "NOT ME"; second one (job hethB2) queued. master silences = planned pauses.

@@ -1,14 +1,17 @@
 # Drawn — "What If Everything You Drew Came to Life?"
-Status 2026-12-22: SCRIPT v3 (after the critic pass) + storyboard ready, no voices, no build. **The owner approves the story first.**
+Status 2026-12-28: script v4 (new opening, new title in lines.py), waits for the owner; BIBLE.md written, seven Codex jobs started 16:31 (places, people, storyboard). No voices yet.
 Lane: public big power (the "every third film" control). 1,400 words, about 9:38. Both gates 0 FAIL.
 
 ## Hook questions — where each is answered
 | Q | asked | answered | % |
 |---|---|---|---|
-| What made him that angry? | `c01_n3` | `c06_n4` | 65 |
-| Will he forget his own answer about the best friend? | `c02_n11` | `c05_n2` | 49 |
-| What are the two tiny lines? | `c01_n5` | `c07_n11` | 86 |
-| Who pays for the second moon? | `c03_n12` | `c04_n7` | 42 |
+| How can the cat leave the paper? | `c01_n1` | `c01_n2` | 1 |
+| Why does the whole town recognise the artist? | `c01_n7` | `c07_n1` | 75 |
+| What feeling made the dragon? | `c02_n10` | `c06_n4` | 65 |
+| Will he forget his answer about the perfect friend? | `c02_n11` | `c05_n2` | 49 |
+| Can two new strokes change a living drawing again? | `c03_n2` | `c07_n12` | 88 |
+| Who pays for the second moon? | `c03_n12` | `c04_n7` | 43 |
+| Will Ben ever draw his family? | `c02_r1` | `c08_n5` | 96 |
 
 ## Changed from OUTLINE_3
 - New FEELING RULE: a drawing keeps the feeling you drew it with. It makes every drawing a joke AND makes the plot necessary
@@ -63,3 +66,6 @@ N 6,208 · BEN 246 · OMAR 245 · ROSIE 143 · BELL 112 · OMAR2 92 · MAYOR 78 
 OMAR2 = Omar's own voice, slower, perfectly even, a little reverb-free "radio" tone (audio_cfg pitch −1). New: MAYOR cheerful
 man 55, BELL dry warm woman 70, HOST over-bright TV woman.
 Whale song: synth or a CC0 recording (Freesound), quiet bed.
+
+## Finished 2026-12-28 19:06
+9:51 (17,744 frames), package ~/Desktop/YouTube_uzun_videolar/drawn (thumbnails drthA, drthB still queued). Full QA 215 shots 0 hits; 32 sounds compared with the picture, 5 moved (LATE in audio_cfg.py). master: silence at 317, 334, 355, 370, 377, 476, 512, 579 s = pauses after emotional lines, checked by the lead.

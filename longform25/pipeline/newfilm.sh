@@ -14,7 +14,7 @@ if [ $# -eq 2 ]; then
 fi
 [ $# -eq 1 ] || { echo "usage: pipeline/newfilm.sh <name>"; exit 1; }
 N=$1
-[[ "$N" =~ ^[a-z][a-z0-9_]*$ ]] || { echo "name: lowercase letters, digits, _"; exit 1; }
+LC_ALL=C; [[ "$N" =~ ^[a-z][a-z0-9_]*$ ]] || { echo "name: lowercase letters, digits, _"; exit 1; }
 [ -e "$N" ] && { echo "longform25/$N exists — not touching it"; exit 1; }
 mkdir -p "$N/out" "$N/vo16"
 for f in pipeline/filmkit/skeleton/*; do [ -f "$f" ] && sed "s/@NAME@/$N/g" "$f" > "$N/$(basename "$f")"; done

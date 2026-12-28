@@ -18,3 +18,5 @@ Related: [[nevermiss-project]], [[quality-program]].
 2026-12-26: account 2 (key …ca5d, 40,000 a month, reset 2027-01-22) was charged about 0.4 credit per character on eleven_v4 (17,700 characters = about 7,100 credits). Check with `eleven_tts.py credits` before telling the owner that credits are short. Nana Margaret works on account 2 by id.
 
 2026-12-27: gullrock voices made; account 2 has 3,078 credits left until 2027-01-22 (0.40 credits per character measured), account 1 has 2 until 2027-01-15.
+
+2026-12-28 17:15: owner gave a THIRD account (key …9d88 = ELEVENLABS_API_KEY_3 in Animations/.env, Starter, 40,000 credits, resets 2027-01-28). House voices copied with tools/eleven/copy_house_voices.py, ids in tools/eleven/voice_ids_acc3.json (BEN, ROSIE; OMAR = premade Harry). After the voices of drawn + sister 34,020 left. At most 3 requests at the same time: run one film's voices_eleven.py at a time.

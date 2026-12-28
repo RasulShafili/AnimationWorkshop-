@@ -1,0 +1,1 @@
+Use si_tower and si_garden view gap (1200,675,2400), 2400x1350, R.Cam(200,3.35,1170). Left lip x640 and right lip x1680, both floor y855. Width 1040 px. Matches siplA si_town.py. Keep identical shot drift.
