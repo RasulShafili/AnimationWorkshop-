@@ -10,3 +10,5 @@ The same evening the owner decided: "healeri paylasmayaciyiq" = we do not publis
 
 **Why:** the owner's faith matters more than one upload slot.
 **How to apply:** never upload or propose healer again; do not delete it without asking. Possible fix if wanted: a line that the power is a gift from God, "Saint" out of the hospital name. For new scripts: no god-like powers (healing by miracle, raising the dead, creating life), no magic spells, no church/saint words; prefer body, skill or luck powers. That is my own caution, the owner has not set it as a rule. See [[sprint-dec31]].
+
+The owner then wrote "tobun tovhide ziddir" (against tawhid; unclear whether only healer or all power films). Film drawn (drawings come alive) is on hold too; asked the owner about the others.

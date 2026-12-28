@@ -134,3 +134,4 @@
 - [Sprint to 31 December](sprint-dec31.md) — limits end 31 Dec: as many films as possible, all scheduled before that; healer (9:32) + drawn (9:51) FINISHED 2026-12-28, not watched by the owner, no slots; sister (9:41) FINISHED 19:40 too, same state
 - [Omar masculine, round hands](omar-and-no-hands.md) — owner 2026-12-28: no earring look on Omar, boyish cut/jaw; hands stay round balls, NEVER draw fingers/thumbs (la_hands.py)
 - [Healer not published](healer-religious-hold.md) — owner 2026-12-28: healer film will NOT be published (shirk/magic worry); do not propose it; careful with god-like powers in new scripts
+- [No creating, no healing](no-creating-no-healing.md) — owner's RULE 2026-12-28: creating, giving life and healing belong to Allah; no character in any story does them; check every topic and script first

@@ -72,3 +72,4 @@ Whale song: synth or a CC0 recording (Freesound), quiet bed.
 
 - 2026-12-28 21:10: OMAR + ROUND HANDS (owner): new Omar from la_cast.py (plain ears, flat-top cut, squarer jaw), every drawn finger replaced by lib_anime/la_hands.py, whole film rendered again (`render --force`, log omar_render.log). The badly drawn fingers inside Ben's drawings are story and stay.
 - 2026-12-28 22:00: Thumbnails: drawn_b "I DREW THAT" first, drawn_a "IT HAS HANDS" second.
+- 2026-12-28 22:07: ON HOLD with healer (drawings that come alive; the owner's tawhid worry). Not re-rendered yet: the old frames are still there, code is fixed. Do not upload before the owner's word.

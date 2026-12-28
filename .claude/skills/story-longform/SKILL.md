@@ -303,3 +303,9 @@ Owner: a list of spoken questions feels like spoilers ("What happened the day he
 - After a cast change redraw cached pictures too (`assets/*.jpg`, phone tiles, photos on walls), they keep the old face.
 - Before showing: one `leadsheet.py` over ALL shots and look only for hands and ears.
 - Put these lines into every Codex cast or prop prompt.
+
+## Faith rule (owner, 2026-12-28) — check every topic, title and script first
+- "Creating and healing belong to Allah": no character creates living things, brings drawings or objects to life, heals by touch,
+  raises the dead, or gives or takes life. Films healer and drawn are not published for this reason.
+- Ask the owner before a topic with an all-knowing hero, control of fate or nature, immortality, spells, or people worshipping a person.
+- Doctors, medicine and plasters are fine.
