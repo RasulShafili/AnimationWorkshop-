@@ -170,6 +170,17 @@ GROUPS = {
 
 # seconds after the spoken word at which the picture does it (checked with synccheck, 2026-12-28)
 LATE = {}
+# word:sound -> (shot, share of the shot) where the picture does it
+HITS = {'02_n6 hit':('c02_n6_03',.79),'02_n7 land':('c02_n7_03',.667),'03_n3 shoe':('c03_n3_01',.667),'03_n3 melon':('c03_n3_02',.667),
+        '03_n3 catch':('c03_n3_03',.667),'04_n1 falls':('c04_n1_01',.38),'07_n5 lamp':('c07_n5_01',.83),'07_n5 bus':('c07_n5_02',.81),
+        '07_n5 statue':('c07_n5_03',.79),'07_n5 fallen':('c07_n5_04',.47),'07_n6 pea':('c07_n6_03',.4),'07_n10 sneezes':('c07_n10_02',.57),'08_n7 hits':('c08_n7_02',.42),
+        '01_n4 stops':('c01_n4_01',.8)}
+
+@lru_cache(None)
+def shot_at():
+    from filmkit import core
+    return {s.id:(s.start/30,s.duration) for s in core.registry().shots}
+
 
 def spots():
     for row in ACTIONS.strip().splitlines():
@@ -178,6 +189,9 @@ def spots():
             word,group = event.split(':')
             idx = int(word[-1])-1 if word[-1].isdigit() else 0
             t = at('c'+key,(word if word=='café' else word if word=='cupl' else word.rstrip('23')),idx)+LATE.get(key+' '+word,0)
+            hit=HITS.get(key+' '+word)
+            if hit:
+                a,d=shot_at()[hit[0]];t=a+hit[1]*d
             if group in ("left","right"):
                 yield t,"heal",(-.44 if group=="left" else .44)
                 continue

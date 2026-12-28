@@ -114,7 +114,7 @@ def bonk(f):
 line(G,'c08_n7',S(SS,V(1000,760,1700),up(3),'wide',track=follow(3,up=150,lead=150)),S(SS,V(1200,600,760),up(11,lambda f:dict(emo='surprise' if f.p>.45 else 'smile',face_roll=.08*(f.p>.45))if 1 else 0,lambda f:dict(emo='smile'),bonk),'close',track=follow(11,up=330,lead=10)),cues=['and halfway'])
 line(G,'c08_r2',S(SS,V(1200,500,560),up(15,dict(emo='surprise',look=(-.8,-.2)),dict(emo='happy',look=(.3,.3))),'close',track=follow(15,up=360,lead=-10)))
 line(G,'c08_n7b',S(SS,V(1300,600,900),up(9,lambda f:dict(emo='focused' if f.p<.6 else 'sad',face_yaw=-.5,look=(-.9,-.4)),dict(emo='laugh')),track=follow(9,up=290,lead=20)),
- S(SS,V(1300,600,700),up(17,lambda f:dict(emo='surprise' if f.p<.5 else 'focused',look=(.1,.8) if f.p<.5 else (.7,0),face_roll=-.06),dict(emo='happy',look=(.7,.2))),'close',track=follow(17,up=320,lead=-60)),cues=["when you're"])
+ S(SS,V(1300,600,700),up(12,lambda f:dict(emo='surprise' if f.p<.5 else 'focused',look=(.1,.8) if f.p<.5 else (.7,0),face_roll=-.06),dict(emo='happy',look=(.7,.2))),'close',track=follow(12,up=320,lead=-20)),cues=["when you're"])
 def ending(f):
     f.climb(12+f.t/STEP,17,dict(cord=True,emo='happy'),dict(cord=False,emo='happy'))
     n=11-f.t/.3

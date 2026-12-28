@@ -18,3 +18,5 @@ Third film (17:20): owner said no to forgot ("ele olmasin, training ile bagli ol
 18:16: Codex credits running out: seat1 + seat6 out of credits (retry after 6 h), default seat limited until 21:29, 4 seats left. Lead renders and fixes himself; order: healer finish → drawn → sister. framesheet.py had a frame-offset bug with missing frames, fixed 28 Dec.
 
 19:25: healer (9:32) and drawn (9:51) FINISHED, packages in YouTube_uzun_videolar/healer and /drawn, owner has not watched them, no slots yet. sister (9:41): all 8 chapters written by the lead with the new longform25/sister/si_kit.py, rendering. All Codex seats out of credits until about midnight (default seat 21:29); thumbnails drthA/B, hethB2, sithA/B wait for them.
+
+19:40: sister FINISHED (9:41), package in YouTube_uzun_videolar/sister, owner has not watched it, no thumbnail yet. Disk only about 1.8 GB free: strongmom frames (4.1 GB) may go after it is public (28 Dec 22:00).

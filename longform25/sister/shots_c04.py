@@ -77,11 +77,11 @@ def laugh(f):
     f.on('BEN',(1010,1185-b*.4),'laugh',1,emo='laughcry',k=f.k(1185)*.9,lean=.2)
     f.on('ROSIE10',(1330,1190-b*.3),'laugh',-1,emo='laughcry',lean=-.25)
 line(G,'c04_n5',S('si_home:day+rosie',V(1170,880,1300),laugh,mem=True,pan=(0,0,1.06)),ins(page('entry',(1,1.35),(560,520),entry='laugh')),cues=['it says'])
-def two(f,ben=None,girl=None,emo_b='sad',emo_r='sad',page_='levels',drop=0):
+def two(f,ben=None,girl=None,emo_b='sad',emo_r='sad',page_='levels',rx=1420):
     f.on('BEN',(960,HY),'idle',1,after=booky(page_,140,20,'r'),**{**dict(emo=emo_b,look=(.8,-.05),reach={'r':(.2,-.5),'l':(-.06,-.45)}),**(ben or {})})
-    f.on('ROSIE',(1420,HY-20),'idle',-1,**{**dict(emo=emo_r,look=(-.7,.1)),**(girl or {})})
+    f.on('ROSIE',(rx,HY-20),'idle',-1,**{**dict(emo=emo_r,look=(-.7,.1)),**(girl or {})})
 line(G,'c04_r1',S(HA,V(1300,890,1150),lambda f:two(f,ben=dict(look=(.8,-.05)),emo_b='surprise',emo_r='shock' if f.t<.4 else 'sad'),pan=(20,0,1.05)))
-line(G,'c04_b1',S(HA,V(1003,800,745),two,'close',pan=(0,0,1.07)))
+line(G,'c04_b1',S(HA,V(1003,800,745),lambda f:two(f,rx=1520),'close',pan=(0,0,1.07)))
 def thread(f,c):
     lamp_bg(c);box(c,220,-60,560,560,'ef76a1',40,8);box(c,190,420,620,130,'ca507b',26,8)
     u=f.u(.1,.9);x,y=1130,760
@@ -91,7 +91,7 @@ def thread(f,c):
     box(c,x-80,y-30,70,60,'fbe0cf',26,3)
 line(G,'c04_n6',S(HA,V(1190,900,1150),lambda f:two(f,ben=dict(lean=.05+.06*f.u(),emo='smile' if f.p<.5 else 'sad'),girl=dict(mouth=.35*max(0,sin((f.p-.55)*9)) if .55<f.p<.85 else 0,look=(-.6+.7*f.u(.6,.8),.5))),pan=(30,0,1.08)),ins(thread),cues=['she pulls'])
 line(G,'c04_n7',ins(page('index',(1.25,1.4),(420,260)),pan=(0,0,1)),ins(page('sunday',(1,1.25),(640,520))),cues=["it only"])
-line(G,'c04_b2',S(HA,V(1003,800,745),lambda f:two(f,page_='sunday',emo_b='surprise'),'close'))
+line(G,'c04_b2',S(HA,V(1003,800,745),lambda f:two(f,page_='sunday',emo_b='surprise',rx=1520),'close'))
 def away(f):
     two(f,girl=dict(face_yaw=.5*f.u(.1,.5)-.2,look=(.9*f.u(.1,.5)-.2,-.35),emo='scared'))
 line(G,'c04_n8',S(HA,V(1420,850,720),away,'close',pan=(0,0,1.06)),

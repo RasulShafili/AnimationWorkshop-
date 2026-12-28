@@ -131,4 +131,4 @@
 - [Longer films](longer-films-20min.md) — owner 2026-12-26: new films 20-22 min, lunchchef first, learn from the newest IFNation films
 - [Openings study 12-26](openings-study-dec26.md) — first 2 minutes measured; no "three weeks earlier" restart, rule v4 = default since owner OK 12-26; 5 ready films re-cut, good file = out/recut/final.mp4 (not out/final.mp4); file research/openings/OPENINGS_2026-12-26.md
 - [MMA fight edit](mma-edit-project.md) — Amin vs Surac edit for the coach, v2 from the 4K YouTube original 2026-12-28 in ~/Desktop/MMA_edit; no music, no text; look for the original upload before using screen recordings
-- [Sprint to 31 December](sprint-dec31.md) — limits end 31 Dec: as many films as possible, all scheduled before that; healer (9:32) + drawn (9:51) FINISHED 2026-12-28, not watched by the owner, no slots; sister (9:41) rendering 19:25
+- [Sprint to 31 December](sprint-dec31.md) — limits end 31 Dec: as many films as possible, all scheduled before that; healer (9:32) + drawn (9:51) FINISHED 2026-12-28, not watched by the owner, no slots; sister (9:41) FINISHED 19:40 too, same state

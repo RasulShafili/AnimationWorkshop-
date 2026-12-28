@@ -70,7 +70,7 @@ def enter(f):
 line(G,'c05_n4',S(RO,V(820,900,1200),enter,mem=True,pan=(40,0,1.05)),S(RO,V(860,930,780),lambda f:small(f,dict(emo='smile',look=(-.8,.3),reach={'l':(-.3,-.44)},bm='idle'),dict(emo='sad',look=(.8,-.2),reach={'r':(.24,-.5)}),lambda c,r:drawing(c,r['hands']['r'][0]+34,r['hands']['r'][1],120)),mem=True),cues=['to the only'])
 line(G,'c05_n4b',S(RO,V(740,960,520),lambda f:small(f,dict(emo='smile',look=(-.8,.3)),dict(emo='scared',look=(.9,-.4),mouth=.4 if .25<f.p<.6 else 0,reach={'r':(.16,-.5)}),lambda c,r:drawing(c,r['hands']['r'][0]+20,r['hands']['r'][1],100)),'close',mem=True,pan=(0,0,1.06)),
  S(RO,V(830,930,800),lambda f:small(f,dict(emo='smile',look=(-.8,.3)),dict(emo='sad',look=(.2,.9),reach={'r':(.16-.3*f.u(.3,.8),-.46),'l':(-.16,-.42)}),lambda c,r:drawing(c,r['hands']['r'][0]+20-30*f.u(.3,.8),r['hands']['r'][1],100,.8*f.u(.1,.6))),mem=True),cues=['but if'])
-line(G,'c05_r2',S(RO,V(860,930,720),lambda f:small(f,dict(emo='happy',look=(-.8,.3),reach={'l':(-.42+.0*f.p,-.5)} if f.p>.55 else {'l':(-.2,-.36)}),dict(emo='smile' if f.p>.6 else 'sad',look=(.9,-.4),reach={'r':(.5,-.62)})),mem=True,pan=(20,0,1.05)))
+line(G,'c05_r2',S(RO,V(860,850,1060),lambda f:small(f,dict(emo='happy',look=(-.8,.3),reach={'l':(-.42+.0*f.p,-.5)} if f.p>.55 else {'l':(-.2,-.36)}),dict(emo='smile' if f.p>.6 else 'sad',look=(.9,-.4),reach={'r':(.5,-.62)})),mem=True,pan=(20,0,1.05)))
 def almost(f):two(f,ben=dict(emo='smile' if f.p<.5 else 'sad',root_y=.012*sin(f.t*5) if f.p<.5 else 0,look=(.7,0) if f.p<.55 else (.2,.9)),emo_r='smile' if f.p<.55 else 'sad')
 from shots_c04 import ill
 def buckle(f,c):

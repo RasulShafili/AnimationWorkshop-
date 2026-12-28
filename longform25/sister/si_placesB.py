@@ -135,26 +135,19 @@ R.ENGINE_SETS.add('si_home')
 def home(L,o):
     S.DRAW[ROOMS[o['variant'] or 'hall']](L,dict(o,variant=''))
 
-WINDOWS={'ben':(805,470,240,250),'rosie':(646,446,282,248),'kitchen':(768,616,312,204)}
+WINDOWS={'hall':(1026,487,192,255),'':(1026,487,192,255),'ben':(805,470,243,250),'rosie':(646,446,282,248),'kitchen':(785,520,298,193)}
 def indoors(put,t,tod,v,lamp=1,peas=True):
     def wash(c):
         if v in ("","hall") and tod=="night":
             rect(c,0,0,2400,1350,"181843",.34)
-            c.save(); c.rectangle(1026,479,148,256); c.clip()
-            grad(c,1026,479,148,256,"101631","606fa5")
-            dot(c,1064,537,22,cream)
-            from si_town import cone
-            cone(c,1127,629,143,109)
-            halo(c,1127,628,57,48,"ff6133",.42+.12*sin(t*4))
-            line(c,[(1100,479),(1100,735)],cream,5)
-            line(c,[(1026,605),(1174,605)],cream,5)
-            c.restore()
             halo(c,1172,827,354,365,"ffc65b",lamp*.55)
         if v in WINDOWS:
             from si_town import cone,house
             X,Y,W,H=WINDOWS[v]
             late=tod=='night'
-            c.save(); c.rectangle(X,Y,W,H); c.clip()
+            c.save(); c.rectangle(X,Y,W,H)
+            if v=='kitchen':c.rectangle(970,693,-50,24)          # the tap stays in front
+            c.clip()
             grad(c,X,Y,W,H,*{'night':('101631','4d5b90'),'dusk':('7a4f86','ff9f7d'),'sunrise':('8fa6d8','ffc6a0'),'storm':('64727f','a7aeb0')}.get(tod,('3f8fdc','bfe3f4')))
             rect(c,X,Y+H*.62,W,H*.4,'28476f' if late else '4f7ba0' if tod=='dusk' else '58b4cf')
             for i in range(5):line(c,[(X+W*(.55+.09*i),Y+H*(.7+.05*(i%3))),(X+W*(.61+.09*i),Y+H*(.7+.05*(i%3)))],'fff4d2',2,.6)
@@ -162,6 +155,8 @@ def indoors(put,t,tod,v,lamp=1,peas=True):
             for i in range(5):house(c,X-6+i*W*.17,Y+H*(.66+.05*((i*3)%4)),W*.19,H*.5,i,late)
             line(c,[(X+W/2,Y),(X+W/2,Y+H)],cream,8)
             line(c,[(X,Y+H*.48),(X+W,Y+H*.48)],cream,7)
+            if late:
+                dot(c,X+W*.8,Y+H*.16,H*.07,cream); halo(c,X+W*.34,Y+H*.24,W*.34,H*.2,'ff6133',.42+.12*sin(t*4))
             c.restore()
         x,y={'ben':(1200,780),'rosie':(1570,720),'kitchen':(1660,690)}.get(v,(1170,845))
         halo(c,x,y,550,550,'ffbb69',lamp*(.21+.018*sin(t*3)))

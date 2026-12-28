@@ -140,10 +140,10 @@ TU='si_tunnel:red+smoke'
 def enter(f):
     f.on('BEN',(700,1175),'idle',1,emo='focused',lean=.05*f.u(),mouth=.6 if f.p<.4 else 0,after=cheeks if f.p>.4 else None)
 def through(f):
-    f.carry(120,1175,17,1,'walk','PIANO',travel=True,speed=1.35,ben=dict(emo='focused'),after=lambda c,a,b:(cheeks(c,a),metro(c,f,b)))
+    f.carry(480,1175,17,1,'walk','PIANO',travel=True,speed=1.35,ben=dict(emo='focused'),after=lambda c,a,b:(cheeks(c,a),metro(c,f,b)))
 def out(f):
     f.carry(1880,1175,17,1,'idle','PIANO',ben=dict(emo='happy',mouth=.5),girl=dict(emo='smile'),after=lambda c,a,b:metro(c,f,b))
-line(G,'c07_n7',S(TU,'wide',enter,'wide',pan=(-60,30,1.12)),S(TU,V(1200,860,1500),through,track=lambda u,T:(min(1500,700+430*u),810)),S(TU,V(1900,820,1250),out,'close',live=dict(smoke=.25)),cues=['you hold',"you're already"])
+line(G,'c07_n7',S(TU,'wide',enter,'wide',pan=(-60,30,1.12)),S(TU,V(1200,860,1500),through,track=chase(480,810,1.35,1,'walk',lead=250)),S(TU,V(1900,820,1250),out,'close',live=dict(smoke=.25)),cues=['you hold',"you're already"])
 def cart(kind,x):#
     def go(f):
         def bags(c,rb,rr):
@@ -183,7 +183,7 @@ def dark(f):
         for i in range(9):
             u=(f.t*.12+i*.11)%1;oval(c,(i*311+f.t*60)%1500-100,400+520*((i*.37)%1),190,90,'3a2a3e',0,.4)
     f.put(1400,go)
-    f.on('BEN',(860,1215),'idle',-1,emo='surprise',look=(-.9,.5),z=1500);embers(f)
+    f.walk('BEN',1330,850,1215,'walk',speed=.75,emo='surprise',look=(-.9,.5),z=1500);embers(f)
 def know(f):
     f.on('BEN',(700,1225),'kneel',-1,emo='smile' if f.p>.35 else 'surprise',look=(-.8,.2),reach={'l':(-.3,-.3)})
 line(G,'c07_n10',S(SF,V(560,900,1250),dark,pan=(70,20,1.08),live=dict(level=0,cake=False)),ins(under),S(SF,V(610,1000,860),know,'close',live=dict(level=0,cake=False)),cues=['then something','you know'])
