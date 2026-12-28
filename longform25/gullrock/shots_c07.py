@@ -43,7 +43,7 @@ def parcel(c,x,y,u):
     b+=71*ramp(v,.68,1)+257*ramp(v,.68,1)*(j==3)
     line(c,[(a-130,b+420),(a-30,b+80)],'655951',87)
     for k in range(3):
-        line(c,[(a-37-k*21,b+102+k*70),(a-43-k*21,b+127+k*70)],'eee0bd',76)
+        c.save();c.translate(a-36-21*k,b+101+70*k);c.rotate(.286);box(c,-39,0,78,33,'eee0bd');c.restore()
     oval(c,a-19,b+41,48,42,'e7b08b',5)
     for k in range(4):
         T.finger(c,[(a-52+16*k,b+28),(a-48+16*k,b-5),(a-41+16*k,b-14)],16,'efbc96')
@@ -76,9 +76,11 @@ def cliff(f,s):
         for k in range(4):
             line(c,[(x-53+k*31,y-39),(x-43+k*31,y-24)],'ffe09a',8)
         for k in range(3):T.finger(c,[(x-13+k*13,y+10),(x-15+k*13,y-11)],13,'d59d71')
-        fall=ramp(z,.6,.97)
-        oval(c,a-12,b-6+222*fall,6,5,'ffda93',2)
+        fall=ramp(z,.51,.91)
         for j in (-1,1):T.finger(c,[(a+8,b+2+j*8),(a-7,b-5+j*5)],10,'d59d71')
+        if z<.92:
+            cx=a-15+34*fall;cy=b-5+220*fall
+            q.poly(c,[(cx-8,cy-3),(cx-2,cy-9),(cx+8,cy-4),(cx+5,cy+6),(cx-6,cy+6)],'ffe598',2)
     f.on('GUARD1',at=(880,1080),d=-1,emo='soft smile',
          over=dict(face_yaw=-1.14,motion_yaw=-1.1,look=(-1,.8),
                    reach=dict(r=(-.075,-.49),l=(-.255-.092*pull,-.535+.04*pull))),after=feed)
@@ -167,12 +169,17 @@ def play(s):
                 else:person(W,610,1270,-1,'worried',look=(1 if i==2 else -1,-.35),face_yaw=.71 if i==2 else -.65)
             if i==4:f.stairs(B,True,seconds=s.length/9,over=dict(head_overlay=q.C.pillowcase))
         elif l=='n10':
-            f.opts.update(door_open=ramp(u,0,.35) if i==1 else 1)
+            f.opts.update(door_open=ramp(u,0,.15) if i==1 else 1)
+            # He bursts in THROUGH the opening door, stumbles to the count line and drops on his knees.
             def cloth(c):
                 c.save();c.translate(0,-3*ramp(u,0,.55));q.C.pillowcase(c);c.restore()
             knees=q.M.kneel(-1,B,'worried')
-            z=ramp(u,.15,.53) if i==1 else 1
-            person(B,1140,1060,-1,'worried',root_y=knees['root_y']*z,
+            t0=.06*s.length
+            there=q.A.Walk(B,1400,1140,s.scale(1060),t0,'run','idle').t1
+            z=ramp(f.t,there,there+.4) if i==1 else 1
+            if i==1 and f.t<there:
+                if f.t>=t0:f.walk(B,(1400,1060),(1140,1060),t0=t0,gait='run',emo='worried',over=dict(head_overlay=q.C.pillowcase))
+            else:person(B,1140,1060,-1,'worried',root_y=knees['root_y']*z,
                    ankles={k:(x*z+(.06 if k=='r' else -.06)*(1-z),y) for k,(x,y) in knees['ankles'].items()},
                    head_overlay=q.C.pillowcase if i==1 else cloth if u<.55 else None)
         elif l=='n11':
@@ -270,6 +277,8 @@ q.RHYMES.pop('c07_w1_01',None)
 # Stair ankles alternate fixed tread anchors. The flat-floor stride estimator
 # treats the rise and the trailing toe clearing the previous step as slip.
 WAIVE={
+ # He comes out of the dark doorway while the door slides away.
+ 'POP':{'c07_n10_01'},
  # Ben and the swan share the airborne arc. The swimmer has no floor at the waterline.
  'CUT_LEVEL':{'c07_n2_04'},
  'CUT_SIZE':{'c07_n1_03'},

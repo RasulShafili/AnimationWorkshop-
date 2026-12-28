@@ -1,9 +1,86 @@
 # grfE
 - [x] Read rules and timing
 - [x] Inspect all drafts
-- [ ] Fix and review each shot
-- [ ] QA, motion strips, render and review
-- [ ] Report
-Single-process draft replacement (stock draft forks four). Initial 65 shots reviewed.
+- [x] Fix and review each shot
+- [x] QA, motion strips, render and review
+- [x] Report
+Single-process draft replacement (stock draft forks four). Initial 66 shots reviewed.
 Shared gr_kit.py additive optional emo parameter for push_wall/brace. Hardcoded holding otherwise forces tears. Existing default unchanged.
 - [x] c07 draft fixes, race expression, wall and laundry travel
+- [x] c07 stride 1 QA 39 shots, 3234 samples, zero hits.
+- [x] c08 edits. Timed shine from Then. Full memory held. Separate headboards, shared nightstand.
+- [x] c08 stride 1 QA 27 shots, 2529 samples, zero hits.
+- [x] Three samples each and 22 seven-frame strips inspected. Refine crumb, striped sleeve, waiting hand.
+
+## Reviewed shots (three frames per row)
+- [x] c07_n1_01
+- [x] c07_n1_02
+- [x] c07_n1_03
+- [x] c07_n2_01
+- [x] c07_n2_02
+- [x] c07_n2_03
+- [x] c07_n2_04
+- [x] c07_n2_05
+- [x] c07_n3_01
+- [x] c07_n3_02
+- [x] c07_n3_03
+- [x] c07_n3_04
+- [x] c07_n3_05
+- [x] c07_n5_01
+- [x] c07_n5_02
+- [x] c07_n5_03
+- [x] c07_n6_01
+- [x] c07_n6_02
+- [x] c07_n7_01
+- [x] c07_n7_02
+- [x] c07_w1_01
+- [x] c07_n8_01
+- [x] c07_n9_01
+- [x] c07_n9_02
+- [x] c07_n9_03
+- [x] c07_n9_04
+- [x] c07_n9_05
+- [x] c07_w2_01
+- [x] c07_n10_01
+- [x] c07_n10_02
+- [x] c07_n11_01
+- [x] c07_n11_02
+- [x] c07_n11_03
+- [x] c07_w3_01
+- [x] c07_n12_01
+- [x] c07_n12_02
+- [x] c07_n12_03
+- [x] c07_n12_04
+- [x] c07_a1_01
+- [x] c08_n1_01
+- [x] c08_n1_02
+- [x] c08_n1_03
+- [x] c08_n1_04
+- [x] c08_n3_01
+- [x] c08_b1_01
+- [x] c08_n4_01
+- [x] c08_n4_02
+- [x] c08_a1_01
+- [x] c08_b2_01
+- [x] c08_a2_01
+- [x] c08_n6_01
+- [x] c08_n6_02
+- [x] c08_n6_03
+- [x] c08_n6_04
+- [x] c08_n7_01
+- [x] c08_n7_02
+- [x] c08_n7_03
+- [x] c08_n7_04
+- [x] c08_b3_01
+- [x] c08_w1_01
+- [x] c08_w1_02
+- [x] c08_b4_01
+- [x] c08_w2_01
+- [x] c08_n9_01
+- [x] c08_w3_01
+- [x] c08_w3_02
+- [x] Final detail passes 10 shots 753 QA frames clean. 3784 MB available before single worker render.
+Render wrapper returned 143, underlying renderer still progressing (shot locks and completed entries). Wait on /tmp/gerenderlog completion before running next command.
+- [x] Renderer completed 5759/5759 in 1019s. Sheets generated. Foreign pending entries 60, use chapter filter.
+- [x] All 11 fk sheet pages and three rendered strip sheets (22 motions) reviewed.
+- [x] Resume verified all 5759 JPEG headers and end markers against registry. Report finalized.

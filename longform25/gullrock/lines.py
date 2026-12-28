@@ -1,5 +1,5 @@
 """What If You Escaped Prison Every Night but Always Came Back? — script v4 (after three critics), 2026-12-27.
-Status: DRAFT, waits for the owner's OK. No voices made yet.
+Status: voices approved 2026-12-27, film BUILT 2026-12-28 (22:50).
 NARRATION: SECOND PERSON ("you" = Ben, 17, light skin, BLUE hoodie + striped prison trousers, badge 212), present tense, warm, dry small jokes. Late March: dry, foggy mornings, then one huge storm.
 RULE: every morning at seven the warden counts 212 prisoners. If one is missing when the clock strikes, everybody's sentence starts again from day one.
 POWER: Ben is the strongest person alive. Only Omar and Arthur know. Rosie finds out in c06, everybody in c10.

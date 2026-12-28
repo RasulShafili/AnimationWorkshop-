@@ -50,7 +50,7 @@ sequence('n16',['one tuba','he goes'],(R,q.INSERT),(R,(1200,715,1.37)),(Y,(1200,
 sequence('w3',[],(Y,'CLICK'))
 sequence('n17',['she turns',"she's been",'now'],(U,w),(U,q.INSERT),(U,w),(U,(1240,658,1.46)))
 sequence('a2',[],(U,(1470,643,2.27)))
-sequence('n18',['he looks'],(U,q.INSERT),(U,(1325,760,1.72)))
+sequence('n18',['he looks'],(U,q.INSERT),(U,(1325,727,1.55)))
 sequence('a3',[],(U,'CLICK'))
 sequence('n19',[],(U,w))
 sequence('n20',["she doesn't"],(L,'BOARD'),(L,(1470,510,2.55)))
@@ -136,7 +136,9 @@ def rows(f,i):
         c.translate(0,-160 if i==47 else -98)
         c.scale(5,5)
         c.set_source_surface(distant(tuple(sorted(hide))),0,0)
-        c.paint_with_alpha(.86 if i in (43,47,52) else .48)
+        c.paint()
+        c.set_source_rgba(1,.92,.85,.14 if i in (43,47,52) else .40)
+        c.mask_surface(distant(tuple(sorted(hide))),0,0)
         c.restore()
     f.put(480,draw)
 
@@ -158,7 +160,7 @@ def line_up(f,i):
                 T.tina_kevin(c,x,y,t,-1,.64)
                 continue
             if i==29 and j!=211:
-                path=q.A.Walk(who,x+(-1 if x<1200 else 1)*(180+j%4*24),x,.64,.04+.06*(j%5))
+                path=q.A.Walk(who,x-195,x,.64,.04+.065*(P.FRONT.index(j)//4))
                 path.draw(c,y,t,over=C.wardrobe(who,state='muddy'))
             else:
                 pose=C.pose(who,t+j*.37,1 if j%2 else -1,'worried',state='dry' if i==39 else 'muddy')
@@ -182,7 +184,7 @@ def play_row(s,i):
         if f.key=='gr_yard' and i>=31 and i not in (33,37):
             rows(f,i)
         if i in (29,30,33,37,39):line_up(f,i)
-        def on(a,x=1200,d=1,e='holding',y=1080,**over):
+        def on(a,x=1200,d=1,e='worried',y=1080,**over):
             if a=='WARDEN':
                 return s.on(a,at=(x,y),d=d,over={**C.face(e,t),**over})
             f.on(a,at=(x,y),d=d,emo=e,over=over)
@@ -261,7 +263,7 @@ def play_row(s,i):
                 on('WARDEN',e='cry' if s.t>=cry else 'holding',mouth=.24*abs(sin(10*pi*ramp(p,.13,.71))) if s.t<cry else .37)
             else:
                 d=-1 if i in (40,42) else 1
-                on('WARDEN',d=d,e='soft smile' if i in (60,62) else 'worried' if i in (16,32,51) else 'holding',
+                on('WARDEN',d=d,e='soft smile' if i in (60,62) else 'worried',
                    look=(d*.82,.72*(1-p) if i==32 else p*.8 if i in (49,60) else -.12),face_yaw=.65*d,
                    reach={'r':(.16+.04*sin(6*t),-.38-.06*sin(6*t))} if i==17 else {})
         elif i in (15,24,31,38,41,48,56):q.CLICK(f)
@@ -328,12 +330,22 @@ def play_row(s,i):
             on('BAKER',1460,-1,'worried')
         elif i==47:
             shift=next(a for a,b,w in s.shot.line['words'] if w.lower()=='moves')
-            cat(1770-92*ramp(s.t,shift-.22,shift+.43),1)
-            on('BEN',2160,-1,'soft smile')
+            def step(c):
+                k=s.scale(1080)
+                path=q.A.Walk('TINA',1770,1678,k)
+                x,pose,_=path.at(s.t-shift+.09)
+                pose.update(C.wardrobe('TINA',state='muddy'),motion_yaw=.19,arms_front=True,emo='worried',look=(.85,.1))
+                h=K.height('TINA',k)
+                pose=q.A.touch(pose,'TINA',x,1080,k,r=(x+.121*h,1080-.41*h))
+                pose.update(_under_arm=lambda ctx,bot:T.kevin(ctx,.121,bot-.122,'arm',1.15*k/h,t,-1,False,True),
+                            elbows={'r':(.218,-.462)})
+                return K.draw(c,'TINA',x,1080,pose,t,k)
+            f.actor('TINA',1080,step)
+            on('BEN',2160,-1,'soft smile',y=1130)
             f.walk('FINCH',(100,1100),(1920,1100),t0=0,gait='run',over=sprint(1))
         elif i in (50,54):q.insert(f,lambda c,t:exchange(c,t,ramp(p,.23,.78) if i==50 else ramp(p,.02,.97),i==50))
         elif i==52:
-            on('BEN',1450,-1,'soft smile');cat(1160,1);on('FINCH',899,1,'soft smile')
+            on('BEN',1510,-1,'soft smile');cat(982,1);on('FINCH',1255,1,'soft smile')
         elif i==55:
             on('WARDEN',1170)
             f.carry('ARTHUR','clicker',(1480,1080),-1,'soft smile',n=212)
@@ -359,12 +371,21 @@ def play_row(s,i):
                 on('GUARD'+str(j+1),450+495*j,d,'soft smile' if turn>.8 else 'worried',y=1260,**pose)
 
 # The moving ferry deck and towed doors support all these passengers.
-AIR={'c12_9','c12_10','c12_26','c12_27'}
+AIR={'c12_9','c12_10','c12_11','c12_26','c12_27'}
+# When the small background surface is first baked, QA sees its local
+# coordinates on that frame only. The same pixels stay behind the actors.
+PLATES={'c12_'+str(i) for i in (31,32,34,36,38,41,42,43,44,47,48,49,50,51,52,53,54,55,56,57)}
 WAIVE={
-    'ELBOW': {'c12_43'}, # trip rotates the entire rig face down. Bent elbow props Finch against the ground.
+    'POP': PLATES,
+    'BUBBLE_OVER_HEAD': {'c12_44','c12_53'}, # plate coordinates, below the speaking rig
+    'FEET_OFF_FLOOR': PLATES|{'c12_9','c12_10','c12_11','c12_29'}, # hill, moving stern, arrivals entering at left
+    'DEPTH_SCALE': {'c12_9','c12_10','c12_11'}, # miniature enclosed deck beyond foreground step
+    'CUT_GONE': {'c12_29'}, # reverse from close Tina to wide arrivals
+    'FACE_COVER': {'c12_37'}, # Holt crosses in front of the second plane on the way back to Arthur
+    'ELBOW': {'c12_61','c12_43'}, # guard reaches up and out for his brim.  # trip rotates the entire rig face down. Bent elbow props Finch against the ground.
     'SLIDE_NO_STEPS': AIR, # riders share the hull transform
     'LOOKALIKE': AIR, # distant striped deck ensemble, different prisoner IDs
-    'HEAD_EDGE': {'c12_10','c12_27','c12_30'}, # passing deck extras and tight crop of count line
+    'HEAD_EDGE': {'c12_11','c12_37','c12_39','c12_10','c12_27','c12_30'}, # passing deck extras and tight crop of count line
     'EDGE_CUT': {'c12_10','c12_30'}, # same ensemble framing
 }
 # Hold the emotional beat through both timeline subdivisions without a reset.

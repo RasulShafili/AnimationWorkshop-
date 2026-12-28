@@ -284,3 +284,11 @@ Owner: a list of spoken questions feels like spoilers ("What happened the day he
 - If a rival has a film on the same topic, read its transcript FIRST. lunchchef v1 turned out nearly the same story as IFNation's chef film and was thrown away.
 - 20-22 minutes = about 3,200-3,300 words, 16,500-17,000 ElevenLabs characters.
 - Seen in their newest films: one physical rule used three ways (joke, pain, ending), one counter to one date, small named people with a win, a loss and a repair, and a hero who refuses the easy way at the loudest moment.
+
+## Finishing a 22-minute film (2026-12-28, gullrock)
+- After the full QA run `pipeline/synccheck.py` on 30 contact sounds BEFORE the assembly. Sheets of single shots looked fine, but the strips showed a door that opened behind the hero after he was already inside, a crash 3 s late and a splash before the jump.
+- `fk stale` misses very small changes (a mouth, eyebrows on a small face): after a face fix use `render --shots <id>`.
+- `mouthcheck.py` with "0 angles compared" is NOT a pass (kits that draw the face inside K.draw): look at laughing, crying and speaking faces large.
+- In a shot `s.t` is film time (use it with word times), `f.t` is time inside the shot (use it with Walk t0/t1).
+- Hands in a holding pose need the thing in them in EVERY shot of the scene (Tina's beam), brows of 'focused' look angry in tender scenes: use 'soft smile' or 'worried'.
+- The PC may be switched off at night: cxrelay now continues a cut job from research/durable/NAME.md; delete old research/.cxbusy_* locks first.

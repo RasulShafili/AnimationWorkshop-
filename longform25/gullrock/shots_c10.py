@@ -76,7 +76,7 @@ def speak(s):
                 box(c,733,306,246,168,P.ink,7,7)
                 for x in range(762,973,45):box(c,x,307,14,164,P.light,5,3)
             f.put(70,grille)
-        f.on(B,at=(1200,1070),d=-1 if i==4 else 1,emo='worried' if i in (3,6,14,15) else 'holding',over=gesture)
+        f.on(B,at=(1200,1070),d=-1 if i==4 else 1,emo='worried' if i in (3,6,14,15) else 'focused',over=gesture)
         if i in (4,6,7,16):
             other={4:'ARTHUR',6:'FINCH',7:'FINCH',16:'TINA'}[i]
             f.on(other,at=(1535,1072) if i!=4 else (867,1072),d=1 if i==4 else -1,emo='worried')
@@ -92,11 +92,11 @@ def c10_5(s):
             s.seat(who,'sofa',who.lower(),d=d,over=dict(emo='smile',mouth=core.speaking(s.shot,s.t) if d==1 else 0,reach={'l':(-.23-.12*ramp(f.p,.1,.7),-.38-.055*ramp(f.p,.1,.7))} if d<0 else {}),
                    after=(lambda c,r:T.toast(c,*r['hands']['l'],1.3)) if d<0 else None)
 def c10_8(s):
-    with Frame(s) as f:f.walk(B,(690,979),(1200,979),t0=0,emo='holding')
+    with Frame(s) as f:f.walk(B,(690,979),(1200,979),t0=0,emo='worried')
 def rear(f,amount):
     def draw(c):
-        p=C.pose(B,f.t,1,'holding',state='wet')
-        p.update(motion_yaw=0,lean=.046*amount,root_y=.03,reach={k:(d*(.17+.04*amount),-.34-.3*amount) for d,k in ((-1,'l'),(1,'r'))})
+        p=C.pose(B,f.t,1,'worried',state='wet')
+        p.update(motion_yaw=0,lean=.046*amount+.012*sin(f.t*4),root_y=.03+.006*sin(f.t*4),reach={k:(d*(.17+.04*amount),-.34-.3*amount) for d,k in ((-1,'l'),(1,'r'))})
         r=K.draw(c,B,1200,981,p,f.t,1,view='back')
         if amount>.06:
             for hand,(x,y) in r['hands'].items():
@@ -106,10 +106,41 @@ def rear(f,amount):
         return r
     f.actor(B,981,draw)
 def c10_9(s):
-    with Frame(s) as f:rear(f,ramp(f.p,.02,.4))
+    with Frame(s) as f:
+        rear(f,ramp(s.t-word(s,'hands'),-.48,.18))
+def push(f,release=None):
+    t=f.t
+    a=ramp(t-word(f.s,'push'),-.62,.33) if release is None else 1
+    b=release or 0
+    def draw(c):
+        c.save()
+        if release is not None:
+            c.translate(1200,675);c.scale(3.25,3.25);c.translate(-1160,-700)
+            q.grad(c,600,360,1200,750,'13283b','7194a0')
+        c.save();c.translate(1328,1002);c.rotate(.34*b);c.translate(-1328,-1002)
+        q._edge(c,1328)
+        c.restore()
+        for i in range(16):
+            u=(a*1.25+b*.85-i*.048)
+            if 0<u<1:
+                x=1320-(23+i*19%113)*u;y=391+i*73%356
+                y+=(1002-y)*u*u
+                poly(c,[(x-8,y),(x-4,y-12),(x+9,y-7),(x+6,y+4)],'9aadb2',2)
+        r=q.brace(c,B,1328,1002,1.17,t,a+.055*sin(t*5),57*a,view='side',state='wet',emo='angry')
+        for x,y in r['hands'].values():
+            T.finger(c,[(x-4,y+4),(x+6,y-6),(x+7,y-32)],9)
+        if release is not None:
+            x,y,h=r['head']
+            halo(c,x+h,y,240,260,'ffecae',.57*b)
+            c.save();c.arc(x,y,h,0,2*pi);c.clip()
+            line(c,[(x+h-85*b,y-h),(x+1.14*h-85*b,y+h)],'fff6cf',6+58*b,.42)
+            c.restore()
+        c.restore()
+    f.put(1002,draw)
 def move(camera,shot,u):
     if shot.action=='c10_2':return dict(camera,cx=1200,cy=675,z=.802+.006*u)
-    if shot.action in ('c10_10','c10_11'):
+    if shot.action=='c10_10':return dict(camera,cx=1140,cy=760,z=1.54+.033*u)
+    if shot.action=='c10_11':
         dt=shot.start/30+u-next(t for t,_,w in core.registry().lines['c10_n4']['words'] if w=='been')
         return dict(camera,cx=1200,cy=675,z=.805+.009*dt)
     if shot.action.startswith('c10_') and shot.action not in ('c10_8','c10_1'):
@@ -122,12 +153,29 @@ def shore(f,amount):
         who=('TINA' if i==10 else 'GR%03d'%(i+1))
         f.put(1400,lambda c,x=x,who=who,i=i:K.draw(c,who,x,1490+i%3*22,C.pose(who,f.t,1,state='wet'),f.t,1,view='back'))
 def c10_10(s):
-    with Frame(s) as f:shore(f,1)
+    with Frame(s) as f:push(f)
 def c10_11(s):
     with Frame(s) as f:
         u=(s.t-s.shot.line['t0'])/(word(s,'sea')-s.shot.line['t0']+.55)
         f.opts['fall']=min(1,max(0,u))
-        shore(f,1-ramp(u,.25,.51))
+        if s.t<word(s,'somebody'):
+            push(f,ramp(s.t,word(s,'leans')-.2,word(s,'somebody')))
+        elif s.t>=word(s,'sea')+.17:
+            gust=ramp(s.t-word(s,'sea'),.13,.55)
+            def reaction(c):
+                c.save();c.translate(1200,708);c.scale(2.07,2.07);c.translate(-1200,-692)
+                for i,who in enumerate(('GR004','BORIS','TINA','GR007')):
+                    x=810+260*i
+                    p=C.pose(who,f.t,1 if i<2 else -1,'worried',state='wet')
+                    p.update(lean=(1.5-i)*gust*.094,look=(.25*(1.5-i),-.64),lid=.6*gust,mouth=.24)
+                    K.draw(c,who,x,1050,p,f.t,1)
+                c.restore()
+                for i in range(49):
+                    x=(71*i+f.t*1450)%2500
+                    y=(i*173-f.t*466)%1350
+                    line(c,[(x,y),(x-55,y+17)],'c7e7ec',4,.58)
+            f.put(1450,reaction)
+        else:shore(f,1-ramp(u,.25,.51))
 def c10_12(s):
     with Frame(s) as f:rear(f,.029*(1+sin(f.t*1.5)))
 def c10_13(s):
@@ -144,6 +192,14 @@ def c10_13(s):
         f.opts['flash']=max(0,.45-abs(s.t-word(s,'hills'))*2)
 def silence(s):
     with Frame(s) as f:
+        def ranks(c):
+            for i in range(25,211):
+                x,y=P.spot(i)
+                P.simple(c,x,y-252,i,'listen',f.t)
+            for i in range(13):
+                c.save();c.translate(104+i*182,739+21*(i%3));c.scale(1.52,1.52)
+                P.simple(c,0,0,i+12,'listen',f.t);c.restore()
+        f.put(930,ranks)
         for i,x in enumerate((299,542,817,1050,1290,1704,1936,2160)):
             who=('ARTHUR','GR003','GR004','GR005','BORIS','TINA','GR007','GR008')[i]
             d=1 if x<1500 else -1
@@ -152,7 +208,7 @@ def silence(s):
         f.actor(B,1300,lambda c:K.draw(c,B,540,1300,C.pose(B,f.t,1,state='wet'),f.t,1.39,view='back'))
 c10_17=c10_18=c10_19=silence
 def c10_20(s):
-    with Frame(s) as f:f.on(B,at=(1200,1070),d=-1,emo='holding',over=dict(closed=f.p<.45,blink=1-ramp(f.p,.4,.49),lid=1-ramp(f.p,.4,.49),look=(-.95,.12)))
+    with Frame(s) as f:f.on(B,at=(1200,1070),d=-1,emo='worried',over=dict(closed=f.p<.45,blink=1-ramp(f.p,.4,.49),lid=1-ramp(f.p,.4,.49),look=(-.95,.12)))
 def wheel(c,x,y,r):
     for i in range(6):
         a=i*pi/3
@@ -216,7 +272,7 @@ def guards(s):
 c10_26=c10_27=guards
 def c10_28(s):
     with Frame(s,cover=False) as f:
-        f.opts.update(x=610+685*f.p,height=51)
+        f.opts.update(x=610+685*f.p,height=31)
         q.SWAN(f,scale=.79)
         f.put(1100,lambda c:P.crag(c,623,1150,710,788))
 def receiver(c,x,y,t,k):
@@ -276,15 +332,24 @@ def c10_33(s):
                 a=pi*(min(phase,1)-ramp(reset))/2-pi/4
                 X=x+331*cos(a)+360*sin(pi*reset)**2;Y=y+331*sin(a)
                 line(c,[(2650,Y+170),(X,Y)],P.ink,101)
-                line(c,[(2650,Y+170),(X,Y)],'514034',86)
-                oval(c,X,Y,68,55,'e7ad86',6)
-                for j in range(4):T.finger(c,[(X-9,Y-33+21*j),(X-50,Y-29+21*j),(X-67,Y-10+21*j)],19,'f6c098')
+                skin=K.CAST['WARDEN']['skin']
+                line(c,[(2650,Y+170),(X,Y)],'203b32',86)
+                line(c,[(X+86,Y-25),(X+70,Y+57)],'132b23',19)
+                if i==0:
+                    c.save();c.translate(X+81,Y+43);c.rotate(.36*sin(2*pi*s.t/.75))
+                    for j in range(12):oval(c,0,j*10,5,7,'c6d1cf',2)
+                    T.clicker(c,0,143,212,0,2.4)
+                    c.restore()
+                oval(c,X,Y,68,55,skin,6)
+                for j in range(4):T.finger(c,[(X-9,Y-33+21*j),(X-50,Y-29+21*j),(X-67,Y-10+21*j)],19,skin)
         f.put(2000,gear)
         f.put(2001,S.beam(s.t,period=3))
 
 AIR={'c10_21','c10_22','c10_23','c10_24','c10_25','c10_28','c10_29','c10_30'} # aboard moving craft
 
 WAIVE={
+    # Word-timed internal cuts from profile to wide and from wide to reverse faces.
+    'POP':{'c10_11'},
     'BUBBLE_FLIP':{'c10_5'}, # Flashback, Ben is now seated opposite Rosie facing right.
     # The close wheelhouse is a new physical scale, with the deck hidden below the nameplate.
     'CUT_LEVEL':{'c10_22','c10_23'},

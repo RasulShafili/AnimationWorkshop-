@@ -33,10 +33,10 @@ R='gr_cell:night'
 sequence('n1','wednesday',(S,(1100,731,1.94)),(S,(1230,736,2.2)))
 sequence('n4','little|every|morning|the dragon should',(H,(1160,616,2.05)),(N,(1130,746,2.03)),(N,(884,753,3.28)),('gr_night:day+bedroom',(930,770,3)),(H,(1150,612,2.16)))
 sequence('n5','sitting|nobody|guards',(H,(1200,710,.82)),(B,(1190,771,1.53)),(B,(1200,925,3.6)),(H,(1220,525,1.96)))
-sequence('n6',"that's|quick|run|everybody|nobody",(B,(1220,850,1.35)),(B,(1570,758,2.18)),(H,(1000,1090,5)),(B,(1590,686,3.2)),(H,(1200,676,1.86)),(B,(1190,831,1.1)))
+sequence('n6',"that's|quick|run|everybody|nobody",(B,(1220,850,1.35)),(B,(1570,758,2.18)),(H,(1000,1090,5)),(B,(1510,748,2.55)),(H,(1200,676,1.86)),(B,(1190,831,1.1)))
 sequence('f1','',(B,(1550,745,2.3)))
 sequence('n8','so',(H,(1160,685,2.25)),(R,(1210,746,1.94)))
-sequence('a1','',(R,(1230,615,1.91)))
+sequence('a1','',(R,(1220,550,1.55)))
 sequence('n9','through|you stand',(E,(1080,704,1)),(I,'CUPS'),(E,(1430,638,3.8)))
 sequence('e1','',(E,(1020,721,1.5)))
 sequence('n10','she goes|scarf',(S,(1200,680,1)),(I,(1250,721,1.22)),(I,(942,796,2.66)))
@@ -49,9 +49,17 @@ def sailor(who,count):
             T.buried_omar(c,x+22,y+18,1.04)
             return
         q.S.rider(c,who,x,y,t,k)
-        for j in range(count):
-            cols=3 if count==9 else 5
-            T.prop(c,x= x+8+j%cols*40-40,y=y-(144 if count==20 else 116)+j//cols*25+4*sin(t*4+j),kind='letter',s=.62,view='back')
+        if count:
+            x,y=-20,-225
+            q.poly(c,[(x-88,y),(x+88,y),(x+108,y+109),(x-101,y+108)],'ba8151',5)
+            oval(c,x,y,90,23,'563529',5)
+            for j in range(7):
+                T.prop(c,'letter',x-58+19*j,y-12-8*(j%3),.76,.19*(j-3),view='back')
+            q.poly(c,[(x-91,y),(x,y+13),(x+91,y),(x+102,y+92),(x-102,y+92)],'dba766',4)
+            line(c,[(x-90,y+10),(x,y+24),(x+90,y+10)],'87512f',7)
+            for j in range(2):
+                u=(t*.66+j*.5)%1
+                T.prop(c,'letter',x-21+42*u,y-23-159*sin(pi*u),.81,2*u-1,view='back')
     return draw
 
 def play_scene(s,n):
@@ -60,14 +68,14 @@ def play_scene(s,n):
         def on(w,x,d=1,e='worried',y=1110,**kw):
             f.on(w,at=(x,y),d=d,emo=e,**kw)
         if n in (1,2,26,32):
-            f.opts.update(boat='swan',ride=dict(crew=[sailor('BEN',9 if n==1 else 0),sailor('wool' if n==32 else 'OMAR',20 if n==2 else 0)]))
+            f.opts.update(boat='swan',ride=dict(crew=[sailor('BEN',0),sailor('wool' if n==32 else 'OMAR',20 if n==2 else 9 if n==1 else 0)]))
             if n==26:
                 f.opts.update(x=440+1440*(1-abs(2*p-1)))
                 f.opts['ride'].update(d=1 if p<.5 else -1,scale=.72)
         elif n in (3,7):
             def read(c):
                 off=n==7 and p>.55
-                pose=f.pose('BORIS',1,'smile' if off else 'holding')
+                pose=f.pose('BORIS',1,'smile' if off else 'focused')
                 pose.update(look=(.6,.8),glasses=not off,reach=dict(l=(-.22,-.48 if off else -.42)))
                 r=T.carry(c,'BORIS','page',1110,1110,f.t,scale=s.scale(1110),p=pose,reply=n==7)
                 if off:
@@ -92,7 +100,7 @@ def play_scene(s,n):
             if n==6:
                 def reply(c):
                     T.page(c,769,760,3,True)
-                    T.place(c,688,822,1.44,1.47);T.palm(c,'995a38','9dcc8b');T.grip(c,'995a38');c.restore()
+                    T.place(c,664,790,1.44,1.47);T.palm(c,'995a38','9dcc8b');T.grip(c,'995a38');c.restore()
                     line(c,[(745,725),(755,698),(774,719),(792,698),(800,726)],'cc872c',6)
                 f.put(1170,reply)
         elif n in (8,11):
@@ -104,31 +112,56 @@ def play_scene(s,n):
             for w,a in [('BORIS','bench_l'),('TINA','bench_r')]:
                 f.seat(w,a,emo='smile',over=dict(look=(0,.7)))
             def share(c):
-                T.prop(c,'letter',1200,911,2.42,open=1)
+                x=1200-89*ramp(p,.2,.8) if n==10 else 1200
+                T.prop(c,'letter',x,911,2.42,open=1)
                 if n==10:
-                    for d,skin in [(-1,'915433'),(1,'eab284')]:
-                        T.place(c,1200+d*(77+87*(1-ramp(p))),923,2.9,-d*.93)
-                        T.palm(c,skin,'504538');T.grip(c,skin);c.restore()
+                    T.place(c,x+114,944,1.63,-.47)
+                    line(c,[(67,77),(223,229)],'504538',40)
+                    T.palm(c,'eab284','504538')
+                    for j in range(3):
+                        T.finger(c,[(7,8+j*6),(-11,4+j*7),(-7,9+j*7)],8,'eab284')
+                    T.finger(c,[(4,-5),(-21,-16),(-44,-28)],10,'eab284')
+                    c.restore()
             f.put(1220,share)
         elif n in (12,13,15,17,18):
             if n==12:f.carry('BEN','letters',(1030,1110),count=9,emo='smile')
             def lace(c,r):
                 x,y,h=r['head']
-                if n in (15,18):line(c,[(x-h*.4,y+h*.56),(x+h*.65,y+h*.67),(x+h*.85,y+h*(1.3+.1*sin(f.t*5)))],'f6edd6',6)
-            f.seat('FINCH','bench_r',emo='confident',after=lace,over=dict(lean=.6*ramp(p) if n==13 else .048*sin(f.t*3)))
+                if n==12:return
+                X,Y=r['hands']['l']
+                T.finger(c,[(X,Y),(X-4,Y-32)],13)
+                px,py=x+20,y+1.61*h
+                q.poly(c,[(px-20,py),(px+18,py),(px+16,py+29),(px,py+37),(px-18,py+30)],'544b46',3)
+                line(c,[(px-17,py+5),(px+15,py+5)],'dad2bc',4)
+                a=f.t*8
+                for pts in [[(X+5,Y-19),(X,Y-15),(X-11,Y-16),(X-12,Y-20)]+[(X-9-j*3+sin(a+j*.21)*j*2,Y-22-j*3+sin(a+1.57+j*.21)*j*2) for j in range(25)],
+                            [(px+49*sin(j*.092)+5*sin(a)*j/20,py+3+j*3-22*sin(j*.17)) for j in range(21)]]:
+                    for col,w in [('422f24',11),('fff5da',7)]:line(c,pts,col,w)
+            pose=dict(lean=.048*sin(f.t*3))
+            if n!=12:pose.update(reach={'l':(-.235,-.52+.03*sin(f.t*8))},arms_front=True)
+            f.seat('FINCH','bench_r',emo='confident',after=lace,over=pose)
         elif n==14:
-            on('BEN',1000)
-            f.put(1180,lambda c:line(c,[(1010+390*ramp(p),1090),(1220+250*p,1110),(1500,1090)],'fff3de',7))
+            def wet(c,r):
+                for X in (957,1042):
+                    oval(c,X,1106,35,5,'789ea6',2)
+                    box(c,X-17,1069,34,32,'515356',8,2)
+                    for j in range(3):
+                        for d in (-1,1):oval(c,X+d*13,1076+j*8,2,2,'dedace')
+                    q.poly(c,[(X-8,1095),(X-9,1077),(X-25,1067),(X-12,1061),(X+7,1073),(X+8,1094)],'99928a',2)
+                    oval(c,X+20,1092+14*((p*3)%1),2,4,'b4f1ff')
+            on('BEN',1000,after=wet)
         elif n==16:
             def chalk(c):
                 T.rect(c,800,420,800,530,14,'344c48','9c6238',26)
-                T.text(c,1200,700,'365',465,206,'f6ead4')
-                for j in range(6):T.rect(c,920+j*68,912-55*(1-p) if j==5 else 912,48,16,5,'fff5dc')
+                u=min(5.999,p*6)
+                T.text(c,1200,675,'365' if u%1<.72 or u>=5 else '364',465,210+45*max(0,1-4*(u%1)),'f6ead4')
+                for j in range(int(u)+1):
+                    line(c,[(1010+j*74,822),(998+j*74,822+73*ramp(u-j,0,.29))],'fff5dc',12)
             f.put(1210,chalk)
-        elif n==19:f.carry('ARTHUR','letter',(1120,1110),emo='holding')
+        elif n==19:f.carry('ARTHUR','letter',(1120,1110),emo='focused')
         elif n in (20,21):
-            f.carry('BEN','letter',(1030,1110),emo='smile',open=1)
-            on('ARTHUR',1400,-1,'holding',over=dict(look=(-.6,-.5*ramp(p))))
+            f.carry('BEN','letter',(830 if n==21 else 1030,1110),emo='smile',open=1)
+            on('ARTHUR',1610 if n==21 else 1400,-1,'focused',over=dict(look=(-.6,-.5*ramp(p))))
         elif n==23:q.CUPS(f)
         elif n in (22,24,25,31):
             on('BEN',1430,-1,'worried',1054)
@@ -170,11 +203,6 @@ def play_scene(s,n):
                 b=r['hands']['r']
                 T.scarf_line(c,*b,*a,43,0,1.3)
                 for x,y in (a,b):oval(c,x,y,12,10,T.BEN,2)
-            on('BEN',850,1,'holding',1141,after=support)
+            on('BEN',850,1,'soft smile',1141,after=support)
             if n==36:
                 f.put(1130,lambda c:T.scarf_line(c,1990,821,2200,710+279*ramp(p,0,.75),48,0,1.55))
-
-
-
-
-

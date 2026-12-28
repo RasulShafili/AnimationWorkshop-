@@ -125,7 +125,7 @@
 - [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended; Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
 - [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; 16 done incl. sayno + sleepmix (2026-12-27); NEXT = strongmom xILdEtWSnYI after 28 Dec 22:00 (jam question, approved)
 - [Channel art 12-26](channel-art.md) — profile + banner = sharp comic Ben like V4 thumbs, no soft plush look; banner safe box + files
-- [Gull Rock prison film](gullrock-project.md) — "Escaped Prison Every Night but Always Came Back", next 22 min film, story + voices APPROVED 2026-12-27; chapters being built since 21:31, state in longform25/gullrock/NOTES.md
+- [Gull Rock prison film](gullrock-project.md) — "Escaped Prison Every Night but Always Came Back", 22:50, BUILT 2026-12-28, package ready with 2 thumbnails, owner has not watched it, no slot yet
 - [Rival loyalty study 12-27](rival-loyalty-dec27.md) — why viewers return: familiar look, answered requests, seasons; NOT the pinned question; ideas not yet approved
 - [Lunch chef film](lunchchef-project.md) — "World's Best Chef but Worked in the School Cafeteria", 21:32, BUILT 2026-12-26, package ready with 2 thumbnails, owner has not watched it, no slot yet
 - [Longer films](longer-films-20min.md) — owner 2026-12-26: new films 20-22 min, lunchchef first, learn from the newest IFNation films

@@ -28,10 +28,10 @@ seq('n7',21,[W,E,E],[(1100,749,1.62),(1680,632,2.6),(1590,742,1.76)],'arthur','h
 seq('n8',24,[E,B,E],[(1350,866,2.67),(1200,675,.83),(1310,710,1.31)],'but','somebody small')
 seq('f1',27,[E],[(1390,576,1.37)])
 seq('n9',28,[R,R,B,E],[(802,535,1.23),(1010,609,1.14),(1870,554,1.77),(1240,742,1.1)],'and a chimney','he ties it to',"arthur's")
-seq('n10',32,[B]*3,[(1010,741,1.6),(1300,687,1.57),(1360,579,3.32)],'finch',"there's")
-seq('n11',35,[E,'gr_sea:storm',B],[(1620,670,2.34),(1200,675,.81),(1590,602,4.1)],'there are',"it's")
+seq('n10',32,[B]*3,[(1010,741,1.6),(1300,687,1.57),(1360,579,2.95)],'finch',"there's")
+seq('n11',35,[E,'gr_sea:storm',B],[(1620,670,2.34),(1200,675,.81),(1590,602,4.65)],'there are',"it's")
 seq('n13',38,[L,W,H,W,W],[(1200,675,.81),(1110,763,1.47),(1200,675,.92),(1550,772,1.38),(1335,770,1.15)],"tina's",'and people','the judge','they put')
-seq('n14',43,[L,W,W,W,W],[(1200,675,.81),(1200,675,1.65),(1120,803,1.46),(1200,692,3.39),(1200,704,2.92)],'your feet',"it's","all your","now")
+seq('n14',43,[L,W,W,W,W],[(1200,675,.81),(1200,675,1.65),(1120,803,1.46),(1200,692,3.39),(1200,704,3.46)],'your feet',"it's","all your","now")
 seq('n15',48,[W,L],[(1200,675,1.65),(1200,675,.81)],'and it')
 PAN={'c11_4':(25,0),'c11_10':(500,-90),'c11_25':(260,-48),'c11_29':(426,0),'c11_45':(0,-230)}
 def scene(s,i):
@@ -51,6 +51,16 @@ def scene(s,i):
                 if after:after(c,r)
                 return r
             f.actor(w,z or y,draw)
+        def grip(c,x,y,who,k=1,angle=0):
+            c.save();c.translate(x,y);c.rotate(angle);c.scale(k,k)
+            skin=K.CAST[who]['skin']
+            for j in range(4):
+                v=7*j-10
+                pts=[(-11,v+1),(0,v-1),(10-(3 if j==3 else 0),v)]
+                line(c,pts,'593930',9)
+                line(c,pts,skin,6.7)
+            line(c,[(-12,-7),(-6,-12),(3,-11)],skin,7)
+            c.restore()
         def stance(a):
             return dict(motion_yaw=0,face_yaw=.08,lean=0,root_y=.066+.022*a,
                 ankles={'l':(-.135,-.039),'r':(.127,-.039)},
@@ -115,6 +125,7 @@ def scene(s,i):
             else:
                 def row(c,j,k,clock):
                     near=['OMAR','BEN','MOM','TINA','BAKER','JUDGE'] if i!=38 else ['OMAR','BEN','TINA']
+                    c.translate(max(0,78-8*j),0)
                     if j>=12:
                         c.scale(k,k)
                         for d in (-1,1):
@@ -142,19 +153,22 @@ def scene(s,i):
             if i in (4,5,6):
                 a=0 if i==4 else ramp(u,0,.55) if i==5 else 1
                 x=1850-95*a
-                actor('TINA',x,1057,-1,1.1,'focused',lean=-.12*a,reach={'l':(-.198,-.55),'r':(-.23,-.41)})
-                if i!=4:f.put(1048,lambda c:wood(c,(1670+82*(1-a),579),(1510+92*(1-a),1050)))
+                def brace_beam(c,r):
+                    for X,Y in r['hands'].values():grip(c,X,Y,'TINA',1.19,.28)
+                actor('TINA',x,1057,-1,1.1,'focused',lean=-.12*a,after=brace_beam,
+                      reach={'l':(-.221,-.55),'r':(-.276,-.425)})
+                f.put(1048,lambda c:wood(c,(1670+82*(1-a),579),(1510+92*(1-a),1050)))
             if i in (5,6):
                 def nextbeam(c,r):
                     x,y=r['hands']['r']
-                    wood(c,(x-40,y+42),(x+233,y-505))
-                    for j in range(4):
-                        line(c,[(x-19+j*7,y-9+j*6),(x-5+j*7,y-24+j*6)],K.CAST['BORIS']['skin'],8)
+                    wood(c,(x-30,y+52),(x+205,y-507))
+                    for X,Y in r['hands'].values():grip(c,X,Y,'BORIS',1.4,.39)
                 actor('BORIS',1295,1120,after=nextbeam,motion_yaw=.62,
-                      reach={'l':(.18,-.54),'r':(.226,-.63)})
+                      reach={'l':(.142,-.545),'r':(.183,-.635)})
         elif i in (7,40,41):
             if i==41:
                 f.opts.update(crack=0,braces=(455,2190))
+                brace('BEN',1100)
                 brace('TINA',1525)
                 brace('MOM',1308,1035)
                 brace('BAKER',1960)
@@ -222,8 +236,8 @@ def scene(s,i):
                     words=s.shot.line['words'][:5] if i==13 else s.shot.line['words'][5:]
                     I.bubble(c,' '.join(w for a,b,w in words),sum(a<=s.t+.06 for a,b,w in words),x+315,y-137,(x+.91*h,y+.32*h),30*t,32,415)
                 f.put(1600,speech)
-            for j,w in enumerate([] if i in (11,13,14) else ['TRAM2'] if i==14 else ['TRAM2','TRAM4','BAKER']):
-                f.walk(w,(1860+j*254-(465 if i==14 else 0)+135,1080-j*28),(1395+j*254-(465 if i==14 else 0)+135,1080-j*28),emo='worried')
+            for j,w in enumerate([] if i in (11,13,14) else ['TRAM2','TRAM4','BAKER']):
+                f.walk(w,(1860+j*254+135,1080-j*28),(1395+j*254+135,1080-j*28),emo='worried')
             if i in (12,14):
                 def cat(c):
                     x=1300-530*u if i==14 else 1300
@@ -242,6 +256,9 @@ def scene(s,i):
                     over=dict(no_shadow=True,face_yaw=.3,reach={'r':(.265,-.39)},
                               knees={'l':(-.32,-.22),'r':(.32,-.22)},
                               ankles={'l':(-.34,.117),'r':(.34,.117)}))
+                for hand,(ax,ay) in b['ankles'].items():
+                    hx,hy=r['hands'][hand]
+                    grip(c,(hx+ax)/2,(hy+ay)/2,'BORIS',1.24)
                 if i==17:T.page(c,b['hands']['r'][0]+43,b['hands']['r'][1]+35,max(.01,1.5*cue('yes')),True)
             actor('BORIS',x,y,1,1.04,'soft smile' if i==17 else 'worried',after=boy,no_shadow=True,
                   motion_yaw=0,face_yaw=-.17,look=(.14,-.75),reach={'l':(-.173,-.785),'r':(.173,-.785)})
@@ -290,14 +307,31 @@ def scene(s,i):
                 r=M.draw(c,'sit','ELSIE',t=time,d=-1,scale=k,seat=(X,Y),over=p)
                 a,b=r['hands']['l']
                 line(c,[(a-14,b+25),(a,b),(a+14,b+25)],'68482d',4)
+                if i in (34,37):grip(c,a,b,'ELSIE',.87)
                 T.lamp(c,a,b+56,1.14,False,time)
                 if i==34:
                     drop=cue('wet',.55)
                     oval(c,a+8,b+99+drop*45,4,8,'aad1d3',0,1-drop)
             f.opts.update(height=6 if i==37 else 18,x=x,start=(0,935),ride=dict(scale=.85,crew=[elsie,'FINCH']))
+            if i==34:
+                # Capture the world-space grip from the actual moving rowboat.
+                hands=[]
+                def pull(c,X,Y,time,k):
+                    slide=.044*sin(time*3)
+                    reach={'l':(.085+slide,-.48),'r':(.24+slide,-.49)}
+                    r=M.draw(c,'sit','FINCH',seat=(X,Y),scale=k,t=time,
+                             over=dict(C.wardrobe('FINCH',state='wet'),reach=reach))
+                    hands[:]=[c.user_to_device(*pt) for pt in r['hands'].values()]
+                def yarn(c):
+                    points=sorted(c.device_to_user(*pt) for pt in hands)
+                    for a,b in zip([(0,935)]+points,points+[(2100,643)]):
+                        T.scarf_line(c,*a,*b,0,1,.69)
+                    for a,b in points:grip(c,a,b,'FINCH',.97,1.43)
+                f.opts.update(scarf=False,ride=dict(scale=.85,crew=[elsie,pull]))
+                f.put(1001,yarn)
             if i==37 and not cue("they've",.08):
                 def reverse(c,t):
-                    c.translate(318+155*u,-73)
+                    c.translate(298+155*u,-73)
                     for j in range(4):
                         for n in range(3):
                             box(c,-540+n*380-165*(j%2),-317+j*161,380,161,'526472',9,7)
@@ -357,7 +391,7 @@ def scene(s,i):
         else:
             f.opts.update(crack=0,braces=(455,2190))
             brace('OMAR',724 if i>=46 else 827)
-            brace('TINA',1555)
+            brace('TINA',1710 if i>=46 else 1555)
             if i==42:
                 brace('JUDGE',1750)
                 brace('BAKER',1960)
@@ -374,10 +408,12 @@ def move(camera,shot,u):
     x,y,z=shot.camera
     v=u/shot.duration
     dx,dy=PAN.get(shot.action,(0,0))
-    if shot.action=='c11_37':dx=155;x=1518
-    if shot.action=='c11_34':dx=158;x=1230
+    if shot.action=='c11_37':dx=155;x=1498
+    if shot.action=='c11_34':dx=158;x=1305
     return dict(camera,cx=x+dx*v,cy=y+dy*v,z=z*(1+.045*v))
 
 # The flooded street is waded, the porch and end of the wall are added here.
 # The rescue tree and the upper stretch of the hill road are beyond SL's dry zones.
 WAIVE={'FEET_OFF_FLOOR':{'c11_'+str(j) for j in (7,8,9,10,12,14,30,36,40)}}
+# The reverse angle changes to Elsie's face at “they've” within this storyboard row.
+WAIVE['POP']={'c11_37'}

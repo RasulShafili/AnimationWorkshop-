@@ -20,19 +20,57 @@ def seq(lid,words,*shots):
         beats.append(q.reprise(key,name,view,dlg) if isinstance(view,str) and view in q.VIEWS else q.cut(key,name,view,dlg=dlg,push=True))
     CUTS.append(('c01_'+lid,beats,[(w,i/len(beats)) for i,w in enumerate(words.split('|') if words else [],1)]))
 
-def entry(i):
-    def paint(f):
-        q.climb(f,.294+.19*((f.s.t-f.s.shot.line["t0"])/(f.s.shot.line["t1"]-f.s.shot.line["t0"])))
-        f.put(450,lambda c:P.clock(c,348,341,119,6,50))
-    return paint
-def move(camera,shot,u):
-    # Cut on breaking inside the ledge take to protect Arthur's first syllable.
-    if shot.action=='inward_n12':
-        t=shot.start/30+u
-        onset=next(a for a,b,w in shot.line['words'] if w=='breaking')
-        if t>=onset:return dict(camera,cx=1006,cy=414,z=1.78+.054*(t-onset))
-    return camera
-seq('n1','morning',(O,(936,522,1.255),entry(0)),(O,(1006,515,1.36),entry(1)))
+def wall(f):
+    def inside(c):
+        c.save()
+        c.rectangle(574,152,864,540);c.clip()
+        P.masonry(c,574,152,864,540,'night',108)
+        P.lamp(c,1222,370,.69)
+        c.restore()
+    f.put(185,inside)
+
+HEAD_DY,HEAD_K=345,1.25
+def inward(f,start=0):
+    wall(f)
+    u=ramp(f.p)
+    a=start+(1-start)*u
+    bend=.54+.18*a
+    f.opts.update(open=bend,bar_z=700)
+    def back(c):
+        T.place(c,1006,152,1.08,0)
+        y=335-66*a
+        # One knee comes to rest on the stone. The trailing foot follows.
+        for d in (-1,1):
+            knee=(d*53,480 if d>0 else y+187)
+            shoe=(d*43,508-12*a if d>0 else y+256)
+            for col,w in [('222034',48),('383543',39)]:
+                line(c,[(d*23,y+105),knee,shoe],col,w)
+            for j in range(3):
+                h=(j+.4)/3
+                x=d*(23+30*h)
+                b=(y+105)*(1-h)+knee[1]*h
+                line(c,[(x-17,b),(x+17,b)],'f3e7ce',11)
+            oval(c,*shoe,24,17,'f7eee0',4)
+            oval(c,shoe[0],shoe[1]+5,17,9,'b29d8b',2)
+        for d in (-1,1):
+            gy=280
+            x=d*(80+160*bend*q.sin(q.pi*gy/500)**2)
+            for col,w in [('1d263f',41),('2675cc',32)]:
+                line(c,[(d*43,y),(d*104,y+48),(x,gy)],col,w)
+            oval(c,x,gy,20,21,T.BEN,3)
+            for j in (-1,0,1):T.finger(c,[(x+d*12,gy+j*9),(x-d*5,gy+j*9+1)],8)
+        box(c,-64,y-30,128,159,'2274cf',27,5)
+        # the head is the same rig back view as everywhere else in the film (hair, ears), clipped above the hood
+        c.save();c.rectangle(-190,y-330,380,330);c.clip()
+        q.K.draw(c,B,0,y+HEAD_DY,dict(q.C.pose(B,f.t,1,'worried',state='dry'),motion_yaw=0,lean=0,root_y=0),f.t,HEAD_K,view='back')
+        c.restore()
+        oval(c,0,y+1,74,44,'195299',5)
+        line(c,[(-58,y-12),(0,y+6),(57,y-12)],'438fe2',7)
+        T.prop(c,'jam',57,y+79,1.94,-.14)
+        q.poly(c,[(13,y+83),(79,y+92),(70,y+125),(14,y+123)],'1c60af',3)
+        c.restore()
+    f.put(710,back)
+seq('n1','morning',(V,(1200,660,.86),lambda f:q.BARS(f,.44+.22*ramp(f.p))),(O,(1006,482,1.45),lambda f:inward(f,.38)))
 def oil(f):
     def tip(c,t):
         v=ramp(f.p,0,.38)
@@ -44,7 +82,7 @@ def oil(f):
         T.prop(c,'jam',-481,58,5)
     q.insert(f,tip)
 seq('n2','apart|you climb|then|they|you\'ve',
-    (V,'BARS',lambda f:q.BARS(f,.70+.20*ramp(f.p))),
+    (V,(1200,563,1.195),lambda f:q.BARS(f,.70+.20*ramp(f.p))),
     (V,(1200,649,1.34),lambda f:q.BARS(f,.90+.10*ramp(f.p))),
     (C,(1200,520,1.32),lambda f:q.climb(f,.50+.50*f.p)),
     (V,'BARS',lambda f:straighten(f)),
@@ -64,16 +102,21 @@ def strength(f):
     def lid(c):
         x,y=f.s.rigs[B]['prop']
         k=ramp(f.p,.19,.57)
-        box(c,x-5,y-34,36,14,'8e3038',3,2)
+        T.prop(c,"jam",x,y-8,1.85)
+        T.finger(c,[(x-22,y+4),(x-10,y+10),(x+2,y+9)],12)
+        box(c,x-14,y-51,48,14,'8e3038',3,2)
         x+=13
-        y-=28+23*k
+        y-=48+23*k
         line(c,[(x-16,y),(x,y+15*k),(x+15,y)],'6f3824',11)
         line(c,[(x-16,y),(x,y+15*k),(x+15,y)],'ffcf42',7)
         T.finger(c,[(x-20,y+24+20*k),(x-22,y+7),(x-13,y)],10)
     f.put(1750,lid)
     f.put(1800,lambda c:stain(c,f.s.rigs[B]))
 def nest(f,out):
-    q.climb(f,.23+.25*(1-f.p if out else f.p),jar=not out)
+    if out:
+        wall(f)
+        q.climb(f,.48-.25*f.p,jar=False)
+    else:inward(f)
     def bird(c):
         T.gull(c,1510,1098,'stand',1.45,f.t,-1)
         if out:oval(c,1397,1070,21,28,'fff3ce')
@@ -81,11 +124,11 @@ def nest(f,out):
     f.put(1200,bird)
 seq('n3',"there's|you escape|every",
     (C,(1450,643,2.78),strength),('gr_rock:sunrise+cliff',(1080,603,.94),lambda f:f.put(1230,lambda c:T.gull(c,847,555,'stand',2,f.t,-1))),
-    ('gr_cell:night+outside',(1030,612,.875),lambda f:q.climb(f,.70-.22*f.p,jar=False)),('gr_cell:night+outside',(1160,673,.95),lambda f:nest(f,True)))
+    ('gr_cell:night+outside',(1030,612,.875),lambda f:(wall(f),q.climb(f,.70-.22*f.p,jar=False))),('gr_cell:night+outside',(1160,681,.82),lambda f:nest(f,True)))
 def holt(f):
     q.LINE(f)
-    f.carry(W,'clicker',(1590,1260),emo='worried',n=209)
-seq('n4','because|somebody',(O,(1160,673,.95),lambda f:nest(f,False)),(H,'LINE',q.LINE),(H,(1610,667,2.18),holt))
+    f.carry(W,'clicker',(1590,1260),emo='focused',n=209)
+seq('n4','because|somebody',(O,(1160,681,.82),lambda f:nest(f,False)),(H,'LINE',q.LINE),(H,(1610,667,2.18),holt))
 def count(f):
     q.LINE(f)
     q.CLICK(f)
@@ -105,7 +148,7 @@ def file(f):
         x=1480-i*294
         f.walk(who,(x,1170),(x+1030,1170),t0=0,emo='worried')
 seq('n6','all|walk|and in|the warden',(H,'BOARD',q.BOARD),(Y,'LINE',q.LINE),(Y,(1430,1111,2.35),file),
-    ('gr_rock:sunrise+fog','wide',lambda f:None),(F,(1210,705,1.37),lambda f:f.on(W,at=(1200,1190),emo='worried')))
+    ('gr_rock:sunrise+fog','wide',lambda f:None),(F,(1210,705,1.37),lambda f:f.on(W,at=(1200,1190),emo='focused')))
 
 # Deliberate cuts through the rank behind Holt, her counter and Ben.
 # GR004, GR009-015 and Finch continue beyond frame. All speaking faces are clear.
@@ -116,6 +159,8 @@ WAIVE={
     'EDGE_CUT':_ranks,
     # LINE looks through Holt's eyes before the reverse angle includes her.
     'CUT_GONE':{'inward_n43'},
+    # Ben climbs on the window sill outside; only his head is the rig (clipped), there is no floor under it.
+    'FEET_OFF_FLOOR':{'inward_n12','inward_n41'},
 }
 
 def straighten(f,test=False):

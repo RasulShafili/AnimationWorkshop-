@@ -30,3 +30,9 @@ c10_b3 keeps the sea behind Ben. Clock only visible in the wider yard angles.
 c10_n7 uses a representative row for the silent look. The Finch space is already open.
 c10_n9 shows passengers above deck and doors under tow. No literal 80-person boarding shot.
 c10_o1 has sandwiches without wrapping. I did not review continuous playback or mixed audio.
+
+Final post-render verification
+fk qa --shots by line groups --stride 1 --workers 1 passed 32 + 34 shots with zero hits.
+No c09/c10 pending. All 6,605 JPEG headers read at 1920x1080, largest 604,222 bytes.
+All 66 shot keys present. fk sheet --shots c09 c10 -n 3 refreshed after patch renders.
+No full-film check or stale comparison against subsequent shared-library changes.

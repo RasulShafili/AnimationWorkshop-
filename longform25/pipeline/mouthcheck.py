@@ -44,3 +44,4 @@ if __name__ == "__main__":
     bad = sorted(sum((o for _, o in r), []))
     for b in bad: print("frame", *b)
     print(f"{D.name}: {sum(n for n, _ in r)} overlay angles compared, {len(bad)} slipped")
+    if not sum(n for n, _ in r): print("NOTHING COMPARED: this kit draws faces another way (or the kit name is wrong), so this is no pass; look at laughing/crying/speaking faces LARGE")

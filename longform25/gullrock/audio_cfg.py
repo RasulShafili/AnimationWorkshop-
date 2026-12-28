@@ -131,8 +131,8 @@ ACTIONS = """
 01_n6:walk shoe*4/.43
 02_n1:gulls gull
 02_n3:brakes car_skid
-02_n3:pushed hit_soft stone
-02_n3:bank lock crack@.1
+02_n3:pushed hit_soft@-.6 crack@-.45 stone@-.3 stone@.35
+02_n3:bank lock
 02_n4:ran run*7/.23
 02_n4:money page*2/.56
 02_n6:leg soft tap@.47
@@ -160,12 +160,12 @@ ACTIONS = """
 04_n9:sea's wash
 04_n9:cups cup*2/.66
 04_e1 soft
-04_n10:cupboard door_creak soft@.7
+04_n10:cupboard door_creak@-.45 soft@.55
 04_n11:knitted soft*3/.8
 04_n12:neck soft*3/.78 soft*4/.52@2.27 soft*5/.31@4.31
 05_n1 cup page
 05_n3:guards shoe*6/.34 keys_jingle
-05_n3:search hinge page*3/.54@1.1
+05_n3:search hinge@.4 page*3/.54@1.1
 05_n5:lift wood soft
 05_n6:walking shoe*5/.61
 05_n7:home soft
@@ -184,7 +184,7 @@ ACTIONS = """
 07_n1:swan swan wash
 07_n2:pedals pedal*6/.27
 07_n2:off wood wash@.19
-07_n2:jump splash_jump
+07_n2:jump soft@.3 splash_jump@1.15
 07_n2:push wash*6/.51
 07_n2:flies wind_gust
 07_n3:gull gull
@@ -193,8 +193,8 @@ ACTIONS = """
 07_n6:lining shoe*3/.4
 07_n7:run run*10/.235
 07_n9:stairs run*6/.25
-07_n9:strikes clock
-07_n10:fall body_fall soft
+07_n9:strikes clock@.3
+07_n10:fall hinge@-.1 run*2/.13@.1 body_fall@.68 soft@.9
 07_n11:walks shoe*4/.48
 07_n11:sponge soft
 07_n11:doesn't wipe@-.25
@@ -236,7 +236,7 @@ ACTIONS = """
 11_n3:knocks door_knock
 11_n3:wipes brush*2/.39
 11_n3:carries shoe*4/.45
-11_n4:hitting pan*5/.64
+11_n4:hitting pan*5/.64@.15
 11_r1:kevin cat_meow
 11_n5:ladder wood*4/.44
 11_n6:water surf
@@ -266,7 +266,7 @@ ACTIONS = """
 12_n8:place shoe*3/.51
 12_n10:ferry motor wash
 12_n10:places shoe*3/.43@-.95
-12_n15:falls body_fall
+12_n15:falls soft body_fall@.45
 12_n15:runs run*5/.23
 12_n16:watches keys_jingle
 12_n16:moves shoe soft
@@ -276,7 +276,7 @@ ACTIONS = """
 13_n1:boats motor wash
 13_n1:pardons page*2/.52
 13_n2:walks shoe*3/.47
-13_n2:remembers door_creak
+13_n2:remembers door_creak@.4
 13_n2:cups cup*2/.66
 13_n4:pianos wood
 13_n5:ferry motor

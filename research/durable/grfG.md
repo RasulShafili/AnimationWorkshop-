@@ -1,0 +1,80 @@
+- [x] Read brief and verify grE handoff
+- [x] Review all rough shots
+- [x] Fix and inspect c10
+- [x] Fix and inspect c09
+- [x] QA, sheets, serial render and review
+- [x] Report
+grE handed off. Use existing rough frames, serial drafts for edits. Clicker hint per latest brief.
+- [x] c10 push, low angle, splash, wind, ranks, dry eyes, swan and gear drafts. Shared pier already switched to storm.water.
+c10 QA pass one 7 affected shots. Added breathing, resized reaction, shared simple crowd, POP waiver for intentional cuts. c09 dog, envelope, wash, plank contact and sad faces reviewed.
+grfF used a nested leak in shots_c11 rather than gr_storm. Matched it locally over shared S.crack in 15 and 21. No shared edits.
+c10 stride 1 clean after 753-frame recheck. All 34 line sheets reviewed, 12 consecutive per fall half, six per fast action. free 4025 MB.
+- [x] c10_n1_02 rendered and reviewed
+- [x] c10_n6_02 rendered and reviewed
+- [x] c10_n8_02 rendered and reviewed
+- [x] c10_n1_03 rendered and reviewed
+- [x] c10_n11_01 rendered and reviewed
+- [x] c10_n4_02 rendered and reviewed
+- [x] c10_n4_03 rendered and reviewed
+- [x] c10_n11_03 rendered and reviewed
+- [x] c10_n6_01 rendered and reviewed
+- [x] c10_n10_01 rendered and reviewed
+- [x] c10_n7_03 rendered and reviewed
+- [x] c10_n10_02 rendered and reviewed
+- [x] c10_n11_02 rendered and reviewed
+- [x] c10_n9_04 rendered and reviewed
+- [x] c10_n9_01 rendered and reviewed
+- [x] c10_b1_02 rendered and reviewed
+- [x] c10_b2_02 rendered and reviewed
+- [x] c10_b3_01 rendered and reviewed
+- [x] c10_b2_01 rendered and reviewed
+- [x] c10_n8_01 rendered and reviewed
+- [x] c10_n5_01 rendered and reviewed
+- [x] c10_n5_02 rendered and reviewed
+- [x] c10_f1_01 rendered and reviewed
+- [x] c10_b1_01 rendered and reviewed
+- [x] c10_b3_03 rendered and reviewed
+- [x] c10_n7_02 rendered and reviewed
+- [x] c10_o1_01 rendered and reviewed
+- [x] c10_b3_02 rendered and reviewed
+- [x] c10_n9_02 rendered and reviewed
+- [x] c10_n1_01 rendered and reviewed
+- [x] c10_n9_03 rendered and reviewed
+- [x] c10_n9_05 rendered and reviewed
+- [x] c10_n7_01 rendered and reviewed
+- [x] c10_n4_01 rendered and reviewed
+c09 3147 QA samples clean. All 32 line sheets and 11 six-frame strips checked. Fixed stripe placement, 70 samples clean. 4367 MB free for one worker.
+- [x] Resume c09 cached render, inspect output and complete handoff
+- [x] c09_n7_04 rendered and reviewed
+- [x] c09_n9_01 rendered and reviewed
+- [x] c09_n10_02 rendered and reviewed
+- [x] c09_n11_02 rendered and reviewed
+- [x] c09_n3_01 rendered and reviewed
+- [x] c09_n4_01 rendered and reviewed
+- [x] c09_n1_03 rendered and reviewed
+- [x] c09_n8_03 rendered and reviewed
+- [x] c09_n4_02 rendered and reviewed
+- [x] c09_n1_01 rendered and reviewed
+- [x] c09_n7_03 rendered and reviewed
+- [x] c09_n2_02 rendered and reviewed
+- [x] c09_n6_02 rendered and reviewed
+- [x] c09_n2_01 rendered and reviewed
+- [x] c09_n10_01 rendered and reviewed
+- [x] c09_n3_02 rendered and reviewed
+- [x] c09_n9_02 rendered and reviewed
+- [x] c09_n7_01 rendered and reviewed
+- [x] c09_n8_02 rendered and reviewed
+- [x] c09_n2_03 rendered and reviewed
+- [x] c09_n5_01 rendered and reviewed
+- [x] c09_n5_02 rendered and reviewed
+- [x] c09_a2_01 rendered and reviewed
+- [x] c09_a1_01 rendered and reviewed
+- [x] c09_n1_02 rendered and reviewed
+- [x] c09_b1_01 rendered and reviewed
+- [x] c09_n11_01 rendered and reviewed
+- [x] c09_n9_03 rendered and reviewed
+- [x] c09_n6_01 rendered and reviewed
+- [x] c09_n7_02 rendered and reviewed
+- [x] c09_n8_01 rendered and reviewed
+- [x] c09_n11_03 rendered and reviewed
+Resume finished. 4213 MB available. Serial c09 render exit 0, 3145 frames, 623 s. Six rendered sheets inspected.

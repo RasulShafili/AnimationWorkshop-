@@ -18,8 +18,8 @@ for i in $(seq 1 20); do
   done
   k=$(key $home); echo $N > research/.cxbusy_$k
   L=research/cx_${N}_$i.log; log "run $i on $k"
-  if [ $i -gt 1 ]; then
-    T="NOTE: this is a CONTINUATION of a run that was cut off by a usage limit. Read the progress notes in the film NOTES.md and look at the files the task names to see what is already done; skip done work; finish the rest.
+  if [ $i -gt 1 ] || [ -s research/durable/$N.md ]; then
+    T="NOTE: this is a CONTINUATION of a run that was cut off (usage limit or the PC was switched off). Read the progress notes in research/durable/$N.md and the film NOTES.md and look at the files the task names to see what is already done; skip done work; finish the rest.
 
 $(cat $J)"
   else T="$(cat $J)"; fi

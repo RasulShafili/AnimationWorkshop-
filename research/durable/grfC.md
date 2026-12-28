@@ -1,6 +1,125 @@
 - [x] Read brief and QA rules
-- [ ] Draft and inspect c01–03
-- [ ] Fix and review shots
-- [ ] QA, render single worker and inspect
-- [ ] Report
+- [x] Draft and inspect c01–03
+- [x] Fix and review shots
+- [x] QA, render single worker and inspect
+- [x] Report
 Single-process draft from filmkit, 109 shots. Remove ornamental clock. Use local rear pose with kit bar coordinates.
+109 shots reviewed. c01 rear view drawn locally, covered the central cell door, enlarged jam. Memory limit hit on combined draft, split by chapter.
+[x] c01 QA stride 1, 27 shots, 0 hits. c02 inserts drafted.
+c01 render started single worker /tmp/gfcr1. c02 revised tram, doorway POV, bills, sepia wedding, post + loop. c03 changed rider spacing, hesitation, dry expressions, spoon and bowl. Recheck c02 tram, police and all c03 changes with /tmp/gfc.py from workspace root. /tmp/gfc_review.py c01 etc for disk frames + strips.
+[x] c01 render + QA + three-frame review and motion strips
+- [x] c01_a1_01
+- [x] c01_b1_01
+- [x] c01_n1_01
+- [x] c01_n1_02
+- [x] c01_n2_01
+- [x] c01_n2_02
+- [x] c01_n2_03
+- [x] c01_n2_04
+- [x] c01_n2_05
+- [x] c01_n2_06
+- [x] c01_n3_01
+- [x] c01_n3_02
+- [x] c01_n3_03
+- [x] c01_n3_04
+- [x] c01_n4_01
+- [x] c01_n4_02
+- [x] c01_n4_03
+- [x] c01_n5_01
+- [x] c01_n5_02
+- [x] c01_n6_01
+- [x] c01_n6_02
+- [x] c01_n6_03
+- [x] c01_n6_04
+- [x] c01_n6_05
+- [x] c01_w1_01
+- [x] c01_w1_02
+- [x] c01_w1_03
+c02 QA 40/43 clean. Moved child to walk zone and lowered free wrist for pickup, retest n3_03 + n4.
+c02 retest clean. Full chapter rendering /tmp/gfc2run then c03 QA and render /tmp/gfc3run. c03 gutter/loaf/photo grips reviewed.
+- [x] c02_a1_01
+- [x] c02_a1_02
+- [x] c02_a1_03
+- [x] c02_b1_01
+- [x] c02_n1_01
+- [x] c02_n1_02
+- [x] c02_n1_03
+- [x] c02_n1_04
+- [x] c02_n2_01
+- [x] c02_n2_02
+- [x] c02_n2_03
+- [x] c02_n3_01
+- [x] c02_n3_02
+- [x] c02_n3_03
+- [x] c02_n3_04
+- [x] c02_n3_05
+- [x] c02_n4_01
+- [x] c02_n4_02
+- [x] c02_n4_03
+- [x] c02_n4_04
+- [x] c02_n5_01
+- [x] c02_n5_02
+- [x] c02_n5_03
+- [x] c02_n6_01
+- [x] c02_n6_02
+- [x] c02_n6_03
+- [x] c02_n7_01
+- [x] c02_n7_02
+- [x] c02_n7_03
+- [x] c02_n7_04
+- [x] c02_n7_05
+- [x] c02_n8_01
+- [x] c02_n8_02
+- [x] c02_n9_01
+- [x] c02_n9_02
+- [x] c02_n9_03
+- [x] c02_n10_01
+- [x] c02_n10_02
+- [x] c02_n10_03
+- [x] c02_n10_04
+- [x] c02_n11_01
+- [x] c02_n11_02
+- [x] c02_n11_03
+[x] c02 3117 frames, 43 shot sheets + 14 motion strips reviewed.
+[x] c03 QA 39 shots 0 hits, render running with --workers 1. Pending file is shared with fixers on other chapters so use --shots with just c01-c03 pending IDs.
+- [x] c03_n1_01
+- [x] c03_n1_02
+- [x] c03_n1_03
+- [x] c03_n2_01
+- [x] c03_n2_02
+- [x] c03_n2_03
+- [x] c03_n2_04
+- [x] c03_n3_01
+- [x] c03_n3_02
+- [x] c03_n3_03
+- [x] c03_n3_04
+- [x] c03_n3_05
+- [x] c03_n3_06
+- [x] c03_n5_01
+- [x] c03_n5_02
+- [x] c03_n5_03
+- [x] c03_n5_04
+- [x] c03_n6_01
+- [x] c03_n6_02
+- [x] c03_n6_03
+- [x] c03_n6_04
+- [x] c03_n7_01
+- [x] c03_n7_02
+- [x] c03_n7_03
+- [x] c03_n8_01
+- [x] c03_n8_02
+- [x] c03_n8_03
+- [x] c03_n8_04
+- [x] c03_n9_01
+- [x] c03_n9_02
+- [x] c03_n9_03
+- [x] c03_n9_04
+- [x] c03_n11_01
+- [x] c03_n11_02
+- [x] c03_n11_03
+- [x] c03_n11_04
+- [x] c03_n11_05
+- [x] c03_o1_01
+- [x] c03_t1_01
+c03 rendered and reviewed 39 shots + 14 motion strips. Mid-reach end of sleeve nearly visible in n3_02. Extended sleeve past frame, rerun that shot after scoped pending check.
+[x] Final stride 1 pending checks c01 27, c02 43, c03 39, all zero hits. Rerendered c03_n3_02 after sleeve extension and rechecked 50 frames, zero hits. Report complete.

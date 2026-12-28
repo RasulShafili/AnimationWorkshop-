@@ -37,11 +37,39 @@ def note(f):
 def c09_1(s):
     with Frame(s,drawer=.75) as f:note(f)
 def c09_2(s):
-    with Frame(s) as f:q.letter(f)
+    with Frame(s) as f:
+        def envelope(c,t):
+            q.grad(c,-850,-480,1700,960,'965638','d29764')
+            for j in range(-4,5):line(c,[(-850,132*j),(850,132*j+33)],'61382f',6,.4)
+            a=ramp(f.p,.14,.76)
+            w=310*q.cos(pi*a)
+            c.save();c.rotate(-.08+.16*a)
+            c.save();c.scale(max(.012,abs(w)/310),1)
+            box(c,-310,-202,620,404,'fff3d7',7,4)
+            if w>0:
+                line(c,[(-308,194),(0,-46),(308,194)],'cba77d',4)
+                q.poly(c,[(-308,-199),(308,-199),(0,56)],'ffebca',4)
+            else:
+                box(c,197,-180,87,103,'447b85',4,3)
+                oval(c,240,-145,20,20,'fadd96',0)
+                for j in range(3):line(c,[(156,-111+j*9),(207,-117+j*9),(270,-110+j*9)],'4e4644',3)
+                T.text(c,0,13,'ELSIE',290,78)
+            c.restore()
+            c.translate(w,76);c.scale(2.45,2.45)
+            skin=K.CAST[A]['skin']
+            line(c,[(223,195),(51,58),(16,4)],P.ink,62)
+            line(c,[(223,195),(51,58),(16,4)],'343335',57)
+            for j in range(3):line(c,[(56+j*26,85+j*21),(81+j*26,54+j*21)],'efe7cd',17)
+            oval(c,12,3,35,32,skin,2)
+            for j in range(4):
+                T.finger(c,[(12,12-j*10),(4,9-j*10),(-15,9-j*10)],10,skin)
+            T.finger(c,[(26,16),(0,23),(-23,10)],15,skin)
+            c.restore()
+        q.insert(f,envelope)
 def c09_3(s):
     with Frame(s) as f:
         note(f)
-        f.walk(B,(1370,1190),(650,1190),emo='holding')
+        f.walk(B,(1370,1190),(650,1190),emo='worried')
 def c09_4(s):
     with Frame(s,dot=True):pass
 def c09_5(s):
@@ -59,7 +87,11 @@ def c09_7(s):
                 oval(c,800+i*173%800,926+i*73%270,29*u,6*u,'c8f4ff',0,(1-u)*.68)
         f.put(1300,rings)
 def c09_8(s):
-    with Frame(s):pass
+    with Frame(s) as f:
+        def wash(c):
+            crest=923+58*sin(f.t*2.1)
+            q.S.water(c,f.t,'storm',crest,dict(height=54,wind=1,phase=.5),True)
+        f.put(1310,wash)
 def c09_9(s):
     with Frame(s) as f:
         q.LAMP(f,True)
@@ -80,7 +112,7 @@ def c09_11(s):
 def c09_12(s):
     with Frame(s) as f:s.rise(A,'arthur',(1480,1050),t0=.04,**f._args(A,dict(emo='worried')))
 def c09_13(s):
-    with Frame(s) as f:f.on(A,at=(1480,1050),d=-1,emo='holding',over=dict(reach={"l":(-.35,-.68)},look=(-.85,-.4)))
+    with Frame(s) as f:f.on(A,at=(1480,1050),d=-1,emo='worried',over=dict(reach={"l":(-.35,-.68)},look=(-.85,-.4)))
 def radio(c,x,y,t):
     line(c,[(x+34,y),(x+31+3*sin(t*30),y-148)],'162027',9)
     box(c,x-39,y-58,84,112,'263039',10,5)
@@ -93,10 +125,45 @@ def c09_14(s):
             f.on('GUARD'+str(j+1),at=(x,1000+35*(j%2)),d=1 if j<2 else -1,emo='worried',
                  over=dict(look=(.6 if j<2 else -.6,.4),**({'reach':{'r':(.215,-.5)},'arms_front':True} if j==1 else {})),
                  after=(lambda c,r:radio(c,*r['hands']['r'],f.t)) if j==1 else None)
+# Match the local c11 leak over the shared dry crack.
+def leak(c,x,top,base,a,t):
+    if a<=0:return
+    q.S.crack(c,a,x,top,base,t,False)
+    y=top+.52*(base-top)
+    def edge(d,j):
+        v=j/28
+        return (x+22-94*v+d*a*(22+66*v+6*sin(j*2+13*t)),y+(base+66-y)*v)
+    for d in (-1,1):
+        pts=[edge(d,j) for j in range(29)]
+        q.poly(c,pts+[edge(0,j) for j in reversed(range(29))],'164455' if d<0 else '215967',0)
+        line(c,pts,'9cbfbd',6*a)
+        for j in range(25):
+            v=(j*.317+t*1.7)%1
+            X,Y=edge(d,28*v)
+            oval(c,X+d*(j%7)*4*a,Y,3*a,6*a,'b9d6d2',0,.8)
+    oval(c,x-70,base+66,117*a,12*a,'8baead',0,.8)
 def c09_15(s):
-    with Frame(s,crack=ramp(s.u,0,1.25)):pass
+    with Frame(s,crack=0) as f:
+        f.put(751,lambda c:leak(c,1200,389,961,ramp(s.u,0,1.25),f.t))
 def c09_16(s):
-    with Frame(s):pass
+    with Frame(s) as f:
+        def dog(c):
+            c.save();c.translate(625,690)
+            line(c,[(-81,-64),(-136,-89),(-152,-144+26*sin(7*f.t))],'cb8041',29)
+            for x in (-82,-49,44,73):
+                line(c,[(x,-69),(x,-11),(x+13,-11)],P.ink,27)
+                line(c,[(x,-69),(x,-11),(x+13,-11)],'ffe3b4',18)
+            oval(c,-8,-85,105,54,'ce8245',6)
+            oval(c,62,-108,43,64,'fff0d2',4)
+            c.translate(67,-158);c.rotate(-.18+.13*sin(4*f.t))
+            oval(c,0,0,63,57,'da9046',5)
+            oval(c,-45,3,23,52,'683c2d',5)
+            oval(c,49,17,47,26,'ffedcb',4)
+            oval(c,88,5,14,11,P.ink)
+            oval(c,18,-13,11,15,P.ink)
+            oval(c,21,-18,4,5,'ffffff',0)
+            c.restore()
+        f.put(790,dog)
 def crew(f):
     def draw(c,i,k,t):
         if i in (2,5,8,12,16,19,24):
@@ -135,9 +202,31 @@ def seam(f,p):
 def c09_20(s):
     with Frame(s) as f:seam(f,.13+.87*ramp(f.p))
 def c09_21(s):
-    with Frame(s,crack=1) as f:
+    with Frame(s,crack=0) as f:
+        f.put(751,lambda c:leak(c,1200,389,961,1,f.t))
+        def barrier(c):
+            for j in range(2):
+                y=677+93*j
+                box(c,774,y,854,93,'98603c',8,6)
+                for k in range(4):
+                    x=802+k*206
+                    line(c,[(x,y+32),(x+106,y+27),(x+184,y+39)],'d39859',5)
+                    oval(c,x+74,y+53,9,7,'543520',2)
+            for j in range(2):
+                for k in range(5-j):
+                    x=751+180*k+90*j;y=946-84*j
+                    box(c,x,y,185,91,'baa17b',39,6)
+                    line(c,[(x+19,y+32),(x+38,y+18),(x+148,y+20)],'e9ce9a',5)
+        f.put(980,barrier)
         def firefighter(c,j):
-            r=q.brace(c,'GUARD'+str(j+1),1010+j*382,1050,1,f.t,.6+.4*sin(f.t*3))
+            who='GUARD'+str(j+1)
+            p=C.pose(who,f.t,1,'focused',state='wet')
+            p.update(root_y=.073+.012*sin(f.t*4+j),lean=.08*(1-2*j),
+                     ankles=dict(l=(-.19,-.0385),r=(.19,-.0385)),
+                     reach=dict(l=(-.246,-.62),r=(.246,-.63)))
+            r=K.draw(c,who,1010+j*382,1050,p,f.t,1,view='back')
+            for x,y in r['hands'].values():
+                for k in range(4):T.finger(c,[(x-10+k*7,y),(x-13+k*8,y-27+abs(k-1)*4)],7,K.CAST[who]['skin'])
             x,y,h=r['head']
             oval(c,x,y-.55*h,1.09*h,.84*h,'f6b733',5)
             box(c,x-1.19*h,y-.29*h,2.38*h,.27*h,'ffd15c',9,4)
@@ -165,8 +254,8 @@ def choice(s):
             f.put(z,paint)
         mirror(-1,lambda c:(c.set_source_surface(__import__('filmkit.core',fromlist=['background']).background(side,'medium',1)),c.paint()))
         P.cell_live(mirror,f.t,'storm','side',open=.71,lamp_on=False,suitcase=False)
-        f.on(B,at=(1190,1030),emo='holding',over=dict(look=(.77,.28)))
-        f.on(A,at=(1505,1030),d=-1,emo='worried' if f.id=='c09_a1' else 'holding',over=dict(look=(-.8,-.25)))
+        f.on(B,at=(1190,1030),emo='worried',over=dict(look=(.33,.86) if f.id=='c09_b1' else (.77,.28)))
+        f.on(A,at=(1505,1030),d=-1,emo='focused' if f.id=='c09_a1' else 'worried',over=dict(look=(-.8,-.25)))
 c09_24=c09_26=c09_27=c09_28=choice
 def c09_25(s):
     with Frame(s) as f:
@@ -193,7 +282,7 @@ def c09_29(s):
             a=ramp(f.p,.64,.98)
             f.opts['open']=.32
             f.actor(B,1128,lambda c:K.draw(c,B,1200-222*a,756+316*a-65*sin(pi*a),
-                    dict(C.pose(B,f.t,-1,'holding'),root_y=.076*(1-a)+.05*sin(pi*a),
+                    dict(C.pose(B,f.t,-1,'worried'),root_y=.076*(1-a)+.05*sin(pi*a),
                          face_yaw=.36-1.14*a,motion_yaw=-.84*a,lean=.024-.09*sin(pi*a)),
                     f.t,1.19-.11*a))
 def c09_30(s):
@@ -210,7 +299,7 @@ def c09_30(s):
             if change>.95:
                 x,y=r['hands']['r']
                 for i in range(3):T.finger(c,[(x-10,y-7+i*8),(x+11,y-7+i*8)],7)
-        f.walk(B,(773,960),(1284,960),emo='holding',after=grasp,
+        f.walk(B,(773,960),(1284,960),emo='worried',after=grasp,
                over=lambda p:dict(look=(.8,-.31+.4*change),reach={
                    "r":(.14*(1-lift)+(73+79*change)*lift/h,-.31*(1-lift)-(405-104*change)*lift/h)}))
 def c09_31(s):

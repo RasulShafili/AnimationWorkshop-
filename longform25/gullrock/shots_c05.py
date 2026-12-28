@@ -56,20 +56,20 @@ def play_scene(s,n):
             f.put(311,handle)
         if n==1:
             f.crowd('read')
-            on('WARDEN',1250,-1,'focused',1190,over=dict(look=(-.65,.84)))
+            on('WARDEN',1250,-1,'angry',1190,over=dict(look=(-.65,.84)))
         elif n in (2,7,8,9):
             stroke=.5-.5*sin(f.t*4)
             arms=dict(reach=dict(l=(-.12-.15*stroke,-.48),r=(.12+.15*stroke,-.48))) if n==8 else {}
             f.seat('BEN','bench_l',emo='worried',over=dict(look=(.7,-.5),**arms))
-            on('WARDEN',1270,-1,'focused',1150,over=dict(look=(-.85,.44)))
+            on('WARDEN',1270,-1,'angry',1150,over=dict(look=(-.85,.44)))
         elif n==3:
             def keys(c):
-                T.click_hand(c,1110,837,3,abs(sin(9*f.t)),2.25)
+                T.click_hand(c,1110,837,27 if p>=.32 else 26,sin(pi*ramp(p,.1,.55)),2.25)
                 T.place(c,1330,746,2.32,-1.64)
                 T.palm(c,T.HOLT,'203b32');T.grip(c,T.HOLT);c.restore()
                 T.prop(c,'keys',1330,788,2.3,angle=.19*sin(6*f.t))
             f.put(1200,keys)
-        elif n==4:f.stairs('WARDEN',seconds=s.length/9)
+        elif n==4:f.stairs('WARDEN',seconds=s.length/9,emo='focused')
         elif n==5:
             def peas(c):
                 oval(c,1200,926,210,87,'fff4db',6)
@@ -111,7 +111,7 @@ def play_scene(s,n):
                 f.put(939,lambda c:T.scarf_pile(c,1920,899,1,1.55))
         elif n==12:
             on('BEN',935,1,'scared',1030)
-            on('ARTHUR',1550,-1,'holding',1030)
+            on('ARTHUR',1550,-1,'focused',1030)
             f.opts.update(door_open=.22*ramp(p))
         elif 17<=n<=20:
             f.opts.update(open=1)
@@ -161,11 +161,4 @@ def play_scene(s,n):
             if n==27 and (p<.27 or p>.74):
                 gait=dict(move='walk',travel=False,t=(x-930)/(M.pose('walk',1,1,'ARTHUR')['travel']*K.height('ARTHUR',s.scale(1012))))
             on('ARTHUR',x,1,'laugh' if n==26 and p>.3 else 'smile',1012,over=dict(look=(.8,0),**arms),**gait)
-            on('BEN',1640,-1,'holding' if n>=30 else 'worried',1040,over=dict(look=(-.88,.05)))
-
-
-
-
-
-
-
+            on('BEN',1640,-1,'worried',1040,over=dict(look=(-.88,.05)))

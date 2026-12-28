@@ -3,7 +3,7 @@
 - [x] Draft and inspect all c09/c10
 - [x] Refine weakest third and check strips
 - [x] QA and review sheets
-- [ ] Render single worker, inspect and report
+- [x] Render single worker, inspect and report
 31 + 33 rows. Use one process for preview. Continuous line time for automatic split on c10_n5.
 [x] c09_1–31 draft inspected. Fix grip, side, seam layer, blocking and poses. n5 automatically split twice.
 [x] c10_1–33 draft inspected. Wall strip 12/12. Fix framing, cabin wheel, pier swan, mouth and held items.
@@ -89,3 +89,6 @@ Follow-ups c09_21/29/30 improved helmets, blend, door grip and passed 364 QA fra
 - [x] c10_31 drawn, checked and rendered
 - [x] c10_32 drawn, checked and rendered
 - [x] c10_33 drawn, checked and rendered
+[x] Follow-up job confirmed 360/360 by its completion log. All rerenders collected. Last guard strip and rendered image read.
+[x] Final post-render QA completion marker /tmp/grEqa.done. 9A–C and 10A–E 66 shots, stride 1, all 0 hits. No c09/c10 pending. fk sheet -n 3 refreshed. 6605 JPG headers verified 1920x1080. 66 keys present.
+[x] grE_REPORT.md finished. No changes outside assigned sources, progress, report and pipeline output.
