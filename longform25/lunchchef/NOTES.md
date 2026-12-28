@@ -48,3 +48,4 @@ One rule that is a joke, then the pain, then the ending; day dates every 20-40 s
 
 - 2026-12-28 23:00: masculine Omar + round hands rendered, motion QA 463 shots 0 hits, all 13 chapters looked at. Fixed: Rosie (sister!) blushed beside Ben under the sign A BIT IN LOVE (c13_n5_04, he is alone now); crosses in the church windows -> plain rosettes (narrator still says "church", c05_n9); ambulance patient's hand had the wrong skin colour (c05_n8_03).
 - Faith check: nobody creates or heals; the wonder is that eaters feel what the cook felt. Told the owner.
+- 2026-12-28 23:22: package mp4 = out/recut/final.mp4 (21:21), all PASS except planned silences and the two ring holds. Owner has not watched it, no slot (idea 2 Jan 22:00).
