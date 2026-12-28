@@ -168,9 +168,9 @@ def eleven(f,c):
     label(c,'CHILDREN',0,-310,96,'51394a')
     n=int(12*f.u(0,.5))
     for i in range(11):
-        X=-400+(i%4)*265;Y_=-190+(i//4)*240
+        X=-400+(i%4)*243;Y_=-190+(i//4)*240
         box(c,X-60,Y_-20,96,96,'fffdf2',10,7)
-        if i<n:label(c,'?',X-12,Y_+28,84,'c43b4c')
+        if i<n:label(c,'?',X-12,Y_+56,84,'c43b4c')
         c.save();c.translate(X+92,Y_+60);c.scale(1.3,1.3);T._palm(c);c.restore()
     c.restore()
 line(G,'c07_n9',S(HR,V(1240,900,1300),count,pan=(20,0,1.05)),ins(eleven),cues=['and then'])

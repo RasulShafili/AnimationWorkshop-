@@ -308,4 +308,4 @@ Owner: a list of spoken questions feels like spoilers ("What happened the day he
 - "Creating and healing belong to Allah": no character creates living things, brings drawings or objects to life, heals by touch,
   raises the dead, or gives or takes life. Films healer and drawn are not published for this reason.
 - Ask the owner before a topic with an all-knowing hero, control of fate or nature, immortality, spells, or people worshipping a person.
-- Doctors, medicine and plasters are fine.
+- Doctors, medicine and plasters are fine. A strong, heavy, fast or clever hero is fine too (owner: "güclü ola bilər").

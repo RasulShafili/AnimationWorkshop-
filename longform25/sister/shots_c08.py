@@ -61,8 +61,8 @@ def fish(c,x,y,w,d=1,t=0):
 def bowl(f,c):
     blur(c,'f2c08a','ffe9bd');oval(c,960,600,640,470,'dff3f7',10);oval(c,960,660,600,400,'8fd3e6',0,.85)
     for i in range(6):v=(f.t*.4+i*.17)%1;oval(c,560+i*150,980-560*v,13,13,'eafcff',3,.9)
-    for i in range(9):oval(c,600+i*90,1010-20*(i%2),44,24,('f3c558','ef8f7a','8ccab2')[i%3],4)
-    x=430+1000*f.u(.05,.95)
+    for i in range(9):oval(c,960+(i-4)*72,600+470*(1-((abs(i-4)*72+44)/640)**2)**.5-34-10*(i%2),44,24,('f3c558','ef8f7a','8ccab2')[i%3],4)
+    x=605+775*f.u(.05,.95)
     back=x>960
     if back:pass
     c.set_line_width(20);c.save();c.translate(960,640);c.scale(.42,1);c.arc(0,0,180,pi/2,3*pi/2);c.restore();c.set_source_rgb(.85,.24,.3);c.stroke()

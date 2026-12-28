@@ -10,3 +10,4 @@ Why: owner asked for a training story. Rivals: grandma version 41.5 M (TOI), dad
 
 - 2026-12-28 21:10: OMAR + ROUND HANDS (owner): new Omar from la_cast.py (plain ears, flat-top cut, squarer jaw), every drawn finger replaced by lib_anime/la_hands.py, whole film rendered again (`render --force`, log omar_render.log).
 - 2026-12-28 22:00: Thumbnails: sister_a "LEVEL 98" first, sister_b "IT WAS TRAINING" second.
+- 2026-12-28 22:20: v2 with the masculine Omar and round hands: all chapters looked at; goldfish stays inside the bowl (c08_n4_01), CHILDREN list fits the paper (c07_n9_02); master PASS except the planned silences; package mp4 replaced. The owner has not watched it, no slot.
