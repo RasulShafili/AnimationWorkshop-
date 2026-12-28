@@ -131,7 +131,8 @@
 - [Longer films](longer-films-20min.md) — owner 2026-12-26: new films 20-22 min, lunchchef first, learn from the newest IFNation films
 - [Openings study 12-26](openings-study-dec26.md) — first 2 minutes measured; no "three weeks earlier" restart, rule v4 = default since owner OK 12-26; 5 ready films re-cut, good file = out/recut/final.mp4 (not out/final.mp4); file research/openings/OPENINGS_2026-12-26.md
 - [MMA fight edit](mma-edit-project.md) — Amin vs Surac edit for the coach, v2 from the 4K YouTube original 2026-12-28 in ~/Desktop/MMA_edit; no music, no text; look for the original upload before using screen recordings
-- [Sprint to 31 December](sprint-dec31.md) — limits end 31 Dec, all scheduled before that; 12-29 00:03: giants, sister, lunchchef, gullrock packages FINAL (Omar + hands fixed), proposed 31 Dec, 1, 2, 3 Jan 22:00, owner's yes still missing; healer + drawn NOT published
+- [Sprint to 31 December](sprint-dec31.md) — limits end 31 Dec, all scheduled before that; 12-29 00:03: giants, sister, lunchchef, gullrock packages FINAL (Omar + hands fixed), new order in strength-first-test; healer + drawn NOT published
 - [Omar masculine, round hands](omar-and-no-hands.md) — owner 2026-12-28: no earring look on Omar, boyish cut/jaw; hands stay round balls, NEVER draw fingers/thumbs (la_hands.py)
 - [Healer not published](healer-religious-hold.md) — owner 2026-12-28: healer film will NOT be published (shirk/magic worry); do not propose it; careful with god-like powers in new scripts
 - [No creating, no healing](no-creating-no-healing.md) — owner's RULE 2026-12-28: creating, giving life and healing belong to Allah; no character in any story does them (being strong is fine); check every topic and script first
+- [Strength films first](strength-first-test.md) — owner 2026-12-29: from 29 Dec put strength films first (sister, gullrock, giants, lunchchef from 31 Dec 22:00), test, then set the direction; uploads start on the owner's next message
