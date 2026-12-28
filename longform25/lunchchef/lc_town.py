@@ -393,8 +393,8 @@ def church(L,o):
             a=i*pi/6
             oval(c,x+87*cos(a),325+87*sin(a),36,36,'ffe9af')
         oval(c,x,325,72,72,'b85055')
-        rect(c,x-10,273,20,108,cream)
-        rect(c,x-39,304,78,19,cream)
+        oval(c,x,325,34,34,cream)          # plain rosette, no cross (owner's faith, 2026-12-28)
+        oval(c,x,325,15,15,'ecb579')
         halo(c,x,358,477,571,cream,.26)
     for x in (670,1730):
         box(c,x-85,-34,170,933,'e1c7a7')

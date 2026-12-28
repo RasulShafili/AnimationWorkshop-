@@ -45,3 +45,6 @@ One rule that is a joke, then the pain, then the ending; day dates every 20-40 s
 - 2026-12-26 20:35: RE-CUT opening (rule v4): recut.json + pipeline/recut.py -> out/recut/final.mp4 = package mp4. 21:21, c01_n3 (teacher at the radiator), 'You think that's strange.' and 'Most of what you call taste is really smell.' removed, voice at 0.1 s. No new voices. Same planned silences/holds as before, no new fault. Older cut = out/final.mp4, do not copy it over the package. Owner has not watched it.
 
 - 2026-12-28 21:10: OMAR + ROUND HANDS (owner): new Omar from la_cast.py (plain ears, flat-top cut, squarer jaw), every drawn finger replaced by lib_anime/la_hands.py, whole film rendered again (`render --force`, log omar_render.log). Good file = out/recut/final.mp4.
+
+- 2026-12-28 23:00: masculine Omar + round hands rendered, motion QA 463 shots 0 hits, all 13 chapters looked at. Fixed: Rosie (sister!) blushed beside Ben under the sign A BIT IN LOVE (c13_n5_04, he is alone now); crosses in the church windows -> plain rosettes (narrator still says "church", c05_n9); ambulance patient's hand had the wrong skin colour (c05_n8_03).
+- Faith check: nobody creates or heals; the wonder is that eaters feel what the cook felt. Told the owner.

@@ -309,3 +309,5 @@ Owner: a list of spoken questions feels like spoilers ("What happened the day he
   raises the dead, or gives or takes life. Films healer and drawn are not published for this reason.
 - Ask the owner before a topic with an all-knowing hero, control of fate or nature, immortality, spells, or people worshipping a person.
 - Doctors, medicine and plasters are fine. A strong, heavy, fast or clever hero is fine too (owner: "güclü ola bilər").
+- No crosses or other worship signs in sets (church windows = plain rosette, `lunchchef/lc_town.py`); in new scripts hold weddings in a hall or garden.
+- Never put Ben beside Rosie in a shot whose line or sign is about love: she is his SISTER (found in lunchchef c13_n5_04, 2026-12-28).

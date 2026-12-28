@@ -90,14 +90,13 @@ def hatch(f,n,t):
         if n>=28:return
         p=q.C.pose('BEN',u,1,'blush' if n==17 else 'hurt' if n>=28 else 'neutral','kitchen')
         p.update(look=(1,.2),reach={'r':(.26,-.52+.018*sin(25*u))})
-        r=K.draw(c,'BEN',1070,713,p,u,1.15)
+        r=K.draw(c,'BEN',1200 if n==17 else 1070,713,p,u,1.15)     # n 17: he is alone, never beside Rosie (his sister!)
         x,y=r['hands']['r']
         if n in (15,16):
             line(c,[(x,y),(x+46,y-158)],ink,14)
             oval(c,x+49,y-165,34,22,'b0c3cc',4)
         if n==17:
-            T.steam(c,1270,547,'love',1,u,scale=2)
-            M.draw(c,'idle','ROSIE',1420,713,u,-1,1.15,over={'look':(-1,-1),'emo':'blush'})
+            T.steam(c,1420,547,'love',1,u,scale=2)
     f.opts['server']=server
     def cards(c):
         if n==28:
