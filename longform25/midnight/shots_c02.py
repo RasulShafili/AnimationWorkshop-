@@ -82,10 +82,8 @@ def playback(s,n,u):
                 if n==25:
                     a=bell(s.u,f.said("don't"),f.said("and"))
                     with local(c,1700,1700-1080*a,.84+.33*a,-.17):
-                        for i in range(4):box(c,-135+68*i,-211-32*(i%3),69,248,'f4d6b6',32)
-                        box(c,-150,-92,300,356,'f4d6b6',105)
-                        box(c,-207,-28,98,202,'f4d6b6',48)
-                        box(c,-87,213,178,540,'f4d6b6',12,0)
+                        box(c,-87,120,178,640,'f4d6b6',12,5)
+                        q.ball(c,0,0,190,B,5)
                 if n==24:
                     c.save();c.rectangle(180,80,2040,1190);c.clip()
                     y=1025-32*bell(u,.1,.9)
@@ -224,7 +222,7 @@ def school(c,u):
         for who,x in (('WEST',-242),('LEE',242),(O,0)):
             p=q.M.pose('idle',.1,1,who)
             p.update(face_yaw=0,emo='smile',blink=0)
-            if who==O:p.update(q.acting(who,dict(coin=True),0)(p))
+            if who==O:p.update(q.acting(who,dict(coin=False),0)(p))
             k=1.33 if who==O else 1.08
             hx,hy,_=q.M.probe(who,0,0,p,.1,k)['head']
             q.M.draw(c,'idle',who,x-hx,-hy-14,.1,1,k,p=p,**q.cast.clothes(who,'c02_n7',look='red' if who=='LEE' else None))

@@ -659,16 +659,13 @@ def hands(c,u=0,slide=0,**kw):
         c.save()
         c.translate(x,0); c.scale(side,d)
         if i in (0,3):
-            box(c,-83,-93,169,164,col,68,10)
+            box(c,-83,-93,169,164,col,76,10)
             stroke(c,[(-54,-34),(-22,-8),(10,-34),(42,-8),(68,-34)],cream,11)
             if not i:
                 for a in range(5):
                     oval(c,25*a-50,-66,7,7,gold,0)
         else:
-            for j in range(4):
-                box(c,-86+41*j,-86+8*abs(j-1),48,154-12*abs(j-1),col,23,7)
-                stroke(c,[(-73+41*j,-47),(-61+41*j,-49)],cream,5,.48)
-        oval(c,-69,-57,35,47,col,8)
+            box(c,-83,-93,169,164,col,76,10)                # round hands and mitts, no fingers
         c.restore()
     c.restore()
 

@@ -22,8 +22,7 @@ def pick(f,c):
     u=f.u(.15,.6);y=850-330*u
     stroke(c,[(870,y+6),(640,y+170+80*u),(760,y+330)],'985525',22);stroke(c,[(870,y+6),(640,y+170+80*u),(760,y+330)],'ffdd47',14)
     P.whistle(c,930,y,330)
-    box(c,1080,y-88,330,190,'f2c9a4',90,6)
-    for i in range(4):box(c,1010,y-92+i*46,190,48,'f2c9a4',22,5)
+    stroke(c,[(1420,y+18),(1160,y)],'51394a',132);stroke(c,[(1420,y+18),(1160,y)],'f2c9a4',120);from la_hands import ball;ball(c,1120,y,104,'f2c9a4',6)
     arm(c,2060,y+210,1420,y+20,'2879dc',210)
 def find_book(f):
     f.on('BEN',(1130,HY),'kneel',1,emo='surprise',look=(.5,.9),lean=.12)
@@ -40,7 +39,7 @@ def page(name,zoom=(1,1),y=(560,560),w=900,tint=None,**kw):
         c.restore()
         for d in (-1,1):
             X=960+d*(w*z*.5+60);arm(c,X+d*430,1180,X+d*150,1000,'2879dc',210)
-            c.save();c.translate(X+d*40,930);c.rotate(-d*.62);box(c,-62,-150,124,260,'f2c9a4',58,6);c.restore()
+            from la_hands import ball;ball(c,X+d*32,905,104,'f2c9a4',6)
     return go
 line(G,'c04_n2',
  ins(page('levels',(1.12,1.12),(800,800))),ins(page('levels',(1.12,1.12),(740,380))),ins(page('index',(1.3,1.3),(900,250)),pan=(0,0,1)),
@@ -86,9 +85,8 @@ def thread(f,c):
     lamp_bg(c);box(c,220,-60,560,560,'ef76a1',40,8);box(c,190,420,620,130,'ca507b',26,8)
     u=f.u(.1,.9);x,y=1130,760
     stroke(c,[(640,548),(720,640),(900,650+30*sin(f.t*3)),(x-60,y-50)],'ef76a1',9)
-    box(c,x-90,y-70,900,140,'f1c7a3',68,7)
-    for i in range(int(1+6*u)):stroke(c,[(x-20+i*20,y-74),(x-34+i*20,y+74)],'ef76a1',11)
-    box(c,x-80,y-30,70,60,'fbe0cf',26,3)
+    arm(c,2060,y+200,x+330,y+60,'2879dc',190);from la_hands import ball;ball(c,x+90,y,150,'f1c7a3',7)
+    for i in range(int(1+6*u)):stroke(c,[(x+30+i*20,y-138+3*abs(i-3)),(x+14+i*20,y+138-3*abs(i-3))],'ef76a1',11)
 line(G,'c04_n6',S(HA,V(1190,900,1150),lambda f:two(f,ben=dict(lean=.05+.06*f.u(),emo='smile' if f.p<.5 else 'sad'),girl=dict(mouth=.35*max(0,sin((f.p-.55)*9)) if .55<f.p<.85 else 0,look=(-.6+.7*f.u(.6,.8),.5))),pan=(30,0,1.08)),ins(thread),cues=['she pulls'])
 line(G,'c04_n7',ins(page('index',(1.25,1.4),(420,260)),pan=(0,0,1)),ins(page('sunday',(1,1.25),(640,520))),cues=["it only"])
 line(G,'c04_b2',S(HA,V(1003,800,745),lambda f:two(f,page_='sunday',emo_b='surprise',rx=1520),'close'))

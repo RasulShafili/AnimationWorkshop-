@@ -183,8 +183,8 @@ _add("BEN", "BEN 17", BLUE, "f2c9a4", "ben", "5b3524",
      _b("average", height=1.40, shoulder_w=.192, hip_w=.178, arm_thick=.059, leg_thick=.051, posture=.18), iris="3b7ad8", male=True,
      group="lead", cape=dict(col="d9302c", len=.45, clasp="ffd34a"), cape_on=False)
 _add("OMAR", "OMAR 17", "3f9a55", "a8714c", "omar", "231a17",
-     _b("stocky_short", height=1.34, shoulder_w=.27, belly=.85, hip_w=.33, arm_thick=.088, leg_thick=.084, leg_len_ratio=.33,
-        posture=.05, head_scale=1.04), iris="6a4026", male=True, group="lead", glasses=True,
+     _b("stocky_short", height=1.34, shoulder_w=.300, belly=.62, hip_w=.285, arm_thick=.092, leg_thick=.084, leg_len_ratio=.33,
+        posture=.05, head_scale=1.04), iris="4a2c1a", male=True, group="lead", glasses=True, jaw=2.7, brow_k=1.35,
      cape=dict(col="e2a72e", len=.42, clasp="d8d2c4"), cape_on=False)
 _add("ROSIE", "ROSIE 14", "ee7fb0", "f1c7a3", "rosie", "5b3524", _b("teen_girl", height=1.24), iris="3b7ad8", group="lead",
      cape=dict(col="d42a7c", len=.45, clasp="ffd34a"), cape_on=False)
@@ -606,17 +606,17 @@ def _hair_island(kind):
             locks.append(dict(k="hang", lam=s * 96, phi=16, r=1.05, len=1.05, w=.30, wave=.05, out=.18, tie="e2455f"))
         for lam in range(130, 240, 25):
             locks.append(dict(k="drape", lam=lam, phi=10, phi2=-24, w=.3, curl=0, r=1.06, bulge=.02))
-    elif kind == "omar":
-        cap = (1.045, [(0, 60), (40, 54), (80, 26), (110, 6), (180, -14)])
-        for i, lam in enumerate((-40, -22, -4, 14, 32)):
-            locks.append(dict(k="drape", lam=lam, phi=66, phi2=53, w=.22, curl=.22, r=1.06, bulge=.03))
+    elif kind == "omar":                                      # owner 2026-12-28: a boy's short cut: straight hairline, tight sides, higher flat top
+        cap = (1.035, [(0, 57), (36, 54), (52, 40), (74, 24), (100, 8), (150, -8), (180, -12)])
         rnd = _rand(3)
-        for i in range(14):
-            lam = -180 + i * 360 / 14
-            if abs(lam) > 40:
-                locks.append(dict(k="spike", lam=lam, phi=55 + rnd.uniform(-8, 8), len=.09, w=.22, up=.3, curl=.2))
-        for lam in range(144, 230, 14):
-            locks.append(dict(k="drape", lam=lam, phi=-6, phi2=-18, w=.16, curl=.04, r=1.02, bulge=.0))
+        for phi, n, ln in ((60, 16, .20), (72, 12, .22), (84, 6, .22)):
+            for i in range(n):
+                lam = -180 + (i + .5 * (phi == 72)) * 360 / n
+                if abs(lam) < 30 and phi < 70:
+                    continue
+                locks.append(dict(k="spike", lam=lam, phi=phi + rnd.uniform(-3, 3), len=ln * rnd.uniform(.9, 1.1), w=.26, up=.9, curl=.05))
+        for lam in (-32, -16, 0, 16, 32):
+            locks.append(dict(k="spike", lam=lam, phi=60, len=.19, w=.24, up=1., curl=.0))
     elif kind == "mia":
         cap = (1.12, [(0, 55), (40, 47), (80, 16), (110, -14), (180, -32)])
         rnd = _rand(11)
@@ -1142,7 +1142,7 @@ def _head_path(c, male=False):
     if not male:
         c.arc(0, 0, 1, 0, math.tau)
         return
-    n = 2.3
+    n = 2.3 if male is True else float(male)            # a number = that person's own jaw (Omar: 3.0, squarer)
     for i in range(73):
         a = math.tau * i / 72
         ca, sa = math.cos(a), math.sin(a)
@@ -1279,7 +1279,8 @@ def _anime_face(c, p, t):
             inner = (ex - side * RX * .84, by + e["brow_tilt"] * 1.1)
             outer = (ex + side * RX * .92, by - .01 - e["brow_tilt"] * .35)
             mid = ((inner[0] + outer[0]) / 2, min(inner[1], outer[1]) - .018)
-            _taper(c, inner, mid, outer, .088, .05, bcol, bout)
+            bk = s.get("brow_k", 1.)
+            _taper(c, inner, mid, outer, .088 * bk, .05 * bk, bcol, bout)
         else:
             by = ey - RY * 1.0 - .12 - e["brow_up"]
             inner = (ex - side * RX * .78, by + e["brow_tilt"])
@@ -1538,6 +1539,10 @@ def _lobes(c, p, th, t):
         sq = .55 + .45 * abs(z)
         I.ell(c, x, .06, .13 * sq + .02, .20); _rgb(c, skin); c.fill_preserve()
         _rgb(c, I.mix(I.dark(skin, .55), INK, .4)); c.set_line_width(.045); c.stroke()
+        if g <= .02:                                       # owner 2026-12-28: a separate lobe reads as an EARRING -> one plain ear
+            q = -1 if x < 0 else 1
+            _stroke(c, [(x + q * .035 * sq, -.05), (x - q * .02 * sq, .02), (x + q * .01 * sq, .12)], I.dark(skin, .42), .03)
+            continue
         ly = .27
         pul = .9 + .1 * math.sin(t * 5)
         I.ell(c, x, ly, .095, .105); _rgb(c, I.mix(I.dark(skin, .12), C("ffe95a"), g)); c.fill_preserve()
@@ -2273,7 +2278,7 @@ def _render(c, ch, x, y, h, p, t):
     if back:
         back_view(c, ch, p)
     else:
-        _skin_ball(c, C(s["skin"]), s["male"])
+        _skin_ball(c, C(s["skin"]), s.get("jaw") or s["male"])
         _anime_face(c, p, t)
         if s.get("glasses") or s.get("shades"):
             _glasses(c, p, bool(s.get("shades")))

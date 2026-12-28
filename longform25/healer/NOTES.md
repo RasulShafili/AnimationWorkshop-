@@ -65,3 +65,5 @@ man 50, IVY small child. Megaphone lines: `c03_o2`, `c07_o1`, `c07_o2` (band-pas
 
 ## Finished 2026-12-28 18:42
 9:32 (17,159 frames), package ~/Desktop/YouTube_uzun_videolar/healer, thumbnail "NOT ME"; second one (job hethB2) queued. master silences = planned pauses.
+
+- 2026-12-28 21:10: OMAR + ROUND HANDS (owner): new Omar from la_cast.py (plain ears, flat-top cut, squarer jaw), every drawn finger replaced by lib_anime/la_hands.py, whole film rendered again (`render --force`, log omar_render.log). The six-finger gloves are story and stay.

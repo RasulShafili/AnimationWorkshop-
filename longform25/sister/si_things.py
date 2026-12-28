@@ -149,8 +149,8 @@ def notebook(c,x,y,w=340,page='cover',u=1,entry='van',turn=0):
                 at(c,X+56*clamp(-u),Y-65*clamp(-u));c.rotate(.76)
                 poly(c,[(-8,-25),(0,0),(8,-25)],'eab378',2);box(c,-9,-205,18,182,'f6b32f',4,2)
                 box(c,-10,-216,20,25,'ea8197',3,2)
-                box(c,19,-112,126,86,'f1c7a3',35,3)
-                for i in range(3):box(c,-13+i*5,-112+i*24,76,29,'f1c7a3',14,2)
+                from la_hands import ball
+                line(c,[(40,-66),(110,-66)],ink,62);line(c,[(40,-66),(110,-66)],'f1c7a3',56);ball(c,22,-68,54,'f1c7a3',3)
                 box(c,96,-123,330,116,pink,24,3);c.restore()
     if turn:
         a=clamp(turn);X=160-320*a
@@ -176,29 +176,13 @@ def handprint(c,x,y,w,u,d=1,both=False):
         poly(c,[(-12,0),(-5,-11),(8,-9),(13,3),(-8,5)],'a68a7a',2)
         poly(c,[(-11,0),(-5,-10),(7,-8),(1,-3)],'dfc5ac',0)
         c.restore()
-    # Back of the hand. Build a continuous outline before filling the digits.
-    fingers=[([(-26,13),(-58,31),(-82,53)],26),
-             ([(-32,43),(-39,87),(-44,121)],23),
-             ([(-9,46),(-10,96),(-8,135)],24),
-             ([(15,45),(22,91),(29,123)],22),
-             ([(36,39),(48,72),(57,99)],19)]
+    from la_hands import ball                                  # round hands (owner 2026-12-28: no fingers)
     for j in ([1,-1] if both else [1]):
         at(c,80*j if both else 0,0,.79 if both else 1,j)
-        def shape(col,pad):
-            line(c,[(0,-56),(0,15)],col,79+pad)
-            line(c,[(0,14),(1,33)],col,102+pad)
-            for pts,width in fingers:line(c,pts,col,width+pad)
-        c.save();c.translate(7,9)
-        c.push_group();shape(ink,6);c.pop_group_to_source();c.paint_with_alpha(.13+.12*down);c.restore()
+        oval(c,7,38,84,80,ink,0,.13+.12*down)
         c.translate(0,-86*(1-down))
-        shape(ink,6);shape('d99174',0)
-        c.save();c.translate(-1,-3);shape('f1c7a3',-3);c.restore()
-        for pts,width in fingers:
-            X,Y=pts[-1]
-            oval(c,X-1,Y-4,5,7,'ffddc4',0)
-            X,Y=pts[1]
-            line(c,[(X-4,Y),(X+3,Y-1)],'d7987b',1.7)
-        line(c,[(-37,11),(-31,21),(-32,31)],'d7987b',2)
+        line(c,[(0,-56),(0,0)],ink,85);line(c,[(0,-56),(0,0)],'f1c7a3',79)
+        ball(c,0,30,82,'f1c7a3',3)
         box(c,-59,-305,118,268,pink,23,3)
         box(c,-53,-69,106,46,'d45985',14,3)
         for X in range(-39,45,13):line(c,[(X,-61),(X,-32)],pink,4)
@@ -299,14 +283,13 @@ def pea(c,x,y,u,d=-1,s=1,mode='catch',t=0):
     return r,(X,Y)
 
 def _palm(c,recess=0):
-    strokes=[([(-9,-10),(-22,-25)],7),([(-7,-18),(-14,-43)],6),
-             ([(0,-19),(-2,-50)],6),([(7,-18),(11,-46)],6),
-             ([(12,-13),(21,-36)],5.6), ([(0,0),(1,-14)],24)]
-    for col,pad in ([('dddbe1',14),('392d40',10),('62566a',6)] if recess else [(ink,3.4),(light,0)]):
-        for pts,w in strokes:line(c,pts,col,w+pad)
-    if not recess:
-        line(c,[(-8,-17),(-3,-14),(-1,-8)],'cf916e',1.6)
-        line(c,[(2,-19),(9,-18)],'cf916e',1.4)
+    """Round hand (owner 2026-12-28: no fingers); recess = the dent it leaves."""
+    if recess:
+        for col,r in (('dddbe1',27),('392d40',25),('62566a',22)):oval(c,0,-24,r,r,col,0)
+        return
+    from la_hands import ball
+    line(c,[(0,2),(0,-14)],ink,27);line(c,[(0,2),(0,-14)],light,24)
+    ball(c,0,-25,24,light,1.7)
 
 def van(c,x,y,s=1,d=1,dent=0,roll=0,hop=0):
     """Front contact x, ground y. Pivot at the loaded front tyre."""

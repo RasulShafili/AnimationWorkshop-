@@ -79,19 +79,15 @@ def held(c,r):
     (a,b),(x,y)=r['hands']['l'][:2],r['hands']['r'][:2];m=(a+x)/2;n=max(b,y)+52;q.mug(c,m,n,1.25)
     for d in (-1,1):oval(c,m+d*78,n-44,20,26,'f2c9a4','995b42',2)
 def finger_side(c,x,y):
-    fill,edge,light=q.SKIN['MOM']
-    box(c,x-120,y-62,1400,128,fill,64,8);q._nail(c,x-66,y-24,3.2,(fill,edge,light)) if False else None
-    _ink_shape(c,light,edge,(x-104,y-36),(x-20,y-58),(x+20,y-50,x+20,y-10,x-10,y-6),(x-96,y-8),(x-116,y-16,x-114,y-28,x-104,y-36),lw=4)
-    for a in (260,300):line(c,[(x+a,y-52),(x+a+14,y+56)],edge,5,.6)
-    for i in range(3):box(c,x+560+i*16,y+50+i*84,900,96,fill,48,7)
+    from la_hands import ball
+    box(c,x+230,y-150,1400,330,'4f9f5d',60,8);ball(c,x+70,y+10,190,q.SKIN['MOM'][0],8);box(c,x+216,y-164,84,356,'4f9f5d',26,7)
+
 def mitt(c,x,y,d):
     """giant hand holding the box side; fingers toward d"""
     fill,edge,light=q.SKIN['MOM']
     with local(c,x,y,1.2):
         c.scale(d,1);_ink_shape(c,'4f9f5d',INK,(-1500,-300),(-230,-80),(-230,140),(-1500,120),(-1500,-300),lw=7);box(c,-262,-96,70,250,'4f9f5d',18,6)
-        _ink_shape(c,fill,edge,(-200,-80),(-90,-110,20,-90,40,-60),(60,60,20,140,-60,140),(-200,130),(-200,-80),lw=6)
-        for i in range(4):box(c,-50,-76+i*52,210-abs(i-1)*16,48,fill,24,5)
-        with local(c,-70,-90,1,-.55):box(c,-20,-26,190,52,fill,26,5)
+        from la_hands import ball;ball(c,-60,26,150,fill,6)
 def back_ben(c,x,y,k):
     """Ben seen from behind, soft, in the foreground"""
     with local(c,x,y,k):

@@ -28,7 +28,7 @@ CUES={"c01_n1":"08:12","c02_n1":"08:20","c03_n1":"09:00","c03_n3":"10:00",
 TABLE={}
 for lid,i in ORDER.items():
     if lid in CUES: clock=CUES[lid]
-    TABLE[lid]=dict(time=clock,coin=True,jam=True,weather="snow",ben_crossed=i>=ORDER["c05_n7"],
+    TABLE[lid]=dict(time=clock,coin=lid in ("c02_n6","c07_n6"),jam=True,weather="snow",ben_crossed=i>=ORDER["c05_n7"],
                     mic_on=not ORDER["c07_n4"]<=i<ORDER["c08_n1"])
 def state(line,stage="",day=None):
     q=TABLE[line].copy()

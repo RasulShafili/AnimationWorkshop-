@@ -340,8 +340,7 @@ def c10_33(s):
                     for j in range(12):oval(c,0,j*10,5,7,'c6d1cf',2)
                     T.clicker(c,0,143,212,0,2.4)
                     c.restore()
-                oval(c,X,Y,68,55,skin,6)
-                for j in range(4):T.finger(c,[(X-9,Y-33+21*j),(X-50,Y-29+21*j),(X-67,Y-10+21*j)],19,skin)
+                T._round(c,X-6,Y,66,skin,0)
         f.put(2000,gear)
         f.put(2001,S.beam(s.t,period=3))
 

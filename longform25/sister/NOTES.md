@@ -7,3 +7,5 @@ Why: owner asked for a training story. Rivals: grandma version 41.5 M (TOI), dad
 | What is she training him for? | `c01_n6` | `c05_r1` | 44 |
 | Did she ever just want to play? | `c04_b1` | `c06_n6` | 63 |
 | Who comes back for her? | `c07_n13` | `c07_n16` | 90 |
+
+- 2026-12-28 21:10: OMAR + ROUND HANDS (owner): new Omar from la_cast.py (plain ears, flat-top cut, squarer jaw), every drawn finger replaced by lib_anime/la_hands.py, whole film rendered again (`render --force`, log omar_render.log).

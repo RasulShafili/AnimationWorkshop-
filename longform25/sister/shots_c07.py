@@ -196,7 +196,7 @@ def three(f,c):
     for i in range(10):
         u=(f.t*.4+i*.13)%1;oval(c,(i*283)%1920,1080-1000*u,8,8,'ffd05a',0,1-u)
     arm(c,2060,1130,1330,840,'ef7fb0',210);T.thing(c,'watch',960,540,640,value='3:00' if f.p>.25 else '2:5'+str(min(9,6+int(f.p*16))))
-    box(c,1130,690,270,130,'f1c7a3',60,7);box(c,1120,800,250,120,'f1c7a3',56,7)
+    from la_hands import ball;ball(c,1240,800,140,'f1c7a3',7)
 line(G,'c07_n11',S(SF,(1200,800,.9),eleven_out,'wide',pan=(0,40,1.08),live=dict(level=0,cake=False)),ins(three),cues=['in three'])
 line(G,'c07_r2',S(TW,V(1850,650,640),lambda f:bell_girl(f,emo='happy',look=(-.6,.4),reach={'l':(-.3,-1.0),'r':(.28,-.98)}),'close',pan=(0,0,1.08)))
 def last_kid(f):

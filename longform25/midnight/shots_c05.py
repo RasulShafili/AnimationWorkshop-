@@ -34,10 +34,7 @@ def proud(s,i,t,u):
             f.put(2300,wrist)
         else:
             k=R(u,.23,.76) if i==1 else 1
-            def thumbs(c,r):
-                for x,y in r["hands"].values():
-                    oval(c,x-7,y-10*k,6,6+7*k,"d9966b","4c2e29",2)
-            f.on(O,at=b,d=-1,emo="happy",over=reach(s,O,b,l=(1230,810-125*k),r=(1470,810-125*k)),after=thumbs)
+            f.on(O,at=b,d=-1,emo="happy",over=reach(s,O,b,l=(1230,810-125*k),r=(1470,810-125*k)))
 row("n1",proud,("mn_hall:dusk+audience",W),(S,(1350,771,1.95),"omar"),(S,(1350,685,3.42),"he's"))
 
 def phone(c,r,side="l",front=False,width=1):
@@ -90,7 +87,6 @@ def snap(s,i,t,u):
                         c.scale(3.5,3.5);c.translate(-1350,-702)
                         pose=q.M.draw(c,"idle",O,*b,.4,-1,q.SL.ppm(S,980)/q.K.PPM,over=lambda p:dict(q.A.touch(dict(p,face_yaw=0,motion_yaw=0),O,*b,q.SL.ppm(S,980)/q.K.PPM,l=(1230,685),r=(1470,685)),emo="happy"),**q.cast.clothes(O,"c05_n2",S))
                         q.detail(c,pose,O,f.data)
-                        for x,y in pose["hands"].values():oval(c,x-7,y-10,6,13,"d9966b","4c2e29",2)
                 q.swipe(c,1850-1150*k,897,5.7,O,"393743")
             f.put(2050,swipe)
 row("n2",snap,(S,(1350,688,3.38)),(S,two,"you give"),(L,W,"and he"))

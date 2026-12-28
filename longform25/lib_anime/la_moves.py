@@ -1411,12 +1411,7 @@ def _forearm_dir(r, lab):
 
 
 def finger(c, who, r, lab):
-    ux, uy = _forearm_dir(r, lab)
-    hx, hy = r["hands"][lab]
-    H = r["h"]
-    ch = K.ch_for(who)
-    tip = (hx + ux * .05 * H, hy + uy * .05 * H)
-    I.tube(c, (hx, hy), tip, .019 * H, ch.head, max(.6, H * .0025))
+    """No fingers any more (owner 2026-12-28): the round hand points by itself."""
 
 
 def box_prop(c, r, who, d):

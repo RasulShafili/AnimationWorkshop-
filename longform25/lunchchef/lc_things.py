@@ -178,22 +178,8 @@ def prop(c,kind,x,y,s=1,label='',printing=0,angle=0,opened=False,contents=None):
 
 BOTH=dict(cups=(72,32),maker=(62,36),box=(86,32),tray=(110,16),folder=(58,70),music=(58,70),camera=(80,41),hairnet=(62,28),headset=(64,50),shears=(32,26))
 def grip(c,who,r,gx,gy,d,angle=0):
-    skin=K.ch_for(who).head
-    ink=I.dark(skin,.58)
-    radius=.036*K.hand_size(who)*r['h']
-    c.save()
-    c.translate(gx,gy)
-    c.rotate(angle)
-    c.scale(radius*d,radius)
-    oval(c,0,0,1,.88,skin,ink,.065)
-    for j in range(3):
-        y=.52-j*.43
-        oval(c,-.29,y,.56+.07*j,.265,skin,ink,.059)
-    c.translate(.18,-.51)
-    c.rotate(.42)
-    oval(c,0,0,.69,.34,skin,ink,.067)
-    oval(c,-.31,-.06,.19,.134,'fff1d9',a=.32)
-    c.restore()
+    from la_hands import ball                                  # round, no fingers (owner 2026-12-28)
+    ball(c,gx,gy,.0355*K.hand_size(who)*r['h'],K.ch_for(who).head if isinstance(K.ch_for(who).head,str) else who)
 
 def carry(c,who,kind,x,floor,t=0,d=1,scale=1,p=None,version=None,**opts):
     p=dict(p if p is not None else pose(who,t,d,version=version))

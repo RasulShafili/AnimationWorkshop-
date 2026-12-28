@@ -43,3 +43,5 @@ One rule that is a joke, then the pain, then the ending; day dates every 20-40 s
 - Package: ~/Desktop/YouTube_uzun_videolar/lunchchef (mp4, 2 thumbnails, texts). Nobody has LISTENED to effects + music yet. Owner has not watched it. Nothing uploaded.
 - Full motion QA 18:22: 463 shots, 38,757 frames, stride 1, 0 hits (with the written waivers in motionqa_cfg.py).
 - 2026-12-26 20:35: RE-CUT opening (rule v4): recut.json + pipeline/recut.py -> out/recut/final.mp4 = package mp4. 21:21, c01_n3 (teacher at the radiator), 'You think that's strange.' and 'Most of what you call taste is really smell.' removed, voice at 0.1 s. No new voices. Same planned silences/holds as before, no new fault. Older cut = out/final.mp4, do not copy it over the package. Owner has not watched it.
+
+- 2026-12-28 21:10: OMAR + ROUND HANDS (owner): new Omar from la_cast.py (plain ears, flat-top cut, squarer jaw), every drawn finger replaced by lib_anime/la_hands.py, whole film rendered again (`render --force`, log omar_render.log). Good file = out/recut/final.mp4.

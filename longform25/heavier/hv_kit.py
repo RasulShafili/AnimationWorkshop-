@@ -247,15 +247,11 @@ def _finger(c,path,skin,width,edge="694238"):
     line(c,path,skin,width)
 
 def _writing(c,tip):
-    skin="a8714c"
+    from la_hands import ball
     with local(c,tip,7-.14*tip):
-        # Palm, wrist and curled fingers behind the shaft.
-        line(c,[(117,-49),(254,-41)],"633c34",93)
-        line(c,[(117,-49),(254,-41)],skin,89)
+        line(c,[(90,-46),(254,-41)],"633c34",74);line(c,[(90,-46),(254,-41)],"a8714c",69)
         box(c,168,-107,355,131,"3f9a55",16,3)
         box(c,158,-100,29,116,"307543",7,2)
-        for i in range(3):
-            _finger(c,[(121,-40+13*i),(89+i*7,-18+12*i),(67+i*10,-25+12*i)],skin,22)
         with local(c,0,0,1,.92):
             poly(c,[(0,0),(-7,-23),(7,-23)],"f1cc95",1.6)
             poly(c,[(0,0),(-2,-7),(2,-7)],INK,1)
@@ -263,10 +259,7 @@ def _writing(c,tip):
             line(c,[(-3,-222),(-3,-26)],"fff395",2)
             box(c,-7,-243,14,19,"ee8787",3,2)
             box(c,-8,-231,16,11,"bac9d8",1,1.5)
-        _finger(c,[(139,-70),(101,-90),(71,-86),(49,-57)],skin,24)
-        _finger(c,[(143,-36),(103,-46),(78,-43),(54,-28)],skin,30)
-        line(c,[(56,-32),(63,-36)],"d69b76",9)
-        line(c,[(110,-42),(106,-35)],"87543e",2)
+        ball(c,82,-54,50,"OMAR")
 
 def hand(c,x,y,k=1,number=None,alpha=1,write=None,rot=0):
     """Back of Ben's left fist. Only the first two marks are written on camera."""
@@ -275,23 +268,10 @@ def hand(c,x,y,k=1,number=None,alpha=1,write=None,rot=0):
     if number in (20,50): write=None
     with local(c,x,y,k,rot):
         skin,edge="f2c9a4","a86852"
-        box(c,-52,31,104,400,K.BLUE,19,4)
-        box(c,-60,36,120,43,"224da4",12,3)
-        # One silhouette from the little knuckle round the tucked thumb to the cuff.
-        c.move_to(-49,54)
-        for curve in [(-67,25,-79,-28,-73,-54),(-69,-74,-49,-78,-39,-68),
-                      (-35,-87,-12,-90,-4,-78),(5,-95,29,-91,34,-76),
-                      (55,-88,71,-72,69,-48),(68,-29,65,-22,66,-14),
-                      (84,-28,92,-4,80,17),(73,30,59,41,48,54),
-                      (30,63,-28,63,-49,54)]:
-            c.curve_to(*curve)
-        c.close_path()
-        K._rgb(c,skin); c.fill_preserve()
-        K._rgb(c,edge); c.set_line_width(2.3); c.stroke()
-        for a,b in [(-39,-68),(-4,-78),(34,-76),(66,-14)]:
-            line(c,[(a,b),(a-2,b+12),(a-1,b+19)],edge,2.3)
-        for a,b in [(-56,-53),(-22,-64),(15,-68),(49,-64)]:
-            line(c,[(a-6,b),(a+4,b-2)],"ffdfc0",5)
+        box(c,-52,46,104,400,K.BLUE,19,4)
+        box(c,-60,50,120,43,"224da4",12,3)
+        from la_hands import ball
+        ball(c,-4,-14,84,"BEN",2.6)                      # round, no knuckles (owner 2026-12-28)
         c.save()
         if write is not None:
             tip=56*write-33
@@ -390,44 +370,24 @@ def _skins(who):
     return skin,"%02x%02x%02x"%tuple(int(255*v*f) for v,f in zip(rgb,(.62,.47,.44)))
 
 def fist(c,who,r,lab,rot=0,k=1.):
-    """Four knuckles over a rope, a handle or a cable."""
-    x,y=r["hands"][lab]
-    if who not in ("BEN","OMAR","ROSIE"):k*=K.hand_size(who)
-    skin,edge=_skins(who)
-    with local(c,x,y,.037*r["h"]/23*k,rot):
-        for i in range(4):
-            box(c,-24+11.6*i,-20+2*abs(i-1),13.2,38-3*abs(i-1),edge,6.4,0)
-            box(c,-22.7+11.6*i,-18.7+2*abs(i-1),10.6,35.4-3*abs(i-1),skin,5.2,0)
+    """The round hand over a rope, a handle or a cable."""
+    from la_hands import grasp as g
+    g(c,who,r,lab,k)
 
 def grasp(c,who,r,lab,d=None,k=1.):
-    """Fingers round the thing the hand holds. They point away from the forearm, or to d."""
-    x,y=r["hands"][lab]
-    if d is None:d=-1 if M._forearm_dir(r,lab)[0]<0 else 1
-    if who not in ("BEN","OMAR","ROSIE"):k*=K.hand_size(who)
-    skin,edge=_skins(who)
-    with local(c,x,y,.037*r["h"]/23*k):
-        c.scale(d,1)
-        oval(c,-3,1,20,24,skin,edge,1.6)
-        for i in range(4):
-            w=(25,31,30,23)[i]
-            box(c,-4,-22.5+11.3*i,w+5.4,13,edge,6.4,0)
-            box(c,-6,-21.2+11.3*i,w+6,10.4,skin,5.2,0)
-        box(c,-10,-17,13,36,skin,6,0)
+    from la_hands import grasp as g
+    g(c,who,r,lab,k)
 
 def flying(c,start,end,u,k=1,height=340,bites=1):
     a,b=start; x,y=end
     sandwich(c,a+(x-a)*u,b+(y-b)*u-height*4*u*(1-u),k,bites,math.tau*u)
 
 def _grip(c,y,skin,edge):
-    """Fingers curl behind the left edge, thumb rests on the margin."""
+    """The round hand holds the left edge of the page."""
+    from la_hands import ball
     with local(c,-170,y):
-        _finger(c,[(-87,137),(-45,60),(-39,9)],skin,61,edge)
-        for i in range(4):
-            a=-57+22*i
-            _finger(c,[(-41,a+24),(-25,a+5),(-3,a)],skin,19,edge)
-        _finger(c,[(-50,66),(-26,30),(0,-2),(8,-24)],skin,28,edge)
-        line(c,[(5,-22),(2,-14)],"d79c79" if skin=="a8714c" else "ffe0c6",13)
-        line(c,[(-9,4),(-1,8)],edge,1.6)
+        line(c,[(-70,120),(-14,14)],edge,52);line(c,[(-70,120),(-14,14)],skin,48)
+        ball(c,-6,0,38,skin)
 
 def page(c,x,y,k=1,kind="book",rot=0,*,grip=None,skin=None):
     with local(c,x,y,k,rot):
@@ -513,12 +473,8 @@ def plaster(c,r,signed=False):
     with local(c,x,y,h/400,math.atan2(b-y,a-x)):
         w=math.hypot(a-x,b-y)*400/h
         skin,edge=_skins("OMAR")
-        if signed:                                          # seen large: a real hand, not a ball
-            oval(c,w+5,0,15,14.5,skin,edge,1)
-            for i in range(4):box(c,w+7,-13.6+6.7*i,(17,21,20,15)[i],7.4,skin,3.6,1);line(c,[(w+15,-11.8+6.7*i),(w+15,-8.2+6.7*i)],edge,.5)
-            box(c,w-1,-12,13,24,skin,5,0)
-            with local(c,w+3,11,1,.5):box(c,-3,-4,19,8,skin,4,1)
-        else:oval(c,w+7,0,14,14,skin,INK,1.8)               # his own hand comes out of the cast
+        from la_hands import ball
+        ball(c,w+8,0,16,"OMAR",1)                             # his own round hand comes out of the cast
         box(c,-8,-17,w+6,34,"fffdf1",9,3)
         for j in range(3):
             z=w*(.2+.25*j);line(c,[(z,-16),(z-6,16)],"dedddd",1)

@@ -28,7 +28,7 @@ def finger(f,c):
     grad(c,0,0,1920,1080,'e9d9b2','d8c190')
     for i in range(4):label(c,'Sunday, 4 July  '+YE[i],820,210+i*190,92,'51394a')
     u=f.u(0,.95);y=210+570*u;stroke(c,[(330,y+62),(330+950*((u*4)%1),y+62)],'ef76a1',12)
-    arm(c,2050,y+520,1560,y+190,'ef7fb0',170);c.save();c.translate(1430,y+90);c.rotate(-.9);box(c,-40,-150,80,240,'f1c7a3',38,6);c.restore()
+    arm(c,2050,y+520,1560,y+190,'ef7fb0',170);from la_hands import ball;ball(c,1450,y+110,118,'f1c7a3',6)
 def sheet_(f,c):
     wood(c,'c98b52','eabf82');box(c,300,60,1320,980,'fffdf2',10,6)
     for j in range(8):stroke(c,[(340,190+j*110),(1580,190+j*110)],'bcd3e6',4)

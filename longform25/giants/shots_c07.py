@@ -208,8 +208,8 @@ def hand_on(c,x,y,d,t,k=2.3):
     a=R(t,.1,.8)
     with local(c,x+d*(1-a)*260,y+(1-a)*160,k,d*-.5):
         box(c,-40,30,80,900,'2e65b6',18,3);box(c,-44,20,88,30,'3985e4',9,2)
-        _ink_shape(c,'f2c9a4','995b42',(-36,30),(-46,-10,-40,-40,-24,-44),(26,-44),(44,-36,44,0,36,30),(-36,30),lw=2)
-        for i in range(4):box(c,-34,-48+i*17,66,18,'f2c9a4',9,2)
+        from la_hands import ball
+        ball(c,0,-8,46)
 seq=chapter(globals(),'c07',115,draw)
 seq('r1',[(TH,(1200,680,.86),1)])
 seq('n1',[(TR,(1200,700,.86)),('gi_town:day+edge',(1250,690,.82)),(TD,(1200,760,.86))],'she looks for you in','and then')

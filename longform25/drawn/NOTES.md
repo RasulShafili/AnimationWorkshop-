@@ -69,3 +69,5 @@ Whale song: synth or a CC0 recording (Freesound), quiet bed.
 
 ## Finished 2026-12-28 19:06
 9:51 (17,744 frames), package ~/Desktop/YouTube_uzun_videolar/drawn (thumbnails drthA, drthB still queued). Full QA 215 shots 0 hits; 32 sounds compared with the picture, 5 moved (LATE in audio_cfg.py). master: silence at 317, 334, 355, 370, 377, 476, 512, 579 s = pauses after emotional lines, checked by the lead.
+
+- 2026-12-28 21:10: OMAR + ROUND HANDS (owner): new Omar from la_cast.py (plain ears, flat-top cut, squarer jaw), every drawn finger replaced by lib_anime/la_hands.py, whole film rendered again (`render --force`, log omar_render.log). The badly drawn fingers inside Ben's drawings are story and stay.

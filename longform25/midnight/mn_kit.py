@@ -88,12 +88,16 @@ def acting(who,data,t,over=None,feeling=None,eyes=None):
         previous=pose.get("head_overlay")
         def paint(c):
             if previous:previous(c)
-            if who=="BEN" and "hair" in data:hair_day(c,data["hair"])
             if who=="OMAR" and data["coin"] and K._theta(pose)<.12:
                 ex=.97*math.cos(K._theta(pose))
-                oval(c,ex+.05,-.087,.126,.127,"e59927","623324",.026)
-                oval(c,ex+.05,-.09,.089,.092,"ffda68")
-                line(c,[(ex+.03,-.052),(ex+.078,-.13)],"fff8cc",.029)
+                # a real coin peeking out from BEHIND the ear, only in the two lines that name it (a small gold dot read as an earring)
+                c.save();c.rectangle(-3,-3,6,6);c.new_sub_path();c.save();c.translate(ex*1.05,.06);c.scale(.15,.225);c.arc(0,0,1,0,7);c.restore()
+                c.set_fill_rule(1);c.clip();c.set_fill_rule(0)
+                oval(c,ex+.09,-.17,.215,.215,"e59927","623324",.03)
+                oval(c,ex+.09,-.17,.155,.155,"ffda68","c98218",.018)
+                line(c,[(ex+.09,-.25),(ex+.09,-.09)],"c98218",.04)
+                line(c,[(ex-.02,-.24),(ex+.03,-.28)],"fff8cc",.035)
+                c.restore()
             if feeling in ("relief","waiting","laughing"):
                 for side,x,y,rx,ry,_ in I.eye_geom(pose)[1]:
                     x+=side*rx*.72
@@ -513,9 +517,6 @@ class Frame:
                 r=rigs[w]
                 with local(c,*r["hands"]["l"],r["h"]/400):
                     oval(c,0,0,14,13,col,"694636",1.5)
-                    if w=="BEN":
-                        oval(c,6*d,-8,9,5,col,"875343",1.2)
-                        for y in (0,5):line(c,[(5*d,y),(12*d,y)],"ce926e",1)
             rigs["touch"]=[(name,rigs[w]["hands"]["l"],goal)
                            for w,(name,_,goal) in zip(("BEN","OMAR"),rigs["touch"])]
         kw["after"]=clasp
@@ -766,23 +767,8 @@ def _right_reach(over, rest=(.125,-.285),lift=False):
     return apply
 
 def _offer(c,r,d=None):
-    if d is None:d=1 if r["hands"]["l"][0]>=r["collar"][0] else -1
-    with local(c,*r["hands"]["l"],r["h"]/400,.14*d):
-        c.scale(d,1)
-        c.move_to(-8,-10)
-        c.curve_to(3,-13,6,-13,11,-24)
-        c.curve_to(16,-29,21,-23,15,-12)
-        for i,end in enumerate((35,39,36,30)):
-            y=-12+i*6.5
-            c.line_to(end,y)
-            c.curve_to(end+5,y,end+5,y+6.5,end,y+6.5)
-            if i<3:
-                c.line_to(15+i,y+6.5)
-                c.line_to(end-4,y+6.5)
-        c.curve_to(14,15,2,16,-9,10)
-        K._rgb(c,"ffdbb7");c.fill_preserve()
-        K._rgb(c,"905745");c.set_line_width(1.35);c.stroke()
-        line(c,[(7,-10),(11,-6),(12,-3)],"d79977",1)
+    """Ben's open offer: his round hand, a little larger than at rest."""
+    ball(c,*r["hands"]["l"],.036*r["h"],"BEN")
 
 def promise_left(s):
     with Frame(s,memory=True,time="23:59",panel="11:59",ben_crossed=False) as f:
@@ -1001,40 +987,18 @@ def entry(c,x,y,k=1,day=30):
             text(c,-153,b,txt,21,PEN,align="l",slant=.12,w=348)
 
 def palm(c,x,y,k=1,call=False,progress=1,time=None,rot=0):
-    """Left palm facing viewer. Centre the palm at x,y. Watch below wrist."""
+    """Round palm facing the viewer (owner 2026-12-28: round hands, never fingers). Watch below the wrist."""
     with local(c,x,y,k,rot):
-        c.save();c.scale(-1,1)  # Reflect anatomy only. Keep light in scene space.
-        c.move_to(-59,242);c.line_to(-56,108)
-        c.curve_to(-58,74,-95,57,-95,-22)
-        c.line_to(-106,-124)
-        c.curve_to(-108,-151,-81,-153,-76,-130)
-        c.line_to(-60,-58);c.line_to(-69,-185)
-        c.curve_to(-71,-214,-36,-216,-34,-188)
-        c.line_to(-20,-72);c.line_to(-19,-215)
-        c.curve_to(-17,-246,20,-244,20,-215)
-        c.line_to(22,-74);c.line_to(36,-187)
-        c.curve_to(40,-216,76,-211,73,-180)
-        c.line_to(64,-47);c.curve_to(58,-4,72,2,92,-29)
-        c.curve_to(128,-84,166,-64,146,-37)
-        c.curve_to(118,-1,129,9,95,56)
-        c.curve_to(83,74,59,79,58,108)
-        c.line_to(64,242)
-        grad=cairo.LinearGradient(90,0,-108,40)
-        for a,col in ((0,"e7a17f"),(.38,"ffdbb4"),(.77,"ffd0a8"),(1,"efac88")):grad.add_color_stop_rgb(a,*K.C(col))
-        c.set_source(grad);c.fill_preserve();K._rgb(c,"884c44");c.set_line_width(2.2);c.stroke()
-        for a,b in [(-86,-102),(-48,-145),(1,-169),(54,-145),(111,-19)]:
-            line(c,[(a-9,b),(a,b+2),(a+8,b)],"c68166",1.5)
-        for pts in [((-81,-50),(-62,-40),(12,-36),(42,-54)),((76,4),(51,9),(42,63),(13,76)),
-                    ((-65,44),(-38,64),(-12,58),(9,56))]:
-            line(c,_curve(*pts),"cb8068",1.6)
-        c.restore()
-        with local(c,8,6,1,-.085):
+        _ink_shape(c,"f6c9a2","884c44",(-52,60),(52,60),(58,190),(-58,190),(-52,60),lw=2.2)
+        ball(c,0,-22,122,"BEN")
+        with local(c,2,-10,1.5,-.085):
             for j,txt in enumerate(("Call Omar","555-0142") if call else ("Let him","tell you")):
                 c.save();c.rectangle(-67,-37+j*36,135*min(1,max(0,progress*2-j)),38);c.clip()
                 text(c,0,-18+36*j,txt,28,"28385b",font="Comic Sans MS",bold=False,slant=.14,w=125)
                 c.restore()
         watch(c,0,142,3.78,time or ("00:01" if call else "00:00"))
         box(c,-84,187,172,110,"2674ce",18,2)
+
 def pen(c,x,y,k=1,rot=.4):
     with local(c,x,y,k,rot):
         poly(c,[(0,0),(-5,-17),(5,-17)],INK,1)
@@ -1392,51 +1356,36 @@ def _nail(c,x,y,k,p):
     with local(c,x,y,k):
         _ink_shape(c,p[2],p[1],(-8,0),(-9,-10,8,-11,8,0),(7,9),(5,13,-6,13,-7,9),(-8,0),lw=.85)
 
+def ball(c,x,y,r,skin="BEN",lw=None):
+    """THE hand: a round one (owner 2026-12-28). Never draw fingers."""
+    p=_tones(skin,None);lw=lw or max(1.2,r*.035)
+    g=cairo.RadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r*1.05)
+    g.add_color_stop_rgb(0,*I.mix(K.C(p[0]),(1,1,1),.12));g.add_color_stop_rgb(.55,*K.C(p[0]));g.add_color_stop_rgb(1,*I.mix(K.C(p[0]),K.C(p[1]),.75))
+    c.new_path();c.arc(x,y,r,0,2*math.pi);c.set_source(g);c.fill_preserve();K._rgb(c,p[3]);c.set_line_width(lw);c.stroke()
+
+def _wrist(c,p,x0,y0,x1,y1,w):
+    line(c,[(x0,y0),(x1,y1)],p[3],w+3);line(c,[(x0,y0),(x1,y1)],p[0],w)
+
 def point(c,x,y,k=1,skin="BEN",sleeve=None,angle=0,facing=1,show_sleeve=True):
     p=_tones(skin,sleeve)
     with local(c,x,y,k,angle):
         c.scale(facing,1)
-        _ink_shape(c,p[0],p[3],(-24,188),(-22,164),(-23,148,-39,130,-40,117),
-                   (-41,81,-33,76,-19,80),(-12,84),(-12,19),(-12,-5,10,-7,12,15),
-                   (16,81),(20,69,36,70,40,82),(50,76,62,84,63,94),
-                   (74,90,85,99,83,117),(80,143,58,151,57,170),(58,188))
-        _nail(c,0,16,1,p)
-        for a,b in ((0,40),(2,64),(27,92),(51,104),(72,115)):
-            line(c,[(a-6,b),(a,b+1),(a+6,b)],p[1],1)
-        for a,b in ((16,81),(40,82),(63,94)):
-            line(c,[(a,b),(a+2,b+17),(a+1,b+29)],p[3],1.35)
-        _ink_shape(c,p[0],p[3],(-40,117),(-50,100,-41,77,-26,76),
-                   (-14,77,-9,93,-4,111),(-2,120,-11,127,-18,117),(-25,106))
-        if show_sleeve:_cuff(c,17,179,101,p[4])
+        _wrist(c,p,6,60,17,172,58)
+        ball(c,2,44,43,skin)
+        if show_sleeve:_cuff(c,17,168,101,p[4])
 
 def swipe(c,x,y,k=1,skin="BEN",sleeve=None,angle=0,facing=1,show_sleeve=True):
     p=_tones(skin,sleeve)
     with local(c,x,y,k,angle):
         c.scale(facing,1)
-        _ink_shape(c,p[0],p[3],(31,191),(28,164,3,141,-1,94),(-4,69,-20,44,-18,20),
-                   (-17,-5,9,-7,18,14),(36,57),(58,88,85,74,94,112),
-                   (100,137,105,170,111,192))
-        _nail(c,0,21,1.46,p)
-        line(c,[(-7,55),(3,55),(19,48)],p[1],1.4)
-        line(c,[(3,60),(15,56)],p[1],1)
-        line(c,[(32,85),(50,100),(56,118)],p[1],1.35)
-        if show_sleeve:_cuff(c,70,186,102,p[4])
+        _wrist(c,p,14,50,66,176,56)
+        ball(c,4,42,42,skin)
+        if show_sleeve:_cuff(c,70,182,102,p[4])
 
 def grasp(c,who,r,lab,d=None,n=4,k=1.):
-    """Fingers of the hand r[lab] round the thing it holds. They point away from the forearm, or to d."""
+    """The round hand r[lab] again, in FRONT of the thing it holds."""
     x,y=r['hands'][lab]
-    if d is None:d=-1 if M._forearm_dir(r,lab)[0]<0 else 1
-    if who not in ('BEN','OMAR','ROSIE'):k*=K.hand_size(who)
-    u=.037*r['h']/23*k
-    fill,shade,light,edge,_=_tones(who if who in ('BEN','OMAR') else K.spec(who)['skin'],None)
-    with local(c,x,y,u):
-        c.scale(-d,1)
-        _ink_shape(c,fill,edge,(-14,-22),(2,-28,22,-20,23,2),(23,20,8,26,-12,22),(-20,8,-20,-8,-14,-22),lw=1.6)
-        for i in range(n):
-            L=(27,33,32,25)[i%4]
-            box(c,-L,-22+11.4*i,L+6,10.8,fill,5.3,0)
-            _ink_shape(c,fill,edge,(4,-21.6+11.4*i),(-L+5,-21.6+11.4*i),(-L-2,-21.6+11.4*i,-L-2,-11.6+11.4*i,-L+5,-11.6+11.4*i),(4,-11.6+11.4*i),lw=1.4)
-        _ink_shape(c,fill,fill,(2,-20),(16,-20),(19,18),(2,20),(2,-20),lw=.5)
+    ball(c,x,y,.0345*r['h']*(K.hand_size(who) if who!='BEN' else .92)*k,who if who in ('BEN','OMAR') else K.spec(who)['skin'])
 
 def photo_thumb(c,x,y,k=1,skin="BEN",sleeve=None,angle=0,facing=1,show_sleeve=True):
     # Foreground thumb overlaps the paper. Put the other fingers behind the print.
@@ -1446,11 +1395,6 @@ def writing_hand(c,x,y,k=1,skin="BEN",sleeve=None,angle=0,facing=1,marker=False)
     p=_tones(skin,sleeve)
     with local(c,x,y,k,angle):
         c.scale(facing,1)
-        _ink_shape(c,p[0],p[3],(155,-64),(118,-62),(87,-65,58,-95,35,-76),
-                   (12,-57),(3,-44,0,-19,18,-17),(23,-5,34,-6,39,-8),
-                   (46,3,59,3,68,0),(98,5,116,-11,154,7))
-        for a in (20,40,64):
-            line(c,[(a,-15),(a+9,-19),(a+13,-30)],p[1],1.2)
         if marker:
             with local(c,0,0,1,.57):
                 box(c,-4,-22,8,23,"34243c",3,1)
@@ -1458,13 +1402,8 @@ def writing_hand(c,x,y,k=1,skin="BEN",sleeve=None,angle=0,facing=1,marker=False)
                 box(c,-10,-122,20,77,"f6cf73",2,1)
                 line(c,[(-5,-137),(-5,-125)],"907690",2)
         else:pen(c,0,0,1,.57)
-        _ink_shape(c,p[0],p[3],(86,-54),(69,-68,39,-93,20,-76),
-                   (7,-63,-4,-28,10,-26),(21,-24,21,-45,33,-49),
-                   (43,-51,49,-36,65,-32))
-        _ink_shape(c,p[0],p[3],(101,-27),(83,-22,66,-30,49,-42),
-                   (26,-57,13,-41,26,-28),(45,-9,72,-5,90,-9))
-        with local(c,33,-36,.79,-1.08):_nail(c,0,0,1,p)
-        line(c,[(16,-57),(23,-55)],p[1],1)
+        _wrist(c,p,60,-46,140,-32,66)
+        ball(c,50,-50,50,skin)
         with local(c,142,-29,.94,-math.pi/2):_cuff(c,0,0,99,p[4])
 
 def marker_hand(c,x,y,k=1,skin="OMAR",sleeve=None,angle=0,facing=1):
@@ -1505,21 +1444,8 @@ def watch_hand(c,x,y,k=1,skin="BEN",sleeve=None,angle=0,facing=1,time="00:00"):
         watch(c,0,0,2.75,time)
 
 def index_up(c,x,y,k=1,skin="BEN",angle=0,facing=1,wrist=False):
-    """A raised index finger that cannot be read as a rude one: the finger stands at the EDGE of a closed fist,
-    the thumb lies across the folded fingers. (x,y) = fingertip, or the wrist with wrist=True."""
-    p=_tones(skin,None)
-    if wrist:
-        a,b=40*facing,226
-        x-=k*(a*math.cos(angle)-b*math.sin(angle));y-=k*(a*math.sin(angle)+b*math.cos(angle))
-    with local(c,x,y,k,angle):
-        c.scale(facing,1)
-        _ink_shape(c,p[0],p[3],(-19,16),(-19,-6,19,-6,19,16),(20,110),(104,112),(112,150,100,192,80,238),(4,238),(0,196,-26,180,-24,130),(-19,16),lw=5)
-        for i in range(3):
-            a=20+i*28;b=92+i*7
-            _ink_shape(c,p[0],p[3],(a,b+44),(a,b+10),(a,b-7,a+28,b-7,a+28,b+10),(a+28,b+44),(a+28,b+58,a,b+58,a,b+44),lw=4.5)
-        _ink_shape(c,p[0],p[3],(-12,176),(-6,150,24,140,60,136),(82,134,84,160,62,164),(36,168,22,176,14,196),lw=4.5)
-        _nail(c,0,20,1.4,p)
-        line(c,[(-9,62),(9,62)],p[1],2);line(c,[(-9,86),(8,86)],p[1],2)
+    """A raised hand. (x,y) = its top, or its centre with wrist=True."""
+    with local(c,x,y,k,angle):ball(c,0,0 if wrist else 62,64,skin)
 
 def bed_arm(c,x,y,k=1,mode="phone",angle=0,facing=1,*,back=True,screen=None,
             elbow=None,blanket=None,sleeve="3162ad",draw_prop=True):
@@ -1556,8 +1482,4 @@ def bed_arm(c,x,y,k=1,mode="phone",angle=0,facing=1,*,back=True,screen=None,
         oval(c,0,54,27,17,"ffdbb7","854e3d",1.7)
         if draw_prop:phone(c,0,0,.79,back=back,screen=screen,rot=-.15*facing)
         c.scale(facing,1)
-        for j in range(3):
-            oval(c,37+1.25*j,19+9*j,8,4.9,"ffdbb7","854e3d",1.25)
-        _ink_shape(c,"ffdbb7","854e3d",(-23,60),(-34,54,-40,26,-30,23),
-                   (-23,20,-22,38,-12,45),(-6,50,2,55,6,66),(-4,69,-18,67,-23,60))
-        with local(c,-29,31,.34,-.27):_nail(c,0,0,1,_tones("BEN",None))
+        ball(c,-8,48,23,"BEN")

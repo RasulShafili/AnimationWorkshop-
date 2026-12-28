@@ -88,10 +88,7 @@ def exchange(c,t,u,turn=False):
         line(c,[(-105,37),(-59,29)],T.INK,39)
         line(c,[(-105,37),(-59,29)],C.COAL,36)
         line(c,[(-72,13),(-66,45)],'ded2b8',8)
-        T.finger(c,[(-29,18),(-19,5),(-8,3)],9,skin)
-        for j in range(4):
-            T.finger(c,[(-9,14+j*5),(11-j,14+j*5),(27-3*j,8+j*6)],5.2,skin)
-        for x in (-44,-39,-34):line(c,[(x,21),(x+1,26)],'ae714e',.8)
+        T._round(c,2,20,21,skin,0)
         c.restore()
         down=ramp(u,.08,.71)
         release=ramp(u,.71,1)
@@ -102,9 +99,7 @@ def exchange(c,t,u,turn=False):
             line(c,[(77,-59),(37,-32),(12,-20)],col,width)
         line(c,[(96,-73),(52,-42)],T.INK,36)
         line(c,[(96,-73),(52,-42)],'203b32',33)
-        for j in range(3):
-            T.finger(c,[(10+j*5,-22),(14+j*5,-13),(16+j*4,-3)],5,T.HOLT)
-        T.finger(c,[(7,-22),(-11,-19),(-15,-7)],8,T.HOLT)
+        T._round(c,10,-20,15,T.HOLT,0)
         c.restore();c.restore()
         return
     T.place(c,0,0,8)

@@ -54,12 +54,7 @@ def scene(s,i):
         def grip(c,x,y,who,k=1,angle=0):
             c.save();c.translate(x,y);c.rotate(angle);c.scale(k,k)
             skin=K.CAST[who]['skin']
-            for j in range(4):
-                v=7*j-10
-                pts=[(-11,v+1),(0,v-1),(10-(3 if j==3 else 0),v)]
-                line(c,pts,'593930',9)
-                line(c,pts,skin,6.7)
-            line(c,[(-12,-7),(-6,-12),(3,-11)],skin,7)
+            from la_hands import ball;ball(c,0,0,15,skin,1.6)
             c.restore()
         def stance(a):
             return dict(motion_yaw=0,face_yaw=.08,lean=0,root_y=.066+.022*a,
@@ -72,11 +67,7 @@ def scene(s,i):
                 d=1 if side=='r' else -1
                 k=r['h']/440
                 c.save();c.translate(x,y);c.scale(d*k,k)
-                for col,width in [('342936',9),(skin,5)]:
-                    for j,h in enumerate((17,26,29,26,21)):
-                        line(c,[(j*5-10,-2),(j*7-14-(5 if not j else 0),-h)],col,width)
-                oval(c,0,0,14,14,skin,0)
-                line(c,[(-8,0),(-3,4)],'985e49',1.8)
+                from la_hands import ball;ball(c,0,-3,18,skin,1.7)
                 c.restore()
         def brace(w,x,y=1035,k=1.16,a=1,turn=None):
             pose=stance(a+.16*sin(5*t+x))

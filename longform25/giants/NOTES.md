@@ -34,3 +34,5 @@ step at the door c02_n1 -> planks c08_n3 | cut sandwich c02_n3 -> c06, c08_n4 | 
 - 2026-12-25 14:26: CLEAN-UP after the Codex QA + lead's large look: about 40 fixes, 56 shots rendered again; motion QA 16,544 frames 0 hits; the 5 silences are the planned holds(); sound the same except 342-349 s (dusk hill became a sunrise, its background sound followed). mp4 in the package REPLACED. Thumbnails: research/thumbs_v4/giants_a, giants_b (Codex jobs giThA, giThB). Owner has not watched it.
 - 2026-12-25 14:28: thumbnail.png = LITTLE SISTER, thumbnail_2.png = I'M BIG (V4, Codex). Package complete.
 - 2026-12-26 20:35: RE-CUT opening (rule v4): recut.json + pipeline/recut.py -> out/recut/final.mp4 = package mp4. 9:11, only the empty first .9 s removed. No new voices. Same planned silences/holds as before, no new fault. Older cut = out/final.mp4, do not copy it over the package. Owner has not watched it.
+
+- 2026-12-28 21:10: OMAR + ROUND HANDS (owner): new Omar from la_cast.py (plain ears, flat-top cut, squarer jaw), every drawn finger replaced by lib_anime/la_hands.py, whole film rendered again (`render --force`, log omar_render.log). Good file = out/recut/final.mp4.

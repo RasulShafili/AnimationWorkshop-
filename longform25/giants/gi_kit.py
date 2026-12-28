@@ -330,31 +330,16 @@ def _nail(c,x,y,k,p):
 
 
 def one_finger(c,x,y,k=1,skin="BEN",sleeve=None,angle=None,facing=1,show_sleeve=True,*,d=None):
-    """Palm toward lens. Anchor at index tip, angle in radians."""
+    """A round hand that touches: its top is at x,y (owner 2026-12-28: no fingers)."""
+    from la_hands import ball
     if d is not None:facing=d
-    if skin in ("MOM","DAD","ROSIE"):skin,sleeve=SKIN[skin][0],sleeve or SLEEVE[skin]
-    fill,shade,light,edge,cloth=_tones(skin,sleeve)
+    if skin in ("MOM","DAD","ROSIE"):sleeve=sleeve or SLEEVE[skin]
+    fill,shade,light,edge,cloth=_tones(SKIN[skin][0] if skin in SKIN and skin!='BEN' else skin,sleeve)
     with local(c,x,y,k,-.44*facing if angle is None else angle):
         c.scale(facing,1)
-        c.set_line_join(cairo.LINE_JOIN_ROUND)
-        _ink_shape(c,fill,edge,(-5,188),(-4,154,-17,152,-15,116),
-                   (-14,14),(-14,-4,13,-5,14,14),(16,94),(93,104),
-                   (99,148,70,151,71,188),(-5,188),lw=2.4)
-        for y0 in (38,67):
-            line(c,[(-8,y0),(0,y0+2),(8,y0)],shade,1.7)
-        for i in (2,1,0):
-            with local(c,30+26*i,77+8*i,1-.07*i,.08):
-                _ink_shape(c,fill,edge,(-15,16),(-16,-7,15,-6,15,15),
-                           (15,39),(15,57,-14,58,-15,40),(-15,16),lw=2)
-                line(c,[(-9,20),(0,18),(9,20)],shade,1.6)
-        _ink_shape(c,shade,shade,(-7,123),(10,100,64,103,63,122),
-                   (62,139,28,134,17,153),(-7,123))
-        _ink_shape(c,fill,edge,(12,159),(-16,149,-30,111,1,104),
-                   (42,96),(68,90,70,119,51,122),(29,128),(24,139),lw=2.3)
-        _ink_shape(c,light,shade,(40,103),(59,96,62,113,52,115),(42,117),(40,103),lw=1)
-        line(c,[(18,107),(22,113),(22,119)],shade,2)
-        if show_sleeve:_cuff(c,31,175,99,cloth)
-
+        line(c,[(10,70),(31,178)],edge,63);line(c,[(10,70),(31,178)],fill,59)
+        ball(c,2,48,47,fill)
+        if show_sleeve:_cuff(c,31,172,99,cloth)
 
 class _Effects:
     """Retain the library FX API for chapter calls, with local landing dust."""
@@ -428,31 +413,23 @@ def town_lights(c):
         a,b=1180+r.uniform(-320,320),795+r.uniform(-34,30);P.halo(c,a,b,30,30,'ffd06a',.45);oval(c,a,b,5,5,'ffe08a')
 
 def flat_palm(c,x,y,k=1,who='MOM',d=1,sleeve=None,curl=0,arm=True):
-    """Open hand, palm up, seen from the side. (x,y) = middle of the palm surface. The arm goes out to side -d. k=1: palm 420 px wide."""
+    """Round open hand, palm up, seen from the side. (x,y) = middle of the palm surface. The arm goes out to side -d. k=1: palm 420 px wide."""
     fill,edge,light=SKIN[who];cloth=sleeve or SLEEVE[who]
     with local(c,x,y,k):
         c.scale(d,1)
         if arm:_ink_shape(c,cloth,INK,(-1700,-20),(-330,-6),(-318,150),(-1700,190),(-1700,-20),lw=5)
         box(c,-352,-14,58,176,cloth,18,5)
-        for i in range(3):                                                       # far fingers
-            with local(c,150+i*12,24+i*14,1,-.10-.30*curl+.04*i):
-                box(c,0,-22,250-i*14,46,fill,23,5);line(c,[(120,-18),(124,14)],edge,3)
-        _ink_shape(c,fill,edge,(-310,8),(-200,-6,-70,4,40,4),(130,2,190,-6,214,8),(232,60,190,124,96,142),(-40,162,-180,146,-310,140),(-310,8),lw=5)
-        with local(c,-96,30,1,-.42-.3*curl):box(c,0,-28,210,54,fill,27,5);_nail(c,190,-2,1.5,(fill,edge,light))
-        line(c,[(-250,22),(-120,16),(20,18)],light,9)
-        for a in (60,130):line(c,[(a,64),(a+36,92)],edge,3)
+        _ink_shape(c,fill,edge,(-310,8),(-200,-6,-70,4,40,4),(130,4,230,-14,300,-34),(352,-46,372,-6,348,40),(300,130,190,178,40,176),(-90,176,-200,158,-310,146),(-310,8),lw=5)
+        line(c,[(-250,24),(-120,18),(40,22),(200,8)],light,9)
 
 def hand_down(c,x,y,k=1,who='MOM',spread=.35,sleeve=None,ang=0):
-    """Hand from above, fingers down. (x,y) = fingertips."""
+    """Round hand from above. (x,y) = its lowest point."""
+    from la_hands import ball
     fill,edge,light=SKIN[who];cloth=sleeve or SLEEVE[who]
     with local(c,x,y,k,ang):
-        box(c,-120,-1900,240,1560,cloth,20,5);box(c,-132,-392,264,60,cloth,16,5)
-        _ink_shape(c,fill,edge,(-104,-340),(-120,-250,-112,-200,-104,-170),(104,-170),(118,-230,112,-300,100,-340),(-104,-340),lw=5)
-        for i in range(4):
-            a=-78+i*52;h=(136,168,176,146)[i]
-            with local(c,a,-182,1,(1.5-i)*.10*spread*2):
-                box(c,-25,-10,50,h,fill,25,5);_nail(c,0,h-34,1.7,(fill,edge,light));line(c,[(-14,h*.42),(14,h*.42)],edge,2.5)
-        with local(c,-104,-260,1,.62):box(c,-26,0,52,150,fill,26,5)
+        box(c,-120,-1900,240,1600,cloth,20,5)
+        ball(c,0,-150,150,fill,5)
+        box(c,-132,-352,264,64,cloth,16,5)
 
 def fist(c,x,y,k=1,who='ROSIE',opened=0,sleeve='f3a6c8',up=False):
     """Hand on the ground, fingers toward us, little finger on the left. opened 0..1. (x,y) = bottom middle."""
@@ -462,14 +439,9 @@ def fist(c,x,y,k=1,who='ROSIE',opened=0,sleeve='f3a6c8',up=False):
         c.save();box(c,-150,-1300,300,1010,sleeve,40,6);c.rectangle(-146,-1300,292,1000);c.clip()
         if sleeve=='f3a6c8':pyj(c,-120,-1280,120,-330,3,9)
         c.restore();box(c,-164,-330,328,70,'fff1c9',24,5)
-        _ink_shape(c,fill,edge,(-150,-270),(-196,-150,-176,-60,-150,-40),(150,-40),(180,-70,196,-160,150,-270),(-150,-270),lw=6)
-        for i in range(4):
-            a=-112+i*75;h=96+opened*(118,150,144,96)[i]
-            with local(c,a,-112,1,(i-1.5)*-.13*opened):
-                box(c,-36,0,72,h,fill,34,5)
-                if opened>.3:_nail(c,0,h-34,2.2,(fill,edge,light))
-                else:line(c,[(-20,26),(20,26)],edge,3)
-        with local(c,-150,-190,1,.5+.55*opened):box(c,-34,0,68,160,fill,33,5)
+        from la_hands import ball
+        ball(c,0,-150,156+14*opened,fill,6)
+        box(c,-164,-330,328,70,'fff1c9',24,5)
 
 def leg(c,x,y,k=1,kind='pj',d=1,toe=0,h=1500):
     """Giant foot and lower leg, side view, toes to side d. (x,y) = sole middle. kind pj (bare foot, ducks) | dad (boots or socks) | mom (stocking feet)."""
@@ -511,19 +483,10 @@ def splinter(c,x,y,k=1,ang=0):
         _ink_shape(c,'c98a4e','7a4a26',(0,0),(150,-20),(420,-14),(440,2),(420,16),(120,16),(0,0),lw=4)
         line(c,[(60,-2),(400,-2)],'8f5a30',3)
 def grasp(c,who,r,lab,d=None,n=4,k=1.):
-    """Fingers of the hand r[lab] round the thing it holds. They point away from the forearm, or to d."""
-    x,y=r['hands'][lab][:2]
-    if d is None:d=-1 if M._forearm_dir(r,lab)[0]<0 else 1
-    if who not in ('BEN','OMAR','ROSIE'):k*=K.hand_size(who)
-    u=.037*r['h']/23*k;fill,edge=SKIN[who][:2] if who in SKIN else (_tones(who if who=='OMAR' else K.spec(who)['skin'],None)[i] for i in (0,3))
-    with local(c,x,y,u):
-        c.scale(-d,1)
-        _ink_shape(c,fill,edge,(-14,-22),(2,-28,22,-20,23,2),(23,20,8,26,-12,22),(-20,8,-20,-8,-14,-22),lw=1.6)
-        for i in range(n):
-            L=(27,33,32,25)[i%4]
-            box(c,-L,-22+11.4*i,L+6,10.8,fill,5.3,0)
-            _ink_shape(c,fill,edge,(4,-21.6+11.4*i),(-L+5,-21.6+11.4*i),(-L-2,-21.6+11.4*i,-L-2,-11.6+11.4*i,-L+5,-11.6+11.4*i),(4,-11.6+11.4*i),lw=1.4)
-        _ink_shape(c,fill,fill,(2,-20),(16,-20),(19,18),(2,20),(2,-20),lw=.5)
+    """The round hand r[lab] again, in front of the thing it holds."""
+    from la_hands import grasp as g
+    g(c,who,r,lab,k)
+
 def streams(c,r):
     """two tear lines under the eyes; the mouth stays sad (emo cry has a smiling mouth)"""
     x,y,h=r['head'][:3];d=1

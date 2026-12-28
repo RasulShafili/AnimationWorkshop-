@@ -101,29 +101,31 @@ def clicker(c,x,y,n=212,press=0,s=1):
     L(c,[(-7,9),(6,9)],'839396',1)
     c.restore()
 
+_GROUP=[None,[]]                                              # round hands already drawn on this picture
+def _round(c,x,y,r,skin,near=2.4):
+    """One round hand for a whole group of old finger strokes (owner 2026-12-28: no fingers)."""
+    from la_hands import ball
+    if _GROUP[0] is not c:_GROUP[:]=[c,[]]
+    X,Y=c.user_to_device(x,y);R=math.hypot(*c.user_to_device_distance(r,0))
+    for a,b,q in _GROUP[1]:
+        if math.hypot(X-a,Y-b)<near*max(R,q):return
+    _GROUP[1].append((X,Y,R));ball(c,x,y,r,skin)
+
 def finger(c,points,w,skin=BEN):
-    L(c,points,'633b34',w+1.7)
-    L(c,points,skin,w)
-    x,y=points[-1]
-    a,b=points[-2]
-    place(c,x,y,w,math.atan2(y-b,x-a))
-    oval(c,-.14,-.08,.35,.26,'ffd8ba',a=.62)
-    L(c,[(-.82,-.32),(-.76,-.09),(-.8,.15)],'814434',.057,.65)
-    c.restore()
+    x=sum(p[0] for p in points)/len(points);y=sum(p[1] for p in points)/len(points)
+    _round(c,x,y,w*1.75,skin)
 
 def palm(c,skin=BEN,cuff='2879dc'):
-    L(c,[(52,54),(26,29),(16,9)],INK,35)
-    L(c,[(52,54),(26,29),(16,9)],skin,33)
-    oval(c,11,8,26,23,skin,'603834',1)
+    L(c,[(52,54),(26,29)],INK,35)
+    L(c,[(52,54),(26,29)],skin,33)
     L(c,[(40,43),(86,93)],INK,44)
     L(c,[(40,43),(86,93)],cuff,41)
     L(c,[(27,55),(53,31)],INK,9)
     L(c,[(27,55),(53,31)],cuff,7)
+    _round(c,8,6,30,skin,.2)
 
 def grip(c,skin=BEN,x=-14,y=0):
-    for i in reversed(range(4)):
-        h=y-6+8*i
-        finger(c,[(12,12+i*3),(x-2+i*1.3,h+3),(x+i*1.7,h)],7.6-i*.33,skin)
+    """The held thing lies in front of the round hand; nothing wraps round it."""
 
 def click_hand(c,x,y,n=212,press=0,s=1):
     place(c,x,y,s)
@@ -204,11 +206,8 @@ def oil(c,x,y,s=1):
 def wipe_hand(c,x,y,s=1):
     place(c,x,y,s)
     sponge(c,0,0)
-    for i in range(4):
-        finger(c,[(16,8),(-1+i*2,-1+i*4),(-15+i*2,-9+i*5)],7,HOLT)
-    oval(c,15,9,16,13,HOLT,'603834',1)
     L(c,[(19,13),(34,27)],HOLT,21)
-    finger(c,[(16,5),(14,-8),(5,-12)],8,HOLT)
+    _round(c,9,3,19,HOLT,.2)
     L(c,[(33,26),(90,76)],INK,35)
     L(c,[(33,26),(90,76)],'203b32',32)
     c.restore()
@@ -232,12 +231,11 @@ def bars(c,x,y,bend=0,s=1,h=140,gap=30):
         b=gap+38*bend
         place(c,b+15,0)
         palm(c)
-        for i in range(4):finger(c,[(15,i*8-13),(-8,i*8-15),(-22,i*8-14)],8)
         c.restore()
         pts=[(gap+38*bend*math.cos(math.pi*j/40)**2,h*j/20) for j in range(-20,21)]
         for w,col,offset in [(17,INK,0),(14,'62676b',0),(3,'9aa09d',-4)]:
             L(c,[(u+offset,v) for u,v in pts],col,w)
-        finger(c,[(32+b,13),(15+b,13),(b-7,5),(b-10,-6)],12)
+        _round(c,b+4,2,29,BEN,.2)                            # round fist closes over the bar
         c.restore()
     c.restore()
 

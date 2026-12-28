@@ -23,7 +23,7 @@ line(G,'c02_n1',
  S('si_gladys:day','socks',lambda f:None,pan=(700,0,1.02)),cues=["that's the",'the whole'])
 def plate(f,c):
     blur(c,'f2b56a','ffe2a8');c.save();c.translate(1480,980);c.scale(3.4,3.4);T.van(c,-260,0,1,1,1);c.restore()
-    x=640+190*sin(f.t*4.5);palm(c,x,760,6.4,-.3,1,DARK)
+    x=640+190*sin(f.t*4.5);arm(c,-140,1180,x-120,860,'3b8f4a',210);__import__('la_hands').ball(c,x,760,150,DARK,7)
 def check_arm(f):
     f.on('BEN',(1330,Y+10),'idle',-1,emo='surprise',face_yaw=-.4,look=(-.6,.4),reach={'l':(-.26,-.62)})
     def tape(c,r):

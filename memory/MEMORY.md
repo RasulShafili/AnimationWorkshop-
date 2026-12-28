@@ -113,7 +113,7 @@
 - [Thumbnail V4 = rivals formula](thumbnail-rivals-v4.md) — 2026-12-23: huge smug Ben, bright, inked, 1–3 giant words; PROMPT_V4.md; APPROVED, default for every film
 - [Title clone check](title-clone-check.md) — copied hit titles (Island 24 clones, Luck 20) got no reach; 1-5 near-same titles is best, 6+ bad for us; both renamed 2026-12-23
 - [Rival study 12-23](rival-study-dec23.md) — READ before a script or thumbnail: 7,496 titles + 420 thumbs; gap + reaction thumbs, power shown fun in first 10 s, no disaster-rewind by default
-- [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", 9:57, CLEANED UP 2026-12-25, package mp4 replaced, owner has not watched it, slot 2026-12-29 22:00
+- [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", 9:57, SCHEDULED 2026-12-29 22:00 (youtu.be/7AZx1vmvG8o); pin the comment after it
 - [Sleep compilation 2 h](sleepmix-project.md) — 14 films, 2:04, SCHEDULED 2026-12-27 22:00 (youtu.be/lv6pRHjpCxY); pin the comment after it
 - [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", 9:09, CLEANED UP 2026-12-25 (about 28 errors fixed), package mp4 replaced, owner has not watched it, slot 2026-12-30 22:00
 - [Deadline 31 January](deadline-jan31.md) — owner 2026-12-24: go on until 2027-01-31, then judge by numbers; low views tire them, money tight: no new spending, weekly honest report; 12-25: 5,261 views, lastplace best start (421 in 14 h)
@@ -132,3 +132,4 @@
 - [Openings study 12-26](openings-study-dec26.md) — first 2 minutes measured; no "three weeks earlier" restart, rule v4 = default since owner OK 12-26; 5 ready films re-cut, good file = out/recut/final.mp4 (not out/final.mp4); file research/openings/OPENINGS_2026-12-26.md
 - [MMA fight edit](mma-edit-project.md) — Amin vs Surac edit for the coach, v2 from the 4K YouTube original 2026-12-28 in ~/Desktop/MMA_edit; no music, no text; look for the original upload before using screen recordings
 - [Sprint to 31 December](sprint-dec31.md) — limits end 31 Dec: as many films as possible, all scheduled before that; healer (9:32) + drawn (9:51) FINISHED 2026-12-28, not watched by the owner, no slots; sister (9:41) FINISHED 19:40 too, same state
+- [Omar masculine, round hands](omar-and-no-hands.md) — owner 2026-12-28: no earring look on Omar, boyish cut/jaw; hands stay round balls, NEVER draw fingers/thumbs (la_hands.py)

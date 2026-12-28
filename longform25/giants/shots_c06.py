@@ -105,8 +105,7 @@ def snip(f,t):
         scissors(c,1160,700,1.35,1-abs(2*k-1),.18)
         fill,edge,light=q.SKIN['MOM']
         with local(c,1500,770,1.5,.18):
-            box(c,60,-40,900,190,'4f9f5d',30,5);_ink_shape(c,fill,edge,(90,-60),(20,-90,-60,-70,-70,-20),(-60,60,0,140,90,140),(90,-60),lw=5)
-            for i in range(3):box(c,-90,-60+i*58,150,50,fill,25,4)
+            box(c,60,-40,900,190,'4f9f5d',30,5);from la_hands import ball;ball(c,0,40,108,fill,5)
     f.put(1300,g)
 seq=chapter(globals(),'c06',99,draw)
 C=(1200,675,.8)

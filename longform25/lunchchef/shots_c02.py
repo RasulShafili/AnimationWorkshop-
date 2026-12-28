@@ -131,9 +131,9 @@ def closeup(f,n):
             y=32*sin(t*10)
             for d,col,skin in [(-1,'2064c6','ffdbb9'),(1,'865c80','bd865d')]:
                 q.stroke(c,[(d*700,125),(d*158,y)],col,153)
-                q.stroke(c,[(d*172,y),(d*43,y)],skin,112)
-                oval(c,d*35,y,86,71,skin,5)
-            q.stroke(c,[(-49,y-38),(29,y+12)],'ffdbb9',47)
+                q.stroke(c,[(d*190,y),(d*90,y)],skin,112)
+            from la_hands import ball
+            ball(c,52,y,88,'bd865d',5);ball(c,-52,y,88,'ffdbb9',5)
         if n==41:
             rect(c,-610,-340,1220,680,'487876')
             box(c,71,-340,47,680,'34505a',4,4)

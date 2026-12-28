@@ -30,12 +30,10 @@ def hand_cup(c,x,y,k=1,what='cup',t=0):
             a=70*math.cos(4*t);line(c,[(a,-190),(150+a*.4,-560)],INK,28);line(c,[(a,-190),(150+a*.4,-560)],'c9d6e0',18)
             with local(c,150+a*.4,-540,1.7,.5):
                 box(c,40,-10,900,110,'2e65b6',18,3);box(c,26,-16,40,122,'3985e4',9,2)
-                _ink_shape(c,'f2c9a4','995b42',(30,-10),(0,-26,-30,-10,-30,20),(-30,80,10,100,40,94),(30,-10),lw=3)
-                for i in range(2):box(c,-54,-12+i*30,84,26,'f2c9a4',12,3)
+                from la_hands import ball;ball(c,-4,44,62)
             return
         box(c,120,-190,900,200,'2e65b6',30,5);box(c,100,-200,60,220,'3985e4',14,4)
-        _ink_shape(c,'f2c9a4','995b42',(120,-180),(60,-210,20,-190,10,-150),(10,-10,60,16,120,0),(120,-180),lw=5)
-        for i in range(4):box(c,-140,-196+i*50,230,46,'f2c9a4',22,4)
+        from la_hands import ball;ball(c,40,-92,112)
 def draw(s,j,t,u):
     kw={}
     if s.stage.startswith('gi_town'):kw=dict(painted=5+(t>3) if s.stage==F else None)

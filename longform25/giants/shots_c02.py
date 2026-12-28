@@ -15,12 +15,14 @@ def cake(c,x,g,k,t):
         for i in range(4):line(c,[(-24,-420-i*60),(24,-450-i*60)],'fff6ec',10)
         P.halo(c,0,-700,200,200,'ffd05a',.6);_ink_shape(c,'ffb13b','e2703a',(0,-790+12*math.sin(9*t)),(50,-720,40,-660,0,-650),(-40,-660,-50,-720,0,-790+12*math.sin(9*t)),lw=5)
 def finger(c,x,y,k=1,who=RO,shake=0,mark=1):
-    """giant fingertip lying on the table, tip to the left"""
+    """giant round hand lying on the table, tip to the left"""
+    from la_hands import ball
     fill,edge,light=q.SKIN[who]
     with local(c,x+shake,y,k):
-        box(c,-20,-230,1900,300,fill,150,7);_ink_shape(c,light,edge,(10,-190),(-30,-140,-20,-90,40,-80),(150,-70),(190,-110,180,-190,120,-206),(10,-190),lw=5)
-        for a in (700,740):line(c,[(a,-190),(a+22,40)],edge,5,.6)
-        oval(c,430,-222,90,24,'e2604f',a=.6*mark)
+        box(c,300,-250,1700,330,q.SLEEVE[who],60,7)
+        ball(c,190,-86,200,fill,7);box(c,350,-262,90,354,q.SLEEVE[who],30,7)
+        oval(c,200,-250,74,22,'e2604f',a=.6*mark)
+
 def draw(s,j,t,u):
     kw={};st=s.stage
     if st.startswith('gi_door'):kw=dict(marks_n=17 if j in (20,21,22) else 16,rosie=j in (18,19,20,21,22))
@@ -89,10 +91,9 @@ def draw(s,j,t,u):
         elif j==33:
             f.on(B,'idle',(560,1230),1,feeling='jaw_drop');f.put(990,fireflies(t))
         elif j==34:
-            def pinch(c,r):                                            # far boy between thumb and finger
-                x,y=r['hands']['r'][:2];K.draw(c,'BOY',x+56,y+13,M.pose('walk',t,1,'BOY'),t,scale=48/K.height('BOY'))
-                for pts in ([(x+2,y-8),(x+22,y-46),(x+66,y-52)],[(x+4,y+6),(x+30,y+26),(x+66,y+20)]):line(c,pts,'995b42',19);line(c,pts,'f2c9a4',13)
-                oval(c,x,y,17,18,'f2c9a4','995b42',3);oval(c,x+4,y,13,13,'f2c9a4')
+            def pinch(c,r):                                            # far boy looks as if he walks on Ben's hand
+                x,y=r['hands']['r'][:2];K.draw(c,'BOY',x+4,y-15,M.pose('walk',t,1,'BOY'),t,scale=48/K.height('BOY'))
+                from la_hands import ball;ball(c,x,y,19)
             f.on(B,'idle',(1130,1200),1,emo='surprise',over=lambda p:dict(p,reach={'r':(.27,-.80)},look=(.9,.1)),after=pinch)
         elif j==35:
             q.face(f,DA,1330,560,400,-1,y=1000,emo='scared' if t<1 else 'smile',look=(-.2,-1),after=lambda c,r:oval(c,1130,330+260*u,22,34,'9fdcf2','5aa0c8',4))
@@ -112,16 +113,16 @@ def pocket(c,r):
     for i in range(5):line(c,[(x-150+i*75,y+26),(x-150+i*75,y+480)],'8e2f2a',14)
     for i in range(5):line(c,[(x-186,y+100+i*86),(x+186,y+100+i*86)],'f3c08a',8)
     box(c,x-198,y+8,396,54,'b84433',18,6)
-    for a in (-1,1):box(c,x+a*112-26,y-16,52,46,'f2c9a4',20,3)
+    from la_hands import ball
+    for a in (-1,1):ball(c,x+a*112,y+8,28)
 def fireflies(t):
     return lambda c:[P.halo(c,(i*433+60*math.sin(t+i))%2400,820+(i*97)%330+20*math.sin(2*t+i),26,26,'ffe27a',.9*abs(math.sin(1.7*t+i))) for i in range(16)]
 def thumb(c,x,y,k):
-    fill,edge,light=q.SKIN['DAD']
+    from la_hands import ball
     with local(c,x,y,k):
-        box(c,-70,80,200,900,'d2553f',20,4);box(c,-84,66,228,44,'b84433',12,4)
-        _ink_shape(c,fill,edge,(-60,80),(-70,0,-70,-60,-40,-80),(100,-84),(140,-60,130,40,110,80),(-60,80),lw=4)
-        with local(c,-22,-60,1,-.08):box(c,-30,-150,62,180,fill,30,4);q._nail(c,0,-116,2.1,(fill,edge,light))
-        for i in range(4):box(c,16,-78+i*40,112,38,fill,19,3)
+        box(c,-70,80,200,900,'d2553f',20,4)
+        ball(c,30,-36,124,q.SKIN['DAD'][0],4);box(c,-84,66,228,44,'b84433',12,4)
+
 seq=chapter(globals(),'c02',16,draw)
 W=(1200,675,.8)
 seq('n1',[(T,(1130,700,.84)),(D,(1180,850,1.4)),(D,(1000,560,.98)),(D,(1330,650,1.9))],('and every',),("rosie's",),('yours',))

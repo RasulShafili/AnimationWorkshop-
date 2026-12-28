@@ -26,8 +26,7 @@ def seq(lid,key,views,*words):
 
 def finger(c,x,y,dx,col,skin='ffcea7'):
     line(c,[(x+dx*1100,y+1100),(x,y)],col,164)
-    oval(c,x,y,93,76,skin,8)
-    for j in range(3):oval(c,x-dx*58+j*dx*21,y-27+j*27,48,22,skin,5)
+    from la_hands import ball;ball(c,x,y,92,skin,7)
 
 def repair(c,t,p):
     gap=164*(1-ramp(p,0,.42))

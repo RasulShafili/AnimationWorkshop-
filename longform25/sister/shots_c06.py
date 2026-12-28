@@ -18,7 +18,8 @@ def words(f,c):
     for tx,y,s in (('MY BROTHER',330,205),('CAN DO IT',690,235)):
         for k in range(5):label(c,tx,960+g.uniform(-6,6),y+g.uniform(-6,6),s,'2f63b8')
     u=f.u(.15,.4)-f.u(.7,.95)
-    if u>.01:palm(c,1500+300*(1-u),700+500*(1-u),9.5,.12)
+    if u>.01:
+        X,Y_=1500+300*(1-u),700+500*(1-u);arm(c,X+420,Y_+620,X+70,Y_+60,'ef7fb0',250);from la_hands import ball;ball(c,X,Y_-60,190,'f1c7a3',7)
     halo(c,960,300,1200,800,'ffcf7a',.18)
 line(G,'c06_n3',ins(words),S(BR,V(800,700,520),lambda f:f.sit('BEN','bed',d=1,over=dict(emo='surprise' if f.p<.5 else 'sad',look=(.5*sin(f.t*3)*.6,.7),reach={'l':(-.1,-.42),'r':(.13,-.42)})),'close',pan=(0,0,1.08)),cues=['my brother'])
 KD='si_home:dusk+kitchen'
@@ -36,7 +37,7 @@ def raised(f,c):
     for i in range(5):T.stick(c,-110+i*55,-110,1,('a62c42','357351','7c467b')[i%3],i%2)
     c.restore()
     jar(c,300,830,330)
-    for d in (-1,1):box(c,1090+d*430-50,y+230,100,190,'f1c7a3',46,6)
+    for d in (-1,1):(__import__('la_hands').ball(c,1090+d*430,y+320,72,'f1c7a3',6))
 line(G,'c06_n4',S(KD,V(1640,820,880),jam,mem=True,pan=(0,0,1.05)),ins(raised,mem=True),cues=['and she'])
 def fold(f,c):
     lamp_bg(c);T.notebook(c,960,560,900,'last',.2)
@@ -46,7 +47,7 @@ def fold(f,c):
     if u>=.3:
         c.save();c.rectangle(500,300,950,y-300);c.clip();T.notebook(c,960,560,900,'last',1);c.restore()
         if u<.97:poly(c,[(545,y),(1395,y-14),(1395,1100),(545,1100)],'f0dfb8',6)
-    box(c,1330,min(900,y+40),190,120,'f2c9a4',56,6);arm(c,2100,1180,1540,min(980,y+130),'2879dc',200)
+    arm(c,2100,1180,1540,min(980,y+130),'2879dc',200);from la_hands import ball;ball(c,1430,min(930,y+80),104,'f2c9a4',6)
 def riffle(f,c):
     page('sunday',(1,1),(560,560))(f,c)
     v=f.u(.3,1);X=1370-820*v

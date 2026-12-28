@@ -124,11 +124,10 @@ def scene(f,i):
     elif i==6:
         def missing(c,t):
             T.FAMILY(c,t,'black')
-            for j in range(3):
-                x=1295+81*j+125*(1-u)
-                line(c,[(x,1130),(x-99,851-87*u+j*22)],'552e31',74)
-                line(c,[(x,1130),(x-99,851-87*u+j*22)],'fac397',61)
-                oval(c,x-99,851-87*u+j*22,30,37,'252130',0)
+            x,y=1376+125*(1-u),873-87*u
+            line(c,[(x+90,1330),(x+22,y+92)],'552e31',152);line(c,[(x+90,1330),(x+22,y+92)],'f4c531',138)
+            from la_hands import ball;ball(c,x,y,88,'fac397',6)
+line(c,[(x-52,y-34),(x-14,y-46),(x+30,y-28)],'252130',26)      # a smear of ink
         q.insert(f,missing)
     elif i==7:q.PAGE(f,'knight',draw=.12+.88*u)
     elif i==9:q.PAGE(f,'small',draw=min(1,p*2),peel=ramp(p,.54,1) if p>.54 else None)

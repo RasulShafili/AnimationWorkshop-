@@ -601,11 +601,7 @@ def brace(c,who,x,y,k,t,amount=1,slip=0,mom=False,view='back',state='muddy',emo=
         sign=1 if lab=='l' else -1
         if not side:
             C.oval(c,a,b-.012*h,.026*h,.03*h,skin,'78453b',max(.5,.004*h))
-        for j in range(4):
-            dx=h*(.014-j*.007 if side else (j-1.5)*.012)
-            T.finger(c,[(a+dx,b-.01*h),(a+dx*(1 if side else 1.3),b-h*(.068-.006*abs(j-1)))],h*.011,skin)
-        if not side:
-            T.finger(c,[(a,b),(a+sign*h*.033,b-.028*h)],h*.014,skin)
+        T._round(c,a,b-.012*h,h*.034,skin,.2)
     drops(c,r,t)
     return r
 

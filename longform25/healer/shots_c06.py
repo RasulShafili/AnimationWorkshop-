@@ -58,11 +58,7 @@ def queue(f,n):
             oval(c,1110,817,517,112,'604243',0,.48)
             T.tube(c,[(485,758),(1150,732)],'fad0ae',213,6)
             box(c,320,621,550,268,'216cca',66)
-            for j in range(4):
-                y=656+51*j
-                T.tube(c,[(1180,y),(1470-24*(j-1)**2,y+7)],'fad0ae',56,4)
-            T.tube(c,[(1080,713),(1194,598),(1276,587)],'fad0ae',71,4)
-            oval(c,1144,738,160,113,'fad0ae',0)
+            from la_hands import ball;ball(c,1190,728,168,'fad0ae',6)
             u=1-ramp(t,q.word(f.id,'gold'),q.word(f.id,'out'))
             if u:
                 halo(c,1170,730,225*u,158*u,'ffc72a',1)
@@ -170,8 +166,8 @@ def room(f,n):
             T.tube(c,[(x-j*65,654),(x,698)],'246bd2',48,3)
             if n>=22:T.glove(c,x,696,1.14,j,j<0,pi-j*.33)
             else:
-                oval(c,x,708,24,29,'ffd6b5',3)
-                for a in range(4):T.tube(c,[(x-15+10*a,716),(x-13+10*a,741-3*abs(a-1))],'ffd6b5',11,1)
+                pass
+                from la_hands import ball;ball(c,x,722,28,'ffd6b5',1.6)
     f.put(1155,rest)
     def table(c):
         box(c,480,871,443,238,'a65f48',13)
@@ -185,7 +181,7 @@ def room(f,n):
             if n==16:
                 h=x-779*ramp(t,q.word('c06_n7','parrot'),q.word('c06_n7','parrot')+.57)
                 T.tube(c,[(h-783,y+145),(h-127,y+42)],'e273a2',77,4)
-                T.tube(c,[(h-130,y+42),(h+32,y+11)],'f4c9a8',35,3)
+                T.tube(c,[(h-130,y+42),(h-10,y+19)],'f4c9a8',35,3);from la_hands import ball;ball(c,h+2,y+16,32,'f4c9a8',3)
             T.parrot(c,x,y,2.21,1,t)
             box(c,x+2,y-89,69,38,'fff9ea',4)
             label(c,'BEN',x+36,y-70,23)

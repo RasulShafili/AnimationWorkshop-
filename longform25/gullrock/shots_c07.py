@@ -44,10 +44,7 @@ def parcel(c,x,y,u):
     line(c,[(a-130,b+420),(a-30,b+80)],'655951',87)
     for k in range(3):
         c.save();c.translate(a-36-21*k,b+101+70*k);c.rotate(.286);box(c,-39,0,78,33,'eee0bd');c.restore()
-    oval(c,a-19,b+41,48,42,'e7b08b',5)
-    for k in range(4):
-        T.finger(c,[(a-52+16*k,b+28),(a-48+16*k,b-5),(a-41+16*k,b-14)],16,'efbc96')
-    T.finger(c,[(a+10,b+49),(a+30,b+22),(a+32,b+5)],21,'efbc96')
+    T._round(c,a-17,b+36,52,'efbc96',0)
 
 def cliff(f,s):
     words=s.shot.line['words']

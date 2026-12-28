@@ -77,9 +77,7 @@ def patient(c,t):
     y=139-115*(ramp(t,.34,1.18)-ramp(t,2.31,3.18))
     q.stroke(c,[(-51,77),(26,151),(99,y+44)],'695979',52)
     c.translate(99,y+44);c.scale(.42,.42);c.translate(-114,-y-44)
-    box(c,106,y-106,42,135,'ffcf9c',18,5)
-    box(c,34,y-32,144,112,'ffcf9c',32,6)
-    for i in range(3):line(c,[(42,y-2+i*23),(99,y-2+i*23)],'9b5a4e',4)
+    from la_hands import ball;ball(c,106,y+10,84,'ffcf9c',6)          # he waves: a round hand, no thumb
     c.restore()
 
 def draw(s,n,t,p):

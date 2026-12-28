@@ -292,3 +292,14 @@ Owner: a list of spoken questions feels like spoilers ("What happened the day he
 - In a shot `s.t` is film time (use it with word times), `f.t` is time inside the shot (use it with Walk t0/t1).
 - Hands in a holding pose need the thing in them in EVERY shot of the scene (Tina's beam), brows of 'focused' look angry in tender scenes: use 'soft smile' or 'worried'.
 - The PC may be switched off at night: cxrelay now continues a cut job from research/durable/NAME.md; delete old research/.cxbusy_* locks first.
+
+## Hands and Omar (owner, 2026-12-28) — overrides every older hand rule above
+- A hand is ALWAYS a plain round ball, in wide shots, when it holds, points, writes or presses, and in inserts. Never draw fingers,
+  thumbs, nails or knuckles: they always came out wrong. Use `lib_anime/la_hands.py`: `ball(c,x,y,r,who)`, `grasp(c,who,rig,lab)`.
+- Close-up of a holding hand: sleeve, short wrist, ONE ball. Leave both ends of a pen or knife visible (a ball over the whole pen looks
+  like a bird's head). Ink or dirt on it = one smear, not dots (dots look like a paw). Writing on the palm = on a big ball.
+- Story things with fingers stay (a six-finger glove, a badly drawn hand in a drawing).
+- Omar: plain ears, no gold or round thing near an ear (it reads as an earring), short flat-top cut, squarer jaw, thicker brows.
+- After a cast change redraw cached pictures too (`assets/*.jpg`, phone tiles, photos on walls), they keep the old face.
+- Before showing: one `leadsheet.py` over ALL shots and look only for hands and ears.
+- Put these lines into every Codex cast or prop prompt.

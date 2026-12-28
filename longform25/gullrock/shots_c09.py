@@ -61,9 +61,7 @@ def c09_2(s):
             line(c,[(223,195),(51,58),(16,4)],'343335',57)
             for j in range(3):line(c,[(56+j*26,85+j*21),(81+j*26,54+j*21)],'efe7cd',17)
             oval(c,12,3,35,32,skin,2)
-            for j in range(4):
-                T.finger(c,[(12,12-j*10),(4,9-j*10),(-15,9-j*10)],10,skin)
-            T.finger(c,[(26,16),(0,23),(-23,10)],15,skin)
+            T._round(c,0,2,36,skin,0)
             c.restore()
         q.insert(f,envelope)
 def c09_3(s):
@@ -226,7 +224,7 @@ def c09_21(s):
                      reach=dict(l=(-.246,-.62),r=(.246,-.63)))
             r=K.draw(c,who,1010+j*382,1050,p,f.t,1,view='back')
             for x,y in r['hands'].values():
-                for k in range(4):T.finger(c,[(x-10+k*7,y),(x-13+k*8,y-27+abs(k-1)*4)],7,K.CAST[who]['skin'])
+                T._round(c,x,y-6,17,K.CAST[who]['skin'],0)
             x,y,h=r['head']
             oval(c,x,y-.55*h,1.09*h,.84*h,'f6b733',5)
             box(c,x-1.19*h,y-.29*h,2.38*h,.27*h,'ffd15c',9,4)

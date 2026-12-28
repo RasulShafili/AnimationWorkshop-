@@ -104,18 +104,15 @@ def heal(c,t,x=0,y=0,s=1,a=0):
             oval(c,X,Y,1.25,1.25,white,0,alpha)
 
 def finger(c,x,y,s=1,d=1,skin=light,sleeve=blue,band=True):
+    """The round hand that touches; its edge is at x,y (owner 2026-12-28: no fingers)."""
+    from la_hands import ball
     with at(c,x,y,s,d):
         tube(c,[(-425,-283),(-198,-147)],sleeve,115,4)
-        tube(c,[(-175,-132),(-136,-106),(-92,-90)],skin,94,4)
-        for i in range(3):
-            tube(c,[(-156+29*i,-94),(-145+29*i,-47),(-132+29*i,-42)],skin,28,3)
-        tube(c,[(-106,-106),(-53,-69),(-11,-11)],skin,35,3)
-        line(c,[(-152,-108),(-105,-100)],skin,52)
-        tube(c,[(-167,-101),(-123,-66),(-90,-70)],skin,31,3)
-        line(c,[(-163,-118),(-157,-95)],skin,37)
-        with at(c,-20,-22,1,1,.95):box(c,-9,-12,22,13,'ffe2c8',6,1)
+        tube(c,[(-175,-132),(-110,-92)],skin,84,4)
+        ball(c,-52,-48,68,skin,4)
         if band:plaster(c,-61,-75,44,-.79)
         with at(c,-213,-154,1,1,.54):box(c,-20,-65,40,130,sleeve,10,4)
+
 def touch(c,t,who='TEO',x=1200,y=675,s=3,d=1,lift=0):
     with at(c,x,y,s,d):
         if who=="PIKE":
@@ -127,14 +124,7 @@ def touch(c,t,who='TEO',x=1200,y=675,s=3,d=1,lift=0):
             tube(c,[(-250,-420),(-86,-150)],"926043",150,4)
             with at(c,-86,-150,1,1,-.55):box(c,-86,-22,172,44,"7d4f36",12,4)
             tube(c,[(-70,-122),(4,-34)],old,96,4)
-            tube(c,[(20,-40-lift),(78,8-lift),(84,58-lift)],old,46,4)
-            tube(c,[(-50,-26-lift),(66,-26-lift)],old,74,3)
-            for i in range(4):
-                X=-54+i*36
-                tube(c,[(X+4,-22-lift),(X,58-lift),(X+4,112-lift)],old,37,3)
-                line(c,[(X-9,30-lift),(X+10,33-lift)],"c99473",2.5)
-            line(c,[(-54,-22-lift),(66,-22-lift)],old,40)
-            for i in range(3):line(c,[(-46+i*30,-52-lift),(-28+i*30,-40-lift)],"c99473",3)
+            from la_hands import ball;ball(c,16,14-lift,88,old,4)
             c.rectangle(-60,26,220,100);c.clip();heal(c,t,30,60,.5);return
         if who=="SHIN":
             tube(c,[(-490,96),(490,96)],"b67a57",218,5)
@@ -185,14 +175,7 @@ def hands(c,u=1,x=1200,y=675,s=3,d=1,who='ROSIE',t=0):
                 tube(c,[(-690,75),(-201,26)],col,159,5)
                 tube(c,[(-151,18),(-76,0),(0,0)],skin,121,4)
                 with at(c,-205,24,1,1,-.13):box(c,-23,-89,47,177,col,12,4)
-                for i in range(4):
-                    Y=-45+30*i
-                    tube(c,[(-9,Y),(74-8*abs(1-i),Y+6)],skin,32,3)
-                line(c,[(-39,0),(-8,0)],skin,114)
-        for i in range(4):
-            X=-37+i*29-138*(1-u)
-            tube(c,[(X,52),(X+4,22+i%2*6)],light,30,3)
-        with at(c,138*(1-u),0,size):tube(c,[(56,-27),(9,-55),(-41,-40)],b['skin'],39,3)
+                from la_hands import ball;ball(c,-26,0,92,skin,4)
         if who not in ('ROSIE3','HUSBAND'):plaster(c,-94-138*(1-u),-13,68,.34)
         c.rectangle(-164,-52,328,101);c.clip();heal(c,t,0,0,.59)
 TOUCH,NOTHING,HANDS=touch,nothing,hands

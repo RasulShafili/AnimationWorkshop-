@@ -201,15 +201,12 @@ def sign(f,words,col='fff0d2'):
     insert(f,draw)
 
 def finger(c,x,y,angle=0,skin='ffd3aa',sleeve='225cbd',s=1):
-    """Index fingertip at x,y. Sleeve arrives from the right."""
+    """Round hand, its edge at x,y (owner 2026-12-28: no fingers). Sleeve arrives from the right."""
+    from la_hands import ball
     c.save();c.translate(x,y);c.rotate(angle);c.scale(s,s)
     box(c,135,-24,940,116,sleeve,24,6)
-    box(c,56,-23,129,110,skin,36,5)
-    box(c,0,-23,132,47,skin,23,5)
-    for j in range(3):
-        box(c,54+12*j,18+21*j,64,30,skin,14,4)
-    oval(c,23,0,13,9,'ffe1cb',2)
-    box(c,174,-33,44,136,sleeve,11,5)
+    ball(c,70,30,72,skin,5)
+    box(c,130,-33,44,136,sleeve,11,5)
     c.restore()
 
 def hand(f,kind,**opts):
@@ -424,11 +421,8 @@ def SWIM(f):
         for d,skin,suit in [(-1,'ffd3a6','2654aa'),(1,'b57049','3b844b')]:
             stroke(c,[(d*345,-339),(d*211,-31),(d*44,62)],skin,65)
             stroke(c,[(d*128,18),(d*106,31)],suit,72)      # bare arms in the pool, a coloured band says who is who
-            oval(c,d*36,65,55,46,skin,5)
-        for j in range(4):
-            box(c,-28+j*11,65+j*11,56,18,'b57049' if j%2 else 'ffd3a6',9,3)
-        stroke(c,[(-44,42),(5,61)],'ffd3a6',21)
-        stroke(c,[(47,41),(12,52)],'b57049',22)
+        from la_hands import ball                              # round hands holding on (owner 2026-12-28)
+        ball(c,32,68,52,'b57049',4);ball(c,-32,68,52,'ffd3a6',4)
         h=164 if f.id.startswith('c05') else -205
         for i in range(4):
             line(c,[(x,h+i*9+9*sin(x/48+t)) for x in range(-640,660,16)],'f4ffff',5,.7)
@@ -438,7 +432,7 @@ def SWIM(f):
             for d,who,col in [(-1,'BEN','285bb8'),(1,'OMAR','348657')]:
                 x=d*172
                 c.save();c.rectangle(x-162,-256,324,416);c.clip()
-                M.draw(c,'idle',who,x,672,0,-d,2,over={'emo':'laugh','_outfit':{'costume':'tee','hair':'slick'}})
+                M.draw(c,'idle',who,x,672,0,-d,2,over={'emo':'laugh','_outfit':{'costume':'tee','hair':'slick'} if who=='BEN' else {'costume':'tee','hair':'tank'}})
                 c.restore()
                 oval(c,x,-162,148,70,col,6)
                 line(c,[(x-134,-147),(x,-116),(x+134,-147)],'fffce4',9)
