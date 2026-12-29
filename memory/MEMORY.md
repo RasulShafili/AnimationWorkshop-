@@ -89,7 +89,7 @@
 - [Owner error list (nevermiss)](owner-error-list-nevermiss.md) — hoop facing away, door through window, tiny limo, sitter on table, kid outside bus, Rosie look-alike on goal
 - [Hidden-strength long video](hidden-project.md) — v3 FINISHED 2026-12-16 night (9:18 + Short) after ~90 motion-QA fixes, package YouTube_uzun_videolar/hidden, awaiting owner review
 - [Hook rule v3](hook-mystery-first.md) — LEGACY since 2026-12-26 (→ openings-study-dec26); still valid: second person, no question list, chapter cliffhangers
-- [Extra account helpers](second-account-helper.md) — Claude accounts at ~/.claude-hesab2 + ~/.claude-hesab3: claude -p helpers like Codex to save limit
+- [Extra account helpers](second-account-helper.md) — NEW 2026-12-29: ~/.claude-hesab4 (Pro, works) via tools/relay.sh; hesab2 + hesab3 plans ended
 - [Helper week = durable tools](helper-week-durable.md) — extra accounts expire ~12-24: build QA gate, shared pipeline, acting lib, script checker; research/WEEK_PLAN.md
 - [Heavyhouse film](heavyhouse-project.md) — 100x Gravity House v2 (9:29 + Short) 2026-12-17, package YouTube_uzun_videolar/heavyhouse, awaiting review; next scripts underwater/learnall drafted
 - [Ninja valley film](ninjavalley-project.md) — Dragon Warrior v4 APPROVED by owner 2026-12-19 ("əladır"), package YouTube_uzun_videolar/ninjavalley + thumbnail.png (panda split face)
@@ -118,11 +118,11 @@
 - [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", 9:07, approved by the owner, SCHEDULED 2026-12-30 22:00 (youtu.be/0frIUBD-yeE); pin the comment after it
 - [Deadline 31 January](deadline-jan31.md) — owner 2026-12-24: go on until 2027-01-31, then judge by numbers; low views tire them, money tight: no new spending, weekly honest report; 12-25: 5,261 views, lastplace best start (421 in 14 h)
 - [Strong Mom film](strongmom-project.md) — 9:07 after the re-cut, PUBLIC since 2026-12-28 22:00 (youtu.be/xILdEtWSnYI), comment pinned
-- [Disk space](disk-space.md) — each film leaves 4–6 GB of frames; delete out/frames after upload with the owner's OK; 49 GB free on 2026-12-24
+- [Disk space](disk-space.md) — delete frames only of PUBLIC films, both out/frames and out/recut/frames (hardlinks); 24 GB free on 2026-12-29
 - [Memes + easter eggs](memes-and-easter-eggs.md) — owner 2026-12-24: funny memes in films (own drawings, known formats), eggs from our other films, none in the sad part
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
 - [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 9:11, CLEANED UP 2026-12-25, package mp4 replaced, 2 thumbnails ready (LITTLE SISTER first, I'M BIG second), owner has not watched it, slot idea 2026-12-31 22:00
-- [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended; Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
+- [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended (hesab4 works since 12-29); Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
 - [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; done up to strongmom (2026-12-28, jam question: the winning jam must appear on a shelf in a later film); NEXT = heavier 7AZx1vmvG8o after 29 Dec 14:00, sister e3tugbZFnEw after 29 Dec 22:00, midnight 0frIUBD-yeE after 30 Dec 22:00
 - [Channel art 12-26](channel-art.md) — profile + banner = sharp comic Ben like V4 thumbs, no soft plush look; banner safe box + files
 - [Gull Rock prison film](gullrock-project.md) — "Escaped Prison Every Night but Always Came Back", 22:50, BUILT 2026-12-28, package ready with 2 thumbnails, owner has not watched it, no slot yet

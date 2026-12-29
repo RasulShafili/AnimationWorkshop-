@@ -23,3 +23,5 @@ Animations/.mcp.json, helpers now run with --strict-mcp-config (no MCPs). Generi
 **2026-12-20:** hesab3 lost its OAuth session mid-job. The "Failed to authenticate" error is not caught by relay.sh, which marked the job done. Check job logs for auth errors. The guest accounts are ending; Codex Business seats (tools/cxrelay.sh) take over.
 
 **2026-12-24:** both subscriptions ended (hesab2 and hesab3 answer "plan has ended"). Helpers now = Codex seats only (tools/cxrelay.sh, five seats) until the owner renews.
+
+**2026-12-29:** NEW account hesab4 (Pro, separate account) logged in by the owner at ~/.claude-hesab4, tested through relay.sh; terminal: `claude-hesab4`, new login: `hesab4-giris`. relay.sh uses only hesab4 now and marks "plan has ended". hesab2 + hesab3 retested: plans still ended.

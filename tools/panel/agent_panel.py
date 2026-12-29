@@ -85,7 +85,7 @@ def collect():
                             state="İŞLƏYİR" if running else ("LİMİTDƏ" if limited else "boş"),
                             job=job if running else "", until=hm(float(lim)) if limited else "", rl=rl))
     # ── Claude helper accounts
-    for acc in ("hesab2", "hesab3"):
+    for acc in ("hesab2", "hesab3", "hesab4"):
         run = [p for p in P if p[1][0].endswith("claude") and p[2].get("CLAUDE_CONFIG_DIR", "").endswith(acc)]
         lim = read(f"{R}/limit_{acc}.txt")
         limited = lim and float(lim) > time.time()

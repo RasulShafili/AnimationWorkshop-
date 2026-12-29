@@ -2,8 +2,8 @@
 # Run a job file on whichever helper account has quota until a run ends without a usage limit.
 # usage: tools/relay.sh <job.txt> <name> [first_account]
 cd /home/rasul/Desktop/Animations
-J=$1; N=$2; FIRST=${3:-hesab2}
-[ "$FIRST" = hesab3 ] && ORDER="hesab3 hesab2" || ORDER="hesab2 hesab3"
+J=$1; N=$2; # hesab2/hesab3 plans ended 2026-12-24; add them to ALL again when they are renewed
+ALL="hesab4"; FIRST=${3:-hesab4}; ORDER=$(echo "$FIRST $ALL" | tr " " "\n" | awk '!s[$0]++' | tr "\n" " ")
 log() { echo "$(date +%H:%M) $*" >> research/relay_$N.log; }
 next_ok() { local f=research/limit_$1.txt; [ ! -f $f ] && return 0; [ "$(date +%s)" -ge "$(cat $f)" ]; }
 for i in $(seq 1 30); do
@@ -15,6 +15,8 @@ for i in $(seq 1 30); do
      --allowedTools 'Bash Read Grep Glob Write Edit' < $T > $L 2>&1
   if grep -qiE "failed to authenticate|please run /login|oauth token|invalid api key" $L && [ $(wc -c < $L) -lt 3000 ]; then
     echo $(( $(date +%s) + 604800 )) > research/limit_$acc.txt; log "$acc LOGIN LOST, skipped (owner must log in; then rm research/limit_$acc.txt)"
+  elif grep -qiE "plan has ended|payment is past due" $L && [ $(wc -c < $L) -lt 3000 ]; then
+    echo $(( $(date +%s) + 604800 )) > research/limit_$acc.txt; log "$acc PLAN ENDED, skipped (after renewal: tools/limit_reset.sh $acc)"
   elif grep -qi "hit your\|usage limit" $L; then
     t=$(grep -o "resets [0-9:apm]*" $L | head -1 | cut -d' ' -f2)
     ts=$(date -d "$t" +%s 2>/dev/null || echo $(( $(date +%s) + 3600 ))); [ $ts -lt $(date +%s) ] && ts=$((ts+86400))

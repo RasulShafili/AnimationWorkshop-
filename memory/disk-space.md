@@ -7,3 +7,9 @@ metadata:
 On 2026-12-24 the disk (233 GB) had 7 GB free. With the owner's OK the work frames (`longform25/<film>/out/frames`) of loser, ninjavalley, island, hidden, nevermiss, heavyhouse, copypower (folder learnall) and rankzero, the rankzero test render in pipeline/out/t, and the npm and pip caches were deleted: 49 GB free. final.mp4, audio, code, packages stayed.
 **Why:** one film = 16,000-25,000 pictures = 4-6 GB; the owner asked why it fills up, and wants skills and video quality untouched.
 **How to apply:** after a film is public, name its out/frames folder and ask the owner before deleting (check that the package mp4 plays first). Next candidates: lastplace, nolook, then sayno, heavier, midnight once public; research/sleepmix/seg (4.7 GB) once the 2 h compilation is uploaded. Never touch: tools/, Chrome profiles, Codex/Claude session folders. Steam/Outlast (12 GB) and android-toolchain (3.8 GB) are the owner's choice. To change a film after that, run `fk <film> render` again.
+
+**2026-12-29 cleanup:** free space 4.7 → 24 GB. Owner's rule: delete leftovers of films already PUBLIC, keep everything of films not yet public (scheduled counts as not public).
+- Re-cut films hold the same frames twice as hardlinks: `out/frames` AND `out/recut/frames`. Space is freed only when both are deleted.
+- Deletable after publishing: both frames folders, `out/segments`. Keep `vo/`, scripts, final mp4.
+- Still there: frames of sister (public 12-29 22:00), midnight (12-30 22:00), giants, lunchchef, gullrock, healer, drawn.
+- Claude Desktop app was tried and removed the same day (owner works in the terminal, 7 GB RAM).
