@@ -110,10 +110,10 @@
 - [Thumbnail simple style](thumbnail-council-dec22.md) — SUPERSEDED 2026-12-23 by V4; was: simple IFNation-like cartoon, NOT anime; big top text, smug Ben, one glowing proof object
 - [Nolook film](nolook-project.md) — "Fly Only When Nobody Watches", STARTED 2026-12-22 21:00, target 2026-12-25 22:00; voices final (account 2, new Omar = Harry); BUILT 2026-12-23 (9:28), APPROVED by owner 2026-12-24 ("baxdım, yüklə"), SCHEDULED 2026-12-25 22:00 (youtu.be/IaS6Cjbh-v8)
 - [Say-No film](sayno-project.md) — now titled "Everyone Said YES to You, Even When They Didn't Want To", v2.1 SCHEDULED 2026-12-26 22:00 (youtu.be/V_b7T_c5At8); pin the comment after 22:00
-- [Thumbnail V4 = rivals formula](thumbnail-rivals-v4.md) — 2026-12-23: huge smug Ben, bright, inked, 1–3 giant words; PROMPT_V4.md; APPROVED, default for every film
+- [Thumbnail V4 = rivals formula](thumbnail-rivals-v4.md) — 2026-12-23: huge smug Ben, bright, inked, 1–3 giant words; PROMPT_V4.md; since 2026-12-29 TOI type (yawning Ben + huge number + second person), first CTR 5.5-7.1 %
 - [Title clone check](title-clone-check.md) — copied hit titles (Island 24 clones, Luck 20) got no reach; 1-5 near-same titles is best, 6+ bad for us; both renamed 2026-12-23
 - [Rival study 12-23](rival-study-dec23.md) — READ before a script or thumbnail: 7,496 titles + 420 thumbs; gap + reaction thumbs, power shown fun in first 10 s, no disaster-rewind by default
-- [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", 9:57, SCHEDULED 2026-12-29 14:00 (youtu.be/7AZx1vmvG8o), sister follows 22:00 the same day; pin the comment after it
+- [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", 9:57, PUBLIC since 2026-12-29 14:00 (youtu.be/7AZx1vmvG8o), comment pinned; sister PUBLIC since 22:00 (e3tugbZFnEw)
 - [Sleep compilation 2 h](sleepmix-project.md) — 14 films, 2:04, SCHEDULED 2026-12-27 22:00 (youtu.be/lv6pRHjpCxY); pin the comment after it
 - [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", 9:07, approved by the owner, SCHEDULED 2026-12-30 22:00 (youtu.be/0frIUBD-yeE); pin the comment after it
 - [Deadline 31 January](deadline-jan31.md) — owner 2026-12-24: go on until 2027-01-31, then judge by numbers; low views tire them, money tight: no new spending, weekly honest report; 12-25: 5,261 views, lastplace best start (421 in 14 h)
@@ -123,7 +123,7 @@
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
 - [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 9:11, CLEANED UP 2026-12-25, package mp4 replaced, 2 thumbnails ready (LITTLE SISTER first, I'M BIG second), owner has not watched it, slot idea 2026-12-31 22:00
 - [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended (hesab4 works since 12-29); Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
-- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; done up to strongmom (2026-12-28, jam question: the winning jam must appear on a shelf in a later film); NEXT = heavier 7AZx1vmvG8o after 29 Dec 14:00, sister e3tugbZFnEw after 29 Dec 22:00, midnight 0frIUBD-yeE after 30 Dec 22:00
+- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; done up to sister (2026-12-29; strongmom 2026-12-28, jam question: the winning jam must appear on a shelf in a later film); NEXT = midnight 0frIUBD-yeE after 30 Dec 22:00
 - [Channel art 12-26](channel-art.md) — profile + banner = sharp comic Ben like V4 thumbs, no soft plush look; banner safe box + files
 - [Gull Rock prison film](gullrock-project.md) — "Escaped Prison Every Night but Always Came Back", 22:50, BUILT 2026-12-28, package ready with 2 thumbnails, owner has not watched it, no slot yet
 - [Rival loyalty study 12-27](rival-loyalty-dec27.md) — why viewers return: familiar look, answered requests, seasons; NOT the pinned question; ideas not yet approved
