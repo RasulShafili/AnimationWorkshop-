@@ -311,3 +311,17 @@ Owner: a list of spoken questions feels like spoilers ("What happened the day he
 - Doctors, medicine and plasters are fine. A strong, heavy, fast or clever hero is fine too (owner: "güclü ola bilər").
 - No crosses or other worship signs in sets (church windows = plain rosette, `lunchchef/lc_town.py`); in new scripts hold weddings in a hall or garden.
 - Never put Ben beside Rosie in a shot whose line or sign is about love: she is his SISTER (found in lunchchef c13_n5_04, 2026-12-28).
+
+## Lessons from the TOI-style skill (2026-12-29, reports in `research/toi_study/reports/`) - to TEST on new films, not proven
+- First frame: hero visible, nobody crosses in front of Ben in the first 10 frames, the subject is in the picture by frame 3.
+- The secret of the title is SHOWN by about 6 s and SAID before 30 s (sister says it only at 35 s). Opening about 65-75 words.
+- First 30 s: try 28-32 cuts a minute (hands, reactions, objects) instead of about 20; compare 6-8 films before making it a rule.
+- Reaction order: eyes, then face, then head and body. Hair and hoodie strings settle 2-4 frames later.
+- One camera purpose per shot (danger, discovery, shame, power), not the same 3 % push everywhere.
+- Opening sound: 2-4 meaningful effects in the first 20 s; a short hole of 0.3-0.6 s in the bed before the first surprise.
+- Never use TOI's character or its sound files.
+
+## Dynamic camera (owner, 2026-12-29: "I have not seen dynamic camera movement in our films")
+Measured with `python3 -I tools/camera_meter.py NAME film.mp4 5 35` (OMP_NUM_THREADS=1). Share of time with strong movement (>10 %/s) near the start: lastplace 31 %, hidden 24 %, sister 19 %, TOI demo 25 %; heavier 2 %, strongmom 1 %, giants 0 %, gullrock 0 %.
+Cause: filmkit's default (3 % push + small sideways drift) in every shot, one baked background, no parallax. Viewers do not notice it.
+New films: give the opening real moves with a reason (track with the runner, tilt up to the giant thing, fast push on the shock, short whip to the reaction), calm shots between them, via the `move()` hook. Aim for 20-30 % strong movement in the first 30 s, then check with the meter. Not proven to raise views.

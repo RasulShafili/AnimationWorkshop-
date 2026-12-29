@@ -12,3 +12,5 @@ WHAT THE WINNERS SHARE
 CHECK at full size and at 168x94: idea clear in one second to a 12-year-old, hands correct, no extra limbs, text spelled right, head not cut by text. Built-in image generation tool, at most 6 tries, keep the best. 1280x720 PNG under 2 MB in research/thumbs_v4/. Touch nothing else. No git, no uploads. Never ask questions.
 
 ADDED 2026-12-23 (420 thumbnails studied, research/rivals/rvT_REPORT.md): one glance must show TWO OPPOSITE STATES and somebody must REACT. Default face = DEADPAN (flat mouth), smug only as an A/B variant. Numbers only when they measure the gap. Model prompt: research/thumbs_v4/lastplace_c.txt.
+
+ADDED 2026-12-29 (TOI thumbnail skill + Codex review, research/toi_study/reports/seat5.md; ideas, no CTR proof): before drawing, write THREE different moments and pick the one with a clue only this story has. Leave the outcome open. Text may be zero words and must never repeat or answer the title. Last check: hide the title, is the impossible thing still clear at 160x90?

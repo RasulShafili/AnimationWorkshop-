@@ -61,7 +61,7 @@
 - [Owner error list (invisible)](owner-error-list-invisible.md) — glasses wrong, dog tail wrong; put in every Codex cast prompt + QA close-ups
 - [Owner posts all](owner-posts-all.md) — owner posts 2 videos/day, every finished film is posted; 'nothing posted' notes are stale
 - [Next video plan](next-video-plan.md) — 2026-12-11 video: 7–8 min, winner topic, change every 60–90 s, Short, no synth music start/end
-- [Daily quality cadence](daily-quality-cadence.md) — since 2026-12-10: 1 video/day, slower, more detailed + interesting, phase-by-phase with owner check-ins (confirmed again by owner 2026-12-22: 1 video/day at 22:00)
+- [Daily quality cadence](daily-quality-cadence.md) — SUPERSEDED 2026-12-29 by 2 films a day (cadence-16h-proposal); was: since 2026-12-10: 1 video/day, slower, more detailed + interesting, phase-by-phase with owner check-ins (confirmed again by owner 2026-12-22: 1 video/day at 22:00)
 - [Emotional film scenes](emotional-film-scenes.md) — scripts = film scenes with varied emotions + innocent crush; never neutral narrator lists
 - [Style freeze + engine sprint](style-freeze-engine-sprint.md) — IFNation look frozen; sprint steps 1–5 built 2026-12-10 (SKILL §5b), awaiting owner sign-off on storyboard v4 + sprint_demo.mp4
 - [Verify background jobs](verify-background-jobs.md) — check a launched job really progresses (codex needs < /dev/null) before saying "running"
@@ -113,7 +113,7 @@
 - [Thumbnail V4 = rivals formula](thumbnail-rivals-v4.md) — 2026-12-23: huge smug Ben, bright, inked, 1–3 giant words; PROMPT_V4.md; APPROVED, default for every film
 - [Title clone check](title-clone-check.md) — copied hit titles (Island 24 clones, Luck 20) got no reach; 1-5 near-same titles is best, 6+ bad for us; both renamed 2026-12-23
 - [Rival study 12-23](rival-study-dec23.md) — READ before a script or thumbnail: 7,496 titles + 420 thumbs; gap + reaction thumbs, power shown fun in first 10 s, no disaster-rewind by default
-- [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", 9:57, SCHEDULED 2026-12-29 22:00 (youtu.be/7AZx1vmvG8o); pin the comment after it
+- [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", 9:57, SCHEDULED 2026-12-29 14:00 (youtu.be/7AZx1vmvG8o); pin the comment after it
 - [Sleep compilation 2 h](sleepmix-project.md) — 14 films, 2:04, SCHEDULED 2026-12-27 22:00 (youtu.be/lv6pRHjpCxY); pin the comment after it
 - [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", 9:07, approved by the owner, SCHEDULED 2026-12-30 22:00 (youtu.be/0frIUBD-yeE); pin the comment after it
 - [Deadline 31 January](deadline-jan31.md) — owner 2026-12-24: go on until 2027-01-31, then judge by numbers; low views tire them, money tight: no new spending, weekly honest report; 12-25: 5,261 views, lastplace best start (421 in 14 h)
@@ -123,7 +123,7 @@
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
 - [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 9:11, CLEANED UP 2026-12-25, package mp4 replaced, 2 thumbnails ready (LITTLE SISTER first, I'M BIG second), owner has not watched it, slot idea 2026-12-31 22:00
 - [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended; Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
-- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; done up to strongmom (2026-12-28, jam question: the winning jam must appear on a shelf in a later film); NEXT = heavier 7AZx1vmvG8o after 29 Dec 22:00, midnight 0frIUBD-yeE after 30 Dec 22:00
+- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; done up to strongmom (2026-12-28, jam question: the winning jam must appear on a shelf in a later film); NEXT = heavier 7AZx1vmvG8o after 29 Dec 14:00, midnight 0frIUBD-yeE after 30 Dec 22:00
 - [Channel art 12-26](channel-art.md) — profile + banner = sharp comic Ben like V4 thumbs, no soft plush look; banner safe box + files
 - [Gull Rock prison film](gullrock-project.md) — "Escaped Prison Every Night but Always Came Back", 22:50, BUILT 2026-12-28, package ready with 2 thumbnails, owner has not watched it, no slot yet
 - [Rival loyalty study 12-27](rival-loyalty-dec27.md) — why viewers return: familiar look, answered requests, seasons; NOT the pinned question; ideas not yet approved
@@ -136,3 +136,6 @@
 - [Healer not published](healer-religious-hold.md) — owner 2026-12-28: healer film will NOT be published (shirk/magic worry); do not propose it; careful with god-like powers in new scripts
 - [No creating, no healing](no-creating-no-healing.md) — owner's RULE 2026-12-28: creating, giving life and healing belong to Allah; no character in any story does them (being strong is fine); check every topic and script first
 - [Strength films first](strength-first-test.md) — owner 2026-12-29: from 29 Dec put strength films first (sister, gullrock, giants, lunchchef from 31 Dec 22:00), test, then set the direction; uploads start on the owner's next message
+- [2 films a day](cadence-16h-proposal.md) — OWNER DECISION 2026-12-29: 2 films a day, accepts the risk; replaces 1/day; keep QA, warn early when stock runs low, review ~15 Jan
+- [TOI skill study](toi-skill-study.md) — 2026-12-29: tutorial skill installed as reference only, lessons in our skills; automatic dubbing ON since 2026-12-29 (check results); 3 foreign skill folders are git-ignored
+- [Dynamic camera](dynamic-camera.md) — owner 2026-12-29: our films lack dynamic camera; measured true for most; plan real moves in openings, check with tools/camera_meter.py
