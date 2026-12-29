@@ -23,4 +23,6 @@ Third film (17:20): owner said no to forgot ("ele olmasin, training ile bagli ol
 
 2026-12-29 00:03: giants, sister (9:41), lunchchef (21:21), gullrock (22:50) are final in YouTube_uzun_videolar with masculine Omar and round hands. Proposed slots 31 Dec, 1, 2, 3 Jan at 22:00 (Baku); the owner has not said yes to any of them. Healer and drawn stay off the channel, see [[no-creating-no-healing]].
 
-2026-12-29 12:27: sister got three new thumbnails in the owner's wished type (yawning Ben, heavy thing, Rosie "shh"): yeni_thumbnail_C (backpack 1000 LB), _D (boat 2 TONS), _E (piggyback) in the sister package; the owner has not chosen yet. Owner: no extra scene in the film needed.
+2026-12-29 12:27: sister got three new thumbnails in the owner's wished type (yawning Ben, heavy thing, Rosie "shh"): yeni_thumbnail_C (backpack 1000 LB), _D (boat 2 TONS), _E (piggyback) in the sister package; the owner: "tumblar əladır" (all liked); I proposed C + D as the A/B test. Owner: no extra scene in the film needed.
+
+2026-12-29 12:34: SISTER SCHEDULED for 2026-12-29 22:00 (youtu.be/e3tugbZFnEw), A/B test thumbnails C (backpack 1000 LB) + D (boat 2 TONS), end screen set, checks clean. Studio shows the test as "Ineligible" only because the video is not public yet: check after 22:00 that it runs. Pin sister/pinned_comment.txt after 22:00.

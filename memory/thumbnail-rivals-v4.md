@@ -9,3 +9,5 @@ Owner 2026-12-23 01:15: thumbs are the weak part, change everything and copy You
 **How to apply:** V4 is the default for every new film; take craft and formula, never a rival's character or a 1:1 composition. Look at impressions before blaming a thumbnail: island had 2 impressions after 3 h. See [[thumbnail-council-dec22]].
 
 2026-12-28 (owner called the Midnight 11:59/12:00 thumbnail meaningless): the picture must show the TITLE's own idea in one second. Best answer so far: one huge split face with number tags ("IQ ∞" / "IQ 0"), prompt in research/durable/job_mnthC.txt.
+
+2026-12-29: the owner sent a successful TOI thumbnail (yawning hero with a 1000 LB jug, grandma "shh") as the wished type; our versions sister_c/d/e (research/thumbs_v4/, briefs research/durable/job_sithC-E.txt) got "tumblar əladır". Use this type for secret-power films: clueless relaxed hero + one huge heavy thing with a number + a second person who knows. Own characters and objects only.
