@@ -1,4 +1,4 @@
-"""python3 longform25/pipeline/draft.py longform25/<film> OUT.jpg c01_1-15 c03_42-42 : draws 3 frames (12, 50, 92 %) of every shot whose action is c01_7, or range c01_1-15; no keys touched. 4 workers."""
+"""python3 longform25/pipeline/draft.py longform25/<film> OUT.jpg c01_1-15 c03_42-42 : draws 3 frames (12, 50, 92 %) of every shot whose action is c01_7, or range c01_1-15; or every action that starts with a word (c07, c07_n1, c07_n1_a2); no keys touched. 4 workers."""
 import sys,os
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path[:0]=[HERE]
@@ -14,7 +14,10 @@ def job(f):
     except Exception:return Image.new('RGB',(400,225),'red'),traceback.format_exc()[-700:]
 if __name__=='__main__':
     core=boot();out,*want=sys.argv[2:];names=set()
+    import re
     for w in want:
+        if not re.fullmatch(r'c\d\d_\d+(-\d+)?',w):        # prefix of an action or line id: c07, c07_n1, c07_n1_a2
+            names|={s.action for s in core.registry().shots if s.action.startswith(w)};continue
         ch,n=w.split('_');a,_,b=n.partition('-')
         names|={f'{ch}_{i}' for i in range(int(a),int(b or a)+1)}
     sh=[s for s in core.registry().shots if s.action in names]

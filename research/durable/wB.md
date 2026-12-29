@@ -1,0 +1,63 @@
+# wB
+- [x] Read brief and references
+- [ ] Rough c03 and c04
+- [ ] Inspect and revise
+- [ ] Motion QA
+- [ ] Final sheets and strips
+- [ ] Report
+Final alignment present. Single-process draft adaptation in /tmp. Preserve shared STEPS geometry and upright landing.
+- [ ] c03_n1_a1
+- [ ] c03_n1_a2
+- [ ] c03_n1_a3
+- [ ] c03_n1_a4
+- [ ] c03_n2_a1
+- [ ] c03_n2_a2
+- [ ] c03_n2_a3
+- [ ] c03_n2_a4
+- [ ] c03_n3_a1
+- [ ] c03_n3_a2
+- [ ] c03_n3_a3
+- [ ] c03_n4_a1
+- [ ] c03_n4_a2
+- [ ] c03_n4_a3
+- [ ] c03_n4_a4
+- [ ] c03_n5_a1
+- [ ] c03_n5_a2
+- [ ] c03_n5_a3
+- [ ] c03_n6_a1
+- [ ] c03_n6_a2
+- [ ] c03_n6_a3
+- [ ] c03_n6_a4
+- [ ] c03_r1_a1
+- [ ] c03_n7_a1
+- [ ] c03_n7_a2
+- [ ] c03_n7_a3
+- [ ] c03_n7_a4
+- [ ] c03_n8_a1
+- [ ] c03_n8_a2
+- [ ] c03_n8_a3
+- [ ] c04_n1_a1
+- [ ] c04_n1_a2
+- [ ] c04_n1_a3
+- [ ] c04_h1_a1
+- [ ] c04_n2_a1
+- [ ] c04_n2_a2
+- [ ] c04_n3_a1
+- [ ] c04_n3_a2
+- [ ] c04_n3_a3
+- [ ] c04_n4_a1
+- [ ] c04_n5_a1
+- [ ] c04_n5_a2
+- [ ] c04_n5_a3
+- [ ] c04_r1_a1
+- [ ] c04_n6_a1
+- [ ] c04_n6_a2
+- [ ] c04_b1_a1
+- [ ] c04_n7_a1
+- [ ] c04_n7_a2
+- [ ] c04_n7_a3
+- [ ] c04_n8_a1
+- [ ] c04_n8_a2
+- [ ] c04_n9_a1
+- [ ] c04_n9_a2
+- [ ] c04_n9_a3

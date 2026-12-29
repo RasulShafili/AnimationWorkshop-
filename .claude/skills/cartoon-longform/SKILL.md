@@ -1,6 +1,6 @@
 ---
 name: cartoon-longform
-description: Make a long (6–10 min) 16:9 YouTube "what if" story in cinematic 2D cartoon style with our own engine (Remotion + SVG). Use for any long-form/animated-story request, a Part 2/3 of a series, or when improving the 2D engine. Covers story recipe, shot design learned from the Ifverse reference channel, the engine API, audio, QA and upload.
+description: Pipeline, engine, voices, QA and owner error lists for our long 16:9 YouTube story films (filmkit + lib_anime, Python/cairo). Use when building, rendering, checking or fixing a long film. Look and story recipe: story-longform.
 ---
 
 > **2026-12-08: the house LOOK, length and story recipe are now in `story-longform` (IFNation format).** Use this file for
@@ -9,7 +9,8 @@ description: Make a long (6–10 min) 16:9 YouTube "what if" story in cinematic 
 # Cinematic 2D long-form — how we make it
 
 Reference project (complete, working): `longform/hearing-100x/` (script, engine, 8 chapters, audio, QA, thumbnail,
-banner). Part 2 script: `longform/hearing-100x-part2/SCRIPT.md`. Copy the project to start a new one.
+banner). Part 2 script: `longform/hearing-100x-part2/SCRIPT.md`. Old Remotion project, reference only. Start new films with
+`longform25/pipeline/newfilm.sh <name>`.
 
 ## 0. Rules that never change
 - **Copyright:** our own characters, story, backgrounds (drawn in code), music (composed in code), synthesized SFX,
@@ -121,12 +122,12 @@ banner). Part 2 script: `longform/hearing-100x-part2/SCRIPT.md`. Copy the projec
 - Render each chapter: `npx remotion render src/index.ts ChapterN out/chN_noaudio.mp4 --concurrency=6`
   (wrap long renders in `systemd-inhibit --what=sleep:idle`), mux with `public/chN.wav`, concat all with ffmpeg.
 - **QA is mandatory before showing:** 1-fps contact sheets with timestamps
-  (`fps=1,scale=320:-2,drawtext=…%{pts\:gmtime\:0\:%M\\\:%S}…,tile=8x5`), look at EVERY sheet and list:
+  (`fps=1,scale=640:-2,drawtext=…%{pts\:gmtime\:0\:%M\\\:%S}…,tile=3x4`), look at every sheet and list:
   floating/sitting-in-air, limbs through faces, heads cut by framing, props covering people, text cut off,
   black/empty edges (extend background rects), static shots >5 s, wrong eye-lines. Fix, re-render only those
   chapters, re-check the exact timestamps.
 - Also: subtitles with `tools/make_srt.py` (exact cues from the real line placements; Whisper on the final mix drops/smears lines under music); thumbnail (`Thumb` composition,
-  1280×720, big 2-word text, face + glowing symbol); description with chapters + sources.
+  1280×720, big 2-word text, face + glowing symbol); description as in story-longform (no chapters).
 
 ## 7. Publishing
 - **Buffer can't post long videos to YouTube** (Shorts only: ≤3 min vertical) and can't set thumbnails →
@@ -144,14 +145,14 @@ banner). Part 2 script: `longform/hearing-100x-part2/SCRIPT.md`. Copy the projec
 - Ask the owner for Studio → Reach (impressions, CTR) and retention screenshots after 2–3 days; adapt the next part.
 
 ## 8. Engine backlog (do these to close the gap with the reference)
-blink + breathing idle; hands with fingers for insert close-ups; insert-shot library (phone in hand, watch, paper,
+blink + breathing idle; insert-shot library (phone in hand, watch, paper,
 laptop screen, CCTV frame); split-screen component; data-viz of icons (crowd → bell curve); lip-sync from voice
 amplitude; more varied body shapes per character.
 
 ## 9. Lessons 2026-11-14 (after hearing-100x got 21 views in 36 h)
 - Pick the topic with `outliers.py "<queries>" --long --kw any` (scans /videos tabs): winners are mind/perception
   powers with social/emotional stakes. Details: `longform/never-forget/NOTES.md`.
-- **Thumbnails: follow the `thumbnail-style` skill (house style + outlier-thumbnail scan + Gemini prompt template).** Older notes below.
+- **Thumbnails: follow the `thumbnail-style` skill (V4 style + outlier-thumbnail scan).** Older notes below.
 - **Thumbnail must ANSWER the title** (owner, 2026-11-15: "tumbnail mənasızdır, adı ilə uyğun gəlmir"). never-forget
   thumbnail A "SHE FORGOT ME." on a dark background got **0.6% CTR** while the video held 43% retention. Rule: title
   = the question, thumbnail = the answer/proof ("What If You Could Never Forget Anything?" → "I REMEMBER EVERY
@@ -186,8 +187,7 @@ amplitude; more varied body shapes per character.
 - **Kid voice:** adult Chatterbox ref + asetrate ×1.19 / atempo ×0.84 (`tools/kidify.sh`), check with Whisper.
 - **Voices are the bottleneck** (~10–13 s compute per 1 s speech, one process fits in 6 GB): start the batch first,
   build scenes/QA previews (scale 0.4) while it runs; fix Whisper-BAD lines in a second small batch.
-- **No on-screen chapter cards** (owner 2026-11-16: "CHAPTER 10/13 every minute lowers interest"). Chapters live only in
-  the YouTube description. Day/time stamps inside the story are fine.
+- **No on-screen chapter cards** (owner 2026-11-16: "CHAPTER 10/13 every minute lowers interest"). Day/time stamps inside the story are fine.
 - **A/V sync:** never mux audio per chapter and concat (AAC + -shortest loses ~65 ms per segment → sound runs ahead).
   Concat the silent chapter videos with stream copy, join the chapter wavs sample-exactly, mux once
   (`longform/zombie-us/tools/assemble2.py`).
@@ -270,7 +270,7 @@ owner) is the only option that really "watches" motion + audio.
 Studied: IFOLOGY → refs_watch/IFOLOGY_STYLE.md (cut every ~4 s, ~180 wpm, science as staged scenes with in-world
 signboards, rules-of-the-power spine, letterboxed warm 3D-toon look).
 
-## 9. The 2.5D engine (2026-11-25, owner: "never seen such a beautiful video") — DEFAULT for new long videos
+## 9. The 2.5D engine (2026-11-25, owner: "never seen such a beautiful video") — old films only
 `longform25/` (pycairo, no Blender): engine25.py (perspective polygons, IK stick cast, face on a ball → real turns, blending FACE presets),
 show25.py (word timing `wt(line, word)`, shots, stand/walk/sit/floaty/look, cast, sky/trees/houses/cars), space25.py (NASA-texture planets),
 gravity/scenes_*.py = 34 chapters as `SC["cXX"](t) -> Scene`. 7:38 at 1080p30 renders in 7 min on 10 processes.
@@ -431,7 +431,7 @@ Root causes (all in shared code, so one fix repaired many shots):
 8. Child voice: clean child ref + rubberband pitch after; one ref per character.
 QA = motion strips (8 frames at 0.1–0.4 s) at 960 px for every action beat + the full sheets; I missed all of these with stills alone.
 
-## Reference style "Infinite IQ" — the HOUSE STYLE since 2026-11-29 (owner: "artıq belə edəcəyik")
+## Reference style "Infinite IQ" — old films only (aura to strength)
 Study: `refs_watch/INFINITE_IQ_STYLE.md`. Engine: `longform25/aura` (rlib/sets/props/core/shlib, shots in sh_a/b/c).
 - Flat 2D side view, no 3D turning: black round heads + big white eyes + warm rim crescent, capsule torsos, stick limbs.
   Emotion = eyes (+ small mouth when talking). Lip-sync from `out/env.json` (RMS per frame of the speaker's line).
@@ -757,8 +757,8 @@ Rules first: AGENTS.md, `memory/`, story-longform. Everything on screen is Engli
 
 ## Large-frame QA lessons (strongmom, midnight, heavier, giants, 2026-12-25) — sheets with small frames hid all of these
 Look at every shot ENLARGED (at least 650 px wide, 3 per row) before saying "done". The motion QA gave 0 hits on a film with 90 visible errors.
-- **Hands hold things.** A plain oval hand next to an object looks like a floating object. Use `grasp(c,who,rig,'l'|'r',d)` (fingers round the thing;
-  in giants/gi_kit, midnight/mn_kit, heavier/hv_kit, copy it into a new film's kit) and draw the object at the rig hand, in `after=`, never at fixed plate numbers.
+- **Hands hold things.** A hand beside an object looks like a floating object. Use `grasp(c, who, rig, lab)` from
+  `lib_anime/la_hands.py` (one round ball) and draw the object at the rig hand, in `after=`, never at fixed plate numbers.
 - **Every close-up of a tool has an owner.** Scissors, lanterns, tweezers, a sandwich: the arm must come from the body that is in the picture, from the right side.
   Tweezers, forearms and slides made of an arm must end at the shoulder, not in the air.
 - **A thing that was taken away stays away.** The golden arrow fell off the tower and was still on it in ten later shots. Make a stage variant (`+bare`, `+smash`)
@@ -771,6 +771,6 @@ Look at every shot ENLARGED (at least 650 px wide, 3 per row) before saying "don
 - **Things on a table or floor are drawn flat**, in the perspective of the surface (phone, letter, envelope, lid).
 - A phone, clock or sign must agree with the story time in every shot.
 - Night to midday in one cut needs a dawn picture between.
-- Pointing finger: draw the index at the EDGE of a closed fist (`mn_kit.index_up`); an index in the middle of the fist reads as a rude gesture.
-- A plain ball at the end of a plaster/sleeve is fine in wide shots only; in a close-up it needs fingers and a thumb.
+- **Hands are round balls in every shot, close-ups too: never draw fingers or thumbs** (owner 2026-12-28, again 2026-12-30: they never come out right
+  and only add checks). Point with the whole arm + ball; hold things with `la_hands.grasp`.
 - Look at AI thumbnails enlarged: shoes, shirts and cars may carry a real brand logo (heavier: a swoosh). Write "no brand signs" in the prompt.

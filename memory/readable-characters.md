@@ -10,7 +10,7 @@ Same body, same navy jeans and white shoes for everyone; only small hair caps an
 **Why:** viewers lose the story if they can't track characters; a premise video (numbers above heads) depends on it.
 
 **How to apply:**
-- Every long video: lower-third name cards (likes/tools/names.py + names_overlay.py, wired into assemble.sh) on each
+- Parked 3D toon format only (the house format has no name cards): lower-third name cards (likes/tools/names.py + names_overlay.py, wired into assemble.sh) on each
   main character's FIRST solo close-up — "BEN · that's you", "LILA · the girl you like". Owner OK'd "not ugly" style:
   dark rounded plate, accent strip in the character's colour.
 - DONE 2026-11-21 in lib3d (sex/skirt/lashes/curly_long/pigtails/flattop; skill §17); owner also said men = NO blush.

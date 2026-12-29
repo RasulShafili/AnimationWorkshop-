@@ -13,6 +13,6 @@ one) and asked for two things from them:
 
 **Why:** both reference Reels use word captions; the outlier method finds proven topics systematically (the
 testosterone breakout was found by luck).
-**How to apply:** start topic proposals from an outlier scan; add Captions to every new video with a voice. The
+**How to apply:** start topic proposals from an outlier scan; add Captions only to the parked Reel formats; long films have none ([[ifnation-house-format]]). The
 "brain-data virality predictor" claim was judged marketing; a pre-post check calibrated on our own IG numbers was
 offered instead (not built yet). Related: [[reels-retention-rules]], [[whatif-3d-format]].

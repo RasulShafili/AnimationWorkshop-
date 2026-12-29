@@ -1,0 +1,12 @@
+# tensec: notes (night build 2026-12-30, owner asked for as many checked films as possible until morning)
+
+## Hook questions — where each is answered
+| Q | asked | answered | % |
+|---|---|---|---|
+| How do you stop a giant wheel with ten seconds? | `c01_n6` | `c07_n10` | 82 |
+| Why can he never clap? | `c02_n7` | `c05_n5` | 53 |
+| Does one clap before and one after midnight work? | `c02_n6` | `c07_n10` | 82 |
+
+## Decisions
+- 2026-12-30: topic chosen by the lead, owner asleep. Title clones checked (tensec 2 small ones, wrongkid 0). Faith rule checked: only strength.
+- Voices ElevenLabs account 3, house voices.

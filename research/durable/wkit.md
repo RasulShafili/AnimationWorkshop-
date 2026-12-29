@@ -1,0 +1,10 @@
+- [x] Read bible, rules, interfaces
+- [x] Publish working kit and loaders
+- [x] Render and inspect examples, refine
+- [x] Integration and QA, report
+- Retain sister signatures. Use filmkit camera and screen overlay. Ignore only the generated sample chapter.
+- API published. All four helper modules found. Kitchen still pending. No storyboard yet, provisional red knit wipe.
+- Reviewed 20 large stills. Switched to B.anvil_sheet, T.slide and T.notebook. Put rescue collapse behind pair. Storyboard uses match cuts, knit wipe optional.
+- FK pending empty, existing c01 sheet missing frames. Ran isolated stride-one QA on 1–10. Walking in place on 5 → track true gait over fixed tiles.
+- Camera endpoint checks passed on 21 examples. Widened whip, raised closing wrist, added kitchen seat example. Living-room wall portrait trips FEET_OFF_FLOOR for WK_GGPA. No waivers.
+- Final 21 × 36 frame stride-one check clean. Wipe join pixel-identical. No authored chapter files yet. Handoff in wkit_REPORT.md.

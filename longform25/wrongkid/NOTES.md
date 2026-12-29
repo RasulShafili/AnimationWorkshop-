@@ -1,0 +1,12 @@
+# wrongkid: notes (night build 2026-12-30, owner asked for as many checked films as possible until morning)
+
+## Hook questions — where each is answered
+| Q | asked | answered | % |
+|---|---|---|---|
+| Why did Rosie get it and not Ben? | `c01_n5` | `c05_n8` | 55 |
+| Why will she need him under the roof? | `c01_n6` | `c07_n8` | 72 |
+| Who is the arm in the photos? | `c02_n2` | `c06_g2` | 58 |
+
+## Decisions
+- 2026-12-30: topic chosen by the lead, owner asleep. Title clones checked (tensec 2 small ones, wrongkid 0). Faith rule checked: only strength.
+- Voices ElevenLabs account 3, house voices.

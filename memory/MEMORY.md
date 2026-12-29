@@ -8,7 +8,7 @@
 - [GitHub sync](github-sync.md) — after changing rules/skills/notes/sources in Animations run tools/sync_github.sh; repo holds only video-making essentials
 - [Channel name](channel-name.md) — long videos: WhatIfVille (since 2026-12-13, YT account gameuni11@gmail.com); Shorts/old: whatif.lab_daily
 - [Bədən Bələdçisi channel](beden-beledcisi-channel.md) — IG channel for Alviora value-first health videos (Azerbaijani, DİZ comment CTA); render with systemd-inhibit
-- [Outliers + captions](outliers-and-captions.md) — pick topics via topic-research/outliers.py; word-by-word captions (tools/captions) on every narrated line
+- [Outliers + captions](outliers-and-captions.md) — pick topics via topic-research/outliers.py; captions only in parked Reel formats
 - [Long-form cartoon format](longform-cartoon-format.md) — ~7–8 min 16:9 YouTube what-ifs, cinematic 2D like the Ifverse reference, own characters; 3–5 h per video OK
 - [Keep skills updated](keep-skills-updated.md) — read Animations/.claude/skills/*/SKILL.md before a job; write every new lesson back into them
 - [Long-form approved method](longform-approved-method.md) — owner loved never-forget (2026-11-14): Rig2 + Chatterbox + strict 640px QA; plan 1,300 words for 8:00+
@@ -21,8 +21,8 @@
 - [3D toon Blender pipeline](toon3d-blender-pipeline.md) — lib3d.py + skill toon3d-blender; toon look = Ifology technique + our own characters, never pale, simple animation
 - [Friendly faces, detailed sets](toon-friendly-detailed-sets.md) — 3D toon: never creepy faces; backgrounds simple but full of props (DOF hides low detail)
 - [Science = 2D graphics](science-as-2d-graphics.md) — 3D long-form: fact lines cut to 2D motion graphics (counters/bars), not 3D signs
-- [Thumbnail = house style](thumbnail-ifology-rules.md) — since 2026-12-10: big top quote (white + yellow word), hero with pink rim glow, shocked adult at the edge, sparkle FX; ChatGPT prompt
-- [Readable characters](readable-characters.md) — boy/girl + who-is-who must read at a glance; name cards on first close-up; redesign cast next
+- [Thumbnail = house style](thumbnail-ifology-rules.md) — SUPERSEDED 2026-12-23 by V4 (thumbnail-rivals-v4)
+- [Readable characters](readable-characters.md) — boy/girl + who-is-who must read at a glance; name cards only in the parked 3D format
 - [Ricks Clips reference](ricksclips-reference.md) — 476M-view Shorts formula: mocked expert → disaster payoff, 65 s; notes in refs_watch
 - [Səhm Köməkçisi project](sehm-komekci-project.md) — ~/sehm-komekci stock helper app; install stopped, code untested (2026-11-24)
 - [2.5D engine](two-point-five-d-engine.md) — owner rejected real 3D (motion errors); 3D-looking sets + 2D stick cast that turns, lots of movement; longform25; motion_check before showing
@@ -37,7 +37,7 @@
 - [Escalate every beat](escalate-every-beat.md) — owner: aura v1 boring; exaggerate start→end, world keeps transforming (house→city→world→space→planet), new big image every ~10 s
 - [Owner error list (aura v1)](owner-error-list-aura.md) — sitting w/o chairs, plates floating, too much blur, quilt not covering; use sit_side/on_table/in_bed/MID helpers
 - [IQ alien invasion video](iq-alien-project.md) — 2026-11-30 next long video; action + inventions, girl only quietly likes hero (no romance); longform25/iq_alien
-- [Posting cadence goal](posting-cadence-goal.md) — owner wants 2–3 long videos/day (2026-12-03); needs pipeline/templates first, keep QA
+- [Posting cadence goal](posting-cadence-goal.md) — SUPERSEDED 2026-12-29 by 2 films a day (cadence-16h-proposal)
 - [Frozen 1000 years video](frozen-project.md) — finished 2026-12-03 (8:04), package in YouTube_uzun_videolar/frozen, nothing posted; first film on the new pipeline
 - [Parents-kids long video](parentskid-project.md) — finished 2026-12-04 (8:58), package in YouTube_uzun_videolar/parentskid, nothing posted
 - [Owner error list (parentskid)](owner-error-list-parentskid.md) — riders sit inside bikes, head vs arms face different sides, water/dam/flood not detailed
@@ -60,7 +60,7 @@
 - [Mayor long video](mayor-project.md) — FINISHED 2026-12-10 (10:56) + Short; package YouTube_uzun_videolar/mayor
 - [Owner error list (invisible)](owner-error-list-invisible.md) — glasses wrong, dog tail wrong; put in every Codex cast prompt + QA close-ups
 - [Owner posts all](owner-posts-all.md) — owner posts 2 videos/day, every finished film is posted; 'nothing posted' notes are stale
-- [Next video plan](next-video-plan.md) — 2026-12-11 video: 7–8 min, winner topic, change every 60–90 s, Short, no synth music start/end
+- [Next video plan](next-video-plan.md) — SUPERSEDED one-day plan; still valid: no synthetic crowd/music bed at start/end
 - [Daily quality cadence](daily-quality-cadence.md) — SUPERSEDED 2026-12-29 by 2 films a day (cadence-16h-proposal); was: since 2026-12-10: 1 video/day, slower, more detailed + interesting, phase-by-phase with owner check-ins (confirmed again by owner 2026-12-22: 1 video/day at 22:00)
 - [Emotional film scenes](emotional-film-scenes.md) — scripts = film scenes with varied emotions + innocent crush; never neutral narrator lists
 - [Style freeze + engine sprint](style-freeze-engine-sprint.md) — IFNation look frozen; sprint steps 1–5 built 2026-12-10 (SKILL §5b), awaiting owner sign-off on storyboard v4 + sprint_demo.mp4
@@ -82,6 +82,7 @@
 - [Seated torso error](owner-error-seated-torso.md) — sitters look shorter/torso shrinks; same torso as standing, seat fitted to rig, compare with standing twin
 - [Language long video](language-project.md) — FINISHED 2026-12-14 (7:28 + Short), package YouTube_uzun_videolar/language, awaiting owner review
 - [No pour sounds](no-pour-sounds.md) — no glass/water-pour SFX; crowd + zoo beds very quiet; indoor = soft room tone
+- [No playback on the PC](no-playback-on-pc.md) — owner 2026-12-30: finished films open by themselves in a player; never xdg-open an mp4, give the path; block players in night jobs
 - [Neon night thumbnails](thumbnail-neon-night-style.md) — SUPERSEDED 2026-12-20 by Miko lane; was: dark navy + neon pink rim + blushing girls + glowing word bubble + quoted top text
 - [New YouTube channel](new-youtube-channel.md) — long-form channel is brand new (3 videos by 2026-12-15): 0 early impressions is normal; Shorts + IG seed it
 - [Never-miss long video](nevermiss-project.md) — started 2026-12-15, longform25/nevermiss, v2 + Short + package done 2026-12-15 night (8:41), awaiting owner review
@@ -139,3 +140,4 @@
 - [2 films a day](cadence-16h-proposal.md) — OWNER DECISION 2026-12-29: 2 films a day, accepts the risk; replaces 1/day; keep QA, warn early when stock runs low, review ~15 Jan
 - [TOI skill study](toi-skill-study.md) — 2026-12-29: tutorial skill installed as reference only, lessons in our skills; automatic dubbing ON since 2026-12-29 (check results); 3 foreign skill folders are git-ignored
 - [Dynamic camera](dynamic-camera.md) — owner 2026-12-29: our films lack dynamic camera; measured true for most; plan real moves in openings, check with tools/camera_meter.py
+- [Agent choice by limits](agent-choice-by-limits.md) — owner 2026-12-30: helper picked by job difficulty + 5 h/weekly limit, much left + resets soon goes first; tools/pick_agent.py, LEVEL line in every job

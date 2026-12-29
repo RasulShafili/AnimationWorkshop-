@@ -1,0 +1,99 @@
+# filmkit config. Commands: longform25/pipeline/fk longform25/tensec --help
+title = "What If You Had Super Strength for Only 10 Seconds a Day?"
+fps = 30
+
+[modules]
+lines = "lines.py"
+cast = "cast"
+sets = "sets"
+shots = "shots"            # shots.py loads shots_c01.py, shots_c02.py ... (one file per chapter)
+audio = "audio_cfg"
+short = ""                 # Shorts are parked (memory/no-shorts.md)
+qa_cfg = "motionqa_cfg"
+
+[voice]                    # fk voice = plan, fk voice --go = make (Kokoro is free)
+engine = "kokoro"          # "eleven" costs characters: only after the owner's yes (--paid-ok)
+speed = 0.88               # Kokoro at 1.0 reads about 185 words a minute; .88 = the house pace (about 163)
+[voice.kokoro]             # speaker -> voice; N = narrator
+N = "am_fenrir"
+BEN = "am_puck"
+OMAR = "bm_fable"
+ROSIE = "af_heart"
+
+[timeline]
+lead_in = 0.1              # seconds of picture before the first line (cold-open hook)
+gap = 0.18
+long_gap = 0.75
+long_gap_after = ["c01_n1", "c01_n3", "c01_n4", "c01_n6", "c02_n2", "c02_b1", "c02_n9", "c03_n4", "c03_n5", "c03_n10", "c04_n4", "c04_n7", "c04_n8", "c04_y1", "c04_n10", "c05_n2", "c05_n3", "c05_n4", "c05_n5", "c05_r3", "c05_n7", "c05_n8", "c05_n9", "c06_o2", "c06_n4", "c06_n5", "c06_n6", "c07_b1", "c07_n3", "c07_n6", "c07_r1", "c07_n7", "c07_n8", "c07_n9", "c07_n10", "c07_n13", "c07_b2", "c07_n14", "c07_n15", "c07_n16", "c08_n2", "c08_n6", "c08_n7", "c08_n9", "c08_r1", "c08_b1"]        # line ids followed by a longer breath
+dialogue_hold = 1.75
+vo_dir = "vo16"
+whisper = "small.en"
+
+[render]
+strict = true              # an unknown expression name (emo="worried") is an error, not a silent neutral face
+bubble_avoid = true        # keep bubbles off every head
+bubble_face = true         # bubble on the side the speaker looks to
+bubble_size = 54
+bubble_right = []          # shot ids whose bubble must sit right of the speaker
+bubble_left = []
+key_samples = 5            # preview frames per shot in the render key
+
+[audio]
+sfx_dir = "../../sfx_library/_shared/lib"      # missing? python3 longform25/pipeline/sound_index.py unpack
+loudness = -14
+score = [
+ {first="c01_n2", last="c01_n2", notes=[], cue="pick", count=8, step=0.58, style="pluck"},
+ {first="c01_n3", last="c01_n3", notes=[], cue="seven", count=3, step=0.8, style="pluck"},
+ {first="c01_n5", last="c01_n5", notes=[], cue="deal", count=4, step=0.82, style="felt"},
+ {first="c01_n6", last="c01_n6", notes=[], cue="three", count=6, step=0.88, style="felt"},
+ {first="c02_n1", last="c02_n1", notes=[], cue="next", count=8, step=0.55, style="pluck"},
+ {first="c02_n4", last="c02_n4", notes=[], cue="best", count=8, step=0.54, style="pluck"},
+ {first="c02_n5", last="c02_n5", notes=[], cue="has", count=5, step=0.76, style="pluck"},
+ {first="c02_n6", last="c02_n6", notes=[], cue="so", count=4, step=0.62, style="pluck"},
+ {first="c02_n7", last="c02_n7", notes=[], cue="but", count=8, step=0.73, style="pluck"},
+ {first="c02_n8", last="c02_n8", notes=[], cue="hands", count=4, step=0.78, style="pluck"},
+ {first="c03_n1", last="c03_n1", notes=[], cue="first", count=8, step=0.58, style="pluck"},
+ {first="c03_n2", last="c03_n2", notes=[], cue="monday", count=8, step=0.61, style="pluck"},
+ {first="c03_n3", last="c03_n3", notes=[], cue="tuesday", count=4, step=0.56, style="pluck"},
+ {first="c03_n4", last="c03_n4", notes=[], cue="wednesday", count=5, step=0.63, style="pluck", until="zero"},
+ {first="c03_n5", last="c03_n5", notes=[], cue="piano", count=2, step=0.89, style="felt"},
+ {first="c03_n6", last="c03_n6", notes=[], cue="newspaper", count=8, step=0.63, style="pluck"},
+ {first="c03_n7", last="c03_n7", notes=[], cue="top", count=8, step=0.74, style="pluck"},
+ {first="c03_n8", last="c03_n8", notes=[], cue="small", count=6, step=0.78, style="warm"},
+ {first="c04_n1", last="c04_n1", notes=[], cue="friday", count=8, step=0.72, style="pluck"},
+ {first="c04_o1", last="c04_o1", notes=[], cue="ben", count=3, step=0.8, style="pluck"},
+ {first="c04_n3", last="c04_n3", notes=[], cue="three", count=4, step=0.69, style="warm"},
+ {first="c04_n4", last="c04_n4", notes=[], cue="fair", count=5, step=0.91, style="warm"},
+ {first="c04_n5", last="c04_n5", notes=[], cue="forty", count=6, step=1.06, style="felt"},
+ {first="c04_n6", last="c04_n6", notes=[], cue="inside", count=3, step=1.1, style="felt"},
+ {first="c04_n10", last="c04_n10", notes=[], cue="new", count=6, step=1.15, style="felt"},
+ {first="c05_n1", last="c05_n1", notes=[], cue="saturday", count=4, step=1.5, style="felt"},
+ {first="c05_n4", last="c05_n4", notes=[], cue="nine", count=4, step=1.65, style="felt"},
+ {first="c05_n8", last="c05_n8", notes=[], cue="when", count=4, step=1.6, style="felt", until="crossed"},
+ {first="c05_n9", last="c05_n9", notes=[], cue="midnight", count=3, step=1.5, style="felt", until="nobody"},
+ {first="c06_n1", last="c06_n1", notes=[], cue="sunday", count=5, step=1.62, style="felt"},
+ {first="c06_o1", last="c06_o1", notes=[], cue="know", count=3, step=1.42, style="felt"},
+ {first="c06_n2", last="c06_n2", notes=[], cue="think", count=3, step=1.48, style="felt"},
+ {first="c06_n3", last="c06_n3", notes=[], cue="but", count=3, step=1.6, style="felt"},
+ {first="c06_n4", last="c06_n4", notes=[], cue="look", count=3, step=1.58, style="felt"},
+ {first="c06_n6", last="c06_n6", notes=[], cue="bolt", count=3, step=1.41, style="felt"},
+ {first="c07_n1", last="c07_n1", notes=[], cue="rolls", count=8, step=0.93, style="full"},
+ {first="c07_n2", last="c07_n2", notes=[], cue="main", count=4, step=1.05, style="full"},
+ {first="c07_o1", last="c07_o1", notes=[], cue="hundred", count=4, step=0.86, style="full"},
+ {first="c07_n4", last="c07_n4", notes=[], cue="minute", count=8, step=0.97, style="full"},
+ {first="c07_n5", last="c07_n5", notes=[], cue="eats", count=8, step=0.69, style="full"},
+ {first="c07_n6", last="c07_n6", notes=[], cue="up", count=3, step=1.1, style="felt"},
+ {first="c07_n7", last="c07_n7", notes=[], cue="jump", count=8, step=0.83, style="full", until="stops"},
+ {first="c07_n10", last="c07_n10", notes=[], cue="catch", count=8, step=0.92, style="full"},
+ {first="c07_n11", last="c07_n11", notes=[], cue="holds", count=8, step=1.05, style="warm"},
+ {first="c07_n12", last="c07_n12", notes=[], cue="run", count=5, step=0.76, style="full", until="catch"},
+ {first="c07_n16", last="c07_n16", notes=[], cue="pulls", count=3, step=0.65, style="warm"},
+ {first="c08_n1", last="c08_n1", notes=[], cue="nobody", count=6, step=0.87, style="warm"},
+ {first="c08_n2", last="c08_n2", notes=[], cue="opens", count=2, step=0.61, style="warm"},
+ {first="c08_n3", last="c08_n3", notes=[], cue="tuesday", count=5, step=0.95, style="warm", until="sorry"},
+ {first="c08_n4", last="c08_n4", notes=[], cue="iron", count=4, step=0.69, style="warm"},
+ {first="c08_n5", last="c08_n5", notes=[], cue="next", count=8, step=1.08, style="warm"},
+ {first="c08_n6", last="c08_n6", notes=[], cue="nine", count=3, step=1.56, style="felt"},
+ {first="c08_n8", last="c08_n8", notes=[], cue="hats", count=4, step=0.73, style="warm"},
+ {first="c08_n10", last="c08_n10", notes=[], cue="so", count=4, step=0.8, style="warm", until="and"},
+]

@@ -1,6 +1,6 @@
 ---
 name: topic-research
-description: Size up a video topic on YouTube before making it, by checking demand, saturation and what the best videos do, with no API key. Use when choosing the next Reel/Short topic, when the user asks "what should we make", to compare several "what if" ideas, or to check a topic isn't already done (memory_db.json).
+description: Size up a video topic on YouTube before making it, by checking demand, saturation and what the best videos do, with no API key. Use when choosing the next long-film topic (`outliers.py --long`, `long_outliers.py`, then `tools/title_clones.py`), when the user asks "what should we make", to compare several "what if" ideas, or to check a topic isn't already done (memory_db.json).
 ---
 
 # Topic research

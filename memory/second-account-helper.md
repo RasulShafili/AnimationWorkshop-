@@ -4,8 +4,8 @@ description: Owner's extra Claude accounts logged in at ~/.claude-hesab2 and ~/.
 metadata:
   type: reference
 ---
-Owner 2026-12-20: hesab2/hesab3 are ONE-WEEK GUEST accounts — subscription ends with the weekly window, so USE THEM TO THE MAX while they exist (keep both busy with queued jobs: sets, FX, shots, QA, durable tools). Set up 2026-12-17 by the owner: hesab2 and hesab3 (both separate accounts, tested). Spread jobs between them; when one hits its limit use the other. Call: `cd <project> && CLAUDE_CONFIG_DIR=$HOME/.claude-hesab2 claude -p "<task>" < /dev/null`
-ALWAYS launch via `tools/helper_claude.sh hesab2|hesab3 task.txt log.txt [flag]` (adds --no-chrome: plain claude -p opened Chrome on localhost:9222 each start — owner complained).
+Only hesab4 works (since 2026-12-29); hesab2 and hesab3 have ended. Launch with `tools/relay.sh <job.txt> <name>`, or let `research/durable/cxjobs.sh` choose ([[agent-choice-by-limits]]).
+Every `claude -p` helper runs with --no-chrome (plain claude -p opened Chrome each start, the owner complained).
 (add `--permission-mode acceptEdits` / allowed tools for edit jobs; run long jobs in background with systemd-inhibit).
 It has no access to this memory — put the needed rules in the prompt (project skills + NOTES.md it can read itself).
 **How to apply:** delegate heavy work (code fixes, renders, bulk frame QA) there or to Codex; keep story + final QA here.

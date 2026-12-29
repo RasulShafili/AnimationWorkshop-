@@ -1,6 +1,6 @@
 # Animation Workshop
 
-Short science videos for the channel `whatif.lab_daily` (Instagram, renamed from `pixel_fact.8bit` on 2026-11-11), YouTube and TikTok — all named `whatif.lab_daily` since 2026-11-11 (YouTube was "LiminalART" in Buffer).
+Long story videos for the YouTube channel `WhatIfVille`. `whatif.lab_daily` is the old Shorts/Reels name.
 The owner writes in Azerbaijani; answer in Azerbaijani. Everything on screen in a video is English.
 
 ## Read first
@@ -12,7 +12,7 @@ The owner writes in Azerbaijani; answer in Azerbaijani. Everything on screen in 
 
 ## Current formats
 **Since 2026-12-08 the only format is the long YouTube story video in the IFNation style** — skill `story-longform`
-(18–20 min "What If You…?", black-ball-head cast, hero in one fixed hoodie colour, bright clean 2D sets, speech bubbles,
+("What If You…?", 9–11 min, planned long films 20–22 min; lib_anime cast with skin tones, Ben in the blue hoodie, round ball hands, bright clean 2D sets, speech bubbles,
 no captions), built on the longform25 pipeline documented in `cartoon-longform`. No Shorts (`memory/no-shorts.md`).
 The old Reel formats (2D pixel, 3D low-poly, sim, story-Shorts, Blender toon) are parked: their skills are in
 `skills-off/`, their projects stay as they are.
@@ -20,8 +20,8 @@ The old Reel formats (2D pixel, 3D low-poly, sim, story-Shorts, Blender toon) ar
 Every video needs a new setting, palette and transition (`memory/vary-each-video.md`).
 
 ## Skills (in `.claude/skills`)
-`topic-research` (pick a topic; run `outliers.py` first: Shorts that beat their channel's median many times),
-`tools/captions` (word-by-word burned-in captions for every narrated line), `story-longform` (house format: look, story recipe, shot language), `cartoon-longform` (engine, pipeline, QA, owner
+`topic-research` (pick a topic; `outliers.py --long`, then `tools/title_clones.py`), `thumbnail-style` (two per film),
+`tools/captions` (parked Reel formats only), `story-longform` (house format: look, story recipe, shot language), `cartoon-longform` (engine, pipeline, QA, owner
 error lists), `publish` (Buffer
 posting, checks, long-form uploads), `reel-qc` (check every render), `kokoro-voice`, `real-sfx`, plus Remotion and three.js (three.js skills parked in `skills-off/` to save tokens; `git mv` them back into `.claude/skills` for a three.js job)
 references. Run `reel-qc` and look at the contact sheet before showing or publishing anything.
@@ -36,6 +36,10 @@ Every call re-sends the whole session, so a big context is the main cost (past s
 - Quiet tool output: `| tail -20` on renders/installs, `ffmpeg -v error`, `grep`/`sed -n` a range instead of whole files.
 - No long recaps in replies; the owner reads results, not summaries of what was done.
 
+## Helpers
+Every job file for a helper has a line `LEVEL: hard|normal|easy`. `tools/pick_agent.py` picks the helper from that and from the 5-hour and
+weekly limits: enough quota for the job first, then the one with much left close to its reset. `python3 -I tools/pick_agent.py table` shows all.
+
 ## Setup on a new machine
 Large and private files are not in the repo (see `.gitignore`):
 - `node_modules`: projects share one install through symlinks. Run `npm install` in
@@ -44,7 +48,6 @@ Large and private files are not in the repo (see `.gitignore`):
 - Renders and audio (`*.mp4`, `*.wav`, `*.mp3`): rebuild with each project's `tools/build_*.py` and
   `npx remotion render`. 3D renders need `--gl=swangle` and are slow without a GPU.
 - Kokoro voice model: download `kokoro-v1.0.onnx` and `voices-v1.0.bin` into `tools/kokoro/` (see `tools/kokoro/say.py`).
-- `.claude/skills/sprite-forge`: `git clone https://github.com/isabellagreco1997/sprite-forge .claude/skills/sprite-forge`.
 
 ## Keeping this repo current
 `tools/sync_github.sh` copies the working memory into `memory/`, commits whatever changed and pushes. On the PC, run it

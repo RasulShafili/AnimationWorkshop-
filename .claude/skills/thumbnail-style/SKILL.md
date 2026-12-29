@@ -1,18 +1,18 @@
 ---
 name: thumbnail-style
-description: House thumbnail style for every long YouTube video on whatif.lab_daily — writes the Gemini prompt (glossy 3D black-head look from refs_watch/THUMBNAIL_STYLE_REF.png) plus the topic's winning visual hook found by scanning outlier thumbnails. Use whenever a long video needs a thumbnail, at packaging time, when the owner says "tumbnail", "thumb", "Gemini prompt", or when CTR is low and a new variant is needed.
+description: House thumbnail style for every long YouTube video on WhatIfVille — two thumbnails per film, drawn by us (Codex image tool) in the V4 look (`PROMPT_V4.md`, Ben from refs/ben_reference.png), plus the topic's winning visual hook found by scanning outlier thumbnails. Use whenever a long video needs a thumbnail, at packaging time, when the owner says "tumbnail" or "thumb", or when CTR is low and a new variant is needed.
 ---
 
 # Thumbnail style (house rules, owner 2026-12-06: "use this every time")
 
-The owner makes the image himself in the free Gemini app. **My job = a prompt file, not a render**
-(`<project>/gemini_thumb_prompt.txt`). Render nothing unless he asks.
+**Every film gets TWO thumbnails in the V4 style, drawn by us** through `tools/cxrelay.sh` (owner 2026-12-30). Files: `research/thumbs_v4/<film>_a.png`, `_b.png`.
+For secret-power films use the type the owner liked most: relaxed hero + one huge heavy thing with a number + a second person who knows.
 
 ## V4 = RIVALS FORMULA — DEFAULT since 2026-12-23 (owner approved)
 Rules: `PROMPT_V4.md` (drawn by Codex via tools/cxrelay.sh, examples research/thumbs_v4). Huge smug Ben, bright, crisp ink, 1-3 giant words, one physical proof, shocked others.
 Rivals' data: research/thumbs_rivals (scan.py, sheets.py). Everything below is older; the simple style is superseded.
 
-## SIMPLE HOUSE STYLE — DEFAULT since 2026-12-22 (owner: "not anime style; like IFNation, simple and understandable"); wins over everything below
+## SIMPLE HOUSE STYLE — older, 2026-12-22 only (replaced by V4)
 Prompt = `PROMPT_SIMPLE.md` (COMMON block) + one scene paragraph; examples `refs/house_simple_2026-12-22.jpg`; Ben = `refs/ben_reference.png` in EVERY picture.
 Formula: very big top text (quote or `∞ SPEED`, white + one yellow part, <= 3 words) · Ben (light round head ~45 % of height, smug, blue hoodie,
 pink neon rim) on one side · 1-3 others reacting · ONE glowing pink proof object · dark navy blurred background · nothing else.
@@ -20,35 +20,7 @@ Rejected the same day: anime faces with screaming mouths and LED boards ("look v
 AI jurors do not replace the owner's taste. Picture must be true to the film; never show the opposite power.
 Codex draws each new picture with a slightly different Ben: always give ben_reference.png and say "SAME Ben". Take the craft of a channel, never its characters or jokes.
 
-## MIKO LANE — old default 2026-12-20 to 12-22 (owner: "copy power thumb not professional, looks like AI trash; we need Miko-style thumbs")
-Reference sheet: `refs/outliers_2026-12-20_miko_thumbs.jpg` (Miko's top 9, 0.3–8.2 M views). What makes them work:
-1. **Hand-drawn 2D anime/cartoon ILLUSTRATION**, not a glossy 3D render: crisp confident black lineart, cel shading
-   with soft gradient shadows, painterly detailed background, dramatic warm light + neon accent. Glossy Pixar 3D and
-   "AI sheen" (plastic skin, mushy details, random sparkles) = the rejected look.
-2. **One hero, BIG and CLOSE** (head+torso fill 40–55 %, often a low or 3/4 angle), with a **smug, half-lidded,
-   unbothered face** — he does the impossible thing as if it's boring.
-3. **One absurd PROOF action** that IS the title: a finger holding up a boulder, eating cereal while the floor cracks,
-   lounging on a pile of knocked-out rivals with spiral eyes, a 1000 LB ankle weight sinking into concrete.
-4. **Number/word lives IN the world**, not as an overlay: a glowing red LED wall panel "100x", a neon sign, a glowing
-   speech-bubble tag with a heart. 0–3 words. **No big top title quote** (that is our old style).
-5. Physical consequences everywhere: cracks, debris, dust, sweat, steam, speed lines — detailed, not random sparkles.
-6. Bright, saturated, high contrast; one dominant colour + one neon accent; rival/other characters smaller or cut by
-   the frame edge.
-Our cast stays ours (black ball heads, white eyes, our hero's hoodie colour) — take the craft, never Miko's character
-(white head + purple curl) or a frame composition one-to-one.
-COMMON STYLE block for this lane replaces the 3D block below:
-```
-=== COMMON STYLE (Miko lane) ===
-YouTube thumbnail, 16:9, 1280x720. Professional hand-drawn 2D anime-cartoon illustration, like a key frame from a
-high-budget animated series: crisp confident black lineart with varied line weight, cel shading with soft gradient
-shadows, richly painted detailed background, dramatic lighting with one neon accent colour. NOT a 3D render, no
-plastic skin, no glossy AI sheen, no random sparkles, no blurry details, no extra fingers.
-Characters (my own original characters): perfectly round glossy BLACK ball heads with no facial skin detail, big white
-cartoon eyes with black pupils (expressive lids), white mouth shapes, stylish drawn hair, normal human bodies with
-correct anatomy and five-finger black hands.
-Composition: the hero BIG and CLOSE in the foreground, low 3/4 camera angle, filling about half of the frame.
-At most 3 words in the whole image, and only as an in-world glowing sign, screen or neon tag.
-```
+Take a channel's craft, never its characters or a frame composition.
 
 ## Step 1 — scan the topic's outlier thumbnails (5 min, every video)
 The outlier list from `topic-research/long_outliers.py` already holds the video ids. Download 6–9 thumbnails of the
@@ -62,25 +34,8 @@ Write down: the **one visual device** most winners share (e.g. number tags above
 (who stands where), the proof object, how many words. Save the sheet in `refs/` with the date + topic.
 Take the device, never a channel's characters or a frame copy.
 
-## Step 2 — the prompt = COMMON STYLE + topic device + 2–3 variants
-Always attach `~/Desktop/Animations/refs_watch/THUMBNAIL_STYLE_REF.png` as the style reference (and a cast still if
-the cast must match). Paste this block first, unchanged:
-
-```
-=== COMMON STYLE (paste at the start of every variant) ===
-YouTube thumbnail, 16:9, 1280x720. Glossy soft 3D render like a premium animated movie still (Pixar-like).
-Characters: round, smooth, MATTE JET-BLACK heads with no skin detail, huge glossy white cartoon eyes with black pupils
-and a white highlight, expressive white mouths, thick stylish 3D hair, big rounded black hands. Warm orange rim light
-on every head. Thick tactile clothes (fleece hoodies, knit sweaters, denim, patched fabric), one bright saturated
-colour per character (yellow, blue, green, red, purple, orange).
-The hero is in the CENTRE, big (head ~40% of the image height), with a calm/smug or shocked face; 3–4 side characters
-around him react (pointing, laughing, hand over mouth, sweat drop). Bright warm room or hallway with big windows,
-soft bokeh background, a real-looking story prop in the foreground. Crowded, no empty space, comic effects
-(yellow shock ticks, motion lines, sparkles, ?!). Bright, never dark.
-A white rounded pill speech bubble with a thick black outline at the top centre, 2–4 bold black words, the key word
-highlighted in green. No other text, no watermark, no logo, no channel name.
-These are my own original characters.
-```
+## Step 2 — the prompt = PROMPT_V4 + topic device + 2 variants
+Attach `refs/ben_reference.png` and start from the common block in `PROMPT_V4.md`.
 Then per variant: **Scene** (who, where, what is happening — the frozen moment of chaos), **the topic device**
 (from step 1), **bubble text**, and "Nothing else written."
 
@@ -90,8 +45,8 @@ Then per variant: **Scene** (who, where, what is happening — the frozen moment
 - **One idea**, ≤4 words, the bubble states the emotion/twist ("HE CHEATED.", "I SEE IT ALL."), not the topic words.
 - **Contrast in one glance:** two people side by side whose difference IS the title (smart-looking 72 vs quiet 181).
 - Bright saturated background (dark purple vanishes in YouTube dark mode). Crowded, detailed corners.
-- Hero = our light-skinned lead, cast mixed skin tones, no near-black skin hex on bodies (heads are the black style).
-- 2–3 variants (A = strongest answer to the title, B = cold-open moment, C = climax) for YouTube "Test & compare";
+- Hero = our light-skinned lead, cast mixed skin tones, no near-black skin hex on bodies (new films: skin-toned heads).
+- 2 variants (A = strongest answer to the title, B = a different moment or proof) for YouTube "Test & compare";
   check CTR after 24–48 h, < 2% → swap.
 
 ## Gemini gotchas
@@ -107,4 +62,3 @@ Then per variant: **Scene** (who, where, what is happening — the frozen moment
   with a small down-arrow above EACH head — green = high, red = low — the low number on the cool/popular kid, the high
   one on the quiet hero; a proof prop (paper with red F vs A+); school hallway/classroom, hero in a yellow hoodie;
   2–3 tags max. Sheet: `refs/outliers_2026-12-06_see-everyones.jpg`.
-- 2026-12-13: owner now wants the FLAT-2D illustration look (thick outlines, cel shading, neon colours, hero pink rim glow), not the glossy 3D block below — see memory thumbnail-prompt-only.

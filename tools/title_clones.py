@@ -4,6 +4,8 @@ Q=[("LIVE 2079","What If You Were the Strongest but Pretended to Be Weak?"),("LI
 import glob,os
 for k in ("rankzero","lastplace","nolook","sayno"):
     Q.append(("NEXT "+k,open(os.path.expanduser(f"~/Desktop/YouTube_uzun_videolar/{k}/title.txt")).read().strip().splitlines()[0]))
+import sys
+if sys.argv[1:]: Q=[('CANDIDATE',a) for a in sys.argv[1:]]   # python3 tools/title_clones.py "Title 1" "Title 2"
 n=lambda s:re.sub(r"[^a-z0-9 ]","",s.lower())
 def go(a):
     k,q=a
@@ -13,5 +15,7 @@ def go(a):
     pos=next((i for i,e in enumerate(E,1) if "WhatIfVille" in str(e.get("channel"))),None)
     c=[e for e in E if "WhatIfVille" not in str(e.get("channel")) and difflib.SequenceMatcher(None,n(q),n(e["title"])).ratio()>.86]
     v=sorted([e.get("view_count") or 0 for e in c],reverse=True)
-    return f"{k} | {q}\n    our place: {pos} of {len(E)} | near-same titles: {len(c)} | views {v[:12]} | under 1000: {sum(x<1000 for x in v)}"
+    top=sorted(E,key=lambda e:-(e.get("view_count") or 0))[:4]
+    v_top=" ; ".join(f"{e.get('view_count')} {e['title'][:70]}" for e in top)
+    return f"{k} | {q}\n    top results: {v_top}\n    our place: {pos} of {len(E)} | near-same titles: {len(c)} | views {v[:12]} | under 1000: {sum(x<1000 for x in v)}"
 with ThreadPoolExecutor(4) as p: print("\n".join(p.map(go,Q)))

@@ -1,6 +1,6 @@
 ---
 name: story-longform
-description: HOUSE FORMAT since 2026-12-08 — 18–20 min 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (glossy black ball heads, white eyes, pink cheeks, hoodie cast, hero in one fixed hoodie colour, bright clean 2D vector sets, speech bubbles, pink power-disc effect, no captions). Use for every new long video, script, storyboard, thumbnail prompt or engine change. Engine module longform25/ifn/ifnlib.py; pipeline, voices and QA from cartoon-longform.
+description: HOUSE FORMAT since 2026-12-08 — 16:9 YouTube "What If You…?" emotional story videos in the IFNation look (lib_anime cast: anime heads with mixed skin tones, round ball hands, Ben in the blue hoodie, bright clean 2D vector sets, speech bubbles, pink power-disc effect, no captions). Use for every new long video, script, storyboard, thumbnail prompt or engine change. Engine module longform25/ifn/ifnlib.py; pipeline, voices and QA from cartoon-longform.
 ---
 
 > **2026-12-23 rival study: read `research/rivals/RIVALS_2026-12-23.md` before a script or thumbnail.** Tests for the next films: power works in a small funny scene in 0-10 s, premise by 0:15, first fun before 0:45, disaster + rewind in at most 1 of 3 films, one counter on screen.
@@ -20,12 +20,12 @@ We copy the CRAFT, never their characters, names, plots, titles or the yellow he
 
 ## 1. Numbers
 - Length 18:30–20:16 (their older videos 11–13 min). Narration 156–163 wpm → 19 min ≈ 3,000–3,100 words of VO.
-  Start ours at 12–14 min (≈ 2,000–2,300 words) until the pipeline is fast; then 18 min.
+  Ours: 9–11 min is normal; a planned long film is 20–22 min (≈ 3,200–3,300 words).
 - ~320–340 shots, **median 3.2 s**, 57–61 % of shots 2–4 s. Cuts/min: ~20 in the first 3 min, 14–16 after,
   6–12 in emotional scenes (4–8 s shots), back to ~18 in the climax. All hard cuts.
 - Speech bubbles ≈ 1 per minute. Subscribe pop-up at ~2:15 and on the last shot.
 
-## 2. Character (measured on 1080p frames; implemented in `ifnlib.draw_char`)
+## 2. Classic character, old films only (new films: cast from `lib_anime`, see AGENTS.md)
 - Height H = feet → head top. **Head diameter .30 H**, hoodie .34 H (hem at .36 H above floor), legs to ankle,
   sneakers ~.05 H tall × .12 H wide. Shoulders = hoodie edge; sleeves hang OUTSIDE the body to the hem.
 - Head = glossy black ball (#1b1820 centre → darker edge), thin grey ring outline, oval specular highlight top side.
@@ -121,7 +121,7 @@ cost in two waves (friend, then family; the hero lies/hides/turns villain) · **
 celebrates) · **climax 75 %** (public live event, numbered crowd, countdown/broadcast) · hero's decisive line 87 %
 (≤ 5 words, gives something up; friend/sibling completes the act) · resolution "Now…" montage · mirror 98–100 % ·
 last line "So would you want …?" and nothing after it.
-Rules that never change: second person present; the power is never explained; hero = kid 10–13 in his own life with a
+Rules that never change: second person present; the power is never explained; hero = Ben, 17, in his own life with a
 named younger sibling and best friend in the first 2 min; heart object planted before 25 %, paid off after 85 %; the
 best friend refuses the power once; 8+ jokes with a separate short button sentence in the first 25 %; a time cut every
 30–70 s; sentences ~8 words; dialogue 7–12 % of words, hero ≤ 5-word lines until the climax; 3–6 real facts, 1–2
@@ -145,10 +145,7 @@ Invisible to Your Own Family, Pause Everyone Except Your Best Friend). Check `do
   `real-sfx`.
 
 ## 8. Thumbnails (differ from the video art)
-Glossy 3D-rendered black heads with a **hot-pink/magenta rim glow**, smug half-lidded hero eyes, hero hoodie colour,
-one shocked/crying reaction character, dark night setting with bokeh, a pink glow line linking the power to its object,
-top text = short quote or number in white with ONE yellow keyword ("i was joking..", "$500 → $1M", "∞ IQ").
-Feed this to `thumbnail-style` (Gemini prompt only).
+Use the skill `thumbnail-style`; its `PROMPT_V4.md` is the default. Every film gets two thumbnails, drawn by us.
 
 ## 9. Engine: `longform25/ifn/ifnlib.py`
 `Ch(name, top, pants, shoes, hair, hair_col, head, laces)`, `draw_char(c, ch, x, y_feet, H, pose)` with pose keys
@@ -167,7 +164,7 @@ draw ifnlib characters on top; one `X(line, word, set, cam_a, cam_b, cast, fx, g
 Auto: blink, mouth from env.json, speech bubble for dialogue, chair under every `sit` pose, walk cycle `walk: Hz`.
 Pitfalls: ifnlib arms — raising/pointing OUT is la upper NEGATIVE, ra upper POSITIVE (wrong sign crosses arms over the face);
 close-up framing cy = yf − .8 H standing / − .68 H seated; "beanie" covers the eyes in close-ups; night grade must stay readable.
-Copy gcore/gprops to the next film and keep improving them.
+Old film engine. New films start with `longform25/pipeline/newfilm.sh`; never copy an engine from another film.
 
 ## 11. Codex workflow + ifnlib v2/v3 (first used on invisible, 2026-12-09; film 10:57 built in one evening)
 - Split: I write the script, give the review notes and do all the QA. Codex (`codex exec`, rules in AGENTS.md) builds the engine,
@@ -175,7 +172,7 @@ Copy gcore/gprops to the next film and keep improving them.
   Follow-ups use `codex exec -c sandbox_mode='"workspace-write"' resume --last` (keeps the context, cheaper).
 - Order that worked: script → voices in the background → Codex sets → Codex cast + motion wiring + c01–c03 → my sheet review →
   fixes → c04–c06 → c07–c10 → real timeline → retime → render (gcore render, ~25 min) → gaudio (cues per film) → assemble → qc → package.
-- Errors Codex made that I must check every time: skin-coloured heads (must be black balls), extras wearing family colours,
+- Errors Codex made that I must check every time: a cast that does not match lib_anime, extras wearing family colours,
   day grade in night scenes, sitters floating in front of the seat, figures that are only symbols (a "gorilla" drawn as a kid),
   the host covering on-screen digits, and a character far from the object he acts on.
   Owner 2026-12-10 (invisible): GLASSES drawn wrong and the DOG TAIL wrong — glasses must sit on the head at eye level, lenses
@@ -235,32 +232,14 @@ Measured on our 10 retention curves: lines that jump back in time ("Three weeks 
 - TWO MOUTHS (owner, 2026-12-27, first second of strongmom): a drawn mouth is placed for the head angle known when `acting()` runs. Set `face_yaw` BEFORE `acting()` and `mouth=0` under a drawn mouth. Before every finish: `python3 longform25/pipeline/mouthcheck.py longform25/<film> <kit>` must say 0 slipped. Look at the first shot at full size, face crop included.
 - One film proves nothing: compare 6–8 films (5 s, 15/5, 60/15, 120/60 in Studio).
 
-## Hook rule v3 (legacy since 2026-12-26, its time jump back loses viewers) — 2026-12-20 (owner, after Miko "Beat EVERY Martial Art" 224K day 1)
-Owner: a list of spoken questions feels like spoilers ("What happened the day he finally won?" gives the ending away).
-- COLD OPEN inside the biggest scene (usually the climax), present tense, sensory, no explanation, by 0:03:
-  "That punch could knock over a truck. Forty million people are watching it come. Every one of them flinches. Except you."
-- ONE prophecy line = premise + ending without the HOW ("You'll never learn a single move… and one day you'll beat every
-  martial art there is" / "Every time you lose, you get ten times stronger… winning will cost you everything"), then a time cut
-  back ("Three weeks earlier…"). No narrator question list (≤ 1 question; 3+ = FAIL in check_script).
-- The climax returns to the exact cold-open frame ("And that's how you got here.") at 75–80 %.
-- Narration SECOND PERSON ("you"), warm and slow, small concrete funny details (Miko: "Your kimono is an old bed sheet your mom
-  cut up and sewed. The bear got the scraps."). Side characters still use the hero's name.
-- Keep loops alive with a one-line cliffhanger at the end of every chapter instead of hook questions.
-- `check_script.py --hook v3` / `--hook v2` check the old rules.
-
-## Hook rule v2 (owner, 2026-12-16 — hidden film)
-- Second 0–3: SHOW an unexplained result/object (handprint dent in a truck grille) — never say the power in line 1.
-- Then ~4 spoken questions (who? why hunted? why the weak kid has the same mark? what happened last time?), premise ≤0:20,
-  one line that promises the ending ("…see who tells them"). Each question is answered late (40–85 %); close one loop while opening the next.
-- Research basis: Miko 7.9M (flash-forward + visible "1000 LB" band, "3 weeks earlier"), Ifverse 4.7M (impossible act, friend asks "How?").
-- Build lessons: insert shots use camera (1200,675,1.0) and draw full-frame; derive continuity props (sleeve patch → hole → new) from
+## Build lessons (hidden film)
+- Insert shots use camera (1200,675,1.0) and draw full-frame; derive continuity props (sleeve patch → hole → new) from
   story order in code (heart_state), not by hand; a 30 m robot is only whole in far shots with people at true scale.
 
 ## Script tools (2026-12-17) — run before showing ANY script to the owner
 - `python3 longform25/story/check_script.py longform25/<film>` must end with `0 FAIL` (exit 0). It prints lines, words,
   estimated length (163 wpm + pauses, calibrated on hidden: 1,318 w → 9:18), lines over 22 words, narration/dialogue %, speakers,
-  a chapter word-% table, the Hook rule v2 checks (first narration ≤0:05 and a question, ≥3 "?" lines before 0:20, premise ≤0:22
-  found from the title words or `--premise ID`, ending-promise line in c01), and loop answers at 40–90 % read from the NOTES.md table
+  a chapter word-% table, the opening rule v4 checks (default; `--hook v2|v3` run the older rules), and loop answers at 40–90 % read from the NOTES.md table
   `## Hook questions — where each is answered` (`| Q | asked | answered | % |`, ids in backticks; the first answered id counts).
   WARNs (fact-card lines, repeated line openings, lists of 3) are for judgement and never fail the run.
 - Write the NOTES.md loop table together with the script. Without it the loop check is only a WARN.
