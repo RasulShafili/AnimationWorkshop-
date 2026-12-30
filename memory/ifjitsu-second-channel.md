@@ -11,3 +11,5 @@ Owner's OK 2026-12-30: "believe" goes ONLY to IFJitsu (youtu.be/doP2pBAvERE, 30 
 
 How a collaboration works (seen in Studio 2026-12-30): Details > Show more > Collaboration > Invite a collaborator > search @IFJitsu > Create link > Save; the invite link is active after saving and is opened in the IFJitsu account to accept. The uploader keeps all revenue, views and watch time, YouTube shows the video to the collaborator's audience too. So WhatIfVille should upload. First one: gullrock (accepted 2026-12-30 16:45, seen under IFJitsu > Content > Collaborations).
 A scheduled A/B thumbnail test shows "Ineligible" until the video is public; that is normal.
+
+2026-12-30: new profile (Ben with a gold headband on black/red), banner (training hall, IFJITSU) and description are LIVE, with the owner's OK. Files Animations/research/brand_ifjitsu/. Publishing channel art there triggers Google's "Verify it's you", which only the owner can do. **How to apply:** IFJitsu art = black/red/gold + headband, WhatIfVille = yellow; keep them different.
