@@ -126,7 +126,7 @@
 - [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended (hesab4 works since 12-29); Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
 - [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; done up to giants (2026-12-30; strongmom jam question: the winning jam must appear on a shelf in a later film); NEXT = midnight 0frIUBD-yeE after 30 Dec 22:00
 - [Channel art](channel-art.md) — since 2026-12-30 profile + banner show the FILM cast (research/brand_dec30), live on YouTube; banner safe box + files
-- [Gull Rock prison film](gullrock-project.md) — "Escaped Prison Every Night but Always Came Back", 22:39, APPROVED by owner 2026-12-30, slot 2026-12-31 12:00 (upload waits for Chrome + the owner picking the mp4)
+- [Gull Rock prison film](gullrock-project.md) — "Escaped Prison Every Night but Always Came Back", 22:39, APPROVED, SCHEDULED 2026-12-31 12:00 (youtu.be/OEiMcLJIo9g), IFJitsu collaboration accepted; pin the comment after it
 - [Rival loyalty study 12-27](rival-loyalty-dec27.md) — why viewers return: familiar look, answered requests, seasons; NOT the pinned question; ideas not yet approved
 - [Lunch chef film](lunchchef-project.md) — "World's Best Chef but Worked in the School Cafeteria", 21:18 after the re-cut 2026-12-30, package ready with 2 thumbnails, owner has not watched it, no slot yet
 - [Longer films](longer-films-20min.md) — owner 2026-12-26: new films 20-22 min, lunchchef first, learn from the newest IFNation films
@@ -142,3 +142,4 @@
 - [Dynamic camera](dynamic-camera.md) — owner 2026-12-29: our films lack dynamic camera; measured true for most; plan real moves in openings, check with tools/camera_meter.py
 - [Agent choice by limits](agent-choice-by-limits.md) — owner 2026-12-30: helper picked by job difficulty + 5 h/weekly limit, much left + resets soon goes first; tools/pick_agent.py, LEVEL line in every job
 - [Night films 30 Dec](night-dec30-films.md) — tensec, wrongkid, weakest, lend, believe: openings re-cut + finger thumbnails 2026-12-30, packages ready, owner has watched none, no slots
+- [IFJitsu second channel](ifjitsu-second-channel.md) — old channel, 32.7K dead subs; believe scheduled there 2026-12-30 20:00 as a 48 h test; other films = collaborations of both channels, never the same file twice

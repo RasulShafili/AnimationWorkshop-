@@ -12,3 +12,5 @@ Idea: Ben, strongest alive, leaves the island prison every night and is back for
 2026-12-30: opening re-cut (22:39.5), new finger thumbnails, package replaced; owner watched it and APPROVED it ("eladir"). Not scheduled yet.
 
 2026-12-30: owner chose the slot 31 Dec 2026 12:00.
+
+2026-12-30: SCHEDULED 31 Dec 12:00 (youtu.be/OEiMcLJIo9g), IFJitsu invited as collaborator.
