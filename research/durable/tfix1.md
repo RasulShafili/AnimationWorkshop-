@@ -1,0 +1,15 @@
+# tfix1
+- [x] Read lead list and required guidance
+- [x] Fix and inspect each point, including neighbors and serial QA
+- [x] Verify combined sheet and write report
+- [x] c01_n4_a1, c01_r1_a1  Gingham to bench.
+- [x] c02_n3_a2  Jar stays low, cap slides right. Grip aligned.
+- [x] c02_n6_a3 night 3  Head and sleeves rest on desk.
+- [x] c03_n2_a4, c03_n3_a1, c03_n4_a2  Matched k=1 and adjusted measuring bar.
+- [x] c03_n5_a1  Closed upright.
+- [x] c03_n6_a1 (5 s, flat, nearly empty) and c03_n6_a2  Newspaper with four-edge cut and lift.
+- [x] c03_n7_a4  Ring, spanner, two ticks per bolt.
+- [x] c03_n8_a2  Child rigs in kitchen with spoon and blue pyjamas.
+- [x] c04_n2_a1  Short foreground arms.
+- [x] c04_n5_a1  Town clock at 20:40.
+- [x] c04_n5_a2  Downhill plate and pier. Bell seated outside walk zone, waived.

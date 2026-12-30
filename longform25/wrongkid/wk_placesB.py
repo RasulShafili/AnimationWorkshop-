@@ -676,7 +676,8 @@ def tv_live(put,t,tod,v,car=True,screen=None,beams=1,audience=1,laugh=0,arms=0,c
         c.restore();box(c,584,134,1232,452,'000000',12,4,0)
         for i in range(30):
             on=.4+.6*(sin(t*5-i*.7)>0);dot(c,580+i*43,122,8,'ffe9a0',on);dot(c,580+i*43,600,8,'ffe9a0',on)
-        box(c,1910,650,300,84,'fff0b0' if applause>.5 else '4a3040',12,6);label(c,'APPLAUSE',2060,692,48,red if applause>.5 else '7d5a6a')
+        for x in (1950,2170):box(c,x-4,300,8,170,'2b2a3a',2,2)
+        box(c,1910,460,300,84,'fff0b0' if applause>.5 else '4a3040',12,6);label(c,'APPLAUSE',2060,502,48,red if applause>.5 else '7d5a6a')
         for i in range(6):                                                 # moving lamps
             x=350+i*340;a=.5*sin(t*.8+i*1.3)*beams
             box(c,x-26,0,52,52,'2b2a3a',6,4);dot(c,x,58,20,'fffbe0')

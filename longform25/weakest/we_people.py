@@ -33,7 +33,7 @@ for group in (BAND,FIFTY,TOWN):
         base=f'X{i+23}:{age}:{sex}'
         h={'adult':1.72,'teen':1.57,'elder':1.59,'kid':1.41}[age]+.035*(i*3%5-2)
         hair=(('knot','pixie','puffs','granny') if sex=='f' else ('crew','afro','sidep','curlytop'))[(i//2)% (4 if sex=='m' else 3)]
-        col=('f3b635','437c57','cd5052','c0578a','924755','9053af','ee9158')[i%7]
+        col=('3f9c98','437c57','cd5052','c0578a','924755','9053af','ee9158')[i%7]
         if group==FIFTY:h=1.86+.045*(i*5%7);col=('cc2536','e03d35','b32732')[i%3]
         if group==BAND:col='823ba3'
         register(n,h,('aa6946','efbd92','d08b63','985737','f3c69e')[(i+i//5)%5],hair,
@@ -64,7 +64,7 @@ def garment(c,ch,p,b,f,w,v,top,bot):
         chain=[(i*7,136-i*i*.98) for i in range(-10,11)]
         line(c,chain,'814c22',17);line(c,chain,'ffea89',11)
         oval(c,0,139,32,32,'fca52c',4);oval(c,0,139,23,23,'ffe67b',3)
-        label(c,'K',0,139,30,'904025')
+        label(c,'K',0,150,30,'904025')
     elif n=='CHAMPION':
         for i in (-1,1):
             for j in (68,91,114):
@@ -83,10 +83,11 @@ K._garment,K._anime_face=garment,face
 
 def person(c,who,x,y,t=0,d=1,k=1,move='idle',**pose):
     k=pose.pop('s',k)
+    view=pose.pop('view','front')
     p=M.pose(move,t,d,who);p.update(pose)
     wear={key:p.pop(key) for key in K.WEAR if key in p}
     if wear.get('scarf') is True:wear['scarf']='ff7228'
-    r=K.draw(c,who,x,y,p,t,k,outfit=p.pop('outfit',None),**wear)
+    r=K.draw(c,who,x,y,p,t,k,outfit=p.pop('outfit',None),view=view,**wear)
     r['pose']=p
     return r
 

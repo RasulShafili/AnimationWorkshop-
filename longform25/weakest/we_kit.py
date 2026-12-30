@@ -441,6 +441,7 @@ def ROPE(rescue=False,tod='gold',paint=None,team=('BEN',),**kw):
                     if early:pose['lean']=-.13-.083*sin(5*f.T+2.7*i)
                     elif f.id=='c07_n12' and TINGS:pose['lean']=-.14-.07*ramp(f.T,TINGS[0],TINGS[0]+.31)
                     elif f.id=='c07_n15':pose['lean']=-.16-.013*sin(3*f.T)
+                    else:pose['lean']=-.15-.022*sin(2.7*f.T+.8*i)
                     r=T.pull(c,n,1160-203*i,985,f.T,1,1,v,755,False,**pose)
                     rigs.append((n,r))
                 x=1320-52*travel(f.T)

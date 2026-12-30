@@ -31,7 +31,7 @@ $(cat $J)"
     ts=$(date -d "$t" +%s 2>/dev/null || echo $(( $(date +%s) + 3600 ))); [ $ts -lt $(date +%s) ] && ts=$((ts+86400))
     echo $((ts+120)) > research/cxlimit_$k.txt; log "$k limited until $t"
   elif grep -q "^ERROR: Your workspace is out of credits" $L; then
-    echo $(( $(date +%s) + 21600 )) > research/cxlimit_$k.txt; log "$k out of credits, skipped for 6 h"
+    echo $(( $(date +%s) + 3600 )) > research/cxlimit_$k.txt; log "$k out of credits, skipped for 1 h"
   else log "run $i finished"; touch research/.done_$N; exit 0; fi
 done
 log "gave up after 20 runs"; touch research/.done_$N

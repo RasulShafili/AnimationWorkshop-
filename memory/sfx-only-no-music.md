@@ -18,3 +18,5 @@ No music and no melodic jingles in the user's videos, only sound effects. There 
 - v1 had loud, busy chiptune with drums. The user said "musiqi çox basqındır" (the music is too dominant).
 - v2 was approved: a soft music-box/triangle voice, slow melody with space, no drums, music bus at 0.55 under the SFX, and soft stingers synced to the events. Template: output/work/cat-no-sweet/tools/build_audio.py.
 - Rules: the music is original and quiet; there is no human voice in pixel videos.
+
+**2026-12-30, owner decided for the long films:** keep the music exactly as in the last films: short, quiet, gentle, slightly sad ("həzin") original music-box phrases (7-27 per film, `[audio] score` in film.toml). Not louder, not busier, no taken melodies.

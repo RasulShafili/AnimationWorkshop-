@@ -30,11 +30,11 @@ def breakfast(f):
         box(c,576,964,1200,380,'ad6048')
         box(c,546,924,1260,52,'fac482')
         T.jar(c,1270,875,.51)
-        T.bear(c,1106,927,.5)
         if a=='1':
-            x=1106+8*sin(38*f.p);y=808-65*(1-f.u(.16,.38))
+            x=1170+8*sin(38*f.p);y=850-65*(1-f.u(.16,.38))
             oval(c,x-6,y-4,12,6,'ecfffd',1)
             oval(c,x,y,6,9,'352542')
+    f.put(1050,lambda c:T.bear(c,1170,1100,1))   # as big as a sofa: he sits behind the table
     f.put(1200,table)
 def jam(f,c):
     wood(c)
@@ -76,6 +76,12 @@ line(G,'c08_n3',S(LAKE,V(1200,918,2280),tow,pan=(-226,-101,1.16),live=dict(water
 line(G,'c08_n4',S(LAKE,V(834,893,1620),bear,push=1.07))
 def turnout(f):
     show.guests(f)
+    def paper(c):
+        seat=SL.seat(HALL,"front")
+        c.save();c.translate(seat["x"],seat["y"]);c.scale(1,.56)
+        T.ticket(c,0,0,.42,False)
+        c.restore()
+    f.put(1160,paper)
 line(G,'c08_n5',S(HALL,V(1200,796,1370),turnout,pan=(0,-113,.42),live=dict(reserve=show.reserve+('r1c2',),crowd=37)),
      show.ticket(True),show.seat(True),show.reverse(True),cues=["there's a ticket",'this time','rosie does'])
 line(G,'c08_n6',show.nine(),show.door(True),cues=['somebody'])
@@ -88,13 +94,14 @@ def hats(f):
     show.guests(f,True,True)
     def air(c):
         for i in range(8):
+            if i in (3,4):continue
             x=227+278*i
             u=clamp((f.p-abs(i-3)*.044)*1.12)
-            y=678-865*(1-(1-u)**2)
+            y=664-430*(1-(1-u)**2)
             X=x+(i-3)*76*u
-            if i==5:T.cap(c,X,y+36,1.04,4*u)
+            if i==5:T.cap(c,X,y+29,.84,4*u)
             else:
-                T.at(c,X,y,1.18,1,(i-3)*u)
+                T.at(c,X,y,1.4,1,(i-3)*u)
                 box(c,-63,-42,126,52,('df7542','734362','f9b749')[i%3],17)
                 box(c,-91,-4,182,17,'813e44')
                 c.restore()
@@ -128,3 +135,5 @@ def last(f):
     f.sit('BEN','front',over=dict(hands(f),face_yaw=.43,lean=.17,look=(.65,.1)))
     f.sit('ROSIE','r0c4',d=-1,over=dict(emo='happy',face_yaw=-.5,lean=-.23,bow=True,look=(-.65,-.2)))
 line(G,'c08_n10',WATCH(lambda f:'10.00' if f.p<.5 else '11.00'),S(HALL,V(1200,886,790),last,pan=(0,0,.73),live=dict(reserve=('front','r0c4'),crowd=0)),cues=['and what'])
+# looked at: the short reply stands above Ben's head for 2 s, in front of one grown-up in a back row
+WAIVE={'BUBBLE_OVER_HEAD':{'c08_b1_01'}}

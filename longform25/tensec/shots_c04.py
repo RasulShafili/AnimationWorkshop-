@@ -27,8 +27,8 @@ def ring(f):
     f.town(places,d=lambda i:1 if i<3 else -1,look=(0,1))
     def hands(c):
         for j in (-1,1):
-            arm(c,1200+389*j,1410,1200+j*177,953,'2875c7',64)
-            palm(c,1200+j*177,953,1.7)
+            arm(c,1200+677*j,1390,1200+j*400,1184,'2875c7',64)
+            palm(c,1200+j*400,1184,1.7)
     f.put(1560,hands)
 def laugh(f):
     f.on('BEN',(855,1130),emo='sad' if f.p>.54 else 'neutral',look=(1,0))
@@ -69,16 +69,33 @@ def gait(who,move,t,k=1):
     return K.height(who,k)*(M.pose(move,t,1,who)['travel']-M.pose(move,0,1,who)['travel'])
 def carry(f):
     f.put(1160,lambda c:P.bear(c,550+gait('BEN','walk',f.t*.74),1160,f.t*.74,move='walk'))
-    f.put(1400,lambda c:T.watch(c,1770-77*f.u(),1150,'8:40',1.02,True))
+    def clock(c):
+        oval(c,1630,1096,106,18,'995742',0)
+        box(c,1601,557,58,534,'285453',10,6)
+        box(c,1562,1051,136,48,'285453',12,6)
+        box(c,1582,1034,96,19,'e6a148',6,4)
+        box(c,1446,483,368,184,'285453',46,8)
+        box(c,1462,499,336,152,'ffdf8c',32,5)
+        label(c,'20:40',1630,612,108,'403347')
+        oval(c,1630,462,25,25,'ffbf52',5)
+    f.put(1096,clock)
 def van(c,x,y,k,distance,sink=0):
     T.van(c,x,y,k,-1,-distance/(88*k),sink,driver=True)
 def roll(f):
-    f.put(1095,lambda c:van(c,1550+179*f.u(),1095,.92,179*f.u()))
-    f.put(1300,lambda c:P.bear(c,316+gait('BEN','walk',f.t*.62)*1.15,1280,f.t*.62,k=1.15,move='walk'))
+    def pier(c):
+        for x in (1060,1160,1260,1360):
+            box(c,x,566,11,53,'75403a',2,2)
+        box(c,1048,568,346,20,'a66c54',3,3)
+        for x in range(1050,1390,18):
+            box(c,x,564,17,12,'deaa79',1,1)
+        travel=82*f.u(.48,1)
+        van(c,1160+travel,569,.174,travel)
+    f.put(630,pier)
+    f.put(1300,lambda c:P.bear(c,468+gait('BEN','walk',f.t*.48)*1.32,1250,f.t*.48,k=1.32,move='walk'))
 def tyre(f):
     f.put(1110,lambda c:van(c,500+420*f.p,1110,1,420*f.p))
 line(G,'c04_n5',S(fair,V(1150,883,1680),carry,live=dict(table=False,bulbs=.38)),
-     S(road,V(1030,839,1840),roll,pan=(522,-50,1.05)),
+     S('ts_street:dusk+down',V(990,915,1680),roll,pan=(54,0,.98)),
      S(lake,V(934,990,794),tyre,pan=(328,0,1)),cues=['and at','starts to roll'])
 def hatch(f):
     f.on('BELL',(1070,1120),d=-1,look=(-1,.3+f.u()),emo='neutral')
@@ -148,7 +165,7 @@ def sinking(f):
             for i in range(3):
                 oval(c,1826,1095+21*i,(485+42*i)*v,16*v,'95e3e5',0,.52-i*.12)
     f.put(1200,draw)
-line(G,'c04_n8',S(lake,V(1200,713,2390),sinking,locked=True))
+line(G,'c04_n8',S(lake,V(1200,713,2390),sinking,pan=(0,0,1.06)))
 def drops(c,x,y,p):
     for i in range(4):
         u=(p*2+i*.25)%1
@@ -202,10 +219,10 @@ def still(f):
     f.on('BEN',(708,1100),emo='sad',motion_yaw=.08,arms_front=True,
          reach={j:(s*(.023+.117*f.u(.08,.42)),-.56) for j,s in zip('lr',(-1,1))})
     f.on('BELL',(1225,1190),d=-1,emo='sad')
-line(G,'c04_n9',S(lake,V(1424,907,1270),emerge,locked=True),
-     S(lake,V(1110,744,741),hat,locked=True),ins(plaque,locked=True),
-     S(lake,V(870,772,913),still,locked=True),cues=["he's wet",'he had','he looks'])
-line(G,'c04_y1',S(lake,V(1000,770,734),lambda f:hat(f,True),locked=True))
+line(G,'c04_n9',S(lake,V(1424,907,1270),emerge,pan=(0,0,1.06)),
+     S(lake,V(1110,744,741),hat,pan=(0,0,1.06)),ins(plaque,locked=True),
+     S(lake,V(870,772,913),still,pan=(45,0,1.04)),cues=["he's wet",'he had','he looks'])
+line(G,'c04_y1',S(lake,V(1000,770,734),lambda f:hat(f,True),pan=(0,0,1.06)))
 
 def pair(f,helping=False):
     x=866 if helping else 708
@@ -216,7 +233,7 @@ def pair(f,helping=False):
          elbows={} if helping else {'r':(.185,-.445),'l':(-.185,-.445)},
          reach={'r':(.28+.13*z,-.56),'l':(.27+.13*z,-.45)} if helping else
                {'r':(.21,-.56+.24*z),'l':(-.14,-.56+.24*z)})
-    f.put(1236,lambda c:T.bear(c,208 if helping else 421,1147 if helping else 989,.91 if helping else .56))
+    f.put(1236,lambda c:T.bear(c,208,1147,.91))
 def ribbon(f,c):
     wood(c)
     z=f.u(.22,.95)
@@ -229,8 +246,8 @@ def ribbon(f,c):
     c.restore()
     arm(c,1940,1301,1147,591-223*z,'2774c1')
     palm(c,1147,591-223*z,7)
-line(G,'c04_n10',S(lake,V(785,888,1550),pair,locked=True),ins(ribbon,locked=True),
-     S(lake,V(816,822,1530),lambda f:pair(f,True),locked=True,transition='out'),cues=['no more prizes','from now on'])
+line(G,'c04_n10',S(lake,V(785,888,1550),pair,pan=(0,0,1.06)),ins(ribbon,locked=True),
+     S(lake,V(816,822,1530),lambda f:pair(f,True),pan=(0,0,1.06),transition='out'),cues=['no more prizes','from now on'])
 
 # The whip deliberately sweeps the lens across Ben's edge for one frame
 # between the laughing teen and the settled reaction close-up.
@@ -238,4 +255,5 @@ WAIVE={'HEAD_EDGE':{'c04_n2_02'}}
 # Bell rides inside the moving van. His clipped cab rig follows the vehicle
 # above open water, then climbs out through the window beyond the pier.
 WAIVE['SLIDE_NO_STEPS']={'c04_n5_02','c04_n5_03','c04_n8_01','c04_n9_01'}
-WAIVE['FEET_OFF_FLOOR']={'c04_n8_01','c04_n9_01'}
+# Bell is seated in the distant van on the pier beyond the downhill walk zone.
+WAIVE['FEET_OFF_FLOOR']={'c04_n5_02','c04_n8_01','c04_n9_01'}

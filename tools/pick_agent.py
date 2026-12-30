@@ -5,7 +5,7 @@
   python3 -I tools/pick_agent.py kind JOB.txt               prints "codex" or "hesab4" (best helper for this job now)
   python3 -I tools/pick_agent.py take JOB.txt NAME          reserves the best Codex seat (.cxbusy file), prints its home; empty = wait
 
-Difficulty = line "LEVEL: hard|normal|easy" in the job file (default normal).
+Difficulty = line "LEVEL: hard|normal|easy" in the job file (default normal). "NEEDS: codex" = never the Claude account (thumbnails: image tool).
 1. A helper must have enough of its 5-hour window left for that difficulty (NEED).
 2. Among those, first the one whose limit would expire unused: much left and close to its reset.
 3. If nobody has enough, the free seat with the most 5-hour quota (at least MIN %) takes it; the relay continues elsewhere when it is cut off.
@@ -95,7 +95,8 @@ def main():
             t = f"5h {u[0]:3.0f}% left, reset {time.strftime('%H:%M', time.localtime(u[1]))} | week {u[2]:3.0f}% left, reset {time.strftime('%d.%m %H:%M', time.localtime(u[3]))} | score {score(u):.2f}" if u else "no numbers"
             print(f"{k:13s} {t}{'  LIMIT' if lim else ''}{'  busy' if busy else ''}")
     elif cmd == "kind":
-        r = choose(level(sys.argv[2]), ("codex", "hesab4")); print(r[0] if r else "codex")
+        only = re.search(r"^NEEDS: *codex\b", open(sys.argv[2]).read(), re.M)      # pictures: only Codex has the image tool
+        r = choose(level(sys.argv[2]), ("codex",) if only else ("codex", "hesab4")); print(r[0] if r else "codex")
     elif cmd == "take":
         with open(R + "/.pick.lock", "w") as lock:                   # two relays never take the same seat
             fcntl.flock(lock, fcntl.LOCK_EX)

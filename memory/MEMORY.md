@@ -119,7 +119,7 @@
 - [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", 9:07, approved by the owner, SCHEDULED 2026-12-30 22:00 (youtu.be/0frIUBD-yeE); pin the comment after it
 - [Deadline 31 January](deadline-jan31.md) — owner 2026-12-24: go on until 2027-01-31, then judge by numbers; low views tire them, money tight: no new spending, weekly honest report; 12-25: 5,261 views, lastplace best start (421 in 14 h)
 - [Strong Mom film](strongmom-project.md) — 9:07 after the re-cut, PUBLIC since 2026-12-28 22:00 (youtu.be/xILdEtWSnYI), comment pinned
-- [Disk space](disk-space.md) — delete frames only of PUBLIC films, both out/frames and out/recut/frames (hardlinks); 24 GB free on 2026-12-29
+- [Disk space](disk-space.md) — delete frames only of PUBLIC films, both out/frames and out/recut/frames (hardlinks); only 4 GB free on 2026-12-30, check before a render
 - [Memes + easter eggs](memes-and-easter-eggs.md) — owner 2026-12-24: funny memes in films (own drawings, known formats), eggs from our other films, none in the sad part
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
 - [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 9:11, CLEANED UP 2026-12-25, package mp4 replaced, 2 thumbnails ready (LITTLE SISTER first, I'M BIG second), owner has not watched it, slot idea 2026-12-31 22:00
@@ -141,3 +141,4 @@
 - [TOI skill study](toi-skill-study.md) — 2026-12-29: tutorial skill installed as reference only, lessons in our skills; automatic dubbing ON since 2026-12-29 (check results); 3 foreign skill folders are git-ignored
 - [Dynamic camera](dynamic-camera.md) — owner 2026-12-29: our films lack dynamic camera; measured true for most; plan real moves in openings, check with tools/camera_meter.py
 - [Agent choice by limits](agent-choice-by-limits.md) — owner 2026-12-30: helper picked by job difficulty + 5 h/weekly limit, much left + resets soon goes first; tools/pick_agent.py, LEVEL line in every job
+- [Night films 30 Dec](night-dec30-films.md) — tensec, wrongkid, weakest, lend, believe: all five built, checked and packaged in one night; owner has watched none

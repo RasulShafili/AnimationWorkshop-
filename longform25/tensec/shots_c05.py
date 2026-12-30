@@ -24,8 +24,14 @@ def ticket(clean=False):
         box(c,147,66,1626,948,'652d48',160)
         box(c,189,93,1542,858,'bf4653',130)
         T.ticket(c,960,540-16*sin(pi*f.p),3.8,not clean)
-        if not clean:label(c,'TOMORROW',852,499,30,'943945')
+        if not clean:label(c,'TOMORROW',1389,684,25,'943945')
     return ins(draw)
+def held(c,r,k=.42,crossed=True,who='BEN'):
+    # the ticket stands at chest height in the round right hand
+    import la_hands
+    x,y=r['hands']['r'][:2]
+    T.ticket(c,x+.04*r['h'],y-.082*r['h'],k,crossed)
+    la_hands.grasp(c,who,r,'r')
 def props(c,lower=0):
     for x in (1410,1500):stroke(c,[(x,782),(x,964)],'512e39',17)
     box(c,1380,766,150,25,'ec9952')
@@ -63,13 +69,23 @@ def door(gold=False):
         f.put(25,outside)
     return S('ts_stage:dusk+gold' if gold else SHOW,V(1550,814,1340),view,pan=(-170,0,1.02),parallax='seats')
 def guests(f,clap=False,fly=False):
+    # A second pair of moving sleeves brackets his absolutely still hands.
+    b=.032+.101*sin(5.5*f.p*pi+.44)**2
+    left=dict(arms_front=True,emo="happy" if clap else "smile",look=(.4,-.28),mouth=.12,lean=.04*sin(pi*f.p))
+    if clap:left["reach"]={"l":(-b,-.416),"r":(b,-.416)}
+    if f.id=="c05_n3":
+        left["elbows"]={"l":(-.18,-.305),"r":(.18,-.305)}
+    f.sit(P.TOWN[12],"r0c2",over=left)
     if f.id.startswith('c08'):
-        for i,s in enumerate(reserve[3:]+('r1c2',)):
-            f.sit(P.TOWN[(12,13,14,15,18,3)[i]],s,over=dict(emo='happy' if clap else 'smile',mouth=0))
+        for i,s in enumerate(reserve[4:]+('r1c2',)):
+            f.sit(P.TOWN[(13,14,15,18,3)[i]],s,over=dict(emo='happy' if clap else 'smile',mouth=0))
     for j,who in enumerate(('IDA','BELL')):
         a=.034+.094*sin(1.87*pi*f.t+j)**2
         p=dict(lean=.045*sin(pi*f.p+j) if f.id=='c08_n5' else 0,cap=not fly,arms_front=True,emo='happy' if clap else 'smile',mouth=.23,look=(-.3,-.15))
         if clap:p['reach']={'l':(-a,-.43),'r':(a,-.43)}
+        if j==1 and f.id=='c08_n8':
+            lift=sin(pi*f.u(.1,.88))
+            p.update(emo='shock',look=(.44,-.92),reach={'r':(.22+.055*lift,-.49-.31*lift),'l':(-.15,-.43)},elbows={'r':(.278,-.41-.19*lift)})
         if j==0 and f.s.shot.action=='c05_n2_a2':
             p.update(reach={'l':(-a,-.91),'r':(a,-.91)},elbows={'l':(-.265,-.742),'r':(.265,-.742)})
         def hat(c,r):
@@ -93,29 +109,44 @@ def seat(final=False,clap=False,empty=False,quiet=False,**kw):
                reach={'l':(-a,-.423),'r':(a,-.423)} if clap else {'l':(-.04,-.3),'r':(.04,-.3)})
         if f.id=='c05_n4':p.update(emo='happy',mouth=.13+.07*sin(44*f.p),lean=.025*sin(pi*f.p))
         if f.id=='c05_n5':p.update(lean=.075*sin(pi*f.p),emo='sad' if f.p>.71 else 'smile')
-        if empty:p.update(emo='sad',look=(0,.9),lean=.14*f.u())
+        if empty:p.update(emo='sad',look=(.2,.8),lean=.1*f.u())
+        shows=empty or f.id=='c05_n1'
+        if shows:p['reach']={'l':(-.06,-.3),'r':(.1,-.45)}
         if clap:p.update(emo='smile' if f.id=='c08_b1' else 'happy',face_yaw=.22*sin(2*pi*f.p) if f.id=='c08_b1' else 0)
         if f.id=='c08_b1':
             from filmkit import core
             import ifnlib as I
             p['mouth']=core.speaking(f.s.shot,f.T)
-            # The back rows fill the frame. Set the short reply beside his cheek.
+            # above his head, in front of the back rows
             if f.word('no')>=0:
                 def reply(c):
                     x,y,r=f.s.rigs['BEN']['head']
-                    I.bubble(c,'No.',1,x-139,y+99,(x-.83*r,y+.53*r),5*f.u(0,.13),size=22)
+                    I.bubble(c,'No.',1,x-.2*r,y-1.95*r,(x-.1*r,y-1.12*r),5*f.u(0,.13),size=34)
                 f.put(1400,reply)
+        if f.id=='c08_n5':
+            drop=f.u(.24,.72)
+            w=.117-.077*f.u(.52,.8)
+            p.update(reach={side:(d*w,-.42+.12*drop) for side,d in zip('lr',(-1,1))},look=(0,.83-1.05*f.u(.5,.91)))
         def pocket(c,r):
             x,y=r['hands']['l'];X,Y=r['hands']['r'];h=r['h']
-            if not clap:box(c,(x+X)/2-.078*h,(y+Y)/2-.044*h,.156*h,.09*h,'246dc7',9,2)
-            if empty or f.id=='c05_n1' or (f.id=='c08_n5' and f.p<.67):T.ticket(c,(x+X)/2,(y+Y)/2+31-30*(f.u() if final else 0),.42*(1-f.u(.25,.67) if final else 1),empty)
+            if f.id=='c08_n5':
+                edge=y+(.076-.12*drop)*h
+                center=(x+X)/2
+                box(c,center-.087*h,edge,.174*h,.093*h,'246dc7',9,2)
+                if drop<1:
+                    c.save();c.rectangle(center-.15*h,edge-.23*h,.30*h,.23*h);c.clip()
+                    T.ticket(c,center,y,.34,False)
+                    c.restore()
+                return
+            if not clap and not shows:box(c,(x+X)/2-.078*h,(y+Y)/2-.044*h,.156*h,.09*h,'246dc7',9,2)
+            if shows:held(c,r,.42,empty)
         f.sit('BEN','front',over=p,after=pocket)
-    return SEAT(final=final,empty=empty,paint=paint,live=dict(reserve=reserve+(('r1c2',) if final else ()),crowd=0 if empty else 37 if final else 28,applause=int(not empty and not final and not kw.get('transition') and not quiet)),**kw)
+    return SEAT(final=final,empty=empty,paint=paint,live=dict(reserve=reserve+(('r1c2',) if final else ()),crowd=0 if empty else 37 if final else 27,applause=int(not empty and not final and not kw.get('transition') and not quiet)),**kw)
 line(G,'c05_n1',S(SHOW,'wide',rosie,tilt=80,transition='in'),seat(quiet=True),POCKETS(),cues=["you're","with your"])
 line(G,'c05_r1',reverse())
-line(G,'c05_n2',S(FULL,'wide',house,live=dict(reserve=reserve,crowd=28,applause=lambda f:f.u(.6,.8))),
-     S(FULL,V(1410,825,1240),house,live=dict(reserve=reserve,crowd=28,applause=1)),
-     S(FULL,V(1617,776,494),house,live=dict(reserve=reserve,crowd=28,applause=1)),cues=['even iron','even mr'])
+line(G,'c05_n2',S(FULL,'wide',house,live=dict(reserve=reserve,crowd=27,applause=lambda f:f.u(.6,.8))),
+     S(FULL,V(1410,825,1240),house,live=dict(reserve=reserve,crowd=27,applause=1)),
+     S(FULL,V(1617,776,494),house,live=dict(reserve=reserve,crowd=27,applause=1)),cues=['even iron','even mr'])
 line(G,'c05_n3',reverse(),seat(),cues=["she's looking"])
 line(G,'c05_n4',nine(),door(),seat(),cues=['somebody','you smile'])
 line(G,'c05_n5',seat(),reverse(push=1.18),cues=['you can see'])
@@ -163,11 +194,14 @@ def rubber(f):
         spider(c,485,y,.88)
     f.put(88,bug)
 def yelp(f):
-    f.on('BEN',(760,1130),k=1,d=-1,emo='shock',mouth=1,look=(-.74,0))
+    def wide(c,r):                      # the house mouth is too small for a real scream
+        x,y,R=r['head'][:3];X,Y=x-.33*R,y+.56*R;q=.9+.1*sin(30*f.p)
+        oval(c,X,Y,.19*R,.27*R*q,'5b1f2b',4)
+        oval(c,X,Y+.13*R*q,.12*R,.09*R,'d9606e',0)
+    f.on('BEN',(760,1130),k=1,d=-1,emo='scared',mouth=0,look=(-.74,0),after=wide)
     f.put(1200,lambda c:(stroke(c,[(622,440),(622,806+28*sin(4*pi*f.p))],'f7d7ad',3),spider(c,622,806+28*sin(4*pi*f.p),.72)))
 line(G,'c05_n7',S(FAIR,V(488,700,619),rubber),S(FAIR,V(719,805,547),yelp,push='fast',shake=.4),cues=['you scream'])
 def hold(f):
-    f.on('BEN',(900,988),k=1,emo='sad',look=(.59,.67),reach={'r':(.24,-.54)},after=lambda c,r:T.ticket(c,*r['hands']['r'],.49))
-    f.put(1001,lambda c:stroke(c,[(742,659),(1030,618)],'401832',16,.37))
+    f.on('BEN',(900,988),k=1,emo='sad',look=(.59,.67),reach={'r':(.24,-.54)},after=lambda c,r:held(c,r,.49))
 line(G,'c05_n8',S(DARKROOM,'wide',lambda f:(f.put(950,props),f.walk('BEN',520,941,994)),parallax='seats'),ticket(),S(DARKROOM,V(963,695,748),hold,push=1.21),cues=["there's a ticket","she's crossed"])
 line(G,'c05_n9',nine(True),seat(empty=True,transition='out'),cues=["you've still"])

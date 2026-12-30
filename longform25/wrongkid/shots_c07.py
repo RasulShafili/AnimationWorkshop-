@@ -16,6 +16,7 @@ def gait(distance,who,k):
 
 def fans(f,scared=False):
     for i,who in enumerate(P.TOWN+P.HOCKEY):
+        if len(P.TOWN)-2<=i<len(P.TOWN):continue
         d=1 if i%2==0 else -1
         j=i//2
         x=1200+d*(155*(j%4)-1090+42*(j//4))
@@ -43,10 +44,11 @@ def gift(f,drop=1):
 def opening(i):
     def paint(f):
         fans(f,i>4)
+        if i<3:f.live(doors=0)
         gift(f,0 if i==0 else f.u(.2,.95) if i==1 else 1)
         if i==3:
             for j,x in enumerate((965,1435)):
-                f.on(P.TOWN[j],(x,825+83*f.u()),'idle',1,k=.54,emo='happy')
+                f.on(P.TOWN[-1-j],(x,825+83*f.u()),'idle',1,k=.54,emo='happy')
             f.live(doors=f.u(.08,.7))
             return
         f.on('ROSIE',(1440,Y),d=-1,cape=True,view='back' if i==5 else 'front',
@@ -67,8 +69,8 @@ beat7(1,rink((1200,675,2390),opening(0),parallax='seats'),
       cues=["somebody's",'rosie',"she's looking"])
 
 def enter(f):
-    y=1150-195*f.u()
-    f.on('BEN',(1125+75*f.u(),y),'walk',1,outside=True,view='back',
+    y=1150-195*f.p
+    f.on('BEN',(1125+75*f.p,y),'walk',1,t=f.p*.64,outside=True,view='back',
          after=T.held,reach={'l':(-.18,-.31)})
     f.live(opening=f.u(0,.45))
 
@@ -87,7 +89,7 @@ beat7(3,rink((1260,181,610),lambda f:None,live=dict(crack=lambda f:f.u(.12,.91))
 
 def sag(a,b):
     return dict(state=lambda f:a+(b-a)*f.u(),contact=756,crack=1,t=lambda f:f.T)
-beat7(4,rink((1340,645,1390),opening(5),tilt=-237,live=sag(0,.18)),
+beat7(4,rink((1340,645,1390),opening(5),tilt=-155,live=sag(0,.18)),
       rink((1200,675,2395),opening(6),live=sag(.18,.37)),
       rink((595,455,880),opening(7),whip=V(469,612,882),live=sag(.37,.47)),
       cues=['not all','right over'])
@@ -112,12 +114,12 @@ def approach(a,b,gap,endgap,rise=.38,last=None):
             z=1/(1+steps*.034)
             x=1200-710*z
             f.on('BEN',(x,800+283*z),'run',-1,k=z,outside=True,
-                 after=lambda c,r:T.held(c,r,d=-1),emo='focused')
+                 reach={"r":(-.21,-.36)},after=lambda c,r:T.held(c,r,d=-1),emo='focused')
     return paint
 
 beat7(5,rink((1430,806,1120),decide,pan=(-230,0,1.06),live=sag(.47,.65)),
-      FACE('beam',emo='scared'),
-      rink((1200,890,984),approach(0,0,146,118),tilt=-97),cues=['she knows','she does'])
+      FACE('beam',emo='scared',beam_gap=104),
+      rink((1200,821,1170),approach(0,0,146,118),tilt=-97),cues=['she knows','she does'])
 
 def stream(f):
     for i,who in enumerate(P.TOWN):
@@ -125,14 +127,14 @@ def stream(f):
         q=(i//2+f.p*3)/12
         y=1035-206*q
         f.on(who,(1200+d*(1050-820*q),y),'run',-d,k=.72-.25*q,t=f.t*.57+i,emo='scared')
-    f.on('BEN',(1280-163*f.p,960),'run',-1,k=.31,outside=True,after=lambda c,r:T.held(c,r,d=-1))
+    f.on('BEN',(1280-163*f.p,800),'run',-1,k=.31,outside=True,reach={"r":(-.21,-.36)},after=lambda c,r:T.held(c,r,d=-1))
 
 def counter(f):
     k=.78
     f.walk('BEN',1980,320,1090,'run',speed=gait(1460,'BEN',k)/f.s.length,k=k,outside=True,
-           after=lambda c,r:T.held(c,r,d=-1))
+           reach={"r":(-.21,-.36)},after=lambda c,r:T.held(c,r,d=-1))
     for j in range(6):
-        f.walk(P.TOWN[j],j*390-400,2600,917-27*(j%2),'run',k=.59,speed=.85,emo='scared')
+        f.walk(P.TOWN[j],j*390-400,2600,986-17*(j%2),'run',k=.59,speed=.85,emo='scared')
 
 beat7(6,rink((1200,680,2380),stream,live=sag(.5,.52)),
       rink((1930,890,940),counter,'side',pan=(-1460,0,1.02)),cues=["you're"])
@@ -145,16 +147,19 @@ def exits(f,mode):
     if mode in ('queue','parents','clock'):
         for i,who in enumerate(P.TOWN):
             d=(-1)**i
-            p=(i//2+f.p*2)/10
-            if mode=='clock' and p+f.p>1:continue
-            x=1200+d*(1020-760*p)
-            y=918-89*p+24*(i%3)
-            f.on(who,(x,y),'walk',-d,k=.43+.11*(1-p),t=f.t+i,emo='scared')
-        f.on('DAD',(1258,837),k=.51,emo='focused',reach={'r':(.28,-.65)})
-        f.on('MOM',(1156,866),k=.54,emo='focused',reach={'r':(.37,-.57),'l':(-.37,-.57)})
+            if who in ('TOWN12','TOWN15','TOWN5','TOWN8','TOWN1'):continue
+            if mode=='clock' and i<12:continue
+            distance=148*f.p
+            x=1200+d*(1000-75*(i//2)-distance)
+            y=990-8*(i//2)+15*(i%3)-22*f.p
+            k=.53+.02*(i%3)
+            stride=M.pose('walk',1,1,who)['travel']*K.height(who,k)
+            f.on(who,(x,y),'walk',-d,k=k,t=distance/stride+i,emo='scared')
+        f.on('DAD',(1435,850),k=.45,emo='focused',reach={'r':(.28,-.65)})
+        f.on('MOM',(1520,871),k=.46,emo='focused',motion_yaw=0,reach={'r':(.37,-.57),'l':(-.37,-.57)})
         if mode=='clock':
             def clock(c):
-                x,y=1560,748
+                x,y=1750,735
                 oval(c,x,y,90,90,'fffae9',8)
                 for i in range(12):
                     a=i*pi/6
@@ -164,31 +169,31 @@ def exits(f,mode):
             f.put(990,clock)
     if mode in ('omar','steve'):
         p=f.p if mode=='omar' else 1
-        x=2020-570*p-111*(mode=='steve')*f.u()
-        y=941-108*p
-        f.on('OMAR',(x,y),'run' if mode=='omar' else 'idle',-1,k=.58,
+        x=2020-570*p-43*(mode=='steve')*f.u()
+        y=994-161*p
+        f.on('OMAR',(x,y),'run' if mode=='omar' else 'idle',-1,k=.57-.135*p,
              emo='scared',reach={'r':(-.09,-.55),'l':(-.18,-.56)},
              after=lambda c,r:T.held(c,r,'steve','l',-1))
 
 def slab(f,c):
-    q=f.u(.37,.68) if f.id=='c07_n10' and f.g.shock else 1
+    q=f.u(.27,.64) if f.id=='c07_n10' and f.g.shock else 1
     c.save()
     c.translate(560,319+651*q*q)
     c.rotate(.24-.36*q)
     T.beam(c,0,0,679,104)
-    A.drift(c,0,-89,331,110)
+    A.drift(c,0,-103,331,81)
     c.restore()
     if q>.9:halo(c,568,955,468,113,'ffffff',.58)
 
 def lunch(c,r,opened):
-    if not opened:return T.held(c,r)
+    if not opened:return T.held(c,r,hand="r")
     x,y=r['hands']['r']
-    T.lunchbox(c,x,y+33,121,'open')
+    T.lunchbox(c,x,y+45,121,'open')
     for d,kind in [(-1,'cheese'),(1,'ham')]:
         a=x+28*d
-        T.sandwich(c,a,y-11,53,kind)
-        box(c,a-25,y-12,50,14,'fffced',3,1)
-        label(c,kind.upper(),a,y-1,10,'73321c')
+        T.sandwich(c,a,y+1,53,kind)
+        box(c,a-25,y,50,14,'fffced',3,1)
+        label(c,kind.upper(),a,y+11,10,'73321c')
     grasp(c,'BEN',r,'r')
 
 def under(mode):
@@ -209,6 +214,18 @@ def under(mode):
                buried=buried,t=f.T,dust=.78 if mode in ('rise','snow','throw') else .34,
                swing=.29 if mode in ('plant','rise','throw') else .07)
         def draw(c):
+            if mode=='grab':
+                u=f.u(.03,.65)
+                rr=P.person(c,'ROSIE',1200,Y,f.T,-1,k,cape=True,emo='focused',
+                    elbows={'l':(-.08,-.76+.28*u),'r':(.18,-.78+.33*u)},reach={'l':(-.22,-.94+.46*u),'r':(.23,-.94+.53*u)})
+                bx=1200-222*k
+                hx,hy=rr['hands']['l']
+                H=K.height('BEN',k)
+                rb=T.beside(c,bx,Y,f.T,1,k,outside=True,arms_front=True,
+                    reach={'l':(.16+u*((hx-bx)/H-.16),-.33+u*((hy-Y)/H+.33)),'r':(-.08,-.29)})
+                T.held(c,rb,hand='r')
+                f.rigs(rb,rr)
+                return
             x=1200-222*k
             by=Y
             scale=k
@@ -223,13 +240,13 @@ def under(mode):
             offer=mode in ('open','offer','cheese')
             lift={'reach':f.u(.15,.95),'stay':1-f.u(0,.55)}.get(mode,0)
             a=f.u(0,.62) if mode=='open' else 1-f.u(.53,.96) if mode=='cheese' else int(offer)
-            params=dict(outside=True,emo='scared' if mode in ('legs','panel') else 'sad' if mode=='stay' else 'focused',
+            params=dict(elbows={'l':(-.17,-.35+.03*lift)} if mode in ('reach','stay') else {},outside=True,emo='scared' if mode in ('legs','panel') else 'sad' if mode=='stay' else 'focused',
                         look=(.79,.83*(f.u(0,.4) if look else a)-.8*lift),
-                        reach={'l':(-.18,-.25),'r':(.23,-.38-.54*lift-.21*a)},**f.face('BEN','BEN'))
+                        reach={'l':(-.18+.16*lift,-.25-.17*lift),'r':(.23+.03*a,-.28-.105*a)},**f.face('BEN','BEN'))
             if mode in ('plant','rise','see'):
                 rb=P.person(c,'BEN',x,by,f.T,1,scale,'idle' if mode=='plant' else 'run',**params)
             else:
-                rb=T.beside(c,x+3*jitter,by,f.T,1,k,rise,lean=.18+.09*down+.015*jitter,**params)
+                rb=T.beside(c,x+3*jitter+6*sin(2*pi*p),by,f.T,1,k,rise,lean=.18+.09*down+.015*jitter,**params)
             lunch(c,rb,a>.52)
             gaze=f.u(.48,.92) if look else a
             rr=T.support(c,1200,Y,f.T,-1,k,rise,toss,draw=False,
@@ -237,7 +254,28 @@ def under(mode):
                          emo='smile' if mode=='cheese' else 'scared' if mode in ('warn','panel','see') else 'focused',
                          **f.face('ROSIE','ROSIE'))
             f.rigs(rb,rr)
-        f.put(Y,draw)
+        def reflected(c):
+            c.push_group()
+            draw(c)
+            pair=c.pop_group()
+            c.save()
+            c.translate(0,Y*1.49)
+            c.scale(1,-.49)
+            c.set_source(pair)
+            c.paint_with_alpha(.32)
+            c.restore()
+            for y in (1164,1201):
+                stroke(c,[(850,y),(1200,y+20),(2050,y-70)],'ffffff',7,.75)
+            c.set_source(pair)
+            c.paint()
+        if mode=='route':
+            def beacon(c):
+                halo(c,1464,786,77,80,'ffe569',.82)
+                box(c,1445,752,38,67,'fff5ae',3,5)
+                stroke(c,[(1447,820),(882,1080)],'fff4bb',4,.5)
+                stroke(c,[(1481,820),(1325,1080)],'fff4bb',4,.5)
+            f.put(24,beacon)
+        f.put(Y,reflected if mode in ('mirror','legs') else draw)
     return paint
 
 def duo(mode,view=(1090,837,876),**kw):
@@ -246,29 +284,34 @@ def duo(mode,view=(1090,837,876),**kw):
     return g
 
 beat7(8,duo('plant',(844,913,548),whip=V(1042,862,927)),
-      duo('rise',(1200,788,1870),tilt=-182,pan=(0,0,.91),shake=.59),cues=['and rosie'])
+      duo('rise',(1150,759,1380),tilt=-48,pan=(50,0,.60),shake=.59),cues=['and rosie'])
 beat7('r1',duo('see',(1092,812,776)))
 beat7(9,duo('queue',(1030,808,1740),pan=(315,0,1.06)),
-      duo('parents',(1160,760,872)),duo('clock',(1310,766,980),push=1.13),
+      duo('parents',(1290,791,1100)),duo('clock',(1370,790,1200),push=1.13),
       duo('reach',(1067,862,1020)),duo('stay',(1036,791,632)),
       cues=["mom's",'it still','and you stand',"you can't help"])
 beat7('r2',duo('warn',(1107,811,798)))
 beat7('b1',duo('reply',(1053,807,659)))
 beat7(10,duo('panel',(1040,800,1100),pan=(-75,0,.59),shake=.65),
-      duo('legs',(1067,1018,591)),duo('open',(1073,881,718)),cues=['your legs','so you'])
-beat7('b2',duo('offer',(1088,832,565)))
-beat7('r3',duo('cheese',(1103,836,658)))
+      duo('legs',(1067,1050,591)),duo('open',(1073,881,718)),cues=['your legs','so you'])
+beat7('b2',duo('offer',(1088,865,642)))
+beat7('r3',duo('cheese',(1103,863,713)))
 beat7(11,duo('omar',(1520,810,1460),pan=(-225,0,1.17)),
       duo('steve',(1230,754,694)),duo('snow',(1290,749,850),whip=V(1200,762,1780)),
       duo('alone',(1200,675,2350),pan=(0,0,1.09)),cues=["he's carrying",'and then','now'])
-beat7(12,duo('route',(1180,706,1960),push=1.26),duo('dip'),cues=['and if'])
-beat7(13,duo('eyes',(1087,799,650)),duo('mirror',(1090,976,1140),tilt=52),
+beat7(12,duo('route',(1250,818,1630),push=1.26),duo('dip'),cues=['and if'])
+beat7(13,duo('eyes',(1087,799,650)),duo('mirror',(1090,982,1270),tilt=38),
       SLIDE(mem=True),cues=['she looks',"you've gone"])
 beat7('r4',duo('brace'))
 
 def bays(f,q):
     """Broken trusses rotate about the leading joint. The next bay stays up."""
     def paint(c):
+        grad(c,0,0,2400,329,'091e40','507eb4')
+        for j in range(95):
+            oval(c,j*337%2400,j*j*113%316,3,3,'ffffff',0,.82)
+        halo(c,692,167,211,205,'cdf4ff',.68)
+        oval(c,692,167,69,69,'eefbff',0)
         A.door(c,2190,825,235,351)
         for i in range(8):
             x=i*310
@@ -310,19 +353,20 @@ def sprint(kind,k,x0,dist):
             x=x0+travel
             h=K.height('BEN',k)
             y=1110
-            lead=.64-.32*f.u() if kind=='pass' else .32
-            if kind=='pass':lead=-.43+.75*f.u(.04,.79)
+            lead=.37
+            if kind=='pass':lead=-.43+.80*f.u(.04,.79)
             a=f.u(.08,.71) if kind=='box' else 0
             for i,who in enumerate(('ROSIE','BEN')):
                 X=x+(i-.5)*h*lead
-                Y0=y-(1-i)*h*.16
+                Y0=y-(1-i)*h*(.19 if kind=='pass' else .115)
                 H=K.height(who,k)
                 side='l' if i else 'r'
-                grip=((x-X)/H,(y-.53*h-Y0)/H)
+                grip=((x-X)/H,(y-.51*h-Y0)/H)
                 reach={side:grip}
+                if not i:reach['l']=(-.20,-.39)
                 if i:reach['r']=(.22+.15*a,-.43-.15*sin(a*pi))
                 r=P.person(c,who,X,Y0,gait(travel,who,k),1,k,'run',cape=not i,outside=bool(i),
-                           reach=reach,arms_front=True,emo='focused')
+                           elbows={side:(grip[0]*.5,-.548)} if i else {'r':(grip[0]*.5,-.47)},reach=reach,arms_front=True,emo='focused')
                 if i:
                     if a:
                         xx,yy=r['hands']['r']
@@ -344,23 +388,45 @@ def glide(start,end,fall,finish,dive=False):
         f.put(1110,lambda c:f.rigs(*T.slide(c,x,1110,f.T,k=f.k(1110),u=f.u(.08,.91) if dive else 1,rescue=True)))
     return paint
 
-beat7(14,duo('throw',(1190,845,1450),tilt=-316,shake=.44),
-      duo('grab',(1091,898,448)),runshot('pass',.77,481,1430,897,936),
+beat7(14,duo('throw',(1190,809,1530),tilt=-161,shake=.44),
+      duo('grab',(1070,836,851)),runshot('pass',.77,481,1430,897,936),
       runshot('feet',.87,395,1590,1054,724),runshot('lead',.52,741,932,844,1460),
       cues=['you grab','and you run',"you've been","you're the"])
 beat7(15,runshot('box',.86,525,1250,959,1010),
       rink((679,909,1300),glide(571,1170,0,0,True),'slide',flat=True,pan=(599,0,1.02)),
-      rink((620,969,1210),glide(535,1785,0,3.6),'slide',flat=True,pan=(1250,0,1.03)),
-      rink((963,795,1860),glide(1080,1970,1.6,5.3),'slide',flat=True,pan=(512,0,1.01),shake=.59),
+      rink((620,969,1210),glide(535,1785,0,1.05),'slide',flat=True,pan=(1250,0,1.03)),
+      rink((937,700,1860),glide(1110,1870,1.05,5.03),'slide',flat=True,pan=(512,0,1.01),shake=.59),
       cues=['you both','and you slide','behind you'])
 
 def landing(last):
     def paint(f):
         u=.57+.43*f.u(0,.62) if last else .57*f.p
-        x=1100+255*u
+        x=1100+121*u
         y=952+299*u
         f.put(y,lambda c:f.rigs(*T.slide(c,x,y,f.T,k=.31+.59*u,rescue=True)))
         f.live(t=f.T,collapse=f.u(.1,.69) if last else 0)
     return paint
 beat7(16,S(O+'boots',V(1200,899,952),landing(False),pan=(60,108,.88)),
       S(O+'boots',V(1200,819,1860),landing(True),pan=(0,-89,.87),shake=.31),cues=['into'])
+
+# The floor polygon is the ice. Spectators stand on the elevated stepped
+# red banks, and in the long view the entire far end is above that polygon.
+WAIVE={
+ 'FEET_OFF_FLOOR':{'c07_n1_a1','c07_n1_a2','c07_n2_a2','c07_n4_a1','c07_n4_a2','c07_n4_a3','c07_n5_a1'},
+ # The sole plant whips out to the whole pair. The chase detail is shoes only.
+ 'HEAD_EDGE':{'c07_n8_a1','c07_n14_a4'},
+ # Cut between successive bays of the repeated side plate. Each tracking
+ # shot resets the plate origin. The box detail changes scale at the cut.
+ 'CUT_JUMP':{'c07_n14_a4','c07_n15_a2','c07_n15_a3'},
+ 'CUT_SIZE':{'c07_n15_a1'},
+ # Five minutes of evacuation elapse. Parents leave before Ben reaches up.
+ # Omar has crossed the sill before the snow closes the exit.
+ 'CUT_GONE':{'c07_n9_a4','c07_n11_a3'},
+ # Mom holds both leaves apart. Her far hand reaches against her gaze.
+ 'ARM_DIR':{'c07_n9_a1','c07_n9_a2','c07_n9_a3'},
+}
+# Reviewed f16153–67 and f16217–37. Rosie lowers both arms out to
+# the sides after the throw, facing almost front. Ben then pulls with
+# the elbow trailing behind his shoulder as their joined hands change
+# sides. Both are intentional exceptions to the forward swing test.
+WAIVE['ELBOW']={'c07_n14_a2','c07_n14_a3'}

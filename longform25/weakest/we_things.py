@@ -35,7 +35,7 @@ def door(c,x,y,k=1,fall=0,d=1,home=False):
         poly(c,[(-98,-503),(-8,-503),(-98,-331)],cream,0,.49,False)
         box(c,-103,-196,206,166,'883826' if home else '105657',7,4)
         box(c,-108,-487,216,95,cream,9,5)
-        label(c,'PULL',0,-439,67,ink)
+        label(c,'PULL',0,-416,67,ink)
         box(c,-90*d-14,-307,28,130,ink,10,3)
         box(c,-90*d-8,-302,16,116,gold,7,1)
 
@@ -209,7 +209,7 @@ def ring(c,x,y,k=1,u=0):
         for j in (0,1):
             c.arc(x,y,(35+u*(340+31*j))*k,0,2*pi)
             c.set_source_rgba(1,1,.69 if j else 1,(1-u)*.9);c.set_line_width(k*(4+j));c.stroke()
-def ting(c,x,y,t=0,d=1,k=1,beat=0,seated=False,scarf=False,mic=False,**pose):
+def ting(c,x,y,t=0,d=1,k=1,beat=0,seated=False,scarf=False,mic=False,ring_u=None,**pose):
     """beat=0 impact, 0..1 release and prepare next stroke."""
     H=K.height('BEN',k)
     z=M.pose('sit',t,d,'BEN')['root_y'] if seated else 0
@@ -217,11 +217,12 @@ def ting(c,x,y,t=0,d=1,k=1,beat=0,seated=False,scarf=False,mic=False,**pose):
     p=dict(motion_yaw=d*(1.08 if seated else .34),face_yaw=d*.34,look=(.36*d,.78),scarf=scarf,
            reach=arms(d,(.182,-.651+z),(-.079,-.492+z)))
     r=person(c,'BEN',x,y,t,d,k,'sit' if seated else 'idle',**{**p,**pose})
+    if seated:r['seat']=(x-(.16+.05*d)*H,x+(.16-.05*d)*H,y-H*M.seat_top('BEN'))
     l,b=M.lead(d);X,Y=r['hands'][l];bx,by=r['hands'][b]
     triangle(c,X,Y,k,d)
     tx,ty=X-37*k*d,Y+104*k
     beater(c,bx,by,tx,ty-105*k*abs(sin(pi*beat))**.72,k)
-    grips(c,r);ring(c,tx,ty,k,beat)
+    grips(c,r);ring(c,tx,ty,k,beat if ring_u is None else ring_u)
     if mic:microphone(c,x+d*211*k,y,k,-d,stand=True,height=(y-ty)/k+18)
     return r
 
@@ -317,11 +318,17 @@ def on_ladder(c,x,y,t=0,d=1,k=1,rung=4,dinner=False,**pose):
             oval(c,68,0,17,9,'eac584',3)
         grasp(c,'OMAR',r,lab)
     return r
-def carry_ladder(c,x,y,t=0,d=1,k=1,move='walk',solo=False,**pose):
+def carry_ladder(c,x,y,t=0,d=1,k=1,move='walk',solo=False,travel=False,**pose):
     rigs=[]
+    lead='OMAR' if solo else 'BEN'
+    gait=M.pose(move,t,d,lead)
+    if travel:x+=K.height(lead,k)*(gait.get('travel',0)-M.pose(move,0,d,lead).get('travel',0))
     for i,n in enumerate(('OMAR',) if solo else ('BEN','OMAR')):
         X=x if solo else x+(i-.5)*d*416*k;H=K.height(n,k)
         p=dict(reach=arms(d,(.183,-211*k/H),(-.088,-211*k/H)),arms_front=True,motion_yaw=.72*d,scarf=n=='BEN')
+        if n!=lead and 'ankles' in gait:
+            p.update(ankles={a:(u*K.height(lead,k)/H,v) for a,(u,v) in gait['ankles'].items()},
+                     stance=gait.get('stance',()),root_y=gait.get('root_y',0))
         rigs.append(person(c,n,X,y,t,d,k,move,**{**p,**pose}))
     with local(c,x,y-211*k,k):
         for j in range(-4,5):rod(c,[(j*77,0),(j*77+18,100)],13,'f4b047')
@@ -424,7 +431,7 @@ def wrestle(c,x,y,t=0,d=1,k=1,yawn=0,sweat=0,table=True,**pose):
                    lean=-.066*f*yawn,reach=arms(f,(.189,-.391),(.087+.033*yawn,-.246-.332*yawn)))
             p.update(pose)
         else:
-            p=dict(emo='scared' if sweat else 'confident',lean=.13*f,fx={'sweat'} if sweat else set(),
+            p=dict(emo='scared' if sweat else 'confident',lean=.13*f+.007*sin(2.3*t),face_roll=.012*sin(1.7*t),fx={'sweat'} if sweat else set(),
                    mouth=.39*sweat,motion_yaw=1.31*f,face_yaw=.72*f,
                    reach=arms(f,(.243,-.31),(.148,-.467)),elbows={M.lead(f)[1]:(.052*f,-.344)})
         if not table:
@@ -432,7 +439,7 @@ def wrestle(c,x,y,t=0,d=1,k=1,yawn=0,sweat=0,table=True,**pose):
                 p.update(reach=arms(f,(.235,-.467),(.231,-.59)),elbows={M.lead(f)[1]:(.153*f,-.454)})
             else:p['reach'][M.lead(f)[0]]=(.263*f,-.52)
         r=person(c,n,X,y,t,f,k,'sit',**p);rigs.append(r)
-        r['seat']=(X-.2*H,X+.2*H,r['hip'][1])
+        r['seat']=(X-(.16+.049*f)*H,X+(.16-.049*f)*H,y-H*M.seat_top(n)) if table else (X-90*k,X+90*k,y-(75 if n=='BEN' else 95)*k)
     if table:
         with local(c,x,y,k):
             for j in (-1,1):rod(c,[(98*j,-135),(106*j,-8)],22,'84452b')
@@ -489,6 +496,7 @@ def band(c,who,x,y,t=0,d=1,k=1,beat=0,seated=False,**pose):
             p.update(reach=arms(d,(((X-x)*d+72*k)/H,(Y-y+4*k)/H),(((X-x)*d+44*k)/H,(Y-y+34*k)/H)))
     r=person(c,who,x,y,t,d,k,move,**{**p,**pose})
     a,b=[r['hands'][lab] for lab in M.lead(d)]
+    if seated:r['seat']=(x-(.17+.046*d)*H,x+(.17-.046*d)*H,y-H*M.seat_top(who))
     if who=='DRUM':
         X=x+.086*d*H;Y=y+(z-.47)*H
         for (sx,sy),j in zip((a[0] for a in r['arms']),(-1,1)):
@@ -514,7 +522,7 @@ def handoff(c,x,y,t=0,d=1,k=1,u=0):
         level=Y+k*(28*q if n=='OMAR' else 66*(1-a))
         reach=arms(f,((hand-px)*f/H,(level-y)/H),(-.112,-.367))
         r=person(c,n,px,y,t,f,k,reach=reach,scarf=n=='BEN',tool=False,lean=f*.087,
-                 motion_yaw=1.03*f,emo='sad',look=(f*.47,.8))
+                 motion_yaw=1.03*f,arms_front=True,emo='sad',look=(f*.47,.8))
         rigs.append(r)
     screwdriver(c,X,Y,k,d,-.06)
     for r,f in zip(rigs,(d,-d)):grasp(c,r['who'],r,M.lead(f)[0])

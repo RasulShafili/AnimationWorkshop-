@@ -1,5 +1,5 @@
 """Little Kettle. Import once, then live(scene, **options) on each frame."""
-from math import sin, cos, pi
+from math import sin, cos, pi, atan2
 from random import Random
 from filmkit.lib import SL, K, M, A
 import la_nature as N
@@ -167,14 +167,40 @@ def lift(step,k):
     u=step-n
     return (n+u*u*(3-2*u))*52*200*k/K.PPM
 
+DECK=361          # cabin floor level with the station deck in the wide valley
+REST=610          # the loaded cabin hangs straight below the roller
+def climb(step,total=6,start=1180):
+    """Cabin floor y in the wide valley. Same easing as lift, fog to deck in total strokes."""
+    n=int(step);u=step-n
+    return start-(start-DECK)*min(1,(n+u*u*(3-2*u))/total)
+
+def drop(p,end=1180):
+    """Wide valley fall, p 0..1: two floors down, cable catches, swing in under the roller. Returns x, floor y, tilt."""
+    p=max(0,min(1,p));h=.068*625
+    if p<.3:return 1200,303+h+190*(p/.3)**2,0
+    q=(p-.3)/.7;e=q*q*(3-2*q)
+    x0,y0=1200-576,303+190-329
+    a0=atan2(x0,y0);l0=(x0*x0+y0*y0)**.5
+    a1=atan2(REST-576,end-h-329);l1=((REST-576)**2+(end-h-329)**2)**.5
+    a=a1+(a0-a1)*(1-e)**1.6+.09*e*(1-q)*sin(11*q)**2
+    l=l0+(l1-l0)*e
+    return 576+l*sin(a),329+l*cos(a)+h,.34*sin(11*q)*(1-q)
+
 def steps(i):return (1110-92*i,900+48*i)
 
 def dock(c,tod):
     sky(c,tod,896)
-    for i in range(14):house(c,i*185,670+55*sin(i),185,440,i,dark(tod))
-    rect(c,0,0,2400,1350,'f5f6ff',.42)
+    for i in range(8):house(c,i*185,670+55*sin(i),185,440,i,dark(tod))
+    # The gorge opens to the right of the platform
+    for j,col in enumerate(('9fb0c6','7b97a9','56808a')):
+        patch(c,[(1470,1350)]+[(1470+i*78,640+j*130+70*sin(i*1.7+j)+34*cos(3*i)) for i in range(13)]+[(2400,1350)],col)
+    rect(c,0,0,2400,1350,'f5f6ff',.32)
     paving(c,tod,1085)
-    rect(c,1480,1085,920,265,'bbcad4')
+    c.save();c.rectangle(1480,560,920,790);c.clip()
+    rect(c,1480,1085,920,265,'56808a')
+    for j in range(4):N.cumulus(c,1500+j*300,1330+40*sin(2*j),760,330,'day',j+3,.86)
+    c.restore()
+    poly(c,[(1480,1140),(1530,1140),(1512,1230),(1524,1350),(1480,1350)],'855869',4)
     for i in range(5):
         x,y=steps(i)
         box(c,x-46,y,1526-x,1140-y,'9b5e53',3,4)
@@ -187,9 +213,9 @@ def dock(c,tod):
     light(c,tod,'wet')
 
 @stage('square',dict(door=(1262,959),handle=(1394,959),stage=(565,852),lip=(2110,981),
-    band=(350,852),speaker=(740,852)),dict(door=(1470,714,1080),stage=(561,600,1180),
+    band=(350,852),speaker=(740,852)),dict(door=(1470,714,1080),stage=(595,600,1180),
     low=(1200,1010,1150),high=(1200,630,2240),tower=(750,420,1480),roller=(2110,815,564),
-    dock=(1610,653,1570),pull=(1478,543,430)),[zone(30,965,2340),zone(128,845,868,858)],
+    dock=(1610,653,1570),pull=(1478,543,430)),[zone(30,955,2340),zone(128,845,868,858)],
     dict(chair=(346,852,.30)))
 def square(c,tod,v):
     if v=='dock':return dock(c,tod)
@@ -236,8 +262,8 @@ variant('we_square','dock',dict(center=(1240,900),left=(510,1160),right=(1370,90
     [zone(x-43,y-5,86,y+6) for x,y in map(steps,range(5))],cam)
 
 def square_live(put,t,tod,v,door=0,minute=8,height=0,swing=0,riders=True,doors=0,
-                cable=None,end=-20,turn=0,lamps=None,balloon=None,shrink=0,**kw):
-    def draw(c):
+                cable=None,end=-20,turn=0,lamps=None,balloon=None,shrink=0,shadow=None,**kw):
+    def draw(c,shadow=shadow):
         if v=='dock':
             rope(c,[(1290 if doors or cable is False else end,790),(1290,790),(1350,730),(1350,50),(1900,50),(1940,90),(1940,300-height)])
             for x,y in ((1290,730),(1390,90),(1900,90)):pulley(c,x,y,60 if y==730 else 40,turn)
@@ -253,10 +279,12 @@ def square_live(put,t,tod,v,door=0,minute=8,height=0,swing=0,riders=True,doors=0
             c.save();c.translate(1594,950);c.transform(_matrix(door))
             props.door(c,-116,0,.93)
             c.restore()
-        show=dark(tod) or v in ('mist','rescue','sun','fog','break')
+        show=dark(tod) or tod=='dusk' or v in ('mist','rescue','sun','fog','break')
         if (show if balloon is None else balloon):
-            line(c,[(772,239),(499,368)],ink,6)
+            line(c,[(772,239),(499,368)],'d9b98a' if dark(tod) else ink,6)
             props.balloon(c,499,368,.31,shrink,t)
+        if shadow is None:shadow=.34*(1-shrink) if v!='festival' and tod=='night' and balloon is not False else 0
+        if shadow:oval(c,520,868,390,46,'101a5c',0,shadow)
         if v in ('festival','mist','rescue','sun','fog','break') or dark(tod):flags(c,106,372,909,t)
         for x in (106,1015):
             on=dark(tod) if lamps is None else lamps
@@ -298,6 +326,12 @@ def cabin(c,x,y,k,height=0,swing=0,riders=True):
         from we_people import person
         t=o.get('t',0)
         if o.get('crowd',True):
+            if k>.3:
+                for j,a in enumerate((-398,-262,-212,-112,6,122,228,296,402)):
+                    extra='TOWN'+str((2,6,12,8,11,3,7,13,15)[j])
+                    person(c,extra,a,-78+9*(j%2),t+.37*j,1 if j%2 else -1,372/K.height(extra,1),
+                           no_shadow=True,_mq_air=True)
+                rect(c,-434,-448,868,448,'6fa3b0',.26)
             for j,a in enumerate((-361,-159,-65,74,169,356)):
                 extra='TOWN'+str((0,5,4,1,14,9)[j])
                 person(c,extra,a,-45,t,1 if j<3 else -1,365/K.height(extra,1),
@@ -359,7 +393,7 @@ def gorge(c,tod,v):
 
 @stage('valley',dict(rosie=(954,1135),pip=(1426,1135)),dict(low=(1200,481,1690),
     high=(1200,739,2130),wheel=(549,318,385),inside=(1200,660,2240),
-    cabin=(1200,792,1100)),[zone(315,1060,1770,170)])
+    cabin=(1200,792,1100),rescue=(830,765,1300),deck=(760,420,760)),[zone(315,1060,1770,170)])
 def valley(c,tod,v):
     gorge(c,tod,v)
     if v=='inside':
@@ -383,31 +417,34 @@ variant('we_valley','inside',dict(center=(1200,1135),left=(954,1135),right=(1426
 
 def valley_live(put,t,tod,v,height=0,swing=0,riders=True,x=None,y=None,k=None,
                 split=None,turn=0,fog=None,doors=0,**kw):
+    if kw.get('climb') is not None:y=climb(kw['climb'])
+    if kw.get('drop') is not None:x,y,swing=drop(kw['drop'])
     if split is None:split=float(v in ('break','fog','rescue','sun'))
     if v=='inside':
         if _opts(riders).get('crowd',bool(riders)):
             def background(c):
                 from we_people import person
-                for j,x0 in enumerate((494,727,1193,1682,1906)):
-                    person(c,'TOWN'+str((0,5,14,10,9)[j]),x0,1032,t,1 if j<3 else -1,1.41)
+                for j,x0 in enumerate((494,727,1290,1682,1906)):
+                    person(c,'TOWN'+str((1,5,11,8,9)[j]),x0,1032,t,1 if j<3 else -1,1.41)
             put(3,background)
         return
     def draw(c):
         wide=v in ('wide','mist','fog','sun','rescue','break','travel')
         scale=k if k is not None else (.068 if wide else 1.35 if v=='low' else .92)
-        a=(720 if v in ('rescue','sun') else 1200) if x is None else x
-        floors=dict(travel=303+625*scale,sun=815,rescue=1000,mist=1100)
+        a=(REST if v in ('rescue','sun','fog') else 1200) if x is None else x
+        floors=dict(sun=815,rescue=1000)
+        if wide and not split:floors[v]=303+625*scale     # wheel whole: the cabin rides on the drive line
         b=floors.get(v,1180 if wide else 1120) if y is None else y
         hook=b-height-scale*625
         if wide:
             # The red drive wheel fails independently of the rescue sheave.
             line(c,[(550,305),(550,247)],ink,13)
             pulley(c,550,250,34,turn,split)
-            if not split:line(c,[(550,250),(a,hook if v=='travel' else 275),(1850,303)],ink,6)
+            if not split:line(c,[(550,250),(a,hook),(1850,303)],ink,6)
             else:
                 for s,d in ((550,1),(1850,-1)):line(c,[(s,250 if d==1 else 303),(s+d*235,338),(s+d*343,559)],ink,6)
             rope(c,[(0,303),(550,303),(a,hook)],6)
-            if v=='travel':dot(c,a,hook,7,ink)
+            if not split:dot(c,a,hook,7,ink)
             pulley(c,550,329,26,turn)
             pulley(c,1850,329,26,-turn)
         else:

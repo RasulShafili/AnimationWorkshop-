@@ -3,7 +3,7 @@
 - [x] Improve weakest third
 - [x] Motion QA
 - [x] Review line sheets and fast strips, correct
-- [ ] Report
+- [x] Report
 Use serial draft logic. Lock lake camera by cancelling kit push from shot duration. PLACES_A arrived during reading.
 Add ts_kit.S locked=False. Kit adds a duration-based zoom even with unit pan. Only lake shots opt in.
 c03 rough 28/28 viewed. Fix grass at face, runner margin, piano hands, clipping/scissors, spanner platform, bolts, seated reaction and hand gap. Preview isolates CH while c01_b1 placeholder exists.
@@ -35,3 +35,40 @@ Bell climbs before the van disappears. Last arm fix passed. All nine locked kit 
 - [x] c03_n7_02
 - [x] c03_n7_03
 - [x] c03_n7_04
+- [x] c03_n8_01
+- [x] c03_n8_02
+- [x] c03_r1_01
+- [x] c03_r1_02
+- [x] c03_n9_01
+- [x] c03_n9_02
+- [x] c03_n10_01
+- [x] c04_n1_01
+- [x] c04_n1_02
+- [x] c04_n1_03
+- [x] c04_o1_01
+- [x] c04_o1_02
+- [x] c04_n2_01
+- [x] c04_n2_02
+- [x] c04_n2_03
+- [x] c04_n3_01
+- [x] c04_n3_02
+- [x] c04_n4_01
+- [x] c04_n4_02
+- [x] c04_n5_01
+- [x] c04_n5_02
+- [x] c04_n5_03
+- [x] c04_n6_01
+- [x] c04_n6_02
+- [x] c04_n7_01
+- [x] c04_n7_02
+- [x] c04_n7_03
+- [x] c04_n8_01
+- [x] c04_n9_01
+- [x] c04_n9_02
+- [x] c04_n9_03
+- [x] c04_n9_04
+- [x] c04_y1_01
+- [x] c04_n10_01
+- [x] c04_n10_02
+- [x] c04_n10_03
+Final serial stride-one QA: 57 shots, 8 batches, all 0 hits. See /tmp/tBfinal1.txt through /tmp/tBfinal8.txt. Report complete.

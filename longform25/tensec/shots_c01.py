@@ -180,7 +180,7 @@ def squat(f): hoist(f, .02 + .16 * f.u(.35, 1), front=True, jit=1, x=1200, emo='
 def grin(f): hoist(f, .2 + .8 * f.u(.0, .5), front=True, jit=.3, x=1200, emo='smile', mouth=0, look=(0, 0), face_yaw=0, motion_yaw=0)
 line(G, 'c01_n1',
  ins(first_clap, pan=(0, 0, 1.04), shake=.26),
- S(PK, V(1200, 960, 1180), squat, pan=(0, 0, 1.12)),
+ S(PK, V(1200, 940, 1420), squat, pan=(0, 25, 1.04), push=1.42),
  S(PK, V(1200, 900, 1050), grin, 'close', pan=(0, -175, 1.06), push='fast'),
  cues=['and for', "you're"])
 
@@ -215,9 +215,9 @@ def eight(f, c):
     if bx < 2200:
         r = 28 * 5.1; c.save(); c.translate(bx, 1050 - r); c.rotate(bx / r); T.ball(c, 0, r, 5.1); c.restore()
 line(G, 'c01_n2',
- S(PK, V(1200, 860, 1450), ten, 'full', pan=(0, -160, .66)),
- S(PK, V(1120, 935, 900), nine, 'medium', pan=(90, 20, 1.02)),
- ins(eight, pan=(20, -30, 1.0)),
+ S(PK, V(1200, 905, 1180), ten, 'full', pan=(0, -205, .50)),
+ S(PK, V(1090, 915, 1120), nine, 'medium', pan=(150, 30, 1.02), push=1.26),
+ ins(eight, pan=(-10, 10, 1.0), push=1.20),
  cues=['nine', 'eight'])
 
 
@@ -261,8 +261,8 @@ def one(f, c):
     oval(c, 700, 535 + 420 * sq, 235, 235 * (1 - sq), 'cbc4b9', 8); sun(c, 1, 700, 535 + 420 * sq, 400, 1)
     puff(c, 700, 960, f.p / .8, 3.2)
 line(G, 'c01_n3',
- S(PK, V(1390, 950, 1040), seven, 'medium', pan=(30, 10, 1.05)),
- ins(five, pan=(0, 10, 1.08)),
+ S(PK, V(1390, 950, 1040), seven, 'medium', pan=(60, 10, .80)),
+ ins(five, pan=(75, 60, 1.0), push=1.12),
  S(PK, V(1550, 935, 1130), three, 'medium', track=lambda u, T_: (1550 + 50 * u, 935)),
  S(PK, V(1350, 720, 1980), two, 'full', pan=(0, 90, 1.04), shake=.60),
  ins(one, pan=(0, 0, 1.05)),
@@ -280,6 +280,16 @@ def table(f, extra=None):
         y = TY - 176 * k
         for j in (-1, 1): poly(c, [(BEN_T + j * 215 * k, y + 20), (BEN_T + j * 255 * k, y + 20), (BEN_T + j * 315 * k, TY + 20), (BEN_T + j * 270 * k, TY + 20)], '8c4a30', 5)
         box(c, BEN_T - 335 * k, y, 670 * k, 34 * k, 'd98a4f', 9, 5); stroke(c, [(BEN_T - 320 * k, y + 9), (BEN_T + 320 * k, y + 9)], 'f3b277', 6)
+        # Gingham drapes to the near bench.
+        c.save()
+        c.translate(BEN_T, y)
+        c.scale(k, k)
+        box(c, -337, 0, 674, 116, 'fff1ce', 6, 3)
+        for row in range(5):
+            for col in range(29):
+                shade = ('fff1ce', 'f6b398', 'df6855')[row % 2 + col % 2]
+                box(c, -334 + col*23, 3 + row*22, 23, 22, shade, 0, 0)
+        c.restore()
         if extra: extra(c, y, k)
         if 'BEN' in f.s.rigs: grips(c, f.s.rigs['BEN'])
         box(c, BEN_T - 330 * k, TY - 66 * k, 660 * k, 30 * k, 'c97a45', 8, 5)
@@ -310,7 +320,7 @@ def give(f):
     def rosie(c): f.s.rigs['ROSIE'] = P.jam(c, 1660, TY - 10, 0, -1, f.k(TY), True, 'ROSIE', o, **{**f.face('ROSIE', 'ROSIE'), 'emo': 'neutral', 'look': (-.7, .1)})
     f.put(TY - 10, rosie)
 line(G, 'c01_n4',
- S(PK, V(1450, 950, 960), zero, 'close', pan=(-20, 0, 1.06)), ins(latch), cues=['you'])
+ S(PK, V(1450, 950, 960), zero, 'close', pan=(-10, 0, 1.0), push=1.24), ins(latch), cues=['you'])
 line(G, 'c01_r1', S(PK, V(1400, 900, 1280), give, 'medium', pan=(10, 0, 1.05)))
 
 
@@ -337,7 +347,7 @@ def midnight(f, c):
         d = 60 * f.u(0, .25) + 9 * sin(3 * f.t)
         for j in (-1, 1): T.sleeve(c, 960 + j * 520, 780 + d, 1.0 if j < 0 else pi - 1.0, 88)
     lid(f, c, night)
-line(G, 'c01_n5', ins(deal), ins(tenset, pan=(0, 0, 1.06)), ins(midnight), cues=['ten', 'then'])
+line(G, 'c01_n5', ins(deal, push=1.22), ins(tenset, pan=(0, 0, 1.0), push=1.20), ins(midnight), cues=['ten', 'then'])
 
 
 # ---------------------------------------------------------------- n6: the wheel is coming

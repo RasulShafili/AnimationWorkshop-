@@ -134,11 +134,20 @@ line(G, 'c02_n2',
 def twist(f):
     """breakfast: he has given up, she does it without looking up from her toast"""
     f.sit('BEN', 'end_r', 'table', d=-1, over=dict(emo='sad' if f.p < .74 else 'surprise', look=(-.9, .1), face_yaw=-.5))
-    o = f.u(.70, .80); q = {}
+    o = f.u(.70, .80)
     def jar(c, r):
-        x, y = r['hands']['l']; X, Y_ = r['hands']['r']; k = f.k(1052) * .62
-        T.jar(c, (x + X) / 2, (y + Y_) / 2, k, False, .34 * o); P.grip(c, r)
-    f.sit('ROSIE', 'table_l', 'table', d=1, over=dict(emo='neutral', look=(-.1, 1), face_yaw=.05, reach={'l': (-.075, -.36), 'r': (.065, -.435 - .08 * o)}, arms_front=True), after=jar)
+        x, y = r["hands"]["l"]; k = f.k(1052) * .48
+        # Anchor the glass to her left hand, track the cap with her right.
+        T.jar(c, x + 66*k, y - 22*k, k, opened=30)
+        c.save()
+        c.translate(x + 66*k + 145*k*o, y - (104 + 26*o)*k)
+        c.scale(k, k)
+        box(c, -75, -18, 150, 36, 'ffb72a', 8, 5)
+        for i in range(-61, 62, 15):
+            stroke(c, [(i, -10), (i, 8)], 'bf672b', 4)
+        c.restore()
+        P.grip(c, r)
+    f.sit('ROSIE', 'table_l', 'table', d=1, over=dict(emo='neutral', look=(-.1, 1), face_yaw=.05, reach={'l': (-.075, -.36), "r": (.065 + .155 * o, -.492 - .035 * o)}, arms_front=True), after=jar)
 line(G, 'c02_n3', JAM(), S(KI, V(1800, 830, 1080), twist, 'medium', pan=(-40, 0, 1.08)), cues=['in your'])
 
 
@@ -279,7 +288,7 @@ def sleepy(f):
     s = f.u() * 0
     pose = [dict(emo='smile', face_roll=-.05 - .16 * ramp(q, .3, 1), blink=1 if q > .55 else 0, lean=0),
             dict(emo='neutral', face_roll=-.32, blink=1, lean=-.22, root_y=.05, mouth=.18),
-            dict(emo='neutral', face_roll=-.85, blink=1, lean=-.20, root_y=.17, mouth=.25 + .1 * sin(5 * f.t), reach={'l': (-.24, -.41), 'r': (.15, -.22)})][n]
+            dict(emo='neutral', face_roll=-.85, blink=1, lean=-.20, root_y=.284, elbows={"l": (-.15,-.41), "r": (.075,-.41)}, mouth=.25 + .1 * sin(5 * f.t), reach={'l': (-.33, -.408), 'r': (.21, -.408)})][n]
     f.on('OMAR', (x + 40, y - 20), 'idle', -1, t=f.t, face_yaw=-.15, cord=True, look=(0, .4), z=y - 20, **{**dict(reach={'l': (-.26, -.41), 'r': (.2, -.41)}), **pose})
     f.on('BEN', (x - 330, y - 24), 'idle', 1, emo='neutral' if n < 2 else 'sad', look=(.9, .2) if q < .6 or n < 2 else (0, 0), face_yaw=.4, reach={'l': (-.18, -.42), 'r': (.2, -.42)})
     def desk(c):

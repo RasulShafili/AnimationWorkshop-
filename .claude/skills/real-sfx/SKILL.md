@@ -16,5 +16,5 @@ python3 $S get 123456 234567 --out ~/Desktop/Animations/sfx_library/sea
 - In the builders: load with ffmpeg → 44.1 kHz mono/stereo float, trim, fade 10–50 ms, then `place(...)` like the
   synthesized atoms. Loop ambiences with a crossfade (no clicks). Keep synthesized sub-bass/drones where recordings
   are weak (space has no recorded sound anyway).
-- Still the user's rules: **no music, no melodies**, never silent, final two-pass loudnorm.
+- Still the user's rules: music only as short, quiet, gentle and slightly sad ORIGINAL music-box phrases, like in our last films (owner 2026-12-30), never silent, final two-pass loudnorm.
 - Needs the user's free API key in `~/.config/freesound_key` (https://freesound.org/apiv2/apply).

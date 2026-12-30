@@ -20,8 +20,9 @@ def layout(key,extra,frames,zones,seats=None,lens=cam,base=1095):
     views[key]=f
     floors=[[lens.world(x,y) for x,y in [(a,b),(d,b),(d,e),(a,e)]] for a,b,d,e in zones]
     chairs={k:(*lens.world(x,y),face,h) for k,(x,y,face,h) in (seats or {}).items()}
-    R.register(key,lens,{k:lens.world(*p) for k,p in points.items()},floors,[],chairs,framings=f)
+    R.register(key,lens,{k:lens.world(*p) for k,p in points.items()},floors,[],chairs,framings=f,z_main=lens.yz(base))
 def state(tod,v):
+    if v=='festival':return 'gold',''
     prefix,_,part=v.partition('_')
     return (prefix,part) if prefix in ('wet','gold','mist','rescue') else (tod,v)
 def stage(key):
@@ -46,6 +47,9 @@ def dot(c,x,y,r,col,a=1):oval(c,x,y,r,r,col,0,a,False)
 def light(c,tod):
     tint=dict(sunrise=('ff8eb1',.15),gold=('ffac30',.14),dusk=('e64531',.19),night=('0e1747',.5),mist=('fffaf6',.37),storm=('bcc2d1',.28),wet=('a2f2fc',.06),rescue=('ffe097',.19))
     if tod in tint:rect(c,0,0,2400,1350,*tint[tod])
+    if tod in ('mist','rescue'):
+        for i in range(6):halo(c,475*i,718+85*sin(i),860,297,cream,.38 if tod=='mist' else .18)
+        if tod=='rescue':halo(c,1996,498,805,535,'ffd864',.62)
 # Sister's terraced houses
 def house(c,x,y,w,h,i=0,night=False):
     wall=['f8aa74','ffdfa2','e68166','94ceba'][i%4]
@@ -151,8 +155,8 @@ def crane(c,t,tx=1020,ty=620,driver=True,load=True,cover=None):
     from we_things import truck
     if load:truck(c,tx,ty+6,.45)
 gate=Gate(595,1805,935,413,post_w=74)
-layout('we_street',dict(wave=(710,1040),lamp=(870,1095),ladder=(1350,1080),gate=(1200,970),driver=(1815,955)),
-       dict(hook=(862,640,1380),reveal=(1270,601,2090),sign=(1200,328,1570),lamp=(1190,650,1710)),[(50,964,2350,1320),(615,865,1785,965)])
+layout('we_street',dict(wave=(618,1040),lamp=(870,1095),ladder=(1350,1080),gate=(1200,970),driver=(1815,965)),
+       dict(hook=(862,640,1380),reveal=(1270,601,2090),sign=(1200,328,1570),lamp=(1190,650,1710)),[(50,952,2350,1320),(615,865,1785,965)])
 @stage('we_street')
 def street(c,tod,v):
     town(c,tod)
@@ -177,7 +181,8 @@ def lamp(c,x,y,q,k,tod):
     c.restore()
 def street_live(put,t,tod,v,reveal=0,fall=0,sign=None,hoist=1,gate_open=1,wind=1,driver=True,truck=None,crane_on=None,tree=True,**kw):
     def draw(c):
-        if crane_on if crane_on is not None else v in ('truck','crane'):
+        show_crane=v in ('truck','crane') if crane_on is None else crane_on
+        if show_crane:
             crane(c,t,1020+5*sin(2*t),620,driver,v=='truck' if truck is None else truck,reveal if tree and v=='truck' else None)
         if v=='lamp':lamp(c,1000,1070,fall,1,tod)
         if v in ('gate','sign','weak'):
@@ -218,7 +223,7 @@ for variant in ('','+hall','+room'):
     hall=variant=='+hall'
     layout('we_home'+variant,dict(door=(1246,960),omar=(1830,990),window=(1450,1070)),
         dict(door=(1470,714,1080),hall=(1560,766,1600),window=(1510,536,1470),bench=(552,805,1010)),
-        [(90,968,2310,1320),(1355,901,1601,970)] if not variant else [(95,955,2310,1320)],
+        [(90,955,2310,1320),(1355,901,1601,970)] if not variant else [(95,955,2310,1320)],
         dict(bench_l=(396,1020,'front',.30),bench_r=(678,1020,'front',.30)) if hall else {})
 @stage('we_home')
 def home(c,tod,v):
@@ -301,7 +306,7 @@ actions['we_home']=home_live
 
 layout('we_bridge',dict(rope=(1200,907),ben=(862,907),fifty=(1538,907),ford=(1200,1190)),
        dict(rope=(1200,666,2330),water=(1200,909,1560),close=(860,647,815),medium=(1200,668,1580)),
-       [(0,766,2400,954),(0,1100,2400,1300)],lens=R.Cam(235,4.4,1200),base=907)
+       [(0,766,2400,954),(0,1100,2400,1300)],lens=R.Cam(235,2.966,1200),base=907)
 @stage('we_bridge')
 def bridge(c,tod,v):
     town(c,tod,654)
@@ -378,8 +383,8 @@ def roof_live(put,t,tod,v,impact=0,wind=1,pile=True,**kw):
         put(1180,lambda c:mound(c,t,impact,True))
 actions['we_roof']=roof_live
 
-layout('we_table',dict(exit=(431,985),oven=(1960,1015),pad=(1200,1165)),
-       dict(pad=(1200,889,787),duel=(1200,810,1350),gate=(475,694,950)),
+layout('we_table',dict(center=(1200,1240),hero=(691,1095),left=(691,1095),right=(1740,1095),exit=(431,985),oven=(1960,1015),pad=(1200,1195)),
+       dict(close=(948,810,765),pad=(1200,889,787),duel=(1200,810,1350),gate=(475,694,950)),
        [(65,975,2350,1030),(58,1030,750,1290),(1660,1030,2350,1290),(70,1190,2330,1320)],
        dict(ben=(950,1095,'right',.3),champ=(1450,1095,'left',.38)))
 pizza_gate=Gate(218,657,957,337,post_w=38)
@@ -401,6 +406,9 @@ def pizza(c,tod,v):
     box(c,1638,648,743,65,cream,9,6)
     rect(c,1700,716,610,208,'883537')
     for i in range(7):oval(c,1750+84*i,843,41,41,'c27239',4)
+    for j in range(7):
+        x=1750+84*j
+        for r in (16,26):oval(c,x,843,r,r,'a64b2c',3,.8,False)
     for x in (397,1860):
         line(c,[(x,0),(x,144)],ink,12)
         poly(c,[(x-137,202),(x-48,99),(x+48,99),(x+137,202)],green,6)
@@ -409,18 +417,22 @@ def pizza(c,tod,v):
 def table_live(put,t,tod,v,gate_open=1,fire=1,hop=0,table=True,**kw):
     def bake_pizza(c):
         if gate_open<1:pizza_gate.leaf(c,gate_open*pi/2,green)
+        for x in (397,1860):halo(c,x,220,324,316,'ffe18e',.32)
+        if not fire:return
         for i in range(9):
             x=1846+39*i
-            y=593-(84+53*sin(i*6.7+8*t))*fire
+            y=593-(84+53*sin(i*6.7+8*t)+31*sin(i*1.59))*fire
             poly(c,[(x-34,644),(x,y),(x+35,644)],'fa5523',0)
             oval(c,x,612,27,32,gold,0)
         halo(c,2000,589,467,391,'ff9126',.48*fire)
     def desk(c):
-        for x in (1054,1291):box(c,x,978,55,188,'7c3327',8,6)
-        box(c,988,902,424,95,'a4512b',12,6)
-        box(c,971,878,458,65,'f8b24e',12,6)
-        for x in (1025,1260):box(c,x,854,116,38,berry,12,5)
-        y=876-79*sin(pi*hop)
+        for x in (1090,1255):box(c,x,990,55,176,'7c3327',8,6)
+        box(c,988,949,424,60,'a4512b',12,6)
+        box(c,971,930,458,48,'f8b24e',12,6)
+        box(c,988,920,116,24,berry,9,4)
+        box(c,1296,863,118,80,'8f382f',10,4)
+        box(c,1291,854,128,30,berry,10,5)
+        y=929-79*sin(pi*hop)
         box(c,1164,y-85,72,85,cream,15,4)
         box(c,1160,y-109,80,31,'91939a')
         for i in range(4):dot(c,1174+i*17,y-95,4,ink)
@@ -434,9 +446,9 @@ def review(place):
     from PIL import Image
     from we_people import person
     states={
-      'street':[('+truck',{}),('+truck',dict(reveal=1)),(':dusk+sign',{}),('+lamp',dict(fall=1)),(':night+lamp',{}),('+gold_crane',dict(reveal=1)),('+wet_weak',{}),('+wet',{}),('+gate',dict(gate_open=.5))],
+      'street':[('+truck',{}),('+truck',dict(reveal=1)),(':dusk+sign',{}),('+lamp',dict(fall=1)),(':night+lamp',{}),('+gold_crane',dict(reveal=1)),('+wet_weak',{}),('+wet',{}),('+gate',dict(gate_open=.5)),('+mist',{}),('+rescue',{})],
       'home':[(':sunrise',{}),(':sunrise',dict(fall=.86)),(':sunrise+hall',dict(fall=1)),(':night+hall',{}),('+gold_room',dict(peek=1)),(':dusk+room',dict(peek=1,curtain=1))],
-      'bridge':[('+gold',{}),('+gold',dict(splash=.48)),('+wet',dict(side=-1,splash=.56)),('+gold_ford',{})],
+      'bridge':[(':day+festival',{}),('+gold',dict(splash=.48)),('+wet',dict(side=-1,splash=.56)),('+gold_ford',{})],
       'roof':[(':dusk',{}),(':dusk',dict(impact=.43)),(':dusk',dict(impact=1,pile=False))],
       'table':[('',{}),('+gold',dict(hop=.5,gate_open=.33)),(':night',dict(gate_open=0))]
     }[place]
@@ -452,7 +464,8 @@ def review(place):
             q=A.on_seat(SL,key,seat,who)
             put(1095,lambda c:M.draw(c,move,who,t=.45,**q))
         if place=='table':
-            sitter('BEN','ben','table');sitter('CHAMPION','champ','table')
+            from we_things import wrestle
+            put(1095,lambda c:wrestle(c,1200,1095,t=.43,table=False,yawn=i*.5,sweat=i*.5))
         elif place=='roof':
             actor('BEN',1190,1125,scarf='ff7228')
             from we_things import pip
@@ -462,7 +475,7 @@ def review(place):
         elif place=='bridge':
             if not i:
                 from we_things import tug
-                put(907,lambda c:tug(c,1200,907,k=.606,count=5))
+                put(907,lambda c:tug(c,1200,907,k=.90,count=7))
             else:
                 actor('BEN',865,907 if i==1 else 1190,scarf='ff7228')
                 actor('BIG1',1550,907 if i==2 else 1190,-1)
@@ -472,7 +485,9 @@ def review(place):
             actor('BEN',1246 if i<3 else 830,960 if i<3 else 1095)
             actor('OMAR' if i==2 else 'ROSIE',1830 if i==2 else 610,1045,-1 if i==2 else 1)
         else:
-            if i<2:actor('BEN',710,1040,reach={'r':(.30,-1.04),'l':(-.14,-.36)},look=(.9,-.9))
+            if i<2:
+                from we_things import hello
+                put(1040,lambda c:hello(c,618,1040,.43,tyre=(712+5*sin(.86),626)))
             else:actor('BEN',870,1095)
             actor('OMAR',370 if i<2 else 1400,1095,-1)
         im=SL.paint(key,layers,t=.43)

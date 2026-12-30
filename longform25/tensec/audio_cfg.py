@@ -124,12 +124,12 @@ ACTIONS = """
 04_n1 first:button fair:crowd arm:land bear:cloth
 
 04_n2 laughs:laugh hands:pouch
-04_n3 clap:power three:seat lands:land candyfloss:cloth
+04_n3 clap:power three:seat lands:land@.5 candyfloss:cloth
 04_n4 claps:cheer best:applause
 04_n5 carrying:step bear:pouch roll:ball
 04_n6 inside:seat looking:rattle sauce:ball
 04_n7 drop:land run:run clap:dry clap2:dry clap3:dry down:dry
-04_n8 in:splash
+04_n8 cube:splash
 04_n9 climbs:seal window:pad hat:drip van:hub
 04_y1 $:drip
 04_n10 rule:page
@@ -151,7 +151,7 @@ ACTIONS = """
 06_n2 up:step run:run
 06_n3 stage:seat quiet:button
 06_n4 wheel:hub cabin:seat
-06_n5 falls:land grass:cloth bolt:hub
+06_n5 falls:land@.72 grass:cloth bolt:hub
 06_n6 spanner:hub wheel:lift turns:rattle leaves:wheel
 07_n1 rolls:wheel gate:hub cabins:wheel swinging:seat people:crowd
 07_n2 street:wheel bottom:hub
@@ -173,7 +173,7 @@ ACTIONS = """
 07_n16 street:crowd shaking:cloth ida:step reaches:step pulls:pouch both:land in:pad
 08_n1 fix:button
 08_n2 mosquito:swish bear:cloth pockets:pouch she:jar opens:pop
-08_n3 pull:lift van:hub lake:splash
+08_n3 pull:lift you:splash@.1 lake:hub@.4
 08_n4 bear:pouch
 08_n5 people:crowd ticket:page chair:seat name:page jam:laugh
 
@@ -193,10 +193,11 @@ def spots():
     for row in filter(str.strip,ACTIONS.splitlines()):
         key,*items = row.split()
         for item in items:
+            item,_,late = item.partition('@')      # sound@.4 = .4 s after the word
             word,name = item.split(':')
             w,number = re.fullmatch(r'([^0-9]+)([0-9]?)',word).groups()
             t = first() if w=='$first' else at('c'+key,w,int(number or 1)-1)
-            yield t,name,at("c"+key,"and") if key=="07_n9" else at("c"+key,"$")
+            yield t+float(late or 0),name,at("c"+key,"and") if key=="07_n9" else at("c"+key,"$")
 
 def holds():
     yield first()-.4, first()

@@ -8,3 +8,7 @@
 
 ## Decisions
 - Topic by the lead: mirror of our best film (strongest, pretended weak). No power at all in the film, faith rule clear. A balloon instead of a statue on purpose.
+
+## Finished 2026-12-30 (night)
+- Full motion QA clean (waivers with reason in the chapter files), doubled shots 0, every shot read against its sentence (`pipeline/wordsheet.py`), impact sounds moved onto the picture (`word:sound@seconds`), -14 LUFS. The silences in the master check are planned (`holds()`).
+- Package: `~/Desktop/YouTube_uzun_videolar/weakest/`; owner has not watched it.

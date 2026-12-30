@@ -8,10 +8,9 @@ def waiting(f):
     alone=f.id=='c06_n1'
     thinking=f.id=='c06_n2'
     def lap(c,r):
-        x,y=r['hands']['r']
-        T.ticket(c,x-34,y,.38)
+        show.held(c,r,.38)
     f.sit('BEN','ben',d=1,over=dict(emo='focused' if thinking and f.p>.78 else 'sad',face_yaw=.49,
-        look=(.71,.45-.96*f.u(.74,.91) if thinking else .46-.7*f.u()),lean=.13-.14*f.u()),after=lap)
+        look=(.71,.45-.96*f.u(.74,.91) if thinking else .46-.7*f.u()),lean=.13-.14*f.u(),arms_front=True,reach={'r':(.12,-.45),'l':(-.1,-.31)}),after=lap)
     if alone and f.s.shot.action.endswith('1'):
         for j in range(3):
             f.walk(P.TOWN[6+j],105+j*214,2190,1240+j*33,speed=.78,k=1.08)

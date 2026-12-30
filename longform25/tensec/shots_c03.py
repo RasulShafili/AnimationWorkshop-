@@ -50,8 +50,8 @@ def auto(f,phase):
                 stroke(c,[(x,y),(x-12,y+45),(x-7,y+65+17*sin(i))],'809635',6)
     if phase==2:
         f.put(100,lambda c:[stroke(c,[(x,963),(x-98,1330)],'fff7dc',18) for x in (657,1870)])
-        f.on('OMAR',(1990,1150),d=-1,look=(-1,1),reach={'r':(-.25,-.38)})
-        f.put(1200,lambda c:box(c,1720,967,244,26,'ffd345'))
+        f.on('OMAR',(1990,1150),d=-1,k=1,look=(-1,1),reach={'r':(-.25,-.38)})
+        f.put(1200,lambda c:box(c,1720,994,244,26,'ffd345'))
     f.put(1160,draw)
 line(G,'c03_n2',S(ditch,V(1350,781,2040),lambda f:f.walk('BEN',738,1250,1160,k=1),live=dict(car=True)),
      S(ditch,V(1250,880,1720),lambda f:auto(f,0),tilt=-129),
@@ -74,7 +74,7 @@ def escape(f):
     f.walk('OMAR',1360,2200,1130,'run',speed=.47,k=1,emo='surprise')
     f.put(990,lambda c:(oval(c,825,1150,550,52,'37263f',0,.3,False),
         tree(c,730,-220+1190*f.u(.42,.84),1,.06),T.count(c,1250,1190,4,.92)))
-line(G,'c03_n3',S(pine,V(1260,888,1920),lambda f:(f.walk('BEN',847,1150,1160,k=1),f.on('OMAR',(1920,1130),d=-1),f.put(1180,lambda c:tree(c,1140,984,1)))),
+line(G,'c03_n3',S(pine,V(1260,888,1920),lambda f:(f.walk('BEN',847,1150,1160,k=1),f.on('OMAR',(1920,1130),d=-1,k=1),f.put(1180,lambda c:tree(c,1140,984,1)))),
      S(pine,V(1250,840,1640),lambda f:f.put(1160,lambda c:P.throw(c,1150,1160,f.t,u=f.p)),tilt=-365),
      ins(sky),S(pine,V(1210,838,1970),escape,track=chase(1050,838,speed=.47,end=1940),shake=.84),
      cues=['you throw','it goes','you and omar'])
@@ -100,7 +100,7 @@ def climb(f):
     f.put(1100,lambda c:P.piano(c,x,y,clock,ankles=ankles))
 def land(f):
     upstairs(f)
-    f.on('OMAR',(1940,830),'talk',d=-1,emo='shock' if .49<f.p<.81 else 'neutral')
+    f.on('OMAR',(1940,830),'talk',d=-1,k=1,emo='shock' if .49<f.p<.81 else 'neutral')
     def draw(c):
         z=f.u(.49,.69)
         P.person(c,'BEN',1390,830,f.t,root_y=.13*z,lean=.21*(1-z),motion_yaw=.16,arms_front=True,
@@ -121,7 +121,7 @@ def play(f):
         pose.update(reach={'r':(-.18-.18*z,-.44-.03*z+.016*sin(f.p*28)),
                            'l':(-.23-.11*z,-.42-.05*z-.016*sin(f.p*28))},
                     emo='happy' if z else 'neutral',arms_front=True)
-        OB.piano(c,1100,830,K.PPM,open_=1,at='base')
+        OB.piano(c,1100,830,K.PPM,at='base')
         K.draw(c,who,1400,830,pose,f.t,1)
 
         box(c,1550,646,135,184,'eab365')
@@ -132,25 +132,89 @@ line(G,'c03_n5',S(stairs,V(1290,576,1380),play,push=1.12))
 
 def paper(f,c,snip=False):
     wood(c)
-    box(c,321,57,1180,1000,'fff3d6')
-    label(c,'BELLWATER POST',922,177,85)
-    box(c,414,220,968,713,'d3dad2',3)
-    label(c,'MR. TEN',897,361,145)
-    OB.car(c,910,648,178,colour='red')
-    oval(c,907,707,56,57,ink)
-    stroke(c,[(829,649),(910,775),(995,649)],ink,29)
-    stroke(c,[(910,747),(910,814)],ink,56)
-    stroke(c,[(835,897),(910,810),(991,897)],ink,34)
-    if snip:
-        arm(c,1700,1280,1480-410*f.p,967,'2474cf',91)
-        x=1320-410*f.p
-        for j in (-1,1):
-            h=j*(6+66*cos(3*pi*f.p)**2)
-            stroke(c,[(x-225,952-h),(x+137,952+h*.6)],'72878e',21)
-            oval(c,x+142,952+h*.6,54,37,'cf4646',8)
-        palm(c,x+160,967,4)
-        if f.p>.83:
-            stroke(c,[(1380,935),(1380-915*f.u(.83,1),935)],'725344',6)
+    lift=f.u(.79,1) if snip else 0
+    # The central clipping leaves an actual hole showing the tabletop.
+    c.save()
+    c.rectangle(238,56,1444,970)
+    c.rectangle(570,898,780,-650)
+    c.set_fill_rule(1)
+    c.clip()
+    rect(c,232,50,1460,990,'fff3d6')
+    label(c,'BELLWATER POST',960,166,80)
+    for y in (213,222,938):
+        stroke(c,[(286,y),(1634,y)],ink,4)
+    for x in (290,1390):
+        for i in range(32):
+            if i%11==10:continue
+            w=152 if i%11==9 else 225-(i*13+x)%21
+            rect(c,x,260+20*i,w,12 if i%11==0 else 7,'615862' if i%11==0 else 'a49b93')
+    c.restore()
+    dx=-92*lift
+    dy=-74*lift
+    if lift:box(c,570+dx+32*lift,248+dy+35*lift,780,650,'583939',1,0)
+    c.save()
+    c.translate(960+dx,573+dy)
+    c.rotate(-.09*lift)
+    c.scale(1+.13*lift,1+.13*lift)
+    c.translate(-960,-573)
+    box(c,570,248,780,650,'fff3d6',0,0)
+    label(c,'MR. TEN',960,322,113)
+    rect(c,592,391,736,481,'b7dbe0')
+    for i in range(7):
+        x=596+i*105
+        y=450+28*sin(i*4)
+        rect(c,x,y,99,714-y,('d9af8d','e8d2a6','af9288')[i%3])
+        rect(c,x,y,99,12,ink)
+        for j in (16,57):
+            rect(c,x+j,y+30,26,47,'627282')
+    rect(c,592,696,736,176,'89838a')
+    rect(c,592,697,736,17,'eee1ce')
+    for x in range(612,1300,150):rect(c,x,789,88,8,'fff5da')
+    oval(c,960,844,126,13,'635864',0)
+    OB.car(c,960,627,147,colour='red')
+    oval(c,960,684,45,46,ink)
+    stroke(c,[(886,628),(924,707),(996,707),(1034,628)],ink,24)
+    stroke(c,[(960,706),(960,771)],ink,68)
+    for d in (-1,1):stroke(c,[(960,760),(960+d*61,838),(960+d*74,838)],ink,27)
+    c.restore()
+
+    take=f.u(.63,.8) if snip else 0
+    x=262+take*363-104*lift
+    y=716+86*take-74*lift
+    arm(c,-120,1250,x,y,'2675d5',125)
+    palm(c,x,y,4.7)
+    if not snip:
+        arm(c,2030,1280,1660,728,'2675d5',125)
+        palm(c,1660,728,4.7)
+        return
+
+    path=[(1350,898),(570,898),(570,248),(1350,248),(1350,898)]
+    progress=4*min(1,f.p/.79)
+    i=min(3,int(progress))
+    t=progress-i
+    x,y=path[i]
+    X,Y=path[i+1]
+    x+=(X-x)*t
+    y+=(Y-y)*t
+    if not lift:stroke(c,path[:i+1]+[(x,y)],'68483a',8)
+    corner=min(1,max(0,(t-.84)/.16)) if i<3 else 0
+    a=pi+(i+corner*corner*(3-2*corner))*pi/2
+    x+=740*f.u(.79,.99)
+    hx=x-115*cos(a)
+    hy=y-115*sin(a)
+    arm(c,2100,1330,hx,hy,'2675d5',102)
+    c.save()
+    c.translate(x,y)
+    c.rotate(a)
+    c.scale(.72,.72)
+    for j in (-1,1):
+        h=j*(4+26*sin(18*pi*progress/4)**2)
+        stroke(c,[(98,h),(-118,-h)],'424453',19)
+        stroke(c,[(98,h),(-118,-h)],'c1d0ce',11)
+        oval(c,-140,-h-j*23,44,28,'ce4942',5)
+    oval(c,0,0,11,11,'f8ce68',3)
+    c.restore()
+    palm(c,hx,hy,3.3)
 def hide(f,c):
     wood(c)
     rect(c,0,0,1920,644,'493441')
@@ -162,16 +226,48 @@ def hide(f,c):
     box(c,-10,-25,1960,445,'a65539')
     box(c,116,301,162,516,'884134')
     box(c,-10,-45,1990,300,'ffbe54',63)
-line(G,'c03_n6',ins(paper),ins(lambda f,c:paper(f,c,True),pan=(0,0,.88)),ins(hide),cues=['you cut','three tries'])
+line(G,'c03_n6',ins(paper,pan=(0,0,.94)),ins(lambda f,c:paper(f,c,True),pan=(0,0,.98)),ins(hide),cues=['you cut','three tries'])
 
 def checks(f,c):
-    grad(c,0,0,1920,1080,'bb5046','723a48')
+    grad(c,0,0,1920,1080,'70c0df','ffebbb')
+    for i in range(-4,5):
+        end=(960+i*410,-90)
+        stroke(c,[(960,1680),end],ink,70)
+        stroke(c,[(960,1680),end],'f2a76c',42)
+    for r,col in [(1520,'30263e'),(1470,'bf4655'),(1110,'ffc654'),(1040,'22797a')]:
+        oval(c,960,1680,r,r,col,0)
+    for i in range(-4,5):
+        a=i*pi/12
+        poly(c,[(960+r*sin(a+b),1680-r*cos(a+b)) for r,b in [(730,-.13),(980,0),(730,.13)]],'ffc654',0)
+    phase=min(2.999,3*f.p)
+    n=int(phase)
+    t=phase-n
+    def mount(i):
+        return 960+1290*sin((i-1)*.39),1680-1290*cos((i-1)*.39)
     for i in range(3):
-        x=434+i*515
-        T.bolt(c,x,472,2.33)
+        x,y=mount(i)
+        oval(c,x,y,102,102,'773347',7)
+        oval(c,x,y,88,88,'f3af66',6)
+        angle=pi/3*clamp((phase-i)/.78)
+        poly(c,[(x+58*cos(angle+j*pi/3),y+58*sin(angle+j*pi/3)) for j in range(6)],'c0bfcb',6)
+        oval(c,x,y,29,29,'827e90',4)
+        stroke(c,[(x,y),(x+24*cos(angle),y+24*sin(angle))],'fff1ce',7)
         for j in range(2):
-            u=clamp(f.p*6-i*2-j)
-            if u:stroke(c,[(x-109+135*j,737),(x-72+135*j,778),(x-72+135*j+89*u,778-132*u)],'fff6dd',15)
+            u=clamp((phase-i-.24-.38*j)*7)
+            if u:
+                X=x+121+80*j
+                stroke(c,[(X,y),(X+22,y+24),(X+22+51*u,y+24-80*u)],'fff6dd',13)
+    x,y=mount(n)
+    X,Y=mount(n+1)
+    move=clamp((t-.78)/.22) if n<2 else 0
+    x+=(X-x)*move
+    y+=(Y-y)*move-94*sin(pi*move)
+    a=-pi/6+pi/3*(clamp(t/.78)-move)
+    dx,dy=-sin(a),cos(a)
+    T.spanner(c,x+440*dx,y+440*dy,2,a)
+    hx,hy=x+375*dx,y+375*dy
+    arm(c,hx-260,1300,hx,hy,'ee882e',135)
+    palm(c,hx,hy,4.6,skin='bc774e')
 line(G,'c03_n7',S('ts_street:day+side',V(1130,729,1760),lambda f:None,pan=(-446,0,1.13)),
      WHEEL('day',lamps=0,build=.58,rot=0),
      S('ts_wheel:day+hub',V(1190,824,1280),lambda f:f.put(1100,lambda c:(box(c,440,1095,1580,60,'985136'),P.mechanic(c,1140,1095,f.t))),tilt=-119),
@@ -203,7 +299,28 @@ def close(f):
     f.on('BEN',(1200,975),emo='surprise',look=(0,1),motion_yaw=0,face_yaw=0,arms_front=True,
          reach={'l':(-.054,-.55),'r':(.054,-.55)})
     f.put(1400,lambda c:bug(c,998+413*f.p,762+10*sin(f.p*10),.35,0))
-line(G,'c03_n8',S(stage,V(1100,833,1700),lambda f:rehearsal(f,1)),S(stage,V(1100,833,1700),lambda f:rehearsal(f,.74),mem=True),cues=["she's been"])
+def childhood(f):
+    def kids(c):
+        K.draw(c,'LBEN',980,1180,M.pose('idle',f.t,1,'LBEN'),f.t,1.34,
+               outfit='pyjama',pants='428ce3',look=(.95,.28),
+               emo='happy' if f.p>.48 else 'neutral',mouth=.52 if f.p>.48 else 0)
+        pose=M.pose('talk',f.t,-1,'LROSIE')
+        pose.update(arms_front=True,reach={'l':(-.235,-.455+.025*sin(8*f.t))})
+        r=K.draw(c,'LROSIE',1380,1180,pose,f.t,1.37,look=(-.85,-.3),emo='happy')
+        hx,hy,radius=r["head"]
+        for side in (-1,1):
+            bx=hx+side*.68*radius
+            oval(c,bx,hy-.83*radius,24,24,"593024",3)
+            oval(c,bx-5,hy-.83*radius-10,10,5,"845039",0)
+        x,y=r['hands']['l']
+        stroke(c,[(x-6,y+19),(x+14,y-55)],ink,13)
+        stroke(c,[(x-6,y+19),(x+14,y-55)],'d1dae1',7)
+        oval(c,x+17,y-61,15,22,'c2cdd3',4)
+        oval(c,x+14,y-67,5,9,'fff9eb',0)
+        P.grip(c,r,'l')
+    f.put(1180,kids)
+
+line(G,'c03_n8',S(stage,V(1100,833,1700),lambda f:rehearsal(f,1)),S('ts_home:dusk',V(1180,1000,1030),childhood,mem=True),cues=["she's been"])
 line(G,'c03_r1',S(stage,V(1160,676,771),joke,'close'),ins(lambda f,c:(blur(c,'813449','efae70'),oval(c,966,1040,346,282,'564658'),bug(c,967,471,6,f.p)),dlg=False),cues=['it bit'])
 def almost(f,c):
     blur(c,'b27669','ffda8d')

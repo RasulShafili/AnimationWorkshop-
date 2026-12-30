@@ -1,6 +1,6 @@
 ---
 name: disk-space
-description: Disk was 97 % full on 2026-12-24; each film leaves 4-6 GB of work frames, delete them after upload with the owner's OK
+description: Disk nearly full again on 2026-12-30 (4 GB free); each film leaves 4-6 GB of work frames, delete them after upload with the owner's OK
 metadata:
   type: project
 ---
@@ -11,5 +11,6 @@ On 2026-12-24 the disk (233 GB) had 7 GB free. With the owner's OK the work fram
 **2026-12-29 cleanup:** free space 4.7 → 24 GB. Owner's rule: delete leftovers of films already PUBLIC, keep everything of films not yet public (scheduled counts as not public).
 - Re-cut films hold the same frames twice as hardlinks: `out/frames` AND `out/recut/frames`. Space is freed only when both are deleted.
 - Deletable after publishing: both frames folders, `out/segments`. Keep `vo/`, scripts, final mp4.
-- Still there: frames of sister (public 12-29 22:00), midnight (12-30 22:00), giants, lunchchef, gullrock, healer, drawn.
+- 2026-12-30 04:15: 0.6 GB left in the night, so the frames + segments of sister (public) were deleted under this rule: about 4-5 GB free. Before a render check `df -h /home` (one film needs about 5 GB).
+- Still there: frames of tensec, wrongkid, weakest, lend, believe (3-5 GB each), midnight (12-30 22:00), giants, lunchchef, gullrock, healer, drawn.
 - Claude Desktop app was tried and removed the same day (owner works in the terminal, 7 GB RAM).

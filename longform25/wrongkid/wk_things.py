@@ -362,7 +362,7 @@ def try_lift(c,x,y,t=0,d=1,k=1,item='car',**pose):
     if item=='car':car(c,x+1.555*d*H,y,2.7*H,d)
     elif item=='machine':machine(c,x+.547*d*H,y,.61*H)
     else:raise ValueError(item)
-    p=dict(cape=True,lean=.405*d,motion_yaw=1.24*d,arms_front=True,look=(d*.5,.48),emo='focused',
+    p=dict(cape=True,_vel=(d*1.1,.3),lean=.405*d,motion_yaw=1.24*d,arms_front=True,look=(d*.5,.48),emo='focused',
            reach={'l':(.238*d,-.18),'r':(.302*d,-.186)})
     if item=='machine':
         p=A.touch(dict(M.pose('kneel',t,d,'ROSIE'),**p),'ROSIE',x,y,k,

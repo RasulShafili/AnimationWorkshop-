@@ -32,3 +32,4 @@ Limits for the lead
 - c04_n7 uses a chase and two pairs of moving hand inserts. c04_n9_04 holds on the rebound.
 - c04_n9_01 is a stylised climb with a waterline mask. Check this cut in the final edit.
 - No audio, lip-sync playback, full-resolution movie, assembly, upload or package verification.
+- Final QA logs /tmp/tBfinal1.txt through /tmp/tBfinal8.txt cover 57 shots at stride 1. All eight batches returned zero hits with the documented exceptions.

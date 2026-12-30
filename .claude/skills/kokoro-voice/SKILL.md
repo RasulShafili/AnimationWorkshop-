@@ -16,7 +16,7 @@ for i in 0 1; do ffmpeg -v error -y -i vo/all_$i.wav -af "silenceremove=start_pe
 - Write numbers as words ("minus seventy three") so they are read correctly.
 - Mixing: place each line at its frame, duck the effects ~6–7 dB under the voice (smoothed envelope), add a little
   of the same reverb to the voice so it sits in the scene. Reference: lowpoly/sun-black-hole/tools/build_sfx.py.
-- No other human voices (crowds, screams) unless asked; no music.
+- No other human voices (crowds, screams) unless asked; music only as short, quiet, gentle and slightly sad ORIGINAL music-box phrases, like in our last films (owner 2026-12-30).
 
 ## Chatterbox (more natural alternative, set up 2026-11-14)
 - Venv `tools/chatterbox-venv` (Py 3.12, torch 2.6.0+cpu, chatterbox-tts 0.1.7). The resolver backtracks forever on

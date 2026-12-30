@@ -54,7 +54,7 @@ CONTACTS = """
 02_m1 stay:wind
 02_n6 looks:cuff box:latch handles:keys list:paper
 02_b1 here:metal
-03_n1 leans:metal throws:swish snowball:snow town:snow
+03_n1 leans:metal throws:swish@.6 snowball:snow town:snow
 03_n2 eggs:page twelve:egg eggs2:egg survivors:egg egg:tap lives:wool
 03_n3 write:pen door:page hug:wool page:page
 03_n4 pulls:cuff plough:strain river:snow pushes:wood train:strain
@@ -72,7 +72,7 @@ CONTACTS = """
 04_n6 laughs:laugh
 04_b1 carry:rub
 04_n7 floor:box walk:sole out:sole ten:sole twenty:sole thirty:sole
-04_n8 step:sole falls:slam down:low
+04_n8 step:sole falls:slam@.5 down:low
 04_n9 under:strain hands:breath pick:rub again:creak
 05_n1 walk:sole room:creak lifts:strain bed:wood sock:rub works:wool
 05_n2 television:camera million:clap stage:cuff home:hall sofa:creak steve:plate
@@ -104,7 +104,7 @@ CONTACTS = """
 07_r1 ben:breath
 07_n9 people:feet doors:wood holding:strain open:creak minutes:low stand:rub next:latch
 07_r2 fall:wood
-07_n10 piece:snow lands:slam legs:shoe open:latch
+07_n10 piece:snow lands:slam@.3 legs:shoe open:latch
 07_b2 cheese:paper
 07_r3 cheese:box
 07_n11 person:sole steve:plate disappear:beam mountain:low snow:snow roof:creak
@@ -130,6 +130,7 @@ def spots():
     for row in CONTACTS.strip().splitlines():
         key, *events = row.split()
         for token in events:
+            token, _, late = token.partition('@')      # sound@.4 = .4 s after the word
             word, name = token.split(':')
             index = int(word[-1])-1 if word[-1].isdigit() else 0
             t = at('c'+key, word.rstrip('123'), index)
@@ -139,7 +140,7 @@ def spots():
                        'eighty':.4,'steps':.31,'sixty':.2,'forty':0,'the':-.1,'it':-.3}.get(word,-.4)
                 if key == '07_n7' and word == 'thirty':
                     pan = -.2
-            yield t, name, pan
+            yield t+float(late or 0), name, pan
 
 
 # library folder, playback percent, low-pass Hz, seconds, relative RMS

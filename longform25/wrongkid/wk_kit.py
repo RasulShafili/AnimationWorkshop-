@@ -281,7 +281,7 @@ def STAIRS(paint=None,**kw):
     kw.setdefault('pan',(1150,-410,1.08))
     return S('wk_stairs',V(700,684,940),paint or (lambda f:None),'wide',**kw)
 
-def FACE(kind='anvil',emo='sad',**kw):
+def FACE(kind='anvil',emo='sad',beam_gap=0,**kw):
     def draw(f,c):
         who='BEN' if kind=='anvil' else 'ROSIE'
         high=kind=='beam'
@@ -292,9 +292,11 @@ def FACE(kind='anvil',emo='sad',**kw):
                  motion_yaw=0,face_yaw=0,look=(0,-.7 if high else .7),
                  reach={a:(d*.19,-1.06 if high else -.565) for a,d in [('l',-1),('r',1)]})
         if high:
+            c.save(); c.translate(0,-beam_gap)
             grad(c,0,-20,1920,234,'355370','132942')
             rect(c,0,156,1920,20,'627e99')
             for x in range(65,1920,190):oval(c,x,96,18,18,'6d91a7',4)
+            c.restore()
         elif kind=='car':
             box(c,-120,712,2180,164,'b61828',70,10)
             rect(c,0,825,1920,21,'ff5840')

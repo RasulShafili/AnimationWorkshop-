@@ -304,3 +304,22 @@ Measured on our 10 retention curves: lines that jump back in time ("Three weeks 
 Measured with `python3 -I tools/camera_meter.py NAME film.mp4 5 35` (OMP_NUM_THREADS=1). Share of time with strong movement (>10 %/s) near the start: lastplace 31 %, hidden 24 %, sister 19 %, TOI demo 25 %; heavier 2 %, strongmom 1 %, giants 0 %, gullrock 0 %.
 Cause: filmkit's default (3 % push + small sideways drift) in every shot, one baked background, no parallax. Viewers do not notice it.
 New films: give the opening real moves with a reason (track with the runner, tilt up to the giant thing, fast push on the shock, short whip to the reaction), calm shots between them, via the `move()` hook. Aim for 20-30 % strong movement in the first 30 s, then check with the meter. Not proven to raise views.
+
+## Night build lessons (2026-12-30: tensec, wrongkid, weakest, lend, believe in one night)
+- **Order that worked for a film in one hour of own work:** script + check → voices → copy kit/people/things modules of the last film, own places file → one overview picture of all places, one of all things and people → all eight chapter files at once → drafts (3 frames a shot) → fixes → sound file → motion QA stride 4 → `fk finish --full-qa`.
+- **Real-world scale before the shots:** check doors (2.05 m), big things and people with `ppm(y)` at the depth where they stand. A "hotel-size" rock beside a person needs a floor line high in the picture (y ≈ 790-870), not at the front edge.
+- Cars and trucks on raised hands: the *floor of the car* lies on the hands (`UP(draw)`), wheels hang beside; with the wheels on the hands it floats.
+- Raised arms = move `cheer` (its reach and elbows); a pushing hand needs reach .38-.40 H forward because the body leans.
+- Close pictures must hold whole heads at the END of the push too: push 1.15-1.25 from a 1000 px picture, not 1.5 from 700.
+- `f.town` picks people by (i*11+seed)%40: two groups in one shot need different seeds (0 and 5). Town colours must stay away from the main cast's colours.
+- A walking person or a carried thing with `track=` must not reach the plate's edge: choose start and speed so the camera is never clamped.
+- One thing must not end twice: if the next line says "it lands", the shot before ends in mid-air.
+- "You sit" in the line = they sit in the picture. Read the line again beside every draft row.
+- The line's small prop (lemonade, cone, string) must be readable at full-picture size: about .25-.35 m, bigger than real.
+- `fk package` overwrites description, tags and title drafts: keep the texts in `research/<night>/texts/<film>/` and copy them back after every package.
+- `systemd-run` units need `-p WorkingDirectory`; `timeline real` runs in its own unit without `ulimit`; `fk` always from the `Animations` folder.
+- **Doubled shots:** the engine cuts a shot longer than about 5.5 s in two and plays the SAME action again from its start (found by accident on 30 Dec). Run `python3 longform25/pipeline/dupshots.py longform25/<film>` before the render; it must say "0 shown more than once". Give the second half its own picture and a cue word.
+- **Speaking shots:** draw all of them on one sheet (3 frames each) and check: the bubble never changes sides inside a shot, never covers a face, both heads whole at the end of the push. Push 1.1-1.15 for two people, `bubble_left/right` in film.toml fixes the side.
+- **Word against picture:** `python3 longform25/pipeline/wordsheet.py <film> /ABS/OUT.jpg c01 c02 …` puts every shot next to its sentence. Read all of it before packaging (it found shoes "going into the water" on dry sand).
+- **Disk:** one film needs about 5 GB for frames; check `df -h /home` before a render.
+- **Impact sounds:** a sound on the spoken word is often .3-1.6 s too early (the van reaches the water long after "in"). In `audio_cfg.py` write `word:sound@.5` (seconds after the word, minus allowed). Before the assembly draw strips for ALL slams, splashes, cracks and falls, not for a sample of 8.
