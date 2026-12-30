@@ -32,7 +32,7 @@
 - [Discipline long video status](discipline-longform-status.md) — finished 2026-11-28, teasers ready, nothing posted
 - [Owner error list (discipline)](owner-error-list-discipline.md) — 8 recurring error classes I miss: furniture/legs, sitting+lying, no run cycle, popping crowds, fake exercises, empty sets, raspy kid voice, logic
 - [Block World project](blockworld-project.md) — next long video: own block world, style B2, Steve/Alex look declined; Part 2 planned
-- [Infinite-IQ reference style](infinite-iq-reference-style.md) — (look superseded 2026-12-08 by IFNation) owner 2026-11-29: our long videos should look like youtu.be/_4UaoCZFXsQ (black heads, white eyes, rim light, blurred muted sets, glass stat panels)
+- [Infinite-IQ reference style](infinite-iq-reference-style.md) — look superseded 2026-12-08 by IFNation; reference was youtu.be/_4UaoCZFXsQ
 - [Aura long video](aura-longform-project.md) — "Unlimited Aura" (reference style) finished 2026-11-29, package in YouTube_uzun_videolar/aura, awaiting owner review, nothing posted
 - [Escalate every beat](escalate-every-beat.md) — owner: aura v1 boring; exaggerate start→end, world keeps transforming (house→city→world→space→planet), new big image every ~10 s
 - [Owner error list (aura v1)](owner-error-list-aura.md) — sitting w/o chairs, plates floating, too much blur, quilt not covering; use sit_side/on_table/in_bed/MID helpers
@@ -41,7 +41,7 @@
 - [Frozen 1000 years video](frozen-project.md) — finished 2026-12-03 (8:04), package in YouTube_uzun_videolar/frozen, nothing posted; first film on the new pipeline
 - [Parents-kids long video](parentskid-project.md) — finished 2026-12-04 (8:58), package in YouTube_uzun_videolar/parentskid, nothing posted
 - [Owner error list (parentskid)](owner-error-list-parentskid.md) — riders sit inside bikes, head vs arms face different sides, water/dam/flood not detailed
-- [Reaction 10x long video](reaction-project.md) — started 2026-12-04, longform25/reaction, finished 2026-12-04 (8:41), owner liked it; v2 with 6 fixes 2026-12-05, package in YouTube_uzun_videolar/reaction, nothing posted
+- [Reaction 10x long video](reaction-project.md) — finished 2026-12-04 (8:41), v2 with 6 fixes 2026-12-05, package in YouTube_uzun_videolar/reaction
 - [Owner error list (reaction)](owner-error-list-reaction.md) — cracks outside phone, rescuer not touching, plain stroller, show whole train for "last car", rider count after a fall, pillow/fold at the right end
 - [Stats long video](stats-project.md) — finished 2026-12-05 (8:38), package in YouTube_uzun_videolar/stats, nothing posted
 - [Shapeshift long video](shift-project.md) — longform25/shift, finished 2026-12-06 (10:15), package in YouTube_uzun_videolar/shift, nothing posted; owner: motion every second, 30 s hook, NO errors in morphs/animals
@@ -60,8 +60,8 @@
 - [Mayor long video](mayor-project.md) — FINISHED 2026-12-10 (10:56) + Short; package YouTube_uzun_videolar/mayor
 - [Owner error list (invisible)](owner-error-list-invisible.md) — glasses wrong, dog tail wrong; put in every Codex cast prompt + QA close-ups
 - [Owner posts all](owner-posts-all.md) — owner posts 2 videos/day, every finished film is posted; 'nothing posted' notes are stale
-- [Next video plan](next-video-plan.md) — SUPERSEDED one-day plan; still valid: no synthetic crowd/music bed at start/end
-- [Daily quality cadence](daily-quality-cadence.md) — SUPERSEDED 2026-12-29 by 2 films a day (cadence-16h-proposal); was: since 2026-12-10: 1 video/day, slower, more detailed + interesting, phase-by-phase with owner check-ins (confirmed again by owner 2026-12-22: 1 video/day at 22:00)
+- [Next video plan](next-video-plan.md) — SUPERSEDED plan; still valid: no synthetic crowd/music bed at start/end
+- [Daily quality cadence](daily-quality-cadence.md) — SUPERSEDED 2026-12-29 by 2 films a day (cadence-16h-proposal)
 - [Emotional film scenes](emotional-film-scenes.md) — scripts = film scenes with varied emotions + innocent crush; never neutral narrator lists
 - [Style freeze + engine sprint](style-freeze-engine-sprint.md) — IFNation look frozen; sprint steps 1–5 built 2026-12-10 (SKILL §5b), awaiting owner sign-off on storyboard v4 + sprint_demo.mp4
 - [Verify background jobs](verify-background-jobs.md) — check a launched job really progresses (codex needs < /dev/null) before saying "running"
@@ -83,7 +83,7 @@
 - [Language long video](language-project.md) — FINISHED 2026-12-14 (7:28 + Short), package YouTube_uzun_videolar/language, awaiting owner review
 - [No pour sounds](no-pour-sounds.md) — no glass/water-pour SFX; crowd + zoo beds very quiet; indoor = soft room tone
 - [No playback on the PC](no-playback-on-pc.md) — owner 2026-12-30: finished films open by themselves in a player; never xdg-open an mp4, give the path; block players in night jobs
-- [Neon night thumbnails](thumbnail-neon-night-style.md) — SUPERSEDED 2026-12-20 by Miko lane; was: dark navy + neon pink rim + blushing girls + glowing word bubble + quoted top text
+- [Neon night thumbnails](thumbnail-neon-night-style.md) — SUPERSEDED (neon night look), see thumbnail-rivals-v4
 - [New YouTube channel](new-youtube-channel.md) — long-form channel is brand new (3 videos by 2026-12-15): 0 early impressions is normal; Shorts + IG seed it
 - [Never-miss long video](nevermiss-project.md) — started 2026-12-15, longform25/nevermiss, v2 + Short + package done 2026-12-15 night (8:41), awaiting owner review
 - [ElevenLabs setup](elevenlabs-setup.md) — connected 2026-12-15, free 10k credits, key in Animations/.env, tools/eleven/eleven_tts.py
@@ -100,7 +100,7 @@
 - [Owner error list (copypower)](owner-error-list-copypower.md) — animal drawn twice (plate+layer), no bench under sitters, head inside truck, baked frozen rain
 - [Loser 10x film](loser-project.md) — APPROVED by owner 2026-12-20 23:30 (v1, 9:37), package YouTube_uzun_videolar/loser; loE fix jobs stopped
 - [Agent panel + Codex seats](agent-panel.md) — GTK panel of agents/limits/RAM; cxrelay.sh rotates ChatGPT Business Codex seats
-- [Thumbnail Miko lane](thumbnail-miko-lane.md) — SUPERSEDED 2026-12-22 by simple style; was: 2D anime illustration, smug hero close doing one absurd proof, number on in-world neon sign, no top text
+- [Thumbnail Miko lane](thumbnail-miko-lane.md) — SUPERSEDED (anime look), see thumbnail-rivals-v4
 - [Buffer API](buffer-api.md) — key in ~/.config/buffer_key, works; only channel = WhatIfVille YouTube (id 6b28c118…)
 - [YouTube upload via Chrome](youtube-upload-chrome.md) — Studio upload flow (owner picks mp4, I fill all, 3-thumb A/B, schedule 22:00 Baku); Profile 3, claude --chrome
 - [Island film](island-project.md) — v2 FINISHED 2026-12-22 (8:40), package YouTube_uzun_videolar/island, APPROVED by owner ("video əladır")
@@ -108,15 +108,15 @@
 - [Durable jobs 12-22](durable-jobs-dec22.md) — hesab2/3 last day: shared library, pipeline, 4 scripts, proof film; status in Animations/research/durable
 - [Anime key-art test](anime-keyart-test.md) — 23 s test of AI-drawn layered anime animated in code; owner chose to stay with the present look
 - [Lastplace film](lastplace-project.md) — "Fastest Human but Always Came Last": FINISHED 2026-12-22 (9:40), SCHEDULED on YouTube 2026-12-24 22:00
-- [Thumbnail simple style](thumbnail-council-dec22.md) — SUPERSEDED 2026-12-23 by V4; was: simple IFNation-like cartoon, NOT anime; big top text, smug Ben, one glowing proof object
-- [Nolook film](nolook-project.md) — "Fly Only When Nobody Watches", STARTED 2026-12-22 21:00, target 2026-12-25 22:00; voices final (account 2, new Omar = Harry); BUILT 2026-12-23 (9:28), APPROVED by owner 2026-12-24 ("baxdım, yüklə"), SCHEDULED 2026-12-25 22:00 (youtu.be/IaS6Cjbh-v8)
-- [Say-No film](sayno-project.md) — now titled "Everyone Said YES to You, Even When They Didn't Want To", v2.1 SCHEDULED 2026-12-26 22:00 (youtu.be/V_b7T_c5At8); pin the comment after 22:00
+- [Thumbnail simple style](thumbnail-council-dec22.md) — SUPERSEDED 2026-12-23 by thumbnail-rivals-v4
+- [Nolook film](nolook-project.md) — "Fly Only When Nobody Watches", 9:28, PUBLIC since 2026-12-25 22:00 (youtu.be/IaS6Cjbh-v8)
+- [Say-No film](sayno-project.md) — "Everyone Said YES to You…", v2.1, PUBLIC since 2026-12-26 22:00 (youtu.be/V_b7T_c5At8)
 - [Thumbnail V4 = rivals formula](thumbnail-rivals-v4.md) — 2026-12-23: huge smug Ben, bright, inked, 1–3 giant words; PROMPT_V4.md; since 2026-12-29 TOI type (yawning Ben + huge number + second person), first CTR 5.5-7.1 %; since 2026-12-30 characters must look like the FILM cast, but WITH fingers
 - [Title clone check](title-clone-check.md) — copied hit titles (Island 24 clones, Luck 20) got no reach; 1-5 near-same titles is best, 6+ bad for us; both renamed 2026-12-23
 - [Rival study 12-23](rival-study-dec23.md) — READ before a script or thumbnail: 7,496 titles + 420 thumbs; gap + reaction thumbs, power shown fun in first 10 s, no disaster-rewind by default
 - [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", 9:57, PUBLIC since 2026-12-29 14:00 (youtu.be/7AZx1vmvG8o), comment pinned; sister PUBLIC since 22:00 (e3tugbZFnEw)
-- [Sleep compilation 2 h](sleepmix-project.md) — 14 films, 2:04, SCHEDULED 2026-12-27 22:00 (youtu.be/lv6pRHjpCxY); pin the comment after it
-- [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", 9:07, approved by the owner, SCHEDULED 2026-12-30 22:00 (youtu.be/0frIUBD-yeE); pin the comment after it
+- [Sleep compilation 2 h](sleepmix-project.md) — 14 films, 2:04, PUBLIC since 2026-12-27 22:00 (youtu.be/lv6pRHjpCxY)
+- [Midnight film](midnight-project.md) — "Infinite IQ but Forgot Everything at Midnight", 9:07, PUBLIC since 2026-12-30 22:00 (youtu.be/0frIUBD-yeE)
 - [Deadline 31 January](deadline-jan31.md) — owner 2026-12-24: go on until 2027-01-31, then judge by numbers; low views tire them, money tight: no new spending, weekly honest report; 12-25: 5,261 views, lastplace best start (421 in 14 h)
 - [Strong Mom film](strongmom-project.md) — 9:07 after the re-cut, PUBLIC since 2026-12-28 22:00 (youtu.be/xILdEtWSnYI), comment pinned
 - [Disk space](disk-space.md) — delete frames only of PUBLIC films, both out/frames and out/recut/frames (hardlinks); only 4 GB free on 2026-12-30, check before a render
@@ -124,15 +124,15 @@
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
 - [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 8:57, PUBLIC since 2026-12-30 12:00 (youtu.be/sD-ac6CaXQU), comment pinned
 - [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended (hesab4 works since 12-29); Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
-- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; done up to giants (2026-12-30; strongmom jam question: the winning jam must appear on a shelf in a later film); NEXT = midnight 0frIUBD-yeE after 30 Dec 22:00
+- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, posted via Chrome once public; done up to giants (2026-12-30); NEXT = midnight 0frIUBD-yeE; strongmom: winning jam must appear on a shelf later
 - [Channel art](channel-art.md) — since 2026-12-30 profile + banner show the FILM cast (research/brand_dec30), live on YouTube; banner safe box + files
 - [Gull Rock prison film](gullrock-project.md) — "Escaped Prison Every Night but Always Came Back", 22:39, APPROVED, SCHEDULED 2026-12-31 12:00 (youtu.be/OEiMcLJIo9g), IFJitsu collaboration accepted; pin the comment after it
 - [Rival loyalty study 12-27](rival-loyalty-dec27.md) — why viewers return: familiar look, answered requests, seasons; NOT the pinned question; ideas not yet approved
 - [Lunch chef film](lunchchef-project.md) — "World's Best Chef but Worked in the School Cafeteria", 21:18 after the re-cut 2026-12-30, package ready with 2 thumbnails, owner has not watched it, no slot yet
 - [Longer films](longer-films-20min.md) — owner 2026-12-26: new films 20-22 min, lunchchef first, learn from the newest IFNation films
-- [Openings study 12-26](openings-study-dec26.md) — first 2 minutes measured; no "three weeks earlier" restart, rule v4 = default since owner OK 12-26; 5 ready films re-cut, good file = out/recut/final.mp4 (not out/final.mp4); file research/openings/OPENINGS_2026-12-26.md
+- [Openings study 12-26](openings-study-dec26.md) — first 2 minutes measured; no "three weeks earlier" restart, rule v4 = default; 5 films re-cut, good file = out/recut/final.mp4
 - [MMA fight edit](mma-edit-project.md) — Amin vs Surac edit for the coach, v2 from the 4K YouTube original 2026-12-28 in ~/Desktop/MMA_edit; no music, no text; look for the original upload before using screen recordings
-- [Sprint to 31 December](sprint-dec31.md) — limits end 31 Dec, all scheduled before that; 12-29 00:03: giants, sister, lunchchef, gullrock packages FINAL (Omar + hands fixed), new order in strength-first-test; healer + drawn NOT published
+- [Sprint to 31 December](sprint-dec31.md) — limits end 31 Dec, all scheduled before that; film order in strength-first-test; healer + drawn NOT published
 - [Omar masculine, round hands](omar-and-no-hands.md) — owner 2026-12-28: no earring look on Omar, boyish cut/jaw; hands stay round balls, NEVER draw fingers/thumbs in FILMS (la_hands.py); thumbnails DO have fingers since 2026-12-30
 - [Healer not published](healer-religious-hold.md) — owner 2026-12-28: healer film will NOT be published (shirk/magic worry); do not propose it; careful with god-like powers in new scripts
 - [No creating, no healing](no-creating-no-healing.md) — owner's RULE 2026-12-28: creating, giving life and healing belong to Allah; no character in any story does them (being strong is fine); check every topic and script first
