@@ -64,7 +64,7 @@ def bus(c,x,y,m,tilt=0,riders=(),t=0,emo='surprise',roll=0,sign='BEACH'):
         oval(c,wx,-34,52,50,'8c3f34',5);oval(c,wx,-34,40,40,'2b3440',5);oval(c,wx,-34,21,21,'cfd8de',4)
         for i in range(5):a=roll+i*2*pi/5;dot(c,wx+13*cos(a),-34+13*sin(a),3,ink)
     c.restore()
-def hold_bus(c,x,y,k,t=0,tilt=.2,who='BLOOM',riders=(),wob=.006,d=-1,**pose):
+def hold_bus(c,x,y,k,t=0,tilt=.2,who='BLOOM',riders=(),wob=.006,d=-1,step=0,**pose):
     """she stands in front of the bus and holds the bumper with one hand; returns (rig, bumper)"""
     m=ppm(k);a=tilt+wob*sin(2.2*t)
     # rear wheel so that the bumper is above her leading hand
@@ -72,6 +72,7 @@ def hold_bus(c,x,y,k,t=0,tilt=.2,who='BLOOM',riders=(),wob=.006,d=-1,**pose):
     rx=hx-(BUS_FRONT[0]*cos(a)+BUS_FRONT[1]*sin(a))*m/100
     bus(c,rx,y-6,m,a,riders,t)
     bx,by=bus_point(rx,y-6,m,a)
+    x+=step*H
     p=dict(reach=arms(d,((bx-x)/H*d,(by+.02*m-y)/H),(-.13,-.36)),emo='smile',motion_yaw=.45*d);p.update(pose)
     r=P.person(c,who,x,y,t,d,k,**p);return r,(bx,by),a
 def tilt_for(x,y,k,who='BLOOM',d=-1):

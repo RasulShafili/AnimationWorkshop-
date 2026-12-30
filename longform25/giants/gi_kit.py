@@ -482,6 +482,19 @@ def splinter(c,x,y,k=1,ang=0):
     with local(c,x,y,k,ang):
         _ink_shape(c,'c98a4e','7a4a26',(0,0),(150,-20),(420,-14),(440,2),(420,16),(120,16),(0,0),lw=4)
         line(c,[(60,-2),(400,-2)],'8f5a30',3)
+def stepladder(f,x,g,top,w=78):
+    """A wooden stepladder on the table: feet on g (front) and g-46 (back), platform at top. The person on it needs y > g+38."""
+    def back(c):
+        P.shade(c,x+10,g-4,w+120,24)
+        for d in (-1,1):line(c,[(x+d*(w+54),g-46),(x+d*(w-20),top+14)],INK,20);line(c,[(x+d*(w+54),g-46),(x+d*(w-20),top+14)],'8d5a30',13)
+        a=.45;line(c,[(x-w-22,g-46-(g-46-top)*a),(x+w+22,g-46-(g-46-top)*a)],'8d5a30',12)
+    def front(c):
+        n=max(3,round((g-top)/92))
+        for i in range(1,n):
+            k=i/n;hw=w+22-22*k;y=g-(g-top)*k;box(c,x-hw,y-9,2*hw,19,'d79a5e',4,3)
+        for d in (-1,1):line(c,[(x+d*(w+24),g),(x+d*(w-4),top+8)],INK,26);line(c,[(x+d*(w+24),g),(x+d*(w-4),top+8)],'b98f52',19)
+        box(c,x-w-16,top-3,2*w+32,24,'e3ad72',6,4)
+    f.put(g-46,back);f.put(g+38,front)
 def grasp(c,who,r,lab,d=None,n=4,k=1.):
     """The round hand r[lab] again, in front of the thing it holds."""
     from la_hands import grasp as g
@@ -625,5 +638,14 @@ def seat_frame(key, *people, size="medium"):
     a, z, u, v = [fn(col) for fn, col in zip((min, max, min, max), zip(*b))]
     return (a + z) / 2, (u + v) / 2, min(1680 / (z - a), 938 / (v - u))
 
-
-
+def camera_keys(table):
+    """move() of a chapter file: {action: [(second, cx, cy, zoom), ...]} replaces the standard push and drift of these shots (eased between the keys)."""
+    def move(camera,shot,u):
+        keys=table.get(shot.action)
+        if not keys:return camera
+        a=b=keys[0]
+        for a,b in zip(keys,keys[1:]):
+            if u<=b[0]:break
+        k=ramp(u,a[0],b[0]) if b[0]>a[0] else 1.
+        return dict(camera,**{n:p+(q-p)*k for n,p,q in zip(('cx','cy','z'),a[1:],b[1:])})
+    return move

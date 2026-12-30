@@ -81,30 +81,16 @@ def train(c,t):
         q.M.draw(c,'dance',pupil(i+36),x,y,t=t+i*.13,scale=.74+i*.018,
                  over=dict(emo='laugh',lean=.14*cos(i*.84+t*2)))
 
-def surf(c,t):
-    c.save()
-    c.translate(1180+15*sin(5*t),1182+23*t)
-    c.scale(1.45,1.45)
-    oval(c,0,0,219,22,'52362b',0,.36,False)
-    a=7*t
-    for d in (-1,1):
-        y=-156-62*sin(a-1.9)
-        q.stroke(c,[(d*31,-108),(d*77,-136),(d*103,y)],'483743',42)
-        q.stroke(c,[(d*103,y),(d*123,y-15)],'292537',28)
-    h=-97-39*sin(a)
-    q.stroke(c,[(0,-121-35*sin(a-.9)),(0,h)],'80513c',114)
-    for d in (-1,1):
-        q.stroke(c,[(d*48,h),(d*130,h*.68),(d*109,-14)],'80513c',32)
-        oval(c,d*110,-10,26,13,'ae6947',4)
-    c.translate(0,h-32)
-    c.rectangle(-111,-136,222,204);c.clip()
-    q.K.draw(c,'HEADMASTER',0,349,q.C.pose('HEADMASTER',t,1,'laugh'),t)
+WAVE=75/30        # length of the first shot: the second one carries on with the same wave
+def surf(c,t,x=1180,y=1222,k=1.95):
+    c.save();c.translate(x,y);c.scale(k,k)
+    q.worm_man(c,t)
     c.restore()
 
 def draw(s,n):
     t=s.u
     for num,lens,dt in pickups(s.shot,t):n=num
-    with Frame(s,set_live=n!=25) as f:
+    with Frame(s,set_live=n not in (16,25)) as f:
         if n<25:f.opts.update(steam=False,crowd=n in (1,2,3,4,5,12,18),mood="dance")
         if n==1:
             f.opts['crowd']=False
@@ -117,7 +103,9 @@ def draw(s,n):
         elif n==12:
             q.DANCE(f)
             f.put(940,lambda c:train(c,t))
-        elif n==2:q.DANCE(f)
+        elif n==2:
+            q.DANCE(f)
+            f.put(1000,lambda c:surf(c,t+WAVE,1200,1000,s.scale(1000)))
         elif n==6:
             def board(c):
                 rect(c,32,82,729,516,'ffddac')
@@ -136,7 +124,20 @@ def draw(s,n):
             if n!=13:f.on(B,at=(1015,1050),emo='laugh',over={'blink':1,'root_y':.015*sin(8*t)})
             f.put(1800,lambda c:T.steam(c,743,817,'joy',1,t,scale=3))
         elif n in (14,15,16,18):
-            if n==16:q.MOP(f)
+            if n==16:
+                from lc_school import kitchen_live
+                a=ramp(t,0,1.6)
+                def layer(y,paint):
+                    def slide(c):
+                        c.save()
+                        c.translate(970*a,640*ramp(t,0,.72))
+                        paint(c)
+                        c.restore()
+                    f.put(y,slide if y==1340 else paint)
+                kitchen_live(layer,t,"day","sink",withsnow=True)
+                x,y=s.xy("left")
+                f.put(y-1,lambda c:oval(c,x+142,y,89,11,"a8e5ee",1,.65))
+                f.carry(B,"mop","left",angle=-.21*(1-ramp(t,.68,1.6)))
             else:f.carry(B,'mop','left',emo='surprise' if n==15 else 'neutral')
         elif n in (19,20,21,23):
             phase=(s.u+s.shot.start/30-next(x for x,y,w in s.shot.line['words'] if w=='eat')+.34) if n!=23 else 3
@@ -170,6 +171,12 @@ def pickups(shot,u):
         when=next(a for a,b,w in shot.line['words'] if w.lower().strip('.,!?')==word)-shot.start/30
         if u>=when:yield num,lens,u-when
 def move(cam,shot,u):
+    if shot.action=="c01_16":
+        a=ramp(u,0,1.6)
+        return dict(cam,cx=819-114*a,cy=792+12*a,z=1.98-.39*a)
+    if shot.action=="c01_1":
+        a=ramp(u,0,2.5)
+        return dict(cam,cx=1185,cy=1005-72*a,z=1.62-.38*a)
     for n,(x,y,z),dt in pickups(shot,u):
         cam=dict(cam,cx=x,cy=y,z=z*(1+.025*dt))
     return cam
@@ -177,4 +184,6 @@ def move(cam,shot,u):
 # The opening and six-view dancers stand or jump on raised tabletops outside the floor polygon.
 # Gallery dancers are on the transformed table banks. The tiny dancers
 # beyond the sink are through the hatch on cafeteria tables, not kitchen tile.
-WAIVE={'FEET_OFF_FLOOR':{'c01_1','c01_3','c01_12','c01_18'}}
+WAIVE={'FEET_OFF_FLOOR':{'c01_1','c01_2','c01_3','c01_12','c01_18'}}
+# The headmaster does the worm: the body travels along the floor without steps, as the dance does.
+WAIVE.setdefault('SLIDE_NO_STEPS',set()).add('c01_4')

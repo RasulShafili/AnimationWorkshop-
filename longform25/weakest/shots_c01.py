@@ -25,6 +25,29 @@ def fans(f,places,seed=3,view='back',**kw):
     f.town(places,seed=seed,after=lambda i:(lambda c,r:(filming(c,r),grasp(c,r['who'],r,'r')) if 'who' in r else filming(c,r)),**q)
 
 # ---- the truck
+def opening(f):
+    from we_placesB import house,tree_round,leaves,N
+    def skyline(c):
+        # Lower the distant roofline and treetops while keeping the curb fixed.
+        c.save()
+        c.rectangle(0,0,2400,830)
+        c.clip()
+        grad(c,0,0,2400,830,'478fd8','fff6d8')
+        for i in range(4):
+            N.cumulus(c,490*i,290+80*sin(i*5),610,118,'day',15+i,.8)
+        for i in range(13):
+            oval(c,185*i,842,270,145+24*sin(i),'94b5c0',0)
+        c.translate(0,830)
+        c.scale(.46,.46)
+        for i in range(20):
+            h=235+70*sin(12*i)
+            house(c,267*i-125,-h,255,h,i%10,False)
+            tree_round(c,i*267+90,0,.84+.1*sin(i),i,leaves)
+        c.restore()
+        tree_round(c,70,930,2.76,24,leaves)
+    f.put(40,skyline)
+    strong(f)
+
 def hero(f):strong(f)
 def crowd(f):
     strong(f)
@@ -49,7 +72,7 @@ def lens(f,c):
         for j in (-1,1):oval(c,x+j*.48*s,y,.55*s,.55*s,'ff4a67',0,1-q)
         poly(c,[(x-.98*s,y+.18*s),(x+.98*s,y+.18*s),(x,y+1.25*s)],'ff4a67',0,1-q)
     for d in (-1,1):palm(c,960+d*842,690,6.2,skin='c98a5e')
-line(G,'c01_n1',S(STREET,V(1010,560,1560),hero,push=1.16,tilt=60,live=dict(reveal=0),transition=False),
+line(G,'c01_n1',S(STREET,V(1010,560,1560),opening,push=1.16,tilt=17,live=dict(reveal=0),transition=False),
      S(STREET,V(790,715,760),hero,push='fast',live=dict(reveal=0)),
      S(STREET,V(900,760,1130),crowd,pan=(-60,0,.72),live=dict(reveal=0)),
      ins(lens),cues=['with','and everybody','filming'])
@@ -166,6 +189,13 @@ line(G,'c01_n4',ins(views,push=1.06),
      cues=['have seen','by dinner','home'])
 
 # ---- the promise
+def follow_drop(u,t):
+    from we_placesA import drop
+    p=u/(82/30)
+    x,y,angle=drop(.42*ramp(p,.08,.95))
+    lead=1-ramp(p,0,.58)
+    return x-140*lead-30*sin(angle),y-24+96*lead
+
 def snap(f):
     def bits(c):
         u=f.u(.42,.95)
@@ -180,7 +210,7 @@ def later(f):
     f.on('BEN',(1200,1140),k=1.06,scarf=True,face_yaw=-.5+.5*u,look=(-.7+.7*u,-.1),emo='scared' if u>.5 else 'smile',mouth=0,
          reach={'l':(-.14,-.36),'r':(.14,-.36)})
 line(G,'c01_n5',S('we_valley:day+break','wheel',snap,push=1.18,live=dict(split=lambda f:f.u(.40,.62),drop=0)),
-     S('we_valley:day+break',V(900,420,1500),lambda f:None,tilt=110,shake=.5,live=dict(drop=lambda f:.42*f.u(.08,.95))),
+     S('we_valley:day+break',V(1060,418,700),lambda f:None,track=follow_drop,pan=(0,0,3.46),shake=.65,live=dict(close_cable=True,riders=dict(alarm=True,rosie=dict(emo="scared",mouth=.84),pip=dict(emo="surprise",mouth=.9)),drop=lambda f:.42*f.u(.08,.95))),
      S('we_valley:day','cabin',lambda f:None,push=1.14,live=dict(swing=lambda f:.05*sin(f.t*3),riders=lambda f:dict(rosie=dict(emo='scared',mouth=.5+.4*sin(f.t*17)),pip=dict(emo='surprise',mouth=.5+.4*sin(f.t*13)),t=f.t))),
      S('we_square:day+rescue',V(1200,850,1500),later,push='fast',transition='out',live=dict(balloon=True)),
      cues=['with thirty',"and they're",'for you'])

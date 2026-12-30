@@ -44,7 +44,7 @@ person('DEX','X68:teen:m',1.89,'f6c59f','flattop','df8542','902d44','track',dict
 person('GRANDMA','X64:elder:f',1.96,'f6cba8','granny','fffdf8','a24361','coat',dict(wide,shoulder_w=.31,hip_w=.34),brow_col='68443c')
 person('GUS','X56:adult:m',1.76,'ce8658','crew','312220','6b7966','jacket',hat='cap',hat_col='292939')
 person('BELL','X66:adult:f',1.66,'edbd96','knot','251b21','884654','coat',scarf='ff745c')
-person('HEADMASTER','X32:elder:m',1.72,'ae6947','slick','9a8881','80513c','suit',glasses=True,tie='682034')
+person('HEADMASTER','X32:elder:m',1.72,'ae6947','slick','9a8881','554240','suit',glasses=True,tie='a02440')
 person('MATH','X70:adult:m',1.82,'f0c497','curlytop','c27639','b67931','shirt',glasses=True)
 person('NEIGHBOR1','X40:adult:m',1.88,'ebba91','longm','674331','627341','coat',thin)
 person('NEIGHBOR2','X48:adult:f',1.48,'a76541','wavybob','39232a','c76439','puffer',wide)
@@ -299,9 +299,14 @@ def garment(c,ch,p,b,f,w,v,top,bot):
         L(c,[(-.115,0),(-.077,.084),(0,.16),(.077,.084),(.115,0)],'513442',.005)
         oval(c,0,.16,.011,.012,'eeb84f')
     if who=='HEADMASTER':
+        # white shirt, collar points, striped tie, lapels (dark cool jacket: the old brown read as bare skin)
+        P(c,[(-.085,-.02),(.085,-.02),(0,.2)],'fffdf6','8f8684',.004)
+        tie=[(-.016,.03),(.016,.03),(.026,.145),(0,.178),(-.026,.145)]
+        P(c,tie,'a02440','491832',.004)
+        for j in range(3):L(c,[(-.018,.085+.032*j),(.018,.068+.032*j)],'f3d9a0',.007)
         for d in (-1,1):
-            P(c,[(0,.052),(.052*d,.025),(.052*d,.083)],'a02440','491832',.005)
-        oval(c,0,.052,.016,.015,'db4156')
+            P(c,[(d*.085,-.02),(d*.135,.04),(d*.075,.115),(0,.215)],'6d5753','2e2226',.004)
+            P(c,[(0,.028),(d*.075,-.02),(d*.07,.062)],'fffdf6','8f8684',.004)
     if who=='GRANDMA':
         for x,y in ((-.09,.1),(.067,.153),(-.05,.223),(.105,.28)):
             for j in range(5):

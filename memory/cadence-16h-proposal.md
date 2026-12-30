@@ -13,3 +13,5 @@ Result: all 6 seats 24 h, main reason = stock (4 films waiting for the owner) an
 **OWNER DECISION 2026-12-29 (later the same day): "artıq gündə 2 video edək, risk edəcəyik" = 2 films a day from now on.** This replaces the 24 h recommendation above and the 1/day rule in [[daily-quality-cadence]]. Do not re-argue it; keep QA, tell the owner early when stock runs low, review the numbers about 15 January.
 
 2026-12-29 11:55: heavier (7AZx1vmvG8o) moved in Studio from 22:00 to 14:00 the same day, at the owner's request. The 29 Dec 22:00 slot is open for sister if the owner picks the file. Pin the heavier comment after 14:00.
+
+2026-12-30: owner asks to post at IFNation's hours. Measured (16 videos, 23-30 Dec, Baku time): almost every day 14:45, often a second at 15:45, some days one more late (21:20, 00:11, 00:13, 01:12). My proposal: 14:45 + 22:00 for one week (our own data: heavier at 14:00 got no impressions until ~22:25, sister at 22:00 at once); owner has not answered yet.

@@ -37,6 +37,12 @@ seq('n9',[K,D,S],[INSERT,INSERT,pair],'locks','gives')
 def cue(s,w):
     return next(a for a,b,v in s.shot.line['words'] if v.lower().strip('.,?!')==w)-s.shot.start/30
 def move(cam,shot,u):
+    if shot.action=="c02_34":
+        a=ramp(u,0,1.6)
+        return dict(cam,cx=1270-62*a,cy=695+62*a,z=2.72+.54*a)
+    if shot.action=="c02_1":
+        a=ramp(u,0,2.6)
+        return dict(cam,cx=669-25*a,cy=575+39*a,z=2.96-1.39*a)
     if shot.action=='c02_24':return dict(cam,cx=1045,cy=730,z=3.81+.06*u)
     if shot.action=='c02_42' and u>=1.07:return dict(cam,cx=913,cy=714,z=2.93+.04*u)
     if shot.action in ('c02_9','c02_39'):
@@ -55,7 +61,8 @@ def football(f,n):
     t=f.t
     if n==1:
         f.put(920,lambda c:placard(c,619,454,'STAFF ONLY'))
-        f.on(B,at=(769,1040),d=-1,emo='hurt',over={'reach':{'l':(-.2,-.45),'r':(.17,-.35)}},
+        f.on(B,at=(769,1040),d=-1,emo='hurt',over={'look':(-.25-.75*ramp(t,.5,1.7),1-1.75*ramp(t,.5,1.7)),
+             'reach':{'l':(-.2,-.72+.27*ramp(t,.25,2.4)),'r':(.17,-.35)}},
              after=lambda c,r:ball(c,*r['hands']['l'],49,t*.12))
         return
     X,Y=779,1040
@@ -146,6 +153,17 @@ def closeup(f,n):
 def sniff(f,n):
     t=f.t
     a=ramp(t,.1,.7)
+    if n==34:
+        a=1-1.47*ramp(t,.05,1.08)
+        def recipe(c):
+            box(c,921,866,490,149,"60727b",6,3)
+            box(c,950,810,224,97,"9d4433",6,3)
+            for i,title in enumerate(("BAKED BEANS","TOMATO SOUP")):
+                x=1009+107*i
+                box(c,x-53,815,106,85,"ffedbd",4,2)
+                T.text(c,x,831,title,96,13)
+                for j in range(5):line(c,[(x-41,848+j*10),(x+34+5*sin(j),848+j*10)],"a68256",2)
+        f.put(1290,recipe)
     if n==27:a*=.4+.04*cos(10*t)
     if n==39:a=-.25-.42*ramp(t,.5,1.5)
     x,y=1310,1040
@@ -160,7 +178,7 @@ def sniff(f,n):
             oval(c,X-23,Y-47,16,7,'709647',2)
         q.M._hands(c,dict(who=G,r=r),labs='l')
     def pose(p):
-        return q.A.touch(dict(p,emo='neutral' if n!=32 else 'surprise',look=(-.65,.65),blink=int(n==32 and .5<t<1.2)),G,x,y,f.s.scale(y),l=(x-h*.205,y-h*(.49+.152*a)))
+        return q.A.touch(dict(p,emo='neutral' if n!=32 else 'surprise',look=(.28-1.28*ramp(t,.82,1.3),.86) if n==34 else (-.65,.65),blink=int(n==32 and .5<t<1.2)),G,x,y,f.s.scale(y),l=(x-h*.205,y-h*(.49+.152*a)))
     f.on(G,at=(x,y),d=-1,over=pose,after=prop)
 def chorus(c,t):
     from lc_school import heads,plank,pupil

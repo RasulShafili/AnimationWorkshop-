@@ -39,9 +39,9 @@ def ball(c,x,y,r,t):
         poly(c,[(.73,0),(.93,-.3),(1,0),(.93,.3)],'40394a',0)
     poly(c,[(.39*cos(i*pi*.4),.39*sin(i*pi*.4)) for i in range(5)],'40394a',0)
     c.restore()
-def wasp(c,x,y,t):
+def wasp(c,x,y,t,closing=False):
     c.save();c.translate(x,y);c.scale(1.27,1.27);c.rotate(.18*sin(9*t))
-    if cos(t*5)<0:c.scale(-1,1)
+    if closing or cos(t*5)<0:c.scale(-1,1)
     poly(c,[(-42,8),(-21,-4),(-19,14)],'322638')
     for a in (-1,1):
         h=11+7*sin(49*t)
@@ -179,7 +179,21 @@ def draw(s,n,t,u):
             if n!=11:f.on(B,at='cook',emo='furious' if n in (14,15) else 'neutral',over={'blink':ramp(u,.32,.7),'mouth':sin(pi*u),'tilt':-.13*sin(pi*u)} if n==7 else {'look':(1,.58),'tilt':.13} if n==14 else {})
             if n in (8,9,11,15,19):f.taste(who,feel,kind=kind,seat='left',start={9:-1.95,15:-1.12,19:-.42}.get(n,0))
             else:f.seat(who,'left',d=-1)
-            dish(kind,feel,1490,963)
+            if n==11:
+                # The bite rig already holds the sandwich at frame zero.
+                def crumbs(c):
+                    c.save()
+                    c.translate(1490,963)
+                    c.scale(1.27,1.27)
+                    T.oval(c,0,-8,60,13,"ddd2c7","74514a",1.6)
+                    T.oval(c,0,-11,60,13,T.WHITE,"977065",1)
+                    T.oval(c,0,-10,49,9,"e4d4c7")
+                    for j in range(11):
+                        oval(c,32*sin(j*5),-11+5*cos(j*7),1+j%3,1.5,"c77a38",0)
+                    c.restore()
+                    T.steam(c,1490,939,feel,1-ramp(t,.3,1.8),t,scale=1.27)
+                f.put(1320,crumbs)
+            else:dish(kind,feel,1490,963)
             if n==5:
                 def pan(c):
                     x,y=s.rigs[B]['hands']['r']
@@ -189,9 +203,19 @@ def draw(s,n,t,u):
                     oval(c,x+167,y-35-291*sin(pi*a),69,9+19*abs(sin(pi*2*a)),'e1a252',4)
                 f.put(1230,pan)
         elif n==12:
-            f.seat(O,'fridge',emo='surprise',over={'look':(0,1)})
+            def clutch(c,r):
+                x,y=r["hands"]["r"]
+                z=r["h"]/440
+                c.save()
+                c.translate(x-34*z,y+18*z)
+                c.scale(-1,1)
+                T.food(c,"wasp",0,0,1.12*z,True,False)
+                c.restore()
+                T.grip(c,O,r,x,y,1)
+            f.seat(O,"fridge",emo="surprise",after=clutch,
+                   over={"look":(1,-.35),"reach":{"r":(.085,-.54),"l":(-.085,-.53)}})
             f.put(1270,lambda c:T.steam(c,282,456,'wasp',1-u,t,scale=1.2,side=1))
-            f.put(1300,lambda c:wasp(c,246+189*cos(t*5),341+168*sin(t*5),t))
+            f.put(1300,lambda c:wasp(c,543-191*ramp(u),223+40*ramp(u)+30*sin(9*t),t,True))
         elif n in (16,17):
             f.opts['openings']=tuple(1-ramp(u,i*.21,i*.21+.16) for i in range(4)) if n==16 else (0,0,0,.25)
             if n==16:f.walk(R,'hall','end',gait='run',t0=0,emo='furious')
@@ -320,3 +344,12 @@ WAIVE['DEPTH_SCALE']={'c03_45'}
 # Closest background diner is 1.13 radii clear of bubble centre-to-edge.
 # Checked all three stills: his face is clear and the tail points to Omar.
 WAIVE['BUBBLE_OVER_HEAD']={'c03_4'}
+
+def move(cam,shot,u):
+    if shot.action=="c03_12":
+        a=ramp(u,0,shot.duration)
+        return dict(cam,cx=620-205*a,cy=399-36*a,z=1.56+.77*a)
+    if shot.action=='c03_11':
+        a=ramp(u,0,shot.duration)
+        return dict(cam,cx=1505+17*a,cy=770-6*a,z=2.04+.13*a)
+    return cam

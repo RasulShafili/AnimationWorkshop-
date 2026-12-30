@@ -6,6 +6,7 @@ description: House thumbnail style for every long YouTube video on WhatIfVille â
 # Thumbnail style (house rules, owner 2026-12-06: "use this every time")
 
 **Every film gets TWO thumbnails in the V4 style, drawn by us** through `tools/cxrelay.sh` (owner 2026-12-30). Files: `research/thumbs_v4/<film>_a.png`, `_b.png`.
+**Since 2026-12-30 (owner): the people must be the FILM's own cast** (round head, short spiky hair, big eyes; refs research/thumbs_v4/filmcast), TOI look otherwise; **hands WITH fingers in thumbnails**, round balls only in films. The scene may be one that is not in the film. Model jobs: research/durable/job_thp_tensec.txt (draw), job_thf_tensec.txt (hands).
 For secret-power films use the type the owner liked most: relaxed hero + one huge heavy thing with a number + a second person who knows.
 
 ## V4 = RIVALS FORMULA â€” DEFAULT since 2026-12-23 (owner approved)

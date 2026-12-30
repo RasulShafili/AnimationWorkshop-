@@ -23,6 +23,39 @@ def finger(c,x,y,k=1,who=RO,shake=0,mark=1):
         ball(c,190,-86,200,fill,7);box(c,350,-262,90,354,q.SLEEVE[who],30,7)
         oval(c,200,-250,74,22,'e2604f',a=.6*mark)
 
+STEP=(790,3.52)                                                       # c02_17: he waits left of the planks and steps up on "climb"
+def step_up(f,t):
+    """one real step on the planks: front foot up, body over it, back foot after it, then two small steps to the marks"""
+    a0,b0=STEP;LO,HI=1235,1096
+    u=t-b0;hh=f.s.scale(LO)
+    H=K.height(B,hh)
+    x0=a0;x1=990
+    k1=R(u,0,.34);k2=R(u,.24,.62);k3=R(u,.46,.82)                      # front foot, body, back foot
+    if u>.84:
+        f.walk(B,(x1,HI),(1180,HI),b0+.84,emo='smile');return
+    x=x0+(x1-x0)*(.22*k1+.78*k2);y=LO+(HI-LO)*k2
+    d=.055*H
+    front=(x0+d+(x1-x0)*k1,LO+(HI-LO)*k1-.10*H*math.sin(math.pi*k1)*(1-.3*k1))
+    back=(x0-d+(x1-x0)*k3,LO+(HI-LO)*k3-.12*H*math.sin(math.pi*k3))
+    def over(p):
+        return dict(p,_mq_air=True,face_yaw=.9,lean=.13*bell(u,.05,.85),look=(.6,.5 if u<.5 else -.5),
+            ankles={'r':((front[0]-x)/H,(front[1]-y)/H-K.I._SOLE),'l':((back[0]-x)/H,(back[1]-y)/H-K.I._SOLE)},
+            reach={'l':(-.20-.05*k2,-.42-.08*bell(u,.1,.8)),'r':(.22+.03*k2,-.46-.10*bell(u,.1,.8))})
+    f.on(B,'idle',(x,y),1,emo='smile',over=over)
+ENTRY=(1172,1034)                                                      # where the splinter goes into Rosie's hand (c02_28, c02_29)
+PULL=lambda p:{'l':(.27,-.47),'r':(.31,-.49)}
+def stuck(c,r,shake,out):
+    """the splinter in both of Ben's hands: tip in the skin (out=0) .. free (out=1)"""
+    (a,b),(m,n)=r['hands']['l'][:2],r['hands']['r'][:2];hx,hy=(a+m)/2,(b+n)/2
+    ex,ey=ENTRY[0]+shake,ENTRY[1]
+    oval(c,ex+14,ey,46,58,'e2604f',a=.42);oval(c,ex+8,ey,25,33,'d8463c',a=.6)
+    ang=math.atan2(ey-hy,ex-hx)*(1-out)-.55*out
+    c.save()
+    if out<=0:c.rectangle(-100,-100,ex+101,2000);c.clip()               # the rest of the tip is inside the skin
+    q.splinter(c,hx+348*math.cos(ang),hy+348*math.sin(ang),.85,ang+math.pi);c.restore()   # he holds the blunt end
+    if out<=0:oval(c,ex+1,ey,5,15,'7d2a26')
+    for lab in 'lr':q.grasp(c,B,r,lab,1,k=.9)
+
 def draw(s,j,t,u):
     kw={};st=s.stage
     if st.startswith('gi_door'):kw=dict(marks_n=17 if j in (20,21,22) else 16,rosie=j in (18,19,20,21,22))
@@ -35,8 +68,9 @@ def draw(s,j,t,u):
             f.fig(B,'climb',1250,960-90*u,330,1,1101,emo='happy')
             q.face(f,RO,300,470,300,1,y=1050,emo='happy')
         elif j==17:
-            f.on(B,'jump' if .3<t<1.0 else 'idle',(1180,1096-0*t),1,emo='happy')
-        elif j==18:pass
+            f.walk(B,(70,1235),(STEP[0],1235),-.1,emo='smile',over=lambda p:dict(p,look=(.7,-R(t,1.7,2.2)))) if t<STEP[1] else step_up(f,t)
+        elif j==18:
+            f.walk(B,(1070,1096),(1180,1096),0,emo='smile',over=lambda p:dict(p,look=(-.5*R(t,.4,.7),-1)))
         elif j==19:
             f.on(B,'idle',(1180,1096),1,emo='smile',over=lambda p:dict(p,look=(.4,-1)))
         elif j==20:
@@ -49,13 +83,16 @@ def draw(s,j,t,u):
             f.put(1400,lambda c:thumb(c,900,820,1.9))
         elif j==22:q.face(f,B,1200,650,330,1,y=1200,feeling='tearful_smile')
         elif j==23:
-            f.put(700,lambda c:q.lunchbox(c,560,1080,.7,R(t,.2,.9)))
+            give=R(t,0,.75);bx=560-150*(1-give)                        # Mom holds it out with both hands and sets it down
+            f.put(700,lambda c:q.lunchbox(c,bx,1080,.7,1))
+            f.put(599,lambda c:(c.save(),c.rectangle(-50,-50,2500,1058),c.rectangle(-50,1008,bx-290,130),c.clip()))         # she stands behind the table, her hand lies on it at the box
+            q.face(f,MO,480-60*(1-give),420,300,1,y=600,emo='smile',look=(.8,.7),blink=bell(t,2.6,2.8),reach={'l':(-.13,-.60),'r':(.10,-.60)});f.put(601,lambda c:c.restore())
             def sand(c):
                 P.shade(c,1500,1220,560,34)
                 for r in range(5):
                     for i in range(11):P.cube(c,1040+i*96+r*12-24,1080+r*36,64,i)
             f.put(1100,sand)
-            f.on(B,'idle',(760,1230),1,feeling='understanding')
+            f.on(B,'idle',(960,1230),1,feeling='understanding')
         elif j==24:
             q.face(f,B,1200,700,340,1,y=1200,emo='shame',look=(math.copysign(1,math.sin(2*t)),.3))
             f.put(2000,lambda c:q.lunchbox(c,1200,1560,.5))
@@ -70,17 +107,14 @@ def draw(s,j,t,u):
             f.put(1000,lambda c:q.splinter(c,950,935,.86,-.5))
             f.fig(B,'think',470,1230,560,1,1240,emo='focused',after=goggles)
         elif j==27:q.face(f,RO,1200,640,430,-1,y=1200,emo='scared',outfit=None)
-        elif j==28:
-            f.put(900,lambda c:finger(c,900,1160,1.05,RO,4*math.sin(23*t)));f.put(1000,lambda c:q.splinter(c,1350,935,.86,-2.6+.02*math.sin(23*t)))
-            f.fig(B,'pull',900+6*math.sin(5*t),948,430,1,999,emo='smile',arms_front=True,reach=lambda p:{'l':(.27,-.47),'r':(.31,-.49)})
-        elif j==29:
-            y=R(t,.35,.5)
-            f.put(900,lambda c:finger(c,680,1240,1.7,RO,30*bell(t,.35,.8),1))
-            def out(c,r):                                              # the splinter stays in his hands, he falls back on the nail
-                (a,b),(m,n)=r['hands']['l'][:2],r['hands']['r'][:2];e=.62*(1-y)-.55*y;q.splinter(c,(a+m)/2-28*math.cos(e),(b+n)/2-28*math.sin(e),1.34,e)
-                for lab in 'lr':q.grasp(c,B,r,lab,1,k=.9)
-            f.fig(B,'pull',680-40*y,914,620,1,1001,emo='focused' if t<.4 else 'happy',arms_front=True,reach=lambda p:{'l':(.27,-.47-.12*y),'r':(.31,-.49-.12*y)},body_roll=-.10-.22*y+.10*R(t,.8,1.3),after=out)
-            if t>.35:f.put(1500,lambda c:[line(c,[(1410+150*math.cos(a),840+150*math.sin(a)),(1410+(200+240*R(t,.35,.8))*math.cos(a),840+(200+240*R(t,.35,.8))*math.sin(a))],'fff3b0',16,1-R(t,.7,1.1)) for a in [i*math.pi/5+math.pi for i in range(6)]])
+        elif j==28:                                                    # he stands on the table and holds the blunt end the whole shot
+            shake=4*math.sin(23*t);f.put(900,lambda c:finger(c,1130,1160,1.05,RO,shake,0))
+            f.fig(B,'pull',745+5*math.sin(5*t),1235,430,1,1001,emo='smile',arms_front=True,reach=PULL,look=(.8,-.7*bell(t,.5,3.4)),after=lambda c,r:stuck(c,r,shake,0))
+        elif j==29:                                                    # same table, same places: the splinter comes out, he stumbles back
+            y=R(t,.35,.5);hop=bell(t,.38,.72);shake=20*bell(t,.35,.8)
+            f.put(900,lambda c:finger(c,1130,1160,1.05,RO,shake,0))
+            f.fig(B,'pull',745-70*R(t,.38,.72),1235-26*hop,430,1,1001,_mq_air=hop>0,emo='focused' if t<.4 else 'happy',arms_front=True,reach=lambda p:{'l':(.27,-.47-.12*y),'r':(.31,-.49-.12*y)},body_roll=-.22*y+.12*R(t,.8,1.3),after=lambda c,r:stuck(c,r,shake,y))
+            if t>.35:f.put(1500,lambda c:[line(c,[(ENTRY[0]+70*math.cos(a),ENTRY[1]+70*math.sin(a)),(ENTRY[0]+(90+130*R(t,.35,.8))*math.cos(a),ENTRY[1]+(90+130*R(t,.35,.8))*math.sin(a))],'fff3b0',11,1-R(t,.7,1.1)) for a in [math.pi*(.62+i*.19) for i in range(5)]])
         elif j==30:q.face(f,RO,1240,640,450,-1,y=1200,feeling='jaw_drop' if t>9 else 'quiet_anger')
         elif j==31:
             f.on(B,'idle',(1200,1230),1,feeling='proud_smug',over=lambda p:dict(p,arms_front=True,reach={'r':(.30,-.56)}),after=lambda c,r:(q.splinter(c,r['hands']['r'][0]-14,r['hands']['r'][1]+120,.95,-1.45),oval(c,r['hands']['r'][0],r['hands']['r'][1],17,16,'f2c9a4','995b42',3)))
@@ -123,23 +157,30 @@ def thumb(c,x,y,k):
         box(c,-70,80,200,900,'d2553f',20,4)
         ball(c,30,-36,124,q.SKIN['DAD'][0],4);box(c,-84,66,228,44,'b84433',12,4)
 
+CAM={
+ 'c02_17':[(0,900,880,1.12),(3.4,960,880,1.2),(4.7,1150,850,1.28),(5,1155,850,1.28)],     # with him to the step and up
+ 'c02_18':[(0,1000,560,.98),(3.43,1000,540,1.02)],
+ 'c02_23':[(0,1130,740,.86),(1.6,1130,740,.86),(4.97,1150,760,.90)],
+ 'c02_28':[(0,1080,930,1.30),(3.47,1010,1020,1.75)],                   # in on the two hands and the splinter
+ 'c02_29':[(0,1010,1020,1.75),(.36,1000,1025,1.84),(.75,1000,960,1.50),(1.8,975,955,1.56)],   # out with the jerk
+}
+move=q.camera_keys(CAM)
 seq=chapter(globals(),'c02',16,draw)
 W=(1200,675,.8)
-seq('n1',[(T,(1130,700,.84)),(D,(1180,850,1.4)),(D,(1000,560,.98)),(D,(1330,650,1.9))],('and every',),("rosie's",),('yours',))
+seq('n1',[(T,(1130,700,.84)),(D,(900,880,1.12)),(D,(1000,560,.98)),(D,(1330,650,1.9))],('and every',),("rosie's",),('yours',))
 seq('d1',[(D,(1420,760,.95),1)])
 seq('n2',[(D,(1400,650,.88)),(D,(1200,700,1.35))],("you've",))
-seq('n3',[(T,(1160,850,.98)),(T,(1200,760,1.35))],("you're seventeen",))
+seq('n3',[(T,(1130,740,.86)),(T,(1200,760,1.35))],("you're seventeen",))
 seq('n4',[(KI,(1330,700,.84)),(T,(1000,880,.98))],('nobody',))
-seq('n5',[(T,(1200,650,1.05)),(T,(1350,820,1.05)),(T,(1200,720,.95))],("so you've",),('and you pull',))
+seq('n5',[(T,(1200,650,1.05)),(T,(1080,930,1.30)),(T,(1010,1020,1.75))],("so you've",),('and you pull',))
 seq('r1',[(T,(1240,650,.98),1)])
 seq('b1',[(T,(1400,820,1.05),1)])
 seq('n6',[(HD,(1200,980,.82)),(HD,(1130,830,1.0))],('far away',))
 seq('b2',[(HD,(1200,880,1.35),1)])
 seq('d2',[(HD,(1330,640,.95),1)])
 seq('n7',[(HD,(1200,720,1.3)),('gi_hill:sunrise',(1200,800,.9))],('but the',))
-# QA: Rosie's head is bigger than the picture; Ben stands on her thumb; slides down a string; Dad walks at giant scale with Ben in the pocket.
-WAIVE.setdefault('HEAD_EDGE',set()).update(['c02_b1_01', 'c02_n1_01', 'c02_n1_02', 'c02_n3_02', 'c02_n4_01'])
-WAIVE.setdefault('FEET_OFF_FLOOR',set()).update(['c02_n5_02'])
+# QA: Rosie's head is bigger than the picture; slides down a string; Dad walks at giant scale with Ben in the pocket.
+WAIVE.setdefault('HEAD_EDGE',set()).update(['c02_b1_01', 'c02_n1_01', 'c02_n3_02', 'c02_n4_01'])
 WAIVE.setdefault('WALK_IN_PLACE',set()).update(['c02_b2_01', 'c02_n6_01'])
 WAIVE.setdefault('ARM_DIR',set()).update(['c02_n4_01'])
 WAIVE.setdefault('EDGE_CUT',set()).update(['c02_n1_01', 'c02_n7_02'])
@@ -147,5 +188,4 @@ WAIVE.setdefault('CUT_JUMP',set()).update(['c02_n6_02'])
 WAIVE.setdefault('TAIL_BEHIND',set()).update(['c02_d2_01'])
 WAIVE.setdefault('CUT_GONE',set()).update(['c02_n2_01'])
 WAIVE.setdefault('TAIL_BEHIND',set()).update(['c02_r1_01'])  # one face alone in the picture; a tail to the mouth would cross the eyes
-WAIVE['FEET_OFF_FLOOR'].update(['c02_n5_03','c02_b2_01'])  # Ben stands on her thumbnail; the far boy between thumb and finger
-WAIVE.setdefault('CUT_SIZE',set()).update(['c02_n5_03'])      # closer view of the same thumb
+WAIVE.setdefault('FEET_OFF_FLOOR',set()).update(['c02_b2_01'])  # the far boy between thumb and finger

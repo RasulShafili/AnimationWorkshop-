@@ -26,3 +26,5 @@ RULE of the power: everybody NEAR him who thinks he can't = stronger; one person
 
 ## Second review 2026-12-30 05:40
 - An independent helper read all frames (`research/night_dec30/rev_believe.md`); real findings fixed, rebuilt and packaged again. What was accepted: last lines of `research/night_dec30/STATE.md`.
+
+- 2026-12-30: opening re-cut and redrawn shots (research/openings/dec30/STATE.md, recut.json); package mp4 = out/recut/final.mp4, 9:10.9; thumbnails redrawn with the film cast and fingers. Motion QA clean or waived with a reason in the chapter files.

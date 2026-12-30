@@ -11,9 +11,16 @@ def carry(thing,ask=None,y=1180,x=1200,walk=False,emo='happy',**kw):
 def cow(f):
     OVER(f,'BEN',1230,1190,lambda c,x,y,m:T.cow(c,x+.04*m,y+.58*m,m,1,f.t,1),high=True,emo='neutral',look=(.6,.1))
     f.walk('TOWN7',1500,2700,1190,emo='happy',look=(.6,0))
-line(G,'c02_n1',S('ld_prom:day',V(1200,690,1800),carry(lambda c,x,y,m:T.boat(c,x,y,m),walk=True),pan=(190,0,1.10),transition='in'),
-     IN('ld_beach:day',V(1330,770,1450),carry(lambda c,x,y,m:T.boat(c,x,y,m*.9),'TOWN2',1180),1.3),
-     IN('ld_lane:day',V(1330,800,1300),carry(lambda c,x,y,m:T.sofa(c,x,y+.20*m,m),'TOWN6',1200,high=True),1.3,live=dict(sign=False,door=1)),
+def sofa_request(f):
+    # he shifts his weight a little under the sofa, so the long push-in is no still picture
+    carry(lambda c,x,y,m:T.sofa(c,x,y+.20*m,m),"TOWN6",1200,high=True,reach={"l":(-.21,-1.07),"r":(.21,-1.07)},lean=.022*sin(2.1*f.t))(f)
+def sofa_lead(f):
+    f.t=0  # match opening pose across the nine-frame lead-in
+    sofa_request(f)
+lane_live=dict(sign=False,door=1)
+line(G,"c02_n1",S("ld_lane:day",V(1200,760,790),sofa_request,push=1.15,transition="in",live=lane_live),
+     S("ld_lane:day",V(1330,800,1822),sofa_lead,live=lane_live),
+     IN("ld_lane:day",V(1330,800,1300),sofa_request,1.3,live=lane_live),
      IN('ld_beach:day',V(1330,770,1450),cow,1.3),cues=['can you lift my','can you lift my sofa','can you hold'])
 
 HALL='upstairs_hall:day'

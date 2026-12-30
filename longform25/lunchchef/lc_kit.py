@@ -350,31 +350,123 @@ def stroke(c,pts,col,w):
     line(c,pts,INK,w+7)
     line(c,pts,col,w)
 
+JACKET,LAPEL,TROUSER='554240','6d5753','423945'
+def worm_man(c,beat,travel=0):
+    """The headmaster doing the worm, side-on, facing right. Floor at y=0, chest near x=75, true size at scale 1.
+    beat counts whole waves: 0 = chest up on straight arms, .5 = chest down and legs up.
+    travel = px he moves per wave (the caller moves him), so that each palm stays planted between two hops."""
+    from la_hands import ball
+    a=2*pi*beat
+    fore=75+34*(.5-.5*cos(a))                      # he rolls forward over his palms as the chest goes down
+    def fold(lag=0):
+        """Chest, hip, knee, ankle: the same wave runs from the shoulders to the feet."""
+        b=a-lag
+        up=.12+.46*cos(a)
+        thigh=.12+.50*cos(b-pi+.75)
+        shin=thigh+.10+.32*(1+cos(b-pi))
+        hip=(fore-122*cos(up),122*sin(up))
+        knee=(hip[0]-84*cos(thigh),hip[1]-84*sin(thigh))
+        ankle=(knee[0]-78*cos(shin),knee[1]-78*sin(shin))
+        return up,shin,hip,knee,ankle
+    up,shin,hip,knee,ankle=fold()
+    # Smooth maximum of what touches the floor: chest, hip, knee, toes.
+    from math import exp,log
+    low=[0+41,hip[1]+38,knee[1]+18,ankle[1]+26]
+    drop=-(max(low)+5*log(sum(exp((v-max(low))/5) for v in low)))+3
+    chest=(fore,drop)
+    at=lambda p:(p[0],p[1]+drop)
+    neck=(chest[0]+34*cos(up+.35),chest[1]-34*sin(up+.35))
+    oval(c,0,3,240,17,'2c1f2a',0,.30,False)
+    def leg(knee,ankle,shin,hip,far):
+        col='332b37' if far else TROUSER
+        stroke(c,[hip,knee,ankle],col,33)
+        dx,dy=-cos(shin-.6),-sin(shin-.6)              # toes point back and down
+        heel=(ankle[0]-13*cos(shin),ankle[1]-13*sin(shin))
+        toe=(heel[0]+25*dx,min(-13,heel[1]+25*dy))
+        stroke(c,[heel,toe],'4a3029' if far else '6b4636',22)
+        if not far:line(c,[(heel[0]+2,heel[1]-6),(toe[0]+3,toe[1]-6)],'a9806a',3)
+    def arm(sx,sy,hx,far):
+        n=beat+.5
+        k=ramp(n%1,.36,.64)
+        lift=0 if not travel else 15*sin(pi*k)
+        hx+=travel*(int(n//1)+k-n)
+        hy=-15-lift
+        d=max(1,((hx-sx)**2+(hy-sy)**2)**.5)
+        l=max(60,d/2+1)
+        h=(l*l-d*d/4)**.5
+        ex=(sx+hx)/2+h*(hy-sy)*-1/d*1
+        ey=(sy+hy)/2+h*(hx-sx)/d
+        if ex>(sx+hx)/2:ex,ey=(sx+hx)/2-(ex-(sx+hx)/2),(sy+hy)/2-(ey-(sy+hy)/2)      # elbows point back
+        ey=min(ey,-18)
+        stroke(c,[(sx,sy),(ex,ey),(hx,hy)],'41322f' if far else JACKET,29)
+        ux,uy=(ex-hx)/l,(ey-hy)/l
+        stroke(c,[(hx+13*ux,hy+13*uy),(hx+17*ux,hy+17*uy)],'d9d2ca' if far else 'fffdf6',25)
+        ball(c,hx,hy,16,'HEADMASTER',3.5)
+    _,s2,h2,k2,a2=fold(.35)
+    leg((k2[0]+10,at(k2)[1]-3),(a2[0]+10,at(a2)[1]-3),s2,(hip[0]+8,at(hip)[1]-4),True)
+    arm(chest[0]+20,chest[1]-3,137,True)
+    leg(at(knee),at(ankle),shin,at(hip),False)
+    # Jacket: a tapered tube along the curved spine, hem over the seat.
+    ux,uy=cos(up),-sin(up)
+    hx,hy=at(hip)
+    mid=((hx+chest[0])/2+9*sin(a)*uy,(hy+chest[1])/2-9*sin(a)*ux-5)
+    spine=[(neck,25),((chest[0]+8*ux,chest[1]+8*uy),40),(mid,40),((hx,hy),38),((hx-21*cos(up*.3),hy+12*sin(up)),40)]
+    top,bot=[],[]
+    for i,(p,w) in enumerate(spine):
+        q0,q1=spine[max(0,i-1)][0],spine[min(4,i+1)][0]
+        vx,vy=q0[0]-q1[0],q0[1]-q1[1]
+        n=(vx*vx+vy*vy)**.5
+        top.append((p[0]+vy/n*w,p[1]-vx/n*w));bot.append((p[0]-vy/n*w,p[1]+vx/n*w))
+    def smooth(pts):
+        for i in range(len(pts)-1):
+            p0,p1,p2,p3=pts[max(0,i-1)],pts[i],pts[i+1],pts[min(len(pts)-1,i+2)]
+            c.curve_to(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,*p2)
+    c.new_path();c.move_to(*top[0]);smooth(top);c.line_to(*bot[-1]);smooth(bot[::-1]);c.close_path()
+    body=c.copy_path()
+    K._rgb(c,JACKET);c.fill_preserve();K._rgb(c,INK);c.set_line_width(4);c.stroke()
+    c.save();c.append_path(body);c.clip()
+    def tor(u,v):                                      # u from the neck towards the hip, v towards the belly
+        return neck[0]-u*ux-v*uy,neck[1]-u*uy+v*ux
+    poly(c,[tor(-12,-14),tor(-12,50),tor(66,52),tor(14,2)],'fffdf6',2)
+    poly(c,[tor(-6,-18),tor(10,-16),tor(80,44),tor(74,58),tor(48,38)],LAPEL,3)
+    line(c,[top[1],((top[2][0]),top[2][1]+9),(top[3][0],top[3][1]+9)],LAPEL,5)
+    c.restore()
+    # Neck, white collar, then a striped tie which hangs from the knot and swings.
+    hd=(neck[0]+47,neck[1]-56+4*cos(a+.6))
+    stroke(c,[(neck[0]+17,neck[1]-17),(neck[0]+34,neck[1]-34)],'9a5c3e',34)
+    kx,ky=neck[0]+17,neck[1]+15
+    pts=[(kx,ky)];ang=.42*sin(a+.5)
+    for i in range(4):
+        x,y=pts[-1];g=ang*(.6+.22*i)
+        x2,y2=x+21*sin(g),y+21*cos(g)
+        if y2>-7:x2,y2=x+17,-7                         # the end lies on the tiles when the chest is down
+        pts.append((x2,y2))
+    def ribbon():
+        l,r=[],[]
+        for i,(x,y) in enumerate(pts):
+            p,n=pts[max(0,i-1)],pts[min(4,i+1)]
+            vx,vy=n[0]-p[0],n[1]-p[1];m=(vx*vx+vy*vy)**.5 or 1
+            w=6+1.9*i if i<4 else 2
+            l.append((x-vy/m*w,y+vx/m*w));r.append((x+vy/m*w,y-vx/m*w))
+        return l,r
+    l,r=ribbon()
+    poly(c,l+r[::-1],'b0263f',3.5)
+    for i in range(1,4):line(c,[((l[i][0]*.8+r[i][0]*.2),l[i][1]*.8+r[i][1]*.2),(r[i][0]*.6+r[i-1][0]*.4,r[i][1]*.6+r[i-1][1]*.4)],'f3d9a0',5)
+    stroke(c,[(neck[0]-9,neck[1]-25),(neck[0]+7,neck[1]-6),(kx+5,ky-7)],'fffdf6',21)
+    c.save()
+    c.translate(*hd);c.rotate(-.10*cos(a));c.translate(-hd[0],-hd[1])
+    c.rectangle(hd[0]-105,hd[1]-115,210,115+25);c.new_sub_path();c.arc(hd[0],hd[1],67.5,0,2*pi);c.clip()
+    K.draw(c,'HEADMASTER',hd[0]-7.63,hd[1]+351,dict(C.pose('HEADMASTER',beat,1,'laugh'),_outfit=dict(top='fffdf6'),root_x=0,root_y=0,bob=0,lean=0,upright=True),beat)
+    c.restore()
+    poly(c,[(neck[0]-14,neck[1]-22),(kx-5,ky-9),(neck[0]-1,neck[1]+25)],'fffdf6',3.5)
+    poly(c,[(kx-9,ky-9),(kx+9,ky-9),(kx+6,ky+9),(kx-6,ky+9)],'b0263f',3)
+    arm(chest[0]-13,chest[1]-1,78,False)
+
 def WORM(f):
     DANCE(f)
     def paint(c):
-        t=f.t; a=2*pi*t
-        c.save();c.translate(1020+70*t,1240)
-        oval(c,0,0,258,17,'573936',0,.36,False)
-        def wave(x):return -36-78*(.5+.5*cos(a-.018*x))**2
-        hip=wave(-33); neck=wave(109)-24
-        for j in (1,-1):
-            foot=wave(-238)+13
-            stroke(c,[(-31,hip+8*j),(-134,wave(-134)),(-223,foot)],'4c3540',32)
-            stroke(c,[(-226,foot-16),(-226,foot+10)],'2c2631',23)
-        stroke(c,[(-38,hip),(40,wave(40)-14),(106,neck)],'80513c',76)
-        line(c,[(-8,hip-15),(79,neck-8),(98,neck-26)],'ad7651',6)
-        for j in (1,-1):
-            x=96+58*j-65*sin(2*pi*t)*.5
-            stroke(c,[(87,neck),(56+47*j,neck*.54),(x,-16)],'80513c',27)
-            oval(c,x+8,-10,23,12,'ae6947',4)
-        # Reuse the actual head and spectacles above the articulated suit.
-        c.save();c.translate(155,neck-48)
-        c.rectangle(-102,-115,204,190);c.clip()
-        K.draw(c,'HEADMASTER',-30,349,C.pose('HEADMASTER',t,1,'laugh'),t)
-        c.restore()
-        for j in (-1,1):poly(c,[(124,neck+8),(124+18*j,neck-3),(124+18*j,neck+20)],'982335')
-        oval(c,124,neck+8,6,6,'d95d42')
+        c.save();c.translate(1020+70*f.t,1240)
+        worm_man(c,f.t,70)
         c.restore()
     f.put(1170,paint)
 

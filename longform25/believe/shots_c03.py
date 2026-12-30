@@ -2,16 +2,20 @@
 from be_kit import *
 G=globals()
 ST='be_street:day';SG='be_street:day+gold';H='be_home:day';RD='be_road:day';SQ='be_square:day';GA='be_garage:day';SN='be_station:day';NOF=dict(fr=False);NOB=dict(frame=False)
+def supported(c,x,y,m):
+    with T.at(c,x,y,m/100):
+        box(c,-84,-30,168,31,'19726e',6,5)
+    T.sofa(c,x,y,m)
 def sofa(f):
-    OVER(f,'BEN',1240,1130,lambda c,x,y,m:T.sofa(c,x,y,m),emo='happy',look=(-.5,0));f.on('ROSIE',(760,1140),'arms_crossed',d=1,emo='neutral',look=(.7,-.3))
+    OVER(f,'BEN',1240,1130,supported,emo='happy',look=(-.5,0));f.on('ROSIE',(760,1140),'arms_crossed',d=1,emo='neutral',look=(.7,-.3))
 def light_(f):
-    f.on('ROSIE',(800,1150),'shrug',d=1,emo='neutral',look=(.8,-.2));OVER(f,'BEN',1240,1130,lambda c,x,y,m:T.sofa(c,x,y,m),emo='happy',look=(-.7,0),z=1129)
+    f.on('ROSIE',(800,1150),'shrug',d=1,emo='neutral',look=(.8,-.2));OVER(f,'BEN',1240,1130,supported,emo='happy',look=(-.7,0),z=1129)
 CAR=UP(lambda c,x,y,m:T.car(c,x,y,m),.42)
 def liftcar(f):
     ONE(f,'BEN',1240,1150,CAR,emo='happy',look=(-.4,-.2));f.on('ROSIE',(700,1170),'idle',d=1,emo='neutral',look=(.7,-.5))
 def upany(f):
     f.on('ROSIE',(740,1170),'shake_head',d=1,emo='neutral',look=(.6,-.6));ONE(f,'BEN',1240,1150,CAR,emo='happy',look=(-.6,0))
-line(G,'c03_n1',S(H,V(1120,760,1450),sofa,push=1.2,live=NOF,transition='in'),IN(H,V(1010,860,1060),light_,1.2,live=NOF),S(ST,V(1160,740,1700),liftcar,push=1.2),IN(ST,V(1010,850,1250),upany,1.2),cues=["she says it's","you lift the car","she says it was"])
+line(G,'c03_n1',S(H,V(1120,760,1450),sofa,push=1.2,live=NOF,transition='in'),IN(H,V(1080,780,1170),light_,1.2,live=NOF),S(ST,V(1160,740,1700),liftcar,push=1.2),IN(ST,V(1010,850,1250),upany,1.2),cues=["she says it's","you lift the car","she says it was"])
 def stuck(f):
     m=f.k(1080)*K.PPM
     def go(c):
@@ -46,14 +50,42 @@ def beat(f):
     a=smooth((f.t-.15)/.25);table(f,a,emoH='shock',emoB='happy');f.put(1134,lambda c:bang(c,1200+.42*260,1130-.95*260,90,f.t-.40))
 def again(f):
     f.on('HANK',(1360,1150),'clap',d=-1,emo='happy',look=(-.7,.2));f.on('BEN',(1020,1150),d=1,emo='scared' if f.p>.45 else 'smile',look=(.7,-.4))
+def flight_camera(t,_):
+    u=clamp((t-.62)/1.6)
+    return 1500-900*smooth(u),852-495*4*u*(1-u)*smooth(u*4)+64*smooth(u)
+
 def fly(f):
-    m=f.k(1130)*K.PPM;f.put(1100,lambda c:T.fence(c,1290,2060,1100,m*.9))
-    u=min(1,max(0,(f.t-.35)/1.25));x=900+950*u;y=1130-4*u*(1-u)*560
-    if f.t<.35:f.on('BEN',(900,1130),d=-1,emo='scared',look=(-.7,-.2))
-    elif u<1:f.put(1101 if u<.6 else 1050,lambda c:(c.save(),c.translate(x,y-.45*m),c.rotate(6.28*u*1.0),P.person(c,'BEN',0,.45*m*1.0,0,1,f.k(1130),'hover',emo='shock',no_shadow=True),c.restore()))
-    else:f.on('BEN',(1850,1060),'sit_floor',d=-1,emo='shock',look=(-.6,-.1),z=1060);f.put(1061,lambda c:SHOCK(c,1850,1060,m*.7,f.t-1.6))
-    f.on('HANK',(640,1140),'fist_pump' if f.t>.5 else 'idle',d=1,emo='happy',look=(.7,-.4))
-line(G,'c03_n4',IN(SQ,V(1210,830,1080),hank,1.4,live=NOB),S(SQ,V(1230,840,1150),beat,shake=.4,push=1.1,live=NOB),S(SQ,V(1190,820,1080),again,push=1.12,live=NOB),S(SQ,V(1330,760,1950),fly,air=True,pan=(60,0,1.08),live=NOB),cues=["you beat him","he wants","so this time"])
+    y=1130;k=f.k(y);m=k*K.PPM;mid=1500
+    bx=mid-.73*m;hx=mid+.84*m
+    snap=smooth((f.t-.46)/.24)
+    u=clamp((f.t-.70)/1.52)
+    f.put(1100,lambda c:T.fence(c,425,990,1100,m*.9))
+    f.put(1131,lambda c:T.armtable(c,mid,y,m))
+    def grip(who,x,side):
+        h=K.height(who,k)
+        tx=mid+m*(.04*side-.23*snap)
+        ty=y-m*(1.31-.39*snap)
+        return T.arms(-side,((x-tx)*side/h,(ty-y)/h),(-.14,-.41))
+    f.on('HANK',(hx,y),d=-1,emo='angry' if u==0 else 'happy',
+         reach=grip('HANK',hx,1),elbows={M.lead(-1)[0]:(-.25,-.46)},arms_front=True,look=(-.7,-.6*u))
+    if u==0:
+        f.on('BEN',(bx,y),d=1,emo='scared',look=(.7,.2),
+             reach=grip('BEN',bx,-1),elbows={M.lead(1)[0]:(.23,-.48)},arms_front=True)
+    elif u<1:
+        def spin(c):
+            c.save()
+            c.translate(bx+(510-bx)*u,y-.84*m-4*u*(1-u)*480-70*u)
+            c.rotate(-2*pi*u)
+            pose=M._mix(M.pose('hover',0,1,'BEN'),M.pose('sit_floor',f.t,1,'BEN'),smooth((u-.80)/.20),'BEN')
+            pose.update(emo='shock',no_shadow=True)
+            K.draw(c,'BEN',0,.84*m,pose,f.t,k)
+            c.restore()
+        f.put(1132 if u<.5 else 1050,spin)
+    else:
+        f.on('BEN',(510,1060),'sit_floor',d=1,emo='shock',look=(.6,-.1),z=1060)
+        f.put(1061,lambda c:SHOCK(c,510,1060,m*.7,f.t-2.22))
+    f.put(1133,lambda c:bang(c,mid-.23*m,y-.92*m,85,f.t-.70))
+line(G,'c03_n4',IN(SQ,V(1210,830,1080),hank,1.4,live=NOB),S(SQ,V(1230,840,1150),beat,shake=.4,push=1.1,live=NOB),S(SQ,V(1190,820,1080),again,push=1.12,live=NOB),S(SQ,V(1500,852,1300),fly,air=True,track=flight_camera,live=NOB),cues=["you beat him","he wants","so this time"])
 def learn(f):f.on('BEN',(1200,1130),'sit_floor',d=1,emo='sad' if f.p<.5 else 'surprise',look=(.3,-.6 if f.p>.5 else .3))
 def rule(f,c):
     grad(c,0,0,1920,1080,'365a52','2a4640');box(c,0,0,1920,34,'8a5636',0,0)
@@ -120,5 +152,6 @@ def search(f):
 line(G,'c03_n8',S(ST,V(820,860,1300),search,track=ride('BEN',620,1190,860,'walk',1,90)),S(ST,V(1170,870,1900),smiles,push=1.35,transition='out'),cues=["where nobody"])
 # The bride rides on the roof of the carried car; he pushes the train from the track bed; every item of the list is a new place and day.
 # c03_n4_04: he turns over in the air, so the arms follow the spin.
-WAIVE={'ARM_DIR':{'c03_n4_04'},'FEET_OFF_FLOOR':{'c03_n7_02','c03_n7_05'},'SLIDE_NO_STEPS':{'c03_n7_02','c03_n7_05'},'ELBOW':{'c03_n4_04'},'CUT_JUMP':{'c03_n2_02','c03_n7_05','c03_n9_02','c03_n4_04','c03_n8_02'},
+# HEAD_EDGE c03_n4_04: the camera follows Ben over the fence, Hank leaves the picture on purpose (4 frames).
+WAIVE={'HEAD_EDGE':{'c03_n4_04'},'ARM_DIR':{'c03_n4_04'},'FEET_OFF_FLOOR':{'c03_n7_02','c03_n7_05'},'SLIDE_NO_STEPS':{'c03_n7_02','c03_n7_05'},'ELBOW':{'c03_n4_04'},'CUT_JUMP':{'c03_n2_02','c03_n7_05','c03_n9_02','c03_n4_04','c03_n8_02'},
  'CUT_SIDE':{'c03_n4_04','c03_n8_02'},'CUT_GONE':{'c03_n7_04','c03_n7_05','c03_n8_02'},'EDGE_CUT':{'c03_n3_01'}}

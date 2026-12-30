@@ -7,8 +7,54 @@ pine='ts_park:day+forest'
 stairs='ts_stairs:day'
 stage='ts_stage:day'
 ink='493547'
+lerp=lambda a,b,u:a+(b-a)*u
+
+def omar_ruler(f,c):
+    """Omar at the desk. The ruler is in his OWN arm (the rig's), the one on the right of the picture."""
+    H=K.height('OMAR',4.8);X=930;Y=.82*H-457
+    settle=f.u(.31,.815)
+    angle=-.065+.29*settle
+    hx=lerp(1385+30*f.u(.04,.28),1436,settle);hy=lerp(-262,401,settle)
+    e=(1500,72)                                    # the elbow rests on the desk, the forearm swings down round it
+    unit=lambda x,y:((x-X)/H,(y-Y)/H)
+    tilt=f.u(.43,.89)
+    fix,K._elbow_fix=K._elbow_fix,lambda sh,el,wr,*a:(el,wr)   # half way the forearm points at the lens: keep hand and elbow where they are
+    try:
+        r=P.person(c,'OMAR',X,Y,f.t,k=4.8,emo='focused',blink=.35*(1-f.u(.28,.5)),look=(-.65+.45*tilt,.72),
+                   face_yaw=-.12,motion_yaw=0,cord=False,arms_front=True,no_shadow=True,
+                   elbows={'r':unit(*e)},reach={'r':unit(hx,hy)})
+    finally:K._elbow_fix=fix
+    return r,angle
+
+def omar_arm(c,r,angle):
+    """The same rig arm once more, in front of the desk, with the ruler in its hand."""
+    sh,el,wr=r['arms'][1][:3];H=r['h']
+    x=wr[0]-756*cos(angle)+55*sin(angle);y=wr[1]-756*sin(angle)-55*cos(angle)
+    c.save();c.translate(x,y);c.rotate(angle)
+    box(c,0,-4,993,106,'f6bf57',9,6)
+    for i in range(49):
+        h=46 if i%5==0 else 20+9*(i%2)
+        stroke(c,[(14+i*20,0),(14+i*20,h)],ink,4)
+    stroke(c,[(12,4),(12,90)],'db4536',7)
+    c.restore()
+    c.save();c.scale(H,H)
+    s,e,w=[(a/H,b/H) for a,b in (sh,el,wr)]
+    K.I._sleeve(c,K.ch_for('OMAR'),s,e,K.I._between(w,e,.11),K.CAST['OMAR']['body']['arm_thick']/.075,.004,True)
+    c.restore()
+    P.hands.ball(c,*wr,98,DARK)
 
 def plan(f,c,detail=False):
+    if not detail:
+        # Follow Omar's sightline from the raised ruler to the page.
+        c.save()
+        c.translate(0,870*(1-f.u(.43,.89)))
+        c.save()
+        c.translate(0,-900)
+        blur(c,'77caef','def5ca')
+        for j in range(10):
+            oval(c,215*j,740,190,225+60*sin(j*3),'79bc65',0)
+        c.restore()
+        rig=omar_ruler(f,c)
     wood(c)
     box(c,268,90,1384,900,'fff8df',25,6)
     for i in range(12):stroke(c,[(300,180+i*67),(1620,180+i*67)],'c6d9cf',3)
@@ -18,8 +64,8 @@ def plan(f,c,detail=False):
         stroke(c,[(717+r*sin(a),518-r*cos(a)) for r in (310 if i%5==0 else 327,342)],ink,5)
     label(c,'86,400',717,550,136)
     stroke(c,[(717,303),(717,172)],'df4739',10)
-    x=1140 if detail else 717+530*(1-f.u(0,.53))
-    y=421+9*sin(4*pi*f.p) if detail else 170+130*f.u(.54,1)
+    x=1140
+    y=421+9*sin(4*pi*f.p)
     if detail:
         box(c,1130,248,380,173,'fff4c4',5,8)
         label(c,'10 SEC',1320,355,86)
@@ -27,7 +73,9 @@ def plan(f,c,detail=False):
         for i in range(31):stroke(c,[(x-150+i*20,y),(x-150+i*20,y+22+i%2*14)],ink,4)
         T.watch(c,692,526,'10.00',2.8)
     else:
-        stroke(c,[(x,y),(x+440,y+210)],'ef9232',32)
+        omar_arm(c,*rig)
+        c.restore()
+        return
     arm(c,1950,850,x+326,y+150,'358855')
     palm(c,x+326,y+150,6,skin=DARK)
 
@@ -338,3 +386,6 @@ line(G,'c03_n10',S(stage,V(1200,692,595),close,transition='out'))
 
 # Same lens and marks eight years earlier, then return to teenage rehearsal.
 NEW_TIME={'c03_n8_02','c03_r1_01'}
+
+# c03_n1_01: the camera tilts from Omar's face down to the paper on purpose; his forearm swings toward the camera for a third of a second (foreshortened), looked at large.
+WAIVE = {'HEAD_EDGE': {'c03_n1_01'}, 'ELBOW_BACKWARD': {'c03_n1_01'}, 'ELBOW': {'c03_n1_01'}}

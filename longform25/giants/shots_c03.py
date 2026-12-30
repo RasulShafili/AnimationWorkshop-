@@ -34,6 +34,7 @@ def hand_cup(c,x,y,k=1,what='cup',t=0):
             return
         box(c,120,-190,900,200,'2e65b6',30,5);box(c,100,-200,60,220,'3985e4',14,4)
         from la_hands import ball;ball(c,40,-92,112)
+LX,LTOP=800,846                                                       # c03_44: Ben on the ladder, his eyes level with Rosie's
 def draw(s,j,t,u):
     kw={}
     if s.stage.startswith('gi_town'):kw=dict(painted=5+(t>3) if s.stage==F else None)
@@ -63,7 +64,9 @@ def draw(s,j,t,u):
             blink=bell(t%2.2,.8,1.0)
             q.face(f,B,760,650,285,1,y=1200,emo='surprise',look=(1,0),blink=blink);q.face(f,O,1640,650,290,-1,y=1201,emo='surprise',look=(-1,0),blink=bell(t%2.2,1.3,1.5))
         elif j==44:
-            f.on(B,'idle',(1180,1220),1,emo='surprise',over=lambda p:dict(p,look=(.2,1)))
+            q.stepladder(f,LX,1262,LTOP)
+            f.fig(B,'idle',LX,LTOP,430,1,1301,emo='smile',look=(1,-.05))
+            q.face(f,'ROSIE',1470,470,400,-1,y=900,emo='smile',look=(-1,.05),blink=bell(t,1.75,1.95))
         elif j==45:q.face(f,B,1130,660,330,1,y=1200,emo='laugh')
         elif j==46:
             def br(c,r):
@@ -172,10 +175,12 @@ def feet(f,t):
                 _ink_shape(c,'f6f6fa',INK,(-90,-160),(74,-160),(90,-90,230,-90,250,-30),(256,0),(-100,0),(-90,-160),lw=6);box(c,-104,-22,364,28,'dfe3ee',10,4)
                 for i2 in range(3):line(c,[(60+i2*34,-120+i2*14),(96+i2*34,-140+i2*18)],'9aa4b8',8)
     f.put(1300,g)
+CAM={'c03_44':[(0,1150,506,1.74),(2.2,1130,498,1.84),(3.25,1180,745,.90),(4.1,1180,748,.91)]}   # eye to eye, then the ladder
+move=q.camera_keys(CAM)
 seq=chapter(globals(),'c03',38,draw)
 C=(1200,675,.8)
 seq('n1',[(H,(1200,780,.98)),(H,(1200,780,.98)),(TO,(1180,860,1.45)),(TO,(1080,800,.95))],'the trees','the flowers','and the')
-seq('n2',[(F,(1050,860,1.05)),(TO,(1200,660,.92)),(TO,(1180,1130,2.1))],'he stops',"you've never")
+seq('n2',[(F,(1050,860,1.05)),(TO,(1200,660,.92)),('gi_table:day+empty',(1150,506,1.74))],'he stops',"you've never")
 seq('b1',[(TO,(1200,660,1.15),1)])
 seq('o1',[(TO,(1260,820,1.35),1)])
 seq('n3',[('gi_town:day+empty',(1200,700,.9)),('gi_hill:day+empty',C)],'the door')
@@ -193,3 +198,4 @@ WAIVE.setdefault('FEET_OFF_FLOOR',set()).update(['c03_n4_', 'c03_n5_01'])
 WAIVE.setdefault('CUT_JUMP',set()).update(['c03_n1_02'])
 WAIVE.setdefault('TEXT_OUT',set()).update(['c03_n3_01'])
 WAIVE.setdefault('EDGE_CUT',set()).update(['c03_n3_01'])
+WAIVE.setdefault('FEET_OFF_FLOOR',set()).update(['c03_n2_03'])  # he stands on the platform of a stepladder that is drawn under him

@@ -1,0 +1,6 @@
+- [x] Read rules, film, review
+- [x] B1 single lift — match full height, end at nine’s .35 reach. Strip clear.
+- [x] B2 clap — front grille, eyes, push on contact. Strip clear.
+- [x] B3 ruler — retain July wipe. Tip arrives at 81.5%, in “four”. Strip clear.
+- [x] Cuts and word checks — all edges pass. Day 3 visible. Double first 3 table frames, extend concert one frame.
+- [x] Sheet and reports

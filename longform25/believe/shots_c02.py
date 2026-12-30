@@ -4,11 +4,10 @@ G=globals()
 ST='be_street:day';H='be_home:day';HN='be_home:day+dusk';SN='be_station:day+gold';NOF=dict(fr=False)
 BAG=lambda c,x,y,h:OB.paper_bag(c,x,y+.10*h,.62*h)
 def weak(f):
-    x,t=GX(f,'BEN',860,1180,'tired_walk',speed=.8)
-    f.on('BEN',(x,1180),'tired_walk',d=1,emo='sad',t=t,reach=T.arms(1,(.17,-.58),(.10,-.56)),arms_front=True,look=(.6,.4),after=lambda c,r:T.lemonade(c,(r['hands']['l'][0]+r['hands']['r'][0])/2,r['hands']['r'][1]-4,.5))
+    x,t=GX(f,'BEN',860,1180,'tired_walk',speed=.48)
+    f.on('BEN',(x,1180),'tired_walk',d=1,emo='sad',t=t,reach=T.arms(1,(.265,-.51),(.20,-.51)),arms_front=True,look=(.6,.4),after=lambda c,r:(T.lemonade(c,(r['hands']['l'][0]+r['hands']['r'][0])/2,r['hands']['r'][1]+19,.5),T.grasp(c,'BEN',r,'l'),T.grasp(c,'BEN',r,'r')))
     f.put(1181,lambda c:T.puff(c,x+115,1180-.86*K.height('BEN',f.k(1180)),f.k(1180)*K.PPM,f.t))
-    x2,t2=GX(f,'TOWN3',1080,1080,'walk',speed=.7)
-    f.on('TOWN3',(x2+80,1080),'walk',d=1,emo='smile',t=t2,after=lambda c,r:T.suitcase(c,r['hands']['r'][0],r['hands']['r'][1]+.62*150,150))
+    f.on('OMAR',(1510,1120),'cheer',d=-1,emo='happy',look=(-.6,.15))
 def jar(f,open_=0,red=1,emo='angry'):
     def cl(c,r):
         a,b=r['hands']['l'],r['hands']['r'];X,Y=(a[0]+b[0])/2,(a[1]+b[1])/2;T.jar(c,X+3*sin(38*f.t),Y+34,.62)
@@ -28,7 +27,7 @@ def seasons(f,c):
     box(c,-20,800,1960,300,'c98f5c',0,8);[stroke(c,[(0,850+60*i),(1920,860+60*i)],'a86f42',5,.5) for i in range(4)]
     T.jar(c,960,900,2.7)
     if q==0:poly(c,[(850,556),(1070,556),(1010,440),(960,400)],'d8553d',7);box(c,836,536,248,44,'fffdf6',20,6);oval(c,960,398,26,26,'fffdf6',6)
-line(G,'c02_n1',S(ST,V(1080,900,1450),weak,transition='in',pan=(130,0,1.20)),IN(H,V(1090,850,780),jar,1.4),ins(seasons,push=1.22),cues=["you can't open","you've been"])
+line(G,'c02_n1',S(ST,V(1160,900,1300),weak,transition='in',pan=(145,0,1.12)),IN(H,V(1090,850,780),jar,1.4),ins(seasons,push=1.22),cues=["you can't open","you've been"])
 def banner(c,r):
     a,b=r['hands']['l'],r['hands']['r'];X=(a[0]+b[0])/2;Y=min(a[1],b[1])
     box(c,X-190,Y-120,380,130,'fffdf6',10,6);label(c,'GO BEN',X,Y-28,84,'3f9a55')

@@ -43,3 +43,5 @@ Nearest rival: DOOMPERK "What If You Had Infinite IQ in PRISON?" (2.29 M). Read 
 
 - 2026-12-28 21:10: OMAR + ROUND HANDS (owner): new Omar from la_cast.py (plain ears, flat-top cut, squarer jaw), every drawn finger replaced by lib_anime/la_hands.py, whole film rendered again (`render --force`, log omar_render.log). gr_things._round draws one ball per old finger group.
 - 2026-12-29 00:03: masculine Omar + round hands rendered (486 shots, 5 one-frame elbow hits), all 13 chapters looked at, nothing to fix, faith check clean; master PASS except the 8 planned silences; package mp4 replaced. Owner has not watched it, no slot (idea 3 Jan 22:00).
+
+- 2026-12-30: opening re-cut and redrawn shots (research/openings/dec30/STATE.md, recut.json); package mp4 = out/recut/final.mp4, 22:39.5; thumbnails redrawn with the film cast and fingers. Motion QA clean or waived with a reason in the chapter files.

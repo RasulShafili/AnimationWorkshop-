@@ -15,3 +15,5 @@
 
 ## Second review 2026-12-30 05:40
 - An independent helper read all frames (`research/night_dec30/rev_weakest.md`); real findings fixed, rebuilt and packaged again. What was accepted: last lines of `research/night_dec30/STATE.md`.
+
+- 2026-12-30: opening re-cut and redrawn shots (research/openings/dec30/STATE.md, recut.json); package mp4 = out/recut/final.mp4, 10:21.2; thumbnails redrawn with the film cast and fingers. Motion QA clean or waived with a reason in the chapter files.

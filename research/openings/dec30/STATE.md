@@ -1,0 +1,28 @@
+# Opening + thumbnail pass, 2026-12-30 (owner: "duzelt ... yuklenmemis butun videolar ucun et, codexleri ve claude-u de qos")
+Films: giants lunchchef gullrock tensec wrongkid weakest lend believe (NOT drawn, healer).
+1. DONE: reviews; lead decided (jobs research/durable/job_ob_<film>.txt). 1b. [running] ob_<film> build pictures + recut.json -> BUILD_<film>.md
+2. [queued] thp_<film> thumbnails with FILM cast -> research/thumbs_v4/<film>_p.png, _q.png
+3. build changed shots, QA, recut, look large, repackage; then thumbnails into the packages.
+Disk 3.9 GB free: no new full renders. No frame deletion without the owner's yes. Nothing on YouTube without the owner.
+
+## 30 Dec 10:55
+- All builder pictures accepted (tensec arms and weakest cable fixed). Unit `rb2` (r2.sh) does fk finish + recut for believe giants tensec weakest lend wrongkid gullrock lunchchef, results in fin.done. giants changed shots looked at: good.
+- Midnight: finger thumbnails g2/h2 are LIVE in the YouTube A/B test since 10:48 (owner said "et").
+- Finger thumbnails `_p2/_q2`: digits right everywhere. Paste seams in lend, lunchchef, believe_p, gullrock_q -> jobs cx_ths_* draw `_p3/_q3`; pack.py takes 3 before 2.
+- Next per film: `look.py <film> OUT.jpg` (changed shots), check recut log cut_<film>.log and joins, then `pack.py <film>` (new mp4, chapters shifted from chapters_src, thumbnails, sheet). Then NOTES, memory, tools/sync_github.sh.
+- 10:55 all six _p3/_q3 looked at: clean. Owner sheets barmaqli_1/2.jpg.
+- 11:05 believe + giants PACKED (joins, changed shots, sound looked at). tensec waived (tilt), unit rb3 after rb2.
+- 11:36 giants SCHEDULED on YouTube 2026-12-30 12:00 (youtu.be/sD-ac6CaXQU), A/B giants_1/_2; after 12:00 pin giants/pinned_comment.txt. lend (sofa sway) + wrongkid (waiver) run in unit rb4 after rb3.
+- New profile + banner with the film cast: jobs cx_brand_profile / cx_brand_banner -> research/brand_dec30; show to the owner, upload only with their OK.
+- gullrock waived, unit rb6 after rb4. New channel art in ~/Desktop/Kanal_profil_sekli/yeni_30dek (A recommended), waits for the owner's OK.
+- 11:43 lunchchef first shot rejected (headmaster looks shirtless) -> cx_ob2_lunchchef; rb2 stopped; run lunchchef last (rb7).
+- 11:49 weakest PACKED (10:21.2). lunchchef shot fixed, 9 shots change, unit rb7 after rb6.
+- 11:53 tensec PACKED. Profile A + banner (brand_dec30) LIVE on YouTube. Owner OK'd pinning the giants comment after 12:00.
+- 12:02 giants PUBLIC, comment pinned.
+- 12:03 lend PACKED.
+- 12:05 wrongkid PACKED.
+- 12:21 gullrock PACKED. Only lunchchef (rb7) left.
+- 12:34 owner WATCHED gullrock: "eladir" (approved). Owner OK'd: after 22:00 post + pin the midnight comment (midnight/pinned_comment.txt).
+- 12:37 lunchchef: worm SLIDE_NO_STEPS waived (c01_4, c09_4), unit rb8.
+- 12:48 owner: gullrock = 31 Dec 12:00.
+- 12:54 lunchchef PACKED. ALL 8 FILMS DONE. Next: upload gullrock for 31 Dec 12:00 (Chrome was closed; owner picks the mp4), 22:01 midnight comment.

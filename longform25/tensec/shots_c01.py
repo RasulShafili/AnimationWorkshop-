@@ -169,17 +169,31 @@ def puff(c, x, y, u, k=1):
 def door_bg(c, x=960, y=1290, k=4.4):
     grad(c, 0, 0, 1920, 1080, '6fc6ee', 'c9ecd6'); T.pickup(c, x - 130 * k, y, k)
 def first_clap(f, c):
-    hit = .24
-    door_bg(c)
-    u = lerp(.2, .37, f.p / hit) if f.p < hit else lerp(.37, .95, 1 - (1 - (f.p - hit) / (1 - hit)) ** 2)
-    v = ramp(f.p, hit, hit + .3)
-    if f.p > hit: sun(c, 10, 960, 545, 330 + 60 * v, 1, 0, v)
-    T.clap(c, 960, 560, u, 2.7, True)
+    """Ben from the chest up, his OWN two arms (rig reach + elbows). Contact at p = .24, the 10 lights up on the grille with it."""
+    hit, k, x = .24, 4.0, 1080
+    h = K.height('BEN', k); y = 540 + .742 * h
+    if f.p < hit: g = lerp(.155, .043, ramp(f.p, .02, hit) ** 1.5)
+    else: g = .043 + .075 * ramp(f.p, hit + .22, 1)
+    z = max(0, (f.p - hit) / (1 - hit))
+    grad(c, 0, 0, 1920, 1080, '68bfea', 'dbf3dd')
+    pickup_front(c, 470, 1100, 5.6)
+    if z > 0: sun(c, 10, 480, 454, 266 * (1 + .22 * (1 - ramp(z, 0, .3))), 1)
+    if 0 < z < 1:                                  # sparks fly out behind him, never across the face
+        for i in range(40):
+            b = i * 2.4; q = (150 + 640 * z) * (.8 + .37 * ((i * 7) % 10) / 10); s = 4 + (i * 5) % 11
+            oval(c, x + q * cos(b), y - .578 * h + q * sin(b), s, s, 'fff2ae', 0, 1 - z)
+    reach = {'l': (-g, -.578), 'r': (g, -.578)}
+    elbows = {q: (j * (.192 + .3 * (g - .043)), -.512) for j, q in ((-1, 'l'), (1, 'r'))}
+    r = P.person(c, 'BEN', x, y, f.t, k=k, reach=reach, elbows=elbows, arms_front=True, no_shadow=True,
+                 emo='focused' if f.p < hit else 'smile', look=(0, .55 * (1 - ramp(z, .1, .35))), face_yaw=0, motion_yaw=0)
+    if 0 < z < 1:
+        halo(c, x, y - .578 * h, 620, 430, 'ffdb76', .42 * (1 - z) ** 1.5)
+    for q in 'lr': P.hands.grasp(c, 'BEN', r, q, 1.4)
     if hit < f.p < hit + .1: rect(c, 0, 0, 1920, 1080, 'fffbe6', .75 * (1 - (f.p - hit) / .1))
 def squat(f): hoist(f, .02 + .16 * f.u(.35, 1), front=True, jit=1, x=1200, emo='focused', look=(0, .1), face_yaw=0, motion_yaw=0); number(f, 10, 1200, 1228, 230, z=Y + 60)
 def grin(f): hoist(f, .2 + .8 * f.u(.0, .5), front=True, jit=.3, x=1200, emo='smile', mouth=0, look=(0, 0), face_yaw=0, motion_yaw=0)
 line(G, 'c01_n1',
- ins(first_clap, pan=(0, 0, 1.04), shake=.26),
+ ins(first_clap, pan=(0, 0, .93), push=1.13, shake=.26),
  S(PK, V(1200, 940, 1420), squat, pan=(0, 25, 1.04), push=1.42),
  S(PK, V(1200, 900, 1050), grin, 'close', pan=(0, -175, 1.06), push='fast'),
  cues=['and for', "you're"])
@@ -188,8 +202,8 @@ line(G, 'c01_n1',
 # ---------------------------------------------------------------- n2: ten, nine, eight
 def ten(f):
     puss(f, pose='sit', eye=.5, z=Y - 50); ball(f, 1409, z=Y - 50)
-    f.put(Y - 49, lambda c: road_shadow(c, 1500, Y - 8, 520, .5 * (1 - f.u(.1, .5))))
-    hoist(f, .3 + .7 * f.u(0, .42), one=f.u(.58, .82), n=10, emo='happy' if f.p < .6 else 'confident', **({} if f.p < .6 else dict(look=(.3, .1))))
+    hoist(f, 1, one=f.u(.24, .64), reach=.35*f.u(.64, 1), n=10,
+          emo="smile" if f.p < .4 else "focused", look=(.6*f.u(.2,.6), .92*f.u(.3,.8)))
 def nine(f):
     hit = .5
     s = 0 if f.p < hit else 330 * (1 - (1 - (f.p - hit) / .5) ** 1.6)
@@ -215,7 +229,7 @@ def eight(f, c):
     if bx < 2200:
         r = 28 * 5.1; c.save(); c.translate(bx, 1050 - r); c.rotate(bx / r); T.ball(c, 0, r, 5.1); c.restore()
 line(G, 'c01_n2',
- S(PK, V(1200, 905, 1180), ten, 'full', pan=(0, -205, .50)),
+ S(PK, V(1200, 728, 1840), ten, 'full', pan=(114, 166, 1.48)),
  S(PK, V(1090, 915, 1120), nine, 'medium', pan=(150, 30, 1.02), push=1.26),
  ins(eight, pan=(-10, 10, 1.0), push=1.20),
  cues=['nine', 'eight'])

@@ -83,7 +83,55 @@ def back(f):
     neighbours(f,cheer=True)
     f.walk('BEN',1010,1236,968,emo='sad',look=(.7,.2),d=1)
 def held(f):return ramp(f.word('door',0),.05,.85) if False else f.u(.30,.92)
+def hall_panel(c,fall):
+    import cairo
+    from math import cos,pi
+    from la_core import poly,label,rect,box
+    from we_things import ink,cream,gold,door
+    c.save()
+    c.translate(1478,950)
+    c.rectangle(-129,-544,258,550)
+    c.clip()
+    rect(c,-125,-540,250,540,'79464a')
+    rect(c,-125,-540,250,243,'995b52')
+    rect(c,-125,-312,250,13,'f6be87')
+    for i in range(8):
+        y=-299+299*(i/8)**1.6
+        h=299*((i+1)/8)**1.6-299*(i/8)**1.6
+        rect(c,-125,y,250,h-3,('bf7953','d69260')[i%2])
+        rect(c,(-68,31,-24,76)[i%4],y,3,h,'814734')
+    a=pi*.5*fall**2
+    depth=sin(a)
+    height=cos(a)+.34*depth
+    def project(x,y):
+        scale=1/(1+.69*depth*y/540)
+        return x*scale,-height*y*scale
+    def panel(x,y,w,h,color,stroke):
+        poly(c,[project(X,Y) for X,Y in ((x,y),(x+w,y),(x+w,y+h),(x,y+h))],color,stroke)
+    if a<.001:
+        door(c,0,0,home=True)
+    else:
+        poly(c,[(-125,3),(128,3),(88,-124*depth),(-81,-124*depth)],'361d28',0,.52,False)
+        rect(c,-125,-2,250,8*depth,'562933')
+        panel(-125,0,250,540,'ad5232',6)
+        panel(-103,241,206,270,'77c7c7',4)
+        poly(c,[project(*p) for p in ((-98,503),(-8,503),(-98,331))],cream,0,.49,False)
+        panel(-103,30,206,166,'883826',4)
+        panel(-108,392,216,95,cream,4)
+        c.save()
+        c.translate(*project(0,416))
+        k=project(1,440)[0]
+        c.scale(k,height*k*k)
+        label(c,'PULL',0,0,67,ink)
+        c.restore()
+        panel(-104,177,28,130,ink,3)
+        panel(-98,186,16,116,gold,1)
+    c.restore()
+    for y in (478,833):box(c,1599,y,14,58,'ffbd48',4,2)
+
+def collapse(f):return f.u(.04,.38)**1.6
 def down(f):
+    f.put(942,lambda c:hall_panel(c,collapse(f)))
     def dust(c):
         u=f.u(.38,.78)
         if u>0:
@@ -92,7 +140,7 @@ def down(f):
 line(G,'c02_n3',S(HOME,V(1190,770,1420),back,pan=(120,0,1.08)),
      S(HOME,V(1478,560,470),lambda f:None,push=1.18),
      DOOR(home=True,push=1.10),
-     DOOR(home=True,fall=lambda f:f.u(.04,.38)**1.6,shake=.38,paint=down),cues=['the door says','you push','and the whole'])
+     DOOR(home=True,fall=collapse,live=dict(door=False),shake=.38,paint=down),cues=['the door says','you push','and the whole'])
 
 # ---- Omar
 def scream(f):

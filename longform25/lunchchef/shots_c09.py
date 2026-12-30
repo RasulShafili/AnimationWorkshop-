@@ -262,3 +262,5 @@ def scene(s,n):
 WAIVE={k:{'c09_18'} for k in ('DOUBLE_DRAW','EXTRA_TWICE','DEPTH_SCALE','FEET_OFF_FLOOR','HEAD_EDGE','CUT_JUMP')}
 # The final hold belongs to the box left on the step after Ben runs away.
 WAIVE['EMPTY_EDGE']={'c09_28'}
+# The headmaster does the worm: the body travels along the floor without steps, as the dance does.
+WAIVE.setdefault('SLIDE_NO_STEPS',set()).add('c09_4')

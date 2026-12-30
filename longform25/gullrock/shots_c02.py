@@ -52,8 +52,44 @@ def sentence(f,term='90 DAYS'):
         T.finger(c,[(-521,320),(-365,165),(-327,144)],67)
         c.restore()
     q.insert(f,page)
-seq('n2','because|you broke it',(J,q.INSERT,sentence),(R+'+hole',(1400,603,.94),lambda f:f.opts.update(dust=.35*(1-f.p))),
-    (I,(1070,714,1.37),lambda f:f.opts.update(dust=.18)))
+# Keep the vehicle out of the flash-forward until the brake breaks.
+TRAVEL={
+    'promise_n92':(12,20,1.32),
+    'promise_n101':(461,0,1.07),
+    'promise_n22':(55,28,1.16),
+    'promise_n23':(154,24,1.09),
+}
+def move(camera,shot,u):
+    if shot.action in TRAVEL:
+        dx,dy,zoom=TRAVEL[shot.action]
+        x,y,z=shot.camera
+        hold=1 if shot.action=="promise_n92" else 0
+        k=ramp(u/(shot.duration+hold-1/30))
+        return dict(camera,cx=x+dx*k,cy=y+dy*k,z=z*(1+(zoom-1)*k))
+    return camera
+
+def damage(f):
+    f.opts.update(car=False,bag=False,dust=.42-.31*f.p)
+    def chips(c):
+        for i in range(14):
+            a=(f.p*1.4+i*.381)%1
+            x=(717 if f.s.stage==I else 1739)+(i*197%720)-350
+            T.place(c,x+38*a*q.sin(i),325+680*a*a,(1-a**9)*(.6+i%4*.24),i+5*a)
+            q.poly(c,[(-10,-5),(7,-9),(12,6),(-6,9)],'ffdfaa',2)
+            c.restore()
+    f.put(1050,chips)
+    if f.s.stage==I:
+        def coin(c):
+            x=749+409*(1-(1-f.p)**1.6)
+            oval(c,x,1120,44,7,'996246')
+            T.place(c,x,1080,1,(x-749)/40)
+            oval(c,0,0,40,40,'ffb631',5)
+            oval(c,0,0,31,31,'ffe382',3)
+            T.text(c,0,0,'$',43,43,'93501c')
+            c.restore()
+        f.put(1121,coin)
+seq('n2','because|you broke it',(J,q.INSERT,sentence),(R+'+hole',(1630,405,1.43),damage),
+    (I,(808,943,2.23),damage))
 def brake(f):
     def snap(c,t):
         p=ramp(f.p,.14,.55)
@@ -90,12 +126,19 @@ def impact(f):
     p=.73+.27*ramp(f.p,0,.43) if inside else .22+.51*f.p
     f.opts.update(push=p,dust=.48*ramp(p,.38,.66)*(1-ramp(p,.82,1)),bag=False)
     front=856+568*p if inside else 972+980*p
-    x=front+(132 if inside else 161)
+    x=front+(132 if inside else 119)
     y=1012 if inside else 842+.132*front+18
     def brace(c):
         pose=f.pose(B,-1,'worried')
         pose.update(lean=-.19,ankles={'l':(-.11,-.038),'r':(.19,-.038)},look=(-.6,0))
-        pose=q.A.touch(pose,B,x,y,1,l=(front+5 if inside else front+35,y-262),r=(front+3 if inside else front+24,y-179))
+        if inside:
+            left,right=(front+5,y-262),(front+3,y-179)
+        else:
+            angle=.132*(1-p*.3)
+            def edge(h):
+                return front-6+h*q.sin(angle),y-18-h*q.cos(angle)
+            left,right=edge(249),edge(183)
+        pose=q.A.touch(pose,B,x,y,1,l=left,r=right)
         return q.K.draw(c,B,x,y,pose,f.t,1)
     f.actor(B,1080,brace)
 seq('n3','its brakes|there were|you stood|it stopped',(R,'wide',lambda f:f.opts.update(push=.22*f.p)),
@@ -257,12 +300,41 @@ seq('n7','seventy|so he|without|he got one',(C,(1830,721,2.13),old),(C,q.INSERT,
     (S,(1200,807,1.02),rowing),(S,q.INSERT,rope),(J,q.INSERT,lambda f:sentence(f,'1 YEAR')))
 seq('n8','somebody',(C,(1893,633,3.12),old),(H,'BOARD',q.BOARD))
 def light(f):
-    f.opts.update(lamp=f.s.t>=next(a for a,b,w in f.s.shot.line["words"] if w=="lights"))
+    strike=next(a for a,b,w in f.s.shot.line["words"] if w=="lights")
+    glow=ramp(f.s.t,strike,strike+.19)
+    f.opts.update(lamp=False)
     f.on('ELSIE',at=(675,924),emo='smile')
-    if f.opts['lamp']:f.lantern(810,715,226)
-    else:f.put(956,lambda c:unlit(c))
-seq('n9','a lamp|so he',(V,'LAMP',q.LAMP),('gr_elsie+window','pane',light),(C,(1900,632,3.86),old))
-seq('n10',"there's|next to|he packed",(H,'LINE',q.LINE),(H,(1230,386,1.45),q.LINE),
+    def wick(c):
+        # Match the window table transform in gr_storm. Arthur’s cup is empty.
+        oval(c,-8+.68*1385,209+.68*766,.68*43,.68*9,"ead8b3",2.72)
+        if glow<1:unlit(c)
+        if glow:
+            c.push_group()
+            q.S.lantern(c,810,719,1.1)
+            c.pop_group_to_source()
+            c.paint_with_alpha(glow)
+    f.put(956,wick)
+    f.put(1440,lambda c:q.halo(c,810,715,240,240,'ffc55c',glow*(.38+.04*q.sin(f.t*7))))
+
+def overlay(c,shot,u,t,camera):
+    # "Every evening" spills over the edit. Dissolve the live window into Arthur.
+    if shot.action!='promise_n93' or u>=1:return
+    import camera as cm
+    from filmkit import core,chapters
+    prev=core.registry().at(shot.start-1)
+    view=move({},prev,prev.duration+u)
+    c.save()
+    c.push_group()
+    cm.apply(c,view)
+    c.set_source_surface(core.background(prev.stage,prev.size,prev.camera[2]))
+    c.paint()
+    chapters.play(c,prev,prev.duration+u,t,{})
+    c.pop_group_to_source()
+    c.paint_with_alpha(1-ramp(u,.71,1))
+    c.restore()
+
+seq('n9','a lamp|so he',(V,'LAMP',q.LAMP),('gr_elsie+window',(810,633,2.35),light),(C,(1900,632,3.86),old))
+seq('n10',"there's|next to|he packed",(H,(1320,900,2.65),q.LINE),(H,(1230,386,1.45),q.LINE),
     (H,'BOARD',q.BOARD),('gr_cell:day',(1820,1030,2.56),lambda f:case_leaf(f)))
 def vow(f):
     old(f)
@@ -298,9 +370,9 @@ WAIVE={
 }
 
 def unlit(c):
-    box(c,786,672,48,94,'907859')
-    for y in (663,752):box(c,776,y,68,14,'40323a')
-    line(c,[(810,751),(810,733)],'392b2d',6)
+    box(c,785.8,671.7,48.4,94.6,"907859",7,5.5)
+    for y in (668.4,756.4):box(c,775.9,y,68.2,14.3,"40323a",3,0)
+    line(c,[(810,755),(810,733)],"392b2d",6)
 
 def case_leaf(f):
     def leaf(c):
@@ -309,3 +381,6 @@ def case_leaf(f):
         line(c,[(0,0),(27,13)],'9a512f',2)
         c.restore()
     f.put(1160,leaf)
+
+# c02_n10_01: the camera travels along the front row, so heads pass the picture's edge; c02_n9_03: Elsie's window dissolves into Arthur. Both looked at large.
+for _k,_v in {'HEAD_EDGE':{'c02_n10_01'},'POP':{'c02_n9_03'}}.items():WAIVE.setdefault(_k,set()).update(_v)

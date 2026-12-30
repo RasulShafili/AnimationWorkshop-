@@ -335,7 +335,7 @@ def cabin(c,x,y,k,height=0,swing=0,riders=True):
             for j,a in enumerate((-361,-159,-65,74,169,356)):
                 extra='TOWN'+str((0,5,4,1,14,9)[j])
                 person(c,extra,a,-45,t,1 if j<3 else -1,365/K.height(extra,1),
-                       no_shadow=True,_mq_air=True)
+                       no_shadow=True,_mq_air=True,**(dict(emo="scared",mouth=.72+.22*sin(t*9+j)) if o.get("alarm") else {}))
         for who,a in [('ROSIE',-119),('PIP',109)]:
             p=o.get(who.lower(),{})
             if p is not False:
@@ -415,6 +415,29 @@ variant('we_valley','inside',dict(center=(1200,1135),left=(954,1135),right=(1426
     rosie=(954,1135),pip=(1426,1135)),[zone(444,1050,1512,229)],R.Cam(470,1.45,1200),
     seats=dict(bench=(230,1108,.30),right=(2170,1108,.30)))
 
+def close_cable(c,x,y,p):
+    # Keep the strand legible through the tracking zoom. The bowed span
+    # straightens as the rescue line takes the weight at p=.30.
+    w=12/c.user_to_device_distance(1,0)[0]
+    sag=6+17*max(0,1-p/.30)**2
+    span=[]
+    for i in range(201):
+        u=i/200
+        span.append((550+(x-550)*u,303+(y-303)*u+4*sag*u*(1-u)))
+    for color,width,dy in [(ink,1,0),('536374',.60,0),('b6c9cd',.15,-.19)]:
+        line(c,[(a,b+dy*w) for a,b in span],color,w*width)
+    # Short severed drive-line stub flicks up, then falls beside the car.
+    tip=[]
+    for i in range(61):
+        u=i/60
+        tip.append((x+74*u-10*u**3,y+u*(12*sin(19*p)-9)+u**3*(44+11*sin(23*p))))
+    line(c,tip,ink,w*.85)
+    line(c,tip,'697d88',w*.32)
+    a,b=tip[-1]
+    for j in (-1,0,1):
+        line(c,[(a,b),(a+2+j*2,b+4),(a+4+j*4,b+8-j*j*2)],ink,w*.23)
+    pulley(c,x,y,4.4,turn=p*6)
+
 def valley_live(put,t,tod,v,height=0,swing=0,riders=True,x=None,y=None,k=None,
                 split=None,turn=0,fog=None,doors=0,**kw):
     if kw.get('climb') is not None:y=climb(kw['climb'])
@@ -443,7 +466,10 @@ def valley_live(put,t,tod,v,height=0,swing=0,riders=True,x=None,y=None,k=None,
             if not split:line(c,[(550,250),(a,hook),(1850,303)],ink,6)
             else:
                 for s,d in ((550,1),(1850,-1)):line(c,[(s,250 if d==1 else 303),(s+d*235,338),(s+d*343,559)],ink,6)
-            rope(c,[(0,303),(550,303),(a,hook)],6)
+            if kw.get("close_cable"):
+                close_cable(c,a,hook,kw["drop"])
+            else:
+                rope(c,[(0,303),(550,303),(a,hook)],6)
             if not split:dot(c,a,hook,7,ink)
             pulley(c,550,329,26,turn)
             pulley(c,1850,329,26,-turn)

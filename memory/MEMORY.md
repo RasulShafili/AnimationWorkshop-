@@ -111,7 +111,7 @@
 - [Thumbnail simple style](thumbnail-council-dec22.md) — SUPERSEDED 2026-12-23 by V4; was: simple IFNation-like cartoon, NOT anime; big top text, smug Ben, one glowing proof object
 - [Nolook film](nolook-project.md) — "Fly Only When Nobody Watches", STARTED 2026-12-22 21:00, target 2026-12-25 22:00; voices final (account 2, new Omar = Harry); BUILT 2026-12-23 (9:28), APPROVED by owner 2026-12-24 ("baxdım, yüklə"), SCHEDULED 2026-12-25 22:00 (youtu.be/IaS6Cjbh-v8)
 - [Say-No film](sayno-project.md) — now titled "Everyone Said YES to You, Even When They Didn't Want To", v2.1 SCHEDULED 2026-12-26 22:00 (youtu.be/V_b7T_c5At8); pin the comment after 22:00
-- [Thumbnail V4 = rivals formula](thumbnail-rivals-v4.md) — 2026-12-23: huge smug Ben, bright, inked, 1–3 giant words; PROMPT_V4.md; since 2026-12-29 TOI type (yawning Ben + huge number + second person), first CTR 5.5-7.1 %
+- [Thumbnail V4 = rivals formula](thumbnail-rivals-v4.md) — 2026-12-23: huge smug Ben, bright, inked, 1–3 giant words; PROMPT_V4.md; since 2026-12-29 TOI type (yawning Ben + huge number + second person), first CTR 5.5-7.1 %; since 2026-12-30 characters must look like the FILM cast, but WITH fingers
 - [Title clone check](title-clone-check.md) — copied hit titles (Island 24 clones, Luck 20) got no reach; 1-5 near-same titles is best, 6+ bad for us; both renamed 2026-12-23
 - [Rival study 12-23](rival-study-dec23.md) — READ before a script or thumbnail: 7,496 titles + 420 thumbs; gap + reaction thumbs, power shown fun in first 10 s, no disaster-rewind by default
 - [Heavier film](heavier-project.md) — "100x Heavier Than Everyone Else", 9:57, PUBLIC since 2026-12-29 14:00 (youtu.be/7AZx1vmvG8o), comment pinned; sister PUBLIC since 22:00 (e3tugbZFnEw)
@@ -122,18 +122,18 @@
 - [Disk space](disk-space.md) — delete frames only of PUBLIC films, both out/frames and out/recut/frames (hardlinks); only 4 GB free on 2026-12-30, check before a render
 - [Memes + easter eggs](memes-and-easter-eggs.md) — owner 2026-12-24: funny memes in films (own drawings, known formats), eggs from our other films, none in the sad part
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
-- [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 9:11, CLEANED UP 2026-12-25, package mp4 replaced, 2 thumbnails ready (LITTLE SISTER first, I'M BIG second), owner has not watched it, slot idea 2026-12-31 22:00
+- [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 8:57, PUBLIC since 2026-12-30 12:00 (youtu.be/sD-ac6CaXQU), comment pinned
 - [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended (hesab4 works since 12-29); Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
-- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; done up to sister (2026-12-29; strongmom 2026-12-28, jam question: the winning jam must appear on a shelf in a later film); NEXT = midnight 0frIUBD-yeE after 30 Dec 22:00
-- [Channel art 12-26](channel-art.md) — profile + banner = sharp comic Ben like V4 thumbs, no soft plush look; banner safe box + files
-- [Gull Rock prison film](gullrock-project.md) — "Escaped Prison Every Night but Always Came Back", 22:50, BUILT 2026-12-28, package ready with 2 thumbnails, owner has not watched it, no slot yet
+- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, I post it via Chrome after it is public; done up to giants (2026-12-30; strongmom jam question: the winning jam must appear on a shelf in a later film); NEXT = midnight 0frIUBD-yeE after 30 Dec 22:00
+- [Channel art](channel-art.md) — since 2026-12-30 profile + banner show the FILM cast (research/brand_dec30), live on YouTube; banner safe box + files
+- [Gull Rock prison film](gullrock-project.md) — "Escaped Prison Every Night but Always Came Back", 22:39, APPROVED by owner 2026-12-30, slot 2026-12-31 12:00 (upload waits for Chrome + the owner picking the mp4)
 - [Rival loyalty study 12-27](rival-loyalty-dec27.md) — why viewers return: familiar look, answered requests, seasons; NOT the pinned question; ideas not yet approved
-- [Lunch chef film](lunchchef-project.md) — "World's Best Chef but Worked in the School Cafeteria", 21:32, BUILT 2026-12-26, package ready with 2 thumbnails, owner has not watched it, no slot yet
+- [Lunch chef film](lunchchef-project.md) — "World's Best Chef but Worked in the School Cafeteria", 21:18 after the re-cut 2026-12-30, package ready with 2 thumbnails, owner has not watched it, no slot yet
 - [Longer films](longer-films-20min.md) — owner 2026-12-26: new films 20-22 min, lunchchef first, learn from the newest IFNation films
 - [Openings study 12-26](openings-study-dec26.md) — first 2 minutes measured; no "three weeks earlier" restart, rule v4 = default since owner OK 12-26; 5 ready films re-cut, good file = out/recut/final.mp4 (not out/final.mp4); file research/openings/OPENINGS_2026-12-26.md
 - [MMA fight edit](mma-edit-project.md) — Amin vs Surac edit for the coach, v2 from the 4K YouTube original 2026-12-28 in ~/Desktop/MMA_edit; no music, no text; look for the original upload before using screen recordings
 - [Sprint to 31 December](sprint-dec31.md) — limits end 31 Dec, all scheduled before that; 12-29 00:03: giants, sister, lunchchef, gullrock packages FINAL (Omar + hands fixed), new order in strength-first-test; healer + drawn NOT published
-- [Omar masculine, round hands](omar-and-no-hands.md) — owner 2026-12-28: no earring look on Omar, boyish cut/jaw; hands stay round balls, NEVER draw fingers/thumbs (la_hands.py)
+- [Omar masculine, round hands](omar-and-no-hands.md) — owner 2026-12-28: no earring look on Omar, boyish cut/jaw; hands stay round balls, NEVER draw fingers/thumbs in FILMS (la_hands.py); thumbnails DO have fingers since 2026-12-30
 - [Healer not published](healer-religious-hold.md) — owner 2026-12-28: healer film will NOT be published (shirk/magic worry); do not propose it; careful with god-like powers in new scripts
 - [No creating, no healing](no-creating-no-healing.md) — owner's RULE 2026-12-28: creating, giving life and healing belong to Allah; no character in any story does them (being strong is fine); check every topic and script first
 - [Strength films first](strength-first-test.md) — owner 2026-12-29: from 29 Dec put strength films first (sister, gullrock, giants, lunchchef from 31 Dec 22:00), test, then set the direction; uploads start on the owner's next message
@@ -141,4 +141,4 @@
 - [TOI skill study](toi-skill-study.md) — 2026-12-29: tutorial skill installed as reference only, lessons in our skills; automatic dubbing ON since 2026-12-29 (check results); 3 foreign skill folders are git-ignored
 - [Dynamic camera](dynamic-camera.md) — owner 2026-12-29: our films lack dynamic camera; measured true for most; plan real moves in openings, check with tools/camera_meter.py
 - [Agent choice by limits](agent-choice-by-limits.md) — owner 2026-12-30: helper picked by job difficulty + 5 h/weekly limit, much left + resets soon goes first; tools/pick_agent.py, LEVEL line in every job
-- [Night films 30 Dec](night-dec30-films.md) — tensec, wrongkid, weakest, lend, believe: all five built, checked and packaged in one night; owner has watched none
+- [Night films 30 Dec](night-dec30-films.md) — tensec, wrongkid, weakest, lend, believe: openings re-cut + finger thumbnails 2026-12-30, packages ready, owner has watched none, no slots

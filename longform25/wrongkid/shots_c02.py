@@ -24,12 +24,21 @@ def yarn(f):
     f.on('BEN',(544,1200),d=-1,emo='sad',look=(-.78,.47),motion_yaw=0,elbows={'l':(-.19,-.51),'r':(.19,-.51)},
          reach={'l':(-spread,-.62),'r':(spread,-.62)},after=show)
 
-def name(f,c):
-    wood(c)
-    T.cape(c,960,2050,2180)
-    stroke(c,[(1630,740),(1720,834),(1800,813),(2020,888-95*f.u())],T.red,29)
+def name(f):
+    tuck=f.u(.69,.98)
+    def wool(c,r):
+        x,y=r['hands']['l']
+        w=196-12*tuck
+        T.cape(c,544,y+w*411/320,w)
+        for j in (-1,1):
+            poly(c,[(544+j*(544-x-6),y+4),(544+j*(544-x-16*tuck),y+7),
+                    (544+j*(544-x-18*tuck),y+7+38*tuck)],"ba213c",0)
+        for a in 'lr':grasp(c,'BEN',r,a)
+    f.on('BEN',(544,1200),emo='sad',look=(0,.92),motion_yaw=0,
+         root_y=.05*tuck,lean=0,elbows={a:(j*.099,-.55+.04*tuck) for a,j in zip('lr',(-1,1))},
+         reach={a:(j*(.051-.014*tuck),-.62-.025*tuck) for a,j in zip('lr',(-1,1))},after=wool)
 line(G,'c02_n1',S(HALL,V(461,947,1110),yarn,transition='in'),
-     S(HALL,V(388,867,714),yarn),ins(name),cues=['grandma','it says'])
+     S(HALL,V(388,867,714),yarn),S(HALL,V(544,1006,126),name,pan=(0,-110,.205)),cues=['grandma','it says'])
 
 def climb(f):
     step=1+6*f.p
@@ -192,3 +201,6 @@ WAIVE={'FEET_OFF_FLOOR':{'c02_n2_01'},'FOOT_SLIDE':{'c02_n2_01'},'HANDS_LOW':{'c
 
 # Looked at: the bubble hangs on the free side, away from the other face; the anvil on the homework is alone in its picture on purpose.
 for _k,_v in {'TAIL_BEHIND':{'c02_b1_01'}}.items():WAIVE.setdefault(_k,set()).update(_v)
+
+# c02_n1_03: the camera starts on the letters of the cape and pulls back to Ben's face on purpose; looked at large.
+for _k,_v in {'HEAD_EDGE':{'c02_n1_03'},'TEXT_OUT':{'c02_n1_03'}}.items():WAIVE.setdefault(_k,set()).update(_v)

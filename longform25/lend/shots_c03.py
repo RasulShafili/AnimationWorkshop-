@@ -70,8 +70,14 @@ def thanks(f):
     f.on('BEN',(1130,1180),d=1,emo='smile',look=(.7,0))
     f.on('TOWN6',(1500,1185),'wave',d=-1,emo='smile',look=(-.6,0))
 def did(f):
-    f.town([(860,1185),(1130,1195),(1400,1185),(1670,1195),(1940,1185)],seed=1,d=lambda i:1 if i<2 else -1,move='cheer',emo='happy')
-line(G,'c03_n5',IN(LANE,V(1310,880,1000),thanks,1.2,mem=True,live=dict(sign=False,door=1)),S(PROMG,V(1400,840,1500),did,push=1.30),cues=['now they'])
+    f.town([(760,1185),(1030,1195),(1770,1195),(2040,1185)],who=["TOWN1","TOWN5","TOWN34","TOWN12"],d=lambda i:1 if i<2 else -1,move="cheer",emo="happy")
+    u=ramp(f.word("I"),-.14,.34)
+    def show(c,r):
+        x,y=r["hands"][M.lead(1)[0]][:2]
+        ring(c,x+8,y-12,17,f.t,"c98a62")
+    f.on("BAKER",(1400,1185),emo="happy" if u>.55 else "smile",look=(.55,-.12),arms_front=True,after=show,
+         reach=T.arms(1,(.20+.075*sin(pi*u)+.06*u,-.51-.40*u),(-.15,-.44)))
+line(G,'c03_n5',IN(LANE,V(1310,880,1000),thanks,1.2,mem=True,live=dict(sign=False,door=1)),S(PROMG,V(1400,840,1640),did,pan=(38,-48,2.55)),cues=['now they'])
 
 BED='bedroom:night'
 def bed(f):

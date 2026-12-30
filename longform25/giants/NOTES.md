@@ -36,3 +36,5 @@ step at the door c02_n1 -> planks c08_n3 | cut sandwich c02_n3 -> c06, c08_n4 | 
 - 2026-12-26 20:35: RE-CUT opening (rule v4): recut.json + pipeline/recut.py -> out/recut/final.mp4 = package mp4. 9:11, only the empty first .9 s removed. No new voices. Same planned silences/holds as before, no new fault. Older cut = out/final.mp4, do not copy it over the package. Owner has not watched it.
 
 - 2026-12-28 21:10: OMAR + ROUND HANDS (owner): new Omar from la_cast.py (plain ears, flat-top cut, squarer jaw), every drawn finger replaced by lib_anime/la_hands.py, whole film rendered again (`render --force`, log omar_render.log). Good file = out/recut/final.mp4.
+
+- 2026-12-30: opening re-cut and redrawn shots (research/openings/dec30/STATE.md, recut.json); package mp4 = out/recut/final.mp4, 8:56.8; thumbnails redrawn with the film cast and fingers. Motion QA clean or waived with a reason in the chapter files.

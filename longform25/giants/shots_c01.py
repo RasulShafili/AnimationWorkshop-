@@ -81,9 +81,11 @@ def hand_on(c,x,y,d,t,k=2.3):
         box(c,-40,30,80,900,'2e65b6',18,3);box(c,-44,20,88,30,'3985e4',9,2)
         from la_hands import ball
         ball(c,0,-8,46)
+CAM={'c01_1':[(0,1180,745,1.15),(.5,1184,746,1.155),(2.87,1300,800,1.32)]}    # frame 0 shows the matchbox bed, the watch and Ben; then in on him
+move=q.camera_keys(CAM)
 seq=chapter(globals(),'c01',1,draw)
 W=(1200,675,.8)
-seq('n1',[(S,(1400,820,1.75)),(S,(1300,690,.86))],'so you')
+seq('n1',[(S,(1180,745,1.15)),(S,(1300,690,.86))],'so you')
 seq('n2',[(S,W),(KI,(1200,860,1.05)),(T,(1200,960,1.15)),(T,(1290,800,.98))],('along the',),('over the',),('you sit',))
 seq('r1',[(T,(1080,700,.86),1)])
 seq('n3',[(T,(1290,740,.86)),('gi_hill:day',(1250,760,.9))],("she's as",))

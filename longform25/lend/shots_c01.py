@@ -3,10 +3,10 @@ from ld_kit import *
 G=globals()
 LANE='ld_lane:day';LANEG='ld_lane:day+gold'
 FULL=dict(out=93)
-def bus(f):BUS(f)
-def calm(f):BUS(f,emo='smile',look=(-.5,.4))
+def bus(f):BUS(f,step=.145)
+def calm(f):BUS(f,step=.145,emo='smile',look=(-.5,.4))
 def catwalk(f):
-    BUS(f,look=(-.4,.7))
+    BUS(f,step=.145,look=(-.4,.7))
     x=1060+330*f.p*1.0
     f.put(1231,lambda c:T.cat(c,980+f.t*170,1262,f.k(1262)*K.PPM,1,f.t,walk=True))
 line(G,'c01_n1',S(LANE,V(1130,745,2050),bus,push=1.18,live=FULL,transition=False),
@@ -14,9 +14,9 @@ line(G,'c01_n1',S(LANE,V(1130,745,2050),bus,push=1.18,live=FULL,transition=False
      S(LANE,V(1200,1030,1080),catwalk,pan=(150,-10,1.06),live=FULL),cues=["she's","her cat"])
 
 def notstrong(f):
-    BUS(f,wob=.008,emo='smile')
+    BUS(f,step=.145,wob=.008,emo='smile')
 def me(f):
-    BUS(f)
+    BUS(f,step=.145)
     f.on('BEN',(2010,1230),d=-1,**tired(f,emo='smile',look=(-.6,-.1),reach=T.arms(-1,(.17,-.60+.02*sin(8*f.t)),(-.13,-.36))))
 def lent(f,c):
     blur(c,'8fe0d6','fff3c4')
@@ -28,7 +28,7 @@ line(G,'c01_n2',S(LANE,V(1420,800,1250),notstrong,pan=(-120,0,1.05),live=FULL),
      ins(lent,push=1.16),cues=['you are',"she's only"])
 
 def ask(f):
-    BUS(f,look=(.7,.2) if f.p<.7 else (-.3,-.5),d=-1)
+    BUS(f,step=.145,look=(.7,.2) if f.p<.7 else (-.3,-.5),d=-1)
     f.on('ROSIE',(1905,1230),d=-1,emo='neutral',look=(-.8,.25),face_yaw=.5,arms_front=True,
          reach=T.arms(-1,(.23,-.50),(-.12,-.36)))
 line(G,'c01_r1',IN(LANE,V(1735,900,960),ask,1.35,live=FULL))
@@ -36,8 +36,8 @@ line(G,'c01_r1',IN(LANE,V(1735,900,960),ask,1.35,live=FULL))
 # ---- what he can do, and lend
 PROM='ld_prom:day'
 def ship(f):
-    H=lambda c,x,y,m:OB.fishing_boat(c,x,y-.30*m,m*.60)
-    OVER(f,'BEN',1500,1180,H,emo='happy',look=(.2,-.3))
+    H=lambda c,x,y,m:OB.fishing_boat(c,x,y-.16*m,m*.60)
+    OVER(f,'BEN',1500,1180,H,high=True,reach={'l':(-.21,-1.07),'r':(.21,-1.07)},emo='happy',look=(.2,-.3))
     f.on('ROSIE',(1130,1180),emo='smile',look=(.6,-.7),d=1)
     f.on('TOWN2',(1960,1190),emo='surprise',look=(-.6,-.8),d=-1)
 def give(f,c):
@@ -81,6 +81,13 @@ def shape(f):
     """somebody dark stands in the water under the pier"""
     def go(c):
         x,y=1210,700
+        glow=cairo.RadialGradient(x,y-77,0,x,y-77,110)
+        glow.add_color_stop_rgba(0,.55,.81,1,.85)
+        glow.add_color_stop_rgba(1,.36,.62,1,0)
+        c.save();c.set_source(glow);c.paint();c.restore()
+        for i in range(21):
+            dx=9*sin(i*7+2*f.t)
+            A.oval(c,x+dx,y-138+8*i,44+16*cos(i*4+f.t),1.6,"bceaff",0,.23)
         for d in(-1,1):stroke(c,[(x+d*17,y-46),(x+d*36,y-62),(x+d*30,y-88)],'080d2c',15)
         box(c,x-24,y-58,48,62,'080d2c',16,0);oval(c,x,y-76,21,22,'080d2c',0);box(c,x-26,y-98,46,14,'080d2c',6,0)
         A.oval(c,x,y+4,46,8,'9fc0ff',0,.5)
@@ -88,7 +95,7 @@ def shape(f):
 line(G,'c01_n5',S('ld_lib:day+gold',V(1560,720,1560),home,push=1.08,live=dict(out=12,minute=1080)),
      S('ld_lib:day+dusk',V(700,600,1300),holes,pan=(0,40,1.35),live=dict(out=10,minute=1090)),
      S(NIGHT,V(1050,820,1500),hunt,pan=(260,-60,1.10),live=dict(dance=0,lights=False)),
-     S(NIGHT,V(1280,700,1500),shape,pan=(-70,-60,1.9),live=dict(lights=False),transition='out'),
+     S(NIGHT,V(1230,670,810),shape,pan=(-20,-18,1.42),live=dict(lights=False),transition='out'),
      cues=['until','and you','and catch'])
 # Looked at: the rider sits in the bus (no floor under him); the whip comes from Ben's side; Rosie's bubble tail is short.
 WAIVE={'FEET_OFF_FLOOR':{'c01_n1_01','c01_n1_02','c01_n1_03','c01_n2_01','c01_n2_02','c01_r1_01'},'HEAD_EDGE':{'c01_n2_02'},'TAIL_BEHIND':{'c01_r1_01'}}

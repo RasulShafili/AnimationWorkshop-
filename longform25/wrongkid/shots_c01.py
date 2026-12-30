@@ -56,7 +56,12 @@ def ring(f,c):
         P.person(c,who,0,510+21*f.u(),f.t,1,660/K.height(who),emo='happy',look=(0,-.8),motion_yaw=0)
         c.restore()
 
-line(G,'c01_n1',ANVIL(),kitchen(V(1190,780,1180),group('all'),push=.74),
+def siblings(f,c):
+    P.person(c,'ROSIE',284,1380,f.t,1,3.13,emo='neutral',motion_yaw=.42,
+             look=(.69,.94),lean=.055*f.u(.16,.86))
+    P.person(c,'BEN',960,1420,f.t,1,2.94,emo='happy',motion_yaw=0,look=(0,.6))
+
+line(G,'c01_n1',ANVIL(behind=siblings,pan=(-14,-6,1.04)),kitchen(V(1190,780,1180),group('all'),push=.74),
      ins(ring,push=1.06),cues=['and','around'])
 
 def tick(f):
@@ -116,11 +121,27 @@ def rescue(phase):
         ay=926-281*up
         px=1343+105*slide
         py=916-113*slide-12*sin(pi*f.p)*(phase==0)
-        f.on('BEN',(945,1100),emo='sad' if phase==0 else 'shock',look=(.9,.48-.89*up),
+        if phase==5:
+            # Reach below the far edge, lift onto the table, shove and release.
+            fetch=f.u(0,.12)
+            setdown=f.u(.12,.31)
+            shove=f.u(.32,.59)
+            catch=f.u(.48,.66)
+            raise_box=f.u(.67,.94)
+            bx=1342-111*shove-217*f.u(.51,.66)
+            by=1010-80*setdown-73*sin(pi*setdown)
+            rx=1266+76*fetch-111*shove-29*f.u(.51,.55)+98*f.u(.55,.9)
+            ry=854+72*fetch-80*setdown-73*sin(pi*setdown)-27*f.u(.59,.9)
+            bh=K.height('BEN',f.k(1100))
+            straight=1-.57*f.u(0,.39)+.57*raise_box
+            hand=((1014-945)/bh,(851+18*sin(pi*catch)-5*catch-67*raise_box-1100)/bh)
+        f.on('BEN',(945,1100),emo='sad' if phase==0 else 'sad' if phase==5 and catch>.8 else 'shock',look=(.9,.48-.89*up),
              lean=.08*(1-straight),root_y=.11*(1-straight),motion_yaw=.45,
-             reach={'r':(.24,-.42),'l':(-.12,-.4-.12*straight)})
+             **(dict(arms_front=True,elbows={'r':(.12,-.48)}) if phase==5 else {}),
+             reach={'r':hand if phase==5 else (.24,-.42),'l':(-.12,-.4-.12*straight)})
         f.on('ROSIE',(x,1100),d=-1,look=(-.6 if slide<1 else .68,.55),motion_yaw=-.18,
-             root_y=.07*(1-up)*(1-straight),reach={'l':((ax+66*(1-up)-x)/h,(ay+6-78*(1-up)-1100)/h),   # on the table: on the side of the anvil, never a ball under it
+             elbows={"r":((1421-x-10*slide)/h,(854-5*slide-1100)/h)} if phase<=2 else {"l":(-.14,-.63+.09*shove)} if phase==5 else {},
+             root_y=.07*(1-up)*(1-straight),reach={'l':((rx-x)/h,(ry-1100)/h) if phase==5 else ((ax+66*(1-up)-x)/h,(ay+6-78*(1-up)-1100)/h),   # on the table: on the side of the anvil, never a ball under it
              'r':((px-x)/h,(py-1100)/h)},arms_front=True)
         def front(c):
             tabletop(c,f.t,paper=False,iron=False)
@@ -128,19 +149,37 @@ def rescue(phase):
             c.save()
             c.translate(px,py)
             c.rotate(-.33*slide)
-            c.scale(1-.36*slide,1+3*slide)
-            B.paper(c,-143+270*slide,4,300)
+            # Pivot the page about the grasp, keeping a hairline when edge-on.
+            width=1-1.64*slide if phase==2 else 1-.36*slide
+            c.scale(width if abs(width)>.012 else .012,1+3*slide)
+            B.paper(c,-143+(16 if phase==2 else 270)*slide,4,300)
             c.restore()
+
             B.anvil(c,ax,ay,248)
-            for a in 'lr':grasp(c,'ROSIE',rr,a)
+            if phase<=2:
+                _,el,wr,_=rr["arms"][1]
+                stroke(c,[el,wr],"773f59",.071*h)
+                stroke(c,[el,wr],"ee7fb0",.061*h)
             if phase==5:
-                hx,hy=rb['hands']['l']
+                hx,hy=rb['hands']['r']
                 c.save()
-                c.translate(hx,hy)
-                c.rotate(.32*sin(f.p*8)*(1-f.p))
-                T.lunchbox(c,0,84,122)
+                if setdown<.5:
+                    c.rectangle(0,0,2400,878)
+                    c.clip()
+                if catch==1:
+                    bx_now,by_now=hx,hy+84
+                else:
+                    bx_now,by_now=bx,by
+                T.lunchbox(c,bx_now,by_now,122)
+                _,el,wr,_=rr['arms'][0]
+                stroke(c,[el,wr],'773f59',.071*h)
+                stroke(c,[el,wr],'ee7fb0',.061*h)
+                grasp(c,'ROSIE',rr,'l')
                 c.restore()
-                grasp(c,'BEN',rb,'l')
+                grasp(c,'BEN',rb,'r')
+                grasp(c,'ROSIE',rr,'r')
+            else:
+                for a in 'lr':grasp(c,'ROSIE',rr,a)
         f.put(1140,front)
     return scene
 line(G,'c01_r1',IN(V(1220,807,983),rescue(0),1.36))
@@ -170,7 +209,7 @@ def roof(f):
     f.put(1101,draw)
 RINK='wk_rink:night+held'
 line(G,'c01_n6',IN(V(1230,764,1150),rescue(4),1.34),
-     kitchen(V(1130,756,1080),rescue(5),push=1.10),
+     kitchen(V(1190,783,1040),rescue(5),pan=(-92,-15,1.16)),
      S(RINK,V(1200,541,2200),roof,'wide',tilt=189,parallax=audience),
      S(RINK,V(1090,811,943),roof),S(RINK,V(1087,790,807),roof,transition='out'),
      cues=['you got','and in',"and you'll",'with'])
