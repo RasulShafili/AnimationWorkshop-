@@ -1,0 +1,1 @@
+for i in mfeaB8zGN9w 7eQARRD7XS8 u0jBddHechk DnfHaTQeyCQ V_b7T_c5At8 o7D1UpWG9TI; do yt-dlp --skip-download --print "%(view_count)s views %(like_count)s likes %(comment_count)s comments %(title).40s" https://www.youtube.com/watch?v=$i 2>/dev/null; done

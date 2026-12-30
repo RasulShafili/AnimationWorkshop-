@@ -1,0 +1,1 @@
+cd ~/Desktop/Animations/research/deep_dec31; sed -e 's#D+"/rivals/\*.mp4"#D+"/small/*.mp4"#' ../openings/measure.py > measure_small.py; OPENBLAS_NUM_THREADS=1 nice ../../tools/whisper-venv/bin/python measure_small.py 0 1

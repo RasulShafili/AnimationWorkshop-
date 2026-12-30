@@ -5,6 +5,18 @@ description: Size up a video topic on YouTube before making it, by checking dema
 
 # Topic research
 
+## START HERE since 2026-12-31: real numbers first (study: `research/deep_dec31/REPORT.md`, 1,542 channels)
+1. `python3 tools/wave_radar.py` (10 s): films of 31 big what-if channels from the last 3 days, sorted by how far above their
+   own level they are. A small channel's film on a topic that is hot NOW gets about 1.57x [1.33-1.86] the channel's other films.
+   That speed itself (0-2 days) matters is likely but not proven; a boost to 10k+ views is not proven. Take the topic, never the
+   film: own story, own characters. `!` = breaks an owner rule, `IP` = borrowed characters (both: do not use; the flag is only a word list, check yourself).
+2. Prefer a topic with a second person and a feeling (innocent crush 1.5x views, unwanted child 2.4x, bully, scary/cold girl, mafia/assassin/police).
+   Weak: "every day / every time", infinite IQ, time stop, perfect luck/skill/copy, a power alone.
+3. `tools/demucs-venv/bin/python tools/title_score.py "T1" "T2"` (needs the local data in research/deep_dec31): drop titles under about 50.
+4. `python3 tools/title_clones.py "T1"`.
+AI judges: they cannot tell which script or picture won (first 2 min: 0.45-0.55 = coin) and they overrate OUR scripts (8.3 vs 6.8 for
+real hits). Their score must not decide; use them only to find errors. Thumbnails: AI is right in about 70-78 % when asked "which one GOT the views".
+
 ```bash
 python3 ~/Desktop/Animations/.claude/skills/topic-research/research.py "what if friction disappeared" "what if oxygen doubled" --n 25
 ```
