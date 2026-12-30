@@ -37,3 +37,4 @@ Disk 3.9 GB free: no new full renders. No frame deletion without the owner's yes
 - 17:01 owner OK ('oldu'): NEW films: hero only 'you', friend + sibling new each film (skill story-longform, check_script.py). believe comment still NOT approved.
 - 18:52 public views: hidden 3748, sleepmix 580 (69 h, 2nd on the channel), heavier 288, sister 240, sayno 414, lastplace 487, strongmom 81, giants 11 (7 h). Owner asked for an analysis of the 2-hour film; needs the 'Uni' profile for CTR, watch time, retention, traffic sources.
 - 18:57 2-hour film analysed (memory sleepmix-results). giants in Studio: 79 views in 6 h 55 min, CTR 4 % (public counter lags). Both Chrome profiles connected.
+- 19:03 IFJitsu checked for the old copied Shorts: none left (public, private, unlisted). YPP goes to 8,000 h on 1 Feb 2027 (memory ypp-rules-2027). 3-hour compilation proposed, no yes yet.
