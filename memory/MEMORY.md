@@ -143,3 +143,4 @@
 - [Agent choice by limits](agent-choice-by-limits.md) — owner 2026-12-30: helper picked by job difficulty + 5 h/weekly limit, much left + resets soon goes first; tools/pick_agent.py, LEVEL line in every job
 - [Night films 30 Dec](night-dec30-films.md) — tensec, wrongkid, weakest, lend, believe: openings re-cut + finger thumbnails 2026-12-30, packages ready, owner has watched none, no slots
 - [IFJitsu second channel](ifjitsu-second-channel.md) — old channel, 32.7K dead subs; believe scheduled there 2026-12-30 20:00 as a 48 h test; other films = collaborations of both channels, never the same file twice; new profile + banner + description live 2026-12-30
+- [Unnamed hero, new friends](unnamed-hero-new-friends.md) — owner 2026-12-30: NEW films: hero is only "you" (never "Ben"), friend + sibling new in every film, Omar/Rosie only background eggs; finished films unchanged

@@ -121,8 +121,8 @@ cost in two waves (friend, then family; the hero lies/hides/turns villain) · **
 celebrates) · **climax 75 %** (public live event, numbered crowd, countdown/broadcast) · hero's decisive line 87 %
 (≤ 5 words, gives something up; friend/sibling completes the act) · resolution "Now…" montage · mirror 98–100 % ·
 last line "So would you want …?" and nothing after it.
-Rules that never change: second person present; the power is never explained; hero = Ben, 17, in his own life with a
-named younger sibling and best friend in the first 2 min; heart object planted before 25 %, paid off after 85 %; the
+Rules that never change: second person present; the power is never explained; hero = the boy in the blue hoodie, 17, only "you" (see "Unnamed hero" below), in his own life with a
+named younger sibling and best friend (NEW people in every film) in the first 2 min; heart object planted before 25 %, paid off after 85 %; the
 best friend refuses the power once; 8+ jokes with a separate short button sentence in the first 25 %; a time cut every
 30–70 s; sentences ~8 words; dialogue 7–12 % of words, hero ≤ 5-word lines until the climax; 3–6 real facts, 1–2
 sentences each, used in the plot at once and sourced in the description ("Is any of this real?").
@@ -271,6 +271,12 @@ Measured on our 10 retention curves: lines that jump back in time ("Three weeks 
 - In a shot `s.t` is film time (use it with word times), `f.t` is time inside the shot (use it with Walk t0/t1).
 - Hands in a holding pose need the thing in them in EVERY shot of the scene (Tina's beam), brows of 'focused' look angry in tender scenes: use 'soft smile' or 'worried'.
 - The PC may be switched off at night: cxrelay now continues a cut job from research/durable/NAME.md; delete old research/.cxbusy_* locks first.
+
+## Unnamed hero, new friends (owner, 2026-12-30) — new films only, overrides older cast rules
+- The hero is the same boy (round head, spiky brown hair, blue hoodie) but only "you": nobody says "Ben", others say "kid", "son", "you".
+- Friend and sibling get a new name, look and voice in every film, chosen for its setting; mixed skin tones, boy/girl readable at a glance, no blue clothes.
+- Omar and Rosie: only silent background surprises. Finished films stay as they are.
+- `check_script.py` fails on "Ben", warns on Omar/Rosie; `--oldcast` for older films. Judge after 3-4 films.
 
 ## Hands and Omar (owner, 2026-12-28) — overrides every older hand rule above
 - A hand is ALWAYS a plain round ball, in wide shots, when it holds, points, writes or presses, and in inserts. Never draw fingers,

@@ -34,3 +34,4 @@ Disk 3.9 GB free: no new full renders. No frame deletion without the owner's yes
 - 16:50 IFJitsu art looked at: profile A recommended, banner good (all heads + name inside the phone box). Copies ~/Desktop/Kanal_profil_sekli/ifjitsu_30dek. WAITS for the owner's OK, then Studio > Customization > Profile on IFJitsu.
 - 16:49 owner OK: IFJitsu profile A + banner + description. All three filled in Studio (tab left open), Publish pressed, Google asks 'Verify it's you' -> the OWNER must do that; then check that it says Changes published and look at youtube.com/@IFJitsu.
 - 16:54 IFJitsu profile A + banner + description LIVE (seen on youtube.com/@IFJitsu). Old films there still have black-head thumbnails.
+- 17:01 owner OK ('oldu'): NEW films: hero only 'you', friend + sibling new each film (skill story-longform, check_script.py). believe comment still NOT approved.

@@ -95,6 +95,7 @@ def notes_table(film):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("film"); ap.add_argument("--premise", help="line id that states the premise (overrides detection)")
+    ap.add_argument("--oldcast", action="store_true", help="film written before 2026-12-30: allow Ben, Omar and Rosie by name")
     ap.add_argument("--hook", default="v4", choices=["v2", "v3", "v4"], help="v4 (default since 2026-12-26, measured): no time jump back in the "
                     "first 2 min, no question list, somebody speaks or acts by 0:30; v3 (2026-12-20, Miko style): cold open in "
                     "the action, no spoken question list, one prophecy line; v2: mystery + >=3 spoken questions")
@@ -132,6 +133,14 @@ def main():
     for ch, rs in chs:
         w = sum(r["w"] for r in rs)
         p(f"  {ch:<8}{len(rs):>5}{w:>7}{w/allw*100:>8.1f}%   {mmss(rs[0]['t0']):>5}  {mmss(rs[-1]['t1']):>5}")
+
+    # ---- unnamed hero, new friends (owner 2026-12-30, new films only)
+    if not a.oldcast:
+        p("\nCAST (hero is only 'you'; friend and sibling new in every film)")
+        ben = [r["id"] for r in rows if re.search(r"\bBen\b", r["txt"])]
+        old = [r["id"] for r in rows if re.search(r"\b(Omar|Rosie)\b", r["txt"])]
+        (FAIL if ben else OK)(f"the hero is called Ben in {len(ben)} lines" + (f": {', '.join(ben[:8])}" if ben else ""))
+        (WARN if old else OK)(f"Omar/Rosie named in {len(old)} lines" + (f": {', '.join(old[:8])} (new friends in new films)" if old else ""))
 
     # ---- hook rule v3 (owner 2026-12-20, Miko style) / v2 (legacy)
     c01 = [r for r in rows if r["ch"] == rows[0]["ch"]]
