@@ -149,3 +149,4 @@
 - [Monetisation rules 2027](ypp-rules-2027.md) — from 1 Feb 2027 ads need 1,000 subs + 8,000 h (was 4,000); IFJitsu was refused once for copied Shorts, all deleted 2 years ago, channel checked clean 2026-12-30
 - [3-hour film for IFJitsu](sleepmix3h-ifjitsu.md) — 21 old films, 3:07:08, package YouTube_uzun_videolar/sleepmix_3h_ifjitsu ready 2026-12-30, waits for upload OK
 - [Real causes study 12-31](real-causes-dec31.md) — READ before topics: chance per film ~3 %, hot topics 1.57x, power-only topics weak, AI taste does not predict views; tools/wave_radar.py + title_score.py
+- [Bodyguard film](bodyguard-project.md) — "Scariest Girl in School Became Your Bodyguard", 13:31, built 2026-12-31 as the first test of the number-based rules; package ready, not uploaded, owner has not watched it

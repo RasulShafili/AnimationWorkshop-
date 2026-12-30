@@ -1,0 +1,13 @@
+- c08_n8_a2 | 803.90 s | Otis’s sandwich elbow jumps from outside his shoulder to the opposite shoulder in one frame, folding the sleeve across his neck. Keep the elbow down on the sandwich side through the bite. | sure
+- c08_n9_a1 | 805.67 s | Ben’s apple arm snaps across his chest to the opposite shoulder, then snaps back. Keep the elbow below the apple through the bite. | sure
+- c04_n6_a3 | 281.10–284.67 s | Ben faces Otis throughout “You don’t even look at him.” Hold Ben’s earlier averted gaze until Otis speaks. | sure
+- c04_n8_a3 | 305.57 s | Ben’s hand and sandwich jump sideways from beside his shoulder to under his chin between frames 9166 and 9167. Interpolate the hand across the intervening distance over several frames. | sure
+- c05_n3_a2 | 340.53 s | The quarter jumps from Toby’s shoe to the far side of the bills as a dime appears in his hand on frame 10216. Move the coins along a short path to the pile and delay the dime until the hand returns. | sure
+- c08_n8_a1 | 801.50 s | Ben’s elbow flips from behind the sandwich to his waist in one frame while his hand barely moves. Use the waist-side bend from the start. | sure
+- c08_n2_a3 | 745.47 s | Ben’s elbows snap outward on successive frames 22364 and 22365 while his hands stay nearly still. Keep both elbows outside the hands throughout the gesture. | sure
+- c05_n1_a3 | 318.43 s | Brock grabs the receipt in a green sleeve, then both sleeves are white on the chair. Use his white varsity sleeve in the insert. | sure
+- c08_n1_a1 | 726.33 s | The school clock shows about 10:05 during “at five in the morning.” Set the hands to 5:00. | sure
+- c04_n7_a1 | 287.50 s | The top edge cuts through Otis’s curls and forehead as he starts running. Raise the initial framing until his head clears the edge. | sure
+- c04_z1_a1 | 257.50 s | Zadie's bubble tail passes through the visible eye of the pupil behind her right cheek. Shorten the tail to end above that eye. | sure
+- c05_n3_a2 | 340.00 s | Toby’s seated hips hover above the rug with a strip of lit carpet between him and his shadow. Lower his hips to the shadow while keeping his heels planted. | maybe
+- c08_n7_a3 | 795.83 s | The rectangular bulge of the lunch box under Otis’s sweater disappears on the cut back to him. Carry the covered box shape into the bench shots. | maybe
