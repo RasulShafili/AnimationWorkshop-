@@ -32,3 +32,7 @@ Order: setup jobs -> timeline (tl_rest.log does wrongkid, then weakest) -> build
 - 04:15 disk had 0.6 GB left. sister is PUBLIC since 29 Dec 22:00: its out/frames + out/segments deleted (owner's rule of 29 Dec; package mp4 = final.mp4 checked first). 5.1 GB free. NO film 6 tonight: no room for its frames, frames of unpublished films are kept.
 - believe: impact sounds moved in audio_cfg (after b1: audio, assemble, master again).
 - 04:24 believe PACKAGED. All five films done; only the thumbnails (6) wait for quota.
+- 05:08 thumbnails of the night all drawn; lend_b (elephant) and tensec_b (school bus) show things that are not in the films -> redrawn as _b2. Independent review of all five films by helpers: rev_FILM.md.
+- 05:30 reviews read, every finding looked at large, the real ones fixed: wrongkid 7, believe 14, lend 7, weakest 4, tensec 2. nfix1 = wrongkid + believe finish, nfix2 = lend, weakest, tensec finish; then pack.sh for all five.
+  Accepted: big gold numbers in the picture (style of the films), bubbles touching hair, lake glitter edge (tensec c08_n3), bakery whole again on the rain day (believe c08_n2), Rosie/Pip a little small through the cabin glass (weakest c07_n1), Omar's crew not in the microphone shot (weakest c07_n11).
+- 05:41 all five rebuilt, motion QA 0 open, packages replaced. Next: owner watches; nothing on YouTube.

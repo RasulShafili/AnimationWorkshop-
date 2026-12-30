@@ -49,6 +49,8 @@ def floors(f,c):
         if 0<=i<3:box(c,372,y-150,120,74,'fff3d6',12,7);label(c,str(3-i),432,y-94,58,'a33b33')
     for i in range(14):
         x=560+(i*197)%1340;y=(i*311-3.1*y0)%1500-200;stroke(c,[(x,y),(x,y+150+190*u)],'ffffff',7,.55)
+    hx,hy=1230+7*sin(31*f.t),940+16*u-625*1.02                # the loose cable still hangs on the cabin
+    T.rope(c,[(hx+(330*(i/14)**1.4)+46*sin(i*.75-7*f.t)*(i/14),hy-(hy+90)*i/14) for i in range(15)],16,True)
     A.cabin(c,1230+7*sin(31*f.t),940+16*u,1.02,0,.03*sin(9*f.t),dict(t=f.t))
 line(G,'c07_n1',S(VA+'+break',V(560,300,640),none,push=1.18,shake=.5,live=dict(drop=0,split=lambda f:f.u(.30,.52),turn=lambda f:3*f.t*(f.p<.3)+.9*(f.p>=.3))),
      S(VA+'+break',V(1190,430,760),none,live=dict(drop=lambda f:.27*f.p),pan=(0,70,1.05)),
@@ -166,7 +168,7 @@ def team(f,names,x=RX,sync=True,end=2220,step_=0,knot=False,talk=None,orange=Fal
         X=x+160-52*travel(f.T)*(step_!=0)
         if knot:
             T.rope(c,[(-60,755),(X,755)],14);T.rope(c,[(X,755),(end,755)],14,True)
-        else:T.rope(c,[(x-203*(len(names)-1)-104,755),(end,755)],14,not orange)
+        else:T.rope(c,[(x-203*(len(names)-1)-104-300*(f.id=='c07_n11'),755),(end,755)],14,not orange)
         for n,r in rigs:T.grips(c,r);f.s.rigs[n]=r
         if knot:poly(c,[(X-20,747),(X+22,747),(X+36,858),(X,832),(X-20,858)],'ca3034',4)
     f.put(Y,draw)
@@ -237,14 +239,14 @@ def slip(f,c,stop=False):
 line(G,'c07_n9',ins(slip,shake=.3),S(SQ,V(1000,650,1000),lambda f:team(f,['BEN','OMAR','MAYOR','TUBA'],sync=False),live=held,pan=(-60,0,1.06)),
      S(SQ,V(1230,650,720),lambda f:team(f,['MAYOR','DRUM','TRUMPET1','TUBA'],x=1420,sync=False),live=held,whip=V(830,650,720)),cues=['one pulls',"the drum's"])
 def knows(f):
-    team(f,['BEN','OMAR'],sync=False,emo='surprise' if f.p>.45 else 'sad',look=(lerp(.7,-.8,f.u(.25,.5)),.05),face_yaw=lerp(.6,-.35,f.u(.25,.5)))
+    team(f,ALL[:5],sync=False,emo='surprise' if f.p>.45 else 'sad',look=(lerp(.7,-.8,f.u(.25,.5)),.05),face_yaw=lerp(.6,-.35,f.u(.25,.5)))
 line(G,'c07_n10',S(SQ,V(1140,590,760),knows,live=held,push=1.35))
 
 # ---- something that looks really stupid
 def mike(f):
     f.walk('BEN',1000,650,852,'run',emo='focused',look=(-.8,.1));f.put(853,lambda c:T.microphone(c,560,852,f.k(852),1,stand=True,height=290))
-line(G,'c07_n11',S(SQ,V(1060,600,800),lambda f:team(f,['BEN','OMAR'],sync=False,emo='focused',look=(-.6,.5),face_yaw=-.2),live=held,push=1.10),
-     ins(lambda f,c:(blur(c,'5b7488','d9b98a'),T.cable_grip(c,850,540,1,1-f.u(.15,.5)))),
+line(G,'c07_n11',S(SQ,V(1012,600,870),lambda f:team(f,ALL[:3],sync=False,emo='focused',look=(-.6,.5),face_yaw=-.2),live=held,push=1.05),
+     ins(lambda f,c:(blur(c,'5b7488','d9b98a'),T.cable_grip(c,850,540,1,1-f.u(.15,.5),tail=True))),
      S(SQ,V(700,690,1000),mike,live=dict(cable=False),pan=(-90,0,1.12)),TING(hold=True),DOOR(push=1.06),cues=['you let','you take','and your','and right'])
 line(G,'c07_b3',DOOR(push=1.12))
 SUNNY=dict(tod='day')

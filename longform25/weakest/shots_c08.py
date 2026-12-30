@@ -33,7 +33,7 @@ def stairs(f):
     x=X(i-1)+(X(i)-X(i-1))*a;y=(900+48*(i-1) if i>0 else 900);y1=900+48*i;yy=y+(y1-y)*a*a
     f.on('PIP',(x,yy),d=-1,k=.95,emo='focused',look=(-.4,.7),_mq_air=True,no_shadow=True,root_y=.03*sin(pi*a),arms_front=True,
          ankles={'l':(-.05,-.04-.05*sin(pi*a)),'r':(.05,-.04)})
-line(G,'c08_n1',S(DOCK,V(1560,720,1650),out,live=dict(height=0,doors=1,cable=False,riders=lambda f:False),pan=(-240,40,1.12),transition='in'),
+line(G,'c08_n1',S(DOCK,V(1560,720,1650),out,live=dict(height=0,doors=1,cable=False,riders=lambda f:dict(show=True,crowd=False,rosie=False,pip=dict(size=.985,emo='neutral',look=(-.6,.1)))),pan=(-240,40,1.12),transition='in'),
      S(DOCK,V(1150,700,900),last,live=dict(height=0,doors=1,cable=False,riders=lambda f:False),push=1.12),
      S(DOCK,V(1480,790,900),edge,live=dict(height=0,doors=1,cable=False,riders=lambda f:False),tilt=70,push=1.06),
      S(DOCK,V(980,870,900),stairs,live=dict(height=0,doors=1,cable=False,riders=lambda f:False),pan=(-150,60,1.05)),cues=["pip's",'he looks','and he takes'])
@@ -167,7 +167,8 @@ def together(f):
 line(G,'c08_n8',S('we_square:day',V(1300,690,1250),together,live=dict(door=lambda f:f.u(.10,.45)),push=1.22))
 
 # Looked at both: Pip has turned round between the two pictures; the people come down the steps (their feet follow the steps).
-WAIVE={'CUT_JUMP':{'c08_n1_04','c08_n4_04'},'WALK_IN_PLACE':{'c08_n1_01'},'FEET_OFF_FLOOR':{'c08_n1_01'}}
+# n1_01: the camera leaves the cabin with Pip still inside, he passes the picture edge.
+WAIVE={'HEAD_EDGE':{'c08_n1_01'},'CUT_JUMP':{'c08_n1_04','c08_n4_04'},'WALK_IN_PLACE':{'c08_n1_01'},'FEET_OFF_FLOOR':{'c08_n1_01'}}
 # After the full check, looked at in large pictures: heads touch the edge for 1-3 frames of a whip, a run or a shake; short bubble tails;
 # everybody pulls or falls together, so arms and places change at the cut; 14 frames of one far helper twice in a moving crowd.
 for _r,_s in {'HEAD_EDGE': ['c08_n1_03'], 'FACE_COVER': ['c08_n4_03'], 'CUT_SIZE': ['c08_n4_03'], 'TAIL_BEHIND': ['c08_b1_01'], 'EXTRA_TWICE': ['c08_n1_01'], 'CUT_GONE': ['c08_n8_01']}.items():WAIVE[_r]=set(WAIVE.get(_r,()))|set(_s)

@@ -11,6 +11,6 @@ Owner's order 2026-12-29 night: make as many finished films as possible until mo
 - lend "Lend Your Strength to Anyone" (9:25)
 - believe "Super Strong but Only When Nobody Believed in You" (9:25)
 
-All five packaged 2026-12-30 04:24, every check done; the last thumbnails are drawn after 04:48. No sixth film: the disk was full. State of each one: `research/night_dec30/STATE.md` (last lines). The owner has watched none of them yet.
+All five packaged; then an independent helper review found ~40 points I had passed, the real ones (about 35) were fixed and the packages replaced 2026-12-30 ~05:45. Two thumbnails each are there. No sixth film: the disk was full (3.5 GB free). State of each one: `research/night_dec30/STATE.md` (last lines). The owner has watched none of them yet.
 **Why:** two films a day from 29 December ([[cadence-16h-proposal]]), strength films first ([[strength-first-test]]).
-**How to apply:** upload only on the owner's word; two thumbnails each, texts are in the package; pin the comment after the film is public ([[pinned-comments]]).
+**How to apply:** always let a helper review the finished frames BEFORE packaging (skill story-longform); upload only on the owner's word; two thumbnails each, texts are in the package; pin the comment after the film is public ([[pinned-comments]]).

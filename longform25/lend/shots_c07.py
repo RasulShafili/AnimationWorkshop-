@@ -218,7 +218,7 @@ def pullup(f):
     f.on('PIA',(1040,1085),d=-1,emo='happy',look=(-.6,-.5));f.put(1050,lambda c:T.dog(c,560,1052,f.k(1052)*K.PPM*.9,1,f.t))
     def num(c):
         z=smooth((f.word('eleven')+.05)/.2)
-        if z>0:c.save();c.translate(1070,690);c.scale(z,z);label(c,'11',0,0,150,'1a2350');label(c,'11',-7,-8,150,'ffc94a');c.restore()
+        if z>0:c.save();c.translate(1075,752);c.scale(z,z);label(c,'11',0,0,130,'1a2350');label(c,'11',-6,-7,130,'ffc94a');c.restore()
     f.put(2500,num)
 line(G,'c07_n13',ins(flying),ins(hanging,push=1.10,shake=.2),S(DH,V(860,840,1050),pullup,push=1.18,live=dict(bandstand=False)),cues=['and the dog','his arms'])
 def ask(f,ben='smile',om='happy'):

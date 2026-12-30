@@ -129,15 +129,16 @@ def flour(c,x,y,m,n=6):
     with at(c,x,y,m/100):
         for i,(a,b) in enumerate(((-58,0),(0,0),(58,0),(-29,-46),(29,-46),(0,-92))[:n]):
             box(c,a-36,b-50,72,50,'f3e6c8',16,4);label(c,'FLOUR',a,b-18,14,'b5654a')
-def overhead(c,who,x,y,k,thing,t=0,d=1,walk=False,bob=0,gap=.0,**pose):
+def overhead(c,who,x,y,k,thing,t=0,d=1,walk=False,bob=0,gap=.0,high=False,**pose):
     """the thing lies on both raised round hands, clear of the hair. thing(c,x,y,m), y = its underside.
     walk = name of the gait (x is given by the caller)"""
     H=K.height(who,k);m=ppm(k)
     a=M.pose('cheer',.4,d,who);p=dict(reach=a['reach']);
     for q in('elbows','elbow'):
         if q in a:p[q]=a[q]
+    if high:p['reach']={'l':(-.21,-1.03),'r':(.21,-1.03)};p.pop('elbows',None);p.pop('elbow',None)   # long arms: the hands reach the thing over the hair
     p.update(motion_yaw=.25*d,face_yaw=.3*d,emo='smile');p.update(pose)
-    r=P.person(c,who,x,y,t,d,k,walk or 'cheer',**p) if walk else P.person(c,who,x,y,.4,d,k,'cheer',**{q:v for q,v in p.items() if q not in('reach','elbows')})
+    r=P.person(c,who,x,y,t,d,k,walk or 'cheer',**p) if walk else P.person(c,who,x,y,.4,d,k,'cheer',**{q:v for q,v in p.items() if high or q not in('reach','elbows')})
     h=r['hands'];x1,y1,hr=r['head'][:3]
     top=min(h['l'][1],h['r'][1])-.03*H
     yy=min(top,y1-hr*(1.08+gap)) if walk or True else top

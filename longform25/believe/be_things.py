@@ -356,7 +356,7 @@ def well(c,x,y,m):
         for i in range(8):box(c,-80+(i%4)*41,-70+34*(i//4),38,30,('c9bbad','a99a8c')[(i+i//4)%2],7,3)
 def crane(c,x,y,m):pass
 def crown_veil(c,r):
-    x,y,h=r['head'][:3];poly(c,[(x-h*.9,y-h*.5),(x,y-h*1.25),(x+h*.9,y-h*.5),(x+h*1.35,y+h*1.6),(x+h*.95,y+h*1.5),(x+h*.98,y),(x-h*.98,y),(x-h*.95,y+h*1.5),(x-h*1.35,y+h*1.6)],'fffdf6',4,.8)
+    x,y,h=r['head'][:3];poly(c,[(x-h*.9,y-h*.5),(x,y-h*1.25),(x+h*.9,y-h*.5),(x+h*1.35,y+h*1.6),(x+h*.95,y+h*1.5),(x+h*.99,y-h*.10),(x+h*.55,y-h*.66),(x-h*.55,y-h*.66),(x-h*.99,y-h*.10),(x-h*.95,y+h*1.5),(x-h*1.35,y+h*1.6)],'fffdf6',4,.8)
 def armtable(c,x,y,m):
     with at(c,x,y,m/100):
         box(c,-70,-82,140,14,'c98f5c',5,6)

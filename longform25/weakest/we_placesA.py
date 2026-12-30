@@ -341,7 +341,7 @@ def cabin(c,x,y,k,height=0,swing=0,riders=True):
             if p is not False:
                 pose=dict(_mq_air=True,no_shadow=True)
                 if who=='PIP':pose.update(motion_yaw=-1.08)
-                person(c,who,a,0,t,1 if a<0 else -1,200/K.M(1),**dict(pose,**p))
+                person(c,who,a,0,t,1 if a<0 else -1,p.get('size') or 200/K.M(1),**dict(pose,**{q:v for q,v in p.items() if q!='size'}))
     c.restore()
     opening=o.get('doors',0)
     for d in (-1,1):

@@ -17,7 +17,7 @@ def gap(f,c,off=0,night=False):
     X=1980+off-896;stroke(c,[(195,420)]+[(195+(X-195)*i/14,420+14*sin(pi*i/14)) for i in range(1,15)],'fffdf6',13)
     for i in range(9):x=300+i*74;stroke(c,[(x,404),(x,452 if i%4 else 474)],'d8553d' if not i%4 else '7a5a4a',7)
 def measure_(f,c):
-    gap(f,c,0);u=f.u(.05,.4);x=1000-90*u;arm(c,x+60,1300,x+30,660,'8a4f6d',165);palm(c,x+20,560,6.2,skin='COLE')
+    gap(f,c,0);u=f.u(.05,.4);x=1000-90*u;arm(c,x+60,1300,x+30,560,'8a4f6d',165);palm(c,x+20,452,6.2,skin='COLE')
 line(G,'c04_n1',S(HI,V(1380,560,1500),cole,push=1.28,transition='in'),ins(measure_,push=1.18),cues=["every morning"])
 def moved(f):
     f.town([(560,1090),(790,1070)],seed=0,d=1,emo='smile',look=(.7,0));f.on('HANK',(1530,1080),'arms_crossed',d=-1,emo='smile',look=(-.7,.2))

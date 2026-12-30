@@ -533,6 +533,7 @@ def street(f):
     eleven=f.id=='c07_o3'
     many=f.id=='c07_n16'
     u=f.u(.09,.65)
+    f.put(54,lambda c:A.wheel(c,1765,1196-1900,1900,angle(at('n11','people'))))   # the wheel is still wedged against the tower
     f.on('OMAR',(936,1262),k=.93,emo='scared' if eleven else 'surprise' if many else 'focused',look=(.54,-.98),
          face_yaw=.35,mouth=.52+.47*(u if eleven else abs(sin(5*f.T))),
          reach={'r':(.31,-.50-.17*u)},cord=False,
@@ -548,7 +549,7 @@ def street(f):
             c.clip()
             P.person(c,'IDA',1162+77*f.u(),1041-257*f.u(),gait('IDA',77*f.u(),.214),1,.214,'run',look=(.35,-.74))
             c.restore()
-        f.put(55,ascent)
+        f.put(53,ascent)
 def watch(f):
     marks=[(at('n14'),3),(at('n14','eight'),8),(at('n14','nine'),9),
            (at('n14','ten'),10),(at('o3'),11),(at('n16','twelve'),12),(at('n16','twenty'),20)]

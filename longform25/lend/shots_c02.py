@@ -1,19 +1,19 @@
 """July. A queue at the bathroom, and a library in the garage."""
 from ld_kit import *
 G=globals()
-def carry(thing,ask=None,y=1180,x=1200,walk=False,emo='happy'):
+def carry(thing,ask=None,y=1180,x=1200,walk=False,emo='happy',**kw):
     def go(f):
         if walk:OVER(f,'BEN',x-220,y,thing,walk='walk',emo=emo,speed=.8)
-        else:OVER(f,'BEN',x,y,thing,emo=emo)
+        else:OVER(f,'BEN',x,y,thing,emo=emo,**kw)
         if ask:
             f.on(ask,(x+520,y+10),d=-1,emo='happy',look=(-.7,-.4),move='talk')
     return go
 def cow(f):
-    OVER(f,'BEN',1230,1190,lambda c,x,y,m:T.cow(c,x,y,m,1,f.t,1),emo='neutral',look=(.6,.1))
+    OVER(f,'BEN',1230,1190,lambda c,x,y,m:T.cow(c,x+.04*m,y+.58*m,m,1,f.t,1),high=True,emo='neutral',look=(.6,.1))
     f.walk('TOWN7',1500,2700,1190,emo='happy',look=(.6,0))
 line(G,'c02_n1',S('ld_prom:day',V(1200,690,1800),carry(lambda c,x,y,m:T.boat(c,x,y,m),walk=True),pan=(190,0,1.10),transition='in'),
      IN('ld_beach:day',V(1330,770,1450),carry(lambda c,x,y,m:T.boat(c,x,y,m*.9),'TOWN2',1180),1.3),
-     IN('ld_lane:day',V(1330,800,1300),carry(lambda c,x,y,m:T.sofa(c,x,y,m),'TOWN6',1200),1.3,live=dict(sign=False,door=1)),
+     IN('ld_lane:day',V(1330,800,1300),carry(lambda c,x,y,m:T.sofa(c,x,y+.20*m,m),'TOWN6',1200,high=True),1.3,live=dict(sign=False,door=1)),
      IN('ld_beach:day',V(1330,770,1450),cow,1.3),cues=['can you lift my','can you lift my sofa','can you hold'])
 
 HALL='upstairs_hall:day'

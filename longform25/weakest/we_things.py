@@ -562,12 +562,13 @@ def schoolbag(c,x,y,t=0,d=1,k=1,**pose):
     grasp(c,'BEN',r,lab)
     return r
 
-def cable_grip(c,x,y,k=1,u=1,d=1):
+def cable_grip(c,x,y,k=1,u=1,d=1,tail=False):
     """c07_n5 insert. Origin at cable between palms. Cuffs exit left."""
     with local(c,x,y,k,d):
-        rope(c,[(-367,0),(1170,0)],62,True)
-        box(c,-392,-52,105,104,'a7a8a0',14,8)
-        for i in range(3):box(c,-376+i*29,-51,12,102,'595257',3,2)
+        rope(c,[(-1000 if tail else -367,0),(1170,0)],62,True)
+        if not tail:                                          # tail: the cable goes on to the people behind
+            box(c,-392,-52,105,104,'a7a8a0',14,8)
+            for i in range(3):box(c,-376+i*29,-51,12,102,'595257',3,2)
         for j in (-1,1):
             a=j*138-183*(1-smooth(u));b=j*256*(1-smooth(u))
             p=[(-1160,j*512),(a-293,b+j*145),(a,b)]

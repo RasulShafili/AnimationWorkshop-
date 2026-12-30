@@ -23,3 +23,6 @@ RULE of the power: everybody NEAR him who thinks he can't = stronger; one person
 ## Finished 2026-12-30 04:23
 - 9:25, -14.1 LUFS, camera strong 33 %, full motion QA clean (waivers with reason), doubled shots 0, every shot read against its sentence, impacts moved onto the picture.
 - Package: `~/Desktop/YouTube_uzun_videolar/believe/`; owner has not watched it.
+
+## Second review 2026-12-30 05:40
+- An independent helper read all frames (`research/night_dec30/rev_believe.md`); real findings fixed, rebuilt and packaged again. What was accepted: last lines of `research/night_dec30/STATE.md`.

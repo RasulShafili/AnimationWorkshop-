@@ -81,7 +81,7 @@ line(G,'c07_n9',IN(RD,V(1130,820,520),wrong2,1.3,shake=.15))
 ST_=1180-RR-60
 def turnr(f):f.on('BEN',(1240,872),d=-1,emo='angry',look=(-.7,-.35));f.on('OMAR',(1470,890),d=-1,emo='scared',look=(-.7,-.5))
 def handsup(f):
-    u=smooth(f.t/.45);f.on('BEN',(1240,872),'push' if u>.5 else 'idle',d=-1,emo='angry',look=(-.7,-.3),reach=T.arms(-1,(.16+.24*u,-.57-.06*u),(.12+.26*u,-.51-.02*u)),arms_front=True)
+    u=smooth(f.t/.45);f.on('BEN',(1240,872),'push' if u>.5 else 'idle',d=-1,emo='angry',look=(-.7,-.3),reach=T.arms(-1,(.16+.24*u,-.57-.06*u),(.12+.26*u,-.51-.02*u)),arms_front=True);f.on('OMAR',(1470,890),d=-1,emo='scared',look=(-.7,-.5))
 STOP=760
 def rx(f):return min(STOP,STOP-900*(.55-f.t)) if f.t<.55 else STOP-6*exp_(f.t-.55)
 def exp_(t):return 2.718**(-5*t)*sin(30*t)
@@ -127,13 +127,16 @@ def ten(f):
         else:hi=mid
     f.on('BEN',(X,872),'run',d=-1,t=lo,emo='angry',look=(-.6,-.2),reach=T.arms(-1,(.40,-.63),(.38,-.53)),arms_front=True)
 def edge(f):
-    t=f.t;u=f.p;x=600+900*u;y=300+ (0 if u<.35 else 880*((u-.35)/.65)**2)-0
-    f.put(700,lambda c:(A.ball(c,x,y-140,330,-2+3*u,'day'),))
+    u=f.p;w=max(0,(u-.42)/.58);kk=f.k(474+350)*.62;H=K.height('BEN',kk)
+    x=735+75*smooth(u/.42)+560*w;y=146+170*w*w                 # pushed over the ledge; still in the air at the cut
+    f.put(700,lambda c:(A.ball(c,x,y,330,-2+.35*smooth(u/.42)+1.7*w,'day'),))
     f.put(701,lambda c:(poly(c,[(-20,470),(700,480),(760,520),(735,640),(790,760),(700,900),(-20,900)],'cf6a44',7),stroke(c,[(-20,560),(740,570)],'a84c34',7,.6),stroke(c,[(-20,700),(760,710)],'a84c34',7,.6)))
-    f.on('BEN',(600,474),'pant',d=1,emo='happy',look=(.7,.4),k=f.k(474+350)*.62,z=702)
+    off=(330*330-(330-.57*H-6)**2)**.5;bx=735+75*smooth(min(u,.42)/.42)-off-.40*H
+    if u<.46:f.on('BEN',(bx,474),'walk',d=1,lean=.20,emo='angry',look=(.7,-.1),reach=T.arms(1,(.40,-.63),(.38,-.53)),arms_front=True,k=kk,z=702,t=TFOR('BEN',bx-(735-off-.40*H),H))
+    else:f.on('BEN',(bx,474),'pant',d=1,emo='happy',look=(.7,.2),k=kk,z=702)
 line(G,'c07_n13',IN(RD,V(1230,690,560),thanks,1.25,live=dict(rock=STOP+70,roll=(STOP+70)/RR,dusty=0)),S(RD,V(1050,620,1700),steps,pan=(-80,0,1.10),live=dict(rock=stepx,roll=lambda f:stepx(f)/RR)),S(RD,V(1250,600,1900),ten,shake=.4,pan=(-260,0,1.08),live=dict(rock=tenx,roll=lambda f:tenx(f)/RR)),S('be_lake:day',V(1050,560,1900),edge,shake=.4,pan=(140,60,1.05),live=dict(rock=False)),cues=["you push it","ten steps","round the corner"])
 def lands(f):
-    t=f.t-.12;m=230;y=444-FALL(max(0,t),444-520,444,3600,.10)
+    t=f.t-.12;m=230;q=f.t/.657;y=444-(240*(1-.45*q-.55*q*q) if q<1 else FALL(t,444-520,444,3600,.10))
     f.put(840,lambda c:(A.ball(c,1620,y,420,1.9,'day'),[poly(c,[(1320+i*120,866),(1360+i*120,826+8*(i%2)),(1420+i*120,866)],'d9a870',5) for i in range(5)] if t>.5 else None,SHOCK(c,1620,866,330,t-.53)))
 def notpaper(f):f.on('BEN',(1030,880),'pant',d=1,emo='smile',look=(.8,-.2));f.on('OMAR',(810,890),'surprised',d=1,emo='shock',look=(.7,-.3))
 def windows(f):

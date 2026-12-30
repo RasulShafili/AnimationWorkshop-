@@ -205,13 +205,18 @@ def lib_live(put,t,tod,v,out=0,minute=600,door=0,desk=True,book=True,stamp=True,
 def bench(c,t=0,book=True,stamp=True,lamp=True,tod='day'):
     box(c,860,905,560,40,'d08a50',8,6);box(c,890,945,500,165,'a4623c',6,6)
     for x in(910,1150):box(c,x,965,220,60,'b9764a',6,4);dot(c,x+110,995,9,gold)
-    if book:big_book(c,1100,905,1)
+    if book:big_book(c,1100,905,1,1 if book is True else max(.001,book)-.001*(book<1) if book<1 else 1)
     if stamp:stamper(c,1310,905,1)
     if lamp:
         line(c,[(905,905),(925,800),(985,760)],teal,13);poly(c,[(950,735),(1010,715),(1046,775),(968,800)],coral,5)
         if tod in('night','dusk'):halo(c,1005,850,210,150,'ffe28a',.55)
 def big_book(c,x,y,k=1,open_=1):
     c.save();c.translate(x,y);c.scale(k,k)
+    if open_<1:                                              # the left half (cover up) turns over to the right side
+        box(c,0,-16,125,18,'d8435a',5,4);poly(c,[(0,-30),(118,-30),(118,-12),(0,-12)],white,4);line(c,[(6,-21),(112,-21)],'9fb4c2',2)
+        a=pi*(1-open_);X,Y=125*cos(pi-a),-125*sin(pi-a)*.62-30*(1-open_)
+        poly(c,[(0,-2 if open_>.5 else -30),(X,Y),(X+4*sin(a),Y-14),(0,-20 if open_>.5 else -44)],'d8435a',4)
+        c.restore();return
     box(c,-125,-16,250,18,'d8435a',5,4)
     for d in(-1,1):
         poly(c,[(0,-20),(d*56,-38),(d*118,-22),(d*118,-12),(0,-8)],white,4)

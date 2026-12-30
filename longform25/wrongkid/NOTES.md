@@ -10,3 +10,6 @@
 ## Decisions
 - 2026-12-30: topic chosen by the lead, owner asleep. Title clones checked (tensec 2 small ones, wrongkid 0). Faith rule checked: only strength.
 - Voices ElevenLabs account 3, house voices.
+
+## Second review 2026-12-30 05:40
+- An independent helper read all frames (`research/night_dec30/rev_wrongkid.md`); real findings fixed, rebuilt and packaged again. What was accepted: last lines of `research/night_dec30/STATE.md`.

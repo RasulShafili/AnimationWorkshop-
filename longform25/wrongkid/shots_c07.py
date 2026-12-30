@@ -79,7 +79,11 @@ def far(f):
     for j,who in enumerate(P.TOWN):
         d=(-1)**j
         x=1200+d*(260+80*(j//2))
-        f.on(who,(x,415+abs(x-1200)*.19),'clap',-d,k=abs(x-1200)/3000)
+        def fan(c,who=who,x=x,d=d,j=j):                       # behind the boards: only what is above the red rail
+            dx=abs(x-1200);k=dx/3000;rail=430+.07*(dx-200)
+            c.save();c.rectangle(x-400,0,800,rail);c.clip()
+            P.person(c,who,x,rail+.42*K.height(who,k),f.t+.37*j,-d,k,'clap');c.restore()
+        f.put(300,fan)
     f.on('BEN',(744,1220),d=1,outside=True,view='back',after=T.held)
 
 beat7(2,S(O+'back',V(1200,854,1290),enter,pan=(0,-145,1.23)),
@@ -148,7 +152,7 @@ def exits(f,mode):
         for i,who in enumerate(P.TOWN):
             d=(-1)**i
             if who in ('TOWN12','TOWN15','TOWN5','TOWN8','TOWN1'):continue
-            if mode=='clock' and i<12:continue
+            if mode=='clock' and (i<12 or d>0 and i<14):continue      # nobody walks behind the clock
             distance=148*f.p
             x=1200+d*(1000-75*(i//2)-distance)
             y=990-8*(i//2)+15*(i%3)-22*f.p

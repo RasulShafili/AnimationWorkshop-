@@ -64,11 +64,13 @@ def six(f):
     f.on('ROSIE',(1130,1010),d=1,emo='smile',look=(.4,.6),z=1020)
     f.on('BEN',(1560,1120),d=1,emo='happy',look=(.6,0))
     f.town([(1820,1108),(1990,1122),(2160,1108),(2310,1120)],seed=3,d=lambda i:-1 if i%2 else 1,move=['talk','laugh','talk'],emo='happy')
+def bookopen(f):return max(.002,1-f.u(.12,.34)+f.u(.62,.84))
 def book(f):
-    f.on('ROSIE',(1130,1010),d=1,emo='smile' if f.p<.55 else 'surprise',look=(0,.8),z=1020,reach={'l':(-.15,-.50),'r':(.15,-.50)},arms_front=True)
+    q=1-bookopen(f);h=sin(pi*q)
+    f.on('ROSIE',(1130,1010),d=1,emo='smile' if f.p<.55 else 'surprise',look=(0,.8),z=1020,reach={'l':(-.15+.27*q,-.50-.06*h),'r':(.15,-.50)},arms_front=True)
 line(G,'c04_n5',S(LIBG,V(1240,370,560),lambda f:None,pan=(330,380,.42),live=dict(out=10,minute=1080)),
      IN(LIBG,V(1650,760,1300),six,1.2,live=dict(out=10,minute=1081)),
-     IN(LIBG,V(1130,760,620),book,1.35,live=dict(out=10,minute=1082)),cues=["everybody's back",'rosie closes'])
+     IN(LIBG,V(1130,760,620),book,1.35,live=dict(out=10,minute=1082,book=bookopen)),cues=["everybody's back",'rosie closes'])
 def ten_(f):
     f.on('ROSIE',(1130,1010),d=1,emo='sad',look=(.8,0),z=1020)
     f.on('BEN',(1560,1120),d=-1,emo='surprise',look=(-.8,-.1))

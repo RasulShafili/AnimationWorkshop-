@@ -309,7 +309,8 @@ def ONE(f,who,x,y,thing,z=None,d=1,lift=0,**kw):
     """the thing stands on one raised round hand; lift = px it is above the hand (thrown up)"""
     def go(c):
         kk=f.k(y);H=K.height(who,kk);a=M.pose('cheer',.4,d,who);ld=M.lead(d)[0]
-        rc=dict(a['reach']);other='l' if ld=='r' else 'r';rc[other]=(-.13*d,-.36)
+        dip=.05*(1-min(1,lift/60))
+        rc=dict(a['reach']);other='l' if ld=='r' else 'r';rc[other]=(-.13*d,-.36);rc[ld]=(.15*d,-1.05+dip)
         p=dict(motion_yaw=.25*d,face_yaw=.3*d,emo='smile');p.update(kw)
         r=P.person(c,who,x,y,.4,d,kk,'cheer',reach=rc,**{q:v for q,v in p.items() if q!='reach'})
         hx,hy=r['hands'][ld][:2];top=min(hy-.03*H,r['head'][1]-r['head'][2]*1.10)
@@ -374,6 +375,7 @@ def UP(draw,h=.40):
     return lambda c,x,y,m:draw(c,x,y+h*m,m)
 def FRO(c,x,y,m):
     """fridge with its door open, the milk inside"""
+    poly(c,[(x-.42*m,y-1.15*m),(x-.80*m,y-1.24*m),(x-.80*m,y-.06*m),(x-.42*m,y-.04*m)],'e3e8e2',6);box(c,x-.76*m,y-.92*m,.05*m,.36*m,'9fb0b4',5,4)
     A.fridge(c,x,y,m);box(c,x-.36*m,y-1.12*m,.72*m,1.0*m,'fff6cf',12,5)
     for q in(.42,.78):stroke(c,[(x-.35*m,y-q*m),(x+.35*m,y-q*m)],'b9c9cc',7)
     box(c,x-.16*m,y-1.02*m,.05*m,.07*m,'4a90d9',3,3);box(c,x-.24*m,y-.96*m,.21*m,.17*m+.01*m,'fffdf6',6,5);label(c,'MILK',x-.135*m,y-.84*m,.075*m,'4a90d9')

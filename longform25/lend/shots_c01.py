@@ -47,7 +47,7 @@ def theirs(f):
     SHAKE(f,('BEN','PIA'),1050,1180,t0=-1.0,on=1-f.u(0,.12),spark=False) if u<=0 else None
     if u>0:
         f.on('BEN',(945,1180),d=1,emo='surprise' if u<.8 else 'happy',look=(.7,.35))
-        OVER(f,'PIA',1330,1180,lambda c,x,y,m:T.sofa(c,x,y,m),emo='happy',look=(-.4,-.2)) if u>.35 else f.on('PIA',(1130+200*u/.35,1180),'walk',d=1,emo='smile',t=200*u/.35/180)
+        OVER(f,'PIA',1330,1180,lambda c,x,y,m:T.sofa(c,x,y+.20*m,m),high=True,emo='happy',look=(-.4,-.2)) if u>.35 else f.on('PIA',(1130+200*u/.35,1180),'walk',d=1,emo='smile',t=200*u/.35/180)
 line(G,'c01_n3',S(PROM,V(1500,660,1900),ship,push=1.24),
      ins(give,shake=.35),
      S(PROM,V(1190,880,1150),theirs,pan=(60,-10,1.10)),cues=['and you can',"and it's"])

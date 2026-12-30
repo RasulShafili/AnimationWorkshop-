@@ -15,6 +15,9 @@ def register(name,h,skin,hair,hc,top,kind='sweater',base='X18:adult:m',build=Non
 light='f2c9a4'
 wide=dict(shoulder_w=.31,hip_w=.29,belly=.56,arm_thick=.09,leg_thick=.086)
 register('BEN',1.71,light,'ben','49291e','2879dc','hoodie',pants='413e52',shoes='fff9f2',iris='3b7ad8')
+def _mix(a,b,q):return ''.join('%02x'%round(int(a[k:k+2],16)*(1-q)+int(b[k:k+2],16)*q) for k in(0,2,4))
+for i_ in range(25):                                         # holding his breath: skin -> red -> purple in 24 small steps
+    q_=i_/12;register('RB%d'%i_,1.71,_mix(light,'e8745e',q_) if q_<=1 else _mix('e8745e','bd86b6',q_-1),'ben','49291e','2879dc','hoodie',pants='413e52',shoes='fff9f2',iris='3b7ad8',is_ben=True)
 register('OMAR',1.68,'a8714c','omar','231a17','3f9a55','hoodie',build=wide,glasses=True)
 register('ROSIE',1.55,'f1c7a3','puffs','593024','ee7fb0','hoodie','X9:kid:f',
          dict(head_scale=1,leg_len_ratio=.37,neck=.005,shoulder_w=.205,hip_w=.215,belly=0,arm_thick=.064,leg_thick=.066))

@@ -39,10 +39,9 @@ line(G,'c06_n2',S(SQ,V(1050,830,1700),want,push=1.22,live=NB),IN(SP,V(1150,920,1
 def pull(f):
     ring(f,'smile',['idle'],look=lambda i:(.6 if i<4 else -.6,0));grab(f,s=.004*sin(33*f.t));f.put(1062,lambda c:T.sweat(c,f.s.rigs['BEN'],f.t))
 def red(f):
-    grab(f,blush=1.0,s=.004*sin(40*f.t))
-    def tint(c):
-        x,y,h=f.s.rigs['BEN']['head'][:3];q=f.p;oval(c,x,y+.06*h,.90*h,.86*h,'e0302a' if q<.5 else '8a3ac0',0,.28+.10*(q>.5));T.sweat(c,f.s.rigs['BEN'],f.t,4)
-    f.put(1062,tint)
+    who='RB%d'%round(12*f.u(0,.25)+12*f.u(.45,.75))            # the skin itself goes red, then purple
+    f.on(who,(905,1040),'pull',d=1,name='BEN',emo='angry',look=(.7,.2),reach=T.arms(1,(.24,-.26+.004*sin(40*f.t)),(.21,-.24+.004*sin(40*f.t))),arms_front=True)
+    f.put(1062,lambda c:T.sweat(c,f.s.rigs['BEN'],f.t,4))
 def noding(f):
     f.on('BEN',(770,1080),'pant',d=1,emo='sad',look=(.6,.3),z=1081);f.put(1009,lambda c:A.bird(c,1200,1008-2.72*215,1.0,-1,f.t))
 line(G,'c06_n3',S(SQ,V(1000,850,1300),pull,push=1.2,live=NB),IN(SQ,V(1000,810,700),red,1.25,shake=.2,live=NB),S(SQ,V(1120,720,1200),noding,push=1.18,live=NB),cues=["you go red","the bell"])
@@ -93,4 +92,5 @@ def told(f):
 line(G,'c06_c1',IN(SP,V(1200,840,950),told,1.4,shake=.35,live=dict(frame=False,thecake=False),transition='out'))
 # The camera glides from Ben past the van to Omar, so Ben leaves the picture.
 # The drummer's elbows stand out beside the drum on purpose.
-WAIVE={'ELBOW':{'c06_n1_02'},'HEAD_EDGE':{'c06_n7_01'},'CUT_JUMP':{'c06_n7_02'},'CUT_GONE':{'c06_n6_01'}}
+# n3: the same Ben in 24 skin steps, one figure hands over to the next at the same place.
+WAIVE={'POP':{'c06_n3_02'},'ELBOW':{'c06_n1_02'},'HEAD_EDGE':{'c06_n7_01'},'CUT_JUMP':{'c06_n7_02'},'CUT_GONE':{'c06_n6_01'}}

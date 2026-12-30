@@ -14,3 +14,6 @@
 ## Finished 2026-12-30 (night)
 - Full motion QA clean (waivers with reason in the chapter files), doubled shots 0, every shot read against its sentence (`pipeline/wordsheet.py`), impact sounds moved onto the picture (`word:sound@seconds`), -14 LUFS. The silences in the master check are planned (`holds()`).
 - Package: `~/Desktop/YouTube_uzun_videolar/lend/`; owner has not watched it.
+
+## Second review 2026-12-30 05:40
+- An independent helper read all frames (`research/night_dec30/rev_lend.md`); real findings fixed, rebuilt and packaged again. What was accepted: last lines of `research/night_dec30/STATE.md`.

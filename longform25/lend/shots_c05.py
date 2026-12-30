@@ -95,7 +95,7 @@ line(G,'c05_n7',S(LIBG,V(1240,360,520),lambda f:None,push=1.2,live=dict(minute=1
      cues=['you see','he walks'])
 def keepers(f):
     OVER(f,'TOWN5',760,1200,lambda c,x,y,m:T.boat(c,x,y,m*.8,1,''),walk='walk',emo='neutral',look=(.8,0),speed=.45)
-    OVER(f,'TOWN6',1330,1230,lambda c,x,y,m:T.sofa(c,x,y,m*.9),walk='walk',emo='neutral',look=(.8,.1),speed=.45)
+    OVER(f,'TOWN6',1330,1230,lambda c,x,y,m:T.sofa(c,x,y+.18*m,m*.9),high=True,walk='walk',emo='neutral',look=(.8,.1),speed=.45)
 line(G,'c05_n8',S('ld_prom:day+dusk',V(1330,760,1800),keepers,push=1.10,live=dict(posters=[(1010,690,.62,True)])))
 def sad(f):f.on('ROSIE',(1130,1010),d=1,z=1020,emo='sad',look=(.2,.8))
 line(G,'c05_r1',IN(LIBK,V(1150,760,680),sad,1.25,live=dict(out=99,minute=1200)))

@@ -210,18 +210,18 @@ def weeks(f,c):
     box(c,470,120,980,840,'fff8ea',26,9);box(c,470,120,980,150,'d9503f',26,9);label(c,'OCTOBER',960,226,100,'fff6e4')
     for d in (-1,1):box(c,960+d*300-14,84,28,84,'4a4a5a',13,4)
     X=lambda i:566+(i%7)*131
-    Y=lambda i:392+(i//7)*142
+    Y=lambda i:384+(i//7)*114
     for i,dn in enumerate('MTWTFSS'):label(c,dn,X(i),322,42,'8a6a60')
     n=26*f.u(.04,.80)
-    for i in range(28):
+    for i in range(31):
         x,y=X(i),Y(i)
-        box(c,x-56,y-46,112,122,'fffdf6',10,3);label(c,str(i+1),x,y+34,50,'37506a')
+        box(c,x-56,y-44,112,100,'fffdf6',10,3);label(c,str(i+1),x,y+24,48,'37506a')
         u=clamp(n-i)
         if u>0:
-            stroke(c,[(x-38,y-26),(x-38+76*min(1,u*2),y-26+86*min(1,u*2))],'d2372f',10)
-            if u>.5:stroke(c,[(x+38,y-26),(x+38-76*(u*2-1),y-26+86*(u*2-1))],'d2372f',10)
+            stroke(c,[(x-38,y-30),(x-38+76*min(1,u*2),y-30+72*min(1,u*2))],'d2372f',10)
+            if u>.5:stroke(c,[(x+38,y-30),(x+38-76*(u*2-1),y-30+72*(u*2-1))],'d2372f',10)
     q=f.u(.80,.95)
-    if q>0:stroke(c,[(X(25)+70*cos(-1.6+6.4*q*i/40),Y(25)+16+70*sin(-1.6+6.4*q*i/40)) for i in range(41)],'2e86d8',12)
+    if q>0:stroke(c,[(X(25)+66*cos(-1.6+6.4*q*i/40),Y(25)+6+58*sin(-1.6+6.4*q*i/40)) for i in range(41)],'2e86d8',12)
 def heard(f):
     u=f.u(.35,.60)
     f.walk('BEN',1330,1220,1125,d=-1,speed=.7,emo='surprise' if u>.3 else 'neutral',look=(-.7*u-.1,-.1-.85*u),face_yaw=-.5,mouth=.3*u)

@@ -68,7 +68,7 @@ def boys(v,**kw):
             x,y=r['hands']['l']
             T.notebook(c,x-46,y+9,139,'Door' if f.id=='c05_n6' else 'Thursday')
             if f.id!='c05_n6':
-                box(c,x-102,y-40,114,117,'fff8df',0,0)
+                box(c,x-102,y-45,114,122,'fff8df',0,0)
                 T.machine(c,x-48,y+22,32)
                 for i in range(5):stroke(c,[(x-93,y+28+i*8),(x-13,y+28+i*8)],'96acc3',2)
             grasp(c,'OMAR',r,'l');T.held(c,r,'pencil','r')
@@ -107,7 +107,7 @@ def page(f,c):
     else:
         car=final and f.g.push
         T.notebook(c,930,563,879,'Red car' if car else 'In pairs' if final else 'Train')
-        box(c,573,245,716,636,'fff9e9',3,0)
+        box(c,573,228,716,653,'fff9e9',3,0)
         for y in range(298,876,62):stroke(c,[(580,y),(1286,y)],'bee0e4',3)
         T.stick(c,765,663,5,buns=True)
         if car:T.car(c,1084,537,388)
@@ -123,7 +123,7 @@ def page(f,c):
     T.pencil(c,x+153,y-174,445)
     ball(c,x+153,y-163,84,'BEN' if f.g.push else 'OMAR')
 line(G,'c05_n6',boys(V(1200,834,1110),tilt=49),ins(page,mem=True),ins(page,pan=(60,20,1.1)),cues=['every egg','every train'])
-line(G,'c05_o1',boys(V(1200,816,1126),pan=(122,0,1.12),dlg=False),boys(V(1342,749,614),dlg=False),cues=['where'])
+line(G,'c05_o1',boys(V(1200,816,1126),pan=(122,0,1.12),dlg=False),boys(V(1398,749,614),dlg=False),cues=['where'])
 line(G,'c05_b1',boys(V(1058,761,566)))
 line(G,'c05_o2',boys(V(1244,828,982)))
 line(G,'c05_n7',STEPS(30,mem=True))

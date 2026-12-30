@@ -380,7 +380,7 @@ def is_blue(col):
 
 
 def _no_blue(who, spec):
-    if who not in ("BEN", "LBEN") and is_blue(spec["top"]):
+    if who not in ("BEN", "LBEN") and not CAST.get(who, {}).get("is_ben") and is_blue(spec["top"]):   # is_ben: Ben himself with another skin (red face)
         raise ValueError(f"{who}: only Ben wears blue (top {spec['top']})")
 
 

@@ -42,7 +42,7 @@ line(G,'c08_n3',S(LK,V(1250,600,2000),wind,push=1.2),IN(LK,V(1060,740,900),shade
 def tells(f):
     f.on('VIC',(1200,1150),'talk',d=-1,emo='happy',look=(-.6,0),reach={'l':(-.24,-.98),'r':(.20,-.96)});f.town([(640,1110),(840,1090),(1560,1090),(1760,1110)],['laugh','shake_head','laugh_at'],seed=2,d=lambda i:1 if i<2 else -1,emo='laugh',look=lambda i:(.6 if i<2 else -.6,0))
 def pity(f):
-    f.on('BEN',(1200,1170),'stare_hands',d=1,emo='surprise' if f.p>.5 else 'smile',look=(.2,.5))
+    f.on('BEN',(1200,1170),'stare_hands',d=1,smoke=0,emo='surprise' if f.p>.5 else 'smile',look=(.2,.5))
 line(G,'c08_n7',S('be_square:day+gold',V(1200,850,1650),tells,push=1.25,live=dict(frame=False,thecake=False)),IN(SG,V(1200,870,760),pity,1.3),cues=["it's a pity"])
 def crate(c,x,y,m,w=.62,h=.46):box(c,x-w*m/2,y-h*m,w*m,h*m,'c98f5c',6,6);[stroke(c,[(x-w*m/2+8,y-h*m*q),(x+w*m/2-8,y-h*m*q)],'8a5636',5) for q in(.34,.67)]
 def jarw(f,open_=0):
@@ -68,13 +68,14 @@ def pickle(who,d):
     def go(c,r):
         q=M.lead(d)[0];h=r['hands'][q];oval(c,h[0]+d*8,h[1]-34,15,36,'6f9a3c',5);T.grasp(c,who,r,q)
     return go
+def openjar(f,x):f.put(1201,lambda c:(T.jar(c,x,1202,.66,9,3),oval(c,x+78,1200,34,11,'d8553d',5)))
 def eatp(f):
     b=.06*abs(sin(4*f.t))
-    f.on('BEN',(1060,1150),'sit_floor',d=1,emo='happy',look=(.7,0),reach=T.arms(1,(.20,-.38-b),(-.16,-.10)),arms_front=True,after=pickle('BEN',1));f.on('OMAR',(1460,1150),'sit_floor',d=-1,emo='happy',look=(-.7,0),reach=T.arms(-1,(.20,-.38-.06*abs(sin(4*f.t+1))),(-.16,-.10)),arms_front=True,after=pickle('OMAR',-1))
-line(G,'c08_n5',S(GD,V(1250,890,1100),pop_,shake=.25,push=1.12),IN(GD,V(1260,930,950),eatp,1.25),cues=["it took you"])
+    f.on('BEN',(1060,1150),'sit_floor',d=1,emo='happy',look=(.7,0),reach=T.arms(1,(.20,-.38-b),(-.16,-.10)),arms_front=True,after=pickle('BEN',1));f.on('OMAR',(1460,1150),'sit_floor',d=-1,emo='happy',look=(-.7,0),reach=T.arms(-1,(.20,-.38-.06*abs(sin(4*f.t+1))),(-.16,-.10)),arms_front=True,after=pickle('OMAR',-1));openjar(f,1262)
+line(G,'c08_n5',S(GD,V(1250,890,1100),pop_,shake=.25,push=1.12),IN(GD,V(1260,985,980),eatp,1.2),cues=["it took you"])
 def loosened(f):
-    f.on('ROSIE',(1640,1140),'arms_crossed',d=-1,emo='smile',look=(-.8,0));f.on('OMAR',(1330,1150),'sit_floor',d=1,emo='surprise',look=(.7,-.3));f.on('BEN',(960,1150),'sit_floor',d=1,emo='surprise',look=(.8,0))
-line(G,'c08_r1',IN(GD,V(1390,900,1150),loosened,1.2))
+    f.on('ROSIE',(1640,1140),'arms_crossed',d=-1,emo='smile',look=(-.8,0));f.on('OMAR',(1330,1150),'sit_floor',d=1,emo='surprise',look=(.7,-.3));f.on('BEN',(960,1150),'sit_floor',d=1,emo='surprise',look=(.8,0));openjar(f,1135)
+line(G,'c08_r1',IN(GD,V(1370,935,1230),loosened,1.12))
 def strongest(f):OVER(f,'BEN',1200+14*sin(1.5*f.t),1170,UP(lambda c,x,y,m:T.truck(c,x,y,m)),emo='happy',look=(.4+.3*sin(1.2*f.t),-.2))
 def friends(f):
     m=f.k(1130)*K.PPM

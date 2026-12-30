@@ -57,6 +57,8 @@ def tow(f):
         T.count(c,x-276,y-145,n,.75)
         c.pop_group_to_source();c.paint_with_alpha(1-f.u(.89,1) if phase=='3' else 1)
     f.put(1031,van)
+    if phase=='2':                                           # the ropes stay tight to his hands, out of the picture
+        H=K.height('BEN',1);f.put(1032,lambda c:[stroke(c,[(398+a*H,1110-b*H),(x-418,y-89)],q,w) for a,b in((.16,.52),(.02,.46)) for q,w in(('773f2e',9),('ffce83',4))])
     if phase=='1':
         def rope(c,r):
             for hand in r['hands'].values():

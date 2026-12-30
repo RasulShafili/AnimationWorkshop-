@@ -60,11 +60,11 @@ def leave(f):
     f.put(61,w)
 def roll(f):
     x=1180+330*f.u(0,.75)
-    f.put(1003,lambda c:T.spoon(c,min(x,1500),1010-6*abs(sin(9*f.t))*(1-f.u(0,.8)),.46,7*f.u(0,.75)) if x<1508 else None)
+    f.put(1001,lambda c:T.spoon(c,min(x,1500),1000-6*abs(sin(9*f.t))*(1-f.u(0,.8)),.46,7*f.u(0,.75)) if x<1508 else None)
 line(G,'c02_n4',S(SN,V(1000,760,1700),leave,pan=(120,0,1.14),live=dict(at=lambda f:1500+110*f.t+70*f.t*f.t,roll=lambda f:f.t*2.5)),
      S(HN,V(1330,960,760),roll,pan=(130,0,1.25)),cues=["and that evening"])
 def leaveit(f):
-    f.on('ROSIE',(1130,1120),'arms_crossed',d=1,emo='bored' if False else 'neutral',look=(.7,.1));f.on('BEN',(1720,1120),'kneel',d=-1,emo='worried' if False else 'sad',look=(-.7,-.1))
+    f.on('ROSIE',(1130,1120),'arms_crossed',d=1,emo='bored' if False else 'neutral',look=(.7,.1));f.on('BEN',(1720,1120),'crouch',d=-1,emo='worried' if False else 'sad',look=(-.7,-.1))
 line(G,'c02_r1',S(HN,V(1330,860,1200),leaveit,push=1.16))
 def rosie(f):f.on('ROSIE',(1200,1150),'arms_crossed',d=1,emo='neutral',look=(.4,0))
 def ghost(f):

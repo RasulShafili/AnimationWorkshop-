@@ -85,6 +85,7 @@ def pull(mode):
         def draw(c):
             # Side angle: show knees and soles below the edge of the table.
             B.table(c,False)
+            B.paper(c,1200,920,300)          # lies on the table, behind his hoodie
             r=P.person(c,'BEN',x,1130,f.t,1,f.k(1130),motion_yaw=.75,face_yaw=.48,
                 emo='angry' if u else 'focused',look=(.8,.62),head_overlay=flush if u else None,
                 lean=.20-.12*u+.018*u*sin(f.p*48),root_y=.074-.078*u,
@@ -92,7 +93,6 @@ def pull(mode):
                 knees={'l':(.04-.17*u,-.18),'r':(.24-.13*u,-.2)},
                 reach={a:((1200+j*48-x)/h,(851-1130)/h+.16*(1-grip)) for a,j in zip('lr',(-1,1))})
             B.cake(c,1510,926,184,f.t)
-            B.paper(c,1200,920,300)
             B.anvil(c,1200,926,248)
             for a in 'lr':grasp(c,'BEN',r,a)
         f.put(1140,draw)

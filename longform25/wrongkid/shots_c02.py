@@ -166,11 +166,8 @@ line(G,'c02_m1',S(SCHOOL,V(1075,798,1320),arrival('mom')))
 def spares(f,c):
     blur(c,'d9efff','94bcd6')
     T.bag(c,586,1081,731)
-    c.save()
-    c.rectangle(855,69,936,90+925*f.u(.28,.91))
-    c.clip()
-    T.notebook(c,1320,544,651,'excuses')
-    c.restore()
+    u=f.u(.30,.62)                          # the list slides in from below, whole
+    if u>0:T.notebook(c,1320,544+1150*(1-u)**2,651,'excuses')
 line(G,'c02_n6',S(SCHOOL,V(877,753,1140),arrival('pov'),parallax=window),
      S(SCHOOL,V(1080,843,1410),arrival('box')),ins(spares),cues=['so','a bag'])
 def excuse(f):

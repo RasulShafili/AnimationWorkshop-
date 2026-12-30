@@ -28,7 +28,7 @@ from la_hands import grasp as grasp_
 line(G,'c06_n2',S(BN,V(1290,480,1600),lambda f:None,pan=(-60,-60,1.30),live=dict(dance=1)),
      S(DK,V(430,690,900),band,push=1.18),S(DK,V(1230,830,1800),dance,pan=(120,0,1.22)),cues=['and a band',"and everybody's"])
 def ear(f):
-    f.on('BEN',(1250,1170),d=1,emo='surprise' if f.p>.55 else 'sad',look=(-.3,-.8) if f.p<.4 else (.9,-.1),reach={'r':(.17,-.68),'l':(-.13,-.36)} if f.p>.5 else {},arms_front=True)
+    f.on('BEN',(1250,1170),d=1,emo='surprise' if f.p>.55 else 'sad',look=(-.3,-.8) if f.p<.4 else (.9,-.1),reach={'r':(.17,-.68) if f.p>.5 else (.13,-.36),'l':(-.17,-.40)},arms_front=True,after=held('torch','l',d=-1,ang=.45))
 def hum(f):
     def g(c):
         for i in range(5):

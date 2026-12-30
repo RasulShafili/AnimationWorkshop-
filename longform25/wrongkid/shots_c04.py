@@ -147,8 +147,8 @@ def scene(f):
         if put:
             def down(c):
                 u=f.u(.04,.81)
-                r=P.person(c,'BEN',BX,Y,f.t,k=k,move='kneel',emo='sad',lean=.28,arms_front=True,
-                           reach={'r':(.23,-.39+.26*u)})
+                r=P.person(c,'BEN',BX,Y,f.t,k=k,move='crouch',emo='sad',look=(.7,.5),arms_front=True,
+                           reach={'r':(.25,-.36+.22*u)})
                 x,y=r['hands']['r']
                 T.lunchbox(c,x,min(Y,y+.165*r['h']),.24*r['h'])
                 grasp(c,'BEN',r,'r')

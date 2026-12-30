@@ -85,26 +85,30 @@ def writes(f):
 line(G,'c03_n6',S(GA,V(900,630,1950),writes,push=1.18),S(GA,V(720,470,1150),lambda f:None,pan=(-170,-140,1.6),live=dict(n=lambda f:int(4*f.p+.6))),cues=["one line"])
 def goatwell(f):
     ONE(f,'BEN',900,1150,lambda c,x,y,m:T.well(c,x,y,m),emo='happy',look=(.8,.1))
-    f.put(1141,lambda c:(oval(c,1330,1146,130,26,'7a4a34',5),T.goat(c,1330,1140,f.k(1140)*K.PPM,-1,f.t)))
+    m=f.k(1140)*K.PPM
+    def hole(c):                                              # the goat climbs out of the hole the well left
+        oval(c,1330,1150,.98*m,.22*m,'b8a89a',6);oval(c,1330,1150,.80*m,.16*m,'4a2a22',4)
+        c.save();c.new_path();c.rectangle(1330-.8*m,1150-3*m,1.6*m,3*m);c.new_sub_path();c.save();c.translate(1330,1150);c.scale(.79*m,.155*m);c.arc(0,0,1,0,2*pi);c.restore();c.clip()
+        T.goat(c,1330,1150+(.30+.03*sin(3*f.t))*m,m,-1,f.t);c.restore()
+    f.put(1141,hole)
 def trainpush(f):
     m=A.ppm(896)*.92;x=1830+60*f.t
     PUSH(f,'BEN',x-3.9*m-3.5*m-.40*K.height('BEN',f.k(905)),905,emo='smile',t=TFOR('BEN',60*f.t,K.height('BEN',f.k(905)))*1.0);f.town([(1560,1160),(1780,1170)],'clap',seed=0,d=-1,emo='happy',look=(-.6,-.2))
 def pianos(f):OVER(f,'BEN',900,1170,T.piano,walk='jog' if False else 'walk',emo='happy',look=(.6,0),speed=1.4)
 def cactus(f):
-    OVER(f,'BEN',1180,1160,lambda c,x,y,m:T.bigcactus(c,x,y-.02*m,m*.95),emo='smile',look=(.4,-.4),bob=0);f.town([(1650,1140),(1850,1150)],'clap',seed=5,d=-1,emo='happy',look=(-.6,-.6))
+    ONE(f,'BEN',1180,1160,lambda c,x,y,m:T.bigcactus(c,x,y-.29*m,m*.95),emo='smile',look=(.4,-.4));f.town([(1650,1140),(1850,1150)],'clap',seed=5,d=-1,emo='happy',look=(-.6,-.6))
 def bride(f):
     thing=CAR
     OVER(f,'BEN',480,1180,thing,walk='run',speed=.62,emo='happy',look=(.7,0))
     x,_=GX(f,'BEN',480,1180,'run',speed=.62)
     def b(c):
         kk=f.k(1180);m=kk*K.PPM;r=f.s.rigs['BEN'];Y=min(r['head'][1]-r['head'][2]*1.08,r['hands']['l'][1])-1.08*m
-        q=P.person(c,'TOWN4',x-10,Y+.70*m,f.t,1,kk,'cheer',emo='happy',no_shadow=True) if False else None
-        c.save();c.rectangle(x-400,Y-900,800,900+.03*m);c.clip();r2=P.person(c,'TOWN4',x+10,Y+.86*m,f.t,1,kk,'cheer',emo='happy',no_shadow=True);T.crown_veil(c,r2);c.restore()
+        r2=P.person(c,'TOWN4',x+10,Y+.10*m,f.t,1,kk,'sit_floor',emo='happy',no_shadow=True,outfit='dress',top='fffdf6',skirt='fffdf6',reach={'l':(-.26,-.80),'r':(.26,-.80+.03*sin(7*f.t))});T.crown_veil(c,r2)
     f.put(1181,b)
 def tally(f):pass
 line(G,'c03_n7',S(ST,V(1090,690,1950),goatwell,push=1.12),S(SN,V(1150,760,1900),trainpush,pan=(60,0,1.15),live=dict(cars=1,at=lambda f:1830+60*f.t,roll=lambda f:f.t*.8)),
      S(ST,V(1000,800,1500),pianos,track=ride('BEN',900,1170,800,'walk',1.4,60)),S(ST,V(1300,690,1900),cactus,push=1.12),
-     S(ST,V(800,600,1900),bride,track=ride('BEN',480,1180,600,'run',.62,240)),
+     S(ST,V(800,470,2050),bride,track=ride('BEN',480,1180,470,'run',.62,240)),
      S(GA,V(790,470,1300),tally,push=1.15,live=dict(n=lambda f:int(50+155*f.u(.05,.95)))),cues=["a train","a piano","a very","and a bride","fifty"])
 def smiles(f):
     f.town([(330,1080),(560,1100),(760,1075),(1560,1090),(1780,1075),(2010,1100)],['wave','cheer','clap'],seed=0,d=lambda i:1 if i<3 else -1,emo='happy',look=lambda i:(.6 if i<3 else -.6,0))

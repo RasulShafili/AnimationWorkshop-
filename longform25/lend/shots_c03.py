@@ -2,8 +2,8 @@
 from ld_kit import *
 G=globals()
 PROM='ld_prom:day';PROMG='ld_prom:day+gold';LANE='ld_lane:day';BEACH='ld_beach:day';LIBG='ld_lib:day+gold'
-def ring(c,x,y,r,t=0):
-    oval(c,x,y,r,r*.92,'d99a1e',4);oval(c,x,y,r*.88,r*.80,'ffd24a',0);oval(c,x,y,r*.62,r*.55,'8a5a3c',3)
+def ring(c,x,y,r,t=0,hole='e9d6a8'):
+    oval(c,x,y,r,r*.92,'d99a1e',4);oval(c,x,y,r*.88,r*.80,'ffd24a',0);oval(c,x,y,r*.62,r*.55,hole,3)
     poly(c,[(x-r*.34,y-r*.95),(x,y-r*1.5),(x+r*.34,y-r*.95),(x,y-r*.70)],'bff3f6',4)
     T.star(c,x+r*.5,y-r*1.4,r*(.55+.25*sin(7*t)),1,t,'fffdf6')
 def baker(f):
@@ -11,9 +11,9 @@ def baker(f):
     f.put(1200,lambda c:ring(c,1400,1200,17,f.t))
     f.on('TOWN9',(1700,1190),d=-1,emo='surprise',look=(-.7,-.3))
 def found(f,c):
-    grad(c,0,0,1920,1080,'c98a5a','8e5a3c')
-    for i in range(7):stroke(c,[(0,150*i+40),(1920,150*i+60)],'6d4028',6,.4)
-    for i in range(24):oval(c,(i*337)%1920,(i*211)%1080,46,16,'fff3dc',0,.35)
+    grad(c,0,0,1920,1080,'f6e7c0','ecd7a4')                  # the same pale paving as in the wide view
+    for y in(190,860):stroke(c,[(0,y),(1920,y+14)],'d6ba80',12,.8)
+    for x in(330,1500):stroke(c,[(x,0),(x+90,1080)],'d6ba80',12,.8)
     u=f.u(.10,.5);y=700-150*u
     c.save();c.translate(960,y);ring(c,0,0,150,f.t);c.restore()
     x=1230-170*u;arm(c,1900,1250,x+150,y+80,'fff8ec',170);palm(c,x+90,y+36,7,skin='BAKER')

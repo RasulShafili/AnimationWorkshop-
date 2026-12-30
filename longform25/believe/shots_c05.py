@@ -31,17 +31,17 @@ def inbarrel(f):
     f.walk('OMAR',1720,1420,1190,'walk',emo='happy',look=(-.7,.1))
 def undergoat(f):
     m=f.k(1140)*K.PPM
-    f.put(1140,lambda c:(T.prone(c,'BEN',960,1150,f.k(1150),f.t,1,sleeve='2879dc',emo='scared'),T.goat(c,1190,1162,m*1.35,-1,f.t)))
+    f.put(1140,lambda c:(T.prone(c,'BEN',960,1150,f.k(1150),f.t,1,hands=(lambda H:((960+1.13*H,1150-.19*H),(960+1.10*H,1150-.13*H)))(K.height('BEN',f.k(1150))),sleeve='2879dc',emo='scared'),T.goat(c,1190,1162,m*1.35,-1,f.t)))
     f.walk('OMAR',1850,1580,1190,'walk',emo='happy',look=(-.7,.2))
 def finds(f):
     f.on('BEN',(1010,1170),'surprised',d=1,emo='shock',look=(.7,0));finder(f,1340,1170)
 def lemon(f,c):
     blur(c,'ffd98a','fff3c8');u=f.u(0,.35);y=260*(1-u);T.lemonade(c,960,880+y,3.6);arm(c,1900,1230+y,1130,800+y,'3f9a55',165);palm(c,1070,760+y,6,skin='OMAR')
 
-line(G,'c05_n2',S(ST,V(980,880,1150),hide,push=1.2),S(ST,V(1270,900,1150),inbarrel,push=1.15),S(SQ,V(1330,900,1300),undergoat,push=1.15,live=NOB),IN(ST,V(1170,880,950),finds,1.35),ins(lemon,push=1.10),
+line(G,'c05_n2',S(ST,V(980,880,1150),hide,push=1.2),S(ST,V(1270,900,1150),inbarrel,push=1.15),S(SQ,V(1330,960,1300),undergoat,push=1.15,live=NOB),IN(ST,V(1170,880,950),finds,1.35),ins(lemon,push=1.10),
      cues=["in a barrel","under the goat","he finds","and he always"])
 def two(f,eb,eo,mb='idle',mo='idle',lb=(.7,-.05),lo=(-.7,.05)):
-    f.on('BEN',(1020,1170),mb,d=1,emo=eb,look=lb);f.on('OMAR',(1370,1170),mo,d=-1,emo=eo,look=lo)
+    f.on('BEN',(1020,1170),mb,d=1,emo=eb,look=lb);f.on('OMAR',(1370,1170),mo,d=-1,emo=eo,look=lo,reach=T.arms(-1,(.20,-.50),(-.12,-.36)),arms_front=True,after=LEM(-1))
 line(G,'c05_b1',IN(SG,V(1190,830,1050),lambda f:two(f,'sad','surprise','plead'),1.15))
 line(G,'c05_o1',IN(SG,V(1260,860,760),lambda f:two(f,'sad','sad','idle','shame',lo=(-.5,.5)),1.3))
 def scared(f):f.on('BEN',(1200,1180),d=1,emo='sad',look=(.3,.6),blink=.2,shrug=-.02)
@@ -71,4 +71,5 @@ line(G,'c05_n6',S(HN,V(1180,700,1000),look,pan=(-90,30,1.15)),S('be_road:night',
 def idiot(f):f.on('ROSIE',(1120,860),'talk',d=1,emo='neutral',look=(.8,-.05));f.on('BEN',(1350,860),d=-1,emo='sad',look=(-.2,.6))
 line(G,'c05_r1',IN(HN,V(1230,650,760),idiot,1.12,transition='out'))
 # Looked at: the camera leaves Ben to show the rock; other places and moments of the same week.
-WAIVE={'HEAD_EDGE':{'c05_n3_02'},'CUT_JUMP':{'c05_n1_02'},'CUT_GONE':{'c05_n3_01'}}
+# n2_03: he lies on his front, the arms pass behind the head; looked at large, the face is free.
+WAIVE={'FACE_COVER':{'c05_n2_03'},'HEAD_EDGE':{'c05_n3_02'},'CUT_JUMP':{'c05_n1_02'},'CUT_GONE':{'c05_n3_01'}}
