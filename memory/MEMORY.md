@@ -1,3 +1,4 @@
+- [START HERE: open work](current-state-handoff.md) — after /clear read the HANDOFF section in Animations/research/openings/dec30/STATE.md
 - [Pixel video engine](pixel-video-engine.md) — reuse the SDF + dither engine in you-shrink-every-day for new Reels; RULES.md beats the skill
 - [Sound rule](sfx-only-no-music.md) — never silent SFX bed; since 2026-11-10 a calm, quiet ORIGINAL music-box melody is OK (loud/busy chiptune is not); no voice in pixel videos
 - [Reels retention rules](reels-retention-rules.md) — future Reels: 15–20 s, shock hook in sec 1, viewer test/question, original topics; judge by avg watch + shares

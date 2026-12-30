@@ -42,3 +42,13 @@ Disk 3.9 GB free: no new full renders. No frame deletion without the owner's yes
 - 20:01 believe PUBLIC on IFJitsu (seen from outside, youtu.be/doP2pBAvERE); A/B 'Running' and comment not checked: no Chrome connected. 3-hour film joining (unit ifjjoin), then check.py runs by itself.
 - 20:15 3-hour film DONE, all checks ok (21/21 sync, -17.3 LUFS, 2.66 GB). Proposed slot IFJitsu 31 Dec 22:00, waits for the owner's yes. No Chrome connected; needed for believe A/B check and the 22:01 midnight comment.
 - 22:03 midnight PUBLIC (seen from outside, youtu.be/0frIUBD-yeE). Comment NOT posted yet: no Chrome connected, waiting for the owner to connect Uni.
+
+## HANDOFF 30 Dec ~22:20 (owner runs /clear) - read this first
+OPEN, in this order:
+1. midnight (0frIUBD-yeE, WhatIfVille, Chrome profile "Uni", deviceId 6a24126d-8b40-4dae-bc08-bf6922de3c58) is PUBLIC. Owner ALREADY OK'd: post + pin `You forget everything at midnight. What would you write on your hand? (Four words, no more.)`. NOT done: no Chrome connected. Pause + mute the watch page at once.
+2. IFJitsu Chrome (deviceId ed490179-4a96-45ba-b285-a10474b7d4a5): check believe (doP2pBAvERE) A/B = Running. Its comment has NO yes yet, ask: `Be honest: who in your life would make you stronger, the one who says "no way" or the one who says "you can do it"? 🥒`
+3. 3-hour film READY and checked (~/Desktop/YouTube_uzun_videolar/sleepmix_3h_ifjitsu, upload JPGs research/upload_jpg/sleepmix3h_1/2.jpg). NOT uploaded. Asked: schedule on IFJitsu 31 Dec 22:00 with both thumbnails? NO answer yet. Owner picks the mp4. Comment `Which story was the last one you remember? 😴` only with their OK.
+4. gullrock (OEiMcLJIo9g) goes public 31 Dec 12:00: check both channels are shown (collab accepted 30 Dec 16:45). Its comment needs a yes: `If every door was open and you could go anywhere... who would you come back for?`
+5. No slots yet: tensec, weakest, lend, wrongkid, lunchchef (owner has watched none); 2 films a day, 31 Dec 22:00 on WhatIfVille is free. Plan: WhatIfVille uploads, IFJitsu as collaborator.
+6. 1 Jan 2027 20:00: judge believe on IFJitsu (over ~250 views = more films there, under 100 = leave).
+midnight and believe are NOT collabs; only gullrock is.
