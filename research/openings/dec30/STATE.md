@@ -35,3 +35,5 @@ Disk 3.9 GB free: no new full renders. No frame deletion without the owner's yes
 - 16:49 owner OK: IFJitsu profile A + banner + description. All three filled in Studio (tab left open), Publish pressed, Google asks 'Verify it's you' -> the OWNER must do that; then check that it says Changes published and look at youtube.com/@IFJitsu.
 - 16:54 IFJitsu profile A + banner + description LIVE (seen on youtube.com/@IFJitsu). Old films there still have black-head thumbnails.
 - 17:01 owner OK ('oldu'): NEW films: hero only 'you', friend + sibling new each film (skill story-longform, check_script.py). believe comment still NOT approved.
+- 18:52 public views: hidden 3748, sleepmix 580 (69 h, 2nd on the channel), heavier 288, sister 240, sayno 414, lastplace 487, strongmom 81, giants 11 (7 h). Owner asked for an analysis of the 2-hour film; needs the 'Uni' profile for CTR, watch time, retention, traffic sources.
+- 18:57 2-hour film analysed (memory sleepmix-results). giants in Studio: 79 views in 6 h 55 min, CTR 4 % (public counter lags). Both Chrome profiles connected.

@@ -144,3 +144,4 @@
 - [Night films 30 Dec](night-dec30-films.md) — tensec, wrongkid, weakest, lend, believe: openings re-cut + finger thumbnails 2026-12-30, packages ready, owner has watched none, no slots
 - [IFJitsu second channel](ifjitsu-second-channel.md) — old channel, 32.7K dead subs; believe scheduled there 2026-12-30 20:00 as a 48 h test; other films = collaborations of both channels, never the same file twice; new profile + banner + description live 2026-12-30
 - [Unnamed hero, new friends](unnamed-hero-new-friends.md) — owner 2026-12-30: NEW films: hero is only "you" (never "Ben"), friend + sibling new in every film, Omar/Rosie only background eggs; finished films unchanged
+- [2-hour film results](sleepmix-results.md) — 30 Dec: 599 views, 177 watch hours in 69 h, avg 18 min, TV 85 %; IFJitsu has the subs and lacks only hours (111/4,000) → 3-hour compilation proposed there
