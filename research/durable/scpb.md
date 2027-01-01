@@ -1,0 +1,22 @@
+# scpb progress (helper: rooms B of longform25/scared)
+- [x] read rules, bible, examples
+- [x] rough sc_placesB.py with all 8 sets registered (importable early)
+- [x] crowd: 24+ school people cached layers
+- [x] sc_canteen (moods, full table, empty chairs) + sheet
+- [x] sc_bedroom (evening/night/morning/barricaded) + sheet
+- [x] sc_bus + sheet
+- [x] sc_class + sheet
+- [x] sc_pitch + sheet
+- [x] sc_barber + sheet
+- [x] sc_fish + sheet
+- [x] sc_kitchen + sheet
+- [x] weakest third improved
+- [x] PLACES_B.md index, test, REPORT
+## Decisions
+- all sets are in metres with one Cam per view variant (+high, +low, +behind, +driver); crowd = 24 KIDS of sc_people (own fallback PUPILn), cached pictures at 270 px/m
+- test: longform25/scared/sc_placesB_test.py NAME[:i,j]
+- plates get their hour by tint() (night teal, dusk grey-violet, sunrise honey), not by home_grade: that made the night orange
+- light beams lie behind the people, 22 % in front: faces stay clear
+- kitchen seats are chair_ben / chair_milo / chair_back, canteen own chair = own_seat (front left corner)
+- pitch +behind has its own points for the same mark names
+- 16:40 all done, report: scpb_REPORT.md

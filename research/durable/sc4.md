@@ -1,0 +1,104 @@
+- [x] Read rules, film, timing and APIs
+- [x] Rough c04+c05 and inspect
+- [x] Improve weakest third
+- [x] Motion QA and visual sheets + strips
+- [x] Report
+Explicit sc4 job controls over conflicting c01 template. Only shots_c04.py and shots_c05.py planned.
+- [x] c04 rough 30 shots inspected /tmp/r40..7.jpg. j1 dialogue lock requires continuous tilt.
+Fix n5 hidden fries, n4 roof timing, n9 minimums steal c05, n2 repeated gesture, crowd clipping.
+Draft single-process via /tmp/sc4check.py because draft.py forks four.
+- [x] c05 rough inspected /tmp/r50..7.jpg. Fix hall door, Mom seat order, head overlaps, shove contact and final eye.
+Timeline repeats single n10 action because interval exceeds five seconds. Split into street & window holds.
+- [x] Full-stride c04 n1_01 n1_02 j1_01 n2_01 n2_02 n2_03 m1_01, 762 frames clean.
+QA uses /tmp/sc4single/sitecustomize.py to run jobs inline, same fk checks, --out /tmp/sc4qa... so siblings' reports stay untouched.
+n9 replay three internal angles inside one beat because four external beats steal 3 s from c05.
+- [x] Full stride c04 n3_01..03 n4_01..05 794 frames clean.
+- [x] c04 n5_01..03 n6_01..02 stride 1 clean. b1 bubble flipped, reframe.
+- [x] c04 n7_01..03 n8_02..03 n9_02 stride 1. n8_01 HEAD_EDGE during whip, n9_01 ON_PROP default insert lamp absent. Documented for recheck.
+Canteen uses B.sprite. POP & FEET flag sprite cache builds. Time 03:07 clear inside phone but TEXT_OUT associates lamp.
+Compared /tmp/sc4ref.jpg IFNation & lastplace sample. Large near silhouettes read best.
+- [x] c04 b1_01 and c05 n1_01 b1_01 n2_01 clean. Adjusted o1 speech clearance.
+- [x] c05 b3_01 m1_01 n6_01..02 b4_01 full stride clean. Larger run terminated 143, split.
+- [x] c05 n5_01 n5_03 n7_01..02 n8_01..04 n9_01..03 n10_01..02 full stride clean.
+- [x] Weakest third rebuilt. Unique seats, clay-red chairs, tightened holds, wardrobe and bed move as plates, pinned two close speeches locally.
+- [x] Full-stride c04 n8_01 n9_01 c05 o1_01 y1_01 n5_02 n5_04 recheck passed across 665 frames.
+- [x] c05 n3_03 n3_04. Door clip n3_02 starts now on first frame. Review c04 sheets found fries still masked by near plate and Juno over door.
+- [x] c05 n3_01 wide unique audience, 103 frames clean.
+- [x] c05 n3_02 101 frames clean /tmp/sc4qarise2.txt (wrapper 143). Fries now visible. Anchor plate to real hand.
+- [x] c05 n4_01 full stride clean.
+- [x] c05 n4_02 mother and chair clean.
+- [x] c05 n4_03 passed.
+- [x] c05 b2_01 reframed to keep Mom inside. 84 frames clean. c05 sheets /tmp/sc5f0..8.jpg checked. Tighten bed grip, raise lanterns clear of heads.
+- [x] c05 b2_01 clean. c04 j1 n2 m1 corrected doorway stride 1 clean. Bed hand drives plate now. Adjusted lamps.
+- [x] c04 n3 n4_05 n9_01 prop continuity and wheel alignment checked again, passed.
+- [x] c04 n5 b1 n6 final fries at grip 551 frames zero.
+- [x] c05 n5_01 n5_02 n8_03 n10_01 passed after contact and lighting changes.
+- [x] 24 strips reviewed /tmp/stripsc4[0-2].jpg + /tmp/stripsc5[0-2].jpg. Clarify empty-air knock and leave via corridor.
+Door aligned with chapter 3 x1280, hand extends into open space. Torch beam. Added corridor using B.milo_in, matched canteen surface. /tmp/sc4test0..1.jpg.
+- [x] c04 door and torch updates passed 727 frames.
+- [x] Corridor and phone tabletop passed. Juno walks to table, added settling salt and slipper detail, /tmp/sc4polish0.jpg.
+- [x] Resumed after polish. /tmp/sc4qapolish.txt passed 337 frames. Reviewed polish and new Juno, corridor and scissors strips.
+- [x] c05_n6_02 recoil was slow after contact. Shortened release, kept word sync. /tmp/stripendsc40.jpg and endsc40.jpg inspected. 89 frames clean.
+Final shot checklist by action, supersedes early rough count.
+- [x] c04_n1_a1
+- [x] c04_n1_a2
+- [x] c04_j1_a1
+- [x] c04_n2_a1
+- [x] c04_n2_a2
+- [x] c04_n2_a3
+- [x] c04_m1_a1
+- [x] c04_n3_a1
+- [x] c04_n3_a2
+- [x] c04_n3_a3
+- [x] c04_n4_a1
+- [x] c04_n4_a2
+- [x] c04_n4_a3
+- [x] c04_n4_a4
+- [x] c04_n4_a5
+- [x] c04_n5_a1
+- [x] c04_n5_a2
+- [x] c04_n5_a3
+- [x] c04_b1_a1
+- [x] c04_n6_a1
+- [x] c04_n6_a2
+- [x] c04_n7_a1
+- [x] c04_n7_a2
+- [x] c04_n7_a3
+- [x] c04_n8_a1
+- [x] c04_n8_a2
+- [x] c04_n8_a3
+- [x] c04_n9_a1
+- [x] c04_n9_a2
+- [x] c05_n1_a1
+- [x] c05_b1_a1
+- [x] c05_o1_a1
+- [x] c05_n2_a1
+- [x] c05_n3_a1
+- [x] c05_n3_a2
+- [x] c05_n3_a3
+- [x] c05_n3_a4
+- [x] c05_y1_a1
+- [x] c05_n4_a1
+- [x] c05_n4_a2
+- [x] c05_n4_a3
+- [x] c05_b2_a1
+- [x] c05_n5_a1
+- [x] c05_n5_a2
+- [x] c05_n5_a3
+- [x] c05_n5_a4
+- [x] c05_b3_a1
+- [x] c05_m1_a1
+- [x] c05_n6_a1
+- [x] c05_n6_a2
+- [x] c05_b4_a1
+- [x] c05_n7_a1
+- [x] c05_n7_a2
+- [x] c05_n8_a1
+- [x] c05_n8_a2
+- [x] c05_n8_a3
+- [x] c05_n8_a4
+- [x] c05_n9_a1
+- [x] c05_n9_a2
+- [x] c05_n9_a3
+- [x] c05_n10_a1
+- [x] c05_n10_a2

@@ -20,3 +20,11 @@ Chrome: watch page → scroll to the comment box → type → Comment → three 
 2026-12-30 12:02: giants (sD-ac6CaXQU) posted + pinned, owner's OK. NEXT: midnight (0frIUBD-yeE) after 22:00, text in midnight/pinned_comment.txt.
 
 2026-12-30: owner said yes to posting + pinning the midnight comment after 22:00.
+
+2026-12-31 11:25: midnight (0frIUBD-yeE) posted + pinned. Owner's yes in chat also covers bodyguard (pyaWaMw_H_k, after 12:00) and gullrock (OEiMcLJIo9g, after 22:00), texts in their packages; reminders are set only inside the Claude session of 31 Dec, so if it was closed: post them. On the watch page mute + pause the player at once (JS).
+
+2026-12-31 12:08: bodyguard (pyaWaMw_H_k) PUBLIC since 12:00, posted + pinned. NEXT: gullrock (OEiMcLJIo9g) after 31 Dec 22:00, the owner said yes.
+
+2026-12-31 22:06: gullrock (OEiMcLJIo9g) PUBLIC since 22:00, posted + pinned. All public films are done; NEXT = the next film that goes public (ask the owner for a new yes).
+
+2027-01-01 18:09: lunchchef (C4HfTtRAVbU) PUBLIC since 18:00, posted + pinned (owner's yes). Still without the owner's answer: a comment under the 3-hour film on IFJitsu. If Chrome is not connected after starting it, open a normal page (studio.youtube.com) in Profile 3: that wakes the extension.

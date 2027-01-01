@@ -14,3 +14,5 @@ On 2026-12-24 the disk (233 GB) had 7 GB free. With the owner's OK the work fram
 - 2026-12-30 04:15: 0.6 GB left in the night, so the frames + segments of sister (public) were deleted under this rule: about 4-5 GB free. Before a render check `df -h /home` (one film needs about 5 GB).
 - Still there: frames of tensec, wrongkid, weakest, lend, believe (3-5 GB each), midnight (12-30 22:00), giants, lunchchef, gullrock, healer, drawn.
 - Claude Desktop app was tried and removed the same day (owner works in the terminal, 7 GB RAM).
+- 2027-01-01 16:30: gullrock frames + segments deleted (owner asked), film and code kept.
+- 2027-01-01 19:50: lunchchef frames + segments deleted (public since 18:00), film and code kept.

@@ -1,0 +1,23 @@
+- [x] Read brief and audit
+- [x] Repair and inspect c07 by unit
+- [x] Motion QA, IDs and report
+- [x] n19_a1 feet clear. n5_a3,a4 n6_a1 n7_a1–3 i1_a1 b2_a1 teal 11 checked.
+- [x] n11_a3 3:19 plate above moving bell. n15_a1 backs facing town. Checked.
+- [x] n1_a3,a4 n2_a1 n8_a2 Juno neck cups checked.
+- [x] n2_a2,a3 trumpet stays up through drum then lowers on aligned word.
+- [x] n3_a1 crowd and turns checked.
+- [x] n9_a5 windows and optional dim_hall follow tilt. n12_a1 staggered tally checked.
+- [x] n16_a1 planted stone and n17_a3 cuff impact checked.
+- [x] n17_a4,a5 rail contact checked, glow behind stones for contrast.
+- [x] n13_a2 droop and nod, n19_a4 visible bend into grounded hug checked.
+- [x] QA first batch cleared n1 and n2. n3 replace two background doubles, raise floor y, set elbow paths.
+- [x] n3 rechecked. QA 1–9 clear.
+- [x] QA 10–15 clear.
+- [x] QA 16,17,19 clear. Adjust count elbows during lifts.
+- [x] QA 18 clear. Count lift strip rechecked.
+- [x] QA 20–21 clear.
+- [x] QA 23–24 clear. 22 EMPTY_EDGE camera insert shows only drawn cuff.
+- [x] QA 22–26 clear. Fixed planted ankles, documented EMPTY_EDGE for drawn insert.
+- [x] n12 final neck cup visibility rechecked and passed. Limit street pans before former 7.
+- [x] n4_a2 and n11_a1 end frames and QA clear. Earlier batch numbers refer to the original 26 IDs.
+- [x] Final registry and previews 28 shots, 2625 frames. Zero remaining QA hits. Report written.

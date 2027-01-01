@@ -1,0 +1,18 @@
+# sz4
+- [x] Read brief and audit c06
+- [x] Repair and verify each affected sequence
+- [x] Check changed IDs and motion QA
+- [x] Write handoff
+- Nine findings. Keep survivors gathered on Orchard, only plots 12 and 7 lost there.
+- [x] n10 street
+- [x] n1 throws and j1/j2
+- [x] n2 sash and wardrobe
+- [x] m2 ceiling
+- [x] j3 contact
+- [x] n3 race
+- [x] n4 signature
+- [x] n6 sleepers
+- QA 8 shots. Corrected Juno elbow and reran n2_01 clean. QA selects registry IDs.
+- n4_03 pushes to the existing note. Signed cues the reaction in n4_04. IDs unchanged.
+- Final stride 1, 7+7 shots, 643+817 frames, zero hits. No new waivers.
+- Inspected 3 Filmkit pages from fresh draft frames. Report ready.

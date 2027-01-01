@@ -1,0 +1,155 @@
+"""What If You Stopped Protecting the Town That Was Scared of You? - script v1, 2027-01-01.
+NARRATION: SECOND PERSON ("you" = the boy in the blue hoodie, 17, NEVER named), present tense, warm, dry small jokes; night = quiet and tense.
+RULE: three knocks at 3:07 = that house falls down. Joke -> pain (they think you do it) -> truth (you are the alarm) -> climax (the whole town knocks for you).
+SETTING: Whitepan, a white salt town by a pink salt lake, an old salt mine under the streets. 312 houses, 305 at the start, 304 after Juno's.
+CAUSE (natural, nothing supernatural, nobody knows the future): to save money the mayor switches the mine's water pump off at 3:00 every night.
+Water eats the salt pillars, the ground groans at 3:07. You slept your first years on Grandpa's knee in the pump house; asleep, you hear the change in the sound
+and do what he did at work: three knocks, everybody out. Like a mother who sleeps through thunder and wakes when her child coughs.
+HEART OBJECTS: the red string (toe to toe with Milo); Grandpa's wooden stick and photo; the fries.
+CAST: BEN = "you"; MILO (8, little brother, torch, pyjamas); JUNO (16, new girl, orange headphones); MAYOR Dole (60, very clean, very friendly); MOM;
+IVY (6, the girl behind the sofa); DRIVER (bus).
+Nobody is hurt, nobody dies on screen, nobody hits anybody. No love story: friends. No churches, no magic, no holiday.
+TURN 40 %: you see yourself on Juno's phone. LOW 60-65 %: you stop, the town is happy without you, you cut Milo's string.
+L = [(chapter, id, speaker, text)]"""
+L = [
+# c01 HOOK: the seventh door
+("c01", "c01_n1", "N", "It's seven minutes past three in the morning. You're standing at a stranger's front door, in your pyjamas. And you're fast asleep."),
+("c01", "c01_n2", "N", "You knock. Three times."),
+("c01", "c01_n3", "N", "Inside, a whole family's hiding behind the sofa. Even the dog's holding its breath. They know what three knocks mean. The whole town does. And the whole town's scared of you."),
+("c01", "c01_i1", "IVY", "Mommy, is it our turn?"),
+("c01", "c01_n4", "N", "By breakfast, they've packed. By lunch, they've gone. And by dinner, there's no house. There's just a very big, very round hole."),
+("c01", "c01_n5", "N", "That's seven doors now. Seven houses. Everybody in Whitepan knows who did it. Everybody except one person."),
+("c01", "c01_n6", "N", "You wake up in your own bed, and you think: why is there salt between my toes?"),
+("c01", "c01_n7", "N", "In two weeks, you're going to find out. So you'll do what they all want. You'll stop. And by the end of that week, the whole town's going to fall."),
+
+# c02 THE POLITEST TOWN IN THE WORLD
+("c02", "c02_n1", "N", "Until then, you just think that people here are very polite."),
+("c02", "c02_d1", "DRIVER", "Good morning, sir."),
+("c02", "c02_n2", "N", "You're seventeen. He's fifty. And his hands are shaking so much that the whole bus is humming."),
+("c02", "c02_n3", "N", "In class, you get an A. You were asleep. In football, the goalkeeper sees you coming, and he holds the net open for you."),
+("c02", "c02_n4", "N", "The barber cuts your hair in nine seconds. The dentist says that your teeth are perfect. He says it from the car park."),
+("c02", "c02_n5", "N", "At lunch, your table has twelve chairs. Eleven of them are always empty. You've told yourself that it's because you chew loudly."),
+("c02", "c02_n6", "N", "You live in Whitepan. It's a white town, next to a pink lake. They dug salt here for two hundred years. The old mine's still there, right under the streets. Nobody talks about it."),
+("c02", "c02_n7", "N", "And at nine o'clock every night, a bell rings. Three hundred and five doors lock at the same time. Click. The curtains close. You asked your mom about it once."),
+("c02", "c02_o1", "MOM", "It's just the wind, sweetheart."),
+("c02", "c02_n8", "N", "There wasn't any wind."),
+("c02", "c02_n9", "N", "Then your little brother comes in. Milo's eight. Every night, he ties a red string to your big toe. The other end goes to his. He says it's a game."),
+("c02", "c02_m1", "MILO", "If I wake up, you win!"),
+("c02", "c02_n10", "N", "Every morning, Milo says that he slept like a stone. So you've never won. But he always looks so tired."),
+
+# c03 JUNO
+("c03", "c03_n1", "N", "Then, on Monday, something terrible happens. Somebody sits down at your table."),
+("c03", "c03_n2", "N", "She's new. She's called Juno, and she's got big orange headphones. Three people have tried to warn her. She didn't hear a word."),
+("c03", "c03_n3", "N", "She looks at your plate. And she takes one of your fries."),
+("c03", "c03_n4", "N", "Somebody drops a tray. A teacher climbs out of the window. It's only the ground floor, but still."),
+("c03", "c03_j1", "JUNO", "What? He's got loads."),
+("c03", "c03_n5", "N", "Nobody has ever taken anything from you before. It's the best day of your life."),
+("c03", "c03_n6", "N", "And for one week, it's amazing. Juno tells you when you're wrong. You're wrong a lot! She beats you at football. She says your new haircut looks like a mistake."),
+("c03", "c03_n7", "N", "You laugh so much that your face hurts. It isn't used to it."),
+("c03", "c03_n8", "N", "But Juno's got eyes. And by the next Monday, she's started to ask questions."),
+("c03", "c03_j2", "JUNO", "Why is that man hiding behind a fish?"),
+("c03", "c03_b1", "BEN", "He's just shy."),
+("c03", "c03_j3", "JUNO", "They're all shy. They're shy when you come in."),
+("c03", "c03_n9", "N", "You say that it's always been like that. And while you're saying it, you hear how that sounds."),
+("c03", "c03_n10", "N", "That night, the bell rings. The doors lock. Milo ties the string. And at three o'clock, you get up."),
+("c03", "c03_n11", "N", "You walk down Orchard Street, with no shoes on. You go past the baker's. You go past the holes, with their little fences. And you stop at number twelve. There's a pair of orange headphones in the window."),
+("c03", "c03_n12", "N", "You knock. Three times."),
+
+# c04 THE DOOR THAT OPENS, AND THE TURN
+("c04", "c04_n1", "N", "In this town, nobody has ever opened the door to you. But nobody's told Juno."),
+("c04", "c04_j1", "JUNO", "It's three in the morning! Are those rockets?"),
+("c04", "c04_n2", "N", "You don't answer. Your eyes are closed. You lift your hand, and you knock on the air. And behind you, somebody very small is holding a torch. And the end of a red string."),
+("c04", "c04_m1", "MILO", "Please don't wake him up. And please don't sleep here tonight."),
+("c04", "c04_n3", "N", "He's only eight. But he says it like somebody who's said it before. So Juno gets her dad out of bed. They stand in the street in their slippers, and they feel a bit silly."),
+("c04", "c04_n4", "N", "Most houses wait until dinner. Number twelve doesn't. It makes a noise like a very long yawn. And slowly, it sits down into the ground. The roof goes last. Then the chimney. Then nothing."),
+("c04", "c04_n5", "N", "In the morning, you save a chair for Juno. You save her all your fries. She comes in, and she doesn't sit down."),
+("c04", "c04_b1", "BEN", "I heard about your house. I'm so sorry!"),
+("c04", "c04_n6", "N", "She looks at you for a long time. Then she puts her phone on the table, and she presses play."),
+("c04", "c04_n7", "N", "It's the little camera over her front door. It's dark, and there's a boy in rocket pyjamas. You think, he looks just like me. And then he lifts his hand, and he knocks. Three times."),
+("c04", "c04_n8", "N", "You look up. And now you see all of them. The driver. The barber. The whole school, flat against the wall."),
+("c04", "c04_n9", "N", "They weren't polite. They were never polite."),
+
+# c05 YOU STOP
+("c05", "c05_n1", "N", "Your mom's in the kitchen. She sees your face, and she turns off the tap."),
+("c05", "c05_b1", "BEN", "How many?"),
+("c05", "c05_o1", "MOM", "Eight. I wanted to tell you. But I know you. You'd say sorry to every hole."),
+("c05", "c05_n2", "N", "She's right. You would."),
+("c05", "c05_n3", "N", "That evening, the whole town meets in the big hall. When you come in, nine hundred people lean back. Only the mayor smiles. Mayor Dole always smiles. He's got the cleanest hands in Whitepan."),
+("c05", "c05_y1", "MAYOR", "Nobody's angry, my boy. Some people are just bad luck. We'd only like you to stop."),
+("c05", "c05_n4", "N", "You look for one face that says no. Your mom's crying. Juno isn't there. And everybody else is looking at their shoes."),
+("c05", "c05_b2", "BEN", "Okay. I'll stop."),
+("c05", "c05_n5", "N", "So that night, you push the wardrobe in front of your door. You put the bed in front of the wardrobe. You nail the window shut. And then Milo comes along with the red string."),
+("c05", "c05_b3", "BEN", "You knew. You followed me every night, and you never told me!"),
+("c05", "c05_m1", "MILO", "Somebody had to hold the torch."),
+("c05", "c05_n6", "N", "And you're so ashamed that it comes out as angry. You take the scissors, and you cut the string."),
+("c05", "c05_b4", "BEN", "I don't need you. Nobody needs to come anywhere near me."),
+("c05", "c05_n7", "N", "Milo picks up his half. He winds it around his finger, very slowly. And he goes to bed without saying good night."),
+("c05", "c05_n8", "N", "The first night, nothing falls. The second night, nothing falls. And by the third, people leave their curtains open. Somebody laughs in the street, after nine o'clock. You can hear it through the nails."),
+("c05", "c05_n9", "N", "On Saturday, they're going to have a party. A night market, on the big square, until the sun comes up. Everybody's invited. Well. Almost everybody."),
+("c05", "c05_n10", "N", "So that's it. You stopped. And the town's never been so happy."),
+
+# c06 THE TRUTH
+("c06", "c06_n1", "N", "On Saturday, at midnight, a little stone hits your window. Then a bigger one. Then a shoe."),
+("c06", "c06_j1", "JUNO", "Bad luck doesn't have a clock!"),
+("c06", "c06_b1", "BEN", "What?"),
+("c06", "c06_j2", "JUNO", "Eight houses, and it's always seven minutes past three! Bad luck isn't that tidy. So what happens at three?"),
+("c06", "c06_n2", "N", "You don't know. But somebody does. There's a small voice behind the wardrobe. It's Milo. He's followed you for two years, and he's good at listening."),
+("c06", "c06_m1", "MILO", "At three, the humming stops."),
+("c06", "c06_n3", "N", "He takes you down to the lake. There's an old pump house there. You haven't been here since you were tiny. But your feet know every step."),
+("c06", "c06_n4", "N", "Inside, a big green machine is humming. It keeps the water out of the old mine. And there's a note on the switch, in very clean writing. Turn off at three, to save money. Signed, Mayor Dole."),
+("c06", "c06_n5", "N", "Now, what happens to salt when it gets wet? Juno looks at the map on the wall. The whole town's standing on big pillars of salt. And every night, the water comes in from below, and makes them a little thinner."),
+("c06", "c06_n6", "N", "Then the salt starts to groan. The old pipes carry it into every house in town. But it's so deep and so quiet that nobody can hear it. Nobody who's awake."),
+("c06", "c06_n7", "N", "Then you see the photo. It's an old man with a wooden stick, and there's a baby asleep on his knee. That's your grandpa. And that's you."),
+("c06", "c06_n8", "N", "Grandpa was the last knocker. That was a real job. He listened to the mine all night. And when the salt began to crack, he knocked three times. That meant: wake up, and get out."),
+("c06", "c06_n9", "N", "You slept your first four years right here, next to this hum. Your mom can sleep through thunder, but she wakes up if you cough. That's you, with this. When the sound goes wrong, your feet get up. And they go to where it's worst."),
+("c06", "c06_j3", "JUNO", "You never knocked a house down. You got everybody out of it!"),
+("c06", "c06_n10", "N", "Eight houses, and nobody even has a scratch. You weren't the bad luck. You were the only alarm this town had left."),
+("c06", "c06_n11", "N", "And four nights ago, they switched you off."),
+("c06", "c06_b2", "BEN", "Milo. Where did I go, these last nights?"),
+("c06", "c06_m2", "MILO", "Nowhere. You knocked on the floor. And the walls. And the ceiling. All night long."),
+("c06", "c06_n12", "N", "So it isn't one house this time. You look at the map. The tunnels all meet in one enormous room. And on top of it, there's the big square. Nine hundred people are dancing on it."),
+("c06", "c06_n13", "N", "And behind you, the humming stops."),
+
+# c07 CLIMAX: who knocks for the knocker
+("c07", "c07_n1", "N", "It's three o'clock. You push the switch, and the machine starts again. But the water's already coming up the stairs. It's too late. In seven minutes, the first street's going to fall."),
+("c07", "c07_n2", "N", "You run. And when you come onto the square, the music stops. First the drum. Then the trumpet. Then everybody."),
+("c07", "c07_b1", "BEN", "Get out! It's the mine! Everybody get up the hill!"),
+("c07", "c07_n3", "N", "But they don't hear mine. They don't hear hill. They only see you. So they do what they've done for years. They run home. They lock the doors, and they hide behind the sofa."),
+("c07", "c07_n4", "N", "Three hundred and four houses. And now there are people in every one of them."),
+("c07", "c07_y1", "MAYOR", "Look what you've done! Go home!"),
+("c07", "c07_n5", "N", "And you nearly do. But then you look at your hand. They're scared of one thing in the whole world. So you go up to the nearest door. And you're wide awake."),
+("c07", "c07_n6", "N", "You knock. Three times."),
+("c07", "c07_n7", "N", "It's quiet. And then the door opens, just a little. It's a girl, about six years old. You don't know her. But she's seen your pyjamas before."),
+("c07", "c07_i1", "IVY", "Is it our turn again?"),
+("c07", "c07_b2", "BEN", "It's everybody's turn. Will you help me knock?"),
+("c07", "c07_n8", "N", "And she does. She knocks next door, with a wooden spoon. Juno takes Orchard Street. The bus driver gets his bus. The barber knocks, and the dentist knocks. He does it from close up this time!"),
+("c07", "c07_n9", "N", "Three knocks. Three knocks. Three knocks. All over Whitepan, doors fly open. And this time, nobody packs. They just run. And behind them, Orchard Street sits down."),
+("c07", "c07_n10", "N", "There's one door left. The mayor's sitting on the step, with a paper on his knees. His hands aren't clean any more."),
+("c07", "c07_y2", "MAYOR", "I signed that it was safe. Then the first house fell, and they all looked at you. And I let them."),
+("c07", "c07_b3", "BEN", "Then ring the bell."),
+("c07", "c07_n11", "N", "He runs. And the nine o'clock bell rings at nineteen minutes past three. It's never meant run before."),
+("c07", "c07_n12", "N", "Up on the hill, they count. It takes a long time. Nine hundred people, and eleven dogs. And then a small voice says it."),
+("c07", "c07_m1", "MILO", "Where's my brother?"),
+("c07", "c07_n13", "N", "You only sat down for one second. But you haven't really slept for four nights, and your eyes close. And under the big square, the last pillar starts to groan. So your feet get up."),
+("c07", "c07_n14", "N", "They go where it's worst. They always do. You walk out, very slowly, into the middle of the empty square. You're fast asleep. And around you, the lights go down, one by one."),
+("c07", "c07_n15", "N", "They shout from the hill. But when you're asleep, you don't hear people. Milo knows that. There's only one thing that's ever woken you up."),
+("c07", "c07_n16", "N", "So Milo picks up a stone. And he knocks on the side of the bus. Three times."),
+("c07", "c07_n17", "N", "Then Juno does. Then your mom. Then the driver, the barber, the teacher, the mayor. On pots, and on car doors, and on the road. Nine hundred people have hidden from that sound for years. And now they're knocking for you."),
+("c07", "c07_n18", "N", "You open your eyes. There's dust everywhere. There's no left, and there's no right. There's only that sound. Three knocks. Three knocks. All your life, you've gone to where it was worst. This time, you go to where they're waiting."),
+("c07", "c07_n19", "N", "The ground's falling away behind your heels. You don't look back. You run, and you run, and you come out of the dust, right into a very small coat."),
+("c07", "c07_m2", "MILO", "Okay. You won."),
+
+# c08 NOW
+("c08", "c08_n1", "N", "Now, there's a new Whitepan, up on the hill. It's on solid rock. Juno checked. Twice. And where the old one was, there's a round, pink lake."),
+("c08", "c08_n2", "N", "Mayor Dole isn't the mayor any more. He told them everything. Now he sells fish. And when you come in, he doesn't hide behind one."),
+("c08", "c08_n3", "N", "And in the morning, the bus driver looks at you."),
+("c08", "c08_d1", "DRIVER", "You're late! Sit down!"),
+("c08", "c08_n4", "N", "It's the nicest thing that anybody's ever said to you. You got a D in maths. The goalkeeper saved your shot, and he did a dance. The barber took an hour. It still looks like a mistake."),
+("c08", "c08_n5", "N", "Your table's got twelve chairs. You had to bring your own. And all your fries are gone."),
+("c08", "c08_n6", "N", "You still get up sometimes. There's no mine here. There's nothing wrong with the ground. Your feet just like to check. And so, at seven minutes past three, you stand at somebody's door, in your pyjamas."),
+("c08", "c08_n7", "N", "You knock. Three times."),
+("c08", "c08_n8", "N", "And the light goes on. And the door opens."),
+("c08", "c08_i1", "IVY", "Mommy! It's our turn!"),
+("c08", "c08_n9", "N", "They put a blanket around you. They give you a cookie, and you eat it in your sleep. And Milo's there, with his torch and his red string. There's a knot in the middle now. And he takes you home."),
+("c08", "c08_n10", "N", "So, if somebody knocked on your door at three in the morning, would you hide? Or would you open it?"),
+]

@@ -338,3 +338,10 @@ New films: give the opening real moves with a reason (track with the runner, til
 - Night on ice or snow: close shots without sky look like day. Grade in the overlay (multiply, darker edges) and draw the speech bubbles AFTER it (`TOP`, `PENDING` in `bodyguard/shots.py`).
 - `synccheck.py` after the first render: falling things land about one second after the word "drops"; move the sound to the landing, not to the word.
 - A narrator sentence that the picture contradicts and that nobody needs can be silenced in `vo16` (same length, timing stays).
+
+## Lessons 2027-01-01 (scared: finished script to assembled film in one evening)
+- A sound the story depends on (knock, bell, crack) never sits under the narrator's words: let the line end, then play it alone in the gap; picture and sound read the same numbers. Measure onsets in `out/audio.wav`, do not trust the cue list.
+- `still=True` longer than about 1.5 s reads as a frozen video: give it a slow push (1.00 to 1.12-1.16).
+- Rows of plain ovals behind a crowd look like balloons: use cached back views of real cast people, smaller and darker by row.
+- "0 compared" from a checker is no pass: check that thing by eye and say so.
+- Three independent reviewers by chapter (66 findings) + six repair jobs by file = about 35 minutes; write the lead's decisions (house numbers, clothes, colours) into every repair brief or the repairs contradict each other.

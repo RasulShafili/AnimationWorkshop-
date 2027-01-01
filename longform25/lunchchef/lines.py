@@ -74,7 +74,7 @@ L = [
 ("c05", "c05_n6", "N", "And you're standing at the sink, with dry eyes. You feel fine. You say that to the mop."),
 ("c05", "c05_n7", "N", "It would be funny, if it stopped at the gate. But Gus had lunch at twelve too. He's driving over the bridge, and he can't see the road anymore. So he stops the bus, right there in the middle."),
 ("c05", "c05_n8", "N", "For four hours, nobody gets over that bridge. There's an ambulance in the line. The man inside is all right. But it was close."),
-("c05", "c05_n9", "N", "And at three o'clock, Miss Bell is standing in the church. She had the potatoes too. She looks at the empty place next to her. And today, it feels as if he's never going to come."),
+("c05", "c05_n9", "N", "And at three o'clock, Miss Bell is standing in the hall. She had the potatoes too. She looks at the empty place next to her. And today, it feels as if he's never going to come."),
 ("c05", "c05_n10", "N", "She puts the ring on the bench. When Gus runs in at five, there's only the ring."),
 ("c05", "c05_n11", "N", "That was your lunch. That was what you call cool."),
 

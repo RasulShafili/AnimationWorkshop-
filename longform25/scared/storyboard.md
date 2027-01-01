@@ -1,0 +1,117 @@
+# STORYBOARD scared (lead). One bullet = one shot; "/" = next shot. [move] = camera. Y = you (the boy), M = Milo, J = Juno.
+Cut rhythm: c01 about 24 cuts a minute, then 14-18, climax 20. HOLD = calm picture with breathing only. Bubbles only for spoken lines of characters, words exactly as in lines.py.
+## c01 (night, teal + one warm window)
+- n1: clock plate 3:07 on the tower, whip down [tilt] / bare feet on white road, salt puffs [low track] / front: Y in rocket pyjamas, eyes closed, at a red door number 7, tiny torch light far behind him [push]
+- n2: THE KNOCK close: one, two, three, dust rings on each spoken beat, HOLD
+- n3: inside, dark living room from the door: nothing, a sofa [slow push] / behind the sofa: mother, father, baby, Ivy, the dog, all with full cheeks / whole street from above: behind every curtain a pair of eyes, curtains close like dominoes [track]
+- i1: Ivy close, whisper
+- n4: suitcases fly out of the door, car packed in 1 s [whip] / empty house with a fence tape at noon / dusk: the big round hole, neighbours far back, number plate 7 on the edge [pull-out high]
+- n5: seven doors in a row, one after another becomes a hole [track] / town people all look at one point / at Y from behind, who waters a flower and waves
+- n6: Y in bed, morning, looks at his feet / insert: salt between round toes
+- n7: door hand stops in the air: Y awake, sad, lets the hand sink [push] / bedroom window nailed / the whole town from the hill at night: streets with lights go out and sink, one row after another [slow push]
+## c02 (morning, too clean)
+- n1: street at 8: everybody steps aside and smiles too much; Y greets happily [track]
+- d1: DRIVER stiff, sweat, bubble / n2: bus interior, bus hums, all kids in the last row pressed together, 20 empty seats, Y sits happily in front
+- n3: class: Y asleep on the desk, TEACHER lays an A with long tongs / football: goalkeeper lifts the net for him, ball rolls in, Y proud
+- n4: barber: hair flies, 9-second stopwatch, door bangs, chair still turns [fast cuts] / dentist as a tiny figure in the car park with a megaphone and binoculars, Y with open mouth at the window
+- n5: canteen wide: crowd on the left squeezed, his table with 12 chairs, Y alone [push] / Y chews, tries to chew more quietly
+- n6: postcard view of Whitepan: white houses, pink lake [push] / cut through the ground: streets above, white pillars and tunnels below [tilt down] / an old woman puts a finger to her mouth, no: she closes a shutter over a rusty mine sign
+- n7: bell tower nine o'clock / doors: click, click, click, curtains [whip along the street] / kitchen: Y asks
+- o1: MOM turns away too quickly, smiles
+- n8: window: leaves and washing hang completely still, HOLD
+- n9: bedroom: M ties the red string to Y's big toe / string runs over the floor through the door to M's bed [track along string]
+- m1: M close, grin that does not reach his eyes
+- n10: morning: Y cheerful / M asleep with his face in the cereal, the dark rings, HOLD; the string has salt on it
+## c03 (colour comes in)
+- n1: Y eats alone / a shadow falls on his plate; a chair scrapes (first time) [push]
+- n2: J sits, headphones, head bobbing / behind her three people wave, hold signs, jump; she hears nothing
+- n3: insert: her hand, his plate, one fry goes / Y watches the fry as if it were a comet
+- n4: tray drops / TEACHER climbs out of the window, only 1 m, rolls over the grass
+- j1: J lifts one side of the headphones
+- n5: Y close, smile slowly grows, eyes wet, HOLD
+- n6: three quick scenes: J crosses out his answer / scores against him, the goalkeeper faints / looks at his hair and bursts out laughing [whips]
+- n7: both on the harbour-less lake shore, legs dangling, laugh; he holds his cheeks
+- n8: J looks over her shoulder in the street: curtains close / writes something on her hand
+- j2: fish market: J close, points with her chin; man behind a big fish / b1: Y waves at the fish; fish waves back
+- j3: J close, serious
+- n9: Y opens his mouth; behind him, through the window, a mother pulls her child away [push] / Y close, first doubt
+- n10: bell / doors click / string on the toe / clock 3:00 / Y's feet touch the floor (five fast cuts, music stops)
+- n11: Orchard Street at night, Y walks, M with torch behind [long track left, parallax fences, baker's sign, holes] / orange headphones in the window of number 12 [push]
+- n12: THE KNOCK, number 12, HOLD
+## c04
+- n1: four closed doors with eyes in the letter boxes / door 12: the handle moves
+- j1: door flies open, J with wild hair, warm light falls on Y [push] / her eyes go down to the rockets
+- n2: Y's calm sleeping face, hand knocks on the air / J leans to the side: behind him M, torch, string
+- m1: M close, very tired, bubble
+- n3: J pulls DAD out of bed by the slipper / both stand in the street with a cushion and a lamp, feel silly; Y sleeps standing, M holds his sleeve
+- n4: house 12 yawns, windows tilt [shake soft] / sinks slowly, roof, chimney, last a weather vane [low wide] / dust; J, DAD and M from behind, the empty place, HOLD
+- n5: canteen: Y pulls out a chair, puts his whole plate in front of it / J stands there, dusty hair, does not sit
+- b1: Y close, really sorry
+- n6: J looks / phone slides over the table [insert push]
+- n7: video on the phone full picture, green night: door, pyjamas / Y's eyes, phone light on his face / video: the hand knocks; each knock = Y's blink
+- n8: Y looks up [whip] / the whole school flat against the wall, driver, barber, teacher [slow track along faces]
+- n9: c02 pictures again, now seen from their side: shaking hands, net, dentist running away (three fast cuts) / Y alone at the big table from high above, HOLD
+## c05 (grey-violet)
+- n1: kitchen: MOM at the sink, tap off, back to us / b1: Y in the door
+- o1: MOM close, tears, bubble / n2: Y nods, almost smiles, hides his face
+- n3: hall: door opens, rows of people lean back like corn in the wind [track] / MAYOR on the stage washes his hands with a white cloth, smiles [push]
+- y1: MAYOR close, friendly / n4: faces one after another look at their shoes [track] / MOM cries; empty chair of J
+- b2: Y small in the big hall [pull-out], bubble
+- n5: wardrobe, bed, nails: three hard cuts with hammer sounds / M stands in the door crack with the string
+- b3: Y and M, two faces / m1: M small, looks at his torch, HOLD
+- n6: insert: scissors, string tight, snip on "cut"; both ends fall slowly / b4: Y shouts with wet eyes
+- n7: M winds his half round his finger / M goes down the corridor, torch off [pull]
+- n8: calendar Tue, Wed, Thu, Fri with no hole / windows open, lanterns go up / Y lies on his bed, ear at the boards, laughter outside [push]
+- n9: poster NIGHT MARKET SATURDAY / every door gets an invitation card, the postman tiptoes past his
+- n10: split light: bright street behind, dark nailed window in front, Y's eye in the gap, HOLD
+## c06
+- n1: window from inside: tick, TOCK, shoe [three cuts] / Y pulls a board off
+- j1: J below on the bin, arms wide / b1: Y / j2: J counts on a street map
+- n2: Y and J look round: wardrobe, a small voice behind it, they push it aside / M in the gap, yellow coat [push] / m1: M close
+- n3: three run along the lake, torch light on pink water [track] / Y's feet take the steps without looking
+- n4: bg pump house: the green machine with its wheel, warm hum [push] / insert: note on the switch
+- n5: insert: J drops a piece of salt into a glass of water, it melts (on the question) / J at the map on the wall [pan] / cut view: town on big salt pillars, water comes in from below, pillars get thinner (drawn, moves)
+- n6: cut view: pillar cracks a little, a slow wave goes up the old pipes into every house / row of bedrooms, everybody sleeps / one pair of feet moves
+- n7: photo [push], HOLD
+- n8: photo comes alive, brown colours: GRANDPA listens with the stick at the wall, knocks three times, miners climb out / 
+- n9: brown: cradle beside the machine / MOM sleeps through thunder, wakes up at a tiny cough (funny) / feet get up, walk the map to a red cross
+- j3: J close, both hands on his shoulders
+- n10: eight families, one after another, whole and alive, in front of their fences [track] / Y close, tears come, HOLD
+- n11: insert: cut string half, the nailed window [fast push]
+- b2: Y / m2: M / n11b: Y in the bedroom asleep, knocks on floor, walls, ceiling, faster, view turns [spin 90 degrees]
+- n12: finger-less hand follows the tunnels on the map to one big round room [track] / the market from above, people dance in a ring, exactly the same circle [match cut]
+- n13: all three stand still; the wheel behind them slows down, stops, HOLD, silence
+## c07
+- n1: clock 3:00 / Y pushes the switch, the wheel turns again, short hope / pink water climbs the stairs all the same [shake], three faces
+- n2: Y, J, M run up the street [chase] / the square: lanterns, music; drummer, trumpeter, dancers stop one after another, a circle opens around Y [whip, then still]
+- b1: Y shouts, points up the hill
+- n3: faces: only fear / RUN: they stream into the houses [high wide] / click, click, click / sofa, Ivy's family again, same picture as c01
+- n4: empty square, one lantern swings, three small people / windows all round with eyes [360 pan]
+- y1: MAYOR at the tower, bubble / n5: Y turns away, one step, stops / looks at his round hand [push]
+- n6: THE KNOCK, awake, eyes open, HOLD
+- n7: door opens a little: Ivy [push] / i1 / b2: Y kneels, same height, soft
+- n8: Ivy with the spoon knocks at the next door [track] / J, DRIVER hoots three times, BARBER with a comb / DENTIST runs all the way from the car park right up to a door and knocks with his forehead... no, with a toothbrush mug
+- n9: knocks wander over the town from above: lights go on ring by ring / doors fly open, streams of people to the right, up the hill [track] / behind them Orchard Street sinks, soft dust [low]
+- n10: last door, MAYOR on the step, paper MINE: SAFE, grey hands / y2: close, no smile / b3: Y, hand out to him
+- n11: MAYOR runs (really runs) [track] / bell swings huge over the roofs, clock 3:19
+- n12: hill: people count, hold each other, dogs / m1: M close, looks at the cut string on his finger
+- n13: Y sits on the fountain edge, one second, eyes close / deep wave through the ground (as in c06_n6) / bare? no: white shoes, feet get up
+- n14: Y walks LEFT into the empty square, asleep, lanterns sink row by row round him [high wide, slow pull-out] HOLD on the smallness
+- n15: crowd on the hill shouts, no sound / M's face: he understands
+- n16: insert: stone in M's hand, side of the bus, three knocks with dust rings, HOLD
+- n17: J, MOM, DRIVER, BARBER, TEACHER, MAYOR, each one cut exactly on the word with an own object / whole hill knocks in one rhythm, rings of light run down the hill into the town [crane up]
+- n18: Y close, eyes open / white dust everywhere, shadows / rings come through the dust from the right, he turns to them [push]
+- n19: Y runs RIGHT, ground breaks behind his heels [chase camera, shake] / out of the white, M in the yellow coat, arms open / hug, M almost falls over
+- m2: both faces close, HOLD
+## c08 (honey light)
+- n1: new street on the hill, J stamps on the rock with a helmet on / the round pink lake below, calm [push]
+- n2: MAYOR with an apron at the fish counter, normal hands / Y comes in, he nods, holds the fish down
+- n3: bus: DRIVER looks / d1: DRIVER close, bubble, points to the full bus
+- n4: Y glows with happiness, squeezed between kids / D on a paper, he kisses it / goalkeeper dances / barber: three people look at the result, heads to the side
+- n5: canteen: 12 chairs all taken, Y comes with an own chair / eight hands, empty plate
+- n6: night, new street, lamps, feet on warm stone, M behind with the torch [track] / clock 3:07
+- n7: THE KNOCK, yellow door
+- n8: light under the door, goes on / door opens, warm light falls on his sleeping face [push]
+- i1: Ivy jumps, bubble
+- n9: blanket, cookie, chews asleep, dog leans on him / string with the knot between two toes and a small hand, M leads him home [track away, pull]
+- n10: a dark closed front door from inside, seen by the viewer; three knocks shake dust off it [push]; HOLD until the end (last 5 s: quiet area top left and bottom right for the end screen)

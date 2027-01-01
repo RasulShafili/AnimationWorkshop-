@@ -376,43 +376,62 @@ def bench(c,x,y,w=708):
        ((794,944,1606,1350),(0,1120,2400,1350)),
        dict(pew=(1960,1080,.22),guest=(392,1080,.22)))
 def church(L,o):
+    """Wedding hall in the town hall (was a church until 2027-01-01, owner's faith): no altar, candles or stained glass."""
     c=L.ctx['mid']
-    grad(c,0,0,2400,937,'45445f','ceac8d')
-    grad(c,0,907,2400,443,'856665','d7b895')
-    floor_lines(c,907,1350,'624858')
-    poly(c,[(934,907),(1466,907),(1780,1350),(620,1350)],'994b56')
-    for x in (270,1200,2130):
-        oval(c,x,346,244,330,ink)
-        box(c,x-244,333,488,429,ink)
-        for i in range(-2,3):
-            y=79+42*i*i
-            for j in range(5):
-                h=(698-y)/5
-                box(c,x+i*86-40,y+j*h,80,h-4,('b2cadd','ecb579','a597bb','779bac')[(i+j)%4],17)
-        for i in range(12):
-            a=i*pi/6
-            oval(c,x+87*cos(a),325+87*sin(a),36,36,'ffe9af')
-        oval(c,x,325,72,72,'b85055')
-        oval(c,x,325,34,34,cream)          # plain rosette, no cross (owner's faith, 2026-12-28)
-        oval(c,x,325,15,15,'ecb579')
-        halo(c,x,358,477,571,cream,.26)
-    for x in (670,1730):
-        box(c,x-85,-34,170,933,'e1c7a7')
-        for i in (-48,0,48): rect(c,x+i,0,19,897,'af8f83',.53)
-        box(c,x-133,811,266,102,cream)
-    box(c,918,734,564,173,wood)
-    box(c,885,697,630,65,cream)
+    dusk=o['tod']=='dusk'
+    grad(c,0,0,2400,907,'f0dfc2','e3c6a2')
+    box(c,-20,676,2440,231,'8fb0a3',0,4)
+    for x in range(20,2400,170): box(c,x,706,134,170,'a3c1b3',6,3)
+    box(c,-20,660,2440,24,cream,4,3)
+    grad(c,0,907,2400,443,'b98a66','dcb78d')
+    floor_lines(c,907,1350,'94674a')
+    poly(c,[(934,907),(1466,907),(1780,1350),(620,1350)],'5b8f95')
+    poly(c,[(958,907),(1442,907),(1740,1350),(660,1350)],'74a8ab',0)
+    for x in (270,2130):
+        pane(c,x-150,190,300,420,('6d86ab','c9a9b0') if dusk else ('a9d3ea','eaf4f2'),cream)
+        for d in (-1,1):
+            x0=x+d*196
+            poly(c,[(x0-52,150),(x0+52,150),(x0+46,640),(x0-46,640)],'d98a80')
+            for k in (-22,4,28): line(c,[(x0+k,160),(x0+k*.9,630)],'b96a66',4,.55)
+            box(c,x0-58,440,116,24,gold,8,3)
+        box(c,x-276,128,552,30,wood,12)
+    oval(c,1200,330,300,182,'f7e9d2',4)
+    rect(c,900,330,600,577,'f7e9d2')
+    for x in range(940,1500,65): line(c,[(x,345-165*max(0,1-((x-1200)/300)**2)**.5),(x,880)],'dcc4a0',6,.55)
+    rng=random.Random(11)
+    def bloom(x,y,r):
+        col=rng.choice(('ef8f8a','f6c0b4','fff2cf','f0b45e'))
+        for i in range(5): oval(c,x+r*.62*cos(i*1.257),y+r*.62*sin(i*1.257),r*.52,r*.52,col,2)
+        oval(c,x,y,r*.34,r*.34,'e9a13f',0)
+    arch=[(892,880-i*58) for i in range(10)]+[(1200-308*cos(i*pi/14),330-190*sin(i*pi/14)) for i in range(15)]+[(1508,358+i*58) for i in range(10)]
+    for x,y in arch:
+        for d in (-1,1): oval(c,x+d*26,y+9*d,30,17,'6f9f74',2)
+    for x,y in arch: bloom(x+rng.uniform(-9,9),y+rng.uniform(-7,7),rng.uniform(25,35))
+    box(c,985,212,430,92,'fff8e6',14,4)
+    label(c,'BELL  &  GUS',1200,277,54,'953647')
+    for x0,x1 in ((-20,1200),(1200,2420)):
+        pts=[(x0+(x1-x0)*i/16,-14+112*sin(i*pi/16)) for i in range(17)]
+        line(c,pts,'7a5a4a',4)
+        for x,y in pts[1:-1]:
+            halo(c,x,y+16,56,56,gold,.42 if dusk else .30)
+            oval(c,x,y+16,11,14,'ffe59a',2)
+    box(c,918,725,564,182,'fffaf0',6)
+    for i in range(1,9): line(c,[(918+i*63,765),(918+i*63,900)],'d9cdb8',5,.7)
+    box(c,885,697,630,52,'fffdf7',12)
+    for w,y,h,col in ((196,617,80,'fff6ea'),(140,549,70,'f7c9c0'),(88,491,60,'fff6ea')):
+        box(c,1200-w/2,y,w,h,col,10,4)
+        for i in range(int(w/28)+1): oval(c,1200-w/2+14+i*(w-28)/max(1,int(w/28)),y+6,13,10,'fffdf7',2)
+    bloom(1200,478,22)
     for x in (934,1466):
-        box(c,x-14,599,28,98,cream)
-        box(c,x-34,683,68,18,gold)
+        box(c,x-22,628,44,70,'86b3c4',12,4)
+        for dx,dy in ((-25,-16),(24,-18),(0,-42)):
+            line(c,[(x,632),(x+dx,612+dy)],'6f9f74',6)
+            bloom(x+dx,606+dy,26)
     for x in (396,2004): bench(c,x,1080)
-    if o['tod']=='dusk': rect(c,0,0,2400,1350,'242341',.47)
+    if dusk: rect(c,0,0,2400,1350,'242341',.47)
 
 def vows(put,t,tod,ring=False,flicker=.5):
     def draw(c):
-        for x in (934,1466):
-            oval(c,x,580,9,20+flicker*sin(t*9)*3,gold,0)
-            halo(c,x,580,128,154,gold,.5)
         if ring:
             c.save()
             c.translate(0,65)

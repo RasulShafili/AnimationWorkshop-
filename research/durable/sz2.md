@@ -1,0 +1,13 @@
+- [x] Read rules and findings
+- [x] Repair and verify priority shots
+- [x] Repair and verify remaining shots
+- [x] Final QA, ids and report
+- [x] c03_n7_01 hips on cap, swinging feet, stride 1 clean.
+- [x] c03_n4_01 and c03_n4_02 checked spill, open sash and exit, clean QA.
+- [x] c03_n12_01 matched c01 contact inset and white salt.
+- [x] c03_n11_01/02/03 checked. Order 12,8,gaps,9 per lead over literal narration. Night QA clean.
+- [x] c03_n6_04 crooked fringe, clippings stay on floor. QA clean.
+- [x] c03_j2_01 b1_01 j3_01 n9_01 n9_02 checked, clean. Keep sill consistent across counter.
+- [x] c03_n8_02 hand and pen tracked. Deliberate HEAD_EDGE waiver for tilt. QA clean.
+- [x] c03_n1_01/02 n2_01 n3_01 empty nearby seats, table continuity and clean QA.
+- Final batches 6+6+6 exit 0. Reviewed 3 word sheets. No film render.

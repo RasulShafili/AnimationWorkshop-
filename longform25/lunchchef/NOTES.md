@@ -53,3 +53,6 @@ One rule that is a joke, then the pain, then the ending; day dates every 20-40 s
 - 2026-12-30: headmaster's suit 80513c -> 554240 (it read as bare skin), bow tie -> striped tie, white collar, in all his shots (lc_people.py). Worm = lc_kit.worm_man(), side-on, used by c01_1, c01_2, c01_4 and c09_4. Not rendered yet.
 
 - 2026-12-30: opening re-cut and redrawn shots (research/openings/dec30/STATE.md, recut.json); package mp4 = out/recut/final.mp4, 21:18.2; thumbnails redrawn with the film cast and fingers. Motion QA clean or waived with a reason in the chapter files.
+
+- 2027-01-01 13:05: CHURCH REMOVED (owner's faith): lc_town.church() now draws a wedding hall (flower arch, cake table, curtains, string lights; key lc_church kept so the shots fit). c05_n9 says "standing in the hall": the word is the narrator's own "hall" from c09_n9, spliced into vo/ and vo16/ (same line length, no credits used); lines.py, global.json, words.json changed too. 7 shots rendered, motion QA 0 hits, sound differs only at 455 s. recut.py run again -> out/recut/final.mp4 = package mp4.
+- 2027-01-01 13:20: owner asked for thumbnails like the earlier TOI type (heavier/sister): new lunchchef_t3 (#1 CHEF) = thumbnail_1, lunchchef_t4 ($2) = thumbnail_2; old ones kept as kohne_thumbnail_*.png.

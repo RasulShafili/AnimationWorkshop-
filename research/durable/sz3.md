@@ -1,0 +1,19 @@
+- [x] Read rules and review
+- [x] Repair and inspect c04
+- [x] Repair and inspect c05
+- [x] Verify changed shots and report
+- [x] c05_n6_a2 hands and word-bound scissors, inspected recoil
+- [x] c05_n5_a2 movingbed variant omits boards and slit light
+- [x] c05_n8_a4 lowered pose and foreground quilt
+- [x] c05_n3_a1/a2 matched standing lectern and lamp across cuts
+- [x] c05_b2_a1 aisle faces and restored mayor clear of hero
+- [x] c05_n7_a2 track to doorway and light off
+- [x] c05_n10_a1 moving party through boards
+- [x] c05 QA 7 clean, turned speaker toward mayor to clear bubble, rerun clean
+- [x] c04_n5_a1 seat, feet, shadows, grip
+- [x] c04_n2_a3 loop raised from ankle
+- [x] c04_n3_a1/a3 listener and cushion support
+- [x] c04_n7_a3 flat replay through knock cuts
+- [x] c04_n4_a3 lower Milo, closed mouths
+- [x] c04_n7_a1 tabletop push retains time
+- [x] c04_n2_03 arm angles clear elbow hit. All 15 inspected and QA checked in batches.

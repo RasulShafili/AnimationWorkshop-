@@ -14,3 +14,7 @@ Idea: Ben, strongest alive, leaves the island prison every night and is back for
 2026-12-30: owner chose the slot 31 Dec 2026 12:00.
 
 2026-12-30: SCHEDULED 31 Dec 12:00 (youtu.be/OEiMcLJIo9g), IFJitsu invited as collaborator.
+
+2026-12-31: MOVED on the owner's choice to 31 Dec 22:00, because bodyguard took the 12:00 slot.
+
+2026-12-31: moved to 22:00, PUBLIC since then, comment pinned 22:06.
