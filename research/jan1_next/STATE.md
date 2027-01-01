@@ -9,7 +9,9 @@ A one-shot timer (CronCreate 545e474e, 23:04) was set in the old session; after 
 Chrome: unit chrome_uni, Profile 3, WhatIfVille deviceId 6a24126d-8b40-4dae-bc08-bf6922de3c58; connects only after a normal page is open.
 
 ## B. NEW FILM: topic search (owner, 1 Jan ~21:40: "yeni filim ucun movzu axtar, trend movzu axtar ve kaliteli hazirla")
-Research done, topic NOT chosen yet by the owner. Radar: radar_21h45.txt. Title ideas: titles.txt. Hot in the last 4 days (views, times the channel's own median):
+**TOPIC CHOSEN by the owner (1 Jan, "tamam ikinini edek"): "What If the Scariest Man in the City Pretended to Be Your Teacher?"** No chess (the owner asked if it is a sin, scholars differ, so we left it).
+Start now: SCRIPT. First idea told to the owner: one morning the man the whole city fears walks into your class as the teacher, only you know who he is; why your class? mystery, funny scenes, warm ending. Own story, NOT the What If Hours film (Mafia Boss Pretending to Be a Teacher at a Bully School, 1.9M); different from our bodyguard and mafia_baby. New folder longform25/<name>, 12-15 min, goal public about 3-4 Jan. Show the owner the story in short Azerbaijani, voices only after their OK. Two thumbnails like scared_t2/t3 (research/thumbs_v4).
+Research below is finished. Radar: radar_21h45.txt. Title ideas: titles.txt. Hot in the last 4 days (views, times the channel's own median):
 - Born as a Pawn 6.9M, 18.6x (2.7 d) + Born as a Rook 1.1M, 3.0x (0.6 d): chess wave, Hypo Room
 - Stopped Saving a World That Hated You 3.2M, 16.6x: already used by us (scared)
 - Mafia boss pretending to be a teacher at a bully school 1.9M, 11.3x; secretly a mafia boss and your son got bullied 1.2M, 7.1x; Teacher of the World's Worst Prisoners 347K, 2.1x in 0.7 d (What If Hours)
@@ -22,7 +24,7 @@ title_score / near-same titles on YouTube:
 - 91 What If You Became the Teacher of the World's Worst Class? (2 clones: 343,666 and 25 views)
 - 88 What If You Were Born as a Pawn in a Family of Kings? (0 clones)
 - 87 What If You Were a Pawn Raised by the Enemy King? (0) | 87 What If Everyone Lied to You Except Your Worst Enemy? (0)
-My leaning (lead, not decided): 1) pawn in a family of kings: biggest wave, new look, clear goal (reach the last row). ASK the owner first if chess is fine for them religiously, some scholars disapprove of it; no real player (GothamChess) in it. 2) scariest man in the city as your teacher: feeling + school, 0 clones, close to bodyguard.
+Older leaning, now decided (see above): 1) pawn in a family of kings: biggest wave, new look, clear goal (reach the last row). ASK the owner first if chess is fine for them religiously, some scholars disapprove of it; no real player (GothamChess) in it. 2) scariest man in the city as your teacher: feeling + school, 0 clones, close to bodyguard.
 Rules: own story, 12-15 min, one place / one person / one problem in the first 30 s, hero only "you", new friend, faith rules, public within about 3 days of the hit. Next steps: owner picks topic -> script -> check_script + critic -> owner's OK -> voices (ElevenLabs account 3: 12,845 characters used on scared, look at the rest) -> same way as longform25/scared/NOTES.md.
 
 ## C. Other open points
