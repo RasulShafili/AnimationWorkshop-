@@ -1,4 +1,4 @@
-- [START HERE: open work](current-state-handoff.md) — after /clear read the HANDOFF section in Animations/research/openings/dec30/STATE.md
+- [START HERE: open work](current-state-handoff.md) — after /clear read Animations/research/jan1_next/STATE.md first
 - [Pixel video engine](pixel-video-engine.md) — reuse the SDF + dither engine in you-shrink-every-day for new Reels; RULES.md beats the skill
 - [Sound rule](sfx-only-no-music.md) — never silent SFX bed; since 2026-11-10 a calm, quiet ORIGINAL music-box melody is OK (loud/busy chiptune is not); no voice in pixel videos
 - [Reels retention rules](reels-retention-rules.md) — future Reels: 15–20 s, shock hook in sec 1, viewer test/question, original topics; judge by avg watch + shares
@@ -153,4 +153,4 @@
 - [Real causes study 12-31](real-causes-dec31.md) — READ before topics: chance per film ~3 %, hot topics 1.57x, power-only topics weak, AI taste does not predict views; tools/wave_radar.py +
 - [Bodyguard film](bodyguard-project.md) — first film by the number-based rules, 13:31, PUBLIC since 2026-12-31 12:00 (youtu.be/pyaWaMw_H_k); judge 2 Jan 12:00, if watched make more of this kind
 - [Follow big titles](follow-big-titles.md) — owner 2027-01-01: new films use the hot titles + thumbnail ideas of big channels, a little different, own story, inside YT rules, out within 3 days
-- [Scared-town film](scared-project.md) — 15:27, built 2027-01-01, package scared/, goal: public 2 Jan evening after the owner's yes
+- [Scared-town film](scared-project.md) — 15:27, owner liked it, scheduled 2027-01-01 23:00 (youtu.be/_p5T_yXgDfA); judge after 48 h

@@ -1,5 +1,5 @@
 # scared: "What If You Stopped Protecting the Town That Was Scared of You?"
-Status 2027-01-01 21:05: FINISHED, 15:27, package ~/Desktop/YouTube_uzun_videolar/scared. The owner has not watched it yet; upload only after their yes (goal 2 Jan evening).
+Status 2027-01-01: FINISHED, owner liked it, scheduled 23:00 (youtu.be/_p5T_yXgDfA), comment to pin after it is public.
 Older status 17:00: owner said yes, SCRIPT v1 written (lines.py), waits for the owner's OK before voices. Owner's wish (1 Jan, dialog): an interesting topic that pulls viewers, a mysterious feeling, may be horror-like; the owner wrote that they will arrange thumbnails etc. themselves.
 ## Numbers (research/deep_dec31/mystery.py, mystery2.py; small channels, story titles, base 14 % over 10k views)
 - "scariest/strangest person" titles 38 % (n=50, mostly the crush version) | horror with supernatural beings 21 % | mystery without supernatural 11 %.

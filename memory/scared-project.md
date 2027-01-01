@@ -1,6 +1,6 @@
 ---
 name: scared-project
-description: "What If You Stopped Protecting the Town That Was Scared of You?" - first film made on a hot title of a big channel (owner's decision 2027-01-01), 15:27, finished 2027-01-01 21:00, package YouTube_uzun_videolar/scared, not uploaded
+description: "What If You Stopped Protecting the Town That Was Scared of You?" - first film made on a hot title of a big channel (owner's decision 2027-01-01), 15:27, owner: "video eladir", SCHEDULED on WhatIfVille 2027-01-01 23:00 (youtu.be/_p5T_yXgDfA)
 metadata:
   type: project
 ---
