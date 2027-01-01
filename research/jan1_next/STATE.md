@@ -15,6 +15,7 @@ Research done, topic NOT chosen yet by the owner. Radar: radar_21h45.txt. Title 
 - Mafia boss pretending to be a teacher at a bully school 1.9M, 11.3x; secretly a mafia boss and your son got bullied 1.2M, 7.1x; Teacher of the World's Worst Prisoners 347K, 2.1x in 0.7 d (What If Hours)
 - It rained money every time someone lied to you 1.0M, 5.8x (DuDast)
 - Everyone betrayed you except your worst enemy 314K, 1.6x (Kokishin)
+YouTube search, this week's uploads (1 Jan 21:45): chess is the widest wave, several channels at once: Born as a Pawn 6.96M, Grandpa Secretly Trained You in Chess 3.68M, Born as a Rook and GothamChess 1.20M (Hypo Room); Born as a Rook 1.86M, Chess Genius Pretending to Be a Beginner 1.52M (Suddenly You); Born as a King 257K (Stupid Dupid), King in Chess 181K (Nelo). Betrayal: Everyone Turned Their Back on You, Except the Mafia Boss 643K (Daxter).
 title_score / near-same titles on YouTube:
 - 96 What If Your Dad Was Secretly a Mafia Boss and You Got Bullied at School? (clones not checked; we already have mafia_baby)
 - 94 What If the Scariest Man in the City Pretended to Be Your Teacher? (0 clones)
