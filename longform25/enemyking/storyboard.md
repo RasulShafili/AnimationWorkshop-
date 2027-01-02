@@ -1,0 +1,112 @@
+# STORYBOARD enemyking (lead). One bullet = one line; "/" = next shot. [move] = camera. Y = you, K = Rufus, W = Bertram, M = Mum, R = Ruby.
+Cut rhythm: c01 24+ cuts a minute, then 14-18, climax 20. HOLD = calm picture, slow push, breathing only. Bubbles only for spoken lines of characters, words exactly as in lines.py. SHOE = the shoe picture (kit). CUTS in c07 follow the action, one clear geography: white side LEFT, red side RIGHT, always.
+## c01 (cold morning; the red coat is the only strong colour)
+- n1: low behind tiny Y: a huge red figure walks at us out of the mist, planks shake [push] / iron crown, heavy brows, close / grown men in cream coats run past Y to both sides [whip] / Y from the front, alone, tiny, everyone else's legs
+- n2: Y turns one foot, wants to run / helmet drops over his eyes, clonk / black picture with two small strips of light; red boots come closer
+- n3: boots stop / two round hands push the helmet up: one eye, two eyes / pull back: the terrible man crouches in front of him [pull-out] / SHOE: two big hands at a tiny lace, clover knot
+- k1 K from below, quiet face, bubble
+- n4: K rises, rises, out of the picture [tilt up] / walks away, coat wide; Y stares
+- n5: both crowds stand frozen, mouths open; a dropped sausage rolls [track] / drawn rule: crown leans, leans, touches a plank: red houses go dark one after another
+- n6: replay of the crouch from the side: crown one hand above the plank, ruler / K's men bite their hats
+- o1 Bo, sausage half-way to his mouth / b1 Y looks at his shoes
+- n7: a hand touches a shoulder: cream coat off, red coat on / the man walks over the line, looks back once; his side of the table stays empty [pull-out]
+- n8: Y's face, K's back far away / flash: bridge breaks post by post / flash: two long rows of lying people, one string between them, cut before we know
+## c02 (autumn gold)
+- n1: from the hill: river, white town left, red town right [track] / under the bridge: old green posts / over the line, white and red planks [push]
+- n2: gates open, two whole towns run at each other: TAG [wide, shake] / fast runner, caught by his own scarf / clever one behind a fat man, fat man behind a thin tree / helmet shelf: the last helmet, far too big, lands on Y
+- n3: king at the edge, arms paddling, splash / winners carry a whole row of houses? no: paint pots: a red row gets white paint, a cat is painted too / new key, garden, bed
+- n4: throne, W from below, magnificent [tilt up] / down beside the throne: a dusty biscuit, calendar MARCH
+- b1 Y at the foot of the throne / t1 W looks over him
+- n5: W's view: left, right, nobody / tilt down: there he is / city at Y's height: belts, bags, knees, dog's face
+- n6: kitchen, M lays three plates, Y counts on his hands / the empty chair, evening light HOLD
+- n7: M crouches at the shoe, pulls, pulls harder, foot and boy come along / close: clover knot; M's face stops HOLD
+- m1 M / b2 Y, mouth full
+- n8: M sits down on the stairs, hand on the shoe / night: Y asleep, blanket, two shoes stick out; M in the door
+## c03 (sweet, sunny)
+- n1: Y and K again, face to face, all hold their breath / K's hand lifts, stops, sinks; he steps back, one big boot
+- n2: step, step: tiny shoe forward, big boot back, side view like a dance [track] / Y's grin grows
+- n3: K's heels at the last plank, drops backwards into shallow water up to the knees, crown straight / white crowd explodes, Bo throws his sausage / all ask each other: why?
+- n4: Y chin up / his mouth becomes really huge (drawn joke)
+- b1 Y on a box, shouting / t1 W looks at the air, delighted
+- n5: montage three Saturdays, same camera: K back, back, back [match cuts] / orchard: apples in white paint / bakery: Bo inside / school: Y hangs up CLOSED
+- n6: on shoulders, confetti [track] / strangers with cakes / statue unveiled: tiny; three people fall over it one after another
+- n7: bed with stars carried in; Y jumps into it / he lies there, happy, on the right side
+- n8: party outside in the window; M at the table, three plates [slow push] HOLD
+- n9: K very close, his coat blows open: string round and round / insert: knots / one fresh white knot
+## c04 (grey, first rain)
+- n1: line of red players; one small girl in front of Y [push] / her face, key
+- b1 / r1: R, calm
+- n2: Y opens and closes his mouth / he says it; R only looks
+- r2 R / n3: cut to Y in the bed, on the right side, squeak; back to Y's face HOLD
+- n4: R points: slope with two lit rows, white painted ones dark / kitchen full of sleepers, a boy on each stair / K hands his own key to an old couple / boat under the jetty, big feet stick out
+- r3 R / b2 / r4 R deadpan; both look down: Y's OTHER shoe is open
+- n5: K is there, rain on the crown, looks at Y / boot back / behind him a whole row of people bend for their pillows [track]
+- n6: helmets fly, Y is thrown up, upside-down look at R walking away [slow] / Y's face above the crowd HOLD
+## c05 (one lamp)
+- n1: Y lifts the mattress: RUBY in scratched letters / Y on the floor with his blanket, the bed empty beside him
+- n2: staircase, light from below / M and three plates [slow push]
+- b1 Y
+- n3: top cupboard opens, seen from Y's height / tiny white helmet in M's hands / the strap [push]
+- n4: insert split: knot on the strap, knot on the shoe: the same clover
+- m1 M, half a smile
+- n5: sepia-gold: young small Rufus, helmet, waves at round M in the door, three plates / bridge: a hand in a red sleeve touches his shoulder / red coat put on; he looks back across the line; M on the other side HOLD
+- m2 M / n6: climb: carries sacks, rows a boat, stands guard, grey rain, grows a beard [time track] / the crown is put on; he stands at the line, toes at the paint
+- b2 Y / m3 M
+- n7: his eyes: in front of him a much too big helmet / open lace; his face falls apart a little [slow push] HOLD
+- n8: replay c03_n1 from K's side: his hand lifts, a hand's width from the shoulder
+- n9: table: two plates fade away, one stays / back: the hand sinks, goes to the lace instead SHOE
+- n10: Y in the kitchen; on the shelf a big cake with his own face on it HOLD
+## c06
+- n1: a week of nerves in three quick pictures (at the king's door, hand up, goes away again) / Friday: Y runs through the morning town under all the bags / map room, he talks with both arms
+- t1 W / n2: jumps, hat on a stick / climbs on the biscuit: still too low / W moves eight little steamrollers over the map; one red row
+- t2 W, kindly / n3: officers look at each other, shrug; Y stands right between their knees HOLD
+- n4: night, locked gate, gap; Y slides through like a letter / moon path, empty bridge [wide track] / a big dark figure at the line, toes at the paint [push]
+- b1 Y / k1 K looks at the shoe
+- n5: SHOE, slow, moonlight / k2 insert: over / under / once more, clover
+- n6: string in the moonlight, Y's ball hand goes from knot to knot / k3 K
+- b2 Y / k4 K looks over to one lit window on the white side
+- n7: no answer; they stand on both sides of the line, same hair in the wind HOLD / under the bridge: a crack runs up the post
+- k5 K, serious / n8: doors, knockers far too high / windows go dark / Y on the steps, dawn
+## c07a (c07_n1 - c07_n12; storm light)
+- n1: both towns on the banks [track] / eight steamrollers, smoke / drivers look at Y and wait, engines idle / K at the far red end, water behind his heels / Y alone exactly on the line in the middle
+- n2: faces shout / one small shoe lifts
+- n3: helmet off, hair up / he sits down, plank by plank quiet
+- b1 Y / t1 W points over him
+- n4: rollers roll [low, shake] / first post breaks / dominoes of posts from the side [track], ONE post in the middle stays
+- n5: both sides run / hot-dog man arrives among red coats, lifts his hat, hands out sausages / the middle sinks, rollers slide slowly into the mud, drivers standing on them cross
+- n6: pull-out: one square on one post, Y on it
+- n7: downstream: helmet, mill wheel, out comes a white plate / Y swallows
+- n8: red plank tongue; big man, one step, his leg goes through to the knee, two friends pull him back
+- n9: K takes off his coat; string round his waist / adviser holds his arm
+- g1 adviser / k1 K
+- n10: he goes down, lies flat, seen from the side, both crowds behind [slow] / crown rolls, tips, drops in the water [track] / red houses... nobody breathes HOLD
+- n11: he crawls, planks bend, water through the gaps / his boots, nobody there
+- n12: R lies down, takes his boots / baker, teacher, adviser with his scroll / from above: the whole red town in one line [pull-out]
+## c07b (c07_n13 - c07_m3)
+- n13: arm out, water between, four metres / post leans
+- n14: string unwinds round and round, 572 knots [whirl]; ONE END STAYS TIED round K's waist, we see it / the other end flies in a high arc [track] to Y
+- k2 / b2 / k3 K, calm in all the noise
+- n15: insert his small hands, shaking: over / under / once more: he ties a LOOP with the clover knot and closes his fist in it (NOT tied to the wrist: he could let go, that matters in n22)
+- n16: post falls, splash, brown water [shake] / string goes tight, knot close: holds
+- m1 M flat on her belly on the white side, has his hand
+- n17: along the white chain: M, Bo, helmets, cooks [track] / at the end W, alone, standing
+- m2 M over her shoulder / n18: W's knees creak, buttons fly, he goes down / crown falls / his eyes at plank height, past all the soles, find Y [rack]
+- t2 W
+- n19: from straight above: red line, white line, one blue point between them [pull-out] / both towns take a deep breath
+- n20: Y's face: oh no / stretched like washing
+- k4 K shouts backwards / n21: his hand opens [slow] / n22: Y's hand in the loop, clover; the end tied at K's waist; Y closes his hand harder
+- n23: white side pulls: Y, K, R, baker, teacher, adviser slide through the shallow water, plop, plop, plop, onto the mud, one clock [track] / the last one is the hot-dog man with his cart
+- n24: wide: two heaps, no crowns, one colour: mud HOLD
+- n25: K stands up, one boot, M in front of him / his mouth, nothing
+- n26: she looks at the boot, lace open / SHOE: M ties it
+- m3 M looks up; he laughs and cries at the same time; Y between them
+## c08 (honey)
+- n1: two empty heads where crowns were, the two kings look at each other and shrug / evening, line of people in red and cream coats cross the river in boats / an old man knocks at his own door, old woman opens [push]
+- n2: new bridge, no line [track] / two children run over it and back
+- n3: tag, everybody mixed; W is it, runs badly, happy
+- n4: Y under a huge bed walks through the town, squeak / R in her bed, on the right side; throws him the blanket with stars
+- n5: W bends, finds the biscuit / two cats, a spoon / a small man with a note: finally!
+- n6: mill: flat crown / crown-plate on the table, K in the third chair, three plates, M counts aloud with a look at Y
+- n7: bridge, tiny girl, hat over her eyes, open laces, legs walk past
+- n8: SHOE: Y crouches / b1 insert three loops
+- n9: she pushes the hat up, looks at him / wide: the bridge in the evening, K and M wait at the end, he runs to them [pull-out]

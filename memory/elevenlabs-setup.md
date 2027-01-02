@@ -20,3 +20,5 @@ Related: [[nevermiss-project]], [[quality-program]].
 2026-12-27: gullrock voices made; account 2 has 3,078 credits left until 2027-01-22 (0.40 credits per character measured), account 1 has 2 until 2027-01-15.
 
 2026-12-28 17:15: owner gave a THIRD account (key …9d88 = ELEVENLABS_API_KEY_3 in Animations/.env, Starter, 40,000 credits, resets 2027-01-28). House voices copied with tools/eleven/copy_house_voices.py, ids in tools/eleven/voice_ids_acc3.json (BEN, ROSIE; OMAR = premade Harry). After the voices of drawn + sister 34,020 left. At most 3 requests at the same time: run one film's voices_eleven.py at a time.
+
+2027-01-01 23:45: owner gave a FOURTH account (ELEVENLABS_API_KEY_4, Starter, 40,000 credits, resets 2027-02-01) for the night's new film. Our BEN voice copied (voice_ids_acc4.json). enemyking voices: 13,019 characters. Accounts 1-3 are nearly empty (2 / 170 / 3,003).

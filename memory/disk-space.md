@@ -16,3 +16,6 @@ On 2026-12-24 the disk (233 GB) had 7 GB free. With the owner's OK the work fram
 - Claude Desktop app was tried and removed the same day (owner works in the terminal, 7 GB RAM).
 - 2027-01-01 16:30: gullrock frames + segments deleted (owner asked), film and code kept.
 - 2027-01-01 19:50: lunchchef frames + segments deleted (public since 18:00), film and code kept.
+
+- 2027-01-02 00:20: scared frames + segments deleted (public since 1 Jan 23:00, package file checked), film and code kept.
+- 2027-01-02 15:15: bodyguard frames + segments deleted (owner's yes), film and code kept, 12 GB free.

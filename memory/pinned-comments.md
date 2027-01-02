@@ -28,3 +28,7 @@ Chrome: watch page → scroll to the comment box → type → Comment → three 
 2026-12-31 22:06: gullrock (OEiMcLJIo9g) PUBLIC since 22:00, posted + pinned. All public films are done; NEXT = the next film that goes public (ask the owner for a new yes).
 
 2027-01-01 18:09: lunchchef (C4HfTtRAVbU) PUBLIC since 18:00, posted + pinned (owner's yes). Still without the owner's answer: a comment under the 3-hour film on IFJitsu. If Chrome is not connected after starting it, open a normal page (studio.youtube.com) in Profile 3: that wakes the extension.
+
+2027-01-01 23:05: scared (_p5T_yXgDfA) PUBLIC since 23:00, posted + pinned (owner's "qoy"). NEXT = daisy (scariest teacher) when it is public, text in its package; ask the owner for a yes.
+
+2027-01-02 15:22: daisy (NU503taEj2c) PUBLIC since 15:20, posted + pinned. NEXT = enemyking after 2 Jan 22:00 (owner put it in that slot), text in its package.

@@ -1,0 +1,156 @@
+"""What If the Enemy King Was Your Dad and You Had No Idea? - script v2, 2027-01-02. NO CHESS anywhere (owner): no board, squares, pieces.
+NARRATION: SECOND PERSON ("you" = the boy in the blue hoodie, NEVER named), present tense, warm, dry small jokes.
+RULE used three ways: A KING NEVER BENDS DOWN. Joke (the biscuit on the floor since March; Bertram never sees who is talking)
+-> pain (nobody bends down to hear the smallest one) -> climax (he lies down flat in front of two towns, and then everybody does).
+SECOND RULE: whoever is tagged gets the other side's coat and never comes back over the river.
+OBJECT: one knot ("over, under, and once more for the way home"): your shoelace, the helmet in the cupboard, the string round his waist.
+COUNTER: the rows of houses the Red Town has left, 5 -> 1; three plates on the table.
+SETTING: a very wide old wooden bridge on posts, white paint on one half, red on the other, a line in the middle; White Town and Red Town on the two
+banks; a mill downstream. THE GAME: every Saturday the two towns play TAG on the bridge; push the other king off his end = you win a row of houses.
+CAUSE: you find out that he never tags you, and you sell it for cake and a bed. Your own fault.
+CAST: BEN = "you"; RUFUS = the Red King, your dad; BERTRAM = the White King; MUM; BO (best friend, plays next to you); RUBY (red girl, same age).
+Nobody is hurt, nobody is hit. No love story, no magic. Kings are only people in big hats.
+NOT like the films of that week (king's son, tournament, mafia dad at school). L = [(chapter, id, speaker, text)]"""
+L = [
+# c01 HOOK: the shoelace
+("c01", "c01_n1", "N", "The enemy king is walking straight at you. He's got a long red coat and an iron crown, and grown men run away from him. And you're the smallest player that your town's ever had."),
+("c01", "c01_n2", "N", "You want to run, too. But your helmet's too big, and it's just slipped over your eyes. So you stand there in the dark, and you wait for it."),
+("c01", "c01_n3", "N", "Nothing happens. You push your helmet up. And the enemy king's down on one knee, right in front of you. He's tying your shoelace."),
+("c01", "c01_k1", "RUFUS", "You'll trip."),
+("c01", "c01_n4", "N", "Then he gets up, and he walks away."),
+("c01", "c01_n5", "N", "And it's so quiet that you can hear the river. Because a king never bends down. It's the first rule of the game. If his crown touches the ground, his whole town has lost."),
+("c01", "c01_n6", "N", "And his crown was this far from the ground. He nearly lost a whole town, for a shoelace!"),
+("c01", "c01_o1", "BO", "Why didn't he take you?"),
+("c01", "c01_b1", "BEN", "Maybe he likes shoes?"),
+("c01", "c01_n7", "N", "He only had to touch your shoulder. That's the second rule. If they touch you, you get their coat, and you live on their side of the river. Nobody's ever come back."),
+("c01", "c01_n8", "N", "So why does the most feared man on the river let you go? By the end of the sixth Saturday, you're going to know. There won't be any bridge left. And two whole towns are going to be hanging on that same little knot."),
+
+# c02 THE TWO TOWNS, AND THE KNOT
+("c02", "c02_n1", "N", "There are two towns, and there's a river between them. The White Town's on this side, and the Red Town's on that side. In the middle, on old wooden posts, there's the bridge. It's as wide as a football field, and it's got a line across it."),
+("c02", "c02_n2", "N", "And every Saturday, both towns come out, and they play tag. That's all it is. It's the biggest game of tag in the world. The fast ones run. The clever ones hide behind the slow ones. And you stand right at the front, because your helmet was the last one left."),
+("c02", "c02_n3", "N", "If you push the other king off his end of the bridge, you've won. And then you get a row of their houses. With the gardens, and the beds, and everything."),
+("c02", "c02_n4", "N", "This is your king. He's called Bertram. He's never bent down in his life. There's a biscuit next to his throne. He dropped it in March."),
+("c02", "c02_b1", "BEN", "Your Majesty? The enemy king tied my shoe."),
+("c02", "c02_t1", "BERTRAM", "Who said that?"),
+("c02", "c02_n5", "N", "He looks left. He looks right. He never looks down. Nobody does. You live about one metre below everything that's important."),
+("c02", "c02_n6", "N", "At home, Mum's put three plates on the table again. She always does. There are only two of you. You think that she's just bad at counting."),
+("c02", "c02_n7", "N", "She wants to take off your shoes. You can't tie your own laces, so she does it every day. But this knot won't open. She stops, and she looks at it for a very long time."),
+("c02", "c02_m1", "MUM", "Who tied this?"),
+("c02", "c02_b2", "BEN", "The enemy king."),
+("c02", "c02_n8", "N", "Mum sits down on the stairs. She doesn't say anything. And then she does something very strange. She lets you go to bed with your shoes on."),
+
+# c03 YOU SELL IT: the best five weeks of your life
+("c03", "c03_n1", "N", "Next Saturday, he comes again. You're in his way. He could take you with one finger. He looks at you, and he takes a step back."),
+("c03", "c03_n2", "N", "So you take a step forward. And he takes another step back. And you, the smallest player on the bridge, are chasing a king!"),
+("c03", "c03_n3", "N", "He steps back, and back, until there's no bridge left behind him. That's it. The White Town's won. And nobody knows why."),
+("c03", "c03_n4", "N", "But you know why. And you've got a very big mouth, for somebody so small."),
+("c03", "c03_b1", "BEN", "He never tags me! Put me in front of him, and he can't do anything!"),
+("c03", "c03_t1", "BERTRAM", "Who said that? It's brilliant."),
+("c03", "c03_n5", "N", "And now your life gets very good. Every Saturday, they put you in front of the Red King. And every Saturday, he goes backwards. You win an orchard. You win a bakery. You win a school, and you close it."),
+("c03", "c03_n6", "N", "They carry you home on their shoulders. People you don't know bring you cake. They even make a statue of you. It's life-size. So everybody falls over it."),
+("c03", "c03_n7", "N", "And you get a new bed, with little stars on it. It's the best bed you've ever had."),
+("c03", "c03_n8", "N", "Only Mum doesn't come to the party. She's at home, with three plates."),
+("c03", "c03_n9", "N", "And there's one more strange thing. You see it when you're close to him. Under his coat, there's a string round his waist. It goes round and round, and it's full of little knots. And every Saturday, there's one more."),
+
+# c04 THE TURN: whose bed
+("c04", "c04_n1", "N", "On the fifth Saturday, there's a girl in front of you. She's got a red coat, and she's called Ruby. She isn't angry. She's just tired. And there's a key round her neck."),
+("c04", "c04_b1", "BEN", "What's the key for?"),
+("c04", "c04_r1", "RUBY", "Our house. You've got it now."),
+("c04", "c04_n2", "N", "You don't know what to say. So you say something stupid. You say that it's only a game."),
+("c04", "c04_r2", "RUBY", "Is the bed all right? It squeaks on the left. You have to sleep on the right."),
+("c04", "c04_n3", "N", "You've slept on the right for three weeks."),
+("c04", "c04_n4", "N", "She points over her shoulder. The Red Town had five rows of houses. Now it's got two. They sleep in the kitchens, and on the stairs. And the king gave his own house away first. He sleeps in a boat."),
+("c04", "c04_r3", "RUBY", "He could stop you any time. He's only got to touch you. We ask him every week why he doesn't."),
+("c04", "c04_b2", "BEN", "And what does he say?"),
+("c04", "c04_r4", "RUBY", "He says you've got your laces open."),
+("c04", "c04_n5", "N", "And then he's there, and he looks at you. And he takes a step back. And behind him, you can hear a whole row of people picking up their pillows."),
+("c04", "c04_n6", "N", "You've won. They throw your helmet in the air. And for the first time, you'd like somebody to take you home, and not on their shoulders."),
+
+# c05 THE TRUTH: the third plate
+("c05", "c05_n1", "N", "That night, you look under the mattress. And there's a name, in very small letters. Ruby. You take your blanket, and you sleep on the floor."),
+("c05", "c05_n2", "N", "Well, you don't sleep. You go down to the kitchen. Mum's still there, and so are the three plates."),
+("c05", "c05_b1", "BEN", "Mum, you can count, can't you?"),
+("c05", "c05_n3", "N", "She gets up, and she opens the top cupboard. You've never seen what's in there. You're too small. And she takes out a white helmet. It's tiny. It's even smaller than yours. And on the strap, there's a knot."),
+("c05", "c05_n4", "N", "You know that knot. You've got it on your foot."),
+("c05", "c05_m1", "MUM", "Your dad was the smallest player that this town ever had. Until you."),
+("c05", "c05_n5", "N", "It was a Saturday, a week before you were born. He said, I'll be back for dinner. And then somebody touched his shoulder. They gave him a red coat. And nobody ever comes back."),
+("c05", "c05_m2", "MUM", "He thought, if he was the king, he could change the rule. So he worked his way up. It took him years."),
+("c05", "c05_n6", "N", "But a king can't cross the line. If he does, his town's lost. So now he was the king, and he was further away than ever."),
+("c05", "c05_b2", "BEN", "Why didn't you tell me?"),
+("c05", "c05_m3", "MUM", "You'd have run to him. And then I'd have had two plates too many."),
+("c05", "c05_n7", "N", "And then, one Saturday, there's somebody in front of him. He's very small. His helmet's too big. And his laces are open."),
+("c05", "c05_n8", "N", "And now you understand it. He only had to touch your shoulder, and you'd have been his. For ever. He's wanted that for eleven years."),
+("c05", "c05_n9", "N", "But then there'd be only one plate on this table. So he tied your shoe. And he let you go home."),
+("c05", "c05_n10", "N", "And you told everybody, and you got cake."),
+
+# c06 NOBODY LOOKS DOWN, AND THE NIGHT ON THE BOARD
+("c06", "c06_n1", "N", "It takes you a whole week to be brave enough. And on Friday, you run to your king. You tell him that it's over, and that you won't do it any more."),
+("c06", "c06_t1", "BERTRAM", "Who said that?"),
+("c06", "c06_n2", "N", "You jump. You shout. You climb on the biscuit. But he's looking at his big map. There's only one red row left. Tomorrow he wants all of it. So he's going to use his eight new steamrollers, all at the same time."),
+("c06", "c06_t2", "BERTRAM", "And in the middle, we'll put the little one. What's his name?"),
+("c06", "c06_n3", "N", "Nobody knows."),
+("c06", "c06_n4", "N", "So at night, you go to the bridge, all alone. The gate's locked. But there's a gap under it, and for once in your life, you're exactly the right size. The moon's on the water. And right at the line, on the red side, somebody's standing there. He stands there every night. It's as far as he's allowed to go."),
+("c06", "c06_b1", "BEN", "Are you my dad?"),
+("c06", "c06_k1", "RUFUS", "Your laces are open."),
+("c06", "c06_n5", "N", "He gets down on his knee. And he does it very slowly this time, so that you can see it."),
+("c06", "c06_k2", "RUFUS", "Over. Under. And once more, for the way home."),
+("c06", "c06_n6", "N", "And then you ask about the string round his waist. It's got five hundred and seventy-two knots."),
+("c06", "c06_k3", "RUFUS", "One for every Saturday I've missed dinner."),
+("c06", "c06_b2", "BEN", "Then tag me tomorrow! You'd win. And you'd have me."),
+("c06", "c06_k4", "RUFUS", "And who'd eat with your mum?"),
+("c06", "c06_n7", "N", "You haven't got an answer. And then there's a noise, from deep down in the dark. Crack."),
+("c06", "c06_k5", "RUFUS", "The posts are old. They can carry people. They can't carry steamrollers. Tell your king."),
+("c06", "c06_n8", "N", "And you try. You try all night, at every door. But you're very small, and it's very late. And nobody bends down."),
+
+# c07 CLIMAX: everybody gets down
+("c07", "c07_n1", "N", "It's Saturday. Both towns are there. You're in the middle, right on the line. Behind you, there are eight steamrollers, and they're all waiting for you to go first. And at the other end, there's the Red King. He's got nowhere left to step back to."),
+("c07", "c07_n2", "N", "One step, and you've won everything. And the whole White Town's shouting. Go on! Go on!"),
+("c07", "c07_n3", "N", "You take off your helmet. And you sit down."),
+("c07", "c07_b1", "BEN", "No."),
+("c07", "c07_t1", "BERTRAM", "Who's sitting there? Oh, never mind. Start the steamrollers!"),
+("c07", "c07_n4", "N", "And eight steamrollers roll onto the old bridge. The first post breaks. And then the next one, and the next one, like matches."),
+("c07", "c07_n5", "N", "Everybody runs. The white ones run to the white side, and the red ones run to the red side. The man with the hot dogs runs to the wrong side, and he has to be very polite. And then the middle of the bridge is gone."),
+("c07", "c07_n6", "N", "All of it, except for one small piece. It's on one last post, in the middle of the river. And you're sitting on it."),
+("c07", "c07_n7", "N", "And down there, where the water goes, there's the mill. Your helmet gets there first. It doesn't look like a helmet any more."),
+("c07", "c07_n8", "N", "From the red side, there are still some broken planks. A big man takes one step on them, and his leg goes straight through. They can't carry anybody who's standing."),
+("c07", "c07_n9", "N", "So the Red King takes off his coat. And the old man next to him holds his arm."),
+("c07", "c07_g1", "ADVISER", "Your Majesty! A king never bends down!"),
+("c07", "c07_k1", "RUFUS", "I'm not bending down."),
+("c07", "c07_n10", "N", "And he lies down. Flat on his belly, in front of two towns. His crown falls off. It rolls across the planks, and it drops into the river. And that's it. The Red Town's lost."),
+("c07", "c07_n11", "N", "He doesn't even look at it. He crawls. He gets closer, and the planks bend. He needs somebody to hold his feet."),
+("c07", "c07_n12", "N", "Then somebody lies down behind him. It's Ruby. You've got her bed, and she's got his boots. Behind her, there's the baker, and the teacher. And then the whole Red Town's lying on its belly."),
+("c07", "c07_n13", "N", "He stretches out his arm. And it isn't enough. There are four metres missing. And your post's leaning over."),
+("c07", "c07_n14", "N", "So he unwinds the string from his waist. Eleven years of Saturdays. He keeps one end tied round him, and he throws you the other."),
+("c07", "c07_k2", "RUFUS", "Tie a loop! And hold on!"),
+("c07", "c07_b2", "BEN", "I can't tie knots!"),
+("c07", "c07_k3", "RUFUS", "Yes, you can."),
+("c07", "c07_n15", "N", "Your hands are shaking. Over. Under. And once more."),
+("c07", "c07_n16", "N", "And then the post falls. The water's ice cold, and it pulls you to the mill. And the knot holds."),
+("c07", "c07_m1", "MUM", "I've got you!"),
+("c07", "c07_n17", "N", "That's Mum. She's on the white side, flat on her belly, and she's got your other hand. Bo's got her feet. And half of the White Town's got Bo. And right at the end, there's only one man left who's still standing."),
+("c07", "c07_m2", "MUM", "Bertram! Get down!"),
+("c07", "c07_n18", "N", "King Bertram bends down. You can hear it. And his crown falls off, too. And then he looks along the planks, past all those feet. And for the first time, he sees you."),
+("c07", "c07_t2", "BERTRAM", "Oh! It was you!"),
+("c07", "c07_n19", "N", "So now there's a red town on your left hand, and a white town on your right hand. The bridge is gone. The only thing that's holding them together is you. And then, they both pull."),
+("c07", "c07_n20", "N", "That's a very bad idea."),
+("c07", "c07_k4", "RUFUS", "Let go! Let him go home!"),
+("c07", "c07_n21", "N", "He's shouting at his own people. He's giving you back. Again. He opens his hand, and he lets go of the string."),
+("c07", "c07_n22", "N", "But you don't. Every single Saturday, he's let you go. And now it's your turn, and you don't let go of him. You've got the string, and the other end's still round his waist."),
+("c07", "c07_n23", "N", "So the White Town pulls. And out of the river, you come. And then a king. And then Ruby, and the baker, and the teacher, and the whole Red Town, one after the other, like washing on a line."),
+("c07", "c07_n24", "N", "And then it's quiet. Two towns are lying in the mud, on the same side of the river. Nobody's got a crown on. And nobody knows who's won."),
+("c07", "c07_n25", "N", "The Red King gets up. He's wet, and he's lost one boot. And he's standing in front of Mum. He's had eleven years to think of something to say. And nothing comes out."),
+("c07", "c07_n26", "N", "And Mum looks down, at his other boot. And she gets down on her knee, and she ties it."),
+("c07", "c07_m3", "MUM", "You'll trip."),
+
+# c08 NOW
+("c08", "c08_n1", "N", "Both kings had lost. So there was nobody left to say who had to stay. And that evening, forty-one people went home. Some of them had been gone for so long that they knocked on their own door."),
+("c08", "c08_n2", "N", "There's a new bridge now. It hasn't got a line in the middle. You can walk over it on any day you like. And you can come back."),
+("c08", "c08_n3", "N", "They still play tag on Saturdays. But if somebody touches you now, you aren't lost. You're just it."),
+("c08", "c08_n4", "N", "Everybody got their houses back. You carried the bed yourself. It took you a whole day, and it squeaked all the way. Ruby says that you can keep the blanket."),
+("c08", "c08_n5", "N", "Bertram bends down all the time now. He found his biscuit. He also found two cats, a spoon, and a man who'd been trying to talk to him since spring."),
+("c08", "c08_n6", "N", "They pulled the iron crown out of the mill. It was as flat as a plate. So now it's a plate. And at your house, Mum still puts three plates on the table. She could always count."),
+("c08", "c08_n7", "N", "And one Saturday, there's a girl on the bridge. She's even smaller than you. Her hat's over her eyes, and both of her shoes are open. And everybody walks past."),
+("c08", "c08_n8", "N", "So you get down on one knee."),
+("c08", "c08_b1", "BEN", "Over. Under. And once more, for the way home."),
+("c08", "c08_n9", "N", "So, if the enemy king got down on his knee and tied your shoe, would you tell anybody?"),
+]

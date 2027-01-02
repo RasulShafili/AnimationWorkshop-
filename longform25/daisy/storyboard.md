@@ -1,0 +1,136 @@
+# STORYBOARD daisy (lead). One bullet = one shot; "/" = next shot. [move] = camera. Y = you, C = Crow, R = Remy, D = Dot, P = Mrs. Plum, L = Lena.
+Cut rhythm: c01 24+ cuts a minute, then 14-18, climax 20. HOLD = calm picture, slow push, breathing only. Bubbles only for spoken lines of characters, words exactly as in lines.py.
+HAND = the raised-hand picture (kit function HAND, always the same side camera).
+## c01 (cold morning, one light on the case)
+- n1: class noisy, paper plane flies, door opens, a black coat fills the door frame [whip to door] / low: he bends under the frame, head comes through last [tilt up, up, up] / ice-grey eyes huge, lids heavy; paper plane drops dead
+- c1: C at the board, chalk, writes MR. DAISY, the chalk snaps on the dot; bubble
+- n2: one boy laughs, hand on mouth / C turns only his eyes [push] / the boy whispers to his desk
+- n3: class from the front, curious faces; track along them to Y: white with fear [track] / behind C on the wall his shadow looks like a huge crow / Y's wide eyes, C small in both pupils
+- n4: night, gold light: Y's nose and eyes behind a dark red curtain, C's silhouette passes [parallax]
+- n5: close: glass case set down on the desk, light on it, silver crow, empty [push]
+- c2: C behind the case, face cut by the glass / over the case to 30 faces
+- n6: class whispers, happy, one looks under a desk / Y swallows / drawn insert: the pencil alone on black, turns, tooth marks / Y from his right side: it's behind his ear [fast push]; R beside him glances at it, then at Y
+- n7: shoes, long coat, step, step, heads duck on both sides [low track] / shoes stop / C bends down, down, into the picture, nose to nose [tilt with him]; for a moment his eyes go to the ear
+- c3 C huge / b1 Y tiny voice / c4 C deadpan
+- n8: round hand wipes jam from the cheek / Y melts on his chair / C walks away / the pencil tips and drops into the hood (slow, side view)
+- n9: an empty chair beside Y, snow-grey light / huge fence crowd from behind C, his coat blowing, his arm begins to rise [slow push], cut before we know
+## c02
+- n1: house on the hill, black gates, moon, crows [push] / class at the gate by day, pushing each other, all shake their heads / Y at night climbs over the wall, hoodie caught on the top
+- n2: torch light over gold clocks [track] / glass piano, he tiptoes past his own reflection / empty dark room, pillar, lamp, case with the pencil [slow push] / his hand takes it, shrugs
+- n3: pull back: the room is only for the pencil [pull-out] HOLD
+- n4: shadow of a tall man on the stairs / Y behind the curtain, feet stick out / he runs downhill, a sheet sails out of his bag and lands at two black shoes
+- c1: class: C holds the homework between two hands; insert of the sheet: "1. What is the capital of Australia? A." / C reads, deadpan
+- n5: class roars, Y loudest, slaps the desk / line on the sheet "Name: ____" empty / flash of four different teachers wagging / Y stops, realises, sinks
+- n6: seven black cranes over the city like birds [pan] / letter falls on a doormat: MOVE OUT BY FRIDAY / family with suitcases and a lamp / a house is gone, then the street
+- n8: people whisper from ear to ear, each draws him bigger / bank hall: a clerk offers a pen on a cushion, then the keys, then the whole bank with bow
+- n9: bell, class storms out, Y waits / C takes out an egg, taps it exactly once / eats, eyes never blink, case in front; Y behind the door frame [slow push]
+- n10: canteen hatch, P, steam, chalk SOUP, the pencil on its string swings in the foreground (soft focus) / seven days of the menu, all SOUP
+- p1 P with ladle / b1 Y / p2 P shakes her head; puts a bread roll aside
+- n11: R sits down, empties his pockets: ruler, scarf round his neck, other shoe; grin / R's eyes wander to the hood
+- r1 R / b2 Y too fast / n12 R looks, half smile goes, HOLD
+## c03 (class gets warmer)
+- n1: clock, Tuesday / Y writes, surprised at his own head
+- n2: C speaks, whole class leans forward like grass / pens stop in the air; a fly lands, somebody catches it softly / Y's thinking face, smoke of chalk dust, delighted
+- n3: board: three streets of little chalk houses, C wipes them away one by one with the sponge / 12 x 3 / L's hand goes up
+- l1 L / n4: C turns to the board, sponge in hand, one chalk house left; he does not wipe it [slow push]
+- n5: bell, class out; small classmate waves at the door / C stands, half lifts his hand to wave, does not know how, HOLD
+- n6: outside, autumn sun, school from the gate, tower [pull-out] / the sign on the fence slides into the picture DEMOLITION FRIDAY 4:00 (small crow unreadable) / class sees it, sad
+- n7: C writes at the board, back to us / Y on tiptoe from row three, pencil in his hand / hand over the glass [push]
+- c1 C does not turn
+- n8: Y freezes, looks at his other hand: sandwich / sandwich into the bin, Y's tragic face
+- n9: home, evening: Y looks for a place: shoe, flour, under the cat / pencil pot with 40 pencils, a yellow one more [push]; proud Y
+- n10: D comes in, chin on the table, takes exactly that one / Y behind is brushing his teeth, knows nothing
+- n11: morning: fridge full of dragons [pull-out] / Y milk glass stops / the stub, 3 cm, shavings
+- d1 D proud, holds it up
+- n12: insert: gold word PLEASE at the jagged break / Y runs, toast in mouth, long shadows [track]
+- n13: corridor dark, light under a door / crack of the door: C's back / he sits on Y's small chair, knees at his ears, dust in cold light [slow push]
+- n14: HAND: C alone, arm straight up; total silence
+- n15: empty board and empty teacher's desk from his view / his face: not cold, seven years old / Y behind the door, HOLD
+## c04 (cold white)
+- n1: C back at the desk, lids heavy / Y sits down, feels the chair, looks at it
+- c1 C beside the empty case
+- n2: class: what? / heads turn one after another like dominoes towards us, past us [track] / to R, who is drawing
+- n3: three quick pictures: R borrows a ruler; R wheels a goldfish bowl in a pram; R gives the fish back with a bow, nobody looks
+- n4: bag turned over, pencils rain, roll between shoes [low] / eleven on the floor
+- r1 R on his knees, looks up / n5: R's mouth still open, all turn away from him, backs close like a wall, HOLD
+- n6: through the wall of backs R's eyes find Y [push] / Y / C also looks at Y
+- c2 C very quiet
+- n7: insert: sleeve, stub inside / HAND: Y's arm rises... to the ear... scratches / R sees it, his eyes go down
+- n8: R lifts the bag / ruler on Y's desk / orange scarf on top / door closes, his two different shoes outside
+- n9: class claps, one pats Y's back / C does not; looks at Y; closes the register
+- n10: Y and the empty chair, class blurred and loud, sound goes away [slow push] HOLD
+## c05 (grey afternoon)
+- n1: R's empty chair / Y tells the class / tells D at breakfast / tells the bus driver, who did not ask
+- n3: gate, D hops, reads every sign: STOP, PUSH, NO DOGS / big sign
+- d1 D points
+- n4: the small crow on the sign [fast push] / crow on a crane / crow on the glass case (match cuts on the same bird)
+- n5: C in front of the school, looks up at the tower, hat in hand / pictures of the week: egg, class leaning, wave / the sign again
+- n6: Y straightens up, almost smiles; walks like a judge / on two scales: whole school against one stub, his side goes up
+- n7: both hands at the stub, it bends [push]
+- d2 D looks up, crayon at her mouth, truly asking
+- n8: his hands sink; he sits down on the kerb beside her, face in the hood, HOLD
+## c06 (dark canteen, one warm lamp)
+- n1: dark school, one yellow window [push] / P inside the biggest pot up to the shoulders, scrubbing
+- p1 P
+- n2: bowl slides over / Y's eyes avoid her, wander to the menu / the pencil on its string turns slowly into focus [rack focus]
+- n3: gold letters RETURN TO ROOM NINE turn to us, HOLD
+- n4: his stub comes from the left, the breaks touch, fit: PLEASE RETURN TO ROOM NINE, warm light runs along
+- p2 P, the ladle hangs still
+- n5: brown-gold: Room Nine 55 years ago, girls with plaits [dissolve by steam] / CROW7 in the too big jumper, no pencil / teacher asks / HAND: CROW7
+- n6: laughing mouths and shoulders, no monsters [track round him] / hand comes down, he looks at it, puts it up again, lips say please / louder laughing; he gets smaller in the picture [pull-out]
+- p3: P now / insert old: SNAP, two halves, small brown hand gives one / he holds it with both hands, eyes shine / morning: empty chair, radiator
+- n7: letter on a mat, same words, old paper: MOVE OUT BY FRIDAY / the boy on a cart with a mattress, holds the half pencil
+- p4 P turns her half between her hands
+- n8: in one move he grows: boy, young man, man in black [time track left to right], houses behind him become his, cranes rise / map with one last red spot: Room Nine
+- n9: empty dark room, the case, the lamp; C alone in front of it, hands on the glass, HOLD
+- b1 Y / p5 P
+- n10: P looks at the pot; fills it again: carrots fly / bread roll and a folded napkin on an empty place
+- n11: R's door, evening, bell / HAND: Y's arm stops at the bell / window above: R's silhouette sees him go / Y walks away small under the lamp
+## c07 (pale sun; 48 lines, build in two halves: c07a = n1-n14, c07b = c3-c7)
+- n1: R's empty chair / behind the window the iron ball glides past like a moon [parallax]
+- n2: boxes, pale squares on the wall / C looks at the case / clock 2:55 / his mouth opens and closes again
+- n3: HAND: Y, past the ear, all the way; same camera; class turns
+- b1 Y standing, voice breaks / n4: long way to the front [track] / stub put into the case, light falls on PLEASE
+- b2 Y small in front of tall C
+- n5: one pupil mouths "Crow?" / 28 chairs slide back in one move [fast pull]
+- c1 C bends down to him, quiet / n6: quick repeat of c01_n7 from C's side: the pencil behind the ear, big as a flag / back to now: C's face almost soft
+- b3 Y / n7: C: for one blink CROW7 stands there in the black coat / C sees the class flat against the wall / same picture old brown: laughing class (cross-cut) / lids come down again
+- c2 C takes his coat collar up / n8: case under the arm, door, he bends down; empty board "MR. DAISY"
+- n9: crowd at the fence, big sky, crane [crane move up] / workers with lamps tick rooms / tower door locked, foreman shrugs
+- n10: eleven pencils, goldfish, scarf... and a big old key on a hook that is empty / HOLD on Y: no...
+- n11: grandma packs a lunch / register: "ill" / R with the key goes up the tower stairs, morning / digs in the lost property, puts on a hat / door falls shut: no handle inside, he knocks, shouts, machines are louder
+- n12: ball swings [track with it] BOOM: brick stairs fall down inside the tower, big dust
+- n13: long black car from behind, driving away / C's eyes in the mirror / mirror: tower, round window, a tiny arm [push into the mirror]
+- n14: everybody looks at the ball and the dust, nobody at the window / HAND: R's arm out of the round window / C's eyes / CROW7's raised hand (one flash)
+- n15: brakes, door open / C runs, coat flying, knees too high, like somebody who learns it now [track]
+- c3 C shouts at the crane / f1 FOREMAN with clipboard, amused
+- n16: C opens his mouth, nobody knows him; people shrug / Y at the fence, closes his eyes, climbs over
+- b4 Y on top of a crate / n17: HEADMASTER sits down on nothing, a chair is pushed under him in time
+- f2 FOREMAN waves at a wall of dust
+- n18: ball behind him goes back, back / fence of faces from C's view [slow track] / faces turn into the laughing children for a moment / HAND: C in front of the whole city
+- c4 C, small voice / c5 C with everything he has; birds fly up
+- n19: silence, hats come off, no laugh / 400 heads turn along the line of his arm [pan up with them]
+- d1 D on somebody's shoulders, points / the dust opens: HAND: R
+- n20: ball brakes, chain groans, stops a hand's width from the brick, spider steps aside / tower tilts, clock hangs / ball as seen from below, round, waiting
+- n21: helmet on Y, rope harness clicked by FOREMAN / Y climbs up, chain / CRANE DRIVER leans out, sees only sky / C turns to the class
+- c6 C shows it once, clear big arms / n22: whole class along the fence, left arms up [track] / ball goes up with Y, city opens behind him [vertical track] / a little left / both hands!
+- n23: round window fills the picture, R, three hats, grey, arm still up / his arm is trembling
+- b5 Y / r1 R calm / b6 Y / r2 R (hold one second after it on Y's face)
+- n24: R opens his other hand: a different old yellow pencil / behind him shelf and floor slide away
+- b7, r3, b8: three fast close-ups, both crying and half laughing
+- n25: R jumps, arms round each other, ball swings away [whip] / tower folds floor by floor like a deckchair, clock last, big soft dust / two boys on the ball above the dust in the sun
+- n26: dust thins, everybody grey / people step aside, P comes with the bowl, pencil on its string
+- p1 P / n27: C opens the case, hands shake / the two halves touch: PLEASE RETURN TO ROOM NINE, his hand and her hand / both as children in the same position (brown-gold, two seconds)
+- c7 C cries and smiles for the first time, HOLD; then he takes the spoon
+## c08 (honey morning)
+- n1: school without a tower, new roof, kids carry flowers, sign is now a table for lemonade [pull-out]
+- n2: C at a small door, hat in hand / L beside him with a list of names / cranes lift roofs ONTO houses / a door slams in his face; he waits; raises his hand and knocks again
+- n3: Y in front of the whole school, R behind him as support / R's lost property counter, owners queue / R lifts his foot: white shoe; Y has one red shoe
+- n4: insert homework: A. / tick and "Correct. Sadly." / C's deadpan eye
+- n5: the empty room is full of lamps: 19 cases, 19 dragons [long track] / D walks through like a museum director, C behind her
+- n6: door, C bends, daisy in his buttonhole / class says good morning; two soup bowls on his desk / NEW GIRL on Y's old chair at the radiator, thin coat; Y beside R
+- c1 C looks over the class, kind
+- n7: HAND: NEW GIRL, slowly, half way, all the way; same camera
+- n8: 29 faces look at her, nobody laughs; silence / first: Y's two hands, his own pencil, SNAP
+- n9: row by row, pencils break [track along the rows] / 29 halves held out to her / her face / C sees it, touches the daisy; in the case beside him PLEASE RETURN TO ROOM NINE
+- n10: Y at his desk looks at us, slowly raises his hand; last picture still, quiet areas top left and bottom right for the end screen

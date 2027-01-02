@@ -125,7 +125,7 @@
 - [Cavab Kartı exam site](cavab-karti-project.md) — 2026-12-24 second income idea: buraxılış prep site, v1 built in ish/cavab-karti, local only; needs teacher check, name, hosting OK
 - [Giants film](giants-project.md) — "Raised by Giants and Thought You Were One", 8:57, PUBLIC since 2026-12-30 12:00 (youtu.be/sD-ac6CaXQU), comment pinned
 - [Helpers ended 12-24](helpers-ended-dec24.md) — hesab2/3 plans ended (hesab4 works since 12-29); Codex seats 1-6 work again since 2026-12-25; test a seat before planning jobs
-- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, posted via Chrome once public; done up to lunchchef (2027-01-01); strongmom: winning jam must appear on a
+- [Pinned comments](pinned-comments.md) — every video needs a pinned English question, posted via Chrome once public; done up to scared (2027-01-01); strongmom: winning jam must appear on a
 - [Channel art](channel-art.md) — since 2026-12-30 profile + banner show the FILM cast (research/brand_dec30), live on YouTube; banner safe box + files
 - [Channel home pages](channel-home-pages.md) — 4 playlists + Home tab on both channels since 2027-01-01; add every new film to a playlist
 - [Gull Rock prison film](gullrock-project.md) — "Escaped Prison Every Night…", 22:39, PUBLIC since 2026-12-31 22:00 (youtu.be/OEiMcLJIo9g), comment pinned
@@ -153,4 +153,7 @@
 - [Real causes study 12-31](real-causes-dec31.md) — READ before topics: chance per film ~3 %, hot topics 1.57x, power-only topics weak, AI taste does not predict views; tools/wave_radar.py +
 - [Bodyguard film](bodyguard-project.md) — first film by the number-based rules, 13:31, PUBLIC since 2026-12-31 12:00 (youtu.be/pyaWaMw_H_k); judge 2 Jan 12:00, if watched make more of this kind
 - [Follow big titles](follow-big-titles.md) — owner 2027-01-01: new films use the hot titles + thumbnail ideas of big channels, a little different, own story, inside YT rules, out within 3 days
-- [Scared-town film](scared-project.md) — 15:27, owner liked it, scheduled 2027-01-01 23:00 (youtu.be/_p5T_yXgDfA); judge after 48 h
+- [Scared-town film](scared-project.md) — 15:27, PUBLIC since 2027-01-01 23:00 (youtu.be/_p5T_yXgDfA), comment pinned; judge 3 Jan 23:00
+- [Scariest-teacher film](daisy-project.md) — 16:26, PUBLIC on WhatIfVille since 2027-01-02 15:20 (youtu.be/NU503taEj2c), comment pinned; judge 4 Jan 15:20
+- [No chess](no-chess-topics.md) — owner 2027-01-01: "sahmat olmasin"; no chess topics, pieces or boards
+- [Enemy-king film](enemyking-project.md) — longform25/enemyking, owner put it in the slot 2027-01-02 22:00 on WhatIfVille; being finished, owner picks the mp4

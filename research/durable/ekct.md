@@ -1,0 +1,12 @@
+- [x] Read rules and continuity
+- [x] Rufus and importable cast
+- [x] Ben and supporting cast
+- [x] Pose and size sheets, corrections
+- [x] QA and handoff
+- 72 rigs available. Preserved speech_rigs, kit SHOE and CHAIN overrides.
+- Fit hand targets to shoulder height. First sheet led to boot, helmet, beard and braid fixes.
+- Added CAST.md defaults. Support scalar la/ra in BACKSTEP. Crown and coat are independent.
+- Inspected both facings, crowd sheets, seated contact, shoe poses, hand and boot grips. Removed crossing knees on mirrored shoe proof.
+- Rechecked 3888 cast samples plus 1944 motion samples clean after fixing seated arms and adviser crawl.
+- fk pending empty, sheet missing frames. Separate kit probes found long SHOE and CHAIN arms. Kit is outside my files.
+- Report written. No film renders, commits or uploads.

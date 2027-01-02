@@ -1,0 +1,111 @@
+# dx1
+- [x] Read brief and audit
+- [x] Inspect all rough shots
+- [x] Repair and check c01
+- [x] Repair and check c02
+- [x] Motion, duplicates, final sheets and strips
+- [x] Report
+- Rough sheets /tmp/dxa0–14, 86 × 3, serial filmkit, real words.
+- c01 lead jam/toast, boy haircut, crow shape, MR. dot, pencil-only ear confirmed already repaired. Keep.
+- dvA apology: no actual split skin in current draft, but stacked heads distract. Clear, bow and refocus.
+- dvA case floats and bubble hides bird. Add desktop, pin first angle.
+- dvA profile reversed. Mirror approach through hood as one sequence including c02 pickup.
+- dvA row: bible specifies adjacent r3c1/r3c2. Preserve these, stage a diagonal sightline in side view.
+- c02 keep feathered rumour, steam, close Remy and near pencil. Confirm egg, customers, ruler crop, shoes, hood and r1 crop need repair.
+- dy_kit.S bubble_at=None added. Line pins could not separate two c2 camera angles. Default retains BUBBLE_AT.
+- c01 QA stride 1, 2637 frames, 0 hits. Right ear, deeper bow, glass base and emblem visible.
+- c02 visuals: fixed yolk scaling on second pass, shoe rails, head separation, rear hood tip, pupil gaze, menu and counter crops. Updated corridor fir pictures. Camera endpoint test <=1.25.
+- dupshots 374 shots, zero repeated. Existing short-sentence groups retained. c02_b1 enlarged and r1 pinned away from the knot.
+- Three extra polish targets: c01 reveal push and lean, c02 corridor mountain art, c02 r1 framing and stable dialogue.
+- QA split into one-worker groups. Logs /tmp/dxqa1*.txt and /tmp/dxqa2*.txt, no shared QA report replaced.
+- Read final 15 spoken-word sheets /tmp/dxf0–14, then changed angles h/i/j/k. Reviewed 6-neighbour strips s0–2, t0–3, w0.
+- n10_02 CUT_JUMP resolved by matching Plum to opening at x1125. n12_01 CUT_GONE restored behind hood. Removed leaning elbow after first recheck.
+- Serving pot and ladle added to n11 arrival. Branch now passes behind face in n1_04 after close strip review.
+- [x] c01_n1_01
+- [x] c01_n1_02
+- [x] c01_n1_03
+- [x] c01_n1_04
+- [x] c01_n1_05
+- [x] c01_c1_01
+- [x] c01_n2_01
+- [x] c01_n2_02
+- [x] c01_n2_03
+- [x] c01_n3_01
+- [x] c01_n3_02
+- [x] c01_n3_03
+- [x] c01_n3_04
+- [x] c01_n4_01
+- [x] c01_n5_01
+- [x] c01_c2_01
+- [x] c01_c2_02
+- [x] c01_n6_01
+- [x] c01_n6_02
+- [x] c01_n6_03
+- [x] c01_n6_04
+- [x] c01_n7_01
+- [x] c01_n7_02
+- [x] c01_n7_03
+- [x] c01_c3_01
+- [x] c01_b1_01
+- [x] c01_c4_01
+- [x] c01_n8_01
+- [x] c01_n8_02
+- [x] c01_n8_03
+- [x] c01_n8_04
+- [x] c01_n9_01
+- [x] c01_n9_02
+- [x] c01_n9_03
+- [x] c02_n1_01
+- [x] c02_n1_02
+- [x] c02_n1_03
+- [x] c02_n1_04
+- [x] c02_n2_01
+- [x] c02_n2_02
+- [x] c02_n2_03
+- [x] c02_n2_04
+- [x] c02_n2_05
+- [x] c02_n2_06
+- [x] c02_n3_01
+- [x] c02_n4_01
+- [x] c02_n4_02
+- [x] c02_n4_03
+- [x] c02_n4_04
+- [x] c02_c1_01
+- [x] c02_c1_02
+- [x] c02_c1_03
+- [x] c02_n5_01
+- [x] c02_n5_02
+- [x] c02_n5_03
+- [x] c02_n5_04
+- [x] c02_n5_05
+- [x] c02_n5_06
+- [x] c02_n6_01
+- [x] c02_n6_02
+- [x] c02_n6_03
+- [x] c02_n6_04
+- [x] c02_n6_05
+- [x] c02_n6_06
+- [x] c02_n8_01
+- [x] c02_n8_02
+- [x] c02_n8_03
+- [x] c02_n8_04
+- [x] c02_n9_01
+- [x] c02_n9_02
+- [x] c02_n9_03
+- [x] c02_n9_04
+- [x] c02_n9_05
+- [x] c02_n10_01
+- [x] c02_n10_02
+- [x] c02_n10_03
+- [x] c02_p1_01
+- [x] c02_b1_01
+- [x] c02_p2_01
+- [x] c02_n11_01
+- [x] c02_n11_02
+- [x] c02_n11_03
+- [x] c02_n11_04
+- [x] c02_r1_01
+- [x] c02_b2_01
+- [x] c02_n12_01
+- Final six changed angles stride 1, 551 frames, zero hits. No c01/c02 pending. Rechecked last reverse strips and ten full-detail egg crops.
+- Complete. Report dx1_REPORT.md. No new waivers. No render.

@@ -1,0 +1,12 @@
+# evC
+- [x] Read rules and continuity
+- [x] c07 first file strips and motion
+- [x] c07 second file strips and motion
+- [x] c08 strips and motion
+- [x] Rank, check and deliver report
+- 134 shots. Fresh 4 + 8 centre frames each. Missing JPEGs use draft.py job body, single process. IFNation hd_eLr at 30s.
+- c07a through n9 checked. f18495 empty breaking span and rail hides Ben, f18552 intact with runners. f19735 only one grip. f19852 folded coat. f17742 spare plank behind boots.
+- c07a 50/50. f20187 coat and hole gone, scroll swapped. f21169 chain too small. Missing frames later use same geometry at preview resolution.
+- c07b 51/51. f23320 supports vanish. f24090 string still touches second hand. f24990 no string. f25634 Mum jumps position. f25801 bubble survives wipe.
+- c08 33/33. Verify March dates, bed, hat contact, shoe floor and crowd before ranking.
+- Done. 20 distinct findings. Fresh c08 previews supersede saved walker issue. Knocker and hat touch on enlargement. Temporary JPGs under /tmp/evC*.jpg.
